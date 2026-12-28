@@ -225,7 +225,7 @@ Gradient accumulation | 70 | drafted | :/Build one optimiser step from several m
 Effective batch and contrastive negatives | 79 | drafted | :/Recover the missing negatives from cached embedding gradients
 Attention reads and writes |  | drafted | :/Count every trip that ordinary attention makes to memory
 The matrix that does not fit |  | drafted | :/Show that the score matrix outgrows every fast memory
-Tile attention |  | planned | -
+Tile attention |  | drafted | :/Tile the two products of attention and leave the softmax out
 The softmax obstacle |  | planned | -
 Online softmax |  | done | c71ff2b
 FlashAttention |  | planned | -

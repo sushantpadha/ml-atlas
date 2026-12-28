@@ -326,6 +326,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "attention-tiling": {
+    after: "count",
+    question:
+      "The head width doubles to 128 and the tiles stay at 128. How does tiling compare with ordinary attention now?",
+    answer:
+      "The repeated loads double, so the advantage in the square term falls from 4 to 2. Wide heads want larger tiles.",
+    recall: [
+      [
+        "patch",
+        "Give each SM a tile of queries. Step through tiles of keys and values, use each patch once and overwrite it.",
+      ],
+      [
+        "count",
+        "The patch stays on chip. The price is loading keys and values once per tile of queries.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

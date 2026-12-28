@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  "attention-tiling": ["flash", "ampere"],
   "attention-matrix": ["flash", "ampere"],
   "attention-io": ["flash", "roofline-paper", "ampere"],
   accumulation: ["torchamp-examples", "openclip", "clip"],
@@ -440,6 +441,11 @@ connect(
   "attention-matrix",
   "low-rank",
   "The scores factor through strips only d_h wide.",
+);
+connect(
+  "attention-tiling",
+  "linear-attention",
+  "Without the softmax the square can be avoided by regrouping.",
 );
 connect(
   "temperature",

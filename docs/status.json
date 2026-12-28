@@ -67,6 +67,10 @@
     "status": "drafted",
     "commit": ":/Show that the score matrix outgrows every fast memory"
   },
+  "attention-tiling": {
+    "status": "drafted",
+    "commit": ":/Tile the two products of attention and leave the softmax out"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

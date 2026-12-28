@@ -102,6 +102,12 @@ Can the score matrix stay in fast memory? Compare the square with the on-chip me
 
 Dao et al. sections 1 and 2.1 give 192 KB per SM and the quadratic memory of standard attention. The rest follows from shapes. checks/attention-matrix.py computes the longest text that fits, the ratio to the inputs, the figure and the rank of scores and weights.
 
+## attention-tiling
+
+How can one SM compute output rows without holding their scores? Drop the softmax for one chapter and tile the two products. Count the repeated loads of keys and values. Correct the belief that a large intermediate forces large storage, and end on the step that does not tile.
+
+Dao et al. section 3.1 gives the blocks, and Theorem 2 and Proposition 3 give the order N squared d squared over M and its lower bound. checks/attention-tiling.py compares tiled and direct products, counts words and checks the space per SM.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

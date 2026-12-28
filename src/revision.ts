@@ -417,4 +417,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  gqa: {
+    after: "convert",
+    question:
+      "Two heads in a group have learned nearly identical keys. How much does averaging them hurt?",
+    answer:
+      "Hardly at all. The mean is close to both. The damage grows with how much the heads of a group disagree.",
+    recall: [
+      [
+        "between",
+        "The number of key and value heads sets the cache. One is multi-query and all is standard attention.",
+      ],
+      [
+        "use",
+        "Repeat each group in place. The order 0, 0, 1, 1 is right and 0, 1, 0, 1 loads without an error.",
+      ],
+    ],
+  },
 };

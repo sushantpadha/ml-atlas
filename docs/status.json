@@ -102,5 +102,9 @@
   "mqa": {
     "status": "drafted",
     "commit": ":/Shrink the decoding cache by sharing keys and values"
+  },
+  "gqa": {
+    "status": "drafted",
+    "commit": ":/Group query heads and convert a trained model by averaging"
   }
 }

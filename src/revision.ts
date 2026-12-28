@@ -271,4 +271,21 @@ export const revision: Record<string, Review> = {
       ["loss", "Average the loss over the chosen positions only."],
     ],
   },
+  gpt: {
+    after: "score",
+    question:
+      "The model gives one word in a thousand probability zero. What does that do to the average loss, however good the other 999 guesses are?",
+    answer:
+      "The loss becomes infinite, because the logarithm of zero is minus infinity. A softmax never reaches exactly zero, but a confident mistake still costs a lot.",
+    recall: [
+      [
+        "shift",
+        "One causal pass grades every prefix. Move the targets by one place.",
+      ],
+      [
+        "size",
+        "Compare the first loss with the logarithm of the vocabulary size. A much lower value means a leak.",
+      ],
+    ],
+  },
 };

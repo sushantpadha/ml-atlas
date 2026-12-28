@@ -66,5 +66,9 @@
   "bert": {
     "status": "drafted",
     "commit": ":/Train on both sides of a gap with masked tokens"
+  },
+  "gpt": {
+    "status": "drafted",
+    "commit": ":/Train a causal decoder on every next token at once"
   }
 }

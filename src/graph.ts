@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  gpt: ["gpt1", "gpt2", "gpt3", "gpt2code"],
   bert: ["bert"],
   vit: ["vit", "clip"],
   block: ["prenorm", "gpt2", "transformer", "vit", "gpt3"],
@@ -432,6 +433,11 @@ connect(
   "Both read one learned extra token to describe a whole input.",
 );
 connect("bert", "autoencoders", "Damage the input and learn to restore it.");
+connect(
+  "gpt",
+  "mle",
+  "Next token training is maximum likelihood, split by the chain rule.",
+);
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),
     path: Chapter[] = [];

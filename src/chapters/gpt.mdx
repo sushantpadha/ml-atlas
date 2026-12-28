@@ -1,0 +1,132 @@
+<Section id="chain" title="Writing is repeated guessing">
+
+You want a model that can continue any text. Asking it to score whole sentences sounds hopeless, since there are more sentences than you could ever list. Cut the job down. Ask only for the next token, given everything so far.
+
+Does that lose anything? Take "the ferry left the pier". The chance of the whole sentence is the chance of its first word, times the chance of the second given the first, and so on. Multiplying the steps rebuilds the whole exactly. No approximation is hiding in there.
+
+So a model that is good at one small question, asked again and again, is a model of complete texts. GPT is a stack of transformer blocks trained on that question.
+
+</Section>
+
+<Section id="shift" title="One sentence, many questions">
+
+Take the sentence from the start and slide a card along it. With "the" showing, the answer is "ferry". With "the ferry" showing, the answer is "left". Each position gives a question and its answer, and the text supplied both. Nobody had to label anything.
+
+You could run the model once per position. The causal mask makes that unnecessary. Row three can only read tokens one to three, so its output is what you would get from running that prefix alone. One pass answers every question.
+
+In code this is a shift by one. Drop the last token to get the inputs. Drop the first to get the targets.
+
+<figure>
+<svg viewBox="0 0 380 188" role="img" aria-label="Inputs the, ferry, left, the. Targets ferry, left, the, pier. Each target is the next input.">
+<g fill="var(--link)"><rect x="86" y="20" width="68" height="32" opacity="0.25" /><rect x="158" y="20" width="68" height="32" opacity="0.25" /><rect x="230" y="20" width="68" height="32" opacity="0.25" /><rect x="302" y="20" width="68" height="32" opacity="0.25" /></g>
+<g fill="none" stroke="var(--ink)"><rect x="86" y="136" width="68" height="32" /><rect x="158" y="136" width="68" height="32" /><rect x="230" y="136" width="68" height="32" /><rect x="302" y="136" width="68" height="32" /></g>
+<g stroke="var(--muted)" fill="none"><path d="M120 52V72M192 52V72M264 52V72M336 52V72M120 110V136M192 110V136M264 110V136M336 110V136" /></g>
+<rect x="86" y="72" width="284" height="38" fill="var(--panel)" stroke="var(--muted)" />
+<g textAnchor="middle"><text x="120" y="41">the</text><text x="192" y="41">ferry</text><text x="264" y="41">left</text><text x="336" y="41">the</text><text x="228" y="96">Causal transformer blocks</text><text x="120" y="157">ferry</text><text x="192" y="157">left</text><text x="264" y="157">the</text><text x="336" y="157">pier</text></g>
+<text x="0" y="41">Inputs</text><text x="0" y="157">Targets</text>
+</svg>
+<figcaption>Every column is a separate prediction from the tokens at or to the left of it. The target row is the input row moved one place.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="score" title="Grade three guesses">
+
+Suppose the model reads "the" and gives "ferry" probability $0.5$. Then "left" gets $0.25$ and the next "the" gets $0.8$. What should we charge it?
+
+The chance it gave to the whole continuation is $0.5\times0.25\times0.8=0.1$. Take the logarithm and the product turns into a sum. The charges are $0.693$, $1.386$ and $0.223$. They add up to $2.303$, which is minus the logarithm of $0.1$. Divide by three to get $0.768$ per token.
+
+Exponentiate that average and you get about $2.15$. This number is called perplexity. On these three words the model did as well as someone choosing between a little more than two equally likely words each time.
+
+What should an untrained model score? It has no preference, so each of $50257$ tokens gets the same chance. The loss is the logarithm of $50257$, about $10.8$. If your first loss is far above that, something is wrong before training begins.
+
+<MathOnly>
+
+Write a sequence as $x_1,\dots,x_N$. The chain rule of probability gives
+
+$$
+p(x_1,\dots,x_N)=\prod_{n=1}^{N}p(x_n\mid x_1,\dots,x_{n-1}).
+$$
+
+Take logs, negate and average. This is the negative log likelihood, so minimising it is maximum likelihood on text. For the first token use a start symbol or leave it out, as we did above.
+
+$$
+L=-\frac1{N-1}\sum_{n=1}^{N-1}\log p(x_{n+1}\mid x_{1:n}).
+$$
+
+The final row $z_n$ of shape $[d]$ becomes scores over $V$ tokens through the embedding table $E$, as in the first GPT paper. The probabilities are $p_n=\operatorname{softmax}(z_nE^\top)$. The gradient of one term with respect to its scores is $p_n$ minus the one-hot target. Tokens that got too much probability are pushed down and the right one is pushed up.
+
+~~~text
+ids                                  # [B,N+1]
+x, y = ids[:, :-1], ids[:, 1:]       # [B,N] each
+h = E[x] + position[:N]              # [B,N,d]
+h = causal_blocks(h)                 # [B,N,d]
+scores = norm(h) @ transpose(E)      # [B,N,V]
+loss = mean(cross_entropy(scores, y))
+~~~
+
+</MathOnly>
+
+<CodeOnly>
+
+~~~python
+import math
+import torch
+
+p = torch.tensor([0.5, 0.25, 0.8])
+print(-p.log().sum().item(), -math.log(0.1))
+print((-p.log().mean()).exp().item())
+
+ids = torch.tensor([0, 1, 2, 0, 3])
+scores = torch.zeros(4, 50257)
+loss = torch.nn.functional.cross_entropy(scores, ids[1:])
+print(loss.item(), math.log(50257))
+~~~
+
+The scores are all equal, so the last line compares an uninformed model with the logarithm of the vocabulary size.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="write" title="Let it write">
+
+To generate, feed a prompt, take the last row, choose a token and append it. Then ask again. During training the prefix was always real text. Now it contains the model's own choices, and one odd choice stays in the prefix for good. The decoding chapters deal with how to choose.
+
+The model never changed its training objective to do this. It guesses the next token in both cases. What we call the task lives in the prompt. The GPT-3 paper leans on that. It puts a few worked examples into the prompt and lets the model continue. No weight is updated. The paper calls the settings zero-shot, one-shot and few-shot, by the number of examples shown.
+
+</Section>
+
+<Section id="size" title="Weigh it and test it">
+
+The body is the pre-LN block you know. GPT-2 uses a context of $1024$ tokens and a vocabulary of $50257$. Count the smallest version with $12$ blocks of width $768$. The blocks take $85.1$ million weights and the token table $38.6$ million. With positions and the final norm the total is $124.4$ million. The paper's table prints $117$ million. The authors' code repository says that their original counts were wrong.
+
+The largest GPT-3 model has $96$ blocks of width $12288$ and $175$ billion weights. It uses almost the same design and alternates full attention layers with sparse ones.
+
+A misconception worth dropping is that the model stores an answer and then writes it down. At each step it produces one distribution over tokens. Any plan has to be recomputed from the text so far or carried in the rows of earlier tokens.
+
+Test two things on any implementation. Change a late token and check that earlier scores stay identical. Then check that the loss on the first batch is near the logarithm of the vocabulary size. A first loss far below it means the targets leak into the inputs. The usual culprit is a missing shift.
+
+<details>
+<summary>What happens if you remove the causal mask but keep the shift?</summary>
+Row n can read token n plus one, which is its target. The loss drops towards zero, and the model writes badly because the next token is missing when it generates.
+</details>
+
+<details>
+<summary>What happens if you keep the mask but forget the shift?</summary>
+Each row is asked for the token it was given. The model learns to copy its input and reaches a tiny loss.
+</details>
+
+<details>
+<summary>A sequence has 1024 tokens. How many graded predictions does one pass give, compared with BERT?</summary>
+GPT grades 1023 positions, all except the last. BERT would grade about 154, the 15 percent it chose.
+</details>
+
+<details>
+<summary>The average loss falls from 3.0 to 2.3. What happens to perplexity?</summary>
+It falls from about 20.1 to about 10.0. A drop of 0.7 roughly halves it, wherever you start.
+</details>
+
+Read section 3.1 of the first GPT paper for the objective and the model. The GPT-2 paper, section 2.3, lists the changes to the block. Section 2 of the GPT-3 paper defines the few-shot settings.
+
+</Section>

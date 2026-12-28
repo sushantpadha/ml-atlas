@@ -530,6 +530,22 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "data-parallel": {
+    after: "tokens",
+    question:
+      "A newer GPU doubles both its peak and its NVLink rate. How many tokens per GPU do you need now?",
+    answer: "As many as before. The limit is the ratio of the two rates.",
+    recall: [
+      [
+        "same",
+        "Equal weights plus equal updates stay equal. The averaged gradient is that of the combined batch.",
+      ],
+      [
+        "tokens",
+        "The model size cancels. Compute covers the all-reduce when each GPU has more tokens than peak over bandwidth, about 2200 on an H100.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

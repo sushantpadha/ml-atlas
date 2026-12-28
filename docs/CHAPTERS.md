@@ -174,6 +174,12 @@ How can many GPUs share a sum without a bottleneck? Replace a central adder by a
 
 Patarasuk and Yuan give the lower bound of about twice the message and N minus 1 rounds for each half. The Scaling Book GPU chapter gives the costs of all four operations and the 30% gain from switches that add. checks/collectives.py simulates the ring, checks every state in the table and counts the numbers sent.
 
+## data-parallel
+
+When do eight GPUs train eight times as fast? Average gradients of equal copies and compare the all-reduce with the backward pass. The model size cancels and leaves a number of tokens per GPU. Correct the beliefs that weights must be sent and that more GPUs allow larger models.
+
+The Scaling Book GPU chapter derives the limit of C over W tokens and discusses Llama 3 with 16 million tokens on 16000 GPUs. ZeRO section 1 gives 16 bytes per weight. The DistributedDataParallel docstring in PyTorch 2.16 describes the initial broadcast. checks/data-parallel.py trains three copies and one large-batch model side by side.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

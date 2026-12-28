@@ -238,7 +238,7 @@ torch.compile |  | drafted | :/Fuse a chain of operations and count the graph br
 Profiling GPU work |  | drafted | :/Find the limit by asking three questions in order
 GPU interconnects |  | drafted | :/Price each path out of a GPU in missed operations
 Collective communication |  | drafted | :/Follow a sum around a ring and split it into two halves
-Data parallelism |  | planned | -
+Data parallelism |  | drafted | :/Average gradients across copies and count tokens per GPU
 Tensor parallelism |  | planned | -
 Pipeline parallelism |  | planned | -
 Expert parallelism |  | planned | -

@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  "data-parallel": ["scaling-gpus", "zero-paper", "torchddp"],
   collectives: ["ring", "scaling-gpus"],
   interconnects: ["scaling-gpus", "h100", "cudabest"],
   profiling: ["brrr", "nsight", "roofline-paper"],
@@ -497,6 +498,11 @@ connect(
   "interconnects",
   "occupancy",
   "Latency times bandwidth is the number of bytes that must be under way.",
+);
+connect(
+  "data-parallel",
+  "arithmetic-intensity",
+  "Each weight that crosses a wire must serve enough tokens.",
 );
 connect(
   "temperature",

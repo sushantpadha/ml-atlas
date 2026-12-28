@@ -389,3 +389,9 @@ Pope et al. analyse the phases. Patel et al. give the medians of 1500 and 13 tok
 How do you keep a batch full when answers end at different times? Schedule four requests on two slots with both methods and count idle slots. Then let a long prompt arrive. Correct the belief that better batching makes a single user faster.
 
 Orca gives iteration-level scheduling, selective batching and 36.9 times the throughput of FasterTransformer at equal latency. Sarathi-Serve gives chunked prefills and up to 2.6 times the capacity for Mistral 7B against vLLM. checks/continuous-batching.py simulates both schedules, checks finish times, the share of slots in use and the stall estimate.
+
+## paged-attention
+
+How do you store something that grows by an unknown amount? Compare a reservation of 2048 tokens with blocks of 16 for a conversation of 300. Show two answers that share a prompt. Correct the beliefs that paging changes the attention result and that it shrinks the cache of one long text.
+
+Kwon et al. give 20.4 to 38.2 percent of useful memory, the default block of 16 tokens, copy on write, preemption by swapping or recomputing and 2 to 4 times the throughput. checks/paged-attention.py verifies the counts, the capacity of 8 GiB, a small pool with reference counts and copy on write, the sharing example and the average waste.

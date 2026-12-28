@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "paged-attention": ["vllm"],
   "continuous-batching": ["orca", "sarathi"],
   "prefill-decode": ["palminference", "splitwise", "h100"],
   "kv-cache": ["palminference", "vllm", "mistral"],
@@ -783,6 +784,11 @@ connect(
   "continuous-batching",
   "warps",
   "A fixed batch waits for its longest member, as a warp waits for its slowest lane.",
+);
+connect(
+  "paged-attention",
+  "memory",
+  "Virtual memory for a GPU. A table maps places in the text to blocks that lie anywhere.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

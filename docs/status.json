@@ -258,5 +258,9 @@
   "continuous-batching": {
     "status": "drafted",
     "commit": ":/Swap requests between decoding steps and fill the idle slots"
+  },
+  "paged-attention": {
+    "status": "drafted",
+    "commit": ":/Give the cache out in small blocks and let answers share them"
   }
 }

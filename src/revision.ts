@@ -1078,4 +1078,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "paged-attention": {
+    after: "pages",
+    question:
+      "You cut the block size from 16 to 8. What happens to the average waste per sequence and to the length of the block table?",
+    answer:
+      "The waste falls from 7.5 to 3.5 tokens and the table doubles. Reads become shorter and less efficient.",
+    recall: [
+      [
+        "pages",
+        "A block table lets the cache grow by one small block at a time, so only the last block has empty places.",
+      ],
+      [
+        "share",
+        "Tables may point to the same block. A writer copies it first if others still use it.",
+      ],
+    ],
+  },
 };

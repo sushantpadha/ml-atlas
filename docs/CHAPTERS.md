@@ -299,3 +299,9 @@ InstructGPT gives the pipeline, the 1.3 billion against 175 billion result, 85 p
 Can comparisons train a policy directly? Recover three scores from two sets of probabilities, then insert that hidden reward into the comparison loss. Show two states with equal loss, one good and one bad. Correct the belief that DPO always makes the preferred answer more likely.
 
 This is a sensitive derivation. Rafailov et al. give the closed form, the cancelled normaliser, equation 7, the gradient and the summarisation win rates of 61 and 57 percent. Razin et al. give the fall in refusals from 74.4 to 33.4 percent. checks/dpo.py recovers the reward, checks the gradient against autograd, verifies the table and shows that DPO with ideal comparisons converges to the closed form.
+
+## constitutional
+
+Can a page of principles replace thousands of verdicts? Follow a draft through critique and revision, then a pair through a judge. Derive the score gap that a soft label asks for and explain the clamp. Correct the belief that AI feedback removes human choices.
+
+Bai et al. give the two stages, 16 principles, soft labels, the clamp to 40 to 60 percent after reasoning, less evasive answers and the overtrained boilerplate. checks/constitutional.py verifies the normalised label, the gaps, the fit by gradient descent and the gradient.

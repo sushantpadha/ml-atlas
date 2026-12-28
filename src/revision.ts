@@ -823,4 +823,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  constitutional: {
+    after: "soft",
+    question:
+      "The judge says 0.95 for A after reasoning. The clamp turns it into 0.6. Which gap does the preference model learn for this pair?",
+    answer:
+      "About 0.41, the log of 0.6 over 0.4. Without the clamp it would be 2.94.",
+    recall: [
+      [
+        "soft",
+        "A label q asks for a score gap of log q over 1 minus q, so a certain judge asks for an unlimited gap.",
+      ],
+      [
+        "whose",
+        "Written rules make the intent readable. The judge still decides what each rule means.",
+      ],
+    ],
+  },
 };

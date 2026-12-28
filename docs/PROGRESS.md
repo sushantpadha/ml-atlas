@@ -1,6 +1,6 @@
 # Progress
 
-Phase 4 (Part 7: Scale and frontier models). Next units: self-consistency, verifiers, process-rewards. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 4 (Part 7: Scale and frontier models). Next units: verifiers, process-rewards, search. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -269,7 +269,7 @@ RLHF |  | drafted | :/Chase a learned score on a leash and watch the true score 
 DPO |  | drafted | :/Read the reward out of the policy and drop the reward model
 Constitutional methods |  | drafted | :/Let a model judge under written rules and cap its confidence
 Chain of thought |  | drafted | :/Give a model scratch paper and count the layers it buys
-Self-consistency |  | planned | -
+Self-consistency |  | drafted | :/Let forty samples vote and see when the crowd is wrong
 Verifiers |  | planned | -
 Process rewards |  | planned | -
 Search over reasoning |  | planned | -

@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "self-consistency": ["selfconsistency", "monkeys"],
   "chain-of-thought": ["cot", "unfaithful"],
   constitutional: ["cai"],
   dpo: ["dpo", "displacement"],
@@ -695,6 +696,11 @@ connect(
   "chain-of-thought",
   "traces",
   "Working written by a large model becomes training text for a smaller one.",
+);
+connect(
+  "self-consistency",
+  "monte-carlo",
+  "The vote estimates a sum over all solutions by sampling some of them.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

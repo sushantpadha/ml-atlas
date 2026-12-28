@@ -311,3 +311,9 @@ Bai et al. give the two stages, 16 principles, soft labels, the clamp to 40 to 6
 Why does writing the steps change the answer? Compare a blurted product with one on paper, then read the table for four models. Count sequential layers and the decay of a chain. Correct the belief that the written steps reveal the cause of the answer.
 
 Wei et al. table of GSM8K results gives the eight percentages, the eight examples and the tests with dots and with the working after the answer (on LaMDA 137B: 6.5 percent base, 14.3 with working, 6.4 dots, 6.1 after the answer). Turpin et al. give the bias toward option A and the 36 percent. checks/chain-of-thought.py verifies the arithmetic, the sum over chains, the layer count and the decay.
+
+## self-consistency
+
+When do many samples beat one? Compute the exact chance that a vote is right for a question where the right answer leads and one where a mistake leads. Correct the belief that more samples always make the answer better.
+
+Wang et al. give 56.5 to 74.4 percent with 40 samples, the comparison with weighted votes, the effect of agreement and the remark on 5 to 10 samples. Brown et al. give coverage of 98.44 percent against 41.41 percent for voting on MATH with 10000 samples. checks/self-consistency.py enumerates all vote counts, confirms one value by simulation and computes the figure.

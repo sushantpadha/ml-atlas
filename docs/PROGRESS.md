@@ -82,7 +82,7 @@ Discriminative and generative models |  | drafted | :/Guess a late ferry by two 
 Naive Bayes |  | drafted | :/Add up the evidence of single words and see it counted twice
 Gaussian discriminant analysis |  | drafted | :/Draw a bell for each class and find a straight border
 SVMs and margins |  | drafted | :/Steer down the widest channel and let two rocks hold it
-Kernels | 23 | planned | -
+Kernels | 23 | drafted | :/Fold a line to cut it once and take the dot product by a shortcut
 Kernel regression, Nadaraya-Watson | 24 | planned | -
 Nearest neighbours |  | planned | -
 Metric learning |  | planned | -

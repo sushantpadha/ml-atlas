@@ -300,6 +300,7 @@ const specific: Record<string, Source[]> = {
   "naive-bayes": ["cs229", "bishop", "ngjordan"],
   gda: ["bishop", "cs229"],
   svm: ["bishop", "svm"],
+  kernels: ["bishop", "randomfeatures"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -564,6 +565,21 @@ connect(
   "A margin that switches the loss off once a match is good enough.",
 );
 connect("svm", "ridge", "A wide margin is a small squared weight.");
+connect(
+  "kernels",
+  "attention",
+  "Both start from a table of pairwise scores. Attention gives the two sides different features.",
+);
+connect(
+  "kernels",
+  "svm",
+  "The support vector score uses the examples only inside dot products, so a kernel can replace them.",
+);
+connect(
+  "kernels",
+  "mlp",
+  "A kernel fixes the features in advance. A network learns them.",
+);
 connect(
   "kernel-regression",
   "attention",

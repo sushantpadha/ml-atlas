@@ -102,6 +102,12 @@ Why prefer one separating line? Widen a channel between two groups of rocks unti
 
 Bishop equations 7.2 to 7.13 give the margin, the constraint form, the mixture and the dual score. Equations 7.20 and 7.21 give the soft margin. Cortes and Vapnik introduce the soft hyperplane. checks/svm.py verifies the widest channel by a search over directions, the balance of forces and the three soft solutions.
 
+## kernels
+
+How can a linear method separate the middle from both ends? Add the square of the wind and cut once, then find that the dot product of all pair features is the square of one dot product. Correct the belief that any similarity score is a kernel, and separate a kernel from an attention score.
+
+Bishop equations 6.2 to 6.9 give the dual form, 6.11 and 6.12 the pair features and the text after them the test on the Gram matrix. Rahimi and Recht section 3 gives random features and their convergence. checks/kernels.py verifies the features, the series, the equality with explicit ridge, the impossible table and the error rate of random features.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

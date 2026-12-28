@@ -95,6 +95,14 @@
     "bestFor": "The soft margin and the first digit experiments",
     "opened": "2026-12-29"
   },
+  "randomfeatures": {
+    "title": "Random Features for Large-Scale Kernel Machines",
+    "authors": "Rahimi and Recht",
+    "year": 2007,
+    "url": "https://proceedings.neurips.cc/paper/2007/file/013a006f03dbc5392effeb8f18fda755-Paper.pdf",
+    "bestFor": "Section 3, trading an exact kernel for a short list of random features",
+    "opened": "2026-12-29"
+  },
   "transformer": {
     "title": "Attention Is All You Need",
     "authors": "Vaswani et al.",

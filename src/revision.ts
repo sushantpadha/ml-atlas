@@ -277,6 +277,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  kernels: {
+    after: "shortcut",
+    question:
+      "Double x in the worked example. What happens to the kernel value of 25?",
+    answer:
+      "It becomes 100. The dot product doubles to 10 and the kernel squares it.",
+    recall: [
+      [
+        "shortcut",
+        "A kernel returns the dot product of features you never build. Verify it for the square of a dot product.",
+      ],
+      [
+        "bill",
+        "The table has one entry per pair of examples. Kernels trade the number of features for the number of examples.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

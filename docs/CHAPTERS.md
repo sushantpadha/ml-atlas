@@ -53,3 +53,9 @@ GPT-2 section 2.2 gives the case for a 256 entry byte base. Dosovitskiy et al. s
 Why can a network not use token ids as numbers? Fit a line through two ids and read off the forced value of a third. Fetch rows of a four token table, then rewrite the fetch as a one-hot product to get the gradient. Correct the belief that an embedding holds the meaning of a word in context.
 
 The PyTorch Embedding reference documents the lookup. Press and Wolf propose the shared input and output table and GPT equation 2 uses it. GPT-2 section 2.3 and Table 2 give the vocabulary and width. Dosovitskiy et al. equation 1 gives the patch projection. checks/embeddings.py compares the lookup, the product and the gradients.
+
+## attention
+
+How can one token read from the others and still have a gradient? Soften a dictionary. Score three two-dimensional keys against one query, compute the weights and blend the values. Correct the belief that a weight explains a decision and that a missing match returns nothing.
+
+Vaswani et al. section 3.2 gives the definition with queries, keys and values. Bahdanau et al. section 3.1 gives the weighted sum of annotations and the abstract names the fixed-length bottleneck. Dive into Deep Learning equations 10.1.1 to 10.1.5 give the Nadaraya-Watson reading. checks/attention.py verifies the row, the Gaussian kernel identity for unit keys and the permutation and shift invariances. Leave the divisor to the scaling chapter.

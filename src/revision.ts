@@ -141,4 +141,18 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  attention: {
+    after: "row",
+    question:
+      'Add a fourth token with the same key as "ferry" but the value (0, 0). Does the output keep leaning towards the first coordinate?',
+    answer:
+      'It still leans that way, but it shrinks. The new key takes the same large share as "ferry" and adds nothing to the blend. The output falls to about (1.65, 0.64).',
+    recall: [
+      ["row", "Score the keys, turn scores into shares, blend the values."],
+      [
+        "kernel",
+        "Attention is a weighted average of examples with a learned measure of similarity.",
+      ],
+    ],
+  },
 };

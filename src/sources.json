@@ -214,5 +214,21 @@
     "url": "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf",
     "bestFor": "Equations 1 and 2 for the language model and its shared table, and section 4.1 for its sizes",
     "opened": "2026-12-29"
+  },
+  "bahdanau": {
+    "title": "Neural Machine Translation by Jointly Learning to Align and Translate",
+    "authors": "Bahdanau, Cho and Bengio",
+    "year": 2014,
+    "url": "https://arxiv.org/pdf/1409.0473",
+    "bestFor": "Section 3.1 for attention as a weighted sum of annotations",
+    "opened": "2026-12-29"
+  },
+  "pooling": {
+    "title": "Dive into Deep Learning, Attention Pooling by Similarity",
+    "authors": "Zhang et al.",
+    "year": 2023,
+    "url": "https://d2l.ai/chapter_attention-mechanisms-and-transformers/attention-pooling.html",
+    "bestFor": "Kernel regression written with queries, keys and values",
+    "opened": "2026-12-29"
   }
 }

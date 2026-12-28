@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  attention: ["transformer", "bahdanau", "pooling"],
   embeddings: ["torchembedding", "tying", "vit", "gpt2", "gpt1"],
   tokens: ["vit", "gpt2"],
 };
@@ -390,6 +391,11 @@ connect(
   "embeddings",
   "word2vec",
   "Both learn one row of features per vocabulary entry.",
+);
+connect(
+  "attention",
+  "bahdanau-attention",
+  "Both return a softmax weighted sum, with a different score.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

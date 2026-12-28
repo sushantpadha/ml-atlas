@@ -34,5 +34,9 @@
   "embeddings": {
     "status": "drafted",
     "commit": ":/Turn token ids into learned rows and trace their gradients"
+  },
+  "attention": {
+    "status": "drafted",
+    "commit": ":/Build attention as a soft lookup and tie it to kernel regression"
   }
 }

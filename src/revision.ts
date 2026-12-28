@@ -755,4 +755,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "policy-gradients": {
+    after: "baseline",
+    question:
+      "All four samples in a batch get reward 1 and the baseline is the batch average. What does this batch teach the model?",
+    answer:
+      "Nothing. Every advantage is zero. The prompt was too easy, or the reward cannot tell the answers apart.",
+    recall: [
+      [
+        "three",
+        "The push on each score is reward times what happened minus what was expected.",
+      ],
+      [
+        "baseline",
+        "A baseline that ignores the sampled answer keeps the average push and shrinks its spread.",
+      ],
+    ],
+  },
 };

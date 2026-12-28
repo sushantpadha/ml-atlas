@@ -275,3 +275,9 @@ InstructGPT gives 13 thousand training prompts, the compute of each stage and th
 How do you turn "A is better than B" into a number? Convert score gaps to win probabilities, derive the push on each score and look at what the data cannot tell you. Correct the beliefs that a score has an absolute meaning and that the model learns quality itself.
 
 InstructGPT section 3 gives the pairwise loss, 33 thousand prompts, rankings of 4 to 9 answers, the bias shift and 72.6 percent agreement. Singhal et al. give the share of reward explained by length. checks/reward-models.py verifies the table, the gradient, the shift, the pair counts, the gap for 72.6 percent agreement and the behaviour on a cycle.
+
+## policy-gradients
+
+How do you improve a model when the reward has no derivative? Work with three possible answers so that the exact gradient and every sample can be written down. Add ten to all rewards and watch the samples go wild while the average stays put. Correct the beliefs that the loss value is meaningful and that a failed sample teaches nothing.
+
+This is a sensitive derivation. checks/policy-gradients.py compares the exact gradient with 20000 samples, enumerates the updates and variances of the table with and without a baseline, checks the identity on 20 random cases against autograd, and compares the sum over tokens with autograd on all nine two-token responses. PPO equation 1 and Ahmadian et al. give the estimator and the baseline.

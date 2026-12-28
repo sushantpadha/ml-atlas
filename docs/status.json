@@ -182,5 +182,9 @@
   "reward-models": {
     "status": "drafted",
     "commit": ":/Fit one score per answer from who beat whom"
+  },
+  "policy-gradients": {
+    "status": "drafted",
+    "commit": ":/Push sampled answers by their advantage and climb the average reward"
   }
 }

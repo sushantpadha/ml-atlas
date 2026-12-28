@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "policy-gradients": ["backtobasics", "ppo"],
   "reward-models": ["instructgpt", "lengthbias"],
   sft: ["instructgpt", "lima", "newfacts"],
   "compute-milestones": [
@@ -639,6 +640,16 @@ connect(
   "reward-models",
   "logistic",
   "A comparison is a yes or no label on the difference between two scores.",
+);
+connect(
+  "policy-gradients",
+  "sft",
+  "A policy gradient step is fine-tuning on your own samples, weighted by how good they were.",
+);
+connect(
+  "policy-gradients",
+  "mle",
+  "Both follow the gradient of a log probability. Here each term carries a weight that can be negative.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

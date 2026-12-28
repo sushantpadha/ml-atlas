@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  "flashattention-backward": ["flash", "flash2"],
   flashattention: ["flash", "online", "ampere"],
   "softmax-tiling-problem": ["flash", "online"],
   "attention-tiling": ["flash", "ampere"],
@@ -453,6 +454,11 @@ connect(
   "flashattention",
   "gpu-tiled-matmul",
   "Load input tiles once, combine them on chip and keep a running sum.",
+);
+connect(
+  "flashattention-backward",
+  "softmax",
+  "The gradient of a softmax row subtracts the row's weighted average.",
 );
 connect(
   "temperature",

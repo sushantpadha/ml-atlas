@@ -183,6 +183,14 @@
     "bestFor": "The Gradient accumulation section on accum-freq and its second forward pass",
     "opened": "2026-12-29"
   },
+  "flash2": {
+    "title": "FlashAttention-2",
+    "authors": "Tri Dao",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2307.08691",
+    "bestFor": "Section 3 on non-matmul work, thread blocks and warps, Algorithm 2 and Table 1",
+    "opened": "2026-12-29"
+  },
   "clip": {
     "title": "Learning Transferable Visual Models From Natural Language Supervision",
     "authors": "Radford et al.",

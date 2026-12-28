@@ -377,6 +377,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "flashattention-backward": {
+    after: "derive",
+    question:
+      "Suppose the output were the sum of the values weighted by raw exponentials, with no division. Which term of the score gradient disappears?",
+    answer:
+      "D. It comes from the division, which makes all weights in a row depend on each score. Without it, each score affects its own weight only.",
+    recall: [
+      [
+        "again",
+        "Save the final maximum and mass per query. Any patch of weights can then be rebuilt from two small tiles.",
+      ],
+      [
+        "derive",
+        "The row sum in the softmax gradient equals the output row dotted with its gradient, so it needs no pass over the keys.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

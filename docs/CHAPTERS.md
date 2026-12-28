@@ -120,6 +120,12 @@ What does one SM have to remember between tiles? Assemble tiling and online soft
 
 Dao et al. Algorithm 1 gives the loop with a normalised partial output, Theorem 1 the linear extra memory, Theorem 2 the traffic, and Figure 2 the measurements. The A100 whitepaper gives the rates. checks/flashattention.py compares with PyTorch attention with and without a causal mask, tests large scores and shows which rows a missing correction breaks.
 
+## flashattention-backward
+
+What is the least that forward must save so that backward can rebuild any patch? Two numbers per query. Derive the score gradient and show that its row sum is a dot product of the output with its gradient. Correct the belief that recomputation always costs time.
+
+Dao et al. appendix B.2 gives the gradients and D, Algorithm 4 the tiled loop, and section 3.1 the remark that recomputation speeds up the backward pass. checks/flashattention-backward.py rebuilds patches from m and z and compares dQ, dK and dV with autograd.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

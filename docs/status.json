@@ -79,6 +79,10 @@
     "status": "drafted",
     "commit": ":/Assemble FlashAttention and time one tile against the hardware"
   },
+  "flashattention-backward": {
+    "status": "drafted",
+    "commit": ":/Rebuild attention patches in the backward pass from two numbers"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

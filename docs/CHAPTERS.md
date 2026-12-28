@@ -137,3 +137,9 @@ Holtzman et al. define the nucleus, the renormalisation and the temperature and 
 How can a score depend on the distance between tokens for any content? Rotate queries and keys by their positions and move the pair to show that the angle stays. Prove it from two facts about rotations. Correct the beliefs that RoPE handles any length and that it forces a preference for near tokens.
 
 Su et al. section 3.2 equations 11 to 16 state the goal and the solution, equation 34 the direct computation, section 3.4.3 the decay. This is a sensitive derivation. checks/rope.py verifies the shift invariance, norms, block matrices, the cosine form through complex numbers, the previous token head and the equivalence of two pairings.
+
+## rmsnorm
+
+Which half of layer norm does the work? Normalise one row, a scaled copy and a shifted copy with both methods. Correct the belief that RMSNorm shrinks the model in a noticeable way.
+
+Zhang and Sennrich section 4 gives the equation, the scale invariance and the hypothesis. Their abstract gives the running time range of 7 to 64 percent. LLaMA section 2.2 uses RMSNorm before each part. checks/rmsnorm.py verifies the table, the fixed length and the agreement on centred rows.

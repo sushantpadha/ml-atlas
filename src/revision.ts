@@ -373,4 +373,14 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  rmsnorm: {
+    after: "half",
+    question: "Flip every sign in the first row. What does each method return?",
+    answer:
+      "RMSNorm returns the old answer with flipped signs. Layer norm does the same, since both the mean and the differences from it change sign. Neither method can hide a flip.",
+    recall: [
+      ["half", "Divide by the root mean square and keep the mean."],
+      ["why", "The two norms agree on rows with mean zero."],
+    ],
+  },
 };

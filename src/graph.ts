@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  rmsnorm: ["rmsnorm", "llama"],
   rope: ["rope"],
   "decoder-sampling": ["nucleus", "topk", "minp"],
   decoding: ["gnmt", "nucleus"],
@@ -464,6 +465,7 @@ connect(
   "dot",
   "Turning both arrows by the same angle keeps their dot product.",
 );
+connect("rmsnorm", "dot", "Both fix a row's length and keep its direction.");
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),
     path: Chapter[] = [];

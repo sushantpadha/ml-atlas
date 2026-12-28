@@ -366,5 +366,21 @@
     "url": "https://arxiv.org/pdf/2104.09864",
     "bestFor": "Section 3.2 for the rotation and equation 34 for the direct computation",
     "opened": "2026-12-29"
+  },
+  "rmsnorm": {
+    "title": "Root Mean Square Layer Normalization",
+    "authors": "Zhang and Sennrich",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1910.07467",
+    "bestFor": "Section 4 for the equation and the scale argument",
+    "opened": "2026-12-29"
+  },
+  "llama": {
+    "title": "LLaMA",
+    "authors": "Touvron et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2302.13971",
+    "bestFor": "Section 2.2 for the changes to the block and Table 2 for sizes",
+    "opened": "2026-12-29"
   }
 }

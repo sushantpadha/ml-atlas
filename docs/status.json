@@ -90,5 +90,9 @@
   "rope": {
     "status": "drafted",
     "commit": ":/Rotate queries and keys so scores see only the offset"
+  },
+  "rmsnorm": {
+    "status": "drafted",
+    "commit": ":/Keep the scale and drop the mean with RMSNorm"
   }
 }

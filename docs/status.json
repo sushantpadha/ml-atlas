@@ -266,5 +266,9 @@
   "speculative-decoding": {
     "status": "drafted",
     "commit": ":/Let a small model guess ahead and repair what the target rejects"
+  },
+  "long-context": {
+    "status": "drafted",
+    "commit": ":/Pay for long prompts in memory, squared work and recall"
   }
 }

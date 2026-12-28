@@ -1046,5 +1046,37 @@
     "url": "https://arxiv.org/pdf/2211.17192",
     "bestFor": "The acceptance rule, its proof and measured speedups",
     "opened": "2026-12-29"
+  },
+  "ruler": {
+    "title": "RULER: What's the Real Context Size of Your Long-Context Language Models?",
+    "authors": "Hsieh et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2404.06654",
+    "bestFor": "Claimed against effective context length",
+    "opened": "2026-12-29"
+  },
+  "lostmiddle": {
+    "title": "Lost in the Middle: How Language Models Use Long Contexts",
+    "authors": "Liu et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2307.03172",
+    "bestFor": "Accuracy by the place of the useful document",
+    "opened": "2026-12-29"
+  },
+  "interpolation": {
+    "title": "Extending Context Window of Large Language Models via Positional Interpolation",
+    "authors": "Chen et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2306.15595",
+    "bestFor": "Squeezing positions into the trained range",
+    "opened": "2026-12-29"
+  },
+  "deepseekv4": {
+    "title": "DeepSeek-V4",
+    "authors": "DeepSeek-AI",
+    "year": 2026,
+    "url": "https://arxiv.org/pdf/2606.19348",
+    "bestFor": "Attention for a million tokens and the published size of the model",
+    "opened": "2026-12-29"
   }
 }

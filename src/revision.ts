@@ -1112,4 +1112,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "long-context": {
+    after: "cost",
+    question:
+      "Prompt A has 200 thousand tokens and prompt B 100 thousand. Is prefill twice as expensive for A?",
+    answer:
+      "More than twice. Attention is already 62 percent of the work at 100 thousand and it grows with the square, so the factor is about 3.2.",
+    recall: [
+      [
+        "cost",
+        "The cache grows with the length and the work of attention with its square. Attention overtakes the weights at tens of thousands of tokens.",
+      ],
+      [
+        "recall",
+        "The window says what the model accepts. Test your own task at several lengths and with the key fact at several depths.",
+      ],
+    ],
+  },
 };

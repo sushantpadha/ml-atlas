@@ -401,3 +401,9 @@ Kwon et al. give 20.4 to 38.2 percent of useful memory, the default block of 16 
 Can a weak model speed up a strong one without changing its text? Work one position with three tokens, showing the overlap, the excess and the missing mass. Then price drafts of different lengths. Correct the beliefs that the output becomes a mixture and that the trick always pays.
 
 This derivation is checked with exact fractions. Leviathan et al. give the acceptance rule, the replacement distribution, the expected number of tokens, acceptance rates in table 3 and speedups of 2 to 3 times. checks/speculative-decoding.py verifies the example, the identity on 200 random pairs of distributions, the expected tokens by simulation, the speed estimates and the best draft length.
+
+## long-context
+
+Treat length as three separate problems, namely cost, positions and recall. Derive the length at which attention costs as much as the weights. Show the dip in the middle with published numbers. Correct the beliefs that the KV cache makes long prompts cheap and that finding one hidden sentence proves long-range reasoning.
+
+Chen et al. give the rescaled position and about 1000 steps from 2048 to 32768. Liu et al. give the accuracies for 20 documents. RULER gives claimed and effective lengths from 2024. DeepSeek reports the savings of V4 in April 2026. checks/long-context.py verifies the memory, the crossover, the shares of work, the rescaled angles and the plotted curve.

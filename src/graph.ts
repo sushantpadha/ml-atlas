@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "long-context": ["interpolation", "lostmiddle", "ruler", "deepseekv4"],
   "speculative-decoding": ["speculative"],
   "paged-attention": ["vllm"],
   "continuous-batching": ["orca", "sarathi"],
@@ -795,6 +796,11 @@ connect(
   "speculative-decoding",
   "monte-carlo",
   "Rejection sampling. Draw from an easy distribution and correct it so that the hard one comes out.",
+);
+connect(
+  "long-context",
+  "rope",
+  "Longer texts need new rotation angles. Squeezing the positions keeps the angles in the range seen in training.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

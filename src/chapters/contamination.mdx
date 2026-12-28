@@ -1,0 +1,88 @@
+<Section id="seen" title="The exam was on the web">
+
+You keep a test set apart and never train on it. That is the first rule of machine learning. Now your training set is a large part of the internet, and the test set was published on the internet in 2021. Along with the answers, three blog posts that explain them, and a homework site that copied both.
+
+Is the test still held out?
+
+Nobody needs to cheat for this to happen. The crawler takes what it finds. OpenAI stated openly that it mixed some of the training problems of the math benchmark GSM8K into the data for GPT-4. That is a fair use of a training set, and you know about it. Most overlaps are never written down.
+
+</Section>
+
+<Section id="mix" title="What does the score mean now?">
+
+Suppose $30\%$ of the questions leaked. On those the model scores $95\%$. On the others it scores $60\%$. What will the leaderboard say?
+
+<MathOnly>
+
+With a leaked share $c$, a score $m$ on leaked questions and $s$ on unseen ones,
+
+$$
+\text{reported}=c\,m+(1-c)\,s=0.3\cdot0.95+0.7\cdot0.6=0.705.
+$$
+
+You see one number and there are three unknowns. A leak of $50\%$ with scores of $91\%$ and $50\%$ gives the same $0.705$.
+
+</MathOnly>
+
+It says $70.5\%$. The gap of ten points looks like skill and is memory. And you cannot undo the mixture from the score alone.
+
+So people look for overlap. Cut the test question into all pieces of ten words and search the training data for each.
+
+<figure>
+<table>
+<thead><tr><th>Text in the training data</th><th>Ten-word pieces found</th></tr></thead>
+<tbody>
+<tr><td>The question on a homework page</td><td>15 of 15</td></tr>
+<tr><td>The same problem in other words</td><td>0 of 15</td></tr>
+<tr><td>The same template with goats and new numbers</td><td>0 of 15</td></tr>
+</tbody>
+</table>
+<figcaption>A made-up word problem about 17 sheep. Only the literal copy is found, and the paraphrase gives away the answer just as well.</figcaption>
+</figure>
+
+The filter finds the copy and misses the paraphrase. How much does that matter? Yang and colleagues trained Llama 2 on reworded MMLU questions. Its score went up to about $86\%$, close to GPT-4 at the time, and the usual overlap check found nothing.
+
+What about the goats? They are a harder question. Learning the template is partly what you wanted. The line between memory and skill is not sharp, and that is why a single number for contamination does not exist.
+
+~~~text
+audit(test, training data, model):
+    1. remove test items that share ten words with the training data
+    2. compare scores on the found and the clean part
+    3. write new questions of the same kind and difficulty
+    4. report the score on the new ones beside the old
+~~~
+
+</Section>
+
+<Section id="fresh" title="Write a new exam">
+
+The strongest check needs no access to the training data. Write new questions and compare.
+
+Zhang and colleagues did this for GSM8K. They had people write about a thousand new problems and matched them to the old ones in difficulty. Some model families lost up to eight points on the new set. The leading models of that time lost almost nothing. So contamination was real, and it did not explain the progress.
+
+Time can do the same work. Programming contests publish new problems every week with a date. LiveCodeBench sorts results by that date. If a model solves the problems from before its data ends and stumbles on the later ones, you have your answer. One model fell sharply on problems published after the month of its release.
+
+Do not read every drop as cheating. The new questions may be harder, or the contest may have changed its style. That is why you compare several models. If all drop by the same amount, the exam got harder. If one drops much more than its peers, look at its data.
+
+A private test avoids the leak and costs you trust, since nobody else can check it. Even a private test wears out. Each time you pick the better of two models by its score, a little of the test flows into your choice.
+
+If your own model does surprisingly well, give it the first half of a test question and let it continue. If it writes the second half word for word, it has read the question before.
+
+<details>
+<summary>What happens if you remove every test question from the training data but leave the forum discussions about them?</summary>
+The model can still learn the answers. The discussion often contains the solution without repeating the question.
+</details>
+
+<details>
+<summary>A model cannot recite the test. Is it clean?</summary>
+Not necessarily. A question read once can shift the probabilities without leaving a text that the model can reproduce.
+</details>
+
+<details>
+<summary>Why did the authors match the difficulty of the new problems so carefully?</summary>
+Otherwise a lower score could mean harder questions. The comparison only works if the leak is the one thing that differs.
+</details>
+
+Read Zhang et al. for the new math test, Yang et al. for rewording, and LiveCodeBench for the use of dates.
+
+</Section>

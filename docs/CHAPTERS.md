@@ -419,3 +419,9 @@ ReAct gives the results on HotpotQA, FEVER and ALFWorld. METR gives the time hor
 Open with one model and two MMLU scores. Score three invented questions by three rules, then ask whether a lead on 30 problems is luck. Correct the beliefs that a multiple choice score is unambiguous and that a leaderboard gap is a fact about the models.
 
 The Hugging Face note gives 0.637, 0.488 and 0.636 for LLaMA 65B under three programs and describes their rules. Miller gives the standard errors, clustering and the paired test. Zheng et al. give the agreement with people and the position bias. checks/evaluation.py verifies the three rules on invented scores, the errors, the paired example and the winner among ten equal models.
+
+## contamination
+
+The exam lies on the web and the crawler reads it. Compute the reported score for a leak of 30 percent, then show what a ten-word overlap search finds and misses. Correct the beliefs that contamination requires cheating, that filters solve it, and that all progress is contamination.
+
+GSM1k gives drops of up to 8 points and small ones for leading models. Yang et al. give about 86 percent on MMLU after training on rewordings. LiveCodeBench gives the drop after a release date. The GPT-4 report states the use of GSM8K data. checks/contamination.py verifies the mixture, a second mixture with the same score, and the overlap search on three made-up texts.

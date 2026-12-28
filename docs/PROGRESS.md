@@ -1,6 +1,6 @@
 # Progress
 
-Phase 4 (Part 7: Scale and frontier models). Next units: contamination, interpretability, frontier-today. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 4 (Part 7: Scale and frontier models). Next units: interpretability, frontier-today. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -287,7 +287,7 @@ Speculative decoding |  | drafted | :/Let a small model guess ahead and repair w
 Long context |  | drafted | :/Pay for long prompts in memory, squared work and recall
 Agents and tool use |  | drafted | :/Put a model in a loop that acts, and count what each step risks
 Model evaluation |  | drafted | :/Ask how a score was computed and how much of it is luck
-Benchmark contamination |  | planned | -
+Benchmark contamination |  | drafted | :/Ask whether the model has seen the exam
 Interpretability |  | planned | -
 The frontier today |  | planned | -
 

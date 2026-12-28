@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  contamination: ["gsm1k", "rephrased", "livecodebench", "gpt4"],
   evaluation: ["mmluscores", "errorbars", "judge"],
   "agents-tools": ["react", "timehorizon", "injection"],
   "long-context": ["interpolation", "lostmiddle", "ruler", "deepseekv4"],
@@ -813,6 +814,11 @@ connect(
   "evaluation",
   "variance",
   "A benchmark score is a sample mean. Its error falls with the square root of the number of questions.",
+);
+connect(
+  "contamination",
+  "generalisation",
+  "A test measures generalisation only if the model has not seen it. Here the leak comes from the web.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

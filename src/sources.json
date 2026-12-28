@@ -1126,5 +1126,29 @@
     "url": "https://arxiv.org/pdf/2306.05685",
     "bestFor": "Agreement with people and the biases of model judges",
     "opened": "2026-12-29"
+  },
+  "gsm1k": {
+    "title": "A Careful Examination of Large Language Model Performance on Grade School Arithmetic",
+    "authors": "Zhang et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2405.00332",
+    "bestFor": "A freshly written twin of GSM8K",
+    "opened": "2026-12-29"
+  },
+  "rephrased": {
+    "title": "Rethinking Benchmark and Contamination for Language Models with Rephrased Samples",
+    "authors": "Yang et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2311.04850",
+    "bestFor": "Paraphrases that pass the overlap filters",
+    "opened": "2026-12-29"
+  },
+  "livecodebench": {
+    "title": "LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code",
+    "authors": "Jain et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2403.07974",
+    "bestFor": "Scores by the release date of the problem",
+    "opened": "2026-12-29"
   }
 }

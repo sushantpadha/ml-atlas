@@ -1163,4 +1163,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  contamination: {
+    after: "mix",
+    question:
+      "A model scores 80 percent. You remove the 20 percent of questions that you found in its data and the rest scores 76. What did it score on the found ones?",
+    answer:
+      "96 percent, since 0.2 times 96 plus 0.8 times 76 is 80. Paraphrases may remain in the clean part.",
+    recall: [
+      [
+        "mix",
+        "The reported score mixes memory and skill. One number cannot tell you how much of each.",
+      ],
+      [
+        "fresh",
+        "New questions of matched difficulty, or questions dated after the training data, show the gap.",
+      ],
+    ],
+  },
 };

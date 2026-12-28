@@ -77,3 +77,9 @@ Vaswani et al. section 3.2.3 describes setting illegal connections to minus infi
 Why can plain attention not tell a biter from the bitten? Run the same three embeddings in two orders and get the same row. Add a position table, then compute one from sines and cosines. Plot dot products from two fixed positions to show that the curve moves without changing shape. Correct the belief that a causal model and an encoder are equally blind to order.
 
 Vaswani et al. section 3.5 gives the wave table and the fixed linear map between offsets. GPT section 4.1 and Dosovitskiy et al. section 3.1 use learned tables. checks/positions.py verifies the swap, the offset identity, the rotation matrix, the causal exception and the plotted paths.
+
+## transformer-mlp
+
+What does a token do with what attention brought it? Ask for a feature that fires on exactly one of two flags, fit a straight line and watch it fail, then solve it with two clipped units. Read hidden units as keys and values. Correct the belief that this layer is a small finishing step.
+
+Vaswani et al. section 3.3 gives the equation, the sizes 512 and 2048 and the kernel size one remark. Geva et al. section 2 gives the key and value form and the two thirds count. Hendrycks and Gimpel define GELU. checks/transformer-mlp.py verifies the table, the line fit, the sum over units, token independence and the operation counts.

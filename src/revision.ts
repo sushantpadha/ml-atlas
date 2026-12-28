@@ -206,4 +206,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "transformer-mlp": {
+    after: "bend",
+    question:
+      "Shift the second unit so that it subtracts 1.5 in place of 1. What does the network return when both flags are on?",
+    answer:
+      "It returns 1. The second unit outputs 0.5, and twice that is 1, taken from a first unit of 2. The place where a unit wakes up matters as much as its outgoing weight.",
+    recall: [
+      [
+        "alone",
+        "Attention mixes tokens. The MLP mixes features inside one token.",
+      ],
+      [
+        "budget",
+        "At four times the width the MLP holds two thirds of a layer. Attention overtakes its arithmetic when the sequence is longer than twice the width.",
+      ],
+    ],
+  },
 };

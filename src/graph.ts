@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "transformer-mlp": ["transformer", "ffnmemory", "gelu"],
   positions: ["transformer", "gpt1", "vit"],
   masks: ["transformer", "sdpa", "torchmha"],
   heads: ["transformer", "prunedheads"],
@@ -410,6 +411,16 @@ connect(
   "positions",
   "kernels",
   "The dot product of two wave rows is a kernel that depends on the offset alone.",
+);
+connect(
+  "transformer-mlp",
+  "attention",
+  "Both sum values by how well keys match. Here the keys are learned weights.",
+);
+connect(
+  "transformer-mlp",
+  "convolution",
+  "A kernel of size one mixes channels at each position separately.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

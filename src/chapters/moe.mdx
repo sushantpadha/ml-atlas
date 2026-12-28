@@ -80,7 +80,7 @@ The counts $f_e$ come from picking a maximum, so they have no useful gradient. T
 
 When someone quotes the size of a mixture model, ask for two numbers. The stored weights decide how much memory you need. The used weights decide the arithmetic per token. Mixtral needs the memory of a $47$ billion model for the arithmetic of a $13$ billion one. All experts must be loaded, because the next token may choose any of them.
 
-The name expert misleads people. You might imagine one for law and one for poetry. The router never sees such labels. It splits the space of token rows in whatever way lowers the loss, and neighbouring words often go to different experts.
+The name expert misleads people. You might imagine one for law and one for poetry. The router never sees such labels. The Mixtral authors looked for a pattern by topic and found no obvious one. They did find structure in syntax, such as indentation in code. Tokens that follow each other often share experts.
 
 DeepSeekMoE changes the sizes. It uses many small experts so that a token can combine more of them, and it keeps a few shared experts that every token uses. Its $16$ billion model uses about $2.8$ billion weights per token.
 
@@ -101,6 +101,6 @@ You get a weighted sum of all of them. The arithmetic rises to that of a dense m
 No. It changes the MLP. Keys, values and attention scores stay as they were.
 </details>
 
-Section 2 of the Mixtral paper gives the routing formula. Section 2 of the Switch Transformer paper covers capacity and balance. Shazeer et al. describe the collapse in section 4.
+Section 2 of the Mixtral paper gives the routing formula and section 5 studies the routing. Section 2 of the Switch Transformer paper covers capacity and balance. Shazeer et al. describe the collapse in section 4.
 
 </Section>

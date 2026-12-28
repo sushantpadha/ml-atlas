@@ -4,7 +4,9 @@ Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Child et a
 
 Checks run: python3 checks/sparse-attention.py passed, npm run check passed.
 
-Checks not run: npm run browser, left to local testing. The figure is static and needs a look at 390 px and 1440 px in both themes.
+Partly checked: a script opened the page in headless Chromium at 390 px (dark) and 1440 px (light) and found no page overflow, equation error or clipped figure label.
+
+Checks not run: npm run browser, left to local testing. It needs Chrome, which this machine lacks. The figure is static and needs a look at 390 px and 1440 px in both themes.
 
 Double-check:
 
@@ -12,4 +14,3 @@ Double-check:
 - The proof that the relay token m never lies after i. The case split is short, so read it once with i - j smaller than l.
 - BigBird's universal approximation theorem has conditions (continuous functions on a compact domain). The chapter shortens this.
 - The author name for native sparse attention (Yuan et al.) is from general knowledge.
-- The title "A relay instead of a marathon" is figurative.

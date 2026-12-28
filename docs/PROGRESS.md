@@ -1,6 +1,6 @@
 # Progress
 
-Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Next units: none in Part 3. Part 3 drafts are on branch duet/part3-attention and wait for verification. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Part 3 is drafted. Next: verify the drafts in order, tokens first, then start Part 7. Part 3 drafts are on branch duet/part3-attention and wait for verification. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -19,6 +19,8 @@ Map and reader built. Chrome passed offline reload, chapter note and backup rest
 Phase 1 complete. Validated the graph, tour closure, source IDs and generated table. Added notation, initial readings and design notes. Chapter evidence, timeline dates and browser checks follow in their respective units.
 
 Phase 2 complete. Two full chapters passed technical and teaching reviews with corrections. Verified the map at both zoom densities, read and annotated offline, and restored progress in both themes at 390 and 1440 px. Checked examples and gradients on CPU. No GPU benchmarks ran. Next, write the optional tour in order.
+
+Part 3 draft report. All 27 remaining Part 3 chapters are drafted on branch duet/part3-attention, one commit each, with a final commit for corrections. Every chapter script and the full check pass on CPU. Reviews in docs/reviews list the sources opened and the claims to double-check. Not done: npm run browser, visual inspection and the fresh reviewer passes. Give single-chapter reviews to rope, mla and linear-attention. The heads, block and vit chapters stop short of a runnable A0 solution.
 
 <!-- generated -->
 

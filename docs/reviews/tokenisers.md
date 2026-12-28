@@ -4,7 +4,9 @@ Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: SentencePi
 
 Checks run: python3 checks/tokenisers.py passed, npm run check passed.
 
-Checks not run: npm run browser, left to local testing. The figure is a table with a wide middle column. Check it at 390 px.
+Partly checked: a script opened the page in headless Chromium at 390 px (dark) and 1440 px (light) and found no page overflow, equation error or clipped figure label.
+
+Checks not run: npm run browser, left to local testing. It needs Chrome, which this machine lacks. The figure is a table with a wide middle column. Check it at 390 px.
 
 Double-check:
 

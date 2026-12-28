@@ -4,11 +4,12 @@ Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Jamba sect
 
 Checks run: python3 checks/hybrids.py passed, npm run check passed.
 
-Checks not run: npm run browser, left to local testing. The figure is a table with a wide last column. Check it at 390 px.
+Partly checked: a script opened the page in headless Chromium at 390 px (dark) and 1440 px (light) and found no page overflow, equation error or clipped figure label.
+
+Checks not run: npm run browser, left to local testing. It needs Chrome, which this machine lacks. The figure is a table with a wide last column. Check it at 390 px.
 
 Double-check:
 
-- The estimate matches the table for all three models. The key and value head counts for LLaMA-2 7B (32) and Jamba (8 across 4 attention layers) are assumptions that make it match. Confirm them in the model configs.
-- The section number 6 for the Jamba ablations. The fetched text gave table numbers.
+- The estimate matches the table for all three models. The key and value head counts for LLaMA-2 7B (32) and Jamba (8 across 4 attention layers) are assumptions that make it match. Jamba section 5.2.1 confirms 4 attention layers. The paper does not state its key and value head count.
 - The state size of 7 MiB in the script uses assumed Mamba settings and does not appear in the chapter.
 - The Jamba paper uses GB for what our formula gives in GiB.

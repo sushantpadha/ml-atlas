@@ -319,7 +319,7 @@ const specific: Record<string, Source[]> = {
   "decoder-sampling": ["nucleus", "topk", "minp"],
   decoding: ["gnmt", "nucleus"],
   bpe: ["bpe", "gpt2"],
-  tokenisers: ["sentencepiece", "unigram", "gpt2"],
+  tokenisers: ["sentencepiece", "unigram", "gpt2", "clip"],
   gpt: ["gpt1", "gpt2", "gpt3", "gpt2code"],
   bert: ["bert"],
   vit: ["vit", "clip"],

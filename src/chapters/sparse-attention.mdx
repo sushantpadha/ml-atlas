@@ -1,4 +1,4 @@
-<Section id="relay" title="A relay instead of a marathon">
+<Section id="relay" title="Any token in two hops">
 
 A sliding window is cheap, but news travels slowly. To carry a fact across a thousand tokens with a window of $32$ you need more than thirty layers. Full attention does it in one step and pays for every pair. Is there a pattern that is nearly as cheap as the window and gets anywhere in two steps?
 
@@ -20,7 +20,7 @@ Take sixteen tokens with a local window of four and a stride of four. Token $13$
 <g fill="none" stroke="var(--ink)" strokeWidth="2"><rect x="65" y="90" width="14" height="14" /><rect x="104" y="194" width="14" height="14" /></g>
 <g textAnchor="end"><text x="34" y="37">0</text><text x="34" y="102">5</text><text x="34" y="206">13</text></g>
 <g textAnchor="middle"><text x="72" y="250">2</text><text x="111" y="250">5</text><text x="215" y="250">13</text></g>
-<g><text x="262" y="60">Pale: local</text><text x="262" y="82">Dark: every 4th</text><text x="262" y="124">Hop 1: 5 reads 2</text><text x="262" y="146">Hop 2: 13 reads 5</text></g>
+<g><text x="252" y="60">Pale: local</text><text x="252" y="82">Dark: every 4th</text><text x="252" y="124">Hop 1: 5 reads 2</text><text x="252" y="146">Hop 2: 13 reads 5</text></g>
 </svg>
 <figcaption>Rows read columns. The two outlined cells carry a message from token 2 to token 13. The pattern follows the strided attention of Child et al.</figcaption>
 </figure>
@@ -37,7 +37,7 @@ $$
 \frac{\mathrm d}{\mathrm dl}\left(l+\frac Nl\right)=1-\frac{N}{l^2}=0\quad\Rightarrow\quad l=\sqrt N,
 $$
 
-which gives about $2\sqrt N$ links per row and $O(N\sqrt N)$ in total. For $N=1024$ use $l=32$. The last token then reads $63$ others and itself among them, where full attention reads $1024$.
+which gives about $2\sqrt N$ links per row and $O(N\sqrt N)$ in total. For $N=1024$ use $l=32$. The last token then reads $63$ tokens, itself included, where full attention reads $1024$.
 
 ~~~text
 local[i, j] = 0 <= i - j < l

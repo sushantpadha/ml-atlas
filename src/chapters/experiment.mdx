@@ -1,0 +1,81 @@
+<Section id="question" title="One question, one laptop">
+
+We want to know whether soft targets from a teacher help a small student more than the usual matching-pair targets. A 6 GB laptop cannot reproduce TinyCLIP's training run, but it can compare two losses on one fixed student, provided nothing else differs. TinyCLIP's own version of this comparison, on a 40M image model with inherited weights after one LAION-400M epoch, reports 53.4% ImageNet top-1 for the contrastive loss and 55.5% for affinity mimicking ([Table 2](https://arxiv.org/pdf/2309.12314)). Whether a gap of that kind appears at our scale is what the run has to find out.
+
+The obstacle is memory. If one arm needs a smaller batch than the other, it compares each image with fewer captions, and then two things have changed. So we fix the candidate count first and make both arms fit it.
+
+</Section>
+
+<Section id="arms" title="Two arms that differ in one place">
+
+The hard arm uses the symmetric CLIP loss, where the matching pair is the only target. The <Link id="affinity">affinity</Link> arm replaces those targets with the teacher's softmax in both directions. Both use logit scale $s=50$ and average the two directions, as in the <Link id="repository" />'s training code, under <code>src/training/train.py</code> lines 173 to 195. The hard loss is not added to the soft one, because the question is what happens when the targets change.
+
+Everything else is shared, seed by seed: initial student weights, image crops, train and held-out split, example order, number of updates, optimiser and schedule. Draw crops from a seeded generator and check that the two arms log the same image IDs and crop boxes at each step. Load the same frozen teacher in both arms to match the storage allocated to teacher weights, and record the time the affinity arm spends in its forward pass, which the hard arm does not pay.
+
+</Section>
+
+<Section id="ledger" title="Count the bytes before choosing B">
+
+Assume FP32 weights for the student, FP32 gradients and the two <Link id="adamw">AdamW moments</Link>, which makes 4 arrays of 4 bytes, $16P$ bytes for $P$ trainable scalars. <Link id="adamw">Decoupled weight decay</Link> multiplies weights in place and adds no array. For this estimate, assume selected operations run in FP16 while these four arrays stay in FP32. A scheme that also stores an FP16 copy of the weights beside an FP32 master ([Micikevicius et al., section 3.1](https://arxiv.org/pdf/1710.03740)) adds $2P$.
+
+Take as an example a student with 61M image and 29M text weights, as in <a href="https://arxiv.org/pdf/2309.12314">TinyCLIP ViT-61M/32</a>, plus the 25.3M token table that those counts appear to omit. Then $P\approx115$ million and $16P\approx1.84$ GB. The teacher, OpenCLIP ViT-B/32 with its table, has 151 million weights, 0.61 GB in FP32 or 0.30 GB in FP16. In FP32 the two together are 2.45 GB of a nominal 6 GB, before any activation. The display and driver also take some of the 6 GB.
+
+The cost of scores depends on the physical batch size $B$. One FP32 matrix at $B=256$ is $4B^2=256$ KiB, so the four live ones, two directions for each of student and teacher, take 1 MiB. At the launch script's 8192 candidates each matrix would be 256 MiB.
+
+Saved activations are intermediate tensors needed for the backward pass. Their storage also grows with $B$. Their size depends on the kernels and the autocast rules, so parameter counts cannot predict it and no batch size is promised here. Workspace for attention kernels and the optimiser is also unknown.
+
+<figure>
+<img src="figures/experiment/worksheet.svg" alt="A memory worksheet with three computed rows and two rows left to measure, above several separate B by B score grids" />
+<figcaption>Ours, computed by <code>checks/experiment.py</code>. Dashed rows are unknowns that only a measurement fills. Each grid below is one microbatch with its own candidates.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="measure" title="Measure one warmed update">
+
+The first update allocates the optimiser state and lets kernels choose their workspace, so measure the second or a later one, including the optimiser step. This GPU code has not been run.
+
+~~~text
+for B in [32, 64, 128, 256]:       # candidates per microbatch
+  run 2 full updates                # creates AdamW moments
+  synchronise device; reset_peak_memory_stats(); start timer
+  run 1 full update                 # forward, backward, step
+  synchronise device; record max_memory_allocated(), seconds
+  stop at out-of-memory
+~~~
+
+Measure both arms, expecting the affinity arm to peak higher because it runs the teacher, and choose a $B$ that leaves headroom for both. Allocated bytes leave out the CUDA context and cached blocks, so check the device total with <code>nvidia-smi</code> too.
+
+When the chosen $B$ does not fit, give things up in order of how little they change the experiment.
+
+1. Confirm that the teacher runs under <code>no_grad</code>, so it retains no graph for backpropagation.
+2. Turn on <Link id="checkpointing">activation checkpointing</Link> in the student for both arms. It recomputes activations in the backward pass and costs time, and the <Link id="roofline">bandwidth limit</Link> decides how much.
+3. Measure a single-tensor optimiser step in both arms and keep it if it reduces peak workspace.
+4. Lower $B$ in both arms, raise the number $k$ of microbatches per update to keep the examples per update, and record the new candidate pool.
+
+A smaller student also fits, but then the question is about another model. On a 16 GB T4 the same procedure applies with a larger $B$. Use FP16 with loss scaling on both, and pool results from the two machines only if $B$, $k$, data and software match.
+
+</Section>
+
+<Section id="accumulate" title="Accumulation keeps the pool small">
+
+<Link id="accumulation">Gradient accumulation</Link> runs $k$ microbatches of $B$ and steps once. If each microbatch loss is a mean over its $B$ rows and we divide by $k$, the gradient is the average over $kB$ examples. Each row still has only $B$ candidates, so $B-1$ wrong captions, and the gradient differs from that of one batch of $kB$, as <Link id="effective-batch" /> discusses. A check on a toy model confirms the difference.
+
+Use the same $k$ and $B$ in both arms and report the pair as such, for example "8 microbatches of 64, one update". Count updates and examples separately.
+
+<details>
+<summary>The hard arm fits B = 256 and the affinity arm only B = 128. Run them as they are?</summary>
+No. The arms would differ in candidate count as well as targets. Run both at 128, or make the affinity arm fit at 256 with a change that both receive.
+</details>
+
+<details>
+<summary>Raise k from 4 to 8 at fixed B. What changes in the loss a row sees?</summary>
+Its candidates stay B. The update averages over twice as many examples, so it takes twice the examples per step.
+</details>
+
+<details>
+<summary>Drop the teacher from the hard arm to save memory. What is lost?</summary>
+The memory match between arms. You may still compare quality, but then report that the hard arm ran with a lighter load and could have afforded a larger pool.
+</details>
+
+</Section>

@@ -863,3 +863,27 @@ The OpenCLIP README and torchvision CIFAR loader specify the inputs. checks/a1.p
 How can the same annotations support pair training and retrieval? Track image identity through shuffles and split changes.
 
 The COCO API and torchvision Flickr30k loader describe the formats. SCAN section 4.1 gives the splits. checks/data.py checks the fixture and draws the blank grid.
+
+## repository
+
+Which loss does the launch script train? Trace flags and defaults to one update before and after pruning.
+
+TinyCLIP code at ad981bf, paper sections 3.1 and 4.1, supplement Table 8. checks/repository.py verifies the loss weights, gather gradients and the identical-input floor.
+
+## experiment
+
+Which comparison fits in 6 GB? Fix the candidate pool, count known bytes, measure the rest.
+
+Micikevicius et al. section 3.1, TinyCLIP Table 2. checks/experiment.py verifies the bytes and the accumulation gradient.
+
+## results
+
+Was a gain worth its cost? Fill one row per run and pair by seed.
+
+TinyCLIP Table 1 and Figure 6, CLIP-KD Table 3. checks/results.py verifies the synthetic differences.
+
+## redundancy
+
+Where do a block's weights and MACs sit? Count both and find the length where attention takes over.
+
+Vaswani et al. sections 3.2.2 and 3.3, TinyCLIP Table 1. checks/redundancy.py verifies the ledger against ViT-B/32.

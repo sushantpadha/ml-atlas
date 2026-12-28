@@ -185,7 +185,7 @@ Vision-language models |  | drafted | :/Draft Batch 2 of Part 4
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-Where the parameters go | 49 | planned | -
+Where the parameters go | 49 | drafted | :/Draft Batch 4: repository
 Soft labels | 52 | planned | -
 The squared temperature factor | 55 | planned | -
 Distillation families | 53 | planned | -
@@ -314,9 +314,9 @@ Chapter | Tour | Status | Commit
 ---|---|---|---
 A tour of TinyCLIP | 1 | done | 64d21f0
 Read the TinyCLIP paper | 61 | drafted | :/Draft Batch 3: TinyCLIP paper reading
-Trace the official code | 62 | planned | -
+Trace the official code | 62 | drafted | :/Draft Batch 4: repository
 A0. Attention and a ViT block | 37 | drafted | :/Draft Batch 3: TinyCLIP paper reading
 A1. Zero-shot CIFAR | 45 | drafted | :/Draft Batch 3: TinyCLIP paper reading
 Data. COCO and Flickr30k | 47 | drafted | :/Draft Batch 3: TinyCLIP paper reading
-Plan a small experiment | 80 | planned | -
-Read the results | 81 | planned | -
+Plan a small experiment | 80 | drafted | :/Draft Batch 4: repository
+Read the results | 81 | drafted | :/Draft Batch 4: repository

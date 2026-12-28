@@ -82,5 +82,9 @@
   "decoding": {
     "status": "drafted",
     "commit": ":/Show where greedy decoding misses the best sequence"
+  },
+  "decoder-sampling": {
+    "status": "drafted",
+    "commit": ":/Reshape and cut the next token distribution"
   }
 }

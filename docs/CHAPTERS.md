@@ -125,3 +125,9 @@ Sennrich et al. section 3.2 gives the algorithm, the end of word symbol and the 
 Does the most probable token at each step give the most probable text? Multiply along a two step tree and find the better path through the less likely token. Show why raw scores prefer short answers. Correct the belief that decoding should always look for the most probable text.
 
 Wu et al. describe beam search, the bias towards short results and the length penalty. Holtzman et al. section 4.3 compares the per-token probability of human text with beam search output. checks/decoding.py verifies the tree, the beam widths, the length example and the count of repeated positions.
+
+## decoder-sampling
+
+How do you get variety without drawing nonsense from the tail? Add up a tail of tiny probabilities over fifty steps. Apply temperature, top-k and top-p to five tokens and compare the rows. Correct the belief that temperature removes unlikely tokens or adds knowledge.
+
+Holtzman et al. define the nucleus, the renormalisation and the temperature and criticise a constant k. Fan et al. section 5.4 sample from ten candidates. The min-p paper defines a threshold relative to the largest probability. checks/decoder-sampling.py verifies the table, the power form, the order of operations and the tail estimate.

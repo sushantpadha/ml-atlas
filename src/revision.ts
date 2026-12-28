@@ -339,4 +339,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "decoder-sampling": {
+    after: "cut",
+    question:
+      "Lower top-p from 0.8 to 0.75. How many tokens stay, and which other rule gives the same row?",
+    answer:
+      "Two. A and B hold exactly 0.75, which is enough. The row matches top 2 here, though the two rules would part ways on another step.",
+    recall: [
+      [
+        "shape",
+        "Temperature raises every probability ratio to the power one over T. The order stays.",
+      ],
+      [
+        "cut",
+        "Top-k fixes the count. Top-p fixes the share and lets the count follow the model's confidence.",
+      ],
+    ],
+  },
 };

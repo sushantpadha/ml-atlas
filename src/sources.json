@@ -342,5 +342,21 @@
     "url": "https://arxiv.org/pdf/1904.09751",
     "bestFor": "Nucleus sampling and the comparison of beam search with human text",
     "opened": "2026-12-29"
+  },
+  "topk": {
+    "title": "Hierarchical Neural Story Generation",
+    "authors": "Fan, Lewis and Dauphin",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1805.04833",
+    "bestFor": "Section 5.4 for sampling from the ten most likely tokens",
+    "opened": "2026-12-29"
+  },
+  "minp": {
+    "title": "Min-p Sampling",
+    "authors": "Nguyen et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2407.01082",
+    "bestFor": "Section 3 for a threshold relative to the most likely token",
+    "opened": "2026-12-29"
   }
 }

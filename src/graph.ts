@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "decoder-sampling": ["nucleus", "topk", "minp"],
   decoding: ["gnmt", "nucleus"],
   bpe: ["bpe", "gpt2"],
   tokenisers: ["sentencepiece", "unigram", "gpt2"],
@@ -451,6 +452,11 @@ connect(
   "decoding",
   "search",
   "Both keep several partial answers and extend the promising ones.",
+);
+connect(
+  "decoder-sampling",
+  "temperature",
+  "Both divide scores before a softmax to control how sharp it is.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

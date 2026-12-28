@@ -215,3 +215,9 @@ FineWeb section 3 gives the stages, the 14 by 8 hash setting and the failed glob
 Can cheap models predict an expensive one? Draw the published size law, then ask what ten times more of each resource buys. Count six operations per weight and token and check GPT-3. Correct the beliefs that the line continues forever and that it is a law of intelligence.
 
 Kaplan et al. section 1.2 gives exponents 0.076, 0.095 and 0.050 and the constant 8.8e13. Section 2.1 gives C = 6 N per token, table 6 the split 0.73 and 0.27, section 3 the range of 768 to 1.5 billion parameters. checks/kaplan-scaling.py verifies the factors, the predictions, the GPT-3 estimate and the figure.
+
+## chinchilla
+
+Same compute, two models. Which wins? Compare Gopher with Chinchilla, then plot the loss along a fixed budget and derive the condition at the bottom. Correct the belief that twenty tokens per weight is a constant of nature.
+
+Hoffmann et al. give the sizes, tokens, MMLU scores, table 2 exponents and equation 10. Besiroglu et al. give the refit with E 1.8172, A 482.01, a 0.3478, B 2085.43 and b 0.3658, and the reason for the mismatch. Llama 3 gives 402 billion weights at 16.55 trillion tokens. checks/chinchilla.py verifies the optimum by formula and grid, the even split and the figure.

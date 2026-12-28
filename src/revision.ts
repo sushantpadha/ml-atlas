@@ -586,4 +586,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  chinchilla: {
+    after: "valley",
+    question:
+      "At the best point of the valley someone gives you a corpus that is twice as informative per token. Which way should the size move for the same compute?",
+    answer:
+      "Up. The data penalty shrinks, so the size penalty now dominates and budget should move from tokens to weights.",
+    recall: [
+      [
+        "valley",
+        "At fixed compute the loss is a valley. At its bottom both weighted penalties are equal.",
+      ],
+      [
+        "why",
+        "The first study cut short runs out of one long schedule, which made extra tokens look less useful.",
+      ],
+    ],
+  },
 };

@@ -558,5 +558,29 @@
     "url": "https://arxiv.org/pdf/2001.08361",
     "bestFor": "Section 1.2 for the three power laws and section 6 for the compute split",
     "opened": "2026-12-29"
+  },
+  "chinchilla": {
+    "title": "Training Compute-Optimal Large Language Models",
+    "authors": "Hoffmann et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2203.15556",
+    "bestFor": "Section 3 for the three estimates of the best split",
+    "opened": "2026-12-29"
+  },
+  "chinchillafit": {
+    "title": "Chinchilla Scaling: A Replication Attempt",
+    "authors": "Besiroglu et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2404.10102",
+    "bestFor": "Corrected constants for the parametric loss",
+    "opened": "2026-12-29"
+  },
+  "llama3": {
+    "title": "The Llama 3 Herd of Models",
+    "authors": "Grattafiori et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2407.21783",
+    "bestFor": "Section 3 for data, compute, scaling law and training failures",
+    "opened": "2026-12-29"
   }
 }

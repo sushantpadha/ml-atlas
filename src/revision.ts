@@ -292,6 +292,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "attention-io": {
+    after: "limit",
+    question:
+      "You double the head width to 128 and keep the length. What happens to the operations, the traffic and their ratio?",
+    answer:
+      "The operations double. The traffic hardly moves, because the square matrices do not depend on the width. The ratio nearly doubles to about 62.",
+    recall: [
+      [
+        "ledger",
+        "The scores and the weights are each written and read once. Those four crossings are nearly all of the traffic.",
+      ],
+      [
+        "limit",
+        "For long sequences the work per byte is half the head width in float16, whatever the length.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

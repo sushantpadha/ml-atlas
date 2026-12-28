@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  "attention-io": ["flash", "roofline-paper", "ampere"],
   accumulation: ["torchamp-examples", "openclip", "clip"],
   "effective-batch": ["gradcache", "openclip", "clip"],
   checkpointing: ["sublinear", "scaling-transformer", "torchcheckpoint"],
@@ -423,6 +424,11 @@ connect(
   "effective-batch",
   "checkpointing",
   "Both run the encoder twice so that activations need not be stored for the whole batch.",
+);
+connect(
+  "attention-io",
+  "arithmetic-intensity",
+  "A huge intermediate result pins the ratio at half the head width.",
 );
 connect(
   "temperature",

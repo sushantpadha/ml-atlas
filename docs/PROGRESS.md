@@ -223,7 +223,7 @@ Loss scaling |  | drafted | :/Slide float16 gradients into range by scaling the 
 Activation checkpointing | 69 | drafted | :/Replay groups of layers to shrink the activation peak
 Gradient accumulation | 70 | drafted | :/Build one optimiser step from several microbatches
 Effective batch and contrastive negatives | 79 | drafted | :/Recover the missing negatives from cached embedding gradients
-Attention reads and writes |  | planned | -
+Attention reads and writes |  | drafted | :/Count every trip that ordinary attention makes to memory
 The matrix that does not fit |  | planned | -
 Tile attention |  | planned | -
 The softmax obstacle |  | planned | -

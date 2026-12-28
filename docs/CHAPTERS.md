@@ -90,6 +90,12 @@ Which comparisons go missing when a contrastive batch is split? Shade 256 of 102
 
 Gao et al. say that accumulation cannot emulate a large batch because chunks have fewer in-batch negatives, give the four steps and report 20% more time. The OpenCLIP README describes accum-freq with two forward passes per example. checks/effective-batch.py compares the full, cached and plainly accumulated gradients of two small towers.
 
+## attention-io
+
+Why did attention run far below the peak of a matrix product? List the reads and writes of three kernels for one head of 4096 tokens. Find that intensity stops at half the head width. Correct the belief that fewer operations mean less time.
+
+Dao et al. section 1 and Figure 2 give 66.6 and 75.2 GFLOPs, 40.3 and 4.4 GB of traffic, and 41.7 and 7.3 ms. They note that many approximate methods do not improve wall-clock time. checks/attention-io.py counts the traffic from the shapes and compares both limits on an A100.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

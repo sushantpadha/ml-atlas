@@ -1,0 +1,89 @@
+<Section id="far" title="Paying for pairs that rarely matter">
+
+Double the length of a text and attention scores four times as many pairs. Most of those pairs join words that are pages apart. Does the word "it" on page nine need to be compared with every word of page one?
+
+Often the useful tokens are close by. So set a limit. Each token may read itself and a fixed number of tokens before it. Call the total the window $W$. Everything further back is masked.
+
+Now each new token costs $W$ scores, however long the text has become. Doubling the text doubles the work and no more. This is sliding-window attention.
+
+</Section>
+
+<Section id="reach" title="How far can news travel?">
+
+It sounds like a severe limit. With a window of three, token seven can read tokens five, six and seven. Token zero might as well not exist.
+
+But layers stack. In the first layer token five read tokens three to five. When token seven reads token five in the second layer, it receives something about token three. Each layer passes the news a little further. How far back can token seven see after three layers?
+
+<figure>
+<svg viewBox="0 0 380 250" role="img" aria-label="Eight tokens with a window of three. Each row allows its own column and the two before it. Token 7 reads tokens 5, 6 and 7.">
+<text x="163" y="16" textAnchor="middle">Key position</text>
+<g fill="var(--link)"><rect x="60" y="30" width="24" height="22" opacity="0.5" /><rect x="60" y="54" width="24" height="22" opacity="0.5" /><rect x="86" y="54" width="24" height="22" opacity="0.5" /><rect x="60" y="78" width="24" height="22" opacity="0.5" /><rect x="86" y="78" width="24" height="22" opacity="0.5" /><rect x="112" y="78" width="24" height="22" opacity="0.5" /><rect x="60" y="102" width="24" height="22" fill="none" stroke="var(--line)" /><rect x="86" y="102" width="24" height="22" opacity="0.5" /><rect x="112" y="102" width="24" height="22" opacity="0.5" /><rect x="138" y="102" width="24" height="22" opacity="0.5" /><rect x="60" y="126" width="24" height="22" fill="none" stroke="var(--line)" /><rect x="86" y="126" width="24" height="22" fill="none" stroke="var(--line)" /><rect x="112" y="126" width="24" height="22" opacity="0.5" /><rect x="138" y="126" width="24" height="22" opacity="0.5" /><rect x="164" y="126" width="24" height="22" opacity="0.5" /><rect x="60" y="150" width="24" height="22" fill="none" stroke="var(--line)" /><rect x="86" y="150" width="24" height="22" fill="none" stroke="var(--line)" /><rect x="112" y="150" width="24" height="22" fill="none" stroke="var(--line)" /><rect x="138" y="150" width="24" height="22" opacity="0.5" /><rect x="164" y="150" width="24" height="22" opacity="0.5" /><rect x="190" y="150" width="24" height="22" opacity="0.5" /><rect x="60" y="174" width="24" height="22" fill="none" stroke="var(--line)" /><rect x="86" y="174" width="24" height="22" fill="none" stroke="var(--line)" /><rect x="112" y="174" width="24" height="22" fill="none" stroke="var(--line)" /><rect x="138" y="174" width="24" height="22" fill="none" stroke="var(--line)" /><rect x="164" y="174" width="24" height="22" opacity="0.5" /><rect x="190" y="174" width="24" height="22" opacity="0.5" /><rect x="216" y="174" width="24" height="22" opacity="0.5" /><rect x="60" y="198" width="24" height="22" fill="none" stroke="var(--line)" /><rect x="86" y="198" width="24" height="22" fill="none" stroke="var(--line)" /><rect x="112" y="198" width="24" height="22" fill="none" stroke="var(--line)" /><rect x="138" y="198" width="24" height="22" fill="none" stroke="var(--line)" /><rect x="164" y="198" width="24" height="22" fill="none" stroke="var(--line)" /><rect x="190" y="198" width="24" height="22" opacity="0.5" /><rect x="216" y="198" width="24" height="22" opacity="0.5" /><rect x="242" y="198" width="24" height="22" opacity="0.5" /></g>
+<g textAnchor="end"><text x="50" y="46">0</text><text x="50" y="70">1</text><text x="50" y="94">2</text><text x="50" y="118">3</text><text x="50" y="142">4</text><text x="50" y="166">5</text><text x="50" y="190">6</text><text x="50" y="214">7</text></g>
+<g textAnchor="middle"><text x="72" y="240">0</text><text x="98" y="240">1</text><text x="124" y="240">2</text><text x="150" y="240">3</text><text x="176" y="240">4</text><text x="202" y="240">5</text><text x="228" y="240">6</text><text x="254" y="240">7</text></g>
+<g><text x="280" y="70">21 scored</text><text x="280" y="94">15 skipped</text><text x="280" y="142">Reach of 7</text><text x="280" y="166">1 layer: 5</text><text x="280" y="190">2 layers: 3</text><text x="280" y="214">3 layers: 1</text></g>
+</svg>
+<figcaption>Allowed pairs for eight tokens and a window of three. Filled cells are scored. Outlined cells are allowed by a causal mask and skipped by the window. The reach is the earliest token that can influence token 7.</figcaption>
+</figure>
+
+Each layer adds two more tokens to the reach. A stack of $32$ layers with a window of $4096$, as in Mistral 7B, reaches about $131000$ tokens back on paper.
+
+On paper is the right phrase. A fact from far away has to be picked up and passed on by a chain of tokens, and at every link it is blended with other things. Direct attention fetches the original row in one step. Reach tells you what is possible. It does not tell you what the model will manage.
+
+<MathOnly>
+
+Token $i$ reads positions $\max(0,i-W+1)$ to $i$. The first $W-1$ rows are shorter, so for $N\ge W$ the number of scored pairs is
+
+$$
+NW-\frac{W(W-1)}{2}.
+$$
+
+For $N=8$ and $W=3$ this is $24-3=21$, against $36$ for the full triangle. For the reach, let $r_l$ be the number of tokens visible after $l$ layers, counting the token itself. One more layer extends the oldest visible token by $W-1$ places.
+
+$$
+r_0=1,\qquad r_l=r_{l-1}+(W-1)\quad\Rightarrow\quad r_L=1+L(W-1).
+$$
+
+With $W=3$ and $L=3$ that is $7$ tokens, so token seven reaches token one. For $W=4096$ and $L=32$ the formula gives $131041$. The paper rounds this to $W L=131072$, about $131$K.
+
+~~~text
+for each new token at position i:
+    slot = i mod W
+    keys[slot], values[slot] = k_i, v_i      # overwrite the oldest
+    scores = q_i @ keys[valid slots]         # at most W
+    y = softmax(scores / sqrt(d_h)) @ values[valid slots]
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="ring" title="A cache that stops growing">
+
+There is a second gift. A token that has left the window will never be read again, so you can forget its key and value. Keep $W$ slots and write each new token over the oldest one. Token $i$ goes to slot $i$ modulo $W$.
+
+With three slots, token $5$ lands in slot two, token $6$ in slot zero and token $7$ in slot one. The slots are out of order. That does no harm, because attention ignores the order of its keys and the position signal was applied before they were stored.
+
+The cost of writing now stays flat. A normal cache grows with every token. This one is full after $W$ tokens and stays that size.
+
+You have seen the shape of this idea in image models. A convolution looks at a small neighbourhood and stacks layers to see more. The difference is that a convolution uses the same weights everywhere, while attention computes new weights for each window.
+
+If a model answers well about recent text and forgets the beginning, compare the distance with the window before blaming anything else. Also look for a test that passes by luck. A fact that is repeated later in the text sits inside the window.
+
+<details>
+<summary>What happens if you remove all but one layer and keep the window?</summary>
+The reach falls to the window itself. Nothing older than W minus one tokens can affect the output.
+</details>
+
+<details>
+<summary>With a window of 4096, how many pairs do you score for 32768 tokens?</summary>
+About 126 million, against about 537 million for the full causal triangle. That is a little over four times fewer.
+</details>
+
+<details>
+<summary>Does a sliding window help when the text is shorter than the window?</summary>
+No. Every earlier token is still inside the window, so the mask is the ordinary causal one.
+</details>
+
+Section 2 of the Mistral 7B paper covers the window, the reach and the rolling cache. Section 3.1 of the Longformer paper gives the linear cost.
+
+</Section>

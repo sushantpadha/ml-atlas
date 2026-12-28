@@ -1,6 +1,6 @@
 # Progress
 
-Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Next units: sliding-window, sparse-attention, linear-attention. Part 3 drafts are on branch duet/part3-attention and wait for verification. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Next units: sparse-attention, linear-attention, state-space-models. Part 3 drafts are on branch duet/part3-attention and wait for verification. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -138,7 +138,7 @@ SwiGLU |  | drafted | :/Gate the MLP and keep its size fixed
 Multi-query attention |  | drafted | :/Shrink the decoding cache by sharing keys and values
 Grouped-query attention |  | drafted | :/Group query heads and convert a trained model by averaging
 Multi-head latent attention |  | drafted | :/Cache one latent vector and absorb the key rebuild
-Sliding-window attention |  | planned | -
+Sliding-window attention |  | drafted | :/Limit attention to a window and follow its reach
 Sparse attention |  | planned | -
 Linear attention |  | planned | -
 State space models |  | planned | -

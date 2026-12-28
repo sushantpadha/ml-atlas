@@ -451,4 +451,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "sliding-window": {
+    after: "reach",
+    question:
+      "Keep three layers and widen the window from three to four. How many tokens can influence token 7?",
+    answer:
+      "All eight. Three layers now cover ten places, and only eight tokens exist. The window grew by one and the reach by three, once per layer.",
+    recall: [
+      [
+        "reach",
+        "Each layer extends the reach by the window minus one. Reach is a possibility and not a promise.",
+      ],
+      [
+        "ring",
+        "Tokens outside the window can be overwritten, so the cache stops growing.",
+      ],
+    ],
+  },
 };

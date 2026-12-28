@@ -167,3 +167,9 @@ Ainslie et al. define G groups with the two extremes, compare mean pooling with 
 Can the cache hold a summary and still give every head its own keys? Compare four cache sizes for the DeepSeek-V2 shape. Regroup one product to move the rebuild onto the query, then show what a rotation per position does to it. Correct the belief that this compresses a finished model's cache.
 
 DeepSeek-V2 section 2.1 equations 9 to 17 give the compression and the decoupled rotary key. Table 1 gives the cache formulas. Section 3.1.2 gives 5120 features, 128 heads, a 512 latent, a 64 feature rotary key and 60 layers. This is a sensitive derivation. checks/mla.py verifies the counts, the regrouping, the rank bound and the failure under rotation.
+
+## sliding-window
+
+How can the cost of a new token stay flat as a text grows? Mask all but the last three tokens on an eight token square, then follow what token seven can receive through three layers. Store keys in a ring. Correct the belief that a long theoretical reach means reliable recall.
+
+Mistral 7B section 2 gives the 4096 token window, the reach of W times k tokens, the 131K figure and the position i mod W. Longformer section 3.1 gives the linear cost. checks/sliding-window.py verifies the pair count, the reach by boolean products, the ring cache against the masked square and the filled cells of the figure.

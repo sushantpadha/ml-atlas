@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "progress": "tsx checks/graph.ts --write",
-    "check": "tsc --noEmit && tsx checks/graph.ts && vite build"
+    "check": "tsc --noEmit && tsx checks/graph.ts && tsx checks/chapters.ts && vite build",
+    "browser": "node checks/browser.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans": "^6.0.1",

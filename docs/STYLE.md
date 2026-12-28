@@ -52,3 +52,9 @@ Then follow these rules:
 4. Match the format the reader expects, such as a README layout or a docstring convention. Infer it from the surrounding files, or ask.
 5. Use plain ASCII. Check with `grep -nP '[^\x00-\x7F]' FILE`.
 6. Write it ready to ship, with no further editing pass.
+
+## First reader pass
+
+Put the prediction above the control. State which inputs you chose and which quantities the figure computes. Give the reader one test they can run on a broken model. Use a subscript in the chapter heading when the plain graph title contains a variable.
+
+Start each control at the value used in the worked example beside it.

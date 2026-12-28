@@ -1,0 +1,23 @@
+import itertools
+import math
+import torch
+
+def lookup(q, k, v):
+    scores = q @ k.transpose(-2, -1) / math.sqrt(q.size(-1))
+    return scores.softmax(-1) @ v
+
+q = torch.tensor([[1., 1.]])
+k = torch.tensor([[1., 1.], [1., -1.], [-1., -1.]])
+v = torch.tensor([[2.], [1.], [0.]])
+print(lookup(q, k, v))
+
+torch.testing.assert_close(lookup(q,k,v), torch.nn.functional.scaled_dot_product_attention(q,k,v))
+for d in [2,4,8]:
+    sums = torch.tensor(list(itertools.product([-1.,1.],repeat=d))).sum(-1)
+    assert sums.var(correction=0).item() == d
+for a in [2, math.sqrt(2), 1, 8, 0.125]:
+    z = torch.tensor([a,0.,-a],dtype=torch.double,requires_grad=True)
+    p = z.softmax(0)
+    slope, = torch.autograd.grad(p[0],z)
+    torch.testing.assert_close(slope[0],p[0]*(1-p[0]))
+    print(a, p.detach().numpy().round(6),slope[0].item())

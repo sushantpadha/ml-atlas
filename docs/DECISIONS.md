@@ -11,3 +11,4 @@
 - Source links on planned nodes are starting points by topic. Verify chapter claims against specific sections before drafting. Leave timeline dates unset until checked.
 
 - Chrome caches the static build on first load. Match bundled URLs independently of Vary because the initial cache fetch and module requests use different headers. Keep the network fallback for unrelated requests.
+- Use a Vite module for searchable chapter text. The MDX plugin also compiled raw imports, which broke the outline. Use AIML_VENV_PATH, a local .venv or python3 for PyTorch verification, in that order.

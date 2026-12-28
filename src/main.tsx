@@ -1,6 +1,12 @@
 import gfm from "remark-gfm";
 import { createRoot } from "react-dom/client";
-import { useEffect, useState, type ComponentType, type ReactNode } from "react";
+import {
+  memo,
+  useEffect,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import Markdown from "react-markdown";
 import math from "remark-math";
 import katex from "rehype-katex";
@@ -35,7 +41,7 @@ function App() {
     "dark",
     matchMedia("(prefers-color-scheme: dark)").matches,
   );
-  const props = { chapter: id, notes, setNotes, progress, setProgress };
+  const props = { chapter: id, notes, setNotes, progress, setProgress, depth };
   useEffect(() => {
     const change = () => {
       navigate(address());
@@ -149,16 +155,26 @@ function App() {
                     </button>
                   ))}
                 </div>
-                {Array.from(
-                  written(id).matchAll(
-                    /<Section id="([^"]+)" title="([^"]+)"/g,
-                  ),
-                  (m) => (
-                    <a className="toc" key={m[1]} href={"#/" + id + "/" + m[1]}>
-                      {m[2]}
-                    </a>
-                  ),
-                )}
+                <details
+                  className="chapter-outline"
+                  open={!matchMedia("(max-width:760px)").matches}
+                >
+                  <summary>In this chapter</summary>
+                  {Array.from(
+                    written(id).matchAll(
+                      /<Section id="([^"]+)" title="([^"]+)"/g,
+                    ),
+                    (m) => (
+                      <a
+                        className="toc"
+                        key={m[1]}
+                        href={"#/" + id + "/" + m[1]}
+                      >
+                        {m[2]}
+                      </a>
+                    ),
+                  )}
+                </details>
               </>
             )}
           </aside>
@@ -180,7 +196,7 @@ function App() {
     </>
   );
 }
-function Reader({
+const Reader = memo(function Reader({
   n,
   depth,
   progress,
@@ -223,11 +239,17 @@ function Reader({
   }) {
     return (
       <section id={id}>
-        <h2>
-          <a href={"#/" + n.id + "/" + id}>{title}</a>
-        </h2>
         <details open>
-          <summary>Section</summary>
+          <summary className="section-title">
+            <h2>{title}</h2>
+          </summary>
+          <a
+            className="permalink"
+            href={"#/" + n.id + "/" + id}
+            aria-label={"Link to " + title}
+          >
+            #
+          </a>
           {children}
         </details>
         {tick(id, "Section complete")}
@@ -241,7 +263,18 @@ function Reader({
         Part 0{n.part}
         {n.onRoute ? "　/　Tour " + (route.indexOf(n) + 1) : ""}
       </div>
-      <h1>{n.title}</h1>
+      <h1>
+        {n.id === "scaling" ? (
+          <>
+            Why we divide by the square root of{" "}
+            <i>
+              d<sub>h</sub>
+            </i>
+          </>
+        ) : (
+          n.title
+        )}
+      </h1>
       {Content ? (
         <Content
           components={{
@@ -285,5 +318,5 @@ function Reader({
       )}
     </article>
   );
-}
+});
 createRoot(document.getElementById("root")!).render(<App />);

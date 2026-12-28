@@ -1,0 +1,1 @@
+PASS after correction. GPT verified the variance derivation and numbers independently against section 3.2.1 and footnote 4. The slider now opens at width 64 to match the paragraph. Chrome checks the displayed probability. The parent ran the PyTorch sample and autograd check in .venv.

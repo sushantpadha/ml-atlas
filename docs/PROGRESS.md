@@ -1,8 +1,8 @@
 # Progress
 
-Phase 2. Next units: attention scaling, online softmax, slice review.
+Phase 2. Next units: online softmax, slice review, TinyCLIP tour introduction.
 
-Map and reader built. Chrome passed offline reload, chapter note and backup restoration at both widths and in both themes. Check passage notes and section progress with the first chapter.
+Map and reader built. Chrome passed offline reload, chapter note and backup restoration at both widths and in both themes. Passage notes and section progress passed the same round trip with the scaling chapter. Its PyTorch, autograd and reviewer checks passed after aligning the slider with the text.
 
 Phase 1 complete. Validated the graph, tour closure, source IDs and generated table. Added notation, initial readings and design notes. Chapter evidence, timeline dates and browser checks follow in their respective units.
 
@@ -105,7 +105,7 @@ Chapter | Tour | Status | Commit
 Tokens | 19 | planned | -
 Embeddings | 20 | planned | -
 Attention as a soft lookup | 25 | planned | -
-Why we divide by the square root of d_h | 26 | planned | -
+Why we divide by the square root of d_h | 26 | done | :/Teach attention scaling with a three-key lookup
 Multi-head attention | 27 | planned | -
 Causal and padding masks | 28 | planned | -
 Position information | 29 | planned | -

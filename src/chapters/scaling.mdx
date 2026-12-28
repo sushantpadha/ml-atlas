@@ -1,0 +1,153 @@
+import Spread from "../Spread"
+
+<Section id="vote" title="When a lookup becomes a vote">
+
+You want one token to borrow information from three others. A query scores each key. Softmax turns those scores into weights, and you mix the three values. The largest score picks the strongest contributor. The gaps decide whether anyone else gets a say.
+
+Imagine widening the head while keeping the initial size of each coordinate the same. You have given the model more room to describe a match. Have you also told it to trust its best match more?
+
+The original transformer paper points out a problem with raw dot products. A wider head adds more terms to each score. Even when the terms are just noise, the gaps tend to grow. Softmax reads those gaps as evidence.
+
+Try the slider. Before you move it, predict whether the winning key changes.
+
+<Spread />
+
+The winner stays the same. At width $64$, the unscaled row gives it about $99.97\%$ of the weight. With scaling it gets about $66.52\%$. Now the other two values can still change the answer.
+
+The trick is to measure a score in units of its typical spread. To see why that unit is $\sqrt{d_h}$, draw a line and put a dot at zero.
+
+</Section>
+
+<Section id="walk" title="Add a coordinate, take a step">
+
+Each coordinate contributes one product $q_i k_i$. Suppose it is equally likely to be $+1$ or $-1$. Move the dot one step right or left. Repeat independently for each coordinate.
+
+After two steps the endpoints are $2,0,0,-2$. Their average is zero. That tells you where the centre is, but nothing about how far you wandered. Square each endpoint first. The average square is $(4+0+0+4)/4=2$. The root mean square distance is $\sqrt{2}$.
+
+Every fresh independent step adds one to the average square. The previous position sometimes helps the new step and sometimes cancels it. Those cross terms average away. After $d_h$ steps the typical distance is $\sqrt{d_h}$, even though a walk that always goes right reaches $d_h$.
+
+That last distinction matters. Divide by the number of steps and a typical score shrinks towards zero. Then the weights drift towards a uniform average. Divide by the square root and the typical score keeps the same scale.
+
+A trained query can align with a key on purpose. Then the walk has a preferred direction. Scaling still allows the model to make a decisive choice.
+
+</Section>
+
+<Section id="row" title="Work one row by hand">
+
+Take $q=(1,1)$ and three keys $(1,1)$, $(1,-1)$ and $(-1,-1)$. The dot products are $2,0,-2$. The first key agrees twice. The middle key cancels. The last disagrees twice.
+
+Divide by $\sqrt 2$. The scores become $\sqrt 2,0,-\sqrt 2$. Exponentiate and divide by the sum. The weights are approximately $0.768,0.187,0.045$. Without scaling they were $0.867,0.117,0.016$.
+
+Now attach scalar values $2,1,0$. The scaled lookup returns about $1.723$. The second key contributes even though its dot product is zero. A zero score has exponential weight one before normalisation. A mask would have to remove that contribution altogether.
+
+<MathOnly>
+
+**Why the square root survives beyond coin flips.** Let $q,k\in\mathbb R^{d_h}$ have mutually independent coordinates with mean zero and variance one. Write $X_i=q_i k_i$.
+
+$$
+\mathbb E[X_i]=\mathbb E[q_i]\mathbb E[k_i]=0.
+$$
+
+Independence lets us factor the expectation. Apply it again to the squares. Each second moment equals its variance because its mean is zero.
+
+$$
+\operatorname{Var}(X_i)=\mathbb E[q_i^2]\mathbb E[k_i^2]-0^2=1.
+$$
+
+The products use disjoint independent coordinates, so their covariances vanish. Variance adds across the sum. A constant multiplier enters a variance twice.
+
+$$
+\operatorname{Var}(q^\top k)=\sum_i\operatorname{Var}(X_i)=d_h,
+\qquad
+\operatorname{Var}\left(\frac{q^\top k}{\sqrt{d_h}}\right)=\frac{d_h}{d_h}=1.
+$$
+
+The argument concerns a single score. Scores in a row share a query. We never needed to assume that the scores themselves were independent.
+
+</MathOnly>
+
+</Section>
+
+<Section id="gradient" title="What the losing keys lose">
+
+Imagine training needs a little more of the second value. When the first weight is already near one, a small change in either score barely changes the mixture. The query and keys get a weak signal through that path.
+
+<MathOnly>
+
+Let $z$ be a row of scaled scores, $S=\sum_j e^{z_j}$ and $p_i=e^{z_i}/S$. Changing $z_i$ changes both the numerator and denominator by $e^{z_i}$ per unit change. The quotient rule gives
+
+$$
+\frac{\partial p_i}{\partial z_i}
+=\frac{e^{z_i}S-e^{2z_i}}{S^2}=p_i(1-p_i).
+$$
+
+For $j\ne i$ only the denominator changes, giving $-p_i p_j$. Both expressions approach zero when the row approaches a single winner. In the slider at width $64$, the winning probability's derivative with respect to its own logit moves from about $0.000335$ to $0.223$ with scaling. For the derivative with respect to the raw dot product, multiply the scaled derivative by $1/\sqrt{d_h}$.
+
+</MathOnly>
+
+The winning value still receives a gradient through the weighted sum. Separate the question of which value to read from the question of what that value should contain.
+
+<MathOnly>
+
+For self-attention take $Q,K,V$ of shape $[B,h,N,d_h]$. Each row needs one score per key. The transpose exchanges just the final two axes.
+
+~~~text
+scores = Q @ transpose_last_two(K)    # [B,h,N,N]
+scores = scores / sqrt(width_of_Q)
+weights = softmax(scores, axis=keys)
+output = weights @ V                  # [B,h,N,d_h]
+~~~
+
+</MathOnly>
+
+<CodeOnly>
+
+~~~python
+import math
+import torch
+
+def lookup(q, k, v):
+    scores = q @ k.transpose(-2, -1) / math.sqrt(q.size(-1))
+    return scores.softmax(-1) @ v
+
+q = torch.tensor([[1., 1.]])
+k = torch.tensor([[1., 1.], [1., -1.], [-1., -1.]])
+v = torch.tensor([[2.], [1.], [0.]])
+print(lookup(q, k, v))
+~~~
+
+The example keeps one query and one value channel. The last multiplication replaces the key axis with that single channel.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="diagnose" title="Check the scale before the weights">
+
+If the first training step already picks a single key in most rows, inspect the spread of the unmasked scores before and after scaling. Check the last dimension of the query after you split the heads. Dividing by the square root of the whole model width cools the scores too much when several heads share that width.
+
+Keep the standard deviation of a noise score in mind. It explains the divisor. It gives no guarantee about the largest score, the entropy of a trained row or how many keys deserve attention.
+
+The score matrix still has $BhN^2$ entries. Scaling adds no learned parameters and does nothing to shrink that matrix. That is the problem you will meet again in the GPU chapters.
+
+<details>
+<summary>What happens if you subtract the row maximum instead?</summary>
+Every exponential acquires the same factor, which cancels. Subtraction protects the arithmetic but leaves all the probability ratios unchanged.
+</details>
+
+<details>
+<summary>What if you remove scaling and quadruple the head width?</summary>
+Under the independent-coordinate model the variance quadruples and the standard deviation doubles. Typical gaps grow, so you expect sharper rows.
+</details>
+
+<details>
+<summary>Does the argument still work if every coordinate repeats the first?</summary>
+No. All the steps now agree. The sum is the first product times the width, so its standard deviation grows in proportion to the width.
+</details>
+
+<details>
+<summary>Why can two heads still choose different keys?</summary>
+Their learned projections produce different queries and keys. The common positive divisor preserves each head's own ranking.
+</details>
+
+</Section>

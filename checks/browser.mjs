@@ -16,7 +16,10 @@ try {
         colorScheme: theme,
       });
       page.setDefaultTimeout(5000);
-      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("pageerror", (e) => {
+        console.log(e.message);
+        errors.push(e.message);
+      });
       const base = app.resolvedUrls.local[0];
       await page.goto(base);
       await page.locator(".preview h2").waitFor();
@@ -36,7 +39,41 @@ try {
       await page.locator(".preview h2").waitFor();
       await page.locator(".primary").click();
       await page.locator(".reader h1").waitFor();
-      await page.getByText("Chapter note", { exact: true }).click();
+      await page.locator("figure").getByText("99.97%",{exact:true}).waitFor()
+      await page.getByText("+ Code", { exact: true }).click();
+      await page.getByText("Run the code").click();
+      await page.evaluate(() => {
+        window.scrollTo(0, 0);
+        document
+          .querySelectorAll("article details")
+          .forEach((d) => (d.open = true));
+      });
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({
+        path: ".test-output/scaling-" + width + theme + ".png",
+      });
+      writeFileSync(
+        ".test-output/scaling.txt",
+        await page.locator(".reader>article").innerText(),
+      );
+      assert.equal(await page.locator(".katex-error").count(), 0);
+      assert(
+        await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+      );
+      await page.getByLabel("Section complete").first().check();
+      await page
+        .locator("article section p")
+        .first()
+        .evaluate((p) => {
+          const r = document.createRange();
+          r.setStart(p.firstChild, 0);
+          r.setEnd(p.firstChild, 18);
+          const s = getSelection();
+          s.removeAllRanges();
+          s.addRange(r);
+          p.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+        });
+      await page.getByText("Note on selection").click();
       await page.locator("textarea").fill("Compare $d_h$ with **model width**");
       await page.getByText("Save note").click();
       await page.reload();
@@ -52,6 +89,12 @@ try {
       assert.equal(
         await page.evaluate(() => JSON.parse(localStorage.notes).length),
         1,
+      );
+      await page.goto(base + "#/scaling");
+      await page.locator("article section").first().waitFor();
+      assert(await page.getByLabel("Section complete").first().isChecked());
+      await page.waitForFunction(
+        () => CSS.highlights.get("atlas-note-quotes")?.size === 1,
       );
       await page.close();
       console.log(width, theme, "passed");

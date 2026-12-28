@@ -12,12 +12,8 @@ export function useStored<T>(key: string, initial: T) {
   );
   return [value, set] as const;
 }
-export const prose = import.meta.glob("./chapters/*.mdx", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-}) as Record<string, string>;
-export const written = (id: string) => prose["./chapters/" + id + ".mdx"];
+import prose from "virtual:chapters";
+export const written = (id: string) => prose[id];
 export function Link({ id }: { id: string }) {
   const n = byId.get(id)!;
   return (

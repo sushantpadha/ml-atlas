@@ -1,0 +1,96 @@
+import { strict as assert } from "node:assert";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { byId } from "../src/graph";
+import katex from "katex";
+import ledger from "../src/sources.json";
+const python = process.env.AIML_VENV_PATH
+  ? process.env.AIML_VENV_PATH + "/bin/python"
+  : existsSync(".venv/bin/python")
+    ? ".venv/bin/python"
+    : "python3";
+function run(args: string[]) {
+  const result = spawnSync(python, args, { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr || String(result.error));
+}
+const ids = new Set<string>();
+for (const file of readdirSync("src/chapters").filter((name) =>
+  name.endsWith(".mdx"),
+)) {
+  const id = file.slice(0, -4),
+    node = byId.get(id);
+  assert(node, id);
+  const text = readFileSync("src/chapters/" + file, "utf8");
+  const sections = [...text.matchAll(/<Section id="([^"]+)" title="([^"]+)"/g)];
+  assert(
+    sections.length &&
+      new Set(sections.map((m) => m[1])).size === sections.length,
+    id,
+  );
+  const withoutMath = text.replace(/(\$\$?)([\s\S]*?)(?<!\\)\1/g, "");
+  assert(
+    !withoutMath.replaceAll("\\$", "").includes("$"),
+    id + " unmatched math delimiter",
+  );
+  for (const [, target, anchor] of text.matchAll(
+    /#\/([\w-]+)(?:\/([\w-]+))?/g,
+  )) {
+    assert(
+      byId.has(target) || ["map", "notation", "notes"].includes(target),
+      "Unknown link " + target,
+    );
+    if (anchor)
+      assert(
+        readFileSync("src/chapters/" + target + ".mdx", "utf8").includes(
+          '<Section id="' + anchor + '"',
+        ),
+        anchor,
+      );
+  }
+  for (const m of text.matchAll(/<Link id="([^"]+)"/g))
+    assert(byId.has(m[1]), m[1]);
+  for (const m of text.matchAll(/<Cite id="([^"]+)"/g))
+    assert(Object.hasOwn(ledger, m[1]), m[1]);
+  for (const m of text.matchAll(/(\$\$?)([\s\S]*?)(?<!\\)\1/g))
+    katex.renderToString(m[2], {
+      throwOnError: true,
+      displayMode: m[1] === "$$",
+    });
+  assert(
+    node.sources.length &&
+      text.includes("$") &&
+      text.includes("?") &&
+      /<figure|<[A-Z]\w+ \/>/.test(text),
+    id,
+  );
+  if (node.tier !== "short") {
+    assert(
+      text.includes("<MathOnly>") &&
+        text.includes("<details>") &&
+        text.includes("~~~text"),
+      id,
+    );
+    for (const m of text.matchAll(/~~~text\n([\s\S]*?)\n~~~/g))
+      assert(m[1].split("\n").length < 20, id);
+  }
+  if (node.tier === "full") {
+    assert(
+      text.includes("<CodeOnly>") &&
+        text.includes("~~~python") &&
+        text.split("<details>").length >= 4,
+      id,
+    );
+  }
+  const script = "checks/" + id + ".py";
+  assert(existsSync(script), id);
+  run([script]);
+  for (const m of text.matchAll(/~~~python\n([\s\S]*?)\n~~~/g)) {
+    assert(
+      readFileSync(script, "utf8").includes(m[1]),
+      id + " sample differs from script",
+    );
+    run(["-c", m[1]]);
+  }
+  ids.add(id);
+}
+console.log(ids.size, "chapter scripts and samples passed");

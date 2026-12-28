@@ -289,6 +289,7 @@ const reading: Source[][] = [
   ["tiny", "repo"],
 ];
 const specific: Record<string, Source[]> = {
+  scaling: ["transformer"],
   "kernel-regression": ["d2l"],
   "online-softmax": ["online", "flash"],
   "clip-kd": ["clipkd", "tiny"],

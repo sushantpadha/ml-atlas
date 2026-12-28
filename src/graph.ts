@@ -311,6 +311,7 @@ const specific: Record<string, Source[]> = {
   boosting: ["friedman", "xgboost", "bishop"],
   generalisation: ["randomlabels", "recht", "d2lgeneral"],
   "bias-variance-tradeoff": ["bishop", "d2lgeneral"],
+  "double-descent": ["belkin", "nakkiran", "ridgeless"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -718,6 +719,16 @@ connect(
   "bias-variance-tradeoff",
   "policy-gradients",
   "Baselines lower the variance of a gradient that is right on average.",
+);
+connect(
+  "double-descent",
+  "ridge",
+  "A tiny penalty picks the smallest weights among all perfect fits.",
+);
+connect(
+  "double-descent",
+  "chinchilla",
+  "Both ask about size against data. One fixes the data and the other fixes the compute.",
 );
 connect(
   "kernel-regression",

@@ -93,7 +93,7 @@ Decision trees |  | drafted | :/Try every first question about the wind and keep
 Boosting |  | drafted | :/Fit each new stump to the mistakes and stop in time
 Train and test error | 43 | drafted | :/Judge a model on questions it has never helped to choose
 Bias-variance tradeoff |  | drafted | :/Send many crews to one sea floor and split their error in two
-Double descent |  | planned | -
+Double descent |  | drafted | :/Walk past the point of perfect fit and watch the error fall again
 
 ## 2. Deep networks
 

@@ -168,6 +168,12 @@ Why can a more flexible model do worse? Let thousands of crews fit curves to the
 
 Bishop section 3.2 gives equations 3.41 to 3.47 and the experiment with 100 data sets. checks/bias-variance-tradeoff.py measures both parts for degrees 0 to 10 over 20000 simulated crews, checks that the parts add up to the error on new soundings and tests the effect of averaging and of more data.
 
+## double-descent
+
+What happens beyond a perfect fit? Simulate 40 examples with up to 1000 random features and plot both descents with and without a penalty. Correct the belief that the number of weights measures complexity, and the belief that the second valley is guaranteed.
+
+Belkin et al. give the curve, the peak at N = n and the argument about the norm. Nakkiran et al. give the versions for width, time and data and the role of label noise. Hastie et al. theorem 1 gives the linear case and section 6 the tuned ridge. checks/double-descent.py computes the figure, the training errors, the norms and the smallest perfect fit.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

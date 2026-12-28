@@ -215,6 +215,30 @@
     "bestFor": "Section 3.6, training error, generalisation error and model selection",
     "opened": "2026-12-29"
   },
+  "belkin": {
+    "title": "Reconciling Modern Machine-Learning Practice and the Classical Bias-Variance Trade-Off",
+    "authors": "Belkin et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1812.11118",
+    "bestFor": "The double descent curve and the role of small weights",
+    "opened": "2026-12-29"
+  },
+  "nakkiran": {
+    "title": "Deep Double Descent: Where Bigger Models and More Data Hurt",
+    "authors": "Nakkiran et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/1912.02292",
+    "bestFor": "The same curve for width, training time and data in deep networks",
+    "opened": "2026-12-29"
+  },
+  "ridgeless": {
+    "title": "Surprises in High-Dimensional Ridgeless Least Squares Interpolation",
+    "authors": "Hastie et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/1903.08560",
+    "bestFor": "Exact formulas for linear models on both sides of the peak",
+    "opened": "2026-12-29"
+  },
   "transformer": {
     "title": "Attention Is All You Need",
     "authors": "Vaswani et al.",

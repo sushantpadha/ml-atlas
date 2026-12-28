@@ -1,0 +1,47 @@
+<Section id="peak" title="Past the edge of the figure">
+
+Keep adding weights until the model can fit every training example exactly. The classical curve ends there, in a cloud of variance. What happens if you go on?
+
+Take $40$ noisy examples with $10$ inputs each. Give a linear model $p$ random cosine features of those inputs and fit it by least squares. When many weights fit perfectly, take the smallest ones. Guess the error at $p=40$, where the number of weights equals the number of examples, and at $p=1000$.
+
+<figure>
+<svg viewBox="0 0 390 226" role="img" aria-label="Error on new inputs against the number of features, both on log axes. Without a penalty the error dips to 0.8 near 16 features, explodes at 40 and falls to 0.2 at 1000. With a small penalty it falls smoothly to 0.3.">
+<path d="M46 20V176H376" stroke="var(--ink)" fill="none" /><path d="M46 124H376M46 72H376M46 20H376" stroke="var(--line)" /><path d="M220 20V176" stroke="var(--line)" />
+<path d="M52.0 118.5L83.6 119.8L115.2 120.3L146.8 124.8L165.3 129.7L178.4 132.3L188.6 137.2L198.8 139.0L207.1 142.0L214.1 141.6L220.2 145.2L225.6 144.1L230.4 145.2L238.7 147.3L251.8 145.7L270.3 148.5L293.6 149.3L325.2 152.0L367.0 151.8" stroke="var(--ink)" strokeWidth="2.5" strokeDasharray="6 4" fill="none" /><path d="M52.0 119.0L83.6 119.3L115.2 120.9L146.8 124.0L165.3 124.2L178.4 128.3L188.6 127.3L198.8 126.4L207.1 120.0L214.1 109.8L219.1 20.0" stroke="var(--link)" strokeWidth="3" fill="none" /><path d="M221.3 20.0L225.6 105.3L230.4 117.5L238.7 130.9L251.8 142.4L270.3 150.2L293.6 153.2L325.2 157.2L367.0 159.3" stroke="var(--link)" strokeWidth="3" fill="none" />
+<g textAnchor="end"><text x="40" y="180">0.1</text><text x="40" y="128">1</text><text x="40" y="76">10</text><text x="40" y="24">100</text></g>
+<g textAnchor="middle"><text x="52" y="194">1</text><text x="157" y="194">10</text><text x="220" y="194">40</text><text x="367" y="194">1000</text><text x="210" y="216">Features, both axes logarithmic</text></g>
+<text x="246" y="56">no penalty</text><text x="76" y="150">small penalty</text>
+</svg>
+<figcaption>Average error on new inputs over 60 simulated training sets. At 40 features the solid curve leaves the chart, with an average in the thousands.</figcaption>
+</figure>
+
+First the familiar valley, then a wall at $40$, then a second descent that ends below the first valley. Belkin and colleagues named this double descent.
+
+</Section>
+
+<Section id="why" title="Why the wall stands at the edge">
+
+At $40$ features and $40$ examples exactly one set of weights fits all targets, noise included. Some directions in the feature table are weak, and the fit needs huge weights along them. You saw this in <Link id="ridge" />, where a strength of $0.2$ multiplied noise by five.
+
+With $1000$ features there are endless perfect fits. Now there is a choice, and we took the smallest weights.
+
+$$
+w=\arg\min\lVert w\rVert\ \text{ subject to }\ Xw=y,\qquad w=X^\top(XX^\top)^{-1}y.
+$$
+
+More features give more ways to fit the same noise with small weights spread thinly, so the curve between the examples calms down. The training error is zero on the whole right side. What improves is the choice among perfect fits. Counting weights does not measure that, and their size comes closer.
+
+The wall is not a law of nature. A small ridge penalty, the dashed line, removes it. The second valley need not be deeper than the first either. It depends on the data, the noise and the features. In linear theory by Hastie and colleagues, a well-chosen penalty is never worse than none.
+
+Nakkiran and colleagues saw the same shape in deep networks when they varied the width, and also when they varied the training time. Near the edge, more data can even hurt for a while, since extra examples move the wall towards your model. The effect was strongest with noisy labels, and stopping early often hid it.
+
+Do not use this as an excuse to skip a held-out set. It says that a large model may be fine. <Link id="chinchilla" /> asks a different question, how to split a fixed budget between size and data, and language models are usually trained far from the point where they fit every token.
+
+<details>
+<summary>What happens if you replace the smallest weights by some other perfect fit?</summary>
+The second descent can vanish. You may add any amount of a direction that the training examples do not see, and predictions on new inputs become arbitrary.
+</details>
+
+Read sections 1 and 2 of Belkin et al. for the curve and the argument about size. Nakkiran et al. show the deep network versions.
+
+</Section>

@@ -463,6 +463,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "double-descent": {
+    after: "why",
+    question:
+      "You collect 80 examples instead of 40 and keep 80 features. Is your model now in the good region or at the wall?",
+    answer:
+      "At the wall. The peak sits where features and examples are equal in number, so the new data moved it onto your model.",
+    recall: [
+      [
+        "peak",
+        "The error peaks where the model can only just fit all examples, and may fall again beyond.",
+      ],
+      [
+        "why",
+        "Past the peak many weights fit perfectly. The smallest ones give a calmer curve as features are added.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

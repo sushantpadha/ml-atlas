@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  verifiers: ["gsm8k", "monkeys"],
   "self-consistency": ["selfconsistency", "monkeys"],
   "chain-of-thought": ["cot", "unfaithful"],
   constitutional: ["cai"],
@@ -701,6 +702,16 @@ connect(
   "self-consistency",
   "monte-carlo",
   "The vote estimates a sum over all solutions by sampling some of them.",
+);
+connect(
+  "verifiers",
+  "reward-models",
+  "A learned verifier is a reward model trained on right and wrong instead of better and worse.",
+);
+connect(
+  "verifiers",
+  "bayes",
+  "How far to trust an accepted answer depends on how rare right answers were.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

@@ -317,3 +317,9 @@ Wei et al. table of GSM8K results gives the eight percentages, the eight example
 When do many samples beat one? Compute the exact chance that a vote is right for a question where the right answer leads and one where a mistake leads. Correct the belief that more samples always make the answer better.
 
 Wang et al. give 56.5 to 74.4 percent with 40 samples, the comparison with weighted votes, the effect of agreement and the remark on 5 to 10 samples. Brown et al. give coverage of 98.44 percent against 41.41 percent for voting on MATH with 10000 samples. checks/self-consistency.py enumerates all vote counts, confirms one value by simulation and computes the figure.
+
+## verifiers
+
+What changes if you can recognise a right answer? Compare coverage with picking by a judge that is fooled once in a thousand samples, and find the turn. Use Bayes' rule for the value of an accepted answer. Correct the belief that more samples always help once you have a verifier.
+
+Cobbe et al. give 100 samples, the comparison of 6 with 175 billion weights, the factor of about 30 and the decline after 400. checks/verifiers.py verifies the coverage, the accepted shares, the invented trap model by formula and by simulation, and the figure.

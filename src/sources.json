@@ -614,5 +614,69 @@
     "url": "https://arxiv.org/pdf/2304.15004",
     "bestFor": "Section 2 for the metric argument and the tests on GPT-3",
     "opened": "2026-12-29"
+  },
+  "computetrends": {
+    "title": "Compute Trends Across Three Eras of Machine Learning",
+    "authors": "Sevilla et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2202.05924",
+    "bestFor": "How training compute is estimated and how it grew since 1952",
+    "opened": "2026-12-29"
+  },
+  "patterson": {
+    "title": "Carbon Emissions and Large Neural Network Training",
+    "authors": "Patterson et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2104.10350",
+    "bestFor": "Table 4 for the hardware, time and energy behind GPT-3 and others",
+    "opened": "2026-12-29"
+  },
+  "epochgrowth": {
+    "title": "Training Compute of Frontier AI Models Grows by 4-5x per Year",
+    "authors": "Epoch AI",
+    "year": 2024,
+    "url": "https://epoch.ai/blog/training-compute-of-frontier-ai-models-grows-by-4-5x-per-year",
+    "bestFor": "Growth rates up to May 2024 with their intervals",
+    "opened": "2026-12-29"
+  },
+  "epochtrends": {
+    "title": "Trends in AI: Compute",
+    "authors": "Epoch AI",
+    "year": 2026,
+    "url": "https://epoch.ai/trends/compute",
+    "bestFor": "Current growth rates, updated 5 November 2026",
+    "opened": "2026-12-29"
+  },
+  "epochconfidence": {
+    "title": "Computation used to train notable AI systems",
+    "authors": "Our World in Data",
+    "year": 2026,
+    "url": "https://ourworldindata.org/grapher/artificial-intelligence-training-computation",
+    "bestFor": "What Epoch's confidence labels mean",
+    "opened": "2026-12-29"
+  },
+  "alexnet": {
+    "title": "ImageNet Classification with Deep Convolutional Neural Networks",
+    "authors": "Krizhevsky et al.",
+    "year": 2012,
+    "url": "https://proceedings.neurips.cc/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf",
+    "bestFor": "The network, its two GPUs and its ImageNet result",
+    "opened": "2026-12-29"
+  },
+  "llamacard": {
+    "title": "Llama 3.1 405B model card",
+    "authors": "Meta",
+    "year": 2024,
+    "url": "https://huggingface.co/meta-llama/Llama-3.1-405B",
+    "bestFor": "GPU hours, device power and emissions per model",
+    "opened": "2026-12-29"
+  },
+  "h100": {
+    "title": "NVIDIA H100 GPU",
+    "authors": "NVIDIA",
+    "year": 2026,
+    "url": "https://www.nvidia.com/en-us/data-center/h100/",
+    "bestFor": "Peak speeds, bandwidth and power of the H100",
+    "opened": "2026-12-29"
   }
 }

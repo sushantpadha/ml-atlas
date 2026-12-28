@@ -1,0 +1,98 @@
+<Section id="count" title="How do you weigh a training run?">
+
+AlexNet trained on two graphics cards for under a week. GPT-3 used a data centre. You feel that these are on different scales, but by how much? You need one number per model that does not depend on the year or the type of chip.
+
+Count the arithmetic. Every multiplication and every addition during the final training run counts as one operation. The total is the training compute, in FLOPs. It says how much work was done and nothing about how fast.
+
+Few labs print the number. You can often work it out in two independent ways, and that is the skill to take from this chapter. Try GPT-3 by hand.
+
+<figure>
+<table>
+<thead><tr><th>From the model</th><th>From the hardware</th></tr></thead>
+<tbody>
+<tr><td>175 billion weights</td><td>10000 GPUs</td></tr>
+<tr><td>300 billion tokens</td><td>14.8 days</td></tr>
+<tr><td>6 operations per weight per token</td><td>24.6 trillion operations per second achieved</td></tr>
+<tr><td>3.15e23</td><td>3.15e23</td></tr>
+</tbody>
+</table>
+<figcaption>Two estimates for GPT-3. Sizes are from the GPT-3 paper, hardware figures from Patterson et al., who list a total of 3.14e23.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="two" title="Two routes to one number">
+
+The left route is for people who know the model. The right route is for people who only know the cluster, perhaps from a press release. The weak point on the right is the speed. A chip never reaches the speed on its box.
+
+See how far off it can be. Meta publishes everything we need for Llama 3.1 405B. It has $405$ billion weights and read $15.6$ trillion tokens, which gives $3.8\times10^{25}$ and matches the number in their paper. The model card lists $30.84$ million GPU hours on the H100. At the peak speed of that chip those hours could have produced $1.1\times10^{26}$ operations. So the run got about a third of the peak. The rest went to waiting for memory and network, to restarts, and to training steps that our count leaves out.
+
+<MathOnly>
+
+$$
+C_{\text{model}}=6PD,\qquad C_{\text{hardware}}=n\cdot t\cdot F\cdot u.
+$$
+
+Here $P$ is weights, $D$ tokens, $n$ chips, $t$ seconds, $F$ the peak speed and $u$ the share of the peak that is achieved. If you know both sides, solve for $u$. If the answer is above one, some input is wrong. For Llama 3.1 405B,
+
+$$
+u=\frac{3.8\times10^{25}}{30.84\times10^{6}\cdot3600\cdot9.9\times10^{14}}\approx0.35.
+$$
+
+The factor of six comes from counting two operations per weight for the forward pass and four for the backward pass. A mixture of experts needs the weights used per token in place of the weights stored. A vision network needs a count per layer, because convolutions reuse each weight at many positions. Adding up AlexNet layer by layer gives $724$ million multiply-adds per image. Two operations each, three for forward and backward, $1.2$ million images and $90$ passes give $4.7\times10^{17}$.
+
+~~~text
+if weights and tokens are published:
+    compute = 6 * used_weights * tokens
+elif chips and days are published:
+    compute = chips * seconds * peak * share    # share is a guess
+else:
+    compare benchmark scores with known models  # very rough
+write down the method and the error next to the number
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="time" title="Put the models on a calendar">
+
+<figure>
+<svg viewBox="0 0 380 206" role="img" aria-label="Training compute by year on a log scale. AlexNet 2012 at 5e17, T5 2019 at 4e22, GPT-3 2020 at 3e23, GPT-4 2023 at 2e25, Llama 3.1 405B 2024 at 4e25.">
+<g stroke="var(--line)" fill="none"><path d="M48 117.3H360M48 70.7H360M48 24H360" /></g>
+<path d="M48 24V164H360" stroke="var(--ink)" fill="none" />
+<g fill="var(--link)" stroke="var(--link)" strokeWidth="2"><circle cx="235.2" cy="76.8" r="4" /><circle cx="249.6" cy="62.9" r="4" /><circle cx="349.2" cy="30.5" r="4" /></g>
+<g fill="var(--panel)" stroke="var(--ink)" strokeWidth="2"><circle cx="66.0" cy="153.6" r="4" /><circle cx="316.8" cy="34.9" r="4" /></g>
+<g textAnchor="end"><text x="42" y="168">1e17</text><text x="42" y="121.3">1e20</text><text x="42" y="74.7">1e23</text><text x="42" y="28">1e26</text><text x="308" y="38">GPT-4</text><text x="241" y="58">GPT-3</text></g>
+<g textAnchor="middle"><text x="54" y="183">2012</text><text x="144" y="182">2016</text><text x="240" y="182">2020</text><text x="336" y="182">2024</text><text x="204" y="201">Year of release</text><text x="338" y="58">Llama 3.1</text></g>
+<text x="76" y="150">AlexNet</text><text x="245" y="94">T5</text>
+</svg>
+<figcaption>Operations in the final training run. Filled dots use numbers that authors published. Hollow dots are estimates, ours for AlexNet and Epoch AI's for GPT-4.</figcaption>
+</figure>
+
+Each step up the axis is a factor of a thousand. In twelve years the largest run grew by about eighty million times.
+
+Epoch AI keeps a database of such estimates. In May 2024 it reported growth of about four to five times per year since 2010. Its page of November 2026 puts the largest language models at five times per year since 2020, with a $90\%$ interval of four to six. Five times a year means doubling about every five months.
+
+Before you quote a dot, ask how it was made. Epoch labels its estimates by confidence. A confident one may be off by a factor of three. A speculative one, guessed from benchmark scores, may be off by thirty. That sounds hopeless, and on this axis a factor of three is only a sixth of the way between two grid lines. The trend survives errors that would ruin a comparison between two rivals.
+
+Know what the number leaves out. It covers the final run. It does not cover failed runs, small experiments, the work of a teacher model or any tokens generated for training. For recent models trained heavily after pretraining, "the training run" is itself hard to define. And more compute is an input. Two models with the same total can differ a lot, as Gopher and Chinchilla did.
+
+<details>
+<summary>A press release says 20000 chips for 90 days. What else do you need for an estimate?</summary>
+The type of chip, its peak speed at the number format used, and the share of the peak achieved. You also need to know whether one run used all chips all the time.
+</details>
+
+<details>
+<summary>What happens if you use the stored weights of a mixture of experts in the count?</summary>
+You overestimate. A token only passes through a few experts, so only those weights do arithmetic for it.
+</details>
+
+<details>
+<summary>Your two routes differ by a factor of two. Is something wrong?</summary>
+Not necessarily. Sevilla et al. consider such estimates accurate to about a factor of two. Check the achieved share first, then the token count.
+</details>
+
+Sevilla et al. describe the method and the history. Patterson et al. table 4 has the GPT-3 inputs. Epoch AI's trends page has the current growth rates.
+
+</Section>

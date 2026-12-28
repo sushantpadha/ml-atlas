@@ -233,3 +233,9 @@ Sardana et al. equations 2 and 3 give the objective, and section 2 the example o
 Did the model change suddenly or did the grade? Give one smooth model two graders and see a flat line shoot up. Show that a small test hides small abilities. Correct both extremes, that skills appear by magic and that emergence is nothing.
 
 Wei et al. give the definition, the arithmetic example at 13 billion weights and their own caution about exact match. Schaeffer et al. give the p to the L model, the 92 percent figure, the rescored arithmetic and the vision tests. checks/emergence.py verifies the table of powers, the invented curves, the log derivative and the chance of an empty score.
+
+## training-compute
+
+How much work is a training run? Estimate GPT-3 twice, by weights and tokens and by chips and days. Then get the achieved share of peak for Llama 3.1 405B and count AlexNet layer by layer. Correct the beliefs that a compute figure is a measurement and that it includes all the work of a project.
+
+Published: Patterson et al. table 4 for GPT-3 and T5, Llama 3 paper and card, AlexNet paper, NVIDIA's H100 page. Estimates: Epoch AI for GPT-4 (2e25, May 2024) and for growth rates (May 2024 and 5 November 2026). checks/training-compute.py verifies both routes, the AlexNet count, the doubling time and the dots.

@@ -637,4 +637,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "training-compute": {
+    after: "two",
+    question:
+      "A lab says it used 1000 GPU days and your count from weights and tokens needs 1.4 times the peak of those chips. What do you conclude?",
+    answer:
+      "One of the inputs is wrong. No run exceeds the peak, so look for more chips, a longer run, fewer tokens or a mixture of experts.",
+    recall: [
+      [
+        "two",
+        "Count from the model and count from the hardware. Their ratio is the share of peak speed that was achieved.",
+      ],
+      [
+        "time",
+        "A dot on the timeline needs a method and an error beside it, and it covers the final run only.",
+      ],
+    ],
+  },
 };

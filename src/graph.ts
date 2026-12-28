@@ -304,6 +304,17 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "training-compute": [
+    "computetrends",
+    "patterson",
+    "epochgrowth",
+    "epochtrends",
+    "epochconfidence",
+    "llama3",
+    "llamacard",
+    "h100",
+    "alexnet",
+  ],
   emergence: ["emergent", "mirage", "gpt3"],
   "scaling-after-chinchilla": ["beyondchinchilla", "dataconstrained", "llama3"],
   chinchilla: ["chinchilla", "chinchillafit", "kaplan", "llama3"],
@@ -566,6 +577,11 @@ connect(
   "emergence",
   "metrics",
   "The choice of metric decides whether a steady gain looks steady.",
+);
+connect(
+  "training-compute",
+  "kaplan-scaling",
+  "The same count of six operations per weight per token is the horizontal axis of a scaling law.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

@@ -48,6 +48,12 @@ What must be decided before anything can learn? Print one number for three timed
 
 Bishop section 1.1 fits the first curve, section 1.5.5 gives the conditional mean for squared loss and the median for absolute loss, and equations 1.61 and 1.62 give squared error from Gaussian noise. Dive into Deep Learning section 3.1 gives the loop. GPT-2 gives the vocabulary of 50257. checks/recipe.py verifies both minimisers, the slope, every step in the table, the stability limit and the likelihood identity.
 
+## linear
+
+How do we predict a number from features? Fit a line to three waits, look at the misses and show that they are perpendicular to every feature. Then remove a feature and watch another weight absorb its effect. Correct the belief that a weight measures an effect by itself.
+
+Bishop equations 3.10 to 3.15 give the likelihood and the solution, and section 3.1.2 the projection. CS229 chapter 1 gives the cost, the LMS rule and the normal equations. checks/linear.py verifies the fit, the right angle, the gradient against autograd, the omitted feature and the variance of the slope by simulation.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

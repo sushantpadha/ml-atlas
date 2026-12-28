@@ -291,6 +291,7 @@ const reading: Source[][] = [
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
   recipe: ["bishop", "linreg", "gpt2"],
+  linear: ["bishop", "cs229", "linreg"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -463,6 +464,16 @@ connect(
   "recipe",
   "rlhf",
   "Both are only as good as the loss. A learned reward pushed too far stops matching what people want.",
+);
+connect(
+  "linear",
+  "projections",
+  "The fitted values are the shadow of the targets on the sheet spanned by the features.",
+);
+connect(
+  "linear",
+  "interpretability",
+  "A linear probe is this model fitted on frozen network features.",
 );
 connect(
   "kernel-regression",

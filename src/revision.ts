@@ -434,4 +434,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  mla: {
+    after: "latent",
+    question:
+      "You double the number of heads to 256 and keep their width and the summary size. What happens to each cache?",
+    answer:
+      "The multi-head cache doubles. The latent, grouped and multi-query caches stay the same, since none of them depends on the number of query heads.",
+    recall: [
+      [
+        "latent",
+        "Cache one short summary per token and let each head rebuild what it needs.",
+      ],
+      [
+        "absorb",
+        "Move the rebuild onto the query. A rotation per position blocks that, so position gets its own small key.",
+      ],
+    ],
+  },
 };

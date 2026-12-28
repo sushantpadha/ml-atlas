@@ -161,3 +161,9 @@ Shazeer section 2.4 derives the ratio n/d + 1/b for standard attention and secti
 How can a model keep most of the variety of many key heads at a fraction of the cache? Draw four query heads with four, two and one key and value heads. Average the heads of a trained model and show how two opposite keys cancel. Correct the wrong repeat order and the belief that fewer groups mean fewer scores.
 
 Ainslie et al. define G groups with the two extremes, compare mean pooling with other conversions, use 5 percent extra training and select eight groups. Mistral 7B Table 1 gives 32 heads and 8 key and value heads. checks/gqa.py verifies the cache, the grouping, both repeat orders and the averaging identity.
+
+## mla
+
+Can the cache hold a summary and still give every head its own keys? Compare four cache sizes for the DeepSeek-V2 shape. Regroup one product to move the rebuild onto the query, then show what a rotation per position does to it. Correct the belief that this compresses a finished model's cache.
+
+DeepSeek-V2 section 2.1 equations 9 to 17 give the compression and the decoupled rotary key. Table 1 gives the cache formulas. Section 3.1.2 gives 5120 features, 128 heads, a 512 latent, a 64 feature rotary key and 60 layers. This is a sensitive derivation. checks/mla.py verifies the counts, the regrouping, the rank bound and the failure under rotation.

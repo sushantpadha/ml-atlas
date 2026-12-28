@@ -1,0 +1,52 @@
+<Section id="latent" title="Store the notes, not the book">
+
+Grouped-query attention makes the cache smaller by having fewer key heads. DeepSeek-V2 asks another question. The keys and values of all heads come from the same token. Do we need to store them all, or could one short summary stand in for the lot?
+
+Multi-head latent attention squeezes each token's row into one small vector and caches only that. Each head can rebuild its keys and values from it with a learned matrix.
+
+$$
+c_t=W_{D}\,h_t,\qquad k_t=W_{UK}\,c_t,\qquad v_t=W_{UV}\,c_t.
+$$
+
+Here $h_t$ is the token's row, $c_t$ is the cached summary and the two up matrices produce the keys and values of all heads together. In DeepSeek-V2 the row has $5120$ features and the summary has $512$. There are $128$ heads of width $128$. Which would you guess is smallest in the table below?
+
+<figure>
+<table>
+<thead><tr><th>Design</th><th>Numbers per token and layer</th></tr></thead>
+<tbody>
+<tr><td>Multi-head</td><td>32768</td></tr>
+<tr><td>Grouped, 8 groups</td><td>2048</td></tr>
+<tr><td>Latent</td><td>512 + 64 = 576</td></tr>
+<tr><td>Multi-query</td><td>256</td></tr>
+</tbody>
+</table>
+<figcaption>Cache per token for 128 heads of width 128, computed from the formulas in the DeepSeek-V2 paper. The extra 64 is a small key that carries position.</figcaption>
+</figure>
+
+The latent cache is about $57$ times smaller than the full one. Multi-query attention stores even less. The difference is in what the heads can do. In the latent design each head still gets its own keys and values.
+
+</Section>
+
+<Section id="absorb" title="Why rebuilding costs little">
+
+Rebuilding $32768$ numbers for every old token at every step sounds like a bad trade. You can avoid it. A score is $q^\top W_{UK}c$. Group the product the other way and it becomes $(W_{UK}^\top q)^\top c$. Multiply the new query once and compare it directly with the cached summaries. The old keys never appear.
+
+RoPE breaks this trick. It turns each key by its own position, and the rotation would stand between the two matrices. The regrouping then needs a different matrix for every token. DeepSeek-V2 therefore keeps position separate. A small extra key of $64$ features, shared by all heads, is rotated and cached. The score adds the content part and the position part.
+
+This is a low-rank idea. The keys of all heads together have $16384$ entries but can vary in at most $512$ independent directions, because they pass through the summary. You are betting that the true keys have about that much variety. If the summary is too small, every head loses at once.
+
+Do not read the method as compression after training. The summary is part of the model and is learned with it. Truncating the cache of an ordinary model is a different thing.
+
+<details>
+<summary>What happens if you remove the separate position key and rotate the rebuilt keys?</summary>
+The result is still valid attention. You lose the regrouping, so each step has to rebuild and rotate the keys of all earlier tokens.
+</details>
+
+<details>
+<summary>How large is the cache for 60 layers and 131072 tokens at two bytes per number?</summary>
+About 8.4 GiB with the latent design and 480 GiB with standard attention of the same shape.
+</details>
+
+Section 2.1 of the DeepSeek-V2 paper gives the equations and Table 1 compares the caches.
+
+</Section>

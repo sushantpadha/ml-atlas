@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  mla: ["deepseekv2"],
   gqa: ["gqa", "mistral"],
   mqa: ["mqa"],
   swiglu: ["glu", "llama", "mistral"],
@@ -479,6 +480,11 @@ connect(
   "gqa",
   "inheritance",
   "Both start a smaller model from a trained larger one and train it a little further.",
+);
+connect(
+  "mla",
+  "low-rank",
+  "Keys and values pass through one narrow summary, which bounds their rank.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

@@ -322,4 +322,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  decoding: {
+    after: "tree",
+    question:
+      "Change the continuations after A to 0.7 and 0.3. Does greedy decoding still miss the best sequence?",
+    answer:
+      "No. The path through A now reaches 0.42 and beats 0.36. Greedy decoding is right when the best first token also leads to a confident second step.",
+    recall: [
+      [
+        "loop",
+        "The model gives a distribution. A separate rule turns it into text.",
+      ],
+      [
+        "tree",
+        "Sequence probability is a product, so the best first token need not start the best sequence.",
+      ],
+    ],
+  },
 };

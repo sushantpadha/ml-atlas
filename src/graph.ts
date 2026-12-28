@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  decoding: ["gnmt", "nucleus"],
   bpe: ["bpe", "gpt2"],
   tokenisers: ["sentencepiece", "unigram", "gpt2"],
   gpt: ["gpt1", "gpt2", "gpt3", "gpt2code"],
@@ -446,6 +447,11 @@ connect(
   "The cost of a cut is the sum of negative log probabilities of its pieces.",
 );
 connect("bpe", "trees", "Both make the best local choice and never go back.");
+connect(
+  "decoding",
+  "search",
+  "Both keep several partial answers and extend the promising ones.",
+);
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),
     path: Chapter[] = [];

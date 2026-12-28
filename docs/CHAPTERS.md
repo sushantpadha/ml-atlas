@@ -119,3 +119,9 @@ Kudo and Richardson define lossless tokenisation as decoding to the normalised t
 How can a list of pieces come from data? Merge the most frequent neighbouring pair in a four word corpus, four times, and cut an unseen word by replaying the merges. Correct the belief that BPE picks the longest match or finds meaningful parts.
 
 Sennrich et al. section 3.2 gives the algorithm, the end of word symbol and the size rule. Their Figure 1 uses the words low, lowest, newer and wider without counts. Our counts and tie rule are our own. GPT-2 section 2.2 gives the byte version. checks/bpe.py runs the merges and the encoder.
+
+## decoding
+
+Does the most probable token at each step give the most probable text? Multiply along a two step tree and find the better path through the less likely token. Show why raw scores prefer short answers. Correct the belief that decoding should always look for the most probable text.
+
+Wu et al. describe beam search, the bias towards short results and the length penalty. Holtzman et al. section 4.3 compares the per-token probability of human text with beam search output. checks/decoding.py verifies the tree, the beam widths, the length example and the count of repeated positions.

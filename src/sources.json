@@ -326,5 +326,21 @@
     "url": "https://arxiv.org/pdf/1508.07909",
     "bestFor": "Section 3.2 for the merge algorithm",
     "opened": "2026-12-29"
+  },
+  "gnmt": {
+    "title": "Google's Neural Machine Translation System",
+    "authors": "Wu et al.",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1609.08144",
+    "bestFor": "Beam search with length normalisation",
+    "opened": "2026-12-29"
+  },
+  "nucleus": {
+    "title": "The Curious Case of Neural Text Degeneration",
+    "authors": "Holtzman et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1904.09751",
+    "bestFor": "Nucleus sampling and the comparison of beam search with human text",
+    "opened": "2026-12-29"
   }
 }

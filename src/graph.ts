@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  interconnects: ["scaling-gpus", "h100", "cudabest"],
   profiling: ["brrr", "nsight", "roofline-paper"],
   "torch-compile": ["pytorch2", "brrr", "triton-softmax"],
   triton: ["triton-intro", "triton-softmax", "triton-matmul", "flash4"],
@@ -490,6 +491,11 @@ connect(
   "profiling",
   "torch-compile",
   "Gaps between many small kernels point to launch overhead.",
+);
+connect(
+  "interconnects",
+  "occupancy",
+  "Latency times bandwidth is the number of bytes that must be under way.",
 );
 connect(
   "temperature",

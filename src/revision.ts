@@ -496,6 +496,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  interconnects: {
+    after: "message",
+    question:
+      "A better network card halves the start-up time and keeps the bandwidth. Which messages benefit?",
+    answer:
+      "Small ones. Below the half-bandwidth size the start-up time dominates. Messages of many megabytes hardly notice.",
+    recall: [
+      [
+        "wall",
+        "Divide the chip's peak by a link's rate to get the operations missed per byte. NVLink costs about 2200 and the network about 20000.",
+      ],
+      [
+        "message",
+        "Time is latency plus bytes over bandwidth. Pack small tensors into one buffer.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

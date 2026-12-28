@@ -1,0 +1,84 @@
+<Section id="wall" title="Leaving the card">
+
+One GPU is too slow or too small, so you buy eight. Now numbers have to travel between them. Until this point the slowest path in the story was device memory. How much slower is the way out?
+
+An H100 reads its own memory at $3350$ GB/s. The box says its NVLink runs at $900$ GB/s. That figure adds both directions. In one direction a GPU can send $450$. Leave the server, and eight GPUs share network cards that carry $400$ GB/s together, or $50$ each.
+
+<figure>
+<table>
+<thead><tr><th>One H100, one direction</th><th>GB/s</th><th>Time for 1 GB</th><th>FLOPs missed per byte</th></tr></thead>
+<tbody>
+<tr><td>Its own memory</td><td>3350</td><td>0.3 ms</td><td>295</td></tr>
+<tr><td>NVLink inside a server</td><td>450</td><td>2.2 ms</td><td>2200</td></tr>
+<tr><td>PCIe gen 5, 16 lanes</td><td>64</td><td>16 ms</td><td>15000</td></tr>
+<tr><td>Its share of the network</td><td>50</td><td>20 ms</td><td>20000</td></tr>
+</tbody>
+</table>
+<figcaption>Memory, NVLink and PCIe rates from NVIDIA's H100 page, halved where the page counts both directions. The network row assumes the usual eight cards of 400 Gbit/s per server. The last column divides 989 TFLOPS by the rate.</figcaption>
+</figure>
+
+Read the last column as a price. While one byte crosses NVLink, the GPU could have done about $2200$ operations. On the way to another server it is about $20000$. You met this ratio as the balance point of a roofline. Each link has its own.
+
+</Section>
+
+<Section id="message" title="Small messages pay for the trip">
+
+Bandwidth is only half of the cost. Before the first byte arrives, a message has to be set up and find its way. That takes the same time for one byte as for a million.
+
+<MathOnly>
+
+Let $L$ be the start-up time and $W$ the bandwidth. A message of $V$ bytes takes
+
+$$
+t=L+\frac VW.
+$$
+
+The rate you actually see is $V/t$. It reaches half of $W$ when both terms are equal, at
+
+$$
+V_{1/2}=L\,W.
+$$
+
+Suppose a transfer starts in $5$ microseconds on a link of $450$ GB/s. Then $V_{1/2}$ is $2.25$ MB. A message of $100$ KB gets $19$ GB/s, about $4\%$ of what you paid for.
+
+~~~text
+for each tensor to send:
+    seconds += latency + bytes / bandwidth
+# many small tensors pay the first term again and again
+# one large buffer pays it once
+~~~
+
+</MathOnly>
+
+It is the warp argument again, on a larger scale. There, too, latency times bandwidth told you how many bytes must be under way to fill the pipe. The remedy is also the same. Send more at once. Frameworks pack many small gradients into one buffer before sending it.
+
+Real systems are worse than the formula. The Scaling Book shows measurements for eight H100s that add up a tensor together. With $58$ MB they see about $150$ GB/s and the best case is about $370$, with buffers of several gigabytes. Plan with measured numbers when you have them.
+
+</Section>
+
+<Section id="shape" title="A server is an island">
+
+Inside a server, switches connect every GPU to every other at full speed. All eight can talk at once and nobody slows anybody down. Between servers, the traffic of eight GPUs squeezes through the shared cards.
+
+So a cluster has a fast inside and a slow outside. Work that talks a lot should stay inside. Work that talks rarely can be spread over many servers. This one rule explains most of the layouts in the next chapters. Splitting a single layer over GPUs needs constant talk and stays within a server. Splitting a model into groups of layers sends little and crosses servers easily.
+
+NVIDIA has been enlarging the island. The GB200 systems link $72$ GPUs at $900$ GB/s in each direction. That moves the boundary and leaves the rule alone.
+
+Your laptop has one GPU. Two T4s on Kaggle sit in one machine without NVLink, so they talk over PCIe gen 3. At $16$ GB/s in each direction, exchanging a gigabyte takes over $60$ ms. Use the pair for work that seldom talks.
+
+<details>
+<summary>A tensor of 2 GB must reach another server. One GPU sends it, or all eight send an eighth each. Which is faster?</summary>
+All eight. A single GPU uses one network card at 50 GB/s and needs 40 ms. Together they use 400 GB/s and need 5 ms, plus a quick exchange inside each server.
+</details>
+
+<details>
+<summary>The latency drops to zero. Does packing gradients still help?</summary>
+Not by this formula. The time would depend on the total bytes only. Launching many separate operations would still cost something on the CPU.
+</details>
+
+<details>
+<summary>Why does the last column matter more than the bandwidth itself?</summary>
+It compares the link with the chip. A faster GPU on the same link has to find more work per byte sent, so the same program can become limited by communication after an upgrade.
+</details>
+
+</Section>

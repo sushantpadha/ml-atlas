@@ -162,6 +162,12 @@ Which of the explanations in this part applies to your program? Ask whether the 
 
 Horace He gives the doubled batch test, the gaps in the timeline and the meaning of GPU-Util. The Nsight Compute guide covers roofline charts, warp states, replay and serialised kernels. checks/profiling.py runs the PyTorch profiler on a CPU and verifies the fit and Amdahl's law.
 
+## interconnects
+
+How expensive is a byte that leaves the card? List four paths of an H100 with their price in missed operations. Add the start-up time of a message. Correct the habits of reading 900 GB/s as one direction and of planning with peak rates for small messages.
+
+NVIDIA's H100 page gives 3.35 TB/s, 900 GB/s and 128 GB/s. The Scaling Book GPU chapter gives 450 GB/s per direction, eight 400 Gbit/s cards per server, and measured all-reduce rates of about 150 and 370 GB/s. checks/interconnects.py verifies the table and the half-bandwidth size.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

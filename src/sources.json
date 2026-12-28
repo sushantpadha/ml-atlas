@@ -247,6 +247,14 @@
     "bestFor": "Roofline charts, warp states, achieved occupancy and the cost of kernel replay",
     "opened": "2026-12-29"
   },
+  "scaling-gpus": {
+    "title": "How To Scale Your Model, How to Think About GPUs",
+    "authors": "The Scaling Book authors",
+    "year": 2025,
+    "url": "https://jax-ml.github.io/scaling-book/gpus/",
+    "bestFor": "NVLink and InfiniBand rates, collectives and rooflines for four kinds of parallelism",
+    "opened": "2026-12-29"
+  },
   "clip": {
     "title": "Learning Transferable Visual Models From Natural Language Supervision",
     "authors": "Radford et al.",

@@ -155,4 +155,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  heads: {
+    after: "corner",
+    question:
+      "The two tokens hold (3, 1) and (5, 1) instead, and you want (3, 1). How many heads do you need?",
+    answer:
+      "One. The first token already holds the answer. Extra heads help when different features should come from different places.",
+    recall: [
+      [
+        "corner",
+        "One head moves every feature with the same weights. Another head adds another row of weights.",
+      ],
+      [
+        "split",
+        "Splitting a fixed width into heads keeps the parameter count and multiplies the attention tables.",
+      ],
+    ],
+  },
 };

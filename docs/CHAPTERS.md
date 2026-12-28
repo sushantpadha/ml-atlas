@@ -59,3 +59,9 @@ The PyTorch Embedding reference documents the lookup. Press and Wolf propose the
 How can one token read from the others and still have a gradient? Soften a dictionary. Score three two-dimensional keys against one query, compute the weights and blend the values. Correct the belief that a weight explains a decision and that a missing match returns nothing.
 
 Vaswani et al. section 3.2 gives the definition with queries, keys and values. Bahdanau et al. section 3.1 gives the weighted sum of annotations and the abstract names the fixed-length bottleneck. Dive into Deep Learning equations 10.1.1 to 10.1.5 give the Nadaraya-Watson reading. checks/attention.py verifies the row, the Gaussian kernel identity for unit keys and the permutation and shift invariances. Leave the divisor to the scaling chapter.
+
+## heads
+
+What can two heads return that one cannot? Give two tokens two features and ask for one feature from each. Draw the segment one head can reach and the box two heads can reach. Correct the belief that heads cost extra parameters or receive assigned roles.
+
+Vaswani et al. section 3.2.2 gives the projections, the eight heads of width 64 and the cost argument. Michel et al. tables 2 and 3 report test-time head removal. checks/heads.py verifies the reachable points, the parameter count, the strip decomposition and the reshape mistake. A0 is a starter task, so the chapter and script stop short of a full layer.

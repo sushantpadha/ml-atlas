@@ -993,4 +993,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "r1-generation": {
+    after: "grow",
+    question:
+      "You train like R1-Zero but reward only the format and not the answer. What will the model learn?",
+    answer:
+      "To put any text between the tags. Accuracy has no reason to change, because the reward cannot see it.",
+    recall: [
+      [
+        "grow",
+        "A reward on the final answer alone can spread habits such as checking, if the base model already shows them sometimes.",
+      ],
+      [
+        "spread",
+        "Open weights let others distil, repeat and test the claims. The data and full code were not released.",
+      ],
+    ],
+  },
 };

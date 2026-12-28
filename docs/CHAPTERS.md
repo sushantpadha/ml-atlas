@@ -359,3 +359,9 @@ Snell et al. give the dependence on difficulty, the factor of about four, the co
 What changed in September 2024, and how much do we know? Read OpenAI's four AIME numbers as training, vote and selection. List what was stated and what was not. Correct the belief that popular explanations of o1 are facts.
 
 Published on 12 September 2024 by OpenAI: 12, 74, 83 and 93 percent on AIME 2024, reinforcement learning on chains of thought, improvement with train-time and test-time compute, hidden reasoning. Published on 20 December 2024 by the ARC Prize, with later updates: 75.7 and 87.5 percent for o3 preview with 6 and 1024 samples and token counts. Everything about architecture or search is inference. checks/o1-generation.py verifies the percentages from the exam scores and the ratios of the two ARC runs.
+
+## r1-generation
+
+What does an open report let you learn? Follow R1-Zero from 15.6 to 77.9 percent with rewards from rules, then the four stages of R1 and the bill. List what others did with it. Correct the beliefs that the quoted cost covers the whole model and that R1 disproves process rewards.
+
+Published by DeepSeek (January 2025, version 2 of January 2026): the two rewards, 16 samples, AIME scores, stages, 147 thousand GPU hours and 294 thousand dollars at an assumed price, 800 thousand distillation samples. Published by the s1 authors (January 2025): 1000 examples, 26.7, 50.0 and 56.7 percent and 7 GPU hours. Comparisons with o1 are DeepSeek's own tests. checks/r1-generation.py verifies the hours, the shares and a toy version of the reward.

@@ -400,4 +400,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  mqa: {
+    after: "share",
+    question:
+      "The context doubles to 16384 tokens. How large are the two caches, and has the ratio between them changed?",
+    answer:
+      "They double to 8 GiB and 256 MiB. The ratio stays at 32, the number of heads. Sharing divides the cache by a constant and leaves its growth with length alone.",
+    recall: [
+      [
+        "wait",
+        "Writing one token needs little arithmetic and a lot of reading.",
+      ],
+      [
+        "share",
+        "Heads keep their own questions and read one common table of keys and values.",
+      ],
+    ],
+  },
 };

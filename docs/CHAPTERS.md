@@ -149,3 +149,9 @@ Zhang and Sennrich section 4 gives the equation, the scale invariance and the hy
 What does a hidden unit gain from a separate gate? Multiply three contents by three gates and watch the loudest unit go silent. Count three matrices against two. Correct the beliefs that a gate lies between zero and one and that the gain has a known cause.
 
 Shazeer section 2 gives FFN_SwiGLU, the two thirds rule and the variants. Table 1 gives log perplexities of 1.677 for ReLU, 1.648 for the bilinear layer and 1.636 for SwiGLU at 524288 steps. LLaMA section 2.2 and Mistral Table 1 give hidden widths. checks/swiglu.py verifies the table, the counts and the effect of swapping roles.
+
+## mqa
+
+Why is writing text slow when each step does so little arithmetic? Size the cache of an example model, then share one key and value head among all query heads. Two queries against one key table show that heads can still differ. Correct the belief that sharing reduces the number of scores.
+
+Shazeer section 2.4 derives the ratio n/d + 1/b for standard attention and section 3.1 the shared version. Sections 4.2 and 4.3 report quality and cost per token. checks/mqa.py verifies the cache sizes, both ratios and the broadcast equivalence.

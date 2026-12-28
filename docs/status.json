@@ -98,5 +98,9 @@
   "swiglu": {
     "status": "drafted",
     "commit": ":/Gate the MLP and keep its size fixed"
+  },
+  "mqa": {
+    "status": "drafted",
+    "commit": ":/Shrink the decoding cache by sharing keys and values"
   }
 }

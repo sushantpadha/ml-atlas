@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  mqa: ["mqa"],
   swiglu: ["glu", "llama", "mistral"],
   rmsnorm: ["rmsnorm", "llama"],
   rope: ["rope"],
@@ -468,6 +469,11 @@ connect(
 );
 connect("rmsnorm", "dot", "Both fix a row's length and keep its direction.");
 connect("swiglu", "lstm", "A learned gate multiplies the content it controls.");
+connect(
+  "mqa",
+  "kv-cache",
+  "Fewer key and value heads mean fewer numbers stored per token.",
+);
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),
     path: Chapter[] = [];

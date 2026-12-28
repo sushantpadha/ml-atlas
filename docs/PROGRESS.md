@@ -237,7 +237,7 @@ Triton |  | drafted | :/Write a fused softmax and a tiled attention kernel in Tr
 torch.compile |  | drafted | :/Fuse a chain of operations and count the graph breaks
 Profiling GPU work |  | drafted | :/Find the limit by asking three questions in order
 GPU interconnects |  | drafted | :/Price each path out of a GPU in missed operations
-Collective communication |  | planned | -
+Collective communication |  | drafted | :/Follow a sum around a ring and split it into two halves
 Data parallelism |  | planned | -
 Tensor parallelism |  | planned | -
 Pipeline parallelism |  | planned | -

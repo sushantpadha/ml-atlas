@@ -513,6 +513,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  collectives: {
+    after: "ring",
+    question:
+      "Five GPUs run the ring on a vector of 100 MB. How much does each send in total?",
+    answer:
+      "160 MB. There are 8 steps with 20 MB each, which is 2 times 4/5 of the vector.",
+    recall: [
+      [
+        "ring",
+        "Each GPU finishes one piece. Over the two passes it sends about twice the vector, whatever the number of GPUs.",
+      ],
+      [
+        "family",
+        "An all-reduce is a reduce-scatter followed by an all-gather. You can stop halfway or work in between.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

@@ -255,6 +255,14 @@
     "bestFor": "NVLink and InfiniBand rates, collectives and rooflines for four kinds of parallelism",
     "opened": "2026-12-29"
   },
+  "ring": {
+    "title": "Bandwidth Optimal All-reduce Algorithms for Clusters of Workstations",
+    "authors": "Patarasuk and Yuan",
+    "year": 2009,
+    "url": "https://www.cs.fsu.edu/~xyuan/paper/09jpdc.pdf",
+    "bestFor": "The lower bound for all-reduce and the ring of reduce-scatter and all-gather",
+    "opened": "2026-12-29"
+  },
   "clip": {
     "title": "Learning Transferable Visual Models From Natural Language Supervision",
     "authors": "Radford et al.",

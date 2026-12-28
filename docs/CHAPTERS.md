@@ -168,6 +168,12 @@ How expensive is a byte that leaves the card? List four paths of an H100 with th
 
 NVIDIA's H100 page gives 3.35 TB/s, 900 GB/s and 128 GB/s. The Scaling Book GPU chapter gives 450 GB/s per direction, eight 400 Gbit/s cards per server, and measured all-reduce rates of about 150 and 370 GB/s. checks/interconnects.py verifies the table and the half-bandwidth size.
 
+## collectives
+
+How can many GPUs share a sum without a bottleneck? Replace a central adder by a ring and follow three vectors through four steps. Split the all-reduce into its two halves. Correct the belief that adding GPUs makes an all-reduce proportionally slower.
+
+Patarasuk and Yuan give the lower bound of about twice the message and N minus 1 rounds for each half. The Scaling Book GPU chapter gives the costs of all four operations and the 30% gain from switches that add. checks/collectives.py simulates the ring, checks every state in the table and counts the numbers sent.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

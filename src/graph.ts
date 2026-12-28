@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  collectives: ["ring", "scaling-gpus"],
   interconnects: ["scaling-gpus", "h100", "cudabest"],
   profiling: ["brrr", "nsight", "roofline-paper"],
   "torch-compile": ["pytorch2", "brrr", "triton-softmax"],

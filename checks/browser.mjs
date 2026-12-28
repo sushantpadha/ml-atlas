@@ -16,6 +16,31 @@ try {
         colorScheme: theme,
       });
       page.setDefaultTimeout(5000);
+      async function captureChapter(id, figure) {
+        await page.evaluate(() => {
+          document
+            .querySelectorAll("article details")
+            .forEach((d) => (d.open = true));
+          if (document.activeElement instanceof HTMLElement)
+            document.activeElement.blur();
+        });
+        await page.evaluate(() => document.fonts.ready);
+        await page
+          .locator(figure)
+          .evaluate((n) => n.scrollIntoView({ block: "center" }));
+        await page.screenshot({
+          path: ".test-output/" + id + "-" + width + theme + ".png",
+        });
+        writeFileSync(
+          ".test-output/" + id + ".txt",
+          await page.locator(".reader>article").innerText(),
+        );
+        assert.equal(await page.locator(".katex-error").count(), 0);
+        assert(
+          await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+          id + " overflow",
+        );
+      }
       page.on("pageerror", (e) => {
         console.log(e.message);
         errors.push(e.message);
@@ -139,24 +164,7 @@ try {
       await page.getByText("Read row").click();
       await page.locator(".pairs [aria-live]").getByText(/46.8%/).waitFor();
       await page.locator(".pairs select").selectOption("0");
-      await page.evaluate(() =>
-        document
-          .querySelectorAll("article details")
-          .forEach((d) => (d.open = true)),
-      );
-      await page
-        .locator(".pairs")
-        .evaluate((n) => n.scrollIntoView({ block: "center" }));
-      await page.screenshot({
-        path: ".test-output/tour-" + width + theme + ".png",
-      });
-      writeFileSync(
-        ".test-output/tour.txt",
-        await page.locator(".reader>article").innerText(),
-      );
-      assert(
-        await page.evaluate(() => document.body.scrollWidth <= innerWidth),
-      );
+      await captureChapter("tour", ".pairs");
       await page.getByLabel("Chapter complete").check();
       await page.getByRole("link", { name: "Map", exact: true }).click();
       await page.getByText("Follow TinyCLIP tour").click();
@@ -181,24 +189,7 @@ try {
         .locator(".axes output")
         .getByText(/16, 27/)
         .waitFor();
-      await page.evaluate(() =>
-        document
-          .querySelectorAll("article details")
-          .forEach((d) => (d.open = true)),
-      );
-      await page
-        .locator(".axes")
-        .evaluate((n) => n.scrollIntoView({ block: "center" }));
-      await page.screenshot({
-        path: ".test-output/shapes-" + width + theme + ".png",
-      });
-      writeFileSync(
-        ".test-output/shapes.txt",
-        await page.locator(".reader>article").innerText(),
-      );
-      assert(
-        await page.evaluate(() => document.body.scrollWidth <= innerWidth),
-      );
+      await captureChapter("shapes", ".axes");
       await page
         .getByRole("searchbox", { name: "Search", exact: true })
         .fill("pulling away");
@@ -208,6 +199,13 @@ try {
         .click();
       await page.locator(".pairs").waitFor();
       assert(await page.getByLabel("Chapter complete").isChecked());
+      await page.goto(base + "#/dot");
+      await page.locator("figure output").getByText(/1.20/).waitFor();
+      await page.getByRole("slider").press("Home");
+      await page.locator("figure output").getByText(/0.30/).waitFor();
+      await page.getByRole("slider").press("End");
+      await page.locator("figure output").getByText(/1.50/).waitFor();
+      await captureChapter("dot", "figure");
       await page.close();
       console.log(width, theme, "passed");
     }

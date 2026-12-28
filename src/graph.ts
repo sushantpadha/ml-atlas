@@ -292,6 +292,7 @@ const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
+  dot: ["projection", "clip"],
   "kernel-regression": ["d2l"],
   "online-softmax": ["online", "flash"],
   "clip-kd": ["clipkd", "tiny"],

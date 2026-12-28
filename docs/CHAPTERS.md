@@ -23,3 +23,9 @@ Radford et al., section 2.3 and Figure 3 cover normalisation and symmetric match
 What can a shape check miss? A singleton tells PyTorch which axis reuses an entry. Compare a per-example offset with a per-token offset when B and N coincide. Highlight the cells that change. Break the coincidence in the test.
 
 PyTorch 2.16 Broadcasting semantics, General semantics, covers right alignment, singleton expansion and compatibility. Verify the two broadcasts, storage, reduction and padding example with checks/shapes.py on CPU.
+
+## dot
+
+When does a larger score mean a better match? Draw a candidate's shadow on a unit query. Stretch a worse-aligned arrow until the raw ranking reverses. Separate similarity learned by the encoder from vector length and the choice of metric.
+
+OpenStax Calculus Volume 3 section 2.3 relates the coordinate and angle definitions and projection. CLIP Figure 3 normalises embeddings before comparison. Verify rankings, distances and the zero-vector exception in checks/dot.py.

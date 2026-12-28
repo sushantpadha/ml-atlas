@@ -1,0 +1,144 @@
+import Projection from "../Projection"
+
+<Section id="long" title="The longer vector wins">
+
+Go back to the ferry photograph. You have an image vector and a pile of caption vectors. You want one number per caption so you can sort them. A first attempt is to multiply corresponding coordinates and add. That gives the dot product.
+
+Suppose one caption points exactly along the image vector. You find another that points off at an angle. Can the second one win?
+
+It can, even if you leave every direction alone. That matters when an encoder can change the length of its output. If we want the comparison to depend only on direction, we have to take length out deliberately.
+
+Draw the image vector as an arrow of length one pointing right. Call it the query $q$. Draw the first caption, A, on top of the query. The second, B, points up and to the right. A third, C, points partly backwards.
+
+<Projection />
+
+Shorten B until A wins. Now stretch B. Watch where its tip lands when you drop a perpendicular onto the horizontal axis. The dot passes the tip of A. The angle stays fixed.
+
+</Section>
+
+<Section id="shadow" title="Read a signed length">
+
+Take $q=(1,0)$. Its dot product with any candidate $(x,y)$ is $1\cdot x+0\cdot y=x$. That is why the drawing works. The vertical component can be enormous and the score will still be exactly the horizontal coordinate.
+
+A has coordinates $(1,0)$, so its score is one. At the initial slider setting B is $(1.2,1.6)$. Its dot product is $1.2$. C is $(-0.6,0.8)$ and gets $-0.6$. A shadow on the ground has no sign, so remember which side of zero it lands on.
+
+The horizontal component of B has two ingredients. Start with its length. Multiply by the fraction of that length that points along the query. That fraction is the cosine of the angle. For B, the length is $\sqrt{1.2^2+1.6^2}=2$. The fraction is $1.2/2=0.6$.
+
+A scores one by direction alone. B needs a length greater than $1/0.6$, about $1.67$, to beat A on raw score. The slider lets you cross that threshold in either direction.
+
+<MathOnly>
+
+**What if the query points somewhere else?** Start with a triangle whose two sides are $q$ and $k$ drawn from a common origin. The segment between the tips has length $\lVert q-k\rVert$. Measure its square two ways. First expand the coordinate differences.
+
+$$
+\begin{aligned}
+\lVert q-k\rVert^2
+&=\sum_{r=1}^d(q_r-k_r)^2 \\
+&=\lVert q\rVert^2+\lVert k\rVert^2-2\sum_{r=1}^d q_r k_r.
+\end{aligned}
+$$
+
+For nonzero vectors the angle $\theta$ at the common origin is defined. The cosine rule applied to the same triangle gives
+
+$$
+\lVert q-k\rVert^2
+=\lVert q\rVert^2+\lVert k\rVert^2
+-2\lVert q\rVert\lVert k\rVert\cos\theta.
+$$
+
+Cancel the squared lengths and divide by $-2$. The two measurements have to agree.
+
+$$
+q^\top k=\sum_r q_r k_r=\lVert q\rVert\lVert k\rVert\cos\theta.
+$$
+
+For a unit query this reduces to the signed length we drew. For a general query the dot product multiplies that signed length by the query norm. The triangle lives in at most two dimensions even if the vectors have thousands of coordinates.
+
+</MathOnly>
+
+</Section>
+
+<Section id="circle" title="Put every tip on the circle">
+
+Divide each arrow by its own length. A stays where it was. B shrinks to $(0.6,0.8)$. C already has length one. The new dot products are $1,0.6,-0.6$. The caption pointing along the image now wins.
+
+Why bother normalising the image too? For one fixed, nonzero image its length multiplies all the scores by the same positive factor. It cannot change their order. It can change the gaps, which changes the probabilities you saw in the harbour square. And when you read down a column, the images themselves compete.
+
+CLIP normalises both outputs before computing similarities. It can then adjust the sharpness of the comparison with a shared scale. If you see both operations in the same model, ask which differences each preserves.
+
+If both vectors lie on the circle, a larger dot product also means their tips are closer in straight-line distance. Stand at A and look at B and C. You can decide which is closer without computing either angle.
+
+<MathOnly>
+
+Substitute unit norms into the first expansion.
+
+$$
+\lVert q-k\rVert^2=2-2q^\top k.
+$$
+
+For A, B and C the squared distances to the query are $0,0.8,3.2$. Subtracting twice the score reverses its order. Taking the square root preserves the distance order. So nearest-neighbour search by Euclidean distance gives the same ranking as maximum dot product here.
+
+For $N$ candidate rows of width $d$, each dot product multiplies $d$ coordinate pairs and adds the $d$ products with $d-1$ additions. The output needs one score per candidate. When the candidates stay fixed, you can normalise them once.
+
+~~~text
+q = image_vector                        # [d]
+K = caption_rows                        # [N,d]
+lengths = norm(K, along=features)       # [N]
+check all lengths and norm(q) positive
+scores = sum(K * q, along=features)     # [N]
+return scores / (lengths * norm(q))     # [N]
+~~~
+
+</MathOnly>
+
+<CodeOnly>
+
+~~~python
+import torch
+
+q = torch.tensor([1., 0.])
+keys = torch.tensor([[1., 0.], [1.2, 1.6], [-.6, .8]])
+lengths = keys.norm(dim=1)
+assert (lengths > 0).all() and q.norm() > 0
+raw = keys @ q
+cosine = raw / (lengths * q.norm())
+print(raw, cosine)
+~~~
+
+The operator in `keys @ q` computes one dot product per row. The next chapter turns that observation into matrix multiplication.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="zero" title="When a score looks wrong">
+
+Inspect the lengths before inspecting the labels. If one candidate wins against many unrelated queries, compare its norm with the others. Try the ranking again after normalisation. A large change tells you the lengths mattered. Whether they should matter depends on the model you trained.
+
+A zero vector has a dot product of zero with everything. There is no direction to compare. A library can guard against division by zero, but a finite result cannot tell you what the missing direction was.
+
+Finally, geometry alone cannot make an arrow stand for a ferry. The encoder learns which directions to assign. The dot product only measures a relationship in the space it receives.
+
+<details>
+<summary>What happens if you double only the query?</summary>
+Every raw score doubles. Its ranking stays fixed. The cosine scores stay fixed too, since the query length doubles in the denominator.
+</details>
+
+<details>
+<summary>Can a negative dot product come from a pair of long arrows?</summary>
+Yes. Lengths are positive. The direction of the projected component determines the sign.
+</details>
+
+<details>
+<summary>Remove candidate normalisation. Is nearest still the same as highest scoring?</summary>
+No. In the original drawing A sits exactly at the query, but B wins the raw dot product with its greater horizontal reach.
+</details>
+
+<details>
+<summary>Does a zero score prove two captions are unrelated?</summary>
+No. For nonzero vectors it means perpendicular directions under this representation. Whether that matches human judgement is an empirical question.
+</details>
+
+OpenStax section 2.3 gives the triangle and projection arguments. Figure 3 in the CLIP paper shows where normalisation enters the two-tower comparison.
+
+</Section>

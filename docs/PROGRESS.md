@@ -1,6 +1,8 @@
 # Progress
 
-Phase 3. Next units: dot products, matrix multiplication, gradients.
+Phase 3. Next units: matrix multiplication, gradients, random variables.
+
+Dot products passed angle, distance and ranking checks. The adjustable projection works across all four browser configurations.
 
 The shapes chapter passed numerical, browser and reviewer checks. A clean clone at 64d21f0 also passed npm ci and npm run check with AIML_VENV_PATH set.
 
@@ -18,8 +20,8 @@ Phase 2 complete. Two full chapters passed technical and teaching reviews with c
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-Shapes, batching and broadcasting | 2 | done | :/Expose a silent broadcasting error with unequal axes
-Vectors and dot products as similarity | 3 | planned | -
+Shapes, batching and broadcasting | 2 | done | a3057cf
+Vectors and dot products as similarity | 3 | done | :/Separate vector length from direction in dot product retrieval
 Matrices as maps and matmul as many dot products | 4 | planned | -
 Projections |  | planned | -
 Least squares |  | planned | -

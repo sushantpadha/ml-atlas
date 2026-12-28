@@ -1,0 +1,1 @@
+PASS after moving the query label under its endpoint. The reviewer checked the coordinate calculations, cosine derivation, sources, ranking reversal and whiteboard explanation. The slider test covers its minimum, initial setting and maximum.

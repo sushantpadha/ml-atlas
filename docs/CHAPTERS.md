@@ -281,3 +281,9 @@ InstructGPT section 3 gives the pairwise loss, 33 thousand prompts, rankings of 
 How do you improve a model when the reward has no derivative? Work with three possible answers so that the exact gradient and every sample can be written down. Add ten to all rewards and watch the samples go wild while the average stays put. Correct the beliefs that the loss value is meaningful and that a failed sample teaches nothing.
 
 This is a sensitive derivation. checks/policy-gradients.py compares the exact gradient with 20000 samples, enumerates the updates and variances of the table with and without a baseline, checks the identity on 20 random cases against autograd, and compares the sum over tokens with autograd on all nine two-token responses. PPO equation 1 and Ahmadian et al. give the estimator and the baseline.
+
+## ppo
+
+Can you take many steps on samples from an old model? Repeat an update on one sample until the model bets everything on it, then add the ratio and the band. Draw the clipped objective for a good and a bad sample. Correct the beliefs that the clip guarantees a small change and that it is always essential for language models.
+
+Schulman et al. equations 1, 6, 7, 9, 11 and 12 give the estimator, the objective, the critic loss and the advantages, and table 1 the comparison (-0.39 against 0.82). Ahmadian et al. report fewer than 5 percent clipped terms. checks/ppo.py verifies the six example values, the slopes, the equality with the policy gradient at the old model, the runaway experiment, the advantage sum and the figure.

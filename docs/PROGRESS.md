@@ -1,6 +1,6 @@
 # Progress
 
-Phase 4 (Part 7: Scale and frontier models). Next units: ppo, rlhf, dpo. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 4 (Part 7: Scale and frontier models). Next units: rlhf, dpo, constitutional. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -264,7 +264,7 @@ What compute jumps enabled |  | drafted | :/Split a compute jump into chips, tim
 Supervised fine-tuning |  | drafted | :/Grade the answer tokens and teach a model to reply
 Reward models |  | drafted | :/Fit one score per answer from who beat whom
 Policy gradients |  | drafted | :/Push sampled answers by their advantage and climb the average reward
-PPO |  | planned | -
+PPO |  | drafted | :/Reuse a batch of samples and stop when it is used up
 RLHF |  | planned | -
 DPO |  | planned | -
 Constitutional methods |  | planned | -

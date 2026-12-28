@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  ppo: ["ppo", "backtobasics"],
   "policy-gradients": ["backtobasics", "ppo"],
   "reward-models": ["instructgpt", "lengthbias"],
   sft: ["instructgpt", "lima", "newfacts"],
@@ -650,6 +651,11 @@ connect(
   "policy-gradients",
   "mle",
   "Both follow the gradient of a log probability. Here each term carries a weight that can be negative.",
+);
+connect(
+  "ppo",
+  "gradients",
+  "A slope is only valid near the point where you measured it, so both limit the step.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

@@ -186,5 +186,9 @@
   "policy-gradients": {
     "status": "drafted",
     "commit": ":/Push sampled answers by their advantage and climb the average reward"
+  },
+  "ppo": {
+    "status": "drafted",
+    "commit": ":/Reuse a batch of samples and stop when it is used up"
   }
 }

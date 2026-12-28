@@ -95,3 +95,9 @@ Vaswani et al. section 3.1 gives the post-LN form. GPT-2 section 2.3 moves the n
 What has to change before a transformer can classify an image? Feed patches as tokens and add one learned row that reads them. Follow the shapes of ViT-Base and count its weights exactly. Correct the belief that a Vision Transformer has no locality at all.
 
 Dosovitskiy et al. section 3.1 gives equations 1 to 4 and the inductive bias remark, Table 1 gives sizes, section 3.2 gives position interpolation and section 1 gives the data scale claim. CLIP section 2.4 gives the extra layer norm. checks/vit.py verifies the size, the readout example, the shuffle tests and the resized grid. A0 is protected, so the sample counts weights and builds no model.
+
+## bert
+
+How can a model use the words on both sides of a target without copying it? Replace fifteen percent of the tokens and grade only those. Count the groups for a full sequence and compute a two position loss with the right and wrong denominators. Correct the belief that BERT is GPT read in both directions.
+
+Devlin et al. section 3 gives the summed inputs and the CLS token. Section 3.1 gives the 15, 80, 10 and 10 percent rule and the next sentence task. checks/bert.py verifies the counts, losses, shares and size estimate.

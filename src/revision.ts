@@ -257,4 +257,18 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  bert: {
+    after: "corrupt",
+    question:
+      "Suppose you turned all chosen tokens into the mask token and left none unchanged. What could the model conclude about a word it can see?",
+    answer:
+      "That the word is correct and will never be graded. It could then neglect the row of every visible word, and those are the rows you use later.",
+    recall: [
+      [
+        "blank",
+        "Reading both sides needs a hidden answer. Hide the word when you cannot hide the future.",
+      ],
+      ["loss", "Average the loss over the chosen positions only."],
+    ],
+  },
 };

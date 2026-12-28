@@ -1,6 +1,6 @@
 # Progress
 
-Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Next units: vit, bert, gpt. Part 3 drafts are on branch duet/part3-attention and wait for verification. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Next units: bert, gpt, tokenisers. Part 3 drafts are on branch duet/part3-attention and wait for verification. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -125,7 +125,7 @@ Causal and padding masks | 28 | drafted | :/Hide future and padded tokens before
 Position information | 29 | drafted | :/Give attention an order with learned and wave positions
 The transformer MLP | 30 | drafted | :/Bend each token with the transformer MLP and count its weights
 The pre-LN transformer block | 35 | drafted | :/Assemble the pre-LN block and measure what post-LN erases
-Vision Transformer | 36 | planned | -
+Vision Transformer | 36 | drafted | :/Read an image with a class token and size ViT-Base
 BERT |  | planned | -
 GPT |  | planned | -
 Tokenisers |  | planned | -

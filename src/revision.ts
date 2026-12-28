@@ -240,4 +240,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  vit: {
+    after: "reader",
+    question:
+      "A picture holds two gulls and one patch of sky. The class token gives each gull a score of 2 and the sky 0. How much weight does one gull get?",
+    answer:
+      "About 47 percent. The two gulls share the vote, so each gets less than the lone gull did. Together they take about 94 percent.",
+    recall: [
+      [
+        "reader",
+        "The class token is a learned query that travels with the patches and carries the answer out.",
+      ],
+      [
+        "resize",
+        "A new image size breaks only the position table. Interpolate its grid.",
+      ],
+    ],
+  },
 };

@@ -89,3 +89,9 @@ Vaswani et al. section 3.3 gives the equation, the sizes 512 and 2048 and the ke
 Where does the norm go, and why does it matter? Follow one four-feature row through two stops of a pre-LN block, then redo the first stop with the norm on the stream. Estimate how much of the first row survives twenty-four stops. Correct the belief that the residual path only helps gradients.
 
 Vaswani et al. section 3.1 gives the post-LN form. GPT-2 section 2.3 moves the norm, adds a final norm and scales residual weights by one over the square root of the residual layer count. Xiong et al. compare gradients at initialisation. Table 1 of the ViT paper and Table 2.1 of the GPT-3 paper give sizes for the estimate. checks/block.py verifies the trace, the fade, the zeroed identity test and the counts. A0 asks for this block, so the runnable sample uses PyTorch's layer.
+
+## vit
+
+What has to change before a transformer can classify an image? Feed patches as tokens and add one learned row that reads them. Follow the shapes of ViT-Base and count its weights exactly. Correct the belief that a Vision Transformer has no locality at all.
+
+Dosovitskiy et al. section 3.1 gives equations 1 to 4 and the inductive bias remark, Table 1 gives sizes, section 3.2 gives position interpolation and section 1 gives the data scale claim. CLIP section 2.4 gives the extra layer norm. checks/vit.py verifies the size, the readout example, the shuffle tests and the resized grid. A0 is protected, so the sample counts weights and builds no model.

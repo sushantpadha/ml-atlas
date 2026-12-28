@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  vit: ["vit", "clip"],
   block: ["prenorm", "gpt2", "transformer", "vit", "gpt3"],
   "transformer-mlp": ["transformer", "ffnmemory", "gelu"],
   positions: ["transformer", "gpt1", "vit"],
@@ -424,6 +425,11 @@ connect(
   "A kernel of size one mixes channels at each position separately.",
 );
 connect("block", "boosting", "Each stage adds a correction to a running sum.");
+connect(
+  "vit",
+  "bert",
+  "Both read one learned extra token to describe a whole input.",
+);
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),
     path: Chapter[] = [];

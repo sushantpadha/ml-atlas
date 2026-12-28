@@ -78,6 +78,12 @@ How do several classes share one unit of belief? Score one photo against three c
 
 Bishop equations 4.104 to 4.109 give the model and the gradient. Dive into Deep Learning section 4.1 gives the derivative as softmax minus target. CLIP section 2.3 and figure 3 give the symmetric loss over a batch. checks/softmax.py verifies the step, the outer product, the invariances, mixed targets and the diagonal form of the batch loss.
 
+## discriminative-generative
+
+What does each kind of classifier learn? Answer one question about fog by counting and by Bayes' rule, then change the prior. Race the two kinds on simulated data with repeated clues. Correct the belief that one kind is better in general.
+
+Bishop section 1.5.4 lists the three approaches and equations 4.57 and 4.58 the sigmoid form. Ng and Jordan give propositions 1 and 2, the logarithmic rate under extra conditions and fifteen datasets. checks/discriminative-generative.py verifies both roads and runs the race with 200 training sets per size.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

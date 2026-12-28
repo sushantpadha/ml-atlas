@@ -1,0 +1,115 @@
+<Section id="fog" title="Two ways to guess the evening ferry">
+
+Out of a hundred evenings, the ferry was late on $20$. Fog lay over the harbour on $16$ of those late evenings and on $8$ of the punctual ones. Tonight there is fog. How likely is a late ferry?
+
+Count the foggy evenings only. There were $24$ and the ferry was late on $16$ of them, so the answer is two thirds. That is the whole calculation, and you never had to ask how common fog is.
+
+A second person takes a longer road. First, how do late evenings look? They are foggy $80\%$ of the time. How do punctual evenings look? They are foggy $10\%$ of the time. How common are late evenings at all? $20\%$. Then combine the three numbers and arrive at two thirds as well.
+
+<figure>
+<table>
+<thead><tr><th>Evenings</th><th>Fog</th><th>Clear</th><th>All</th></tr></thead>
+<tbody>
+<tr><td>Late</td><td>16</td><td>4</td><td>20</td></tr>
+<tr><td>On time</td><td>8</td><td>72</td><td>80</td></tr>
+<tr><td>Chance of late</td><td>16 / 24</td><td>4 / 76</td><td>20 / 100</td></tr>
+</tbody>
+</table>
+<figcaption>Invented counts for a hundred evenings. The first person reads the last row. The second person models the two rows above it.</figcaption>
+</figure>
+
+The first person built a discriminative model. It learns the target given the input, $p(y\mid x)$. The second built a generative model. It learns how inputs of each kind come about, $p(x\mid y)$, together with how common each kind is, $p(y)$.
+
+</Section>
+
+<Section id="extra" title="What the longer road buys">
+
+Both got the same answer, so why would anyone do more work?
+
+Suppose winter comes and half of all evenings are late. The fog itself has not changed its habits. The second person swaps one number, $20\%$ for $50\%$, and gets a new answer of $0.89$. The first person has only two thirds and needs new counts.
+
+The second model can also run forwards. Draw late or punctual, then draw the weather, and you have a believable evening that never happened. That is what the word generative promises. And it can notice an odd input. If some reading is improbable under both kinds of evening, the model can say so, where the first one would answer with its usual confidence.
+
+The price is that you must describe the inputs, and inputs are complicated. With one weather flag this was easy. With $20$ yes or no measurements there are $2^{20}$ combinations, about a million, and a full table needs a count for each of them in each class. A discriminative model with one weight per measurement needs $21$ numbers. Bishop makes the same point. The inputs may have a great deal of structure that has no effect on the answer.
+
+<MathOnly>
+
+Bayes' rule joins the two roads.
+
+$$
+p(y\mid x)=\frac{p(x\mid y)\,p(y)}{\sum_{y'}p(x\mid y')\,p(y')}.
+$$
+
+For the ferry, $0.8\times0.2=0.16$ and $0.1\times0.8=0.08$, so the chance is $0.16/0.24=2/3$. With the winter share it is $0.4/0.45=0.89$.
+
+Take two classes and write $a$ for the log of the ratio of the two numerators. Divide top and bottom by the first one.
+
+$$
+p(y{=}1\mid x)=\frac{1}{1+e^{-a}}=\sigma(a),\qquad
+a=\log\frac{p(x\mid 1)}{p(x\mid 0)}+\log\frac{p(1)}{p(0)}.
+$$
+
+So every two-class generative model is a sigmoid of some score. The models differ in the score they allow. If $a$ turns out linear in $x$, the generative model and logistic regression describe the same family of curves. They still find different curves from the same data, because one maximises $\sum_b\log p(x_b,y_b)$ and the other $\sum_b\log p(y_b\mid x_b)$.
+
+~~~text
+generative:                         discriminative:
+  for each class k:                   repeat:
+    prior[k] = share of class k         p = model(x)
+    fit p(x | k) on its rows            step on -log p[y]
+  answer: prior[k] * p(x | k),        answer: p
+          divided by the sum over k
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="race" title="Who wins with little data?">
+
+The generative model makes a strong assumption about the inputs. An assumption is a kind of knowledge. When it is roughly right, you need less data. When it is wrong, more data will not repair it.
+
+Here is a race that shows both. There are $12$ honest clues, each pointing to the right answer $62\%$ of the time. Two of them appear in the data three more times under other names. The generative model assumes that all $18$ columns are independent within a class, which is false. Logistic regression assumes nothing about the columns. Which one do you expect ahead at $16$ examples, and which at $1000$?
+
+<figure>
+<svg viewBox="0 0 390 216" role="img" aria-label="Test error against the number of training examples. The generative model starts at 36 percent and levels off near 25. Logistic regression starts at 43 percent, crosses near 40 examples and reaches 20 percent.">
+<path d="M46 20V176H376" stroke="var(--ink)" fill="none" /><path d="M46 124H376M46 72H376M46 20H376" stroke="var(--line)" />
+<path d="M56.0 69L99.5 84L143.0 100L186.5 110L230.0 116L273.5 122L317.0 124L360.5 125" stroke="var(--ink)" strokeWidth="2.5" strokeDasharray="6 4" fill="none" /><path d="M56.0 29L99.5 53L143.0 91L186.5 122L230.0 136L273.5 144L317.0 147L360.5 148" stroke="var(--link)" strokeWidth="3" fill="none" />
+<g textAnchor="end"><text x="40" y="180">15%</text><text x="40" y="128">25%</text><text x="40" y="76">35%</text><text x="40" y="24">45%</text></g>
+<g textAnchor="middle"><text x="56" y="194">8</text><text x="143" y="194">32</text><text x="230" y="194">128</text><text x="317" y="194">512</text><text x="210" y="212">Training examples, on a log axis</text></g>
+<text x="130" y="42">discriminative</text><text x="262" y="110">generative</text>
+</svg>
+<figcaption>Average test error over 200 training sets of each size, on simulated data. The best possible error is about 20 percent.</figcaption>
+</figure>
+
+The generative model leads while data are scarce and then gets stuck. It keeps counting the repeated clues as fresh evidence. Logistic regression needs more examples, learns to share weight among the copies and ends lower.
+
+Ng and Jordan found this pattern in 2001. They compared naive Bayes with logistic regression, a pair that shares one family of curves. The discriminative member never has the higher error once data are unlimited, and the generative one can approach its own limit with a number of examples that grows like the logarithm of the number of features, instead of in proportion to it. In most of their fifteen datasets both regimes showed up.
+
+</Section>
+
+<Section id="modern" title="Which kind is a language model?">
+
+Both, and the pair of words helps you see why. As a model of text it is generative. The chain rule splits the probability of a whole text into one factor per token, and <Link id="gpt" /> learns all the factors, so you can sample new text. Each factor by itself is a softmax classifier that predicts the next token given the text so far. The hard problem of describing $p(x)$ became a long list of easy discriminative ones.
+
+<Link id="clip" /> goes the other way. It learns which caption belongs to an image among those in the batch and never learns to draw. That is cheaper, and it is enough for search and classification.
+
+You can also turn a generative model back into a classifier. Ask a language model how probable the text is after "complaint" and after "question", and compare. That is the second person's road with a very good model of the inputs.
+
+<details>
+<summary>What happens if you remove the prior and compare only how well each class explains the fog?</summary>
+You act as if both classes were equally common. The chance of a late ferry becomes 0.89 instead of 0.67, too high for a harbour where most evenings are punctual.
+</details>
+
+<details>
+<summary>Can the discriminative model produce a typical late evening?</summary>
+No. It knows how to judge an evening that you describe. It holds no numbers about how common fog is.
+</details>
+
+<details>
+<summary>Some records have no weather entry. Which model copes better?</summary>
+The generative one. It can sum over the two possible values with their probabilities. The other needs a rule for missing inputs.
+</details>
+
+Bishop section 1.5.4 lists the options and their merits in three pages. Ng and Jordan state the two regimes in the introduction and prove them in section 3.
+
+</Section>

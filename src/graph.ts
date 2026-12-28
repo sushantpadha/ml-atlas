@@ -296,6 +296,7 @@ const specific: Record<string, Source[]> = {
   lasso: ["lasso", "bishop", "monosemantic"],
   logistic: ["bishop", "cs229"],
   softmax: ["bishop", "d2lsoftmax", "clip"],
+  "discriminative-generative": ["bishop", "ngjordan", "cs229"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -523,6 +524,16 @@ connect(
   "softmax",
   "zero-shot",
   "A class row computed from a sentence needs no training of its own.",
+);
+connect(
+  "discriminative-generative",
+  "gpt",
+  "A generative model of text built from one discriminative question per token.",
+);
+connect(
+  "discriminative-generative",
+  "clip",
+  "CLIP learns which caption matches and never how an image comes about.",
 );
 connect(
   "kernel-regression",

@@ -84,6 +84,12 @@ What does each kind of classifier learn? Answer one question about fog by counti
 
 Bishop section 1.5.4 lists the three approaches and equations 4.57 and 4.58 the sigmoid form. Ng and Jordan give propositions 1 and 2, the logarithmic rate under extra conditions and fifteen datasets. checks/discriminative-generative.py verifies both roads and runs the race with 200 training sets per size.
 
+## naive-bayes
+
+Can counted words sort the mail? Weigh each word by itself and add the logarithms. Repair the zero count, then repeat one word and watch the confidence rise without new information. Correct the belief that a chance of 0.998 from this model means what it says.
+
+CS229 sections 4.2 and 4.2.1 give the assumption and Laplace smoothing with 1 and 2 added. Bishop equations 4.81 and 4.82 give the linear score. checks/naive-bayes.py verifies every ratio, the linear form for all 16 messages and the table of copies.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

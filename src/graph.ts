@@ -297,6 +297,7 @@ const specific: Record<string, Source[]> = {
   logistic: ["bishop", "cs229"],
   softmax: ["bishop", "d2lsoftmax", "clip"],
   "discriminative-generative": ["bishop", "ngjordan", "cs229"],
+  "naive-bayes": ["cs229", "bishop", "ngjordan"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -534,6 +535,16 @@ connect(
   "discriminative-generative",
   "clip",
   "CLIP learns which caption matches and never how an image comes about.",
+);
+connect(
+  "naive-bayes",
+  "logistic",
+  "Both score with a weighted sum of features. One counts its weights and the other descends to them.",
+);
+connect(
+  "naive-bayes",
+  "tokens",
+  "A bag of words drops the order that a token sequence keeps.",
 );
 connect(
   "kernel-regression",

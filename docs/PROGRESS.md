@@ -79,7 +79,7 @@ Lasso regression |  | drafted | :/Put a corner in the penalty and let weights re
 Logistic regression | 21 | drafted | :/Let a line predict log odds and charge for confident mistakes
 Softmax regression | 22 | drafted | :/Share one unit of belief among classes and let the classes be sentences
 Discriminative and generative models |  | drafted | :/Guess a late ferry by two roads and race them on little data
-Naive Bayes |  | planned | -
+Naive Bayes |  | drafted | :/Add up the evidence of single words and see it counted twice
 Gaussian discriminant analysis |  | planned | -
 SVMs and margins |  | planned | -
 Kernels | 23 | planned | -

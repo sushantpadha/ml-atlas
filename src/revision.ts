@@ -226,6 +226,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "naive-bayes": {
+    after: "zero",
+    question:
+      "The same message arrives without the word late. Predict the side it lands on. The absence of a word counts too.",
+    answer:
+      "Question, with a chance of 0.6. The missing word now speaks 3 to 1 against a complaint, so the odds fall from 6 to 1 down to 2 to 3.",
+    recall: [
+      [
+        "zero",
+        "Pretend one message with the word and one without it in each class. Then no single missing count can decide.",
+      ],
+      [
+        "twice",
+        "Correlated words are counted as separate evidence. Trust the ranking more than the size of the probability.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

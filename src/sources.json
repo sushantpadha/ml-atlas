@@ -870,5 +870,29 @@
     "url": "https://arxiv.org/pdf/2110.14168",
     "bestFor": "The GSM8K problems and learned verifiers that rank solutions",
     "opened": "2026-12-29"
+  },
+  "verifystep": {
+    "title": "Let's Verify Step by Step",
+    "authors": "Lightman et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2305.20050",
+    "bestFor": "Step labels, process reward models and the comparison with outcome rewards",
+    "opened": "2026-12-29"
+  },
+  "shepherd": {
+    "title": "Math-Shepherd",
+    "authors": "Wang et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2312.08935",
+    "bestFor": "Step labels made automatically from completed solutions",
+    "opened": "2026-12-29"
+  },
+  "r1": {
+    "title": "DeepSeek-R1",
+    "authors": "DeepSeek-AI",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2501.12948",
+    "bestFor": "Reinforcement learning with checked answers, the training stages and the distilled models",
+    "opened": "2026-12-29"
   }
 }

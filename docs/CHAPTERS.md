@@ -323,3 +323,9 @@ Wang et al. give 56.5 to 74.4 percent with 40 samples, the comparison with weigh
 What changes if you can recognise a right answer? Compare coverage with picking by a judge that is fooled once in a thousand samples, and find the turn. Use Bayes' rule for the value of an accepted answer. Correct the belief that more samples always help once you have a verifier.
 
 Cobbe et al. give 100 samples, the comparison of 6 with 175 billion weights, the factor of about 30 and the decline after 400. checks/verifiers.py verifies the coverage, the accepted shares, the invented trap model by formula and by simulation, and the figure.
+
+## process-rewards
+
+What do you miss by checking only the answer? Show a lucky solution, then a chart of five step scores. Multiply them, compare product with minimum and ask who labels the steps. Correct the belief that step labels made from rollouts measure correctness.
+
+Lightman et al. give 800 thousand labels over 75 thousand solutions, 78.2, 72.4 and 69.6 percent with best of 1860 and the product rule. Math-Shepherd gives the labels from 8 completions. DeepSeek-R1 gives the reason for avoiding learned rewards. checks/process-rewards.py verifies the products, the example equation and the rollout labels.

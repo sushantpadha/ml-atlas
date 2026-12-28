@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "process-rewards": ["verifystep", "shepherd", "r1"],
   verifiers: ["gsm8k", "monkeys"],
   "self-consistency": ["selfconsistency", "monkeys"],
   "chain-of-thought": ["cot", "unfaithful"],
@@ -712,6 +713,11 @@ connect(
   "verifiers",
   "bayes",
   "How far to trust an accepted answer depends on how rare right answers were.",
+);
+connect(
+  "process-rewards",
+  "policy-gradients",
+  "Step scores say which tokens earned the reward, which one final number cannot.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

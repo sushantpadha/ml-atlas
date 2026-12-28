@@ -1,0 +1,84 @@
+<Section id="lucky" title="Right answer, wrong reasons">
+
+Solve $(x+1)^2=16$ for a positive $x$. A student writes "take away the square, so $x+1=16/4=4$, so $x=3$". The answer is right. The method is nonsense, and on the next problem it will fail.
+
+A checker that only looks at the end gives full marks. If you train on such marks, you reinforce nonsense. The reverse happens as well. Nine perfect steps and a slip in the last one get zero, and all nine are blamed.
+
+What if you marked every line, as a good teacher does? That is a process reward. The usual one is called an outcome reward.
+
+</Section>
+
+<Section id="lines" title="One score per line">
+
+A process reward model reads a solution and gives each step a probability of being correct. Here is a solution with five steps.
+
+<figure>
+<svg viewBox="0 0 380 178" role="img" aria-label="Five steps with scores 0.95, 0.90, 0.98, 0.40 and 0.95. The fourth step stands out. The product is 0.32.">
+<g stroke="var(--line)" fill="none"><path d="M40 24H360" /></g>
+<g fill="var(--panel)" stroke="var(--ink)" strokeWidth="1.5"><rect x="52" y="29" width="44" height="95" /><rect x="114" y="34" width="44" height="90" /><rect x="176" y="26" width="44" height="98" /><rect x="300" y="29" width="44" height="95" /></g>
+<rect x="238" y="84" width="44" height="40" fill="var(--panel)" stroke="var(--link)" strokeWidth="3" />
+<path d="M40 124H360" stroke="var(--ink)" fill="none" />
+<g textAnchor="middle"><text x="74" y="48">0.95</text><text x="136" y="52">0.90</text><text x="198" y="46">0.98</text><text x="260" y="76">0.40</text><text x="322" y="48">0.95</text><text x="74" y="142">1</text><text x="136" y="142">2</text><text x="198" y="142">3</text><text x="260" y="142">4</text><text x="322" y="142">5</text><text x="198" y="168">Step. The product of all scores is 0.32</text></g>
+<g textAnchor="end"><text x="34" y="128">0</text><text x="34" y="28">1</text></g>
+</svg>
+<figcaption>Invented step scores. The height of a bar is the probability that the step is correct. An outcome reward would only report one number at the end.</figcaption>
+</figure>
+
+You learn two things that an outcome score hides. The solution is doubtful, and the doubt sits in step four. A person knows where to look. A search procedure knows where to go back to. A training algorithm knows which tokens to blame.
+
+To rank whole solutions you need a single number again. Multiply the scores. The product is $0.32$, the chance that all steps are right if they are judged independently.
+
+<MathOnly>
+
+For steps $s_1,\dots,s_k$ with probabilities $q_i=P(s_i\text{ correct}\mid x,s_{\lt i})$,
+
+$$
+P(\text{all correct})=\prod_{i=1}^k q_i,\qquad \log P=\sum_{i=1}^k\log q_i.
+$$
+
+The product punishes length. Ten steps at $0.95$ give $0.60$ and five give $0.77$, though each step is equally good. Taking the smallest score avoids that and ignores how many weak steps there are. Both are used.
+
+~~~text
+for each solution:
+    split into steps
+    q = [prm(problem, steps[:i]) for i in 1..k]
+    score = product(q)                    # or min(q)
+return the solution with the highest score
+~~~
+
+</MathOnly>
+
+Lightman and colleagues at OpenAI compared the two kinds of reward on hard competition problems. They chose the best of $1860$ sampled solutions for each problem. The outcome model reached $72.4\%$, the process model $78.2\%$ and a simple vote $69.6\%$.
+
+</Section>
+
+<Section id="labels" title="Who marks all those lines?">
+
+That study rested on $800000$ step labels from people, about eleven per solution. Few teams can pay for that, and few labelers can judge a line of advanced maths.
+
+You can estimate a step's value without a person. Stop after the step and let the model finish the solution eight times. If six of eight endings reach the known answer, the step was probably fine. If one does, something has just gone wrong. The Math-Shepherd paper trained process models from such automatic labels.
+
+Look closely at what this measures. It asks whether the model can still reach the answer from here. That is close to correctness and still different from it. A wrong step that the model often repairs scores well. A right step that leads into difficult territory scores badly.
+
+Process rewards are appealing, and they are no longer the obvious winner. Step scores are learned, so a policy trained against them can learn to write steps that look good. Splitting text into steps is easy for school maths and unclear for long, wandering thought. The DeepSeek-R1 team avoided learned reward models for reasoning because of such gaming, and used exact checks of the final answer. Which approach works better appears to depend on whether the final answer can be checked and on how good the step model is.
+
+If you build one, look at the solutions with a right answer and a low step score. They show you whether the model finds real errors, or only dislikes unusual but valid methods.
+
+<details>
+<summary>What happens if you train only on outcome labels and there is a lot of data?</summary>
+The lucky solutions average out to some degree, because a bad method gives wrong answers on other problems. You need far more samples than with step labels to find which step deserved the blame.
+</details>
+
+<details>
+<summary>In the figure, which score would change if step five were deleted?</summary>
+The product rises from 0.32 to 0.34. The minimum stays at 0.40.
+</details>
+
+<details>
+<summary>Why are labels from finished rollouts tied to the model that made them?</summary>
+They measure how often that model reaches the answer from here. A stronger model repairs more mistakes and gives the same step a higher label.
+</details>
+
+Lightman et al. describe the labels and the comparison. Math-Shepherd explains the automatic labels in section 3.
+
+</Section>

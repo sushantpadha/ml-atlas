@@ -1,6 +1,6 @@
 # Progress
 
-Phase 4 (Part 7: Scale and frontier models). Next units: process-rewards, search, rlvr. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 4 (Part 7: Scale and frontier models). Next units: search, rlvr, grpo. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -271,7 +271,7 @@ Constitutional methods |  | drafted | :/Let a model judge under written rules an
 Chain of thought |  | drafted | :/Give a model scratch paper and count the layers it buys
 Self-consistency |  | drafted | :/Let forty samples vote and see when the crowd is wrong
 Verifiers |  | drafted | :/Pick one right answer out of many and meet the traps
-Process rewards |  | planned | -
+Process rewards |  | drafted | :/Mark every line of a solution and find the weak step
 Search over reasoning |  | planned | -
 RL on verifiable rewards |  | planned | -
 GRPO |  | planned | -

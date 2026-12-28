@@ -1,0 +1,71 @@
+<Section id="problem" title="The diagonal is a guess">
+
+<Link id="clip">CLIP</Link> takes its labels from the web. Image $i$ goes with caption $i$ because they were found together, and every caption $j\ne i$ counts as wrong. CLIP's 400 million pairs came from web searches for 500,000 queries, with up to 20,000 pairs kept per query ([Radford et al., section 2.2](https://arxiv.org/pdf/2103.00020)), and that section reports no rate of mismatched captions.
+
+Two errors follow. A caption such as "IMG_2041" says nothing about its image, yet the loss pulls the two together. And a second caption that fits, say "ferry leaving the harbour" beside "white boat at sea", is marked wrong. The second error is the subject here, because its penalty grows with how well the model has learned the match.
+
+</Section>
+
+<Section id="push" title="How hard the wrong label pushes">
+
+Take one row of logits $s$, with $p=\operatorname{softmax}(s)$ over the captions, and a one-hot target $y$ for the diagonal index. The gradient is $\partial\ell/\partial s_j=p_j-y_j$. For an unmarked $j$, $y_j=0$, so the derivative is $p_j$ and descent lowers $s_j$ in proportion to the probability the model gave it. A caption the model rightly scores high is pushed down the most.
+
+If we know that captions in a set $\mathcal{P}$ of $m$ indices are valid, there are two natural targets. The first spreads the target evenly,
+
+$$
+\ell_{\rm uni}=-\frac1m\sum_{j\in\mathcal P}\log p_j,\qquad \frac{\partial\ell_{\rm uni}}{\partial s_j}=p_j-\frac{\mathbb{1}[j\in\mathcal P]}{m}.
+$$
+
+The second asks only that the set as a whole be likely. Let $\rho=\sum_{k\in\mathcal P}p_k$ and $\ell_{\rm mass}=-\log\rho$. Since $\ell_{\rm mass}=\log\sum_k e^{s_k}-\log\sum_{k\in\mathcal P}e^{s_k}$, differentiating both log-sum-exps gives
+
+$$
+\frac{\partial\ell_{\rm mass}}{\partial s_j}=p_j-\mathbb{1}[j\in\mathcal P]\,\frac{p_j}{\rho}.
+$$
+
+Suppose $p=(0.2,0.6,0.2)$, caption 1 is the image's own, caption 2 also fits and caption 3 does not.
+
+<figure>
+<img src="figures/noise/gradients.svg" alt="Bar charts of three gradients on one row. The diagonal target pushes the valid second caption down by 0.6, the uniform target by 0.1, and total mass pulls it up by 0.15" />
+<figcaption>Ours, computed by <code>checks/noise.py</code>. Positive bars lower a logit under gradient descent.</figcaption>
+</figure>
+
+For a unit step on the logits themselves, the diagonal target lowers caption 2 by 0.6. The uniform target still pushes it down by 0.1, because it already holds more than its share of one half. The mass target raises both positives, by 0.05 and 0.15. So the uniform loss is minimised only when the two positives have equal probability, while the mass loss accepts any split between them. Use the first if you believe the captions fit equally well, and the second if you know only that each is acceptable.
+
+</Section>
+
+<Section id="audit" title="Audit a repeated image">
+
+Encode the same image twice without random augmentation or dropout, with captions $a$ and $b$, both valid. Its two rows of $S$ are identical, so they share one distribution $p$. The diagonal loss asks for $-\log p_a-\log p_b$, and since $p_a+p_b\le1$ this is at least $2\log2$. In the column for caption $a$ the two copies have equal scores, so neither can exceed probability $1/2$, and that column costs at least $\log2$. Neither floor can be trained away.
+
+Exact copies can be found by comparing files or a shared identifier, and their captions can then be marked as positives for each other in both directions. Two different photographs of two different ferries with interchangeable captions share no identifier, and finding them takes a judgement about meaning.
+
+</Section>
+
+<Section id="rate" title="How often a negative is not one">
+
+Web data have no class labels, so take a model in which they exist. Suppose each example has a latent class, classes are uniform over $n$, and negatives are drawn independently from the data, so each shares the anchor's class with probability $\tau^+=1/n$. This is the setting of [Chuang et al., sections 3 and 4](https://arxiv.org/pdf/2007.00224), who write the data distribution as $\tau^+p^+ + (1-\tau^+)p^-$. Here $\tau^+$ is a class probability, not a temperature. With $B-1$ negatives,
+
+$$
+\Pr(\text{at least one shares the class})=1-(1-\tau^+)^{B-1},
+$$
+
+and the expected number is $(B-1)\tau^+$. For $n=1000$ and $B=256$ the probability is 0.225. At $B=32{,}768$ it is essentially 1, with 32.8 such negatives expected per row. These are numbers about the assumed model. They give no rate for web captions, where "fits" is a matter of degree.
+
+Relevance for evaluation is a separate choice. <Link id="metrics" /> counts the items a dataset lists as relevant, so a fitting item that is not listed scores as a miss.
+
+<details>
+<summary>An unmarked valid caption has probability 0.001. Does it matter much?</summary>
+Its derivative is 0.001, so it barely moves that row. The harm is concentrated on matches the model already ranks high.
+</details>
+
+<details>
+<summary>Under the mass loss, can one positive's probability go to zero at the minimum?</summary>
+Yes, if the others take all the mass, since only their sum appears. The uniform loss penalises that without bound.
+</details>
+
+<details>
+<summary>Does a larger batch always make false negatives worse?</summary>
+In the latent class model the expected number grows linearly with B, while the fraction of negatives that are false stays at $\tau^+$. A real batch built by topic can behave differently.
+</details>
+
+</Section>

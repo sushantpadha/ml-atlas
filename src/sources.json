@@ -1694,5 +1694,37 @@
     "url": "https://epoch.ai/benchmarks",
     "bestFor": "Outside measurements, updated 28 December 2026",
     "opened": "2026-12-29"
+  },
+  "siglip": {
+    "title": "Sigmoid Loss for Language Image Pre-Training",
+    "authors": "Zhai et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2303.15343",
+    "bestFor": "Sections 3.2 and 3.3 for the pairwise loss and chunked computation, Table 4 for the bias ablation",
+    "opened": "2026-12-29"
+  },
+  "llava": {
+    "title": "Visual Instruction Tuning",
+    "authors": "Liu et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2304.08485",
+    "bestFor": "Sections 4.1 and 4.2 for the projection connector and two-stage training",
+    "opened": "2026-12-29"
+  },
+  "scan": {
+    "title": "Stacked Cross Attention for Image-Text Matching",
+    "authors": "Lee et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1803.08024",
+    "bestFor": "Section 4 for recall at K, Tables 1 and 2 for both retrieval directions",
+    "opened": "2026-12-29"
+  },
+  "debiased": {
+    "title": "Debiased Contrastive Learning",
+    "authors": "Chuang et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2007.00224",
+    "bestFor": "The latent class model of false negatives",
+    "opened": "2026-12-29"
   }
 }

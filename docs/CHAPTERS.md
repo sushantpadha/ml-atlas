@@ -803,3 +803,39 @@ SimCLR Figures 5, 6 and 8 and Table 1 give the evidence. checks/simclr.py verifi
 How can a small batch supply many negatives? Follow two queue updates and derive the weights of past encoders.
 
 MoCo sections 3.1 to 3.3 and Figure 3 give the update order and queue comparison. checks/moco.py verifies the average, ages and storage cost and runs two updates.
+
+## clip
+
+How can two encoders score every pair? Derive the symmetric loss and follow one logit through both normalisations.
+
+CLIP sections 2.3 to 2.5 give the architecture and training setup. checks/clip.py verifies the gradients and comparison cost.
+
+## zero-shot
+
+How does a prompt become a classifier weight? Change one description, then add a competing class.
+
+CLIP section 3.1 describes prompt ensembles. checks/zero-shot.py verifies the linear classifier and the change in probabilities.
+
+## metrics
+
+When several captions fit, which queries count as hits? Reverse a rectangular gallery and recompute recall.
+
+SCAN Table 2 compares gallery sizes. checks/metrics.py verifies both directions and the random baseline.
+
+## noise
+
+How does a valid but unmarked caption affect training? Compare three gradients for one row.
+
+CLIP describes web collection and Chuang et al. model class collisions. checks/noise.py verifies the gradients and collision probabilities.
+
+## siglip
+
+Can each pair contribute separately? Derive the constant bias and trace two devices exchanging text embeddings.
+
+SigLIP sections 3.2 and 3.3 give the computation and Table 4 tests initialisation. checks/siglip.py compares full and chunked losses.
+
+## vlm
+
+How does a decoder use patch features to write an answer? Separate the attention mask from the positions that contribute to the loss.
+
+LLaVA sections 4 and 5 describe the connector and training stages. checks/vlm.py verifies the label shift and connector gradient.

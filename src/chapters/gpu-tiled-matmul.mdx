@@ -1,0 +1,105 @@
+<Section id="waste" title="A thousand threads fetch the same row">
+
+Give each thread one entry of $C=AB$. It walks along a row of $A$ and down a column of $B$ and adds up the products. The code is short and it is right. Now look at two threads that sit next to each other in the output. They read the same row of $A$, entry by entry, from device memory.
+
+For matrices of $4096$ by $4096$ floats, every thread reads $8192$ entries. All together they ask for about $550$ GB. At $1555$ GB/s that takes $354$ ms on an A100. The arithmetic needs only $7$ ms. The cores spend almost all of the time waiting for numbers they already had.
+
+A block of $32$ by $32$ threads computes a tile of $C$. What is the smallest set of inputs that this block needs for one step of $32$ along the shared dimension?
+
+</Section>
+
+<Section id="share" title="Load once, use thirty-two times">
+
+It needs one tile of $A$ and one tile of $B$, $1024$ entries each. Together the threads do $32768$ multiply-adds on them. So each loaded entry takes part in $32$ products.
+
+Let the block fetch both tiles into shared memory. Each thread copies one entry of each, waits for the others, then reads whatever it needs from the copies. Then the block moves on to the next pair of tiles.
+
+<figure>
+<svg viewBox="0 0 390 190" role="img" aria-label="A block computes one tile of C. It loads one tile from the matching block row of A and one from the matching block column of B, step by step along the shared dimension.">
+<g textAnchor="middle" fontSize="13"><text x="59" y="16">A</text><text x="195" y="16">B</text><text x="331" y="16">C</text><text x="127" y="86" fontSize="18">×</text><text x="263" y="86" fontSize="18">=</text></g>
+<g fill="none" stroke="var(--muted)"><rect x="5" y="26" width="108" height="108" /><rect x="141" y="26" width="108" height="108" /><rect x="277" y="26" width="108" height="108" /></g>
+<g fill="var(--line)"><rect x="5" y="62" width="108" height="18" /><rect x="195" y="26" width="18" height="108" /></g>
+<g fill="var(--link)"><rect x="41" y="62" width="18" height="18" /><rect x="195" y="62" width="18" height="18" /></g>
+<rect x="331" y="62" width="18" height="18" fill="var(--ink)" />
+<g textAnchor="middle" fontSize="13"><text x="59" y="156">One tile</text><text x="59" y="174">in shared memory</text><text x="195" y="156">One tile</text><text x="195" y="174">in shared memory</text><text x="331" y="156">Kept in registers</text><text x="331" y="174">until the end</text></g>
+</svg>
+<figcaption>One thread block owns the dark tile of C. It steps through the shaded row of A and column of B, one pair of tiles at a time. The current pair is blue.</figcaption>
+</figure>
+
+The traffic drops from $550$ GB to $17$ GB, or $11$ ms. That is still longer than the $7$ ms of arithmetic. The roofline chapter told you why. Tiles of $32$ give $8$ operations per byte and this machine wants $12.5$.
+
+<MathOnly>
+
+Use tiles of $b$ by $b$. The block makes $n/b$ steps and each step loads $2b^2$ words. There are $(n/b)^2$ blocks.
+
+$$
+W=\Big(\frac nb\Big)^2\cdot\frac nb\cdot2b^2=\frac{2n^3}{b}.
+$$
+
+The shared memory it needs is $2b^2$ words, or $8b^2$ bytes. Traffic falls with $b$ while the space grows with $b^2$. At $b=64$ the two tiles take $32$ KB, the traffic takes $5.5$ ms and arithmetic becomes the limit. Going on to $b=128$ takes $128$ KB and gains nothing on this chip.
+
+A tile of $64$ by $64$ has $4096$ outputs, so each thread has to own several of them.
+
+~~~text
+for each block step k:                      # n / b steps
+    copy A tile (i, k) to shared memory     # b*b words
+    copy B tile (k, j) to shared memory     # b*b words
+    barrier                                 # everyone sees the copies
+    each thread: add b products to its sum  # shared reads only
+    barrier                                 # before overwriting tiles
+each thread: write its sum to C
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="barriers" title="Two barriers and an easy bug">
+
+Both barriers matter. Without the first, a thread can read a cell of shared memory that another thread has not filled. Without the second, a fast thread starts loading the next tile while a slow one still reads the current one. The result is wrong only sometimes, which makes it hard to find.
+
+NVIDIA's guide follows the same steps on a V100 and reports the useful bandwidth. The plain version reaches $119.9$ GB/s. Staging the tile of $A$ gives $144.4$. Staging $B$ as well gives $195.5$. The guide points out that the last gain comes from fewer repeated loads. Coalescing was already fine.
+
+Here is the kernel in CUDA. It is a sketch that nobody has compiled or run on a GPU yet.
+
+<CodeOnly>
+
+~~~cpp
+// UNTESTED GPU CODE. n is a multiple of T. Row-major storage.
+constexpr int T = 32;
+__global__ void matmul(const float* A, const float* B, float* C, int n) {
+  __shared__ float a[T][T], b[T][T];
+  int y = threadIdx.y, x = threadIdx.x;
+  int row = blockIdx.y * T + y, col = blockIdx.x * T + x;
+  float sum = 0;
+  for (int k = 0; k < n; k += T) {
+    a[y][x] = A[row * n + k + x];     // neighbours in x, coalesced
+    b[y][x] = B[(k + y) * n + col];   // neighbours in x, coalesced
+    __syncthreads();
+    for (int t = 0; t < T; ++t) sum += a[y][t] * b[t][x];
+    __syncthreads();
+  }
+  C[row * n + col] = sum;
+}
+~~~
+
+</CodeOnly>
+
+The script for this chapter runs the same loop on a CPU, one block at a time, and counts the loads.
+
+<details>
+<summary>Why does each thread keep its sum in a register instead of shared memory?</summary>
+Nobody else needs it. A register is the closest place, and a tile of C in shared memory would take space from A and B.
+</details>
+
+<details>
+<summary>The inner loop reads b[t][x], a column. Is that a coalescing problem?</summary>
+No. Packets of 32 bytes belong to device memory. The copy into shared memory was row by row. Inside shared memory the threads of a warp read 32 different cells of one row at each t, which lie in different banks.
+</details>
+
+<details>
+<summary>Would this tile size suit a card with twice the memory bandwidth and the same cores?</summary>
+Yes. The balance point falls to about 6.3 operations per byte and tiles of 32 give 8, so arithmetic would be the limit.
+</details>
+
+</Section>

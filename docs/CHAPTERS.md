@@ -48,6 +48,12 @@ How many bytes does a warp really fetch? Count 32 byte packets for four index pa
 
 The CUDA Best Practices Guide, Coalesced Access to Global Memory, gives the packet size, the four, five and eight packet cases, permuted accesses, and the V100 measurement of about 90% where 80% was expected. checks/coalescing.py counts distinct segments for each pattern.
 
+## gpu-tiled-matmul
+
+How often does a loaded entry get used before it is thrown away? Count the traffic of one thread per output for 4096 by 4096 matrices, then share tiles inside a block. Pick the tile from the balance point. Correct the belief that shared memory helps by being fast.
+
+The CUDA Best Practices Guide, Shared Memory in Matrix Multiplication, gives the kernel structure with tiles as wide as a warp, both barriers and the V100 bandwidths 119.9, 144.4 and 195.5 GB/s. checks/gpu-tiled-matmul.py runs the block loop on a CPU, compares with a direct product and counts loads.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

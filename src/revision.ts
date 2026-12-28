@@ -174,6 +174,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "gpu-tiled-matmul": {
+    after: "share",
+    question:
+      "You double the tile width. What happens to the traffic and to the shared memory per block?",
+    answer:
+      "The traffic halves and the shared memory grows by a factor of four. Fewer blocks then fit on an SM.",
+    recall: [
+      [
+        "share",
+        "A tile of width b uses each loaded entry b times. It costs two tiles of shared memory.",
+      ],
+      [
+        "barriers",
+        "Wait after filling the tiles and wait again before replacing them.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

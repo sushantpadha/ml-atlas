@@ -31,6 +31,10 @@
     "status": "drafted",
     "commit": ":/Count the packets a warp fetches for each index pattern"
   },
+  "gpu-tiled-matmul": {
+    "status": "drafted",
+    "commit": ":/Share matrix tiles inside a thread block and choose the tile width"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

@@ -216,7 +216,7 @@ Occupancy |  | drafted | :/Count the warps that hide a trip to device memory
 Coalesced access |  | drafted | :/Count the packets a warp fetches for each index pattern
 Naive matmul |  | planned | -
 Matmul tiled for caches |  | planned | -
-Matmul tiled for GPUs |  | planned | -
+Matmul tiled for GPUs |  | drafted | :/Share matrix tiles inside a thread block and choose the tile width
 Tensor cores |  | planned | -
 Mixed precision | 68 | planned | -
 Loss scaling |  | planned | -

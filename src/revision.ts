@@ -568,7 +568,7 @@ export const revision: Record<string, Review> = {
     question:
       "You keep four stages and want the bubble below 5% of the time. How many microbatches do you need?",
     answer:
-      "At least 57. The idle share is 3 / (M + 3), so M + 3 has to reach 60.",
+      "At least 58. The idle share is 3 / (M + 3), so M + 3 has to exceed 60.",
     recall: [
       [
         "micro",

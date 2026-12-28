@@ -32,3 +32,9 @@
 - Most chapters read as bland, too constrained and too distilled. Use more formal and mathematical text, with basic abstractions and technical terms.
 - Use more proper diagrams, extracted from papers, videos and blogs.
 - The spine must name every resource to use, download what it can and check the books folder. Use and cite official sources, important chapters first.
+
+## 2026-12-29 — Intuition first, and let the idea decide the form
+
+- **Applied to the rules (2026-12-29):** `docs/STYLE.md` and `docs/briefs/`.
+- Give rich top-down intuition with emphasis on motivation, then exact math and pseudocode to drive it in. Precise, technical and readable.
+- Chapters omit parts they do not need. A simple idea can be an observation, its derivation, the result and its limits.

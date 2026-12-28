@@ -1,10 +1,15 @@
 # Progress
 
-Phase A (drafting & verification). Parts 3 (27 drafts), 6 (33) and 7 (39) are merged on `main` (`cd6706c`): 106 chapters, 7 done and 99 drafted. All 22 Part 1 chapters are drafted on `duet/part1-classical`. Planned phases, in order:
-1. Astra writes the whole-book **spine** in `docs/SPINE.md`: detailed briefs for the 48 unwritten chapters of Parts 4, 5 and 8, and one or two lines per chapter elsewhere. Scheduled for 2026-12-29 04:10 IST.
-2. Astra builds Parts 4 (Contrastive/CLIP), 5 (Compression/Distillation) and 8 (TinyCLIP) from the spine on `wave/parts-4-5-8`, with Claude Sonnet workers writing the drafts. It merges Part 1 first if all its chapters are drafted.
-3. Astra reviews and promotes (`drafted` -> `done`). Single-chapter reviews come first: `rope`, `mla`, `linear-attention`, `policy-gradients`, `ppo`, `dpo`, `grpo`, `flashattention`, `flashattention-backward`, `infonce`, `temperature`, `t-squared`. Then the rest of Parts 4, 5 and 8, then Parts 3, 7, 6 and 1 at 5 chapters per batch, with `npm run browser` (390 px / 1440 px) once per 5 to 10 chapters. This will take more than one session.
-4. On-demand deepening from the spine (`full` chapters + flagged chapters in `docs/FEEDBACK.md`). Remaining Part 0 and Part 2 chapters stay deferred until requested.
+`main` has 128 chapters, 7 done and 121 drafted, covering Parts 1, 3, 6 and 7 and the first tour stops. Phases, in order:
+
+1. **Spine.** Astra plans the 48 unwritten chapters of Parts 4, 8 and 5 in `docs/SPINE.md` (`docs/briefs/spine.md`).
+2. **Build.** Astra edits and Claude Sonnet drafts those chapters (`docs/briefs/build.md`).
+3. **Review.** Astra reviews the new chapters and nine hard older ones (`docs/briefs/review.md`).
+4. **Rewrite.** The other older chapters get the new voice and source figures, then a review. See issue #4.
+5. **Practice.** Prediction prompts, connections and exercises (`docs/briefs/practice.md`). Lower priority, on request.
+6. **Mega map.** See issue #3.
+
+Phases 1 to 3 run on their own under `docs/briefs/coordinator.md`. The rest of Parts 0 and 2 stays deferred until requested.
 
 The Opus UI cleanup is finished on `ui-cleanup`. Chapters load one at a time, and the service worker still caches all of them at install. The main bundle went from 6,417 kB to 903 kB (gzip 1,005 kB to 274 kB). New readers start in the Attention → Modern LLMs view (`src/views.ts`). Ticks no longer write back old progress or rebuild the chapter. A second pass set chapter text to 17px on desktop and 16px on phones, shrank the desktop header and side panels, and gave phones larger touch targets, a map outline that scrolls with the page and passage notes by touch. `checks/reader.mjs` covers these changes and is part of `npm run browser`.
 

@@ -1,3 +1,5 @@
+> `docs/briefs/` and `docs/STYLE.md` replace the task order, chapter ingredients, figure rules and writing style below.
+
 # Build me an interactive book that maps all of modern ML
 
 You are the lead author and lead engineer. Build a web app that is a book, organised around a map. It covers machine learning from the math and the classical methods, through AlexNet, to the frontier LLMs and reasoning models of today, with the GPU and compute story alongside. One route through the map is highlighted: the parts I need for TinyCLIP.

@@ -66,30 +66,16 @@ for (const file of readdirSync("src/chapters").filter((name) =>
       displayMode: m[1] === "$$",
     });
   assert(
-    node.sources.length &&
-      text.includes("$") &&
-      text.includes("?") &&
-      /<figure|<[A-Z]\w+ \/>/.test(text),
+    node.sources.length && text.includes("$") && text.includes("?"),
     id,
   );
-  if (node.tier !== "short") {
-    assert(
-      text.includes("<MathOnly>") &&
-        text.includes("<details>") &&
-        text.includes("~~~text"),
-      id,
-    );
-    for (const m of text.matchAll(/~~~text\n([\s\S]*?)\n~~~/g))
-      assert(m[1].split("\n").length < 20, id);
-  }
-  if (node.tier === "full") {
-    assert(
-      text.includes("<CodeOnly>") &&
-        text.includes("~~~python") &&
-        text.split("<details>").length >= 4,
-      id,
-    );
-  }
+  for (const m of text.matchAll(/~~~text\n([\s\S]*?)\n~~~/g))
+    assert(m[1].split("\n").length < 20, id);
+  for (const [, path] of text.matchAll(/<img[^>]*\ssrc="([^"]+)"/g))
+    assert(existsSync("public/" + path), id + " missing image " + path);
+  if (node.tier !== "short") assert(text.includes("<details>"), id);
+  if (node.tier === "full")
+    assert(text.split("<details>").length >= 4, id);
   const script = "checks/" + id + ".py";
   assert(existsSync(script), id);
   const samples: string[] = [];

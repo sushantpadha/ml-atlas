@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  "flashattention-later": ["flash4", "flash3", "gpu"],
   "flashattention-3": ["flash3", "h100", "flash2"],
   "flashattention-2": ["flash2", "ampere"],
   "flashattention-backward": ["flash", "flash2"],

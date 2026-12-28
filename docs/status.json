@@ -91,6 +91,10 @@
     "status": "drafted",
     "commit": ":/Overlap softmax with products and rotate before rounding to 8 bits"
   },
+  "flashattention-later": {
+    "status": "drafted",
+    "commit": ":/Count cycles per unit to compare attention kernels after version 3"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

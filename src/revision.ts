@@ -428,6 +428,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "flashattention-later": {
+    after: "tilt",
+    question:
+      "Use a head width of 64 instead of 128 on the B200. Which unit limits the patch?",
+    answer:
+      "The exponentials. Products fall to 512 cycles and the 128 by 128 scores still need 1024.",
+    recall: [
+      [
+        "tilt",
+        "Count cycles per unit for one patch. The slowest unit moves when a chip improves only some of them.",
+      ],
+      [
+        "compare",
+        "Ask about exactness, shapes, chip, limiting unit and workload before you compare speeds.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

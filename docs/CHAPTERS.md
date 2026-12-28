@@ -138,6 +138,12 @@ Why does the same kernel use 35% of a newer chip? Draw products and softmax as b
 
 Shah et al. give 35% for FlashAttention-2 on an H100, the ping-pong gain from 570 to 620 to 640 TFLOPS, the ablation 661, 582 and 570, the peak of 740 at 75%, and the FP8 errors 0.024 and 0.0091. checks/flashattention-3.py simulates both schedules, verifies the rotation identity and compares 8-bit errors on data with one large feature.
 
+## flashattention-later
+
+What happens to a tuned kernel when only one unit gets faster? Count the cycles of products and exponentials for one patch on two chips. Close with five questions for comparing attention kernels. Correct the habit of comparing headline speedups.
+
+The FlashAttention-4 post gives 8192 operations, 16 exponentials and 128 bytes per cycle and SM on a B200, 1024, 1024 and 768 cycles for one patch, and 1605 TFLOPS at 71%. The H100 column is computed. checks/flashattention-later.py verifies the cycles and tests the cubic polynomial.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

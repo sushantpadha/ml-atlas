@@ -232,7 +232,7 @@ FlashAttention |  | drafted | :/Assemble FlashAttention and time one tile agains
 FlashAttention backward |  | drafted | :/Rebuild attention patches in the backward pass from two numbers
 FlashAttention-2 |  | drafted | :/Find the three gaps left after the traffic was gone
 FlashAttention-3 |  | drafted | :/Overlap softmax with products and rotate before rounding to 8 bits
-After FlashAttention-3 |  | planned | -
+After FlashAttention-3 |  | drafted | :/Count cycles per unit to compare attention kernels after version 3
 Triton |  | planned | -
 torch.compile |  | planned | -
 Profiling GPU work |  | planned | -

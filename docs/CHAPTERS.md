@@ -413,3 +413,9 @@ Chen et al. give the rescaled position and about 1000 steps from 2048 to 32768. 
 Where does the action happen if a model only writes text? Draw the loop, compare thinking with acting, and then multiply twenty steps. Correct the beliefs that an agent is a different kind of model, that tools remove errors, and that careful instructions stop injected ones.
 
 ReAct gives the results on HotpotQA, FEVER and ALFWorld. METR gives the time horizons, the doubling time of 207 days with its interval and the limits of its tasks. Greshake et al. define indirect prompt injection. checks/agents-tools.py verifies the success rates with and without retries, the tokens read, the consistency of METR's end points with its doubling time, and a minimal loop with a calculator.
+
+## evaluation
+
+Open with one model and two MMLU scores. Score three invented questions by three rules, then ask whether a lead on 30 problems is luck. Correct the beliefs that a multiple choice score is unambiguous and that a leaderboard gap is a fact about the models.
+
+The Hugging Face note gives 0.637, 0.488 and 0.636 for LLaMA 65B under three programs and describes their rules. Miller gives the standard errors, clustering and the paired test. Zheng et al. give the agreement with people and the position bias. checks/evaluation.py verifies the three rules on invented scores, the errors, the paired example and the winner among ten equal models.

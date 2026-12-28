@@ -1146,4 +1146,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  evaluation: {
+    after: "noise",
+    question:
+      "Two models score 81 and 79 percent on the same 1000 questions. They disagree on 400 questions, 210 to 190. Is the lead solid?",
+    answer:
+      "No. The spread of the differences is now about 0.63 per question, so the error is 2 points and the lead is one standard error.",
+    recall: [
+      [
+        "same",
+        "A score belongs to a model, a prompt, a scoring rule and a setting together. Change one and the score moves.",
+      ],
+      [
+        "noise",
+        "Report the error. Compare two models question by question, because shared difficulty then cancels.",
+      ],
+    ],
+  },
 };

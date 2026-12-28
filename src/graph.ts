@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  evaluation: ["mmluscores", "errorbars", "judge"],
   "agents-tools": ["react", "timehorizon", "injection"],
   "long-context": ["interpolation", "lostmiddle", "ruler", "deepseekv4"],
   "speculative-decoding": ["speculative"],
@@ -807,6 +808,11 @@ connect(
   "agents-tools",
   "kv-cache",
   "An agent reads its whole transcript before every step. The cache of the unchanged prefix makes that affordable.",
+);
+connect(
+  "evaluation",
+  "variance",
+  "A benchmark score is a sample mean. Its error falls with the square root of the number of questions.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

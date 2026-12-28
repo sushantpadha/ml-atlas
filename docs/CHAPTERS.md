@@ -407,3 +407,9 @@ This derivation is checked with exact fractions. Leviathan et al. give the accep
 Treat length as three separate problems, namely cost, positions and recall. Derive the length at which attention costs as much as the weights. Show the dip in the middle with published numbers. Correct the beliefs that the KV cache makes long prompts cheap and that finding one hidden sentence proves long-range reasoning.
 
 Chen et al. give the rescaled position and about 1000 steps from 2048 to 32768. Liu et al. give the accuracies for 20 documents. RULER gives claimed and effective lengths from 2024. DeepSeek reports the savings of V4 in April 2026. checks/long-context.py verifies the memory, the crossover, the shares of work, the rescaled angles and the plotted curve.
+
+## agents-tools
+
+Where does the action happen if a model only writes text? Draw the loop, compare thinking with acting, and then multiply twenty steps. Correct the beliefs that an agent is a different kind of model, that tools remove errors, and that careful instructions stop injected ones.
+
+ReAct gives the results on HotpotQA, FEVER and ALFWorld. METR gives the time horizons, the doubling time of 207 days with its interval and the limits of its tasks. Greshake et al. define indirect prompt injection. checks/agents-tools.py verifies the success rates with and without retries, the tokens read, the consistency of METR's end points with its doubling time, and a minimal loop with a calculator.

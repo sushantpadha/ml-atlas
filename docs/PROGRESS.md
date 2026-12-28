@@ -1,6 +1,6 @@
 # Progress
 
-Phase 4 (Part 7: Scale and frontier models). Next units: agents-tools, evaluation, contamination. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 4 (Part 7: Scale and frontier models). Next units: evaluation, contamination, interpretability. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -285,7 +285,7 @@ Continuous batching |  | drafted | :/Swap requests between decoding steps and fi
 Paged attention |  | drafted | :/Give the cache out in small blocks and let answers share them
 Speculative decoding |  | drafted | :/Let a small model guess ahead and repair what the target rejects
 Long context |  | drafted | :/Pay for long prompts in memory, squared work and recall
-Agents and tool use |  | planned | -
+Agents and tool use |  | drafted | :/Put a model in a loop that acts, and count what each step risks
 Model evaluation |  | planned | -
 Benchmark contamination |  | planned | -
 Interpretability |  | planned | -

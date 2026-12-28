@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "agents-tools": ["react", "timehorizon", "injection"],
   "long-context": ["interpolation", "lostmiddle", "ruler", "deepseekv4"],
   "speculative-decoding": ["speculative"],
   "paged-attention": ["vllm"],
@@ -801,6 +802,11 @@ connect(
   "long-context",
   "rope",
   "Longer texts need new rotation angles. Squeezing the positions keeps the angles in the range seen in training.",
+);
+connect(
+  "agents-tools",
+  "kv-cache",
+  "An agent reads its whole transcript before every step. The cache of the unchanged prefix makes that affordable.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

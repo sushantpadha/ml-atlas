@@ -1129,4 +1129,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "agents-tools": {
+    after: "steps",
+    question:
+      "Per step success rises from 0.95 to 0.99. What happens to a task of 20 steps?",
+    answer:
+      "It goes from 0.36 to 0.82. Errors per step compound, so removing most of them more than doubles the success rate.",
+    recall: [
+      [
+        "loop",
+        "The model only writes text. A program runs the action and adds the result to the text that the model reads next.",
+      ],
+      [
+        "trust",
+        "Text from outside can carry orders. Limits on tools and approvals belong in the program.",
+      ],
+    ],
+  },
 };

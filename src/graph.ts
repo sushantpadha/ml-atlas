@@ -304,6 +304,12 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "flops-dollar": [
+    "deepseekv3",
+    "trainingcost",
+    "epochtrends",
+    "epochhardware",
+  ],
   "training-compute": [
     "computetrends",
     "patterson",
@@ -582,6 +588,11 @@ connect(
   "training-compute",
   "kaplan-scaling",
   "The same count of six operations per weight per token is the horizontal axis of a scaling law.",
+);
+connect(
+  "flops-dollar",
+  "roofline",
+  "The share of peak speed you reach is a factor in every bill.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

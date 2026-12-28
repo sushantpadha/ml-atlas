@@ -678,5 +678,29 @@
     "url": "https://www.nvidia.com/en-us/data-center/h100/",
     "bestFor": "Peak speeds, bandwidth and power of the H100",
     "opened": "2026-12-29"
+  },
+  "deepseekv3": {
+    "title": "DeepSeek-V3 Technical Report",
+    "authors": "DeepSeek-AI",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2412.19437",
+    "bestFor": "Table 1 for GPU hours, the assumed price and what the cost leaves out",
+    "opened": "2026-12-29"
+  },
+  "trainingcost": {
+    "title": "The Rising Costs of Training Frontier AI Models",
+    "authors": "Cottier et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2405.21015",
+    "bestFor": "Three ways to define the cost of a training run",
+    "opened": "2026-12-29"
+  },
+  "epochhardware": {
+    "title": "Trends in Machine Learning Hardware",
+    "authors": "Epoch AI",
+    "year": 2023,
+    "url": "https://epoch.ai/publications/trends-in-machine-learning-hardware",
+    "bestFor": "Price, precision, memory and energy trends of chips up to 2023",
+    "opened": "2026-12-29"
   }
 }

@@ -239,3 +239,9 @@ Wei et al. give the definition, the arithmetic example at 13 billion weights and
 How much work is a training run? Estimate GPT-3 twice, by weights and tokens and by chips and days. Then get the achieved share of peak for Llama 3.1 405B and count AlexNet layer by layer. Correct the beliefs that a compute figure is a measurement and that it includes all the work of a project.
 
 Published: Patterson et al. table 4 for GPT-3 and T5, Llama 3 paper and card, AlexNet paper, NVIDIA's H100 page. Estimates: Epoch AI for GPT-4 (2e25, May 2024) and for growth rates (May 2024 and 5 November 2026). checks/training-compute.py verifies both routes, the AlexNet count, the doubling time and the dots.
+
+## flops-dollar
+
+What does one dollar compute, and who pays for growth? Convert the DeepSeek-V3 bill to operations per dollar. Divide two growth rates and compare with a third. Correct the belief that better chips explain most of the growth in compute, and separate three meanings of cost.
+
+Published: DeepSeek-V3 table 1 (December 2024). Estimates: Epoch AI trends page of 5 November 2026 (1.49, 5 and 3.5 times per year with intervals), Cottier et al. 2024 (40 million dollars for GPT-4, shares of cost), Epoch AI 2023 (8 times from 16-bit matrix units). checks/flops-dollar.py verifies the bill, the rate and the growth arithmetic.

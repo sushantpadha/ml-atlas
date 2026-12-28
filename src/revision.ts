@@ -654,4 +654,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "flops-dollar": {
+    after: "race",
+    question:
+      "Compute grows 4 times a year and work per dollar doubles every year. How fast does spending grow?",
+    answer:
+      "Two times a year. Divide the growth of compute by the growth of work per dollar.",
+    recall: [
+      [
+        "race",
+        "Spending growth is compute growth divided by the growth of work per dollar.",
+      ],
+      [
+        "which",
+        "Ask whether a cost means rent, hardware wear and power, or the whole project.",
+      ],
+    ],
+  },
 };

@@ -19,6 +19,10 @@
     "status": "drafted",
     "commit": ":/Count operations per byte and let the tile size set the ratio"
   },
+  "roofline": {
+    "status": "drafted",
+    "commit": ":/Bound a kernel by two limits and predict a measured knee"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

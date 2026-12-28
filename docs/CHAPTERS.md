@@ -30,6 +30,12 @@ Which kernels gain from faster memory? Count FLOPs and bytes for four kernels, t
 
 Williams et al. define operational intensity as operations per byte of DRAM traffic and count bytes after the caches. The Scaling Book roofline chapter gives the matrix product and a tiled version in a footnote. checks/arithmetic-intensity.py counts words tile by tile and compares with the closed form.
 
+## roofline
+
+Which limit does a kernel hit first? Plot four kernels under the A100 roof. Predict the knee in Horace He's repeated multiplication experiment before giving his result. Correct the belief that higher FLOPS always means a faster program.
+
+Williams et al. give the bound, the ridge point and the ceilings. The Scaling Book gives the maximum and sum bounds. Horace He reports 9.75 TFLOPS for multiplications alone and a change of regime between 32 and 64. checks/roofline.py computes the bounds, the knee and the coordinates of the figure.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

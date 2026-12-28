@@ -124,6 +124,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  roofline: {
+    after: "two",
+    question:
+      "You double the memory bandwidth and leave the arithmetic alone. Which of the four kernels in the figure can go faster?",
+    answer:
+      "Doubling, the polynomial and the product with tiles of 32. They sit on the slanted part. The product with tiles of 32 gains only until it reaches the flat roof at 19.5. Tiles of 128 are there already.",
+    recall: [
+      [
+        "two",
+        "Speed is at most the smaller of peak arithmetic and bandwidth times intensity.",
+      ],
+      [
+        "use",
+        "On the slope, move fewer bytes. On the flat part, use faster arithmetic. Far below both, look for waiting.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

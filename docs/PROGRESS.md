@@ -89,7 +89,7 @@ Metric learning |  | drafted | :/Squeeze the brightness axis until the right pho
 K-means |  | drafted | :/Move two buoys to the average of their boats until nobody switches
 Expectation-maximization |  | drafted | :/Split each bird between two species and refit until it settles
 Principal component analysis |  | drafted | :/Keep the direction that spreads the shadows and lose the least
-Decision trees |  | planned | -
+Decision trees |  | drafted | :/Try every first question about the wind and keep the best
 Boosting |  | planned | -
 Train and test error | 43 | planned | -
 Bias-variance tradeoff |  | planned | -

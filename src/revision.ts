@@ -396,6 +396,22 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  trees: {
+    after: "question",
+    question:
+      "The crossing at force 3 turns out to have been 9 minutes late instead of 1. Where is the best first cut now, and what do the two sides predict?",
+    answer: "After force 2. The sides predict 2.5 and 9.75 minutes.",
+    recall: [
+      [
+        "question",
+        "Try every feature and every cut, and keep the one that removes the most squared error. Each leaf predicts its average.",
+      ],
+      [
+        "shape",
+        "A tree is a staircase. It ignores units and never extrapolates a trend.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

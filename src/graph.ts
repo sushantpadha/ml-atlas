@@ -307,6 +307,7 @@ const specific: Record<string, Source[]> = {
   "k-means": ["bishop", "kmeanspp", "vqvae"],
   em: ["bishop", "restem"],
   pca: ["bishop", "lora"],
+  trees: ["bishop", "tabular"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -674,6 +675,16 @@ connect(
   "pca",
   "linear",
   "Both draw a line. Regression measures misses along the target and PCA at a right angle.",
+);
+connect(
+  "trees",
+  "moe",
+  "A tree sends an input down one path. A router sends a token down a few learned ones.",
+);
+connect(
+  "trees",
+  "attention",
+  "Both look up stored answers. A tree picks one leaf and attention blends all values.",
 );
 connect(
   "kernel-regression",

@@ -144,6 +144,12 @@ Which one number describes two gauges best? Project four readings on every direc
 
 Bishop section 12.1.1 gives the maximum variance form and 12.1.2 the minimum error form. Hu et al. section 4.1 and equation 3 give W0 + BA with its shapes, and section 1 the width 12288. checks/pca.py verifies the eigenvalues, the constant sum, the rank r error, the linear autoencoder and the LoRA sizes.
 
+## trees
+
+How can nested questions predict a number? Compute the error left by each of five cuts for six crossings. Show a pattern where no first question helps although two are enough. Correct the belief that the first question is the most important cause.
+
+Bishop section 14.4 gives greedy growth, leaf averages, pruning with a price per leaf (14.31) and the Gini index (14.33). Grinsztajn et al. give the comparison near 10000 rows and three findings in section 5. checks/trees.py verifies every cut, a small tree learner, the invariance to a logarithm and the memorising tree.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

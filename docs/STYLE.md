@@ -12,6 +12,19 @@ Write in the `professor` style of `~/.agents/skills/big-learn/references/styles.
 
 The rules against filler, hype and AI patterns below still hold.
 
+For example, `mqa` said: "The arithmetic is small, since there is a single new row. The reading is large, since every cached number has to travel from memory to the chip. So the chip sits idle and waits for old keys." The target is:
+
+> At decoding step $t \le d$, a layer of width $d$ performs on the order of $bd^2$ multiplications for a batch of $b$ sequences. It reads on the order of $btd$ cached numbers and $d^2$ weights, so it reads about $t/d + 1/b$ numbers per multiplication. An accelerator completes many multiplications in the time it takes to read one number from memory. When $t$ approaches $d$, memory bandwidth therefore sets the duration of the step, and the arithmetic units wait for the cache.
+
+## Final edit
+
+Edit every chapter once after its argument is complete, as a separate pass over the whole text. Do both steps in order:
+
+1. **Unslop.** Apply `~/.agents/skills/unslop/SKILL.md`, except where the Voice section differs. Cut filler, figurative verbs and personified hardware.
+2. **Technical writing.** Read each sentence as a specialist would. Replace a vague word such as "small", "fast" or "a lot" with a quantity, an order of growth or a comparison. Name the actor, the object and the condition under which the claim holds. Use one term per concept, define each symbol before its first use, and check that every "so" and "therefore" follows from what precedes it.
+
+This edit must not add a claim without a source or a derivation, and must not remove a condition.
+
 # Figures
 
 Prefer a proper diagram from the original source to a simplified redrawing. Extract it from a paper, book, official blog, talk or lecture video when it shows the architecture, mechanism or result better than we can. Draw our own SVG for computed examples and for ideas no source draws well.

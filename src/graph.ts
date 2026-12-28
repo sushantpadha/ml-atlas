@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  search: ["tot", "testtime"],
   "process-rewards": ["verifystep", "shepherd", "r1"],
   verifiers: ["gsm8k", "monkeys"],
   "self-consistency": ["selfconsistency", "monkeys"],
@@ -718,6 +719,11 @@ connect(
   "process-rewards",
   "policy-gradients",
   "Step scores say which tokens earned the reward, which one final number cannot.",
+);
+connect(
+  "search",
+  "process-rewards",
+  "A score for a partial solution decides which branch gets more work.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

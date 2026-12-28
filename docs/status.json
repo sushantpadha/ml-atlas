@@ -218,5 +218,9 @@
   "process-rewards": {
     "status": "drafted",
     "commit": ":/Mark every line of a solution and find the weak step"
+  },
+  "search": {
+    "status": "drafted",
+    "commit": ":/Explore partial solutions and cut the branches that cannot win"
   }
 }

@@ -894,5 +894,21 @@
     "url": "https://arxiv.org/pdf/2501.12948",
     "bestFor": "Reinforcement learning with checked answers, the training stages and the distilled models",
     "opened": "2026-12-29"
+  },
+  "tot": {
+    "title": "Tree of Thoughts",
+    "authors": "Yao et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2305.10601",
+    "bestFor": "Search over partial solutions with a model as proposer and judge",
+    "opened": "2026-12-29"
+  },
+  "testtime": {
+    "title": "Scaling LLM Test-Time Compute Optimally",
+    "authors": "Snell et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2408.03314",
+    "bestFor": "When extra computation at answer time beats a larger model",
+    "opened": "2026-12-29"
   }
 }

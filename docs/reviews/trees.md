@@ -8,6 +8,5 @@ Checks unavailable: `npm run browser`. It needs Chrome, which this machine lacks
 
 Double-check:
 
-- Equation numbers 14.31 and 14.33 in the plan should be compared with the book.
 - Grinsztajn et al. also tested 50000 rows and report that the gap tends to shrink. The chapter does not say so.
 - The remark on random forests is general knowledge. No source was opened for it.

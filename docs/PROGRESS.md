@@ -31,6 +31,8 @@ Part 3 draft report. All 27 remaining Part 3 chapters are drafted on branch duet
 
 Part 7 draft report. All 39 Part 7 chapters are drafted on branch duet/part7-frontier, one commit each, plus a few small commits for figure labels and this note. Every chapter script and the full check pass on CPU. Figures were rendered at 390 and 1440 pixels and checked for overlapping labels. Sources were read through a web fetch tool and not as PDFs, so check quoted table values against the papers. Not done: npm run browser and the fresh reviewer passes. Give single-chapter reviews to policy-gradients, grpo and dpo. Reopen every source of frontier-today, because its claims stop at 29 December 2026.
 
+Part 1 draft report. All 22 Part 1 chapters are drafted on branch duet/part1-classical, one commit each, plus a commit for corrections. Every chapter script and the full check pass on CPU. Figures were rendered at 390 pixels in the dark theme and 1440 pixels in the light theme and checked for overlapping or clipped labels. Bishop was read as a PDF and Dive into Deep Learning as markdown. Other papers and the CS229 notes were read through a web fetch tool, so check their quoted values. Not done: npm run browser and the fresh reviewer passes. The figures of discriminative-generative, boosting, bias-variance-tradeoff and double-descent come from seeded simulations. Their scripts compare the page with recomputed curves, so a PyTorch version with other random numbers will fail them on purpose.
+
 <!-- generated -->
 
 ## 0. Mathematics

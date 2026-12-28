@@ -53,16 +53,16 @@ print("sixty soundings, degree 1 and 3", study(1), study(3))
 assert study(1)[0] > 0.17 and study(1)[1] < 0.007 and study(3)[1] < 0.012
 
 PX = lambda k: 50 + 30 * k
-PY = lambda e: 176 - 1000 * e
+PY = lambda e: 176 - 520 * e
 def path(v):
-    keep = [(k, e) for k, e in v.items() if e <= 0.155]
+    keep = [(k, e) for k, e in v.items() if e <= 0.3]
     return "M" + "L".join(f"{PX(k)} {PY(e):.0f}" for k, e in keep)
 b = {k: r[0] for k, r in rows.items()}
 # Lines enter from the top edge where they leave the plotted range.
 def clipped(v):
-    first = next(k for k in range(11) if v[k] <= 0.15 and k > 0)
-    f = (v[first - 1] - 0.15) / (v[first - 1] - v[first])
-    return f"M{PX(first - 1 + f):.0f} {PY(0.15):.0f}L" + path({k: e for k, e in v.items() if k >= first})[1:]
+    first = next(k for k in range(11) if v[k] <= 0.3 and k > 0)
+    f = (v[first - 1] - 0.3) / (v[first - 1] - v[first])
+    return f"M{PX(first - 1 + f):.0f} {PY(0.3):.0f}L" + path({k: e for k, e in v.items() if k >= first})[1:]
 fig = {"bias": clipped(b), "variance": path({k: r[1] for k, r in rows.items()}), "total": clipped(total)}
 page = open("src/chapters/bias-variance-tradeoff.mdx").read()
 assert all(p in page for p in fig.values())

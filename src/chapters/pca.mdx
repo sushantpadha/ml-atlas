@@ -14,7 +14,7 @@ A good direction keeps the points apart. Look at the picture and guess which lin
 <g fill="var(--ink)">{[[215,78],[175,38],[55,158],[95,198]].map(([x,y])=><circle key={x} cx={x} cy={y} r="5" />)}</g><g fill="var(--link)"><circle cx="195" cy="58" r="5" /><circle cx="75" cy="178" r="5" /></g>
 <g><text x="240" y="28">kept</text><text x="268" y="90" fontWeight="600">Variation</text><text x="268" y="114">along: 18</text><text x="268" y="136">across: 2</text><text x="268" y="158">total: 20</text></g>
 </svg>
-<figcaption>Dark points are readings and blue points are their shadows on the best direction. Both pairs of readings share a shadow.</figcaption>
+<figcaption>Dashed lines run from the four readings to their shadows on the best direction. Each pair of readings shares one shadow.</figcaption>
 </figure>
 
 The diagonal wins. Along it the four shadows sit at $2.12$, $2.12$, $-2.12$ and $-2.12$. Their squares add up to $18$. The squares of all readings add up to $20$, so one number keeps $90\%$ of the variation. This is principal component analysis with one component.

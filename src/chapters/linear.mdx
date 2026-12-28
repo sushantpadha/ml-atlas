@@ -150,7 +150,7 @@ A linear layer in a transformer is this model with many outputs at once. It take
 
 People also use linear regression to ask what a trained network knows. Freeze the network, take its features and fit a linear model on top. If a straight weighting of the features can predict something, the information was laid out plainly. <Link id="interpretability" /> explains why that does not prove the network uses it.
 
-The scaling laws in <Link id="kaplan-scaling" /> are lines too. Take logarithms of loss and size first, then fit two numbers.
+<Link id="kaplan-scaling" /> are lines too. Take logarithms of loss and size first, then fit two numbers.
 
 Watch out for the square. One point that is ten times further away counts a hundred times more. A single typing error in the data can turn the whole line. Plot the misses before you believe the weights.
 

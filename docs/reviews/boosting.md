@@ -11,4 +11,4 @@ Double-check:
 - The curves come from one simulated training set with a fixed seed.
 - The minimum with small steps is only slightly lower than with full steps (about 0.184 against 0.189). The text says a little lower.
 - The statement that more trees never make a random forest systematically worse is standard and has no citation here.
-- The dashed and thin curves start above the plotted range and enter from the top.
+- The thick curve starts above the plotted range, so it begins at the top edge near ten stumps.

@@ -1,0 +1,178 @@
+<Section id="rows" title="What should one row mean?">
+
+A transformer takes a table. Each row describes one thing, and attention compares every row with every other row. The model never sees a sentence or a photograph. It sees whatever rows you chose to make.
+
+Take the sentence "the ferry left the pier". You could give the model one row per word. That makes five rows. You could give it one row per character, counting spaces. That makes $23$. Both tables carry the same sentence. Which would you rather pay for?
+
+Attention scores every pair of rows. Five words need $25$ scores. The $23$ characters need $529$, about $21$ times as many. The character table also asks the model to rediscover that f, e, r, r, y belong together before it can say anything about boats.
+
+So words look like an easy win. Now hand the model the sentence "the ferries left". If "ferries" never appeared when you built the word list, it has no row to stand on. You have to replace it with a shared unknown marker, and the word is gone before the first layer runs.
+
+A token is the unit you settle on. The choice trades the number of rows against the size of the list of units.
+
+</Section>
+
+<Section id="pieces" title="Cut the text three ways">
+
+Keep a small list of allowed pieces and cut each word into the longest pieces you can find. Suppose the list holds "the", "left", "pier", "ferr", "y" and "ies", plus every single character as a fallback. Then "ferry" becomes two pieces and so does "ferries". They share their first piece, so whatever the model learns about "ferr" helps with both.
+
+Before you read the table, guess which row would survive a word nobody has seen.
+
+<figure>
+<table>
+<thead><tr><th>Unit</th><th>Rows</th><th>Scores</th><th>A new word</th></tr></thead>
+<tbody>
+<tr><td>Characters</td><td>23</td><td>529</td><td>Always fits</td></tr>
+<tr><td>Words</td><td>5</td><td>25</td><td>Lost</td></tr>
+<tr><td>Pieces</td><td>6</td><td>36</td><td>Falls back to shorter pieces</td></tr>
+</tbody>
+</table>
+<figcaption>The sentence "the ferry left the pier" under three choices of unit. The piece list is invented for this example, and the piece row leaves spaces out.</figcaption>
+</figure>
+
+Pieces cost one extra row here and never fail, because any word can fall back to single characters. Modern language models use this middle option. The tokeniser chapters show how to learn the list from data.
+
+You can push the fallback one step lower. A computer already stores text as bytes, and a byte takes one of $256$ values. The GPT-2 paper starts from bytes for this reason. Its base list has $256$ entries and can spell any string at all.
+
+</Section>
+
+<Section id="names" title="An id is a name">
+
+Once the list of pieces is fixed, number its entries. The model receives those numbers. Suppose "the" is $0$, "ferry" is $1$, "left" is $2$ and "pier" is $3$. The sentence becomes $[0,1,2,0,3]$.
+
+Look at that list as arithmetic for a moment. Is "left" really halfway between "ferry" and "pier"? The numbers say so, and the numbers mean nothing. You could shuffle the numbering, retrain, and get an equally good model. An id behaves like a locker number. It tells you where to look and nothing about what is inside.
+
+This is why no layer ever multiplies an id. The next chapter uses it to fetch a row of learned features instead.
+
+<MathOnly>
+
+Let $V$ be the number of entries in the list. A batch of text is an integer table of shape $[B,N]$ whose entries lie between $0$ and $V-1$. The table has no feature axis yet. Shorter sentences in the batch need padding so that all rows reach length $N$, and the attention mask later hides that padding.
+
+</MathOnly>
+
+</Section>
+
+<Section id="patches" title="Cut an image into tiles">
+
+An image is already a grid of numbers. Could each pixel be a token? A square image with $224$ pixels on a side has $50176$ of them. Every pair would need a score, which is about $2.5$ billion scores per head in every layer.
+
+The Vision Transformer paper cuts the image into square tiles instead and calls each one a patch. With tiles $16$ pixels wide, the same image gives $14$ tiles across and $14$ down. That makes $196$ tokens. The paper's title compares them to words.
+
+Here is a version you can do on paper. Number the pixels of a $4\times4$ image in reading order and cut it into $2\times2$ tiles. What does the first token contain?
+
+<figure>
+<svg viewBox="0 0 380 190" role="img" aria-label="A four by four image cut into two by two patches. Patch zero holds pixels 0, 1, 4 and 5. Patch one holds 2, 3, 6 and 7. Patch two holds 8, 9, 12 and 13. Patch three holds 10, 11, 14 and 15.">
+<g fill="var(--link)">
+<rect x="10" y="30" width="70" height="70" opacity="0.32" />
+<rect x="84" y="30" width="70" height="70" opacity="0.08" />
+<rect x="10" y="104" width="70" height="70" opacity="0.08" />
+<rect x="84" y="104" width="70" height="70" opacity="0.2" />
+<rect x="222" y="30" width="148" height="31" opacity="0.32" />
+<rect x="222" y="67" width="148" height="31" opacity="0.08" />
+<rect x="222" y="104" width="148" height="31" opacity="0.08" />
+<rect x="222" y="141" width="148" height="31" opacity="0.2" />
+</g>
+<text x="82" y="18" textAnchor="middle">Image</text>
+<text x="296" y="18" textAnchor="middle">Sequence</text>
+<g textAnchor="middle">
+<text x="27" y="53">0</text><text x="62" y="53">1</text><text x="101" y="53">2</text><text x="136" y="53">3</text>
+<text x="27" y="88">4</text><text x="62" y="88">5</text><text x="101" y="88">6</text><text x="136" y="88">7</text>
+<text x="27" y="127">8</text><text x="62" y="127">9</text><text x="101" y="127">10</text><text x="136" y="127">11</text>
+<text x="27" y="162">12</text><text x="62" y="162">13</text><text x="101" y="162">14</text><text x="136" y="162">15</text>
+<text x="296" y="51">0, 1, 4, 5</text>
+<text x="296" y="88">2, 3, 6, 7</text>
+<text x="296" y="125">8, 9, 12, 13</text>
+<text x="296" y="162">10, 11, 14, 15</text>
+</g>
+<g textAnchor="end">
+<text x="214" y="51">n = 0</text>
+<text x="214" y="88">1</text>
+<text x="214" y="125">2</text>
+<text x="214" y="162">3</text>
+</g>
+</svg>
+<figcaption>Each tile becomes one row. Shades match a tile to its row. Read the tiles left to right, then top to bottom.</figcaption>
+</figure>
+
+The first token holds pixels $0,1,4,5$. They touch in the image, but pixels $1$ and $4$ are three apart in memory. Reading the first four numbers straight from memory gives $0,1,2,3$, which is a thin strip and not a tile. Both tables have the same shape. Only the contents tell them apart.
+
+<MathOnly>
+
+Take an image with height $H$, width $W$, $C$ colour channels and square patches of side $P$, where $P$ divides both $H$ and $W$. One tile holds $P^2C$ numbers. The number of tiles is
+
+$$
+N=\frac{H}{P}\cdot\frac{W}{P}=\frac{HW}{P^2}.
+$$
+
+A pixel at row $r$ and column $c$ lands in tile
+
+$$
+n=\left\lfloor\frac{r}{P}\right\rfloor\frac{W}{P}+\left\lfloor\frac{c}{P}\right\rfloor.
+$$
+
+The first floor counts full rows of tiles above the pixel, and each such row holds $W/P$ tiles. The second floor counts tiles to its left. Pixel $9$ in the drawing sits at $r=2$, $c=1$. Its tile is $1\times2+0=2$, as drawn.
+
+For $H=W=224$, $P=16$ and $C=3$ we get $N=196$ tokens of $768$ numbers. Halve $P$ and each tile shrinks to a quarter. You get four times as many tokens and sixteen times as many scores.
+
+~~~text
+image                                  # [B,C,H,W]
+split H into (H/P, P), W into (W/P, P) # [B,C,H/P,P,W/P,P]
+move both tile counts to the front     # [B,H/P,W/P,C,P,P]
+flatten tile counts, then contents     # [B,N,C*P*P]
+~~~
+
+</MathOnly>
+
+<CodeOnly>
+
+~~~python
+import torch
+
+def patchify(image, p):
+    b, c, h, w = image.shape
+    x = image.reshape(b, c, h // p, p, w // p, p)
+    x = x.permute(0, 2, 4, 1, 3, 5)
+    return x.reshape(b, h * w // p**2, c * p * p)
+
+image = torch.arange(16).reshape(1, 1, 4, 4)
+print(patchify(image, 2)[0])
+print(image.reshape(1, 4, 4)[0])
+~~~
+
+The second print shows the tempting mistake. It has the right shape and holds strips.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="check" title="Estimate before you run">
+
+Start any shape estimate with $N$. Rows of the table set the memory of the activations. Pairs of rows set the number of attention scores. Doubling the tokens doubles the first and quadruples the second.
+
+When a model reads its input badly, print the tokens before you look at a single weight. Turn the ids back into text, or draw the patches in order. A cut in the wrong place can never raise an error, because every later layer accepts any table of the right shape.
+
+The usual misconception is that a token is a word. A token is whatever the list says it is. It may be a word, a word with its leading space, half a word, one byte or a square of pixels.
+
+<details>
+<summary>Why not use very large image patches and save the scores?</summary>
+A larger patch gives fewer tokens. Each token then has to summarise more pixels with the same feature width, and attention can only point at whole patches. Small objects may share one token with their background.
+</details>
+
+<details>
+<summary>What happens if you renumber the vocabulary after training?</summary>
+The ids now point at the wrong rows and the model reads nonsense. Move the rows of the learned table in the same way and the outputs come back exactly.
+</details>
+
+<details>
+<summary>What if you remove the single character fallback from the piece list?</summary>
+A word with no matching piece has no valid cut. You are back to an unknown marker, and different unknown words become identical inputs.
+</details>
+
+<details>
+<summary>A 384 pixel image uses patches 16 pixels wide. How many tokens and how many scores per head?</summary>
+There are 24 tiles on a side, so 576 tokens and 331776 scores. The 224 pixel image has 38416 scores, about 8.6 times fewer.
+</details>
+
+Read section 2.2 of the GPT-2 paper for the case for bytes. Section 3.1 of the Vision Transformer paper defines the patches.
+
+</Section>

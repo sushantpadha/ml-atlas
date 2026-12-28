@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  tokens: ["vit", "gpt2"],
 };
 export const graph: Chapter[] = rows.map(
   ([id, part, tier, route, parent, needs, title, question, idea]) => ({
@@ -377,6 +378,11 @@ connect(
   "online-softmax",
   "flashattention",
   "Both change the reference maximum without discarding earlier contributions.",
+);
+connect(
+  "tokens",
+  "shapes",
+  "A wrong cut keeps the shape and changes which numbers share a row.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

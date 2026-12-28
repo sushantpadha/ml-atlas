@@ -107,4 +107,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  tokens: {
+    after: "pieces",
+    question:
+      'Add the word "ferry" itself to the piece list. What happens to the row count of the sentence, and what happens to the word "ferries"?',
+    answer:
+      'The sentence drops to five rows. A longest match cut of "ferries" still starts with "ferr", because "ferry" does not match its fifth letter. The two words now share no piece.',
+    recall: [
+      [
+        "rows",
+        "Attention pays for pairs of rows. Choose the unit with that square in mind.",
+      ],
+      [
+        "patches",
+        "A patch gathers pixels that touch in the image. Check its contents, since a plain reshape gives strips of the same shape.",
+      ],
+    ],
+  },
 };

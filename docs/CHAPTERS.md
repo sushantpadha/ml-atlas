@@ -41,3 +41,9 @@ Dive into Deep Learning, Linear Algebra, Matrix-Matrix Products, gives the entry
 Why does a slope need a direction? Move a two-parameter prediction on a contour plot and separate local decrease from the best finite step. Test three two-dimensional moves against the exact loss, including a large overshoot.
 
 OpenStax Calculus Volume 3 section 4.6 gives directional derivatives and steepest ascent. Dive into Deep Learning Calculus connects derivatives to the first-order approximation. Compare an explicit expansion, autograd and a central difference in checks/gradients.py.
+
+## tokens
+
+What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.
+
+GPT-2 section 2.2 gives the case for a 256 entry byte base. Dosovitskiy et al. section 3.1 gives the patch count and patch length. checks/tokens.py verifies the counts, the patch order, the index formula and the renumbering invariance. The piece list is invented and labelled as such.

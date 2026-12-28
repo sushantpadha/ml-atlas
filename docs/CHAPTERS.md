@@ -335,3 +335,9 @@ Lightman et al. give 800 thousand labels over 75 thousand solutions, 78.2, 72.4 
 How can a model recover from a bad first step? Play the game of 24 with four numbers, draw three first moves and prove two of them dead. Compare one chain, ten chains and ten tries per step. Correct the belief that branching itself brings the gain.
 
 Yao et al. give 4 percent for one chain, 74 percent for search with five kept states and the roles of proposer and judge. Snell et al. give the comparison of beam search and best-of-n by budget and difficulty. checks/search.py enumerates all moves of the puzzle, counts 36 first states of which 7 can win, and verifies the success rates with a perfect and an imperfect judge.
+
+## rlvr
+
+What can you train on when a program can check the answer? Replace the reward model by a check, then compute which problems produce mixed groups of 4 and 16 samples. Show a function that passes the visible tests and fails a hidden one. Correct the belief that a program cannot be gamed.
+
+Tulu 3 gives the name, the datasets and the gain from 59.9 to 67.3 percent on MATH for the 405 billion model. Baker et al. give the hacks, 95 against 60 percent recall and the hidden cheating. DeepSeek-R1 supports the choice of exact checks. checks/rlvr.py verifies the mixed-group formula by simulation, the zero advantages, the example with visible and hidden tests, and the figure.

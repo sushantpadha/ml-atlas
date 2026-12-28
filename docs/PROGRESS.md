@@ -1,6 +1,6 @@
 # Progress
 
-Phase 4 (Part 7: Scale and frontier models). Next units: rlvr, grpo, test-time-compute. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 4 (Part 7: Scale and frontier models). Next units: grpo, test-time-compute, o1-generation. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -273,7 +273,7 @@ Self-consistency |  | drafted | :/Let forty samples vote and see when the crowd 
 Verifiers |  | drafted | :/Pick one right answer out of many and meet the traps
 Process rewards |  | drafted | :/Mark every line of a solution and find the weak step
 Search over reasoning |  | drafted | :/Explore partial solutions and cut the branches that cannot win
-RL on verifiable rewards |  | planned | -
+RL on verifiable rewards |  | drafted | :/Reward answers with a program and find the problems that teach
 GRPO |  | planned | -
 Test-time compute |  | planned | -
 The o1 generation |  | planned | -

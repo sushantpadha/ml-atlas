@@ -394,6 +394,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "flashattention-2": {
+    after: "slow",
+    question:
+      "Future cores run products 32 times as fast as everything else, with unchanged ordinary cores. What does the estimate give for the same tile?",
+    answer:
+      "About 62 percent. The products take half the time and the rest takes as long as before. Total time still falls, but the new units are idle more often.",
+    recall: [
+      [
+        "slow",
+        "Weigh work outside the products by 16. Two percent of the operations can take a quarter of the time.",
+      ],
+      [
+        "warps",
+        "Cut along queries at every level. Each worker then finishes its own output rows without exchanging partial sums.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

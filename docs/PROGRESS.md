@@ -230,7 +230,7 @@ The softmax obstacle |  | drafted | :/Reduce the softmax obstacle to one missing
 Online softmax |  | done | c71ff2b
 FlashAttention |  | drafted | :/Assemble FlashAttention and time one tile against the hardware
 FlashAttention backward |  | drafted | :/Rebuild attention patches in the backward pass from two numbers
-FlashAttention-2 |  | planned | -
+FlashAttention-2 |  | drafted | :/Find the three gaps left after the traffic was gone
 FlashAttention-3 |  | planned | -
 After FlashAttention-3 |  | planned | -
 Triton |  | planned | -

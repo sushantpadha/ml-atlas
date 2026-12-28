@@ -126,6 +126,12 @@ What is the least that forward must save so that backward can rebuild any patch?
 
 Dao et al. appendix B.2 gives the gradients and D, Algorithm 4 the tiled loop, and section 3.1 the remark that recomputation speeds up the backward pass. checks/flashattention-backward.py rebuilds patches from m and z and compares dQ, dK and dV with autograd.
 
+## flashattention-2
+
+If traffic is solved, why does the kernel run at 40% of the peak? Weigh one tile by the 16 to 1 ratio of the two kinds of cores, count thread blocks for a small batch, then cut a patch between warps in two ways. Correct the belief that a tiny share of operations takes a tiny share of time.
+
+Dao, FlashAttention-2, section 3.1 gives the ratio of 16 and the unscaled output, section 3.2 one block per head and the 108 SMs, section 3.3 the two cuts, and Table 1 the training rates 225, 175 and 80. The abstract gives 25 to 40% and 50 to 73%. checks/flashattention-2.py verifies the counts and both cuts.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

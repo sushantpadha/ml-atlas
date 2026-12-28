@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  "flashattention-2": ["flash2", "ampere"],
   "flashattention-backward": ["flash", "flash2"],
   flashattention: ["flash", "online", "ampere"],
   "softmax-tiling-problem": ["flash", "online"],

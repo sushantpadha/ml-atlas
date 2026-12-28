@@ -69,7 +69,7 @@ nav,
   align-items: center;
 }
 #root > header {
-  height: 72px;
+  height: 48px;
   padding: 0 3vw;
   gap: 2vw;
   border-bottom: 1px solid var(--line);
@@ -97,7 +97,7 @@ nav {
   position: absolute;
   z-index: 4;
   right: 3vw;
-  top: 68px;
+  top: 46px;
   width: min(94vw, 520px);
   max-height: 75vh;
   overflow: auto;
@@ -107,8 +107,12 @@ nav {
 }
 .atlas {
   display: grid;
-  grid-template-columns: clamp(215px, 19vw, 310px) 1fr clamp(280px, 23vw, 380px);
-  height: calc(100dvh - 72px);
+  grid-template-columns: clamp(200px, 15.5vw, 235px) 1fr clamp(
+      250px,
+      19vw,
+      310px
+    );
+  height: calc(100dvh - 48px);
   font-size: 14px;
 }
 .atlas aside,
@@ -297,7 +301,7 @@ sup {
 }
 .reader {
   display: grid;
-  grid-template-columns: 220px minmax(0, 670px) 255px;
+  grid-template-columns: 180px minmax(0, 640px) 215px;
   gap: 4vw;
   max-width: 1430px;
   margin: 0 auto;
@@ -328,9 +332,14 @@ sup {
   margin: 45px auto;
   padding: 0 18px;
 }
-.reader > article,
+.reader > article {
+  font: 17px/1.62 var(--serif);
+}
 article.page {
   font: 19px/1.68 var(--serif);
+}
+.reader > article,
+article.page {
   min-width: 0;
   padding-bottom: 120px;
   overflow-wrap: anywhere;
@@ -340,9 +349,15 @@ h1 {
   letter-spacing: -0.032em;
   margin-bottom: 0.7em;
 }
+.reader h1 {
+  font-size: clamp(28px, 3.2vw, 44px);
+}
 article h2 {
   font-size: 30px;
   margin: 1.7em 0 0.45em;
+}
+.reader > article h2 {
+  font-size: 25px;
 }
 article h2 a {
   color: inherit;
@@ -413,10 +428,10 @@ td {
     background: var(--paper);
   }
   .atlas {
-    grid-template-columns: 1fr 285px;
+    grid-template-columns: 1fr 250px;
   }
   .reader {
-    grid-template-columns: minmax(0, 650px) 230px;
+    grid-template-columns: minmax(0, 640px) 205px;
   }
   .reader > aside:first-child {
     position: static;
@@ -456,7 +471,7 @@ td {
     padding: 28px 18px;
   }
   .reader > article {
-    font-size: 18px;
+    font-size: 16px;
     padding: 20px 0;
   }
   .reader > aside {
@@ -470,13 +485,11 @@ td {
   }
   .outline {
     display: block;
-    overflow: auto;
-    max-height: 42dvh;
   }
   .outline,
   .outline ul {
     list-style: none;
-    padding-left: 12px;
+    padding-left: 8px;
   }
   .outline ul {
     border-left: 1px solid var(--line);
@@ -540,8 +553,8 @@ td {
   .reader article section {
     margin: 1.6em 0;
   }
-  .section-title h2 {
-    font-size: 26px;
+  .reader > article h2 {
+    font-size: 22px;
   }
 }
 .steps {
@@ -721,4 +734,162 @@ figure label {
 }
 .recall li {
   margin: 12px 0;
+}
+.node-detail {
+  padding: 4px 9px 12px;
+  border-left: 2px solid var(--ink);
+}
+.node-detail p {
+  margin: 4px 0;
+}
+.node-detail a {
+  display: inline-block;
+  padding: 11px 0;
+}
+/* Fingers need 44px targets, and iOS zooms in on fields under 16px. */
+@media (max-width: 760px) {
+  #root > header a,
+  .views a,
+  .reader > aside:first-child > a {
+    padding-block: 11px;
+  }
+  #root > header button,
+  .tools button,
+  .tools select,
+  .depth button,
+  .stages button,
+  .preview > button {
+    min-height: 44px;
+  }
+  #root > header input,
+  .tools select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .matches {
+    top: 128px;
+  }
+  .fold {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .reader .toc {
+    display: block;
+    margin: 0;
+    padding: 12px 0;
+    font-size: 14px;
+  }
+  summary,
+  article label {
+    padding-block: 12px;
+  }
+  .section-title {
+    padding-block: 9px;
+  }
+  article label {
+    display: inline-block;
+  }
+  article label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    vertical-align: -3px;
+  }
+  article.page {
+    font-size: 16px;
+  }
+  article th {
+    overflow-wrap: normal;
+  }
+  .permalink {
+    top: 0;
+    padding: 8px 0 8px 16px;
+  }
+}
+/* Desktop keeps the bars and panels small, so the map and the text get the room. */
+@media (min-width: 761px) {
+  #root > header {
+    font-size: 14px;
+  }
+  .brand {
+    font-size: 21px;
+    letter-spacing: -0.5px;
+    padding-right: 1.5vw;
+  }
+  #root > header input {
+    padding-block: 3px;
+  }
+  .atlas {
+    font-size: 13px;
+  }
+  .parts,
+  .preview {
+    padding: 16px 1.1vw;
+  }
+  .parts h2 {
+    font-size: 19px;
+    margin-bottom: 10px;
+  }
+  .parts button {
+    padding: 8px 2px;
+  }
+  .legend {
+    margin: 14px 0;
+    font-size: 12px;
+    line-height: 1.8;
+  }
+  .tools {
+    padding: 6px 10px;
+  }
+  .tools button,
+  .views a {
+    padding: 4px 8px;
+  }
+  .preview {
+    font-size: 14px;
+  }
+  .preview h2 {
+    font-size: 21px;
+    margin-bottom: 12px;
+  }
+  .preview .kicker {
+    font-size: 11px;
+    margin-bottom: 10px;
+  }
+  .preview .primary {
+    padding: 8px;
+    margin-top: 14px;
+  }
+  .preview .readings {
+    font-size: 13px;
+    margin: 18px 0;
+  }
+  .stages h3 {
+    font-size: 15px;
+  }
+  .reader {
+    gap: 3vw;
+    padding-top: 32px;
+  }
+  .reader > aside {
+    font-size: 13px;
+  }
+  .reader > .atlas-inline-notes {
+    padding: 0 0 0 14px;
+  }
+  .atlas-inline-notes h2 {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+  .depth {
+    margin: 12px 0;
+  }
+  .depth button {
+    padding: 4px 6px;
+  }
+  .toc {
+    padding: 4px 0;
+  }
+  .reader > aside summary {
+    font-size: 13px;
+  }
 }

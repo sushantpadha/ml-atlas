@@ -135,4 +135,33 @@
     border-left: 0;
     border-top: 1px solid var(--line);
   }
+  .atlas-notes button {
+    min-height: 44px;
+  }
+  .atlas-note-editor textarea,
+  .atlas-notebook-search input {
+    font-size: 16px;
+  }
+  /* The notes sit below the chapter here, so a passage note opens in place. */
+  .atlas-inline-notes > .atlas-note-selection,
+  .atlas-note-sheet {
+    position: fixed;
+    z-index: 5;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .atlas-inline-notes > .atlas-note-selection {
+    right: 16px;
+    margin: 0;
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .atlas-note-sheet {
+    left: 12px;
+    right: 12px;
+    max-height: 70dvh;
+    overflow: auto;
+    padding: 4px 14px 10px;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+  }
 }

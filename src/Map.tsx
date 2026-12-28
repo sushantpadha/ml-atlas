@@ -185,6 +185,14 @@ export function Atlas({
         ].join(" ")}
       >
         {branch(n, true)}
+        {n === selected && (
+          <div className="node-detail">
+            <p>{n.question}</p>
+            <a href={"#/" + n.id}>
+              {written(n.id) ? "Read chapter" : "View plan"}
+            </a>
+          </div>
+        )}
         {!closed.includes(n.id) && <ul>{children(n).map(outline)}</ul>}
       </li>
     );

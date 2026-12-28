@@ -258,7 +258,15 @@ export function InlineNotes({
     const capture = () => setAnchor(selectionAnchor(article));
     article.addEventListener("mouseup", capture);
     article.addEventListener("keyup", capture);
+    // Selecting text by touch fires no mouseup. A cleared selection is ignored
+    // here, because tapping the note button clears it before the click arrives.
+    const select = () => {
+      const next = selectionAnchor(article);
+      if (next) setAnchor(next);
+    };
+    document.addEventListener("selectionchange", select);
     return () => {
+      document.removeEventListener("selectionchange", select);
       article.removeEventListener("mouseup", capture);
       article.removeEventListener("keyup", capture);
     };
@@ -312,7 +320,11 @@ export function InlineNotes({
     >
       <h2>Notes</h2>
       {anchor && editing === null && (
-        <button type="button" onClick={() => setEditing("new")}>
+        <button
+          type="button"
+          className="atlas-note-selection"
+          onClick={() => setEditing("new")}
+        >
           Note on selection
         </button>
       )}
@@ -328,7 +340,9 @@ export function InlineNotes({
         </button>
       )}
       {editing === "new" && (
-        <NoteEditor onSave={saveNew} onCancel={() => setEditing(null)} />
+        <div className={anchor ? "atlas-note-sheet" : ""}>
+          <NoteEditor onSave={saveNew} onCancel={() => setEditing(null)} />
+        </div>
       )}
       {lost.length > 0 && (
         <p role="status" className="atlas-note-lost">

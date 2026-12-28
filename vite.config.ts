@@ -39,6 +39,8 @@ export default defineConfig({
       },
     },
     mdx({
+      // Leave .md files alone, because notation.md is imported as raw text.
+      mdExtensions: [],
       remarkPlugins: [math],
       rehypePlugins: [[katex, { strict: "error" }], highlight],
     }),

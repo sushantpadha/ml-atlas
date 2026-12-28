@@ -31,7 +31,10 @@ export function Link({ id }: { id: string }) {
   return (
     <span
       className="xref"
-      onMouseEnter={() => setOpen(true)}
+      onPointerEnter={(e) => {
+        // A tap also enters. Opening here would let its click close the hint.
+        if (e.pointerType === "mouse") setOpen(true);
+      }}
       onMouseLeave={() => setOpen(false)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);

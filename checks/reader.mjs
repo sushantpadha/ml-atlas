@@ -72,6 +72,16 @@ async function read(width, colorScheme) {
   await page.screenshot({ path: ".test-output/view-" + name + ".png" });
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
 
+  if (width === 1440) {
+    const size = (selector, side) =>
+      page
+        .locator(selector)
+        .evaluate((e, s) => e.getBoundingClientRect()[s], side);
+    assert((await size("#root > header", "height")) <= 52);
+    assert((await size(".parts", "width")) <= 240);
+    assert((await size(".preview", "width")) <= 320);
+  }
+
   // The service worker holds every script before the reader goes offline.
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
   await page.waitForFunction(
@@ -256,8 +266,74 @@ async function missing(times, recovered) {
   await page.context().close();
 }
 
+// A phone with touch input, at the two common widths.
+async function phone(width) {
+  const page = await open({
+    viewport: { width, height: 800 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await page.goto(base);
+  await page.locator(".preview h2").waitFor();
+  // The outline scrolls with the page, and a tap shows the way into a chapter.
+  assert.equal(
+    await page
+      .locator(".outline")
+      .evaluate((o) => o.scrollHeight - o.clientHeight),
+    0,
+  );
+  await page.locator('.outline [data-node="heads"]').tap();
+  await page.locator(".node-detail a").tap();
+  await page.locator("section#corner").waitFor();
+  const small = await page.evaluate(() => {
+    document.querySelector(".chapter-outline").open = true;
+    const targets =
+      "header a, header button, header input, .depth button, .toc, .reader aside > a, article label, article section > details > summary";
+    return [...document.querySelectorAll(targets)]
+      .map((e) => [e.textContent, e.getBoundingClientRect().height])
+      .filter(([, height]) => height < 40);
+  });
+  assert.deepEqual(small, []);
+  const reference = page.locator("article .xref").first();
+  await reference.locator("button").tap();
+  await settle(page);
+  assert(await reference.locator(".hint").isVisible(), "hint after a tap");
+  await reference.locator("button").tap();
+  await reference.locator(".hint").waitFor({ state: "hidden" });
+
+  // Touch selection changes the selection without a mouseup.
+  await page
+    .locator("article section p")
+    .first()
+    .evaluate((p) => {
+      p.scrollIntoView({ block: "center" });
+      getSelection().setBaseAndExtent(p.firstChild, 0, p.firstChild, 18);
+    });
+  const button = page.getByText("Note on selection");
+  await button.waitFor();
+  await page.evaluate(() => getSelection().removeAllRanges());
+  const before = await page.evaluate(() => scrollY);
+  await button.tap();
+  await page.locator(".atlas-note-sheet textarea").fill("From a phone");
+  await page.screenshot({ path: ".test-output/sheet-" + width + ".png" });
+  await page.getByText("Save note").tap();
+  await page.waitForFunction(
+    () => CSS.highlights.get("atlas-note-quotes")?.size === 1,
+  );
+  assert.equal(await page.evaluate(() => scrollY), before);
+
+  await page.evaluate(() => (location.hash = "/notation"));
+  await page.locator("article.page td .katex").first().waitFor();
+  assert.equal(await page.locator(".katex-error").count(), 0);
+  assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+  await page.context().close();
+  console.log(width, "phone passed");
+}
+
 try {
   await Promise.all([
+    phone(390),
+    phone(360),
     ...[1440, 390].flatMap((width) =>
       ["light", "dark"].map((theme) => read(width, theme)),
     ),

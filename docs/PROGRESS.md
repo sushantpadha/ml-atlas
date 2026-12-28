@@ -31,6 +31,8 @@ Part 3 draft report. All 27 remaining Part 3 chapters are drafted on branch duet
 
 Part 7 draft report. All 39 Part 7 chapters are drafted on branch duet/part7-frontier, one commit each, plus a few small commits for figure labels and this note. Every chapter script and the full check pass on CPU. Figures were rendered at 390 and 1440 pixels and checked for overlapping labels. Sources were read through a web fetch tool and not as PDFs, so check quoted table values against the papers. Not done: npm run browser and the fresh reviewer passes. Give single-chapter reviews to policy-gradients, grpo and dpo. Reopen every source of frontier-today, because its claims stop at 29 December 2026.
 
+Part 6 draft report. All 33 requested Part 6 chapters are drafted on branch duet/part6-gpus, one commit each, plus commits for corrections and a merge of main. The ten bare-basics nodes stay planned. The files of accumulation first appear in the commit for effective-batch, and its metadata follows in its own commit. Every chapter script and the full check pass on CPU. Static figures were rendered once outside the site to look for overlaps. Papers and vendor pages were read through a web fetch tool, so check quoted values against the originals. Not done: npm run browser, any run on a GPU, and the fresh reviewer passes. Untested GPU samples are labelled in the chapters. Give single-chapter reviews to flashattention and flashattention-backward.
+
 <!-- generated -->
 
 ## 0. Mathematics

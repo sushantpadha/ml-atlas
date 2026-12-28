@@ -563,6 +563,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "pipeline-parallel": {
+    after: "micro",
+    question:
+      "You keep four stages and want the bubble below 5% of the time. How many microbatches do you need?",
+    answer:
+      "At least 57. The idle share is 3 / (M + 3), so M + 3 has to reach 60.",
+    recall: [
+      [
+        "micro",
+        "The line takes M + S - 1 steps. The share of idle slots falls as you add microbatches.",
+      ],
+      [
+        "mix",
+        "Pipelining sends one row per token between stages. It is the split that crosses between servers.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

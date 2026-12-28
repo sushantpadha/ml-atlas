@@ -240,7 +240,7 @@ GPU interconnects |  | drafted | :/Price each path out of a GPU in missed operat
 Collective communication |  | drafted | :/Follow a sum around a ring and split it into two halves
 Data parallelism |  | drafted | :/Average gradients across copies and count tokens per GPU
 Tensor parallelism |  | drafted | :/Cut an MLP across GPUs so that one sum closes the block
-Pipeline parallelism |  | planned | -
+Pipeline parallelism |  | drafted | :/Count the empty slots in a pipeline of layers
 Expert parallelism |  | planned | -
 ZeRO |  | planned | -
 Fully sharded data parallelism |  | planned | -

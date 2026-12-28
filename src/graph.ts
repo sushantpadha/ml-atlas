@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  "pipeline-parallel": ["gpipe", "scaling-gpus"],
   "tensor-parallel": ["megatron", "scaling-gpus"],
   "data-parallel": ["scaling-gpus", "zero-paper", "torchddp"],
   collectives: ["ring", "scaling-gpus"],
@@ -509,6 +510,11 @@ connect(
   "tensor-parallel",
   "online-softmax",
   "A loss over a split vocabulary needs one maximum and one sum per token from each part.",
+);
+connect(
+  "pipeline-parallel",
+  "checkpointing",
+  "Each stage keeps its input and recomputes the inside for the backward pass.",
 );
 connect(
   "temperature",

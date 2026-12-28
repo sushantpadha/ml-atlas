@@ -186,6 +186,12 @@ How do you cut a layer so that GPUs talk as little as possible? Cut the first ma
 
 Megatron-LM section 3 gives both cuts, the remark on GELU of a sum, the heads, the vocabulary and the four all-reduces per layer. The Scaling Book gives the limit F W / C and the example with F near 28000. checks/tensor-parallel.py compares split and whole layers, their gradients, split heads and a split vocabulary loss.
 
+## pipeline-parallel
+
+If handing over activations is so cheap, why do four GPUs not run four times as fast? Send eight microbatches through four stages and count the empty slots. Then ask what each stage must keep. Correct the belief that pipelining speeds up a single batch.
+
+GPipe gives microbatches, the idle share (K - 1) / (M + K - 1), the rule of 4 K microbatches, recomputation and Table 2. The Scaling Book gives the communication cost and the layout of Llama 3. checks/pipeline-parallel.py simulates the schedule and runs a four stage network with recomputation, comparing gradients with a full batch.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

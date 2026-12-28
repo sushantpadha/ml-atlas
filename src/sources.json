@@ -287,6 +287,14 @@
     "bestFor": "Section 3 on cutting the MLP, attention and embeddings, with two all-reduces per layer in each direction",
     "opened": "2026-12-29"
   },
+  "gpipe": {
+    "title": "GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism",
+    "authors": "Huang et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1811.06965",
+    "bestFor": "Microbatches, the bubble, recomputation per stage and Table 2 on speedup",
+    "opened": "2026-12-29"
+  },
   "clip": {
     "title": "Learning Transferable Visual Models From Natural Language Supervision",
     "authors": "Radford et al.",

@@ -1,0 +1,85 @@
+<Section id="local" title="Each tile thinks it is the whole row">
+
+One query meets four keys. Its scores are $3$ and $1$ in the first tile and $5$ and $0$ in the second. Your SM has loaded only the first tile. Take the softmax of what you have and the first key gets $88\%$.
+
+Then the second tile arrives. Its own softmax gives the score of $5$ over $99\%$. Add up what both tiles handed out and the weights sum to $2$. The scores of $3$ and $5$ each won their tile. Which one should win the row? The tiles cannot tell you, because each one divided by its own total.
+
+<figure>
+<table>
+<thead><tr><th>Score</th><th>Softmax within its tile</th><th>True weight</th></tr></thead>
+<tbody>
+<tr><td>3</td><td>88.1%</td><td>11.7%</td></tr>
+<tr><td>1</td><td>11.9%</td><td>1.6%</td></tr>
+<tr><td>5</td><td>99.3%</td><td>86.2%</td></tr>
+<tr><td>0</td><td>0.7%</td><td>0.6%</td></tr>
+</tbody>
+</table>
+<figcaption>One row of four scores, cut into two tiles after the second score. The middle column sums to 200 percent.</figcaption>
+</figure>
+
+Within a tile, the ratios are right. The scores $3$ and $1$ have the same ratio in both columns. What is wrong is the size of each tile's share.
+
+</Section>
+
+<Section id="missing" title="One number is missing">
+
+So the damage is smaller than it looked. Each tile needs one number it does not have, the total for the row.
+
+<MathOnly>
+
+Let tile $t$ hold the scores $s_j$ for $j\in t$, and let $Z_t=\sum_{j\in t}e^{s_j}$ be its own total. The full total is $Z=\sum_tZ_t$. For a key in tile $t$,
+
+$$
+\frac{e^{s_j}}{Z}=\frac{e^{s_j}}{Z_t}\cdot\frac{Z_t}{Z}.
+$$
+
+The local softmax is right up to the factor $Z_t/Z$, which is the same for all keys of the tile. Here $Z_1=e^3+e^1\approx22.8$ and $Z_2=e^5+1\approx149.4$. The first tile deserves $22.8/172.2$, about $13\%$ of the vote.
+
+Averaging the tiles gives each one half, which is wrong for any row where the tiles differ in strength.
+
+~~~text
+for each tile t of the row:
+    local = softmax(scores[t])        # right ratios, wrong size
+    out  += local @ values[t]         # each tile counts as 1
+# needed: out += (Z[t] / Z) * local @ values[t]
+# Z is known only after the last tile
+~~~
+
+</MathOnly>
+
+The factor depends on tiles you have not seen. By the time you know it, you have already multiplied by the values and thrown the patch away.
+
+</Section>
+
+<Section id="escapes" title="Three ways out that fail">
+
+Try to escape and see where each attempt gets stuck.
+
+**Make a first pass for the totals.** Run over all tiles once and only add up exponentials. Then run again with the totals known. It works, but you compute every score twice and load all the keys twice. The first product is half of the work, so the total grows by half.
+
+**Keep the scores until the end.** That is the square matrix again.
+
+**Skip the division and add raw exponentials.** Carry two sums, the exponentials times the values and the exponentials alone. Divide at the end. In exact arithmetic this is correct, and it needs one pass. On a real machine $e^{89}$ does not fit in float32, and $e^{12}$ does not fit in float16. A trained model can produce such scores.
+
+The usual cure for overflow is to subtract the largest score of the row first. Then every exponential is at most one. But the largest score may sit in the last tile. You are back to needing something you have not seen.
+
+The third idea is so close that it is worth repairing. Use the largest score so far. When a larger one turns up, the old sums are expressed in the wrong units. Can you convert them without the old scores? Try it on the two tiles above, going from a maximum of $3$ to a maximum of $5$, and see what the old sum has to be multiplied by.
+
+That is the question the next chapter answers.
+
+<details>
+<summary>Would a causal mask remove the problem?</summary>
+No. Early queries see only a few keys, but a late query still needs a row that spans many tiles.
+</details>
+
+<details>
+<summary>Would it help to tile along queries only, with all keys on the chip?</summary>
+The softmax would be easy. The keys and values of a long text do not fit in one SM, and with 4096 tokens of width 64 they already take 1 MB.
+</details>
+
+<details>
+<summary>Replace softmax by a function that acts on each score alone, such as ReLU. Is tiling easy again?</summary>
+Yes. Each patch is final once computed. The difficulty comes from dividing by a sum over the row.
+</details>
+
+</Section>

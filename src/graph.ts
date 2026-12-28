@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  "softmax-tiling-problem": ["flash", "online"],
   "attention-tiling": ["flash", "ampere"],
   "attention-matrix": ["flash", "ampere"],
   "attention-io": ["flash", "roofline-paper", "ampere"],

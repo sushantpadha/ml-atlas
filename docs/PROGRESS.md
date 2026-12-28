@@ -226,7 +226,7 @@ Effective batch and contrastive negatives | 79 | drafted | :/Recover the missing
 Attention reads and writes |  | drafted | :/Count every trip that ordinary attention makes to memory
 The matrix that does not fit |  | drafted | :/Show that the score matrix outgrows every fast memory
 Tile attention |  | drafted | :/Tile the two products of attention and leave the softmax out
-The softmax obstacle |  | planned | -
+The softmax obstacle |  | drafted | :/Reduce the softmax obstacle to one missing number per tile
 Online softmax |  | done | c71ff2b
 FlashAttention |  | planned | -
 FlashAttention backward |  | planned | -

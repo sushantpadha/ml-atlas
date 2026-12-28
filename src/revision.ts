@@ -343,6 +343,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "softmax-tiling-problem": {
+    after: "missing",
+    question:
+      "Both tiles happen to have the same total. Are the local results usable?",
+    answer:
+      "Up to a factor. Each tile then deserves exactly half, so averaging gives the true row. In general you cannot know this before seeing the last tile.",
+    recall: [
+      [
+        "missing",
+        "Local ratios are right. Each tile is off by one common factor, its share of the row total.",
+      ],
+      [
+        "escapes",
+        "Raw exponentials can be summed in one pass, but they overflow. A safe reference needs the maximum, which may come last.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

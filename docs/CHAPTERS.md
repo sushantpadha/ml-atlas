@@ -108,6 +108,12 @@ How can one SM compute output rows without holding their scores? Drop the softma
 
 Dao et al. section 3.1 gives the blocks, and Theorem 2 and Proposition 3 give the order N squared d squared over M and its lower bound. checks/attention-tiling.py compares tiled and direct products, counts words and checks the space per SM.
 
+## softmax-tiling-problem
+
+What does a tile need to know before it can finish its share of a softmax? Cut a row of four scores in two and compare local and true weights. Reduce the damage to one missing number. Try three escapes, the last of which leads to the running maximum. Correct the belief that tiles can be normalised alone and averaged.
+
+Dao et al. section 3.1 states that the softmax couples the columns of the scores and turns to scaling factors. Milakov and Gimelshein describe the passes needed for a stable softmax. checks/softmax-tiling-problem.py verifies the table, the factor and the overflow limits.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

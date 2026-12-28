@@ -1,6 +1,6 @@
 # Progress
 
-Phase 3. Next units: random variables, expectation, sampling.
+Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Next units: tokens, embeddings, attention. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 

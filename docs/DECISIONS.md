@@ -17,3 +17,5 @@
 - Keep prediction prompts and revision bullets in src/revision.ts. They can be reviewed as a separate pass after the chapter derivations. Validate section links in the chapter check.
 
 - Add dot products and matrix multiplication as gradient prerequisites. The derivation uses an angle to compare moves and a matrix product to predict all proposed changes. The tour already visits them first.
+
+- 2026-12-29 priority override (from `docs/FEEDBACK.md`): Skip remaining Part 0 basic math, Part 1 classical ML, and Part 6 GPU/CUDA chapters for now (leave them as `planned` stubs so graph links stay valid). Write **Part 3 (Attention and transformers)** next, starting with `tokens`, `embeddings`, and `attention` (with `scaling` already done), followed by **Part 7 (Scale and frontier models)**. Bundle prediction prompts and linked revision bullets (`src/revision.ts`) into each chapter unit instead of deferring to a separate pass. The TinyCLIP tour and GPU chapters can resume later once the attention-to-modern-LLM spine is done.

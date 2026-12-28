@@ -218,7 +218,7 @@ Naive matmul |  | planned | -
 Matmul tiled for caches |  | planned | -
 Matmul tiled for GPUs |  | drafted | :/Share matrix tiles inside a thread block and choose the tile width
 Tensor cores |  | drafted | :/Explain matrix units by the inputs they reuse
-Mixed precision | 68 | planned | -
+Mixed precision | 68 | drafted | :/Freeze a float16 weight and keep a master copy
 Loss scaling |  | planned | -
 Activation checkpointing | 69 | planned | -
 Gradient accumulation | 70 | planned | -

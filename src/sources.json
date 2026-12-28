@@ -119,6 +119,22 @@
     "bestFor": "Compute, bandwidth and overhead limits with an A100 experiment on repeated multiplication",
     "opened": "2026-12-29"
   },
+  "mixed": {
+    "title": "Mixed Precision Training",
+    "authors": "Micikevicius et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1710.03740",
+    "bestFor": "Sections 3.1 to 3.3 on the master copy, loss scaling and accumulation in float32",
+    "opened": "2026-12-29"
+  },
+  "torchamp": {
+    "title": "Automatic Mixed Precision package",
+    "authors": "PyTorch contributors",
+    "year": 2026,
+    "url": "https://docs.pytorch.org/docs/2.16/amp.html",
+    "bestFor": "autocast regions, operation types and GradScaler defaults",
+    "opened": "2026-12-29"
+  },
   "clip": {
     "title": "Learning Transferable Visual Models From Natural Language Supervision",
     "authors": "Radford et al.",

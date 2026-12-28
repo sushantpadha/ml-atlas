@@ -60,6 +60,12 @@ Why is a matrix unit so much faster than ordinary cores? Count register reads fo
 
 The A100 whitepaper gives the 8 by 4 by 8 product per clock, four tensor cores per SM, the clock and both peaks. The Scaling Book GPU chapter gives 256, 512 and 1024 operations per clock for three generations and the rule in tokens per read of the weights. checks/tensor-cores.py verifies the peaks, the tile size and the slowdown.
 
+## precision
+
+Why not store everything in 16 bits? Compare the two short formats, then add a step of 0.0001 to a weight of one a thousand times. Budget a model with 100 million weights. Correct the belief that mixed precision halves all memory.
+
+Micikevicius et al. section 3.1 gives the master copy and notes that activations dominate training memory. Section 3.3 gives accumulation in float32. The autocast docstring in PyTorch 2.16 describes regions. checks/precision.py verifies the gaps, the rounding thresholds, the frozen weight, the types of an autocast layer and the memory table.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

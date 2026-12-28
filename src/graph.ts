@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  precision: ["mixed", "torchamp", "ampere", "t4"],
   "tensor-cores": ["ampere", "gpu", "h100"],
   "gpu-tiled-matmul": ["cudabest", "ampere", "gpu"],
   coalescing: ["cudabest", "ampere"],

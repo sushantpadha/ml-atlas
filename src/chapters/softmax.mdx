@@ -1,0 +1,143 @@
+<Section id="three" title="Three answers that compete">
+
+A camera at the harbour labels each photo as ferry, pier or gull. One yes or no model per label would answer three separate questions. It could say $0.9$ to all of them, or to none. We know that exactly one label is right, so the answers should share one unit of belief.
+
+Give each label its own row of weights and let it score the photo with a dot product. Take a photo with features $(2,1)$. The rows are $(1,0)$ for ferry, $(0,1)$ for pier and $(-1,1)$ for gull. The scores are $2$, $1$ and $-1$.
+
+How would you turn those into shares? Dividing by the sum fails, because one score is negative. Exponentiate first. That makes every number positive and turns a gap between scores into a ratio between shares.
+
+$$
+p_k=\frac{e^{s_k}}{\sum_{j=1}^{K}e^{s_j}}.
+$$
+
+The exponentials are $7.39$, $2.72$ and $0.37$, with a sum of $10.48$. The shares are $0.705$, $0.260$ and $0.035$.
+
+Compare two labels and the denominator drops out. The ferry beats the pier by $e^{2-1}$, about $2.72$ to one. The gull plays no part in that ratio. Only gaps matter, so adding the same number to all scores changes nothing.
+
+With two labels you get the previous chapter back. The share of the first is $\sigma(s_1-s_2)$.
+
+</Section>
+
+<Section id="step" title="One step of learning">
+
+The photo shows the pier. The model gave it $0.260$, so it pays $-\log 0.260$, about $1.35$. The two wrong labels do not appear in that number. Will they still feel the correction?
+
+They will, through the denominator. Raising the pier's share means lowering the others. The push on each score is its share minus the target, which is one for the pier and zero for the rest. That gives $0.705$, $-0.740$ and $0.035$. The three pushes add up to zero. What the pier gains, the others lose, and the ferry pays nearly all of it because it held nearly all the misplaced belief.
+
+<figure>
+<svg viewBox="0 0 390 172" role="img" aria-label="Shares before and after one step on a photo of the pier. Ferry falls from 70.5 to 37.6 percent. Pier rises from 26.0 to 58.7 percent. Gull moves from 3.5 to 3.7 percent.">
+<g fontWeight="600"><text x="0" y="18">Label</text><text x="60" y="18">Score</text><text x="140" y="18">Before</text><text x="272" y="18">After</text></g>
+<g><text x="0" y="56">ferry</text><text x="0" y="100">pier</text><text x="0" y="144">gull</text><text x="60" y="56">2 → 1.29</text><text x="60" y="100">1 → 1.74</text><text x="52" y="144">−1 → −1.04</text></g>
+<g fill="var(--line)"><rect x="140" y="62" width="110" height="10" /><rect x="140" y="106" width="110" height="10" /><rect x="140" y="150" width="110" height="10" /><rect x="272" y="62" width="110" height="10" /><rect x="272" y="106" width="110" height="10" /><rect x="272" y="150" width="110" height="10" /></g>
+<g fill="var(--link)"><rect x="140" y="62" width="77.6" height="10" /><rect x="140" y="106" width="28.5" height="10" /><rect x="140" y="150" width="3.9" height="10" /><rect x="272" y="62" width="41.4" height="10" /><rect x="272" y="106" width="64.6" height="10" /><rect x="272" y="150" width="4.0" height="10" /></g>
+<text x="140" y="56">70.5%</text><text x="140" y="100">26.0%</text><text x="140" y="144">3.5%</text><text x="272" y="56">37.6%</text><text x="272" y="100">58.7%</text><text x="272" y="144">3.7%</text>
+</svg>
+<figcaption>One gradient step with learning rate 0.2 on a photo whose true label is pier. The photo and the weights are chosen for the example. The shares are computed.</figcaption>
+</figure>
+
+One surprise is hiding in the last row. The gull's score went down and its share went up a little. The ferry lost so much that the total shrank. Shares are relative, so watch the scores when you debug a single class.
+
+<MathOnly>
+
+Let the target $t$ be a one-hot row of length $K$, or any row of shares. The loss is the cross-entropy.
+
+$$
+\ell=-\sum_k t_k\log p_k=-\sum_k t_k s_k+\log\sum_j e^{s_j},
+$$
+
+where the last term used $\sum_k t_k=1$. Differentiate with respect to $s_k$. The first term gives $-t_k$. The second gives $e^{s_k}/\sum_j e^{s_j}=p_k$. So
+
+$$
+\frac{\partial\ell}{\partial s_k}=p_k-t_k.
+$$
+
+The miss again, with no leftover factor. Let $x$ be $[d]$ and $W$ be $[K,d]$, with $s=Wx$. Then each entry $W_{ki}$ touches only $s_k$, with slope $x_i$. The gradient is an outer product, of shape $[K,d]$.
+
+$$
+\nabla_W\ell=(p-t)\,x^\top.
+$$
+
+After a step of size $\eta$ the score of the same photo changes by $-\eta\,(p_k-t_k)\lVert x\rVert^2$. Here $\lVert x\rVert^2=5$ and $\eta=0.2$, so each score moves by exactly its miss. That is how the ferry went from $2$ to $2-0.705=1.295$.
+
+~~~text
+S = X @ transpose(W)                 # [B,K]
+S = S - max(S, axis=classes)         # [B,K], shares unchanged
+P = exp(S) / sum(exp(S), classes)    # [B,K]
+G = transpose(P - T) @ X / B         # [K,d]
+W = W - eta * G                      # [K,d]
+~~~
+
+Subtracting the largest score before the exponential keeps $e^{s}$ from overflowing. The shares do not notice, because only gaps count.
+
+</MathOnly>
+
+<CodeOnly>
+
+~~~python
+import torch
+import torch.nn.functional as F
+
+x = torch.tensor([[2., 1.]])
+W = torch.tensor([[1., 0.], [0., 1.], [-1., 1.]], requires_grad=True)
+target = torch.tensor([1])
+before = x @ W.T
+F.cross_entropy(before, target).backward()
+with torch.no_grad():
+    after = x @ (W - 0.2 * W.grad).T
+print(before.softmax(1), after.softmax(1))
+print(W.grad)
+~~~
+
+`cross_entropy` takes raw scores. If you apply a softmax first, it runs a second softmax on the shares. The code still trains, slowly and badly, and prints no warning.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="read" title="How to read the shares">
+
+The name promises a soft maximum, and what you get is a soft choice. It returns shares and not the largest score. As the gaps grow, the shares approach a single one at the winner. Multiply all scores by a large number and the choice becomes hard. Multiply by a number near zero and every label gets the same share. That dial has a name, <Link id="temperature" />.
+
+The model must always distribute its belief. Show it a photo of a cloud and it still picks among ferry, pier and gull, perhaps with $0.95$. A high share says that one label beats the listed others. It does not say that the photo belongs to any of them.
+
+Two labels that both fit will also fight. If a photo shows a gull on the pier, the loss calls one of them wrong and pushes it down. When several answers can be true at once, use one logistic question per label.
+
+The untrained check is quick. With all scores near zero every label gets $1/K$ and the loss is $\log K$. For three labels that is $1.10$.
+
+</Section>
+
+<Section id="clip" title="Let the classes be sentences">
+
+Look at the rows of $W$ once more. Each is a list of numbers that a photo of that class should line up with. Nothing in the formula says that this list must be a free parameter. Compute it from a sentence instead. Run "a photo of a pier" through a text encoder, and its output is the row for pier.
+
+That is <Link id="clip" />. In training, a batch holds $B$ images and their $B$ captions. Each image is a question with $B$ possible answers, and the right answer is its own caption. The score matrix is $[B,B]$, the target of row $i$ is column $i$ and the loss is the cross-entropy you have just differentiated. The same is done down the columns. The classes change with every batch, so the model cannot memorise them and has to read.
+
+It also explains zero-shot classification. To add a label you write a sentence. No row has to be trained.
+
+A language model does it the other way round. In <Link id="gpt" /> the classes are fixed, one per vocabulary entry, and the features come from a deep network reading the text so far. Its last step is $s=Wx$ and a softmax. In <Link id="attention" /> the classes are the other tokens, the rows are their keys, and the shares are used as weights for a blend and never compared with a target.
+
+Whenever you meet a softmax, ask two questions. What are the candidates that compete, and who supplied their rows?
+
+<details>
+<summary>What happens if you remove the exponential and divide each score by the sum of scores?</summary>
+Negative scores give negative shares, and a sum near zero makes the shares explode. Adding a constant to all scores would also change the answer.
+</details>
+
+<details>
+<summary>Is there one best W?</summary>
+No. Add the same row to every class and all gaps stay the same. A small penalty on the weights picks one solution.
+</details>
+
+<details>
+<summary>The target is 0.7 ferry and 0.3 pier. When does the push vanish?</summary>
+When the shares equal the target. The loss is then 0.61 and not zero, because a mixed target keeps its own uncertainty. Distillation trains on targets like this.
+</details>
+
+<details>
+<summary>An image already gives its caption a share of 0.99. How much does it teach?</summary>
+Very little. All pushes on that row are at most 0.01 in size. Hard pairs do most of the teaching.
+</details>
+
+Bishop section 4.3.4 derives the gradient. Dive into Deep Learning, section 4.1, connects the loss to surprise. Section 2.3 of the CLIP paper has the symmetric loss in a few lines of pseudocode.
+
+</Section>

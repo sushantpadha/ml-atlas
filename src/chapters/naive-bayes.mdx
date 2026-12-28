@@ -1,0 +1,115 @@
+<Section id="words" title="Sort the harbour's mail by counting">
+
+The office gets messages. Some are complaints and some are questions. You have read ten of each and noted which words appear. Can you sort the next one with nothing but those notes?
+
+"Late" was in $8$ complaints and $2$ questions. "Refund" was in $5$ complaints and in no question. "When" was in $2$ complaints and $8$ questions. "Ticket" was in $5$ of each.
+
+A new message reads "When do I get my refund? The ferry was late." Each word is a small piece of evidence. The simplest thing you could do is to weigh each piece alone and add the weights. That is naive Bayes.
+
+To be exact, you would want the chance of this combination of words among complaints. With four words there are $16$ combinations, and with a thousand words more than you could ever count. So we make an assumption. Within one class, the presence of one word says nothing about the others. Then the chance of the combination is the product of single chances, and those we have counted.
+
+</Section>
+
+<Section id="zero" title="Never let one zero decide">
+
+Multiply the raw counts and something odd happens. No question contained "refund", so the chance of any question with that word is $0$. The product is zero whatever the other words say. One missing count has overruled everything.
+
+You saw ten questions. That is not enough to call a word impossible. So pretend that you had seen two more messages in each class, one with the word and one without. "Refund" now has a chance of $6/12$ in complaints and $1/12$ in questions. This is Laplace smoothing. It matters for rare words and fades as counts grow.
+
+Now weigh the evidence. "Refund" is $6$ times as common in complaints and "late" is $9/12$ against $3/12$, which is $3$ times. "When" is $3$ times as common in questions. "Ticket" is absent here, and it was equally common in both, so it says nothing. The two classes are equally frequent. Which side wins?
+
+<figure>
+<svg viewBox="0 0 390 186" role="img" aria-label="Log evidence for a complaint. Late adds 1.10, refund adds 1.79, when subtracts 1.10 and ticket adds nothing. The total is 1.79, a chance of 0.86.">
+<path d="M196 24V176" stroke="var(--ink)" />
+<g fill="var(--link)"><rect x="196" y="34" width="68.1" height="16" /><rect x="196" y="62" width="111.1" height="16" /><rect x="196" y="150" width="111.1" height="16" /></g><rect x="127.9" y="90" width="68.1" height="16" fill="var(--muted)" />
+<g><text x="0" y="47">late</text><text x="0" y="75">refund</text><text x="0" y="103">when</text><text x="0" y="131">no ticket</text><text x="0" y="163" fontWeight="600">total</text></g>
+<text x="270.1" y="47">+1.10</text><text x="313.1" y="75">+1.79</text><text x="121.9" y="103" textAnchor="end">−1.10</text><text x="204" y="131">0</text><text x="313.1" y="163">+1.79</text>
+<g textAnchor="middle"><text x="128" y="16">question</text><text x="270" y="16">complaint</text></g><path d="M0 141H380" stroke="var(--line)" />
+</svg>
+<figcaption>The logarithm of each word's ratio, after smoothing. Bars to the right speak for a complaint.</figcaption>
+</figure>
+
+The odds are $3\times6\times\frac13=6$ to one for a complaint, a chance of $0.86$.
+
+<MathOnly>
+
+Let $x_j$ be $1$ if word $j$ appears and $0$ otherwise. Write $\theta_{jk}$ for its smoothed chance in class $k$.
+
+$$
+\theta_{jk}=\frac{1+\text{messages of class }k\text{ with word }j}{2+\text{messages of class }k},
+\qquad
+p(x\mid k)=\prod_{j}\theta_{jk}^{x_j}(1-\theta_{jk})^{1-x_j}.
+$$
+
+Take the log odds of class $1$ against class $0$ and collect the terms with $x_j$.
+
+$$
+\log\frac{p(1\mid x)}{p(0\mid x)}
+=\underbrace{\log\frac{p(1)}{p(0)}+\sum_j\log\frac{1-\theta_{j1}}{1-\theta_{j0}}}_{\text{offset}}
++\sum_j x_j\underbrace{\log\frac{\theta_{j1}(1-\theta_{j0})}{\theta_{j0}(1-\theta_{j1})}}_{\text{weight of word }j}.
+$$
+
+This is a linear score. Naive Bayes and logistic regression draw the same kind of boundary. One gets its weights by counting, in a single pass and without a learning rate. The other gets them by descent, and lets the weights take each other into account.
+
+~~~text
+for each class k:
+    prior[k] = share of messages in k
+    theta[:, k] = (1 + count of word in k) / (2 + messages in k)   # [d]
+score[k] = log prior[k] + sum over j of
+           x[j] * log theta[j,k] + (1 - x[j]) * log(1 - theta[j,k])
+answer = softmax(score)                                             # [K]
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="twice" title="The same evidence, heard twice">
+
+The assumption is plainly false. "Delayed" and "late" travel together. Suppose every message with one also has the other. You learned nothing new from the second word, yet naive Bayes multiplies by $3$ again.
+
+<figure>
+<table>
+<thead><tr><th>Copies of "late"</th><th>Odds for a complaint</th><th>Chance</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>6 to 1</td><td>0.857</td></tr>
+<tr><td>2</td><td>18 to 1</td><td>0.947</td></tr>
+<tr><td>3</td><td>54 to 1</td><td>0.982</td></tr>
+<tr><td>5</td><td>486 to 1</td><td>0.998</td></tr>
+</tbody>
+</table>
+<figcaption>Every row holds the same information. Only the number of repeated columns differs.</figcaption>
+</figure>
+
+So do not trust the size of its probabilities. They crowd towards zero and one, because real words repeat each other's message. The ranking is often still useful. The method needs the right side of one half and not the right number.
+
+It is cheap enough to try before anything else. One pass over the data fills a table of counts, new messages update it in place, and you can read out why a message was sorted as it was. If your large model does not beat it, look at your large model again.
+
+</Section>
+
+<Section id="next" title="From a bag of words to a model of language">
+
+The method treats a message as a bag. "The ferry was late, not cancelled" and "the ferry was cancelled, not late" get the same score. Everything about order and grammar is lost in the assumption that words are independent within a class.
+
+Read as a generative model, it writes a message by flipping one coin per word. <Link id="gpt" /> repairs exactly this. It also multiplies one factor per word, and each factor depends on all the words before it. No independence is assumed. Repeated evidence costs nothing there, since once "late" has been read, "delayed" is hardly a surprise.
+
+Adding one to every count is a belief as well. It says that before looking you thought of every word as neither certain nor impossible. <Link id="priors-map" /> treats such beliefs in general.
+
+<details>
+<summary>What happens if you remove the smoothing?</summary>
+A word that one class never used sends that class to probability zero. If each class has such a word in the message, you divide zero by zero.
+</details>
+
+<details>
+<summary>The office receives nine questions for every complaint. What changes for our message?</summary>
+Only the prior. The odds become 6 divided by 9, so the message is now a question with chance 0.6.
+</details>
+
+<details>
+<summary>Why add logarithms instead of multiplying chances?</summary>
+A thousand factors below one underflow to zero in floating point. Their logarithms add up to an ordinary number.
+</details>
+
+The CS229 notes, section 4.2, build a spam filter this way and explain smoothing. Bishop section 4.2.3 shows in a few lines that the score is linear.
+
+</Section>

@@ -1,0 +1,179 @@
+<Section id="line" title="Draw one line through three points">
+
+A ferry waits at the pier while wagons roll aboard. With $0$, $1$ and $2$ wagons it waited $1$, $2$ and $6$ minutes. How long will it wait with $3$?
+
+A sign with one number ignores the wagons. We want a prediction that starts somewhere and rises by the same amount for every wagon. That is a line with two adjustable numbers, the wait of an empty ferry and the extra wait per wagon.
+
+No line passes through all three points. From $0$ to $1$ wagon the wait grows by $1$, and from $1$ to $2$ it grows by $4$. So each line must miss somewhere, and we choose the line with the smallest sum of squared misses.
+
+Sketch the three points and draw the line you would choose. Is it above or below the middle point?
+
+<figure>
+<svg viewBox="0 0 390 238" role="img" aria-label="Three points and the fitted line 0.5 plus 2.5 times the wagons. The line misses by plus 0.5, minus 1 and plus 0.5 minutes, and reaches 8 at three wagons.">
+<path d="M46 24V190H372" stroke="var(--ink)" fill="none" />
+<path d="M46 150H372M46 110H372M46 70H372M46 30H372" stroke="var(--line)" />
+<path d="M66 180L336 30" stroke="var(--link)" strokeWidth="3" />
+<path d="M66 170V180M156 150V130M246 70V80" stroke="var(--ink)" strokeWidth="2" strokeDasharray="4 3" />
+<g fill="var(--ink)"><circle cx="66" cy="170" r="5" /><circle cx="156" cy="150" r="5" /><circle cx="246" cy="70" r="5" /></g>
+<circle cx="336" cy="30" r="5" fill="none" stroke="var(--link)" strokeWidth="2" />
+<text x="164" y="146">−1</text><g textAnchor="middle"><text x="80" y="145">+0.5</text><text x="232" y="60">+0.5</text></g><text x="372" y="20" textAnchor="end">8 predicted</text>
+<g textAnchor="end"><text x="40" y="194">0</text><text x="40" y="154">2</text><text x="40" y="114">4</text><text x="40" y="74">6</text><text x="40" y="34">8</text></g>
+<g textAnchor="middle"><text x="66" y="208">0</text><text x="156" y="208">1</text><text x="246" y="208">2</text><text x="336" y="208">3</text><text x="201" y="230">Wagons, with minutes on the vertical axis</text></g>
+</svg>
+<figcaption>The least squares line and its three misses. A positive number means the point lies above the line.</figcaption>
+</figure>
+
+The best line waits half a minute when empty and $2.5$ minutes per wagon. Its misses are $0.5$, $-1$ and $0.5$. Their squares add up to $1.5$.
+
+For three wagons the line says $8$ minutes. Nobody measured that. The formula gives an answer for thirty wagons with the same calm, and it has no way to tell you that the ferry holds only four.
+
+</Section>
+
+<Section id="right-angle" title="What the leftover must look like">
+
+Look at the misses again. They add up to zero. Multiply each by its number of wagons and add, and you get $0\times0.5+1\times(-1)+2\times0.5=0$ as well. Neither is a coincidence.
+
+Suppose the misses added up to $3$. Then every prediction would be too low on average, and lifting the whole line would help. Suppose the misses grew with the number of wagons. Then a steeper line would help. At the best line no such improvement is left. The leftover carries no trace of any feature the model already uses.
+
+You can see this as a shadow. Put the three waits into one arrow $(1,2,6)$ in a space with one axis per crossing. The predictions a line can make are the mixtures of two other arrows, $(1,1,1)$ for the offset and $(0,1,2)$ for the wagons. Those mixtures form a flat sheet. The best prediction is the point of the sheet closest to $(1,2,6)$, and the shortest way from a point to a sheet leaves it at a right angle.
+
+The picture is exact. It stops being drawable with more than three crossings, and the right angle survives in any number of dimensions.
+
+<MathOnly>
+
+Give every example a row and every feature a column. Add a column of ones for the offset. With $B$ examples and $d$ columns, $X$ is $[B,d]$, the weights $w$ are $[d]$ and the targets $y$ are $[B]$. The loss and its gradient are
+
+$$
+L(w)=\frac1B\lVert Xw-y\rVert^2,\qquad
+\nabla L=\frac2B X^\top(Xw-y).
+$$
+
+To see where the gradient comes from, change one weight $w_j$. Prediction $b$ moves by $x_{bj}$ per unit, and a squared miss changes at twice the miss. Sum over $b$ and you have twice the dot product of column $j$ with the misses. Stack the columns to get $X^\top$, of shape $[d,B]$, times a vector of shape $[B]$.
+
+At the minimum every one of these dot products is zero. That is the right angle.
+
+$$
+X^\top(y-Xw)=0
+\quad\Longrightarrow\quad
+X^\top X\,w=X^\top y.
+$$
+
+These are the normal equations, where normal means perpendicular. For the ferry they read
+
+$$
+\begin{pmatrix}3&3\\3&5\end{pmatrix}w=\begin{pmatrix}9\\14\end{pmatrix},
+\qquad w=\begin{pmatrix}0.5\\2.5\end{pmatrix}.
+$$
+
+If no column is a mixture of the others, $X^\top X$ has an inverse and the solution is unique. The loss is a bowl, because its second derivative $\frac2BX^\top X$ never curves downwards. So there is no worse valley to get stuck in.
+
+~~~text
+X = [ones, features]          # [B,d]
+A = transpose(X) @ X          # [d,d]
+c = transpose(X) @ y          # [d]
+w = solve(A, c)               # [d]
+misses = y - X @ w            # [B]
+check transpose(X) @ misses   # [d], all zero
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="meaning" title="What a weight means">
+
+It is tempting to read a weight as "the effect of this feature". Take four longer routes. They have $1$, $2$, $3$ and $4$ kilometres with $0$, $1$, $1$ and $2$ stops, and take $2$, $7$, $9$ and $14$ minutes. Those times are exactly two minutes per kilometre plus three per stop.
+
+Fit the time with distance alone. Do you expect to recover two minutes per kilometre?
+
+You get $3.8$. Longer routes have more stops, and the model never hears about stops. So it charges their time to the distance. Add the stops as a second feature and the weights become $2$ and $3$.
+
+A weight says how the prediction changes when this feature moves and all the other features in the model stay fixed. Change the list of features and the meaning changes. The prediction can still be good either way. The $3.8$ is a fine number for guessing the time of a similar route, and a poor one for deciding whether to straighten the route.
+
+<MathOnly>
+
+How far should you trust a weight? Suppose the targets are $y=Xw^*+\varepsilon$, with independent noise of variance $\sigma^2$. Substitute into the solution.
+
+$$
+\hat w=(X^\top X)^{-1}X^\top y=w^*+(X^\top X)^{-1}X^\top\varepsilon.
+$$
+
+The noise averages to zero, so $\hat w$ is right on average. Its spread is
+
+$$
+\operatorname{Cov}(\hat w)=\sigma^2(X^\top X)^{-1},
+\qquad
+\operatorname{Var}(\hat w_1)=\frac{\sigma^2}{\sum_b(x_b-\bar x)^2}
+$$
+
+for a line with one feature. Measurements far apart pin the slope down. Measurements bunched together leave it loose. When two columns are nearly copies, $X^\top X$ is nearly singular and the variance of both weights becomes huge, even though their sum may be well determined. That is the problem <Link id="ridge" /> repairs.
+
+</MathOnly>
+
+</Section>
+
+<Section id="two-ways" title="Solve it or walk to it">
+
+You can solve the equations directly or start anywhere and follow the gradient. For a few thousand features the direct way is fast and has no learning rate to tune. Building $X^\top X$ costs about $Bd^2$ multiplications and solving costs about $d^3/3$. A gradient step costs about $2Bd$. With a million features the square matrix alone would hold $10^{12}$ numbers, so you walk.
+
+Both arrive at the same place because there is only one valley. That is a luxury. Once the features themselves are learned, as in a neural network, the exact solution is gone and only the walk remains.
+
+<CodeOnly>
+
+~~~python
+import torch
+
+wagons = torch.tensor([0., 1., 2.])
+wait = torch.tensor([1., 2., 6.])
+X = torch.stack([torch.ones(3), wagons], dim=1)
+w = torch.linalg.lstsq(X, wait[:, None]).solution[:, 0]
+misses = wait - X @ w
+print(w, misses, X.T @ misses)
+
+walk = torch.zeros(2)
+for step in range(400):
+    walk -= 0.2 * 2 / 3 * X.T @ (X @ walk - wait)
+print(walk)
+~~~
+
+`lstsq` avoids forming $X^\top X$, which would square the ratio between the largest and smallest scale in the data and lose digits.
+
+</CodeOnly>
+
+Two habits save time. Compute $X^\top(y-\hat y)$ to test any solver. Every entry must be zero. And rescale your features before you walk. If one feature is in metres and another in kilometres, the bowl becomes a narrow trench and one learning rate cannot suit both directions.
+
+</Section>
+
+<Section id="everywhere" title="The same map inside every network">
+
+A linear layer in a transformer is this model with many outputs at once. It takes a row of $d$ features and returns several weighted sums. The gradient has the same form as well. For one example it is the miss at the output times the input feature. Remember that product. It comes back unchanged in <Link id="logistic" /> and <Link id="softmax" />, and it is what backpropagation hands to every weight matrix.
+
+People also use linear regression to ask what a trained network knows. Freeze the network, take its features and fit a linear model on top. If a straight weighting of the features can predict something, the information was laid out plainly. <Link id="interpretability" /> explains why that does not prove the network uses it.
+
+<Link id="kaplan-scaling" /> are lines too. Take logarithms of loss and size first, then fit two numbers.
+
+Watch out for the square. One point that is ten times further away counts a hundred times more. A single typing error in the data can turn the whole line. Plot the misses before you believe the weights.
+
+<details>
+<summary>What happens if you remove the column of ones?</summary>
+The line must pass through zero wait at zero wagons. The misses no longer have to add up to zero. For the ferry the slope becomes 2.8 and the squared misses add up to 1.8.
+</details>
+
+<details>
+<summary>You measure wagons in dozens instead of units. What changes?</summary>
+The weight becomes twelve times larger and every prediction stays the same. Least squares does not care about units. The next two chapters add penalties that do.
+</details>
+
+<details>
+<summary>Someone adds a feature of pure random numbers. Can the training error rise?</summary>
+No. The model could give that feature weight zero and match the old error. Almost always it finds a small accidental use for it, so the training error drops a little while predictions on new data get slightly worse.
+</details>
+
+<details>
+<summary>Two columns are identical. How many best solutions are there?</summary>
+Infinitely many. Only the sum of the two weights matters, so you can move any amount from one to the other.
+</details>
+
+Bishop section 3.1.1 derives the solution from Gaussian noise and section 3.1.2 draws the shadow. The CS229 notes, chapter 1, give the normal equations step by step. Dive into Deep Learning, section 3.1, compares the exact solution with minibatch descent.
+
+</Section>

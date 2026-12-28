@@ -25,3 +25,10 @@
 - Work in planned phases (see `docs/PROGRESS.md`): merge `duet/part6-gpus`, draft first-principles Part 1 (Classical ML) via Duet, run one Opus UI cleanup session (using ideas from `big-report-*` skills), run Astra batch verification + whole-book spine/planner, then Parts 4/5/8, then on-demand deepening.
 - Keep Part 0 (remaining basic math) and Part 2 (older deep nets) deferred until explicitly requested.
 - Deepening targets `full` chapters plus any explicitly requested here; keep `short` and `standard` drafts tight.
+
+## 2026-12-29 — Formal voice, real diagrams and official sources
+
+- **Applied to the rules (2026-12-29):** `docs/STYLE.md`, `docs/DECISIONS.md` and `docs/WORK.md`. New chapters follow them now. Existing chapters wait for the tone pass in issue #4.
+- Most chapters read as bland, too constrained and too distilled. Use more formal and mathematical text, with basic abstractions and technical terms.
+- Use more proper diagrams, extracted from papers, videos and blogs.
+- The spine must name every resource to use, download what it can and check the books folder. Use and cite official sources, important chapters first.

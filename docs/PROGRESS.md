@@ -1,6 +1,6 @@
 # Progress
 
-Phase A (drafting & verification). Parts 3 (27 drafts), 6 (33) and 7 (39) are merged on `main` (`cd6706c`): 106 chapters, 7 done and 99 drafted. Part 1 is being drafted on `duet/part1-classical`. Planned phases, in order:
+Phase A (drafting & verification). Parts 3 (27 drafts), 6 (33) and 7 (39) are merged on `main` (`cd6706c`): 106 chapters, 7 done and 99 drafted. All 22 Part 1 chapters are drafted on `duet/part1-classical`. Planned phases, in order:
 1. Astra writes the whole-book **spine** in `docs/SPINE.md`: detailed briefs for the 48 unwritten chapters of Parts 4, 5 and 8, and one or two lines per chapter elsewhere. Scheduled for 2026-12-29 04:10 IST.
 2. Astra builds Parts 4 (Contrastive/CLIP), 5 (Compression/Distillation) and 8 (TinyCLIP) from the spine on `wave/parts-4-5-8`, with Claude Sonnet workers writing the drafts. It merges Part 1 first if all its chapters are drafted.
 3. Astra reviews and promotes (`drafted` -> `done`). Single-chapter reviews come first: `rope`, `mla`, `linear-attention`, `policy-gradients`, `ppo`, `dpo`, `grpo`, `flashattention`, `flashattention-backward`, `infonce`, `temperature`, `t-squared`. Then the rest of Parts 4, 5 and 8, then Parts 3, 7, 6 and 1 at 5 chapters per batch, with `npm run browser` (390 px / 1440 px) once per 5 to 10 chapters. This will take more than one session.
@@ -29,6 +29,8 @@ Phase 2 complete. Two full chapters passed technical and teaching reviews with c
 Part 3 draft report. All 27 remaining Part 3 chapters are drafted on branch duet/part3-attention, one commit each, with a final commit for corrections. Every chapter script and the full check pass on CPU. Reviews in docs/reviews list the sources opened and the claims to double-check. Not done: npm run browser, visual inspection and the fresh reviewer passes. Give single-chapter reviews to rope, mla and linear-attention. The heads, block and vit chapters stop short of a runnable A0 solution.
 
 Part 7 draft report. All 39 Part 7 chapters are drafted on branch duet/part7-frontier, one commit each, plus a few small commits for figure labels and this note. Every chapter script and the full check pass on CPU. Figures were rendered at 390 and 1440 pixels and checked for overlapping labels. Sources were read through a web fetch tool and not as PDFs, so check quoted table values against the papers. Not done: npm run browser and the fresh reviewer passes. Give single-chapter reviews to policy-gradients, grpo and dpo. Reopen every source of frontier-today, because its claims stop at 29 December 2026.
+
+Part 1 draft report. All 22 Part 1 chapters are drafted on branch duet/part1-classical, one commit each, plus a commit for corrections. Every chapter script and the full check pass on CPU. Figures were rendered at 390 pixels in the dark theme and 1440 pixels in the light theme and checked for overlapping or clipped labels. Bishop was read as a PDF and Dive into Deep Learning as markdown. Other papers and the CS229 notes were read through a web fetch tool, so check their quoted values. Not done: npm run browser and the fresh reviewer passes. The figures of discriminative-generative, boosting, bias-variance-tradeoff and double-descent come from seeded simulations. Their scripts compare the page with recomputed curves, so a PyTorch version with other random numbers will fail them on purpose.
 
 Part 6 draft report. All 33 requested Part 6 chapters are drafted on branch duet/part6-gpus, one commit each, plus commits for corrections and a merge of main. The ten bare-basics nodes stay planned. The files of accumulation first appear in the commit for effective-batch, and its metadata follows in its own commit. Every chapter script and the full check pass on CPU. Static figures were rendered once outside the site to look for overlaps. Papers and vendor pages were read through a web fetch tool, so check quoted values against the originals. Not done: npm run browser, any run on a GPU, and the fresh reviewer passes. Untested GPU samples are labelled in the chapters. Give single-chapter reviews to flashattention and flashattention-backward.
 
@@ -73,28 +75,28 @@ Learning rate decay | 78 | planned | -
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-The model, loss and optimizer recipe | 13 | planned | -
-Linear regression | 15 | planned | -
-Ridge regression |  | planned | -
-Lasso regression |  | planned | -
-Logistic regression | 21 | planned | -
-Softmax regression | 22 | planned | -
-Discriminative and generative models |  | planned | -
-Naive Bayes |  | planned | -
-Gaussian discriminant analysis |  | planned | -
-SVMs and margins |  | planned | -
-Kernels | 23 | planned | -
-Kernel regression, Nadaraya-Watson | 24 | planned | -
-Nearest neighbours |  | planned | -
-Metric learning |  | planned | -
-K-means |  | planned | -
-Expectation-maximization |  | planned | -
-Principal component analysis |  | planned | -
-Decision trees |  | planned | -
-Boosting |  | planned | -
-Train and test error | 43 | planned | -
-Bias-variance tradeoff |  | planned | -
-Double descent |  | planned | -
+The model, loss and optimizer recipe | 13 | drafted | :/Name the three decisions behind every training loop
+Linear regression | 15 | drafted | :/Fit a line and see why the leftover stands at a right angle
+Ridge regression |  | drafted | :/Charge for large weights and shrink the weak directions first
+Lasso regression |  | drafted | :/Put a corner in the penalty and let weights reach zero
+Logistic regression | 21 | drafted | :/Let a line predict log odds and charge for confident mistakes
+Softmax regression | 22 | drafted | :/Share one unit of belief among classes and let the classes be sentences
+Discriminative and generative models |  | drafted | :/Guess a late ferry by two roads and race them on little data
+Naive Bayes |  | drafted | :/Add up the evidence of single words and see it counted twice
+Gaussian discriminant analysis |  | drafted | :/Draw a bell for each class and find a straight border
+SVMs and margins |  | drafted | :/Steer down the widest channel and let two rocks hold it
+Kernels | 23 | drafted | :/Fold a line to cut it once and take the dot product by a shortcut
+Kernel regression, Nadaraya-Watson | 24 | drafted | :/Average the neighbours by distance and recognise attention
+Nearest neighbours |  | drafted | :/Classify by asking the closest examples and count what one vote costs
+Metric learning |  | drafted | :/Squeeze the brightness axis until the right photo is closest
+K-means |  | drafted | :/Move two buoys to the average of their boats until nobody switches
+Expectation-maximization |  | drafted | :/Split each bird between two species and refit until it settles
+Principal component analysis |  | drafted | :/Keep the direction that spreads the shadows and lose the least
+Decision trees |  | drafted | :/Try every first question about the wind and keep the best
+Boosting |  | drafted | :/Fit each new stump to the mistakes and stop in time
+Train and test error | 43 | drafted | :/Judge a model on questions it has never helped to choose
+Bias-variance tradeoff |  | drafted | :/Send many crews to one sea floor and split their error in two
+Double descent |  | drafted | :/Walk past the point of perfect fit and watch the error fall again
 
 ## 2. Deep networks
 

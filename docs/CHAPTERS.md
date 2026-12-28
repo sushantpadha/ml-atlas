@@ -240,6 +240,138 @@ Why does a slope need a direction? Move a two-parameter prediction on a contour 
 
 OpenStax Calculus Volume 3 section 4.6 gives directional derivatives and steepest ascent. Dive into Deep Learning Calculus connects derivatives to the first-order approximation. Compare an explicit expansion, autograd and a central difference in checks/gradients.py.
 
+## recipe
+
+What must be decided before anything can learn? Print one number for three timed crossings and let the choice of loss pick the mean or the median. Then fit one weight by gradient descent and watch the stride. Correct the belief that a low loss means the right goal.
+
+Bishop section 1.1 fits the first curve, section 1.5.5 gives the conditional mean for squared loss and the median for absolute loss, and equations 1.61 and 1.62 give squared error from Gaussian noise. Dive into Deep Learning section 3.1 gives the loop. GPT-2 gives the vocabulary of 50257. checks/recipe.py verifies both minimisers, the slope, every step in the table, the stability limit and the likelihood identity.
+
+## linear
+
+How do we predict a number from features? Fit a line to three waits, look at the misses and show that they are perpendicular to every feature. Then remove a feature and watch another weight absorb its effect. Correct the belief that a weight measures an effect by itself.
+
+Bishop equations 3.10 to 3.15 give the likelihood and the solution, and section 3.1.2 the projection. CS229 chapter 1 gives the cost, the LMS rule and the normal equations. checks/linear.py verifies the fit, the right angle, the gradient against autograd, the omitted feature and the variance of the slope by simulation.
+
+## ridge
+
+Why can two similar features get wild weights? Two surveyors measure the same routes and a change of 0.2 minutes flips the fit. Add a price on size and follow the strong and the weak direction. Correct the belief that ridge removes features or ignores units.
+
+Bishop section 3.1.4 gives equations 3.27 and 3.28 and the name weight decay, and equations 1.65 to 1.67 the Gaussian prior. Notes on The Elements of Statistical Learning give the singular value form (3.47) and the effective degrees of freedom. checks/ridge.py verifies both days, the shares, the decay update, the limit of a tiny penalty and the prior.
+
+## lasso
+
+How can a fit return a short list of features? Compare the price of a tiny weight under squares and under sizes. Find the closest allowed point in a disc and in a diamond, then derive the soft threshold. Correct the belief that a zero means an unrelated feature.
+
+Tibshirani section 2.3 gives the geometry with a rotated square and section 5 the double exponential prior. Bishop section 3.1.4 gives equation 3.29 and figure 3.4. Scaling Monosemanticity gives the modern use of the penalty. checks/lasso.py verifies the two closest points on a grid, the threshold and the optimality conditions of the iterative solver.
+
+## logistic
+
+How can a line predict a chance? Fit six windy evenings with a line and read 1.4 at force 8. Let the line predict log odds instead, then compare the push of the log loss with the push of the square when the model is confidently wrong. Correct the belief that squared error is fine once the sigmoid is in place.
+
+Bishop equations 4.87 to 4.91 give the model, the derivative of the sigmoid and the gradient, and the text after them the infinite weights on separable data. CS229 chapter 2 gives the same update. checks/logistic.py verifies both fits, the table of slopes, the stable loss and the effect of a storm at force 12.
+
+## softmax
+
+How do several classes share one unit of belief? Score one photo against three class rows, take one gradient step by hand and watch every share move. Then replace the class rows by encoded sentences and arrive at CLIP. Correct the belief that a high share means the photo belongs to a listed class.
+
+Bishop equations 4.104 to 4.109 give the model and the gradient. Dive into Deep Learning section 4.1 gives the derivative as softmax minus target. CLIP section 2.3 and figure 3 give the symmetric loss over a batch. checks/softmax.py verifies the step, the outer product, the invariances, mixed targets and the diagonal form of the batch loss.
+
+## discriminative-generative
+
+What does each kind of classifier learn? Answer one question about fog by counting and by Bayes' rule, then change the prior. Race the two kinds on simulated data with repeated clues. Correct the belief that one kind is better in general.
+
+Bishop section 1.5.4 lists the three approaches and equations 4.57 and 4.58 the sigmoid form. Ng and Jordan give propositions 1 and 2, the logarithmic rate under extra conditions and fifteen datasets. checks/discriminative-generative.py verifies both roads and runs the race with 200 training sets per size.
+
+## naive-bayes
+
+Can counted words sort the mail? Weigh each word by itself and add the logarithms. Repair the zero count, then repeat one word and watch the confidence rise without new information. Correct the belief that a chance of 0.998 from this model means what it says.
+
+CS229 sections 4.2 and 4.2.1 give the assumption and Laplace smoothing with 1 and 2 added. Bishop equations 4.81 and 4.82 give the linear score. checks/naive-bayes.py verifies every ratio, the linear form for all 16 messages and the table of copies.
+
+## gda
+
+How can class averages make a classifier? Draw a bell for terns and one for gulls, find the crossing and move it with the prior. Show the squares cancel. Correct the belief that a linear border needs a linear method.
+
+Bishop equations 4.64 to 4.70 give the shared covariance case and the text after them the quadratic one. CS229 section 4.1.3 compares with logistic regression. checks/gda.py verifies the score, both borders, the vector form, the unequal spread and the effect of one outlier on a small sample.
+
+## svm
+
+Why prefer one separating line? Widen a channel between two groups of rocks until it touches, then add a rock in the wrong place and set a price for breaking the rule. Correct the belief that all examples shape the border and that the score is a chance.
+
+Bishop equations 7.2 to 7.13 give the margin, the constraint form, the mixture and the dual score. Equations 7.20 and 7.21 give the soft margin. Cortes and Vapnik introduce the soft hyperplane. checks/svm.py verifies the widest channel by a search over directions, the balance of forces and the three soft solutions.
+
+## kernels
+
+How can a linear method separate the middle from both ends? Add the square of the wind and cut once, then find that the dot product of all pair features is the square of one dot product. Correct the belief that any similarity score is a kernel, and separate a kernel from an attention score.
+
+Bishop equations 6.2 to 6.9 give the dual form, 6.11 and 6.12 the pair features and the text after them the test on the Gram matrix. Rahimi and Recht section 3 gives random features and their convergence. checks/kernels.py verifies the features, the series, the equality with explicit ridge, the impossible table and the error rate of random features.
+
+## kernel-regression
+
+How can stored examples answer a new question? Weigh three measured times by their distance to the query, derive the weighted mean from a local squared loss, then choose the width with hidden points. Rename the parts and arrive at attention. Correct the belief that a perfect fit on seen points means a good width.
+
+Bishop section 6.3.1 gives equations 6.45 and 6.46. Dive into Deep Learning section 11.2 gives queries, keys, values and the bandwidth. checks/kernel-regression.py verifies the worked answer, the minimisation, the table of widths, the learned width, the equality with dot product scores and the evening out of distances.
+
+## nearest-neighbours
+
+How can we predict without fitting anything? Ask one, three and ten neighbours in one picture and get three different answers. Derive the factor of two with one line of arithmetic, then attach a neighbour table to a language model. Correct the belief that no training means no decisions.
+
+Bishop section 2.5.2 gives the vote as K_k / K and cites the bound. Cover and Hart state R* <= R <= R*(2 - M R*/(M - 1)). Khandelwal et al. equations 2 and 3 and table 1 give 103M entries, 1024 neighbours and 18.65 to 16.12 perplexity. checks/nearest-neighbours.py verifies the votes, both error formulas by simulation, the expanded square and the unit flip.
+
+## metric-learning
+
+How can a model learn what close means? Search with a ferry photo and get a crane because of the light. Squeeze the brightness axis by a learned number and stop at a margin. Correct the belief that pulling matches together is enough.
+
+Weinberger and Saul equations 1 to 3 give the linear map and M = L^T L, and equations 10 to 13 impostors, pull and push with a unit margin. Schroff et al. give the triplet loss, 128 dimensions, the margin of 0.2, semi-hard negatives and 99.63 percent on LFW. checks/metric-learning.py verifies the distances, the tie, two steps of descent, the matrix form and the collapse.
+
+## k-means
+
+How do we group points without labels? Anchor two buoys for six boats from a bad start and follow the cost for two rounds. Show a rectangle where nothing moves and the answer is poor. Correct the belief that a lower cost with more groups means more groups exist.
+
+Bishop equations 9.1 to 9.4 give the cost and both steps. Arthur and Vassilvitskii give the squared distance seeding and theorem 3.1 with 8(ln k + 2). van den Oord et al. give the lookup, K = 512 and the link to k-means in appendix A.1. checks/k-means.py verifies every round, the rectangle, the falling cost and the best grouping for each number of centres.
+
+## em
+
+How do we fit a model when a cause was never recorded? Split four unnamed birds between two species, refit the averages and follow the shares. Explain the climb with a board under a ceiling. Correct the belief that a hard choice is needed or that a higher likelihood proves the number of groups.
+
+Bishop section 9.2.2 gives the steps, equations 9.41 to 9.43 the limit to k-means and 9.69 to 9.72 the decomposition. Singh et al. describe generate and improve as the two steps. checks/em.py verifies every round, the identity for random shares, the maximum of the bound, the k-means limit and the frozen start.
+
+## pca
+
+Which one number describes two gauges best? Project four readings on every direction and find that the diagonal keeps 18 of 20. Use Pythagoras to show that most spread and least error are one goal. Correct the belief that large variation means importance and that LoRA computes components.
+
+Bishop section 12.1.1 gives the maximum variance form and 12.1.2 the minimum error form. Hu et al. section 4.1 and equation 3 give W0 + BA with its shapes, and section 1 the width 12288. checks/pca.py verifies the eigenvalues, the constant sum, the rank r error, the linear autoencoder and the LoRA sizes.
+
+## trees
+
+How can nested questions predict a number? Compute the error left by each of five cuts for six crossings. Show a pattern where no first question helps although two are enough. Correct the belief that the first question is the most important cause.
+
+Bishop section 14.4 gives greedy growth, leaf averages, pruning with a price per leaf (14.31) and the Gini index (14.33). Grinsztajn et al. give the comparison near 10000 rows and three findings in section 5. checks/trees.py verifies every cut, a small tree learner, the invariance to a logarithm and the memorising tree.
+
+## boosting
+
+How can weak models add up to a strong one? Fit a second stump to the misses of the first, then read the misses as a gradient on predictions. Follow the error on new data over a thousand rounds. Correct the belief that more rounds are always better.
+
+Friedman algorithm 1 gives pseudo-responses, section 4.1 the squared error case and section 5 the learning rate. Chen and Guestrin equations 2 to 7 give the penalised objective and the leaf weight, and section 1 the Kaggle count. checks/boosting.py verifies both stumps, both gradients, the leaf weight and the simulated curves.
+
+## generalisation
+
+Does a good training score mean anything? Start from networks that memorise random labels. Put an error bar on a held-out score, then let a hundred guessing models compete and watch the best one shine. Correct the belief that a set you never trained on stays honest however often you use it.
+
+Zhang et al. table 1 gives 100.0 percent training and 9.78 percent test accuracy for Inception on random labels, and 89.05 with true labels. Recht et al. give drops of 11 to 14 points on ImageNet and the preserved ranking. Dive into Deep Learning section 3.6 gives the definitions. checks/generalisation.py verifies the standard errors, the linear regression formulas and the exact expected maximum.
+
+## bias-variance-tradeoff
+
+Why can a more flexible model do worse? Let thousands of crews fit curves to the same floor and split their error into being wrong together and being wrong apart. Correct the belief that the split says variance must grow with the number of weights.
+
+Bishop section 3.2 gives equations 3.41 to 3.47 and the experiment with 100 data sets. checks/bias-variance-tradeoff.py measures both parts for degrees 0 to 10 over 20000 simulated crews, checks that the parts add up to the error on new soundings and tests the effect of averaging and of more data.
+
+## double-descent
+
+What happens beyond a perfect fit? Simulate 40 examples with up to 1000 random features and plot both descents with and without a penalty. Correct the belief that the number of weights measures complexity, and the belief that the second valley is guaranteed.
+
+Belkin et al. give the curve, the peak at N = n and the argument about the norm. Nakkiran et al. give the versions for width, time and data and the role of label noise. Hastie et al. theorem 1 gives the linear case and section 6 the tuned ridge. checks/double-descent.py computes the figure, the training errors, the norms and the smallest perfect fit.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

@@ -402,6 +402,13 @@ figure svg {
   width: 100%;
   fill: currentColor;
 }
+figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: auto;
+  background: #fff;
+}
 figure input {
   width: 100%;
 }

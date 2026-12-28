@@ -1,0 +1,100 @@
+<Section id="useless" title="A weight that refuses to vanish">
+
+You collect forty measurements for each crossing. Wind, tide, load, the captain's age. You suspect that five of them matter. Ridge regression will give you forty small weights and no list.
+
+Why does ridge never return a zero? Watch what it pays near zero. Going from a weight of $0.01$ to $0$ saves a penalty proportional to $0.0001$. Almost nothing. Even the faintest hint in the data is worth more than that, so the weight stays.
+
+Now charge for the size of the weight and not for its square. Each step towards zero saves the same amount, all the way down. If the data offer less than that amount for keeping the feature, the weight goes to zero and stays there. This is the lasso. Tibshirani introduced it in 1996.
+
+</Section>
+
+<Section id="corner" title="Where the circle meets the corner">
+
+Take two features that do not overlap at all, so each weight can be settled alone. Least squares wants $(2,\ 0.5)$. Allow only a limited budget for the weights and ask for the closest point inside the budget.
+
+A budget on the sum of squares is a disc. A budget on the sum of sizes is a square standing on its corner. Both have reach $1$ here. Where will the closest point to $(2,\ 0.5)$ lie in each case?
+
+<figure>
+<svg viewBox="0 0 400 190" role="img" aria-label="Closest point to 2, 0.5 inside a disc and inside a diamond of reach one. The disc gives 0.97, 0.24. The diamond gives exactly 1, 0.">
+<g stroke="var(--line)"><path d="M6 110H192M62 30V176M212 110H398M268 30V176" /></g>
+<circle cx="62" cy="110" r="54" fill="none" stroke="var(--ink)" strokeWidth="2" /><path d="M268 56L322 110L268 164L214 110Z" fill="none" stroke="var(--ink)" strokeWidth="2" />
+<g fill="none" stroke="var(--link)" strokeDasharray="5 4"><circle cx="170" cy="83" r="57.3" /><circle cx="376" cy="83" r="60.4" /></g>
+<g fill="var(--link)"><circle cx="170" cy="83" r="4" /><circle cx="376" cy="83" r="4" /></g>
+<g fill="var(--ink)"><circle cx="114.4" cy="96.9" r="5" /><circle cx="322" cy="110" r="5" /></g>
+<g textAnchor="middle"><text x="62" y="18">Squares</text><text x="268" y="18">Sizes</text><text x="152" y="162">0.97, 0.24</text><text x="352" y="162">1, 0</text></g>
+</svg>
+<figcaption>The dot outside each region is the least squares fit. The dashed circle around it marks points of equal extra loss and touches the allowed region. The numbers give the touching point.</figcaption>
+</figure>
+
+The disc is round, so the touching point leans in both directions. The diamond has corners, and a corner lies on an axis. There one weight is exactly zero. With forty weights the diamond has many more corners and edges, and touching at one of them is common.
+
+The picture also shows a cost. The first weight fell from $2$ to $1$ although the data were sure about it. The lasso shrinks what it keeps.
+
+<MathOnly>
+
+Suppose the columns of $X$ are orthonormal, so $X^\top X=I$. Then half the squared misses equal a constant plus $\frac12\lVert w-\hat w\rVert^2$, where $\hat w=X^\top y$ is the least squares fit. Each weight has its own small problem.
+
+$$
+\min_{w_j}\ \tfrac12(w_j-\hat w_j)^2+\lambda\lvert w_j\rvert.
+$$
+
+For $w_j>0$ the derivative is $w_j-\hat w_j+\lambda$. It vanishes at $w_j=\hat w_j-\lambda$, which is a valid answer only if $\hat w_j>\lambda$. The case $w_j<0$ mirrors it. If $\lvert\hat w_j\rvert\le\lambda$, the loss rises in both directions from zero, because the pull of the data is at most $\lambda$ and the price is exactly $\lambda$. So zero wins.
+
+$$
+w_j=\operatorname{sign}(\hat w_j)\,\max(\lvert\hat w_j\rvert-\lambda,\ 0).
+$$
+
+This is soft thresholding. With $\lambda=1$ it sends $(2,\ 0.5)$ to $(1,\ 0)$. Ridge with the penalty $\frac12\lambda w_j^2$ divides by $1+\lambda$ and gives $(1,\ 0.25)$.
+
+For columns that overlap there is no formula, since each weight changes what the others see. Take a gradient step on the squared misses, then apply the threshold. With $g$ the gradient of half the squared misses, this converges for any step $\eta$ up to one over the largest eigenvalue of $X^\top X$.
+
+~~~text
+w = zeros(d)                                   # [d]
+repeat:
+    g = transpose(X) @ (X @ w - y)             # [d]
+    z = w - eta * g                            # [d]
+    w = sign(z) * maximum(abs(z) - eta*lam, 0) # [d]
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="read" title="Read the list with care">
+
+A short list of features invites a story. Be slow to tell it.
+
+Suppose two features are copies. Any split of the weight between them has the same sum of sizes, so the lasso has no preference and the solver decides. With near copies a little noise decides. Run it on two halves of your data and the winner may change. Ridge would have shared the weight equally and told you nothing about which to drop.
+
+A zero also depends on the other features in the list. It says that this measurement added too little on top of the rest. It does not say that the measurement has nothing to do with the target.
+
+The units matter as they did for ridge. Put the columns on one scale before you compare weights with one price. When you want a list and unshrunken weights, use the lasso to choose the features and then fit least squares on the survivors.
+
+</Section>
+
+<Section id="sparse" title="The threshold you already know">
+
+Look at the update again. Subtract a constant and cut at zero. For a signal that cannot be negative, that is a ReLU with a negative bias, $\max(z-\lambda,\,0)$.
+
+The same penalty is used today to read the inside of language models. A sparse autoencoder describes each activation as a mixture of a few entries from a long dictionary, and Anthropic's published version charges for the sizes of the coefficients so that most are zero. The features it finds inherit both warnings. The penalty shrinks the active coefficients, and near copies compete for the same role. <Link id="interpretability" /> continues there.
+
+Sparse weights sound like a free speedup and usually are not. A matrix with scattered zeros still has the same shape, and hardware multiplies the zeros as well. To save time you must remove whole rows or columns, which is what <Link id="structured" /> does.
+
+<details>
+<summary>What happens if you replace the sizes by squares inside the threshold problem?</summary>
+The corner disappears. The price of a small weight falls to nothing near zero, so no weight becomes exactly zero.
+</details>
+
+<details>
+<summary>How large must the penalty be before every weight is zero?</summary>
+At least the largest entry of X^T y in size, for the objective with half the squared misses. At zero weights that entry is the strongest pull the data can offer.
+</details>
+
+<details>
+<summary>A feature gets weight zero. May you conclude that it is unrelated to the target?</summary>
+No. A near copy may have taken its place, or the penalty was higher than its contribution.
+</details>
+
+Tibshirani section 2.3 draws the corner picture and section 5 gives the matching belief, a double exponential density. Bishop section 3.1.4 compares the two penalties in one figure.
+
+</Section>

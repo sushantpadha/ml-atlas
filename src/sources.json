@@ -430,5 +430,29 @@
     "url": "https://arxiv.org/pdf/2004.05150",
     "bestFor": "Section 3.1 for window, dilated and global attention",
     "opened": "2026-12-29"
+  },
+  "sparse": {
+    "title": "Generating Long Sequences with Sparse Transformers",
+    "authors": "Child et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1904.10509",
+    "bestFor": "Section 4 for factorised, strided and fixed patterns",
+    "opened": "2026-12-29"
+  },
+  "bigbird": {
+    "title": "Big Bird",
+    "authors": "Zaheer et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2007.14062",
+    "bestFor": "Section 2 for the three kinds of link and section 3 for theory and limits",
+    "opened": "2026-12-29"
+  },
+  "nsa": {
+    "title": "Native Sparse Attention",
+    "authors": "Yuan et al.",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2502.11089",
+    "bestFor": "Block compression and selection learned with the model",
+    "opened": "2026-12-29"
   }
 }

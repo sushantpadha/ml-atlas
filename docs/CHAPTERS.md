@@ -173,3 +173,9 @@ DeepSeek-V2 section 2.1 equations 9 to 17 give the compression and the decoupled
 How can the cost of a new token stay flat as a text grows? Mask all but the last three tokens on an eight token square, then follow what token seven can receive through three layers. Store keys in a ring. Correct the belief that a long theoretical reach means reliable recall.
 
 Mistral 7B section 2 gives the 4096 token window, the reach of W times k tokens, the 131K figure and the position i mod W. Longformer section 3.1 gives the linear cost. checks/sliding-window.py verifies the pair count, the reach by boolean products, the ring cache against the masked square and the filled cells of the figure.
+
+## sparse-attention
+
+Can a cheap pattern connect any two tokens in two steps? Combine a window of four with a stride of four on sixteen tokens and route a message from 2 to 13. Prove that the route always exists and choose the stride that minimises the links. Correct the belief that skipped pairs are free speed.
+
+Child et al. section 4.2 states the path requirement and section 4.3 the strided and fixed sets. Their abstract gives the N root N cost. Longformer section 3.1 gives global tokens. BigBird section 2 gives the three kinds of link and section 3.4 the limitation. Native sparse attention gives learned block selection. checks/sparse-attention.py verifies connectivity for several sizes, the figure's cells and the best stride.

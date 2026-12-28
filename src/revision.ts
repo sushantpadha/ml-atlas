@@ -468,4 +468,20 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "sparse-attention": {
+    after: "two",
+    question: "Which token passes the message from token 6 to token 15?",
+    answer:
+      "Token 7. It is eight places before 15, so a long link reaches it, and one place after 6. Look for the first token at or after the source whose distance to the reader is a multiple of four.",
+    recall: [
+      [
+        "two",
+        "Local links and strided links together connect every pair in two layers.",
+      ],
+      [
+        "kinds",
+        "A skipped pair saves time only if the hardware never computes or gathers it.",
+      ],
+    ],
+  },
 };

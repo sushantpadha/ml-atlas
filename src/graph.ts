@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "sparse-attention": ["sparse", "longformer", "bigbird", "nsa"],
   "sliding-window": ["mistral", "longformer"],
   mla: ["deepseekv2"],
   gqa: ["gqa", "mistral"],
@@ -491,6 +492,11 @@ connect(
   "sliding-window",
   "convolution",
   "Both look nearby and stack layers to see further.",
+);
+connect(
+  "sparse-attention",
+  "moe",
+  "Both spend compute on a chosen subset and skip the rest.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

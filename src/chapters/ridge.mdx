@@ -1,0 +1,115 @@
+<Section id="twins" title="Two surveyors and one route">
+
+Two surveyors measure the same pair of routes. For the first route they report $1.1$ and $0.9$ kilometres. For the second they report $0.9$ and $1.1$. Each crossing takes $2$ minutes. Fit the time with both reports as features and least squares gives each surveyor a weight of $1$. That sounds fair.
+
+The next day the crossings take $2.2$ and $1.8$ minutes. Nobody would call that a different ferry. How much do you expect the weights to move?
+
+They become $2$ and $0$. A change of $0.2$ minutes in the data moved both weights by a whole unit. The model now trusts one surveyor completely and ignores the other.
+
+The two columns are almost copies. Their sum says how long the route is, and the data settle its weight well. Their difference says how the surveyors disagree. That signal is ten times weaker, so the fit needs a large weight on it to explain even a small change in the times. Noise lands exactly there.
+
+We need a reason to prefer small weights when the data have little to say. Ridge regression charges for size. It minimises the squared misses plus $\lambda$ times the sum of squared weights.
+
+With $\lambda=0.04$ the second day gives $1.49$ and $0.49$. The sum hardly moved. The wild difference was cut in half.
+
+</Section>
+
+<Section id="shrink" title="Shrink the weak directions first">
+
+Why did the penalty hit the difference and spare the sum? Each direction in weight space has a strength, which says how much the predictions move when you walk along it. A strong direction earns its keep. Giving it up would cost many misses. A weak direction costs as much in penalty and buys almost nothing.
+
+Guess what fraction of each direction survives before you read the curves.
+
+<figure>
+<svg viewBox="0 0 390 212" role="img" aria-label="Fraction of the least squares solution that survives as the penalty grows. The strong direction keeps 99 percent at penalty 0.04 and half at 4. The weak direction keeps half at 0.04 and 1 percent at 4.">
+<path d="M40 24V166H376" stroke="var(--ink)" fill="none" />
+<path d="M40 95H376M40 24H376" stroke="var(--line)" />
+<path d="M68.0 24.0L74.2 24.0L80.3 24.1L86.5 24.1L92.6 24.1L98.8 24.1L105.0 24.1L111.1 24.2L117.3 24.2L123.4 24.3L129.6 24.4L135.8 24.4L141.9 24.6L148.1 24.7L154.2 24.9L160.4 25.1L166.6 25.4L172.7 25.8L178.9 26.2L185.0 26.8L191.2 27.5L197.4 28.3L203.5 29.4L209.7 30.7L215.8 32.4L222.0 34.4L228.2 36.9L234.3 39.8L240.5 43.3L246.6 47.5L252.8 52.4L259.0 58.0L265.1 64.3L271.3 71.3L277.4 78.8L283.6 86.7L289.8 94.8L295.9 103.0L302.1 110.9L308.2 118.4L314.4 125.4L320.6 131.8L326.7 137.4L332.9 142.3L339.0 146.5L345.2 150.1L351.4 153.0L357.5 155.5L363.7 157.5L369.8 159.2L376.0 160.5" stroke="var(--link)" strokeWidth="3" fill="none" /><path d="M68.0 27.5L74.2 28.3L80.3 29.4L86.5 30.7L92.6 32.4L98.8 34.4L105.0 36.9L111.1 39.8L117.3 43.3L123.4 47.5L129.6 52.4L135.8 58.0L141.9 64.3L148.1 71.3L154.2 78.8L160.4 86.7L166.6 94.8L172.7 103.0L178.9 110.9L185.0 118.4L191.2 125.4L197.4 131.8L203.5 137.4L209.7 142.3L215.8 146.5L222.0 150.1L228.2 153.0L234.3 155.5L240.5 157.5L246.6 159.2L252.8 160.5L259.0 161.6L265.1 162.5L271.3 163.2L277.4 163.8L283.6 164.2L289.8 164.6L295.9 164.9L302.1 165.1L308.2 165.3L314.4 165.4L320.6 165.6L326.7 165.6L332.9 165.7L339.0 165.8L345.2 165.8L351.4 165.9L357.5 165.9L363.7 165.9L369.8 165.9L376.0 165.9" stroke="var(--ink)" strokeWidth="2.5" strokeDasharray="6 4" fill="none" />
+<circle cx="166.7" cy="95" r="4.5" fill="var(--ink)" /><circle cx="289.9" cy="95" r="4.5" fill="var(--link)" />
+<g textAnchor="end"><text x="34" y="28">1</text><text x="34" y="99">0.5</text><text x="34" y="170">0</text></g>
+<text x="268" y="48">sum, strength 2</text><text x="52" y="146">difference, 0.2</text>
+<g textAnchor="middle"><text x="68" y="184">0.001</text><text x="166.7" y="184">0.04</text><text x="289.9" y="184">4</text><text x="208" y="205">Penalty, on a log axis</text></g>
+</svg>
+<figcaption>Share of the least squares weight that ridge keeps in each of the two directions. Each curve crosses one half where the penalty equals the squared strength.</figcaption>
+</figure>
+
+Read the crossing points. A direction loses half its weight when $\lambda$ equals its squared strength. For the difference that is $0.04$ and for the sum it is $4$. Any $\lambda$ between them removes noise and leaves the signal nearly alone.
+
+<MathOnly>
+
+Write the objective with $X$ of shape $[B,d]$ and set the gradient to zero.
+
+$$
+\lVert Xw-y\rVert^2+\lambda\lVert w\rVert^2,
+\qquad
+2X^\top(Xw-y)+2\lambda w=0,
+\qquad
+w=(X^\top X+\lambda I)^{-1}X^\top y.
+$$
+
+Adding $\lambda$ to the diagonal lifts every eigenvalue of $X^\top X$ by $\lambda$. Even with identical columns or more features than examples, the inverse exists and the answer is unique.
+
+Now use the singular value decomposition $X=USV^\top$. Then $X^\top X=VS^2V^\top$, and each direction $v_j$ separates from the others.
+
+$$
+w=\sum_j \frac{s_j}{s_j^2+\lambda}\,(u_j^\top y)\,v_j
+=\sum_j \underbrace{\frac{s_j^2}{s_j^2+\lambda}}_{\text{share kept}}\ \frac{u_j^\top y}{s_j}\,v_j.
+$$
+
+The last factor is the least squares solution in that direction. It divides by $s_j$, which explains why a strength of $0.2$ multiplies noise by five. The share is $4/4.04=0.990$ for the sum and $0.04/0.08=0.5$ for the difference. Adding the shares gives the effective number of weights, here $1.49$ instead of $2$.
+
+~~~text
+standardise each feature column        # [B,d]
+centre y, keep its mean as the offset  # [B]
+for lam in a grid of penalties:
+    w = solve(X^T X + lam * I, X^T y)  # [d]
+    score[lam] = error on held-out rows
+refit with the best lam
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="belief" title="A penalty is a belief">
+
+There is a second way to arrive at the same formula. Suppose you believe, before seeing data, that weights are probably near zero and rarely far away. Write that belief as a Gaussian with spread $\tau$, and let the noise have spread $\sigma$. The most probable weights after seeing the data are the ridge weights with $\lambda=\sigma^2/\tau^2$. Noisy data or a firm belief both ask for a larger penalty. With more data the squared misses grow and the penalty does not, so the belief fades.
+
+The belief is about numbers with units. Record a distance in metres instead of kilometres and its weight must be a thousand times smaller, so its penalty almost vanishes. Least squares did not care about units. Ridge does. Put the features on a common scale first, and leave the offset out of the penalty, since a harbour with long waits is no less believable than one with short waits.
+
+</Section>
+
+<Section id="decay" title="Why every large model uses it">
+
+Take one gradient step on the ridge loss. The penalty adds $2\lambda w$ to the gradient, so the update is
+
+$$
+w\leftarrow(1-2\eta\lambda)\,w-\eta\,\nabla L(w).
+$$
+
+Every step first multiplies the weights by a number slightly below one. That is where the name weight decay comes from. A weight stays large only if the data keep pushing it back up.
+
+With plain gradient descent the two views are identical. With Adam they differ, because Adam rescales the gradient of each weight and would rescale the penalty along with it. <Link id="adamw" /> applies the shrinking separately. Dive into Deep Learning warns about the same mismatch.
+
+The other end of the dial matters too. Let $\lambda$ go to zero in a model with more weights than examples. Many weights fit the data perfectly, and ridge walks to the smallest of them. <Link id="double-descent" /> depends on that choice.
+
+People sometimes expect the penalty to remove useless features. It shrinks them and never sets one to exactly zero. For that you need a penalty with a corner, which is the next chapter.
+
+<details>
+<summary>What happens to the two weights as the penalty grows without limit?</summary>
+Both go to zero and every prediction becomes the average wait. The model is stable and has stopped listening.
+</details>
+
+<details>
+<summary>Two columns are exact copies. How does ridge split their weight?</summary>
+Equally. For a fixed sum, the sum of squares is smallest when both parts are the same.
+</details>
+
+<details>
+<summary>Can ridge have a lower training error than least squares?</summary>
+No. Least squares is the minimum of the training error. Ridge gives some of it up to be less sensitive to noise, and hopes to win on new data.
+</details>
+
+Bishop section 3.1.4 gives the closed form and the name weight decay. Equations 1.65 to 1.67 derive the penalty from a Gaussian belief. Dive into Deep Learning, section 3.7, shows the update rule.
+
+</Section>

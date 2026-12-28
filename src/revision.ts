@@ -141,6 +141,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  ridge: {
+    after: "shrink",
+    question:
+      "Raise the penalty to 4. What happens to the sum of the two weights, and what happens to their difference?",
+    answer:
+      "The sum keeps half of its value and the difference keeps about 1 percent. The weights become about 0.51 and 0.49.",
+    recall: [
+      [
+        "shrink",
+        "Ridge keeps the share s^2 / (s^2 + penalty) of each direction. Half survives where the penalty equals the squared strength.",
+      ],
+      [
+        "decay",
+        "One gradient step on the ridge loss multiplies the weights by a factor below one. That is weight decay.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

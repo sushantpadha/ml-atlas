@@ -292,6 +292,7 @@ const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
   recipe: ["bishop", "linreg", "gpt2"],
   linear: ["bishop", "cs229", "linreg"],
+  ridge: ["bishop", "ridgeesl", "weightdecay"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -474,6 +475,16 @@ connect(
   "linear",
   "interpretability",
   "A linear probe is this model fitted on frozen network features.",
+);
+connect(
+  "ridge",
+  "adamw",
+  "Both shrink the weights by a fixed factor in every step.",
+);
+connect(
+  "ridge",
+  "priors-map",
+  "The penalty is the negative log of a Gaussian belief about the weights.",
 );
 connect(
   "kernel-regression",

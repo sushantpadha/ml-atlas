@@ -47,6 +47,22 @@
     "bestFor": "Compact derivations of the classical classifiers and their gradients",
     "opened": "2026-12-29"
   },
+  "ridgeesl": {
+    "title": "The Elements of Statistical Learning, notes on section 3.4.1",
+    "authors": "Aitbayev, after Hastie, Tibshirani and Friedman",
+    "year": 2023,
+    "url": "https://maitbayev.github.io/esl/the-elements-of-statistical-learning/chapter-03/3.4.1-ridge-regression.html",
+    "bestFor": "Shrinkage of each singular direction and the effective number of weights",
+    "opened": "2026-12-29"
+  },
+  "weightdecay": {
+    "title": "Dive into Deep Learning, Weight Decay",
+    "authors": "Zhang et al.",
+    "year": 2023,
+    "url": "https://d2l.ai/chapter_linear-regression/weight-decay.html",
+    "bestFor": "The penalty as a multiplicative shrink in every update",
+    "opened": "2026-12-29"
+  },
   "transformer": {
     "title": "Attention Is All You Need",
     "authors": "Vaswani et al.",

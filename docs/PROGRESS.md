@@ -74,7 +74,7 @@ Chapter | Tour | Status | Commit
 ---|---|---|---
 The model, loss and optimizer recipe | 13 | drafted | :/Name the three decisions behind every training loop
 Linear regression | 15 | drafted | :/Fit a line and see why the leftover stands at a right angle
-Ridge regression |  | planned | -
+Ridge regression |  | drafted | :/Charge for large weights and shrink the weak directions first
 Lasso regression |  | planned | -
 Logistic regression | 21 | planned | -
 Softmax regression | 22 | planned | -

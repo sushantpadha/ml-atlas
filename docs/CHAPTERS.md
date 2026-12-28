@@ -54,6 +54,12 @@ How do we predict a number from features? Fit a line to three waits, look at the
 
 Bishop equations 3.10 to 3.15 give the likelihood and the solution, and section 3.1.2 the projection. CS229 chapter 1 gives the cost, the LMS rule and the normal equations. checks/linear.py verifies the fit, the right angle, the gradient against autograd, the omitted feature and the variance of the slope by simulation.
 
+## ridge
+
+Why can two similar features get wild weights? Two surveyors measure the same routes and a change of 0.2 minutes flips the fit. Add a price on size and follow the strong and the weak direction. Correct the belief that ridge removes features or ignores units.
+
+Bishop section 3.1.4 gives equations 3.27 and 3.28 and the name weight decay, and equations 1.65 to 1.67 the Gaussian prior. Notes on The Elements of Statistical Learning give the singular value form (3.47) and the effective degrees of freedom. checks/ridge.py verifies both days, the shares, the decay update, the limit of a tiny penalty and the prior.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

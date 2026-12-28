@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  zero: ["zero-paper", "scaling-gpus"],
   "expert-parallel": ["scaling-gpus", "gpu"],
   "pipeline-parallel": ["gpipe", "scaling-gpus"],
   "tensor-parallel": ["megatron", "scaling-gpus"],
@@ -521,6 +522,11 @@ connect(
   "expert-parallel",
   "tensor-parallel",
   "Both need a wide hidden layer to pay for each token's row on the link.",
+);
+connect(
+  "zero",
+  "collectives",
+  "The optimiser runs between the reduce-scatter and the all-gather.",
 );
 connect(
   "temperature",

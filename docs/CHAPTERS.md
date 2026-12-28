@@ -198,6 +198,12 @@ Where should 64 experts live when each token uses 4? Show why copies are wastefu
 
 The Scaling Book GPU chapter gives the factor E / k for data parallelism, the cost of the all-to-all, the conditions on F and the remark on DeepSeek-V3. checks/expert-parallel.py routes tokens between four simulated GPUs, compares with a direct evaluation and measures the load.
 
+## zero
+
+Why store the optimiser state eight times if one weight's update needs only that weight? Put the update between the two halves of an all-reduce. Compute the largest model for each stage. Correct the beliefs that sharding the optimiser costs traffic and that ZeRO changes the training step.
+
+Rajbhandari et al. give 16 bytes per weight, the formulas for three stages, the example 120, 31.4, 16.6 and 1.9 GB, and volumes of 2 and 3 times the parameters. checks/zero.py reproduces the example and runs a sharded Adam next to a whole one.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

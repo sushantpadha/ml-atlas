@@ -131,6 +131,10 @@
     "status": "drafted",
     "commit": ":/Send tokens to the GPUs that hold their experts"
   },
+  "zero": {
+    "status": "drafted",
+    "commit": ":/Put the optimiser between the two halves of an all-reduce"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

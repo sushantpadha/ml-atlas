@@ -597,6 +597,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  zero: {
+    after: "middle",
+    question:
+      "Two GPUs use stage 1 instead of plain copies. How many bytes per weight does each hold?",
+    answer:
+      "10. The 16-bit weight and gradient take 4, and half of the other 12 takes 6. The saving is small for few GPUs.",
+    recall: [
+      [
+        "middle",
+        "Reduce-scatter, update your piece, all-gather. The traffic equals that of an all-reduce.",
+      ],
+      [
+        "table",
+        "Stage 1 stops at 4 bytes per weight and stage 2 at 2. Only stage 3 adds up the memory of all GPUs.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

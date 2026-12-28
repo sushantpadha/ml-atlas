@@ -242,7 +242,7 @@ Data parallelism |  | drafted | :/Average gradients across copies and count toke
 Tensor parallelism |  | drafted | :/Cut an MLP across GPUs so that one sum closes the block
 Pipeline parallelism |  | drafted | :/Count the empty slots in a pipeline of layers
 Expert parallelism |  | drafted | :/Send tokens to the GPUs that hold their experts
-ZeRO |  | planned | -
+ZeRO |  | drafted | :/Put the optimiser between the two halves of an all-reduce
 Fully sharded data parallelism |  | planned | -
 
 ## 7. Scale and frontier models

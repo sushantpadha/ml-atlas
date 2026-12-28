@@ -132,6 +132,12 @@ If traffic is solved, why does the kernel run at 40% of the peak? Weigh one tile
 
 Dao, FlashAttention-2, section 3.1 gives the ratio of 16 and the unscaled output, section 3.2 one block per head and the 108 SMs, section 3.3 the two cuts, and Table 1 the training rates 225, 175 and 80. The abstract gives 25 to 40% and 50 to 73%. checks/flashattention-2.py verifies the counts and both cuts.
 
+## flashattention-3
+
+Why does the same kernel use 35% of a newer chip? Draw products and softmax as bars and let two teams overlap them. Add a copy unit that fetches ahead. Rotate queries and keys before rounding to 8 bits. Correct the belief that a faster chip speeds up old kernels in proportion.
+
+Shah et al. give 35% for FlashAttention-2 on an H100, the ping-pong gain from 570 to 620 to 640 TFLOPS, the ablation 661, 582 and 570, the peak of 740 at 75%, and the FP8 errors 0.024 and 0.0091. checks/flashattention-3.py simulates both schedules, verifies the rotation identity and compares 8-bit errors on data with one large feature.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

@@ -231,7 +231,7 @@ Online softmax |  | done | c71ff2b
 FlashAttention |  | drafted | :/Assemble FlashAttention and time one tile against the hardware
 FlashAttention backward |  | drafted | :/Rebuild attention patches in the backward pass from two numbers
 FlashAttention-2 |  | drafted | :/Find the three gaps left after the traffic was gone
-FlashAttention-3 |  | planned | -
+FlashAttention-3 |  | drafted | :/Overlap softmax with products and rotate before rounding to 8 bits
 After FlashAttention-3 |  | planned | -
 Triton |  | planned | -
 torch.compile |  | planned | -

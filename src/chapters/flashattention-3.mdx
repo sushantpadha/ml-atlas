@@ -1,0 +1,104 @@
+<Section id="idle" title="The same code on a faster chip">
+
+Take FlashAttention-2 from an A100 to an H100. The peak for products triples, from $312$ to $989$ TFLOPS. The kernel reaches about $35\%$ of it. On the A100 it got up to $73$.
+
+Nothing in the algorithm got worse. The new chip expects to be used differently. On the A100 a warp issues a tensor core instruction, and what it does next has to wait for the result in practice. On the H100 a group of four warps starts a matrix product on data in shared memory and is free to do something else until it finishes. A separate copy unit can also bring tiles from device memory into shared memory without occupying any warp.
+
+If your kernel starts a product and waits for it, all of that is wasted. Remember the estimate from the last chapter. Products and softmax take turns, so one unit is always idle. What if you ran the softmax of one patch while the product of another is under way?
+
+</Section>
+
+<Section id="pingpong" title="Two teams take turns">
+
+You need two patches in progress. Split the warps of a block into two teams, each with its own tile of queries. Team A runs its products while team B does its softmax. Then they swap.
+
+<figure>
+<svg viewBox="0 0 390 212" role="img" aria-label="Two timelines. With one team, products and softmax alternate and four tiles take 12 units. With two teams, the products of one team overlap the softmax of the other and four tiles take 9 units.">
+<g fontSize="13"><text x="0" y="14">One team, products and softmax in turn</text><text x="0" y="92">Two teams</text><text x="0" y="117">A</text><text x="0" y="147">B</text></g>
+<g fill="var(--link)"><rect x="18" y="22" width="58" height="22" /><rect x="105" y="22" width="58" height="22" /><rect x="192" y="22" width="58" height="22" /><rect x="279" y="22" width="58" height="22" /><rect x="18" y="102" width="58" height="22" /><rect x="76" y="132" width="58" height="22" /><rect x="134" y="102" width="58" height="22" /><rect x="192" y="132" width="58" height="22" /></g>
+<g fill="var(--line)"><rect x="76" y="22" width="29" height="22" /><rect x="163" y="22" width="29" height="22" /><rect x="250" y="22" width="29" height="22" /><rect x="337" y="22" width="29" height="22" /><rect x="76" y="102" width="29" height="22" /><rect x="134" y="132" width="29" height="22" /><rect x="192" y="102" width="29" height="22" /><rect x="250" y="132" width="29" height="22" /></g>
+<path d="M18 180H366" stroke="var(--muted)" fill="none" />
+<g fontSize="12" fill="var(--muted)" textAnchor="middle"><text x="18" y="198">0</text><text x="134" y="198">4</text><text x="250" y="198">8</text><text x="366" y="198">12</text></g>
+</svg>
+<figcaption>Dark bars are matrix products, pale bars are softmax. We chose a softmax half as long as the products. The product unit serves one team at a time.</figcaption>
+</figure>
+
+The product unit is now busy all the time, apart from the end. Four tiles take $9$ units instead of $12$. The softmax did not get faster. It moved to a place where it hurts nobody.
+
+<MathOnly>
+
+Let the products of a tile take $g$ and its softmax $e$. One team needs $g+e$ per tile. Two teams share one product unit. As long as $e\le g$, a tile is finished every $g$, and $n$ tiles take
+
+$$
+t_1=n(g+e),\qquad t_2=ng+e.
+$$
+
+The gain approaches $(g+e)/g$. If the softmax takes longer than the products, it becomes the limit, and two teams finish a tile every $(g+e)/2$.
+
+~~~text
+team A                         team B
+start products of patch 1      wait
+softmax of patch 1             start products of patch 2
+start products of patch 3      softmax of patch 2
+softmax of patch 3             start products of patch 4
+~~~
+
+</MathOnly>
+
+The paper calls this ping-pong scheduling. In its forward test it lifted throughput from $570$ to between $620$ and $640$ TFLOPS. Within a single team there is room for overlap too, since the second product of one patch can run during the softmax of the next. The best configuration in the ablation reached $661$ with everything on, $582$ without the overlap inside a team, and $570$ without specialised warps.
+
+</Section>
+
+<Section id="copy" title="Let somebody else fetch">
+
+Loading can overlap as well. In the older kernels a warp loaded a tile, then computed with it. The third version gives different warps different jobs. Producers ask the copy unit for tiles and fill shared memory. Consumers compute. While a patch is being computed, the next tile is already on its way.
+
+It is an ordinary producer and consumer queue, as you would write it for two CPU threads. The roofline chapter said that overlap can gain at most a factor of two over taking turns. This kernel uses overlap in two places, for loading and for softmax. For head width $128$ and long sequences, the paper reports up to $740$ TFLOPS, $75\%$ of the peak.
+
+</Section>
+
+<Section id="fp8" title="Eight bits and a rotation">
+
+The H100 multiplies 8-bit numbers twice as fast as 16-bit ones. Queries and keys have to be scaled so that their largest entry fits. If one feature is a hundred times larger than the rest, the scale is set by that feature and all others get rounded to a few levels.
+
+Mix the features before rounding. Multiply queries and keys by the same random rotation $M$. A rotation spreads the large feature over all coordinates, and the scores do not notice.
+
+<MathOnly>
+
+For an orthogonal matrix, $MM^\top=I$. So
+
+$$
+(QM)(KM)^\top=QMM^\top K^\top=QK^\top.
+$$
+
+In exact arithmetic nothing changes. With rounding, the error falls because the numbers have a smaller range. A second trick gives every tile its own scale, so one bad token does not spoil the rest.
+
+~~~text
+Q, K = Q @ M, K @ M                 # M random and orthogonal
+for each tile: scale = max|tile|    # one scale per tile
+    store round(tile / scale) in 8 bits
+products in 8 bits, sums in higher precision
+~~~
+
+</MathOnly>
+
+The authors tested this on synthetic data with outliers. The error fell from $0.024$ to $0.0091$, a factor of $2.6$. Nearly all of that came from the rotation. Speed reached about $1.2$ PFLOPS. The result is no longer exact in the sense of the earlier versions, so treat 8-bit attention as a separate choice and check it on your model.
+
+This is a design for one chip. It relies on the copy unit and on products that run in the background. Your RTX 4050 is a different generation, and kernels for it follow the second version.
+
+<details>
+<summary>In the figure, make the softmax as long as the products. How long do four tiles take with one and with two teams?</summary>
+With units of 2 for each, one team needs 16. Two teams need 10. The gain approaches two for many tiles.
+</details>
+
+<details>
+<summary>Why not use three or four teams?</summary>
+Two already keep the product unit busy when the softmax is shorter than the products. More teams need more registers and shared memory for patches in progress.
+</details>
+
+<details>
+<summary>Would rotating only the queries work?</summary>
+No. The scores would become QM times K transposed, which is a different matrix. Both sides need the same rotation so that it cancels.
+</details>
+
+</Section>

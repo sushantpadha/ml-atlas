@@ -411,6 +411,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "flashattention-3": {
+    after: "pingpong",
+    question:
+      "You make the products twice as fast and leave the softmax alone, so both take 1 unit. How long do four tiles take with two teams?",
+    answer:
+      "5 units. The products take 4 in a row and the last softmax adds 1. With one team it would be 8.",
+    recall: [
+      [
+        "pingpong",
+        "Run the softmax of one patch during the products of another. The product unit then never waits.",
+      ],
+      [
+        "fp8",
+        "A shared rotation cancels in every score and spreads large features before rounding.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

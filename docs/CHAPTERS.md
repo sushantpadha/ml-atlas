@@ -209,3 +209,9 @@ Mixtral section 2 gives the top two softmax, Table 1 the sizes and section 5 the
 What do you do to the web before a model can learn from it? Follow the token count through the FineWeb filters, then derive why the smallest random hash measures overlap. Two ferry sentences give an overlap of 0.6. Correct the belief that more duplicate removal is always better.
 
 FineWeb section 3 gives the stages, the 14 by 8 hash setting and the failed global version, and section 4 the classifier. Lee et al. give the copied sentence and the memorisation rates. Villalobos et al. version 2 (June 2024) gives the stock estimate. checks/pretraining-data.py verifies the overlap, simulates the hash, computes the curve and checks the token totals.
+
+## kaplan-scaling
+
+Can cheap models predict an expensive one? Draw the published size law, then ask what ten times more of each resource buys. Count six operations per weight and token and check GPT-3. Correct the beliefs that the line continues forever and that it is a law of intelligence.
+
+Kaplan et al. section 1.2 gives exponents 0.076, 0.095 and 0.050 and the constant 8.8e13. Section 2.1 gives C = 6 N per token, table 6 the split 0.73 and 0.27, section 3 the range of 768 to 1.5 billion parameters. checks/kaplan-scaling.py verifies the factors, the predictions, the GPT-3 estimate and the figure.

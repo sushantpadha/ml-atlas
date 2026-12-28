@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "kaplan-scaling": ["kaplan", "gpt3"],
   "pretraining-data": ["fineweb", "dedup", "datastock"],
   moe: ["mixtral", "switch", "sparsemoe", "deepseekmoe"],
   hybrids: ["jamba", "nemotronh", "mamba"],
@@ -542,6 +543,11 @@ connect(
   "pretraining-data",
   "noise",
   "Both train on scraped web data, where a filter decides what counts as a good example.",
+);
+connect(
+  "kaplan-scaling",
+  "least-squares",
+  "A power law is a straight line after taking logs of both axes, so least squares fits it.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

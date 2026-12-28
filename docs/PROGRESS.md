@@ -1,6 +1,6 @@
 # Progress
 
-Phase 4 (Part 7: Scale and frontier models). Next units: kaplan-scaling, chinchilla, scaling-after-chinchilla. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 4 (Part 7: Scale and frontier models). Next units: chinchilla, scaling-after-chinchilla, emergence. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -252,7 +252,7 @@ Fully sharded data parallelism |  | planned | -
 Chapter | Tour | Status | Commit
 ---|---|---|---
 Pretraining data |  | drafted | :/Follow web text through its filters and find near copies
-Kaplan scaling laws |  | planned | -
+Kaplan scaling laws |  | drafted | :/Fit a straight line to loss and predict a model nobody trained
 Chinchilla compute allocation |  | planned | -
 Scaling after Chinchilla |  | planned | -
 Emergent abilities debate |  | planned | -

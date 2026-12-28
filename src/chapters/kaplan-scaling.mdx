@@ -1,0 +1,105 @@
+<Section id="line" title="A straight line where nobody expected one">
+
+You have one chance to train a very expensive model. Before you spend the money, you want to know how good it will be. The usual way to learn that is to train it. Can small models tell you instead?
+
+In 2020 Kaplan and colleagues at OpenAI trained many language models with sizes from under a thousand weights up to $1.5$ billion. They plotted the test loss against the size, with both axes on a log scale. The points fell on a line.
+
+<figure>
+<svg viewBox="0 0 380 206" role="img" aria-label="Loss against parameters on log scales. A solid line falls from about 4 at one million parameters to 2.3 at 1.5 billion. A dashed continuation reaches 1.6 at 175 billion.">
+<g stroke="var(--line)" fill="none"><path d="M44 113.9H360M44 74.1H360M44 45.9H360" /></g>
+<path d="M44 24V164H360" stroke="var(--ink)" fill="none" />
+<path d="M44.0 45.5L211.3 100.0" stroke="var(--link)" strokeWidth="3" fill="none" />
+<path d="M211.3 100.0L360.0 148.5" stroke="var(--link)" strokeWidth="2" strokeDasharray="6 5" fill="none" />
+<circle cx="320.1" cy="135.5" r="4" fill="var(--ink)" />
+<g textAnchor="end"><text x="38" y="117.9">2</text><text x="38" y="78.1">3</text><text x="38" y="49.9">4</text><text x="318" y="156">175B, 1.6</text></g>
+<g textAnchor="middle"><text x="44" y="182">1M</text><text x="202" y="182">1B</text><text x="360" y="182">1T</text><text x="202" y="201">Parameters</text></g>
+<text x="228" y="92">not measured</text><text x="88" y="52">measured range</text>
+</svg>
+<figcaption>The published law for model size, drawn from its two constants. The vertical axis is the loss in nats per token, on a log scale. The dashed part is extrapolation.</figcaption>
+</figure>
+
+A line on two log axes is a power law. Every time you multiply the size by ten, the loss gets multiplied by the same number. For model size that number is $0.84$. It was the same between a million and ten million weights as between a hundred million and a billion.
+
+That regularity is the discovery. You can train the cheap models, fit the line and read off a guess for the expensive one.
+
+</Section>
+
+<Section id="ten" title="What ten times more buys">
+
+You can scale three things: the weights, the training tokens and the total arithmetic. Each has its own line, measured while the other two are not in the way. Before you look at the table, guess how much bigger a model must be to halve the loss.
+
+<figure>
+<table>
+<thead><tr><th>Ten times more</th><th>Exponent</th><th>Loss is multiplied by</th></tr></thead>
+<tbody>
+<tr><td>Parameters</td><td>0.076</td><td>0.84</td></tr>
+<tr><td>Training tokens</td><td>0.095</td><td>0.80</td></tr>
+<tr><td>Compute, split well</td><td>0.050</td><td>0.89</td></tr>
+</tbody>
+</table>
+<figcaption>Exponents from Kaplan et al. The last column is ten to the minus exponent.</figcaption>
+</figure>
+
+To halve the loss through size alone you need about nine thousand times more weights. These are small returns, and they arrive with remarkable reliability. A small drop in loss can also matter a lot, because one average hides thousands of separate skills.
+
+<MathOnly>
+
+For parameters $P$, with the constants of the paper,
+
+$$
+L(P)=\left(\frac{P_c}{P}\right)^{\alpha},\qquad \alpha=0.076,\quad P_c=8.8\times10^{13}.
+$$
+
+Take logs of both sides. $\log L=\alpha\log P_c-\alpha\log P$, which is a line with slope $-\alpha$ in $\log P$. You can fit it with least squares. At $P=1.5\times10^9$ the law gives $L=2.3$.
+
+Now count the arithmetic. In the forward pass each weight takes part in one multiplication and one addition per token, so a token costs about $2P$. The backward pass computes gradients for the activations and for the weights, which costs about twice as much again. For $D$ training tokens
+
+$$
+C\approx 6PD.
+$$
+
+GPT-3 has $175$ billion weights and saw $300$ billion tokens. This gives $3.15\times10^{23}$ operations. The estimate ignores the attention scores, which is fine while the context is short compared with the width.
+
+~~~text
+for P in small sizes:
+    train until the loss stops improving
+    record log(P), log(loss)
+slope, offset = least_squares(log P, log loss)
+predict: loss(P_big) = exp(offset + slope * log(P_big))
+report the largest P that was measured
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="split" title="Bigger or longer?">
+
+Now you have ten times more compute. You can make the model ten times bigger, train it ten times longer, or split the factor. The paper fitted the best split. It said to make the model $5.4$ times bigger and give it only $1.9$ times more tokens. Large models learned more from each token, so size looked like the better buy.
+
+People followed this advice. GPT-3 used fewer than two tokens per weight. Two years later a second team repeated the experiment and reached a different split. That is the next chapter, and the reason is worth waiting for.
+
+What should you distrust about a straight line? Three things. It holds over the range that was measured, and the interesting models lie outside it. It holds for one recipe, so a badly chosen learning rate at one end tilts the whole line. And it cannot go on forever. This law heads to a loss of zero, while real text has some unpredictability that no model removes. At some size the line has to bend.
+
+People also call this a law of intelligence. It is a law about average loss on held-out text of the same kind as the training text. It does not say which skills appear or when.
+
+If your own runs do not fall on a line, suspect the runs first. The usual cause is that the larger models were stopped early or trained with settings tuned for the smaller ones.
+
+<details>
+<summary>What happens if the text has a floor of 1 nat that no model can beat?</summary>
+The part above the floor can still follow a power law. The total then curves on log axes and flattens near the floor. A fit without the floor predicts losses that are too low for large models.
+</details>
+
+<details>
+<summary>You double the parameters and halve the tokens. What happens to the compute?</summary>
+It stays the same, because the cost is six times their product. The loss may still change, and finding the best point on that trade is the allocation problem.
+</details>
+
+<details>
+<summary>Why can you add up everything into one number of operations?</summary>
+Nearly all the arithmetic is matrix products between tokens and weights, so each token touches each weight a fixed number of times. Attention scores are the exception and become noticeable for long contexts.
+</details>
+
+Section 1.2 of Kaplan et al. lists the laws and section 6 the allocation. Appendix C lists the caveats in the authors' own words.
+
+</Section>

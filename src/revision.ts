@@ -569,4 +569,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "kaplan-scaling": {
+    after: "ten",
+    question:
+      "You double the parameters four times in a row. The first doubling lowers the loss by about 5 percent. What does the fourth do under the power law?",
+    answer:
+      "About 5 percent again, of whatever loss is left. Equal factors in size give equal factors in loss.",
+    recall: [
+      [
+        "line",
+        "A line on two log axes means equal factors in give equal factors out.",
+      ],
+      [
+        "split",
+        "The law holds for the measured range and one recipe. It says nothing about when a skill appears.",
+      ],
+    ],
+  },
 };

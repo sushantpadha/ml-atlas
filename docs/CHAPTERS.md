@@ -383,3 +383,9 @@ Pope et al. describe the cache and its costs. The vLLM paper supports its import
 Why does a chip read a thousand tokens faster than it writes five? Estimate compute time and read time for one pass in both phases, find the token count where they meet and add users to the decode. Correct the belief that more FLOPs make generation faster.
 
 Pope et al. analyse the phases. Patel et al. give the medians of 1500 and 13 tokens for coding and 1020 and 129 for conversation and the effect of power caps. NVIDIA's page gives the rated speeds. checks/prefill-decode.py computes all times, the crossing at 295 tokens and the table.
+
+## continuous-batching
+
+How do you keep a batch full when answers end at different times? Schedule four requests on two slots with both methods and count idle slots. Then let a long prompt arrive. Correct the belief that better batching makes a single user faster.
+
+Orca gives iteration-level scheduling, selective batching and 36.9 times the throughput of FasterTransformer at equal latency. Sarathi-Serve gives chunked prefills and up to 2.6 times the capacity for Mistral 7B against vLLM. checks/continuous-batching.py simulates both schedules, checks finish times, the share of slots in use and the stall estimate.

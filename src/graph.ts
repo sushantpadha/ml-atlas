@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "continuous-batching": ["orca", "sarathi"],
   "prefill-decode": ["palminference", "splitwise", "h100"],
   "kv-cache": ["palminference", "vllm", "mistral"],
   "reasoning-after-r1": ["qwen3", "glm5", "kimik3", "effort"],
@@ -777,6 +778,11 @@ connect(
   "prefill-decode",
   "roofline",
   "Prefill sits under the flat compute limit and decode under the slanted memory limit.",
+);
+connect(
+  "continuous-batching",
+  "warps",
+  "A fixed batch waits for its longest member, as a warp waits for its slowest lane.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

@@ -1061,4 +1061,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "continuous-batching": {
+    after: "step",
+    question:
+      "Eight requests wait and four seats are free. All answers need exactly 20 tokens. How much faster is continuous batching than fixed batches?",
+    answer:
+      "Not at all. Each group finishes together after 20 steps, so there are no idle seats to fill. Both need 40 steps.",
+    recall: [
+      [
+        "step",
+        "Between two decoding steps a request is only a cache and a last token, so the group can change.",
+      ],
+      [
+        "stall",
+        "A long prefill blocks everyone. Chunks spread it over many steps.",
+      ],
+    ],
+  },
 };

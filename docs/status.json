@@ -254,5 +254,9 @@
   "prefill-decode": {
     "status": "drafted",
     "commit": ":/Time one pass against two limits and split serving into two phases"
+  },
+  "continuous-batching": {
+    "status": "drafted",
+    "commit": ":/Swap requests between decoding steps and fill the idle slots"
   }
 }

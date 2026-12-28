@@ -257,3 +257,9 @@ Published: Patterson et al. table 4 and section 2.5 for GPT-3, the Llama 3.1 car
 Can the same result get cheaper without better chips? Retrain to AlexNet's accuracy with 2019 methods, then define effective compute as a shift of the loss curve. Correct the belief that progress is one number and that it can be separated cleanly from scale.
 
 Hernandez and Brown give 44 times between 2012 and 2019, 11 times for hardware and 61 times for translation. Ho et al. give 8 months with a 95 percent interval of 5 to 14 and the split between scale and algorithms. Both are studies by outsiders to most of the models they use. checks/algorithmic-progress.py verifies the rates, the product with compute growth and the shifted curves.
+
+## compute-milestones
+
+How do you link a compute jump to a result? List four systems with the origin of each number. Split the jump from AlexNet to GPT-3 into three factors, then sort pairs of models by how clean the comparison is. Correct the belief that a new result proves that its scale was necessary.
+
+Published: AlexNet paper for hardware, days and error, Patterson et al. for GPT-3's hardware and total, GPT-3 paper for the arithmetic of two sizes, Hoffmann et al. for Chinchilla and Gopher, the GPT-4 report for MMLU and for what it withholds. Estimates: AlexNet and Chinchilla compute are our counts, GPT-4 compute is Epoch AI's from May 2024. checks/compute-milestones.py verifies the factors and shares.

@@ -704,4 +704,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "compute-milestones": {
+    after: "clean",
+    question:
+      "Two models from different labs differ by 10 times in compute and by 8 points on a test. What does this say about the value of 10 times more compute?",
+    answer:
+      "Little. Data, recipe and testing conditions may differ too. Compare sizes within one family first.",
+    recall: [
+      [
+        "parts",
+        "A compute ratio is a product of chips, time and achieved speed. Logs give each its share.",
+      ],
+      [
+        "clean",
+        "Credit compute only where the data, the recipe and the test stayed the same.",
+      ],
+    ],
+  },
 };

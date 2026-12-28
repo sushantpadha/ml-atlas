@@ -71,3 +71,9 @@ Vaswani et al. section 3.2.2 gives the projections, the eight heads of width 64 
 How can one training pass give an honest prediction at every position? Compare three ways to hide a third score and raise that score to expose the leak through the denominator. Draw the triangle and one padded column. Correct the belief that zero hides a score and that True always means the same thing.
 
 Vaswani et al. section 3.2.3 describes setting illegal connections to minus infinity. The PyTorch references for scaled_dot_product_attention and MultiheadAttention document opposite boolean conventions. checks/masks.py verifies the table, the zero gradient, the combined mask, both conventions and the empty row.
+
+## positions
+
+Why can plain attention not tell a biter from the bitten? Run the same three embeddings in two orders and get the same row. Add a position table, then compute one from sines and cosines. Plot dot products from two fixed positions to show that the curve moves without changing shape. Correct the belief that a causal model and an encoder are equally blind to order.
+
+Vaswani et al. section 3.5 gives the wave table and the fixed linear map between offsets. GPT section 4.1 and Dosovitskiy et al. section 3.1 use learned tables. checks/positions.py verifies the swap, the offset identity, the rotation matrix, the causal exception and the plotted paths.

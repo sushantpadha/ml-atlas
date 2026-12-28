@@ -189,4 +189,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  positions: {
+    after: "stamp",
+    question:
+      'Give every position the same row of numbers. Does "dog" now differ between the two sentences?',
+    answer:
+      "No. Each token gains the same shift wherever it stands, so the two sentences still offer the same set of rows. The rows must differ between positions.",
+    recall: [
+      [
+        "shuffle",
+        "Without positions or a mask, shuffled inputs give the same outputs in shuffled order.",
+      ],
+      [
+        "waves",
+        "For wave rows, the dot product depends on the distance between two positions.",
+      ],
+    ],
+  },
 };

@@ -46,5 +46,9 @@
   "masks": {
     "status": "drafted",
     "commit": ":/Hide future and padded tokens before the softmax"
+  },
+  "positions": {
+    "status": "drafted",
+    "commit": ":/Give attention an order with learned and wave positions"
   }
 }

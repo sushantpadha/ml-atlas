@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  positions: ["transformer", "gpt1", "vit"],
   masks: ["transformer", "sdpa", "torchmha"],
   heads: ["transformer", "prunedheads"],
   attention: ["transformer", "bahdanau", "pooling"],
@@ -404,6 +405,11 @@ connect(
   "masks",
   "online-softmax",
   "A hidden key adds zero mass to the running denominator.",
+);
+connect(
+  "positions",
+  "kernels",
+  "The dot product of two wave rows is a kernel that depends on the offset alone.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

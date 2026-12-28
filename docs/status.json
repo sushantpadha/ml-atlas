@@ -55,6 +55,10 @@
     "status": "drafted",
     "commit": ":/Recover the missing negatives from cached embedding gradients"
   },
+  "accumulation": {
+    "status": "drafted",
+    "commit": ":/Build one optimiser step from several microbatches"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

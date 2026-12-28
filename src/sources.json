@@ -159,6 +159,14 @@
     "bestFor": "The non-reentrant variant and how random state is preserved",
     "opened": "2026-12-29"
   },
+  "gradcache": {
+    "title": "Scaling Deep Contrastive Learning Batch Size under Memory Limited Setup",
+    "authors": "Gao et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2101.06983",
+    "bestFor": "The four steps that cache embedding gradients and the reported overhead",
+    "opened": "2026-12-29"
+  },
   "torchamp-examples": {
     "title": "Automatic Mixed Precision examples",
     "authors": "PyTorch contributors",
@@ -173,14 +181,6 @@
     "year": 2025,
     "url": "https://raw.githubusercontent.com/mlfoundations/open_clip/v2.32.0/README.md",
     "bestFor": "The Gradient accumulation section on accum-freq and its second forward pass",
-    "opened": "2026-12-29"
-  },
-  "gradcache": {
-    "title": "Scaling Deep Contrastive Learning Batch Size under Memory Limited Setup",
-    "authors": "Gao et al.",
-    "year": 2021,
-    "url": "https://arxiv.org/pdf/2101.06983",
-    "bestFor": "The four steps that cache embedding gradients and the reported overhead",
     "opened": "2026-12-29"
   },
   "clip": {

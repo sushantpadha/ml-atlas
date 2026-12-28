@@ -276,6 +276,22 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  accumulation: {
+    after: "exact",
+    question:
+      "Three microbatches have 10, 10 and 4 examples. What weights do their mean losses need?",
+    answer: "10/24, 10/24 and 4/24. Each example then counts once.",
+    recall: [
+      [
+        "exact",
+        "Gradients of a sum over examples add. Weight each microbatch by its share of the examples.",
+      ],
+      [
+        "breaks",
+        "A contrastive loss on one pair is zero. Accumulating pieces cannot restore the missing comparisons.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

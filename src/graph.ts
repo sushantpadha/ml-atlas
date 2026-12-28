@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  accumulation: ["torchamp-examples", "openclip", "clip"],
   "effective-batch": ["gradcache", "openclip", "clip"],
   checkpointing: ["sublinear", "scaling-transformer", "torchcheckpoint"],
   "loss-scaling": ["mixed", "torchamp"],

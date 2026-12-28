@@ -78,6 +78,12 @@ Why does training need so much more memory than evaluation? Compare saving 16 la
 
 Chen et al. give the split into k groups, the square root and about 30% extra time. The Scaling Book counts 20 saved tables per block, 7 with only the large products and 1 per block. The docstring in PyTorch 2.16 describes the preserved random state. checks/checkpointing.py simulates the schedules and compares gradients.
 
+## accumulation
+
+Can a card that fits 8 examples take the step of a batch of 32? Average four gradients in pairs, then split them three and one. Show that a CLIP loss on one pair is exactly zero. Correct the beliefs that accumulation speeds up training and that it works for any loss.
+
+The identity follows from linearity and needs no source. The PyTorch AMP examples define the effective batch as the batch per iteration times the iterations. checks/accumulation.py compares full and accumulated gradients for equal and unequal splits, shows batch norm failing and the zero loss of a single pair.
+
 ## effective-batch
 
 Which comparisons go missing when a contrastive batch is split? Shade 256 of 1024 cells, compare the loss of a blind guesser, then rebuild the exact gradient from cached embedding gradients. Correct the belief that effective batch size means the same thing for every loss.

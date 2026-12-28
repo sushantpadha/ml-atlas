@@ -28,3 +28,4 @@
   5. Have Astra write a **whole-book spine / planner** (raw source summaries, intended topics, and sub-topic lists expanding `docs/CHAPTERS.md`) so cheaper models can deepen chapters cleanly on demand.
   6. Next drafting wave: Parts **4 (Contrastive/CLIP)**, **5 (Compression/Distillation)**, and **8 (TinyCLIP)**. Remaining Part 0 (basic math) and Part 2 (older deep nets) stay deferred until requested.
   7. Deepen only **`full`** chapters plus ones flagged in `docs/FEEDBACK.md`; keep `short` and `standard` chapters tight by default.
+- 2026-12-29 order change: spine first, then Parts 4, 5 and 8, then review. This replaces steps 3 to 6 of the roadmap above. The spine settles sources and scope before cheaper models draft. The three phases run in sequence as separate Astra threads. See `docs/PROGRESS.md`.

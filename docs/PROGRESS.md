@@ -1,13 +1,12 @@
 # Progress
 
-Phase A (drafting & verification). Merged Parts 3 (27 drafts) and 7 (39 drafts) onto `main` (`29b7d23`, `npm run check` passes on 73 chapters: 7 done, 66 drafted). Part 6 (`duet/part6-gpus`) is in flight. Planned phases:
-1. Merge `duet/part6-gpus` (skip 10 bare-basics GPU nodes).
-2. Draft Part 1 (Classical ML, first principles) via Duet on its own branch.
-3. One focused Opus UI cleanup session (lazy-loading, default Attention -> Modern LLMs view, `setProgress` fix; consult `big-report-*` skills).
-4. Astra batch verification & promotion (`drafted` -> `done`): 5 chapters/reviewer, dedicated single-chapter reviews for `rope`, `mla`, `linear-attention`, `policy-gradients`, `ppo`, `dpo`, `grpo`, plus one `npm run browser` pass (390 px / 1440 px).
-5. Astra writes the whole-book **spine / planner** (`docs/SPINE.md` or per-part plan): raw source summaries, intended topics, and sub-topic lists expanding `docs/CHAPTERS.md`, so cheaper models can deepen chapters on demand.
-6. Draft Parts 4 (Contrastive/CLIP), 5 (Compression/Distillation), and 8 (TinyCLIP).
-7. On-demand deepening from the spine (`full` chapters + flagged chapters in `docs/FEEDBACK.md`). Remaining Part 0 and Part 2 chapters stay deferred until requested.
+Phase A (drafting & verification). Parts 3 (27 drafts), 6 (33) and 7 (39) are merged on `main` (`cd6706c`): 106 chapters, 7 done and 99 drafted. Part 1 is being drafted on `duet/part1-classical`. Planned phases, in order:
+1. Astra writes the whole-book **spine** in `docs/SPINE.md`: detailed briefs for the 48 unwritten chapters of Parts 4, 5 and 8, and one or two lines per chapter elsewhere. Scheduled for 2026-12-29 04:10 IST.
+2. Astra builds Parts 4 (Contrastive/CLIP), 5 (Compression/Distillation) and 8 (TinyCLIP) from the spine on `wave/parts-4-5-8`, with Claude Sonnet workers writing the drafts. It merges Part 1 first if all its chapters are drafted.
+3. Astra reviews and promotes (`drafted` -> `done`). Single-chapter reviews come first: `rope`, `mla`, `linear-attention`, `policy-gradients`, `ppo`, `dpo`, `grpo`, `flashattention`, `flashattention-backward`, `infonce`, `temperature`, `t-squared`. Then the rest of Parts 4, 5 and 8, then Parts 3, 7, 6 and 1 at 5 chapters per batch, with `npm run browser` (390 px / 1440 px) once per 5 to 10 chapters. This will take more than one session.
+4. On-demand deepening from the spine (`full` chapters + flagged chapters in `docs/FEEDBACK.md`). Remaining Part 0 and Part 2 chapters stay deferred until requested.
+
+The Opus UI cleanup (lazy-loading, default Attention -> Modern LLMs view, `setProgress` fix; consult `big-report-*` skills) is separate. Run it on its own branch and merge it before phase 2 starts or after phase 3 ends.
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 

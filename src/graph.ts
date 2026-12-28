@@ -302,6 +302,7 @@ const specific: Record<string, Source[]> = {
   svm: ["bishop", "svm"],
   kernels: ["bishop", "randomfeatures"],
   "kernel-regression": ["bishop", "pooling"],
+  "nearest-neighbours": ["bishop", "coverhart", "knnlm"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -594,6 +595,21 @@ connect(
   "kernel-regression",
   "linear-attention",
   "Kernels with a short list of features let the sums be prepared before the query arrives.",
+);
+connect(
+  "nearest-neighbours",
+  "kernel-regression",
+  "One fixes the number of voters and the other fixes the width of the window.",
+);
+connect(
+  "nearest-neighbours",
+  "gpt",
+  "A language model can look up similar contexts and mix in what came next.",
+);
+connect(
+  "nearest-neighbours",
+  "metrics",
+  "Recall at K asks whether the right match is among the K nearest.",
 );
 connect(
   "kernel-regression",

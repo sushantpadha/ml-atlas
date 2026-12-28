@@ -75,6 +75,10 @@
     "status": "drafted",
     "commit": ":/Average the neighbours by distance and recognise attention"
   },
+  "nearest-neighbours": {
+    "status": "drafted",
+    "commit": ":/Classify by asking the closest examples and count what one vote costs"
+  },
   "tokens": {
     "status": "drafted",
     "commit": ":/Draft tokens as the rows a transformer compares"

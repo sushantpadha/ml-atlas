@@ -103,6 +103,22 @@
     "bestFor": "Section 3, trading an exact kernel for a short list of random features",
     "opened": "2026-12-29"
   },
+  "coverhart": {
+    "title": "Nearest Neighbor Pattern Classification",
+    "authors": "Cover and Hart",
+    "year": 1967,
+    "url": "https://www.gwern.net/doc/ai/nn/retrieval/1967-cover.pdf",
+    "bestFor": "The abstract, which states the factor of two",
+    "opened": "2026-12-29"
+  },
+  "knnlm": {
+    "title": "Generalization through Memorization: Nearest Neighbor Language Models",
+    "authors": "Khandelwal et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/1911.00172",
+    "bestFor": "A stored table of contexts beside a trained language model",
+    "opened": "2026-12-29"
+  },
   "transformer": {
     "title": "Attention Is All You Need",
     "authors": "Vaswani et al.",

@@ -1,6 +1,6 @@
 # Progress
 
-Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Next units: bpe, decoding, decoder-sampling. Part 3 drafts are on branch duet/part3-attention and wait for verification. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Next units: decoding, decoder-sampling, rope. Part 3 drafts are on branch duet/part3-attention and wait for verification. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -129,7 +129,7 @@ Vision Transformer | 36 | drafted | :/Read an image with a class token and size 
 BERT |  | drafted | :/Train on both sides of a gap with masked tokens
 GPT |  | drafted | :/Train a causal decoder on every next token at once
 Tokenisers |  | drafted | :/Cut text reversibly and search for the cheapest pieces
-Byte pair encoding |  | planned | -
+Byte pair encoding |  | drafted | :/Learn subword pieces by merging frequent pairs
 Decoding |  | planned | -
 Sampling strategies |  | planned | -
 RoPE |  | planned | -

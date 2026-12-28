@@ -113,3 +113,9 @@ GPT section 3.1 equations 1 and 2 give the objective and the shared output table
 What must a tokeniser promise, and how does it choose between cuts? Show a round trip that loses a space. Compare three cuts of one word under invented piece probabilities and a greedy rule that picks the worst. Correct the belief that a tokeniser can be swapped freely.
 
 Kudo and Richardson define lossless tokenisation as decoding to the normalised text and treat spaces as a symbol. Kudo gives the product of piece probabilities and the Viterbi search. GPT-2 section 2.2 argues for bytes and CLIP section 2.4 lowercases its text. checks/tokenisers.py runs the search, the greedy rule and the counts.
+
+## bpe
+
+How can a list of pieces come from data? Merge the most frequent neighbouring pair in a four word corpus, four times, and cut an unseen word by replaying the merges. Correct the belief that BPE picks the longest match or finds meaningful parts.
+
+Sennrich et al. section 3.2 gives the algorithm, the end of word symbol and the size rule. Their Figure 1 uses the words low, lowest, newer and wider without counts. Our counts and tie rule are our own. GPT-2 section 2.2 gives the byte version. checks/bpe.py runs the merges and the encoder.

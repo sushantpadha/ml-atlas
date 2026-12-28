@@ -305,4 +305,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  bpe: {
+    after: "merge",
+    question:
+      'Add ten copies of the word "west" to the corpus. Which pair wins the first merge now?',
+    answer:
+      'The pair w, e, with 18. It occurs in all ten copies of "west", twice in "lowest" and six times in "newer". The pair e, r still has 9.',
+    recall: [
+      [
+        "merge",
+        "Count neighbouring pairs, glue the most frequent and count again.",
+      ],
+      [
+        "replay",
+        "Cut new text by replaying the merges in their learned order.",
+      ],
+    ],
+  },
 };

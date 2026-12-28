@@ -479,6 +479,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  profiling: {
+    after: "busy",
+    question:
+      "A step takes 50 ms at batch 16 and 90 ms at batch 32. How much of the first is fixed?",
+    answer:
+      "10 ms, or a fifth. Each example costs 2.5 ms. The GPU work dominates, so look at the kernels next.",
+    recall: [
+      [
+        "busy",
+        "Time two batch sizes. Twice the first minus the second is the fixed cost.",
+      ],
+      [
+        "limit",
+        "Count operations and bytes of the largest kernel, compare with both limits, then test one change against a written prediction.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

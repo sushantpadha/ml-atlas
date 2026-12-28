@@ -235,7 +235,7 @@ FlashAttention-3 |  | drafted | :/Overlap softmax with products and rotate befor
 After FlashAttention-3 |  | drafted | :/Count cycles per unit to compare attention kernels after version 3
 Triton |  | drafted | :/Write a fused softmax and a tiled attention kernel in Triton
 torch.compile |  | drafted | :/Fuse a chain of operations and count the graph breaks
-Profiling GPU work |  | planned | -
+Profiling GPU work |  | drafted | :/Find the limit by asking three questions in order
 GPU interconnects |  | planned | -
 Collective communication |  | planned | -
 Data parallelism |  | planned | -

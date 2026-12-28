@@ -156,6 +156,12 @@ Why does a chain of three small operations cost six trips to memory? Fuse them a
 
 Ansel et al. sections 3.3 and 3.8 describe guards and graph breaks, the abstract gives 2.27 and 1.41, and Table 4 the ablation from 1.91 to 1.68. Horace He gives 280 thousand operations per second and the fused cosine. checks/torch-compile.py counts graphs and recompilations with PyTorch 2.16 on a CPU.
 
+## profiling
+
+Which of the explanations in this part applies to your program? Ask whether the GPU is busy, which kernels take the time and what limits the largest. Separate a fixed cost from two timings. Correct the belief that high utilisation in nvidia-smi means fast kernels.
+
+Horace He gives the doubled batch test, the gaps in the timeline and the meaning of GPU-Util. The Nsight Compute guide covers roofline charts, warp states, replay and serialised kernels. checks/profiling.py runs the PyTorch profiler on a CPU and verifies the fit and Amdahl's law.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  profiling: ["brrr", "nsight", "roofline-paper"],
   "torch-compile": ["pytorch2", "brrr", "triton-softmax"],
   triton: ["triton-intro", "triton-softmax", "triton-matmul", "flash4"],
   "flashattention-later": ["flash4", "flash3", "gpu"],
@@ -479,6 +480,16 @@ connect(
   "torch-compile",
   "arithmetic-intensity",
   "Fusion keeps the operations and removes bytes.",
+);
+connect(
+  "profiling",
+  "occupancy",
+  "A kernel far below both limits may have too few warps in flight.",
+);
+connect(
+  "profiling",
+  "torch-compile",
+  "Gaps between many small kernels point to launch overhead.",
 );
 connect(
   "temperature",

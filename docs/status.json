@@ -127,6 +127,10 @@
     "status": "drafted",
     "commit": ":/Count the empty slots in a pipeline of layers"
   },
+  "expert-parallel": {
+    "status": "drafted",
+    "commit": ":/Send tokens to the GPUs that hold their experts"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

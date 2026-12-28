@@ -241,7 +241,7 @@ Collective communication |  | drafted | :/Follow a sum around a ring and split i
 Data parallelism |  | drafted | :/Average gradients across copies and count tokens per GPU
 Tensor parallelism |  | drafted | :/Cut an MLP across GPUs so that one sum closes the block
 Pipeline parallelism |  | drafted | :/Count the empty slots in a pipeline of layers
-Expert parallelism |  | planned | -
+Expert parallelism |  | drafted | :/Send tokens to the GPUs that hold their experts
 ZeRO |  | planned | -
 Fully sharded data parallelism |  | planned | -
 

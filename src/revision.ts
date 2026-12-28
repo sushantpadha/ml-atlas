@@ -580,6 +580,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "expert-parallel": {
+    after: "mail",
+    question:
+      "Each token now visits 8 experts instead of 4. Does the condition on the hidden width change?",
+    answer:
+      "No. Arithmetic and traffic both double, so k cancels. The step takes about twice as long.",
+    recall: [
+      [
+        "mail",
+        "Experts stay and tokens travel. One all-to-all takes rows out and a second brings answers home.",
+      ],
+      [
+        "uneven",
+        "The busiest GPU sets the time. Uneven routing turns into idle hardware.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

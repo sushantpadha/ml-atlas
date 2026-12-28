@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  "expert-parallel": ["scaling-gpus", "gpu"],
   "pipeline-parallel": ["gpipe", "scaling-gpus"],
   "tensor-parallel": ["megatron", "scaling-gpus"],
   "data-parallel": ["scaling-gpus", "zero-paper", "torchddp"],
@@ -515,6 +516,11 @@ connect(
   "pipeline-parallel",
   "checkpointing",
   "Each stage keeps its input and recomputes the inside for the backward pass.",
+);
+connect(
+  "expert-parallel",
+  "tensor-parallel",
+  "Both need a wide hidden layer to pay for each token's row on the link.",
 );
 connect(
   "temperature",

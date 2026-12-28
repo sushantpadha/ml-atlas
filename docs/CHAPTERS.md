@@ -192,6 +192,12 @@ If handing over activations is so cheap, why do four GPUs not run four times as 
 
 GPipe gives microbatches, the idle share (K - 1) / (M + K - 1), the rule of 4 K microbatches, recomputation and Table 2. The Scaling Book gives the communication cost and the layout of Llama 3. checks/pipeline-parallel.py simulates the schedule and runs a four stage network with recomputation, comparing gradients with a full batch.
 
+## expert-parallel
+
+Where should 64 experts live when each token uses 4? Show why copies are wasteful, then move tokens to experts and back. Derive the condition on the width of an expert. Correct the belief that sparse arithmetic makes a mixture cheap to train on many GPUs.
+
+The Scaling Book GPU chapter gives the factor E / k for data parallelism, the cost of the all-to-all, the conditions on F and the remark on DeepSeek-V3. checks/expert-parallel.py routes tokens between four simulated GPUs, compares with a direct evaluation and measures the load.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

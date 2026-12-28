@@ -1,0 +1,117 @@
+<Section id="task" title="Right shape, wrong numbers">
+
+An attention layer can mix one example's tokens into another's, or hand a head the wrong features, and still return a tensor of exactly the expected shape. Shape tests pass, and a training loss may even fall. To find such a fault we need a second implementation that shares every parameter with yours, so that the first tensor where the two disagree points at the operation that produced it. PyTorch's [`torch.nn.MultiheadAttention`](https://docs.pytorch.org/docs/2.9/generated/torch.nn.MultiheadAttention.html) is that reference.
+
+Your task is A0: write multi-head self-attention and one ViT block. This chapter states the interface and the tests, and gives hints. It does not give the solution.
+
+</Section>
+
+<Section id="spec" title="The interface">
+
+Input and output are batch first, $x\in\mathbb R^{B\times N\times d}$. There are $h$ heads of equal width $d_h=d/h$, so require $h$ to divide $d$ and fail loudly otherwise. Attention returns its output and the weights of each head separately, $A\in\mathbb R^{B\times h\times N\times N}$. Every linear layer has a bias. There is no mask and no dropout. The math is in <Link id="heads" />.
+
+The block has two pre-LN residual branches, in the order of [Dosovitskiy et al., equations 2 and 3](https://arxiv.org/pdf/2010.11929#page=4):
+
+$$
+u=x+\mathrm{Attn}(\mathrm{LN}(x)),\qquad y=u+\mathrm{MLP}(\mathrm{LN}(u)).
+$$
+
+The MLP is two linear layers with a GELU between them, with hidden width $4d$. See <Link id="block" /> for why the norms sit inside the branches.
+
+~~~python
+import torch
+from torch import nn
+
+
+class SelfAttention(nn.Module):
+    def __init__(self, d, h):
+        super().__init__()
+        raise NotImplementedError
+
+    def forward(self, x):  # x: [B, N, d] -> output [B, N, d], weights [B, h, N, N]
+        raise NotImplementedError
+
+
+class Block(nn.Module):
+    def __init__(self, d, h):
+        super().__init__()
+        raise NotImplementedError
+
+    def forward(self, x):  # [B, N, d] -> [B, N, d]
+        raise NotImplementedError
+~~~
+
+</Section>
+
+<Section id="fixtures" title="Fixtures and tests">
+
+Use $B=2$, $N=5$, $d=12$ and $h=3$ in `float64`. Three distinct small sizes make a swapped axis more likely to raise an error.
+
+~~~python
+import torch
+
+torch.manual_seed(0)
+x = torch.randn(2, 5, 12, dtype=torch.float64)  # [B, N, d]
+reference = torch.nn.MultiheadAttention(12, 3, dropout=0.0, batch_first=True, dtype=torch.float64)
+with torch.no_grad():
+    output, weights = reference(x, x, x, need_weights=True, average_attn_weights=False)
+print(output.shape, weights.shape)
+~~~
+
+Pass `batch_first=True`, since the default puts tokens first, and pass `average_attn_weights=False`, since the default averages over heads. Averaging can hide a fault: the mean $\frac1h\sum_{a=1}^{h}A_a$ does not change when the heads $A_a$ are reordered, so a comparison of averaged weights passes with two heads exchanged.
+
+Before comparing, give both implementations identical weights and biases. Find how the reference stores them by printing `reference.named_parameters()`. Then require, with absolute tolerance $10^{-8}$ and no relative tolerance:
+
+1. **Weights.** All four axes of $A$ match the reference.
+2. **Output.** The attention output matches.
+3. **Residuals.** $u$ and $y$ each match the same equations computed with the reference attention and your block's norms and MLP.
+4. **Batch independence.** Running example 0 alone gives the same result as running it in the batch, and changing example 1 leaves example 0's output unchanged.
+5. **Gradients.** Back-propagate the sum of the output times a fixed random tensor. Every parameter receives a finite gradient, and the input gradient matches the reference path.
+6. **Zero branches.** Set the last linear layer of attention and of the MLP to zero, weights and biases. The block returns $x$.
+
+<figure>
+<img src="figures/a0/checkpoints.svg" alt="Four empty checkpoints: per-head weights, attention output, first residual and second residual" />
+<figcaption>Ours. Write the largest absolute difference in each blank, working from top to bottom, and start debugging at the first one above the tolerance.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="hints" title="Graded hints">
+
+Open one only after a test has failed and you have formed a guess.
+
+<details>
+<summary>Hint 1: name the axes</summary>
+Next to every intermediate tensor, write a name for each dimension, not its size. Where two of your names sit in an order the next operation does not expect, ask what a multiplication over the last two axes would pair up.
+</details>
+
+<details>
+<summary>Hint 2: compare one example</summary>
+Set B to 1 and print one head's weights beside the reference's. Check what each row sums to. Is the disagreement in every head, or are the right numbers in the wrong places?
+</details>
+
+<details>
+<summary>Hint 3: check parameter parity</summary>
+Before blaming the forward pass, feed the same vector through one of your projections and the matching part of the reference. Do this for queries, keys, values and output, with the biases included.
+</details>
+
+</Section>
+
+<Section id="check" title="Check your understanding">
+
+<details>
+<summary>Your averaged weights match the reference. What can still be wrong?</summary>
+Heads may be reordered or their weights mixed in a way that preserves the mean. Compare per head.
+</details>
+
+<details>
+<summary>The zero-branch test passes but the output test fails. What does that tell you?</summary>
+The residual connections are probably sound, since that test removes what the branches compute. Look inside the branches.
+</details>
+
+<details>
+<summary>Why ask for float64?</summary>
+Its rounding error is far below the tolerance of 1e-8, so a difference above it is evidence about your code rather than about arithmetic order.
+</details>
+
+</Section>

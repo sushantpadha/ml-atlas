@@ -1,0 +1,14 @@
+DRAFTED (needs review): Tier standard, heavy form.
+
+Sources opened: Caron et al. (arXiv 2104.14294) pp. 3-4, Eqs. 1-4, Algorithm 1; section 3.2 and p. 7 for temperature settings; Figure 6 table; p. 9 section 5.3, Eq. 5.
+
+Figure: `edges.svg`, allowed teacher-student pairs for two global and two local views. Our own SVG, computed or drawn by `checks/dino.py --figures`. No third-party artwork, so no third-party licence applies.
+
+Final edit: unslop and technical-writing passes done.
+
+Checks: `checks/dino.py` verifies both collapse examples, centre convergence, term counts and the loss sample.
+
+Double-check:
+
+- The paper says a zero KL indicates a constant output. The chapter qualifies this: a confident, image-specific match also has zero KL, so it adds the batch-mean check (ours).
+- m = 0.9 appears only in the code sample, as an example value.

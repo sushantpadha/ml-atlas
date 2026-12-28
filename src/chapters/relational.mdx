@@ -1,0 +1,105 @@
+<Section id="widths" title="Nothing to subtract">
+
+A teacher maps each example to 768 numbers and a student maps it to 512. A loss on coordinates needs $t_i-s_i$, which is undefined, and even at equal widths coordinate 5 of one network has no reason to mean what coordinate 5 of the other means. <Link id="fitnets" /> answers by learning a map between the two spaces.
+
+A batch offers another answer. Both networks process the same examples $x_1,\dots,x_B$, so we have outputs $t_i$ and $s_i$ for each. The distance between $t_1$ and $t_2$ is one number, and so is the distance between $s_1$ and $s_2$, whatever the widths. We can ask the student to reproduce how the examples sit relative to each other, and leave open where each one sits. This is relational knowledge distillation, one of the <Link id="families">families</Link> of signals a student can copy ([Park et al., section 3.2](https://arxiv.org/pdf/1904.05068)).
+
+</Section>
+
+<Section id="distances" title="Compare distances in each network's own units">
+
+Raw distances are not yet comparable, because a 768-wide space and a 512-wide space can use different scales. Measure each network's distances in units of its own mean distance. For the teacher, with the mean taken over distinct pairs of the batch and assumed positive,
+
+$$
+\mu_t=\operatorname{mean}_{i\ne j}\lVert t_i-t_j\rVert,\qquad \psi^t_{ij}=\frac{\lVert t_i-t_j\rVert}{\mu_t},
+$$
+
+and the student has $\mu_s$ and $\psi^s_{ij}$, computed from its outputs alone. Dividing student distances by $\mu_t$ instead would charge the student for its choice of units.
+
+The loss compares the two values pair by pair with the Huber function $\ell_\delta$ at $\delta=1$, which for a residual $r=\psi^s-\psi^t$ is $r^2/2$ when $\lvert r\rvert\le1$ and $\lvert r\rvert-1/2$ beyond. It behaves like squared error near zero and grows linearly for large mismatches. The paper sums it over the pairs ([Eqs. 5 to 8](https://arxiv.org/pdf/1904.05068)),
+
+$$
+L_D=\sum_{i<j}\ell_\delta\big(\psi^s_{ij}-\psi^t_{ij}\big).
+$$
+
+</Section>
+
+<Section id="angles" title="Three examples make an angle">
+
+Three examples also define an angle, a single number that ties two displacements together. Stand at example $j$ and look toward $i$ and $k$. With unit displacements
+
+$$
+e_{ij}=\frac{t_i-t_j}{\lVert t_i-t_j\rVert},\qquad a^t_{ijk}=e_{ij}^\top e_{kj},
+$$
+
+the number $a^t_{ijk}$ is the cosine of the angle at $j$. It is undefined when an edge has length zero, so the three outputs must differ from the middle one. The angle loss $L_A$ applies the same Huber function to $a^s_{ijk}-a^t_{ijk}$ over triples ([Eqs. 9 and 10](https://arxiv.org/pdf/1904.05068)). No mean is needed, since normalising each edge has already removed its length.
+
+Take teacher points $(0,0)$, $(4,0)$ and $(0,3)$. The sides are 4, 3 and 5, the mean is 4, and the normalised distances are 1, 0.75 and 1.25. Rotate this triangle by a right angle, double it and move it elsewhere. All three ratios and all three cosines are unchanged, so both losses are zero.
+
+Now shear it instead, sending $(x,y)$ to $(x+y/2,\,y)$. The sides become 4, 3.354 and 3.905, their ratios to the mean 1.066, 0.894 and 1.041, and the cosine at the first corner moves from 0 to 0.447. Summed over three pairs and three corners, $L_D=0.034$ and $L_A=0.133$.
+
+<figure>
+<img src="figures/relational/triangles.svg" alt="A right triangle, a larger similar copy with the same corner cosines, and a sheared triangle whose corner cosines and side ratios differ" />
+<figcaption>Ours, computed by <code>checks/relational.py</code>. Compare the corner cosines of the two upper triangles, then the sheared one. The two potentials are those of <a href="https://arxiv.org/pdf/1904.05068">Park et al., Relational Knowledge Distillation, Eqs. 5 and 9</a>.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="invariance" title="Which students score zero">
+
+Suppose the student's outputs are a transformed copy of the teacher's, $s_i=\alpha R\,t_i+b$, where $\alpha>0$, $b$ is a fixed vector and $R$ has orthonormal columns, $R^\top R=I$. The matrix may be tall, so the student space may be wider than the teacher's.
+
+The translation cancels in every difference, $s_i-s_j=\alpha R(t_i-t_j)$. Because $R$ preserves lengths, $\lVert s_i-s_j\rVert=\alpha\lVert t_i-t_j\rVert$. The mean $\mu_s$ picks up the same factor $\alpha$, so $\psi^s_{ij}=\psi^t_{ij}$. For angles, each unit displacement becomes $Re_{ij}$, and $(Re_{ij})^\top(Re_{kj})=e_{ij}^\top e_{kj}$. Both losses vanish.
+
+So translation, rotation, reflection and uniform scale are free to the student. Stretching one axis more than another is not, as the shear showed. The same freedom means these losses cannot tell a classifier which coordinates to produce. The authors accordingly combine them with a task loss when individual output values matter, as in classification ([section 3.2.3](https://arxiv.org/pdf/1904.05068)).
+
+</Section>
+
+<Section id="cost" title="Pairs, triples and collapsed batches">
+
+A batch of $B$ has $B(B-1)/2$ pairs, and $B(B-1)(B-2)/2$ angles once we choose a middle point and two other ends. At $B=128$ that is 8128 distances and 1,024,128 angles. The pairwise loss grows quadratically with the batch and the triple loss cubically, although both use only the $B$ forward passes of each network.
+
+<CodeOnly>
+
+~~~python
+import torch
+import torch.nn.functional as F
+
+def relations(x):                          # [B, width], rows distinct
+    B = len(x)
+    off = ~torch.eye(B, dtype=torch.bool)
+    d = torch.cdist(x, x)                  # [B, B]
+    dist = d[off] / d[off].mean()          # ordered pairs
+    e = F.normalize(x[None] - x[:, None], dim=2)      # e[j, i] points from j to i
+    cos = e @ e.transpose(1, 2)            # [middle, end, end]
+    keep = off[:, :, None] & off[:, None, :] & off[None]
+    return dist, cos[keep]
+
+teacher, student = torch.randn(6, 16), torch.randn(6, 8)
+(t_d, t_a), (s_d, s_a) = relations(teacher), relations(student)
+loss = F.huber_loss(s_d, t_d) + F.huber_loss(s_a, t_a)
+print(loss)
+~~~
+
+The code averages over ordered pairs and triples, which rescales the sums above and can be absorbed into the loss weight.
+
+</CodeOnly>
+
+If every student output in a batch is the same point, $\mu_s=0$ and no angle exists. A small constant in a denominator keeps the program running, but the value it returns is a property of the constant. Treat such a batch as a failure to detect, by monitoring $\mu_s$.
+
+<details>
+<summary>The student equals the teacher with its second coordinate doubled. Which invariance fails?</summary>
+The scale is not uniform, so distance ratios and angles generally change. A batch whose points all lie along one axis is an exception, because every difference is then scaled by the same factor.
+</details>
+
+<details>
+<summary>Every teacher and student distance in a batch is multiplied by ten, in the teacher only. What happens to the distance loss?</summary>
+Nothing. The teacher mean is multiplied by ten too, so each teacher ratio is unchanged.
+</details>
+
+<details>
+<summary>Both losses are zero on every batch. Does the student classify like the teacher?</summary>
+Not necessarily. A rotated copy of the teacher's features scores zero, yet the teacher's classifier applied to it gives different scores unless the classifier rotates too.
+</details>
+
+</Section>

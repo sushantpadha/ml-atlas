@@ -1,0 +1,68 @@
+<Section id="crop" title="The dog the teacher saw">
+
+A photograph holds a dog on the left and a ball on the right. The teacher classified a crop around the dog and reported "dog" with probability 0.9. The student is shown a crop around the ball and told to match. Its target describes an object that is not in its input.
+
+The two crops share a source file, which is not enough. Distillation with soft targets asks the student to copy the teacher as a function, and a function is compared with another at the same argument. Beyer and co-authors build their recipe on this point. Feed both networks the identical transformed input, and train for a very long time ([Beyer et al., section 3.1](https://arxiv.org/pdf/2106.05237)).
+
+</Section>
+
+<Section id="consistent" title="What a mismatched view teaches">
+
+Treat augmentation as <Link id="augmentation" /> does, as drawing a random transformation and applying it to the image $x$. Let $a$ be the student's view, $p_T$ the teacher's probabilities and $q_S$ the student's. The consistent loss is
+
+$$
+L=\mathbb E_a\,\operatorname{CE}\big(p_T(a(x)),\,q_S(a(x))\big),
+$$
+
+which by Gibbs' inequality is minimised, for an unrestricted student, by $q_S=p_T$ on each view.
+
+Now let the teacher use its own view $b$, drawn independently of $a$. The loss is linear in the target, so we can average over $b$ with $a$ held fixed,
+
+$$
+\mathbb E_{a,b}\operatorname{CE}\big(p_T(b(x)),q_S(a(x))\big)=\mathbb E_a\operatorname{CE}\big(\bar p(x),q_S(a(x))\big),\qquad \bar p(x)=\mathbb E_b\,p_T(b(x)).
+$$
+
+The student is now asked for the teacher's mean answer over views, whichever view it sees. In the photograph, if the two crops are equally likely and the teacher says $(0.9,0.1)$ on the dog crop and $(0.1,0.9)$ on the ball crop, the target on each is $(0.5,0.5)$. The student that reaches this optimum cannot tell the crops apart, although the teacher can. A fixed target computed once from a central crop fails for the same reason, with one stored view in place of the average.
+
+<figure>
+<img src="figures/patient/crops.svg" alt="One image with disjoint crops around a dog and a ball, each crop labelled with the teacher's probabilities for it" />
+<figcaption>Ours. A schematic scene with made-up probabilities for the three view designs of <a href="https://arxiv.org/pdf/2106.05237">Beyer et al., Knowledge distillation: a good teacher is patient and consistent, section 3.1.1</a>.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="mixup" title="More inputs, same rule">
+
+Matching a function well needs samples spread across its inputs. Mixup makes new ones by blending two images, $\tilde x=\lambda x_i+(1-\lambda)x_j$, and the paper draws $\lambda$ uniformly from $[0,1]$. Both networks receive the same $\tilde x$, so the indices $i,j$ and the coefficient $\lambda$ are shared, and the target is $p_T(\tilde x)$, the teacher run on the blend. Blending the teacher's two outputs on $x_i$ and $x_j$ would be a different target. The paper calls crops plus mixup "function matching" ([section 3.1.1](https://arxiv.org/pdf/2106.05237)).
+
+</Section>
+
+<Section id="patience" title="Patience is a separate variable">
+
+Consistency fixes what the target says about an input. Duration fixes how many inputs the student visits, and each epoch draws new views. Varying one at a time separates the two effects.
+
+On ImageNet, the fixed-teacher student begins to overfit after 600 epochs, while consistent teaching keeps improving as training lengthens. Function matching trails consistent teaching on short schedules and overtakes it on long ones, matching its 4800 epoch accuracy in 1200 ([section 3.2](https://arxiv.org/pdf/2106.05237)).
+
+The function-matching student is a ResNet-50 taught by a BiT-M-ResNet-152x2. The table gives its ImageNet top-1 accuracy, with teacher and student input widths in pixels ([Table 1](https://arxiv.org/pdf/2106.05237)).
+
+| Teacher, student | 300 epochs | 1200 | 4800 | 9600 |
+| --- | --- | --- | --- | --- |
+| 224, 224 | 80.30 | 81.54 | 82.18 | 82.31 |
+| 384, 224 | 80.46 | 81.82 | 82.33 | 82.64 |
+| 224, 160 | 78.17 | 79.61 | not reported | 80.49 |
+
+Different resolutions remain consistent if one crop is taken from the high resolution original and then resized for each network ([section 3.3](https://arxiv.org/pdf/2106.05237)). The view is shared and only its sampling differs.
+
+The cost is a teacher forward pass on each training view of a schedule of thousands of epochs, since the outputs cannot be cached. <Link id="dino" /> also crops images, but shows teacher and student different crops on purpose. There the goal is agreement across views. Here it is imitation at the same input.
+
+<details>
+<summary>Teacher and student get the same random seed but the teacher pipeline resizes before cropping. Are the views consistent?</summary>
+Only if the resulting pixels show the same region and transformation. Sharing a seed is a means, and the test is whether both inputs are the same view.
+</details>
+
+<details>
+<summary>A schedule of 300 epochs with independent views loses to one of 1200 epochs with shared views. What can you conclude?</summary>
+Little about either factor, because both changed. Compare the view designs at equal duration first.
+</details>
+
+</Section>

@@ -1,0 +1,86 @@
+<Section id="problem" title="One large cut leaves too little to recover from">
+
+To keep 25% of the parameters we could <Link id="inheritance">cut</Link> three quarters of them at once. Every layer then changes together, and the weights that remain were fitted to neighbours that are gone. The paper reports that cutting more than 70% in one step can lose much accuracy or fail to converge ([section 3.3](https://arxiv.org/pdf/2309.12314)).
+
+The alternative is to cut in moderate steps and distil after each, so that the model adapts before it loses more. TinyCLIP uses steps of about 25 points of the original size. The 25 is a schedule choice with no derivation behind it.
+
+</Section>
+
+<Section id="schedule" title="Which checkpoint supplies the weights?">
+
+Define retained size relative to the **original** prunable parameters, $100\%, 75\%, 50\%, 25\%$. Relative to the model being cut, the three steps remove $1/4$, then $1/3$, then $1/2$:
+
+$$
+1-\tfrac{75}{100}=\tfrac14,\qquad 1-\tfrac{50}{75}=\tfrac13,\qquad 1-\tfrac{25}{50}=\tfrac12.
+$$
+
+Two different models feed each stage. The **checkpoint** from the previous stage supplies the starting weights. The **teacher** that supplies targets stays the original model ([Algorithm 1](https://arxiv.org/pdf/2309.12314)). A stage therefore does two things:
+
+~~~text
+for target in [0.75, 0.50, 0.25]:           # retained / original
+    for L_M steps:                           # mask learning (automatic)
+        ramp the size target down to `target`
+        train weights and masks on affinity + sparsity
+    remove masked units                      # physical cut
+    for the remaining steps:
+        train weights on affinity            # recovery
+~~~
+
+With manual inheritance the cut is a slice and happens at once. With <Link id="learned-masks">learned masks</Link> the target ramps over $L_M=3000$ iterations.
+
+<figure>
+<img src="figures/stages/schedule.svg" alt="Retained parameter percentage against epochs, stepping from 100 to 25 in three stages with a short mask-learning ramp before each plateau" />
+<figcaption>Ours, from the LAION-400M schedule of 6, 16 and 16 epochs in Wu et al., <a href="https://arxiv.org/pdf/2309.12314">TinyCLIP</a>, section 4.1. The dashed ramps are widened to be visible. On YFCC-15M the paper uses two 25-epoch stages, 100% to 50% to 10%, so 25 points is not a fixed rule.</figcaption>
+</figure>
+
+The later stages get more epochs, for a total of 38.
+
+</Section>
+
+<Section id="cost" title="Compare at equal cost too">
+
+The paper's ablation trains to 25% for 2 epochs. One stage reaches 47.0% zero-shot ImageNet top-1. Two stages, one epoch at 50% and one at 25%, reach 49.0% ([Table 6](https://arxiv.org/pdf/2309.12314)).
+
+The two-stage run spends its first epoch on a larger student, so equal epochs can require different amounts of computation. Assume, per epoch, that the fixed teacher forward pass costs $t$ and the student costs its retained fraction $r$, both in units of a full student. The one-stage run costs $2(t+0.25)$. The two-stage run costs $(t+0.5)+(t+0.25)$, which is $0.25$ units more. The excess is 50% at $t=0$ and 25% at $t=0.25$, and shrinks as the teacher dominates. Real costs should come from measured step times, since throughput is not proportional to parameters. Summed over stages,
+
+$$
+\text{cost}=\sum_k n_k c_k,
+$$
+
+where $n_k$ is the number of steps in stage $k$ and $c_k$ its measured time per step. Include the mask-learning steps at their own, larger cost.
+
+So run both controls. The equal-epoch control isolates the schedule at matched data passes. The equal-compute control gives the one-stage run extra epochs until its cost matches: 2.5 epochs at 25% under $t=0.25$. A staged schedule that still wins there has a better claim.
+
+</Section>
+
+<Section id="released" title="The released scripts are not the paper's run">
+
+The repository's automatic example scripts set target sparsity 0.25, 0.5 and 0.75, which is cumulative and relative to the original ([`auto_weight_inherit_*.sh`](https://github.com/wkcn/TinyCLIP/tree/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/script), lines 8-36). Each runs 6 epochs on `--train-data synthetic`, ramps sparsity over 1000 steps and prunes at step 3000, 5000 or 8000. The paper reports LAION data, 6, 16 and 16 epochs and a 3000-step ramp. Running the scripts unchanged does not reproduce the paper's data or budget.
+
+At the scripts' batch of $8\times1024$, an epoch of 400 million pairs is about 48,800 steps, so 3000 mask steps are about 6% of one epoch.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
+<details>
+<summary>From 50% to 25% retained, what fraction of the current model is removed?</summary>
+One half.
+</details>
+
+<details>
+<summary>Which model provides targets in the third stage?</summary>
+The original teacher. The stage-two checkpoint provides the starting weights.
+</details>
+
+<details>
+<summary>Remove the recovery phase between cuts. What is left of the staging idea?</summary>
+Manual slices would follow one another without any adaptation. With automatic inheritance the weights could still adapt during mask learning, but there would be no training on the compact model between stages.
+</details>
+
+<details>
+<summary>Two stages beat one by 2 points at equal epochs. What does that not show?</summary>
+That staging wins at equal compute or with longer training. The two-stage run spent an epoch on a larger model.
+</details>
+
+</Section>

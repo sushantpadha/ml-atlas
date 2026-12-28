@@ -1001,3 +1001,33 @@ Louizos et al. equations 10 to 16. TinyCLIP equations 6 to 8 and code. checks/le
 Do the surviving weights' starting values matter? Reset one mask to the original and to a fresh draw.
 
 Frankle and Carbin sections 1 and 2. checks/lottery.py verifies the survivor count.
+
+## affinity
+
+What can a student copy when the classes change every batch? Work three pairs, differentiate one cell and show what matching both directions fixes.
+
+Wu et al. sections 3.1 and 4.1, Table 2, and the repo's soft loss. checks/affinity.py verifies the softmaxes, the gradient, the loss floor and the shared shift.
+
+## inheritance
+
+Why start a smaller tower from nothing? Trace the manual layer and channel rule, then the learned gates, and show that slicing changes outputs.
+
+Wu et al. section 3.2, Tables 3 and 4, weight_inherit.py and model.py. checks/inheritance.py verifies the indices, the QKV slicing, the width ratio and the LayerNorm example.
+
+## stages
+
+Why cut in steps? Separate the teacher from the checkpoint and compare at equal epochs and at equal compute.
+
+Wu et al. section 3.3, Algorithm 1, section 4.1, Table 6 and the auto scripts. checks/stages.py verifies the fractions, the assumed cost model and the step count.
+
+## clip-kd
+
+Which loss helped? Read CLIP-KD's table and cross initialisation with loss.
+
+Yang et al. Eqs. 4-18 and Tables 1, 5, 6 and 7. checks/clip-kd.py verifies the gains and the loss identities.
+
+## mobileclip
+
+Can teacher inference move offline? Store embeddings per view, rebuild the batch and compute when caching pays.
+
+Vasu et al. section 3, Tables 3 and 4, and Appendix D. checks/mobileclip.py verifies the times, the bytes and the two batches.

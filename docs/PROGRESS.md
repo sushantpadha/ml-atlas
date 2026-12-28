@@ -205,11 +205,11 @@ Magnitude pruning |  | drafted | :/Draft Batch 8
 Structured pruning | 50 | drafted | :/Draft Batch 8
 Learnable masks | 51 | drafted | :/Draft Batch 8
 Lottery tickets |  | drafted | :/Draft Batch 8
-Affinity mimicking | 56 | planned | -
-Weight inheritance | 57 | planned | -
-Progressive compression | 58 | planned | -
-Comparing CLIP distillation methods | 60 | planned | -
-MobileCLIP |  | planned | -
+Affinity mimicking | 56 | drafted | :/Draft Batch 9 of Part 5
+Weight inheritance | 57 | drafted | :/Draft Batch 9 of Part 5
+Progressive compression | 58 | drafted | :/Draft Batch 9 of Part 5
+Comparing CLIP distillation methods | 60 | drafted | :/Draft Batch 9 of Part 5
+MobileCLIP |  | drafted | :/Draft Batch 9 of Part 5
 Number formats |  | planned | -
 Post-training quantisation |  | planned | -
 Quantisation-aware training |  | planned | -

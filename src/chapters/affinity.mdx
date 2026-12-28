@@ -1,0 +1,107 @@
+<Section id="problem" title="There is no class list to imitate">
+
+A smaller CLIP should behave like a larger one. <Link id="soft-labels">Soft labels</Link> do this for a classifier by matching probabilities over a fixed set of classes, but CLIP has no such set. Its candidates are whatever images and texts happen to be in the batch.
+
+The batch still defines two questions that both models can answer. Given an image, how strongly does it prefer each of the $B$ texts? Given a text, how strongly does it prefer each of the $B$ images? Each answer is a probability distribution over $B$ candidates, and it depends only on scores, so the teacher and student do not need the same embedding coordinates.
+
+</Section>
+
+<Section id="loss" title="Two softmaxes on one score matrix">
+
+For model $m$ (teacher $t$ or student $s$), let the rows of $U_m$ and $V_m$ be the unit image and text embeddings, with pairs in the same order for both models. The logits are
+
+$$
+S_m=50\,U_mV_m^\top\in\mathbb R^{B\times B},
+$$
+
+since TinyCLIP fixes $\tau=1/50$ for both models ([section 4.1](https://arxiv.org/pdf/2309.12314)). Let $P_m$ be softmax over each **row** of $S_m$ (image to text) and $R_m$ softmax over each **column** (text to image). The loss averages two cross-entropies over the $B$ anchors and the two directions,
+
+$$
+L=-\frac1{2B}\sum_{i,j}\Big(P_{t,ij}\log P_{s,ij}+R_{t,ij}\log R_{s,ij}\Big).
+$$
+
+The teacher is frozen, so $P_t$ and $R_t$ are constants. The paper's Eq. 1 adds the two directions without the factor $\tfrac12$. The released code averages them ([`clip_soft_loss.py` 70-88](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/clip_soft_loss.py), [`train.py` 173-195](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/training/train.py)). Multiplying a loss by 2 matters once another term, such as a pruning penalty, is added to it.
+
+The default `--distillation-alpha` is 1, so the released code adds no hard-label CLIP loss. In a multi-GPU run with `--local-loss`, each GPU's anchors are compared with candidates gathered from all GPUs, so $B$ along a row is the global batch.
+
+</Section>
+
+<Section id="example" title="Three pairs by hand">
+
+Take these cosine scores for three image-text pairs, images in rows. Neither matrix is symmetric: image 1 with text 2 is a different comparison from image 2 with text 1.
+
+$$
+C_t=\begin{pmatrix}.30&.26&.18\\.22&.28&.20\\.14&.24&.26\end{pmatrix},\qquad
+C_s=\begin{pmatrix}.28&.20&.22\\.24&.26&.16\\.18&.18&.30\end{pmatrix}.
+$$
+
+<figure>
+<img src="figures/affinity/two-softmaxes.svg" alt="Row and column softmax of the teacher and student three by three score matrices, with the cell for image 1 and text 2 outlined in each" />
+<figcaption>Ours, computed by <code>checks/affinity.py</code>, after the two-direction loss of Wu et al., <a href="https://arxiv.org/pdf/2309.12314">TinyCLIP</a>, Fig. 2. Follow the orange cell: its exponentiated logit is normalised across the dashed row on the left and the dashed column on the right.</figcaption>
+</figure>
+
+The teacher gives text 2 probability $0.119$ for image 1, because it scores $0.26$ against $0.30$ for the matched text. A one-hot label would ask for 0. The same cell is $0.245$ in the column direction, where it competes with images 2 and 3 for text 2. The student has $0.017$ and $0.047$.
+
+The loss here is $0.728$. Its minimum is the mean entropy of the six teacher distributions, $0.408$, reached when the student's distributions equal the teacher's.
+
+</Section>
+
+<Section id="gradient" title="Differentiate one cell">
+
+For cross-entropy after softmax, the derivative with respect to a logit is the predicted probability minus the target. A logit $S_{s,ij}$ appears in row $i$ and in column $j$, so it collects one such term from each:
+
+$$
+\frac{\partial L}{\partial S_{s,ij}}=\frac{(P_s-P_t)_{ij}+(R_s-R_t)_{ij}}{2B}.
+$$
+
+For cell $(1,2)$ this is $(-0.102-0.198)/6=-0.050$. The cosine score is $S/50$, so the derivative with respect to it is 50 times larger, $-2.50$. Gradient descent raises the score.
+
+The two directions can disagree. At cell $(2,2)$, a matched pair, the row says the student is too low ($0.727$ against $0.936$) while the column says it is too high ($0.936$ against $0.665$). The sum is slightly positive, $0.010$ on the logit, so the step lowers the score of a true pair. The hard CLIP loss would push it up.
+
+With $B=1$ every softmax equals 1 and the gradient vanishes, because a single candidate carries no preference.
+
+<MathOnly>
+
+**What do both directions pin down?** Suppose $P_s=P_t$. Equal row softmaxes mean $S_{s,ij}-S_{t,ij}=a_i$, one constant per row. If also $R_s=R_t$, the same difference equals $b_j$, one constant per column. Then $a_i=b_j$ for all $i,j$, which forces a single constant $c$:
+
+$$
+S_s=S_t+c.
+$$
+
+So a perfect match on both directions reproduces every teacher logit up to one shared shift, which is $c/50$ in cosine units. One direction alone leaves $B$ free shifts. The embeddings themselves stay free: rotating $U_s$ and $V_s$ by the same orthogonal matrix leaves $S_s$ unchanged.
+
+</MathOnly>
+
+</Section>
+
+<Section id="temperature" title="Where the T squared went">
+
+<Link id="t-squared">Hinton's factor</Link> $T^2$ keeps the soft gradient comparable with a hard-label gradient while $T$ is varied. Here $\tau$ is fixed at $1/50$ and by default there is no hard term, so there is no changing balance between hard and soft gradients to compensate for. The released code has no such factor. During <Link id="inheritance">automatic inheritance</Link> the loss also contains a sparsity penalty, and there a multiplier on $L$ would change the balance between the two.
+
+The evidence for the loss is an ablation in [Table 2](https://arxiv.org/pdf/2309.12314). A ViT-40M/32 student with inherited weights, trained for one epoch on LAION-400M, reaches 53.4% zero-shot ImageNet top-1 with the ordinary contrastive loss and 55.5% with affinity mimicking. The table reports one value per row at one epoch, so it does not show how the 2.1-point gap behaves with longer training.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
+<details>
+<summary>Why does the loss need both a row and a column softmax?</summary>
+A row compares texts for one image and is blind to a constant added to that row. The column compares images for one text. Matching both leaves one shared shift for the whole matrix instead of B shifts.
+</details>
+
+<details>
+<summary>The student's embeddings are a rotation of the teacher's. What is the gradient?</summary>
+If images and texts are rotated by the same orthogonal matrix, the scores match, so P and R match and the gradient is zero.
+</details>
+
+<details>
+<summary>What changes if the student's candidate set is the batch of one GPU instead of the global batch?</summary>
+Each distribution covers fewer candidates, so the targets are different distributions. The teacher and student must be normalised over the same candidates for the cross-entropy to compare like with like.
+</details>
+
+<details>
+<summary>Would you expect a wrong teacher preference to be filtered out?</summary>
+No mechanism in this loss filters it. With alpha equal to 1 the pair labels enter only through the teacher, so its errors become targets.
+</details>
+
+</Section>

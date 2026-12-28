@@ -1870,5 +1870,13 @@
     "url": "https://arxiv.org/pdf/1803.03635",
     "bestFor": "Sections 1 and 2 on iterative pruning and the reinitialisation control",
     "opened": "2026-12-29"
+  },
+  "mobileclip": {
+    "title": "MobileCLIP: Fast Image-Text Models through Multi-Modal Reinforced Training",
+    "authors": "Vasu et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2311.17049",
+    "bestFor": "Caching teacher embeddings and captions, with storage and timing tables",
+    "opened": "2026-12-29"
   }
 }

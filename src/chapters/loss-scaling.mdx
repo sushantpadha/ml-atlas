@@ -1,0 +1,97 @@
+<Section id="small" title="A gradient that rounds to nothing">
+
+You train with float16 on a T4. The loss looks normal and some layers never change. Print their gradients and you see zeros.
+
+The smallest positive number float16 can hold is $2^{-24}$, about $6\times10^{-8}$. Backprop multiplies many small numbers. Take a signal of $10^{-4}$ and a local slope of $10^{-4}$. The product is $10^{-8}$ and float16 stores zero. Nothing downstream can bring it back.
+
+Micikevicius and colleagues looked at the gradients of one network and found about $5\%$ of the values below that limit. At the other end there was plenty of unused room, since float16 reaches $65504$. If only you could slide all gradients up the scale. What single number in the program could you multiply to do that?
+
+</Section>
+
+<Section id="slide" title="Multiply the loss">
+
+The loss. Backprop is a chain of products that starts there. If you multiply the loss by $1024$, every gradient behind it comes out $1024$ times larger, including the intermediate ones.
+
+<figure>
+<svg viewBox="0 0 390 176" role="img" aria-label="A scale of powers of two. Float16 holds 2 to the minus 24 up to 2 to the 16. Gradients from 2 to the minus 30 to 2 to the minus 4 stick out on the left. After scaling by 2 to the 10 they run from 2 to the minus 20 to 2 to the 6 and fit.">
+<rect x="77" y="24" width="280" height="118" fill="var(--panel)" />
+<text x="217" y="16" fontSize="13" textAnchor="middle">What float16 can hold</text>
+<g fontSize="13"><text x="35" y="50">Gradients</text><text x="35" y="102">Scaled by 1024</text></g>
+<rect x="35" y="56" width="182" height="14" fill="var(--link)" /><rect x="35" y="56" width="42" height="14" fill="var(--ink)" />
+<rect x="105" y="108" width="182" height="14" fill="var(--link)" />
+<path d="M7 142H385" stroke="var(--muted)" fill="none" />
+<g fontSize="12" fill="var(--muted)" textAnchor="middle"><text x="77" y="160">2⁻²⁴</text><text x="147" y="160">2⁻¹⁴</text><text x="245" y="160">1</text><text x="357" y="160">2¹⁶</text></g>
+</svg>
+<figcaption>An invented range of gradient sizes on a logarithmic scale. The dark part of the upper bar would round to zero. Below 2 to the minus 14 float16 still holds numbers but with fewer digits.</figcaption>
+</figure>
+
+Then divide before you use them. Copy the gradients to float32, divide by $1024$, and hand them to the optimiser. The division has to happen in float32. In float16 the small ones would vanish again.
+
+<MathOnly>
+
+Let $S$ be the scale and $\theta$ the weights. The derivative is linear in the loss.
+
+$$
+\frac{\partial(S\,L)}{\partial\theta}=S\,\frac{\partial L}{\partial\theta}.
+$$
+
+The same holds for the gradient with respect to every activation on the way. A value with true gradient $g$ survives if its scaled version stays inside the format.
+
+$$
+2^{-24}\le S\,|g|\le65504.
+$$
+
+The window spans a factor of about $10^{12}$. So a single $S$ can serve gradients that differ by many orders of magnitude, provided it is large enough for the small ones and small enough for the large ones.
+
+~~~text
+scaled = S * loss
+backward(scaled)
+g = float32(grad) / S
+if any entry of g is infinite or not a number:
+    skip this step
+    S = S / 2
+else:
+    clip g if needed
+    optimiser step with g
+    if 2000 good steps in a row:
+        S = 2 * S
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="search" title="Let the overflow tell you the scale">
+
+Nobody tells you the right $S$, and it drifts during training. The loop above finds it. Start too high on purpose. When a gradient overflows, drop the step and halve the scale. After a long quiet stretch, try doubling.
+
+PyTorch's GradScaler does this. It starts at $65536$, halves on overflow and doubles after $2000$ good steps in a row. Suppose the largest gradient is $10$. The first scale gives $655360$, far above $65504$. How many steps does the scaler throw away?
+
+Halve until $10S$ fits. The scales $65536$, $32768$, $16384$ and $8192$ fail and $4096$ works. Four steps are lost at the start. Skipped steps in the first few iterations are normal. Skipped steps all through training mean that something else produces infinities.
+
+A skipped step also skips its data. The weights stay as they were, which is far better than adding an infinity to them.
+
+</Section>
+
+<Section id="order" title="Clip after you unscale">
+
+Gradient clipping compares the length of the gradient with a limit. If the gradient is still multiplied by $4096$, nearly every step looks enormous and gets clipped. The run does not crash. It just learns slowly. Unscale first, then clip, then step. In PyTorch that means calling scaler.unscale_ with the optimiser before the clipping function.
+
+Loss scaling moves the range. It does not add digits, so it cannot replace the float32 master copy from the last chapter. And if your hardware supports bfloat16 you can usually leave it out, since that format has the range of float32.
+
+<details>
+<summary>Can you scale the loss without touching the learning rate?</summary>
+Yes, as long as you divide the gradients afterwards. If you forget the division, SGD takes steps that are S times too large. Adam hides the bug for a while, because it divides by the size of the gradient itself.
+</details>
+
+<details>
+<summary>With gradient accumulation, when may the scale change?</summary>
+Only after an optimiser step. Microbatches with different scales cannot be summed.
+</details>
+
+<details>
+<summary>What if one layer has gradients near 1000 and another near 1e-11?</summary>
+Overflow limits S to 65, and the small layer then sits near 1e-9, below the limit. No single scale serves both. Use bfloat16 or run part of the model in float32.
+</details>
+
+</Section>

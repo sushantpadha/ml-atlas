@@ -1,0 +1,138 @@
+<Section id="guess" title="Three days on the wrong kernel">
+
+Your training step takes $100$ ms. You are sure the attention kernel is to blame, so you spend three days making it twice as fast. The step now takes $96$ ms.
+
+Attention used $8$ ms of the $100$. You saved half of that. For $60$ of those milliseconds the GPU was doing nothing at all, because it was waiting for Python to hand over the next batch.
+
+You have collected a set of explanations in this part. Traffic, intensity, occupancy, packets, launch overhead. Each explains some slow program. Profiling tells you which one explains yours. Ask in the order below, because each answer can make the later questions pointless.
+
+1. Is the GPU busy?
+2. Which kernels take the time?
+3. What limits the largest one?
+
+</Section>
+
+<Section id="busy" title="Is the GPU busy?">
+
+A timeline answers this at a glance. It has a row for the CPU and a row for the GPU, and you look for holes in the second row.
+
+<figure>
+<svg viewBox="0 0 390 168" role="img" aria-label="Two timelines. In the first, short GPU kernels are separated by gaps while the CPU prepares the next launch. In the second, the CPU runs ahead and the GPU row has no gaps.">
+<g fontSize="13"><text x="0" y="14">The GPU waits for the CPU</text><text x="0" y="98">The CPU runs ahead</text><text x="0" y="38">CPU</text><text x="0" y="62">GPU</text><text x="0" y="122">CPU</text><text x="0" y="146">GPU</text></g>
+<g fill="var(--line)"><rect x="40" y="24" width="82" height="18" /><rect x="124" y="24" width="82" height="18" /><rect x="208" y="24" width="82" height="18" /><rect x="292" y="24" width="82" height="18" /><rect x="40" y="108" width="28" height="18" /><rect x="70" y="108" width="28" height="18" /><rect x="100" y="108" width="28" height="18" /><rect x="130" y="108" width="28" height="18" /></g>
+<g fill="var(--link)"><rect x="122" y="48" width="24" height="18" /><rect x="206" y="48" width="24" height="18" /><rect x="290" y="48" width="24" height="18" /><rect x="70" y="132" width="74" height="18" /><rect x="146" y="132" width="74" height="18" /><rect x="222" y="132" width="74" height="18" /><rect x="298" y="132" width="74" height="18" /></g>
+</svg>
+<figcaption>Sketches of what a profiler draws. PyTorch launches kernels without waiting for them, so a healthy trace shows the CPU finishing its launches early.</figcaption>
+</figure>
+
+You can also test it without any tool. Double the batch. If the GPU was the limit, the step takes nearly twice as long. Horace He's rule of thumb is that a rise of only $10\%$ points to overhead.
+
+<MathOnly>
+
+Two timings are enough for an estimate. Suppose a step costs a fixed time $a$ plus $b$ per example.
+
+$$
+t(n)=a+bn,\qquad b=\frac{t(2n)-t(n)}{n},\qquad a=2t(n)-t(2n).
+$$
+
+Say $32$ examples take $80$ ms and $64$ take $88$ ms. Then $b=0.25$ ms and $a=72$ ms. At batch $32$, $90\%$ of the step does not depend on the data. No kernel will fix that.
+
+The same arithmetic tells you what a fix is worth. If a part takes a share $f$ of the time and you make it $s$ times faster, the whole becomes faster by
+
+$$
+\frac{1}{(1-f)+f/s}.
+$$
+
+With $f=0.08$ and $s=2$ that is $1.04$. This is Amdahl's law. Even an infinitely fast attention kernel would have given you $1.09$.
+
+~~~text
+t1 = time(step, batch = n)
+t2 = time(step, batch = 2 n)
+fixed = 2 * t1 - t2
+if fixed > t1 / 2:
+    look at the CPU: data loading, launches, waiting
+else:
+    list the kernels by total time
+~~~
+
+</MathOnly>
+
+If the GPU has holes, look for the usual causes. The data loader may be slow. The model may launch thousands of tiny kernels, which compiling can merge. Something may force a wait, such as printing the loss at every step.
+
+One number misleads here. The utilisation that nvidia-smi prints is the share of time in which some kernel was running. A kernel that uses one SM out of $108$ counts as full. So a low value is bad news, and a high value tells you nothing about how well the kernels run.
+
+</Section>
+
+<Section id="list" title="Which kernels take the time?">
+
+Once the GPU row is solid, sort the kernels by total time. Total means time per call multiplied by the number of calls. Attention at $2$ ms and called $12$ times beats a single $10$ ms kernel.
+
+<CodeOnly>
+
+~~~python
+import torch
+from torch.profiler import profile, ProfilerActivity, record_function
+
+model = torch.nn.Sequential(
+    torch.nn.Linear(256, 1024), torch.nn.GELU(), torch.nn.Linear(1024, 256))
+x = torch.randn(64, 256)
+model(x)                                   # warm up first
+
+activities = [ProfilerActivity.CPU]
+if torch.cuda.is_available():
+    model, x = model.cuda(), x.cuda()
+    activities.append(ProfilerActivity.CUDA)
+with profile(activities=activities, record_shapes=True) as trace:
+    for _ in range(5):
+        with record_function("forward"):
+            model(x)
+print(trace.key_averages().table(sort_by="self_cpu_time_total", row_limit=5))
+# trace.export_chrome_trace("trace.json")  # open it in a trace viewer
+~~~
+
+The CPU path ran here. The GPU path is untested. On a GPU, sort by self_cuda_time_total or the name your version prints in its header.
+
+</CodeOnly>
+
+Warm up before you record. The first call allocates memory, compiles kernels and picks algorithms. And if you time with a plain clock instead of a profiler, wait for the GPU before you read it.
+
+</Section>
+
+<Section id="limit" title="What limits the largest one?">
+
+Now you have one kernel and you want its place on the roofline. Count its operations and bytes from the shapes, divide by the measured time, and compare with both limits. You can do this on paper. NVIDIA's Nsight Compute measures the counters and draws the point for you.
+
+<figure>
+<table>
+<thead><tr><th>What you see</th><th>Likely cause</th><th>Try</th></tr></thead>
+<tbody>
+<tr><td>Bandwidth near its peak</td><td>Too many bytes per operation</td><td>Tile, fuse, shorter numbers</td></tr>
+<tr><td>Tensor cores near their peak</td><td>Arithmetic</td><td>Less work, more GPUs</td></tr>
+<tr><td>Both low, few resident warps</td><td>Latency not hidden</td><td>Fewer registers per thread, smaller tiles</td></tr>
+<tr><td>Both low, many warps waiting for memory</td><td>Wasted packets or cache misses</td><td>Fix the index pattern</td></tr>
+<tr><td>Some SMs finish early</td><td>Uneven blocks</td><td>Split the work differently</td></tr>
+</tbody>
+</table>
+<figcaption>Our summary of this part, with one row per chapter topic. Treat the causes as first guesses and test them.</figcaption>
+</figure>
+
+A profiler changes what it measures. Nsight Compute may run a kernel several times to collect all counters, and it runs kernels one after another by default. Use it to study one kernel, and use a timeline to study the whole step.
+
+Then change one thing and measure again. Write down your prediction first. If the roofline said $3$ ms and you measure $9$, that gap is your next question. If the change does nothing, you have learned that the limit was somewhere else.
+
+<details>
+<summary>nvidia-smi shows 98 percent. Can you still be limited by overhead?</summary>
+Hardly by gaps, since some kernel runs nearly all the time. But the kernels themselves may be tiny, uncoalesced or using a few SMs. The number cannot show that.
+</details>
+
+<details>
+<summary>Doubling the batch exactly doubles the step time. What have you ruled out?</summary>
+A large fixed cost, such as launch overhead. Slow data loading is still possible, since loading also grows with the batch. Repeat the test with a batch that is already on the GPU.
+</details>
+
+<details>
+<summary>A kernel takes 30 percent of the time and runs at 95 percent of its roofline. Is it done?</summary>
+As a kernel, yes. You can still avoid the work, call it less often, or change the algorithm so that the roofline itself moves.
+</details>
+
+</Section>

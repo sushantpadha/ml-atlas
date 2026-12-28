@@ -158,6 +158,7 @@ try {
         await page.evaluate(() => document.body.scrollWidth <= innerWidth),
       );
       await page.goto(base + "#/tour");
+      await page.locator("h1", { hasText: "A tour of TinyCLIP" }).waitFor();
       const prompt = page.locator(".prediction");
       assert.equal(await prompt.locator("details").getAttribute("open"), null);
       await prompt.locator("summary").click();

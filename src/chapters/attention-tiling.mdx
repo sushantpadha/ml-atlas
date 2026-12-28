@@ -1,0 +1,83 @@
+<Section id="patch" title="Work on a patch of the square">
+
+Pretend for one chapter that attention had no softmax. The output is then a plain product of three strips, $Y=(QK^\top)V$. The score matrix still sits in the middle and still does not fit. Can one SM compute its part of $Y$ without ever holding the whole square?
+
+Give it $128$ queries. Those rows of the output are its job. It needs the scores of these queries against every key, a slab of $128$ by $4096$. That is too large as well. But look at what the slab is for. Output row $i$ is a sum over keys, and a sum can be built up piece by piece.
+
+So take $128$ keys and their values. Compute a patch of $128$ by $128$ scores. Multiply it by the $128$ values and add the result to a running output. The patch has done all it will ever do. Overwrite it with the next one.
+
+<figure>
+<svg viewBox="0 0 390 226" role="img" aria-label="A grid of scores with queries as rows and keys as columns. One block row belongs to one SM. The current patch is dark, finished patches to its left are pale. A tile of keys and values above the grid feeds the patch, and a running output on the right collects the results.">
+<g fontSize="13" textAnchor="middle"><text x="150" y="14">Keys and values, 128 at a time</text><text x="340" y="42">Output</text></g>
+<g fill="none" stroke="var(--muted)"><rect x="70" y="24" width="160" height="16" /><path d="M90 24v16M110 24v16M130 24v16M150 24v16M170 24v16M190 24v16M210 24v16" /><rect x="70" y="52" width="160" height="160" /><rect x="40" y="52" width="16" height="160" /><rect x="320" y="52" width="40" height="160" /></g>
+<g stroke="var(--line)" fill="none"><path d="M70 72h160M70 92h160M70 112h160M70 132h160M70 152h160M70 172h160M70 192h160M90 52v160M110 52v160M130 52v160M150 52v160M170 52v160M190 52v160M210 52v160" /></g>
+<g fill="var(--link)"><rect x="40" y="92" width="16" height="20" /><rect x="70" y="92" width="60" height="20" fillOpacity="0.25" /><rect x="130" y="92" width="20" height="20" /><rect x="130" y="24" width="20" height="16" /><rect x="320" y="92" width="40" height="20" fillOpacity="0.55" /></g>
+<path d="M236 102H312M304 97L312 102L304 107" stroke="var(--ink)" fill="none" strokeWidth="1.5" />
+<g fontSize="13"><text x="244" y="92">add up</text><text x="16" y="136" textAnchor="middle">Q</text></g>
+</svg>
+<figcaption>One SM owns one row of tiles. The solid patch exists now. The pale patches to its left were used and overwritten. Real grids have more tiles.</figcaption>
+</figure>
+
+What stays in fast memory? The tile of queries, one tile of keys and values, one patch and the running output. None of these grows with the length of the text.
+
+</Section>
+
+<Section id="count" title="What the tiles cost">
+
+The patch never leaves the chip, so its traffic is gone. In exchange, you load the keys and values again for each tile of queries. Is that a good trade? Guess the answer for $128$ queries per tile and a head width of $64$.
+
+<MathOnly>
+
+Use square tiles of $b$ queries by $b$ keys. There are $(N/b)^2$ patches, and each loads $b$ keys and $b$ values of width $d_h$. The queries come in once and the output goes out once.
+
+$$
+W=\Big(\frac Nb\Big)^2 2b\,d_h+2Nd_h=\frac{2N^2d_h}{b}+2Nd_h.
+$$
+
+Ordinary attention moves about $4N^2$ words. Tiling wins as soon as $2d_h/b<4$, that is for $b>d_h/2$. With $b=128$ and $d_h=64$ the square term falls by a factor of $4$, before any help from the L2 cache.
+
+The fast memory needed is one tile each of $Q$, $K$, $V$ and $Y$ plus the patch, $4bd_h+b^2$ words. For $b=128$ in float16 that is $96$ KB, which one SM can hold.
+
+If you have $M$ words of fast memory and tiles proportional to $M/d_h$, the traffic becomes a constant times $N^2d_h^2/M$. That is the order Dao and colleagues prove for FlashAttention, and they show that no exact method does better over the whole range of $M$.
+
+~~~text
+parallel for each tile of b queries:        # one SM each
+    load q                                  # [b, d]
+    y = zeros(b, d)
+    for each tile of b keys:
+        load k, v                           # [b, d] each
+        s = q @ transpose(k)                # [b, b], stays on chip
+        y += s @ v                          # [b, d]
+    store y
+~~~
+
+</MathOnly>
+
+The L2 cache makes it better still. All keys and values of this head take $1$ MB, and the L2 holds $40$. The first SM that asks for a tile brings it in from device memory and the others find it there. The repeated loads then run at L2 speed, which is over four times faster on an A100.
+
+You have seen this shape before. The tiled matrix product loaded two tiles, combined them on chip and kept a running sum. Attention chains two products, and the tile of the middle matrix is born and dies between them.
+
+</Section>
+
+<Section id="catch" title="The step we skipped">
+
+Now bring the softmax back. The weight of a key is its exponential divided by the sum over all keys. Your SM has $128$ of them. The other $3968$ have not been loaded yet.
+
+The first product tiles because each score depends on one query and one key. The second tiles because a sum can be split. The softmax sits between them and wants to see the entire row at once. Next we look at exactly what goes wrong and what information is missing.
+
+<details>
+<summary>Why give each SM a tile of queries and not a tile of keys?</summary>
+An output row belongs to one query. If two SMs handled different keys for the same query, they would both add to the same output row and would have to coordinate.
+</details>
+
+<details>
+<summary>You double b. What happens to the traffic and to the space?</summary>
+The repeated loads halve. The four strips double and the patch grows by four, from 96 KB to 256 KB. That no longer fits in one SM.
+</details>
+
+<details>
+<summary>With no softmax at all, is there an even better order?</summary>
+Yes. Multiply K transposed by V first. That is a small d by d matrix, and the square never appears. The softmax is what forbids this regrouping. Linear attention removes the softmax to get it back.
+</details>
+
+</Section>

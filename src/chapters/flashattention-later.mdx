@@ -1,0 +1,46 @@
+<Section id="tilt" title="When one unit doubles and the others do not">
+
+NVIDIA's next data centre chip, the B200, multiplies matrices more than twice as fast as the H100. The unit that computes exponentials stayed the same. So did the bandwidth of shared memory. Take the kernel that was tuned for the H100 and predict what limits it now.
+
+FlashAttention-4 starts with a small table. Take $128$ queries by $128$ keys with head width $128$ and ask how many clock cycles each unit of one SM needs.
+
+$$
+\text{products}=\frac{2\times2\times128^3}{8192}=1024,\qquad
+\text{exponentials}=\frac{128^2}{16}=1024.
+$$
+
+<figure>
+<table>
+<thead><tr><th>Unit in one SM</th><th>H100</th><th>B200</th></tr></thead>
+<tbody>
+<tr><td>Matrix products</td><td>2048 cycles</td><td>1024 cycles</td></tr>
+<tr><td>Exponentials</td><td>1024 cycles</td><td>1024 cycles</td></tr>
+</tbody>
+</table>
+<figcaption>Cycles for one patch of the forward pass. The B200 column is from the FlashAttention-4 authors. We computed the H100 column from its rate of 4096 operations per cycle and SM and the same exponential unit.</figcaption>
+</figure>
+
+On the H100 the softmax could hide behind the products. On the B200 both take equally long, and there is nothing left to hide behind. The authors therefore compute part of the exponentials on the ordinary multiply-add cores, with a short polynomial, so that two units share the job. They report up to $1605$ TFLOPS, $71\%$ of the peak.
+
+</Section>
+
+<Section id="compare" title="How to read the next one">
+
+There will be more versions. The authors note that newer releases of NVIDIA's own library already perform about as well. When you compare kernels, ask five questions.
+
+- **Output:** is it the exact softmax up to rounding, or an approximation such as 8-bit inputs?
+- **Shapes:** which masks, head widths and sequence lengths take the fast path?
+- **Chip:** which generation was it written for? A kernel for a B200 will not help your laptop.
+- **Limit:** what share of the peak does it reach, and which unit is busy the rest of the time?
+- **Workload:** was it measured at your batch size and length, forward only or with the backward pass?
+
+In practice, call scaled_dot_product_attention, look at which kernel runs, and time your own model.
+
+<details>
+<summary>Suppose a chip doubles the exponential unit as well. Which unit would limit the B200 patch?</summary>
+The products again, at 1024 cycles against 512. Shared memory comes close behind, at 768 cycles by the authors' count.
+</details>
+
+Tri Dao's blog post on FlashAttention-4 from 2026 gives the cycle counts and the design.
+
+</Section>

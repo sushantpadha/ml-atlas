@@ -1,0 +1,127 @@
+<Section id="kept" title="What the backward pass left on the table">
+
+Your batch of 64 images fits during evaluation and runs out of memory during training. The weights are the same. What else is on the card?
+
+Evaluation can throw away a layer's input as soon as the next layer has used it. Training cannot. To get the gradient of a weight matrix you need the input it was multiplied with. So the forward pass keeps nearly everything, and the backward pass uses it up in reverse order.
+
+Estimate it for a small ViT. Take $64$ images of $197$ tokens, width $768$ and $12$ blocks in float16. One copy of the token table takes $64\times197\times768\times2$ bytes, about $19$ MB. The Scaling Book counts roughly $20$ such tables per block, since each intermediate step saves its own. That makes $4.6$ GB. The weights of such a model take well under one.
+
+You could save nothing and recompute whatever the backward pass asks for. Then the last layer needs the whole forward pass again, and the one before it nearly the whole, and so on. How much extra work is that for $16$ layers?
+
+</Section>
+
+<Section id="segments" title="Save a few and replay between them">
+
+Recomputing everything from the start costs $15+14+\dots+0=120$ extra layer evaluations. That is more than seven forward passes. Saving all $16$ inputs costs no extra work. There is a good deal in between.
+
+Keep the input of every fourth layer. When the backward pass reaches the last group, start from its saved input, run the four layers again and keep their inputs just for now. Use them, throw them away and move to the group before.
+
+<figure>
+<svg viewBox="0 0 390 196" role="img" aria-label="Sixteen layer inputs. Saving all keeps 16. Saving only the first keeps 1 and needs 120 extra layer runs. Saving every fourth keeps 4 plus 3 while the last group is replayed, for at most 16 extra runs.">
+<g fontSize="13"><text x="0" y="14">Save every input</text><text x="390" y="14" textAnchor="end">16 stored, 0 extra runs</text><text x="0" y="76">Save the first only</text><text x="390" y="76" textAnchor="end">1 stored, 120 extra runs</text><text x="0" y="138">Save every fourth</text><text x="390" y="138" textAnchor="end">7 stored, 16 extra runs</text></g>
+<g fill="none" stroke="var(--muted)"><path d="M3 22h384v20h-384zM27 22v20M51 22v20M75 22v20M99 22v20M123 22v20M147 22v20M171 22v20M195 22v20M219 22v20M243 22v20M267 22v20M291 22v20M315 22v20M339 22v20M363 22v20" /><path d="M3 84h384v20h-384zM27 84v20M51 84v20M75 84v20M99 84v20M123 84v20M147 84v20M171 84v20M195 84v20M219 84v20M243 84v20M267 84v20M291 84v20M315 84v20M339 84v20M363 84v20" /><path d="M3 146h384v20h-384zM27 146v20M51 146v20M75 146v20M99 146v20M123 146v20M147 146v20M171 146v20M195 146v20M219 146v20M243 146v20M267 146v20M291 146v20M315 146v20M339 146v20M363 146v20" /></g>
+<g fill="var(--link)"><rect x="4" y="23" width="382" height="18" fillOpacity="0.55" /><rect x="4" y="85" width="22" height="18" /><rect x="4" y="147" width="22" height="18" /><rect x="100" y="147" width="22" height="18" /><rect x="196" y="147" width="22" height="18" /><rect x="292" y="147" width="22" height="18" /></g>
+<rect x="316" y="147" width="70" height="18" fill="var(--link)" fillOpacity="0.35" />
+<text x="0" y="188" fontSize="12" fill="var(--muted)">Pale cells in the last row are replayed and then freed</text>
+</svg>
+<figcaption>Inputs held in memory when the backward pass starts on the last group of layers. An extra run is one more forward evaluation of one layer.</figcaption>
+</figure>
+
+You hold at most $7$ inputs instead of $16$ and you repeat each layer once. This is called activation checkpointing. The name has nothing to do with saving a model to disk.
+
+<MathOnly>
+
+Cut $n$ equal layers into $k$ groups. You keep $k$ group inputs. While replaying one group you hold its other $n/k-1$ inputs as well.
+
+$$
+m(k)=k+\frac nk-1.
+$$
+
+Set the derivative $1-n/k^2$ to zero. The best number of groups is $k=\sqrt n$, and the memory is $2\sqrt n-1$. Chen and colleagues give this result. With $16$ layers you get $7$. With $100$ layers you get $19$.
+
+Now the time. For matrix products, the backward pass needs about twice the work of the forward pass, once for the input gradient and once for the weight gradient. Call the forward pass one unit. Training costs three. Replaying every layer adds one, so four units, or $33\%$ more. It does not depend on $k$, because each layer is replayed once whatever the grouping.
+
+~~~text
+x = input
+for each group:                 # forward
+    save x
+    x = run group(x), keep nothing inside
+grad = d loss / d x
+for each group in reverse:      # backward
+    h = replay group(saved x), keep the inside
+    grad = backward through h with grad
+    free h and the saved x
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="blocks" title="Cut where the data is thin">
+
+Real layers are not equal. Inside a transformer block the hidden layer of the MLP is four times as wide as the token table, and attention keeps queries, keys and values as well. Between two blocks there is a single table. That is the place to cut.
+
+Save only the block inputs of the ViT above. That takes $12$ tables, about $0.23$ GB. While you replay one block you hold its $20$ tables, another $0.39$ GB. The peak falls from $4.6$ GB to about $0.6$, for at most a third more time. On a 6 GB card this can decide whether the batch fits.
+
+You do not have to replay everything. Another policy keeps the outputs of the big matrix products and recomputes only the cheap steps between them. By the Scaling Book's count that cuts $20$ tables per block to about $7$, with very little extra arithmetic. FlashAttention will use the same idea inside a single operation.
+
+<CodeOnly>
+
+~~~python
+import torch
+from torch.utils.checkpoint import checkpoint
+
+calls = 0
+class Block(torch.nn.Module):
+    def __init__(self, d):
+        super().__init__()
+        self.up, self.down = torch.nn.Linear(d, 4 * d), torch.nn.Linear(4 * d, d)
+    def forward(self, x):
+        global calls
+        calls += 1
+        return x + self.down(self.up(x).tanh())
+
+torch.manual_seed(0)
+blocks = torch.nn.ModuleList(Block(16).double() for _ in range(6))
+data = torch.randn(8, 16, dtype=torch.double)
+
+def grads(replay):
+    global calls
+    calls, x = 0, data
+    for b in blocks:
+        x = checkpoint(b, x, use_reentrant=False) if replay else b(x)
+    return torch.autograd.grad(x.square().sum(), list(blocks.parameters())), calls
+
+plain, n = grads(False)
+again, m = grads(True)
+print(n, m, all(torch.allclose(a, b) for a, b in zip(plain, again)))
+~~~
+
+The gradients match and the number of block evaluations doubles from 6 to 12. This ran on a CPU, so it shows the extra work and not the memory saved.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="limits" title="Same gradient, smaller peak">
+
+The replay must produce the same numbers as the first run. Dropout is the usual trap. If the second run drops other units, the gradient belongs to a different network. PyTorch saves and restores the random state for this reason, by default.
+
+Checkpointing does nothing for weights, gradients or optimiser averages. It shrinks activations. If a large model with batch size one does not fit, look elsewhere.
+
+<details>
+<summary>You checkpoint 12 blocks as one big group. What happens to the peak?</summary>
+Almost nothing. The forward pass keeps one input, but the replay of the only group holds everything inside it. You pay for the extra run and save no memory.
+</details>
+
+<details>
+<summary>Training is limited by data loading. How much slower is checkpointing?</summary>
+Possibly not at all. The GPU was idle part of the time, and the replay fills that gap.
+</details>
+
+<details>
+<summary>Would you rather checkpoint or halve the batch and accumulate two gradients?</summary>
+For an ordinary loss, accumulation costs no extra arithmetic. For a contrastive loss it changes the loss itself, and checkpointing does not. The next two chapters explain why.
+</details>
+
+</Section>

@@ -1,0 +1,120 @@
+<Section id="eager" title="One line of Python, one kernel">
+
+Write the function $y=\sqrt{\sin x+1}$ in PyTorch and call it on a tensor. PyTorch runs three kernels. The first reads $x$ and writes the sines. The second reads those and writes the sums. The third reads the sums and writes the roots. The GPU finished each number three times and sent it home in between.
+
+You would never write the loop like that in C. You would compute all three steps while the number sits in a register. PyTorch cannot, because it runs each line as it comes and does not know what the next line will be.
+
+Two costs follow. One is traffic. For $n$ floats the three kernels read and write $6n$ words, and a single fused kernel needs $2n$. The other is overhead. Each operation passes through Python and PyTorch before a kernel starts. On a small tensor the kernel may take less time than its launch. Which of the two costs shrinks if you make the tensor larger?
+
+Neither shrinks, but the launch stops mattering. Horace He measured about $280$ thousand small additions per second through PyTorch. That is about $3.6$ microseconds each, no matter how little work they do.
+
+</Section>
+
+<Section id="capture" title="Watch one run, then replace it">
+
+To fuse operations, somebody has to see several of them at once. torch.compile wraps your function and watches the first call. It reads the Python bytecode, follows it with the actual arguments, and writes down the tensor operations as a graph. A second stage turns the graph into kernels. On a GPU it generates Triton code. Later calls skip the watching and run the compiled kernels.
+
+The recording is only valid if the next call would do the same thing. So the compiler stores a list of checks along with it, called guards. They cover the types and shapes of the inputs and the Python values that the function looked at. If a guard fails, the function is recorded again for the new case.
+
+<figure>
+<svg viewBox="0 0 390 196" role="img" aria-label="Three kernels each read and write device memory, six trips per number. One fused kernel reads once and writes once, two trips.">
+<g fontSize="13"><text x="0" y="14">One kernel per line</text><text x="390" y="14" textAnchor="end">6 trips per number</text><text x="0" y="118">One fused kernel</text><text x="390" y="118" textAnchor="end">2 trips per number</text></g>
+<g fill="none" stroke="var(--muted)"><rect x="30" y="28" width="90" height="26" /><rect x="150" y="28" width="90" height="26" /><rect x="270" y="28" width="90" height="26" /><rect x="110" y="132" width="170" height="26" /></g>
+<g textAnchor="middle" fontSize="13"><text x="75" y="46">sin</text><text x="195" y="46">add 1</text><text x="315" y="46">sqrt</text><text x="195" y="150">sin, add 1, sqrt</text></g>
+<path d="M4 84H386M4 184H386" stroke="var(--ink)" strokeWidth="4" fill="none" />
+<g stroke="var(--link)" strokeWidth="2" fill="none"><path d="M42 82V56M38 62L42 56L46 62M106 56V80M102 74L106 80L110 74M162 82V56M158 62L162 56L166 62M226 56V80M222 74L226 80L230 74M282 82V56M278 62L282 56L286 62M346 56V80M342 74L346 80L350 74" /><path d="M130 182V160M126 166L130 160L134 166M260 160V180M256 174L260 180L264 174" /></g>
+</svg>
+<figcaption>The thick line is device memory. Each arrow moves the whole tensor once.</figcaption>
+</figure>
+
+<MathOnly>
+
+A chain of $k$ element-wise operations on $n$ words moves $2kn$ words when each runs alone and $2n$ when fused. If memory sets the pace, the speedup is
+
+$$
+\frac{2kn}{2n}=k.
+$$
+
+Horace He's test case is two cosines in a row. Fused, they take about as long as one. The gain stops when the fused kernel has enough work per byte to be limited by arithmetic.
+
+~~~text
+call f(x):
+    for each stored version of f:
+        if all its guards hold for x: run its kernels, return
+    record f on x as a graph
+    fuse neighbouring operations, generate kernels
+    store them with the guards, run them
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="breaks" title="Where the recording stops">
+
+Some Python cannot be recorded. Look at a function that doubles $x$, asks whether the sum is positive, and only then decides what to do next. The answer is a number on the GPU. Nobody knows it until the kernel has run, so the recording cannot go on past the question.
+
+The compiler does not give up. It ends the graph there, runs it, lets ordinary Python decide, and starts another graph after the branch. This is called a graph break. Your program still gives the right answer, but nothing fuses across the break and the CPU has to wait for the GPU.
+
+The same happens around a print statement or a call into a library that the compiler cannot follow. You can count the graphs with a fake back end that only records what it is given.
+
+<CodeOnly>
+
+~~~python
+import torch
+
+graphs = []
+def spy(graph, inputs):
+    calls = [n for n in graph.graph.nodes if n.op in ("call_function", "call_method")]
+    graphs.append(len(calls))
+    return graph.forward
+
+def smooth(x):
+    return x.sin().add(1).sqrt()
+
+def branchy(x):
+    y = x * 2
+    if y.sum() > 0:
+        y = y + 1
+    return y.relu()
+
+x = torch.ones(8)
+torch.compile(smooth, backend=spy)(x)
+print("smooth", graphs)
+graphs.clear()
+torch.compile(branchy, backend=spy)(x)
+print("branchy", graphs)
+~~~
+
+The first function gives one graph with three operations. The second gives two graphs. This runs on a CPU and generates no kernels.
+
+</CodeOnly>
+
+To fix the second function, keep the decision on the GPU. Replace the branch by torch.where, which computes both sides and picks entry by entry. Moving the print out of the training step is even easier.
+
+</Section>
+
+<Section id="shapes" title="Pay once, unless the shapes keep changing">
+
+Compiling takes seconds to minutes. It pays off only if you reuse the result. Suppose compilation costs $40$ seconds and saves $20$ ms per step. You break even after $2000$ steps. A training run has far more. A script that evaluates $50$ batches does not.
+
+Shapes are the usual reason for paying twice. By default the compiler records the first shape it sees as fixed. When a second length arrives it records again and tries to leave that dimension open. If you insist on fixed shapes, every new length costs a compilation. Pad to a few lengths, or let the dimension stay open.
+
+The PyTorch 2 paper compiled over $180$ real models on an A100. The geometric mean speedup was $2.27$ for inference and $1.41$ for training. Taking fusion out in an ablation on HuggingFace models cut the inference gain from $1.91$ to $1.68$. Models that already spend their time in large matrix products gain least, since there is little to fuse.
+
+<details>
+<summary>Your model is one huge matrix product after another. What do you expect from compiling?</summary>
+Little. The products are limited by arithmetic and already run in tuned kernels. The gain comes from the small operations around them.
+</details>
+
+<details>
+<summary>You time a compiled function on its first call and find it slower. What did you measure?</summary>
+The compilation. Call it a few times first and measure later calls, after waiting for the GPU.
+</details>
+
+<details>
+<summary>Can fusion make memory use lower as well?</summary>
+Yes. Intermediate tensors that live only inside a fused kernel never get allocated. During training, the compiler also has to decide which of them the backward pass needs.
+</details>
+
+</Section>

@@ -1,13 +1,12 @@
 # Progress
 
-Phase A (drafting & verification). Merged Parts 3 (27 drafts) and 7 (39 drafts) onto `main` (`29b7d23`, `npm run check` passes on 73 chapters: 7 done, 66 drafted). Part 6 (`duet/part6-gpus`) is in flight. Planned phases:
-1. Merge `duet/part6-gpus` (skip 10 bare-basics GPU nodes).
-2. Draft Part 1 (Classical ML, first principles) via Duet on its own branch.
-3. One focused Opus UI cleanup session (lazy-loading, default Attention -> Modern LLMs view, `setProgress` fix; consult `big-report-*` skills).
-4. Astra batch verification & promotion (`drafted` -> `done`): 5 chapters/reviewer, dedicated single-chapter reviews for `rope`, `mla`, `linear-attention`, `policy-gradients`, `ppo`, `dpo`, `grpo`, plus one `npm run browser` pass (390 px / 1440 px).
-5. Astra writes the whole-book **spine / planner** (`docs/SPINE.md` or per-part plan): raw source summaries, intended topics, and sub-topic lists expanding `docs/CHAPTERS.md`, so cheaper models can deepen chapters on demand.
-6. Draft Parts 4 (Contrastive/CLIP), 5 (Compression/Distillation), and 8 (TinyCLIP).
-7. On-demand deepening from the spine (`full` chapters + flagged chapters in `docs/FEEDBACK.md`). Remaining Part 0 and Part 2 chapters stay deferred until requested.
+Phase A (drafting & verification). Parts 3 (27 drafts), 6 (33) and 7 (39) are merged on `main` (`cd6706c`): 106 chapters, 7 done and 99 drafted. All 22 Part 1 chapters are drafted on `duet/part1-classical`. Planned phases, in order:
+1. Astra writes the whole-book **spine** in `docs/SPINE.md`: detailed briefs for the 48 unwritten chapters of Parts 4, 5 and 8, and one or two lines per chapter elsewhere. Scheduled for 2026-12-29 04:10 IST.
+2. Astra builds Parts 4 (Contrastive/CLIP), 5 (Compression/Distillation) and 8 (TinyCLIP) from the spine on `wave/parts-4-5-8`, with Claude Sonnet workers writing the drafts. It merges Part 1 first if all its chapters are drafted.
+3. Astra reviews and promotes (`drafted` -> `done`). Single-chapter reviews come first: `rope`, `mla`, `linear-attention`, `policy-gradients`, `ppo`, `dpo`, `grpo`, `flashattention`, `flashattention-backward`, `infonce`, `temperature`, `t-squared`. Then the rest of Parts 4, 5 and 8, then Parts 3, 7, 6 and 1 at 5 chapters per batch, with `npm run browser` (390 px / 1440 px) once per 5 to 10 chapters. This will take more than one session.
+4. On-demand deepening from the spine (`full` chapters + flagged chapters in `docs/FEEDBACK.md`). Remaining Part 0 and Part 2 chapters stay deferred until requested.
+
+The Opus UI cleanup is finished on `ui-cleanup`. Chapters load one at a time, and the service worker still caches all of them at install. The main bundle went from 6,417 kB to 903 kB (gzip 1,005 kB to 274 kB). New readers start in the Attention → Modern LLMs view (`src/views.ts`). Ticks no longer write back old progress or rebuild the chapter. `checks/reader.mjs` covers these changes and is part of `npm run browser`.
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -32,6 +31,8 @@ Part 3 draft report. All 27 remaining Part 3 chapters are drafted on branch duet
 Part 7 draft report. All 39 Part 7 chapters are drafted on branch duet/part7-frontier, one commit each, plus a few small commits for figure labels and this note. Every chapter script and the full check pass on CPU. Figures were rendered at 390 and 1440 pixels and checked for overlapping labels. Sources were read through a web fetch tool and not as PDFs, so check quoted table values against the papers. Not done: npm run browser and the fresh reviewer passes. Give single-chapter reviews to policy-gradients, grpo and dpo. Reopen every source of frontier-today, because its claims stop at 29 December 2026.
 
 Part 1 draft report. All 22 Part 1 chapters are drafted on branch duet/part1-classical, one commit each, plus a commit for corrections. Every chapter script and the full check pass on CPU. Figures were rendered at 390 pixels in the dark theme and 1440 pixels in the light theme and checked for overlapping or clipped labels. Bishop was read as a PDF and Dive into Deep Learning as markdown. Other papers and the CS229 notes were read through a web fetch tool, so check their quoted values. Not done: npm run browser and the fresh reviewer passes. The figures of discriminative-generative, boosting, bias-variance-tradeoff and double-descent come from seeded simulations. Their scripts compare the page with recomputed curves, so a PyTorch version with other random numbers will fail them on purpose.
+
+Part 6 draft report. All 33 requested Part 6 chapters are drafted on branch duet/part6-gpus, one commit each, plus commits for corrections and a merge of main. The ten bare-basics nodes stay planned. The files of accumulation first appear in the commit for effective-batch, and its metadata follows in its own commit. Every chapter script and the full check pass on CPU. Static figures were rendered once outside the site to look for overlaps. Papers and vendor pages were read through a web fetch tool, so check quoted values against the originals. Not done: npm run browser, any run on a GPU, and the fresh reviewer passes. Untested GPU samples are labelled in the chapters. Give single-chapter reviews to flashattention and flashattention-backward.
 
 <!-- generated -->
 
@@ -217,46 +218,46 @@ Throughput and latency | 63 | planned | -
 CPU and GPU | 64 | planned | -
 SIMT execution | 65 | planned | -
 Warps and SMs | 66 | planned | -
-The GPU memory hierarchy | 67 | planned | -
-Bandwidth in numbers | 71 | planned | -
-Arithmetic intensity | 72 | planned | -
-The roofline model | 73 | planned | -
+The GPU memory hierarchy | 67 | drafted | :/Divide the A100 memory by thread and reorder passes to save traffic
+Bandwidth in numbers | 71 | drafted | :/Turn bandwidth into a floor under run time and time a copy
+Arithmetic intensity | 72 | drafted | :/Count operations per byte and let the tile size set the ratio
+The roofline model | 73 | drafted | :/Bound a kernel by two limits and predict a measured knee
 CUDA kernels |  | planned | -
 CUDA blocks and grids |  | planned | -
 Shared memory |  | planned | -
 GPU synchronisation |  | planned | -
-Occupancy |  | planned | -
-Coalesced access |  | planned | -
+Occupancy |  | drafted | :/Count the warps that hide a trip to device memory
+Coalesced access |  | drafted | :/Count the packets a warp fetches for each index pattern
 Naive matmul |  | planned | -
 Matmul tiled for caches |  | planned | -
-Matmul tiled for GPUs |  | planned | -
-Tensor cores |  | planned | -
-Mixed precision | 68 | planned | -
-Loss scaling |  | planned | -
-Activation checkpointing | 69 | planned | -
-Gradient accumulation | 70 | planned | -
-Effective batch and contrastive negatives | 79 | planned | -
-Attention reads and writes |  | planned | -
-The matrix that does not fit |  | planned | -
-Tile attention |  | planned | -
-The softmax obstacle |  | planned | -
+Matmul tiled for GPUs |  | drafted | :/Share matrix tiles inside a thread block and choose the tile width
+Tensor cores |  | drafted | :/Explain matrix units by the inputs they reuse
+Mixed precision | 68 | drafted | :/Freeze a float16 weight and keep a master copy
+Loss scaling |  | drafted | :/Slide float16 gradients into range by scaling the loss
+Activation checkpointing | 69 | drafted | :/Replay groups of layers to shrink the activation peak
+Gradient accumulation | 70 | drafted | :/Build one optimiser step from several microbatches
+Effective batch and contrastive negatives | 79 | drafted | :/Recover the missing negatives from cached embedding gradients
+Attention reads and writes |  | drafted | :/Count every trip that ordinary attention makes to memory
+The matrix that does not fit |  | drafted | :/Show that the score matrix outgrows every fast memory
+Tile attention |  | drafted | :/Tile the two products of attention and leave the softmax out
+The softmax obstacle |  | drafted | :/Reduce the softmax obstacle to one missing number per tile
 Online softmax |  | done | c71ff2b
-FlashAttention |  | planned | -
-FlashAttention backward |  | planned | -
-FlashAttention-2 |  | planned | -
-FlashAttention-3 |  | planned | -
-After FlashAttention-3 |  | planned | -
-Triton |  | planned | -
-torch.compile |  | planned | -
-Profiling GPU work |  | planned | -
-GPU interconnects |  | planned | -
-Collective communication |  | planned | -
-Data parallelism |  | planned | -
-Tensor parallelism |  | planned | -
-Pipeline parallelism |  | planned | -
-Expert parallelism |  | planned | -
-ZeRO |  | planned | -
-Fully sharded data parallelism |  | planned | -
+FlashAttention |  | drafted | :/Assemble FlashAttention and time one tile against the hardware
+FlashAttention backward |  | drafted | :/Rebuild attention patches in the backward pass from two numbers
+FlashAttention-2 |  | drafted | :/Find the three gaps left after the traffic was gone
+FlashAttention-3 |  | drafted | :/Overlap softmax with products and rotate before rounding to 8 bits
+After FlashAttention-3 |  | drafted | :/Count cycles per unit to compare attention kernels after version 3
+Triton |  | drafted | :/Write a fused softmax and a tiled attention kernel in Triton
+torch.compile |  | drafted | :/Fuse a chain of operations and count the graph breaks
+Profiling GPU work |  | drafted | :/Find the limit by asking three questions in order
+GPU interconnects |  | drafted | :/Price each path out of a GPU in missed operations
+Collective communication |  | drafted | :/Follow a sum around a ring and split it into two halves
+Data parallelism |  | drafted | :/Average gradients across copies and count tokens per GPU
+Tensor parallelism |  | drafted | :/Cut an MLP across GPUs so that one sum closes the block
+Pipeline parallelism |  | drafted | :/Count the empty slots in a pipeline of layers
+Expert parallelism |  | drafted | :/Send tokens to the GPUs that hold their experts
+ZeRO |  | drafted | :/Put the optimiser between the two halves of an all-reduce
+Fully sharded data parallelism |  | drafted | :/Gather one layer at a time from slices on eight GPUs
 
 ## 7. Scale and frontier models
 

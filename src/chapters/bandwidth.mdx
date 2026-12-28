@@ -1,0 +1,112 @@
+<Section id="sweep" title="Read the whole card once">
+
+Your A100 holds 40 GB. How long does it take to read every byte once? Device memory delivers $1555$ GB each second, so the answer is about $26$ milliseconds. No amount of arithmetic hardware can make a kernel that touches everything finish sooner.
+
+That is the way to use a bandwidth figure. Count the bytes, divide, and you have a floor under the run time. Now copy a tensor of one billion floats. You read $4$ GB and write $4$ GB, so the floor is $8/1555$ seconds, about $5.1$ ms.
+
+Do the same copy between the CPU and the GPU over a PCIe slot. Which level do you expect to dominate a training step that sends a batch each time?
+
+<figure>
+<table>
+<thead><tr><th>Path</th><th>GB/s</th><th>Time to move 4 GB</th></tr></thead>
+<tbody>
+<tr><td>A100 on-chip SRAM</td><td>19000</td><td>0.2 ms</td></tr>
+<tr><td>A100 L2 cache, reads</td><td>7219</td><td>0.6 ms</td></tr>
+<tr><td>H100 device memory</td><td>3350</td><td>1.2 ms</td></tr>
+<tr><td>A100 device memory</td><td>1555</td><td>2.6 ms</td></tr>
+<tr><td>T4 device memory</td><td>300</td><td>13.3 ms</td></tr>
+<tr><td>PCIe gen 3, 16 lanes</td><td>16</td><td>250 ms</td></tr>
+</tbody>
+</table>
+<figcaption>Peak rates from NVIDIA documents and, for on-chip SRAM, Figure 1 of the FlashAttention paper. The times are the bytes divided by the rate. The first two rows cannot hold 4 GB. Their times only compare speeds.</figcaption>
+</figure>
+
+The H100 has about twice the memory rate of the A100, and the A100 has about five times that of a T4. The drop to PCIe is a factor of nineteen even for the T4. That is why you load the training set in the background and keep the weights on the card.
+
+</Section>
+
+<Section id="pins" title="Where the number comes from">
+
+A memory bus is a bundle of wires, and each wire carries a fixed number of bits each second. Multiply the two.
+
+<MathOnly>
+
+Let the interface be $w$ bits wide and let each wire carry $r$ bits per second. The peak in bytes per second is
+
+$$
+B=\frac{w}{8}\,r.
+$$
+
+The A100 has a $5120$ bit interface with a memory clock of $1215$ MHz and transfers data twice per clock. So $r=2.43\times10^9$ and $B=640\times2.43\times10^9$, about $1555$ GB/s.
+
+Its L2 cache returns $5120$ bytes per clock at a boost clock of $1410$ MHz, which gives the $7219$ in the table.
+
+~~~text
+bytes = read_bytes + written_bytes
+floor = bytes / peak_bandwidth       # seconds
+used  = bytes / measured_time        # bytes per second
+print(used / peak_bandwidth)         # below 1
+~~~
+
+</MathOnly>
+
+Try your own laptop. NVIDIA lists the RTX 4050 Laptop GPU with a $96$ bit interface and gives no data rate on that page. If each wire carries $16$ Gbit/s, the peak is $192$ GB/s. Check the memory clock with nvidia-smi before you trust the assumption.
+
+</Section>
+
+<Section id="measured" title="Believe the clock, not the box">
+
+A peak is a rate you are guaranteed not to exceed. Jia and colleagues measured 750 on a V100 whose peak they list as 900 in the same units, so $83\%$ was as good as it got. Expect something similar and be suspicious of a measurement above the peak.
+
+Measurements go wrong in three common ways. PyTorch returns before the GPU has finished, so you must call torch.cuda.synchronize before reading the clock. A copy moves each byte twice, once in and once out, and you have to count both. A tensor that fits in the L2 cache measures the cache.
+
+<CodeOnly>
+
+~~~python
+import time
+import torch
+
+def copy_rate(n, device, repeats=5):
+    x = torch.ones(n, device=device)
+    y = torch.empty_like(x)
+    wait = torch.cuda.synchronize if device == "cuda" else lambda: None
+    best = float("inf")
+    for _ in range(repeats):
+        wait()
+        start = time.perf_counter()
+        y.copy_(x)
+        wait()
+        best = min(best, time.perf_counter() - start)
+    return 2 * x.nbytes / best / 1e9
+
+print(round(copy_rate(20_000_000, "cpu"), 1), "GB/s")
+~~~
+
+The CPU run was tested. Pass "cuda" and a tensor much larger than your L2 cache to measure a GPU. That path is untested here.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="feed" title="Can the memory feed the arithmetic?">
+
+The A100 can do $19.5\times10^{12}$ float operations per second on its ordinary cores. Its memory delivers $1555/4$, or about $389$ billion floats per second. Divide. Each float you load has to take part in about $50$ operations, or some of the cores will wait.
+
+The matrix units reach $312\times10^{12}$ with half precision numbers of two bytes. Now each loaded number has to work about $400$ times. Squaring a tensor uses each number once. The next chapter turns this comparison into a ratio you can compute for any kernel.
+
+<details>
+<summary>A new card doubles the arithmetic rate and keeps the memory. Does a tensor copy get faster?</summary>
+No. A copy does no arithmetic. Its floor depends on bytes and bandwidth.
+</details>
+
+<details>
+<summary>You store the tensor in half precision. What happens to the copy?</summary>
+Half the bytes, so half the floor. The same holds for any kernel that waits on memory, even if its arithmetic does not get faster.
+</details>
+
+<details>
+<summary>A timer reports 9000 GB/s for a copy on an A100. What do you check first?</summary>
+Whether the timer waited for the GPU. An unsynchronised timer measures how fast Python can hand over work.
+</details>
+
+</Section>

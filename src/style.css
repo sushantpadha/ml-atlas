@@ -184,6 +184,14 @@ sup {
   padding: 14px;
   border-bottom: 1px solid var(--line);
 }
+.views {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.views a {
+  padding: 6px 9px;
+}
 .zoom {
   margin-left: auto;
 }
@@ -231,7 +239,7 @@ sup {
 .lit {
   box-shadow: 0 0 0 5px var(--link);
 }
-.dim .node:not(.route, .selected, .lit, :hover, :focus-within) {
+.dim .node:not(.stop, .selected, .lit, :hover, :focus-within) {
   opacity: 0.46;
 }
 .label {
@@ -488,7 +496,7 @@ td {
     flex: 1;
     min-width: 115px;
   }
-  .dim li:not(.route) > .branch {
+  .dim li:not(.stop) > .branch {
     color: var(--muted);
   }
   .reader .toc {
@@ -553,12 +561,28 @@ figure label {
   border-bottom: 1px solid var(--line);
   padding-bottom: 8px;
 }
-.tour-list ol {
+.stages {
   max-height: 35vh;
   overflow: auto;
 }
+.stages h3 {
+  font-size: 17px;
+  margin: 16px 0 0;
+}
+.stages ol {
+  margin: 8px 0;
+  padding-left: 30px;
+}
+.stages button {
+  vertical-align: top;
+  padding-top: 0;
+}
 .tour-list summary {
   color: var(--accent);
+}
+.llm sup,
+.llm .tour-list summary {
+  color: var(--ink);
 }
 .outline .lit {
   box-shadow: none;

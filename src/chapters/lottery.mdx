@@ -1,0 +1,30 @@
+<Section id="puzzle" title="Why not train the small network from the start?">
+
+A pruned network can match the accuracy of the large one it came from, yet training the same sparse architecture from scratch often does worse. Either the sparse shape is hard to train, or something carried over from the large training run matters. One candidate is the particular random values the surviving weights started with, a draw from the <Link id="initialisation">initialisation</Link> distribution.
+
+To test that, hold the sparse structure fixed and change only those values.
+
+</Section>
+
+<Section id="reset" title="Reset the mask to two starts">
+
+Frankle and Carbin save the initial weights $w_0$. They train, prune the smallest weights by <Link id="magnitude">magnitude</Link>, reset every survivor to its value in $w_0$, restart the optimiser, and repeat ([section 1](https://arxiv.org/pdf/1803.03635)). The result is a mask $m\in\{0,1\}^{|w|}$. A round removes a fraction $p$ of the survivors, so after $r$ rounds about $(1-p)^r$ of the weights remain, up to rounding. Seven rounds at $p=0.2$ leave $0.8^7\approx21\%$.
+
+Then fork. One arm trains from $m\odot w_0$. The other trains from $m\odot w_0'$ with $w_0'$ a fresh draw from the same distribution. Both use the same mask, data order policy and schedule. Both discard the trained values, unlike magnitude pruning's fine-tuning.
+
+<figure>
+<img src="figures/lottery/fork.svg" alt="Initial weights lead to iterative pruning and a mask, which forks into training from the original values and from a new draw" />
+<figcaption>Ours, a schematic from <code>checks/lottery.py</code> of the procedure in Frankle and Carbin, sections 1 and 2. Only the values under the mask differ between the two arms.</figcaption>
+</figure>
+
+Record the number of iterations needed to reach a fixed validation target, and the held-out accuracy at that point. Run several seeds for each arm, since one pair can differ by chance. The paper averages five trials and draws three new initialisations per mask.
+
+</Section>
+
+<Section id="result" title="The start matters, within limits">
+
+On the LeNet fully connected network for MNIST, the authors report that at $21\%$ of weights remaining, the original values reach minimum validation loss $2.51$ times faster than fresh ones and are half a percentage point more accurate ([section 2, Figure 3 and the random reinitialisation paragraph](https://arxiv.org/pdf/1803.03635)). The reset networks stay at the original accuracy down to much smaller sizes than the reinitialised ones. A mask therefore does not carry the whole effect. For this setup, mask and starting values work together.
+
+The claim is narrower than "small networks train well if you pick the right seed". The mask came from training $w_0$, so the comparison shows that these values suit this mask, not that they would suit another. In deeper networks the authors needed learning-rate warm-up to find such subnetworks at higher learning rates ([section 1](https://arxiv.org/pdf/1803.03635)). The experiments are on MNIST and CIFAR-10. The procedure also does not save training compute, since finding a mask at $21\%$ takes seven training rounds before the sparse network is ever trained on its own.
+
+</Section>

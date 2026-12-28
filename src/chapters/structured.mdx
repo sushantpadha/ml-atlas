@@ -1,0 +1,97 @@
+<Section id="why" title="Delete what the multiply sees">
+
+<Link id="magnitude">Magnitude pruning</Link> can zero $90\%$ of a matrix and leave a dense multiply exactly as large, because the kernel does not know which entries are zero. To make the arithmetic shrink, the zeros must fill whole rows or columns that can be cut from the matrix.
+
+A row or column belongs to a unit, and a unit appears in two matrices. It is computed by one map and read by the next. Deleting it means deleting both slices together. Then the smaller matrices compute exactly what the original computes with that unit switched off.
+
+</Section>
+
+<Section id="channel" title="One feed-forward channel">
+
+Take row inputs $x\in\mathbb{R}^d$ and a two-layer block with hidden width $f$,
+
+$$
+y=\mathrm{ReLU}(xW_1+b_1)W_2+b_2,\qquad W_1\in\mathbb{R}^{d\times f},\;W_2\in\mathbb{R}^{f\times d}.
+$$
+
+The product with $W_2$ is a sum over channels, $y-b_2=\sum_{j=1}^{f}a_j\,W_2[j,:]$, where $a_j=\mathrm{ReLU}(x\,W_1[:,j]+b_1[j])$. Setting channel $j$ to zero drops one term of the sum. The same result comes from removing column $j$ of $W_1$, entry $j$ of $b_1$ and row $j$ of $W_2$, since no other channel used them. The activation acts on each channel separately, which is why this works.
+
+That saves $d+1+d=2d+1$ numbers per channel, or $1025$ at $d=512$. The output $y$ still has width $d$, so the residual connection that adds $y$ to $x$ is unaffected.
+
+</Section>
+
+<Section id="head" title="One attention head">
+
+With $h$ heads of width $d_h$ and $d=h\,d_h$, the output is a sum over <Link id="heads">heads</Link>. Following Michel, Levy and Neubig, a mask $\xi_m\in\{0,1\}$ multiplies each term ([section 2.3](https://arxiv.org/pdf/1905.10650)),
+
+$$
+\mathrm{MHA}(x)=\sum_{m=1}^{h}\xi_m\,H_m\,W_O^m,\qquad H_m=\mathrm{softmax}\!\left(\frac{xW_Q^m(xW_K^m)^\top}{\sqrt{d_h}}\right)xW_V^m,
+$$
+
+where $W_Q^m,W_K^m,W_V^m\in\mathbb{R}^{d\times d_h}$ and $W_O^m\in\mathbb{R}^{d_h\times d}$. Setting $\xi_m=0$ removes head $m$ before the outputs are mixed. The compact form deletes that head's $d_h$ columns from $W_Q$, $W_K$ and $W_V$, and its $d_h$ rows from $W_O$. That is $4\,d\,d_h$ weights, or $131072$ at $d=512$ and $d_h=64$, one eighth of the $4d^2$ in the layer.
+
+<figure>
+<img src="figures/structured/cuts.svg" alt="The query, key and value matrices with one 64-column slice marked, and the output matrix with one 64-row slice marked" />
+<figcaption>Ours, a schematic computed by <code>checks/structured.py</code> with $d=512$, $d_h=64$ and one of eight heads removed. Follow the orange slices. The other axis of each matrix keeps width $512$.</figcaption>
+</figure>
+
+We keep $d_h$ and $d$ fixed. The <Link id="attention">attention</Link> scale $\sqrt{d_h}$ is then unchanged, and every surviving head computes what it did before. Changing the head count while repartitioning the same width, say from $8$ heads of $64$ to $4$ of $128$, keeps all $4d^2$ projection weights.
+
+The equality between masked and compact outputs holds with dropout off. In training mode, dropout draws random masks of different shapes for the two networks.
+
+<CodeOnly>
+
+~~~python
+import torch
+
+d, h, d_h, m = 8, 4, 2, 1
+x = torch.randn(5, d)
+w_q = torch.randn(d, h * d_h)
+keep = torch.ones(h * d_h, dtype=torch.bool)
+keep[m * d_h:(m + 1) * d_h] = False
+assert (x @ w_q[:, keep]).shape == (5, (h - 1) * d_h)
+torch.testing.assert_close(x @ w_q[:, keep], (x @ w_q)[:, keep])
+~~~
+
+The check script runs the full masked and compact attention and compares their outputs.
+
+</CodeOnly>
+
+TinyCLIP's code performs the same slicing in its prune methods ([model.py](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/model.py)). PyTorch stores a linear weight as output by input, so its row and column indices are the transpose of ours. It also multiplies the surviving gate values into the outgoing weights before it drops the gates.
+
+</Section>
+
+<Section id="shared" title="The width that everyone shares">
+
+The hidden width $d$ is harder to cut. Every block adds its output to the same residual stream, so deleting coordinate $k$ requires deleting it from every block's input and output, the normalisation parameters, the embeddings and whatever reads the final states. A single shared mask over the $d$ coordinates expresses that coupling ([Wu et al., section 3.2](https://arxiv.org/pdf/2309.12314)). Heads and channels are local, so they can differ between blocks.
+
+</Section>
+
+<Section id="choose" title="Which unit goes?">
+
+Masking a head shows its effect on test data without retraining, but one trial per head costs an evaluation each. Michel and colleagues also score heads by a derivative,
+
+$$
+I_h=\mathbb{E}_{x}\left|\frac{\partial\mathcal{L}(x)}{\partial\xi_h}\right|,
+$$
+
+averaged over data and evaluated with the head present ([section 4.1, equation 2](https://arxiv.org/pdf/1905.10650)). One forward and backward pass gives all scores. The score is a first-order estimate at $\xi_h=1$, while removal is a finite step to $\xi_h=0$, so the two can disagree. It also ranks heads one at a time, although heads can back each other up.
+
+Removing heads in order of $I_h$, without retraining, they could drop up to $20\%$ of the heads in their translation model and $40\%$ in BERT without noticeable loss. Quality fell sharply beyond that ([section 4.2](https://arxiv.org/pdf/1905.10650)). They also report up to $17.5\%$ faster inference for a BERT-based model. That is a smaller gain than the head count might suggest, which is expected since attention is only part of the computation. <Link id="learned-masks">Learnable masks</Link> instead let training choose the units while the weights adapt.
+
+<details>
+<summary>You remove half of a layer's feed-forward channels. Does the residual connection still type-check?</summary>
+Yes. Both matrices lose the same channels, and the output still has width d.
+</details>
+
+<details>
+<summary>A head scores near zero on your validation set. Is it safe to delete?</summary>
+It suggests so for data like the validation set and for deleting this head alone. Measure the loss with it masked, especially on inputs that differ from that set.
+</details>
+
+<details>
+<summary>Halving the number of heads with d fixed did not shrink the projection weights. Why?</summary>
+The heads were repartitioned rather than removed. Each new head is twice as wide, so the total columns of Q, K and V are still d.
+</details>
+
+</Section>

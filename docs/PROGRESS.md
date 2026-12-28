@@ -2,7 +2,7 @@
 
 `main` has 128 chapters, 7 done and 121 drafted, covering Parts 1, 3, 6 and 7 and the first tour stops. Phases, in order:
 
-1. **Spine.** Astra plans the 48 unwritten chapters of Parts 4, 8 and 5 in `docs/SPINE.md` (`docs/briefs/spine.md`).
+1. **Spine.** Part 4 is planned in `docs/SPINE.md`. Parts 8 and 5 follow.
 2. **Build.** Astra edits and Claude Sonnet drafts those chapters (`docs/briefs/build.md`).
 3. **Review.** Astra reviews the new chapters and nine hard older ones (`docs/briefs/review.md`).
 4. **Rewrite.** The other older chapters get the new voice and source figures, then a review. See issue #4.

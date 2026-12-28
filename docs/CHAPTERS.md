@@ -287,3 +287,9 @@ This is a sensitive derivation. checks/policy-gradients.py compares the exact gr
 Can you take many steps on samples from an old model? Repeat an update on one sample until the model bets everything on it, then add the ratio and the band. Draw the clipped objective for a good and a bad sample. Correct the beliefs that the clip guarantees a small change and that it is always essential for language models.
 
 Schulman et al. equations 1, 6, 7, 9, 11 and 12 give the estimator, the objective, the critic loss and the advantages, and table 1 the comparison (-0.39 against 0.82). Ahmadian et al. report fewer than 5 percent clipped terms. checks/ppo.py verifies the six example values, the slopes, the equality with the policy gradient at the old model, the runaway experiment, the advantage sum and the figure.
+
+## rlhf
+
+What goes wrong when you optimise a learned judge? Chain the three stages, show the turn of the true score and solve the penalised problem for three answers at four prices. Correct the beliefs that a rising reward means a better model and that the penalty cures overoptimisation.
+
+InstructGPT gives the pipeline, the 1.3 billion against 175 billion result, 85 percent and the compute. Gao et al. give the functional form for best-of-n, the gold reward setup and the effect of the penalty. The DPO paper gives the closed form. checks/rlhf.py verifies the table, compares the closed form with gradient ascent, checks that the optimum equals beta log Z and computes the figure.

@@ -798,5 +798,21 @@
     "url": "https://arxiv.org/pdf/1707.06347",
     "bestFor": "Equation 1 for the estimator and equation 7 for the clipped objective",
     "opened": "2026-12-29"
+  },
+  "overopt": {
+    "title": "Scaling Laws for Reward Model Overoptimization",
+    "authors": "Gao et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2210.10760",
+    "bestFor": "How true and learned reward part ways as a policy moves",
+    "opened": "2026-12-29"
+  },
+  "dpo": {
+    "title": "Direct Preference Optimization",
+    "authors": "Rafailov et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2305.18290",
+    "bestFor": "The best policy under a KL penalty and the loss that follows from it",
+    "opened": "2026-12-29"
   }
 }

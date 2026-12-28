@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  rlhf: ["instructgpt", "overopt", "dpo"],
   ppo: ["ppo", "backtobasics"],
   "policy-gradients": ["backtobasics", "ppo"],
   "reward-models": ["instructgpt", "lengthbias"],
@@ -656,6 +657,16 @@ connect(
   "ppo",
   "gradients",
   "A slope is only valid near the point where you measured it, so both limit the step.",
+);
+connect(
+  "rlhf",
+  "reverse-kl",
+  "The penalty is a KL from the policy to the reference, the direction that allows dropping modes.",
+);
+connect(
+  "rlhf",
+  "temperature",
+  "The best policy is a softmax of the reward with the penalty as its temperature.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

@@ -190,5 +190,9 @@
   "ppo": {
     "status": "drafted",
     "commit": ":/Reuse a batch of samples and stop when it is used up"
+  },
+  "rlhf": {
+    "status": "drafted",
+    "commit": ":/Chase a learned score on a leash and watch the true score turn"
   }
 }

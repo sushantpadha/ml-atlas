@@ -789,4 +789,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  rlhf: {
+    after: "leash",
+    question:
+      "The reference gives an answer probability zero and the reward model scores it 100. How often does the best policy give it?",
+    answer:
+      "Never. The best policy multiplies the reference by a finite factor, so zero stays zero.",
+    recall: [
+      [
+        "hack",
+        "The learned score keeps rising after the true quality has peaked.",
+      ],
+      [
+        "leash",
+        "The best policy is the reference times the exponential of the score over the price, normalised.",
+      ],
+    ],
+  },
 };

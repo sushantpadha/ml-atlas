@@ -1,0 +1,112 @@
+<Section id="assemble" title="Put the three parts together">
+
+You now have three tools. SFT teaches a model to reply. A reward model turns human comparisons into a score. A policy gradient method raises any score by sampling. RLHF, reinforcement learning from human feedback, chains them.
+
+1. Fine-tune on demonstrations, so that the model gives reasonable answers.
+2. Sample several answers per prompt, let people rank them and train the reward model.
+3. Let the model answer new prompts, score the answers and update it with PPO.
+
+Why not demonstrate more and stop after step one? Because the model may already be able to write better answers than its teachers did, and a person can recognise such an answer without being able to write it. In the InstructGPT study, a model of $1.3$ billion weights trained this way was preferred to the plain GPT-3 with $175$ billion. At equal size, people chose the trained one in $85\%$ of comparisons. The compute for the last step was under $2\%$ of what pretraining had cost.
+
+One thing is missing from the recipe. If you run step three as written, the answers get worse the longer you train.
+
+</Section>
+
+<Section id="hack" title="The better it scores, the worse it gets">
+
+The reward model saw tens of thousands of comparisons between ordinary answers. It gives sensible scores near those. Far away from them its scores are accidental. Now you attach an optimiser that searches for high scores, wherever they are. It will find the accidents.
+
+Gao and colleagues measured this in a clean setting. They let a large reward model play the human and trained smaller ones on its judgments. Then they optimised against a small one and watched both scores.
+
+<figure>
+<svg viewBox="0 0 380 206" role="img" aria-label="Score against distance from the starting model. The learned score rises in a straight line. The true score rises, peaks at 2.5 at a distance of 5, and then falls.">
+<path d="M48 24V164H360" stroke="var(--ink)" fill="none" />
+<path d="M48.0 164.0L56.7 155.2L65.3 146.5L74.0 137.8L82.7 129.0L91.3 120.2L100.0 111.5L108.7 102.8L117.3 94.0L126.0 85.2L134.7 76.5L143.3 67.8L152.0 59.0L160.7 50.2L169.3 41.5L178.0 32.8L186.7 24.0" stroke="var(--ink)" strokeWidth="2.5" strokeDasharray="7 4" fill="none" />
+<path d="M48.0 164.0L56.7 155.5L65.3 147.4L74.0 139.7L82.7 132.5L91.3 125.7L100.0 119.4L108.7 113.5L117.3 108.0L126.0 103.0L134.7 98.4L143.3 94.2L152.0 90.5L160.7 87.2L169.3 84.4L178.0 82.0L186.7 80.0L195.3 78.5L204.0 77.4L212.7 76.7L221.3 76.5L230.0 76.7L238.7 77.4L247.3 78.5L256.0 80.0L264.7 82.0L273.3 84.4L282.0 87.2L290.7 90.5L299.3 94.2L308.0 98.4L316.7 103.0L325.3 108.0L334.0 113.5L342.7 119.4L351.3 125.7L360.0 132.5" stroke="var(--link)" strokeWidth="3" fill="none" />
+<circle cx="221.3" cy="76.5" r="4" fill="var(--ink)" />
+<g textAnchor="end"><text x="42" y="168">0</text><text x="136" y="56">learned score</text></g>
+<g textAnchor="middle"><text x="250" y="62">best point</text><text x="204" y="184">Distance from the starting model</text></g>
+<text x="276" y="152">true score</text>
+</svg>
+<figcaption>The shape that Gao et al. report for choosing the best of many samples, drawn with constants of our own. The learned score keeps rising after the true score has turned.</figcaption>
+</figure>
+
+At first both scores rise together. Then the true score turns around while the learned one keeps climbing. From inside the training run everything looks wonderful. A proxy is only good near the place where it was checked.
+
+</Section>
+
+<Section id="leash" title="Keep it on a leash">
+
+So reward the model for high scores and charge it for wandering off. The starting model from step one serves as the reference. The charge is the KL divergence between the current model and the reference.
+
+Try it with three possible answers. The reference gives them probabilities $0.6$, $0.3$ and $0.1$, and their scores are $0$, $1$ and $2$. What should the model do at different prices $\beta$?
+
+<figure>
+<table>
+<thead><tr><th>Price</th><th>Best probabilities</th><th>Score</th><th>KL</th></tr></thead>
+<tbody>
+<tr><td>high</td><td>0.60, 0.30, 0.10</td><td>0.50</td><td>0</td></tr>
+<tr><td>1</td><td>0.28, 0.38, 0.34</td><td>1.06</td><td>0.30</td></tr>
+<tr><td>0.5</td><td>0.07, 0.27, 0.66</td><td>1.59</td><td>1.06</td></tr>
+<tr><td>0.1</td><td>0.00, 0.00, 1.00</td><td>2.00</td><td>2.30</td></tr>
+</tbody>
+</table>
+<figcaption>The best policy for each price of moving away from the reference, with its average score. Computed from the formula below.</figcaption>
+</figure>
+
+A low price gives a model that says one thing. Even at a high score you may not want that, because the single answer is the one where the reward model is most likely to be wrong.
+
+<MathOnly>
+
+For one prompt, maximise over all distributions $\pi$
+
+$$
+\sum_y\pi(y)\,r(y)-\beta\sum_y\pi(y)\log\frac{\pi(y)}{\pi_{ref}(y)}.
+$$
+
+Set the derivative with respect to $\pi(y)$ to a constant $\lambda$, which keeps the sum at one.
+
+$$
+r(y)-\beta\log\frac{\pi(y)}{\pi_{ref}(y)}-\beta=\lambda
+\quad\Longrightarrow\quad
+\pi^*(y)=\frac{1}{Z}\,\pi_{ref}(y)\,e^{r(y)/\beta}.
+$$
+
+The best policy is the reference, reweighted by the exponential of the score. It is a softmax with temperature $\beta$ that starts from the reference and not from equal chances. An answer that the reference never gives stays at zero. This formula returns in the DPO chapter.
+
+~~~text
+y    = sample(policy, x)                       # [m,n]
+r    = reward_model(x, y)                      # [m]
+drift = log_prob(policy, x, y) - log_prob(ref, x, y)   # [m,n]
+score = r - beta * sum(drift over tokens)      # [m]
+update the policy with PPO on score
+~~~
+
+</MathOnly>
+
+The penalty has the policy on the left side of the KL, so it punishes the policy for giving answers that the reference finds unlikely. It hardly punishes it for dropping answers that the reference would give. That is one reason why tuned models sound less varied than the models they come from.
+
+Does the penalty solve the problem? It slows the drift. In the study by Gao and colleagues it acted like stopping earlier. At the same distance the true score was no better with a penalty than without. The real cures are better reward models, fresh comparisons on the current model's answers, and stopping in time.
+
+It is also easy to forget whose preferences these are. The labelers, the instructions they got and the people who wrote those instructions all shape the score. "Human feedback" means these humans.
+
+When you suspect that a model is gaming its score, read samples. Look for longer answers, repeated phrases, flattery and lists. Then have fresh judges compare the current model with an earlier checkpoint. That is the true score, and it is the only one that can tell you.
+
+<details>
+<summary>What happens if you remove the KL penalty and train for a long time?</summary>
+The learned score rises and the answers drift to whatever the reward model overrates. The true quality peaks and then falls.
+</details>
+
+<details>
+<summary>In the table, why does the third answer win at a low price although the reference rarely gives it?</summary>
+Its score is highest, and a low price makes the factor from the score larger than the factor from the reference.
+</details>
+
+<details>
+<summary>Why collect new comparisons during training?</summary>
+The policy moves to answers that the reward model never saw. New comparisons there correct its accidental scores.
+</details>
+
+Figure 2 of the InstructGPT paper shows the three steps. Gao et al. fit the curves of true and learned score. The DPO paper derives the best policy in its appendix.
+
+</Section>

@@ -1,6 +1,6 @@
 <Section id="cost" title="Negatives are expensive">
 
-A contrastive loss improves with more candidates, up to a point, and in <Link id="simclr" /> every candidate costs an encoder pass with its activations held for the backward pass. The negatives do not need gradients to do their job. They only need to be vectors in the right coordinate system.
+Increasing the number of negatives can improve linear probe accuracy, but in <Link id="simclr" /> every candidate costs an encoder pass with its activations held for the backward pass. The negatives do not need gradients to do their job. They only need to be vectors in the right coordinate system.
 
 So keep the vectors from earlier batches. A query $q$ from the current batch is compared with its positive key $k_+$, encoded now, and with $K$ stored keys $k_1,\dots,k_K$,
 
@@ -8,17 +8,17 @@ $$
 \ell=-\log\frac{\exp(q\cdot k_+/\tau)}{\exp(q\cdot k_+/\tau)+\sum_{i=1}^{K}\exp(q\cdot k_i/\tau)} .
 $$
 
-All vectors have unit length. Gradients flow into the query encoder $f_q$ only. The stored keys cost $Kd$ numbers and no activations, so $K$ is set independently of the batch size ([He et al., sections 3.1 and 3.2](https://arxiv.org/pdf/1911.05722)).
+All vectors have unit length. Gradients flow into the query encoder $f_q$ only. At embedding width $d$, the stored keys cost $Kd$ numbers and no activations, so $K$ is set independently of the batch size ([He et al., sections 3.1 and 3.2](https://arxiv.org/pdf/1911.05722)).
 
 </Section>
 
 <Section id="queue" title="A queue of past keys">
 
-The store is a first-in, first-out queue. After each step the $B$ new keys enter and the $B$ oldest leave. When $K$ is a multiple of $B$ it holds exactly $K/B$ batches, and a batch is read during $K/B$ steps before it leaves. With $K=65536$ and $B=256$ that is 256 steps. At width $d=128$ the queue is about 8.4 million numbers, or 32 MiB in single precision.
+The store is a first-in, first-out queue. After each step the $B$ new keys across all devices enter and the $B$ oldest leave. When $K$ is a multiple of $B$ it holds exactly $K/B$ batches, and a batch is read during $K/B$ steps before it leaves. With $K=65536$ and $B=256$ that is 256 steps. At width $d=128$ the queue is about 8.4 million numbers, or 32 MiB in single precision.
 
 <figure>
 <img src="figures/moco/queue.svg" alt="An eight-slot queue with two keys per step, shown over two updates with batch labels and ages" />
-<figcaption>Ours, after the queue in He et al., section 3.2, with $K=8$ and $B=2$. Read each row left to right from oldest to newest. Age counts steps since the key was made.</figcaption>
+<figcaption>Our diagram follows [He et al., MoCo, section 3.2](https://arxiv.org/pdf/1911.05722), with $K=8$ and $B=2$. Read each row left to right from oldest to newest. Age counts steps since the key was made.</figcaption>
 </figure>
 
 At step $t$ the loss reads keys from batches $t-4$ to $t-1$. Then the two keys of batch $t$ are appended and batch $t-4$ drops out. At step $t+1$ the queue starts at $t-3$. The ages of the slots are the same after every update, and their contents have shifted by two.
@@ -57,7 +57,7 @@ for each batch of B images:
     make two views per image
     q = unit(f_q(view1))                           # [B, d]
     k = unit(f_k(view2)), no gradient              # [B, d]
-    logits = [sum(q*k), q queue^T] / tau          # [B, 1+K]
+    logits = [row_sum(q*k), q queue^T] / tau          # [B, 1+K]
     loss = cross_entropy(logits, class 0)
     update theta_q by SGD on loss
     theta_k = m theta_k + (1 - m) theta_q
@@ -101,7 +101,7 @@ for step in range(2):
 
 Batch normalisation needs one more precaution. Its statistics mix the samples of a batch, and MoCo found that a model can use this to find the positive key without good features. It shuffles the key encoder's samples across GPUs and unshuffles the outputs afterwards, so a query and its positive key get statistics from different subsets ([section 3.3](https://arxiv.org/pdf/1911.05722)).
 
-The design trades freshness for number. The keys are up to $K/B$ steps old, and queued images that happen to show the same thing as the query still count as negatives.
+The keys are up to $K/B$ steps old, and queued images that happen to show the same thing as the query still count as negatives.
 
 <details>
 <summary>Set m to 0. What do the queued keys look like?</summary>

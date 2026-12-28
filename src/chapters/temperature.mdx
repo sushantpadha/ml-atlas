@@ -1,9 +1,9 @@
 <Section id="sharpness" title="Same ranking, different gradient">
 
-Cosine similarities lie in $[-1,1]$, so a softmax over them cannot be confident. Two candidates at opposite ends of that range have odds of only $e^2\approx7.4$. Dividing the scores by a positive temperature $\tau$ before the softmax removes the ceiling. With $y$ the one-hot target,
+Cosine similarities lie in $[-1,1]$, which limits the probability a softmax can assign to the best match. Two candidates at opposite ends of that range have odds of only $e^2\approx7.4$. Dividing the scores by a positive temperature $\tau$ before the softmax removes the ceiling. With $i$ the target index and $y$ its one-hot vector,
 
 $$
-p=\operatorname{softmax}(s/\tau),\qquad \ell=\log\sum_j e^{s_j/\tau}-\frac{s_y}{\tau}.
+p=\operatorname{softmax}(s/\tau),\qquad \ell=\log\sum_j e^{s_j/\tau}-\frac{s_i}{\tau}.
 $$
 
 The order of the scores is unchanged, so the winner stays the winner. Differentiating the log-sum-exp by the chain rule gives
@@ -18,9 +18,9 @@ Temperature enters twice, once in how sharply $p$ concentrates and once as the f
 
 <Section id="limits" title="Follow both limits">
 
-Suppose the highest score is unique and let $\Delta>0$ be its lead over the runner-up. As $\tau\to0$ the winner's probability approaches one, and every other probability is at most $e^{-\Delta/\tau}$.
+Among $K$ candidates, suppose the highest score is unique and let $\Delta>0$ be its lead over the runner-up. As $\tau\to0$ the winner's probability approaches one, and every other probability is at most $e^{-\Delta/\tau}$.
 
-If the target is the winner, each component of $p-y$ is of order $e^{-\Delta/\tau}$. The exponential decays faster than $1/\tau$ grows, so the gradient vanishes. A clear win then gives no training signal.
+If the target is the winner, the sum of all losing probabilities bounds every component of $p-y$ in magnitude by $(K-1)$ times $e^{-\Delta/\tau}$. The exponential decays faster than $1/\tau$ grows, so the gradient vanishes. A clear win then gives no training signal.
 
 If the target is not the winner, $p-y$ approaches $+1$ on the winner and $-1$ on the target, so the gradient norm approaches $\sqrt2/\tau$ and grows without bound. The sharper the softmax, the larger the correction for a clear loss.
 
@@ -54,12 +54,12 @@ CLIP does not tune $\tau$ by hand. It learns $t=\log(1/\tau)$ as a parameter, st
 
 <details>
 <summary>All candidates are tied. What is the gradient norm at temperature tau?</summary>
-Probabilities are uniform, so with K candidates the gradient is (u - y)/tau with norm sqrt(1 - 1/K)/tau. A tie is penalised more sharply at a smaller temperature.
+Probabilities are uniform, so with $K$ candidates the gradient is $(u-y)/\tau$ with norm $\sqrt{1-1/K}/\tau$. A tie is penalised more sharply at a smaller temperature.
 </details>
 
 <details>
 <summary>A model's loss fell after you halved tau, with the encoder frozen. Did it improve?</summary>
-No. The ranking is identical. A smaller tau sharpens a mostly correct softmax and lowers its loss.
+The ranking is identical. The new probabilities give lower cross-entropy on these examples, but the encoder has learned nothing new.
 </details>
 
 <details>

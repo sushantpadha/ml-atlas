@@ -6,7 +6,7 @@ Figure: `pairing.svg` is our own, computed by `checks/representation.py` (no thi
 
 Final edit: unslop and technical-writing passes done. Removed mid-sentence colons and figurative verbs.
 
-Checks: `checks/representation.py` (rerun with `--figures` to regenerate) and `npm run check` pass. No browser pass.
+Checks: `checks/representation.py` (rerun with `--figures` to regenerate) and `npm run check` pass.
 
 Double-check:
 

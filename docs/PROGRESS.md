@@ -168,12 +168,12 @@ Mixture of experts |  | drafted | :/Route tokens to a few experts and count what
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-Representation learning | 38 | planned | -
-Triplet loss |  | planned | -
-InfoNCE | 39 | planned | -
-Temperature | 40 | planned | -
-SimCLR |  | planned | -
-MoCo |  | planned | -
+Representation learning | 38 | drafted | :/Draft Batch 1 of Part 4
+Triplet loss |  | drafted | :/Draft Batch 1 of Part 4
+InfoNCE | 39 | drafted | :/Draft Batch 1 of Part 4
+Temperature | 40 | drafted | :/Draft Batch 1 of Part 4
+SimCLR |  | drafted | :/Draft Batch 1 of Part 4
+MoCo |  | drafted | :/Draft Batch 1 of Part 4
 CLIP and its two towers | 41 | planned | -
 Zero-shot classification | 42 | planned | -
 Top-1 and recall at K | 44 | planned | -

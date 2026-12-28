@@ -43,11 +43,9 @@ $$
 s(x,y)=\log\frac{p(y\mid x)}{p(y)}+c(x),
 $$
 
-with any $c(x)$, which cancels in the softmax. The best score is a log density ratio and contains no explicit $K$ ([van den Oord et al., section 2.3 and equation 5](https://arxiv.org/pdf/1807.03748)). So the three numbers in the example were ratios, and exponentiating the optimal scores recovers them up to a shared factor.
+for positive ratios, with any $c(x)$, which cancels in the softmax. A zero ratio requires a score tending to negative infinity. The best score is a log density ratio and contains no explicit $K$ ([van den Oord et al., section 2.3 and equation 5](https://arxiv.org/pdf/1807.03748)). So the three numbers in the example were ratios, and exponentiating the optimal scores recovers them up to a shared factor.
 
 The result has three limits. It describes the population optimum over all score functions, and a finite encoder with a particular form of $s$, fitted on finite data, need not reach it. It depends on the sampler, so negatives drawn from another distribution change the ratio. And a stranger drawn from the marginal may itself be a good partner of $x$, which the loss still counts as wrong, a problem taken up in <Link id="noise" />.
-
-The paper also shows that $\log K-\mathbb{E}\,\ell$ is a lower bound on the mutual information between query and partner. Since $\ell\ge0$, the bound cannot exceed $\log K$, however much the two share.
 
 </Section>
 
@@ -72,16 +70,16 @@ print(loss)
 
 </CodeOnly>
 
-The strangers here are the other items of the batch. They are draws from the marginal when the batch is shuffled from the data, and they are not when a batch is grouped by topic, which makes them harder negatives and changes what the optimal ratio is relative to.
+The strangers here are the other items of the batch. Independent sampling of pairs gives the marginal negatives assumed above. Grouping by topic changes the negative distribution conditional on the query.
 
 <details>
 <summary>A model reports a loss of 4.6 with 100 candidates. What has it learned?</summary>
-About nothing, since the natural log of 100 is 4.605, the loss of a uniform guess.
+The mean loss is close to $\log 100\approx4.605$, the uniform baseline. This alone cannot distinguish uniform guesses from confident wins offset by costly errors.
 </details>
 
 <details>
 <summary>Add 10 to every score in one row. What changes?</summary>
-Nothing. The sum of exponentials gains a factor that the numerator gains too. This is the c(x) in the optimal score.
+Nothing. The sum of exponentials gains a factor that the numerator gains too. This is the $c(x)$ in the optimal score.
 </details>
 
 <details>

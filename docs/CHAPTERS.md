@@ -767,3 +767,39 @@ Hewitt and Liang give the control task and the accuracies. Meng et al. give the 
 One page, one table and one equation, dated 29 December 2026. Show who publishes sizes and who does not. Estimate pretraining work for two open models. Correct the beliefs that one leaderboard settles the question and that precise rumours are facts.
 
 Published claims come from the launch page of GPT-6.3 Astra, the system card of Claude Fable 5.2, the model card of Gemini 4 Carbon and the reports on Kimi K3, DeepSeek-V4 and GLM-5. Epoch AI is the outside source. checks/frontier-today.py computes both estimates and the active shares.
+
+## representation
+
+Which differences should two views preserve? Compare the same four items grouped by colour or by shape, then test which labels a frozen encoder makes linearly accessible.
+
+SimCLR Figure 8 and Table 3 compare the layers before and after projection. checks/representation.py verifies the distance identity and the limit of a linear probe on XOR.
+
+## triplet
+
+How narrow can a correct match be? Compare two correctly ranked triplets and show why only one gives a gradient.
+
+FaceNet gives the margin and semi-hard mining rule. checks/triplet.py verifies the losses, gradients and breakpoints.
+
+## infonce
+
+Which candidate came with the query? Work a three-way example and derive why the optimal score discounts frequent candidates.
+
+CPC gives the sampling rule and MoCo the dot-product score. checks/infonce.py enumerates the posterior.
+
+## temperature
+
+Why do identical rankings give different gradients? Keep the scores fixed and change the target as the temperature falls.
+
+SimCLR Table 5 compares pairing and probe accuracy. CLIP section 2.5 describes the learned scale. checks/temperature.py verifies both gradient limits.
+
+## simclr
+
+Can a model match crops by colour alone? Read the augmentation ablation, then trace the six candidate lists for three images.
+
+SimCLR Figures 5, 6 and 8 and Table 1 give the evidence. checks/simclr.py verifies the six losses and the single-image case.
+
+## moco
+
+How can a small batch supply many negatives? Follow two queue updates and derive the weights of past encoders.
+
+MoCo sections 3.1 to 3.3 and Figure 3 give the update order and queue comparison. checks/moco.py verifies the average, ages and storage cost and runs two updates.

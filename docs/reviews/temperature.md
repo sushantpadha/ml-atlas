@@ -4,9 +4,11 @@ Sources opened: SimCLR pp. 2 and 7 (equation 1, Table 5). CLIP (arXiv 2103.00020
 
 Figure: `gradient-norm.svg` is our own, computed by `checks/temperature.py`.
 
+The original SVG uses no third-party artwork or licence.
+
 Final edit: unslop and technical-writing passes done.
 
-Checks: `checks/temperature.py` compares the gradient formula with autograd and tests both limits. `npm run check` passes. No browser pass.
+Checks: `checks/temperature.py` compares the gradient formula with autograd and tests both limits. `npm run check` passes.
 
 Double-check:
 

@@ -1,6 +1,6 @@
 <Section id="margin" title="How narrow may a win be?">
 
-A search returns the right photograph if the right one is nearer to the query than every wrong one. The difference in distance can be arbitrarily close to zero and the answer is still correct, but a slight change in lighting then flips it. Ask instead for the wrong photograph to be farther by a fixed amount, and keep training until it is.
+A search returns the right photograph if the right one is nearer to the query than every wrong one. The difference in distance can be arbitrarily close to zero and the answer is still correct, but a slight change in lighting can then flip it. Ask instead for the wrong photograph to be farther by a fixed amount, and keep training until it is.
 
 Take an anchor $a$, a positive $p$ of the same identity and a negative $n$ of another, all embedded as unit vectors. Write $D_p=\lVert a-p\rVert^2$ and $D_n=\lVert a-n\rVert^2$. We want $D_n\ge D_p+m$ for a margin $m>0$, and we penalise the shortfall,
 
@@ -20,7 +20,7 @@ The constraint is met once the anchor's similarity to the positive exceeds its s
 
 <Section id="two" title="One active, one satisfied">
 
-Set $m=0.2$, $a=(1,0)$ and $p=(0.8,0.6)$, so $D_p=0.4$. A negative at $(0.75,0.661)$ has $D_n=0.5$. It is farther than the positive, so the search already ranks correctly, but the margin asks for $0.6$ and the loss is $0.1$. Its gradients are $2(n-p)$ for $a$, $-2(a-p)$ for $p$ and $2(a-n)$ for $n$, treating the coordinates as free before the projection back to the sphere. A descent step moves $p$ toward $a$ and $n$ away.
+Set $m=0.2$, $a=(1,0)$ and $p=(0.8,0.6)$, so $D_p=0.4$. A negative at $(3/4,\sqrt{7}/4)$ has $D_n=0.5$. It is farther than the positive, so the search already ranks correctly, but the margin asks for $0.6$ and the loss is $0.1$. Its gradients are $2(n-p)$ for $a$, $-2(a-p)$ for $p$ and $2(a-n)$ for $n$, treating the coordinates as free before the projection back to the sphere. A descent step moves $p$ toward $a$ and $n$ away.
 
 Now move the negative until $D_n=0.9$. The hinge argument is $-0.3$, the loss is zero, and all three gradients are zero. Training learns nothing from this triplet, however long it sees it.
 
@@ -37,9 +37,9 @@ The breakpoints divide negatives into three kinds. A hard negative has $D_n\lt D
 
 When each identity has a few photographs, the number of possible triplets grows as the square of the number of images, and as the model improves a growing share of them are easy. If you sample them uniformly, most of the batch then has zero gradient, and the sampler decides how often learning happens.
 
-The opposite choice, always taking the nearest negative, concentrates on the mistakes and also on mislabelled or badly imaged examples. FaceNet reports that choosing the hardest negatives early in training can collapse the model to $f(x)=0$, and it therefore selects semi-hard negatives inside each mini-batch, keeping every anchor and positive pair ([Schroff et al., section 3.2 and equation 4](https://arxiv.org/pdf/1503.03832)). Its margin was $0.2$ on unit embeddings.
+The opposite choice, always taking the nearest negative, concentrates on the mistakes and also on mislabelled or badly imaged examples. FaceNet reports that choosing the hardest negatives early in training can cause collapse to a constant embedding, and it therefore selects semi-hard negatives inside each mini-batch, keeping every anchor and positive pair ([Schroff et al., section 3.2 and equation 4](https://arxiv.org/pdf/1503.03832)). Its margin was $0.2$ on unit embeddings.
 
-One detail decides what $m$ means. Our margin is on squared distances. A margin on ordinary distances is a different requirement, because the squared margin $0.2$ asks for $\sqrt{D_n}-\sqrt{D_p}$ of at least $0.142$ when $D_p=0.4$ but only $0.069$ when $D_p=2$. Check which one a library computes before copying a margin from a paper.
+One detail decides what $m$ means. Our margin is on squared distances. A margin on ordinary distances is a different requirement, because the squared margin $0.2$ asks for $\sqrt{D_n}-\sqrt{D_p}$ of at least $\sqrt{D_p+m}-\sqrt{D_p}$, about $0.142$ when $D_p=0.4$ but only $0.069$ when $D_p=2$. Check which one a library computes before copying a margin from a paper.
 
 The wider family of distance-learning methods is in <Link id="metric-learning" />. A softmax over many candidates, in <Link id="infonce" />, weighs each negative by how close it is, so it needs no separate rule for choosing one.
 

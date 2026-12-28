@@ -4,11 +4,12 @@ Sources opened: CPC (arXiv 1807.03748) pp. 3-4, section 2.3, equations 4-5. MoCo
 
 Figure: `posterior.svg` is our own, computed by `checks/infonce.py`.
 
+The original SVG uses no third-party artwork or licence.
+
 Final edit: unslop and technical-writing passes done.
 
-Checks: `checks/infonce.py` enumerates the Bayes rule on a 4-symbol example and tests that random score tables do no better. `npm run check` passes. No browser pass.
+Checks: `checks/infonce.py` enumerates the Bayes rule on a 4-symbol example and tests that random score tables do no better. `npm run check` passes.
 
 Double-check:
 
-- The mutual information bound is quoted from CPC, not derived. CPC's appendix proof uses an approximation.
 - K counts all candidates here and only negatives in the MoCo chapter. Both say so.

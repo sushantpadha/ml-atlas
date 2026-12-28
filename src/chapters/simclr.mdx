@@ -2,7 +2,7 @@
 
 Take two random crops of one photograph and ask a model to recognise them as a pair among crops of other photographs. A model could learn what is in the picture. It could also compare colour histograms, since the crops of one image usually share a palette that the crops of another do not. The second route solves the task and teaches nothing about objects.
 
-The repair is to change what the two views share. Distort the colours of each view independently, and the histogram no longer identifies the pair, so the model has to look for something that survives both distortions. SimCLR's policy is a random crop with resize and flip, then colour distortion, then Gaussian blur ([Chen et al., section 2.1](https://arxiv.org/pdf/2002.05709)). The choice of transforms decides what counts as the same image, so it supplies the supervision that labels would.
+The repair is to change what the two views share. Distort the colours of each view independently, and histograms become less reliable, so the model has to look for something that survives both distortions. SimCLR's policy is a random crop with resize and flip, then colour distortion, then Gaussian blur ([Chen et al., section 2.1](https://arxiv.org/pdf/2002.05709)). The choice of transforms decides what counts as the same image, so it supplies the supervision that labels would.
 
 The paper tested this on ImageNet with the linear probe of <Link id="representation" />. In a setup that crops both views and applies the tested transforms to one branch only, crop alone scored 33.1% and colour distortion alone 18.8%, while crop followed by colour scored 56.3% ([Figure 5](https://arxiv.org/pdf/2002.05709)). The authors' histogram plot shows why they suspect the shortcut ([Figure 6](https://arxiv.org/pdf/2002.05709)). Stronger colour distortion raised the probe from 59.6% to 63.2% for SimCLR and lowered it from 77.0% to 75.7% for the supervised ResNet-50 ([Table 1](https://arxiv.org/pdf/2002.05709)).
 
@@ -10,7 +10,7 @@ The paper tested this on ImageNet with the linear probe of <Link id="representat
 
 <Section id="batch" title="A batch is its own candidate list">
 
-Draw $B$ images and two augmented views of each, so $2B$ views in all. Encode each as $h=f(x)$, project to $z=g(h)$ and scale $z$ to unit length. Each view is an anchor in turn. Its partner is the other view of the same image, and the remaining $2B-2$ views are negatives. The anchor itself is removed from the list, since its similarity to itself is one which is the largest value a cosine can take.
+Draw $B$ distinct images and two augmented views of each, so $2B$ views in all. Encode each as $h=f(x)$, project to $z=g(h)$ and scale $z$ to unit length. Each view is an anchor in turn. Its partner is the other view of the same image, and the remaining $2B-2$ views are negatives. The anchor itself is removed from the list, since its similarity to itself is one which is the largest value a cosine can take.
 
 This is <Link id="infonce" /> with $2B-1$ candidates, a temperature $\tau$ and the sibling as the target. For anchor $i$ with sibling $j$,
 
@@ -23,7 +23,7 @@ Both orders of each pair appear, because each view has its own list. At $B=1$ th
 
 <figure>
 <img src="figures/simclr/mask.svg" alt="Six by six grid with the diagonal removed and the sibling cell of each row marked as the target" />
-<figcaption>Ours, after the pairing in Chen et al., Algorithm 1. Rows are anchors and columns are candidates. Crosses are the self scores, set to minus infinity.</figcaption>
+<figcaption>Our diagram follows [Chen et al., SimCLR, Algorithm 1](https://arxiv.org/pdf/2002.05709). Rows are anchors and columns are candidates. Crosses are the self scores, set to minus infinity.</figcaption>
 </figure>
 
 Put six unit vectors at angles 0, 20, 120, 150, 240 and 250 degrees, in sibling pairs, and take $\tau=0.5$. The first row has cosines $0.94,-0.50,-0.87,-0.50,-0.34$ to the other five, and softmax gives its sibling probability 0.82. Its loss is $0.196$. The mean over the six rows is $0.242$, against $\log5=1.61$ for equal scores.
@@ -59,7 +59,7 @@ Each negative is another image, so the loss also pushes apart two photographs of
 
 <details>
 <summary>Your augmentation includes a full colour-to-grey conversion for both views. What can the model no longer learn?</summary>
-Colour, if it is always removed. The objective rewards only what both views keep, so a task that needs colour will probe poorly.
+The model cannot distinguish two inputs that become identical in grey. It may still predict colour from correlated cues such as object identity.
 </details>
 
 <details>

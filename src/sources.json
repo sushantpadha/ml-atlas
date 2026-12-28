@@ -511,6 +511,30 @@
     "bestFor": "How stage 3 sharding works in practice, with prefetching and measured throughput",
     "opened": "2026-12-29"
   },
+  "simclr": {
+    "title": "A Simple Framework for Contrastive Learning of Visual Representations",
+    "authors": "Chen et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2002.05709",
+    "bestFor": "Paired views, the projection head, linear evaluation and the temperature ablation",
+    "opened": "2026-12-29"
+  },
+  "cpc": {
+    "title": "Representation Learning with Contrastive Predictive Coding",
+    "authors": "van den Oord, Li and Vinyals",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1807.03748",
+    "bestFor": "Section 2.3 derives the posterior over the position of the positive sample",
+    "opened": "2026-12-29"
+  },
+  "moco": {
+    "title": "Momentum Contrast for Unsupervised Visual Representation Learning",
+    "authors": "He et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/1911.05722",
+    "bestFor": "The contrastive score, key queue and momentum encoder in Algorithm 1",
+    "opened": "2026-12-29"
+  },
   "clip": {
     "title": "Learning Transferable Visual Models From Natural Language Supervision",
     "authors": "Radford et al.",

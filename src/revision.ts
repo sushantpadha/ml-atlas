@@ -976,4 +976,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "o1-generation": {
+    after: "known",
+    question:
+      "A new closed model reports 90 percent on a maths exam. The post does not say how many samples it used. Which row of the table could you compare it with?",
+    answer:
+      "None safely. The same o1 model spans 74 to 93 percent depending on samples and selection.",
+    recall: [
+      [
+        "known",
+        "Training gave the first jump. Voting and selecting among samples added more on top.",
+      ],
+      [
+        "price",
+        "A score needs its sample count, thinking budget, date and source. Each further gain costs a multiple of the last.",
+      ],
+    ],
+  },
 };

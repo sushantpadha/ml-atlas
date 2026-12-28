@@ -353,3 +353,9 @@ This is a sensitive derivation. DeepSeekMath gives equations 3 and 4, 64 samples
 What can you buy after training stops? Plot coverage for three kinds of question and their average, then split a budget of twenty. Compare a small thinking model with one fourteen times larger, including traffic. Correct the belief that test-time compute and training compute are interchangeable.
 
 Snell et al. give the dependence on difficulty, the factor of about four, the comparison with a 14 times larger model and the role of inference load. Brown et al. give coverage curves. checks/test-time-compute.py verifies the coverage values, finds the best split by trying all, the equal-work comparison and the traffic at which the larger model becomes cheaper.
+
+## o1-generation
+
+What changed in September 2024, and how much do we know? Read OpenAI's four AIME numbers as training, vote and selection. List what was stated and what was not. Correct the belief that popular explanations of o1 are facts.
+
+Published on 12 September 2024 by OpenAI: 12, 74, 83 and 93 percent on AIME 2024, reinforcement learning on chains of thought, improvement with train-time and test-time compute, hidden reasoning. Published on 20 December 2024 by the ARC Prize, with later updates: 75.7 and 87.5 percent for o3 preview with 6 and 1024 samples and token counts. Everything about architecture or search is inference. checks/o1-generation.py verifies the percentages from the exam scores and the ratios of the two ARC runs.

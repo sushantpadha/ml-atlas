@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "o1-generation": ["o1", "arco3", "testtime"],
   "test-time-compute": ["testtime", "monkeys"],
   grpo: ["deepseekmath", "drgrpo", "backtobasics", "r1"],
   rlvr: ["tulu3", "r1", "monitoring"],
@@ -747,6 +748,11 @@ connect(
   "test-time-compute",
   "scaling-after-chinchilla",
   "Both trade work done once in training against work done for every answer.",
+);
+connect(
+  "o1-generation",
+  "self-consistency",
+  "The vote of 64 samples is the same method on top of a trained reasoner.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

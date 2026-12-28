@@ -1,6 +1,6 @@
 # Progress
 
-Phase 4 (Part 7: Scale and frontier models). Next units: o1-generation, r1-generation, reasoning-after-r1. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 4 (Part 7: Scale and frontier models). Next units: r1-generation, reasoning-after-r1, kv-cache. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -276,7 +276,7 @@ Search over reasoning |  | drafted | :/Explore partial solutions and cut the bra
 RL on verifiable rewards |  | drafted | :/Reward answers with a program and find the problems that teach
 GRPO |  | drafted | :/Grade each answer against its siblings and drop the critic
 Test-time compute |  | drafted | :/Spend compute on the answer and ask when a bigger model is cheaper
-The o1 generation |  | planned | -
+The o1 generation |  | drafted | :/Separate what was published about o1 from what was guessed
 The R1 generation |  | planned | -
 Reasoning after R1 |  | planned | -
 KV cache |  | planned | -

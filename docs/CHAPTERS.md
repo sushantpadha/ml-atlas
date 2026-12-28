@@ -156,6 +156,12 @@ How can weak models add up to a strong one? Fit a second stump to the misses of 
 
 Friedman algorithm 1 gives pseudo-responses, section 4.1 the squared error case and section 5 the learning rate. Chen and Guestrin equations 2 to 7 give the penalised objective and the leaf weight, and section 1 the Kaggle count. checks/boosting.py verifies both stumps, both gradients, the leaf weight and the simulated curves.
 
+## generalisation
+
+Does a good training score mean anything? Start from networks that memorise random labels. Put an error bar on a held-out score, then let a hundred guessing models compete and watch the best one shine. Correct the belief that a set you never trained on stays honest however often you use it.
+
+Zhang et al. table 1 gives 100.0 percent training and 9.78 percent test accuracy for Inception on random labels, and 89.05 with true labels. Recht et al. give drops of 11 to 14 points on ImageNet and the preserved ranking. Dive into Deep Learning section 3.6 gives the definitions. checks/generalisation.py verifies the standard errors, the linear regression formulas and the exact expected maximum.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

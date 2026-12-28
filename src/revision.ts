@@ -429,6 +429,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  generalisation: {
+    after: "choose",
+    question:
+      "You try only ten guessing models on the same 100 questions. How high do you expect the best score to be?",
+    answer:
+      "About 58 percent. Trying ten times fewer models saves only four or five points, because the luck of the best grows slowly with the number of tries.",
+    recall: [
+      [
+        "noise",
+        "The held-out average is honest only if the model was fixed before the examples were seen. Its error falls with the square root of their number.",
+      ],
+      [
+        "choose",
+        "Choosing by a score is a mild form of training on it. Fit, choose and report on three separate piles.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

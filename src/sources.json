@@ -191,6 +191,30 @@
     "bestFor": "Leaf weights and split gains from slope and curvature",
     "opened": "2026-12-29"
   },
+  "randomlabels": {
+    "title": "Understanding Deep Learning Requires Rethinking Generalization",
+    "authors": "Zhang et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1611.03530",
+    "bestFor": "Table 1, networks that fit random labels",
+    "opened": "2026-12-29"
+  },
+  "recht": {
+    "title": "Do ImageNet Classifiers Generalize to ImageNet?",
+    "authors": "Recht et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1902.10811",
+    "bestFor": "What a rebuilt test set does to old scores",
+    "opened": "2026-12-29"
+  },
+  "d2lgeneral": {
+    "title": "Dive into Deep Learning, Generalization",
+    "authors": "Zhang et al.",
+    "year": 2023,
+    "url": "https://d2l.ai/chapter_linear-regression/generalization.html",
+    "bestFor": "Section 3.6, training error, generalisation error and model selection",
+    "opened": "2026-12-29"
+  },
   "transformer": {
     "title": "Attention Is All You Need",
     "authors": "Vaswani et al.",

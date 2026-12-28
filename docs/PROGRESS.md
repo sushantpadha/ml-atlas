@@ -91,7 +91,7 @@ Expectation-maximization |  | drafted | :/Split each bird between two species an
 Principal component analysis |  | drafted | :/Keep the direction that spreads the shadows and lose the least
 Decision trees |  | drafted | :/Try every first question about the wind and keep the best
 Boosting |  | drafted | :/Fit each new stump to the mistakes and stop in time
-Train and test error | 43 | planned | -
+Train and test error | 43 | drafted | :/Judge a model on questions it has never helped to choose
 Bias-variance tradeoff |  | planned | -
 Double descent |  | planned | -
 

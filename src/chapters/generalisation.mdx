@@ -1,0 +1,137 @@
+<Section id="exam" title="A perfect score on old exams">
+
+A student has the answers to last year's exam and learns them by heart. Asked the same questions, they score $100\%$. Ask something new and they are lost. Nobody would call that understanding. Yet a training loss is precisely this kind of score.
+
+Machines can take it to the extreme. Zhang and colleagues took the CIFAR10 images and gave each a random label. There is nothing to learn in such data. The networks reached a training accuracy of $100\%$ all the same. On new images they scored about $10\%$, which is what guessing gives among ten classes. With the correct labels the same kind of network reached almost $90\%$.
+
+Both networks look equally good on their training data. So the training score cannot tell you which of them learned something.
+
+The cure is old and simple. Keep some examples away from training and ask about those. This works because of one property and fails as soon as you lose it. The model must not have been chosen with the help of the examples that judge it.
+
+</Section>
+
+<Section id="noise" title="How much can you trust the exam?">
+
+Your model gets $90$ of $100$ held-out questions right. Is its true accuracy $90\%$? Perhaps the questions were easy by luck. Think of a coin that shows heads $90\%$ of the time, tossed $100$ times. The number of heads varies by about $3$ from one try to the next. So read the score as $90\pm3$, or $90\pm6$ if you want to be right about $95\%$ of the time.
+
+With $10000$ questions the wobble shrinks to $0.3$. Four times as many questions halve it. Keep that in mind when somebody presents a gain of half a point on a test with a few hundred questions.
+
+<MathOnly>
+
+Let $R(f)$ be the expected loss of a fixed model $f$ on a fresh example. On $n$ held-out examples you see the average $\hat R=\frac1n\sum_i\ell_i$. If $f$ was fixed before the examples were drawn, each $\ell_i$ has mean $R(f)$, so
+
+$$
+\mathbb E[\hat R]=R(f),\qquad
+\operatorname{Var}(\hat R)=\frac{\operatorname{Var}(\ell)}{n}.
+$$
+
+For right or wrong answers with accuracy $a$ the variance is $a(1-a)$, and the standard error is $\sqrt{a(1-a)/n}$. With $a=0.9$ and $n=100$ that is $0.03$.
+
+Training examples break the first step. The model depends on them, so $\ell_i$ no longer has mean $R(f)$. Linear regression shows by how much. Take $B$ examples, $d$ weights and targets with noise of variance $\sigma^2$ around a true linear rule. The fitted values are $Hy$, where $H$ projects onto the $d$ feature columns and has trace $d$. The misses on the training targets are $(I-H)\varepsilon$. On fresh targets $\varepsilon'$ at the same inputs they are $\varepsilon'-H\varepsilon$. Average the squares.
+
+$$
+\text{train}=\sigma^2\left(1-\frac dB\right),\qquad
+\text{new}=\sigma^2\left(1+\frac dB\right).
+$$
+
+With $20$ examples and $10$ weights the training error is half the noise and the new error one and a half times the noise. The model absorbed noise worth $\sigma^2d/B$, and it pays for it twice. Once it looks better than it is, and once it really is worse.
+
+~~~text
+split the rows once: train, validation, test
+for each recipe:                     # model, penalty, step size, ...
+    f = fit(recipe, train)
+    score[recipe] = loss(f, validation)
+pick the best recipe
+report loss(f_best, test)            # one time only
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="choose" title="The exam wears out">
+
+Here is the trap that catches careful people. You hold out data, train a hundred variants and pick the one with the best held-out score. You never trained on those examples. Is the winning score honest?
+
+Take a hundred models that toss a coin for each yes or no question. All are worthless. Test them on $100$ questions. One of them will be lucky. What do you expect the best score to be?
+
+<figure>
+<svg viewBox="0 0 390 206" role="img" aria-label="Expected best accuracy among coin tossing models. With 100 questions it rises from 50 to 62.5 percent for 100 models and 66 percent for 1000 models. With 10000 questions it reaches 51.6 percent.">
+<path d="M46 18V160H372" stroke="var(--ink)" fill="none" /><path d="M46 125H372M46 90H372M46 55H372M46 20H372" stroke="var(--line)" />
+<path d="M52.0 160.0L52.0 160.0L83.0 140.3L101.1 130.4L124.0 119.4L139.0 112.8L155.0 106.3L173.1 99.4L190.3 93.4L207.0 87.8L223.3 82.7L240.7 77.5L258.0 72.7L275.2 68.0L292.2 63.6L309.5 59.4L326.7 55.3L343.8 51.3L361.0 47.5" stroke="var(--link)" strokeWidth="3" fill="none" /><path d="M52.0 160.0L52.0 160.0L83.0 153.8L101.1 150.6L124.0 147.1L139.0 145.0L155.0 143.0L173.1 140.8L190.3 138.9L207.0 137.1L223.3 135.5L240.7 133.8L258.0 132.3L275.2 130.8L292.2 129.4L309.5 128.0L326.7 126.7L343.8 125.4L361.0 124.2" stroke="var(--ink)" strokeWidth="2.5" strokeDasharray="6 4" fill="none" /><path d="M52.0 160.0L52.0 160.0L83.0 158.0L101.1 157.0L124.0 155.9L139.0 155.3L155.0 154.6L173.1 153.9L190.3 153.3L207.0 152.8L223.3 152.2L240.7 151.7L258.0 151.2L275.2 150.8L292.2 150.3L309.5 149.9L326.7 149.5L343.8 149.0L361.0 148.7" stroke="var(--muted)" strokeWidth="2" fill="none" />
+<g textAnchor="end"><text x="40" y="164">50%</text><text x="40" y="129">55%</text><text x="40" y="94">60%</text><text x="40" y="59">65%</text></g>
+<g textAnchor="middle"><text x="52" y="178">1</text><text x="155" y="178">10</text><text x="258" y="178">100</text><text x="358" y="178">1000</text><text x="206" y="200">Models tried, on a log axis</text></g>
+<text x="190" y="54">100 questions</text><text x="370" y="118" textAnchor="end">1000</text><text x="370" y="143" textAnchor="end">10000</text>
+</svg>
+<figcaption>Expected score of the best among many models that guess, for tests with 100, 1000 and 10000 questions. Computed exactly. The true accuracy of every one of them is 50 percent.</figcaption>
+</figure>
+
+About $62\%$. If you published that, it would look like a discovery. Choosing among models by their score is a mild form of training on it. Each choice lets a little of the test's noise into your decision.
+
+So use three piles. Fit on the training set. Choose on the validation set, as often as you like. Then touch the test set once, at the end. A larger pile wears out more slowly, as the lower curves show.
+
+<CodeOnly>
+
+~~~python
+import torch
+
+torch.manual_seed(0)
+answers = torch.randint(2, (100,))
+guesses = torch.randint(2, (100, 100))
+scores = (guesses == answers).float().mean(1)
+winner = scores.argmax()
+fresh_answers = torch.randint(2, (100000,))
+fresh_guesses = torch.randint(2, (100000,))
+print("best of 100 on the validation set", scores[winner].item())
+print("the winner on fresh questions", (fresh_guesses == fresh_answers).float().mean().item())
+~~~
+
+The winner has no skill to take along, so its guesses on fresh questions are again coin tosses.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="same" title="Fresh, but from the same world?">
+
+The mathematics promises something about new examples from the same source. Reality often changes the source.
+
+Recht and colleagues rebuilt the ImageNet test set in 2019, with the original recipe and new photos. The accuracy of existing models dropped by $11$ to $14$ points. Had the community worn out the old test by ten years of choosing? The authors think not. The order of the models stayed almost the same, and better models lost no more than weaker ones. They suspect that the new photos were slightly harder. A small change in how pictures were picked cost more than a decade of reuse.
+
+Leaks are the opposite danger. If the same patient, ship or web page appears in training and test, the exam contains old questions. Split by the unit that repeats and not by the row. If you want to predict the future, test on later dates.
+
+Watch the pre-processing as well. If you scale features with an average over all data, the test set has whispered to the training set. Compute every statistic from the training part alone.
+
+</Section>
+
+<Section id="modern" title="What changes for language models">
+
+A model that reads the web makes the split hard to defend, because the test may be on the web too. <Link id="contamination" /> covers how people detect that. <Link id="evaluation" /> covers how to compute a score and its error bar.
+
+There is one pleasant change. If a model reads each text only once, then the loss on the next batch is measured before the model has learned from it. The training curve is then a held-out curve, as long as the batch contains no copies of earlier text. The gap reappears when the data are read several times or when you fine-tune on a small set.
+
+You can also stop expecting that a big model must fail. By classical counting, a network that can memorise random labels should not generalise at all. It does when the labels are real. Zhang and colleagues showed that removing the usual regularisers costs some accuracy and does not break this. So the size of a model alone does not predict the gap. The next two chapters ask what does.
+
+<details>
+<summary>What happens if you remove the validation set and choose on the test set?</summary>
+You still get a model. You lose the honest number. The reported score is too high by an amount that grows with the number of variants you tried.
+</details>
+
+<details>
+<summary>Training loss is far below validation loss. Name two different cures.</summary>
+More or more varied data, and a model that is held back by a penalty, augmentation or an earlier stop. If both losses are high, neither helps, and you need a richer model or better features.
+</details>
+
+<details>
+<summary>The validation loss is lower than the training loss. Is that a bug?</summary>
+Not always. Dropout and augmentation make training harder than validation, and training loss is often averaged over an epoch in which the model was still worse. Check for leaks as well.
+</details>
+
+<details>
+<summary>Your test has 400 questions and model A beats B by one point. Convinced?</summary>
+No. At 90 percent accuracy each score has a standard error of 1.5 points. Compare the two models question by question, or collect more questions.
+</details>
+
+Dive into Deep Learning, section 3.6, introduces the two errors and the three piles. Zhang et al. is short, and table 1 is worth a look. Section 5 of Recht et al. discusses what could explain the drop.
+
+</Section>

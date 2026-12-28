@@ -309,6 +309,7 @@ const specific: Record<string, Source[]> = {
   pca: ["bishop", "lora"],
   trees: ["bishop", "tabular"],
   boosting: ["friedman", "xgboost", "bishop"],
+  generalisation: ["randomlabels", "recht", "d2lgeneral"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -696,6 +697,16 @@ connect(
   "boosting",
   "sgd",
   "Boosting is descent on the predictions, with a tree that carries each step to new inputs.",
+);
+connect(
+  "generalisation",
+  "evaluation",
+  "A test score is a sample mean and needs an error bar.",
+);
+connect(
+  "generalisation",
+  "pretraining-data",
+  "Near copies across a split turn a new question into an old one.",
 );
 connect(
   "kernel-regression",

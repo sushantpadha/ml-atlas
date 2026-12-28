@@ -174,5 +174,9 @@
   "compute-milestones": {
     "status": "drafted",
     "commit": ":/Split a compute jump into chips, time and speed before crediting it"
+  },
+  "sft": {
+    "status": "drafted",
+    "commit": ":/Grade the answer tokens and teach a model to reply"
   }
 }

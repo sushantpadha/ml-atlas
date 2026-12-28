@@ -721,4 +721,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  sft: {
+    after: "mask",
+    question:
+      "You remove the stop token from the graded positions. Training loss goes down. What do users notice?",
+    answer:
+      "Replies that do not end. The model was never graded on when to stop, so it keeps writing.",
+    recall: [
+      [
+        "mask",
+        "SFT is the next token loss with a mask that is one on the assistant's tokens and on the stop token.",
+      ],
+      [
+        "little",
+        "SFT copies the mix of answers in the data. It cannot say that one answer is worse than another.",
+      ],
+    ],
+  },
 };

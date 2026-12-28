@@ -750,5 +750,29 @@
     "url": "https://arxiv.org/pdf/2303.08774",
     "bestFor": "Benchmark results, contamination checks and what OpenAI declined to publish",
     "opened": "2026-12-29"
+  },
+  "instructgpt": {
+    "title": "Training Language Models to Follow Instructions with Human Feedback",
+    "authors": "Ouyang et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2203.02155",
+    "bestFor": "Section 3 for the three training stages and their data",
+    "opened": "2026-12-29"
+  },
+  "lima": {
+    "title": "LIMA: Less Is More for Alignment",
+    "authors": "Zhou et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2305.11206",
+    "bestFor": "How far a thousand good examples go",
+    "opened": "2026-12-29"
+  },
+  "newfacts": {
+    "title": "Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations?",
+    "authors": "Gekhman et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2405.05904",
+    "bestFor": "What happens when fine-tuning teaches unknown facts",
+    "opened": "2026-12-29"
   }
 }

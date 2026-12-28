@@ -263,3 +263,9 @@ Hernandez and Brown give 44 times between 2012 and 2019, 11 times for hardware a
 How do you link a compute jump to a result? List four systems with the origin of each number. Split the jump from AlexNet to GPT-3 into three factors, then sort pairs of models by how clean the comparison is. Correct the belief that a new result proves that its scale was necessary.
 
 Published: AlexNet paper for hardware, days and error, Patterson et al. for GPT-3's hardware and total, GPT-3 paper for the arithmetic of two sizes, Hoffmann et al. for Chinchilla and Gopher, the GPT-4 report for MMLU and for what it withholds. Estimates: AlexNet and Chinchilla compute are our counts, GPT-4 compute is Epoch AI's from May 2024. checks/compute-milestones.py verifies the factors and shares.
+
+## sft
+
+Why does a model that knows the answer not give it? Show one conversation with a loss mask and grade three tokens. Then ask how little data is enough. Correct the beliefs that fine-tuning is a good way to add facts and that a rising validation loss means worse answers.
+
+InstructGPT gives 13 thousand training prompts, the compute of each stage and the remark on overfitting. LIMA gives 1000 examples, 43 percent and the hypothesis. Gekhman et al. give the effect of unknown facts. checks/sft.py verifies the masked cost, the missing gradient at masked positions, the learning of prompt embeddings through attention, the fitted frequencies and the share of compute.

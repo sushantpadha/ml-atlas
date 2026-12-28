@@ -87,7 +87,7 @@ Kernel regression, Nadaraya-Watson | 24 | drafted | :/Average the neighbours by 
 Nearest neighbours |  | drafted | :/Classify by asking the closest examples and count what one vote costs
 Metric learning |  | drafted | :/Squeeze the brightness axis until the right photo is closest
 K-means |  | drafted | :/Move two buoys to the average of their boats until nobody switches
-Expectation-maximization |  | planned | -
+Expectation-maximization |  | drafted | :/Split each bird between two species and refit until it settles
 Principal component analysis |  | planned | -
 Decision trees |  | planned | -
 Boosting |  | planned | -

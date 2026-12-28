@@ -132,6 +132,12 @@ How do we group points without labels? Anchor two buoys for six boats from a bad
 
 Bishop equations 9.1 to 9.4 give the cost and both steps. Arthur and Vassilvitskii give the squared distance seeding and theorem 3.1 with 8(ln k + 2). van den Oord et al. give the lookup, K = 512 and the link to k-means in appendix A.1. checks/k-means.py verifies every round, the rectangle, the falling cost and the best grouping for each number of centres.
 
+## em
+
+How do we fit a model when a cause was never recorded? Split four unnamed birds between two species, refit the averages and follow the shares. Explain the climb with a board under a ceiling. Correct the belief that a hard choice is needed or that a higher likelihood proves the number of groups.
+
+Bishop section 9.2.2 gives the steps, equations 9.41 to 9.43 the limit to k-means and 9.69 to 9.72 the decomposition. Singh et al. describe generate and improve as the two steps. checks/em.py verifies every round, the identity for random shares, the maximum of the bound, the k-means limit and the frozen start.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

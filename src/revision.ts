@@ -362,6 +362,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  em: {
+    after: "shares",
+    question:
+      "A fifth bird of wingspan 3.5 joins, exactly in the middle. What share does it get, and which way do the two averages move?",
+    answer:
+      "It stays at one half in each species. It pulls both averages towards the middle, to about 2.41 and 4.59.",
+    recall: [
+      [
+        "shares",
+        "First compute each point's shares under the current model. Then refit the model with every point weighted by its shares.",
+      ],
+      [
+        "floor",
+        "The shares lift a lower bound until it touches the likelihood. The refit climbs the bound, so the likelihood cannot fall.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

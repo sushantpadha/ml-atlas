@@ -305,6 +305,7 @@ const specific: Record<string, Source[]> = {
   "nearest-neighbours": ["bishop", "coverhart", "knnlm"],
   "metric-learning": ["lmnn", "facenet"],
   "k-means": ["bishop", "kmeanspp", "vqvae"],
+  em: ["bishop", "restem"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -637,6 +638,21 @@ connect(
   "k-means",
   "moe",
   "A router sends each token to its best matching experts, as a point picks its centre.",
+);
+connect(
+  "em",
+  "vae",
+  "Both raise a lower bound on the likelihood of data with a hidden cause.",
+);
+connect(
+  "em",
+  "rlvr",
+  "Sampling solutions and training on the correct ones guesses a hidden working and refits.",
+);
+connect(
+  "em",
+  "kl",
+  "The gap between the bound and the likelihood is a KL divergence.",
 );
 connect(
   "kernel-regression",

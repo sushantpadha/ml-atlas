@@ -1,0 +1,1 @@
+PASS after correction. The reviewer verified the grid and probabilities. Added the expected log loss in both directions and the staged inheritance example. Checked the reduction against the official soft loss and the schedule against section 3.3 and Algorithm 1.

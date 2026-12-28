@@ -11,3 +11,9 @@ Vaswani et al., section 3.2.1, equation 1 and footnote 4 give the scaled lookup,
 How do we combine tiles when the maximum changes? Rescale the old mass before adding the new one. Step through scores 2, 1 and 4 and show what a missing correction does. Separate a streaming normaliser from a streaming probability vector.
 
 Milakov and Gimelshein, Algorithm 3 gives the running maximum and denominator and the second pass for probabilities. Dao et al., Algorithm 1 combines partial attention outputs. Use an unnormalised vector numerator here. Compare against direct softmax and its gradients in checks/online-softmax.py.
+
+## tour
+
+What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.
+
+Radford et al., section 2.3 and Figure 3 cover normalisation and symmetric matching. Wu et al., sections 3.1 to 3.3 introduce affinity mimicking, inheritance and progressive distillation. Use invented unit vectors and a classroom scale, with no training implementation. checks/tour.py verifies all scores and the effect of a shared rotation.

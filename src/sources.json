@@ -52,7 +52,7 @@
     "authors": "Radford et al.",
     "year": 2021,
     "url": "https://arxiv.org/pdf/2103.00020",
-    "bestFor": "Image and text encoders, loss and transfer",
+    "bestFor": "Section 2.3 and Figure 3 for the image and text encoders and the symmetric loss",
     "opened": "2026-12-28"
   },
   "tiny": {
@@ -60,7 +60,7 @@
     "authors": "Wu et al.",
     "year": 2023,
     "url": "https://arxiv.org/pdf/2309.12314",
-    "bestFor": "Affinity mimicking and weight inheritance",
+    "bestFor": "Sections 3.1 to 3.3 for affinity mimicking, weight inheritance and progressive compression",
     "opened": "2026-12-28"
   },
   "repo": {
@@ -117,6 +117,14 @@
     "year": 2025,
     "url": "https://rlhfbook.com/",
     "bestFor": "Post-training objectives and evaluation",
+    "opened": "2026-12-28"
+  },
+  "softloss": {
+    "title": "TinyCLIP soft loss",
+    "authors": "TinyCLIP contributors",
+    "year": 2023,
+    "url": "https://github.com/wkcn/TinyCLIP/blob/main/src/open_clip/clip_soft_loss.py",
+    "bestFor": "The single_loss_fn target and the average_two_losses branch",
     "opened": "2026-12-28"
   }
 }

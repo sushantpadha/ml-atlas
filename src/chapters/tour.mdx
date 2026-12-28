@@ -1,0 +1,165 @@
+import Pairs from "../Pairs"
+
+<Section id="harbour" title="Which picture goes with the sentence?">
+
+You take a photograph of a ferry pulling away from a pier. Your friend takes one from the deck, looking back at the pier. A third photograph shows a gull against the sky.
+
+Now try to caption them. "A ferry leaving the pier" describes the first photograph. It probably fits the second too. If you tell a model only which caption came with each file, you throw away that second observation.
+
+That is the question we will carry through TinyCLIP. A large model can tell you which caption it prefers and how close the alternatives came. If you have room to run a much smaller model, how much of that judgement can you keep?
+
+CLIP has an image encoder and a text encoder. People call them towers because each side can do its work independently. One takes pixels, the other takes tokens. Each returns a list of numbers. The towers first meet when you compare those lists.
+
+Draw three photographs down the left of a square and three captions across the top. Put a similarity score at each intersection. You have drawn the object that connects the towers.
+
+</Section>
+
+<Section id="square" title="Read the same square twice">
+
+Read across the first row. Hold the ferry photograph fixed and try every caption. Now read down the first column. You have the ferry caption in hand. Which photograph would you retrieve?
+
+Before you switch directions, predict whether the top left score will get the same share of the vote both ways.
+
+<Pairs />
+
+The ferry pair scores one in either direction. Across the row it competes against $0.6$ and $0$. Down the column it competes against $0.8$ and $0$. The stronger rival takes more of the vote. The same pair gets about $63.1\%$ in one direction and $55.4\%$ in the other.
+
+A score belongs to a pair. A probability also depends on the alternatives.
+
+Move the pier caption closer to the ferry. One column of scores changes. Every row contains that column, so every row's probabilities can change. Read down the ferry column again. Nothing has changed there. The pier caption never entered that contest.
+
+Move it all the way. The ferry image now sees two identical candidates. No amount of sharpening the scores will break that tie.
+
+</Section>
+
+<Section id="coordinates" title="Build the square with a pencil">
+
+Use two coordinates so we can draw every output on a unit circle. The ferry image points right, $(1,0)$. The gull points up, $(0,1)$. The pier image sits between them at $(0.8,0.6)$. The ferry and gull captions point in the same directions as their pictures. The pier caption starts at $(0.6,0.8)$.
+
+To score a pair, multiply matching coordinates and add. For the pier pair, that gives $0.8\times0.6+0.6\times0.8=0.96$. For the ferry image, the second coordinate is zero, so you can read off each caption's first coordinate. That gives the entire first row.
+
+Now rotate the paper with all six arrows on it. Every coordinate can change while the angle between each photograph and caption stays fixed. Those angles determine the scores for unit arrows. The square survives.
+
+This is one reason to teach a smaller model using relationships. Its internal coordinates can differ while the choices it makes agree. A matching square on one batch still tells you nothing certain about a photograph outside it.
+
+<MathOnly>
+
+Stack the unit image vectors as rows of $I$ and the unit text vectors as rows of $C$. Both have shape $[B,d]$. The transpose makes the shared feature axis the one we sum over.
+
+$$
+S=IC^\top,\qquad S_{ij}=\sum_{r=1}^{d} I_{ir}C_{jr}.
+$$
+
+The result has shape $[B,B]$. Take an orthogonal matrix $R$ of shape $[d,d]$. It satisfies $RR^\top=\mathrm{Id}$. Rotating both sets of rows gives
+
+$$
+(IR)(CR)^\top=IRR^\top C^\top=IC^\top.
+$$
+
+To turn a row into probabilities, multiply each score by $1/\tau$, exponentiate, then divide by the sum across that row. Our classroom example uses $1/\tau=2$. This is a choice for the drawing. It is not TinyCLIP's training setting.
+
+$$
+p_{11}=\frac{e^2}{e^2+e^{1.2}+1},\qquad
+q_{11}=\frac{e^2}{e^2+e^{1.6}+1}.
+$$
+
+The first denominator sums over captions. The second sums over images. The logit scale changes both distributions without changing which score wins. Doubling it here raises the first row's winning probability to about $82\%$.
+
+~~~text
+images = stack(image_vectors)           # [B,d]
+texts = stack(text_vectors)             # [B,d]
+scores = images @ transpose(texts)      # [B,B]
+first_row = softmax(2 * scores[0,:])    # [B]
+first_col = softmax(2 * scores[:,0])    # [B]
+~~~
+
+</MathOnly>
+
+<CodeOnly>
+
+~~~python
+import torch
+
+images = torch.tensor([[1., 0.], [.8, .6], [0., 1.]])
+texts = torch.tensor([[1., 0.], [.6, .8], [0., 1.]])
+scores = images @ texts.T
+print(scores)
+print((2 * scores[0]).softmax(0))
+print((2 * scores[:, 0]).softmax(0))
+~~~
+
+These are the arrows from the drawing. You can test a rotation without downloading an encoder.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="student" title="What changes when the towers shrink?">
+
+Imagine a teacher and a student that both pick the right caption for every photograph. The teacher puts the pier close behind the ferry. The student rates it no better than the gull. A count of correct first choices gives them the same mark.
+
+TinyCLIP uses the teacher's preferences across the batch as targets for the student. The paper calls this affinity mimicking. It asks the student to imitate both directions of retrieval. You will see why this is a classification problem even though tomorrow's batch will have different classes.
+
+Imagine asking the teacher to draw a caption at random according to its row of probabilities. Charge the student the negative log of the probability it gave that caption. A candidate the teacher often picks will cost the student dearly if it dismisses it. You can average over all possible draws with a pencil.
+
+<MathOnly>
+
+Call the teacher's row probabilities $p_{ij}$ and the student's $r_{ij}$. Both come from the row softmax above, each on its own scores. For fixed image $i$, the teacher picks caption $j$ with probability $p_{ij}$. Its expected charge is the cross-entropy
+
+$$
+H_i=-\sum_j p_{ij}\log r_{ij}.
+$$
+
+For a fixed caption $j$, compute column softmaxes $q_{ij}$ and $s_{ij}$ for teacher and student. Now sum over images instead.
+
+$$
+G_j=-\sum_i q_{ij}\log s_{ij}.
+$$
+
+Give every query equal weight within its direction. Then give each direction half the weight, as in the official soft loss.
+
+$$
+\mathcal L=\frac{1}{2B}\left(\sum_i H_i+\sum_j G_j\right).
+$$
+
+If the teacher chose the paired caption with certainty, only the paired term would survive in each row. Keeping the other terms is how the teacher passes on its preferences.
+
+</MathOnly>
+
+There is a second decision. What weights does the student start with? Weight inheritance takes compatible pieces of a trained network to initialise a smaller one. In the manual version, the authors keep evenly spaced layers in the text tower and the first channels in the image tower. The automatic version learns masks to decide which parts stay.
+
+A large cut can remove several features that the remaining layers depend on at once. The authors let the smaller model recover between cuts. One schedule in section 3.3 and Algorithm 1 removes about $25$ percentage points of the original parameter count per stage. That is an example schedule, not a universal rule. Those decisions change the starting point and the path taken during training. Keep them separate from what the loss rewards.
+
+For a quick cost estimate, double the number of pairs. You get twice as many outputs from each tower and four times as many entries in the comparison square. Each entry still uses one dot product. That difference will matter when you choose a batch that fits in memory.
+
+</Section>
+
+<Section id="route" title="Where the tour takes you">
+
+Start with the axes of a tensor. When you build attention in A0, the square will return with tokens on both axes. In A1, the columns will be prompts describing classes. When you load captions, you will need to remember which sentences describe the same image.
+
+Keep asking what a row fixes and what its columns compete over. If a retrieval result looks wrong, first check that the image and caption indices still line up. A perfectly reasonable similarity matrix can give a terrible diagonal after an accidental shuffle.
+
+For the original construction, read Figure 3 in the CLIP paper. For what the student learns, read TinyCLIP section 3.1. Sections 3.2 and 3.3 cover the starting weights and compression schedule.
+
+<details>
+<summary>Can you rotate only the text arrows and preserve all scores?</summary>
+In general, no. Turn just the ferry caption a quarter turn towards the gull. Its dot product with the ferry image falls from one to zero.
+</details>
+
+<details>
+<summary>What information disappears if you keep only the winning index?</summary>
+You lose how close the runner-up was and which other alternatives remained plausible.
+</details>
+
+<details>
+<summary>What happens if you train on one pair at a time with only this matching objective?</summary>
+Each direction has one candidate. It gets probability one regardless of the score, so there is no competing candidate to learn against.
+</details>
+
+<details>
+<summary>Do the teacher and student need the same output width?</summary>
+Each model needs compatible image and text vectors for its own dot products. Both comparison squares have one row and column per pair, even when the two models use different widths.
+</details>
+
+</Section>

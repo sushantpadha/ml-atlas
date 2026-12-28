@@ -132,6 +132,41 @@ try {
       assert(
         await page.evaluate(() => document.body.scrollWidth <= innerWidth),
       );
+      await page.goto(base + "#/tour");
+      await page.getByText("Read column").click();
+      await page.locator(".pairs select").selectOption("2");
+      await page.locator(".pairs [aria-live]").getByText(/55.4%/).waitFor();
+      await page.getByText("Read row").click();
+      await page.locator(".pairs [aria-live]").getByText(/46.8%/).waitFor();
+      await page.locator(".pairs select").selectOption("0");
+      await page.evaluate(() =>
+        document
+          .querySelectorAll("article details")
+          .forEach((d) => (d.open = true)),
+      );
+      await page
+        .locator(".pairs")
+        .evaluate((n) => n.scrollIntoView({ block: "center" }));
+      await page.screenshot({
+        path: ".test-output/tour-" + width + theme + ".png",
+      });
+      writeFileSync(
+        ".test-output/tour.txt",
+        await page.locator(".reader>article").innerText(),
+      );
+      assert(
+        await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+      );
+      await page.getByLabel("Chapter complete").check()
+      await page.getByRole("link",{name:"Map",exact:true}).click()
+      await page.getByText("Follow TinyCLIP tour").click()
+      assert.equal(await page.getByText("Continue",{exact:true}).getAttribute("href"),"#/shapes")
+      await page.getByText("Continue",{exact:true}).click()
+      await page.getByText("Not written yet",{exact:true}).waitFor()
+      await page.getByRole("searchbox",{name:"Search",exact:true}).fill("pulling away")
+      await page.locator(".matches a").filter({hasText:"A tour of TinyCLIP"}).click()
+      await page.locator(".pairs").waitFor()
+      assert(await page.getByLabel("Chapter complete").isChecked())
       await page.close();
       console.log(width, theme, "passed");
     }

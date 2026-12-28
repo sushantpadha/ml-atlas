@@ -1,6 +1,8 @@
 # Progress
 
-Phase 3. Next units: TinyCLIP tour introduction, shapes, dot products.
+Phase 3. Next units: shapes, dot products, matrix multiplication.
+
+The tour introduction uses invented unit vectors. Verified both retrieval directions, the rotation invariant, the soft loss reduction and the first tour handoff. The starter tasks remain unsolved.
 
 Map and reader built. Chrome passed offline reload, chapter note and backup restoration at both widths and in both themes. Passage notes and section progress passed the same round trip with the scaling chapter. Its PyTorch, autograd and reviewer checks passed after aligning the slider with the text.
 
@@ -281,7 +283,7 @@ The frontier today |  | planned | -
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-A tour of TinyCLIP | 1 | planned | -
+A tour of TinyCLIP | 1 | done | :/Open the TinyCLIP tour with a harbour retrieval example
 Read the TinyCLIP paper | 61 | planned | -
 Trace the official code | 62 | planned | -
 A0. Attention and a ViT block | 37 | planned | -

@@ -9,10 +9,7 @@ const python = process.env.AIML_VENV_PATH
   : existsSync(".venv/bin/python")
     ? ".venv/bin/python"
     : "python3";
-function run(args: string[]) {
-  const result = spawnSync(python, args, { encoding: "utf8" });
-  assert.equal(result.status, 0, result.stderr || String(result.error));
-}
+const examples: { script: string; samples: string[] }[] = [];
 const ids = new Set<string>();
 for (const file of readdirSync("src/chapters").filter((name) =>
   name.endsWith(".mdx"),
@@ -83,14 +80,20 @@ for (const file of readdirSync("src/chapters").filter((name) =>
   }
   const script = "checks/" + id + ".py";
   assert(existsSync(script), id);
-  run([script]);
+  const samples: string[] = [];
   for (const m of text.matchAll(/~~~python\n([\s\S]*?)\n~~~/g)) {
     assert(
       readFileSync(script, "utf8").includes(m[1]),
       id + " sample differs from script",
     );
-    run(["-c", m[1]]);
+    samples.push(m[1]);
   }
+  examples.push({ script, samples });
   ids.add(id);
 }
+const result = spawnSync(python, ["checks/examples.py"], {
+  input: JSON.stringify(examples),
+  encoding: "utf8",
+});
+assert.equal(result.status, 0, result.stderr || String(result.error));
 console.log(ids.size, "chapter scripts and samples passed");

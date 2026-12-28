@@ -612,3 +612,8 @@ figure label {
     margin: 8px 0;
   }
 }
+.pairs select {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  margin: 6px;
+}

@@ -64,3 +64,5 @@ For a running state, show one update where the reference changes and one where i
 ## Slice review
 
 Derive the quantity the reader cares about. Attention uses score gaps, so explain the gap even after deriving a single score's variance. Expose changing numbers to screen readers. Keep the phone reading action above the description. Test keyboard focus and touch alongside hover.
+
+Show what a loss charges for one choice before averaging it over a batch. Explain which denominator changes when you switch direction.

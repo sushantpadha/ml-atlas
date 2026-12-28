@@ -60,6 +60,12 @@ Why can two similar features get wild weights? Two surveyors measure the same ro
 
 Bishop section 3.1.4 gives equations 3.27 and 3.28 and the name weight decay, and equations 1.65 to 1.67 the Gaussian prior. Notes on The Elements of Statistical Learning give the singular value form (3.47) and the effective degrees of freedom. checks/ridge.py verifies both days, the shares, the decay update, the limit of a tiny penalty and the prior.
 
+## lasso
+
+How can a fit return a short list of features? Compare the price of a tiny weight under squares and under sizes. Find the closest allowed point in a disc and in a diamond, then derive the soft threshold. Correct the belief that a zero means an unrelated feature.
+
+Tibshirani section 2.3 gives the geometry with a rotated square and section 5 the double exponential prior. Bishop section 3.1.4 gives equation 3.29 and figure 3.4. Scaling Monosemanticity gives the modern use of the penalty. checks/lasso.py verifies the two closest points on a grid, the threshold and the optimality conditions of the iterative solver.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

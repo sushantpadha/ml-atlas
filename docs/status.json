@@ -39,6 +39,10 @@
     "status": "drafted",
     "commit": ":/Charge for large weights and shrink the weak directions first"
   },
+  "lasso": {
+    "status": "drafted",
+    "commit": ":/Put a corner in the penalty and let weights reach zero"
+  },
   "tokens": {
     "status": "drafted",
     "commit": ":/Draft tokens as the rows a transformer compares"

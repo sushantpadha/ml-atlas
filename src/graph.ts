@@ -293,6 +293,7 @@ const specific: Record<string, Source[]> = {
   recipe: ["bishop", "linreg", "gpt2"],
   linear: ["bishop", "cs229", "linreg"],
   ridge: ["bishop", "ridgeesl", "weightdecay"],
+  lasso: ["lasso", "bishop", "monosemantic"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -485,6 +486,16 @@ connect(
   "ridge",
   "priors-map",
   "The penalty is the negative log of a Gaussian belief about the weights.",
+);
+connect(
+  "lasso",
+  "interpretability",
+  "A sparse autoencoder uses the same penalty to keep only a few features active.",
+);
+connect(
+  "lasso",
+  "activations",
+  "The threshold is a ReLU with a negative offset, applied to both signs.",
 );
 connect(
   "kernel-regression",

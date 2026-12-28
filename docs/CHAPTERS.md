@@ -251,3 +251,9 @@ Published: DeepSeek-V3 table 1 (December 2024). Estimates: Epoch AI trends page 
 What does a training run draw from the grid? Compute the energy of GPT-3 and compare with homes. Then compare energy per operation between two runs. Correct the confusion of power with energy and of a chip's rating with a site's draw.
 
 Published: Patterson et al. table 4 and section 2.5 for GPT-3, the Llama 3.1 card for GPU hours and rated watts, NVIDIA for server power, EIA for homes (2022 data). Estimates: Epoch AI and EPRI (August 2025) for growth of 2.2 times per year and the 2030 projection, Cottier et al. for the share of energy in cost. checks/power.py verifies the products.
+
+## algorithmic-progress
+
+Can the same result get cheaper without better chips? Retrain to AlexNet's accuracy with 2019 methods, then define effective compute as a shift of the loss curve. Correct the belief that progress is one number and that it can be separated cleanly from scale.
+
+Hernandez and Brown give 44 times between 2012 and 2019, 11 times for hardware and 61 times for translation. Ho et al. give 8 months with a 95 percent interval of 5 to 14 and the split between scale and algorithms. Both are studies by outsiders to most of the models they use. checks/algorithmic-progress.py verifies the rates, the product with compute growth and the shifted curves.

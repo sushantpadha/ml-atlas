@@ -688,4 +688,20 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "algorithmic-progress": {
+    after: "shift",
+    question:
+      "Two recipes give parallel lines on log axes, three months of progress apart at an 8 month halving time. What is the ratio of compute at equal loss?",
+    answer: "About 1.3, which is 2 to the power 3/8.",
+    recall: [
+      [
+        "shift",
+        "A better recipe acts like more compute and moves the whole curve to the left.",
+      ],
+      [
+        "doubt",
+        "The rate depends on the score you hold fixed, and its interval runs from 5 to 14 months.",
+      ],
+    ],
+  },
 };

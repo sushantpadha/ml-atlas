@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "algorithmic-progress": ["efficiency", "algoprogress", "epochtrends"],
   power: [
     "patterson",
     "llama3",
@@ -608,6 +609,11 @@ connect(
   "power",
   "bandwidth",
   "Moving data costs time and energy, so chips that wait still draw power.",
+);
+connect(
+  "algorithmic-progress",
+  "patient",
+  "A small model trained by a larger one looks efficient because the teacher's compute is not counted.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  fsdp: ["fsdp-paper", "zero-paper", "scaling-gpus"],
   zero: ["zero-paper", "scaling-gpus"],
   "expert-parallel": ["scaling-gpus", "gpu"],
   "pipeline-parallel": ["gpipe", "scaling-gpus"],
@@ -527,6 +528,11 @@ connect(
   "zero",
   "collectives",
   "The optimiser runs between the reduce-scatter and the all-gather.",
+);
+connect(
+  "fsdp",
+  "checkpointing",
+  "A recomputed block can use the weights gathered for its backward pass.",
 );
 connect(
   "temperature",

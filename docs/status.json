@@ -135,6 +135,10 @@
     "status": "drafted",
     "commit": ":/Put the optimiser between the two halves of an all-reduce"
   },
+  "fsdp": {
+    "status": "drafted",
+    "commit": ":/Gather one layer at a time from slices on eight GPUs"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

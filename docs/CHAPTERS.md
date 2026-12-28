@@ -204,6 +204,12 @@ Why store the optimiser state eight times if one weight's update needs only that
 
 Rajbhandari et al. give 16 bytes per weight, the formulas for three stages, the example 120, 31.4, 16.6 and 1.9 GB, and volumes of 2 and 3 times the parameters. checks/zero.py reproduces the example and runs a sharded Adam next to a whole one.
 
+## fsdp
+
+How can a GPU compute with weights it does not hold? Gather one layer, use it, free it. Count the extra memory for 7 billion weights in 32 layers. Draw the forward pass with and without early gathers. Correct the beliefs that prefetching removes the communication limit and that wrapping the whole model once is enough.
+
+Zhao et al. describe units, resharding after the forward pass, prefetching and the results on T5 and a 175 billion model. The docstring of fully_shard in PyTorch 2.16 gives the order of calls and the default for the root. checks/fsdp.py simulates the timeline and compares a sharded step with an ordinary one.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

@@ -614,6 +614,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  fsdp: {
+    after: "early",
+    question:
+      "A layer takes 0.6 ms to compute and 0.8 ms to gather. Can earlier requests hide the gathers?",
+    answer:
+      "No. The link needs 0.8 ms per layer, so it sets the pace. The GPU idles for about 0.2 ms per layer. More tokens per GPU would fix it.",
+    recall: [
+      [
+        "borrow",
+        "Hold slices of everything, gather one layer before use, free it after. Gradients return as slices through a reduce-scatter.",
+      ],
+      [
+        "early",
+        "The gather of the next layer hides behind the current one when each GPU has more than about 2200 tokens.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

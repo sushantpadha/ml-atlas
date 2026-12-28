@@ -295,6 +295,14 @@
     "bestFor": "Microbatches, the bubble, recomputation per stage and Table 2 on speedup",
     "opened": "2026-12-29"
   },
+  "fsdp-paper": {
+    "title": "PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel",
+    "authors": "Zhao et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2304.11277",
+    "bestFor": "How stage 3 sharding works in practice, with prefetching and measured throughput",
+    "opened": "2026-12-29"
+  },
   "clip": {
     "title": "Learning Transferable Visual Models From Natural Language Supervision",
     "authors": "Radford et al.",

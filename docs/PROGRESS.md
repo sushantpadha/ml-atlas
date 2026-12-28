@@ -243,7 +243,7 @@ Tensor parallelism |  | drafted | :/Cut an MLP across GPUs so that one sum close
 Pipeline parallelism |  | drafted | :/Count the empty slots in a pipeline of layers
 Expert parallelism |  | drafted | :/Send tokens to the GPUs that hold their experts
 ZeRO |  | drafted | :/Put the optimiser between the two halves of an all-reduce
-Fully sharded data parallelism |  | planned | -
+Fully sharded data parallelism |  | drafted | :/Gather one layer at a time from slices on eight GPUs
 
 ## 7. Scale and frontier models
 

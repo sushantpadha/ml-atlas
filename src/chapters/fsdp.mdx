@@ -1,0 +1,129 @@
+<Section id="borrow" title="Hold a slice, borrow a layer">
+
+Stage 3 of ZeRO leaves each GPU with an eighth of everything. But a GPU cannot multiply by an eighth of a matrix and get its own answer. It needs whole weights. If it gathers the full model, the memory saving is gone. What would you gather, and when?
+
+A network runs one layer at a time. So gather one layer, use it, and throw the borrowed parts away. Then gather the next. This is what PyTorch's fully sharded data parallelism, FSDP, does. You choose the units, usually one transformer block each.
+
+Follow one unit through a step. Before its forward pass, an all-gather assembles its weights. After the forward pass they are freed. Before its backward pass they are gathered again. The backward pass then produces a full gradient for that unit, a reduce-scatter turns it into averaged slices, and the full copies are freed. At the end the optimiser updates slices only.
+
+Take $7$ billion weights in $32$ equal layers on eight GPUs. The slices of the full training state take $14$ GB per GPU. How much do the borrowed layers add?
+
+One layer in bfloat16 is $0.44$ GB. In the backward pass you may hold the current weights, their gradient and the next layer's weights, about $1.3$ GB together. Plain copies need $112$ GB. Activations come on top in both cases.
+
+</Section>
+
+<Section id="early" title="Order the next layer early">
+
+Every gather is a wait, unless something else runs meanwhile. The order of the layers is known in advance. So while the GPU computes layer $1$, the link can already fetch layer $2$. You have used this trick for memory before. The transfer still takes as long, but useful work covers it.
+
+Suppose each GPU processes $4096$ tokens. At peak speed an H100 needs $1.8$ ms for the forward pass of one layer. Gathering the layer takes $0.85$ ms.
+
+<figure>
+<svg viewBox="0 0 390 186" role="img" aria-label="Two timelines of four layers. Without prefetching each gather delays its layer and the pass ends at 10.6 milliseconds. With prefetching the gathers run during the previous layer and the pass ends at 8.1 milliseconds.">
+<text x="44" y="22" fontSize="12" fill="var(--ink)">Gather, then compute: 10.6 ms</text>
+<text x="38" y="49" textAnchor="end" fontSize="11" fill="var(--muted)">link</text>
+<text x="38" y="75" textAnchor="end" fontSize="11" fill="var(--muted)">GPU</text>
+<text x="44" y="112" fontSize="12" fill="var(--ink)">Gather the next layer early: 8.1 ms</text>
+<text x="38" y="139" textAnchor="end" fontSize="11" fill="var(--muted)">link</text>
+<text x="38" y="165" textAnchor="end" fontSize="11" fill="var(--muted)">GPU</text>
+<rect x="44.0" y="34" width="27.2" height="22" fill="var(--panel)" stroke="var(--line)" />
+<text x="57.6" y="49" textAnchor="middle" fontSize="11" fill="var(--ink)">1</text>
+<rect x="71.2" y="60" width="57.9" height="22" fill="var(--link)" stroke="var(--line)" />
+<text x="100.2" y="75" textAnchor="middle" fontSize="11" fill="var(--paper)">1</text>
+<rect x="129.2" y="34" width="27.2" height="22" fill="var(--panel)" stroke="var(--line)" />
+<text x="142.8" y="49" textAnchor="middle" fontSize="11" fill="var(--ink)">2</text>
+<rect x="156.4" y="60" width="57.9" height="22" fill="var(--link)" stroke="var(--line)" />
+<text x="185.4" y="75" textAnchor="middle" fontSize="11" fill="var(--paper)">2</text>
+<rect x="214.3" y="34" width="27.2" height="22" fill="var(--panel)" stroke="var(--line)" />
+<text x="227.9" y="49" textAnchor="middle" fontSize="11" fill="var(--ink)">3</text>
+<rect x="241.5" y="60" width="57.9" height="22" fill="var(--link)" stroke="var(--line)" />
+<text x="270.5" y="75" textAnchor="middle" fontSize="11" fill="var(--paper)">3</text>
+<rect x="299.5" y="34" width="27.2" height="22" fill="var(--panel)" stroke="var(--line)" />
+<text x="313.1" y="49" textAnchor="middle" fontSize="11" fill="var(--ink)">4</text>
+<rect x="326.7" y="60" width="57.9" height="22" fill="var(--link)" stroke="var(--line)" />
+<text x="355.7" y="75" textAnchor="middle" fontSize="11" fill="var(--paper)">4</text>
+<rect x="44.0" y="124" width="27.2" height="22" fill="var(--panel)" stroke="var(--line)" />
+<text x="57.6" y="139" textAnchor="middle" fontSize="11" fill="var(--ink)">1</text>
+<rect x="71.2" y="150" width="57.9" height="22" fill="var(--link)" stroke="var(--line)" />
+<text x="100.2" y="165" textAnchor="middle" fontSize="11" fill="var(--paper)">1</text>
+<rect x="71.2" y="124" width="27.2" height="22" fill="var(--panel)" stroke="var(--line)" />
+<text x="84.8" y="139" textAnchor="middle" fontSize="11" fill="var(--ink)">2</text>
+<rect x="129.2" y="150" width="57.9" height="22" fill="var(--link)" stroke="var(--line)" />
+<text x="158.1" y="165" textAnchor="middle" fontSize="11" fill="var(--paper)">2</text>
+<rect x="129.2" y="124" width="27.2" height="22" fill="var(--panel)" stroke="var(--line)" />
+<text x="142.8" y="139" textAnchor="middle" fontSize="11" fill="var(--ink)">3</text>
+<rect x="187.1" y="150" width="57.9" height="22" fill="var(--link)" stroke="var(--line)" />
+<text x="216.1" y="165" textAnchor="middle" fontSize="11" fill="var(--paper)">3</text>
+<rect x="187.1" y="124" width="27.2" height="22" fill="var(--panel)" stroke="var(--line)" />
+<text x="200.7" y="139" textAnchor="middle" fontSize="11" fill="var(--ink)">4</text>
+<rect x="245.0" y="150" width="57.9" height="22" fill="var(--link)" stroke="var(--line)" />
+<text x="274.0" y="165" textAnchor="middle" fontSize="11" fill="var(--paper)">4</text>
+</svg>
+<figcaption>Four layers of the forward pass, computed for an H100 at its peak rate and NVLink at 450 GB/s one way. Numbers mark the layer. With early gathers only the first one delays the GPU.</figcaption>
+</figure>
+
+For all $32$ layers the wait shrinks from $27$ ms to $0.85$ ms. Now cut the batch to $1024$ tokens per GPU. What happens to the lower timeline? The layer takes $0.45$ ms to compute and the next one still takes $0.85$ ms to arrive. The GPU waits at every layer, however early you ask.
+
+<MathOnly>
+
+A layer with $P_\ell$ weights and $n$ tokens per GPU takes about $2P_\ell n/C$ seconds forward. Its gather takes about $2P_\ell/W$. The gather hides when
+
+$$
+\frac{2P_\ell n}{C}>\frac{2P_\ell}{W}\quad\Longleftrightarrow\quad n>\frac CW\approx2200.
+$$
+
+The backward pass has twice the work, and twice the traffic from the second gather and the reduce-scatter. The limit is the same. Across servers with $400$ GB/s it is about $2500$. The Scaling Book gives the same number for FSDP.
+
+~~~text
+for layer in layers:                      # forward
+    start gather(next layer)
+    x = layer(x);  free(layer.weights)
+for layer in reversed(layers):            # backward
+    start gather(previous layer)
+    g = backward(layer);  free(layer.weights)
+    start layer.grad = reduce_scatter(g) / N;  free(g)
+optimiser step on slices
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="use" title="In PyTorch">
+
+You apply it from the inside out. Each call makes one group from the weights that no earlier call has taken.
+
+~~~py
+# Untested here: needs several GPUs and torchrun.
+from torch.distributed.fsdp import fully_shard
+
+for block in model.blocks:
+    fully_shard(block)
+fully_shard(model)                 # embeddings, final norm, head
+opt = torch.optim.AdamW(model.parameters())   # after sharding
+~~~
+
+What if you call it only on the whole model? Then there is one group. Each gather assembles all $14$ GB of bfloat16 weights, and there is no next layer to fetch early. You pay the traffic and save only the optimiser state and gradients at rest.
+
+One setting is worth knowing. With `reshard_after_forward=False` a unit keeps its gathered weights until the backward pass. That saves the second gather and costs memory. PyTorch does this for the outermost group by default, because the backward pass starts there.
+
+In the FSDP paper from 2023, plain data parallelism and FSDP ran about equally fast on T5 models with $611$ million and $2.28$ billion weights. Beyond that, plain copies ran out of memory while FSDP trained $11$ billion. On a model of $175$ billion weights the authors report over $173$ and $186$ teraflops per A100 with one and two examples per GPU. That is $55\%$ and $60\%$ of the card's bfloat16 peak.
+
+`fully_shard` cuts each tensor along its first dimension. The version in the paper joined the tensors of a unit into one long vector and cut that, so a cut could fall in the middle of a row. Adam does not care. An optimiser that looks at a whole matrix does. Check that before you shard.
+
+<details>
+<summary>Does FSDP help if your model already fits with plain copies?</summary>
+Not for speed. It sends half as much again and computes the same. It helps when you want the freed memory for a larger batch or a larger model.
+</details>
+
+<details>
+<summary>Two GPUs have 80 GB each. Can FSDP train the 7 billion weights?</summary>
+The state takes 56 GB per GPU and the borrowed layers about 1.3 GB. That leaves about 23 GB for activations, so perhaps, with checkpointing.
+</details>
+
+<details>
+<summary>Why combine this with checkpointing of the same blocks?</summary>
+The backward pass gathers a block's weights anyway. A block that is recomputed just before its backward pass can use the same gathered copy, if the unit and the checkpoint cover the same block.
+</details>
+
+</Section>

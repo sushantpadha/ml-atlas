@@ -1,0 +1,11 @@
+# Interview and design decisions
+
+- Assume undergraduate ML familiarity. Rebuild rusty ideas where they matter. Intuition includes numbers, shapes and enough equations to reconstruct the argument.
+- Aim for 8 to 15 minutes at Intuition and 20 to 35 minutes with math and code. Give foundational ideas full chapters across all parts.
+- Use a stable left-to-right tree and an optional TinyCLIP tour. Start with the paired inputs. Visit the block before A0, the loss before A1, then the data, paper and resource budget.
+- Keep inline notes in the browser. Export Markdown for Obsidian and JSON for recovery. No accounts or sync.
+- Add prediction prompts and short revision bullets in a separate teaching pass. Leave the TinyCLIP implementation to the reader. Protect starter solutions, including in search and previews.
+- Start with paper, dark ink, serif text and blue-green for the route. Refine the design after the first working slice.
+- T3 already had an initial commit and a private ml2 origin. Keep both and track private ml-atlas as atlas/main.
+- Part headings group the roots. Only needs imposes reading order. Split compound seed entries where each question has its own derivation, especially optimisers, probability, attention traffic and GPU execution. Split A0, A1 and Data for independent progress. Add a tour introduction, explicit representation learning, kernels and GPU foundations for prerequisite closure. Distinguish decoder sampling from probability sampling. Separate the contrastive batch caveat from accumulation.
+- Source links on planned nodes are starting points by topic. Verify chapter claims against specific sections before drafting. Leave timeline dates unset until checked.

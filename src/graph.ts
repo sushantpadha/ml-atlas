@@ -1,0 +1,402 @@
+import type ledger from "./sources.json";
+export const parts = [
+  "Mathematics",
+  "Classical ML",
+  "Deep networks",
+  "Attention and transformers",
+  "Contrastive learning",
+  "Model compression",
+  "GPUs and memory",
+  "Scale and frontier models",
+  "TinyCLIP",
+] as const;
+type Part = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+type Link = { id: string; why: string };
+type Source = keyof typeof ledger;
+export type Chapter = {
+  id: string;
+  part: Part;
+  tier: "full" | "standard" | "short";
+  onRoute: boolean;
+  parent: string | null;
+  needs: string[];
+  title: string;
+  question: string;
+  idea: string;
+  sameIdeaAs: Link[];
+  leadsTo: Link[];
+  sources: Source[];
+  year?: number;
+};
+type Row = [
+  id: string,
+  part: Part,
+  tier: Chapter["tier"],
+  route: 0 | 1,
+  parent: string,
+  needs: string[],
+  title: string,
+  question: string,
+  idea: string,
+];
+// prettier-ignore
+const rows:Row[]=[
+["shapes", 0, "full", 1, "part0", [], "Shapes, batching and broadcasting", "When can a batch of vectors be multiplied by one matrix?", "Each row must have as many entries as the matrix has rows. Compatible batch axes broadcast without copying the matrix."],
+["dot", 0, "full", 1, "shapes", ["shapes"], "Vectors and dot products as similarity", "Why does a dot product measure alignment?", "It sums pairwise coordinate products, so unit vectors have a larger dot product when their directions align."],
+["matmul", 0, "full", 1, "dot", ["dot", "shapes"], "Matrices as maps and matmul as many dot products", "What does one entry of a matrix product compute?", "Entry i,j is the dot product of row i of the left matrix and column j of the right matrix."],
+["projections", 0, "standard", 0, "dot", ["dot"], "Projections", "What is the closest point to a vector on a line?", "The projection is its component along the line, found by a dot product divided by the line vector's squared norm."],
+["least-squares", 0, "standard", 0, "projections", ["projections", "matmul"], "Least squares", "How do we fit a linear map when equations conflict?", "Choose parameters that minimize the sum of squared residuals, or project the targets onto the design matrix's column space."],
+["eigenvectors", 0, "standard", 0, "matmul", ["matmul"], "Eigenvectors", "Which directions keep their direction under a square linear map?", "An eigenvector changes only by its eigenvalue when the matrix acts on it."],
+["svd", 0, "standard", 0, "eigenvectors", ["matmul", "eigenvectors"], "Singular value decomposition", "How can we describe the main directions of a rectangular matrix?", "SVD rotates into input directions, scales by singular values, then rotates into output directions."],
+["low-rank", 0, "standard", 0, "svd", ["svd"], "Low-rank approximation", "How can we store an approximate matrix with fewer numbers?", "Keep the largest singular values and their vectors to get the best rank-k approximation in Frobenius norm."],
+["gradients", 0, "full", 1, "part0", ["shapes"], "Gradients", "Which change to a parameter lowers a scalar loss fastest locally?", "The negative gradient is the direction of steepest local decrease under Euclidean distance."],
+["chain", 0, "full", 1, "gradients", ["gradients", "matmul"], "Chain rule and Jacobian-vector products", "How does a change in an early layer affect a later loss?", "Compose local derivatives. A Jacobian-vector product propagates a perturbation without forming the full Jacobian."],
+["curvature", 0, "standard", 0, "chain", ["gradients", "chain"], "Curvature and conditioning", "Why can one learning rate work in one direction but fail in another?", "Unequal curvature makes gradient steps oscillate along steep directions and crawl along flat ones."],
+["random-variables", 0, "full", 1, "part0", [], "Random variables", "How do we represent an uncertain outcome numerically?", "A random variable maps each possible outcome to a number and has a probability distribution."],
+["expectation", 0, "full", 1, "random-variables", ["random-variables"], "Expectation", "What single number averages outcomes according to their probabilities?", "Expectation is the probability-weighted average of a random variable's values."],
+["variance", 0, "full", 1, "expectation", ["expectation"], "Variance", "How do we measure typical squared spread around an average?", "Variance is the expected squared deviation from the mean."],
+["gaussians", 0, "standard", 0, "variance", ["variance"], "Gaussians", "Why are mean and variance enough to specify a normal distribution?", "A Gaussian density is determined by its mean and covariance."],
+["bayes", 0, "standard", 0, "random-variables", ["random-variables"], "Bayes' rule", "How do new observations change a prior probability?", "Posterior probability is proportional to likelihood times prior probability."],
+["sampling", 0, "full", 1, "expectation", ["random-variables", "expectation"], "Sampling", "How can we approximate a distribution without listing every outcome?", "Draw outcomes according to their probabilities and use the draws to estimate quantities."],
+["monte-carlo", 0, "full", 1, "sampling", ["sampling", "expectation", "variance"], "Monte Carlo estimates", "How can sampled values estimate an intractable expectation?", "Average a function over independent draws. The standard error falls roughly as one over the square root of sample count."],
+["entropy", 0, "full", 1, "random-variables", ["random-variables", "expectation"], "Entropy", "How much uncertainty does a probability distribution contain?", "Entropy is the expected negative log probability of an outcome."],
+["cross-entropy", 0, "full", 1, "entropy", ["entropy"], "Cross-entropy", "How costly is it to predict distribution q when outcomes follow p?", "Cross-entropy is the expected negative log probability assigned by q to outcomes drawn from p."],
+["kl", 0, "full", 1, "cross-entropy", ["cross-entropy", "entropy"], "KL divergence", "How much extra log loss does q incur relative to p?", "KL divergence is cross-entropy of p against q minus entropy of p."],
+["mle", 0, "full", 1, "cross-entropy", ["cross-entropy", "sampling"], "Maximum likelihood", "How do we fit model parameters to observed examples?", "Choose parameters that maximize the observed data's probability, equivalently minimize negative log likelihood."],
+["priors-map", 0, "standard", 0, "bayes", ["bayes", "mle"], "Priors and MAP", "How does a prior affect a fitted parameter?", "MAP maximizes likelihood times prior, adding the negative log prior to the loss."],
+["statistical-bias-variance", 0, "standard", 0, "variance", ["expectation", "variance"], "Statistical bias and variance", "Why can a noisy estimator be accurate on average yet unreliable?", "Bias is the gap between its mean estimate and the target. Variance measures spread around that mean."],
+["sgd", 0, "full", 1, "part0", ["gradients", "sampling"], "Gradient descent and SGD", "How can a model improve without evaluating the entire dataset each step?", "SGD updates parameters using a gradient estimated from a sampled batch."],
+["momentum", 0, "full", 1, "sgd", ["sgd"], "Momentum", "How can an optimizer reduce zigzagging across a narrow valley?", "It accumulates an exponential average of recent gradients before each update."],
+["adam", 0, "full", 1, "momentum", ["momentum", "variance"], "Adam", "How can step sizes adapt to each parameter's recent gradients?", "Adam divides a bias-corrected first-moment estimate by the square root of a bias-corrected second-moment estimate."],
+["adamw", 0, "full", 1, "adam", ["adam"], "AdamW", "Why separate weight decay from Adam's gradient update?", "AdamW shrinks parameters outside the adaptive gradient step, so decay does not depend on Adam's per-parameter scaling."],
+["warmup", 0, "full", 1, "sgd", ["sgd"], "Learning rate warmup", "Why begin training below the planned learning rate?", "Warmup raises the rate over early steps while optimizer statistics and activations settle."],
+["decay", 0, "full", 1, "warmup", ["sgd", "warmup"], "Learning rate decay", "Why lower the learning rate later in training?", "Smaller late steps let parameters refine a solution after larger steps made initial progress."],
+["recipe", 1, "full", 1, "part1", ["sgd", "mle"], "The model, loss and optimizer recipe", "What must a training loop specify before it can learn?", "A model makes predictions, a loss scores them against targets, and an optimizer changes parameters using gradients."],
+["linear", 1, "full", 1, "recipe", ["recipe", "matmul", "variance"], "Linear regression", "How do we predict a continuous target from measured features?", "Fit a weighted sum of features by minimizing squared prediction error."],
+["ridge", 1, "standard", 0, "linear", ["linear"], "Ridge regression", "How can we discourage large linear-regression coefficients?", "Add the squared coefficient norm to the fit loss."],
+["lasso", 1, "standard", 0, "linear", ["linear"], "Lasso regression", "How can a linear model set some coefficients exactly to zero?", "Add the absolute coefficient norm to the fit loss."],
+["logistic", 1, "full", 1, "linear", ["linear", "mle", "gradients"], "Logistic regression", "How can a linear score predict a binary probability?", "Pass the score through a sigmoid and fit it with Bernoulli negative log likelihood."],
+["softmax", 1, "full", 1, "logistic", ["logistic", "cross-entropy", "matmul"], "Softmax regression", "How can a linear classifier choose among several classes?", "Compute one score per class, normalize their exponentials, and fit with cross-entropy."],
+["discriminative-generative", 1, "standard", 0, "recipe", ["recipe", "random-variables"], "Discriminative and generative models", "What does each type of classifier learn?", "A discriminative model learns a target given input. A generative model learns a joint distribution or class-conditioned inputs."],
+["naive-bayes", 1, "standard", 0, "discriminative-generative", ["discriminative-generative", "bayes"], "Naive Bayes", "How can we classify using simple class-conditional feature counts?", "Assume features are conditionally independent given the class and compare class posterior probabilities."],
+["gda", 1, "short", 0, "discriminative-generative", ["discriminative-generative", "gaussians", "bayes"], "Gaussian discriminant analysis", "How can Gaussian class models produce a classifier?", "Fit a Gaussian density for each class and compare prior-weighted class likelihoods."],
+["svm", 1, "standard", 0, "linear", ["linear"], "SVMs and margins", "Why prefer one separating hyperplane over another?", "An SVM seeks a wide margin while penalizing margin violations."],
+["kernels", 1, "full", 1, "recipe", ["dot", "recipe"], "Kernels", "How can a learner compare examples through implicit features?", "A valid kernel computes an inner product in a feature space without explicitly constructing those features."],
+["kernel-regression", 1, "full", 1, "kernels", ["kernels", "expectation"], "Kernel regression, Nadaraya-Watson", "How can nearby training targets predict a new target?", "Take a nonnegative kernel-weighted average of training targets, normalized by the total weight."],
+["nearest-neighbours", 1, "standard", 0, "kernels", ["dot"], "Nearest neighbours", "How can we predict without fitting model parameters?", "Use the labels or targets of the closest stored examples under a chosen distance."],
+["metric-learning", 1, "standard", 0, "nearest-neighbours", ["nearest-neighbours", "gradients"], "Metric learning", "How can a model learn which examples should count as close?", "Train an embedding so relevant pairs have smaller distances than irrelevant pairs."],
+["k-means", 1, "standard", 0, "nearest-neighbours", ["nearest-neighbours", "expectation"], "K-means", "How can we divide points into groups around representative centers?", "Alternate assigning each point to its closest center and replacing each center with its assigned points' mean."],
+["em", 1, "standard", 0, "k-means", ["mle", "expectation"], "Expectation-maximization", "How can we fit a latent-variable model when assignments are unknown?", "Alternate estimating latent assignments under current parameters and maximizing expected complete-data log likelihood."],
+["pca", 1, "standard", 0, "part1", ["svd", "variance"], "Principal component analysis", "Which lower-dimensional directions retain the most sample variance?", "Project centered data onto the leading right singular vectors."],
+["trees", 1, "standard", 0, "recipe", ["recipe"], "Decision trees", "How can a model make predictions with nested feature tests?", "Split examples recursively by feature rules, then predict from the examples in each leaf."],
+["boosting", 1, "standard", 0, "trees", ["trees", "gradients"], "Boosting", "How can many small trees correct one another's errors?", "Fit each new tree to the current loss gradient and add it to the ensemble."],
+["generalisation", 1, "full", 1, "recipe", ["recipe", "sampling"], "Train and test error", "How do we tell whether a model learned beyond its training examples?", "Compare training performance with an independent held-out sample drawn from the target distribution."],
+["bias-variance-tradeoff", 1, "standard", 0, "generalisation", ["generalisation", "statistical-bias-variance"], "Bias-variance tradeoff", "Why can a more flexible model have lower training error yet worse test error?", "Greater flexibility can reduce systematic error while increasing sensitivity to the sampled training set."],
+["double-descent", 1, "short", 0, "bias-variance-tradeoff", ["bias-variance-tradeoff"], "Double descent", "Why can test error fall again as a model grows beyond interpolation?", "In some settings, test error peaks near interpolation and then falls as further capacity changes the fitted solution."],
+["mlp", 2, "full", 1, "part2", ["matmul", "shapes", "linear"], "MLPs as learned features", "Why add hidden layers to a linear model?", "Nonlinear hidden layers learn features that a single linear map cannot express."],
+["backprop", 2, "full", 1, "mlp", ["gradients", "chain", "mlp"], "Backprop and autodiff", "How do we find every weight gradient without repeating the whole calculation?", "Reverse-mode differentiation reuses intermediate derivatives while passing gradients backward through the computation graph."],
+["activations", 2, "full", 1, "mlp", ["mlp", "gradients"], "Activations and saturation", "Why does an MLP need nonlinear activations, and when do they block learning?", "Activations make composed layers nonlinear. Saturated units have small derivatives and pass little gradient backward."],
+["initialisation", 2, "full", 1, "activations", ["mlp", "activations", "variance"], "Initialisation and variance", "Why can a deep network fail before its first update?", "Weights that are too large or small make signals and gradients explode or vanish across layers."],
+["convolution", 2, "standard", 0, "part2", ["matmul", "shapes"], "Convolution", "How can one image feature detector work at every location?", "A convolution applies the same local weights across spatial positions, sharing parameters and preserving spatial structure."],
+["lenet", 2, "short", 0, "convolution", ["convolution"], "LeNet", "What did early convolutional networks combine for image recognition?", "LeNet combined local convolutions, subsampling and a classifier for handwritten digits."],
+["alexnet", 2, "full", 0, "convolution", ["convolution", "activations", "sgd"], "AlexNet and the 2012 shift", "Why did AlexNet outperform earlier ImageNet systems in 2012?", "Large labelled data, GPU training, ReLUs and regularisation let a deeper convolutional network learn useful image features."],
+["vgg", 2, "short", 0, "alexnet", ["alexnet"], "VGG", "What did repeated small convolutions buy VGG?", "Stacks of 3 by 3 convolutions increased receptive field and depth while keeping a simple architecture."],
+["inception", 2, "short", 0, "alexnet", ["alexnet"], "Inception", "How can a network process several visual scales without an uncontrolled parameter count?", "Inception combines parallel filter paths and uses 1 by 1 projections to control channel cost."],
+["residual", 2, "full", 1, "mlp", ["mlp", "backprop"], "Residual connections", "How can a deep stack keep an easy path for signals and gradients?", "A residual block adds its input to a learned update, so identity behavior remains available."],
+["batchnorm", 2, "standard", 0, "residual", ["mlp", "variance", "backprop"], "Batch norm", "How can a layer keep its activation scale manageable during training?", "Batch norm standardises each feature using batch statistics, then learns a scale and offset."],
+["layernorm", 2, "full", 1, "residual", ["mlp", "variance", "backprop"], "Layer norm", "How can each token control its own feature scale without batch statistics?", "Layer norm standardises features within each token and learns a scale and offset."],
+["regularisation", 2, "standard", 0, "part2", ["generalisation", "mlp"], "Regularisation", "How can a high-capacity network fit training data without relying on brittle details?", "Regularisation changes training so solutions that generalise better become more likely."],
+["augmentation", 2, "standard", 0, "regularisation", ["generalisation", "regularisation"], "Data augmentation", "How can known image invariances become extra training examples?", "Label-preserving transformations expose a model to variations it should treat alike."],
+["word2vec", 2, "standard", 0, "part2", ["matmul", "sgd"], "Word2vec", "How can word vectors encode context from raw text?", "Predicting nearby words or their contexts trains embeddings that reflect co-occurrence patterns."],
+["rnn", 2, "standard", 0, "word2vec", ["mlp", "backprop"], "RNNs", "How can a model process a sequence one item at a time?", "An RNN updates a shared hidden state using the current input and previous state."],
+["lstm", 2, "standard", 0, "rnn", ["rnn", "backprop"], "LSTMs", "How can a recurrent model preserve information across many time steps?", "An LSTM uses gates and a cell state to control writing, keeping and reading information."],
+["seq2seq", 2, "standard", 0, "lstm", ["rnn", "lstm"], "Sequence to sequence models", "How can one network turn an input sequence into an output sequence?", "An encoder represents the input and a decoder generates output tokens conditioned on that representation."],
+["bahdanau-attention", 2, "standard", 0, "seq2seq", ["seq2seq", "softmax"], "Bahdanau attention", "Why should a decoder revisit different source positions for each output token?", "The decoder scores encoder states and uses their softmax-weighted sum as a step-specific context."],
+["autoencoders", 2, "short", 0, "part2", ["mlp", "backprop"], "Autoencoders", "How can a model learn a compact representation without class labels?", "An encoder compresses an input and a decoder reconstructs it from the code."],
+["vae", 2, "short", 0, "autoencoders", ["autoencoders", "variance"], "VAEs", "How can an autoencoder generate new samples from a usable latent space?", "A VAE trains a probabilistic encoder and decoder with reconstruction and latent regularisation terms."],
+["gan", 2, "short", 0, "part2", ["mlp", "backprop"], "GANs", "How can a generator learn to produce samples without a tractable likelihood?", "A generator learns against a discriminator that tries to distinguish generated samples from real ones."],
+["diffusion", 2, "standard", 0, "part2", ["variance", "backprop"], "Diffusion models", "How can a model generate data by reversing a noise process?", "A denoiser learns to remove noise at successive levels so decoder-sampling can turn noise into data."],
+["tokens", 3, "full", 1, "part3", ["shapes"], "Tokens", "What units does a transformer process after text or images enter it?", "A tokenizer or patchifier converts input into discrete tokens or image patches that the model can index as a sequence."],
+["embeddings", 3, "full", 1, "tokens", ["tokens", "matmul", "shapes"], "Embeddings", "How does a discrete token become a vector a network can use?", "An embedding lookup selects a learned vector for each token id. Image patches can use a learned linear projection."],
+["attention", 3, "full", 1, "embeddings", ["embeddings", "dot", "matmul", "softmax", "kernel-regression"], "Attention as a soft lookup", "How can one token retrieve information from relevant tokens?", "A query scores keys, softmax turns scores into weights, and their weighted sum retrieves values."],
+["scaling", 3, "full", 1, "attention", ["attention", "variance", "softmax"], "Why we divide by the square root of d_h", "Why divide query-key dot products by the square root of head width?", "With independent, centred, unit-variance coordinates, the dot product has variance d_h. Dividing by its square root restores unit variance."],
+["heads", 3, "full", 1, "attention", ["attention", "matmul", "shapes"], "Multi-head attention", "Why split attention into several heads?", "Separate learned projections let heads form different retrieval patterns. Their outputs are concatenated and projected."],
+["masks", 3, "full", 1, "attention", ["attention", "softmax"], "Causal and padding masks", "How do we prevent attention from reading future or padded positions?", "Add a large negative value to disallowed logits before softmax so their weights become zero."],
+["positions", 3, "full", 1, "embeddings", ["embeddings", "attention"], "Position information", "Why does attention need a way to distinguish token order?", "Content-only self-attention is permutation equivariant, so position signals let the model use order and distance."],
+["transformer-mlp", 3, "full", 1, "attention", ["mlp", "activations", "shapes"], "The transformer MLP", "What computation does a transformer perform on each token after attention mixes tokens?", "A shared two-layer nonlinear map transforms each token's features independently."],
+["block", 3, "full", 1, "attention", ["attention", "scaling", "heads", "masks", "positions", "transformer-mlp", "residual", "layernorm"], "The pre-LN transformer block", "How do attention, an MLP, normalisation and residual paths fit together?", "A pre-LN block applies layer norm before attention and before its MLP, adding each output back to its input."],
+["vit", 3, "full", 1, "block", ["block", "embeddings", "positions"], "Vision Transformer", "How can a transformer classify an image?", "ViT projects image patches into tokens, runs transformer blocks and uses a readout token or pooled features for classification."],
+["bert", 3, "standard", 0, "block", ["block", "tokens", "embeddings"], "BERT", "How can a transformer learn bidirectional text representations?", "BERT trains a bidirectional encoder with masked-token prediction and uses its contextual token representations downstream."],
+["gpt", 3, "full", 0, "block", ["block", "tokens", "embeddings", "masks"], "GPT", "How can a transformer generate text one token at a time?", "GPT trains a causal decoder to predict the next token from previous tokens."],
+["tokenisers", 3, "standard", 0, "tokens", ["tokens"], "Tokenisers", "How does raw text become a sequence of model inputs?", "A tokeniser segments text and maps each segment to an integer id in a fixed vocabulary."],
+["bpe", 3, "short", 0, "tokenisers", ["tokenisers"], "Byte pair encoding", "How can a vocabulary represent common strings without giving every word its own id?", "BPE repeatedly merges frequent adjacent units, producing reusable subword units."],
+["decoding", 3, "standard", 0, "gpt", ["gpt", "softmax"], "Decoding", "How does a language model turn next-token scores into a sequence?", "A decoder repeatedly selects a token from the next-token distribution and feeds it back as context."],
+["decoder-sampling", 3, "standard", 0, "decoding", ["decoding", "softmax"], "Sampling strategies", "How can generation balance variety and likely outputs?", "Temperature and probability truncation change which tokens can be sampled and how strongly high scores dominate."],
+["rope", 3, "standard", 0, "positions", ["positions", "attention"], "RoPE", "How can position enter attention scores through relative offsets?", "RoPE rotates query and key coordinates by position, making their dot product depend on relative position."],
+["rmsnorm", 3, "short", 0, "block", ["layernorm", "variance"], "RMSNorm", "How can a layer control activation scale without subtracting the mean?", "RMSNorm divides features by their root mean square and applies a learned scale."],
+["swiglu", 3, "short", 0, "transformer-mlp", ["transformer-mlp", "activations"], "SwiGLU", "How can a gated MLP change which features pass through?", "SwiGLU multiplies one linear branch by a SiLU-gated branch before projecting back to model width."],
+["mqa", 3, "standard", 0, "heads", ["heads", "attention"], "Multi-query attention", "How can decoding use less key-value cache memory?", "MQA shares one key head and one value head across all query heads."],
+["gqa", 3, "standard", 0, "mqa", ["mqa", "heads"], "Grouped-query attention", "How can a model trade key-value cache size against the flexibility of many key-value heads?", "GQA shares each key-value head among a group of query heads."],
+["mla", 3, "short", 0, "gqa", ["gqa", "attention"], "Multi-head latent attention", "How can attention store a compressed key-value representation during decoding?", "MLA caches a lower-dimensional latent state and reconstructs head-specific key and value information when needed."],
+["sliding-window", 3, "standard", 0, "attention", ["attention", "masks"], "Sliding-window attention", "How can attention cost grow linearly with a fixed context window?", "Each query attends only to nearby positions, limiting interactions to a fixed window per token."],
+["sparse-attention", 3, "standard", 0, "sliding-window", ["sliding-window", "attention"], "Sparse attention", "How can selected long-range links supplement local attention?", "A sparse pattern computes attention only for chosen query-key pairs, reducing work when the pattern stays sparse."],
+["linear-attention", 3, "standard", 0, "attention", ["attention", "kernel-regression"], "Linear attention", "When can attention avoid materialising every query-key score?", "A factorised positive kernel lets the model aggregate keys and values before applying each query, with a different normalisation from softmax attention."],
+["state-space-models", 3, "standard", 0, "part3", ["rnn", "matmul"], "State space models", "How can a sequence model carry history with a compact recurrent state?", "A learned state update compresses past inputs, and structured versions support parallel training scans."],
+["hybrids", 3, "short", 0, "state-space-models", ["state-space-models", "attention"], "Attention and state space hybrids", "Why mix attention layers with state space layers?", "Attention supplies direct content-based retrieval while state space layers carry history with bounded state size."],
+["moe", 3, "standard", 0, "transformer-mlp", ["transformer-mlp", "softmax"], "Mixture of experts", "How can a model raise parameter count without using every parameter for each token?", "A router sends each token to a small subset of expert MLPs, so active compute grows slower than total parameters."],
+["representation", 4, "full", 1, "part4", ["dot"], "Representation learning", "Which features should two views share?", "Train an encoder to preserve what predicts a match across views."],
+["triplet", 4, "standard", 0, "representation", ["representation"], "Triplet loss", "How far away should a wrong match be?", "A margin asks the negative to sit farther from the anchor than the positive does."],
+["infonce", 4, "full", 1, "representation", ["representation", "softmax", "cross-entropy"], "InfoNCE", "How can a batch supply a classification task?", "Ask which candidate came paired with the query and train on the index of that candidate."],
+["temperature", 4, "full", 1, "infonce", ["infonce"], "Temperature", "Why does the same ranking give different gradients?", "Dividing scores by a smaller temperature concentrates probability on the highest scores and changes the gradient scale."],
+["simclr", 4, "standard", 0, "infonce", ["infonce"], "SimCLR", "Where do positive pairs come from without labels?", "Two random crops of one image supply a pair, while views of other images compete with it."],
+["moco", 4, "standard", 0, "infonce", ["infonce"], "MoCo", "How can a small batch supply many negatives?", "Queue keys across steps and update the key encoder slowly to limit drift."],
+["clip", 4, "full", 1, "infonce", ["temperature", "vit", "block"], "CLIP and its two towers", "How can images and sentences share a classifier?", "Each tower embeds its input. Rows and columns of the similarity matrix give two matching tasks."],
+["zero-shot", 4, "full", 1, "clip", ["clip"], "Zero-shot classification", "How do you add a class without training a new head?", "Encode a description of the class and compare it with the image in the shared space."],
+["metrics", 4, "full", 1, "zero-shot", ["zero-shot", "generalisation"], "Top-1 and recall at K", "What counts as success when several captions fit?", "Check the first class prediction for classification and look for a valid match among the first K retrievals."],
+["noise", 4, "full", 1, "clip", ["clip"], "Web pairs and false negatives", "What if another caption also fits?", "A diagonal target penalises plausible off-diagonal pairs, even when their meaning agrees."],
+["siglip", 4, "standard", 0, "clip", ["clip", "logistic"], "SigLIP", "Must every caption compete for one unit of probability?", "A sigmoid loss judges each pair independently with a shared bias."],
+["vlm", 4, "standard", 0, "clip", ["clip", "gpt"], "Vision-language models", "How does a decoder read an image?", "A connector maps visual features into inputs the language model can use."],
+["redundancy", 5, "full", 1, "part5", ["block"], "Where the parameters go", "Which parts of a block can we afford to shrink?", "Count the matrix entries and their uses separately before choosing a width or depth."],
+["soft-labels", 5, "full", 1, "part5", ["softmax", "entropy"], "Soft labels", "What does a teacher know beyond the right answer?", "Its probabilities tell the student which wrong answers resemble the right one."],
+["t-squared", 5, "full", 1, "soft-labels", ["soft-labels", "chain", "kl"], "The squared temperature factor", "Why do gradients shrink at high temperature?", "For fixed logits, softening shrinks both the probability gap and the derivative of scaled logits."],
+["families", 5, "full", 1, "soft-labels", ["soft-labels"], "Distillation families", "What can a student copy?", "Match predictions, internal features or relations among examples."],
+["fitnets", 5, "full", 1, "families", ["families", "mlp"], "FitNets and feature matching", "How can layers of different widths agree?", "Learn a projection into the teacher's feature space and penalise the residual."],
+["transfer", 5, "standard", 0, "families", ["fitnets"], "Attention transfer", "Where does the teacher respond most strongly?", "Aggregate channels into spatial maps and match their normalised patterns."],
+["relational", 5, "standard", 0, "families", ["families"], "Relational distillation", "Can we agree without sharing coordinates?", "Compare distances or angles between examples in each representation."],
+["crd", 5, "standard", 0, "families", ["families", "infonce"], "Contrastive representation distillation", "How can the student identify its teacher counterpart?", "Score paired features against mismatches with a contrastive objective."],
+["decoupled", 5, "standard", 0, "families", ["families"], "Decoupled distillation", "Why separate the true class from the others?", "Weight confidence in the label separately from the distribution over wrong classes."],
+["deit", 5, "standard", 0, "families", ["vit", "families"], "The DeiT distillation token", "Can a transformer learn two readouts?", "Give a separate token the job of predicting the teacher's decision."],
+["patient", 5, "short", 0, "families", ["families", "augmentation"], "Patient and consistent teachers", "What happens if the teacher sees a different crop?", "Match both views during a long training run so that the target describes the student's input."],
+["dino", 5, "standard", 0, "families", ["families", "vit"], "Self-distillation and DINO", "Who teaches when labels are missing?", "A moving average of the student provides targets across different views."],
+["sequence-kd", 5, "standard", 0, "families", ["families", "gpt"], "Sequence distillation", "Can a teacher supply a simpler translation target?", "Train on complete sequences selected by the teacher."],
+["reverse-kl", 5, "standard", 0, "sequence-kd", ["kl", "sequence-kd"], "Forward and reverse KL", "Whose mistakes get the most weight?", "The first distribution in KL determines which outcomes contribute most often to the expectation."],
+["on-policy", 5, "standard", 0, "sequence-kd", ["sequence-kd"], "On-policy distillation", "Who chooses the prefixes during training?", "Let the student generate prefixes and ask the teacher about the states the student visits."],
+["traces", 5, "standard", 0, "sequence-kd", ["sequence-kd"], "Reasoning traces", "What can an intermediate solution teach?", "Training on worked steps supplies targets before the final answer, including any mistakes in the trace."],
+["magnitude", 5, "standard", 0, "redundancy", ["redundancy"], "Magnitude pruning", "Can small weights go first?", "Rank weights by size and test the loss after zeroing the smallest."],
+["structured", 5, "full", 1, "redundancy", ["redundancy", "heads"], "Structured pruning", "Why can sparse weights leave runtime unchanged?", "Removing whole heads or channels shrinks the dense operations themselves."],
+["learned-masks", 5, "full", 1, "structured", ["structured", "backprop"], "Learnable masks", "Can training choose which channels survive?", "Optimise gates under a size constraint, then remove the gated units."],
+["lottery", 5, "short", 0, "magnitude", ["magnitude", "initialisation"], "Lottery tickets", "Does initialisation matter after pruning?", "Reset surviving weights and compare their training with a fresh random start."],
+["affinity", 5, "full", 1, "families", ["clip", "families", "t-squared"], "Affinity mimicking", "What if the classes change every batch?", "Match the teacher's distributions across the current images and texts in both directions."],
+["inheritance", 5, "full", 1, "structured", ["learned-masks", "affinity"], "Weight inheritance", "Must the smaller tower start from scratch?", "Copy a compatible subset of teacher layers and channels before fitting the student."],
+["stages", 5, "full", 1, "inheritance", ["inheritance"], "Progressive compression", "Why shrink a model in stages?", "Intermediate students can recover useful features between pruning steps."],
+["clip-kd", 5, "full", 1, "affinity", ["affinity", "fitnets", "metrics"], "Comparing CLIP distillation methods", "How can we tell which loss helped?", "Hold the data, initialisation, student and budget fixed when comparing teacher signals."],
+["mobileclip", 5, "standard", 0, "affinity", ["clip", "affinity"], "MobileCLIP", "Can we move some teacher work out of the training loop?", "Store teacher outputs and extra captions with the training data for reuse."],
+["formats", 5, "standard", 0, "redundancy", ["precision"], "Number formats", "Which numbers fit in a fixed bit budget?", "Exponent bits buy range and fraction bits buy local precision."],
+["ptq", 5, "standard", 0, "formats", ["formats"], "Post-training quantisation", "How do we choose a scale after training?", "Use calibration values to trade rounding error against clipping."],
+["qat", 5, "standard", 0, "ptq", ["ptq"], "Quantisation-aware training", "Can weights adapt to rounding?", "Simulate rounding in the forward pass and approximate its derivative during training."],
+["lora", 5, "standard", 0, "redundancy", ["low-rank", "backprop"], "LoRA", "How can we train a large layer with fewer gradients?", "Freeze the base matrix and learn a low-rank update through two narrow factors."],
+["throughput", 6, "full", 1, "part6", [], "Throughput and latency", "Why can a GPU finish more training examples even if one job starts slower?", "Training rewards many completed operations per second, so parallel throughput matters more than one operation's latency."],
+["cpu-gpu", 6, "full", 1, "throughput", ["throughput"], "CPU and GPU", "Why do CPUs and GPUs allocate silicon differently?", "CPUs spend more hardware on low latency control while GPUs devote more to parallel arithmetic."],
+["simt", 6, "full", 1, "cpu-gpu", ["cpu-gpu"], "SIMT execution", "How does one instruction run across many data elements?", "SIMT issues one instruction to a group of threads, with divergence serialising different paths."],
+["warps", 6, "full", 1, "simt", ["simt"], "Warps and SMs", "Where do GPU threads actually execute?", "A streaming multiprocessor schedules instructions for groups of CUDA threads called warps."],
+["memory", 6, "full", 1, "warps", ["warps"], "The GPU memory hierarchy", "Why can the same computation be fast or slow depending on data placement?", "Registers and shared memory are small and fast. Device memory is larger but costly to access."],
+["bandwidth", 6, "full", 1, "memory", ["memory"], "Bandwidth in numbers", "How do we judge whether a GPU can feed its arithmetic units?", "Compare bytes per second at each memory level using measured bandwidth for the actual device."],
+["arithmetic-intensity", 6, "full", 1, "bandwidth", ["bandwidth"], "Arithmetic intensity", "Which ratio connects a kernel's work to data movement?", "Arithmetic intensity is useful FLOPs divided by bytes transferred from the memory level being studied."],
+["roofline", 6, "full", 1, "arithmetic-intensity", ["arithmetic-intensity"], "The roofline model", "When does moving bytes limit performance more than arithmetic?", "Attainable FLOPs per second cannot exceed the lower of peak compute and bandwidth times arithmetic intensity."],
+["cuda-kernel", 6, "standard", 0, "warps", ["warps"], "CUDA kernels", "What does launching a GPU function create?", "A kernel launch creates a grid of thread blocks that execute the same device function."],
+["cuda-blocks", 6, "standard", 0, "cuda-kernel", ["cuda-kernel"], "CUDA blocks and grids", "Why group threads into blocks?", "Threads in a block can cooperate through shared memory and barriers on one SM."],
+["shared-memory", 6, "standard", 0, "cuda-blocks", ["cuda-blocks", "memory"], "Shared memory", "How can cooperating threads reuse data without returning to device memory?", "Threads in a block stage a tile in on-chip shared memory and read it repeatedly."],
+["synchronisation", 6, "standard", 0, "shared-memory", ["shared-memory"], "GPU synchronisation", "When must threads wait before consuming a shared tile?", "A block barrier makes prior shared-memory writes visible before participating threads read them."],
+["occupancy", 6, "standard", 0, "cuda-blocks", ["cuda-blocks", "warps"], "Occupancy", "Why can a kernel with few active warps stall?", "Register and shared-memory use limit resident warps, leaving fewer ready warps to hide latency."],
+["coalescing", 6, "standard", 0, "cuda-blocks", ["cuda-blocks", "memory"], "Coalesced access", "Why does the address pattern of neighboring threads matter?", "Contiguous accesses by a warp combine into fewer memory transactions."],
+["naive-matmul", 6, "standard", 0, "part6", ["matmul", "cuda-kernel"], "Naive matmul", "How much data does a threadwise matrix product reread?", "A simple output-per-thread kernel reloads input elements across many outputs instead of reusing tiles."],
+["cache-tiled-matmul", 6, "standard", 0, "naive-matmul", ["naive-matmul", "memory"], "Matmul tiled for caches", "How does blocking reduce matrix traffic on a CPU?", "Compute a block of outputs while its input blocks remain in cache."],
+["gpu-tiled-matmul", 6, "standard", 0, "cache-tiled-matmul", ["naive-matmul", "shared-memory", "synchronisation", "coalescing"], "Matmul tiled for GPUs", "How does a block reuse matrix values across GPU threads?", "A block loads input tiles into shared memory and accumulates many output products."],
+["tensor-cores", 6, "standard", 0, "gpu-tiled-matmul", ["gpu-tiled-matmul"], "Tensor cores", "Why can suitable matrix products run much faster than scalar arithmetic?", "Tensor cores perform matrix multiply-accumulate on small tiles with supported data types."],
+["precision", 6, "full", 1, "part6", ["matmul", "memory"], "Mixed precision", "How does reduced precision fit larger training runs on a small GPU?", "Lower precision reduces storage and often speeds matrix arithmetic while sensitive operations keep enough range and accuracy."],
+["loss-scaling", 6, "standard", 0, "precision", ["precision"], "Loss scaling", "How can half precision preserve small gradients?", "Scale the loss before backpropagation and unscale gradients before the optimiser step."],
+["checkpointing", 6, "full", 1, "memory", ["backprop", "memory"], "Activation checkpointing", "How can training retain fewer intermediate activations?", "Save selected boundaries and recompute omitted activations during backward to trade compute for memory."],
+["accumulation", 6, "full", 1, "part6", ["sgd", "gradients"], "Gradient accumulation", "How can several microbatches make one optimiser update without adding CLIP negatives?", "Sum or average microbatch gradients before stepping. Separate contrastive losses still see only their own negatives."],
+["effective-batch", 6, "full", 1, "accumulation", ["accumulation", "clip"], "Effective batch and contrastive negatives", "When does a larger effective batch enlarge the CLIP similarity matrix?", "Only a loss computed jointly across examples can use the extra cross-microbatch negatives."],
+["attention-io", 6, "standard", 0, "part6", ["attention", "memory"], "Attention reads and writes", "What data movement does ordinary attention perform?", "Materialising scores and probabilities writes and rereads N by N values for each head."],
+["attention-matrix", 6, "standard", 0, "attention-io", ["attention-io"], "The matrix that does not fit", "Which intermediate makes long attention costly in fast memory?", "The N by N score or probability matrix grows quadratically with sequence length."],
+["attention-tiling", 6, "standard", 0, "attention-matrix", ["attention-matrix", "shared-memory"], "Tile attention", "How can attention avoid storing the full score matrix?", "Process query and key blocks in fast memory and accumulate output blocks incrementally."],
+["softmax-tiling-problem", 6, "standard", 0, "attention-tiling", ["attention-tiling", "softmax"], "The softmax obstacle", "Why can we not normalise each key tile independently?", "The denominator and maximum must cover all keys for each query row."],
+["online-softmax", 6, "full", 0, "softmax-tiling-problem", ["softmax-tiling-problem"], "Online softmax", "How can one row's softmax be updated after a new tile arrives?", "Maintain a running maximum and rescaled exponential sum, then update the weighted value sum with the same rescaling."],
+["flashattention", 6, "full", 0, "online-softmax", ["online-softmax", "attention-tiling"], "FlashAttention", "How does exact attention avoid quadratic intermediate traffic?", "Tile Q, K and V, update online softmax statistics, and write the final output without materialising N by N probabilities."],
+["flashattention-backward", 6, "standard", 0, "flashattention", ["flashattention", "checkpointing"], "FlashAttention backward", "How can backward use less saved activation memory?", "Save compact row statistics and recompute score tiles during backward instead of storing attention probabilities."],
+["flashattention-2", 6, "standard", 0, "flashattention-backward", ["flashattention"], "FlashAttention-2", "What bottlenecks remained after avoiding the N by N tensor?", "Better work partitioning and fewer non-matmul operations improve parallelism and utilisation."],
+["flashattention-3", 6, "standard", 0, "flashattention-2", ["flashattention-2"], "FlashAttention-3", "What changed for newer GPU hardware?", "It overlaps data movement with computation and uses hardware support for asynchronous operations and low-precision matrix arithmetic."],
+["flashattention-later", 6, "short", 0, "flashattention-3", ["flashattention-3"], "After FlashAttention-3", "How should later attention kernels be compared?", "Compare exactness, supported masks and head sizes, memory traffic, hardware targets, and measured speed on the intended workload."],
+["triton", 6, "standard", 0, "part6", ["cuda-kernel", "gpu-tiled-matmul"], "Triton", "How can a kernel author express tiled GPU work above raw CUDA threads?", "Triton programs operate on blocks of tensor elements and compile to GPU kernels."],
+["torch-compile", 6, "standard", 0, "triton", ["triton"], "torch.compile", "When can graph compilation reduce PyTorch overhead?", "Compilation captures operations and can fuse kernels, reducing launches and intermediate memory traffic."],
+["profiling", 6, "standard", 0, "roofline", ["roofline", "cuda-kernel"], "Profiling GPU work", "How do we tell what actually limits a kernel?", "Measure time, memory traffic, occupancy and kernel launches before matching them to a performance model."],
+["interconnects", 6, "standard", 0, "part6", ["memory"], "GPU interconnects", "What limits communication between GPUs?", "Link bandwidth and latency determine the cost of moving tensors between devices."],
+["collectives", 6, "standard", 0, "interconnects", ["interconnects"], "Collective communication", "How do many GPUs combine or distribute tensors?", "All-reduce, reduce-scatter and all-gather move and combine data across a device group."],
+["data-parallel", 6, "standard", 0, "collectives", ["collectives", "accumulation"], "Data parallelism", "How can GPUs train on different examples while sharing one model?", "Each GPU computes local gradients and the group reduces them before a common update."],
+["tensor-parallel", 6, "standard", 0, "collectives", ["collectives", "matmul"], "Tensor parallelism", "How can one layer span several GPUs?", "Split its weight operations across devices and communicate partial results where required."],
+["pipeline-parallel", 6, "standard", 0, "collectives", ["collectives", "block"], "Pipeline parallelism", "How can different GPUs hold different layer groups?", "Pass microbatches through layer stages while scheduling stages to reduce idle time."],
+["expert-parallel", 6, "standard", 0, "collectives", ["collectives", "moe"], "Expert parallelism", "How can a mixture of experts place different experts on different GPUs?", "Route tokens to the devices that hold their selected experts and return outputs."],
+["zero", 6, "standard", 0, "data-parallel", ["data-parallel"], "ZeRO", "How can data parallel training avoid replicating every training state?", "Shard optimiser state, gradients and, at higher stages, parameters across workers."],
+["fsdp", 6, "standard", 0, "zero", ["zero"], "Fully sharded data parallelism", "How does PyTorch shard a model while retaining data parallel updates?", "FSDP gathers parameter shards for computation and reshards them after use."],
+["pretraining-data", 7, "standard", 0, "part7", [], "Pretraining data", "Which properties of a corpus matter beyond its token count?", "Coverage, duplication, quality, licensing and contamination change what training can teach and how results should be read."],
+["kaplan-scaling", 7, "standard", 0, "part7", ["pretraining-data"], "Kaplan scaling laws", "How did early language model studies relate loss to model size, data and compute?", "Empirical power laws described loss trends over the studied ranges and suggested compute allocations."],
+["chinchilla", 7, "standard", 0, "kaplan-scaling", ["kaplan-scaling"], "Chinchilla compute allocation", "Why did later scaling work favor more training tokens per parameter?", "Under its compute budget and assumptions, a smaller model trained on more tokens achieved lower loss."],
+["scaling-after-chinchilla", 7, "standard", 0, "chinchilla", ["chinchilla"], "Scaling after Chinchilla", "Why can the best training allocation differ from the best deployed model?", "Inference demand, data limits and hardware costs change the objective beyond training loss at fixed compute."],
+["emergence", 7, "standard", 0, "scaling-after-chinchilla", ["scaling-after-chinchilla"], "Emergent abilities debate", "Does a sudden benchmark jump prove a sudden change in capability?", "A thresholded metric can look abrupt even when an underlying score improves smoothly. Test with multiple metrics."],
+["training-compute", 7, "standard", 0, "part7", ["roofline"], "Training compute by year", "What does a training compute timeline measure?", "It estimates total arithmetic used in selected training runs and must state its estimation method and uncertainty."],
+["flops-dollar", 7, "standard", 0, "training-compute", ["training-compute"], "FLOPs per dollar", "Why does hardware cost per operation matter to model scale?", "Falling cost per usable operation can raise affordable training compute, subject to utilisation and system costs."],
+["power", 7, "standard", 0, "training-compute", ["training-compute"], "Power and energy", "What physical costs accompany more accelerator FLOPs?", "Training energy depends on device power, run duration and supporting infrastructure."],
+["algorithmic-progress", 7, "standard", 0, "training-compute", ["training-compute", "scaling-after-chinchilla"], "Algorithmic progress", "Can the same capability require less compute over time?", "Better algorithms, data and training recipes can reduce compute needed for a fixed measured result."],
+["compute-milestones", 7, "standard", 0, "algorithmic-progress", ["training-compute", "algorithmic-progress"], "What compute jumps enabled", "How can we link a compute jump to a new result?", "Compare dated systems and evaluations while separating compute effects from data and algorithm changes."],
+["sft", 7, "standard", 0, "part7", ["gpt"], "Supervised fine-tuning", "What does a model learn from demonstration responses?", "SFT maximises the likelihood of selected responses under prompts."],
+["reward-models", 7, "standard", 0, "sft", ["sft"], "Reward models", "How can pairwise preferences guide response quality?", "A reward model learns to score preferred responses above rejected ones from comparison data."],
+["policy-gradients", 7, "full", 0, "reward-models", ["gradients", "monte-carlo", "gpt"], "Policy gradients", "How can a sampled response change the probability of future responses?", "The score-function estimator weights the gradient of log response probability by a reward or advantage."],
+["ppo", 7, "standard", 0, "policy-gradients", ["policy-gradients"], "PPO", "Why limit how far each policy update moves?", "PPO clips a probability-ratio objective to constrain overly large updates from sampled data."],
+["rlhf", 7, "standard", 0, "ppo", ["sft", "reward-models", "ppo"], "RLHF", "How do demonstrations and human preferences shape a language model?", "A common pipeline uses SFT, a preference-trained reward model, then policy optimisation with a reference constraint."],
+["dpo", 7, "standard", 0, "reward-models", ["sft"], "DPO", "Can preference pairs train a policy without fitting a separate reward model?", "DPO optimises a preference objective using policy and reference log probabilities directly."],
+["constitutional", 7, "standard", 0, "rlhf", ["sft"], "Constitutional methods", "How can written principles supply training feedback?", "A model critiques or revises responses against stated principles, and those judgments can train the policy."],
+["chain-of-thought", 7, "standard", 0, "part7", ["gpt"], "Chain of thought", "Why can intermediate reasoning text change a model's answer?", "Intermediate steps give the model more tokens to carry out a multi-step computation before answering."],
+["self-consistency", 7, "standard", 0, "chain-of-thought", ["chain-of-thought"], "Self-consistency", "How can several reasoning samples improve a final answer?", "Sample multiple paths and aggregate their final answers when independent paths can converge."],
+["verifiers", 7, "standard", 0, "chain-of-thought", ["chain-of-thought"], "Verifiers", "How can a system choose among candidate solutions?", "A verifier scores or checks candidate answers separately from the model that proposed them."],
+["process-rewards", 7, "standard", 0, "verifiers", ["verifiers"], "Process rewards", "What changes when feedback scores intermediate steps?", "A process reward model evaluates partial reasoning steps rather than only final answers."],
+["search", 7, "standard", 0, "verifiers", ["verifiers", "process-rewards"], "Search over reasoning", "How can a model explore alternatives before answering?", "Generate candidate steps or solutions, score them, and expand promising branches under a compute budget."],
+["rlvr", 7, "standard", 0, "policy-gradients", ["policy-gradients", "verifiers"], "RL on verifiable rewards", "When can an objective checker replace human preference labels?", "Tasks with checkable answers can supply rewards from exact tests or programmatic verification."],
+["grpo", 7, "full", 0, "rlvr", ["rlvr"], "GRPO", "How can policy updates use several responses to one prompt?", "GRPO compares rewards within a sampled group to form relative advantages, often without a learned value model."],
+["test-time-compute", 7, "standard", 0, "search", ["self-consistency", "search"], "Test-time compute", "What can extra inference compute buy after training stops?", "More samples, verification or search can improve a fixed model's answer within a latency and cost budget."],
+["o1-generation", 7, "standard", 0, "test-time-compute", ["test-time-compute", "rlvr"], "The o1 generation", "What changed when reasoning time became a visible model capability?", "Reasoning-focused systems used additional inference computation and training to improve multi-step tasks. Public details vary by system."],
+["r1-generation", 7, "standard", 0, "o1-generation", ["o1-generation", "grpo"], "The R1 generation", "What did open reasoning-model reports make easier to study?", "Published recipes and weights exposed parts of the reasoning training and distillation pipeline for independent inspection."],
+["reasoning-after-r1", 7, "short", 0, "r1-generation", ["r1-generation"], "Reasoning after R1", "How should later reasoning models be compared?", "Date each system and compare documented training, inference budget, tool use and evaluation conditions."],
+["kv-cache", 7, "standard", 0, "part7", ["attention", "masks"], "KV cache", "Why avoid recomputing past keys and values during generation?", "Store past keys and values and append new ones so decoding attends to the history without rebuilding it."],
+["prefill-decode", 7, "standard", 0, "kv-cache", ["kv-cache"], "Prefill and decode", "Why do prompt processing and token generation stress hardware differently?", "Prefill processes many tokens in parallel. Decode adds tokens one at a time and repeatedly reads cached state."],
+["continuous-batching", 7, "standard", 0, "prefill-decode", ["prefill-decode"], "Continuous batching", "How can a server keep GPUs busy as requests finish at different times?", "Admit and remove sequences between decoding steps instead of waiting for a fixed batch to finish."],
+["paged-attention", 7, "standard", 0, "continuous-batching", ["kv-cache", "continuous-batching"], "Paged attention", "How can a server allocate KV cache without large contiguous blocks?", "Store cache in fixed-size blocks and map logical token positions to physical blocks."],
+["speculative-decoding", 7, "standard", 0, "prefill-decode", ["prefill-decode"], "Speculative decoding", "How can a small draft model reduce target-model decoding calls?", "A draft proposes tokens that the target checks in parallel while preserving the target distribution under the acceptance rule."],
+["long-context", 7, "standard", 0, "kv-cache", ["kv-cache", "positions", "memory"], "Long context", "What makes a very long prompt costly even with a KV cache?", "Prefill attention and stored KV state grow with context length, while usable recall requires separate evaluation."],
+["agents-tools", 7, "standard", 0, "part7", ["gpt"], "Agents and tool use", "How does a language model act beyond one text response?", "A controller lets the model select tools, observe results and decide subsequent actions within a task loop."],
+["evaluation", 7, "standard", 0, "part7", ["generalisation"], "Model evaluation", "How can a benchmark result be made comparable?", "Specify dataset, prompt, sampling, tools, compute budget and scoring procedure."],
+["contamination", 7, "standard", 0, "evaluation", ["evaluation", "pretraining-data"], "Benchmark contamination", "Why can a held-out benchmark still overstate generalisation?", "Training data may contain test items or near duplicates, so audit overlap and use fresh evaluations."],
+["interpretability", 7, "standard", 0, "part7", ["mlp", "attention"], "Interpretability", "What can internal measurements tell us about model behavior?", "Probes and interventions can test hypotheses about internal features, but correlation alone does not establish cause."],
+["frontier-today", 7, "short", 0, "part7", ["evaluation", "reasoning-after-r1"], "The frontier today", "How should we report the current leading models?", "Use dated primary reports for published facts and label outside estimates as inferences."],
+["tour", 8, "full", 1, "part8", [], "A tour of TinyCLIP", "What has to survive when two encoders shrink?", "Follow a photograph and its caption through both towers and watch which pairs still rank together."],
+["paper", 8, "full", 1, "tour", ["stages", "clip-kd", "noise"], "Read the TinyCLIP paper", "Which experiment supports each design choice?", "Separate the evidence for the loss, the starting weights and the compression schedule."],
+["repository", 8, "full", 1, "paper", ["paper"], "Trace the official code", "Where does a launch flag change a gradient?", "Follow the launch script through argument parsing into the loss and optimiser."],
+["a0", 8, "full", 1, "tour", ["block", "vit"], "A0. Attention and a ViT block", "How do you isolate a faulty head reshape?", "Compare intermediate shapes and outputs with a reference layer using the same weights."],
+["a1", 8, "full", 1, "tour", ["zero-shot", "metrics"], "A1. Zero-shot CIFAR", "How do you check a classifier built from text?", "Verify class order, preprocessing and normalisation before comparing accuracies."],
+["data", 8, "full", 1, "tour", ["noise", "shapes"], "Data. COCO and Flickr30k", "How do you preserve every valid caption?", "Keep stable image identifiers when expanding annotations into pairs."],
+["experiment", 8, "full", 1, "paper", ["repository", "a0", "a1", "data", "precision", "checkpointing", "accumulation", "roofline", "adamw", "decay", "effective-batch"], "Plan a small experiment", "Which comparison fits in laptop memory?", "Budget weights, optimiser state and saved activations before choosing a physical batch."],
+["results", 8, "full", 1, "experiment", ["experiment", "metrics"], "Read the results", "Was a gain worth the extra work?", "Compare held-out retrieval and classification alongside memory, time and variation across runs."],
+];
+const reading: Source[][] = [
+  ["mml"],
+  ["isl"],
+  ["d2l"],
+  ["transformer", "d2l"],
+  ["clip"],
+  ["survey", "kd"],
+  ["gpu"],
+  ["llm"],
+  ["tiny", "repo"],
+];
+const specific: Record<string, Source[]> = {
+  "kernel-regression": ["d2l"],
+  "online-softmax": ["online", "flash"],
+  "clip-kd": ["clipkd", "tiny"],
+  affinity: ["tiny", "repo"],
+  inheritance: ["tiny"],
+  stages: ["tiny"],
+  "t-squared": ["kd"],
+  a0: ["transformer"],
+  a1: ["clip"],
+};
+export const graph: Chapter[] = rows.map(
+  ([id, part, tier, route, parent, needs, title, question, idea]) => ({
+    id,
+    part,
+    tier,
+    onRoute: !!route,
+    parent: parent === "part" + part ? null : parent,
+    needs,
+    title,
+    question,
+    idea,
+    sameIdeaAs: [],
+    leadsTo: [],
+    sources:
+      specific[id] ??
+      (id.startsWith("flashattention") ||
+      id.startsWith("attention-") ||
+      id === "softmax-tiling-problem"
+        ? ["flash"]
+        : part === 7 &&
+            [
+              "sft",
+              "reward-models",
+              "policy-gradients",
+              "ppo",
+              "rlhf",
+              "dpo",
+              "constitutional",
+              "grpo",
+              "rlvr",
+            ].includes(id)
+          ? ["rl"]
+          : reading[part]),
+  }),
+);
+export const byId = new Map(graph.map((n) => [n.id, n]));
+for (const node of graph)
+  for (const id of node.needs)
+    byId.get(id)?.leadsTo.push({ id: node.id, why: node.question });
+function connect(a: string, b: string, why: string) {
+  byId.get(a)!.sameIdeaAs.push({ id: b, why });
+  byId.get(b)!.sameIdeaAs.push({ id: a, why });
+}
+connect(
+  "kernel-regression",
+  "attention",
+  "Normalised similarities weight the values you retrieve.",
+);
+connect(
+  "softmax",
+  "clip",
+  "Each candidate in the batch takes the place of a class.",
+);
+connect(
+  "temperature",
+  "scaling",
+  "Both rescale score differences before softmax.",
+);
+connect(
+  "affinity",
+  "soft-labels",
+  "The target is a distribution of teacher preferences.",
+);
+connect(
+  "svd",
+  "lora",
+  "A narrow intermediate dimension bounds the rank of a product.",
+);
+connect(
+  "online-softmax",
+  "flashattention",
+  "Both change the reference maximum without discarding earlier contributions.",
+);
+export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
+  const seen = new Set<string>(),
+    path: Chapter[] = [];
+  function visit(key: string) {
+    if (seen.has(key)) return;
+    seen.add(key);
+    const n = byId.get(key)!;
+    n.needs.forEach(visit);
+    if (!done.has(key)) path.push(n);
+  }
+  visit(id);
+  return path;
+}
+export const route = [
+  ...new Set(
+    [
+      "tour",
+      "initialisation",
+      "a0",
+      "a1",
+      "data",
+      "monte-carlo",
+      "paper",
+      "results",
+      ...graph.filter((n) => n.onRoute).map((n) => n.id),
+    ].flatMap((id) => pathTo(id)),
+  ),
+];

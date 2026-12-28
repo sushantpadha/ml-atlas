@@ -1,0 +1,122 @@
+{
+  "mml": {
+    "title": "Mathematics for Machine Learning",
+    "authors": "Deisenroth, Faisal and Ong",
+    "year": 2020,
+    "url": "https://mml-book.github.io/",
+    "bestFor": "Linear maps, probability and optimisation",
+    "opened": "2026-12-28"
+  },
+  "d2l": {
+    "title": "Dive into Deep Learning",
+    "authors": "Zhang et al.",
+    "year": 2023,
+    "url": "https://d2l.ai/",
+    "bestFor": "Worked examples of regression, neural networks and attention",
+    "opened": "2026-12-28"
+  },
+  "isl": {
+    "title": "An Introduction to Statistical Learning",
+    "authors": "James et al.",
+    "year": 2021,
+    "url": "https://www.statlearning.com/",
+    "bestFor": "Classical prediction and model assessment",
+    "opened": "2026-12-28"
+  },
+  "transformer": {
+    "title": "Attention Is All You Need",
+    "authors": "Vaswani et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1706.03762",
+    "bestFor": "Section 3.2.1 and footnote 4 on scaling",
+    "opened": "2026-12-28"
+  },
+  "online": {
+    "title": "Online normalizer calculation for softmax",
+    "authors": "Milakov and Gimelshein",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1805.02867",
+    "bestFor": "Algorithm 3 and the running maximum",
+    "opened": "2026-12-28"
+  },
+  "flash": {
+    "title": "FlashAttention",
+    "authors": "Dao et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2205.14135",
+    "bestFor": "Algorithm 1 and memory traffic",
+    "opened": "2026-12-28"
+  },
+  "clip": {
+    "title": "Learning Transferable Visual Models From Natural Language Supervision",
+    "authors": "Radford et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2103.00020",
+    "bestFor": "Image and text encoders, loss and transfer",
+    "opened": "2026-12-28"
+  },
+  "tiny": {
+    "title": "TinyCLIP",
+    "authors": "Wu et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2309.12314",
+    "bestFor": "Affinity mimicking and weight inheritance",
+    "opened": "2026-12-28"
+  },
+  "repo": {
+    "title": "TinyCLIP source code",
+    "authors": "TinyCLIP contributors",
+    "year": 2023,
+    "url": "https://github.com/wkcn/TinyCLIP",
+    "bestFor": "Training scripts and model definitions",
+    "opened": "2026-12-28"
+  },
+  "kd": {
+    "title": "Distilling the Knowledge in a Neural Network",
+    "authors": "Hinton, Vinyals and Dean",
+    "year": 2015,
+    "url": "https://arxiv.org/pdf/1503.02531",
+    "bestFor": "Soft targets and gradient scaling",
+    "opened": "2026-12-28"
+  },
+  "survey": {
+    "title": "Knowledge Distillation: A Survey",
+    "authors": "Gou et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2006.05525",
+    "bestFor": "Families of teacher signals",
+    "opened": "2026-12-28"
+  },
+  "clipkd": {
+    "title": "CLIP-KD",
+    "authors": "Yang et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2307.12732",
+    "bestFor": "Controlled comparisons of CLIP distillation losses",
+    "opened": "2026-12-28"
+  },
+  "gpu": {
+    "title": "How To Scale Your Model",
+    "authors": "The Scaling Book authors",
+    "year": 2025,
+    "url": "https://jax-ml.github.io/scaling-book/",
+    "bestFor": "Accelerator arithmetic, parallel training and inference",
+    "opened": "2026-12-28"
+  },
+  "llm": {
+    "title": "Language Modeling from Scratch",
+    "authors": "Stanford CS336 staff",
+    "year": 2025,
+    "url": "https://stanford-cs336.github.io/spring2025/",
+    "bestFor": "Training, data and scaling",
+    "opened": "2026-12-28"
+  },
+  "rl": {
+    "title": "The RLHF Book",
+    "authors": "Nathan Lambert",
+    "year": 2025,
+    "url": "https://rlhfbook.com/",
+    "bestFor": "Post-training objectives and evaluation",
+    "opened": "2026-12-28"
+  }
+}

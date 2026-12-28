@@ -1,0 +1,287 @@
+# Progress
+
+Phase 2. Next units: map and reader, attention scaling, online softmax.
+
+Phase 1 complete. Validated the graph, tour closure, source IDs and generated table. Added notation, initial readings and design notes. Chapter evidence, timeline dates and browser checks follow in their respective units.
+
+<!-- generated -->
+
+## 0. Mathematics
+
+Chapter | Tour | Status | Commit
+---|---|---|---
+Shapes, batching and broadcasting | 2 | planned | -
+Vectors and dot products as similarity | 3 | planned | -
+Matrices as maps and matmul as many dot products | 4 | planned | -
+Projections |  | planned | -
+Least squares |  | planned | -
+Eigenvectors |  | planned | -
+Singular value decomposition |  | planned | -
+Low-rank approximation |  | planned | -
+Gradients | 5 | planned | -
+Chain rule and Jacobian-vector products | 31 | planned | -
+Curvature and conditioning |  | planned | -
+Random variables | 6 | planned | -
+Expectation | 7 | planned | -
+Variance | 14 | planned | -
+Gaussians |  | planned | -
+Bayes' rule |  | planned | -
+Sampling | 8 | planned | -
+Monte Carlo estimates | 48 | planned | -
+Entropy | 10 | planned | -
+Cross-entropy | 11 | planned | -
+KL divergence | 54 | planned | -
+Maximum likelihood | 12 | planned | -
+Priors and MAP |  | planned | -
+Statistical bias and variance |  | planned | -
+Gradient descent and SGD | 9 | planned | -
+Momentum | 74 | planned | -
+Adam | 75 | planned | -
+AdamW | 76 | planned | -
+Learning rate warmup | 77 | planned | -
+Learning rate decay | 78 | planned | -
+
+## 1. Classical ML
+
+Chapter | Tour | Status | Commit
+---|---|---|---
+The model, loss and optimizer recipe | 13 | planned | -
+Linear regression | 15 | planned | -
+Ridge regression |  | planned | -
+Lasso regression |  | planned | -
+Logistic regression | 21 | planned | -
+Softmax regression | 22 | planned | -
+Discriminative and generative models |  | planned | -
+Naive Bayes |  | planned | -
+Gaussian discriminant analysis |  | planned | -
+SVMs and margins |  | planned | -
+Kernels | 23 | planned | -
+Kernel regression, Nadaraya-Watson | 24 | planned | -
+Nearest neighbours |  | planned | -
+Metric learning |  | planned | -
+K-means |  | planned | -
+Expectation-maximization |  | planned | -
+Principal component analysis |  | planned | -
+Decision trees |  | planned | -
+Boosting |  | planned | -
+Train and test error | 43 | planned | -
+Bias-variance tradeoff |  | planned | -
+Double descent |  | planned | -
+
+## 2. Deep networks
+
+Chapter | Tour | Status | Commit
+---|---|---|---
+MLPs as learned features | 16 | planned | -
+Backprop and autodiff | 32 | planned | -
+Activations and saturation | 17 | planned | -
+Initialisation and variance | 18 | planned | -
+Convolution |  | planned | -
+LeNet |  | planned | -
+AlexNet and the 2012 shift |  | planned | -
+VGG |  | planned | -
+Inception |  | planned | -
+Residual connections | 33 | planned | -
+Batch norm |  | planned | -
+Layer norm | 34 | planned | -
+Regularisation |  | planned | -
+Data augmentation |  | planned | -
+Word2vec |  | planned | -
+RNNs |  | planned | -
+LSTMs |  | planned | -
+Sequence to sequence models |  | planned | -
+Bahdanau attention |  | planned | -
+Autoencoders |  | planned | -
+VAEs |  | planned | -
+GANs |  | planned | -
+Diffusion models |  | planned | -
+
+## 3. Attention and transformers
+
+Chapter | Tour | Status | Commit
+---|---|---|---
+Tokens | 19 | planned | -
+Embeddings | 20 | planned | -
+Attention as a soft lookup | 25 | planned | -
+Why we divide by the square root of d_h | 26 | planned | -
+Multi-head attention | 27 | planned | -
+Causal and padding masks | 28 | planned | -
+Position information | 29 | planned | -
+The transformer MLP | 30 | planned | -
+The pre-LN transformer block | 35 | planned | -
+Vision Transformer | 36 | planned | -
+BERT |  | planned | -
+GPT |  | planned | -
+Tokenisers |  | planned | -
+Byte pair encoding |  | planned | -
+Decoding |  | planned | -
+Sampling strategies |  | planned | -
+RoPE |  | planned | -
+RMSNorm |  | planned | -
+SwiGLU |  | planned | -
+Multi-query attention |  | planned | -
+Grouped-query attention |  | planned | -
+Multi-head latent attention |  | planned | -
+Sliding-window attention |  | planned | -
+Sparse attention |  | planned | -
+Linear attention |  | planned | -
+State space models |  | planned | -
+Attention and state space hybrids |  | planned | -
+Mixture of experts |  | planned | -
+
+## 4. Contrastive learning
+
+Chapter | Tour | Status | Commit
+---|---|---|---
+Representation learning | 38 | planned | -
+Triplet loss |  | planned | -
+InfoNCE | 39 | planned | -
+Temperature | 40 | planned | -
+SimCLR |  | planned | -
+MoCo |  | planned | -
+CLIP and its two towers | 41 | planned | -
+Zero-shot classification | 42 | planned | -
+Top-1 and recall at K | 44 | planned | -
+Web pairs and false negatives | 46 | planned | -
+SigLIP |  | planned | -
+Vision-language models |  | planned | -
+
+## 5. Model compression
+
+Chapter | Tour | Status | Commit
+---|---|---|---
+Where the parameters go | 49 | planned | -
+Soft labels | 52 | planned | -
+The squared temperature factor | 55 | planned | -
+Distillation families | 53 | planned | -
+FitNets and feature matching | 59 | planned | -
+Attention transfer |  | planned | -
+Relational distillation |  | planned | -
+Contrastive representation distillation |  | planned | -
+Decoupled distillation |  | planned | -
+The DeiT distillation token |  | planned | -
+Patient and consistent teachers |  | planned | -
+Self-distillation and DINO |  | planned | -
+Sequence distillation |  | planned | -
+Forward and reverse KL |  | planned | -
+On-policy distillation |  | planned | -
+Reasoning traces |  | planned | -
+Magnitude pruning |  | planned | -
+Structured pruning | 50 | planned | -
+Learnable masks | 51 | planned | -
+Lottery tickets |  | planned | -
+Affinity mimicking | 56 | planned | -
+Weight inheritance | 57 | planned | -
+Progressive compression | 58 | planned | -
+Comparing CLIP distillation methods | 60 | planned | -
+MobileCLIP |  | planned | -
+Number formats |  | planned | -
+Post-training quantisation |  | planned | -
+Quantisation-aware training |  | planned | -
+LoRA |  | planned | -
+
+## 6. GPUs and memory
+
+Chapter | Tour | Status | Commit
+---|---|---|---
+Throughput and latency | 63 | planned | -
+CPU and GPU | 64 | planned | -
+SIMT execution | 65 | planned | -
+Warps and SMs | 66 | planned | -
+The GPU memory hierarchy | 67 | planned | -
+Bandwidth in numbers | 71 | planned | -
+Arithmetic intensity | 72 | planned | -
+The roofline model | 73 | planned | -
+CUDA kernels |  | planned | -
+CUDA blocks and grids |  | planned | -
+Shared memory |  | planned | -
+GPU synchronisation |  | planned | -
+Occupancy |  | planned | -
+Coalesced access |  | planned | -
+Naive matmul |  | planned | -
+Matmul tiled for caches |  | planned | -
+Matmul tiled for GPUs |  | planned | -
+Tensor cores |  | planned | -
+Mixed precision | 68 | planned | -
+Loss scaling |  | planned | -
+Activation checkpointing | 69 | planned | -
+Gradient accumulation | 70 | planned | -
+Effective batch and contrastive negatives | 79 | planned | -
+Attention reads and writes |  | planned | -
+The matrix that does not fit |  | planned | -
+Tile attention |  | planned | -
+The softmax obstacle |  | planned | -
+Online softmax |  | planned | -
+FlashAttention |  | planned | -
+FlashAttention backward |  | planned | -
+FlashAttention-2 |  | planned | -
+FlashAttention-3 |  | planned | -
+After FlashAttention-3 |  | planned | -
+Triton |  | planned | -
+torch.compile |  | planned | -
+Profiling GPU work |  | planned | -
+GPU interconnects |  | planned | -
+Collective communication |  | planned | -
+Data parallelism |  | planned | -
+Tensor parallelism |  | planned | -
+Pipeline parallelism |  | planned | -
+Expert parallelism |  | planned | -
+ZeRO |  | planned | -
+Fully sharded data parallelism |  | planned | -
+
+## 7. Scale and frontier models
+
+Chapter | Tour | Status | Commit
+---|---|---|---
+Pretraining data |  | planned | -
+Kaplan scaling laws |  | planned | -
+Chinchilla compute allocation |  | planned | -
+Scaling after Chinchilla |  | planned | -
+Emergent abilities debate |  | planned | -
+Training compute by year |  | planned | -
+FLOPs per dollar |  | planned | -
+Power and energy |  | planned | -
+Algorithmic progress |  | planned | -
+What compute jumps enabled |  | planned | -
+Supervised fine-tuning |  | planned | -
+Reward models |  | planned | -
+Policy gradients |  | planned | -
+PPO |  | planned | -
+RLHF |  | planned | -
+DPO |  | planned | -
+Constitutional methods |  | planned | -
+Chain of thought |  | planned | -
+Self-consistency |  | planned | -
+Verifiers |  | planned | -
+Process rewards |  | planned | -
+Search over reasoning |  | planned | -
+RL on verifiable rewards |  | planned | -
+GRPO |  | planned | -
+Test-time compute |  | planned | -
+The o1 generation |  | planned | -
+The R1 generation |  | planned | -
+Reasoning after R1 |  | planned | -
+KV cache |  | planned | -
+Prefill and decode |  | planned | -
+Continuous batching |  | planned | -
+Paged attention |  | planned | -
+Speculative decoding |  | planned | -
+Long context |  | planned | -
+Agents and tool use |  | planned | -
+Model evaluation |  | planned | -
+Benchmark contamination |  | planned | -
+Interpretability |  | planned | -
+The frontier today |  | planned | -
+
+## 8. TinyCLIP
+
+Chapter | Tour | Status | Commit
+---|---|---|---
+A tour of TinyCLIP | 1 | planned | -
+Read the TinyCLIP paper | 61 | planned | -
+Trace the official code | 62 | planned | -
+A0. Attention and a ViT block | 37 | planned | -
+A1. Zero-shot CIFAR | 45 | planned | -
+Data. COCO and Flickr30k | 47 | planned | -
+Plan a small experiment | 80 | planned | -
+Read the results | 81 | planned | -

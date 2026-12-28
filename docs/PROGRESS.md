@@ -228,7 +228,7 @@ The matrix that does not fit |  | drafted | :/Show that the score matrix outgrow
 Tile attention |  | drafted | :/Tile the two products of attention and leave the softmax out
 The softmax obstacle |  | drafted | :/Reduce the softmax obstacle to one missing number per tile
 Online softmax |  | done | c71ff2b
-FlashAttention |  | planned | -
+FlashAttention |  | drafted | :/Assemble FlashAttention and time one tile against the hardware
 FlashAttention backward |  | planned | -
 FlashAttention-2 |  | planned | -
 FlashAttention-3 |  | planned | -

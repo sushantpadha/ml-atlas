@@ -360,6 +360,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  flashattention: {
+    after: "budget",
+    question:
+      "The head width doubles to 128 with the same tile of 128 tokens. What happens to the two bars for loading and for arithmetic?",
+    answer:
+      "Both double. The tile holds twice as many numbers, and each product has twice as many operations. Their ratio is set by the tile width and stays the same.",
+    recall: [
+      [
+        "assemble",
+        "Per query, keep a maximum, a mass and an unnormalised output row. Convert the old sums when the maximum rises, and divide at the end.",
+      ],
+      [
+        "measured",
+        "Traffic decides the time. The memory becomes linear in the length while the work stays quadratic.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

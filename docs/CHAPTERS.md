@@ -114,6 +114,12 @@ What does a tile need to know before it can finish its share of a softmax? Cut a
 
 Dao et al. section 3.1 states that the softmax couples the columns of the scores and turns to scaling factors. Milakov and Gimelshein describe the passes needed for a stable softmax. checks/softmax-tiling-problem.py verifies the table, the factor and the overflow limits.
 
+## flashattention
+
+What does one SM have to remember between tiles? Assemble tiling and online softmax into one loop for 128 queries. Time a single step against an SM's share of the arithmetic, the device memory and the L2 cache. Correct the beliefs that FlashAttention approximates and that it makes attention linear in time.
+
+Dao et al. Algorithm 1 gives the loop with a normalised partial output, Theorem 1 the linear extra memory, Theorem 2 the traffic, and Figure 2 the measurements. The A100 whitepaper gives the rates. checks/flashattention.py compares with PyTorch attention with and without a causal mask, tests large scores and shows which rows a missing correction breaks.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

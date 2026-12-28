@@ -1,0 +1,120 @@
+<Section id="together" title="Usefulness depends on the other units">
+
+Two identical units each add $0.5$ to an output whose target is $1$. Delete one and keep the weights, and the output is $0.5$ with squared error $0.25$. Delete one and let the other's weight double, and the error is zero. Delete both and no weight can help. Scoring each unit with everything else frozen, as in <Link id="structured">structured pruning</Link>, cannot tell these cases apart.
+
+So let the choice of units train together with the weights, under a limit on size. Give each removable unit a gate $z\in[0,1]$ that multiplies its output, train the gates to satisfy a size target, then cut the units whose gates are closed. The difficulty is that a choice between kept and removed is discrete and has no useful gradient.
+
+</Section>
+
+<Section id="gate" title="A gate with a gradient">
+
+Louizos, Welling and Kingma clip a continuous random variable to produce a gate with positive probability at both $0$ and $1$ ([section 2.2, equations 10 and 11](https://arxiv.org/pdf/1712.01312)). Draw $u$ uniformly on $(0,1)$, shift its logit by a trained parameter $a$, divide by a temperature $b\gt 0$, stretch to $[l,r]$ with $l\lt 0$ and $r\gt 1$, and clip,
+
+$$
+s=\sigma\!\left(\frac{\mathrm{logit}(u)+a}{b}\right),\qquad z=\min\bigl(1,\max(0,\;s\,(r-l)+l)\bigr).
+$$
+
+Here $\sigma$ is the logistic function and $\mathrm{logit}(u)=\log\frac{u}{1-u}$. The paper calls $a$ by the name $\log\alpha$ and calls $(l,r)$ by $(\gamma,\zeta)$. For a fixed $u$ the path from $a$ to $z$ is differentiable except at the clip points, so <Link id="backprop">backpropagation</Link> runs through the sampled value. When the clip is active the derivative is zero, so the task loss reaches $a$ only through samples that land strictly between $0$ and $1$.
+
+The probability that a gate is open has a closed form. The gate is positive when $s\gt -l/(r-l)$. Taking logits turns this into $(\mathrm{logit}(u)+a)/b\gt\log(-l/r)$, that is, $\mathrm{logit}(u)\gt b\log(-l/r)-a$. Since $\mathrm{logit}(u)$ exceeds $t$ with probability $\sigma(-t)$ for uniform $u$,
+
+$$
+P(z\gt 0)=\sigma\!\left(a-b\log\frac{-l}{r}\right).
+$$
+
+This is equation 12 of the paper. With $l=-0.1$, $r=1.1$, $b=2/3$ and $a=0$ it is $0.832$, and $P(z=1)=0.168$.
+
+<figure>
+<img src="figures/learned-masks/gate.svg" alt="Upper plot of the sampled gate against u, flat at zero then rising then flat at one. Lower plot of the expected number of open gates among eight rising from zero to eight as a increases" />
+<figcaption>Ours, computed by <code>checks/learned-masks.py</code> for $l=-0.1$, $r=1.1$, $b=2/3$. The flat ends of the upper curve are the exact zeros and ones. The lower curve is $8\,P(z\gt 0)$ as $a$ moves.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="count" title="Price the whole network">
+
+The size penalty needs the expected number of weights that survive, and a unit's weights depend on which other units survive. In a feed-forward block with hidden gates $e_k$ on the $d$ coordinates and channel gates $m_j$ on the $f$ channels, a weight in $W_1$ or $W_2$ survives when both its gates are open. Sampled independently,
+
+$$
+\mathbb{E}\Bigl[2\sum_{j=1}^{f}\sum_{k=1}^{d}\mathbf{1}[m_j\gt 0]\,\mathbf{1}[e_k\gt 0]\Bigr]=2\Bigl(\sum_j P(m_j\gt 0)\Bigr)\Bigl(\sum_k P(e_k\gt 0)\Bigr).
+$$
+
+The product of probabilities is valid because these two gates are independent. A gate shared by many weights counts once per weight but is one random variable. Heads are priced the same way with $4d_h$ in place of $2$, and a gate on a whole layer multiplies the terms inside it. Biases add a few more terms. The paper's version of this sum, with one gate per group, is equation 16 ([section 2.4](https://arxiv.org/pdf/1712.01312)).
+
+</Section>
+
+<Section id="target" title="Aim at a size">
+
+Let $p$ be the expected fraction of parameters removed and $q$ the target. TinyCLIP masks heads, feed-forward channels and a shared embedding dimension in both encoders, and adds to its distillation loss ([Wu et al., section 3.2, equations 6 to 8](https://arxiv.org/pdf/2309.12314))
+
+$$
+\mathcal{L}_{\text{sparsity}}=\lambda\,(p-q)+\beta\,(p-q)^2 ,
+$$
+
+with trained multipliers $\lambda,\beta$. The paper says they ensure $p=q$. With fixed positive $\lambda$ the linear term would push $p$ below $q$, since near $p=q$ the slope is $+\lambda$. At an interior optimum with $p=q$, the multiplier must cancel the slope of the task loss with respect to $p$. The penalty formula alone does not guarantee equality.
+
+The released code does something else. It penalises only the shortfall ([train.py](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/training/train.py)),
+
+$$
+\mathcal{L}=\lambda_1\max(q-p,0)+\lambda_2\max(q-p,0)^2 ,
+$$
+
+so pruning more than $q$ costs nothing. Its multipliers start at $10$ and are trained with a negative learning rate, so gradient descent on them ascends and they grow while the shortfall persists. The paper states an initial multiplier of $0.01$. The [optimiser](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/training/optimizer.py#L72-L96) also uses a gate learning rate of $0.02$, twice the paper's $0.01$. In the pooled setting the code computes $p$ from the image and text encoders' combined size, so one tower may be cut harder than the other. The target can also rise linearly from a start value during a warm-up.
+
+~~~text
+for each step:
+    z = sample_gates(a)                  # one per head, channel, width
+    task = distillation_loss(w, z)       # gated forward pass
+    p = 1 - expected_size(a) / full_size # uses P(open), not z
+    short = max(q - p, 0)
+    loss = task + l1*short + l2*short**2
+    update w and a to lower loss
+    update l1, l2 to raise it
+~~~
+
+<CodeOnly>
+
+~~~python
+import math
+import torch
+
+lo, hi, b = -.1, 1.1, 2 / 3
+a = torch.zeros(8, requires_grad=True)
+u = torch.rand(8).clamp(1e-6, 1 - 1e-6)
+s = torch.sigmoid((torch.logit(u) + a) / b)
+z = (s * (hi - lo) + lo).clamp(0, 1)
+expected_open = torch.sigmoid(a - b * math.log(-lo / hi)).sum()
+expected_open.backward()
+print(z, expected_open, a.grad)
+~~~
+
+The penalty differentiates the probability, which is smooth, while the task loss differentiates the sampled gate.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="cut" title="Turn gates into smaller matrices">
+
+After mask training the code makes one deterministic pass. For each mask type, layer by layer where the mask is per layer, it computes a soft value $\sigma(0.8\,a/b)$, rounds the expected number of closed gates, and sets that many smallest values to zero ([l0module.py](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/l0module.py)). It slices the matrices as in <Link id="structured" />, multiplies the surviving soft values into the outgoing weights, discards the gates and builds a new optimiser. Training then continues on the smaller dense model. The paper describes 3,000 mask training iterations per compression stage ([section 4.1](https://arxiv.org/pdf/2309.12314)).
+
+The final size need not match the expected one. Four gates each open with probability $0.6$ have $2.4$ expected open gates, so $1.6$ expected closed, which rounds to $2$ and keeps two gates. Rounding in every layer and mask type adds up, so read the final parameter count from the sliced model.
+
+In TinyCLIP's comparison on LAION-400M, the automatic ViT-63M/32 reached $63.9\%$ ImageNet zero-shot top-1 accuracy and the manually inherited ViT-61M/32 reached $62.1\%$ ([Table 1](https://arxiv.org/pdf/2309.12314)). The two models differ in size, $63+31$ against $61+29$ million parameters for image and text, so part of the gap may be size rather than selection. <Link id="inheritance">Weight inheritance</Link> takes up how these masks are used.
+
+<details>
+<summary>A gate's probability of being open is 0.5. Is its sampled value usually 0.5?</summary>
+No. Half the draws are exactly zero, and the other half may take different positive values. P(open) says how often the gate is positive, not how large it is.
+</details>
+
+<details>
+<summary>Why price the network with probabilities rather than with the sampled gates?</summary>
+The count of nonzero sampled gates is a step function of a, so it has no useful gradient. Its expectation is a smooth function of a.
+</details>
+
+<details>
+<summary>The expected pruned fraction equals the target. Is the sliced model at the target?</summary>
+It may not be. Rounding each layer's closed count and the products between mask types can move the real size away from the expectation.
+</details>
+
+</Section>

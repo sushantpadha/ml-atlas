@@ -201,10 +201,10 @@ Sequence distillation |  | drafted | :/Draft Batch 7: sequence distillation
 Forward and reverse KL |  | drafted | :/Draft Batch 7: sequence distillation
 On-policy distillation |  | drafted | :/Draft Batch 7: sequence distillation
 Reasoning traces |  | drafted | :/Draft Batch 7: sequence distillation
-Magnitude pruning |  | planned | -
-Structured pruning | 50 | planned | -
-Learnable masks | 51 | planned | -
-Lottery tickets |  | planned | -
+Magnitude pruning |  | drafted | :/Draft Batch 8
+Structured pruning | 50 | drafted | :/Draft Batch 8
+Learnable masks | 51 | drafted | :/Draft Batch 8
+Lottery tickets |  | drafted | :/Draft Batch 8
 Affinity mimicking | 56 | planned | -
 Weight inheritance | 57 | planned | -
 Progressive compression | 58 | planned | -

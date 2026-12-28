@@ -1846,5 +1846,29 @@
     "url": "https://arxiv.org/pdf/2305.02301",
     "bestFor": "Rationales as auxiliary targets",
     "opened": "2026-12-29"
+  },
+  "han": {
+    "title": "Learning both Weights and Connections for Efficient Neural Networks",
+    "authors": "Han, Pool, Tran and Dally",
+    "year": 2015,
+    "url": "https://arxiv.org/pdf/1506.02626",
+    "bestFor": "Figure 2 and section 3 on train, prune and retrain",
+    "opened": "2026-12-29"
+  },
+  "concrete": {
+    "title": "Learning Sparse Neural Networks through L0 Regularization",
+    "authors": "Louizos, Welling and Kingma",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1712.01312",
+    "bestFor": "Sections 2.2 and 2.4 on the hard concrete gate and group sparsity",
+    "opened": "2026-12-29"
+  },
+  "lottery": {
+    "title": "The Lottery Ticket Hypothesis",
+    "authors": "Frankle and Carbin",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1803.03635",
+    "bestFor": "Sections 1 and 2 on iterative pruning and the reinitialisation control",
+    "opened": "2026-12-29"
   }
 }

@@ -977,3 +977,27 @@ Agarwal et al. section 3.1 and Algorithm 1. checks/on-policy.py verifies the los
 What can an intermediate solution teach? Compare answer-only, auxiliary and concatenated targets, then audit the steps.
 
 Hsieh et al. section 3.2, equation 5 and Tables 1 and 2. checks/traces.py verifies the counts and differences.
+
+## magnitude
+
+Can the smallest weights go first? Bound what one deletion costs, show that rescaling changes the ranking without changing the function, and measure loss before and after retraining.
+
+Han et al. section 3 and Table 1. checks/magnitude.py verifies the rescaling, the refit and the curvature example.
+
+## structured
+
+Why can sparse weights leave runtime unchanged? Cut one channel and one head from every matrix that touches it and check that the compact output matches the masked one.
+
+Michel et al. sections 2.3 and 4. TinyCLIP section 3.2 and prune methods. checks/structured.py verifies both equalities and the counts.
+
+## learned-masks
+
+Can training choose which units survive? Derive the hard concrete gate, price the expected size, and compare the paper's penalty with the code's.
+
+Louizos et al. equations 10 to 16. TinyCLIP equations 6 to 8 and code. checks/learned-masks.py verifies the gate probabilities, the expected count and the penalty slopes.
+
+## lottery
+
+Do the surviving weights' starting values matter? Reset one mask to the original and to a fresh draw.
+
+Frankle and Carbin sections 1 and 2. checks/lottery.py verifies the survivor count.

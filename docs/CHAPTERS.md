@@ -83,3 +83,9 @@ Vaswani et al. section 3.5 gives the wave table and the fixed linear map between
 What does a token do with what attention brought it? Ask for a feature that fires on exactly one of two flags, fit a straight line and watch it fail, then solve it with two clipped units. Read hidden units as keys and values. Correct the belief that this layer is a small finishing step.
 
 Vaswani et al. section 3.3 gives the equation, the sizes 512 and 2048 and the kernel size one remark. Geva et al. section 2 gives the key and value form and the two thirds count. Hendrycks and Gimpel define GELU. checks/transformer-mlp.py verifies the table, the line fit, the sum over units, token independence and the operation counts.
+
+## block
+
+Where does the norm go, and why does it matter? Follow one four-feature row through two stops of a pre-LN block, then redo the first stop with the norm on the stream. Estimate how much of the first row survives twenty-four stops. Correct the belief that the residual path only helps gradients.
+
+Vaswani et al. section 3.1 gives the post-LN form. GPT-2 section 2.3 moves the norm, adds a final norm and scales residual weights by one over the square root of the residual layer count. Xiong et al. compare gradients at initialisation. Table 1 of the ViT paper and Table 2.1 of the GPT-3 paper give sizes for the estimate. checks/block.py verifies the trace, the fade, the zeroed identity test and the counts. A0 asks for this block, so the runnable sample uses PyTorch's layer.

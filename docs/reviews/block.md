@@ -1,0 +1,15 @@
+DRAFTED (needs Astra verification): Tier full.
+
+Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Vaswani et al. section 3.1, GPT-2 section 2.3, Xiong et al. abstract, introduction and Theorem 1 summary, Dosovitskiy et al. Table 1, GPT-3 Table 2.1.
+
+Checks run: python3 checks/block.py passed, npm run check passed.
+
+Checks not run: npm run browser, left to local testing. The figure is static and needs a look at 390 px and 1440 px in both themes.
+
+Double-check:
+
+- The fade model assumes independent changes of unit variance. It is our own estimate and does not appear in Xiong et al. The text says it is rough.
+- The Xiong et al. summary (gradients scaled by about the square root of L in pre-LN, large gradients near the output in post-LN). It was read through a summarising fetch, so compare it with the theorem.
+- "Most later language models" use pre-LN is general knowledge with no citation in the chapter.
+- A0 protection. The five line outline states the block order, which the papers also state. The runnable sample tests PyTorch's layer.
+- The wiring figure is the most detailed SVG of the batch. Check line joins and label overlap.

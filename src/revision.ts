@@ -223,4 +223,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  block: {
+    after: "trace",
+    question:
+      "Attention returns zeros for this token. What does the MLP receive in the pre-LN block?",
+    answer:
+      "The same normalised copy that attention received, (1, -1, 1, -1). The stream did not change, so its norm did not change either.",
+    recall: [
+      [
+        "wires",
+        "Keep the stream free of norms. Normalise the copy that enters each part.",
+      ],
+      [
+        "count",
+        "A standard block holds about twelve times the width squared in weights.",
+      ],
+    ],
+  },
 };

@@ -1,0 +1,55 @@
+<Section id="dial" title="Thinking became a dial">
+
+The first reasoning models always thought. That is a waste for "what time is it in Tokyo". So after R1 the open question changed. It was no longer whether a model can reason. It was who decides how long, and how to compare models that think for different lengths.
+
+Here are three systems with open reports. We use their own words for the settings.
+
+<figure>
+<table>
+<thead><tr><th>Report</th><th>How thinking is set</th><th>How it was trained</th></tr></thead>
+<tbody>
+<tr><td>Qwen3</td><td>On, off, or a token budget</td><td>One model with both modes</td></tr>
+<tr><td style={{ whiteSpace: "nowrap" }}>GLM-5</td><td>On or off for each turn, also between tool calls</td><td>GRPO with groups of 32</td></tr>
+<tr><td style={{ whiteSpace: "nowrap" }}>Kimi K3</td><td>Low, high or max</td><td>Nine experts, three domains at three efforts, merged into one model</td></tr>
+</tbody>
+</table>
+<figcaption>Published by the labs themselves. The reports we opened are dated May 2025, February 2026 and August 2026.</figcaption>
+</figure>
+
+The Kimi report explains how to teach a model to be brief. Each problem gets a token budget. An answer that goes over it counts as wrong, even if it is right. Tighten the budget and you get a low-effort expert.
+
+</Section>
+
+<Section id="compare" title="Compare cost and score together">
+
+Two invented models take the same test. A solves $80\%$ and writes $8000$ tokens per question. B solves $84\%$ and writes $64000$. Which is better? Divide the tokens by the share solved.
+
+$$
+\frac{\text{tokens per question}}{\text{share solved}}:\qquad \frac{8000}{0.80}=10000,\qquad \frac{64000}{0.84}\approx76000.
+$$
+
+B pays almost eight times more for each solved question. That may be right for a proof and absurd for a chat. A single score cannot tell you, so a fair comparison needs five entries.
+
+1. The date and the exact model version.
+2. The effort setting and the token limit.
+3. The number of attempts and how one was chosen.
+4. The tools the model could use, such as a browser or a Python shell.
+5. Who ran the test.
+
+The fourth entry has grown in importance. GLM-5 reports $30.5$ on Humanity's Last Exam without tools and $50.4$ with them. It is the same model on the same questions.
+
+Do not read a table of two labs' own numbers as a race. Each lab chose its settings, and small print such as "at maximum effort" can be worth more than a year of progress. Prefer one outside tester who ran both.
+
+<details>
+<summary>What happens to a model that is trained only with tight budgets?</summary>
+It learns short reasoning and loses problems that need more. That is why Kimi trained experts at several budgets and merged them.
+</details>
+
+<details>
+<summary>A lab reports a higher score after adding a Python tool. Did the reasoning improve?</summary>
+You cannot tell. The system improved. Ask for the score without the tool.
+</details>
+
+The three reports are listed below. Sebastian Raschka's overview of July 2026 compares more models and explains the training behind each dial.
+
+</Section>

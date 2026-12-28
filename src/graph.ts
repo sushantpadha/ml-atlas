@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "reasoning-after-r1": ["qwen3", "glm5", "kimik3", "effort"],
   "r1-generation": ["r1", "s1", "deepseekv3", "drgrpo"],
   "o1-generation": ["o1", "arco3", "testtime"],
   "test-time-compute": ["testtime", "monkeys"],
@@ -759,6 +760,11 @@ connect(
   "r1-generation",
   "traces",
   "Reasoning written by R1 became training data for much smaller models.",
+);
+connect(
+  "reasoning-after-r1",
+  "on-policy",
+  "Several experts are merged into one model by distillation on the student's own samples.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

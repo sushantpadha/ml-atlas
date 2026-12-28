@@ -1010,4 +1010,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "reasoning-after-r1": {
+    after: "compare",
+    question:
+      "Model A reports 70 percent with one attempt. Model B reports 78 percent as the best of eight attempts. What do you ask for before you choose?",
+    answer:
+      "B's score with one attempt, or A's with eight chosen in the same way. Without that the numbers answer different questions.",
+    recall: [
+      [
+        "dial",
+        "Later models treat thinking length as a setting and train for it with budgets.",
+      ],
+      [
+        "compare",
+        "A score needs a date, an effort setting, the attempts, the tools and the tester.",
+      ],
+    ],
+  },
 };

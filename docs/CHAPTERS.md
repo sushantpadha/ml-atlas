@@ -365,3 +365,9 @@ Published on 12 September 2024 by OpenAI: 12, 74, 83 and 93 percent on AIME 2024
 What does an open report let you learn? Follow R1-Zero from 15.6 to 77.9 percent with rewards from rules, then the four stages of R1 and the bill. List what others did with it. Correct the beliefs that the quoted cost covers the whole model and that R1 disproves process rewards.
 
 Published by DeepSeek (January 2025, version 2 of January 2026): the two rewards, 16 samples, AIME scores, stages, 147 thousand GPU hours and 294 thousand dollars at an assumed price, 800 thousand distillation samples. Published by the s1 authors (January 2025): 1000 examples, 26.7, 50.0 and 56.7 percent and 7 GPU hours. Comparisons with o1 are DeepSeek's own tests. checks/r1-generation.py verifies the hours, the shares and a toy version of the reward.
+
+## reasoning-after-r1
+
+How do you compare models that think for different lengths? Tabulate three open reports by date, setting and training, then divide tokens by solved questions for two invented models. Correct the habit of ranking models by one score. Tier short, one equation and one table.
+
+All system facts are published by the labs: Qwen3 (14 May 2025) for modes and budget, GLM-5 (24 February 2026) for per-turn thinking, groups of 32 and 30.5 against 50.4 on Humanity's Last Exam, Kimi K3 (version 2 of 7 August 2026) for effort levels, budgets and nine experts. Raschka (18 July 2026) is an outside overview. checks/reasoning-after-r1.py verifies the ratio and the budgeted reward.

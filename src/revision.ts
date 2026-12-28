@@ -552,4 +552,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "pretraining-data": {
+    after: "copies",
+    question:
+      "Two pages have an overlap of 0.6. You hash them with one random function and get the same minimum. Does that prove they are copies?",
+    answer:
+      "No. One hash agrees with probability 0.6 for this pair, and unrelated pages agree sometimes too. That is why the rule asks for eight agreements in one group.",
+    recall: [
+      [
+        "copies",
+        "The smallest hash agrees with probability equal to the overlap. Groups of hashes turn that line into a step.",
+      ],
+      [
+        "taste",
+        "Removing copies and judging quality are separate jobs. Global removal kept fewer tokens and worse ones.",
+      ],
+    ],
+  },
 };

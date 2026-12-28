@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "pretraining-data": ["fineweb", "dedup", "datastock"],
   moe: ["mixtral", "switch", "sparsemoe", "deepseekmoe"],
   hybrids: ["jamba", "nemotronh", "mamba"],
   "state-space-models": ["s4", "mamba"],
@@ -536,6 +537,11 @@ connect(
   "moe",
   "attention",
   "A router scores experts as a query scores keys, then keeps only the best few.",
+);
+connect(
+  "pretraining-data",
+  "noise",
+  "Both train on scraped web data, where a filter decides what counts as a good example.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

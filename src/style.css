@@ -641,3 +641,34 @@ figure label {
   font-size: 18px;
   font-variant-numeric: tabular-nums;
 }
+.arrays {
+  display: grid;
+  grid-template-columns: 2fr 3fr 3fr;
+  gap: 10px;
+  margin: 22px 0;
+  text-align: center;
+  font-size: 14px;
+}
+.numbers {
+  display: grid;
+  border-inline: 1px solid var(--muted);
+  margin-top: 9px;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.numbers > * {
+  padding: 10px 0;
+}
+.numbers button {
+  border: 1px solid var(--line);
+}
+.numbers .chosen,
+.numbers button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--link) 20%, var(--paper));
+  font-weight: 600;
+}
+.product output {
+  display: block;
+  text-align: center;
+  font: 18px var(--serif);
+}

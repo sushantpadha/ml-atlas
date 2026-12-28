@@ -70,3 +70,5 @@ Show what a loss charges for one choice before averaging it over a batch. Explai
 Use two tests for axis mistakes. Choose unequal sizes to catch shape mismatches and change a single entry to see which outputs move.
 
 Place fixed labels at their own endpoints and keep numeric readouts on a separate baseline when two marks can cross.
+
+Name both the fixed query and the candidates it ranks. A row fixes an image and ranks captions. A column fixes a caption and ranks images.

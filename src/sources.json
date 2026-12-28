@@ -142,5 +142,21 @@
     "url": "https://openstax.org/books/calculus-volume-3/pages/2-3-the-dot-product",
     "bestFor": "Section 2.3 for scalar projection, angles and the dot product",
     "opened": "2026-12-28"
+  },
+  "matrix": {
+    "title": "Dive into Deep Learning, Linear Algebra",
+    "authors": "Zhang et al.",
+    "year": 2023,
+    "url": "https://d2l.ai/chapter_preliminaries/linear-algebra.html",
+    "bestFor": "Matrix-Matrix Products for the row and column construction",
+    "opened": "2026-12-28"
+  },
+  "torchmm": {
+    "title": "torch.matmul",
+    "authors": "PyTorch contributors",
+    "year": 2026,
+    "url": "https://docs.pytorch.org/docs/2.16/generated/torch.matmul.html",
+    "bestFor": "The batched matrix product and its leading dimensions",
+    "opened": "2026-12-28"
   }
 }

@@ -1,0 +1,138 @@
+import Product from "../Product"
+
+<Section id="two" title="One operation, two jobs">
+
+A photograph enters a model. A layer inside the image tower changes its features. Later you compare the final image vector with a collection of captions. Look at the code for both operations and you can find the same symbol, `@`.
+
+In the first case you want new coordinates for each input. In the second you want a score for each possible pair. Why would the same operation do both jobs?
+
+Start with a single row of input features. Put one question beside it. How strongly does this row point along a particular direction, including the effect of length? You already have an operation for that, the dot product.
+
+Now put a different direction in each column of a table. One row against all those columns gives a list of answers. Repeat for the next input. You have just described matrix multiplication.
+
+</Section>
+
+<Section id="cell" title="Reconstruct one entry">
+
+Take three tokens. Each token has two features. For the moment, make the first output feature twice the first input plus the second. Make the other output three times the second input minus the first.
+
+Write the coefficients of the first rule vertically, $2,1$. Beside them write the coefficients of the second, $-1,3$. That is the whole weight matrix. Each column describes one output feature.
+
+The middle token is $[3,1]$. What should its second output be? Check your answer in the highlighted cell.
+
+<Product />
+
+The first output is $3\times2+1\times1=7$. The second is $3\times(-1)+1\times3=0$. That zero is informative. The token has two nonzero features. Their contributions cancel for this particular question.
+
+Switch to **Compare tokens**. The middle token now meets itself in the selected cell. Its score is $3^2+1^2=10$. The right side has one column per token because we transposed the table of input rows. Nothing about the multiplication changed.
+
+</Section>
+
+<Section id="map" title="What the rows of the weights mean">
+
+The columns tell you how to compute an output. The rows answer a different question. If you increase just one input feature by one, what happens to all the outputs?
+
+Increase the first input by one. The first output rises by two and the second falls by one. That pair of changes, $[2,-1]$, is the first row of the weights. Turning up the second input instead adds $[1,3]$, the second row.
+
+Now rebuild the middle result without any columns. Start at zero. Add three copies of $[2,-1]$ and one copy of $[1,3]$. You arrive at $[7,0]$ again. Each row tells you where a unit step along an input axis goes. A linear map is fixed once you know the destinations of those steps.
+
+This is why a learned layer can use the same weights on every token. The rows describe how features change. They say nothing about how many tokens arrived.
+
+<MathOnly>
+
+Use $X$ of shape $[N,d]$ and $W$ of shape $[d,p]$, where $p$ is the number of output features. Freeze token $i$ and output $j$. Each input feature $r$ contributes its value times the coefficient for that output.
+
+$$
+Y_{ij}=X_{i1}W_{1j}+\cdots+X_{id}W_{dj}
+=\sum_{r=1}^{d}X_{ir}W_{rj}.
+$$
+
+There is one summand per input feature. This forces the two inner sizes to match. The two free indices $i,j$ label the $[N,p]$ result.
+
+Now keep $i$ fixed and let $j$ range over all outputs. Group the terms by $r$ instead. The coefficients for one input feature form one row of $W$, giving
+
+$$
+Y_{i,:}=\sum_{r=1}^{d}X_{ir}W_{r,:}.
+$$
+
+Each term on the right is a scalar times a row of width $p$. For a batch $[B,N,d]$, add the example index to $X$ and $Y$. The shared $W$ has no batch index, so the same map applies independently to every example.
+
+</MathOnly>
+
+</Section>
+
+<Section id="pairs" title="Turn a feature map into a comparison">
+
+Back at the harbour, stack the image vectors in one table and the caption vectors in another. Both tables store one example per row. For every image to meet every caption, the caption rows must become columns. Transpose the caption table before multiplying.
+
+The output axes now stand for images and captions. Their sizes match when each image comes with one caption. The axis that disappeared was the shared feature width. You can change that width without changing the size of the score grid.
+
+<MathOnly>
+
+For two tables $I,C$ of shape $[B,d]$, use $W=C^\top$ in the formula above. The transpose sends $W_{rj}$ to $C_{jr}$.
+
+$$
+(IC^\top)_{ij}=\sum_{r=1}^{d} I_{ir} C_{jr}.
+$$
+
+Fix image $i$ and read across its row to rank captions. Fix caption $j$ and read down its column to rank images. The transpose only arranges the comparisons. It does not normalise the vectors.
+
+~~~text
+X = stack(token_rows)                 # [N,d]
+W = stack(output_rules, axis=1)       # [d,p]
+Y = X @ W                             # [N,p]
+columns = transpose(X)                # [d,N]
+scores = X @ columns                  # [N,N]
+~~~
+
+</MathOnly>
+
+<CodeOnly>
+
+~~~python
+import torch
+
+x = torch.tensor([[1., 2.], [3., 1.], [-1., 2.]])
+w = torch.tensor([[2., -1.], [1., 3.]])
+y = x @ w
+print(y)
+print(x @ x.T)
+~~~
+
+Here both tables have two axes. For a batch of token tables use `x.transpose(-1, -2)` to swap only the token and feature axes.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="cost" title="Count the cells, then the work per cell">
+
+The feature map above has four weights and produces six numbers. Each number takes two multiplications and one addition. That gives twelve multiplications and six additions for the entire table. Processing twice as many tokens doubles the work while leaving the parameter count alone.
+
+In the comparison view, adding a token adds a row and a column. Doubling the token count quadruples the number of scores. This difference is why a long sequence can make attention expensive even if you never add a parameter.
+
+When a result looks wrong, write the names of the two surviving axes on paper. Recompute one off-diagonal cell. With our square weights, multiplying by the transpose by mistake still gives two outputs per token. It changes the middle answer to $[5,6]$.
+
+<details>
+<summary>What happens if you remove the transpose from the comparison in the figure?</summary>
+The first table has two columns and the second has three rows. The inner dimensions disagree. If we had used two tokens, it would run and answer a different question.
+</details>
+
+<details>
+<summary>What does one row of the weight matrix predict?</summary>
+The output change when you increase the corresponding input feature by one and keep the other features fixed.
+</details>
+
+<details>
+<summary>Why is the token comparison table symmetric?</summary>
+Both sides contain the same vectors. Swapping the two arguments leaves a dot product unchanged. Separate query and key projections can break this symmetry.
+</details>
+
+<details>
+<summary>Which dimension determines how much work one score takes?</summary>
+The shared feature width sets the number of coordinate products. The outer dimensions determine how many scores you request.
+</details>
+
+Read Matrix-Matrix Products in Dive into Deep Learning for the entry formula. The PyTorch matmul reference gives the rules for the leading batch axes.
+
+</Section>

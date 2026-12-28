@@ -17,6 +17,10 @@
   },
   "dot": {
     "status": "done",
-    "commit": ":/Separate vector length from direction in dot product retrieval"
+    "commit": "44acac4"
+  },
+  "matmul": {
+    "status": "done",
+    "commit": ":/Trace matrix products through feature maps and token comparisons"
   }
 }

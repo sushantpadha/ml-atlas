@@ -1,6 +1,8 @@
 # Progress
 
-Phase 3. Next units: matrix multiplication, gradients, random variables.
+Phase 3. Next units: revision pass on the first six chapters, gradients, random variables.
+
+Matrix multiplication passed the independent math review after clarifying the retrieval directions. PyTorch verified each cell and the effect of moving along each input axis.
 
 Dot products passed angle, distance and ranking checks. The adjustable projection works across all four browser configurations.
 
@@ -21,8 +23,8 @@ Phase 2 complete. Two full chapters passed technical and teaching reviews with c
 Chapter | Tour | Status | Commit
 ---|---|---|---
 Shapes, batching and broadcasting | 2 | done | a3057cf
-Vectors and dot products as similarity | 3 | done | :/Separate vector length from direction in dot product retrieval
-Matrices as maps and matmul as many dot products | 4 | planned | -
+Vectors and dot products as similarity | 3 | done | 44acac4
+Matrices as maps and matmul as many dot products | 4 | done | :/Trace matrix products through feature maps and token comparisons
 Projections |  | planned | -
 Least squares |  | planned | -
 Eigenvectors |  | planned | -

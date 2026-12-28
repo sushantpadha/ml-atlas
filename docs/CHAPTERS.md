@@ -29,3 +29,9 @@ PyTorch 2.16 Broadcasting semantics, General semantics, covers right alignment, 
 When does a larger score mean a better match? Draw a candidate's shadow on a unit query. Stretch a worse-aligned arrow until the raw ranking reverses. Separate similarity learned by the encoder from vector length and the choice of metric.
 
 OpenStax Calculus Volume 3 section 2.3 relates the coordinate and angle definitions and projection. CLIP Figure 3 normalises embeddings before comparison. Verify rankings, distances and the zero-vector exception in checks/dot.py.
+
+## matmul
+
+Which pair of rows made a score? Arrange output features as columns, then swap the right operand between a learned map and a table of candidates. Trace a cell in a three-token example. Explain why an omitted transpose can give a plausible square answer.
+
+Dive into Deep Learning, Linear Algebra, Matrix-Matrix Products, gives the entry formula. PyTorch torch.matmul documents broadcasting of leading axes. Check the projection, scores, operation counts, transpose mistake and batched equivalence in checks/matmul.py.

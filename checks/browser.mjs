@@ -206,6 +206,16 @@ try {
       await page.getByRole("slider").press("End");
       await page.locator("figure output").getByText(/1.50/).waitFor();
       await captureChapter("dot", "figure");
+      await page.goto(base + "#/matmul");
+      await page
+        .getByRole("button", { name: "Row 1 column 1 equals 0" })
+        .click();
+      await page.getByRole("button", { name: "Compare tokens" }).click();
+      await page
+        .getByRole("button", { name: "Row 1 column 2 equals -1" })
+        .click();
+      await page.locator(".product output").getByText(/= -1/).waitFor();
+      await captureChapter("matmul", ".product");
       await page.close();
       console.log(width, theme, "passed");
     }

@@ -1,0 +1,1 @@
+PASS after clarifying which candidates a row or column ranks. The reviewer checked counts, example values, shapes and sources. The parent verified all entries, basis steps and batched multiplication with PyTorch.

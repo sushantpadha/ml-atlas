@@ -1,0 +1,119 @@
+<Section id="fit" title="A batch of 32 on a card that fits 8">
+
+Your card runs out of memory above $8$ examples. The recipe you follow uses $32$. Do you have to change the recipe?
+
+Look at what the optimiser wants. It asks for one gradient, the average over the batch. It never sees the examples themselves. An average can be built up in pieces. Run $8$ examples, keep their gradient, free their activations and run the next $8$. After four rounds take one step.
+
+Try it on numbers. Four examples have gradients $2$, $4$, $6$ and $8$ for some weight. Their average is $5$. Split them into pairs. The pairs average $3$ and $7$. What do you have to do with $3$ and $7$ to get $5$?
+
+<figure>
+<svg viewBox="0 0 390 150" role="img" aria-label="Gradients 2 and 4 average to 3. Gradients 6 and 8 average to 7. Half of each adds up to 5, the average of all four.">
+<g fill="none" stroke="var(--muted)"><rect x="4" y="8" width="60" height="28" /><rect x="68" y="8" width="60" height="28" /><rect x="222" y="8" width="60" height="28" /><rect x="286" y="8" width="60" height="28" /></g>
+<g textAnchor="middle"><text x="34" y="27">2</text><text x="98" y="27">4</text><text x="252" y="27">6</text><text x="316" y="27">8</text><text x="66" y="66">average 3</text><text x="284" y="66">average 7</text></g>
+<g stroke="var(--link)" fill="none" strokeWidth="2"><path d="M66 74L150 108" /><path d="M284 74L200 108" /></g>
+<g textAnchor="middle" fontSize="13"><text x="84" y="100">half</text><text x="270" y="100">half</text></g>
+<text x="175" y="130" textAnchor="middle" fontWeight="600">1.5 + 3.5 = 5</text>
+</svg>
+<figcaption>Two microbatches of two examples. Each contributes half of its own average to the stored gradient.</figcaption>
+</figure>
+
+Take half of each and add. In code you divide each loss by the number of microbatches, call backward, and let PyTorch add the results into the stored gradient. It adds by default, which is why ordinary training has to clear the gradient every step.
+
+</Section>
+
+<Section id="exact" title="The same step, up to rounding">
+
+Nothing here is an approximation. For a loss that averages over examples, the sum of the pieces is the full gradient. Only rounding differs.
+
+<MathOnly>
+
+Let the batch hold $B$ examples with losses $\ell_i(\theta)$. Split it into $k$ microbatches $M_1,\dots,M_k$ of size $B/k$. The gradient is linear, so
+
+$$
+\nabla\frac1B\sum_{i=1}^{B}\ell_i=\sum_{j=1}^{k}\frac1k\,\nabla\Big(\frac kB\sum_{i\in M_j}\ell_i\Big).
+$$
+
+The bracket is the ordinary mean loss of one microbatch. If sizes differ, use weights $|M_j|/B$ in place of $1/k$.
+
+Two things make this work. The loss is a sum over examples, and all pieces use the same $\theta$. Break either one and the pieces no longer add up.
+
+~~~text
+clear gradients
+for each of k microbatches:
+    loss = mean loss of this microbatch / k
+    backward(loss)          # adds into the stored gradient
+clip gradients if needed
+optimiser step              # one step for all k
+~~~
+
+</MathOnly>
+
+The unequal case catches people at the end of an epoch. Split the four examples as three and one. The averages are $4$ and $8$. Half of each gives $6$, which is wrong. Weights of three quarters and one quarter give $5$ again. The same trap appears in language models when microbatches contain different numbers of real tokens and the loss averages over tokens.
+
+</Section>
+
+<Section id="cost" title="What it buys and what it costs">
+
+Activation memory now follows the microbatch. The gradient buffer was there anyway. So the peak of a batch of $32$ is nearly the peak of a batch of $8$.
+
+The arithmetic is unchanged. You still run $32$ examples forward and backward. Accumulation does not make training faster, and with small microbatches it can be slower, because the matrix units prefer more tokens per read of the weights.
+
+You also take fewer optimiser steps per epoch. Compared with stepping after every $8$ examples you take a quarter as many, each with a less noisy gradient. If the noise of examples is independent, averaging four times as many halves its standard deviation. People often raise the learning rate to go with it.
+
+<CodeOnly>
+
+~~~python
+import torch
+
+torch.manual_seed(0)
+model = torch.nn.Sequential(
+    torch.nn.Linear(10, 32), torch.nn.LayerNorm(32),
+    torch.nn.GELU(), torch.nn.Linear(32, 3)).double()
+x, y = torch.randn(32, 10, dtype=torch.double), torch.randint(3, (32,))
+loss_of = torch.nn.functional.cross_entropy
+
+def gradient(sizes):
+    model.zero_grad()
+    for a, b in zip(x.split(sizes), y.split(sizes)):
+        (loss_of(model(a), b) * len(a) / len(x)).backward()
+    return torch.cat([p.grad.flatten() for p in model.parameters()])
+
+full = gradient([32])
+print(torch.allclose(full, gradient([8, 8, 8, 8])))
+print(torch.allclose(full, gradient([20, 7, 5])))
+~~~
+
+Weighting by the size of each piece covers equal and unequal splits.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="breaks" title="When the pieces do not add up">
+
+Batch norm computes a mean and a variance over the examples it sees. With microbatches of $8$ it uses statistics of $8$, whatever you accumulate afterwards. Layer norm works on one token at a time and has no such problem.
+
+The more important case for you is CLIP. Its loss compares every image with every caption in the batch. Take the extreme split, one pair per microbatch. The image has a single caption to choose from. Softmax over one entry gives probability one, whatever the score.
+
+$$
+-\log\frac{e^{s}}{e^{s}}=0.
+$$
+
+The loss is zero and so is the gradient. Accumulate a thousand of those and you have accumulated nothing. The next chapter looks at what a microbatch of $8$ keeps and how to get the rest back.
+
+<details>
+<summary>You forget to divide the loss by k and train with plain SGD. What changes?</summary>
+The step is k times larger, as if you had raised the learning rate by k. With Adam the effect is much weaker, since it divides by the size of the gradient.
+</details>
+
+<details>
+<summary>Can you take an optimiser step after each microbatch and still call it accumulation?</summary>
+No. The second microbatch would then see new weights. That is ordinary training with a small batch.
+</details>
+
+<details>
+<summary>Dropout is on. Does accumulation still give exactly the full-batch gradient?</summary>
+It gives the gradient for a different draw of dropped units. The average over draws is the same, but two runs will not match number for number.
+</details>
+
+</Section>

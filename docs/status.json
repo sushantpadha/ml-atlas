@@ -51,6 +51,10 @@
     "status": "drafted",
     "commit": ":/Replay groups of layers to shrink the activation peak"
   },
+  "effective-batch": {
+    "status": "drafted",
+    "commit": ":/Recover the missing negatives from cached embedding gradients"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

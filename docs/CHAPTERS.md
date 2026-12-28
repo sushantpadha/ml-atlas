@@ -78,6 +78,12 @@ Why does training need so much more memory than evaluation? Compare saving 16 la
 
 Chen et al. give the split into k groups, the square root and about 30% extra time. The Scaling Book counts 20 saved tables per block, 7 with only the large products and 1 per block. The docstring in PyTorch 2.16 describes the preserved random state. checks/checkpointing.py simulates the schedules and compares gradients.
 
+## effective-batch
+
+Which comparisons go missing when a contrastive batch is split? Shade 256 of 1024 cells, compare the loss of a blind guesser, then rebuild the exact gradient from cached embedding gradients. Correct the belief that effective batch size means the same thing for every loss.
+
+Gao et al. say that accumulation cannot emulate a large batch because chunks have fewer in-batch negatives, give the four steps and report 20% more time. The OpenCLIP README describes accum-freq with two forward passes per example. checks/effective-batch.py compares the full, cached and plainly accumulated gradients of two small towers.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

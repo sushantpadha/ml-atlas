@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  "effective-batch": ["gradcache", "openclip", "clip"],
   checkpointing: ["sublinear", "scaling-transformer", "torchcheckpoint"],
   "loss-scaling": ["mixed", "torchamp"],
   precision: ["mixed", "torchamp", "ampere", "t4"],
@@ -416,6 +417,11 @@ connect(
   "loss-scaling",
   "t-squared",
   "Both multiply gradients by a known constant and have to account for it.",
+);
+connect(
+  "effective-batch",
+  "checkpointing",
+  "Both run the encoder twice so that activations need not be stored for the whole batch.",
 );
 connect(
   "temperature",

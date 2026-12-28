@@ -222,7 +222,7 @@ Mixed precision | 68 | drafted | :/Freeze a float16 weight and keep a master cop
 Loss scaling |  | drafted | :/Slide float16 gradients into range by scaling the loss
 Activation checkpointing | 69 | drafted | :/Replay groups of layers to shrink the activation peak
 Gradient accumulation | 70 | planned | -
-Effective batch and contrastive negatives | 79 | planned | -
+Effective batch and contrastive negatives | 79 | drafted | :/Recover the missing negatives from cached embedding gradients
 Attention reads and writes |  | planned | -
 The matrix that does not fit |  | planned | -
 Tile attention |  | planned | -

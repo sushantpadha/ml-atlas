@@ -259,6 +259,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "effective-batch": {
+    after: "blocks",
+    question:
+      "You double the number of microbatches and keep their size at 8. What share of the full grid do you compute now?",
+    answer:
+      "One eighth. There are 8 blocks of 64 cells out of 64 by 64, or 512 of 4096. Each image still sees 7 wrong captions.",
+    recall: [
+      [
+        "blocks",
+        "Accumulation averages over more pairs. Negatives come only from the grid of one loss.",
+      ],
+      [
+        "split",
+        "The loss needs only embeddings. Cache their gradients, then replay the encoder in slices.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

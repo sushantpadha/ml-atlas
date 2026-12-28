@@ -191,6 +191,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "tensor-cores": {
+    after: "operands",
+    question:
+      "Suppose the unit computed a 16 by 4 by 16 product instead. How do its multiply-adds and its input numbers grow?",
+    answer:
+      "Multiply-adds grow by 4, from 256 to 1024. Inputs grow by 2, from 64 to 128. Larger units share each input among more multipliers.",
+    recall: [
+      [
+        "operands",
+        "A matrix unit wins by reusing each input. An ordinary core fetches three numbers for every multiply-add.",
+      ],
+      [
+        "rest",
+        "Weigh every operation outside the matrix units by 16. One percent of them adds 15 percent to the time.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

@@ -54,6 +54,12 @@ How often does a loaded entry get used before it is thrown away? Count the traff
 
 The CUDA Best Practices Guide, Shared Memory in Matrix Multiplication, gives the kernel structure with tiles as wide as a warp, both barriers and the V100 bandwidths 119.9, 144.4 and 195.5 GB/s. checks/gpu-tiled-matmul.py runs the block loop on a CPU, compares with a direct product and counts loads.
 
+## tensor-cores
+
+Why is a matrix unit so much faster than ordinary cores? Count register reads for one 8 by 4 by 8 product. Derive 312 TFLOPS from the clock and price one percent of non-matrix work. Correct the belief that a faster unit speeds up the whole model.
+
+The A100 whitepaper gives the 8 by 4 by 8 product per clock, four tensor cores per SM, the clock and both peaks. The Scaling Book GPU chapter gives 256, 512 and 1024 operations per clock for three generations and the rule in tokens per read of the weights. checks/tensor-cores.py verifies the peaks, the tile size and the slowdown.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

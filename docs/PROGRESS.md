@@ -217,7 +217,7 @@ Coalesced access |  | drafted | :/Count the packets a warp fetches for each inde
 Naive matmul |  | planned | -
 Matmul tiled for caches |  | planned | -
 Matmul tiled for GPUs |  | drafted | :/Share matrix tiles inside a thread block and choose the tile width
-Tensor cores |  | planned | -
+Tensor cores |  | drafted | :/Explain matrix units by the inputs they reuse
 Mixed precision | 68 | planned | -
 Loss scaling |  | planned | -
 Activation checkpointing | 69 | planned | -

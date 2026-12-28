@@ -1,0 +1,82 @@
+<Section id="operands" title="The adder is waiting for its inputs">
+
+A multiply-add needs three numbers and produces one. An ordinary core reads all of them from registers, every time. Building more multipliers is easy. Feeding them is hard, because each one needs three wires in and one out.
+
+A matrix product offers a shortcut. Multiply an $8\times4$ matrix by a $4\times8$ matrix. That takes $8\times4\times8=256$ multiply-adds, and the inputs hold only $64$ numbers. Send those $64$ numbers in once and let the hardware hand each to the $8$ multipliers that need it. How many register reads would ordinary cores make for the same work?
+
+They would make $768$, three for each multiply-add. The matrix unit needs the $64$ inputs and the $64$ running sums, $128$ in all. This is the tiling idea again, built out of wires.
+
+<figure>
+<table>
+<thead><tr><th>A100 unit</th><th>FLOPs per clock and SM</th><th>Whole chip</th></tr></thead>
+<tbody>
+<tr><td>64 float32 cores</td><td>128</td><td>19.5 TFLOPS</td></tr>
+<tr><td>4 tensor cores, float16</td><td>2048</td><td>312 TFLOPS</td></tr>
+</tbody>
+</table>
+<figcaption>Rates from NVIDIA's A100 whitepaper of 2020 at a clock of 1410 MHz with 108 SMs. A multiply-add counts as two operations.</figcaption>
+</figure>
+
+NVIDIA calls the matrix unit a tensor core. On the A100 it does the $8\times4\times8$ product once per clock, for float16 and bfloat16 inputs. Four of them in each SM give $16$ times the rate of the ordinary cores.
+
+</Section>
+
+<Section id="appetite" title="Faster arithmetic wants bigger tiles">
+
+The memory did not get $16$ times faster. So the balance point moved from $12.5$ to $201$ operations per byte, and far fewer kernels reach the flat roof.
+
+<MathOnly>
+
+The peak follows from the tile and the clock.
+
+$$
+108\times4\times\underbrace{2\times8\times4\times8}_{512}\times1.41\times10^9\approx3.12\times10^{14}.
+$$
+
+For two-byte numbers, a product with tiles of $b$ by $b$ reaches $b/2$ operations per byte of device memory. To reach $201$ you need $b\ge401$. Two such tiles fill about $643$ KB, and an SM has $192$ KB of L1 and shared memory.
+
+So one level of tiling is not enough. Libraries keep a large tile in the L2 cache, cut it into tiles for shared memory, and cut those into the small pieces that a tensor core accepts.
+
+~~~text
+for each large tile in device memory:      # fits in L2
+    for each tile inside it:               # fits in shared memory
+        for each 8 x 4 x 8 piece:          # fits the tensor core
+            registers += tensor_core(a, b)
+~~~
+
+A linear layer gives a simpler rule. Multiply $N$ tokens by a weight matrix that is much larger than $N$ in both directions. Reading the weights dominates the traffic, and each weight is used once per token. The intensity is about $N$ for two-byte numbers. An A100 needs roughly $201$ tokens per read of the weights, and an H100 roughly $295$.
+
+</MathOnly>
+
+This explains a pattern you can see in language models. Processing a long prompt keeps the matrix units busy. Producing one token at a time reads all the weights for a single token and spends nearly all its time on memory.
+
+</Section>
+
+<Section id="rest" title="The rest of the model does not speed up">
+
+Tensor cores do one job. Softmax, layer norm, activations and additions still run on the ordinary cores at a sixteenth of the rate.
+
+Suppose $1\%$ of a model's operations are of that kind. Before reading on, guess how much longer it takes than a model made only of matrix products.
+
+Count time in units of tensor core work. The matrix part takes $0.99$. The rest takes $0.01\times16=0.16$. The total is $1.15$, so one percent of the operations costs fifteen percent of the time. FlashAttention-2 starts from this observation.
+
+Newer generations raise the stakes. A tensor core does $256$ operations per clock on a V100, $512$ on an A100 and $1024$ on an H100, by the Scaling Book's count from published peaks. The ordinary cores have not kept pace.
+
+You get tensor cores through torch.matmul when the inputs use a supported type. Float32 inputs may run on the ordinary cores. The A100 also offers TF32, which keeps the float32 range with fewer digits. That is one more reason to train in mixed precision, which is the next topic.
+
+<details>
+<summary>What happens if you run an element-wise product in float16?</summary>
+It uses the ordinary cores. Each output needs its own two inputs, so there is nothing for a matrix unit to share. You still gain from moving half the bytes.
+</details>
+
+<details>
+<summary>What share of ordinary operations doubles the run time in this model?</summary>
+Solve 1 - f + 16f = 2. That gives f = 1/15, or about 7 percent.
+</details>
+
+<details>
+<summary>Why not build one huge matrix unit per chip?</summary>
+Its input tiles would have to match its size. Small products would leave most of it idle. The Scaling Book describes TPUs as closer to that end, with a few large units.
+</details>
+
+</Section>

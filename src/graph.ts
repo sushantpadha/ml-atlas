@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  "tensor-cores": ["ampere", "gpu", "h100"],
   "gpu-tiled-matmul": ["cudabest", "ampere", "gpu"],
   coalescing: ["cudabest", "ampere"],
   occupancy: ["cudabest", "volta-latency", "gpu"],
@@ -402,6 +403,11 @@ connect(
   "gpu-tiled-matmul",
   "attention-tiling",
   "Load a tile of each input and combine them on chip.",
+);
+connect(
+  "tensor-cores",
+  "flashattention-2",
+  "Work outside the matrix units costs 16 times as much on an A100.",
 );
 connect(
   "temperature",

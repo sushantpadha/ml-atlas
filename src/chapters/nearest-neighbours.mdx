@@ -1,0 +1,98 @@
+<Section id="vote" title="Ask the closest examples">
+
+A bird lands on the pier. You do not know the species, but you have an album of birds with names. Find the photo that looks most like this bird and read off the name. That is a complete classifier. It has no weights, no training loop and no loss.
+
+What can go wrong? The closest photo might be mislabelled, or it might show an odd bird. So ask the closest three and let them vote. Or ask ten. Before you read on, guess the vote for one, three and all ten in this picture.
+
+<figure>
+<svg viewBox="0 0 390 230" role="img" aria-label="Ten labelled points around a query. The closest is a gull, two of the closest three are terns, and six of all ten are gulls.">
+<circle cx="180" cy="124" r="33.8" fill="none" stroke="var(--link)" strokeWidth="2" /><circle cx="180" cy="124" r="64.8" fill="none" stroke="var(--link)" strokeDasharray="5 4" strokeWidth="2" />
+<path d="M174 118L186 130M186 118L174 130" stroke="var(--link)" strokeWidth="3" />
+<g fill="var(--ink)">{[[128,101],[192,188],[122,176],[255,147]].map(([x,y])=><circle key={x} cx={x} cy={y} r="5.5" />)}</g>
+<g fill="none" stroke="var(--ink)" strokeWidth="2">{[[209,107],[296,60],[313,170],[232,25],[157,20],[52,66]].map(([x,y])=><circle key={x} cx={x} cy={y} r="5" />)}</g>
+<g><circle cx="16" cy="190" r="5.5" fill="var(--ink)" /><text x="30" y="195">tern</text><circle cx="16" cy="214" r="5" fill="none" stroke="var(--ink)" strokeWidth="2" /><text x="30" y="219">gull</text></g>
+</svg>
+<figcaption>The cross is the new bird. The inner circle reaches the closest example and the outer one the closest three.</figcaption>
+</figure>
+
+One neighbour says gull. Three say tern, two to one. All ten say gull again, because the album holds more gulls. The last answer ignores the new bird completely.
+
+So the number of voters plays the role that width played in <Link id="kernel-regression" />. Few voters repeat accidents and many voters forget the question. Pick the number on held-out data. The difference between the two methods is small. A kernel fixes a distance and accepts however many examples lie inside. Nearest neighbours fix the number and accept whatever distance that takes.
+
+</Section>
+
+<Section id="twice" title="How good can such a lazy method be?">
+
+Surprisingly good, and you can see why with one line of arithmetic. Suppose the album is so large that the closest photo is practically identical to the new bird. And suppose birds that look like this are gulls $90\%$ of the time and terns the rest. Nobody can do better than an error of $10\%$, by always saying gull.
+
+The closest photo is a random draw from the same mixture. You are wrong if the new bird and the photo disagree. That happens for gull and tern, or tern and gull, so with probability $0.9\times0.1+0.1\times0.9=0.18$.
+
+The error is less than twice the best possible one. Cover and Hart proved in 1967 that this always holds in the limit of unlimited data. They summed it up by saying that half of the classification information in an infinite sample is contained in the nearest neighbour.
+
+<MathOnly>
+
+Let $p$ be the chance of the rarer class at the query, so the best possible error is $p\le\frac12$. With one neighbour from the same mixture,
+
+$$
+\text{error}_1=2p(1-p)\ \le\ 2p.
+$$
+
+With three voters, the rare class wins the vote with probability $r=3p^2(1-p)+p^3$, and the error is $r(1-p)+(1-r)p$. For $p=0.1$ this gives $r=0.028$ and an error of $0.122$. More voters bring it closer to $0.1$, provided that all of them are still close to the query.
+
+The method itself needs one table of distances. For $M$ queries and $B$ stored rows of $d$ features, expand the square so that a matrix product does the work.
+
+$$
+\lVert q-x\rVert^2=\lVert q\rVert^2-2\,q^\top x+\lVert x\rVert^2.
+$$
+
+If all rows have length one, the closest row is the one with the largest dot product.
+
+~~~text
+S = Q @ transpose(X)                  # [M,B], rows of length one
+top = indices of the k largest per row  # [M,k]
+votes = labels[top]                   # [M,k]
+answer = most common label per row    # [M]
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="distance" title="Everything hides in the word closest">
+
+There is no training, so every decision sits in the distance. Record wingspan in centimetres and weight in kilograms, and a difference of $5$ in wingspan outweighs any difference in weight. Change to grams and the ranking flips. The method cannot notice, because it never compares its answers with a target.
+
+Raw pixels are worse. Shift a photo by a few pixels and almost every number changes. The closest photo then shares a background and not a species.
+
+Move the whole problem into a learned embedding and the picture changes. There, distance follows meaning, and simple neighbours become a strong classifier again. Researchers use this as a quick exam for a new embedding. If its neighbours share labels, the space is well arranged. The next chapter trains the space for exactly that.
+
+</Section>
+
+<Section id="memory" title="A memory beside the model">
+
+A trained network keeps what it learned in its weights. A nearest neighbour method keeps the examples. The second kind of memory can be corrected in a second. Add a row, delete a row, and the behaviour changes with no training.
+
+Khandelwal and colleagues attached such a memory to a language model in 2019. They stored one entry for each of the $103$ million words of a Wikipedia training set. The key was the network's own summary of the text so far, and the value was the word that came next. At each step the model looked up $1024$ neighbours, turned their distances into weights with a softmax and mixed the result with its own prediction. Perplexity on the test set fell from $18.65$ to $16.12$. The network itself was not trained any further.
+
+Search over documents works the same way. Embed the question, find the closest passages and place them in the prompt. And when <Link id="metrics" /> reports recall at $K$, it asks whether the right caption is among the $K$ nearest.
+
+The bill arrives at question time. Comparing a query with a hundred million rows of a thousand numbers takes $10^{11}$ multiplications. Real systems use an index that skips most rows and accepts that it will sometimes miss the true neighbour.
+
+<details>
+<summary>What is the training error with one neighbour, and what does it tell you?</summary>
+Zero, if no two identical inputs have different labels. Each training point is its own closest example. The number says nothing about new inputs.
+</details>
+
+<details>
+<summary>What happens if you remove the vote and weigh each neighbour by its distance instead?</summary>
+You get kernel regression restricted to a few rows. The answer becomes a share for each class and changes more smoothly as the query moves.
+</details>
+
+<details>
+<summary>An album has 95 gulls for every 5 terns. Why does a large number of voters hurt the terns?</summary>
+A wide circle contains mostly gulls wherever you draw it. The rare class can win only if the voters stay close to the query.
+</details>
+
+Bishop section 2.5.2 derives the vote from a density estimate. The Cover and Hart abstract states the factor of two. Section 2 of the language model paper has two equations worth reading.
+
+</Section>

@@ -1,0 +1,115 @@
+<Section id="question" title="One question about the wind">
+
+Six crossings, sorted by wind force $1$ to $6$, were late by $2$, $3$, $1$, $9$, $10$ and $11$ minutes. A line would climb steadily through them. But look at the numbers. Nothing much happens up to force $3$, and then the ferry slows down all at once. A sailor would say it in a sentence. Above force $3$ expect ten minutes, otherwise expect two.
+
+That sentence is a decision tree with one question. It sorts the examples into groups, called leaves, and predicts the average of the leaf. How do we find the best question without the sailor?
+
+Try them all. There are five places to cut between six values. For each, compute the averages on both sides and add up the squared misses.
+
+<figure>
+<svg viewBox="0 0 390 226" role="img" aria-label="Squared error left after cutting after wind force 1, 2, 3, 4 or 5. The values are 80.8, 63.3, 4, 39.3 and 70. Without a cut it is 100.">
+<g fontWeight="600"><text x="0" y="18">Cut after force</text><text x="124" y="18">Averages</text><text x="230" y="18">Squared error left</text></g>
+<g>{[[1,"2 | 6.8"],[2,"2.5 | 7.8"],[3,"2 | 10"],[4,"3.8 | 10.5"],[5,"5 | 11"]].map(([k,v],i)=><g key={k}><text x="40" y={52+36*i}>{k}</text><text x="124" y={52+36*i}>{v}</text></g>)}</g>
+<g fill="var(--line)">{[0,1,2,3,4].map((i)=><rect key={i} x="230" y={40+36*i} width="100" height="15" />)}</g>
+<g fill="var(--link)"><rect x="230" y="40" width="80.8" height="15" /><rect x="230" y="76" width="63.3" height="15" /><rect x="230" y="112" width="4.0" height="15" /><rect x="230" y="148" width="39.3" height="15" /><rect x="230" y="184" width="70.0" height="15" /></g>
+<g><text x="338" y="52">80.8</text><text x="338" y="88">63.3</text><text x="338" y="124">4.0</text><text x="338" y="160">39.3</text><text x="338" y="196">70.0</text></g>
+</svg>
+<figcaption>Every possible first question for the six crossings. With no question at all the error is 100.</figcaption>
+</figure>
+
+The cut after force $3$ removes $96\%$ of the error. With several features you search every feature and every cut and take the best pair. Then repeat inside each group, for as long as it pays.
+
+</Section>
+
+<Section id="greedy" title="One step at a time, without looking ahead">
+
+The search never reconsiders. It takes the best next question and moves on. Finding the best whole tree would mean trying an astronomical number of combinations, so everybody settles for this.
+
+Sometimes the greedy choice is blind. Suppose the ferry is late when exactly one of two things is true, fog or a holiday. With both, few people travel and the ferry keeps its time. With neither, all is well.
+
+<figure>
+<table>
+<thead><tr><th>Fog</th><th>Holiday</th><th>Late</th></tr></thead>
+<tbody>
+<tr><td>no</td><td>no</td><td>no</td></tr>
+<tr><td>no</td><td>yes</td><td>yes</td></tr>
+<tr><td>yes</td><td>no</td><td>yes</td></tr>
+<tr><td>yes</td><td>yes</td><td>no</td></tr>
+</tbody>
+</table>
+<figcaption>Two questions answer this perfectly. Either one alone tells you nothing.</figcaption>
+</figure>
+
+Ask about fog first and each side still holds one late and one punctual evening. The error does not drop at all, so a tree that stops when a question brings no gain never gets started. The usual cure is to grow the tree too large first and then cut back the branches that do not pay for themselves.
+
+<MathOnly>
+
+For a group $G$ with average $\bar y_G$, the error is $E(G)=\sum_{b\in G}(y_b-\bar y_G)^2$. A question splits $G$ into a left part and a right part, and its gain is
+
+$$
+E(G)-E(G_{\text{left}})-E(G_{\text{right}}).
+$$
+
+This is never negative, because each part may use its own average. For the winds it is $100-2-2=96$. To choose a tree size, charge a price $\alpha$ for every leaf and minimise
+
+$$
+\sum_{\text{leaves}}E(\text{leaf})+\alpha\cdot(\text{number of leaves}).
+$$
+
+For classes, replace the squared error by a measure of mixture. With class shares $p_k$ in a leaf, the Gini index $\sum_kp_k(1-p_k)$ is zero for a pure leaf and largest when all classes are equally common.
+
+~~~text
+grow(rows):
+    if few rows or depth reached: return leaf(mean of y)
+    for each feature j:
+        sort rows by x[j]                        # B log B
+        scan all cuts with running sums of y     # B
+    (j, t) = the cut with the largest gain
+    return node(j, t, grow(rows with x[j] <= t),
+                      grow(rows with x[j] > t))
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="shape" title="What a tree can and cannot say">
+
+The prediction is a staircase, flat inside each leaf with a jump at each border. That suits data that jump. It is awkward for a smooth slope, which needs many small steps.
+
+At force $9$ this tree still says $10$ minutes. It has no idea of a trend and repeats the last leaf forever. For questions outside the range of the data, a line guesses and a tree stays put.
+
+In return you get freedom from units. The tree asks only whether a value is above a cut. Measure the wind in knots or take its logarithm, and the order of the values stays the same, so the tree finds the same groups. No scaling is needed. That was a constant worry for ridge, kernels and neighbours.
+
+Trees are jumpy in another sense as well. Change a few examples and the first question may change, and with it everything below. Averaging many trees, each grown on a random draw from the data, calms this down. That is a random forest. The next chapter combines trees in a different way.
+
+</Section>
+
+<Section id="modern" title="Hard questions and soft ones">
+
+A tree is a lookup with yes or no questions. You go left or right, and only one leaf answers. A slightly different cut usually changes nothing, so there is no slope to follow and gradient descent cannot tune the cuts. That is why the search has to try them all.
+
+Compare <Link id="attention" />. It also routes a query to stored answers, but every answer gets a share, and the shares change smoothly. The price is that everything must be computed. <Link id="moe" /> sits in between, with a learned router that sends each token down a few paths and skips the rest.
+
+On tables, trees are still hard to beat. Grinsztajn and colleagues compared them with neural networks on tabular datasets of about $10000$ rows in 2022, and tree ensembles stayed ahead. They found three reasons. The targets in such data jump, and networks prefer smooth functions. Many columns are useless, and trees ignore them more easily. And each column means something by itself, while a network that mixes all columns at its entrance has to find them again.
+
+If your data are a table with named columns, try boosted trees before you build a network.
+
+<details>
+<summary>What happens if you let the tree grow until every leaf holds one example?</summary>
+The training error is zero, as long as no two identical inputs have different targets. The tree has memorised the noise, and errors on new data usually rise.
+</details>
+
+<details>
+<summary>The true border runs diagonally through two features. What does a tree do?</summary>
+It approximates the diagonal with a staircase of many small cuts, since each question looks at one feature. A new feature that adds the two would need a single cut.
+</details>
+
+<details>
+<summary>Someone reads the first question as the most important cause. Do you agree?</summary>
+Be careful. Among two similar features the winner may be decided by a few examples, and the loser never appears in the tree at all.
+</details>
+
+Bishop section 14.4 describes growing and pruning in three pages. Section 5 of Grinsztajn et al. tests the three reasons one by one.
+
+</Section>

@@ -1,0 +1,102 @@
+<Section id="second" title="Hire a second opinion about the mistakes">
+
+One question about the wind took us far. The stump that says $2$ minutes up to force $3$ and $10$ above it leaves the misses $0$, $1$, $-1$, $-1$, $0$ and $1$. You could throw the stump away and grow a larger tree. Or you could keep it and ask a second stump one narrow thing. What did the first one get wrong?
+
+So fit the next stump to the misses. It cuts after force $5$ and says $-0.2$ below and $1$ above. Add its answer to the first. The squared error falls from $4$ to $2.8$. Compute the new misses, fit a third stump to those, and go on.
+
+That is boosting for squared error. Each model is weak. None of them sees the original task after the first. The sum gets better with every round.
+
+</Section>
+
+<Section id="slope" title="The misses are a gradient">
+
+Why should fitting the misses be the right thing? Look at the predictions themselves as if they were the adjustable numbers, one for each training example. The squared loss for one example is $\frac12(y-F)^2$. Its slope with respect to the prediction $F$ is $F-y$. To lower the loss, move the prediction by $y-F$. That is the miss.
+
+So boosting is gradient descent on predictions. Each round computes the step that every training example wants. But a table of steps for old examples is useless for new ones. So a tree is fitted to the steps, and its answer can be applied anywhere.
+
+Now the squared loss is only one choice. Take any loss with a slope. For a yes or no target with the log loss, the wanted step is $y-p$, the answer minus the predicted chance. Fit a tree to that and you have a classifier.
+
+<MathOnly>
+
+Let $F_m(x)$ be the sum after $m$ rounds and $\ell$ the loss.
+
+$$
+r_b=-\left.\frac{\partial\,\ell(y_b,F)}{\partial F}\right|_{F=F_{m-1}(x_b)},
+\qquad
+h_m=\text{tree fitted to }(x_b,r_b),
+\qquad
+F_m=F_{m-1}+\eta\,h_m.
+$$
+
+Friedman called $r_b$ pseudo-responses. The factor $\eta$ is a learning rate, and he found that small values work much better.
+
+XGBoost improves the step inside each leaf. Use the slope $g_b$ and the curvature $h_b$ of the loss, and let all examples in a leaf move by one number $w$. To second order the change in loss, with a ridge penalty on $w$, is
+
+$$
+G\,w+\tfrac12(H+\lambda)\,w^2,\qquad G=\sum_{b\in\text{leaf}}g_b,\quad H=\sum_{b\in\text{leaf}}h_b,
+\qquad\Longrightarrow\qquad w^*=-\frac{G}{H+\lambda}.
+$$
+
+For squared error $g_b=F-y_b$ and $h_b=1$. With $\lambda=0$ the best $w$ is the average miss, as before.
+
+~~~text
+F = mean(y) for every row                  # [B]
+for m in 1 .. M:
+    r = -(slope of the loss at F)          # [B]
+    tree = grow(X, r, small depth)
+    F = F + eta * tree(X)                  # [B]
+    stop when the held-out loss stops falling
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="patience" title="Small steps and an honest stop">
+
+Every round lowers the training error. Does that mean that more rounds are always better? Guess the shape of the curve for new data before you look.
+
+<figure>
+<svg viewBox="0 0 390 226" role="img" aria-label="Error against the number of stumps on a log axis. Training error falls towards zero. With full steps the error on new data is lowest near 20 stumps and rises to 0.28. With small steps it falls more slowly, reaches 0.18 near 130 and rises less.">
+<path d="M42 20V176H376" stroke="var(--ink)" fill="none" /><path d="M42 124H376M42 72H376M42 20H376" stroke="var(--line)" />
+<path d="M48.0 64L80.2 79L99.1 88L112.4 94L122.8 98L131.3 103L138.4 106L144.6 108L150.1 110L155.0 113L159.4 114L167.2 117L170.6 118L176.8 120L182.3 122L187.2 124L191.6 126L197.6 128L202.8 130L209.1 131L213.2 132L219.4 135L224.9 136L229.8 138L235.1 140L240.5 142L246.1 144L251.0 146L256.6 148L262.0 149L267.3 151L272.7 153L278.0 155L283.3 156L288.8 158L294.2 160L299.5 161L304.8 163L310.2 165L315.5 166L320.9 167L326.2 169L331.6 170L336.9 171L342.2 172L347.6 173L353.0 173L358.3 174L363.6 174L369.0 175" stroke="var(--muted)" strokeWidth="2" fill="none" /><path d="M48.0 44L80.2 49L99.1 61L112.4 59L122.8 64L131.3 66L138.4 70L144.6 72L150.1 72L155.0 73L159.4 75L167.2 74L170.6 73L176.8 76L182.3 75L187.2 77L191.6 75L197.6 76L202.8 74L209.1 75L213.2 73L219.4 75L224.9 73L229.8 74L235.1 74L240.5 72L246.1 70L251.0 69L256.6 68L262.0 67L267.3 66L272.7 65L278.0 63L283.3 61L288.8 60L294.2 57L299.5 57L304.8 54L310.2 54L315.5 52L320.9 50L326.2 49L331.6 46L336.9 44L342.2 42L347.6 40L353.0 38L358.3 36L363.6 35L369.0 33" stroke="var(--ink)" strokeWidth="2.5" strokeDasharray="6 4" fill="none" /><path d="M159.4 27L167.2 37L170.6 42L176.8 48L182.3 52L187.2 56L191.6 59L197.6 63L202.8 65L209.1 68L213.2 69L219.4 72L224.9 73L229.8 74L235.1 76L240.5 77L246.1 78L251.0 78L256.6 79L262.0 80L267.3 80L272.7 80L278.0 80L283.3 80L288.8 80L294.2 80L299.5 80L304.8 79L310.2 79L315.5 78L320.9 78L326.2 78L331.6 77L336.9 77L342.2 76L347.6 76L353.0 75L358.3 75L363.6 74L369.0 73" stroke="var(--link)" strokeWidth="3" fill="none" />
+<g textAnchor="end"><text x="36" y="180">0</text><text x="36" y="128">0.1</text><text x="36" y="76">0.2</text><text x="36" y="24">0.3</text></g>
+<g textAnchor="middle"><text x="48" y="194">1</text><text x="155" y="194">10</text><text x="262" y="194">100</text><text x="365" y="194">1000</text><text x="206" y="216">Stumps, on a log axis</text></g>
+</svg>
+<figcaption>Simulated data with 60 noisy training points. Dashed line, new data with full steps. Thick line, new data with steps of 0.1. Thin line, training data with full steps.</figcaption>
+</figure>
+
+The training error heads for zero. The noise in these data has a variance of $0.16$, so nobody can do better than that on new points. After about $20$ full steps the dashed curve turns around. From there on, new stumps correct the accidents of the training set.
+
+With steps of $0.1$ the best point comes later, is a little lower and is much flatter, so stopping too late costs less. The recipe in practice is a small step, many rounds and a held-out set that says when to stop.
+
+Compare this with a random forest. A forest grows its trees independently and averages them. More trees never make it worse in a systematic way. Boosted trees depend on each other, and there can be too many of them.
+
+</Section>
+
+<Section id="stack" title="A running sum of corrections">
+
+You have seen this shape elsewhere. A transformer keeps a running row for each token, and every layer adds its output to it. In <Link id="block" /> the layer reads the current sum and writes a correction. Boosting does the same with trees.
+
+The training differs. Boosting finishes one tree, freezes it and moves on. No tree can ask an earlier one to change. A network sends gradients through the whole stack, so early layers learn to prepare the ground for later ones. That coordination is powerful and needs differentiable parts. Boosting needs only that you can fit something to a list of numbers.
+
+It is also the practical champion on tables. The XGBoost paper reports that $17$ of the $29$ winning solutions published on Kaggle's blog in 2015 used it. Missing values, odd units and useless columns bother it less than they bother a network.
+
+<details>
+<summary>What happens if you remove the learning rate and take full steps?</summary>
+The training error falls faster and the held-out error turns around earlier, usually at a higher value. Each tree corrects everything it can see, including noise.
+</details>
+
+<details>
+<summary>What if each weak model were a linear regression on the same features?</summary>
+The first fit already leaves misses with no linear trace of the features. The second fit would find nothing. Boosting needs weak models whose sums are richer than any one of them.
+</details>
+
+<details>
+<summary>One target was typed as 900 instead of 9. What does boosting with squared error do?</summary>
+Its miss is enormous in every round, so tree after tree is spent on that row. A loss with a bounded slope, such as the absolute error, limits the damage.
+</details>
+
+Sections 3 to 5 of Friedman's paper give the algorithm and the effect of the learning rate. Section 2 of the XGBoost paper derives the leaf weights. Bishop section 14.3 presents the older view with an exponential loss.
+
+</Section>

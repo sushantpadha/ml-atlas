@@ -1,0 +1,115 @@
+<Section id="album" title="Two species and no names">
+
+Four birds passed the pier at dusk. Their wingspans were $1$, $3$, $4$ and $6$. You know that terns and gulls live here, that both are equally common and that each species spreads by about $1$ around its average. Nobody wrote down which bird was which. What are the two averages?
+
+With names it would be trivial. Average each species. With the averages you could give good guesses at the names. You have neither, and each would give you the other.
+
+K-means faced the same circle and broke it by deciding. Each point went to one centre. But the bird with wingspan $3$ sits close to the middle. Calling it a tern outright pretends to a certainty that you do not have. Let it be mostly a tern and a little bit a gull.
+
+</Section>
+
+<Section id="shares" title="Split each bird by its chances">
+
+Start with a poor guess for the averages, $3$ and $4$. For each bird, ask how likely each species is to produce it, and divide. Those are its shares. The bird at $4$ is a gull with share $0.62$. The bird at $6$ is one with share $0.92$.
+
+Now compute new averages, and let each bird count in both species, weighted by its share. The averages move apart, to $2.38$ and $4.62$. With better averages the shares get clearer, and with clearer shares the averages improve again. Which birds do you expect to stay undecided to the end?
+
+<figure>
+<svg viewBox="0 0 390 206" role="img" aria-label="Gull share of each bird at the start and at the end. Wingspan 1 goes from 8 to 0 percent, 3 from 38 to 20, 4 from 62 to 80 and 6 from 92 to 100.">
+<g fontWeight="600"><text x="0" y="18">Wingspan</text><text x="92" y="18">Gull share at start</text><text x="246" y="18">At the end</text></g>
+<g><text x="28" y="55">1</text><text x="28" y="97">3</text><text x="28" y="139">4</text><text x="28" y="181">6</text></g>
+<g fill="var(--line)">{[42,84,126,168].flatMap((y)=>[92,246].map((x)=><rect key={x+"-"+y} x={x} y={y} width="90" height="16" />))}</g>
+<g fill="var(--link)"><rect x="92" y="42" width="6.8" height="16" /><rect x="92" y="84" width="34.0" height="16" /><rect x="92" y="126" width="56.0" height="16" /><rect x="92" y="168" width="83.2" height="16" /><rect x="246" y="42" width="0.1" height="16" /><rect x="246" y="84" width="17.8" height="16" /><rect x="246" y="126" width="72.2" height="16" /><rect x="246" y="168" width="89.9" height="16" /></g>
+<g><text x="188" y="55">8%</text><text x="188" y="97">38%</text><text x="188" y="139">62%</text><text x="188" y="181">92%</text><text x="342" y="55">0%</text><text x="342" y="97">20%</text><text x="342" y="139">80%</text><text x="342" y="181">100%</text></g>
+</svg>
+<figcaption>Computed shares for the first guess and after the averages have settled. The rest of each bar belongs to the terns.</figcaption>
+</figure>
+
+<figure>
+<table>
+<thead><tr><th>Round</th><th>Tern average</th><th>Gull average</th><th>Log likelihood</th></tr></thead>
+<tbody>
+<tr><td>Start</td><td>3.00</td><td>4.00</td><td>−9.34</td></tr>
+<tr><td>1</td><td>2.38</td><td>4.62</td><td>−8.16</td></tr>
+<tr><td>2</td><td>2.13</td><td>4.87</td><td>−8.03</td></tr>
+<tr><td>Settled</td><td>2.10</td><td>4.90</td><td>−8.03</td></tr>
+</tbody>
+</table>
+<figcaption>Each round explains the four wingspans at least as well as the round before.</figcaption>
+</figure>
+
+K-means would settle at $2$ and $5$. The soft version ends a little closer together, because the two middle birds count on both sides.
+
+This two-step loop is expectation-maximization. The first step computes the shares, called responsibilities. The second refits the model as if the shares were data.
+
+</Section>
+
+<Section id="floor" title="Why it cannot make things worse">
+
+We want parameters under which the observed wingspans are likely. The trouble is a sum inside a logarithm. Each bird could have come from either species, so its probability is a sum of two terms, and the logarithm of a sum does not split into easy parts.
+
+The loop avoids the hard function by working with a lower one that touches it. Think of a bumpy ceiling and a smooth board held underneath. Lift the board until it touches the ceiling at your present position. Walk along the board to its highest point. The ceiling there is at least as high as the board, so you have risen. Lift the board again and repeat.
+
+The shares hold the board. The refit walks along it. Like k-means, the walk can end on a small hill, so the start matters.
+
+<MathOnly>
+
+Let $z$ be the hidden species of one bird and $q(z)$ any set of shares. For parameters $\theta$, multiply and divide inside the logarithm and split it.
+
+$$
+\log p(x\mid\theta)
+=\underbrace{\sum_z q(z)\log\frac{p(x,z\mid\theta)}{q(z)}}_{\text{board}}
++\underbrace{\sum_z q(z)\log\frac{q(z)}{p(z\mid x,\theta)}}_{\text{gap}\ \ge\ 0}.
+$$
+
+To check it, use $p(x,z)=p(z\mid x)\,p(x)$ in the first sum. The gap is a KL divergence. It is zero exactly when $q(z)=p(z\mid x,\theta)$, which is the first step. The second step raises the board in $\theta$ with $q$ fixed. The logarithm of a product splits, so for our bells the board is a constant minus $\frac12\sum_b\sum_k q_{bk}(x_b-\mu_k)^2$. Setting its derivative to zero gives the weighted average.
+
+$$
+q_{bk}=\operatorname{softmax}_k\!\left(-\tfrac12(x_b-\mu_k)^2\right),\qquad
+\mu_k=\frac{\sum_b q_{bk}\,x_b}{\sum_b q_{bk}}.
+$$
+
+The shares are a softmax over squared distances. Divide the distances by a spread that goes to zero and the softmax becomes a hard choice. That limit is k-means.
+
+~~~text
+mu = first guess                          # [K]
+repeat:
+    S = -(x[:, None] - mu)^2 / 2          # [B,K]
+    q = softmax(S, axis=species)          # [B,K]
+    mu = sum(q * x[:, None], birds) / sum(q, birds)   # [K]
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="hidden" title="Hidden variables are everywhere">
+
+The recipe needs only a hidden cause, a way to guess it from the data and a way to refit once it is guessed.
+
+A variational autoencoder raises the same board. Its hidden cause is a code with many coordinates, for which the exact shares cannot be computed, so a network learns to guess them. The gap no longer closes completely.
+
+A layer in <Link id="moe" /> mixes experts with weights that are a softmax, as our shares are. There the weights come from a trained router and are learned by gradient descent along with everything else.
+
+Reasoning models offer a recent case. The question and the final answer are known. The working between them is hidden. In a method by Singh and colleagues, the model writes several solutions for each problem, a program keeps those that end in the right answer, and the model is trained on what was kept. Then it repeats. The authors describe it as expectation-maximization for reinforcement learning. Guess the hidden part with the present model, then refit as if the guess were data. <Link id="rlvr" /> covers the reward and <Link id="sft" /> the refit.
+
+The family has a common weakness. The second step trusts guesses made by the first. A wrong belief that explains the data well enough confirms itself in every round.
+
+<details>
+<summary>What happens if both averages start at exactly 3.5?</summary>
+Every bird gets the share one half in both species, both averages stay at 3.5 and nothing ever moves. The two species need some difference to begin with.
+</details>
+
+<details>
+<summary>If the spreads are learned as well, one bell can shrink onto a single bird. What does the likelihood do?</summary>
+It grows without limit, because an ever narrower bell is ever higher at its centre. Give the spread a lower bound or a prior.
+</details>
+
+<details>
+<summary>Does a higher likelihood prove that there are two species?</summary>
+No. The number was your assumption. More components always fit at least as well, as with k-means.
+</details>
+
+Bishop section 9.2.2 lists the steps for bells and section 9.3.2 shows the limit to k-means. Section 9.4 contains the argument with the board in general form.
+
+</Section>

@@ -665,6 +665,379 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  recipe: {
+    after: "one",
+    question:
+      "The fog gets worse and the slow crossing takes 60 minutes instead of 15. Which sign changes?",
+    answer:
+      "Only the squared one. The mean moves from 8 to 23, while the middle value stays at 5.",
+    recall: [
+      [
+        "three",
+        "Name the model, the loss and the optimizer before you debug. The model limits the answers, the loss picks one and the optimizer looks for it.",
+      ],
+      [
+        "modern",
+        "Before the first step a classifier with K classes should pay about log K.",
+      ],
+    ],
+  },
+  linear: {
+    after: "right-angle",
+    question:
+      "The crossing with 2 wagons is measured again and takes 9 minutes instead of 6. Predict the new line before you compute it. Does only the slope change?",
+    answer:
+      "Both numbers change. The line becomes 0 plus 4 per wagon. Raising the right end tilts the line, and the misses must still add up to zero.",
+    recall: [
+      [
+        "right-angle",
+        "At the best fit the misses have zero dot product with every feature column. Derive the normal equations from that.",
+      ],
+      [
+        "meaning",
+        "A weight is the change per unit of one feature with the other features in the model held fixed. A missing feature hands its effect to its neighbours.",
+      ],
+    ],
+  },
+  ridge: {
+    after: "shrink",
+    question:
+      "Raise the penalty to 4. What happens to the sum of the two weights, and what happens to their difference?",
+    answer:
+      "The sum keeps half of its value and the difference keeps about 1 percent. The weights become about 0.51 and 0.49.",
+    recall: [
+      [
+        "shrink",
+        "Ridge keeps the share s^2 / (s^2 + penalty) of each direction. Half survives where the penalty equals the squared strength.",
+      ],
+      [
+        "decay",
+        "One gradient step on the ridge loss multiplies the weights by a factor below one. That is weight decay.",
+      ],
+    ],
+  },
+  lasso: {
+    after: "corner",
+    question:
+      "Least squares now wants (2, 1.5) with the same penalty of 1. Which point does the lasso return?",
+    answer:
+      "(1, 0.5). Both weights are larger than the penalty, so both survive and each loses 1.",
+    recall: [
+      [
+        "corner",
+        "The lasso subtracts the penalty from each weight and stops at zero. Ridge divides and never arrives.",
+      ],
+      [
+        "read",
+        "A zero weight says the feature added too little beside the others. It does not say the feature is unrelated.",
+      ],
+    ],
+  },
+  logistic: {
+    after: "over",
+    question:
+      "Add an evening with force 12 and a cancellation. Which fit changes its opinion about force 3, the line or the logistic curve?",
+    answer:
+      "The line. Its slope drops to about half, because it tries to come down to 1 at force 12. The logistic curve already gave that evening a chance near 1, so it hardly moves.",
+    recall: [
+      [
+        "odds",
+        "The line predicts log odds. One more unit of a feature multiplies the odds by e to its weight.",
+      ],
+      [
+        "loss",
+        "With the log loss the push on the score is the predicted chance minus the answer. Derive it and watch p(1 - p) cancel.",
+      ],
+    ],
+  },
+  softmax: {
+    after: "three",
+    question:
+      "Double every feature of the photo. The scores become 4, 2 and -2. Does the ranking change, and do the shares?",
+    answer:
+      "The ranking stays. The shares sharpen to about 0.88, 0.12 and 0.002, because every gap doubled.",
+    recall: [
+      [
+        "step",
+        "The push on each score is its share minus its target. The pushes add up to zero across the classes.",
+      ],
+      [
+        "clip",
+        "In CLIP the captions of the batch are the classes. A row of the score matrix is one softmax problem with the diagonal as its answer.",
+      ],
+    ],
+  },
+  "discriminative-generative": {
+    after: "extra",
+    question:
+      "Fog becomes half as common on late and on punctual evenings alike. Does tonight's answer of two thirds change?",
+    answer:
+      "No. Both products in the ratio halve and the factor cancels. Only the ratio between the two kinds of evening matters.",
+    recall: [
+      [
+        "fog",
+        "A discriminative model learns the target given the input. A generative one learns how each class produces inputs, then applies Bayes' rule.",
+      ],
+      [
+        "race",
+        "A strong assumption helps while data are scarce and sets a floor on the error when it is wrong.",
+      ],
+    ],
+  },
+  "naive-bayes": {
+    after: "zero",
+    question:
+      "The same message arrives without the word late. Predict the side it lands on. The absence of a word counts too.",
+    answer:
+      "Question, with a chance of 0.6. The missing word now speaks 3 to 1 against a complaint, so the odds fall from 6 to 1 down to 2 to 3.",
+    recall: [
+      [
+        "zero",
+        "Pretend one message with the word and one without it in each class. Then no single missing count can decide.",
+      ],
+      [
+        "twice",
+        "Correlated words are counted as separate evidence. Trust the ranking more than the size of the probability.",
+      ],
+    ],
+  },
+  gda: {
+    after: "linear",
+    question:
+      "Both spreads double to 2. Does the border at 4 move, and how sure is the model about a wingspan of 5?",
+    answer:
+      "The border stays at 4. The slope falls to a quarter, so the chance of a gull at 5 drops from 0.88 to 0.62.",
+    recall: [
+      [
+        "bells",
+        "Compare the class curves after scaling each by how common the class is. The border is where they cross.",
+      ],
+      [
+        "linear",
+        "Equal spreads cancel the squares and leave a linear score. Unequal spreads bend the border.",
+      ],
+    ],
+  },
+  svm: {
+    after: "channel",
+    question:
+      "The open rock at (3, 3) turns out to lie at (2, 2). What happens to the margin, and which rocks hold the channel now?",
+    answer:
+      "The margin halves to about 0.71. The rocks at (1, 1) and (2, 2) hold it.",
+    recall: [
+      [
+        "margin",
+        "The margin is one over the length of the weight. A few touching examples decide it.",
+      ],
+      [
+        "soft",
+        "The hinge charges max(0, 1 - y s) and is exactly zero for safe examples. The price C sets how much one odd example may bend the border.",
+      ],
+    ],
+  },
+  kernels: {
+    after: "shortcut",
+    question:
+      "Double x in the worked example. What happens to the kernel value of 25?",
+    answer:
+      "It becomes 100. The dot product doubles to 10 and the kernel squares it.",
+    recall: [
+      [
+        "shortcut",
+        "A kernel returns the dot product of features you never build. Verify it for the square of a dot product.",
+      ],
+      [
+        "bill",
+        "The table has one entry per pair of examples. Kernels trade the number of features for the number of examples.",
+      ],
+    ],
+  },
+  "kernel-regression": {
+    after: "ask",
+    question:
+      "You ask for the time to the mooring at 2 kilometres, which was measured at 20 minutes. Does the method return 20 at width 1?",
+    answer:
+      "Almost, but not exactly. It gives about 19.6. The neighbours at 10 and 60 minutes still have weight, and here their pulls nearly cancel.",
+    recall: [
+      [
+        "why",
+        "At each query, minimise a weighted squared miss over one constant. The weighted mean and its normaliser follow.",
+      ],
+      [
+        "attention",
+        "Query, keys and values are the question, the stored inputs and the stored targets. Attention learns the space in which distance is measured.",
+      ],
+    ],
+  },
+  "nearest-neighbours": {
+    after: "vote",
+    question:
+      "Ask five neighbours in the picture. Does tern or gull win, and by how much?",
+    answer:
+      "Tern, four to one. Only the closest example is a gull among the first five.",
+    recall: [
+      [
+        "twice",
+        "With unlimited data one neighbour errs with probability 2p(1 - p), which is at most twice the best possible error p.",
+      ],
+      [
+        "distance",
+        "The method has no training, so the distance makes every decision. Units and embeddings decide who is close.",
+      ],
+    ],
+  },
+  "metric-learning": {
+    after: "stretch",
+    question:
+      "Suppose the crane photo sat at (1, 1.2) instead of (1, 2). Its shape is closer to the ferry's. Must brightness be squeezed more or less to rank the ferry first?",
+    answer:
+      "More. The tie moves from 0.61 down to about 0.23. When the useful feature separates less, the useless one must be silenced more.",
+    recall: [
+      [
+        "stretch",
+        "Pull matches together and push strangers beyond a margin. The pull alone collapses everything to one point.",
+      ],
+      [
+        "today",
+        "For rows of length one the squared distance is 2 - 2 times the dot product. A softmax over the batch replaces the single stranger.",
+      ],
+    ],
+  },
+  "k-means": {
+    after: "down",
+    question:
+      "The last boat moves out from 14 to 32. Starting from the buoys at 1 and 11, where do they end up?",
+    answer:
+      "At 4.4 and 32. The lost boat keeps a buoy for itself and the other five share one, because its squared distance dominates the cost.",
+    recall: [
+      [
+        "down",
+        "Choosing the closest centre and moving to the mean each lower the same cost. It must stop, though perhaps at a poor place.",
+      ],
+      [
+        "codebook",
+        "Read the centres as a codebook. Each vector is stored as one id, and the cost is the decoding error.",
+      ],
+    ],
+  },
+  em: {
+    after: "shares",
+    question:
+      "A fifth bird of wingspan 3.5 joins, exactly in the middle. What share does it get, and which way do the two averages move?",
+    answer:
+      "It stays at one half in each species. It pulls both averages towards the middle, to about 2.41 and 4.59.",
+    recall: [
+      [
+        "shares",
+        "First compute each point's shares under the current model. Then refit the model with every point weighted by its shares.",
+      ],
+      [
+        "floor",
+        "The shares lift a lower bound until it touches the likelihood. The refit climbs the bound, so the likelihood cannot fall.",
+      ],
+    ],
+  },
+  pca: {
+    after: "shadow",
+    question:
+      "The lock gauge is recorded in units half as large, so all its numbers double. Does the best direction stay on the diagonal?",
+    answer:
+      "No. It turns towards the lock axis, to about (0.40, 0.92). More variation now sits in the lock numbers, and nothing about the water changed.",
+    recall: [
+      [
+        "same",
+        "Spread kept plus squared error made is constant. The direction with the longest shadows is the one with the smallest misses.",
+      ],
+      [
+        "lora",
+        "A product of two thin matrices has low rank. PCA computes it from a table, LoRA trains it.",
+      ],
+    ],
+  },
+  trees: {
+    after: "question",
+    question:
+      "The crossing at force 3 turns out to have been 9 minutes late instead of 1. Where is the best first cut now, and what do the two sides predict?",
+    answer: "After force 2. The sides predict 2.5 and 9.75 minutes.",
+    recall: [
+      [
+        "question",
+        "Try every feature and every cut, and keep the one that removes the most squared error. Each leaf predicts its average.",
+      ],
+      [
+        "shape",
+        "A tree is a staircase. It ignores units and never extrapolates a trend.",
+      ],
+    ],
+  },
+  boosting: {
+    after: "second",
+    question:
+      "Add only half of the second stump's answer. Does the squared error of 4 fall by half as much as before?",
+    answer:
+      "No. It falls to 3.1, which is 0.9 of the possible 1.2. The error is a bowl along the step, so the first half of the way brings three quarters of the gain.",
+    recall: [
+      [
+        "slope",
+        "The next tree is fitted to the negative slope of the loss at the current predictions. For squared error that is the miss.",
+      ],
+      [
+        "patience",
+        "Training error falls with every round. Watch held-out error, take small steps and stop at its lowest point.",
+      ],
+    ],
+  },
+  generalisation: {
+    after: "choose",
+    question:
+      "You try only ten guessing models on the same 100 questions. How high do you expect the best score to be?",
+    answer:
+      "About 58 percent. Trying ten times fewer models saves only four or five points, because the luck of the best grows slowly with the number of tries.",
+    recall: [
+      [
+        "noise",
+        "The held-out average is honest only if the model was fixed before the examples were seen. Its error falls with the square root of their number.",
+      ],
+      [
+        "choose",
+        "Choosing by a score is a mild form of training on it. Fit, choose and report on three separate piles.",
+      ],
+    ],
+  },
+  "bias-variance-tradeoff": {
+    after: "split",
+    question:
+      "Every crew now takes 60 soundings instead of 15 and still fits a straight line. Which part of the error shrinks, and does the line become a good choice?",
+    answer:
+      "The variance falls to about a quarter. The squared bias stays near 0.18, so the line remains a poor choice. The extra data pay off only for a curve that can bend.",
+    recall: [
+      [
+        "split",
+        "Error is noise plus squared bias plus variance. Add and subtract the average prediction and the cross terms vanish.",
+      ],
+      [
+        "which",
+        "High training error points to bias. A large gap points to variance. Averaging independent models lowers variance alone.",
+      ],
+    ],
+  },
+  "double-descent": {
+    after: "why",
+    question:
+      "You collect 80 examples instead of 40 and keep 80 features. Is your model now in the good region or at the wall?",
+    answer:
+      "At the wall. The peak sits where features and examples are equal in number, so the new data moved it onto your model.",
+    recall: [
+      [
+        "peak",
+        "The error peaks where the model can only just fit all examples, and may fall again beyond.",
+      ],
+      [
+        "why",
+        "Past the peak many weights fit perfectly. The smallest ones give a calmer curve as features are added.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

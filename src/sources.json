@@ -23,6 +23,222 @@
     "bestFor": "Classical prediction and model assessment",
     "opened": "2026-12-28"
   },
+  "bishop": {
+    "title": "Pattern Recognition and Machine Learning",
+    "authors": "Bishop",
+    "year": 2006,
+    "url": "https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
+    "bestFor": "First principles of classical ML, with every derivation written out",
+    "opened": "2026-12-29"
+  },
+  "linreg": {
+    "title": "Dive into Deep Learning, Linear Regression",
+    "authors": "Zhang et al.",
+    "year": 2023,
+    "url": "https://d2l.ai/chapter_linear-regression/linear-regression.html",
+    "bestFor": "Section 3.1, model, loss, exact solution and minibatch descent",
+    "opened": "2026-12-29"
+  },
+  "cs229": {
+    "title": "CS229 Lecture Notes",
+    "authors": "Ng and Ma",
+    "year": 2023,
+    "url": "https://cs229.stanford.edu/main_notes.pdf",
+    "bestFor": "Compact derivations of the classical classifiers and their gradients",
+    "opened": "2026-12-29"
+  },
+  "ridgeesl": {
+    "title": "The Elements of Statistical Learning, notes on section 3.4.1",
+    "authors": "Aitbayev, after Hastie, Tibshirani and Friedman",
+    "year": 2023,
+    "url": "https://maitbayev.github.io/esl/the-elements-of-statistical-learning/chapter-03/3.4.1-ridge-regression.html",
+    "bestFor": "Shrinkage of each singular direction and the effective number of weights",
+    "opened": "2026-12-29"
+  },
+  "weightdecay": {
+    "title": "Dive into Deep Learning, Weight Decay",
+    "authors": "Zhang et al.",
+    "year": 2023,
+    "url": "https://d2l.ai/chapter_linear-regression/weight-decay.html",
+    "bestFor": "The penalty as a multiplicative shrink in every update",
+    "opened": "2026-12-29"
+  },
+  "lasso": {
+    "title": "Regression Shrinkage and Selection via the Lasso",
+    "authors": "Tibshirani",
+    "year": 1996,
+    "url": "https://sites.stat.washington.edu/courses/stat527/s13/readings/j_royal_stat_soc_b1996.pdf",
+    "bestFor": "The corner picture in section 2.3 and the matching prior in section 5",
+    "opened": "2026-12-29"
+  },
+  "d2lsoftmax": {
+    "title": "Dive into Deep Learning, Softmax Regression",
+    "authors": "Zhang et al.",
+    "year": 2023,
+    "url": "https://d2l.ai/chapter_linear-classification/softmax-regression.html",
+    "bestFor": "Section 4.1, the loss as surprise and its derivative",
+    "opened": "2026-12-29"
+  },
+  "ngjordan": {
+    "title": "On Discriminative vs. Generative Classifiers: A Comparison of Logistic Regression and Naive Bayes",
+    "authors": "Ng and Jordan",
+    "year": 2001,
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2001/file/7b7a53e239400a13bd6be6c91c4f6c4e-Paper.pdf",
+    "bestFor": "Two regimes, fast learning with a higher limit and slow learning with a lower one",
+    "opened": "2026-12-29"
+  },
+  "svm": {
+    "title": "Support-Vector Networks",
+    "authors": "Cortes and Vapnik",
+    "year": 1995,
+    "url": "https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf",
+    "bestFor": "The soft margin and the first digit experiments",
+    "opened": "2026-12-29"
+  },
+  "randomfeatures": {
+    "title": "Random Features for Large-Scale Kernel Machines",
+    "authors": "Rahimi and Recht",
+    "year": 2007,
+    "url": "https://proceedings.neurips.cc/paper/2007/file/013a006f03dbc5392effeb8f18fda755-Paper.pdf",
+    "bestFor": "Section 3, trading an exact kernel for a short list of random features",
+    "opened": "2026-12-29"
+  },
+  "coverhart": {
+    "title": "Nearest Neighbor Pattern Classification",
+    "authors": "Cover and Hart",
+    "year": 1967,
+    "url": "https://www.gwern.net/doc/ai/nn/retrieval/1967-cover.pdf",
+    "bestFor": "The abstract, which states the factor of two",
+    "opened": "2026-12-29"
+  },
+  "knnlm": {
+    "title": "Generalization through Memorization: Nearest Neighbor Language Models",
+    "authors": "Khandelwal et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/1911.00172",
+    "bestFor": "A stored table of contexts beside a trained language model",
+    "opened": "2026-12-29"
+  },
+  "lmnn": {
+    "title": "Distance Metric Learning for Large Margin Nearest Neighbor Classification",
+    "authors": "Weinberger and Saul",
+    "year": 2009,
+    "url": "https://www.jmlr.org/papers/volume10/weinberger09a/weinberger09a.pdf",
+    "bestFor": "Pull, push and margin for a linear map, in section 3",
+    "opened": "2026-12-29"
+  },
+  "facenet": {
+    "title": "FaceNet: A Unified Embedding for Face Recognition and Clustering",
+    "authors": "Schroff et al.",
+    "year": 2015,
+    "url": "https://arxiv.org/pdf/1503.03832",
+    "bestFor": "The triplet loss with a network and the choice of triplets",
+    "opened": "2026-12-29"
+  },
+  "kmeanspp": {
+    "title": "k-means++: The Advantages of Careful Seeding",
+    "authors": "Arthur and Vassilvitskii",
+    "year": 2007,
+    "url": "https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf",
+    "bestFor": "Why the start matters and a bound for a spread-out one",
+    "opened": "2026-12-29"
+  },
+  "vqvae": {
+    "title": "Neural Discrete Representation Learning",
+    "authors": "van den Oord et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1711.00937",
+    "bestFor": "A learned codebook that turns vectors into token ids",
+    "opened": "2026-12-29"
+  },
+  "restem": {
+    "title": "Beyond Human Data: Scaling Self-Training for Problem-Solving with Language Models",
+    "authors": "Singh et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2312.06585",
+    "bestFor": "Expectation-maximization with a language model that guesses the hidden working",
+    "opened": "2026-12-29"
+  },
+  "lora": {
+    "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "authors": "Hu et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2106.09685",
+    "bestFor": "Section 4.1, a frozen matrix plus a trained product of two thin ones",
+    "opened": "2026-12-29"
+  },
+  "tabular": {
+    "title": "Why Do Tree-Based Models Still Outperform Deep Learning on Tabular Data?",
+    "authors": "Grinsztajn et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2207.08815",
+    "bestFor": "Section 5, three tested reasons for the lead of trees on tables",
+    "opened": "2026-12-29"
+  },
+  "friedman": {
+    "title": "Greedy Function Approximation: A Gradient Boosting Machine",
+    "authors": "Friedman",
+    "year": 2001,
+    "url": "https://www.cse.cuhk.edu.hk/irwin.king/_media/presentations/2001_greedy_function_approximation_a_gradient_boosting_machine.pdf",
+    "bestFor": "Boosting as descent on predictions, with the effect of the learning rate",
+    "opened": "2026-12-29"
+  },
+  "xgboost": {
+    "title": "XGBoost: A Scalable Tree Boosting System",
+    "authors": "Chen and Guestrin",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1603.02754",
+    "bestFor": "Leaf weights and split gains from slope and curvature",
+    "opened": "2026-12-29"
+  },
+  "randomlabels": {
+    "title": "Understanding Deep Learning Requires Rethinking Generalization",
+    "authors": "Zhang et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1611.03530",
+    "bestFor": "Table 1, networks that fit random labels",
+    "opened": "2026-12-29"
+  },
+  "recht": {
+    "title": "Do ImageNet Classifiers Generalize to ImageNet?",
+    "authors": "Recht et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1902.10811",
+    "bestFor": "What a rebuilt test set does to old scores",
+    "opened": "2026-12-29"
+  },
+  "d2lgeneral": {
+    "title": "Dive into Deep Learning, Generalization",
+    "authors": "Zhang et al.",
+    "year": 2023,
+    "url": "https://d2l.ai/chapter_linear-regression/generalization.html",
+    "bestFor": "Section 3.6, training error, generalisation error and model selection",
+    "opened": "2026-12-29"
+  },
+  "belkin": {
+    "title": "Reconciling Modern Machine-Learning Practice and the Classical Bias-Variance Trade-Off",
+    "authors": "Belkin et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1812.11118",
+    "bestFor": "The double descent curve and the role of small weights",
+    "opened": "2026-12-29"
+  },
+  "nakkiran": {
+    "title": "Deep Double Descent: Where Bigger Models and More Data Hurt",
+    "authors": "Nakkiran et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/1912.02292",
+    "bestFor": "The same curve for width, training time and data in deep networks",
+    "opened": "2026-12-29"
+  },
+  "ridgeless": {
+    "title": "Surprises in High-Dimensional Ridgeless Least Squares Interpolation",
+    "authors": "Hastie et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/1903.08560",
+    "bestFor": "Exact formulas for linear models on both sides of the peak",
+    "opened": "2026-12-29"
+  },
   "transformer": {
     "title": "Attention Is All You Need",
     "authors": "Vaswani et al.",

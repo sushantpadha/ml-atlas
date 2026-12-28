@@ -1,0 +1,151 @@
+<Section id="fold" title="Fold the line and cut it once">
+
+A small sailing boat stays in port when there is no wind, and it stays in port in a storm. It sails in between. Write the wind as a number centred on a good day, so the five days are $-2$, $-1$, $0$, $1$ and $2$. The boat sailed on the middle three.
+
+A linear classifier on a single number can only say "above this value" or "below it". No such cut separates the middle from both ends. The data are fine and the feature is too poor.
+
+Add a second feature, the square of the wind. How many cuts do you need now?
+
+<figure>
+<svg viewBox="0 0 390 206" role="img" aria-label="Five days on a line cannot be split by one cut. Plotted against their squares they lie on a curve, and one horizontal cut at 2.5 separates the ends from the middle.">
+<path d="M14 150H166M212 166H378M295 176V24" stroke="var(--line)" />
+<g stroke="var(--ink)" strokeWidth="2"><g fill="var(--ink)"><circle cx="58" cy="150" r="5" /><circle cx="90" cy="150" r="5" /><circle cx="122" cy="150" r="5" /><circle cx="261" cy="135" r="5" /><circle cx="295" cy="166" r="5" /><circle cx="329" cy="135" r="5" /></g><g fill="none"><circle cx="26" cy="150" r="5" /><circle cx="154" cy="150" r="5" /><circle cx="227" cy="42" r="5" /><circle cx="363" cy="42" r="5" /></g></g>
+<path d="M227.0 42.0L230.4 54.1L233.8 65.6L237.2 76.4L240.6 86.6L244.0 96.2L247.4 105.2L250.8 113.6L254.2 121.4L257.6 128.5L261.0 135.0L264.4 140.9L267.8 146.2L271.2 150.8L274.6 154.8L278.0 158.2L281.4 161.0L284.8 163.2L288.2 164.8L291.6 165.7L295.0 166.0L298.4 165.7L301.8 164.8L305.2 163.2L308.6 161.0L312.0 158.2L315.4 154.8L318.8 150.8L322.2 146.2L325.6 140.9L329.0 135.0L332.4 128.5L335.8 121.4L339.2 113.6L342.6 105.2L346.0 96.2L349.4 86.6L352.8 76.4L356.2 65.6L359.6 54.1L363.0 42.0" stroke="var(--muted)" fill="none" strokeDasharray="3 4" /><path d="M212 88.5H378" stroke="var(--link)" strokeWidth="3" />
+<g textAnchor="middle"><text x="26" y="176">−2</text><text x="90" y="176">0</text><text x="154" y="176">2</text><text x="90" y="200">Wind</text><text x="308" y="200">Wind</text><text x="336" y="20">Wind squared</text></g>
+<text x="354" y="105">cut</text>
+</svg>
+<figcaption>Filled days are days at sea. On the left they lie between the open ones. On the right each day also has its square as a height.</figcaption>
+</figure>
+
+One is enough. In the new space the border is a flat line. Seen from the old space it is two borders, at $-1.58$ and $1.58$. We did not need a new method. We needed new features and the old method.
+
+</Section>
+
+<Section id="shortcut" title="Get the dot product without the features">
+
+This trick has an obvious price. With $768$ inputs there are $295296$ squares and products of pairs. Third powers and triple products run into the tens of millions. Do we have to build them all?
+
+Often not. Many methods touch the examples only through dot products. You saw it for the support vector machine, where the score of a new point is a weighted sum of dot products with old points. So all we need is the dot product in the new space, and there may be a short way to it.
+
+Take $x=(1,2)$ and $z=(3,1)$. Their dot product is $5$. Square it and you get $25$. Now build the pair features $(x_1^2,\ \sqrt2\,x_1x_2,\ x_2^2)$ for both points. They are $(1,\ 2.83,\ 4)$ and $(9,\ 4.24,\ 1)$. Their dot product is $9+12+4$, which is $25$ again.
+
+The square of a dot product is a dot product of pair features. You pay for the small space and get the answer of the large one. A function that returns the dot product of some features is called a kernel.
+
+<MathOnly>
+
+Expand the square for two inputs to see the features appear.
+
+$$
+(x^\top z)^2=(x_1z_1+x_2z_2)^2=x_1^2z_1^2+2x_1x_2\,z_1z_2+x_2^2z_2^2=\phi(x)^\top\phi(z).
+$$
+
+The factor $\sqrt2$ in $\phi$ shares the $2$ between both sides. With $d$ inputs there are $d(d+1)/2$ such features, while $x^\top z$ needs $d$ multiplications.
+
+The Gaussian kernel $k(x,z)=e^{-\lVert x-z\rVert^2/2}$ goes further. For single numbers,
+
+$$
+e^{-(x-z)^2/2}=e^{-x^2/2}\,e^{-z^2/2}\,\sum_{n=0}^{\infty}\frac{(xz)^n}{n!}
+=\sum_{n=0}^{\infty}\left(e^{-x^2/2}\frac{x^n}{\sqrt{n!}}\right)\left(e^{-z^2/2}\frac{z^n}{\sqrt{n!}}\right).
+$$
+
+That is a dot product of infinitely many features, one for each power, and it costs one exponential.
+
+To learn with a kernel, take ridge regression in the new space. Its gradient is zero where $\lambda w=\sum_b(y_b-w^\top\phi(x_b))\,\phi(x_b)$. So the best $w$ is a mixture of the training features, $w=\sum_b a_b\phi(x_b)$. Put that back in. With the table $K_{bc}=k(x_b,x_c)$ of shape $[B,B]$,
+
+$$
+a=(K+\lambda I)^{-1}y,\qquad \hat y(x)=\sum_{b=1}^{B}a_b\,k(x_b,x).
+$$
+
+No $\phi$ is left anywhere.
+
+~~~text
+K = kernel of every training pair          # [B,B]
+a = solve(K + lam * I, y)                  # [B]
+k = kernel of new points with training     # [M,B]
+prediction = k @ a                         # [M]
+~~~
+
+</MathOnly>
+
+<CodeOnly>
+
+~~~python
+import torch
+
+wind = torch.tensor([-2., -1., 0., 1., 2.])
+sailed = torch.tensor([-1., 1., 1., 1., -1.])
+kernel = lambda a, b: (1 + a[:, None] * b) ** 2
+weights = torch.linalg.solve(kernel(wind, wind) + 0.1 * torch.eye(5), sailed)
+print(kernel(wind, wind) @ weights)
+print(kernel(torch.tensor([-1.8, 0.5, 3.]), wind) @ weights)
+~~~
+
+The five fitted scores have the right signs, and no line of code computes a square of the wind.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="valid" title="Not every similarity is a kernel">
+
+Could we invent any score of likeness and use it? Say that A is very like B, with $0.9$, and B is very like C, with $0.9$, but A and C have nothing in common, with $0$. Each item is like itself with $1$. Does that describe three arrows in some space?
+
+It cannot. Arrows of length one with a dot product of $0.9$ stand $26$ degrees apart. If A is $26$ degrees from B and B is $26$ from C, then A and C are at most $52$ degrees apart. A dot product of $0$ would need $90$.
+
+A valid kernel is a table of likeness that some set of arrows could produce. If the table is impossible, a method that assumes arrows may break. It can find a squared length that is negative, or a loss that has no lowest point.
+
+<MathOnly>
+
+Take any weights $c$ and form the arrow $\sum_b c_b\phi(x_b)$. Its squared length cannot be negative.
+
+$$
+\Bigl\lVert\sum_b c_b\,\phi(x_b)\Bigr\rVert^2=\sum_{b,c'}c_b\,c_{c'}\,k(x_b,x_{c'})=c^\top Kc\ \ge\ 0.
+$$
+
+So $K$ must be symmetric with no negative eigenvalue, for every set of points. The reverse holds too. The table above has the eigenvalues $-0.27$, $1$ and $2.27$, so no arrows can produce it. Sums and products of valid kernels are valid again, which gives you a way to build new ones.
+
+</MathOnly>
+
+</Section>
+
+<Section id="bill" title="The bill comes with the data">
+
+The shortcut avoids the size of the feature space and runs into the size of the data. The table has one entry for every pair of examples. With a million examples that is $10^{12}$ numbers, four terabytes in single precision. Solving with it costs about $B^3$ operations. And at prediction time you may need every training example.
+
+In 2007 Rahimi and Recht turned the trick around. If the exact feature space is too large, draw a modest number of random features whose dot product is close to the kernel on average. Then train an ordinary linear model on them. With $D$ random features the error shrinks like $1/\sqrt D$.
+
+There is a deeper limit. You choose the kernel before you see the data, and with it you choose the features. A neural network learns its features. Its last layer is still a linear model on $\phi(x)$, like the cut above, and all the layers before it adjust $\phi$.
+
+</Section>
+
+<Section id="attention" title="What attention keeps and what it drops">
+
+Attention also begins with a table of pairwise scores. Exponentiate a dot product and you have $e^{q^\top k}$, which is a valid kernel as long as both sides are made by the same features. In <Link id="attention" /> they are not. Queries and keys come from two different matrices, so "it" can look for "ferry" without "ferry" looking for "it". The table is not symmetric and no single set of arrows explains it.
+
+That does no harm, because attention never uses the table as a set of dot products. It needs positive numbers to average with. The next chapter is about that second use of a kernel.
+
+The features are useful again when the table gets too large. <Link id="linear-attention" /> picks a kernel with a short list of features, so the sum over keys can be done once and the $N$ by $N$ table is never written. It is the same exchange in the other direction, from pairs back to features.
+
+<details>
+<summary>What happens if you remove the squares and use the plain dot product as the kernel?</summary>
+You are back at a linear model on the original inputs. The plain dot product is the kernel whose features are the inputs themselves.
+</details>
+
+<details>
+<summary>A Gaussian kernel is made very narrow. What does the table look like?</summary>
+It approaches the identity. Every example resembles only itself, so the model can fit any labels and says nothing about the space between the points.
+</details>
+
+<details>
+<summary>You have 200 examples with 50000 features each. Would you solve in features or in pairs?</summary>
+In pairs. The table is 200 by 200, while the feature matrix would be 50000 by 50000.
+</details>
+
+<details>
+<summary>Is a large kernel value a probability?</summary>
+No. It is a dot product. The Gaussian kernel lies between 0 and 1, and other kernels can be negative or very large.
+</details>
+
+Bishop section 6.1 derives the dual form and section 6.2 the pair features and the test for validity. Rahimi and Recht is short and readable. Section 3 has the random features.
+
+</Section>

@@ -159,6 +159,94 @@
     "status": "done",
     "commit": ":/Derive steepest descent and test where a gradient step overshoots"
   },
+  "recipe": {
+    "status": "drafted",
+    "commit": ":/Name the three decisions behind every training loop"
+  },
+  "linear": {
+    "status": "drafted",
+    "commit": ":/Fit a line and see why the leftover stands at a right angle"
+  },
+  "ridge": {
+    "status": "drafted",
+    "commit": ":/Charge for large weights and shrink the weak directions first"
+  },
+  "lasso": {
+    "status": "drafted",
+    "commit": ":/Put a corner in the penalty and let weights reach zero"
+  },
+  "logistic": {
+    "status": "drafted",
+    "commit": ":/Let a line predict log odds and charge for confident mistakes"
+  },
+  "softmax": {
+    "status": "drafted",
+    "commit": ":/Share one unit of belief among classes and let the classes be sentences"
+  },
+  "discriminative-generative": {
+    "status": "drafted",
+    "commit": ":/Guess a late ferry by two roads and race them on little data"
+  },
+  "naive-bayes": {
+    "status": "drafted",
+    "commit": ":/Add up the evidence of single words and see it counted twice"
+  },
+  "gda": {
+    "status": "drafted",
+    "commit": ":/Draw a bell for each class and find a straight border"
+  },
+  "svm": {
+    "status": "drafted",
+    "commit": ":/Steer down the widest channel and let two rocks hold it"
+  },
+  "kernels": {
+    "status": "drafted",
+    "commit": ":/Fold a line to cut it once and take the dot product by a shortcut"
+  },
+  "kernel-regression": {
+    "status": "drafted",
+    "commit": ":/Average the neighbours by distance and recognise attention"
+  },
+  "nearest-neighbours": {
+    "status": "drafted",
+    "commit": ":/Classify by asking the closest examples and count what one vote costs"
+  },
+  "metric-learning": {
+    "status": "drafted",
+    "commit": ":/Squeeze the brightness axis until the right photo is closest"
+  },
+  "k-means": {
+    "status": "drafted",
+    "commit": ":/Move two buoys to the average of their boats until nobody switches"
+  },
+  "em": {
+    "status": "drafted",
+    "commit": ":/Split each bird between two species and refit until it settles"
+  },
+  "pca": {
+    "status": "drafted",
+    "commit": ":/Keep the direction that spreads the shadows and lose the least"
+  },
+  "trees": {
+    "status": "drafted",
+    "commit": ":/Try every first question about the wind and keep the best"
+  },
+  "boosting": {
+    "status": "drafted",
+    "commit": ":/Fit each new stump to the mistakes and stop in time"
+  },
+  "generalisation": {
+    "status": "drafted",
+    "commit": ":/Judge a model on questions it has never helped to choose"
+  },
+  "bias-variance-tradeoff": {
+    "status": "drafted",
+    "commit": ":/Send many crews to one sea floor and split their error in two"
+  },
+  "double-descent": {
+    "status": "drafted",
+    "commit": ":/Walk past the point of perfect fit and watch the error fall again"
+  },
   "tokens": {
     "status": "drafted",
     "commit": ":/Draft tokens as the rows a transformer compares"

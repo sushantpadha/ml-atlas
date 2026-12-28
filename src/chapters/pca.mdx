@@ -1,0 +1,110 @@
+<Section id="shadow" title="One number instead of two">
+
+Four gauges in the harbour report two numbers each, the water level at the pier and at the lock, measured from their averages. The readings are $(2,1)$, $(1,2)$, $(-2,-1)$ and $(-1,-2)$. When one is high the other tends to be high. You may keep one number per reading. Which one?
+
+You could keep the first and drop the second. Then the readings $(2,1)$ and $(1,2)$ become $2$ and $1$, and all you know about the lock is gone. Better to combine them. Choose a direction, and store how far each point lies along it.
+
+A good direction keeps the points apart. Look at the picture and guess which line spreads the shadows of the four points most.
+
+<figure>
+<svg viewBox="0 0 390 236" role="img" aria-label="Four points near the diagonal. Their shadows on the diagonal lie at plus and minus 2.12. The leftover distance to the diagonal is 0.71 for each.">
+<path d="M20 118H250M135 14V222" stroke="var(--line)" />
+<path d="M39 214L231 22" stroke="var(--link)" strokeWidth="3" />
+<g stroke="var(--ink)" strokeDasharray="4 3" strokeWidth="1.5"><path d="M215 78L195 58L175 38M55 158L75 178L95 198" fill="none" /></g>
+<g fill="var(--ink)">{[[215,78],[175,38],[55,158],[95,198]].map(([x,y])=><circle key={x} cx={x} cy={y} r="5" />)}</g><g fill="var(--link)"><circle cx="195" cy="58" r="5" /><circle cx="75" cy="178" r="5" /></g>
+<g><text x="240" y="28">kept</text><text x="268" y="90" fontWeight="600">Variation</text><text x="268" y="114">along: 18</text><text x="268" y="136">across: 2</text><text x="268" y="158">total: 20</text></g>
+</svg>
+<figcaption>Dashed lines run from the four readings to their shadows on the best direction. Each pair of readings shares one shadow.</figcaption>
+</figure>
+
+The diagonal wins. Along it the four shadows sit at $2.12$, $2.12$, $-2.12$ and $-2.12$. Their squares add up to $18$. The squares of all readings add up to $20$, so one number keeps $90\%$ of the variation. This is principal component analysis with one component.
+
+</Section>
+
+<Section id="same" title="Most spread and least loss are one goal">
+
+You could have asked a different question. If I store only the shadow and rebuild the point from it, how wrong will I be?
+
+The reading $(2,1)$ has the shadow $(1.5,\ 1.5)$ and misses by $(0.5,\ -0.5)$. The point, its shadow and the centre form a right triangle. By Pythagoras, the squared length of the point is the squared length of the shadow plus the squared miss. The first is given by the data. So making the shadows long and making the misses short are the same thing. Spread kept plus error made is always $20$.
+
+This differs from linear regression, although both draw a line through points. Regression measures the miss in the direction of the target only, straight up. Here no variable is the target, and the miss is measured at a right angle to the line.
+
+<MathOnly>
+
+Centre the data, so that every column of $X$, shape $[B,d]$, has mean zero. For a direction $v$ of length one the shadows are $Xv$, shape $[B]$, and their squares add up to $v^\top X^\top Xv$. Maximise that with $\lVert v\rVert=1$. With a multiplier $\lambda$ for the constraint,
+
+$$
+\nabla_v\left(v^\top X^\top Xv-\lambda(v^\top v-1)\right)=0
+\quad\Longrightarrow\quad
+X^\top Xv=\lambda v.
+$$
+
+So $v$ is an eigenvector, and the kept variation is $v^\top X^\top Xv=\lambda$. Take the largest. For the gauges
+
+$$
+X^\top X=\begin{pmatrix}10&8\\8&10\end{pmatrix},\qquad
+\lambda_1=18,\ v_1=\tfrac{1}{\sqrt2}(1,1),\qquad
+\lambda_2=2,\ v_2=\tfrac{1}{\sqrt2}(1,-1).
+$$
+
+With $X=USV^\top$ we have $X^\top X=VS^2V^\top$. The directions are the columns of $V$ and the kept variation is $s_j^2$. Keep the first $r$ columns $V_r$, shape $[d,r]$.
+
+$$
+\text{codes }Z=XV_r\ [B,r],\qquad \hat X=ZV_r^\top\ [B,d],\qquad
+\lVert X-\hat X\rVert^2=\sum_{j>r}s_j^2.
+$$
+
+No other matrix of rank $r$ comes closer to $X$. That is the theorem of Eckart and Young, and <Link id="low-rank" /> treats it alone.
+
+~~~text
+mu = mean(X, axis=examples)          # [d]
+U, s, Vt = svd(X - mu)               # Vt is [min(B,d), d]
+V = transpose(Vt[:r])                # [d,r]
+Z = (X - mu) @ V                     # [B,r]
+rebuilt = Z @ transpose(V) + mu      # [B,d]
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="care" title="Variation is not importance">
+
+The method keeps what varies most. Whether that matters to you is another question. Record one gauge in millimetres and the other in metres, and the first component is the millimetre gauge, whatever the water does. Put the columns on one scale if their units differ.
+
+Even on one scale, the interesting signal can be small. Two species may differ slightly in one direction and vary widely in another. Keep only the wide one and you have thrown away the label. PCA never saw the label, so it could not know.
+
+Do not forget to subtract the average. Without that step the first direction often points from the origin to the middle of the cloud and tells you where the data are instead of how they vary.
+
+How many components should you keep? Plot the variation that remains and look for the place where it flattens. If a downstream task exists, test it with fewer and fewer components. That is a better judge than any fixed percentage.
+
+</Section>
+
+<Section id="lora" title="Narrow passages in large models">
+
+The lesson for large models is that a big table may contain little. If the rows of a matrix lie near a sheet with $r$ directions, two thin matrices can replace it, one that goes down to $r$ numbers and one that comes back up.
+
+LoRA uses that shape for fine-tuning. A trained weight matrix $W_0$ of shape $[d,k]$ stays frozen, and the change is written as a product $BA$, with $B$ of shape $[d,r]$ and $A$ of shape $[r,k]$. For a square matrix of width $12288$, as in GPT-3, the full change has about $151$ million entries. With $r=4$ the two thin matrices have $98304$. That is one entry in $1536$.
+
+There is a difference in how the thin matrices are found. PCA is given a table and compresses it. LoRA has no table of changes to look at. Its authors suspected that the useful change has a low rank, and they train the two thin matrices directly on the task. No components are computed and there is no guarantee that the result is the best approximation of anything.
+
+The same narrow passage appears in <Link id="mla" />, which stores one short summary per token and rebuilds keys and values from it. And a linear autoencoder trained to rebuild its input with squared error ends up in the same sheet that PCA finds. Add nonlinear layers and the sheet may bend.
+
+<details>
+<summary>What happens if you keep all components?</summary>
+You lose nothing. The new coordinates are a rotation of the old ones, and every point can be rebuilt exactly.
+</details>
+
+<details>
+<summary>All readings lie on a circle around the centre. Which direction does PCA choose?</summary>
+None in particular. The variation is the same in all directions, so one number keeps only half of it. A curved description would need just the angle.
+</details>
+
+<details>
+<summary>A LoRA update has rank 4. Can it change every entry of the weight matrix?</summary>
+Yes. Every entry of the product may be nonzero. The entries are not free of each other, since all rows are mixtures of four rows.
+</details>
+
+Bishop section 12.1 derives the method twice, from spread and from error. Section 4.1 of the LoRA paper states the low rank hypothesis.
+
+</Section>

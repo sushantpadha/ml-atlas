@@ -290,6 +290,28 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  recipe: ["bishop", "linreg", "gpt2"],
+  linear: ["bishop", "cs229", "linreg"],
+  ridge: ["bishop", "ridgeesl", "weightdecay"],
+  lasso: ["lasso", "bishop", "monosemantic"],
+  logistic: ["bishop", "cs229"],
+  softmax: ["bishop", "d2lsoftmax", "clip"],
+  "discriminative-generative": ["bishop", "ngjordan", "cs229"],
+  "naive-bayes": ["cs229", "bishop", "ngjordan"],
+  gda: ["bishop", "cs229"],
+  svm: ["bishop", "svm"],
+  kernels: ["bishop", "randomfeatures"],
+  "kernel-regression": ["bishop", "pooling"],
+  "nearest-neighbours": ["bishop", "coverhart", "knnlm"],
+  "metric-learning": ["lmnn", "facenet"],
+  "k-means": ["bishop", "kmeanspp", "vqvae"],
+  em: ["bishop", "restem"],
+  pca: ["bishop", "lora"],
+  trees: ["bishop", "tabular"],
+  boosting: ["friedman", "xgboost", "bishop"],
+  generalisation: ["randomlabels", "recht", "d2lgeneral"],
+  "bias-variance-tradeoff": ["bishop", "d2lgeneral"],
+  "double-descent": ["belkin", "nakkiran", "ridgeless"],
   fsdp: ["fsdp-paper", "zero-paper", "scaling-gpus"],
   zero: ["zero-paper", "scaling-gpus"],
   "expert-parallel": ["scaling-gpus", "gpu"],
@@ -341,7 +363,6 @@ const specific: Record<string, Source[]> = {
   gradients: ["direction", "calculus"],
   matmul: ["matrix", "torchmm"],
   dot: ["projection", "clip"],
-  "kernel-regression": ["d2l"],
   "online-softmax": ["online", "flash"],
   "clip-kd": ["clipkd", "tiny"],
   affinity: ["tiny", "repo"],
@@ -499,6 +520,262 @@ function connect(a: string, b: string, why: string) {
   byId.get(a)!.sameIdeaAs.push({ id: b, why });
   byId.get(b)!.sameIdeaAs.push({ id: a, why });
 }
+connect(
+  "recipe",
+  "gpt",
+  "The same three slots. A transformer fills the model and next token cross-entropy fills the loss.",
+);
+connect(
+  "recipe",
+  "rlhf",
+  "Both are only as good as the loss. A learned reward pushed too far stops matching what people want.",
+);
+connect(
+  "linear",
+  "projections",
+  "The fitted values are the shadow of the targets on the sheet spanned by the features.",
+);
+connect(
+  "linear",
+  "interpretability",
+  "A linear probe is this model fitted on frozen network features.",
+);
+connect(
+  "ridge",
+  "adamw",
+  "Both shrink the weights by a fixed factor in every step.",
+);
+connect(
+  "ridge",
+  "priors-map",
+  "The penalty is the negative log of a Gaussian belief about the weights.",
+);
+connect(
+  "lasso",
+  "interpretability",
+  "A sparse autoencoder uses the same penalty to keep only a few features active.",
+);
+connect(
+  "lasso",
+  "activations",
+  "The threshold is a ReLU with a negative offset, applied to both signs.",
+);
+connect(
+  "logistic",
+  "siglip",
+  "SigLIP asks this yes or no question of every image and caption pair.",
+);
+connect(
+  "logistic",
+  "verifiers",
+  "A verifier predicts the chance that a solution is right, trained with the same loss.",
+);
+connect(
+  "softmax",
+  "infonce",
+  "The other examples of the batch are the wrong classes.",
+);
+connect(
+  "softmax",
+  "attention",
+  "The same shares. Attention uses them to blend values and has no target for them.",
+);
+connect(
+  "softmax",
+  "zero-shot",
+  "A class row computed from a sentence needs no training of its own.",
+);
+connect(
+  "discriminative-generative",
+  "gpt",
+  "A generative model of text built from one discriminative question per token.",
+);
+connect(
+  "discriminative-generative",
+  "clip",
+  "CLIP learns which caption matches and never how an image comes about.",
+);
+connect(
+  "naive-bayes",
+  "logistic",
+  "Both score with a weighted sum of features. One counts its weights and the other descends to them.",
+);
+connect(
+  "naive-bayes",
+  "tokens",
+  "A bag of words drops the order that a token sequence keeps.",
+);
+connect(
+  "gda",
+  "zero-shot",
+  "Both score an input against one stored row per class. Here the row is an average of examples.",
+);
+connect(
+  "gda",
+  "logistic",
+  "The same sigmoid of a linear score, with weights from averages instead of descent.",
+);
+connect(
+  "svm",
+  "triplet",
+  "A margin that switches the loss off once a match is good enough.",
+);
+connect("svm", "ridge", "A wide margin is a small squared weight.");
+connect(
+  "kernels",
+  "attention",
+  "Both start from a table of pairwise scores. Attention gives the two sides different features.",
+);
+connect(
+  "kernels",
+  "svm",
+  "The support vector score uses the examples only inside dot products, so a kernel can replace them.",
+);
+connect(
+  "kernels",
+  "mlp",
+  "A kernel fixes the features in advance. A network learns them.",
+);
+connect(
+  "kernel-regression",
+  "temperature",
+  "The squared width divides the scores before the softmax.",
+);
+connect(
+  "kernel-regression",
+  "masks",
+  "Both hide an example from itself so that training asks an honest question.",
+);
+connect(
+  "kernel-regression",
+  "linear-attention",
+  "Kernels with a short list of features let the sums be prepared before the query arrives.",
+);
+connect(
+  "nearest-neighbours",
+  "kernel-regression",
+  "One fixes the number of voters and the other fixes the width of the window.",
+);
+connect(
+  "nearest-neighbours",
+  "gpt",
+  "A language model can look up similar contexts and mix in what came next.",
+);
+connect(
+  "nearest-neighbours",
+  "metrics",
+  "Recall at K asks whether the right match is among the K nearest.",
+);
+connect(
+  "metric-learning",
+  "triplet",
+  "The same loss, one match and one stranger with a margin between them.",
+);
+connect(
+  "metric-learning",
+  "clip",
+  "CLIP learns one space for two kinds of input and uses the whole batch as strangers.",
+);
+connect(
+  "metric-learning",
+  "reward-models",
+  "Both learn a scale from comparisons and never see an absolute value.",
+);
+connect(
+  "k-means",
+  "tokens",
+  "A codebook turns each vector into the id of its closest entry.",
+);
+connect(
+  "k-means",
+  "moe",
+  "A router sends each token to its best matching experts, as a point picks its centre.",
+);
+connect(
+  "em",
+  "vae",
+  "Both raise a lower bound on the likelihood of data with a hidden cause.",
+);
+connect(
+  "em",
+  "rlvr",
+  "Sampling solutions and training on the correct ones guesses a hidden working and refits.",
+);
+connect(
+  "em",
+  "kl",
+  "The gap between the bound and the likelihood is a KL divergence.",
+);
+connect(
+  "pca",
+  "lora",
+  "Both pass through a few directions. PCA finds them from a table and LoRA trains them on a task.",
+);
+connect(
+  "pca",
+  "mla",
+  "A short summary per token from which larger rows are rebuilt.",
+);
+connect(
+  "pca",
+  "autoencoders",
+  "A linear autoencoder with squared error ends in the sheet that PCA finds.",
+);
+connect(
+  "pca",
+  "linear",
+  "Both draw a line. Regression measures misses along the target and PCA at a right angle.",
+);
+connect(
+  "trees",
+  "moe",
+  "A tree sends an input down one path. A router sends a token down a few learned ones.",
+);
+connect(
+  "trees",
+  "attention",
+  "Both look up stored answers. A tree picks one leaf and attention blends all values.",
+);
+connect(
+  "boosting",
+  "residual",
+  "Both add corrections to a running sum. A network trains all of them together.",
+);
+connect(
+  "boosting",
+  "sgd",
+  "Boosting is descent on the predictions, with a tree that carries each step to new inputs.",
+);
+connect(
+  "generalisation",
+  "evaluation",
+  "A test score is a sample mean and needs an error bar.",
+);
+connect(
+  "generalisation",
+  "pretraining-data",
+  "Near copies across a split turn a new question into an old one.",
+);
+connect(
+  "bias-variance-tradeoff",
+  "self-consistency",
+  "A vote removes scatter between samples and keeps a shared mistake.",
+);
+connect(
+  "bias-variance-tradeoff",
+  "policy-gradients",
+  "Baselines lower the variance of a gradient that is right on average.",
+);
+connect(
+  "double-descent",
+  "ridge",
+  "A tiny penalty picks the smallest weights among all perfect fits.",
+);
+connect(
+  "double-descent",
+  "chinchilla",
+  "Both ask about size against data. One fixes the data and the other fixes the compute.",
+);
 connect(
   "kernel-regression",
   "attention",

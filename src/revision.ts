@@ -141,6 +141,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  occupancy: {
+    after: "flight",
+    question:
+      "Each thread now loads a double instead of a float. How many warps keep the memory busy?",
+    answer:
+      "About 12. Each warp has 256 bytes in flight, and the total stays the same.",
+    recall: [
+      [
+        "flight",
+        "Bytes in flight equal bandwidth times latency. Divide by the bytes per warp to get the warps you need.",
+      ],
+      [
+        "room",
+        "A waiting warp keeps its registers, so registers per thread set how many warps fit.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

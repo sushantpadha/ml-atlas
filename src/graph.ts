@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  occupancy: ["cudabest", "volta-latency", "gpu"],
   roofline: ["roofline-paper", "brrr", "scaling-roofline", "ampere"],
   "arithmetic-intensity": [
     "roofline-paper",
@@ -389,6 +390,11 @@ connect(
   "arithmetic-intensity",
   "gpu-tiled-matmul",
   "The tile width sets how often each loaded entry is used.",
+);
+connect(
+  "occupancy",
+  "roofline",
+  "Too few warps in flight put a kernel far below the roof.",
 );
 connect(
   "temperature",

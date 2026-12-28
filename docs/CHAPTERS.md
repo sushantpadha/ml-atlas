@@ -36,6 +36,12 @@ Which limit does a kernel hit first? Plot four kernels under the A100 roof. Pred
 
 Williams et al. give the bound, the ridge point and the ceilings. The Scaling Book gives the maximum and sum bounds. Horace He reports 9.75 TFLOPS for multiplications alone and a change of regime between 32 and 64. checks/roofline.py computes the bounds, the knee and the coordinates of the figure.
 
+## occupancy
+
+How many waiting warps does it take to keep memory busy? Apply Little's law to a V100 and get about 24 warps per SM. Count the warps that fit for four register budgets. Correct the belief that more occupancy is always faster.
+
+The Best Practices Guide gives 65536 registers, 2048 threads per SM, the definition of occupancy and the statement that low occupancy always interferes with hiding latency. Jia et al. give 375 cycles, 1380 MHz, 80 SMs and a 4 cycle dependent latency. checks/occupancy.py computes the table and simulates a memory that accepts one load per step.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

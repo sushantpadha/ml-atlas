@@ -212,7 +212,7 @@ CUDA kernels |  | planned | -
 CUDA blocks and grids |  | planned | -
 Shared memory |  | planned | -
 GPU synchronisation |  | planned | -
-Occupancy |  | planned | -
+Occupancy |  | drafted | :/Count the warps that hide a trip to device memory
 Coalesced access |  | planned | -
 Naive matmul |  | planned | -
 Matmul tiled for caches |  | planned | -

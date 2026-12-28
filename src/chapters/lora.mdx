@@ -1,0 +1,86 @@
+<Section id="cost" title="Training one dense layer">
+
+A dense layer with $m$ outputs and $n$ inputs holds $mn$ weights. Fine-tuning it with Adam also keeps a gradient and two running averages for every entry, so the trainable state is four numbers per weight. At $m=n=512$ that is 1,048,576 numbers for one layer. Suppose the change that adapts a pretrained model to a new task can be approximated by a matrix of low rank. Then we can freeze the pretrained weights and train only the two thin factors of the change. Hu et al. state this as a hypothesis about pretrained language models, motivated by evidence of low intrinsic dimension ([LoRA, section 4.1](https://arxiv.org/pdf/2106.09685)).
+
+</Section>
+
+<Section id="factors" title="A rank limit on the update">
+
+Vectors are columns here, $x\in\mathbb R^n$. Keep $W\in\mathbb R^{m\times n}$ frozen and train $A\in\mathbb R^{r\times n}$ and $B\in\mathbb R^{m\times r}$ with $r\ll\min(m,n)$. In this chapter $B$ names a factor and not a batch size. The effective weight is
+
+$$
+W_{\text{eff}}=W+cBA,\qquad c=\alpha/r,
+$$
+
+so the output is $Wx+c\,B(Ax)$. The change $cBA$ factors through $r$ numbers, so its rank is at most $r$, while $W$ keeps whatever rank it had. The constant $\alpha$ is a hyperparameter, and dividing by $r$ reduces the retuning needed when $r$ changes. Under Adam, tuning $\alpha$ acts much like tuning the learning rate (section 4.1).
+
+<figure>
+<img src="figures/lora/parallel-path.svg" alt="Input splits into a frozen 512 by 512 map and a parallel path through A of size 8 by 512 and B of size 512 by 8, and the two outputs are added" />
+<figcaption>Ours, computed by <code>checks/lora.py</code>, after <a href="https://arxiv.org/pdf/2106.09685">Hu et al., LoRA, Figure 1</a>. Follow the lower path: it narrows to 8 numbers per input.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="gradients" title="Both gradients">
+
+Let $G=\partial L/\partial W_{\text{eff}}$, an $m\times n$ matrix, and write $\langle X,Y\rangle$ for the sum of entrywise products. A perturbation of the factors changes the loss by
+
+$$
+dL=\langle G,\;c\,(dB\,A+B\,dA)\rangle=c\,\langle GA^\top,dB\rangle+c\,\langle B^\top G,dA\rangle,
+$$
+
+where the second step moves $A$ and $B$ across the inner product by the trace identity. Reading off the coefficients,
+
+$$
+\nabla_B L=c\,GA^\top,\qquad\nabla_A L=c\,B^\top G.
+$$
+
+Both have the shape of their factor, and neither requires us to build $G$. For one example with output gradient $\delta=\partial L/\partial(\text{output})$ we have $G=\delta x^\top$. With $u=Ax$ this gives $\nabla_BL=c\,\delta u^\top$ and $\nabla_AL=c\,(B^\top\delta)x^\top$, using vectors of length $m$, $n$ and $r$. The input $x$ must still be saved for the backward pass.
+
+~~~text
+forward:   u = A x                  # [r]
+           y = W x + c * B u        # [m], W frozen
+backward:  d = dL/dy                # [m]
+           grad_B = c * d u^T       # [m,r]
+           grad_A = c * (B^T d) x^T # [r,n]
+           grad_x = (W + c B A)^T d # for earlier layers
+~~~
+
+The frozen $W$ still carries gradient to earlier layers through $\nabla_x$. It only stops receiving its own.
+
+</Section>
+
+<Section id="start" title="Start at the base model">
+
+LoRA draws $A$ from a Gaussian and sets $B=0$ (section 4.1). Then $W_{\text{eff}}=W$, so training starts from the pretrained behaviour. On the first gradient, $\nabla_AL=c\,B^\top G=0$ while $\nabla_BL=c\,GA^\top$ is generally nonzero, so only $B$ can move under the first loss gradient. Once $B\neq0$, $A$ can receive a gradient too. Setting both to zero would give both gradients zero and nothing would move.
+
+</Section>
+
+<Section id="count" title="What is saved and what is not">
+
+The factors hold $r(m+n)$ numbers against $mn$. At $m=n=512$, $r=8$ that is 8192 against 262,144, a ratio of 32. With Adam, full fine-tuning keeps $4mn=1{,}048{,}576$ numbers. LoRA keeps the frozen 262,144 weights plus $4\times8192$, for 294,912, about 28% of the full count. The base matrix still occupies memory, so the total does not fall by 32.
+
+The same effect appears at scale. Hu et al. report that for GPT-3 175B, training memory fell from 1.2 TB to 350 GB, and that a task checkpoint with rank 4 on the query and value projections shrank from 350 GB to 35 MB (section 4.2). The frozen model is still needed to serve.
+
+</Section>
+
+<Section id="merge" title="Merge for evaluation">
+
+With fixed factors, the sum $W+cBA$ is a single matrix. Forming it once costs $mnr$ multiply-adds, about 2.1 million here, and the layer then runs exactly like the original, with no extra path. The two forms give the same outputs in exact arithmetic and agree to rounding in floating point, provided the adapter path has no dropout at evaluation. <code>checks/lora.py</code> confirms this. To switch tasks without accumulating rounding error, merge the new factors into a fresh copy of the frozen weights. Merging costs flexibility: a batch that mixes tasks cannot share one merged matrix (section 4.2).
+
+<details>
+<summary>Full-rank W, rank 8 update. What is the rank of W_eff?</summary>
+It can stay full rank. The limit applies to the change, since rank(W_eff - W) is at most 8.
+</details>
+
+<details>
+<summary>Why does A receive zero gradient on the first step, even though the loss is not zero?</summary>
+Its gradient passes through B, which is zero, so A cannot yet affect the output.
+</details>
+
+<details>
+<summary>At which rank do the factors stop saving parameters for m = n = 512?</summary>
+r(m + n) = mn gives r = 256.
+</details>
+
+</Section>

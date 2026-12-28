@@ -1,0 +1,101 @@
+<Section id="outlier" title="One value takes the grid">
+
+Suppose a trained model is frozen and we may store each value of a tensor in 4 bits. A uniform grid from <Link id="formats" /> has one gap for the whole tensor. If 100 activations lie in $[-1,1]$ and one equals 8, a symmetric grid with seven positive levels reaching 8 has a gap of $8/7\approx1.14$, wider than half of the interval that holds the other 100. Shrinking the grid resolves the bulk and cuts off the large value. Post-training quantisation chooses that range without updating the weights, using at most a small calibration set.
+
+</Section>
+
+<Section id="grid" title="Scale and zero point">
+
+With $b$ bits, a scale $s>0$ and an integer zero point $0\le z\le 2^b-1$, store
+
+$$
+q=\operatorname{clamp}\left(\operatorname{round}(x/s)+z,\;0,\;2^b-1\right),\qquad \hat x=s(q-z).
+$$
+
+The reconstructions run from $-sz$ to $s(2^b-1-z)$. Inside this range the clamp does nothing and $z$ cancels, so $\hat x=s\operatorname{round}(x/s)$ and $|x-\hat x|\le s/2$. Outside it the error is the distance to the nearer end, which has no bound. Since $z$ is an integer, $x=0$ is stored exactly, which matters for padding and ReLU outputs ([Nagel et al., section 2.2, equations 4 to 7](https://arxiv.org/pdf/2106.08295)).
+
+A symmetric signed grid fixes $z=0$ and keeps the integers in $[-Q,Q]$ with $Q=2^{b-1}-1$, so choosing a clipping threshold $A$ sets $s=A/Q$. Over $n$ calibration values the mean squared error then splits as
+
+$$
+\mathrm{MSE}(A)=\frac1n\sum_{|x_i|\le A}(x_i-\hat x_i)^2+\frac1n\sum_{|x_i|>A}(|x_i|-A)^2.
+$$
+
+The first sum is rounding error, at most $s^2/4$ per value, and its bound grows as $A^2$. The empirical error need not increase monotonically. The second is clipping error and falls as $A$ rises, reaching zero at $A=\max|x_i|$.
+
+</Section>
+
+<Section id="sweep" title="Sweep the threshold">
+
+Take $b=4$, so $Q=7$, with 100 values spaced evenly across $[-1,1]$ and one 8.
+
+| $A$ | In-range part | Tail part | Total |
+| --- | --- | --- | --- |
+| 8 (largest value) | 0.121 | 0 | 0.121 |
+| 6.5 (rounded optimum) | 0.066 | 0.022 | 0.088 |
+| 1 | 0.0017 | 0.485 | 0.487 |
+
+<figure>
+<img src="figures/ptq/clip-sweep.svg" alt="Mean squared error against clipping threshold. The tail part falls to zero at eight, the in-range part rises, and their sum is lowest near 6.5" />
+<figcaption>Ours, computed by <code>checks/ptq.py</code> for these 101 values. The dotted total is lowest where giving up part of the single large value buys a finer gap for the other 100.</figcaption>
+</figure>
+
+$A=1$ resolves the bulk about 70 times better than $A=8$ and still loses overall, because one error of 7 squared, averaged over 101 values, outweighs everything gained. The best threshold under this criterion is neither end.
+
+~~~text
+x = calibration values of one tensor
+for A in candidate thresholds up to max|x|:
+    s = A / Q
+    x_hat = s * clamp(round(x / s), -Q, Q)
+    score[A] = mean((x - x_hat)^2)
+keep A with the lowest score
+~~~
+
+Weights are known in advance, so their ranges usually need no data. Activation ranges depend on the inputs and are set from calibration batches (Nagel et al., section 3.1).
+
+</Section>
+
+<Section id="heldout" title="Inspect a layer output">
+
+Tensor error is a stand-in for what we care about, the outputs. In a synthetic example we test both thresholds, chosen on the calibration values above, on 2000 new activation vectors with 100 entries uniform in $[-1,1]$ and one near 8, passed through a random linear layer with 16 outputs. The numbers are root mean squared output error relative to the root mean squared output.
+
+| Layer | $A=8$ | $A=6.5$ |
+| --- | --- | --- |
+| Weights drawn from the same distribution | 42% | 34% |
+| Large input weighted 5 times more | 12% | 21% |
+
+With identically distributed weights the threshold that minimises tensor error also gives the smaller output error. When the layer reads the large input heavily, the ranking reverses, since an error there is amplified by its weight and tensor MSE does not see the weight. A range should therefore be confirmed on held-out outputs or on validation accuracy. All errors here are large because 4 bits are few.
+
+The ImageNet measurements show how much the choice depends on bit width. For MobileNetV2 with quantised weights and FP32 activations, average accuracy over five runs was 71.16% with min-max ranges and 71.15% with MSE ranges at 8 bits, but 0.59% and 13.77% at 4 bits ([Nagel et al., Table 1](https://arxiv.org/pdf/2106.08295)). For 4-bit activations on ResNet18, choosing the last layer's range by cross-entropy raised accuracy from 31.40% under MSE to 59.07% (Table 2), because the order of the largest logits matters more than the error on the many others.
+
+</Section>
+
+<Section id="channels" title="One scale or one per channel">
+
+Put the bulk values in one channel and eight times those values in another. A per-tensor grid that avoids clipping must use $A=8$ for both, giving the first channel an MSE of 0.122. Its own grid with $A=1$ gives 0.0017, about 70 times less, and the second channel is unchanged. In Table 1 above, per-channel ranges with MSE lift 4-bit MobileNetV2 from 13.77% to 27.17%, at the price of storing one scale per channel. Accuracy remains far below the 71.72% of FP32.
+
+The scales also enter the integer arithmetic. To multiply quantised matrices, write each real entry as $S_\alpha(q_\alpha-Z_\alpha)$ and compute the output code before rounding and clipping,
+
+$$
+\tilde q_3^{(i,k)}=Z_3+M\sum_j\left(q_1^{(i,j)}-Z_1\right)\left(q_2^{(j,k)}-Z_2\right),\qquad M=\frac{S_1S_2}{S_3}.
+$$
+
+Round $\tilde q_3$ and clamp it to the output code range. The sum uses integer operations with a 32-bit accumulator, assuming no overflow. A fixed-point approximation to $M$ lets us apply it by an integer multiply and shift ([Jacob et al., equations 3 to 6](https://arxiv.org/pdf/1712.05877)). If $q_1$ holds weights with one scale per output channel, then $M$ takes one value per channel.
+
+When no range recovers the accuracy, the weights themselves must adapt, which is <Link id="qat" />.
+
+<details>
+<summary>Four bits, s = 0.5, z = 4. Which reals are clipped, and what is stored for 1.3?</summary>
+The grid runs from -2 to 5.5. Values outside it are clipped. Round 2.6 to 3, add 4 to store 7, and reconstruct 1.5.
+</details>
+
+<details>
+<summary>Why does doubling A not simply double the error?</summary>
+The upper bound on squared rounding error quadruples for the values already inside, while the tail error falls. The net change depends on where the values lie.
+</details>
+
+<details>
+<summary>Lower MSE on a weight tensor, lower accuracy. Is that possible?</summary>
+Yes. MSE weighs every entry alike, but the loss depends on which entries the inputs and later layers amplify.
+</details>
+
+</Section>

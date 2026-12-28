@@ -1,0 +1,82 @@
+<Section id="flat" title="Rounding has no slope">
+
+<Link id="ptq" /> picks a grid for weights that were trained without one, and at low bit widths no grid may keep the accuracy. We would like training to see the rounding, so that the weights settle where their rounded versions work. The obstacle is that rounding is a staircase. Its derivative is zero between steps and undefined at them, so <Link id="backprop" /> would deliver no signal to the weight.
+
+The remedy is to keep a real-valued latent weight, use its rounded value in the forward pass, and replace the derivative of rounding in the backward pass with that of the identity.
+
+</Section>
+
+<Section id="surrogate" title="Forward exact, backward substituted">
+
+Let $\hat w=q(w)$ be the quantise then dequantise map of <Link id="ptq" />, with representable interval $[q_{\min},q_{\max}]$. The forward pass computes the loss with $\hat w$, and activations are quantised with the same map at the points where the deployed model will quantise them. The backward pass takes
+
+$$
+\frac{\partial\hat w}{\partial w}=\begin{cases}1 & q_{\min}\le w\le q_{\max}\\ 0 & \text{otherwise.}\end{cases}
+$$
+
+We include the endpoints. This is the straight-through estimator ([Nagel et al., section 4.1, equations 36 and 37](https://arxiv.org/pdf/2106.08295)). It is a biased surrogate and is not the derivative of $q$. It passes $\partial L/\partial\hat w$ to the latent weight inside the interval and stops it where the weight is already clipped.
+
+~~~text
+w = latent real weights
+for each batch:
+    w_hat = quantise_dequantise(w)        # grid values
+    out   = forward(w_hat, batch)         # activations quantised too
+    g     = dL/d(w_hat)
+    g     = g * (q_min <= w <= q_max)     # straight-through, clipped
+    w     = optimiser_step(w, g)          # latent stays real
+~~~
+
+</Section>
+
+<Section id="trace" title="Watch a weight cross a boundary">
+
+Take a grid with gap $0.25$, one weight $w=0.30$, input 1, target $0.6$, squared error $\tfrac12(\hat w-0.6)^2$, and learning rate $0.2$. At first $\hat w=0.25$, so the gradient is $-0.35$ and the step is $+0.07$, less than a third of the gap.
+
+| Step | Latent $w$ | Forward $\hat w$ |
+| --- | --- | --- |
+| 0 | 0.30 | 0.25 |
+| 1 | 0.37 | 0.25 |
+| 2 | 0.44 | 0.50 |
+| 3 | 0.46 | 0.50 |
+
+The first update leaves the forward value unchanged. The second takes the latent weight past $0.375$, so the forward value jumps to $0.50$. A rounded weight updated directly would have rounded each step of $0.07$ back to $0.25$.
+
+<figure>
+<img src="figures/qat/staircase.svg" alt="Three aligned panels over the latent weight. A staircase forward value, a surrogate derivative equal to one, and latent iterates climbing and then oscillating about the boundary 0.625" />
+<figcaption>Ours, computed by <code>checks/qat.py</code>. Dashed vertical lines are rounding boundaries. Follow the latent iterates downward: they cross the first boundary, drift, then bounce across the second.</figcaption>
+</figure>
+
+The target $0.6$ lies between grid points. Once $w$ passes $0.625$ the forward value jumps to $0.75$, the gradient changes sign, and $w$ moves back. Steps of $+0.02$ and $-0.03$ then spend about three fifths of the time at $0.50$ and two fifths at $0.75$. The time average is near the target, but an export takes one of the two values, whichever side the latent weight is on when training stops. A smaller learning rate shrinks the oscillation in $w$ and cannot remove the gap between the grid and the target.
+
+</Section>
+
+<Section id="export" title="Train what you will ship">
+
+The simulation is only useful if it matches the deployed integer kernel. Jacob et al. insert simulated quantisation where the inference graph downcasts: on weights before they are used and on activations after the activation function or a bypass join ([section 3, equations 12 and 13](https://arxiv.org/pdf/1712.05877)). Batch norm needs care, because deployment folds it into the convolution. The training graph must quantise the folded weight,
+
+$$
+w_{\text{fold}}=\frac{\gamma\,w}{\sqrt{\mathrm{EMA}(\sigma_B^2)+\varepsilon}},
+$$
+
+where $\gamma$ is the batch norm scale and $\sigma_B^2$ the batch variance of the convolution outputs (section 3.2, equation 14). Quantising $w$ before folding would train on a grid that the deployed weights do not use.
+
+After export, run the same inputs through both paths and compare operator outputs in integer units. <code>checks/qat.py</code> simulates both paths on CPU for one matrix product with 8-bit inputs and weights and a 32-bit accumulator, and all 8192 outputs agree. A real kernel can differ by one unit where tie rules or the fixed-point multiplier differ. Larger or systematic differences point to a missing quantiser, a wrong scale or zero point, or an unfolded norm. Fake quantisation runs in floating point, so it says nothing about the speed of the integer kernel.
+
+On ImageNet, Jacob et al. report floating-point ResNet accuracy of 76.4% and 78.0% at depths 50 and 100, against 74.9% and 76.6% after quantisation-aware training with 8-bit weights and activations (Table 4.1). These runs do not include a post-training baseline at the same depth, so they show the remaining loss and not the gain over <Link id="ptq" />.
+
+<details>
+<summary>A latent weight sits above q max. What does the surrogate do?</summary>
+Its gradient through this map is zero, so the task loss does not pull it back. Weight decay or a change of range can bring it inside.
+</details>
+
+<details>
+<summary>Why not store the rounded weight and add the gradient to it?</summary>
+Updates below half a gap would round away each step, as in the float16 example of <Link id="formats" />.
+</details>
+
+<details>
+<summary>The loss is low in fake quantisation and high on device. Where do you look first?</summary>
+Compare operator by operator. Check that each activation quantiser exists in both paths and that batch norm was folded before weights were quantised.
+</details>
+
+</Section>

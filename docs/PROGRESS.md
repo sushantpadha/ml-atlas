@@ -210,10 +210,10 @@ Weight inheritance | 57 | drafted | :/Draft Batch 9 of Part 5
 Progressive compression | 58 | drafted | :/Draft Batch 9 of Part 5
 Comparing CLIP distillation methods | 60 | drafted | :/Draft Batch 9 of Part 5
 MobileCLIP |  | drafted | :/Draft Batch 9 of Part 5
-Number formats |  | planned | -
-Post-training quantisation |  | planned | -
-Quantisation-aware training |  | planned | -
-LoRA |  | planned | -
+Number formats |  | drafted | :/Draft Batch 10: formats
+Post-training quantisation |  | drafted | :/Draft Batch 10: formats
+Quantisation-aware training |  | drafted | :/Draft Batch 10: formats
+LoRA |  | drafted | :/Draft Batch 10: formats
 
 ## 6. GPUs and memory
 

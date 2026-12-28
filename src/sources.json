@@ -1878,5 +1878,21 @@
     "url": "https://arxiv.org/pdf/2311.17049",
     "bestFor": "Caching teacher embeddings and captions, with storage and timing tables",
     "opened": "2026-12-29"
+  },
+  "quant": {
+    "title": "Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference",
+    "authors": "Jacob et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1712.05877",
+    "bestFor": "Sections 2 and 3 on the integer grid, requantisation and simulated quantisation",
+    "opened": "2026-12-29"
+  },
+  "ptq": {
+    "title": "A White Paper on Neural Network Quantization",
+    "authors": "Nagel et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2106.08295",
+    "bestFor": "Range setting in section 3.1 and the straight-through estimator in section 4.1",
+    "opened": "2026-12-29"
   }
 }

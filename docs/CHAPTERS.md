@@ -1031,3 +1031,27 @@ Yang et al. Eqs. 4-18 and Tables 1, 5, 6 and 7. checks/clip-kd.py verifies the g
 Can teacher inference move offline? Store embeddings per view, rebuild the batch and compute when caching pays.
 
 Vasu et al. section 3, Tables 3 and 4, and Appendix D. checks/mobileclip.py verifies the times, the bytes and the two batches.
+
+## formats
+
+Which changes can a number keep? Round one small step above and below 1, then add it four times.
+
+Mixed precision sections 3.1 to 3.3 and Jacob et al. equation 1. checks/formats.py verifies gaps, limits and tie rounding.
+
+## ptq
+
+How do we choose a range after training? Sweep a threshold over 100 bulk values and one outlier, then check a held-out layer.
+
+Nagel et al. sections 2.2 and 3.1 and Jacob et al. equations 3 to 6. checks/ptq.py computes the sweep and layer errors.
+
+## qat
+
+Can a weight learn through rounding? Trace a latent weight across a boundary and compare the export with the simulation.
+
+Jacob et al. section 3 and Nagel et al. section 4.1. checks/qat.py verifies the surrogate, the trajectory and the integer product.
+
+## lora
+
+How can a dense layer adapt with far less trainable state? Derive both factor gradients, count state and merge.
+
+Hu et al. sections 4.1 and 4.2. checks/lora.py verifies gradients, merge and counts.

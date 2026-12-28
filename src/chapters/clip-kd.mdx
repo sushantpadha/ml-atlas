@@ -1,0 +1,85 @@
+<Section id="problem" title="Two papers, two winners">
+
+TinyCLIP builds its method on <Link id="affinity">affinity mimicking</Link>, which matches image-text distributions. [CLIP-KD](https://arxiv.org/pdf/2307.12732) compares distillation losses for small CLIP students and finds that plain **feature matching** does best. To use either result we need to know what else differed, because the studies change the starting weights, the data and the objective together.
+
+</Section>
+
+<Section id="losses" title="What is being matched">
+
+CLIP-KD calls its distribution loss CRD, contrastive relational distillation. It is not the binary-critic contrastive representation distillation that shares the acronym. With $p$ the teacher's row or column distribution and $q$ the student's,
+
+$$
+\operatorname{KL}(p\Vert q)=H(p,q)-H(p).
+$$
+
+The teacher is fixed, so $H(p)$ is a constant and CRD has the same student gradient as soft cross-entropy. It sums the two directions, keeps each model's own learnable $\tau$, and weights the sum by $\lambda=1$ (Eqs. 4-10 and section 4.1).
+
+Feature distillation (FD) asks instead for the same vectors. For unit embeddings $u_t,u_s$,
+
+$$
+\lVert u_t-u_s\rVert^2=2-2\,u_t^\top u_s,
+$$
+
+applied to the image and the text of each pair, then averaged over the batch (Eq. 11; a linear head adapts unequal widths). FD needs a shared coordinate system. CRD needs only matching scores, so a student that is a rotation of the teacher has zero CRD loss and a large FD loss.
+
+Both runs keep the hard-label CLIP loss: the total is $L_{\text{CLIP}}+\lambda L_{\text{KD}}$ (Eq. 18). TinyCLIP's default drops it.
+
+</Section>
+
+<Section id="table" title="Read one table at a time">
+
+[Table 1](https://arxiv.org/pdf/2307.12732) trains a ViT-T/16 student on CC3M+12M from a ViT-B/16 teacher, which itself scores 37.0%.
+
+| Method | ImageNet top-1 | Gain over baseline |
+| --- | --- | --- |
+| CLIP loss only | 30.6% | 0 |
+| CRD | 31.9% | 1.3 |
+| FD | 34.2% | 3.6 |
+| FD + ICL + CRD | 34.9% | 4.3 |
+
+ICL contrasts student embeddings against teacher embeddings of the paired and unpaired items. The combination adds 0.7 points to FD alone.
+
+<figure>
+<img src="figures/clip-kd/scores-and-design.svg" alt="Dot plot of the four zero-shot scores and an empty two by two table of initialisation against loss" />
+<figcaption>Ours, plotting Yang et al., <a href="https://arxiv.org/pdf/2307.12732">CLIP-KD</a>, Table 1, with our proposed design below. Compare CRD and FD on the same axis. The table gives one value per method with no spread.</figcaption>
+</figure>
+
+The loss weight does not explain the gap within this recipe: CRD stays between 31.2% and 31.9% for $\lambda$ from 0.5 to 10 (Table 7). FD is sensitive to it, reaching 31.1% at $\lambda=10$ and 34.2% at $\lambda=2000$ (Table 6), so a comparison between losses also compares how well each was tuned.
+
+CLIP-KD also runs TinyCLIP against its own method with LAION-400M teachers: 40.8% against 42.6% for a ViT-T/16 student of ViT-B/16 (Table 5). The paper does not say how inheritance was set up in those TinyCLIP runs.
+
+</Section>
+
+<Section id="design" title="Cross the two factors">
+
+TinyCLIP inherits weights and trains on LAION-400M. CLIP-KD's loss comparison starts from random weights on CC3M+12M. Affinity might work better from an inherited start, since the student already scores pairs roughly like the teacher. FD might gain from shared coordinates under inheritance, since sliced weights keep some of them. Data and student capacity might also matter. These are **hypotheses**: neither paper varies them one at a time against both losses.
+
+To test the first two, cross initialisation (random or inherited) with loss (affinity or feature MSE), filling the four cells of the figure. Hold the data, student architecture, teacher, candidate pool, hard-loss weight, step budget and tuning budget fixed. Tune $\lambda$ separately per cell from the same number of trials, and run at least three seeds per cell, 12 runs. The inherited cells need a student that can be sliced from the teacher.
+
+Read two numbers. The loss difference within each row says which loss helps for that start. The difference between those differences says whether initialisation changes the answer.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
+<details>
+<summary>Why is KL equivalent to soft cross-entropy for training the student here?</summary>
+They differ by the teacher's entropy, which does not depend on the student's weights.
+</details>
+
+<details>
+<summary>A student's embeddings are a rotated copy of the teacher's. Which loss notices?</summary>
+Feature distillation does. CRD compares scores, which a shared rotation preserves. A trainable head in front of FD could absorb the rotation.
+</details>
+
+<details>
+<summary>Remove the hard CLIP loss from the CRD run. Is it now TinyCLIP's loss?</summary>
+Not quite. TinyCLIP averages the two directions in code, fixes the temperature at 1/50 for both models and starts from inherited weights.
+</details>
+
+<details>
+<summary>Why is 34.2% against 55.5% from TinyCLIP's Table 2 a poor comparison?</summary>
+The two differ in teacher, student size, data, epochs and initialisation, so the difference cannot be assigned to the loss.
+</details>
+
+</Section>

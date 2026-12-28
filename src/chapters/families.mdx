@@ -1,0 +1,55 @@
+<Section id="what" title="What can a student copy?">
+
+Two networks can give the same predictions while representing inputs in different coordinates. A student need not imitate everything about a teacher, so before choosing a loss we should ask which differences between them we are willing to allow. For a batch of $B$ inputs there are three common objects to copy.
+
+**Responses** are the class probabilities, matched by KL divergence as in <Link id="soft-labels" />. **Features** are the internal vectors, stacked as rows of $H_S\in\mathbb R^{B\times s}$ for the student and $H_T\in\mathbb R^{B\times t}$ for the teacher, matched by a squared residual $\lVert H_SA-H_T\rVert_F^2$ after a width adapter $A\in\mathbb R^{s\times t}$. **Relations** compare examples with one another, for instance through the Gram matrices, $\lVert H_SH_S^\top-H_TH_T^\top\rVert_F^2$. Gou and coauthors use this three-way split, response, feature and relation based, in their [survey](https://arxiv.org/pdf/2006.05525) (figure 3, sections 2.1 to 2.3).
+
+The three need different things to line up. Response matching needs the same input for both networks and classes in the same order. Feature and Gram matching need row $k$ of $H_S$ and row $k$ of $H_T$ to describe the same input. Gram matching needs nothing from the column widths, since both matrices are $B\times B$.
+
+</Section>
+
+<Section id="rotate" title="Rotate the representation">
+
+To see what each loss tolerates, suppose a student has learned the teacher's features exactly and then rotates them. Let $H$ have width $d$ and let $R\in\mathbb R^{d\times d}$ be orthogonal, $RR^\top=I$. The rotated features are $HR$. Three tests follow.
+
+**Gram.** $(HR)(HR)^\top=HRR^\top H^\top=HH^\top$. Every inner product between examples, and so every length and distance, is preserved.
+
+**Raw features.** $HR\ne H$ unless $R$ happens to fix every row, so a residual with no adapter is generally positive.
+
+**Predictions.** A linear head gives logits $HW$ with $W\in\mathbb R^{d\times C}$. A rotated representation with head $R^\top W$ gives $(HR)(R^\top W)=HW$, so the logits are unchanged. A response loss cannot detect the rotation when the head compensates for it.
+
+Take three examples in two dimensions, rows $(2,0)$, $(0,1)$ and $(-1,-1)$, and a quarter turn.
+
+<figure>
+<img src="figures/families/rotated-triangle.svg" alt="A triangle of three points before and after a quarter turn, with point 1 moving from (2,0) to (0,2)" />
+<figcaption>Ours, computed by <code>checks/families.py</code>. The highlighted row changes coordinates while the triangle, and its position relative to the origin, stay congruent.</figcaption>
+</figure>
+
+The feature residual $\lVert HR-H\rVert_F^2$ is 14 while the Gram residual is 0. With $W=I$ and the old head kept, the mean $\operatorname{KL}(p_{\rm teacher}\Vert p_{\rm student})$ between the two softmax predictions is 0.652, and with head $R^\top W$ it is 0.
+
+</Section>
+
+<Section id="choose" title="Choose the freedom">
+
+A fitted adapter changes the second test. Choosing $A=R^\top$ gives $(HR)A=H$, so feature matching through a free linear adapter also tolerates any rotation, and more generally any invertible linear change of coordinates. Freezing $A$ to the identity, where widths agree, demands the teacher's coordinates.
+
+A Gram match has its own limits. It tolerates rotations and reflections, but not rescaling, since $2H$ multiplies the Gram matrix by 4, and not translation, since inner products are taken about the origin. A loss over distances between examples, as in <Link id="relational" />, chooses a different set.
+
+The families supply concrete targets. FitNets matches a hidden layer through a learned regressor ([equation 3](https://arxiv.org/pdf/1412.6550)). Relational distillation matches pairwise distances divided by their mean ([Park et al., equation 5](https://arxiv.org/pdf/1904.05068)). <Link id="fitnets" /> takes up the adapter. When the teacher is updated, whether it is frozen, trained alongside the student or derived from it, is a separate choice that combines with any of the three.
+
+<details>
+<summary>Which losses still work if the teacher has 512 features and the student 128?</summary>
+The Gram loss directly. Feature matching needs an adapter. Response matching depends only on the outputs having the same classes.
+</details>
+
+<details>
+<summary>The batch is shuffled for the teacher but not the student. What breaks?</summary>
+All three, since rows then describe different inputs. Shuffling both the same way is harmless.
+</details>
+
+<details>
+<summary>Does a zero Gram residual mean the student predicts like the teacher?</summary>
+Not by itself. At equal widths it says the representations agree up to an orthogonal change of coordinates. The student's head must also compensate.
+</details>
+
+</Section>

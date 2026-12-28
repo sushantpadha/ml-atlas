@@ -1758,5 +1758,29 @@
     "url": "https://github.com/cocodataset/cocoapi/blob/master/PythonAPI/pycocotools/coco.py",
     "bestFor": "createIndex grouping by image_id",
     "opened": "2026-12-29"
+  },
+  "fitnets": {
+    "title": "FitNets: Hints for Thin Deep Nets",
+    "authors": "Romero et al.",
+    "year": 2015,
+    "url": "https://arxiv.org/pdf/1412.6550",
+    "bestFor": "Hint layers, a learned regressor and two-pass training",
+    "opened": "2026-12-29"
+  },
+  "rkd": {
+    "title": "Relational Knowledge Distillation",
+    "authors": "Park et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1904.05068",
+    "bestFor": "Distance and angle targets between examples",
+    "opened": "2026-12-29"
+  },
+  "transfer": {
+    "title": "Paying More Attention to Attention",
+    "authors": "Zagoruyko and Komodakis",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1612.03928",
+    "bestFor": "Pooled spatial activation maps",
+    "opened": "2026-12-29"
   }
 }

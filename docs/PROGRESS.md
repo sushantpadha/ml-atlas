@@ -186,11 +186,11 @@ Vision-language models |  | drafted | :/Draft Batch 2 of Part 4
 Chapter | Tour | Status | Commit
 ---|---|---|---
 Where the parameters go | 49 | drafted | :/Draft Batch 4: repository
-Soft labels | 52 | planned | -
-The squared temperature factor | 55 | planned | -
-Distillation families | 53 | planned | -
-FitNets and feature matching | 59 | planned | -
-Attention transfer |  | planned | -
+Soft labels | 52 | drafted | :/Draft Batch 5 of Part 5
+The squared temperature factor | 55 | drafted | :/Draft Batch 5 of Part 5
+Distillation families | 53 | drafted | :/Draft Batch 5 of Part 5
+FitNets and feature matching | 59 | drafted | :/Draft Batch 5 of Part 5
+Attention transfer |  | drafted | :/Draft Batch 5 of Part 5
 Relational distillation |  | planned | -
 Contrastive representation distillation |  | planned | -
 Decoupled distillation |  | planned | -

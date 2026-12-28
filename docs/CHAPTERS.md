@@ -887,3 +887,33 @@ TinyCLIP Table 1 and Figure 6, CLIP-KD Table 3. checks/results.py verifies the s
 Where do a block's weights and MACs sit? Count both and find the length where attention takes over.
 
 Vaswani et al. sections 3.2.2 and 3.3, TinyCLIP Table 1. checks/redundancy.py verifies the ledger against ViT-B/32.
+
+## soft-labels
+
+What does the winner hide? Compare two teachers that pick the same class and rank the others differently.
+
+Hinton et al. section 2 gives temperature and combined targets. checks/soft-labels.py verifies the probabilities, the log ratios and the limits.
+
+## t-squared
+
+Why does the soft gradient shrink? Expand both softmaxes at high temperature and tabulate the norms.
+
+Hinton et al. sections 2 and 2.1 give the logit-matching limit. checks/t-squared.py verifies the gradient, the table and the error orders.
+
+## families
+
+Which differences may the student keep? Rotate one representation and apply three losses.
+
+Gou et al. figure 3 gives the three families. checks/families.py verifies the invariances and residuals.
+
+## fitnets
+
+How does a narrow layer learn from a wide one? Trace one adapter gradient and the two training passes.
+
+Romero et al. sections 2.2 and 2.3 and table 4 give the method and the MNIST evidence. checks/fitnets.py verifies the gradients and parameter counts.
+
+## transfer
+
+Can two networks agree on where they respond? Pool two channels, swap them, then find what the map ignores.
+
+Zagoruyko and Komodakis section 3.1 and table 1 give the maps and the CIFAR-10 evidence. checks/transfer.py verifies the invariances.

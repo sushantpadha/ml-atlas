@@ -379,6 +379,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  pca: {
+    after: "shadow",
+    question:
+      "The lock gauge is recorded in units half as large, so all its numbers double. Does the best direction stay on the diagonal?",
+    answer:
+      "No. It turns towards the lock axis, to about (0.40, 0.92). More variation now sits in the lock numbers, and nothing about the water changed.",
+    recall: [
+      [
+        "same",
+        "Spread kept plus squared error made is constant. The direction with the longest shadows is the one with the smallest misses.",
+      ],
+      [
+        "lora",
+        "A product of two thin matrices has low rank. PCA computes it from a table, LoRA trains it.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

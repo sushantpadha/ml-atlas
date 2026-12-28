@@ -138,6 +138,12 @@ How do we fit a model when a cause was never recorded? Split four unnamed birds 
 
 Bishop section 9.2.2 gives the steps, equations 9.41 to 9.43 the limit to k-means and 9.69 to 9.72 the decomposition. Singh et al. describe generate and improve as the two steps. checks/em.py verifies every round, the identity for random shares, the maximum of the bound, the k-means limit and the frozen start.
 
+## pca
+
+Which one number describes two gauges best? Project four readings on every direction and find that the diagonal keeps 18 of 20. Use Pythagoras to show that most spread and least error are one goal. Correct the belief that large variation means importance and that LoRA computes components.
+
+Bishop section 12.1.1 gives the maximum variance form and 12.1.2 the minimum error form. Hu et al. section 4.1 and equation 3 give W0 + BA with its shapes, and section 1 the width 12288. checks/pca.py verifies the eigenvalues, the constant sum, the rank r error, the linear autoencoder and the LoRA sizes.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

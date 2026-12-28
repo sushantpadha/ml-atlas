@@ -306,6 +306,7 @@ const specific: Record<string, Source[]> = {
   "metric-learning": ["lmnn", "facenet"],
   "k-means": ["bishop", "kmeanspp", "vqvae"],
   em: ["bishop", "restem"],
+  pca: ["bishop", "lora"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -653,6 +654,26 @@ connect(
   "em",
   "kl",
   "The gap between the bound and the likelihood is a KL divergence.",
+);
+connect(
+  "pca",
+  "lora",
+  "Both pass through a few directions. PCA finds them from a table and LoRA trains them on a task.",
+);
+connect(
+  "pca",
+  "mla",
+  "A short summary per token from which larger rows are rebuilt.",
+);
+connect(
+  "pca",
+  "autoencoders",
+  "A linear autoencoder with squared error ends in the sheet that PCA finds.",
+);
+connect(
+  "pca",
+  "linear",
+  "Both draw a line. Regression measures misses along the target and PCA at a right angle.",
 );
 connect(
   "kernel-regression",

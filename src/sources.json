@@ -159,6 +159,14 @@
     "bestFor": "Expectation-maximization with a language model that guesses the hidden working",
     "opened": "2026-12-29"
   },
+  "lora": {
+    "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "authors": "Hu et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2106.09685",
+    "bestFor": "Section 4.1, a frozen matrix plus a trained product of two thin ones",
+    "opened": "2026-12-29"
+  },
   "transformer": {
     "title": "Attention Is All You Need",
     "authors": "Vaswani et al.",

@@ -88,7 +88,7 @@ Nearest neighbours |  | drafted | :/Classify by asking the closest examples and 
 Metric learning |  | drafted | :/Squeeze the brightness axis until the right photo is closest
 K-means |  | drafted | :/Move two buoys to the average of their boats until nobody switches
 Expectation-maximization |  | drafted | :/Split each bird between two species and refit until it settles
-Principal component analysis |  | planned | -
+Principal component analysis |  | drafted | :/Keep the direction that spreads the shadows and lose the least
 Decision trees |  | planned | -
 Boosting |  | planned | -
 Train and test error | 43 | planned | -

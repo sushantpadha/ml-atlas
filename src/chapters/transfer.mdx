@@ -1,0 +1,51 @@
+<Section id="where" title="Compare where, not which channel">
+
+A teacher and a student with different channel counts cannot be compared channel by channel without an adapter, as in <Link id="fitnets" />. They can still agree about **where** in the image they respond. Zagoruyko and Komodakis collapse the channels and compare the resulting spatial maps, with no new weights.
+
+For activations $A\in\mathbb R^{C\times H\times W}$, sum the squares over channels at each site,
+
+$$
+Q_{xy}=\sum_{c=1}^{C}A_{cxy}^2,
+$$
+
+flatten $Q$ into a vector of length $HW$, and divide by its Euclidean norm to get $q=Q/\lVert Q\rVert_2$. The loss between teacher and student is the distance $\lVert q_S-q_T\rVert_2$ on a common grid ([section 3.1 and equation 2](https://arxiv.org/pdf/1612.03928)). The paper adds a task loss, sums this term over several layer pairs, and interpolates maps whose sizes differ. These activation maps are unrelated to the attention weights of a transformer.
+
+</Section>
+
+<Section id="invariance" title="What the map ignores">
+
+Since addition does not depend on order, **permuting channels** leaves $Q$ unchanged. Scaling all of $A$ by $\alpha\ne0$ multiplies $Q$ and $\lVert Q\rVert_2$ by $\alpha^2$, so $q$ is unchanged. Both networks' channel counts disappear, because $q$ has length $HW$ whatever $C$ is.
+
+<figure>
+<img src="figures/transfer/channel-swap.svg" alt="Two 2 by 2 channels and their sum of squares, before and after swapping the channels; the pooled map is identical" />
+<figcaption>Ours, computed by <code>checks/transfer.py</code>. Swapping the channels moves the values but not the pooled map.</figcaption>
+</figure>
+
+Here $Q$ has entries $4,1,1,0$, so $q\approx(0.943,0.236,0.236,0)$ in row order.
+
+A map with $\lVert Q\rVert_2=0$ has no direction. Skip the pair and count how often this happens, or divide by $\max(\lVert Q\rVert_2,\epsilon)$ and accept that a zero map is then the zero vector, at distance 1 from any unit vector. In the second choice a student whose activations are exactly zero gets no gradient, since $\partial Q_{xy}/\partial A_{cxy}=2A_{cxy}$.
+
+</Section>
+
+<Section id="fails" title="Same energy, different content">
+
+The map keeps only the length of each site's channel vector. Any rotation of that vector, chosen separately at every site, leaves $Q$ unchanged, as does flipping the sign of any single activation. A student can therefore match a teacher perfectly while encoding different features at each location, and this term gives no penalty. In the terms of <Link id="families" />, it matches the squared norm of every site and discards directions. It does not tolerate reweighting single channels, which changes $Q$ unevenly across sites.
+
+Whether that is enough depends on the task loss and the data. On CIFAR-10, a WRN-16-1 student of a WRN-16-2 teacher had 8.77% test error, the median of 5 runs. Adding this map loss gave 7.93%, matching full activations through $1\times1$ convolutions gave 8.51%, and soft targets alone gave 7.41% ([table 1](https://arxiv.org/pdf/1612.03928)). The teacher had 6.31%. The map helped here and did not beat soft targets.
+
+<details>
+<summary>Can a student with 64 channels be compared with a teacher with 256?</summary>
+Yes, once the grids agree. Each network is pooled to one value per site before the comparison.
+</details>
+
+<details>
+<summary>Does a zero loss mean the two layers detect the same things?</summary>
+No. It means their per-site energies are proportional. The channel content at each site can differ.
+</details>
+
+<details>
+<summary>Multiply one channel by 3. Is the loss unchanged?</summary>
+Generally not. It changes the sites unevenly, unless that channel's squared values are proportional to the total map.
+</details>
+
+</Section>

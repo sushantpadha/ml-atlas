@@ -1,0 +1,73 @@
+<Section id="winner" title="Two teachers, one answer">
+
+We have a trained classifier, the teacher, and want to train a cheaper one, the student. The obvious targets are the class labels, or the teacher's top choices. Now take two teachers with logits $(5,2,0)$ and $(5,0,2)$ over three classes. Both pick class 1, so as hard labels they are identical. They disagree about which wrong class is closer to the right one, and the winner alone discards that disagreement.
+
+The disagreement is visible in the probabilities. For teacher logits $v$, student logits $z$ and a **temperature** $T>0$, define
+
+$$
+p=\operatorname{softmax}(v/T),\qquad q=\operatorname{softmax}(z/T),
+$$
+
+with position $i$ meaning the same class in both. Taking the ratio of two entries cancels the normaliser, so
+
+$$
+\log\frac{p_i}{p_j}=\frac{v_i-v_j}{T}.
+$$
+
+The teacher's opinion about classes $i$ and $j$ is therefore their logit gap, shrunk by $T$. At $T=1$ the first teacher gives $(0.947,\ 0.047,\ 0.006)$. At $T=4$ it gives $(0.569,\ 0.269,\ 0.163)$.
+
+<figure>
+<img src="figures/soft-labels/wrong-classes.svg" alt="Bar charts of the two wrong-class probabilities for two teachers at temperatures 1 and 4; the teachers mirror each other" />
+<figcaption>Ours, computed by <code>checks/soft-labels.py</code>. Compare the two wrong classes for each teacher. The vertical scales differ.</figcaption>
+</figure>
+
+Raising $T$ moves mass to the wrong classes, so their differences are larger in absolute probability and weigh more in a loss. It also pulls every ratio $p_i/p_j$ toward 1. As $T\to\infty$ the distribution becomes uniform and says nothing, and as $T\to0$ it concentrates on the maximal logits, which is a one-hot vector for a unique maximum and an even split among exact ties. A useful temperature lies between, and is chosen by experiment.
+
+</Section>
+
+<Section id="match" title="Match the whole distribution">
+
+To use these probabilities as targets, hold $p$ fixed and train the student with the cross-entropy
+
+$$
+H(p,q)=-\sum_i p_i\log q_i .
+$$
+
+Every class with $p_i>0$ contributes a term, so each example says how much probability each class should get, where a hard label names one class. Recall that the entropy $H(p)=-\sum_i p_i\log p_i$ is the mean surprise under $p$, and that $\operatorname{KL}(p\Vert q)=\sum_i p_i\log(p_i/q_i)$. Adding and subtracting $p_i\log p_i$ inside the sum gives
+
+$$
+H(p,q)=H(p)+\operatorname{KL}(p\Vert q).
+$$
+
+With $p$ fixed, $H(p)$ is a constant, so minimising cross-entropy is minimising the [KL divergence](#/kl). That is zero only when $q=p$, which holds when $z=v+c$ for a constant $c$ added to every logit.
+
+</Section>
+
+<Section id="mix" title="Keep the true label">
+
+The teacher can be wrong. When labels exist, Hinton and coauthors add the ordinary cross-entropy with the true class $y$, computed at unit temperature from the same student logits,
+
+$$
+L=\alpha\,H\big(p,\ \operatorname{softmax}(z/T)\big)+\beta\,\big(-\log\operatorname{softmax}(z)_y\big),
+$$
+
+with weights $\alpha,\beta\ge0$ ([Hinton et al., section 2](https://arxiv.org/pdf/1503.02531)). The student is trained with the soft term at the teacher's $T$ and is used afterwards at $T=1$. The paper reports that a considerably lower weight on the hard term usually worked best. The two terms also have gradients of different sizes, which <Link id="t-squared" /> deals with.
+
+How much can soft targets transfer? On MNIST, a large regularised network made 67 test errors and a smaller unregularised one made 146. Training the smaller one to also match the large one's targets at $T=20$ brought it to 74 (section 3 of the same paper). This is one dataset and one pair of networks. It shows that soft targets can transfer much of a teacher's generalisation, and says nothing about a teacher whose probabilities are wrong. A confident mistake is copied as faithfully as a confident success, and the hard term only offsets it on examples that have labels.
+
+<details>
+<summary>Two teachers have logits (5, 2, 0) and (105, 102, 100). Do their soft targets differ?</summary>
+No. Adding a constant multiplies numerator and denominator of the softmax by the same factor, at any temperature.
+</details>
+
+<details>
+<summary>The student matches the teacher exactly. Is the soft cross-entropy zero?</summary>
+Generally not. It equals H(p), which is zero only for a one-hot target. The KL term is what vanishes.
+</details>
+
+<details>
+<summary>Does a higher temperature always make the ranking of wrong classes easier to learn?</summary>
+No. It enlarges small probabilities but pushes all ratios toward one, so at very high temperature the targets are nearly uniform.
+</details>
+
+</Section>

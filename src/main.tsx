@@ -2,8 +2,11 @@ import { revision } from "./revision";
 import gfm from "remark-gfm";
 import { createRoot } from "react-dom/client";
 import {
+  createContext,
   memo,
+  useContext,
   useEffect,
+  useLayoutEffect,
   useState,
   type ComponentType,
   type ReactNode,
@@ -13,8 +16,16 @@ import math from "remark-math";
 import katex from "rehype-katex";
 import notation from "./notation.md?raw";
 import { Atlas } from "./Map";
-import { graph, parts, route, byId, type Chapter } from "./graph";
-import { Link, Readings, written, useStored, type Progress } from "./shared";
+import { graph, parts, byId, type Chapter } from "./graph";
+import {
+  Link,
+  Readings,
+  written,
+  useStored,
+  type Progress,
+  type SetProgress,
+} from "./shared";
+import { firstView, paths, type View } from "./views";
 import { InlineNotes, Notebook, type Note } from "./Notes";
 import "@fontsource/source-serif-4/latin-400.css";
 import "@fontsource/source-serif-4/latin-600.css";
@@ -22,31 +33,65 @@ import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-600.css";
 import "katex/dist/katex.min.css";
 import "./style.css";
-const chapters = import.meta.glob("./chapters/*.mdx", {
+type Content = ComponentType<{ components: Record<string, unknown> }>;
+const files = import.meta.glob<Content>("./chapters/*.mdx", {
   import: "default",
-  eager: true,
-}) as Record<string, ComponentType<{ components: Record<string, unknown> }>>;
+});
+const loaded = new Map<string, Content>();
+// A page appears only after its chapter has loaded, so scrolling, section links
+// and note anchors always run against the full text.
+async function load(url: string) {
+  const id = url.split("/")[0];
+  const file = files["./chapters/" + id + ".mdx"];
+  if (!file || loaded.has(id)) return;
+  try {
+    loaded.set(id, await file());
+    sessionStorage.removeItem("reloaded");
+  } catch {
+    // An update replaces the cached files of a page that is still open.
+    // One reload moves that page to the new files.
+    if (!sessionStorage.getItem("reloaded")) {
+      sessionStorage.setItem("reloaded", id);
+      location.reload();
+      await new Promise(() => {});
+    }
+  }
+}
 const depths = ["Intuition", "+ Math", "+ Code"];
 const address = () => location.hash.slice(2) || "map";
 if (!location.hash)
   history.replaceState(null, "", localStorage.getItem("last") || "#/map");
+// The app restores scroll positions itself, after the chapter is on the page.
+history.scrollRestoration = "manual";
 function App() {
   const [url, navigate] = useState(address);
   const [id, anchor] = url.split("/");
   const n = byId.get(id);
   const [query, find] = useState("");
+  const [prose, setProse] = useState<Record<string, string>>();
+  const [proseFailed, failProse] = useState(false);
+  const loadProse = () => {
+    if (!prose)
+      import("virtual:prose").then(
+        (m) => setProse(m.default),
+        () => failProse(true),
+      );
+  };
   const [notes, setNotes] = useStored<Note[]>("notes", []);
   const [progress, setProgress] = useStored<Progress>("progress", {});
   const [depth, setDepth] = useStored("depth", 0);
+  const [view, setView] = useStored<View>("view", firstView);
   const [dark, theme] = useStored(
     "dark",
     matchMedia("(prefers-color-scheme: dark)").matches,
   );
   const props = { chapter: id, notes, setNotes, progress, setProgress, depth };
   useEffect(() => {
-    const change = () => {
-      navigate(address());
+    const change = async () => {
       find("");
+      const target = address();
+      await load(target);
+      if (target === address()) navigate(target);
     };
     const keys = (e: KeyboardEvent) => {
       if (e.key === "Escape") find("");
@@ -65,12 +110,14 @@ function App() {
       window.removeEventListener("keydown", keys);
     };
   }, []);
-  useEffect(() => {
+  // A layout effect drops the old scroll listener before the shorter or longer
+  // new page can move the scroll position and save it for the wrong chapter.
+  useLayoutEffect(() => {
     localStorage.setItem("last", location.hash);
     if (n) localStorage.setItem("focus", JSON.stringify(id));
     document.title = (n?.title ?? "ML Atlas") + " • " + parts.length + " parts";
-    if (n && written(id) && !progress[id])
-      setProgress({ ...progress, [id]: ["reading"] });
+    if (n && written(id))
+      setProgress((now) => (now[id] ? now : { ...now, [id]: ["reading"] }));
     window.scrollTo(0, Number(sessionStorage.getItem("scroll:" + url) ?? 0));
     if (anchor) document.getElementById(anchor)?.scrollIntoView();
     const save = () => sessionStorage.setItem("scroll:" + url, String(scrollY));
@@ -85,7 +132,7 @@ function App() {
       c.title,
       c.idea,
       c.question,
-      written(c.id),
+      prose?.[c.id],
       ...notes
         .filter((k) => k.chapter === c.id)
         .map((k) => k.quote + " " + k.text),
@@ -110,6 +157,7 @@ function App() {
           aria-label="Search"
           placeholder="Search the atlas     /"
           value={query}
+          onFocus={loadProse}
           onChange={(e) => find(e.target.value)}
         />
         <button aria-label="Change theme" onClick={() => theme(!dark)}>
@@ -126,7 +174,12 @@ function App() {
                   {c.question}
                 </p>
               ))
-            : "No matches"}
+            : prose
+              ? "No matches"
+              : !proseFailed && "Loading the chapter text"}
+          {proseFailed && (
+            <p>The chapter text did not load. Reload the page to search it.</p>
+          )}
         </div>
       )}
       {id === "notes" ? (
@@ -162,20 +215,15 @@ function App() {
                   open={!matchMedia("(max-width:760px)").matches}
                 >
                   <summary>In this chapter</summary>
-                  {Array.from(
-                    written(id).matchAll(
-                      /<Section id="([^"]+)" title="([^"]+)"/g,
-                    ),
-                    (m) => (
-                      <a
-                        className="toc"
-                        key={m[1]}
-                        href={"#/" + id + "/" + m[1]}
-                      >
-                        {m[2]}
-                      </a>
-                    ),
-                  )}
+                  {written(id).map(([section, title]) => (
+                    <a
+                      className="toc"
+                      key={section}
+                      href={"#/" + id + "/" + section}
+                    >
+                      {title}
+                    </a>
+                  ))}
                 </details>
               </>
             )}
@@ -184,6 +232,7 @@ function App() {
             key={id}
             n={n}
             depth={depth}
+            view={view}
             progress={progress}
             setProgress={setProgress}
           />
@@ -191,6 +240,8 @@ function App() {
         </main>
       ) : (
         <Atlas
+          view={view}
+          setView={setView}
           progress={progress}
           noted={new Set(notes.map((k) => k.chapter))}
         />
@@ -198,156 +249,184 @@ function App() {
     </>
   );
 }
+const Reading = createContext({
+  id: "",
+  depth: 0,
+  ticks: [] as string[],
+  toggle: (_: string) => {},
+});
+function Tick({ id, label }: { id: string; label: string }) {
+  const { ticks, toggle } = useContext(Reading);
+  return (
+    <label>
+      <input
+        type="checkbox"
+        checked={ticks.includes(id)}
+        onChange={() => toggle(id)}
+      />{" "}
+      {label}
+    </label>
+  );
+}
+function Section({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: ReactNode;
+}) {
+  const chapter = useContext(Reading).id;
+  const review = revision[chapter];
+  return (
+    <section id={id}>
+      <details open>
+        <summary className="section-title">
+          <h2>{title}</h2>
+        </summary>
+        <a
+          className="permalink"
+          href={"#/" + chapter + "/" + id}
+          aria-label={"Link to " + title}
+        >
+          #
+        </a>
+        {children}
+        {review?.after === id && (
+          <div className="prediction">
+            <div className="kicker">Predict what comes next</div>
+            <p>{review.question}</p>
+            <details>
+              <summary>Check your prediction</summary>
+              <p>{review.answer}</p>
+            </details>
+          </div>
+        )}
+      </details>
+      <Tick id={id} label="Section complete" />
+    </section>
+  );
+}
+// Keep these at module level. A component created inside Reader is a new type on
+// every render, so each tick would rebuild the chapter and reset its figures.
+const components = {
+  Section,
+  Link,
+  MathOnly: ({ children }: { children: ReactNode }) =>
+    useContext(Reading).depth > 0 ? children : null,
+  CodeOnly: ({ children }: { children: ReactNode }) =>
+    useContext(Reading).depth > 1 ? (
+      <details>
+        <summary>Run the code</summary>
+        {children}
+      </details>
+    ) : null,
+};
 const Reader = memo(function Reader({
   n,
   depth,
+  view,
   progress,
   setProgress,
 }: {
   n: Chapter;
   depth: number;
+  view: View;
   progress: Progress;
-  setProgress: (p: Progress) => void;
+  setProgress: SetProgress;
 }) {
-  const Content = chapters["./chapters/" + n.id + ".mdx"];
-  const checked = progress[n.id] ?? [];
+  const Content = loaded.get(n.id);
   const review = revision[n.id];
+  const ticks = progress[n.id] ?? [];
   const toggle = (key: string) =>
-    setProgress({
-      ...progress,
-      [n.id]: checked.includes(key)
-        ? checked.filter((k) => k !== key)
-        : [...checked, key],
+    setProgress((now) => {
+      const kept = now[n.id] ?? [];
+      return {
+        ...now,
+        [n.id]: kept.includes(key)
+          ? kept.filter((k) => k !== key)
+          : [...kept, key],
+      };
     });
-  function tick(key: string, label: string) {
-    return (
-      <label>
-        <input
-          type="checkbox"
-          checked={checked.includes(key)}
-          onChange={() => toggle(key)}
-        />{" "}
-        {label}
-      </label>
-    );
-  }
-  function Section({
-    id,
-    title,
-    children,
-  }: {
-    id: string;
-    title: string;
-    children: ReactNode;
-  }) {
-    return (
-      <section id={id}>
-        <details open>
-          <summary className="section-title">
-            <h2>{title}</h2>
-          </summary>
-          <a
-            className="permalink"
-            href={"#/" + n.id + "/" + id}
-            aria-label={"Link to " + title}
-          >
-            #
-          </a>
-          {children}
-          {review?.after === id && (
-            <div className="prediction">
-              <div className="kicker">Predict what comes next</div>
-              <p>{review.question}</p>
-              <details>
-                <summary>Check your prediction</summary>
-                <p>{review.answer}</p>
-              </details>
-            </div>
-          )}
-        </details>
-        {tick(id, "Section complete")}
-      </section>
-    );
-  }
-  const next = route[route.indexOf(n) + 1];
+  // In the Modern LLMs view, a chapter off that path still shows its tour stop.
+  const path = paths[view].stops.includes(n) ? paths[view] : paths.tour;
+  const stop = path.stops.indexOf(n);
+  const next = stop >= 0 && path.stops[stop + 1];
   return (
-    <article>
-      <div className="kicker">
-        Part 0{n.part}
-        {n.onRoute ? "　/　Tour " + (route.indexOf(n) + 1) : ""}
-      </div>
-      <h1>
-        {n.id === "scaling" ? (
-          <>
-            Why we divide by the square root of{" "}
-            <i>
-              d<sub>h</sub>
-            </i>
-          </>
-        ) : (
-          n.title
-        )}
-      </h1>
-      {Content ? (
-        <Content
-          components={{
-            Section,
-            Link,
-            MathOnly: ({ children }: { children: ReactNode }) =>
-              depth > 0 ? children : null,
-            CodeOnly: ({ children }: { children: ReactNode }) =>
-              depth > 1 ? (
-                <details>
-                  <summary>Run the code</summary>
-                  {children}
-                </details>
-              ) : null,
-          }}
-        />
-      ) : (
-        <>
-          <strong>Not written yet</strong>
-          <p>{n.question}</p>
-          <p>{n.idea}</p>
-        </>
-      )}
-      {review && (
-        <div className="recall">
-          <h2>Quick revision</h2>
-          <ul>
-            {review.recall.map(([anchor, bullet]) => (
-              <li key={anchor}>
-                {bullet}{" "}
-                <a
-                  aria-label={"Revisit " + anchor}
-                  href={"#/" + n.id + "/" + anchor}
-                >
-                  Revisit
-                </a>
-              </li>
-            ))}
-          </ul>
+    <Reading value={{ id: n.id, depth, ticks, toggle }}>
+      <article>
+        <div className="kicker">
+          Part 0{n.part}
+          {stop >= 0 ? "　/　" + path.short + " " + (stop + 1) : ""}
         </div>
-      )}
-      <h2>Connections</h2>
-      {n.needs.map((k) => (
-        <p key={k}>
-          Before this · <Link id={k} /> · {byId.get(k)!.idea}
-        </p>
-      ))}
-      {[...n.sameIdeaAs, ...n.leadsTo].map((l) => (
-        <p key={l.id + l.why}>
-          <Link id={l.id} /> · {l.why}
-        </p>
-      ))}
-      <Readings node={n} />
-      {written(n.id) && tick("done", "Chapter complete")}
-      {n.onRoute && next && (
-        <p>
-          Next on the tour · <Link id={next.id} />
-        </p>
-      )}
-    </article>
+        <h1>
+          {n.id === "scaling" ? (
+            <>
+              Why we divide by the square root of{" "}
+              <i>
+                d<sub>h</sub>
+              </i>
+            </>
+          ) : (
+            n.title
+          )}
+        </h1>
+        {Content ? (
+          <Content components={components} />
+        ) : written(n.id) ? (
+          <p role="alert">This chapter did not load. Reload the page.</p>
+        ) : (
+          <>
+            <strong>Not written yet</strong>
+            <p>{n.question}</p>
+            <p>{n.idea}</p>
+          </>
+        )}
+        {review && (
+          <div className="recall">
+            <h2>Quick revision</h2>
+            <ul>
+              {review.recall.map(([anchor, bullet]) => (
+                <li key={anchor}>
+                  {bullet}{" "}
+                  <a
+                    aria-label={"Revisit " + anchor}
+                    href={"#/" + n.id + "/" + anchor}
+                  >
+                    Revisit
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <h2>Connections</h2>
+        {n.needs.map((k) => (
+          <p key={k}>
+            Before this · <Link id={k} /> · {byId.get(k)!.idea}
+          </p>
+        ))}
+        {[...n.sameIdeaAs, ...n.leadsTo].map((l) => (
+          <p key={l.id + l.why}>
+            <Link id={l.id} /> · {l.why}
+          </p>
+        ))}
+        <Readings node={n} />
+        {written(n.id) && <Tick id="done" label="Chapter complete" />}
+        {next && (
+          <p>
+            {path === paths.llm ? "Next in this view" : "Next on the tour"} ·{" "}
+            <Link id={next.id} />
+          </p>
+        )}
+      </article>
+    </Reading>
   );
 });
-createRoot(document.getElementById("root")!).render(<App />);
+const first = address();
+load(first).then(async () => {
+  // The address can change while the first chapter is loading.
+  if (address() !== first) await load(address());
+  createRoot(document.getElementById("root")!).render(<App />);
+});

@@ -6,7 +6,7 @@ Phase A (drafting & verification). Parts 3 (27 drafts), 6 (33) and 7 (39) are me
 3. Astra reviews and promotes (`drafted` -> `done`). Single-chapter reviews come first: `rope`, `mla`, `linear-attention`, `policy-gradients`, `ppo`, `dpo`, `grpo`, `flashattention`, `flashattention-backward`, `infonce`, `temperature`, `t-squared`. Then the rest of Parts 4, 5 and 8, then Parts 3, 7, 6 and 1 at 5 chapters per batch, with `npm run browser` (390 px / 1440 px) once per 5 to 10 chapters. This will take more than one session.
 4. On-demand deepening from the spine (`full` chapters + flagged chapters in `docs/FEEDBACK.md`). Remaining Part 0 and Part 2 chapters stay deferred until requested.
 
-The Opus UI cleanup (lazy-loading, default Attention -> Modern LLMs view, `setProgress` fix; consult `big-report-*` skills) is separate. Run it on its own branch and merge it before phase 2 starts or after phase 3 ends.
+The Opus UI cleanup is finished on `ui-cleanup`. Chapters load one at a time, and the service worker still caches all of them at install. The main bundle went from 6,417 kB to 903 kB (gzip 1,005 kB to 274 kB). New readers start in the Attention → Modern LLMs view (`src/views.ts`). Ticks no longer write back old progress or rebuild the chapter. `checks/reader.mjs` covers these changes and is part of `npm run browser`.
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 

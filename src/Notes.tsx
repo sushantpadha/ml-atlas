@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { byId } from "./graph";
+import type { SetProgress } from "./shared";
 import "./notes.css";
 
 export type Note = {
@@ -21,7 +22,7 @@ type Props = {
   notes: Note[];
   setNotes: (notes: Note[]) => void;
   progress: Record<string, string[]>;
-  setProgress: (progress: Record<string, string[]>) => void;
+  setProgress: SetProgress;
 };
 
 type SelectionAnchor = Pick<Note, "block" | "quote" | "prefix" | "suffix">;

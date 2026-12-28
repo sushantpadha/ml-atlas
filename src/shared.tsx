@@ -1,10 +1,19 @@
-import { useState, useEffect, useId } from "react";
+import {
+  useState,
+  useEffect,
+  useId,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { byId, type Chapter } from "./graph";
 import sources from "./sources.json";
 export type Progress = Record<string, string[]>;
-export function useStored<T>(key: string, initial: T) {
+export type SetProgress = Dispatch<SetStateAction<Progress>>;
+export function useStored<T>(key: string, initial: T | (() => T)) {
   const [value, set] = useState<T>(
-    () => JSON.parse(localStorage.getItem(key) ?? "null") ?? initial,
+    () =>
+      JSON.parse(localStorage.getItem(key) ?? "null") ??
+      (initial instanceof Function ? initial() : initial),
   );
   useEffect(
     () => localStorage.setItem(key, JSON.stringify(value)),
@@ -12,8 +21,9 @@ export function useStored<T>(key: string, initial: T) {
   );
   return [value, set] as const;
 }
-import prose from "virtual:chapters";
-export const written = (id: string) => prose[id];
+import outlines from "virtual:outlines";
+// The section list of a written chapter, or undefined for a planned one.
+export const written = (id: string) => outlines[id];
 export function Link({ id }: { id: string }) {
   const n = byId.get(id)!;
   const hint = useId();

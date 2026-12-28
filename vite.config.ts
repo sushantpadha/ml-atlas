@@ -12,17 +12,28 @@ export default defineConfig({
     {
       name: "atlas-prose",
       resolveId(id) {
-        if (id === "virtual:chapters") return "\0" + id;
+        if (id === "virtual:outlines" || id === "virtual:prose")
+          return "\0" + id;
       },
       load(id) {
-        if (id !== "\0virtual:chapters") return;
+        const outlines = id === "\0virtual:outlines";
+        if (!outlines && id !== "\0virtual:prose") return;
         const files = readdirSync("src/chapters").filter((file) =>
           file.endsWith(".mdx"),
         );
         const chapters = files.map((file) => {
           const path = "src/chapters/" + file;
           this.addWatchFile(path);
-          return [file.slice(0, -4), readFileSync(path, "utf8")];
+          const text = readFileSync(path, "utf8");
+          return [
+            file.slice(0, -4),
+            outlines
+              ? Array.from(
+                  text.matchAll(/<Section id="([^"]+)" title="([^"]+)"/g),
+                  (m) => [m[1], m[2]],
+                )
+              : text,
+          ];
         });
         return "export default " + JSON.stringify(Object.fromEntries(chapters));
       },

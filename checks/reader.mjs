@@ -1,0 +1,273 @@
+// Chapter loading, the default view and saved progress, at both widths and in both themes.
+import { chromium } from "playwright-core";
+import { preview } from "vite";
+import { strict as assert } from "node:assert";
+import { mkdirSync, readdirSync, readFileSync } from "node:fs";
+mkdirSync(".test-output", { recursive: true });
+const app = await preview({
+  preview: { host: "127.0.0.1", port: 0, open: false },
+});
+const base = app.resolvedUrls.local[0];
+const browser = await chromium.launch({ channel: "chrome" });
+const scripts = readdirSync("dist/assets").filter((f) => f.endsWith(".js"));
+const ids = readdirSync("src/chapters").map((f) => f.slice(0, -4));
+const outline = (id) =>
+  [
+    ...readFileSync("src/chapters/" + id + ".mdx", "utf8").matchAll(
+      /<Section id="([^"]+)"/g,
+    ),
+  ].map((m) => m[1]);
+const errors = [];
+const pressed = (page) =>
+  page.locator(".views [aria-pressed=true]").innerText();
+const settle = (page) =>
+  page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60))),
+  );
+async function open(options) {
+  const context = await browser.newContext(options);
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  page.on("pageerror", (e) => errors.push(e.message));
+  return page;
+}
+async function go(page, id) {
+  await page.evaluate((id) => (location.hash = "/" + id), id);
+  await page
+    .locator('.permalink[href^="#/' + id.split("/")[0] + '/"]')
+    .first()
+    .waitFor();
+}
+
+async function read(width, colorScheme) {
+  const name = width + colorScheme;
+  const page = await open({
+    viewport: { width, height: width === 390 ? 844 : 960 },
+    colorScheme,
+  });
+  await page.goto(base);
+  await page.locator(".preview h2").waitFor();
+
+  // A new reader starts in the Modern LLMs view, and the map loads no chapter.
+  assert.equal(await pressed(page), "Attention → Modern LLMs");
+  const next = page.getByRole("link", { name: "Continue", exact: true });
+  assert.equal(await next.getAttribute("href"), "#/tokens");
+  const fetched = await page.evaluate(() =>
+    performance.getEntriesByType("resource").map((r) => r.name),
+  );
+  assert.equal(fetched.filter((url) => url.endsWith(".js")).length, 1);
+  await page.locator(".tour-list summary").click();
+  assert.equal(await page.locator(".stages h3").count(), 7);
+  const colours = await page.evaluate(() => {
+    const colour = (s) => getComputedStyle(document.querySelector(s)).color;
+    const probe = document.createElement("i");
+    probe.style.color = "var(--accent)";
+    document.body.append(probe);
+    const teal = getComputedStyle(probe).color;
+    probe.remove();
+    return [teal, colour(".tour-list summary"), colour(".outline sup")];
+  });
+  assert(!colours.slice(1).includes(colours[0]), "teal outside the tour");
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: ".test-output/view-" + name + ".png" });
+  assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+
+  // The service worker holds every script before the reader goes offline.
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
+  await page.waitForFunction(
+    () => navigator.serviceWorker.controller?.state === "activated",
+  );
+  const cached = await page.evaluate(async () => {
+    const [key] = await caches.keys();
+    return (await (await caches.open(key)).keys()).map((r) => r.url);
+  });
+  for (const file of scripts)
+    assert(
+      cached.some((url) => url.endsWith("/" + file)),
+      "not cached: " + file,
+    );
+  await page.context().setOffline(true);
+  await page.reload();
+  await page.locator(".preview h2").waitFor();
+
+  // Full-text search finds a chapter that was never opened.
+  const search = page.getByRole("searchbox", { name: "Search", exact: true });
+  await search.fill("the ferry left the pier");
+  await page.locator(".matches a").filter({ hasText: "Tokens" }).click();
+  await page.locator("section#rows").waitFor();
+  await page.getByText("Modern LLMs 1", { exact: false }).waitFor();
+  await page
+    .locator("article > p")
+    .filter({ hasText: "Next in this view" })
+    .getByRole("link", { name: "Embeddings", exact: true })
+    .waitFor();
+  const reference = page.locator("article .xref").first();
+  await reference.locator("a").hover();
+  await reference.locator(".hint").waitFor();
+
+  // A tick made as soon as the chapter appears keeps the "reading" entry.
+  await page.evaluate(async () => {
+    const ticked = new Promise((resolve) =>
+      new MutationObserver((_, observer) => {
+        const box = document.querySelector(
+          "article section#corner > label input",
+        );
+        if (!box) return;
+        observer.disconnect();
+        box.click();
+        resolve();
+      }).observe(document.body, { childList: true, subtree: true }),
+    );
+    location.hash = "/heads";
+    await ticked;
+  });
+  await page.waitForFunction(
+    () => JSON.parse(localStorage.progress).heads?.join() === "reading,corner",
+  );
+  await page.getByLabel("Section complete").first().uncheck();
+
+  // Ticks in quick succession are all kept, and a tick leaves the page alone.
+  await page.evaluate(() => {
+    const first = document.querySelector("article section");
+    first.dataset.same = "yes";
+    first.querySelector("details").open = false;
+  });
+  const ticks = page.getByLabel("Section complete");
+  await page.evaluate(() =>
+    document
+      .querySelectorAll("article section > label input")
+      .forEach((box, i) => i < 3 && box.click()),
+  );
+  for (const i of [0, 1, 2])
+    await page.waitForFunction(
+      (i) =>
+        document.querySelectorAll("article section > label input")[i].checked,
+      i,
+    );
+  assert.deepEqual(
+    await page.evaluate(() => JSON.parse(localStorage.progress).heads),
+    ["reading", ...outline("heads").slice(0, 3)],
+  );
+  assert.equal(await page.locator("section[data-same]").count(), 1);
+  assert(
+    !(await page
+      .locator("section[data-same] > details")
+      .evaluate((d) => d.open)),
+  );
+  await ticks.nth(1).uncheck();
+  assert(await ticks.nth(0).isChecked());
+
+  // Section links work inside a chapter, across chapters and after a reload.
+  const target = outline("rope").at(-1);
+  const top = () =>
+    page.locator("section#" + target).evaluate((s) => {
+      const end = document.documentElement.scrollHeight - innerHeight;
+      return Math.min(Math.abs(s.getBoundingClientRect().top), end - scrollY);
+    });
+  await go(page, "rope/" + target);
+  await settle(page);
+  assert((await top()) < 60, "section link");
+  assert.equal(await page.locator("article h1").innerText(), "RoPE");
+
+  // The book comes back to the same place after a visit elsewhere and a restart.
+  // Math fonts that load late reflow the text, and the browser then moves the
+  // scroll position a little to keep the same passage in view.
+  const near900 = async () =>
+    Math.abs((await page.evaluate(() => scrollY)) - 900) < 60;
+  await go(page, "moe");
+  await page.evaluate(() => scrollTo(0, 900));
+  await settle(page);
+  await go(page, "masks");
+  await settle(page);
+  assert((await page.evaluate(() => scrollY)) < 5, "new chapter starts at top");
+  await page.goBack();
+  await page.locator("h1", { hasText: "Mixture of experts" }).waitFor();
+  await settle(page);
+  assert(await near900(), "position restored");
+  await page.reload();
+  await page.locator("article section").first().waitFor();
+  await settle(page);
+  assert(await near900(), "position restored");
+  await page.goto("about:blank");
+  await page.goto(base);
+  await page.locator("h1", { hasText: "Mixture of experts" }).waitFor();
+
+  // Fast navigation ends on the last address.
+  await page.evaluate(() => {
+    location.hash = "/dpo";
+    location.hash = "/grpo";
+    location.hash = "/ppo";
+  });
+  await page.locator("h1", { hasText: "PPO" }).waitFor();
+  await settle(page);
+  assert.equal(await page.locator("article h1").innerText(), "PPO");
+
+  // One configuration opens every chapter offline.
+  if (width === 1440 && colorScheme === "light")
+    for (const id of ids) {
+      await go(page, id);
+      await page.waitForFunction(
+        (want) =>
+          [...document.querySelectorAll("article section[id]")]
+            .map((s) => s.id)
+            .join() === want,
+        outline(id).join(),
+      );
+    }
+
+  // The chosen view survives a reload.
+  await page.evaluate(() => (location.hash = "/map"));
+  await page.getByRole("button", { name: "Show all chapters" }).click();
+  await page.reload();
+  await page.locator(".preview h2").waitFor();
+  assert.equal(await pressed(page), "Show all chapters");
+  assert.equal(await next.count(), 0);
+  await page.context().close();
+  console.log(width, colorScheme, "reader passed");
+}
+
+// Readers from before the new view keep the choice they had.
+async function migrate(saved, label) {
+  const page = await open();
+  await page.addInitScript(
+    (saved) => localStorage.setItem("tour", saved),
+    saved,
+  );
+  await page.goto(base);
+  await page.locator(".preview h2").waitFor();
+  assert.equal(await pressed(page), label);
+  await page.context().close();
+}
+
+// A page left open across an update reloads once, then reports the problem.
+async function missing(times, recovered) {
+  const page = await open({ serviceWorkers: "block" });
+  let failures = 0;
+  await page.route(/assets\/dpo-/, (route) =>
+    failures++ < times ? route.abort() : route.continue(),
+  );
+  await page.goto(base);
+  await page.locator(".preview h2").waitFor();
+  await page.evaluate(() => (location.hash = "/dpo"));
+  if (recovered) await page.locator("article section").first().waitFor();
+  else await page.getByText("This chapter did not load").waitFor();
+  await settle(page);
+  assert.equal(failures, 2);
+  await page.context().close();
+}
+
+try {
+  await Promise.all([
+    ...[1440, 390].flatMap((width) =>
+      ["light", "dark"].map((theme) => read(width, theme)),
+    ),
+    migrate("true", "Follow TinyCLIP tour"),
+    migrate("false", "Show all chapters"),
+    missing(1, true),
+    missing(9, false),
+  ]);
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+  await app.close();
+}

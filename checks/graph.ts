@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { graph, byId, parts, route, pathTo } from "../src/graph";
+import { paths } from "../src/views";
 import sources from "../src/sources.json";
 assert.equal(graph.length, byId.size, "duplicate id");
 const completed = new Set<string>();
@@ -47,6 +48,16 @@ assert.deepEqual(
   ).map((n) => n.id),
   ["scaling"],
 );
+const stops = paths.llm.stops;
+assert.equal(new Set(stops).size, stops.length);
+stops.forEach((n, i) => {
+  assert(n && existsSync("src/chapters/" + n.id + ".mdx"), "LLM stop " + i);
+  for (const need of n.needs.map((id) => byId.get(id)!))
+    assert(
+      ![3, 7].includes(need.part) || stops.slice(0, i).includes(need),
+      n.id + " needs " + need.id + " first",
+    );
+});
 const path = "docs/PROGRESS.md",
   previous = readFileSync(path, "utf8"),
   marker = "<!-- generated -->";

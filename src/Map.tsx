@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
-import { graph, parts, route, byId, pathTo, type Chapter } from "./graph";
+import { graph, parts, byId, pathTo, type Chapter } from "./graph";
 import { Link, Readings, written, useStored, type Progress } from "./shared";
+import { paths, type View } from "./views";
 
 function children(n: Chapter) {
   return graph.filter((x) => x.parent === n.id);
@@ -8,17 +9,27 @@ function children(n: Chapter) {
 function descendants(n: Chapter): Chapter[] {
   return [n, ...children(n).flatMap(descendants)];
 }
+const views: [View, string][] = [
+  ["llm", paths.llm.title],
+  ["tour", "Follow TinyCLIP tour"],
+  ["all", "Show all chapters"],
+];
 export function Atlas({
+  view,
+  setView,
   progress,
   noted,
 }: {
+  view: View;
+  setView: (view: View) => void;
   progress: Progress;
   noted: Set<string>;
 }) {
   const [focus, setFocus] = useStored("focus", "scaling");
   const selected = byId.get(focus) ?? graph[0];
   const [part, setPart] = useState(selected.part);
-  const [tour, setTour] = useStored("tour", false);
+  const { title, stages, stops } = paths[view];
+  const guided = view !== "all";
   const [zoom, setZoom] = useStored("zoom", 1);
   const [closed, fold] = useStored<string[]>("closed", []);
   const [hover, point] = useState("");
@@ -141,7 +152,7 @@ export function Atlas({
             {state(n)}
           </span>{" "}
           {n.title}
-          {n.onRoute && <sup>{route.indexOf(n) + 1}</sup>}
+          {stops.includes(n) && <sup>{stops.indexOf(n) + 1}</sup>}
           {zoom === 2 && !outline && (
             <small>
               {n.question}
@@ -169,6 +180,7 @@ export function Atlas({
         key={n.id}
         className={[
           n.onRoute ? "route" : "",
+          stops.includes(n) ? "stop" : "",
           trace && path.includes(n) ? "lit" : "",
         ].join(" ")}
       >
@@ -222,9 +234,9 @@ export function Atlas({
       />
     );
   }
-  const next = route.find((n) => !done.has(n.id));
+  const next = stops.find((n) => !done.has(n.id));
   return (
-    <main className={"atlas " + (tour ? "dim" : "")}>
+    <main className={"atlas " + view + (guided ? " dim" : "")}>
       <aside className="parts">
         <h2>Contents</h2>
         {parts.map((title, i) => {
@@ -243,7 +255,16 @@ export function Atlas({
         })}
         <div className="legend">
           ○ Unread　◐ Reading　✓ Done
-          <br />✎ Notes　<em>01 TinyCLIP tour</em>
+          <br />✎ Notes{"　"}
+          {view === "llm" ? (
+            <>
+              01 Modern LLMs
+              <br />
+              <em>TinyCLIP tour</em>
+            </>
+          ) : (
+            <em>01 TinyCLIP tour</em>
+          )}
         </div>
       </aside>
       <div className="map">
@@ -261,10 +282,18 @@ export function Atlas({
               </option>
             ))}
           </select>
-          <button aria-pressed={tour} onClick={() => setTour(!tour)}>
-            {tour ? "Show all chapters" : "Follow TinyCLIP tour"}
-          </button>
-          {tour && next && <a href={"#/" + next.id}>Continue</a>}
+          <div className="views" role="group" aria-label="View">
+            {views.map(([key, label]) => (
+              <button
+                key={key}
+                aria-pressed={view === key}
+                onClick={() => setView(key)}
+              >
+                {label}
+              </button>
+            ))}
+            {guided && next && <a href={"#/" + next.id}>Continue</a>}
+          </div>
           <div className="zoom">
             {["Parts", "Chapters", "Ideas"].map((s, i) => (
               <button
@@ -333,6 +362,7 @@ export function Atlas({
                     className={[
                       "node",
                       n.onRoute ? "route" : "",
+                      stops.includes(n) ? "stop" : "",
                       trace && path.includes(n) ? "lit" : "",
                       n === selected ? "selected" : "",
                     ].join(" ")}
@@ -353,21 +383,34 @@ export function Atlas({
         key={selected.id}
         aria-label="Selected chapter"
       >
-        {tour && (
+        {guided && (
           <details className="tour-list">
-            <summary>TinyCLIP tour · {count(route)}</summary>
-            <ol>
-              {route.map((n) => (
-                <li key={n.id}>
-                  <button
-                    aria-current={n === selected}
-                    onClick={() => select(n)}
-                  >
-                    {state(n)} {n.title}
-                  </button>
-                </li>
+            <summary>
+              {title} · {count(stops)}
+            </summary>
+            <div className="stages">
+              {stages.map(([stage, chapters]) => (
+                <section key={stage}>
+                  {stage && (
+                    <h3>
+                      {stage} <small>{count(chapters)}</small>
+                    </h3>
+                  )}
+                  <ol start={stops.indexOf(chapters[0]) + 1}>
+                    {chapters.map((n) => (
+                      <li key={n.id}>
+                        <button
+                          aria-current={n === selected}
+                          onClick={() => select(n)}
+                        >
+                          {state(n)} {n.title}
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
               ))}
-            </ol>
+            </div>
           </details>
         )}
         <div className="kicker">

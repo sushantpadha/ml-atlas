@@ -7,7 +7,7 @@
     "build": "vite build",
     "progress": "tsx checks/graph.ts --write",
     "check": "tsc --noEmit && tsx checks/graph.ts && tsx checks/chapters.ts && vite build",
-    "browser": "node checks/layout.mjs && node checks/browser.mjs"
+    "browser": "node checks/layout.mjs && node checks/browser.mjs && node checks/reader.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans": "^6.0.1",

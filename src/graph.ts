@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  emergence: ["emergent", "mirage", "gpt3"],
   "scaling-after-chinchilla": ["beyondchinchilla", "dataconstrained", "llama3"],
   chinchilla: ["chinchilla", "chinchillafit", "kaplan", "llama3"],
   "kaplan-scaling": ["kaplan", "gpt3"],
@@ -560,6 +561,11 @@ connect(
   "scaling-after-chinchilla",
   "mobileclip",
   "Both accept more training work to get a model that is cheap to run.",
+);
+connect(
+  "emergence",
+  "metrics",
+  "The choice of metric decides whether a steady gain looks steady.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

@@ -227,3 +227,9 @@ Hoffmann et al. give the sizes, tokens, MMLU scores, table 2 exponents and equat
 Which model is cheapest over its whole life? Compare two models with equal predicted loss and find where serving pays back the longer training. Then ask how often a corpus can be read again. Correct the belief that a model far from twenty tokens per weight was trained by mistake.
 
 Sardana et al. equations 2 and 3 give the objective, and section 2 the example of 13.6 billion weights on 2.84 times the data with a 28 percent saving. Muennighoff et al. give the effective data formula with 15.39. Llama 3 gives the statement on longer training of small models. checks/scaling-after-chinchilla.py reproduces the equal loss, the crossing, the 28 percent and the value of repeats.
+
+## emergence
+
+Did the model change suddenly or did the grade? Give one smooth model two graders and see a flat line shoot up. Show that a small test hides small abilities. Correct both extremes, that skills appear by magic and that emergence is nothing.
+
+Wei et al. give the definition, the arithmetic example at 13 billion weights and their own caution about exact match. Schaeffer et al. give the p to the L model, the 92 percent figure, the rescored arithmetic and the vision tests. checks/emergence.py verifies the table of powers, the invented curves, the log derivative and the chance of an empty score.

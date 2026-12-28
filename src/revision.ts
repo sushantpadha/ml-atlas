@@ -620,4 +620,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  emergence: {
+    after: "grade",
+    question:
+      "You keep the model fixed and halve the length of every answer. What happens to the exact-match score?",
+    answer:
+      "It rises. With p per token, the score goes from p to the power L to p to the power L over 2, which is its square root.",
+    recall: [
+      [
+        "grade",
+        "An all-or-nothing score multiplies relative gains by the answer length.",
+      ],
+      [
+        "fair",
+        "Ask for a softer grade and more questions before you call a jump a new ability.",
+      ],
+    ],
+  },
 };

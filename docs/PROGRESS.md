@@ -1,6 +1,6 @@
 # Progress
 
-Phase 4 (Part 7: Scale and frontier models). Next units: emergence, training-compute, flops-dollar. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 4 (Part 7: Scale and frontier models). Next units: training-compute, flops-dollar, power. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -255,7 +255,7 @@ Pretraining data |  | drafted | :/Follow web text through its filters and find n
 Kaplan scaling laws |  | drafted | :/Fit a straight line to loss and predict a model nobody trained
 Chinchilla compute allocation |  | drafted | :/Slide along a fixed budget and find the Chinchilla valley
 Scaling after Chinchilla |  | drafted | :/Count the served tokens and train a smaller model for longer
-Emergent abilities debate |  | planned | -
+Emergent abilities debate |  | drafted | :/Grade one smooth model twice and make a skill appear to jump
 Training compute by year |  | planned | -
 FLOPs per dollar |  | planned | -
 Power and energy |  | planned | -

@@ -180,6 +180,12 @@ When do eight GPUs train eight times as fast? Average gradients of equal copies 
 
 The Scaling Book GPU chapter derives the limit of C over W tokens and discusses Llama 3 with 16 million tokens on 16000 GPUs. ZeRO section 1 gives 16 bytes per weight. The DistributedDataParallel docstring in PyTorch 2.16 describes the initial broadcast. checks/data-parallel.py trains three copies and one large-batch model side by side.
 
+## tensor-parallel
+
+How do you cut a layer so that GPUs talk as little as possible? Cut the first matrix by outputs and the second by inputs, so one sum closes the block. Find the largest number of GPUs. Correct the belief that a larger batch hides this traffic.
+
+Megatron-LM section 3 gives both cuts, the remark on GELU of a sum, the heads, the vocabulary and the four all-reduces per layer. The Scaling Book gives the limit F W / C and the example with F near 28000. checks/tensor-parallel.py compares split and whole layers, their gradients, split heads and a split vocabulary loss.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

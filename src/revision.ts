@@ -546,6 +546,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "tensor-parallel": {
+    after: "pair",
+    question:
+      "Eight GPUs share the MLP. How many hidden features does each compute per token, and how many output numbers does each send into the all-reduce?",
+    answer:
+      "F / 8 hidden features and all d outputs. The output numbers are incomplete sums, so their count does not shrink with more GPUs.",
+    recall: [
+      [
+        "pair",
+        "Cut the first matrix by outputs and the second by inputs. The nonlinearity sees finished features and one all-reduce closes the block.",
+      ],
+      [
+        "reach",
+        "Tokens cancel. The limit on GPUs grows with the hidden width and the bandwidth, about 13 for a width of 28672 on NVLink.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

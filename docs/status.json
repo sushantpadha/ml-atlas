@@ -119,6 +119,10 @@
     "status": "drafted",
     "commit": ":/Average gradients across copies and count tokens per GPU"
   },
+  "tensor-parallel": {
+    "status": "drafted",
+    "commit": ":/Cut an MLP across GPUs so that one sum closes the block"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

@@ -279,6 +279,14 @@
     "bestFor": "What the wrapper copies at the start and averages after backward",
     "opened": "2026-12-29"
   },
+  "megatron": {
+    "title": "Megatron-LM",
+    "authors": "Shoeybi et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1909.08053",
+    "bestFor": "Section 3 on cutting the MLP, attention and embeddings, with two all-reduces per layer in each direction",
+    "opened": "2026-12-29"
+  },
   "clip": {
     "title": "Learning Transferable Visual Models From Natural Language Supervision",
     "authors": "Radford et al.",

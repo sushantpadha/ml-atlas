@@ -239,7 +239,7 @@ Profiling GPU work |  | drafted | :/Find the limit by asking three questions in 
 GPU interconnects |  | drafted | :/Price each path out of a GPU in missed operations
 Collective communication |  | drafted | :/Follow a sum around a ring and split it into two halves
 Data parallelism |  | drafted | :/Average gradients across copies and count tokens per GPU
-Tensor parallelism |  | planned | -
+Tensor parallelism |  | drafted | :/Cut an MLP across GPUs so that one sum closes the block
 Pipeline parallelism |  | planned | -
 Expert parallelism |  | planned | -
 ZeRO |  | planned | -

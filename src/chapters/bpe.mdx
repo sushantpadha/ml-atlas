@@ -1,0 +1,53 @@
+<Section id="merge" title="Let the text choose the pieces">
+
+A word list breaks on new words. A character list makes long sequences. You would like short codes for common strings and a way to spell the rest. Who decides what counts as common?
+
+Count. Start with every word cut into characters and find the pair of neighbours that occurs most often. Glue that pair into one symbol everywhere. Count again and repeat until the list is as long as you want.
+
+Here is a tiny corpus. "Low" appears $5$ times, "lowest" $2$, "newer" $6$ and "wider" $3$. A dot marks the end of each word. The pair e, r occurs in all six copies of "newer" and all three of "wider", so it goes first. Which pair would you merge second?
+
+<figure>
+<table>
+<thead><tr><th>Step</th><th>Merge</th><th>Count</th><th>Symbols left</th></tr></thead>
+<tbody>
+<tr><td>Start</td><td></td><td></td><td>88</td></tr>
+<tr><td>1</td><td>e r</td><td>9</td><td>79</td></tr>
+<tr><td>2</td><td>er dot</td><td>9</td><td>70</td></tr>
+<tr><td>3</td><td>l o</td><td>7</td><td>63</td></tr>
+<tr><td>4</td><td>lo w</td><td>7</td><td>56</td></tr>
+</tbody>
+</table>
+<figcaption>Counts are weighted by how often each word appears. Ties go to the pair that comes first in the alphabet, with the dot last. The corpus is invented.</figcaption>
+</figure>
+
+Each merge shortens the corpus by its count and adds one entry to the list. We began with $11$ different symbols and four merges bring us to $15$. The number of merges is the only setting.
+
+$$
+|\text{list}|=|\text{starting symbols}|+\text{merges}.
+$$
+
+</Section>
+
+<Section id="replay" title="Replay the merges on a new word">
+
+To cut a new word, spell it in characters and apply the recorded merges in the order they were learned. "Lower" never appeared in the corpus. The first two merges build its ending and the next two build "low". The result is two pieces, low and er with the dot. A word full of unseen pairs stays in characters, so nothing is lost.
+
+The order matters. The merges are not a dictionary from which you pick the longest match. Skip a merge or change the order and you can get different pieces, and different ids, for the same word.
+
+Sennrich, Haddow and Birch brought this old compression method to translation, so that rare words could be translated through their parts. GPT-2 runs it on bytes, which gives a starting list of $256$ and a spelling for any string.
+
+The pieces are frequent strings and nothing more. Sometimes they match real word parts, as "er" does here. The method never looks for meaning, and it never undoes a merge.
+
+<details>
+<summary>What happens if you remove the end of word mark?</summary>
+The ending "er" and the "er" inside another word become the same symbol. You also lose the place where one word stops and the next begins.
+</details>
+
+<details>
+<summary>What do you get after zero merges, and after merges run out?</summary>
+Zero merges leave a character list. If you continue until no pair is left, every word in the corpus becomes a single symbol.
+</details>
+
+Section 3.2 of the paper by Sennrich et al. gives the algorithm with a short program.
+
+</Section>

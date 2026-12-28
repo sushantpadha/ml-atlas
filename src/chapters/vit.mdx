@@ -1,0 +1,131 @@
+<Section id="borrow" title="Can a language model look at pictures?">
+
+By 2020 image models were built from convolutions. A convolution looks at small neighbourhoods and uses the same detector everywhere. Those are sensible habits for pictures, and they are wired in. The transformer had no such habits and was taking over text.
+
+The Vision Transformer asks a blunt question. What if you change nothing about the transformer and only change what you feed it?
+
+You already know the input. Cut the image into patches, flatten them, multiply by one matrix and add a position row to each. After that the blocks run as they would on a sentence, with no causal mask. One piece is missing. A sentence model predicts a word at every position. Here you want one answer for the whole picture. Which row should give it?
+
+</Section>
+
+<Section id="reader" title="Hire a reader">
+
+The paper adds one extra token at the front of the sequence. It is not made from pixels. It is a learned row, the same for every image, and people call it the class token. It walks through the blocks with the patches. At each attention step it asks its own query and collects what the patches offer. After the last block, its row goes to the classifier.
+
+You could also skip the extra token and average all the patch rows. Averaging gives every patch the same say. Suppose an image has two patches of sky and one gull. The average gives the gull one third of the vote.
+
+Let the class token score the gull patch $2$ and each sky patch $0$. The gull now gets about $79\%$. A learned query can decide what is worth reading. In practice both readouts appear in published models, because the blocks have already mixed the patches by the time you average them.
+
+<figure>
+<svg viewBox="0 0 380 252" role="img" aria-label="An image of 224 by 224 pixels becomes 196 patches of 768 numbers. One class token joins to make 197 rows. Twelve blocks keep the shape. The class row gives 1000 scores.">
+<g fill="var(--panel)" stroke="var(--muted)"><rect x="90" y="8" width="200" height="34" /><rect x="90" y="58" width="200" height="34" /><rect x="90" y="108" width="200" height="34" /><rect x="90" y="158" width="200" height="34" /><rect x="90" y="208" width="200" height="34" /></g>
+<g stroke="var(--ink)" fill="none"><path d="M190 42V58M190 92V108M190 142V158M190 192V208" /></g>
+<g textAnchor="middle"><text x="190" y="30">Image</text><text x="190" y="80">Patches times matrix</text><text x="190" y="130">Class row, plus positions</text><text x="190" y="180">12 pre-LN blocks</text><text x="190" y="230">Classifier on row 0</text></g>
+<g><text x="298" y="30">3×224×224</text><text x="298" y="80">196×768</text><text x="298" y="130">197×768</text><text x="298" y="180">197×768</text><text x="298" y="230">1000</text></g>
+<g textAnchor="end"><text x="80" y="80">Embed</text><text x="80" y="130">Join</text><text x="80" y="180">Mix</text><text x="80" y="230">Read</text></g>
+</svg>
+<figcaption>Shapes for one image in ViT-Base with 16 pixel patches and 1000 classes. The number of rows never changes inside the blocks.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="shapes" title="Write the whole model on one line per step">
+
+Every step below is one you have met. Only the class token is new.
+
+<MathOnly>
+
+Let $x_p$ hold the $N$ flattened patches, with $E$ of shape $[P^2C,d]$. Stack the class row on top and add the position table, which has $N+1$ rows.
+
+$$
+z_0=\begin{bmatrix}x_{\text{class}}\\x_pE\end{bmatrix}+E_{pos}\in\mathbb R^{(N+1)\times d}.
+$$
+
+Each block applies the two pre-LN steps from the last chapter. After $L$ blocks take row zero, normalise it and multiply by the classifier.
+
+$$
+\hat y=\operatorname{LN}(z_L^{0})\,W_{head},\qquad W_{head}\in\mathbb R^{d\times c},
+$$
+
+where $c$ is the number of classes.
+
+~~~text
+x = patchify(image)                 # [B,N,P*P*C]
+x = x @ E                           # [B,N,d]
+x = concat(repeat(cls, B), x)       # [B,N+1,d]
+x = x + pos                         # [B,N+1,d]
+x = blocks(x)                       # [B,N+1,d]
+scores = norm(x[:, 0]) @ W_head     # [B,c]
+~~~
+
+</MathOnly>
+
+Now size it. The estimate from the last chapter is twelve times the width squared per block. For twelve blocks of width $768$ that gives $84.9$ million. An exact count with biases, norms, embeddings and a head for $1000$ classes gives $86567656$. The paper's table says $86$ million for ViT-Base.
+
+<CodeOnly>
+
+~~~python
+def vit_size(d, layers, patch, side, classes, channels=3):
+    tokens = (side // patch) ** 2 + 1
+    embed = (channels * patch**2 + 1) * d + d + tokens * d
+    attention = 4 * d * d + 4 * d
+    mlp = 8 * d * d + 5 * d
+    norms = 4 * d
+    head = 2 * d + (d + 1) * classes
+    return embed + layers * (attention + mlp + norms) + head
+
+print(vit_size(768, 12, 16, 224, 1000))
+print(vit_size(768, 12, 32, 224, 1000))
+~~~
+
+The larger patch adds weights to the embedding and removes rows from the position table. The blocks do not change.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="habits" title="What the model has to learn from data">
+
+Where does this model know that pixels have neighbours? The patch grid says so once, at the input. Attention then treats every pair of patches alike. A convolution starts with the habit of looking nearby and of treating a gull in the corner like a gull in the middle. The authors call these built-in assumptions inductive bias, and the Vision Transformer has much less of it.
+
+Fewer habits mean more to learn. In the paper, large models trained on ImageNet alone fall behind convolutional networks of similar size. With $14$ to $300$ million training images the order changes. The authors sum this up by saying that large scale training trumps inductive bias.
+
+A common misconception is that the Vision Transformer has no idea of locality because it is a transformer. The patch embedding is local, the MLP acts on one patch at a time, and the position table can learn which rows are neighbours. The freedom is in attention.
+
+CLIP uses this model as one of its image encoders, with an extra layer norm before the first block. It keeps the class row and projects it into the space it shares with text. TinyCLIP shrinks such an encoder, so the $197$ rows and the $768$ features are the two numbers its compression has to work with.
+
+</Section>
+
+<Section id="resize" title="Change the image size">
+
+Double the detail in the image and what breaks? The patches keep their size, so the patch matrix still fits. The blocks accept any number of rows. The position table does not. It has one row per place in the old grid.
+
+Go from $224$ to $384$ pixels with patches of $16$. The grid grows from $14$ to $24$ tiles on a side, and the table needs $576$ patch rows where it had $196$. The paper lays the old rows out on their two-dimensional grid and interpolates between them. A new tile between two old ones gets a blend of their rows. The class token keeps its own row.
+
+The bill grows faster than the picture. Attention goes from $197^2$ to $577^2$ scores per head, about $8.6$ times as many.
+
+To check an implementation, look at the row count first. It must be a square number plus one. Then shuffle the patches after the positions are added. The class output must stay the same, since attention reads a set. Shuffle them before the positions are added and it should change.
+
+<details>
+<summary>What happens if you remove the position table?</summary>
+The model sees a bag of patches. Any rearrangement of the picture gives the same class scores. Texture and colour survive, and layout is lost.
+</details>
+
+<details>
+<summary>What happens if you remove the class token and read the first patch instead?</summary>
+It can work, because attention lets that patch collect information too. The row then has two jobs, since it must also describe its own corner of the picture.
+</details>
+
+<details>
+<summary>ViT-B/16 and ViT-B/32 have almost the same number of weights. Which is faster, and by roughly how much in attention scores?</summary>
+The model with 32 pixel patches has 50 rows against 197. That is about 15.5 times fewer scores per head.
+</details>
+
+<details>
+<summary>Why does a classifier need no causal mask?</summary>
+Every patch is available at once and none of them is the answer. Hiding patches would only remove evidence.
+</details>
+
+Read section 3.1 of the Vision Transformer paper for the four equations and the remark on inductive bias. Section 3.2 covers higher resolution. CLIP section 2.4 describes its changes.
+
+</Section>

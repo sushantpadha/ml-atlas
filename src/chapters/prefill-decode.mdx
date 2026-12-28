@@ -1,0 +1,102 @@
+<Section id="two" title="A pause, then a trickle">
+
+Send a long document to a model. Nothing happens for a moment. Then words appear one after another at a steady pace. You have just seen two different programs run on the same hardware.
+
+The pause is the prefill. The model reads the whole prompt in one pass and fills the cache. All tokens are known, so all rows can be computed side by side. The trickle is the decode. Each token depends on the one before it, so they come one at a time.
+
+Both do the same arithmetic per token. So why would a chip that can read a thousand tokens in fifteen milliseconds need more than four seconds to write a thousand?
+
+</Section>
+
+<Section id="limits" title="Two limits, one chip">
+
+A chip has two speeds. It can multiply at some rate, and it can fetch numbers from its memory at some rate. The slower of the two jobs sets the time.
+
+Take a model of $7.2$ billion weights at two bytes each and an H100 at its rated speeds. In both phases the weights have to come from memory, $14.5$ gigabytes, which takes $4.3$ milliseconds.
+
+<figure>
+<svg viewBox="0 0 380 190" role="img" aria-label="Prefill of 1000 tokens: 14.6 ms of arithmetic and 4.3 ms of reading. Decode of one token: 0.015 ms of arithmetic and 4.4 ms of reading.">
+<g fill="var(--link)"><rect x="98" y="34" width="248.2" height="18" /><rect x="98" y="118" width="1.5" height="18" /></g>
+<g fill="none" stroke="var(--ink)" strokeWidth="1.5"><rect x="98" y="58" width="73.1" height="18" /><rect x="98" y="142" width="74.8" height="18" /></g>
+<g textAnchor="end"><text x="90" y="48">compute</text><text x="90" y="72">read</text><text x="90" y="132">compute</text><text x="90" y="156">read</text></g>
+<text x="8" y="20">Prefill, 1000 tokens</text><text x="8" y="104">Decode, 1 token</text>
+<text x="180" y="72">4.3 ms</text><text x="108" y="132">0.015 ms</text><text x="182" y="156">4.4 ms</text><text x="296" y="28">14.6 ms</text>
+</svg>
+<figcaption>Our estimate for one request on one H100 at rated speed. Real chips reach a part of these speeds.</figcaption>
+</figure>
+
+In the prefill the weights are fetched once and used for a thousand tokens. The arithmetic takes longer than the reading, so the chip is busy. In the decode the same weights are fetched to process a single token. The arithmetic is done in a blink, and the chip waits for memory more than $99\%$ of the time.
+
+<MathOnly>
+
+With $P$ weights of $s$ bytes, compute speed $F$ and memory bandwidth $\beta$, processing $n$ tokens in one pass takes about
+
+$$
+t=\max\!\left(\frac{2Pn}{F},\ \frac{Ps+\text{cache read}}{\beta}\right).
+$$
+
+The two are equal at
+
+$$
+n^*=\frac{s}{2}\cdot\frac{F}{\beta}\approx\frac{9.9\times10^{14}}{3.35\times10^{12}}\approx295
+$$
+
+for two-byte weights, when the cache is small. Below about $300$ tokens per pass memory sets the pace, above it arithmetic does. The size of the model cancels. This is the roofline argument, applied to a language model.
+
+~~~text
+prefill:
+    out, cache = model(prompt)               # [N,d], all rows at once
+    token = pick(out[last])
+decode:
+    repeat:
+        out, cache = model(token, cache)     # [1,d], one row
+        token = pick(out)
+measure: time to first token, then time per token
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="share" title="Share the trip">
+
+The estimate also tells you the cure. If the weights have to be fetched anyway, use them for several users at once. Put one token of each user into the same pass.
+
+<figure>
+<table>
+<thead><tr><th>Users in the pass</th><th>Time per step</th><th>Tokens per second, all</th><th>Per user</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>4.4 ms</td><td>229</td><td>229</td></tr>
+<tr><td>8</td><td>4.6 ms</td><td>1726</td><td>216</td></tr>
+<tr><td>64</td><td>6.8 ms</td><td>9375</td><td>146</td></tr>
+</tbody>
+</table>
+<figcaption>Decode with 1000 cached tokens per user. The step gets slower only because more caches have to be read.</figcaption>
+</figure>
+
+Sixty-four users get forty times more tokens in total, and each of them notices little. So a server wants large decode batches. What stops it is the memory for the caches.
+
+Microsoft researchers measured both phases on real traffic in 2023. In their coding service the median prompt had $1500$ tokens and the median answer $13$. In conversations it was $1020$ and $129$. They found that decode hardly slows down when the chip's power is cut in half, which fits a chip that mostly waits. They proposed to run the phases on different machines and send the cache across.
+
+This changes how you read a speed claim. "Two hundred tokens per second" may mean one user or a hundred users together. It may leave out the pause. Ask for two numbers, the time to the first token and the time between tokens, both at a stated load.
+
+It also tells you where to push. A faster multiplier shortens the pause and does nothing for the trickle. Fewer bytes per weight, fewer key heads and more bandwidth speed up the trickle. If your decode is slower than bandwidth divided by model size suggests, look for overhead between the steps. If your prefill is slow, look at the achieved arithmetic rate.
+
+<details>
+<summary>What happens to decode speed if you store the weights in one byte instead of two?</summary>
+It nearly doubles for a single user, because half as many bytes have to be read. The arithmetic was never the limit.
+</details>
+
+<details>
+<summary>Why does the first token of a 100000 token prompt take so long although decode is fast?</summary>
+The prefill has to push all prompt tokens through the model, and its time grows with the prompt. Its attention scores grow even faster.
+</details>
+
+<details>
+<summary>Would a chip with ten times the compute and the same memory make chat faster?</summary>
+The pause would shrink. The words would appear at the same pace, since reading limits the decode.
+</details>
+
+Pope et al. analyse both phases. The Splitwise paper measures them on production traffic in sections 3 and 4.
+
+</Section>

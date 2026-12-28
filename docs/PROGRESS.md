@@ -1,6 +1,6 @@
 # Progress
 
-Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Next units: tokens, embeddings, attention. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 4 (Part 7: Scale and frontier models). Part 7 is drafted. Next: verify the drafts of Part 3 and then Part 7, in order. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -19,6 +19,10 @@ Map and reader built. Chrome passed offline reload, chapter note and backup rest
 Phase 1 complete. Validated the graph, tour closure, source IDs and generated table. Added notation, initial readings and design notes. Chapter evidence, timeline dates and browser checks follow in their respective units.
 
 Phase 2 complete. Two full chapters passed technical and teaching reviews with corrections. Verified the map at both zoom densities, read and annotated offline, and restored progress in both themes at 390 and 1440 px. Checked examples and gradients on CPU. No GPU benchmarks ran. Next, write the optional tour in order.
+
+Part 3 draft report. All 27 remaining Part 3 chapters are drafted on branch duet/part3-attention, one commit each, with a final commit for corrections. Every chapter script and the full check pass on CPU. Reviews in docs/reviews list the sources opened and the claims to double-check. Not done: npm run browser, visual inspection and the fresh reviewer passes. Give single-chapter reviews to rope, mla and linear-attention. The heads, block and vit chapters stop short of a runnable A0 solution.
+
+Part 7 draft report. All 39 Part 7 chapters are drafted on branch duet/part7-frontier, one commit each, plus a few small commits for figure labels and this note. Every chapter script and the full check pass on CPU. Figures were rendered at 390 and 1440 pixels and checked for overlapping labels. Sources were read through a web fetch tool and not as PDFs, so check quoted table values against the papers. Not done: npm run browser and the fresh reviewer passes. Give single-chapter reviews to policy-gradients, grpo and dpo. Reopen every source of frontier-today, because its claims stop at 29 December 2026.
 
 <!-- generated -->
 
@@ -116,34 +120,34 @@ Diffusion models |  | planned | -
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-Tokens | 19 | planned | -
-Embeddings | 20 | planned | -
-Attention as a soft lookup | 25 | planned | -
+Tokens | 19 | drafted | :/Draft tokens as the rows a transformer compares
+Embeddings | 20 | drafted | :/Turn token ids into learned rows and trace their gradients
+Attention as a soft lookup | 25 | drafted | :/Build attention as a soft lookup and tie it to kernel regression
 Why we divide by the square root of d_h | 26 | done | e754ce5
-Multi-head attention | 27 | planned | -
-Causal and padding masks | 28 | planned | -
-Position information | 29 | planned | -
-The transformer MLP | 30 | planned | -
-The pre-LN transformer block | 35 | planned | -
-Vision Transformer | 36 | planned | -
-BERT |  | planned | -
-GPT |  | planned | -
-Tokenisers |  | planned | -
-Byte pair encoding |  | planned | -
-Decoding |  | planned | -
-Sampling strategies |  | planned | -
-RoPE |  | planned | -
-RMSNorm |  | planned | -
-SwiGLU |  | planned | -
-Multi-query attention |  | planned | -
-Grouped-query attention |  | planned | -
-Multi-head latent attention |  | planned | -
-Sliding-window attention |  | planned | -
-Sparse attention |  | planned | -
-Linear attention |  | planned | -
-State space models |  | planned | -
-Attention and state space hybrids |  | planned | -
-Mixture of experts |  | planned | -
+Multi-head attention | 27 | drafted | :/Show what a second attention head can reach that one cannot
+Causal and padding masks | 28 | drafted | :/Hide future and padded tokens before the softmax
+Position information | 29 | drafted | :/Give attention an order with learned and wave positions
+The transformer MLP | 30 | drafted | :/Bend each token with the transformer MLP and count its weights
+The pre-LN transformer block | 35 | drafted | :/Assemble the pre-LN block and measure what post-LN erases
+Vision Transformer | 36 | drafted | :/Read an image with a class token and size ViT-Base
+BERT |  | drafted | :/Train on both sides of a gap with masked tokens
+GPT |  | drafted | :/Train a causal decoder on every next token at once
+Tokenisers |  | drafted | :/Cut text reversibly and search for the cheapest pieces
+Byte pair encoding |  | drafted | :/Learn subword pieces by merging frequent pairs
+Decoding |  | drafted | :/Show where greedy decoding misses the best sequence
+Sampling strategies |  | drafted | :/Reshape and cut the next token distribution
+RoPE |  | drafted | :/Rotate queries and keys so scores see only the offset
+RMSNorm |  | drafted | :/Keep the scale and drop the mean with RMSNorm
+SwiGLU |  | drafted | :/Gate the MLP and keep its size fixed
+Multi-query attention |  | drafted | :/Shrink the decoding cache by sharing keys and values
+Grouped-query attention |  | drafted | :/Group query heads and convert a trained model by averaging
+Multi-head latent attention |  | drafted | :/Cache one latent vector and absorb the key rebuild
+Sliding-window attention |  | drafted | :/Limit attention to a window and follow its reach
+Sparse attention |  | drafted | :/Connect distant tokens in two hops with sparse links
+Linear attention |  | drafted | :/Regroup attention sums with a kernel that factors
+State space models |  | drafted | :/Carry history in a linear state and merge its steps
+Attention and state space hybrids |  | drafted | :/Mix a few attention layers into a state space stack
+Mixture of experts |  | drafted | :/Route tokens to a few experts and count what they cost
 
 ## 4. Contrastive learning
 
@@ -249,45 +253,45 @@ Fully sharded data parallelism |  | planned | -
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-Pretraining data |  | planned | -
-Kaplan scaling laws |  | planned | -
-Chinchilla compute allocation |  | planned | -
-Scaling after Chinchilla |  | planned | -
-Emergent abilities debate |  | planned | -
-Training compute by year |  | planned | -
-FLOPs per dollar |  | planned | -
-Power and energy |  | planned | -
-Algorithmic progress |  | planned | -
-What compute jumps enabled |  | planned | -
-Supervised fine-tuning |  | planned | -
-Reward models |  | planned | -
-Policy gradients |  | planned | -
-PPO |  | planned | -
-RLHF |  | planned | -
-DPO |  | planned | -
-Constitutional methods |  | planned | -
-Chain of thought |  | planned | -
-Self-consistency |  | planned | -
-Verifiers |  | planned | -
-Process rewards |  | planned | -
-Search over reasoning |  | planned | -
-RL on verifiable rewards |  | planned | -
-GRPO |  | planned | -
-Test-time compute |  | planned | -
-The o1 generation |  | planned | -
-The R1 generation |  | planned | -
-Reasoning after R1 |  | planned | -
-KV cache |  | planned | -
-Prefill and decode |  | planned | -
-Continuous batching |  | planned | -
-Paged attention |  | planned | -
-Speculative decoding |  | planned | -
-Long context |  | planned | -
-Agents and tool use |  | planned | -
-Model evaluation |  | planned | -
-Benchmark contamination |  | planned | -
-Interpretability |  | planned | -
-The frontier today |  | planned | -
+Pretraining data |  | drafted | :/Follow web text through its filters and find near copies
+Kaplan scaling laws |  | drafted | :/Fit a straight line to loss and predict a model nobody trained
+Chinchilla compute allocation |  | drafted | :/Slide along a fixed budget and find the Chinchilla valley
+Scaling after Chinchilla |  | drafted | :/Count the served tokens and train a smaller model for longer
+Emergent abilities debate |  | drafted | :/Grade one smooth model twice and make a skill appear to jump
+Training compute by year |  | drafted | :/Weigh a training run by its arithmetic in two independent ways
+FLOPs per dollar |  | drafted | :/Turn a training bill into work per dollar and follow the budgets
+Power and energy |  | drafted | :/Turn GPU hours into gigawatt hours and separate power from energy
+Algorithmic progress |  | drafted | :/Shift the loss curve left and call the distance algorithmic progress
+What compute jumps enabled |  | drafted | :/Split a compute jump into chips, time and speed before crediting it
+Supervised fine-tuning |  | drafted | :/Grade the answer tokens and teach a model to reply
+Reward models |  | drafted | :/Fit one score per answer from who beat whom
+Policy gradients |  | drafted | :/Push sampled answers by their advantage and climb the average reward
+PPO |  | drafted | :/Reuse a batch of samples and stop when it is used up
+RLHF |  | drafted | :/Chase a learned score on a leash and watch the true score turn
+DPO |  | drafted | :/Read the reward out of the policy and drop the reward model
+Constitutional methods |  | drafted | :/Let a model judge under written rules and cap its confidence
+Chain of thought |  | drafted | :/Give a model scratch paper and count the layers it buys
+Self-consistency |  | drafted | :/Let forty samples vote and see when the crowd is wrong
+Verifiers |  | drafted | :/Pick one right answer out of many and meet the traps
+Process rewards |  | drafted | :/Mark every line of a solution and find the weak step
+Search over reasoning |  | drafted | :/Explore partial solutions and cut the branches that cannot win
+RL on verifiable rewards |  | drafted | :/Reward answers with a program and find the problems that teach
+GRPO |  | drafted | :/Grade each answer against its siblings and drop the critic
+Test-time compute |  | drafted | :/Spend compute on the answer and ask when a bigger model is cheaper
+The o1 generation |  | drafted | :/Separate what was published about o1 from what was guessed
+The R1 generation |  | drafted | :/Read an open reasoning recipe and price it
+Reasoning after R1 |  | drafted | :/Compare later reasoning models by score, effort and tools
+KV cache |  | drafted | :/Keep old keys and values because the past does not change
+Prefill and decode |  | drafted | :/Time one pass against two limits and split serving into two phases
+Continuous batching |  | drafted | :/Swap requests between decoding steps and fill the idle slots
+Paged attention |  | drafted | :/Give the cache out in small blocks and let answers share them
+Speculative decoding |  | drafted | :/Let a small model guess ahead and repair what the target rejects
+Long context |  | drafted | :/Pay for long prompts in memory, squared work and recall
+Agents and tool use |  | drafted | :/Put a model in a loop that acts, and count what each step risks
+Model evaluation |  | drafted | :/Ask how a score was computed and how much of it is luck
+Benchmark contamination |  | drafted | :/Ask whether the model has seen the exam
+Interpretability |  | drafted | :/Separate what a network contains from what it uses
+The frontier today |  | drafted | :/Date the frontier and mark what nobody has published
 
 ## 8. TinyCLIP
 

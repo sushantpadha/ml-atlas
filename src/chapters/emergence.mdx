@@ -1,0 +1,80 @@
+<Section id="jump" title="A skill out of nowhere">
+
+Ask small language models to add two three-digit numbers and they fail. Make them bigger and they still fail. Then, somewhere around thirteen billion weights, GPT-3 starts getting the sums right. On a plot of accuracy against size the line lies on the floor and then shoots up.
+
+Wei and colleagues collected many such plots in 2022 and called the abilities emergent, meaning absent in smaller models and present in larger ones. If that is how skills arrive, it is unsettling. You could not know what the next model will do until you have built it.
+
+But look at how the sum is graded. An answer with three digits right and one wrong scores zero. Does the model change suddenly, or does the grade?
+
+</Section>
+
+<Section id="grade" title="The same model under two graders">
+
+Suppose a model gets each token of an answer right with probability $p$, and the answer counts only if all its tokens are right. For five tokens the chance is $p^5$. Let $p$ climb slowly and watch the grade.
+
+<figure>
+<svg viewBox="0 0 380 206" role="img" aria-label="Two curves from the same model as training compute grows. Accuracy per token rises steadily and is 0.7 at 1e21. Accuracy on a 20 token answer stays at zero until about 1e22 and then climbs to 0.41 at 1e24.">
+<g stroke="var(--line)" fill="none"><path d="M48 94H360M48 24H360" /></g>
+<path d="M48 24V164H360" stroke="var(--ink)" fill="none" />
+<path d="M48.0 129.4L53.6 125.1L59.1 120.8L64.7 116.4L70.3 111.9L75.9 107.5L81.4 103.1L87.0 98.7L92.6 94.5L98.1 90.3L103.7 86.3L109.3 82.4L114.9 78.7L120.4 75.1L126.0 71.7L131.6 68.5L137.1 65.4L142.7 62.5L148.3 59.8L153.9 57.2L159.4 54.8L165.0 52.5L170.6 50.4L176.1 48.4L181.7 46.6L187.3 44.9L192.9 43.3L198.4 41.8L204.0 40.4L209.6 39.1L215.1 37.9L220.7 36.8L226.3 35.8L231.9 34.9L237.4 34.0L243.0 33.2L248.6 32.5L254.1 31.8L259.7 31.2L265.3 30.6L270.9 30.0L276.4 29.6L282.0 29.1L287.6 28.7L293.1 28.3L298.7 28.0L304.3 27.6L309.9 27.3L315.4 27.1L321.0 26.8L326.6 26.6L332.1 26.4L337.7 26.2L343.3 26.0L348.9 25.8L354.4 25.7L360.0 25.5" stroke="var(--ink)" strokeWidth="2.5" strokeDasharray="7 4" fill="none" />
+<path d="M48.0 164.0L53.6 164.0L59.1 164.0L64.7 164.0L70.3 164.0L75.9 164.0L81.4 164.0L87.0 164.0L92.6 164.0L98.1 164.0L103.7 164.0L109.3 164.0L114.9 164.0L120.4 164.0L126.0 164.0L131.6 163.9L137.1 163.9L142.7 163.8L148.3 163.6L153.9 163.4L159.4 163.0L165.0 162.5L170.6 161.9L176.1 161.0L181.7 159.8L187.3 158.4L192.9 156.7L198.4 154.7L204.0 152.4L209.6 149.7L215.1 146.8L220.7 143.5L226.3 140.0L231.9 136.2L237.4 132.2L243.0 128.1L248.6 123.8L254.1 119.4L259.7 115.0L265.3 110.6L270.9 106.1L276.4 101.7L282.0 97.4L287.6 93.2L293.1 89.1L298.7 85.1L304.3 81.3L309.9 77.6L315.4 74.1L321.0 70.7L326.6 67.5L332.1 64.5L337.7 61.7L343.3 59.0L348.9 56.5L354.4 54.1L360.0 51.9" stroke="var(--link)" strokeWidth="3" fill="none" />
+<g textAnchor="end"><text x="42" y="168">0</text><text x="42" y="98">0.5</text><text x="42" y="28">1</text><text x="122" y="58">one token</text><text x="356" y="158">20 tokens, all right</text></g>
+<g textAnchor="middle"><text x="92.6" y="182">1e20</text><text x="181.7" y="182">1e22</text><text x="270.9" y="182">1e24</text><text x="351" y="182">1e26</text><text x="204" y="201">Training compute</text></g>
+</svg>
+<figcaption>One invented model with a smooth power law for the loss per token, graded in two ways. The curves are computed, and the constants are ours.</figcaption>
+</figure>
+
+The dashed curve is boring. Every step of compute helps a little. The solid curve comes from the same numbers, raised to the power $20$, and it looks like a sudden awakening. At $10^{22}$ operations the model already gets $84\%$ of tokens right and the exam says it cannot do the task.
+
+Schaeffer and colleagues tested this explanation in 2023. They took the published GPT-3 arithmetic outputs and scored them by how many characters had to be fixed. The jump turned into a steady climb. In a large collection of tasks, more than $92\%$ of the claimed emergent abilities appeared under two all-or-nothing grades. They could even produce emergence on demand in small vision models by choosing a harsh grade.
+
+<MathOnly>
+
+If the tokens are independent and equally hard, an answer of length $\ell$ is right with probability $A=p^{\ell}$. Take logs and differentiate.
+
+$$
+\log A=\ell\log p\quad\Longrightarrow\quad\frac{dA}{A}=\ell\,\frac{dp}{p}.
+$$
+
+A $1\%$ relative gain per token becomes a gain of about $20\%$ on an answer of twenty tokens. Half of the answers are right when $p=0.5^{1/\ell}$, which is $0.87$ for five tokens and $0.97$ for twenty. So longer answers appear to emerge later, from the same underlying skill.
+
+~~~text
+answers = model(questions)
+exact   = mean(answer == target)
+partial = mean(1 - edit_distance(answer, target) / length)
+score   = mean(log p(target | question))   # smooth in the weights
+plot all three against log(training compute)
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="fair" title="What survives of the argument">
+
+There is a second trap. Say the true accuracy is $1\%$ and the test has $100$ questions. More than a third of the time the model gets none right and the plot shows a flat zero. With more questions the small models turn out to be above chance.
+
+So is emergence an illusion? Be careful here, because two claims get mixed up. The first is that the ability inside the model jumps. For many published examples the smooth explanation is enough and nothing needs to jump. The second is that what you can do with the model changes quickly. That one can still be true. A sum with one wrong digit is a wrong sum, and nobody pays for $84\%$ of a working program. The harsh grade may be the honest one for the use you have in mind.
+
+A smooth curve also does not hand you a forecast. In the figure we knew the formula. For a real task you must find a quantity that moves early and check that it predicts the final grade. Wei and colleagues noted that loss improves before accuracy does. They also pointed out that some jumps show up in multiple choice tasks, where partial credit cannot be the whole story. The debate is about how much remains after the metric is fixed, and that differs per task.
+
+When a benchmark suddenly jumps, ask for the same outputs under a softer grade, the number of questions, and the error bars. When a benchmark sits at zero, ask the same. The model may be nearly there.
+
+<details>
+<summary>What happens to the solid curve if you give partial credit for each correct token?</summary>
+It becomes the dashed curve. The average share of correct tokens is the accuracy per token.
+</details>
+
+<details>
+<summary>Two tasks need the same skill. One has answers of 5 tokens and the other of 20. Which appears to emerge first?</summary>
+The short one. Half the answers are right at 0.87 per token instead of 0.97.
+</details>
+
+<details>
+<summary>Does this argument show that large models have no new abilities?</summary>
+No. It shows that a jump in an all-or-nothing score is weak evidence of a jump in the model. Schaeffer et al. say so themselves.
+</details>
+
+Read section 2 of Schaeffer et al. for the argument and section 5 of Wei et al. for the case they make about metrics.
+
+</Section>

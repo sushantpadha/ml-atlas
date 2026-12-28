@@ -304,6 +304,111 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "frontier-today": [
+    "astra",
+    "fable",
+    "gemini4",
+    "kimik3",
+    "deepseekv4",
+    "glm5",
+    "epochbench",
+  ],
+  interpretability: ["controltasks", "rome", "monosemantic"],
+  contamination: ["gsm1k", "rephrased", "livecodebench", "gpt4"],
+  evaluation: ["mmluscores", "errorbars", "judge"],
+  "agents-tools": ["react", "timehorizon", "injection"],
+  "long-context": ["interpolation", "lostmiddle", "ruler", "deepseekv4"],
+  "speculative-decoding": ["speculative"],
+  "paged-attention": ["vllm"],
+  "continuous-batching": ["orca", "sarathi"],
+  "prefill-decode": ["palminference", "splitwise", "h100"],
+  "kv-cache": ["palminference", "vllm", "mistral"],
+  "reasoning-after-r1": ["qwen3", "glm5", "kimik3", "effort"],
+  "r1-generation": ["r1", "s1", "deepseekv3", "drgrpo"],
+  "o1-generation": ["o1", "arco3", "testtime"],
+  "test-time-compute": ["testtime", "monkeys"],
+  grpo: ["deepseekmath", "drgrpo", "backtobasics", "r1"],
+  rlvr: ["tulu3", "r1", "monitoring"],
+  search: ["tot", "testtime"],
+  "process-rewards": ["verifystep", "shepherd", "r1"],
+  verifiers: ["gsm8k", "monkeys"],
+  "self-consistency": ["selfconsistency", "monkeys"],
+  "chain-of-thought": ["cot", "unfaithful"],
+  constitutional: ["cai"],
+  dpo: ["dpo", "displacement"],
+  rlhf: ["instructgpt", "overopt", "dpo"],
+  ppo: ["ppo", "backtobasics"],
+  "policy-gradients": ["backtobasics", "ppo"],
+  "reward-models": ["instructgpt", "lengthbias"],
+  sft: ["instructgpt", "lima", "newfacts"],
+  "compute-milestones": [
+    "alexnet",
+    "gpt3",
+    "chinchilla",
+    "gpt4",
+    "patterson",
+    "epochgrowth",
+  ],
+  "algorithmic-progress": ["efficiency", "algoprogress", "epochtrends"],
+  power: [
+    "patterson",
+    "llama3",
+    "llamacard",
+    "epochpower",
+    "epochtrends",
+    "trainingcost",
+    "dgx",
+    "eia",
+  ],
+  "flops-dollar": [
+    "deepseekv3",
+    "trainingcost",
+    "epochtrends",
+    "epochhardware",
+  ],
+  "training-compute": [
+    "computetrends",
+    "patterson",
+    "epochgrowth",
+    "epochtrends",
+    "epochconfidence",
+    "llama3",
+    "llamacard",
+    "h100",
+    "alexnet",
+  ],
+  emergence: ["emergent", "mirage", "gpt3"],
+  "scaling-after-chinchilla": ["beyondchinchilla", "dataconstrained", "llama3"],
+  chinchilla: ["chinchilla", "chinchillafit", "kaplan", "llama3"],
+  "kaplan-scaling": ["kaplan", "gpt3"],
+  "pretraining-data": ["fineweb", "dedup", "datastock"],
+  moe: ["mixtral", "switch", "sparsemoe", "deepseekmoe"],
+  hybrids: ["jamba", "nemotronh", "mamba"],
+  "state-space-models": ["s4", "mamba"],
+  "linear-attention": ["linear"],
+  "sparse-attention": ["sparse", "longformer", "bigbird", "nsa"],
+  "sliding-window": ["mistral", "longformer"],
+  mla: ["deepseekv2"],
+  gqa: ["gqa", "mistral"],
+  mqa: ["mqa"],
+  swiglu: ["glu", "llama", "mistral"],
+  rmsnorm: ["rmsnorm", "llama"],
+  rope: ["rope"],
+  "decoder-sampling": ["nucleus", "topk", "minp"],
+  decoding: ["gnmt", "nucleus"],
+  bpe: ["bpe", "gpt2"],
+  tokenisers: ["sentencepiece", "unigram", "gpt2", "clip"],
+  gpt: ["gpt1", "gpt2", "gpt3", "gpt2code"],
+  bert: ["bert"],
+  vit: ["vit", "clip"],
+  block: ["prenorm", "gpt2", "transformer", "vit", "gpt3"],
+  "transformer-mlp": ["transformer", "ffnmemory", "gelu"],
+  positions: ["transformer", "gpt1", "vit"],
+  masks: ["transformer", "sdpa", "torchmha"],
+  heads: ["transformer", "prunedheads"],
+  attention: ["transformer", "bahdanau", "pooling"],
+  embeddings: ["torchembedding", "tying", "vit", "gpt2", "gpt1"],
+  tokens: ["vit", "gpt2"],
 };
 export const graph: Chapter[] = rows.map(
   ([id, part, tier, route, parent, needs, title, question, idea]) => ({
@@ -377,6 +482,363 @@ connect(
   "online-softmax",
   "flashattention",
   "Both change the reference maximum without discarding earlier contributions.",
+);
+connect(
+  "tokens",
+  "shapes",
+  "A wrong cut keeps the shape and changes which numbers share a row.",
+);
+connect("embeddings", "matmul", "A lookup is a product with a one-hot row.");
+connect(
+  "embeddings",
+  "word2vec",
+  "Both learn one row of features per vocabulary entry.",
+);
+connect(
+  "attention",
+  "bahdanau-attention",
+  "Both return a softmax weighted sum, with a different score.",
+);
+connect("heads", "low-rank", "Each head writes through a space only d_h wide.");
+connect(
+  "masks",
+  "online-softmax",
+  "A hidden key adds zero mass to the running denominator.",
+);
+connect(
+  "positions",
+  "kernels",
+  "The dot product of two wave rows is a kernel that depends on the offset alone.",
+);
+connect(
+  "transformer-mlp",
+  "attention",
+  "Both sum values by how well keys match. Here the keys are learned weights.",
+);
+connect(
+  "transformer-mlp",
+  "convolution",
+  "A kernel of size one mixes channels at each position separately.",
+);
+connect("block", "boosting", "Each stage adds a correction to a running sum.");
+connect(
+  "vit",
+  "bert",
+  "Both read one learned extra token to describe a whole input.",
+);
+connect("bert", "autoencoders", "Damage the input and learn to restore it.");
+connect(
+  "gpt",
+  "mle",
+  "Next token training is maximum likelihood, split by the chain rule.",
+);
+connect(
+  "tokenisers",
+  "entropy",
+  "The cost of a cut is the sum of negative log probabilities of its pieces.",
+);
+connect("bpe", "trees", "Both make the best local choice and never go back.");
+connect(
+  "decoding",
+  "search",
+  "Both keep several partial answers and extend the promising ones.",
+);
+connect(
+  "decoder-sampling",
+  "temperature",
+  "Both divide scores before a softmax to control how sharp it is.",
+);
+connect(
+  "rope",
+  "dot",
+  "Turning both arrows by the same angle keeps their dot product.",
+);
+connect("rmsnorm", "dot", "Both fix a row's length and keep its direction.");
+connect("swiglu", "lstm", "A learned gate multiplies the content it controls.");
+connect(
+  "mqa",
+  "kv-cache",
+  "Fewer key and value heads mean fewer numbers stored per token.",
+);
+connect(
+  "gqa",
+  "inheritance",
+  "Both start a smaller model from a trained larger one and train it a little further.",
+);
+connect(
+  "mla",
+  "low-rank",
+  "Keys and values pass through one narrow summary, which bounds their rank.",
+);
+connect(
+  "sliding-window",
+  "convolution",
+  "Both look nearby and stack layers to see further.",
+);
+connect(
+  "sparse-attention",
+  "moe",
+  "Both spend compute on a chosen subset and skip the rest.",
+);
+connect(
+  "linear-attention",
+  "kernels",
+  "A kernel that is a finite dot product of features lets you sum the keys first.",
+);
+connect(
+  "linear-attention",
+  "rnn",
+  "The causal form carries a fixed state from token to token.",
+);
+connect(
+  "state-space-models",
+  "linear-attention",
+  "Both compress the past into a fixed state that each token updates linearly.",
+);
+connect(
+  "state-space-models",
+  "momentum",
+  "A leaky running sum with a fixed share kept per step.",
+);
+connect(
+  "state-space-models",
+  "online-softmax",
+  "Partial results merge in any grouping because the update is associative.",
+);
+connect(
+  "hybrids",
+  "long-context",
+  "Both ask how much memory a very long prompt needs.",
+);
+connect(
+  "moe",
+  "attention",
+  "A router scores experts as a query scores keys, then keeps only the best few.",
+);
+connect(
+  "pretraining-data",
+  "noise",
+  "Both train on scraped web data, where a filter decides what counts as a good example.",
+);
+connect(
+  "kaplan-scaling",
+  "least-squares",
+  "A power law is a straight line after taking logs of both axes, so least squares fits it.",
+);
+connect(
+  "chinchilla",
+  "bias-variance-tradeoff",
+  "Two penalties pull in opposite directions and the best size balances them.",
+);
+connect(
+  "scaling-after-chinchilla",
+  "mobileclip",
+  "Both accept more training work to get a model that is cheap to run.",
+);
+connect(
+  "emergence",
+  "metrics",
+  "The choice of metric decides whether a steady gain looks steady.",
+);
+connect(
+  "training-compute",
+  "kaplan-scaling",
+  "The same count of six operations per weight per token is the horizontal axis of a scaling law.",
+);
+connect(
+  "flops-dollar",
+  "roofline",
+  "The share of peak speed you reach is a factor in every bill.",
+);
+connect(
+  "power",
+  "bandwidth",
+  "Moving data costs time and energy, so chips that wait still draw power.",
+);
+connect(
+  "algorithmic-progress",
+  "patient",
+  "A small model trained by a larger one looks efficient because the teacher's compute is not counted.",
+);
+connect(
+  "compute-milestones",
+  "alexnet",
+  "The first large jump, where data and faster chips arrived together.",
+);
+connect(
+  "sft",
+  "sequence-kd",
+  "If a larger model wrote the demonstrations, the same loss is sequence distillation.",
+);
+connect(
+  "reward-models",
+  "logistic",
+  "A comparison is a yes or no label on the difference between two scores.",
+);
+connect(
+  "policy-gradients",
+  "sft",
+  "A policy gradient step is fine-tuning on your own samples, weighted by how good they were.",
+);
+connect(
+  "policy-gradients",
+  "mle",
+  "Both follow the gradient of a log probability. Here each term carries a weight that can be negative.",
+);
+connect(
+  "ppo",
+  "gradients",
+  "A slope is only valid near the point where you measured it, so both limit the step.",
+);
+connect(
+  "rlhf",
+  "reverse-kl",
+  "The penalty is a KL from the policy to the reference, the direction that allows dropping modes.",
+);
+connect(
+  "rlhf",
+  "temperature",
+  "The best policy is a softmax of the reward with the penalty as its temperature.",
+);
+connect(
+  "dpo",
+  "reward-models",
+  "The same comparison loss, with the policy's log ratio as the score.",
+);
+connect(
+  "dpo",
+  "logistic",
+  "A yes or no label on a difference, where the features are log probabilities.",
+);
+connect(
+  "constitutional",
+  "soft-labels",
+  "The judge's probability is a target that carries doubt, as in distillation.",
+);
+connect(
+  "chain-of-thought",
+  "rnn",
+  "Both carry a running state from step to step. Here the state is text you can read.",
+);
+connect(
+  "chain-of-thought",
+  "traces",
+  "Working written by a large model becomes training text for a smaller one.",
+);
+connect(
+  "self-consistency",
+  "monte-carlo",
+  "The vote estimates a sum over all solutions by sampling some of them.",
+);
+connect(
+  "verifiers",
+  "reward-models",
+  "A learned verifier is a reward model trained on right and wrong instead of better and worse.",
+);
+connect(
+  "verifiers",
+  "bayes",
+  "How far to trust an accepted answer depends on how rare right answers were.",
+);
+connect(
+  "process-rewards",
+  "policy-gradients",
+  "Step scores say which tokens earned the reward, which one final number cannot.",
+);
+connect(
+  "search",
+  "process-rewards",
+  "A score for a partial solution decides which branch gets more work.",
+);
+connect(
+  "rlvr",
+  "reward-models",
+  "A program takes the place of the learned score.",
+);
+connect(
+  "grpo",
+  "ppo",
+  "The same clipped ratio, with the group's average in place of a critic.",
+);
+connect(
+  "grpo",
+  "batchnorm",
+  "Both subtract a mean and divide by a spread computed from the current group.",
+);
+connect(
+  "test-time-compute",
+  "scaling-after-chinchilla",
+  "Both trade work done once in training against work done for every answer.",
+);
+connect(
+  "o1-generation",
+  "self-consistency",
+  "The vote of 64 samples is the same method on top of a trained reasoner.",
+);
+connect(
+  "r1-generation",
+  "traces",
+  "Reasoning written by R1 became training data for much smaller models.",
+);
+connect(
+  "reasoning-after-r1",
+  "on-policy",
+  "Several experts are merged into one model by distillation on the student's own samples.",
+);
+connect(
+  "kv-cache",
+  "state-space-models",
+  "Both carry the past forward. A cache grows with every token and a state keeps its size.",
+);
+connect(
+  "prefill-decode",
+  "roofline",
+  "Prefill sits under the flat compute limit and decode under the slanted memory limit.",
+);
+connect(
+  "continuous-batching",
+  "warps",
+  "A fixed batch waits for its longest member, as a warp waits for its slowest lane.",
+);
+connect(
+  "paged-attention",
+  "memory",
+  "Virtual memory for a GPU. A table maps places in the text to blocks that lie anywhere.",
+);
+connect(
+  "speculative-decoding",
+  "monte-carlo",
+  "Rejection sampling. Draw from an easy distribution and correct it so that the hard one comes out.",
+);
+connect(
+  "long-context",
+  "rope",
+  "Longer texts need new rotation angles. Squeezing the positions keeps the angles in the range seen in training.",
+);
+connect(
+  "agents-tools",
+  "kv-cache",
+  "An agent reads its whole transcript before every step. The cache of the unchanged prefix makes that affordable.",
+);
+connect(
+  "evaluation",
+  "variance",
+  "A benchmark score is a sample mean. Its error falls with the square root of the number of questions.",
+);
+connect(
+  "contamination",
+  "generalisation",
+  "A test measures generalisation only if the model has not seen it. Here the leak comes from the web.",
+);
+connect(
+  "interpretability",
+  "autoencoders",
+  "A sparse autoencoder has a code that is longer than the input, with only a few entries active.",
+);
+connect(
+  "frontier-today",
+  "compute-milestones",
+  "The same table of dated claims, continued to December 2026.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

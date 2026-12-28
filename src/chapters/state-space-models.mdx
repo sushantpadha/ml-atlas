@@ -1,0 +1,116 @@
+<Section id="glass" title="Remember without keeping everything">
+
+Attention remembers by keeping. Every key and value stays in memory, and every new token looks through all of them. You do not remember a film that way. You carry a running impression and update it as you watch.
+
+Recurrent networks did carry a running state. They had to process tokens one after another, which wastes a GPU that could work on thousands at once. Long sequences also made them hard to train. State space models return to the running state and choose an update simple enough to compute in parallel. The simple part is that the state changes by a linear rule.
+
+</Section>
+
+<Section id="tank" title="A tank with a leak">
+
+Start with a state of one number. Think of a tank with a small leak. At each step a fixed share $a$ of the water stays and new water $u$ is poured in. The level is the memory.
+
+Let $a=0.5$ and pour in $4$, $0$, $0$ and $2$. The level goes $4$, $2$, $1$ and then $0.5+2=2.5$. The first input is still there, at one eighth of its size. How would the last level change with a smaller leak, say $a=0.9$?
+
+<figure>
+<table>
+<thead><tr><th>Step</th><th>Input</th><th>Level, a = 0.5</th><th>Level, a = 0.9</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>4</td><td>4</td><td>4</td></tr>
+<tr><td>1</td><td>0</td><td>2</td><td>3.6</td></tr>
+<tr><td>2</td><td>0</td><td>1</td><td>3.24</td></tr>
+<tr><td>3</td><td>2</td><td>2.5</td><td>4.916</td></tr>
+</tbody>
+</table>
+<figcaption>One state variable with two leak rates. The share a decides how long an input can be felt.</figcaption>
+</figure>
+
+A real layer has many such tanks with different leaks. Some remember the last word and others a whole page. Each output is a weighted mix of the levels.
+
+The same answer comes from a direct sum. The level at step three is $1\times2+0.5\times0+0.25\times0+0.125\times4$. The factors $1,0.5,0.25,0.125$ depend only on how long ago an input arrived. A sum with weights that depend on distance is a convolution, and you can compute it for all steps at once.
+
+<MathOnly>
+
+The discrete model has a state $x_n$ of size $s$ and matrices $\bar A,\bar B,C$.
+
+$$
+x_n=\bar A x_{n-1}+\bar Bu_n,\qquad y_n=Cx_n.
+$$
+
+Start from a zero state and substitute repeatedly. Every input $u_{n-j}$ passes through $\bar A$ exactly $j$ times.
+
+$$
+y_n=\sum_{j=0}^{n}C\bar A^{\,j}\bar B\,u_{n-j}.
+$$
+
+The numbers $C\bar A^j\bar B$ form a kernel that you slide over the input. Training uses the convolution and writing uses the recurrence.
+
+The rule usually comes from a continuous one, $x'(t)=Ax(t)+Bu(t)$, sampled with a step $\Delta$. For one variable with $A=-1$ and the input held constant during the step, $\bar A=e^{-\Delta}$ and $\bar B=1-e^{-\Delta}$. A large $\Delta$ forgets quickly and a small one holds on. S4 showed how to choose and compute $A$ so that this works over very long inputs.
+
+</MathOnly>
+
+</Section>
+
+<Section id="select" title="Let the token choose the leak">
+
+A fixed leak treats every token alike. A filler word fades at the same rate as a name you will need later. Attention decides by content what to read, and this model could not decide by content what to keep.
+
+Mamba lets each token set its own step size and its own input and output weights. In the simplest case the step acts as a gate. If the gate is $0$, the token is ignored and the state passes through. If it is $1$, the state is replaced. This is the gate you know from an LSTM, derived from a different direction.
+
+Now the leak changes from step to step, and the kernel no longer exists. The convolution is gone. Does that force you back to one step at a time?
+
+It does not, because linear updates can be merged before you know the state. Keep a share $a_1$ and add $b_1$, then keep $a_2$ and add $b_2$. Together that is one update that keeps $a_1a_2$ and adds $a_2b_1+b_2$. Merge neighbours, then merge the merged ones. A thousand steps take about ten rounds. You did this in the online softmax chapter, where two tiles were combined without their individual scores.
+
+<MathOnly>
+
+Write a step as the map $f(x)=ax+b$. Composition gives
+
+$$
+f_2(f_1(x))=a_2(a_1x+b_1)+b_2=(a_2a_1)x+(a_2b_1+b_2).
+$$
+
+Composition of functions is associative, so you may group the steps as a tree. A parallel scan returns all prefixes in about $\log_2 N$ rounds. In Mamba's one variable case with gate $g_n$ the step is $x_n=(1-g_n)x_{n-1}+g_nu_n$, so $a_n=1-g_n$ and $b_n=g_nu_n$.
+
+~~~text
+for each token n (or as a scan over all tokens):
+    delta, B, C = small functions of u_n
+    a = exp(delta * A)                 # A negative, so 0 < a < 1
+    b = input weight from delta and B
+    x = a * x + b * u_n                # state, fixed size
+    y_n = C @ x
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="limits" title="What a fixed state can hold">
+
+Count what is stored while the model writes. Attention keeps two vectors per token and layer, and the pile grows with the text. A state space layer keeps its state and nothing else. The cost of the next token is the same on page one and page one hundred.
+
+The price is that everything has to fit in the state. If you ask for the seventeenth word of a list, attention can go and look. The state must have kept it, without knowing that you would ask. This is the limit you saw for linear attention, whose running sums are also a linear state update.
+
+Use the half-life to judge a memory. With a share of $0.99$ per step an input falls to half after about $69$ steps. If a model must connect facts a thousand tokens apart, some of its state must hold on much better than that.
+
+People sometimes hear that these models have unlimited context because the cost is flat. Flat cost means you can feed in any length. It says nothing about what survives.
+
+When you implement one, run the same input through the recurrence and the convolution or scan. The outputs must agree. If they drift apart on long inputs, look for a share above one, which makes the state grow without bound.
+
+<details>
+<summary>What happens if you remove the linear rule and put a tanh around the state update?</summary>
+You get a classic recurrent network. Two steps no longer merge into one simple step, so you lose the parallel scan.
+</details>
+
+<details>
+<summary>What happens if every token sets its gate to one?</summary>
+Each token replaces the state, so the layer remembers only the current token. The gate has to stay small for tokens that do not matter.
+</details>
+
+<details>
+<summary>How is the leaky tank related to momentum in an optimiser?</summary>
+It is the same running average. Momentum keeps a share of the old average and adds the new gradient. Its state is a direction and not a summary of text.
+</details>
+
+Section 2 of the S4 paper gives the discrete model and its kernel. Section 3 of the Mamba paper covers the input-dependent step, the gate and the scan.
+
+</Section>

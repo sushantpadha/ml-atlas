@@ -1,0 +1,91 @@
+<Section id="cost" title="Can you paste in the whole library?">
+
+A model with a window of a million tokens can take ten novels in one prompt. The KV cache already saves you from recomputing old keys and values. So what still grows?
+
+Memory grows first. With $128$ KiB of cache per token, a million tokens need $122$ GiB. An H100 has $80$ GB in total, and you have not loaded the weights yet.
+
+Then comes the reading. Every token passes through the weights once, and that cost is the same for each. But every token also looks back at all earlier ones. For a short prompt this second cost is small change. When does it take over?
+
+<MathOnly>
+
+Token number $n$ compares its query with $n$ keys and adds up $n$ values. That is about $4nd$ operations in each of $L$ layers. The weights cost $2P$ operations per token. The two are equal at
+
+$$
+n=\frac{P}{2dL}=\frac{8\times10^{9}}{2\cdot4096\cdot32}\approx30500.
+$$
+
+Over a whole prompt of $N$ tokens the average token looks back only half as far. Prefill therefore costs about $2PN+2N^2dL$, and the halves are equal near $61000$ tokens.
+
+~~~text
+prefill_cost(N):
+    weights   = 2 * P * N                # linear
+    attention = 2 * d * L * N * N        # quadratic
+    memory    = N * 2 * L * kv_width * bytes
+~~~
+
+</MathOnly>
+
+For $10000$ tokens attention is $14\%$ of the work. For $100000$ it is $62\%$, and for a million it is $94\%$. From there a doubled prompt costs almost four times as much. This is why models that sell long windows change the attention itself. DeepSeek reports that its V4 Pro at a million tokens needs about a tenth of the cache of its predecessor and about a quarter of the operations per token.
+
+</Section>
+
+<Section id="positions" title="Places it has never seen">
+
+Suppose you have the memory. Take a model trained on texts of $2048$ tokens and hand it $32768$. It breaks down completely. Why? The weights are the same and attention accepts any length.
+
+The positions are new. Rotary embeddings turn queries and keys by an angle that grows with the position. At token $20000$ some of these angles have values that never occurred in training.
+
+Chen and colleagues found a disarmingly simple repair. Divide every position by $16$. Token $32768$ then sits at place $2048$ and all angles are familiar.
+
+$$
+\theta'(m)=\theta\!\left(m\cdot\frac{2048}{32768}\right)
+$$
+
+Neighbours are now only a sixteenth of a step apart. The model has to learn to see that finely, and about $1000$ steps of further training were enough. Reading between known values is easier for a network than reading beyond them.
+
+</Section>
+
+<Section id="recall" title="Room for a million, attention for how many?">
+
+Now the text fits and the model does not break. Will it find what you need? Liu and colleagues gave GPT-3.5-Turbo twenty documents, one of which held the answer. They changed only where that document stood. Guess the shape of the curve.
+
+<figure>
+<svg viewBox="0 0 380 214" role="img" aria-label="Accuracy by position of the answer among 20 documents. 75.8 percent at the first place, 57.2 at the fifth, 53.8 at the tenth, 55.4 at the fifteenth and 63.2 at the twentieth. Without documents 56.1 percent.">
+<path d="M52 30V150H360" stroke="var(--ink)" fill="none" />
+<path d="M52 126H352" stroke="var(--muted)" strokeWidth="2" strokeDasharray="5 4" fill="none" />
+<path d="M52 47 L115 121 L194 135 L273 128 L352 97" stroke="var(--link)" strokeWidth="3" fill="none" />
+<g textAnchor="middle"><text x="52" y="172">1</text><text x="115" y="172">5</text><text x="194" y="172">10</text><text x="273" y="172">15</text><text x="352" y="172">20</text><text x="206" y="200">Place of the document with the answer</text></g>
+<g textAnchor="end"><text x="44" y="154">50%</text><text x="44" y="114">60%</text><text x="44" y="74">70%</text></g>
+<text x="66" y="46">75.8%</text><text x="346" y="86" textAnchor="end">63.2%</text><text x="150" y="114">no documents 56.1%</text>
+</svg>
+<figcaption>Correct answers of GPT-3.5-Turbo in 2023, by the place of the one useful document. In the middle the model does worse than with no documents at all.</figcaption>
+</figure>
+
+It remembered the start best and the end second best. In the middle the documents were worse than useless.
+
+Models have improved a great deal since. The lesson about measuring remains. The advertised window is the length a model accepts. The useful window is the length at which it still does your task. The RULER benchmark mixes finding several facts, following chains of variables and counting words. By its standard in 2024, a model sold with $128$ thousand tokens held up to $64$ thousand, and one sold with $200$ thousand held up to $32$ thousand.
+
+Finding one odd sentence in a long text is the easiest of these tests. The strange sentence stands out. A model can pass it and still fail to combine ten facts from ten places.
+
+So does a long window replace search? It makes some searches unnecessary. For a book you ask about once, paste it. For a library you ask about all day, retrieval sends far fewer tokens through all of this machinery.
+
+If a long prompt gives poor answers, move the key passage to the start or the end and ask again. If the answer improves, the model had trouble with recall. If it stays wrong, the length was not your problem.
+
+<details>
+<summary>What happens to the cost if you ask ten questions about the same book in a row?</summary>
+If the server keeps the cache of the book, you pay for its prefill once. Each question then costs its own tokens, though each of those still looks back at the whole book.
+</details>
+
+<details>
+<summary>Why does squeezing the positions beat simply continuing the count?</summary>
+Squeezed angles lie between angles the model has seen. Continued ones lie outside, where nothing in training said what to do.
+</details>
+
+<details>
+<summary>A model finds a hidden sentence at every depth of a 1 million token text. What do you still not know?</summary>
+Whether it can use many places at once. Test the task you care about at several lengths.
+</details>
+
+The three papers to open are Chen et al. on positions, Liu et al. on the middle, and Hsieh et al. for RULER.
+
+</Section>

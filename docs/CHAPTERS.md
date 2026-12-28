@@ -41,3 +41,399 @@ Dive into Deep Learning, Linear Algebra, Matrix-Matrix Products, gives the entry
 Why does a slope need a direction? Move a two-parameter prediction on a contour plot and separate local decrease from the best finite step. Test three two-dimensional moves against the exact loss, including a large overshoot.
 
 OpenStax Calculus Volume 3 section 4.6 gives directional derivatives and steepest ascent. Dive into Deep Learning Calculus connects derivatives to the first-order approximation. Compare an explicit expansion, autograd and a central difference in checks/gradients.py.
+
+## tokens
+
+What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.
+
+GPT-2 section 2.2 gives the case for a 256 entry byte base. Dosovitskiy et al. section 3.1 gives the patch count and patch length. checks/tokens.py verifies the counts, the patch order, the index formula and the renumbering invariance. The piece list is invented and labelled as such.
+
+## embeddings
+
+Why can a network not use token ids as numbers? Fit a line through two ids and read off the forced value of a third. Fetch rows of a four token table, then rewrite the fetch as a one-hot product to get the gradient. Correct the belief that an embedding holds the meaning of a word in context.
+
+The PyTorch Embedding reference documents the lookup. Press and Wolf propose the shared input and output table and GPT equation 2 uses it. GPT-2 section 2.3 and Table 2 give the vocabulary and width. Dosovitskiy et al. equation 1 gives the patch projection. checks/embeddings.py compares the lookup, the product and the gradients.
+
+## attention
+
+How can one token read from the others and still have a gradient? Soften a dictionary. Score three two-dimensional keys against one query, compute the weights and blend the values. Correct the belief that a weight explains a decision and that a missing match returns nothing.
+
+Vaswani et al. section 3.2 gives the definition with queries, keys and values. Bahdanau et al. section 3.1 gives the weighted sum of annotations and the abstract names the fixed-length bottleneck. Dive into Deep Learning equations 10.1.1 to 10.1.5 give the Nadaraya-Watson reading. checks/attention.py verifies the row, the Gaussian kernel identity for unit keys and the permutation and shift invariances. Leave the divisor to the scaling chapter.
+
+## heads
+
+What can two heads return that one cannot? Give two tokens two features and ask for one feature from each. Draw the segment one head can reach and the box two heads can reach. Correct the belief that heads cost extra parameters or receive assigned roles.
+
+Vaswani et al. section 3.2.2 gives the projections, the eight heads of width 64 and the cost argument. Michel et al. tables 2 and 3 report test-time head removal. checks/heads.py verifies the reachable points, the parameter count, the strip decomposition and the reshape mistake. A0 is a starter task, so the chapter and script stop short of a full layer.
+
+## masks
+
+How can one training pass give an honest prediction at every position? Compare three ways to hide a third score and raise that score to expose the leak through the denominator. Draw the triangle and one padded column. Correct the belief that zero hides a score and that True always means the same thing.
+
+Vaswani et al. section 3.2.3 describes setting illegal connections to minus infinity. The PyTorch references for scaled_dot_product_attention and MultiheadAttention document opposite boolean conventions. checks/masks.py verifies the table, the zero gradient, the combined mask, both conventions and the empty row.
+
+## positions
+
+Why can plain attention not tell a biter from the bitten? Run the same three embeddings in two orders and get the same row. Add a position table, then compute one from sines and cosines. Plot dot products from two fixed positions to show that the curve moves without changing shape. Correct the belief that a causal model and an encoder are equally blind to order.
+
+Vaswani et al. section 3.5 gives the wave table and the fixed linear map between offsets. GPT section 4.1 and Dosovitskiy et al. section 3.1 use learned tables. checks/positions.py verifies the swap, the offset identity, the rotation matrix, the causal exception and the plotted paths.
+
+## transformer-mlp
+
+What does a token do with what attention brought it? Ask for a feature that fires on exactly one of two flags, fit a straight line and watch it fail, then solve it with two clipped units. Read hidden units as keys and values. Correct the belief that this layer is a small finishing step.
+
+Vaswani et al. section 3.3 gives the equation, the sizes 512 and 2048 and the kernel size one remark. Geva et al. section 2 gives the key and value form and the two thirds count. Hendrycks and Gimpel define GELU. checks/transformer-mlp.py verifies the table, the line fit, the sum over units, token independence and the operation counts.
+
+## block
+
+Where does the norm go, and why does it matter? Follow one four-feature row through two stops of a pre-LN block, then redo the first stop with the norm on the stream. Estimate how much of the first row survives twenty-four stops. Correct the belief that the residual path only helps gradients.
+
+Vaswani et al. section 3.1 gives the post-LN form. GPT-2 section 2.3 moves the norm, adds a final norm and scales residual weights by one over the square root of the residual layer count. Xiong et al. compare gradients at initialisation. Table 1 of the ViT paper and Table 2.1 of the GPT-3 paper give sizes for the estimate. checks/block.py verifies the trace, the fade, the zeroed identity test and the counts. A0 asks for this block, so the runnable sample uses PyTorch's layer.
+
+## vit
+
+What has to change before a transformer can classify an image? Feed patches as tokens and add one learned row that reads them. Follow the shapes of ViT-Base and count its weights exactly. Correct the belief that a Vision Transformer has no locality at all.
+
+Dosovitskiy et al. section 3.1 gives equations 1 to 4 and the inductive bias remark, Table 1 gives sizes, section 3.2 gives position interpolation and section 1 gives the data scale claim. CLIP section 2.4 gives the extra layer norm. checks/vit.py verifies the size, the readout example, the shuffle tests and the resized grid. A0 is protected, so the sample counts weights and builds no model.
+
+## bert
+
+How can a model use the words on both sides of a target without copying it? Replace fifteen percent of the tokens and grade only those. Count the groups for a full sequence and compute a two position loss with the right and wrong denominators. Correct the belief that BERT is GPT read in both directions.
+
+Devlin et al. section 3 gives the summed inputs and the CLS token. Section 3.1 gives the 15, 80, 10 and 10 percent rule and the next sentence task. checks/bert.py verifies the counts, losses, shares and size estimate.
+
+## gpt
+
+How can one small question train a model that writes anything? Split the probability of a sentence into next token guesses, line up inputs and shifted targets, and grade three guesses by hand. Correct the belief that the model stores a finished answer before writing.
+
+GPT section 3.1 equations 1 and 2 give the objective and the shared output table. GPT-2 section 2.3 and Table 2 give sizes, and its repository notes that the printed counts were wrong. GPT-3 section 2 defines the few-shot settings and Table 2.1 gives the largest size. checks/gpt.py verifies the losses, the gradient, the prefix equivalence and the parameter count.
+
+## tokenisers
+
+What must a tokeniser promise, and how does it choose between cuts? Show a round trip that loses a space. Compare three cuts of one word under invented piece probabilities and a greedy rule that picks the worst. Correct the belief that a tokeniser can be swapped freely.
+
+Kudo and Richardson define lossless tokenisation as decoding to the normalised text and treat spaces as a symbol. Kudo gives the product of piece probabilities and the Viterbi search. GPT-2 section 2.2 argues for bytes and CLIP section 2.4 lowercases its text. checks/tokenisers.py runs the search, the greedy rule and the counts.
+
+## bpe
+
+How can a list of pieces come from data? Merge the most frequent neighbouring pair in a four word corpus, four times, and cut an unseen word by replaying the merges. Correct the belief that BPE picks the longest match or finds meaningful parts.
+
+Sennrich et al. section 3.2 gives the algorithm, the end of word symbol and the size rule. Their Figure 1 uses the words low, lowest, newer and wider without counts. Our counts and tie rule are our own. GPT-2 section 2.2 gives the byte version. checks/bpe.py runs the merges and the encoder.
+
+## decoding
+
+Does the most probable token at each step give the most probable text? Multiply along a two step tree and find the better path through the less likely token. Show why raw scores prefer short answers. Correct the belief that decoding should always look for the most probable text.
+
+Wu et al. describe beam search, the bias towards short results and the length penalty. Holtzman et al. section 4.3 compares the per-token probability of human text with beam search output. checks/decoding.py verifies the tree, the beam widths, the length example and the count of repeated positions.
+
+## decoder-sampling
+
+How do you get variety without drawing nonsense from the tail? Add up a tail of tiny probabilities over fifty steps. Apply temperature, top-k and top-p to five tokens and compare the rows. Correct the belief that temperature removes unlikely tokens or adds knowledge.
+
+Holtzman et al. define the nucleus, the renormalisation and the temperature and criticise a constant k. Fan et al. section 5.4 sample from ten candidates. The min-p paper defines a threshold relative to the largest probability. checks/decoder-sampling.py verifies the table, the power form, the order of operations and the tail estimate.
+
+## rope
+
+How can a score depend on the distance between tokens for any content? Rotate queries and keys by their positions and move the pair to show that the angle stays. Prove it from two facts about rotations. Correct the beliefs that RoPE handles any length and that it forces a preference for near tokens.
+
+Su et al. section 3.2 equations 11 to 16 state the goal and the solution, equation 34 the direct computation, section 3.4.3 the decay. This is a sensitive derivation. checks/rope.py verifies the shift invariance, norms, block matrices, the cosine form through complex numbers, the previous token head and the equivalence of two pairings.
+
+## rmsnorm
+
+Which half of layer norm does the work? Normalise one row, a scaled copy and a shifted copy with both methods. Correct the belief that RMSNorm shrinks the model in a noticeable way.
+
+Zhang and Sennrich section 4 gives the equation, the scale invariance and the hypothesis. Their abstract gives the running time range of 7 to 64 percent. LLaMA section 2.2 uses RMSNorm before each part. checks/rmsnorm.py verifies the table, the fixed length and the agreement on centred rows.
+
+## swiglu
+
+What does a hidden unit gain from a separate gate? Multiply three contents by three gates and watch the loudest unit go silent. Count three matrices against two. Correct the beliefs that a gate lies between zero and one and that the gain has a known cause.
+
+Shazeer section 2 gives FFN_SwiGLU, the two thirds rule and the variants. Table 1 gives log perplexities of 1.677 for ReLU, 1.648 for the bilinear layer and 1.636 for SwiGLU at 524288 steps. LLaMA section 2.2 and Mistral Table 1 give hidden widths. checks/swiglu.py verifies the table, the counts and the effect of swapping roles.
+
+## mqa
+
+Why is writing text slow when each step does so little arithmetic? Size the cache of an example model, then share one key and value head among all query heads. Two queries against one key table show that heads can still differ. Correct the belief that sharing reduces the number of scores.
+
+Shazeer section 2.4 derives the ratio n/d + 1/b for standard attention and section 3.1 the shared version. Sections 4.2 and 4.3 report quality and cost per token. checks/mqa.py verifies the cache sizes, both ratios and the broadcast equivalence.
+
+## gqa
+
+How can a model keep most of the variety of many key heads at a fraction of the cache? Draw four query heads with four, two and one key and value heads. Average the heads of a trained model and show how two opposite keys cancel. Correct the wrong repeat order and the belief that fewer groups mean fewer scores.
+
+Ainslie et al. define G groups with the two extremes, compare mean pooling with other conversions, use 5 percent extra training and select eight groups. Mistral 7B Table 1 gives 32 heads and 8 key and value heads. checks/gqa.py verifies the cache, the grouping, both repeat orders and the averaging identity.
+
+## mla
+
+Can the cache hold a summary and still give every head its own keys? Compare four cache sizes for the DeepSeek-V2 shape. Regroup one product to move the rebuild onto the query, then show what a rotation per position does to it. Correct the belief that this compresses a finished model's cache.
+
+DeepSeek-V2 section 2.1 equations 9 to 17 give the compression and the decoupled rotary key. Table 1 gives the cache formulas. Section 3.1.2 gives 5120 features, 128 heads, a 512 latent, a 64 feature rotary key and 60 layers. This is a sensitive derivation. checks/mla.py verifies the counts, the regrouping, the rank bound and the failure under rotation.
+
+## sliding-window
+
+How can the cost of a new token stay flat as a text grows? Mask all but the last three tokens on an eight token square, then follow what token seven can receive through three layers. Store keys in a ring. Correct the belief that a long theoretical reach means reliable recall.
+
+Mistral 7B section 2 gives the 4096 token window, the reach of W times k tokens, the 131K figure and the position i mod W. Longformer section 3.1 gives the linear cost. checks/sliding-window.py verifies the pair count, the reach by boolean products, the ring cache against the masked square and the filled cells of the figure.
+
+## sparse-attention
+
+Can a cheap pattern connect any two tokens in two steps? Combine a window of four with a stride of four on sixteen tokens and route a message from 2 to 13. Prove that the route always exists and choose the stride that minimises the links. Correct the belief that skipped pairs are free speed.
+
+Child et al. section 4.2 states the path requirement and section 4.3 the strided and fixed sets. Their abstract gives the N root N cost. Longformer section 3.1 gives global tokens. BigBird section 2 gives the three kinds of link and section 3.4 the limitation. Native sparse attention gives learned block selection. checks/sparse-attention.py verifies connectivity for several sizes, the figure's cells and the best stride.
+
+## linear-attention
+
+When can you sum over keys before you know the query? Compute one blend in both orders with two features and three keys, then add a fourth key to the running store. Correct the belief that linear attention is a faster way to compute softmax attention.
+
+Katharopoulos et al. equations 3 to 5 give the regrouping, equation 7 the elu feature map, equations 8 to 12 the causal sums and 16 to 20 the recurrent form. Section 3.2 states that the exponential kernel has infinite dimensional features. This is a sensitive derivation. checks/linear-attention.py verifies both orders, the causal recurrence, the rank bound, the sharpness example and the cost ratio.
+
+## state-space-models
+
+Can a model carry the past in a fixed state and still train in parallel? Follow one leaky state through four inputs and get the same answer from a convolution. Let the token set the leak and merge two steps into one. Correct the belief that flat cost means unlimited memory.
+
+Gu, Goel and Re section 2 gives the continuous model, the discrete recurrence and the kernel. Gu and Dao make the step and the input and output weights depend on the token, note that this loses the convolution and use a parallel scan. Their Theorem 1 gives the gated form. checks/state-space-models.py verifies both forms, the zero-order hold formula, the tree of merges and the half-life.
+
+## hybrids
+
+Do all layers need the same kind of memory? Estimate the cache of three layer mixes at 256K tokens and compare it with the published table. Correct the belief that a hybrid has linear cost.
+
+The Jamba paper gives the 1 to 7 ratio, the cache table, the ablation scores on a prompted sentiment task (48.8, 84.1 and 90.9) and the result on positions. The Nemotron-H report gives 4 attention, 24 Mamba-2 and 24 MLP layers for its 8B model. checks/hybrids.py computes the three caches from the shapes of the compared models.
+
+## moe
+
+Can a model own many weights and use few of them per token? Route one token to two of four experts, then rebuild the 47 and 13 billion figures of Mixtral from its layer sizes. Show how a popular expert grows more popular. Correct the beliefs that experts match topics and that a sparse model needs little memory.
+
+Mixtral section 2 gives the top two softmax, Table 1 the sizes and section 5 the routing analysis. Switch Transformer equations 3 to 6 give capacity and the balancing loss with alpha 0.01. Shazeer et al. describe the collapse towards a few experts. DeepSeekMoE gives small and shared experts and 2.8 of 16.4 billion active weights. checks/moe.py verifies the routing, both totals, the balance example, its gradient and grouped execution.
+
+## pretraining-data
+
+What do you do to the web before a model can learn from it? Follow the token count through the FineWeb filters, then derive why the smallest random hash measures overlap. Two ferry sentences give an overlap of 0.6. Correct the belief that more duplicate removal is always better.
+
+FineWeb section 3 gives the stages, the 14 by 8 hash setting and the failed global version, and section 4 the classifier. Lee et al. give the copied sentence and the memorisation rates. Villalobos et al. version 2 (June 2024) gives the stock estimate. checks/pretraining-data.py verifies the overlap, simulates the hash, computes the curve and checks the token totals.
+
+## kaplan-scaling
+
+Can cheap models predict an expensive one? Draw the published size law, then ask what ten times more of each resource buys. Count six operations per weight and token and check GPT-3. Correct the beliefs that the line continues forever and that it is a law of intelligence.
+
+Kaplan et al. section 1.2 gives exponents 0.076, 0.095 and 0.050 and the constant 8.8e13. Section 2.1 gives C = 6 N per token, table 6 the split 0.73 and 0.27, section 3 the range of 768 to 1.5 billion parameters. checks/kaplan-scaling.py verifies the factors, the predictions, the GPT-3 estimate and the figure.
+
+## chinchilla
+
+Same compute, two models. Which wins? Compare Gopher with Chinchilla, then plot the loss along a fixed budget and derive the condition at the bottom. Correct the belief that twenty tokens per weight is a constant of nature.
+
+Hoffmann et al. give the sizes, tokens, MMLU scores, table 2 exponents and equation 10. Besiroglu et al. give the refit with E 1.8172, A 482.01, a 0.3478, B 2085.43 and b 0.3658, and the reason for the mismatch. Llama 3 gives 402 billion weights at 16.55 trillion tokens. checks/chinchilla.py verifies the optimum by formula and grid, the even split and the figure.
+
+## scaling-after-chinchilla
+
+Which model is cheapest over its whole life? Compare two models with equal predicted loss and find where serving pays back the longer training. Then ask how often a corpus can be read again. Correct the belief that a model far from twenty tokens per weight was trained by mistake.
+
+Sardana et al. equations 2 and 3 give the objective, and section 2 the example of 13.6 billion weights on 2.84 times the data with a 28 percent saving. Muennighoff et al. give the effective data formula with 15.39. Llama 3 gives the statement on longer training of small models. checks/scaling-after-chinchilla.py reproduces the equal loss, the crossing, the 28 percent and the value of repeats.
+
+## emergence
+
+Did the model change suddenly or did the grade? Give one smooth model two graders and see a flat line shoot up. Show that a small test hides small abilities. Correct both extremes, that skills appear by magic and that emergence is nothing.
+
+Wei et al. give the definition, the arithmetic example at 13 billion weights and their own caution about exact match. Schaeffer et al. give the p to the L model, the 92 percent figure, the rescored arithmetic and the vision tests. checks/emergence.py verifies the table of powers, the invented curves, the log derivative and the chance of an empty score.
+
+## training-compute
+
+How much work is a training run? Estimate GPT-3 twice, by weights and tokens and by chips and days. Then get the achieved share of peak for Llama 3.1 405B and count AlexNet layer by layer. Correct the beliefs that a compute figure is a measurement and that it includes all the work of a project.
+
+Published: Patterson et al. table 4 for GPT-3 and T5, Llama 3 paper and card, AlexNet paper, NVIDIA's H100 page. Estimates: Epoch AI for GPT-4 (2e25, May 2024) and for growth rates (May 2024 and 5 November 2026). checks/training-compute.py verifies both routes, the AlexNet count, the doubling time and the dots.
+
+## flops-dollar
+
+What does one dollar compute, and who pays for growth? Convert the DeepSeek-V3 bill to operations per dollar. Divide two growth rates and compare with a third. Correct the belief that better chips explain most of the growth in compute, and separate three meanings of cost.
+
+Published: DeepSeek-V3 table 1 (December 2024). Estimates: Epoch AI trends page of 5 November 2026 (1.49, 5 and 3.5 times per year with intervals), Cottier et al. 2024 (40 million dollars for GPT-4, shares of cost), Epoch AI 2023 (8 times from 16-bit matrix units). checks/flops-dollar.py verifies the bill, the rate and the growth arithmetic.
+
+## power
+
+What does a training run draw from the grid? Compute the energy of GPT-3 and compare with homes. Then compare energy per operation between two runs. Correct the confusion of power with energy and of a chip's rating with a site's draw.
+
+Published: Patterson et al. table 4 and section 2.5 for GPT-3, the Llama 3.1 card for GPU hours and rated watts, NVIDIA for server power, EIA for homes (2022 data). Estimates: Epoch AI and EPRI (August 2025) for growth of 2.2 times per year and the 2030 projection, Cottier et al. for the share of energy in cost. checks/power.py verifies the products.
+
+## algorithmic-progress
+
+Can the same result get cheaper without better chips? Retrain to AlexNet's accuracy with 2019 methods, then define effective compute as a shift of the loss curve. Correct the belief that progress is one number and that it can be separated cleanly from scale.
+
+Hernandez and Brown give 44 times between 2012 and 2019, 11 times for hardware and 61 times for translation. Ho et al. give 8 months with a 95 percent interval of 5 to 14 and the split between scale and algorithms. Both are studies by outsiders to most of the models they use. checks/algorithmic-progress.py verifies the rates, the product with compute growth and the shifted curves.
+
+## compute-milestones
+
+How do you link a compute jump to a result? List four systems with the origin of each number. Split the jump from AlexNet to GPT-3 into three factors, then sort pairs of models by how clean the comparison is. Correct the belief that a new result proves that its scale was necessary.
+
+Published: AlexNet paper for hardware, days and error, Patterson et al. for GPT-3's hardware and total, GPT-3 paper for the arithmetic of two sizes, Hoffmann et al. for Chinchilla and Gopher, the GPT-4 report for MMLU and for what it withholds. Estimates: AlexNet and Chinchilla compute are our counts, GPT-4 compute is Epoch AI's from May 2024. checks/compute-milestones.py verifies the factors and shares.
+
+## sft
+
+Why does a model that knows the answer not give it? Show one conversation with a loss mask and grade three tokens. Then ask how little data is enough. Correct the beliefs that fine-tuning is a good way to add facts and that a rising validation loss means worse answers.
+
+InstructGPT gives 13 thousand training prompts, the compute of each stage and the remark on overfitting. LIMA gives 1000 examples, 43 percent and the hypothesis. Gekhman et al. give the effect of unknown facts. checks/sft.py verifies the masked cost, the missing gradient at masked positions, the learning of prompt embeddings through attention, the fitted frequencies and the share of compute.
+
+## reward-models
+
+How do you turn "A is better than B" into a number? Convert score gaps to win probabilities, derive the push on each score and look at what the data cannot tell you. Correct the beliefs that a score has an absolute meaning and that the model learns quality itself.
+
+InstructGPT section 3 gives the pairwise loss, 33 thousand prompts, rankings of 4 to 9 answers, the bias shift and 72.6 percent agreement. Singhal et al. give the share of reward explained by length. checks/reward-models.py verifies the table, the gradient, the shift, the pair counts, the gap for 72.6 percent agreement and the behaviour on a cycle.
+
+## policy-gradients
+
+How do you improve a model when the reward has no derivative? Work with three possible answers so that the exact gradient and every sample can be written down. Add ten to all rewards and watch the samples go wild while the average stays put. Correct the beliefs that the loss value is meaningful and that a failed sample teaches nothing.
+
+This is a sensitive derivation. checks/policy-gradients.py compares the exact gradient with 20000 samples, enumerates the updates and variances of the table with and without a baseline, checks the identity on 20 random cases against autograd, and compares the sum over tokens with autograd on all nine two-token responses. PPO equation 1 and Ahmadian et al. give the estimator and the baseline.
+
+## ppo
+
+Can you take many steps on samples from an old model? Repeat an update on one sample until the model bets everything on it, then add the ratio and the band. Draw the clipped objective for a good and a bad sample. Correct the beliefs that the clip guarantees a small change and that it is always essential for language models.
+
+Schulman et al. equations 1, 6, 7, 9, 11 and 12 give the estimator, the objective, the critic loss and the advantages, and table 1 the comparison (-0.39 against 0.82). Ahmadian et al. report fewer than 5 percent clipped terms. checks/ppo.py verifies the six example values, the slopes, the equality with the policy gradient at the old model, the runaway experiment, the advantage sum and the figure.
+
+## rlhf
+
+What goes wrong when you optimise a learned judge? Chain the three stages, show the turn of the true score and solve the penalised problem for three answers at four prices. Correct the beliefs that a rising reward means a better model and that the penalty cures overoptimisation.
+
+InstructGPT gives the pipeline, the 1.3 billion against 175 billion result, 85 percent and the compute. Gao et al. give the functional form for best-of-n, the gold reward setup and the effect of the penalty. The DPO paper gives the closed form. checks/rlhf.py verifies the table, compares the closed form with gradient ascent, checks that the optimum equals beta log Z and computes the figure.
+
+## dpo
+
+Can comparisons train a policy directly? Recover three scores from two sets of probabilities, then insert that hidden reward into the comparison loss. Show two states with equal loss, one good and one bad. Correct the belief that DPO always makes the preferred answer more likely.
+
+This is a sensitive derivation. Rafailov et al. give the closed form, the cancelled normaliser, equation 7, the gradient and the summarisation win rates of 61 and 57 percent. Razin et al. give the fall in refusals from 74.4 to 33.4 percent. checks/dpo.py recovers the reward, checks the gradient against autograd, verifies the table and shows that DPO with ideal comparisons converges to the closed form.
+
+## constitutional
+
+Can a page of principles replace thousands of verdicts? Follow a draft through critique and revision, then a pair through a judge. Derive the score gap that a soft label asks for and explain the clamp. Correct the belief that AI feedback removes human choices.
+
+Bai et al. give the two stages, 16 principles, soft labels, the clamp to 40 to 60 percent after reasoning, less evasive answers and the overtrained boilerplate. checks/constitutional.py verifies the normalised label, the gaps, the fit by gradient descent and the gradient.
+
+## chain-of-thought
+
+Why does writing the steps change the answer? Compare a blurted product with one on paper, then read the table for four models. Count sequential layers and the decay of a chain. Correct the belief that the written steps reveal the cause of the answer.
+
+Wei et al. table of GSM8K results gives the eight percentages, the eight examples and the tests with dots and with the working after the answer (on LaMDA 137B: 6.5 percent base, 14.3 with working, 6.4 dots, 6.1 after the answer). Turpin et al. give the bias toward option A and the 36 percent. checks/chain-of-thought.py verifies the arithmetic, the sum over chains, the layer count and the decay.
+
+## self-consistency
+
+When do many samples beat one? Compute the exact chance that a vote is right for a question where the right answer leads and one where a mistake leads. Correct the belief that more samples always make the answer better.
+
+Wang et al. give 56.5 to 74.4 percent with 40 samples, the comparison with weighted votes, the effect of agreement and the remark on 5 to 10 samples. Brown et al. give coverage of 98.44 percent against 41.41 percent for voting on MATH with 10000 samples. checks/self-consistency.py enumerates all vote counts, confirms one value by simulation and computes the figure.
+
+## verifiers
+
+What changes if you can recognise a right answer? Compare coverage with picking by a judge that is fooled once in a thousand samples, and find the turn. Use Bayes' rule for the value of an accepted answer. Correct the belief that more samples always help once you have a verifier.
+
+Cobbe et al. give 100 samples, the comparison of 6 with 175 billion weights, the factor of about 30 and the decline after 400. checks/verifiers.py verifies the coverage, the accepted shares, the invented trap model by formula and by simulation, and the figure.
+
+## process-rewards
+
+What do you miss by checking only the answer? Show a lucky solution, then a chart of five step scores. Multiply them, compare product with minimum and ask who labels the steps. Correct the belief that step labels made from rollouts measure correctness.
+
+Lightman et al. give 800 thousand labels over 75 thousand solutions, 78.2, 72.4 and 69.6 percent with best of 1860 and the product rule. Math-Shepherd gives the labels from 8 completions. DeepSeek-R1 gives the reason for avoiding learned rewards. checks/process-rewards.py verifies the products, the example equation and the rollout labels.
+
+## search
+
+How can a model recover from a bad first step? Play the game of 24 with four numbers, draw three first moves and prove two of them dead. Compare one chain, ten chains and ten tries per step. Correct the belief that branching itself brings the gain.
+
+Yao et al. give 4 percent for one chain, 74 percent for search with five kept states and the roles of proposer and judge. Snell et al. give the comparison of beam search and best-of-n by budget and difficulty. checks/search.py enumerates all moves of the puzzle, counts 36 first states of which 7 can win, and verifies the success rates with a perfect and an imperfect judge.
+
+## rlvr
+
+What can you train on when a program can check the answer? Replace the reward model by a check, then compute which problems produce mixed groups of 4 and 16 samples. Show a function that passes the visible tests and fails a hidden one. Correct the belief that a program cannot be gamed.
+
+Tulu 3 gives the name, the datasets and the gain from 59.9 to 67.3 percent on MATH for the 405 billion model. Baker et al. give the hacks, 95 against 60 percent recall and the hidden cheating. DeepSeek-R1 supports the choice of exact checks. checks/rlvr.py verifies the mixed-group formula by simulation, the zero advantages, the example with visible and hidden tests, and the figure.
+
+## grpo
+
+Can a model be its own yardstick? Work through four tries at one problem, then ask whether the group mean is a legal baseline and prove that it only shortens the step. Show how the division by length favours long wrong answers. Correct the beliefs that GRPO says which answer is good and that longer answers always mean deeper reasoning.
+
+This is a sensitive derivation. DeepSeekMath gives equations 3 and 4, 64 samples, the penalty weight 0.04 and the gains. DeepSeek-R1 gives 16 samples and a weight of 0.001. Liu et al. give the two biases and the corrected form. checks/grpo.py compares the loss gradient from autograd with the hand formula, computes the table, enumerates all 27 groups of three draws against the exact gradient, and checks that the drift term averages to the KL divergence.
+
+## test-time-compute
+
+What can you buy after training stops? Plot coverage for three kinds of question and their average, then split a budget of twenty. Compare a small thinking model with one fourteen times larger, including traffic. Correct the belief that test-time compute and training compute are interchangeable.
+
+Snell et al. give the dependence on difficulty, the factor of about four, the comparison with a 14 times larger model and the role of inference load. Brown et al. give coverage curves. checks/test-time-compute.py verifies the coverage values, finds the best split by trying all, the equal-work comparison and the traffic at which the larger model becomes cheaper.
+
+## o1-generation
+
+What changed in September 2024, and how much do we know? Read OpenAI's four AIME numbers as training, vote and selection. List what was stated and what was not. Correct the belief that popular explanations of o1 are facts.
+
+Published on 12 September 2024 by OpenAI: 12, 74, 83 and 93 percent on AIME 2024, reinforcement learning on chains of thought, improvement with train-time and test-time compute, hidden reasoning. Published on 20 December 2024 by the ARC Prize, with later updates: 75.7 and 87.5 percent for o3 preview with 6 and 1024 samples and token counts. Everything about architecture or search is inference. checks/o1-generation.py verifies the percentages from the exam scores and the ratios of the two ARC runs.
+
+## r1-generation
+
+What does an open report let you learn? Follow R1-Zero from 15.6 to 77.9 percent with rewards from rules, then the four stages of R1 and the bill. List what others did with it. Correct the beliefs that the quoted cost covers the whole model and that R1 disproves process rewards.
+
+Published by DeepSeek (January 2025, version 2 of January 2026): the two rewards, 16 samples, AIME scores, stages, 147 thousand GPU hours and 294 thousand dollars at an assumed price, 800 thousand distillation samples. Published by the s1 authors (January 2025): 1000 examples, 26.7, 50.0 and 56.7 percent and 7 GPU hours. Comparisons with o1 are DeepSeek's own tests. checks/r1-generation.py verifies the hours, the shares and a toy version of the reward.
+
+## reasoning-after-r1
+
+How do you compare models that think for different lengths? Tabulate three open reports by date, setting and training, then divide tokens by solved questions for two invented models. Correct the habit of ranking models by one score. Tier short, one equation and one table.
+
+All system facts are published by the labs: Qwen3 (14 May 2025) for modes and budget, GLM-5 (24 February 2026) for per-turn thinking, groups of 32 and 30.5 against 50.4 on Humanity's Last Exam, Kimi K3 (version 2 of 7 August 2026) for effort levels, budgets and nine experts. Raschka (18 July 2026) is an outside overview. checks/reasoning-after-r1.py verifies the ratio and the budgeted reward.
+
+## kv-cache
+
+Why does generating 500 tokens not cost 500 full passes? Count token passes with and without a cache, then show the triangle of scores with one new row. Correct the beliefs that the cache is an approximation and that any edit can reuse it.
+
+Pope et al. describe the cache and its costs. The vLLM paper supports its importance on servers. Mistral 7B table 1 gives the shape for the size estimate. checks/kv-cache.py verifies the counts, the size, the equality of cached and full attention step by step, and which cached rows change after an edit with and without a causal mask.
+
+## prefill-decode
+
+Why does a chip read a thousand tokens faster than it writes five? Estimate compute time and read time for one pass in both phases, find the token count where they meet and add users to the decode. Correct the belief that more FLOPs make generation faster.
+
+Pope et al. analyse the phases. Patel et al. give the medians of 1500 and 13 tokens for coding and 1020 and 129 for conversation and the effect of power caps. NVIDIA's page gives the rated speeds. checks/prefill-decode.py computes all times, the crossing at 295 tokens and the table.
+
+## continuous-batching
+
+How do you keep a batch full when answers end at different times? Schedule four requests on two slots with both methods and count idle slots. Then let a long prompt arrive. Correct the belief that better batching makes a single user faster.
+
+Orca gives iteration-level scheduling, selective batching and 36.9 times the throughput of FasterTransformer at equal latency. Sarathi-Serve gives chunked prefills and up to 2.6 times the capacity for Mistral 7B against vLLM. checks/continuous-batching.py simulates both schedules, checks finish times, the share of slots in use and the stall estimate.
+
+## paged-attention
+
+How do you store something that grows by an unknown amount? Compare a reservation of 2048 tokens with blocks of 16 for a conversation of 300. Show two answers that share a prompt. Correct the beliefs that paging changes the attention result and that it shrinks the cache of one long text.
+
+Kwon et al. give 20.4 to 38.2 percent of useful memory, the default block of 16 tokens, copy on write, preemption by swapping or recomputing and 2 to 4 times the throughput. checks/paged-attention.py verifies the counts, the capacity of 8 GiB, a small pool with reference counts and copy on write, the sharing example and the average waste.
+
+## speculative-decoding
+
+Can a weak model speed up a strong one without changing its text? Work one position with three tokens, showing the overlap, the excess and the missing mass. Then price drafts of different lengths. Correct the beliefs that the output becomes a mixture and that the trick always pays.
+
+This derivation is checked with exact fractions. Leviathan et al. give the acceptance rule, the replacement distribution, the expected number of tokens, acceptance rates in table 3 and speedups of 2 to 3 times. checks/speculative-decoding.py verifies the example, the identity on 200 random pairs of distributions, the expected tokens by simulation, the speed estimates and the best draft length.
+
+## long-context
+
+Treat length as three separate problems, namely cost, positions and recall. Derive the length at which attention costs as much as the weights. Show the dip in the middle with published numbers. Correct the beliefs that the KV cache makes long prompts cheap and that finding one hidden sentence proves long-range reasoning.
+
+Chen et al. give the rescaled position and about 1000 steps from 2048 to 32768. Liu et al. give the accuracies for 20 documents. RULER gives claimed and effective lengths from 2024. DeepSeek reports the savings of V4 in April 2026. checks/long-context.py verifies the memory, the crossover, the shares of work, the rescaled angles and the plotted curve.
+
+## agents-tools
+
+Where does the action happen if a model only writes text? Draw the loop, compare thinking with acting, and then multiply twenty steps. Correct the beliefs that an agent is a different kind of model, that tools remove errors, and that careful instructions stop injected ones.
+
+ReAct gives the results on HotpotQA, FEVER and ALFWorld. METR gives the time horizons, the doubling time of 207 days with its interval and the limits of its tasks. Greshake et al. define indirect prompt injection. checks/agents-tools.py verifies the success rates with and without retries, the tokens read, the consistency of METR's end points with its doubling time, and a minimal loop with a calculator.
+
+## evaluation
+
+Open with one model and two MMLU scores. Score three invented questions by three rules, then ask whether a lead on 30 problems is luck. Correct the beliefs that a multiple choice score is unambiguous and that a leaderboard gap is a fact about the models.
+
+The Hugging Face note gives 0.637, 0.488 and 0.636 for LLaMA 65B under three programs and describes their rules. Miller gives the standard errors, clustering and the paired test. Zheng et al. give the agreement with people and the position bias. checks/evaluation.py verifies the three rules on invented scores, the errors, the paired example and the winner among ten equal models.
+
+## contamination
+
+The exam lies on the web and the crawler reads it. Compute the reported score for a leak of 30 percent, then show what a ten-word overlap search finds and misses. Correct the beliefs that contamination requires cheating, that filters solve it, and that all progress is contamination.
+
+GSM1k gives drops of up to 8 points and small ones for leading models. Yang et al. give about 86 percent on MMLU after training on rewordings. LiveCodeBench gives the drop after a release date. The GPT-4 report states the use of GSM8K data. checks/contamination.py verifies the mixture, a second mixture with the same score, and the overlap search on three made-up texts.
+
+## interpretability
+
+You can print every number and still have no explanation. Split the question into present and used. Probe a toy network that carries a colour it ignores, then swap values. Correct the beliefs that a good probe proves use, that one neuron is one concept, and that a named feature is a finished finding.
+
+Hewitt and Liang give the control task and the accuracies. Meng et al. give the three runs and the site in middle layers. The Anthropic report from May 2024 gives the size, the variance explained, the bridge and the limits. checks/interpretability.py builds the toy network, trains both probes, swaps and patches values, and verifies the overlaps of three features in two dimensions.
+
+## frontier-today
+
+One page, one table and one equation, dated 29 December 2026. Show who publishes sizes and who does not. Estimate pretraining work for two open models. Correct the beliefs that one leaderboard settles the question and that precise rumours are facts.
+
+Published claims come from the launch page of GPT-6.3 Astra, the system card of Claude Fable 5.2, the model card of Gemini 4 Carbon and the reports on Kimi K3, DeepSeek-V4 and GLM-5. Epoch AI is the outside source. checks/frontier-today.py computes both estimates and the active shares.

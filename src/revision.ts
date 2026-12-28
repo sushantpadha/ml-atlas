@@ -107,4 +107,1111 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  tokens: {
+    after: "pieces",
+    question:
+      'Add the word "ferry" itself to the piece list. What happens to the row count of the sentence, and what happens to the word "ferries"?',
+    answer:
+      'The sentence drops to five rows. A longest match cut of "ferries" still starts with "ferr", because "ferry" does not match its fifth letter. The two words now share no piece.',
+    recall: [
+      [
+        "rows",
+        "Attention pays for pairs of rows. Choose the unit with that square in mind.",
+      ],
+      [
+        "patches",
+        "A patch gathers pixels that touch in the image. Check its contents, since a plain reshape gives strips of the same shape.",
+      ],
+    ],
+  },
+  embeddings: {
+    after: "product",
+    question:
+      'Two sentences in a batch both contain "ferry", and their gradients at that position are [1,0] and [-1,0]. How far does the row for "ferry" move under plain gradient descent?',
+    answer:
+      "It stays put. The row adds the gradients from every position that used it, and these two cancel. Two sentences can disagree about a token without leaving a trace in its row.",
+    recall: [
+      [
+        "lookup",
+        "An id picks a row. The row is the same wherever the token appears.",
+      ],
+      [
+        "product",
+        "Only rows that appear in the batch get a gradient from the lookup, summed over their positions.",
+      ],
+    ],
+  },
+  attention: {
+    after: "row",
+    question:
+      'Add a fourth token with the same key as "ferry" but the value (0, 0). Does the output keep leaning towards the first coordinate?',
+    answer:
+      'It still leans that way, but it shrinks. The new key takes the same large share as "ferry" and adds nothing to the blend. The output falls to about (1.65, 0.64).',
+    recall: [
+      ["row", "Score the keys, turn scores into shares, blend the values."],
+      [
+        "kernel",
+        "Attention is a weighted average of examples with a learned measure of similarity.",
+      ],
+    ],
+  },
+  heads: {
+    after: "corner",
+    question:
+      "The two tokens hold (3, 1) and (5, 1) instead, and you want (3, 1). How many heads do you need?",
+    answer:
+      "One. The first token already holds the answer. Extra heads help when different features should come from different places.",
+    recall: [
+      [
+        "corner",
+        "One head moves every feature with the same weights. Another head adds another row of weights.",
+      ],
+      [
+        "split",
+        "Splitting a fixed width into heads keeps the parameter count and multiplies the attention tables.",
+      ],
+    ],
+  },
+  masks: {
+    after: "zero",
+    question:
+      "Two visible tokens tie at score zero, and the hidden token has score minus five. How much do the visible weights change if you zero the hidden weight afterwards and forget to renormalise?",
+    answer:
+      "Hardly at all. The hidden token took about 0.3 percent of the vote, so the visible weights are 0.498 each. The bug hides when the hidden score is low and shows when it is high.",
+    recall: [
+      [
+        "zero",
+        "Remove a token from the numerator and the denominator together by masking its score.",
+      ],
+      [
+        "opposite",
+        "Check which meaning True has. Then change a future token and confirm that earlier outputs stay fixed.",
+      ],
+    ],
+  },
+  positions: {
+    after: "stamp",
+    question:
+      'Give every position the same row of numbers. Does "dog" now differ between the two sentences?',
+    answer:
+      "No. Each token gains the same shift wherever it stands, so the two sentences still offer the same set of rows. The rows must differ between positions.",
+    recall: [
+      [
+        "shuffle",
+        "Without positions or a mask, shuffled inputs give the same outputs in shuffled order.",
+      ],
+      [
+        "waves",
+        "For wave rows, the dot product depends on the distance between two positions.",
+      ],
+    ],
+  },
+  "transformer-mlp": {
+    after: "bend",
+    question:
+      "Shift the second unit so that it subtracts 1.5 in place of 1. What does the network return when both flags are on?",
+    answer:
+      "It returns 1. The second unit outputs 0.5, and twice that is 1, taken from a first unit of 2. The place where a unit wakes up matters as much as its outgoing weight.",
+    recall: [
+      [
+        "alone",
+        "Attention mixes tokens. The MLP mixes features inside one token.",
+      ],
+      [
+        "budget",
+        "At four times the width the MLP holds two thirds of a layer. Attention overtakes its arithmetic when the sequence is longer than twice the width.",
+      ],
+    ],
+  },
+  block: {
+    after: "trace",
+    question:
+      "Attention returns zeros for this token. What does the MLP receive in the pre-LN block?",
+    answer:
+      "The same normalised copy that attention received, (1, -1, 1, -1). The stream did not change, so its norm did not change either.",
+    recall: [
+      [
+        "wires",
+        "Keep the stream free of norms. Normalise the copy that enters each part.",
+      ],
+      [
+        "count",
+        "A standard block holds about twelve times the width squared in weights.",
+      ],
+    ],
+  },
+  vit: {
+    after: "reader",
+    question:
+      "A picture holds two gulls and one patch of sky. The class token gives each gull a score of 2 and the sky 0. How much weight does one gull get?",
+    answer:
+      "About 47 percent. The two gulls share the vote, so each gets less than the lone gull did. Together they take about 94 percent.",
+    recall: [
+      [
+        "reader",
+        "The class token is a learned query that travels with the patches and carries the answer out.",
+      ],
+      [
+        "resize",
+        "A new image size breaks only the position table. Interpolate its grid.",
+      ],
+    ],
+  },
+  bert: {
+    after: "corrupt",
+    question:
+      "Suppose you turned all chosen tokens into the mask token and left none unchanged. What could the model conclude about a word it can see?",
+    answer:
+      "That the word is correct and will never be graded. It could then neglect the row of every visible word, and those are the rows you use later.",
+    recall: [
+      [
+        "blank",
+        "Reading both sides needs a hidden answer. Hide the word when you cannot hide the future.",
+      ],
+      ["loss", "Average the loss over the chosen positions only."],
+    ],
+  },
+  gpt: {
+    after: "score",
+    question:
+      "The model gives one word in a thousand probability zero. What does that do to the average loss, however good the other 999 guesses are?",
+    answer:
+      "The loss becomes infinite, because the logarithm of zero is minus infinity. A softmax never reaches exactly zero, but a confident mistake still costs a lot.",
+    recall: [
+      [
+        "shift",
+        "One causal pass grades every prefix. Move the targets by one place.",
+      ],
+      [
+        "size",
+        "Compare the first loss with the logarithm of the vocabulary size. A much lower value means a leak.",
+      ],
+    ],
+  },
+  tokenisers: {
+    after: "stages",
+    question:
+      'Raise the probability of "ferri" from 0.001 to 0.05. Which cut wins now?',
+    answer:
+      'The cut "ferri + es" wins, with probability 0.0025 against 0.002. The search compares whole cuts, so one better piece can change all the boundaries.',
+    recall: [
+      [
+        "there",
+        "Treat the space as a symbol and the pieces join back into the original text.",
+      ],
+      [
+        "blame",
+        "The model sees pieces and not letters. Print the pieces first when one input goes wrong.",
+      ],
+    ],
+  },
+  bpe: {
+    after: "merge",
+    question:
+      'Add ten copies of the word "west" to the corpus. Which pair wins the first merge now?',
+    answer:
+      'The pair w, e, with 18. It occurs in all ten copies of "west", twice in "lowest" and six times in "newer". The pair e, r still has 9.',
+    recall: [
+      [
+        "merge",
+        "Count neighbouring pairs, glue the most frequent and count again.",
+      ],
+      [
+        "replay",
+        "Cut new text by replaying the merges in their learned order.",
+      ],
+    ],
+  },
+  decoding: {
+    after: "tree",
+    question:
+      "Change the continuations after A to 0.7 and 0.3. Does greedy decoding still miss the best sequence?",
+    answer:
+      "No. The path through A now reaches 0.42 and beats 0.36. Greedy decoding is right when the best first token also leads to a confident second step.",
+    recall: [
+      [
+        "loop",
+        "The model gives a distribution. A separate rule turns it into text.",
+      ],
+      [
+        "tree",
+        "Sequence probability is a product, so the best first token need not start the best sequence.",
+      ],
+    ],
+  },
+  "decoder-sampling": {
+    after: "cut",
+    question:
+      "Lower top-p from 0.8 to 0.75. How many tokens stay, and which other rule gives the same row?",
+    answer:
+      "Two. A and B hold exactly 0.75, which is enough. The row matches top 2 here, though the two rules would part ways on another step.",
+    recall: [
+      [
+        "shape",
+        "Temperature raises every probability ratio to the power one over T. The order stays.",
+      ],
+      [
+        "cut",
+        "Top-k fixes the count. Top-p fixes the share and lets the count follow the model's confidence.",
+      ],
+    ],
+  },
+  rope: {
+    after: "turn",
+    question:
+      "The query and key start in the same direction and stand 90 degrees worth of positions apart, which is three steps here. What do they score?",
+    answer:
+      "Zero. They are at right angles. At six steps the score is minus one, and at twelve steps the pair is back where it started. One pair alone cannot tell twelve from zero, which is why a head uses many speeds.",
+    recall: [
+      [
+        "turn",
+        "Position turns the arrow. A shared turn cancels, so the offset is all that remains.",
+      ],
+      [
+        "hold",
+        "Rotate queries and keys and leave values alone. Shift every position and the weights must not move.",
+      ],
+    ],
+  },
+  rmsnorm: {
+    after: "half",
+    question: "Flip every sign in the first row. What does each method return?",
+    answer:
+      "RMSNorm returns the old answer with flipped signs. Layer norm does the same, since both the mean and the differences from it change sign. Neither method can hide a flip.",
+    recall: [
+      ["half", "Divide by the root mean square and keep the mean."],
+      ["why", "The two norms agree on rows with mean zero."],
+    ],
+  },
+  swiglu: {
+    after: "gate",
+    question:
+      "Double the token row x. Does a unit with a large positive gate input double its output?",
+    answer:
+      "It roughly quadruples. The gate and the content both double, and the unit multiplies them. A plain ReLU unit would double.",
+    recall: [
+      [
+        "gate",
+        "One matrix proposes content and another opens the gate. Multiply them unit by unit.",
+      ],
+      [
+        "budget",
+        "Two thirds of the usual hidden width pays for the third matrix.",
+      ],
+    ],
+  },
+  mqa: {
+    after: "share",
+    question:
+      "The context doubles to 16384 tokens. How large are the two caches, and has the ratio between them changed?",
+    answer:
+      "They double to 8 GiB and 256 MiB. The ratio stays at 32, the number of heads. Sharing divides the cache by a constant and leaves its growth with length alone.",
+    recall: [
+      [
+        "wait",
+        "Writing one token needs little arithmetic and a lot of reading.",
+      ],
+      [
+        "share",
+        "Heads keep their own questions and read one common table of keys and values.",
+      ],
+    ],
+  },
+  gqa: {
+    after: "convert",
+    question:
+      "Two heads in a group have learned nearly identical keys. How much does averaging them hurt?",
+    answer:
+      "Hardly at all. The mean is close to both. The damage grows with how much the heads of a group disagree.",
+    recall: [
+      [
+        "between",
+        "The number of key and value heads sets the cache. One is multi-query and all is standard attention.",
+      ],
+      [
+        "use",
+        "Repeat each group in place. The order 0, 0, 1, 1 is right and 0, 1, 0, 1 loads without an error.",
+      ],
+    ],
+  },
+  mla: {
+    after: "latent",
+    question:
+      "You double the number of heads to 256 and keep their width and the summary size. What happens to each cache?",
+    answer:
+      "The multi-head cache doubles. The latent, grouped and multi-query caches stay the same, since none of them depends on the number of query heads.",
+    recall: [
+      [
+        "latent",
+        "Cache one short summary per token and let each head rebuild what it needs.",
+      ],
+      [
+        "absorb",
+        "Move the rebuild onto the query. A rotation per position blocks that, so position gets its own small key.",
+      ],
+    ],
+  },
+  "sliding-window": {
+    after: "reach",
+    question:
+      "Keep three layers and widen the window from three to four. How many tokens can influence token 7?",
+    answer:
+      "All eight. Three layers now cover ten places, and only eight tokens exist. The window grew by one and the reach by three, once per layer.",
+    recall: [
+      [
+        "reach",
+        "Each layer extends the reach by the window minus one. Reach is a possibility and not a promise.",
+      ],
+      [
+        "ring",
+        "Tokens outside the window can be overwritten, so the cache stops growing.",
+      ],
+    ],
+  },
+  "sparse-attention": {
+    after: "two",
+    question: "Which token passes the message from token 6 to token 15?",
+    answer:
+      "Token 7. It is eight places before 15, so a long link reaches it, and one place after 6. Look for the first token at or after the source whose distance to the reader is a multiple of four.",
+    recall: [
+      [
+        "two",
+        "Local links and strided links together connect every pair in two layers.",
+      ],
+      [
+        "kinds",
+        "A skipped pair saves time only if the hardware never computes or gathers it.",
+      ],
+    ],
+  },
+  "linear-attention": {
+    after: "hand",
+    question:
+      "A second query with features (2, 1) arrives after the third key. Which numbers do you need, and what is the answer?",
+    answer:
+      "S and Z are enough. The answer is (2 x 3 + 1 x 12) / (2 x 2 + 1 x 3), which is 18 / 7 or about 2.57. No key is read again.",
+    recall: [
+      [
+        "order",
+        "If the weight splits into a query part and a key part, add up the key part once.",
+      ],
+      [
+        "price",
+        "The fixed store costs sharpness and capacity. Its weights have rank at most the feature count.",
+      ],
+    ],
+  },
+  "state-space-models": {
+    after: "select",
+    question:
+      "Three tokens with inputs 4, 9 and 2 set their gates to 1, 0 and 0.5. What is the final state?",
+    answer:
+      "Three. The first token sets the state to 4. The second is ignored, however large its input. The third moves the state halfway from 4 to 2.",
+    recall: [
+      [
+        "tank",
+        "The share kept per step sets how long an input lasts. A fixed share gives a convolution.",
+      ],
+      [
+        "select",
+        "Two linear steps merge into one, so a scan can run them in parallel even when each token sets its own share.",
+      ],
+    ],
+  },
+  hybrids: {
+    after: "mix",
+    question:
+      "You double the context and also halve the number of attention layers. What happens to the cache?",
+    answer:
+      "It stays the same. The cache is proportional to the product of attention layers and tokens.",
+    recall: [
+      [
+        "mix",
+        "The cache scales with the number of attention layers, so one in eight layers keeps an eighth of it.",
+      ],
+      [
+        "why",
+        "Attention layers fetch exact earlier tokens. State space layers carry order and a running summary.",
+      ],
+    ],
+  },
+  moe: {
+    after: "route",
+    question:
+      "Raise the fourth score from -1 to 0.5. Does the output change? What if you raise it to 1.5?",
+    answer:
+      "At 0.5 nothing changes, because the top two are still 2 and 1. At 1.5 the fourth expert replaces the second, and the output jumps. Routing has steps that a softmax over all experts would not have.",
+    recall: [
+      [
+        "route",
+        "Score the experts, keep the best few and blend their answers.",
+      ],
+      [
+        "bill",
+        "Memory follows the stored weights. Arithmetic follows the used weights.",
+      ],
+    ],
+  },
+  "pretraining-data": {
+    after: "copies",
+    question:
+      "Two pages have an overlap of 0.6. You hash them with one random function and get the same minimum. Does that prove they are copies?",
+    answer:
+      "No. One hash agrees with probability 0.6 for this pair, and unrelated pages agree sometimes too. That is why the rule asks for eight agreements in one group.",
+    recall: [
+      [
+        "copies",
+        "The smallest hash agrees with probability equal to the overlap. Groups of hashes turn that line into a step.",
+      ],
+      [
+        "taste",
+        "Removing copies and judging quality are separate jobs. Global removal kept fewer tokens and worse ones.",
+      ],
+    ],
+  },
+  "kaplan-scaling": {
+    after: "ten",
+    question:
+      "You double the parameters four times in a row. The first doubling lowers the loss by about 5 percent. What does the fourth do under the power law?",
+    answer:
+      "About 5 percent again, of whatever loss is left. Equal factors in size give equal factors in loss.",
+    recall: [
+      [
+        "line",
+        "A line on two log axes means equal factors in give equal factors out.",
+      ],
+      [
+        "split",
+        "The law holds for the measured range and one recipe. It says nothing about when a skill appears.",
+      ],
+    ],
+  },
+  chinchilla: {
+    after: "valley",
+    question:
+      "At the best point of the valley someone gives you a corpus that is twice as informative per token. Which way should the size move for the same compute?",
+    answer:
+      "Up. The data penalty shrinks, so the size penalty now dominates and budget should move from tokens to weights.",
+    recall: [
+      [
+        "valley",
+        "At fixed compute the loss is a valley. At its bottom both weighted penalties are equal.",
+      ],
+      [
+        "why",
+        "The first study cut short runs out of one long schedule, which made extra tokens look less useful.",
+      ],
+    ],
+  },
+  "scaling-after-chinchilla": {
+    after: "bill",
+    question:
+      "You expect to serve 1 trillion tokens. Which of the two models in the figure uses less compute in total?",
+    answer:
+      "The 30B model. The lines cross near 2.5 trillion tokens, so the cheaper training still wins before that point.",
+    recall: [
+      [
+        "bill",
+        "Training is paid once and serving is paid per token, so heavy use favours a smaller model trained for longer.",
+      ],
+      [
+        "wall",
+        "Four passes over a corpus are worth nearly four corpora. Later passes fade.",
+      ],
+    ],
+  },
+  emergence: {
+    after: "grade",
+    question:
+      "You keep the model fixed and halve the length of every answer. What happens to the exact-match score?",
+    answer:
+      "It rises. With p per token, the score goes from p to the power L to p to the power L over 2, which is its square root.",
+    recall: [
+      [
+        "grade",
+        "An all-or-nothing score multiplies relative gains by the answer length.",
+      ],
+      [
+        "fair",
+        "Ask for a softer grade and more questions before you call a jump a new ability.",
+      ],
+    ],
+  },
+  "training-compute": {
+    after: "two",
+    question:
+      "A lab says it used 1000 GPU days and your count from weights and tokens needs 1.4 times the peak of those chips. What do you conclude?",
+    answer:
+      "One of the inputs is wrong. No run exceeds the peak, so look for more chips, a longer run, fewer tokens or a mixture of experts.",
+    recall: [
+      [
+        "two",
+        "Count from the model and count from the hardware. Their ratio is the share of peak speed that was achieved.",
+      ],
+      [
+        "time",
+        "A dot on the timeline needs a method and an error beside it, and it covers the final run only.",
+      ],
+    ],
+  },
+  "flops-dollar": {
+    after: "race",
+    question:
+      "Compute grows 4 times a year and work per dollar doubles every year. How fast does spending grow?",
+    answer:
+      "Two times a year. Divide the growth of compute by the growth of work per dollar.",
+    recall: [
+      [
+        "race",
+        "Spending growth is compute growth divided by the growth of work per dollar.",
+      ],
+      [
+        "which",
+        "Ask whether a cost means rent, hardware wear and power, or the whole project.",
+      ],
+    ],
+  },
+  power: {
+    after: "factors",
+    question:
+      "A run takes twice as long on the same chips because the data loader is slow. The chips draw 60 percent of their usual power while waiting. Does the energy go up or down?",
+    answer:
+      "Up. The same work needs the same busy time, and the waiting time now adds energy without adding work.",
+    recall: [
+      [
+        "factors",
+        "Energy is chips times hours times watts times building overhead. It is also operations times joules per operation.",
+      ],
+      [
+        "limits",
+        "Energy decides the bill. Power decides whether the site can run at all.",
+      ],
+    ],
+  },
+  "algorithmic-progress": {
+    after: "shift",
+    question:
+      "Two recipes give parallel lines on log axes, three months of progress apart at an 8 month halving time. What is the ratio of compute at equal loss?",
+    answer: "About 1.3, which is 2 to the power 3/8.",
+    recall: [
+      [
+        "shift",
+        "A better recipe acts like more compute and moves the whole curve to the left.",
+      ],
+      [
+        "doubt",
+        "The rate depends on the score you hold fixed, and its interval runs from 5 to 14 months.",
+      ],
+    ],
+  },
+  "compute-milestones": {
+    after: "clean",
+    question:
+      "Two models from different labs differ by 10 times in compute and by 8 points on a test. What does this say about the value of 10 times more compute?",
+    answer:
+      "Little. Data, recipe and testing conditions may differ too. Compare sizes within one family first.",
+    recall: [
+      [
+        "parts",
+        "A compute ratio is a product of chips, time and achieved speed. Logs give each its share.",
+      ],
+      [
+        "clean",
+        "Credit compute only where the data, the recipe and the test stayed the same.",
+      ],
+    ],
+  },
+  sft: {
+    after: "mask",
+    question:
+      "You remove the stop token from the graded positions. Training loss goes down. What do users notice?",
+    answer:
+      "Replies that do not end. The model was never graded on when to stop, so it keeps writing.",
+    recall: [
+      [
+        "mask",
+        "SFT is the next token loss with a mask that is one on the assistant's tokens and on the stop token.",
+      ],
+      [
+        "little",
+        "SFT copies the mix of answers in the data. It cannot say that one answer is worse than another.",
+      ],
+    ],
+  },
+  "reward-models": {
+    after: "gap",
+    question:
+      "The model gives A a score of 3 and B a score of 2 on one prompt, and C a score of 5 on another prompt. Is C the best answer?",
+    answer:
+      "You cannot tell. Judges only compared answers to the same prompt, so scores across prompts share no fixed zero.",
+    recall: [
+      [
+        "gap",
+        "The probability of a win is the sigmoid of the score gap. Only gaps have meaning.",
+      ],
+      [
+        "trust",
+        "A reward model learns what separated winners from losers, and length is often part of it.",
+      ],
+    ],
+  },
+  "policy-gradients": {
+    after: "baseline",
+    question:
+      "All four samples in a batch get reward 1 and the baseline is the batch average. What does this batch teach the model?",
+    answer:
+      "Nothing. Every advantage is zero. The prompt was too easy, or the reward cannot tell the answers apart.",
+    recall: [
+      [
+        "three",
+        "The push on each score is reward times what happened minus what was expected.",
+      ],
+      [
+        "baseline",
+        "A baseline that ignores the sampled answer keeps the average push and shrinks its spread.",
+      ],
+    ],
+  },
+  ppo: {
+    after: "ratio",
+    question:
+      "A good response had probability 0.5 when it was drawn and has 0.7 now. Does another pass over the batch raise it further?",
+    answer:
+      "No. The ratio is 1.4, past the edge at 1.2, so its gradient is zero until new samples arrive.",
+    recall: [
+      [
+        "ratio",
+        "The ratio compares now with when the sample was drawn. Outside the band a good move earns no more credit.",
+      ],
+      [
+        "use",
+        "The clip matters when you take several steps per batch. With one step PPO is a plain policy gradient.",
+      ],
+    ],
+  },
+  rlhf: {
+    after: "leash",
+    question:
+      "The reference gives an answer probability zero and the reward model scores it 100. How often does the best policy give it?",
+    answer:
+      "Never. The best policy multiplies the reference by a finite factor, so zero stays zero.",
+    recall: [
+      [
+        "hack",
+        "The learned score keeps rising after the true quality has peaked.",
+      ],
+      [
+        "leash",
+        "The best policy is the reference times the exponential of the score over the price, normalised.",
+      ],
+    ],
+  },
+  dpo: {
+    after: "backwards",
+    question:
+      "Two policies raise the same winner by the same factor over the same reference. One also raises the loser by that factor. Which has the lower DPO loss?",
+    answer:
+      "The one that left the loser alone. If both rise equally the gap is zero and the loss stays at log 2.",
+    recall: [
+      [
+        "backwards",
+        "The price times the log ratio of policy to reference is a reward, up to a shift that cancels within a prompt.",
+      ],
+      [
+        "down",
+        "The loss fixes only a difference, so the preferred answer can become less likely while the loss falls.",
+      ],
+    ],
+  },
+  constitutional: {
+    after: "soft",
+    question:
+      "The judge says 0.95 for A after reasoning. The clamp turns it into 0.6. Which gap does the preference model learn for this pair?",
+    answer:
+      "About 0.41, the log of 0.6 over 0.4. Without the clamp it would be 2.94.",
+    recall: [
+      [
+        "soft",
+        "A label q asks for a score gap of log q over 1 minus q, so a certain judge asks for an unlimited gap.",
+      ],
+      [
+        "whose",
+        "Written rules make the intent readable. The judge still decides what each rule means.",
+      ],
+    ],
+  },
+  "chain-of-thought": {
+    after: "tape",
+    question:
+      "You allow the model to write 50 tokens, but they must all be dots. How many layers can act in a row, and does the score rise?",
+    answer:
+      "Still up to 1600 layers, and in the original test the score did not rise. Those models had not learned to store anything useful in dots.",
+    recall: [
+      [
+        "tape",
+        "Written tokens are memory. Each one gives the calculation another pass through all layers.",
+      ],
+      [
+        "trust",
+        "Working makes good answers likely and can be checked. It is no record of what decided the answer.",
+      ],
+    ],
+  },
+  "self-consistency": {
+    after: "vote",
+    question:
+      "A question has a right answer at 35 percent and wrong answers at 33 and 32 percent. Will ten votes settle it?",
+    answer:
+      "Hardly. The right answer leads by two points, so you need on the order of 1 over 0.02 squared, about 2500 samples.",
+    recall: [
+      [
+        "vote",
+        "A vote converges to the model's most common answer, which is right only if mistakes scatter.",
+      ],
+      [
+        "share",
+        "The share of votes tells you how far to trust the winner. A rare right answer still loses.",
+      ],
+    ],
+  },
+  verifiers: {
+    after: "trap",
+    question:
+      "You halve the rate at which wrong solutions fool the judge. Should you now draw more or fewer samples?",
+    answer:
+      "More. Traps appear later, so the best number of samples moves to the right.",
+    recall: [
+      [
+        "spot",
+        "A verifier needs the right answer to appear once. A vote needs it to be the most common.",
+      ],
+      [
+        "trap",
+        "Taking the highest score among many samples also searches for solutions that fool the judge.",
+      ],
+    ],
+  },
+  "process-rewards": {
+    after: "lines",
+    question:
+      "Two solutions have the same product of step scores. One has 4 steps and the other 12. Which has better single steps?",
+    answer:
+      "The one with 12. To reach the same product over more steps, each step must score higher on average.",
+    recall: [
+      [
+        "lines",
+        "A process reward scores each step. The product estimates the chance that all of them are right.",
+      ],
+      [
+        "labels",
+        "Automatic step labels count how often a model still reaches the answer, which is close to correctness and depends on the model.",
+      ],
+    ],
+  },
+  search: {
+    after: "tree",
+    question:
+      "You double the tries per step from 10 to 20 and keep the perfect judge. Good steps still come one time in five. What limits the success now?",
+    answer:
+      "Almost nothing. Each level finds a good step with probability 0.99, so three levels succeed 97 percent of the time. With a real judge its errors are the limit.",
+    recall: [
+      [
+        "tree",
+        "Judging partial solutions turns several hard things at once into one hard thing at a time.",
+      ],
+      [
+        "limits",
+        "The gain comes from the judge. With a weak one, sampling full solutions is the better use of compute.",
+      ],
+    ],
+  },
+  rlvr: {
+    after: "mixed",
+    question:
+      "A model solves a problem 99 percent of the time. How useful is this problem compared with one it solves 1 percent of the time?",
+    answer:
+      "Equally useful by this measure. The chance of a mixed group is the same for a success rate and its mirror image.",
+    recall: [
+      [
+        "mixed",
+        "Only groups with both right and wrong answers teach. That needs a success rate away from zero and one.",
+      ],
+      [
+        "holes",
+        "A checker is exact about what it checks. Parse answers with care and look for ways around the tests.",
+      ],
+    ],
+  },
+  grpo: {
+    after: "group",
+    question:
+      "A group of four has rewards 1, 1, 1 and 0. The wrong answer has 200 tokens and the right ones 50. Which single tokens get the strongest push?",
+    answer:
+      "The tokens of the right answers. Theirs is 0.58 over 50, about 0.012, against 1.73 over 200, about 0.009, for the wrong one.",
+    recall: [
+      [
+        "group",
+        "The advantage is the reward minus the group mean, over the group spread. Equal rewards teach nothing.",
+      ],
+      [
+        "honest",
+        "Using the own sample in the mean only shortens the step by (G - 1) / G. Dividing by the spread changes how problems are weighted.",
+      ],
+    ],
+  },
+  "test-time-compute": {
+    after: "where",
+    question:
+      "On a new test the average jumps from 0.30 to 0.60 between 1 and 4 samples and then stays flat to 256. What does the test contain?",
+    answer:
+      "Two groups. Some questions have a high success rate and are solved quickly. The rest have a success rate near zero.",
+    recall: [
+      [
+        "where",
+        "Coverage saturates fast for each question. The slow average reflects a wide mix of difficulties.",
+      ],
+      [
+        "trade",
+        "Extra thinking makes a skill reliable. It cannot supply a skill the model lacks, and you pay for it on every request.",
+      ],
+    ],
+  },
+  "o1-generation": {
+    after: "known",
+    question:
+      "A new closed model reports 90 percent on a maths exam. The post does not say how many samples it used. Which row of the table could you compare it with?",
+    answer:
+      "None safely. The same o1 model spans 74 to 93 percent depending on samples and selection.",
+    recall: [
+      [
+        "known",
+        "Training gave the first jump. Voting and selecting among samples added more on top.",
+      ],
+      [
+        "price",
+        "A score needs its sample count, thinking budget, date and source. Each further gain costs a multiple of the last.",
+      ],
+    ],
+  },
+  "r1-generation": {
+    after: "grow",
+    question:
+      "You train like R1-Zero but reward only the format and not the answer. What will the model learn?",
+    answer:
+      "To put any text between the tags. Accuracy has no reason to change, because the reward cannot see it.",
+    recall: [
+      [
+        "grow",
+        "A reward on the final answer alone can spread habits such as checking, if the base model already shows them sometimes.",
+      ],
+      [
+        "spread",
+        "Open weights let others distil, repeat and test the claims. The data and full code were not released.",
+      ],
+    ],
+  },
+  "reasoning-after-r1": {
+    after: "compare",
+    question:
+      "Model A reports 70 percent with one attempt. Model B reports 78 percent as the best of eight attempts. What do you ask for before you choose?",
+    answer:
+      "B's score with one attempt, or A's with eight chosen in the same way. Without that the numbers answer different questions.",
+    recall: [
+      [
+        "dial",
+        "Later models treat thinking length as a setting and train for it with budgets.",
+      ],
+      [
+        "compare",
+        "A score needs a date, an effort setting, the attempts, the tools and the tester.",
+      ],
+    ],
+  },
+  "kv-cache": {
+    after: "past",
+    question:
+      "You move the system prompt from the start of the text to the end. Which cached tokens can two users with different questions now share?",
+    answer:
+      "None. Their texts differ from the first token, so no beginning is shared.",
+    recall: [
+      [
+        "past",
+        "A causal token never changes when text is added after it, so its keys and values can be kept.",
+      ],
+      [
+        "bill",
+        "The cache is exact and tied to the text before it. An edit spoils everything after the edited token.",
+      ],
+    ],
+  },
+  "prefill-decode": {
+    after: "limits",
+    question:
+      "You keep the chip and switch to a model twice as large. At which number of tokens per pass do compute and memory now take equal time?",
+    answer:
+      "Still about 295. Both times double, so the size of the model cancels.",
+    recall: [
+      [
+        "limits",
+        "A pass takes the longer of compute and reading. Decode has one token per user, so reading wins.",
+      ],
+      [
+        "share",
+        "Batching users shares one read of the weights. Speed claims need a load, a first-token time and a time per token.",
+      ],
+    ],
+  },
+  "continuous-batching": {
+    after: "step",
+    question:
+      "Eight requests wait and four seats are free. All answers need exactly 20 tokens. How much faster is continuous batching than fixed batches?",
+    answer:
+      "Not at all. Each group finishes together after 20 steps, so there are no idle seats to fill. Both need 40 steps.",
+    recall: [
+      [
+        "step",
+        "Between two decoding steps a request is only a cache and a last token, so the group can change.",
+      ],
+      [
+        "stall",
+        "A long prefill blocks everyone. Chunks spread it over many steps.",
+      ],
+    ],
+  },
+  "paged-attention": {
+    after: "pages",
+    question:
+      "You cut the block size from 16 to 8. What happens to the average waste per sequence and to the length of the block table?",
+    answer:
+      "The waste falls from 7.5 to 3.5 tokens and the table doubles. Reads become shorter and less efficient.",
+    recall: [
+      [
+        "pages",
+        "A block table lets the cache grow by one small block at a time, so only the last block has empty places.",
+      ],
+      [
+        "share",
+        "Tables may point to the same block. A writer copies it first if others still use it.",
+      ],
+    ],
+  },
+  "speculative-decoding": {
+    after: "rule",
+    question:
+      "The draft gives a token probability 0.1 and the target 0.4. The draft proposes it. How often is it accepted?",
+    answer:
+      "Always. The target wants it more often than the draft proposes it. The missing 0.3 comes from replacements after other tokens are rejected.",
+    recall: [
+      [
+        "rule",
+        "Accept with the ratio of target to draft, capped at one. Fill rejections from what is missing. The result is exactly the target.",
+      ],
+      [
+        "speed",
+        "The gain comes from idle arithmetic in decode. It needs a cheap draft that agrees often.",
+      ],
+    ],
+  },
+  "long-context": {
+    after: "cost",
+    question:
+      "Prompt A has 200 thousand tokens and prompt B 100 thousand. Is prefill twice as expensive for A?",
+    answer:
+      "More than twice. Attention is already 62 percent of the work at 100 thousand and it grows with the square, so the factor is about 3.2.",
+    recall: [
+      [
+        "cost",
+        "The cache grows with the length and the work of attention with its square. Attention overtakes the weights at tens of thousands of tokens.",
+      ],
+      [
+        "recall",
+        "The window says what the model accepts. Test your own task at several lengths and with the key fact at several depths.",
+      ],
+    ],
+  },
+  "agents-tools": {
+    after: "steps",
+    question:
+      "Per step success rises from 0.95 to 0.99. What happens to a task of 20 steps?",
+    answer:
+      "It goes from 0.36 to 0.82. Errors per step compound, so removing most of them more than doubles the success rate.",
+    recall: [
+      [
+        "loop",
+        "The model only writes text. A program runs the action and adds the result to the text that the model reads next.",
+      ],
+      [
+        "trust",
+        "Text from outside can carry orders. Limits on tools and approvals belong in the program.",
+      ],
+    ],
+  },
+  evaluation: {
+    after: "noise",
+    question:
+      "Two models score 81 and 79 percent on the same 1000 questions. They disagree on 400 questions, 210 to 190. Is the lead solid?",
+    answer:
+      "No. The spread of the differences is now about 0.63 per question, so the error is 2 points and the lead is one standard error.",
+    recall: [
+      [
+        "same",
+        "A score belongs to a model, a prompt, a scoring rule and a setting together. Change one and the score moves.",
+      ],
+      [
+        "noise",
+        "Report the error. Compare two models question by question, because shared difficulty then cancels.",
+      ],
+    ],
+  },
+  contamination: {
+    after: "mix",
+    question:
+      "A model scores 80 percent. You remove the 20 percent of questions that you found in its data and the rest scores 76. What did it score on the found ones?",
+    answer:
+      "96 percent, since 0.2 times 96 plus 0.8 times 76 is 80. Paraphrases may remain in the clean part.",
+    recall: [
+      [
+        "mix",
+        "The reported score mixes memory and skill. One number cannot tell you how much of each.",
+      ],
+      [
+        "fresh",
+        "New questions of matched difficulty, or questions dated after the training data, show the gap.",
+      ],
+    ],
+  },
+  interpretability: {
+    after: "cause",
+    question:
+      "A probe finds the author's age in a layer with 95 percent accuracy. You erase that direction and no output changes. What have you learned?",
+    answer:
+      "The layer contains the age, and on these inputs the model does not depend on that direction. A second copy elsewhere could still carry it.",
+    recall: [
+      [
+        "cause",
+        "A probe shows that information is present. Only an intervention shows that the model uses it.",
+      ],
+      [
+        "features",
+        "Networks pack more features than dimensions. Sparse autoencoders look for a longer list with few active entries.",
+      ],
+    ],
+  },
+  "frontier-today": {
+    after: "snapshot",
+    question:
+      "A post says that a closed model has exactly 3.2 trillion weights. The developer published nothing. How do you write that down?",
+    answer:
+      "As an outside claim, with the author, the date and the method. If there is no method, write unknown.",
+    recall: [
+      [
+        "snapshot",
+        "The leading closed models publish no size, tokens or compute. For open ones you can estimate the work from active weights and tokens.",
+      ],
+      [
+        "ranking",
+        "A ranking needs version, date, setting and who measured. Small gaps change with any of these.",
+      ],
+    ],
+  },
 };

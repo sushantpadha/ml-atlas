@@ -26,5 +26,269 @@
   "gradients": {
     "status": "done",
     "commit": ":/Derive steepest descent and test where a gradient step overshoots"
+  },
+  "tokens": {
+    "status": "drafted",
+    "commit": ":/Draft tokens as the rows a transformer compares"
+  },
+  "embeddings": {
+    "status": "drafted",
+    "commit": ":/Turn token ids into learned rows and trace their gradients"
+  },
+  "attention": {
+    "status": "drafted",
+    "commit": ":/Build attention as a soft lookup and tie it to kernel regression"
+  },
+  "heads": {
+    "status": "drafted",
+    "commit": ":/Show what a second attention head can reach that one cannot"
+  },
+  "masks": {
+    "status": "drafted",
+    "commit": ":/Hide future and padded tokens before the softmax"
+  },
+  "positions": {
+    "status": "drafted",
+    "commit": ":/Give attention an order with learned and wave positions"
+  },
+  "transformer-mlp": {
+    "status": "drafted",
+    "commit": ":/Bend each token with the transformer MLP and count its weights"
+  },
+  "block": {
+    "status": "drafted",
+    "commit": ":/Assemble the pre-LN block and measure what post-LN erases"
+  },
+  "vit": {
+    "status": "drafted",
+    "commit": ":/Read an image with a class token and size ViT-Base"
+  },
+  "bert": {
+    "status": "drafted",
+    "commit": ":/Train on both sides of a gap with masked tokens"
+  },
+  "gpt": {
+    "status": "drafted",
+    "commit": ":/Train a causal decoder on every next token at once"
+  },
+  "tokenisers": {
+    "status": "drafted",
+    "commit": ":/Cut text reversibly and search for the cheapest pieces"
+  },
+  "bpe": {
+    "status": "drafted",
+    "commit": ":/Learn subword pieces by merging frequent pairs"
+  },
+  "decoding": {
+    "status": "drafted",
+    "commit": ":/Show where greedy decoding misses the best sequence"
+  },
+  "decoder-sampling": {
+    "status": "drafted",
+    "commit": ":/Reshape and cut the next token distribution"
+  },
+  "rope": {
+    "status": "drafted",
+    "commit": ":/Rotate queries and keys so scores see only the offset"
+  },
+  "rmsnorm": {
+    "status": "drafted",
+    "commit": ":/Keep the scale and drop the mean with RMSNorm"
+  },
+  "swiglu": {
+    "status": "drafted",
+    "commit": ":/Gate the MLP and keep its size fixed"
+  },
+  "mqa": {
+    "status": "drafted",
+    "commit": ":/Shrink the decoding cache by sharing keys and values"
+  },
+  "gqa": {
+    "status": "drafted",
+    "commit": ":/Group query heads and convert a trained model by averaging"
+  },
+  "mla": {
+    "status": "drafted",
+    "commit": ":/Cache one latent vector and absorb the key rebuild"
+  },
+  "sliding-window": {
+    "status": "drafted",
+    "commit": ":/Limit attention to a window and follow its reach"
+  },
+  "sparse-attention": {
+    "status": "drafted",
+    "commit": ":/Connect distant tokens in two hops with sparse links"
+  },
+  "linear-attention": {
+    "status": "drafted",
+    "commit": ":/Regroup attention sums with a kernel that factors"
+  },
+  "state-space-models": {
+    "status": "drafted",
+    "commit": ":/Carry history in a linear state and merge its steps"
+  },
+  "hybrids": {
+    "status": "drafted",
+    "commit": ":/Mix a few attention layers into a state space stack"
+  },
+  "moe": {
+    "status": "drafted",
+    "commit": ":/Route tokens to a few experts and count what they cost"
+  },
+  "pretraining-data": {
+    "status": "drafted",
+    "commit": ":/Follow web text through its filters and find near copies"
+  },
+  "kaplan-scaling": {
+    "status": "drafted",
+    "commit": ":/Fit a straight line to loss and predict a model nobody trained"
+  },
+  "chinchilla": {
+    "status": "drafted",
+    "commit": ":/Slide along a fixed budget and find the Chinchilla valley"
+  },
+  "scaling-after-chinchilla": {
+    "status": "drafted",
+    "commit": ":/Count the served tokens and train a smaller model for longer"
+  },
+  "emergence": {
+    "status": "drafted",
+    "commit": ":/Grade one smooth model twice and make a skill appear to jump"
+  },
+  "training-compute": {
+    "status": "drafted",
+    "commit": ":/Weigh a training run by its arithmetic in two independent ways"
+  },
+  "flops-dollar": {
+    "status": "drafted",
+    "commit": ":/Turn a training bill into work per dollar and follow the budgets"
+  },
+  "power": {
+    "status": "drafted",
+    "commit": ":/Turn GPU hours into gigawatt hours and separate power from energy"
+  },
+  "algorithmic-progress": {
+    "status": "drafted",
+    "commit": ":/Shift the loss curve left and call the distance algorithmic progress"
+  },
+  "compute-milestones": {
+    "status": "drafted",
+    "commit": ":/Split a compute jump into chips, time and speed before crediting it"
+  },
+  "sft": {
+    "status": "drafted",
+    "commit": ":/Grade the answer tokens and teach a model to reply"
+  },
+  "reward-models": {
+    "status": "drafted",
+    "commit": ":/Fit one score per answer from who beat whom"
+  },
+  "policy-gradients": {
+    "status": "drafted",
+    "commit": ":/Push sampled answers by their advantage and climb the average reward"
+  },
+  "ppo": {
+    "status": "drafted",
+    "commit": ":/Reuse a batch of samples and stop when it is used up"
+  },
+  "rlhf": {
+    "status": "drafted",
+    "commit": ":/Chase a learned score on a leash and watch the true score turn"
+  },
+  "dpo": {
+    "status": "drafted",
+    "commit": ":/Read the reward out of the policy and drop the reward model"
+  },
+  "constitutional": {
+    "status": "drafted",
+    "commit": ":/Let a model judge under written rules and cap its confidence"
+  },
+  "chain-of-thought": {
+    "status": "drafted",
+    "commit": ":/Give a model scratch paper and count the layers it buys"
+  },
+  "self-consistency": {
+    "status": "drafted",
+    "commit": ":/Let forty samples vote and see when the crowd is wrong"
+  },
+  "verifiers": {
+    "status": "drafted",
+    "commit": ":/Pick one right answer out of many and meet the traps"
+  },
+  "process-rewards": {
+    "status": "drafted",
+    "commit": ":/Mark every line of a solution and find the weak step"
+  },
+  "search": {
+    "status": "drafted",
+    "commit": ":/Explore partial solutions and cut the branches that cannot win"
+  },
+  "rlvr": {
+    "status": "drafted",
+    "commit": ":/Reward answers with a program and find the problems that teach"
+  },
+  "grpo": {
+    "status": "drafted",
+    "commit": ":/Grade each answer against its siblings and drop the critic"
+  },
+  "test-time-compute": {
+    "status": "drafted",
+    "commit": ":/Spend compute on the answer and ask when a bigger model is cheaper"
+  },
+  "o1-generation": {
+    "status": "drafted",
+    "commit": ":/Separate what was published about o1 from what was guessed"
+  },
+  "r1-generation": {
+    "status": "drafted",
+    "commit": ":/Read an open reasoning recipe and price it"
+  },
+  "reasoning-after-r1": {
+    "status": "drafted",
+    "commit": ":/Compare later reasoning models by score, effort and tools"
+  },
+  "kv-cache": {
+    "status": "drafted",
+    "commit": ":/Keep old keys and values because the past does not change"
+  },
+  "prefill-decode": {
+    "status": "drafted",
+    "commit": ":/Time one pass against two limits and split serving into two phases"
+  },
+  "continuous-batching": {
+    "status": "drafted",
+    "commit": ":/Swap requests between decoding steps and fill the idle slots"
+  },
+  "paged-attention": {
+    "status": "drafted",
+    "commit": ":/Give the cache out in small blocks and let answers share them"
+  },
+  "speculative-decoding": {
+    "status": "drafted",
+    "commit": ":/Let a small model guess ahead and repair what the target rejects"
+  },
+  "long-context": {
+    "status": "drafted",
+    "commit": ":/Pay for long prompts in memory, squared work and recall"
+  },
+  "agents-tools": {
+    "status": "drafted",
+    "commit": ":/Put a model in a loop that acts, and count what each step risks"
+  },
+  "evaluation": {
+    "status": "drafted",
+    "commit": ":/Ask how a score was computed and how much of it is luck"
+  },
+  "contamination": {
+    "status": "drafted",
+    "commit": ":/Ask whether the model has seen the exam"
+  },
+  "interpretability": {
+    "status": "drafted",
+    "commit": ":/Separate what a network contains from what it uses"
+  },
+  "frontier-today": {
+    "status": "drafted",
+    "commit": ":/Date the frontier and mark what nobody has published"
   }
 }

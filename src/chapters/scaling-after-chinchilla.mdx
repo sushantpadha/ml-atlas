@@ -1,0 +1,99 @@
+<Section id="bill" title="The bill that keeps arriving">
+
+You train a model once. You run it for every user, every day, until you retire it. The Chinchilla valley only counts the first cost. If a million people show up, the second one takes over.
+
+Take the published fit and a model of $30$ billion weights at the bottom of its valley. A model of $13.6$ billion weights reaches the same predicted loss if it reads $2.84$ times more tokens. Its training costs more, $3.6\times10^{23}$ operations against $2.8\times10^{23}$. Every token it serves costs less than half. When does the small one win?
+
+<figure>
+<svg viewBox="0 0 380 206" role="img" aria-label="Total compute against tokens served. The 30 billion model starts at 2.8 and rises to 8.8. The 13.6 billion model starts at 3.6 and rises to 6.3. They cross near 2.5 trillion tokens.">
+<g stroke="var(--line)" fill="none"><path d="M48 94H360M48 24H360" /></g>
+<path d="M48 24V164H360" stroke="var(--ink)" fill="none" />
+<path d="M48.0 124.8L360.0 40.8" stroke="var(--ink)" strokeWidth="2.5" strokeDasharray="7 4" fill="none" />
+<path d="M48.0 113.5L360.0 75.4" stroke="var(--link)" strokeWidth="3" fill="none" />
+<circle cx="124.6" cy="104.2" r="4" fill="var(--ink)" />
+<g textAnchor="end"><text x="42" y="168">0</text><text x="42" y="98">5</text><text x="42" y="28">10</text><text x="296" y="46">30B</text><text x="352" y="122">13.6B, longer training</text></g>
+<g textAnchor="middle"><text x="48" y="182">0</text><text x="126" y="182">2.5</text><text x="204" y="182">5</text><text x="282" y="182">7.5</text><text x="360" y="182">10</text><text x="204" y="201">Tokens served, trillions</text></g>
+</svg>
+<figcaption>Training plus serving compute, in units of 1e23 operations, for two models with the same predicted loss. Computed from the constants in Sardana et al.</figcaption>
+</figure>
+
+They meet at about $2.5$ trillion served tokens. By ten trillion the small model has used $28\%$ less in total. After that the lead keeps growing.
+
+So the best model to train depends on how much you expect to use it. A model for one experiment should sit in the valley. A model for the public should be smaller and train for longer than the valley says.
+
+</Section>
+
+<Section id="math" title="Add serving to the objective">
+
+Meta says this openly about Llama 3. The largest model was sized to be close to compute-optimal. The smaller ones trained for much longer than that, because they perform better at the same running cost. An $8$ billion model on about $15$ trillion tokens sees around $1900$ tokens per weight, close to a hundred times the famous twenty.
+
+<MathOnly>
+
+A served token needs only a forward pass, about $2P$ operations. For a target loss $\ell$ and $D_s$ served tokens, solve
+
+$$
+\min_{P,D}\;6PD+2PD_s\quad\text{subject to}\quad E+\frac{A}{P^{a}}+\frac{B}{D^{b}}=\ell.
+$$
+
+Compare two models with equal loss, sizes $P_1>P_2$ and tokens $D_1\lt D_2$. The smaller one wins once
+
+$$
+D_s>\frac{3\,(P_2D_2-P_1D_1)}{P_1-P_2}.
+$$
+
+With $D_1=1.56$ and $D_2=4.42$ trillion tokens this is $2.5$ trillion. For very large $D_s$ the saving tends to $1-P_2/P_1$, which is $55\%$ here.
+
+~~~text
+for P in candidate sizes:
+    D = tokens needed for the target loss at size P
+    if no D reaches it: skip                # too small
+    total[P] = 6 * P * D + 2 * P * served
+choose the P with the lowest total
+~~~
+
+</MathOnly>
+
+You cannot shrink forever. The size penalty $A/P^a$ stays whatever you read, so below some size no amount of text reaches the target. The predictions also get shaky far from the valley. Sardana and colleagues trained $47$ models with up to ten thousand tokens per weight. The loss kept falling, and the earlier fits promised more improvement than the runs delivered.
+
+</Section>
+
+<Section id="wall" title="When you run out of text">
+
+Longer training needs more text, and good text is limited. Can you read the same corpus again? You do it with a textbook, and the second reading teaches you less than the first.
+
+Muennighoff and colleagues measured this. Up to four passes, repeated text was almost as good as new text. After that the value fades, and around sixteen passes there is little left to gain.
+
+<MathOnly>
+
+They model each repeat as worth a constant fraction of the one before. With $U$ unique tokens and $R$ repeats after the first pass, the effective amount is
+
+$$
+D'=U+U\,R^*\left(1-e^{-R/R^*}\right),\qquad R^*\approx15.4.
+$$
+
+Four passes mean $R=3$ and give $3.7U$, or $93\%$ of the value of fresh text. Sixteen passes give $10.6U$, or $66\%$. No number of passes gets beyond $16.4U$.
+
+</MathOnly>
+
+Now the question "how big should the model be" has several answers. It depends on the training budget, on the expected use, on the text you have and on the hardware that must hold the model. When you read that a model is over-trained or not compute-optimal, ask which of these its builders were paying for. The phrase is a description and carries no blame.
+
+A useful habit is to compute tokens per weight for any model you read about. Near twenty means its builders optimised a training run. In the hundreds or thousands means they expected a lot of users, or a small device.
+
+<details>
+<summary>What happens if you apply the serving argument to a model that answers with long reasoning?</summary>
+Each request produces many more tokens, so the served count grows faster and the crossing comes sooner. The argument for a smaller model gets stronger, as long as the small model can still do the task.
+</details>
+
+<details>
+<summary>Your corpus has 1 trillion tokens and the plan needs 3.7 trillion. What do you try first?</summary>
+Four passes over it. By the fitted formula they are worth about 3.7 trillion fresh tokens.
+</details>
+
+<details>
+<summary>Does the crossing point depend on the price of hardware?</summary>
+Not if training and serving run on the same hardware at the same efficiency. In practice generating tokens one at a time uses the hardware less well than training does, which makes serving more expensive and moves the crossing to the left.
+</details>
+
+Sections 2 and 3 of Sardana et al. set up the combined objective and test it. Section 3 of Muennighoff et al. derives the value of repeated data.
+
+</Section>

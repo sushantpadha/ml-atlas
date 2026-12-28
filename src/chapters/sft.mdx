@@ -1,0 +1,79 @@
+<Section id="continue" title="It knows, and it does not answer">
+
+Give a freshly pretrained model the text "How do I boil an egg?" and it may reply with "How do I peel it? How long does it keep?" It has seen many pages of questions, so more questions are a likely continuation. The recipe is in there somewhere. The model has no reason to think that you want it.
+
+You could write a clever prompt that makes an answer the likely continuation. Or you could show the model a few thousand conversations in which a question is followed by a good answer, and train it a little further. That second option is supervised fine-tuning, or SFT.
+
+Nothing about the loss is new. It is the next token loss that you know from GPT. What changes is which text you train on and which tokens you grade.
+
+</Section>
+
+<Section id="mask" title="Grade the answer, not the question">
+
+Take one short conversation. The prompt is "Boil egg?" and the answer is "Eight minutes" followed by a stop token. The model predicts every token from the ones before it.
+
+<figure>
+<svg viewBox="0 0 380 150" role="img" aria-label="Five target tokens. The two prompt tokens are not graded. The answer tokens Eight and minutes and the stop token cost 1.61, 0.69 and 1.39.">
+<g stroke="var(--ink)" fill="none"><rect x="8" y="34" width="68" height="34" /><rect x="82" y="34" width="68" height="34" /></g>
+<g stroke="var(--link)" strokeWidth="2.5" fill="none"><rect x="156" y="34" width="68" height="34" /><rect x="230" y="34" width="68" height="34" /><rect x="304" y="34" width="68" height="34" /></g>
+<g textAnchor="middle"><text x="42" y="56">Boil</text><text x="116" y="56">egg?</text><text x="190" y="56">Eight</text><text x="264" y="56">minutes</text><text x="338" y="56">stop</text><text x="79" y="22">prompt</text><text x="264" y="22">answer</text><text x="190" y="92">p = 0.2</text><text x="264" y="92">p = 0.5</text><text x="338" y="92">p = 0.25</text><text x="190" y="116">1.61</text><text x="264" y="116">0.69</text><text x="338" y="116">1.39</text><text x="79" y="104">not graded</text><text x="264" y="142">average cost 1.23</text></g>
+</svg>
+<figcaption>Invented probabilities for the correct token at each place. The cost is the negative log. Only the tokens the assistant should write are counted.</figcaption>
+</figure>
+
+Why leave out the prompt? At run time the user writes the prompt. The model should learn to answer questions and has no need to get better at asking them. The prompt still shapes everything, because the answer tokens attend to it.
+
+Now look at the last box. If you forget to grade the stop token, the model never learns to finish. It answers well and then goes on to invent your next question. This is one of the most common bugs in a first fine-tuning run.
+
+<MathOnly>
+
+For a conversation with tokens $x_1,\dots,x_N$ and a mask $m_i$ that is one on assistant tokens,
+
+$$
+L=-\frac{\sum_i m_i\log p_\theta(x_i\mid x_{\lt i})}{\sum_i m_i}.
+$$
+
+This is maximum likelihood again. If one prompt appears with several answers, the best fit gives each answer its frequency in the data. Three copies of one answer and one of another lead to probabilities $0.75$ and $0.25$. The model imitates the mix of its teachers, including the weak ones.
+
+~~~text
+ids  = template(user, assistant)         # [N], with role markers
+mask = 1 on assistant tokens and stop    # [N]
+s    = model(ids[:-1])                   # [N-1,V]
+cost = cross_entropy(s, ids[1:])         # [N-1]
+loss = sum(cost * mask[1:]) / sum(mask[1:])
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="little" title="A small push goes far">
+
+How many examples does it take? The InstructGPT team used about $13000$ prompts with answers written by people or taken from earlier models. The training needed $4.9$ petaflop/s-days against $3640$ for pretraining GPT-3, which is about an eighth of one percent. LIMA later used only $1000$ carefully chosen examples on a $65$ billion model. People rated its answers equal to or better than GPT-4's in $43\%$ of cases.
+
+The LIMA authors explain this with a hypothesis. Nearly all knowledge comes from pretraining, and fine-tuning mostly teaches the model which of its many voices to use. Take it as a useful picture with limited evidence. It does explain why variety and quality of examples helped them more than quantity.
+
+The picture also warns you. SFT is a poor way to add facts. Gekhman and colleagues fine-tuned a model on facts it did not know. It learned them slowly, and as it did, it became more likely to answer wrongly about things it had known before. One explanation is that the examples teach a habit, which is to state things confidently that you do not know.
+
+There is a deeper limit. SFT only ever sees good answers. It cannot tell the model that an answer is bad, or that one answer is slightly better than another. And writing excellent answers by hand is slow, while judging two answers is quick. The next chapter builds on that difference.
+
+If a fine-tuned model behaves strangely, print one training example as token ids with the mask beside it. Check the role markers, the first graded token and the stop token before anything else. Do not trust the validation loss alone. In the InstructGPT work it rose after one pass, while human ratings kept improving.
+
+<details>
+<summary>What happens if you grade the prompt tokens too?</summary>
+The model also learns to write user messages. With long prompts and short answers, most of the gradient then goes into imitating users.
+</details>
+
+<details>
+<summary>Your data holds two conflicting styles for the same kind of question. What will the model do?</summary>
+It learns the mixture and picks one style at random for each reply. Maximum likelihood reproduces frequencies.
+</details>
+
+<details>
+<summary>The demonstrations were written by a larger model. What is this called?</summary>
+Sequence distillation. The loss is the same. The student copies sampled outputs of the teacher and never sees its probabilities.
+</details>
+
+Section 3 of the InstructGPT paper describes the data and the training. LIMA discusses how little data can be enough. Gekhman et al. study new facts.
+
+</Section>

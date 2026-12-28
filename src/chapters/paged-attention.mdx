@@ -1,0 +1,89 @@
+<Section id="reserve" title="Booking a hall for a phone call">
+
+A request arrives. Its cache will grow by $128$ KiB with every token, and nobody knows how long the answer will be. The cache is an array, and arrays like to be contiguous. So the simplest server reserves room for the longest text it allows, say $2048$ tokens.
+
+The conversation ends after $300$. The other $85\%$ of the booking was locked the whole time and held nothing. The vLLM authors looked at real servers and found that only $20$ to $38\%$ of the cache memory held actual tokens. Since that memory limits how many people you can serve at once, the servers were running at a fraction of their capacity.
+
+You have met this problem in an operating systems course. Programs also want large contiguous memory of unknown final size. What did the operating system do about it?
+
+</Section>
+
+<Section id="pages" title="Small blocks and a table">
+
+It gave out memory in small pages and kept a table for each program. The program sees one continuous space. The pages lie wherever there was room.
+
+PagedAttention does the same with the cache. Memory is cut into blocks that hold $16$ tokens each. A sequence gets a new block when its last one is full. A block table says where the blocks are.
+
+<figure>
+<svg viewBox="0 0 380 226" role="img" aria-label="Two sequences with block tables that point into one memory. Both point to shared blocks 0 and 1 for a common prompt. Sequence A continues in block 2 and sequence B in block 5.">
+<g stroke="var(--ink)" fill="var(--panel)"><rect x="24" y="40" width="70" height="28" /><rect x="24" y="68" width="70" height="28" /><rect x="24" y="96" width="70" height="28" /><rect x="286" y="40" width="70" height="28" /><rect x="286" y="68" width="70" height="28" /><rect x="286" y="96" width="70" height="28" /></g>
+<g stroke="var(--panel)" strokeWidth="2"><rect x="155" y="40" width="70" height="26" fill="var(--link)" /><rect x="155" y="66" width="70" height="26" fill="var(--link)" /><rect x="155" y="92" width="70" height="26" fill="var(--link)" /><rect x="155" y="170" width="70" height="26" fill="var(--link)" /></g>
+<g stroke="var(--muted)" strokeDasharray="4 4" fill="none"><rect x="156" y="119" width="68" height="24" /><rect x="156" y="145" width="68" height="24" /></g>
+<g stroke="var(--ink)" strokeWidth="1.5" fill="none"><path d="M94 54H155M94 82H155M94 110L155 105M286 54H225M286 82H225M286 110L225 183" /></g>
+<g textAnchor="middle" style={{ fill: "var(--paper)" }}><text x="190" y="58">0</text><text x="190" y="84">1</text><text x="190" y="110">2</text><text x="190" y="188">5</text></g>
+<g textAnchor="middle"><text x="59" y="59">0 to 15</text><text x="59" y="87">16 to 31</text><text x="59" y="115">32 to 47</text><text x="321" y="59">0 to 15</text><text x="321" y="87">16 to 31</text><text x="321" y="115">32 to 47</text><text x="190" y="136">free</text><text x="190" y="162">free</text><text x="59" y="26">Answer A</text><text x="321" y="26">Answer B</text><text x="190" y="26">GPU memory</text><text x="190" y="219">Two answers to one prompt</text></g>
+</svg>
+<figcaption>Each table maps token positions to a block. Both answers share the blocks of their common prompt and write their own text to separate blocks.</figcaption>
+</figure>
+
+A conversation of $300$ tokens needs $19$ blocks, which hold $304$. Four places are wasted where it used to be $1748$. In $8$ GiB of cache you could reserve space for $32$ full-length requests. In blocks, $215$ conversations of $300$ tokens fit.
+
+<MathOnly>
+
+A sequence of $N$ tokens in blocks of $S$ needs $\lceil N/S\rceil$ blocks. Token $i$ lives at
+
+$$
+\text{address}(i)=S\cdot\text{table}\big[\lfloor i/S\rfloor\big]+(i\bmod S).
+$$
+
+Waste occurs only in the last block. It is below $S$ tokens and averages $(S-1)/2$, here $7.5$, whatever $N$ is. Attention itself does not change. The sum over keys runs over the same terms, fetched from different places.
+
+~~~text
+append(seq, k, v):
+    i = length(seq)
+    if i % S == 0: seq.table.append(pool.take())     # a new block when full
+    b = seq.table[i // S]
+    if users[b] > 1: b = copy_block(b); seq.table[i // S] = b
+    write k, v at block b, slot i % S
+free(seq):
+    for b in seq.table: users[b] -= 1; return b to the pool at zero
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="share" title="Two readers, one page">
+
+The table brings a second gift. Two tables may point to the same block.
+
+Ask for ten different answers to one prompt of $1600$ tokens. Without sharing you store the prompt ten times. With sharing you store it once and count how many tables use each block. When one answer wants to write into a shared block, it first gets its own copy. This is copy on write, again from operating systems. With $160$ tokens per answer the ten answers take $200$ blocks where they would take $1100$. The same trick lets many users share a long system prompt.
+
+On the paper's measurements all of this gave $2$ to $4$ times the throughput of earlier systems at similar delay.
+
+What if the blocks run out in the middle of an answer? You promised nothing in advance, so it can happen. The server then pauses the most recent request. It either moves that request's blocks to ordinary memory or deletes them and recomputes them later with one prefill. Recomputing is often fast, because all the tokens are now known and go through in parallel.
+
+Nothing here is free. The attention code must read keys from scattered blocks, which needs special kernels. The block size is a compromise. Large blocks waste more at the end and share less. Small ones make each read inefficient.
+
+The name can mislead. PagedAttention computes ordinary attention, to the last digit. It changes where the numbers live and makes no difference to the answer. It also does not shrink the cache of a single long text. A context of $100000$ tokens still needs all of its blocks.
+
+When a server runs out of memory early, compare the number of blocks in use with the number of tokens alive. If blocks hold far more places than tokens, look for blocks that were not returned. If they match, the cache is truly full, and you need fewer users, smaller keys or more memory.
+
+<details>
+<summary>What happens if the block size is 2048?</summary>
+You are back to reserving. Each short conversation locks a full block, and two answers can share only if the prompt fills a whole block.
+</details>
+
+<details>
+<summary>Why do blocks end the trouble with gaps between allocations?</summary>
+All blocks have the same size, so any free block fits any request. Gaps that are too small to use can only appear with pieces of different sizes.
+</details>
+
+<details>
+<summary>Two users send the same first 100 tokens and then differ. How many blocks of 16 can they share?</summary>
+Six, which hold the first 96 tokens. The seventh block contains different text.
+</details>
+
+Sections 3 and 4 of the vLLM paper describe the waste and the design. The block table and copy on write appear in any textbook on operating systems.
+
+</Section>

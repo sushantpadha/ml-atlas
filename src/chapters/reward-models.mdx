@@ -1,0 +1,91 @@
+<Section id="judge" title="Easier to judge than to write">
+
+Write a perfect short poem about rain. Now instead read two poems about rain and say which you prefer. The second task takes seconds and most people can do it. That gap is the reason for reward models.
+
+You also want a grade for things that have no formula. No program can check whether an explanation is kind and clear. People can compare two of them. But a person cannot sit beside the training loop and judge millions of samples. So you train a model to imitate the judge.
+
+The catch is the form of the data. People do not hand you scores. They tell you that A beat B. How do you get a number out of that?
+
+</Section>
+
+<Section id="gap" title="Turn wins into scores">
+
+Give every answer a hidden score. The larger the gap between two scores, the more certain the better one is to win. Pass the gap through the S-shaped sigmoid and you have a probability.
+
+Suppose the model scores A at $1.5$ and B at $0.5$. How sure is it that a person prefers A? The gap is one, and the probability is $0.73$.
+
+<figure>
+<table>
+<thead><tr><th>Score gap</th><th>A wins</th><th>Cost if A won</th></tr></thead>
+<tbody>
+<tr><td>-2</td><td>0.12</td><td>2.13</td></tr>
+<tr><td>0</td><td>0.50</td><td>0.69</td></tr>
+<tr><td>1</td><td>0.73</td><td>0.31</td></tr>
+<tr><td>2</td><td>0.88</td><td>0.13</td></tr>
+<tr><td>4</td><td>0.98</td><td>0.02</td></tr>
+</tbody>
+</table>
+<figcaption>The gap is the score of A minus the score of B. The cost is the negative log of the probability given to what happened.</figcaption>
+</figure>
+
+This rule is known as the Bradley-Terry model. If you have met logistic regression, you have met this loss. The input is the difference between two answers and the label is always "the first one won".
+
+The model itself is a language model with its last layer replaced. It reads the prompt and one answer and prints a single number. Run it twice, once per answer, and compare.
+
+<MathOnly>
+
+Let $r_w$ be the score of the winner and $r_l$ that of the loser. With $\sigma(z)=1/(1+e^{-z})$,
+
+$$
+P(w\succ l)=\sigma(r_w-r_l),\qquad L=-\log\sigma(r_w-r_l).
+$$
+
+Differentiate. Since $\sigma'=\sigma(1-\sigma)$,
+
+$$
+\frac{\partial L}{\partial r_w}=-(1-\sigma(r_w-r_l)),\qquad \frac{\partial L}{\partial r_l}=1-\sigma(r_w-r_l).
+$$
+
+At a gap of one the winner is pushed up with strength $0.27$ and the loser down with the same strength. A pair that is already well separated barely moves. Add any constant to both scores and nothing changes, so only differences between answers to the same prompt carry meaning.
+
+~~~text
+r_w = head(model(prompt + winner)[last])     # one number
+r_l = head(model(prompt + loser)[last])      # same weights
+loss = softplus(-(r_w - r_l))                # -log sigmoid
+a ranking of K answers gives K*(K-1)/2 pairs
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="trust" title="What the number does and does not mean">
+
+A score of $7.3$ means nothing on its own. The zero is arbitrary, and scores for different prompts were never compared by anyone. Teams often shift the scores to a convenient zero afterwards. InstructGPT set it so that human demonstrations average zero.
+
+The judge has limits too. InstructGPT's labelers agreed with each other about $73\%$ of the time. A reward model cannot do much better than the people it learns from, and it should not be more confident. If judges agree $73\%$ of the time on some kind of pair, the best gap for it is about one.
+
+The model with one score per answer also makes an assumption. If A beats B, and B beats C, then A must beat C. Real groups of people can prefer in circles. Faced with such a circle the best this model can do is to give up and score all three the same.
+
+Most important, the reward model learns whatever separates winners from losers in the data. If winners tend to be longer, length is a cheap clue. Singhal and colleagues found that on two of three common datasets, $70$ to $90\%$ of the reward gained in training came from longer answers. Optimising length alone did almost as well as the real pipeline. The model measures what the judges rewarded. That is only a stand-in for what you wanted.
+
+So test it like any classifier. Keep pairs that it has never seen and measure how often it picks the winner. Then compare it with a rule that always picks the longer answer. If the two are close, you have built an expensive ruler.
+
+<details>
+<summary>What happens if you train on scores from one to ten instead of comparisons?</summary>
+You can, with a regression loss. You then need judges who use the scale in the same way, and one person's seven is another's five. Comparisons cancel that personal offset.
+</details>
+
+<details>
+<summary>You add 100 to every score. Does the loss change?</summary>
+No. It depends on differences alone. A later training stage that uses the raw score as a reward may care, which is why a baseline is subtracted there.
+</details>
+
+<details>
+<summary>Why rank four to nine answers per prompt instead of two?</summary>
+One ranking of nine answers yields 36 pairs. The judge reads the prompt once, and the reward model processes each answer once.
+</details>
+
+Section 3 of the InstructGPT paper gives the loss and the data. Singhal et al. show the length effect.
+
+</Section>

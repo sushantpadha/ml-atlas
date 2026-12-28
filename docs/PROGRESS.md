@@ -1,6 +1,8 @@
 # Progress
 
-Phase 3. Next units: revision pass on the first six chapters, gradients, random variables.
+Phase 3. Next units: gradients, random variables, expectation.
+
+The first revision pass added a prediction and two linked review bullets to each finished chapter. Browser tests cover hidden answers, the reveal and the tour handoff. Keep future revision passes separate.
 
 Matrix multiplication passed the independent math review after clarifying the retrieval directions. PyTorch verified each cell and the effect of moving along each input axis.
 
@@ -24,7 +26,7 @@ Chapter | Tour | Status | Commit
 ---|---|---|---
 Shapes, batching and broadcasting | 2 | done | a3057cf
 Vectors and dot products as similarity | 3 | done | 44acac4
-Matrices as maps and matmul as many dot products | 4 | done | :/Trace matrix products through feature maps and token comparisons
+Matrices as maps and matmul as many dot products | 4 | done | 62c401a
 Projections |  | planned | -
 Least squares |  | planned | -
 Eigenvectors |  | planned | -

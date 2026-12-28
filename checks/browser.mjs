@@ -158,6 +158,15 @@ try {
         await page.evaluate(() => document.body.scrollWidth <= innerWidth),
       );
       await page.goto(base + "#/tour");
+      const prompt = page.locator(".prediction");
+      assert.equal(await prompt.locator("details").getAttribute("open"), null);
+      await prompt.locator("summary").click();
+      assert(await prompt.locator("details p").isVisible());
+      assert.equal(await page.locator(".recall li").count(), 2);
+      await prompt.evaluate((p) => p.scrollIntoView({ block: "center" }));
+      await page.screenshot({
+        path: ".test-output/predict-" + width + theme + ".png",
+      });
       await page.getByText("Read column").click();
       await page.locator(".pairs select").selectOption("2");
       await page.locator(".pairs [aria-live]").getByText(/55.4%/).waitFor();

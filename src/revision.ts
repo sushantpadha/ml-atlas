@@ -1,0 +1,110 @@
+type Review = {
+  after: string;
+  question: string;
+  answer: string;
+  recall: [string, string][];
+};
+export const revision: Record<string, Review> = {
+  tour: {
+    after: "harbour",
+    question:
+      "A fourth caption arrives, but no new photograph. Does the ferry image get another caption to choose from, or does the ferry caption get another image?",
+    answer:
+      "The row gains a caption. The ferry column still compares the same photographs, so its probabilities stay fixed if the old scores stay fixed.",
+    recall: [
+      [
+        "harbour",
+        "Draw the image tower and the text tower separately. Join them at the comparison grid.",
+      ],
+      [
+        "square",
+        "Cover the other rows to rank captions for one image. Cover the other columns to rank images for one caption.",
+      ],
+    ],
+  },
+  shapes: {
+    after: "index",
+    question:
+      "Suppose all the offsets are identical. Would checking an off-diagonal cell still catch the mistake?",
+    answer:
+      "No. Selecting the wrong row gives the same numbers. Choose distinct offsets as well as unequal axis lengths.",
+    recall: [
+      [
+        "index",
+        "Name the example, token and feature of one entry before writing its indices.",
+      ],
+      [
+        "right",
+        "A singleton means that moving along this output axis reuses the same input entry.",
+      ],
+    ],
+  },
+  dot: {
+    after: "shadow",
+    question:
+      "Stretch B and the query by the same positive factor. Which part of their comparison stays fixed?",
+    answer:
+      "Their angle stays fixed. Each length picks up the factor, so the raw score picks it up twice. Normalisation cancels both factors.",
+    recall: [
+      [
+        "shadow",
+        "With a unit query, the signed projection is the dot product.",
+      ],
+      [
+        "circle",
+        "Normalising a table of candidate rows takes one length per row. Keep the feature axis as a singleton when dividing the rows by their lengths.",
+      ],
+    ],
+  },
+  matmul: {
+    after: "cell",
+    question:
+      "Change only the second column of the weights. Which output entries could change?",
+    answer:
+      "Every token could change its second output feature. The first feature uses the untouched first column.",
+    recall: [
+      [
+        "cell",
+        "A single cell is the dot product of one input row and one output rule.",
+      ],
+      [
+        "pairs",
+        "The harbour grid uses captions as the output rules. Transpose their rows to put one caption in each column.",
+      ],
+    ],
+  },
+  scaling: {
+    after: "walk",
+    question:
+      "Give every key the same extra coordinate. Can the extra term alone change the winning key?",
+    answer:
+      "No. Each score receives the same added product. The gaps stay fixed before scaling. A new common divisor can change the probabilities, but it still preserves the ranking.",
+    recall: [
+      [
+        "walk",
+        "Independent steps add variance. Take the square root to predict the spread of a sum.",
+      ],
+      [
+        "gradient",
+        "A nearly one-hot row hardly changes when you nudge a score. Its winning value can still receive a strong gradient.",
+      ],
+    ],
+  },
+  "online-softmax": {
+    after: "mass",
+    question:
+      "Two tiles have the same maximum. Can you add their shifted sums directly? Can you add their probabilities directly?",
+    answer:
+      "Their masses already share a reference, so add the sums. Each tile divided by its own total to get probabilities. You still need the combined denominator.",
+    recall: [
+      [
+        "merge",
+        "A common shift preserves softmax ratios. When the maximum rises, put the old mass in the new units.",
+      ],
+      [
+        "values",
+        "Carry the weighted sum in those same units. Divide only after the last tile.",
+      ],
+    ],
+  },
+};

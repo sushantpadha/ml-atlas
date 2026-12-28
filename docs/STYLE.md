@@ -72,3 +72,7 @@ Use two tests for axis mistakes. Choose unequal sizes to catch shape mismatches 
 Place fixed labels at their own endpoints and keep numeric readouts on a separate baseline when two marks can cross.
 
 Name both the fixed query and the candidates it ranks. A row fixes an image and ranks captions. A column fixes a caption and ranks images.
+
+## Revision passes
+
+Ask for a prediction about a changed input before the next explanation. Keep the answer hidden. Link each revision bullet back to the section that reconstructs the idea.

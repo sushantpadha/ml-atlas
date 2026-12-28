@@ -1,3 +1,4 @@
+import { revision } from "./revision";
 import gfm from "remark-gfm";
 import { createRoot } from "react-dom/client";
 import {
@@ -210,6 +211,7 @@ const Reader = memo(function Reader({
 }) {
   const Content = chapters["./chapters/" + n.id + ".mdx"];
   const checked = progress[n.id] ?? [];
+  const review = revision[n.id];
   const toggle = (key: string) =>
     setProgress({
       ...progress,
@@ -252,6 +254,16 @@ const Reader = memo(function Reader({
             #
           </a>
           {children}
+          {review?.after === id && (
+            <div className="prediction">
+              <div className="kicker">Predict what comes next</div>
+              <p>{review.question}</p>
+              <details>
+                <summary>Check your prediction</summary>
+                <p>{review.answer}</p>
+              </details>
+            </div>
+          )}
         </details>
         {tick(id, "Section complete")}
       </section>
@@ -298,6 +310,24 @@ const Reader = memo(function Reader({
           <p>{n.question}</p>
           <p>{n.idea}</p>
         </>
+      )}
+      {review && (
+        <div className="recall">
+          <h2>Quick revision</h2>
+          <ul>
+            {review.recall.map(([anchor, bullet]) => (
+              <li key={anchor}>
+                {bullet}{" "}
+                <a
+                  aria-label={"Revisit " + anchor}
+                  href={"#/" + n.id + "/" + anchor}
+                >
+                  Revisit
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       <h2>Connections</h2>
       {n.needs.map((k) => (

@@ -672,3 +672,29 @@ figure label {
   text-align: center;
   font: 18px var(--serif);
 }
+.prediction {
+  margin: 30px 0 18px;
+  padding: 20px 22px;
+  background: var(--panel);
+  border-left: 3px solid var(--link);
+}
+.prediction .kicker {
+  margin-bottom: 8px;
+  letter-spacing: 1.5px;
+}
+.prediction p {
+  margin: 8px 0;
+}
+.prediction summary,
+.recall a {
+  color: var(--link);
+  font:
+    15px "IBM Plex Sans",
+    sans-serif;
+}
+.recall ul {
+  padding-left: 22px;
+}
+.recall li {
+  margin: 12px 0;
+}

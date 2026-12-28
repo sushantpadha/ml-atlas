@@ -1,3 +1,4 @@
+import { revision } from "../src/revision";
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -24,6 +25,17 @@ for (const file of readdirSync("src/chapters").filter((name) =>
       new Set(sections.map((m) => m[1])).size === sections.length,
     id,
   );
+  const review = revision[id];
+  if (review)
+    for (const key of [
+      review.after,
+      ...review.recall.map(([anchor]) => anchor),
+    ]) {
+      assert(
+        sections.some((m) => m[1] === key),
+        id + " invalid revision target " + key,
+      );
+    }
   const withoutMath = text.replace(/(\$\$?)([\s\S]*?)(?<!\\)\1/g, "");
   assert(
     !withoutMath.replaceAll("\\$", "").includes("$"),

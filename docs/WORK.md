@@ -1,9 +1,22 @@
 # Each unit
 
-Use SPEC.md sections 2 through 5 and "Done means" as the acceptance checklist. Read and resolve new feedback first. Decide open questions in DECISIONS.md. Record three failed attempts or missing access in BLOCKED.md and move on. Keep unfinished chapters visible as unwritten.
+Use SPEC.md sections 2 through 5 and "Done means" as the acceptance checklist, with the lean overrides below from `docs/FEEDBACK.md`. Read and resolve new feedback first. Decide open questions in DECISIONS.md. Record three failed attempts or missing access in BLOCKED.md and move on. Keep unfinished chapters visible as unwritten.
 
-Work on one chapter at a time. Plan its question, idea, example, figure and misconception. Open the original sources and record claims, equations and numbers. Generate examples in checks/, run code on tiny CPU inputs and label untested GPU code. Verify sensitive derivations numerically. Inspect both widths, then give a fresh reviewer the rendered chapter, sources, style and tier checklist. Request findings with file and line numbers in at most 300 words. Fix them before recording a pass in docs/reviews/.
+## Draft-first, lean loop
 
-Update status.json and run npm run progress. Update the phase report, decisions, feedback and style in the same commit. Use a stable git revision such as a unique commit subject search for the current unit. Check the working tree after each push. The private book remote is atlas. Preserve origin, the original T3 project. Never force push, publish or deploy.
+- **Scope & isolation:** Touch only the files needed for the current chapter or batch (`src/chapters/<id>.mdx`, `checks/<id>.py`, `src/sources.json`, `src/revision.ts`, `docs/CHAPTERS.md`, `docs/status.json`, `docs/PROGRESS.md`, `docs/reviews/<id>.md`). Do **not** refactor unrelated app code, CSS, or already-finished chapters. Reuse existing SVG/TSX figure helpers instead of building bespoke simulators for every chapter.
+- **Draft first, deepen later:** Aim for a clean, accurate, well-sourced draft across the priority spine (**Part 3 -> Part 7**, skipping Part 0 basic math, Part 1 classical ML, and Part 6 GPUs for now). Respect chapter tiers strictly: `short` chapters stay one tight page (one idea, one equation, one table or simple SVG); deepen chapters in a later pass if needed.
+- **Bundle teaching extras:** Add primary-source citations, cross-links (`sameIdeaAs`/`leadsTo`), prediction prompts, and two linked revision bullets (`src/revision.ts`) inside the chapter unit rather than deferring to a separate pass.
+- **Verify and review in batches:**
+  - Open original sources and record claims, equations, and numbers.
+  - Generate examples in `checks/<id>.py`, run code on tiny CPU inputs, and label untested GPU code. Verify sensitive derivations (`rope`, `mla`, `policy-gradients`, `dpo`, `grpo`, `linear-attention`) numerically.
+  - Run `npm run check` at the end of each unit/batch.
+  - Batch fresh reviewer subagents to check **5 chapters at once** (focus on math, numbers, and sources; findings with file/line numbers in <=300 words). Give single-chapter reviews only to hard derivations.
+  - Run `npm run browser` (390 px and 1440 px) **once per batch of 5–10 chapters**, or when adding a brand-new complex interactive component.
+- **Context hygiene:** Start a fresh thread every **4–6 chapters** so turns stay small; keep all state in `docs/PROGRESS.md`, `docs/FEEDBACK.md`, and `docs/status.json`.
 
-Follow the build order in SPEC.md. For the slice, have separate fresh reviewers inspect teaching and design with both chapters and screenshots. Fix findings before tagging slice-1. Continue in tour order. End each phase with a report and finish with a fresh clone check.
+## Commits and remotes
+
+Update `status.json` (`drafted` when awaiting verification/review, `done` only after checks + review pass) and run `npm run progress`. Update `docs/DECISIONS.md`, `docs/FEEDBACK.md`, and `docs/STYLE.md` only when something actually changes. Use a stable git revision such as a unique commit subject search for the current unit. Check the working tree after each push. The private book remote is `atlas`. Preserve `origin`, the original T3 project. Never force push, publish or deploy.
+
+Follow the reprioritised order in `docs/FEEDBACK.md` (Part 3 -> Part 7; resume TinyCLIP tour and Part 6 GPUs later). End each phase with a report and finish with a fresh clone check.

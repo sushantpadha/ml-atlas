@@ -10,3 +10,11 @@
   - Include **sources/references, cross-links (`sameIdeaAs` / `leadsTo`), prediction prompts, and revision bullets (`src/revision.ts`)** as part of each chapter unit rather than deferring them to a separate pass.
   - Keep already-finished chapters (`scaling`, `online-softmax`, `tour`, `shapes`, `dot`, `matmul`, `gradients`) intact.
   - **When picking up Claude Duet work:** Check `docs/reviews/` and the branch/PR notes for any chapter marked drafted/unverified. Only promote a chapter to `done` in `docs/status.json` after verifying its Python script on CPU, `npm run check`, browser layout at 390 px and 1440 px, and a fresh reviewer pass.
+
+## 2026-12-29 — Draft-first workflow and tight context limits
+
+- **Applied (2026-12-29):** Updated `docs/WORK.md` and `docs/DECISIONS.md`.
+- Write clean, accurate **drafts first** and deepen later. Strictly respect chapter tiers (`short` stays one page).
+- **Do not touch unrelated app code, CSS, or finished chapters** during chapter units — keep diffs and context small. Reuse existing figure helpers.
+- **Batch verification to save quota:** One fresh reviewer per **5 chapters** (single-chapter review only for hard derivations like `rope`, `mla`, `policy-gradients`, `dpo`, `grpo`, `linear-attention`). Run `npm run browser` once per batch of 5–10 chapters unless adding a new complex widget.
+- Start a fresh thread every **4–6 chapters**; rely on repo state for recovery.

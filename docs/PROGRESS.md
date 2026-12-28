@@ -80,7 +80,7 @@ Logistic regression | 21 | drafted | :/Let a line predict log odds and charge fo
 Softmax regression | 22 | drafted | :/Share one unit of belief among classes and let the classes be sentences
 Discriminative and generative models |  | drafted | :/Guess a late ferry by two roads and race them on little data
 Naive Bayes |  | drafted | :/Add up the evidence of single words and see it counted twice
-Gaussian discriminant analysis |  | planned | -
+Gaussian discriminant analysis |  | drafted | :/Draw a bell for each class and find a straight border
 SVMs and margins |  | planned | -
 Kernels | 23 | planned | -
 Kernel regression, Nadaraya-Watson | 24 | planned | -

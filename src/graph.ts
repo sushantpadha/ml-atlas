@@ -298,6 +298,7 @@ const specific: Record<string, Source[]> = {
   softmax: ["bishop", "d2lsoftmax", "clip"],
   "discriminative-generative": ["bishop", "ngjordan", "cs229"],
   "naive-bayes": ["cs229", "bishop", "ngjordan"],
+  gda: ["bishop", "cs229"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -545,6 +546,16 @@ connect(
   "naive-bayes",
   "tokens",
   "A bag of words drops the order that a token sequence keeps.",
+);
+connect(
+  "gda",
+  "zero-shot",
+  "Both score an input against one stored row per class. Here the row is an average of examples.",
+);
+connect(
+  "gda",
+  "logistic",
+  "The same sigmoid of a linear score, with weights from averages instead of descent.",
 );
 connect(
   "kernel-regression",

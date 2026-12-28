@@ -243,6 +243,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  gda: {
+    after: "linear",
+    question:
+      "Both spreads double to 2. Does the border at 4 move, and how sure is the model about a wingspan of 5?",
+    answer:
+      "The border stays at 4. The slope falls to a quarter, so the chance of a gull at 5 drops from 0.88 to 0.62.",
+    recall: [
+      [
+        "bells",
+        "Compare the class curves after scaling each by how common the class is. The border is where they cross.",
+      ],
+      [
+        "linear",
+        "Equal spreads cancel the squares and leave a linear score. Unequal spreads bend the border.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

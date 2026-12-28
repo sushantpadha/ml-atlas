@@ -90,6 +90,12 @@ Can counted words sort the mail? Weigh each word by itself and add the logarithm
 
 CS229 sections 4.2 and 4.2.1 give the assumption and Laplace smoothing with 1 and 2 added. Bishop equations 4.81 and 4.82 give the linear score. checks/naive-bayes.py verifies every ratio, the linear form for all 16 messages and the table of copies.
 
+## gda
+
+How can class averages make a classifier? Draw a bell for terns and one for gulls, find the crossing and move it with the prior. Show the squares cancel. Correct the belief that a linear border needs a linear method.
+
+Bishop equations 4.64 to 4.70 give the shared covariance case and the text after them the quadratic one. CS229 section 4.1.3 compares with logistic regression. checks/gda.py verifies the score, both borders, the vector form, the unequal spread and the effect of one outlier on a small sample.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

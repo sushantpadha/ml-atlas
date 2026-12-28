@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  tokenisers: ["sentencepiece", "unigram", "gpt2"],
   gpt: ["gpt1", "gpt2", "gpt3", "gpt2code"],
   bert: ["bert"],
   vit: ["vit", "clip"],
@@ -437,6 +438,11 @@ connect(
   "gpt",
   "mle",
   "Next token training is maximum likelihood, split by the chain rule.",
+);
+connect(
+  "tokenisers",
+  "entropy",
+  "The cost of a cut is the sum of negative log probabilities of its pieces.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

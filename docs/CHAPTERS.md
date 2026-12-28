@@ -107,3 +107,9 @@ Devlin et al. section 3 gives the summed inputs and the CLS token. Section 3.1 g
 How can one small question train a model that writes anything? Split the probability of a sentence into next token guesses, line up inputs and shifted targets, and grade three guesses by hand. Correct the belief that the model stores a finished answer before writing.
 
 GPT section 3.1 equations 1 and 2 give the objective and the shared output table. GPT-2 section 2.3 and Table 2 give sizes, and its repository notes that the printed counts were wrong. GPT-3 section 2 defines the few-shot settings and Table 2.1 gives the largest size. checks/gpt.py verifies the losses, the gradient, the prefix equivalence and the parameter count.
+
+## tokenisers
+
+What must a tokeniser promise, and how does it choose between cuts? Show a round trip that loses a space. Compare three cuts of one word under invented piece probabilities and a greedy rule that picks the worst. Correct the belief that a tokeniser can be swapped freely.
+
+Kudo and Richardson define lossless tokenisation as decoding to the normalised text and treat spaces as a symbol. Kudo gives the product of piece probabilities and the Viterbi search. GPT-2 section 2.2 argues for bytes and CLIP section 2.4 lowercases its text. checks/tokenisers.py runs the search, the greedy rule and the counts.

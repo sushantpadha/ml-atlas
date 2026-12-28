@@ -1,0 +1,99 @@
+<Section id="there" title="There and back again">
+
+A model reads integers and people write text. Something has to translate in both directions, and it has to do it before the first layer and after the last one. That program is the tokeniser. It is usually trained once and then frozen, and a model works only with the tokeniser it grew up with.
+
+The first requirement sounds trivial. Turn text into ids, turn the ids back, and you should get the same text. Splitting on spaces already fails. "left  the pier" with two spaces comes back with one. Was there a space before the full stop? You threw that away.
+
+SentencePiece fixes this by treating the space as an ordinary symbol. It replaces every space with a visible marker and cuts the result like any other string. Joining the pieces and turning markers back into spaces restores the text.
+
+</Section>
+
+<Section id="stages" title="Four stages">
+
+Most tokenisers do the same four jobs. They clean the text, split it roughly, cut each part into pieces and look up the ids. The first stage can lose information on purpose. CLIP's text encoder lowercases everything, so its model can never tell "May" from "may".
+
+SentencePiece states the promise precisely. Decoding gives back the cleaned text, not the text you typed. Everything lost is lost in the first stage, where you can see it.
+
+The third stage is where methods differ. Given a list of pieces, a word can often be cut in several ways. Take "ferries" and a list where each piece has a probability. Which cut would you choose?
+
+<figure>
+<table>
+<thead><tr><th>Cut</th><th>Probability</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>ferr + ies</td><td>0.05 × 0.04 = 0.002</td><td>6.21</td></tr>
+<tr><td>fer + ries</td><td>0.03 × 0.02 = 0.0006</td><td>7.42</td></tr>
+<tr><td>ferri + es</td><td>0.001 × 0.05 = 0.00005</td><td>9.90</td></tr>
+</tbody>
+</table>
+<figcaption>Three cuts of one word. The piece probabilities are invented. Cost is minus the natural logarithm of the probability.</figcaption>
+</figure>
+
+A greedy rule that always takes the longest matching piece starts with "ferri" and ends up with the worst cut in the table. The unigram method multiplies the piece probabilities and picks the cut with the highest product. Byte pair encoding, in the next chapter, replays a recorded list of merges instead.
+
+<MathOnly>
+
+Let a cut of a string be the pieces $u_1,\dots,u_m$. The unigram model treats pieces as independent, so
+
+$$
+\operatorname{cost}(u_1,\dots,u_m)=-\log\prod_{j}p(u_j)=\sum_{j=1}^{m}-\log p(u_j).
+$$
+
+Costs add along the string. The best cut of the first $t$ characters therefore extends the best cut of some shorter prefix. Try every last piece that fits.
+
+$$
+c_t=\min_{s<t}\big[c_s-\log p(x_{s+1:t})\big],\qquad c_0=0.
+$$
+
+This is the Viterbi algorithm. It looks at every cut without listing them.
+
+~~~text
+best[0] = 0
+for t in 1..length(word):
+    best[t] = min over s < t with word[s:t] in the list
+              of best[s] - log p(word[s:t])
+    remember the s that won
+walk back from the end to read off the pieces
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="list" title="How long should the list be?">
+
+A longer list gives shorter sequences, and attention pays for the square of the length. A longer list also costs weights. Each entry needs a row in the embedding table and a score at the output. Growing the list from $32000$ to $50257$ entries at width $4096$ adds about $75$ million numbers to each of those tables.
+
+Rare entries are the hidden cost. A piece that shows up a handful of times in training has a row that hardly moved from its starting value. The model has a name for it and no idea what it means.
+
+At the other end you need a floor that never fails. Bytes provide it. Any text is a string of bytes, so a list containing all $256$ values can spell everything. The spelling may be long. A letter of Hindi in the Devanagari script takes three bytes where a letter of English takes one. The same message then costs more tokens in one language than in another, unless the list has learned pieces for both.
+
+</Section>
+
+<Section id="blame" title="Suspect it early">
+
+Think of the tokeniser as a lens in front of the model. The model cannot see anything the lens merges. Ask how many times the letter r appears in "ferry" and the model may receive two pieces, "ferr" and "y". The letters are not in its input. It can answer only if training taught it how pieces are spelled.
+
+Many strange failures start here. A leading space usually produces a different id, so "pier" and " pier" are different tokens. Long numbers may be cut at uneven places, which makes column addition awkward. A prompt that ends in a space can leave the model in a spot it rarely saw in training.
+
+People tend to assume the tokeniser is harmless plumbing that anyone can swap. Swap it and every id points at another row. The model is then reading a different language.
+
+When a language model misbehaves on one odd input, print the pieces before anything else. Then decode them and compare with the original text.
+
+<details>
+<summary>What happens if you remove the byte or character fallback?</summary>
+Some strings have no valid cut and become an unknown marker. Names, typing errors and unfamiliar scripts vanish from the input.
+</details>
+
+<details>
+<summary>Two tokenisers have the same list of pieces but different ids. Can you exchange them?</summary>
+Not as they are. The cuts agree and the numbers do not. Reorder the embedding rows and output scores to match, and the exchange works.
+</details>
+
+<details>
+<summary>Tokeniser A turns a page into 1000 tokens and B needs 1300. How much more does attention cost with B?</summary>
+The number of scores grows by 1.3 squared, which is 1.69. The per token work in the MLP grows by 1.3.
+</details>
+
+The SentencePiece paper explains the reversible treatment of spaces. Kudo's subword regularisation paper gives the unigram model and the search. Section 2.2 of the GPT-2 paper argues for bytes.
+
+</Section>

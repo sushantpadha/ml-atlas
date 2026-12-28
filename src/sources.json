@@ -302,5 +302,21 @@
     "url": "https://github.com/openai/gpt-2",
     "bestFor": "The README note on corrected parameter counts",
     "opened": "2026-12-29"
+  },
+  "sentencepiece": {
+    "title": "SentencePiece",
+    "authors": "Kudo and Richardson",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1808.06226",
+    "bestFor": "Reversible tokenisation and the treatment of spaces",
+    "opened": "2026-12-29"
+  },
+  "unigram": {
+    "title": "Subword Regularization",
+    "authors": "Kudo",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1804.10959",
+    "bestFor": "The unigram model and the Viterbi search over cuts",
+    "opened": "2026-12-29"
   }
 }

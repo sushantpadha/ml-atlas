@@ -70,5 +70,9 @@
   "gpt": {
     "status": "drafted",
     "commit": ":/Train a causal decoder on every next token at once"
+  },
+  "tokenisers": {
+    "status": "drafted",
+    "commit": ":/Cut text reversibly and search for the cheapest pieces"
   }
 }

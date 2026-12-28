@@ -288,4 +288,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  tokenisers: {
+    after: "stages",
+    question:
+      'Raise the probability of "ferri" from 0.001 to 0.05. Which cut wins now?',
+    answer:
+      'The cut "ferri + es" wins, with probability 0.0025 against 0.002. The search compares whole cuts, so one better piece can change all the boundaries.',
+    recall: [
+      [
+        "there",
+        "Treat the space as a symbol and the pieces join back into the original text.",
+      ],
+      [
+        "blame",
+        "The model sees pieces and not letters. Print the pieces first when one input goes wrong.",
+      ],
+    ],
+  },
 };

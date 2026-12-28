@@ -15,3 +15,5 @@
 - The default tree highlights route nodes in teal and numbers them. Following the tour also dims other chapters. Keep that mode optional as requested in the interview. Label the action explicitly to avoid implying an unmarked route.
 
 - Keep prediction prompts and revision bullets in src/revision.ts. They can be reviewed as a separate pass after the chapter derivations. Validate section links in the chapter check.
+
+- Add dot products and matrix multiplication as gradient prerequisites. The derivation uses an angle to compare moves and a matrix product to predict all proposed changes. The tour already visits them first.

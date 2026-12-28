@@ -1,0 +1,145 @@
+import Contours from "../Contours"
+
+<Section id="hill" title="You have a loss. Which weight should move?">
+
+Suppose your model has two adjustable numbers. You run one example and the loss comes back as six. That tells you how badly you did under the scoring rule. It says nothing about which adjustment would help.
+
+Try nudging the first number and measuring the change in loss. Put it back. Try the second. With two numbers, you can afford the experiment. With a whole tower of weight matrices you would have to run the model over and over to test every entry separately.
+
+Before worrying about how to get all those measurements efficiently, ask what you would do with them. If you knew the slope along each axis, could you predict the effect of moving along both at once?
+
+Use a loss you can draw. Write the two parameters as $x$ and $y$. Let $L=x^2+2y^2$. You can think of them as two prediction errors, with the second one carrying twice the penalty. Start at $(2,1)$. The loss is $4+2=6$.
+
+</Section>
+
+<Section id="map" title="A slope for every direction">
+
+A contour joins points with the same loss. Walking along one changes the parameters without changing the score. To lose height quickly you want to cross the contours, heading towards smaller labels.
+
+At our starting point, increasing either coordinate a little hurts at the same rate. The slope along $x$ is $2x=4$. Along $y$ it is $4y=4$. Collect those slopes in the same order as the parameters. That pair, $(4,4)$, is the gradient here.
+
+Try subtracting a quarter from each coordinate. The slopes predict a drop of one from the first change and another one from the second. That would take us to four. The actual loss is $1.75^2+2(0.75)^2=4.1875$. Close enough to point us downhill.
+
+Before you drag the marker as far as it goes, predict whether the loss will keep falling.
+
+<Contours />
+
+Subtract three from both coordinates and you reach $(-1,-2)$. The loss is now nine. The starting slopes predicted a drop of twenty-four, which would make a sum of squares negative. The arithmetic was fine. We used the slope at one point long after the surface had bent away from it.
+
+Notice something else about the dashed line. It misses the minimum at the centre. The direction that loses height fastest under your feet need not point straight at the bottom. A training loop measures the slope again after it moves.
+
+</Section>
+
+<Section id="bill" title="The dot product comes back">
+
+Write your proposed change as a short arrow. Its first coordinate tells you how far you plan to move along the first axis. Multiply that distance by the first slope. Repeat for the other axis and add. You just took a dot product between the gradient and your move.
+
+A move along the gradient gives a positive prediction. A move against it gives a negative one. A perpendicular move gives zero to first order. That last qualification matters. Try moving half a unit right and half a unit down. The predicted changes cancel. The actual loss rises by $0.75$, because a straight step tangent to the ellipse carries you outside it.
+
+<MathOnly>
+
+Write the move as $\Delta=(u,v)$. Expand the actual change before making any approximation.
+
+$$
+\begin{aligned}
+L(x+u,y+v)-L(x,y)
+&=(x+u)^2+2(y+v)^2-x^2-2y^2 \\
+&=2xu+4yv+u^2+2v^2.
+\end{aligned}
+$$
+
+At $(2,1)$ the first two terms become $4u+4v$. The remaining terms are exactly the error in the linear prediction. Halve the move and the linear terms halve. The error shrinks to a quarter of its original size. This is what makes a local slope useful.
+
+For a differentiable scalar loss of a parameter vector $w$ of width $d$, write $g=\nabla L(w)$, also of width $d$. Differentiability means that the error shrinks faster than the length of the move.
+
+$$
+L(w+\Delta)-L(w)=g^\top\Delta+o(\lVert\Delta\rVert).
+$$
+
+To compare directions fairly, give them the same Euclidean step length $s>0$. For $g\ne0$, use the projection picture.
+
+$$
+g^\top\Delta=\lVert g\rVert s\cos\theta.
+$$
+
+Only the angle can change. Its cosine is smallest at $-1$, so choose the unit direction $-g/\lVert g\rVert$ and multiply by $s$. That is the steepest first-order decrease for this distance measure. If $g=0$, every first-order prediction is zero. Higher-order terms decide what happens.
+
+</MathOnly>
+
+</Section>
+
+<Section id="probe" title="Test the direction before trusting it">
+
+Pick a move and compare the loss on either side of your starting point. Subtract the two readings and divide by the distance parameter between them. A symmetric measurement cancels the even terms in the expansion. For this quadratic that leaves the directional derivative exactly in real arithmetic.
+
+<MathOnly>
+
+For a unit direction $a$, take $w+\epsilon a$ and $w-\epsilon a$. The two linear changes have opposite signs. Subtracting doubles the forward linear change, so divide by $2\epsilon$.
+
+$$
+\frac{L(w+\epsilon a)-L(w-\epsilon a)}{2\epsilon}
+\approx g^\top a.
+$$
+
+If the two losses round to the same floating-point number, a smaller probe makes the estimate worse. Check several step sizes. When debugging a model, use the same batch and the same random choices for both evaluations.
+
+~~~text
+w = parameters                         # [d]
+value = loss(w)                        # scalar
+g = differentiate(value, w)            # [d]
+moves = stack(candidate_steps)         # [N,d]
+predicted_changes = moves @ g          # [N]
+~~~
+
+</MathOnly>
+
+<CodeOnly>
+
+~~~python
+import torch
+
+def loss(w):
+    return w[0]**2 + 2*w[1]**2
+
+w = torch.tensor([2., 1.], requires_grad=True)
+g, = torch.autograd.grad(loss(w), w)
+moves = torch.tensor([[-.25, 0.], [-.25, -.25], [-3., -3.]])
+print(g, moves @ g)
+print(torch.stack([loss(w + step) - loss(w) for step in moves]))
+~~~
+
+Read the first move separately. It changes only the first coordinate. The predicted change is $-1$, while the measured change is $-0.9375$. The missing $0.0625$ is the square of the step.
+
+</CodeOnly>
+
+For a weight matrix you still get one partial derivative per entry. A dense gradient in the same precision therefore takes as many bytes as the weights it describes. Computing all those derivatives without a separate experiment for each weight is the question that leads to backpropagation.
+
+</Section>
+
+<Section id="check" title="Read a failed step">
+
+When a small step uphill surprises you, first check the sign of the gradient dotted with the proposed move. A positive value predicts an increase. If the prediction is negative, reduce the step and try again on the same data. That separates a bad local prediction from a move that simply went too far.
+
+<details>
+<summary>Why hold the step length fixed when comparing directions?</summary>
+Otherwise you can make any downhill linear prediction look better by stretching the move. You would be comparing distances as well as directions.
+</details>
+
+<details>
+<summary>What breaks if you remove the minus sign from a gradient update?</summary>
+A small positive multiple of a nonzero gradient has a positive dot product with it. It predicts ascent.
+</details>
+
+<details>
+<summary>Does a zero gradient certify a minimum?</summary>
+No. At the top of an upside-down bowl the first derivatives vanish too. The gradient describes the local linear term.
+</details>
+
+<details>
+<summary>Why can the two starting slopes agree when the second error carries twice the penalty?</summary>
+The second coordinate starts at half the first. The doubled penalty and the halved coordinate cancel in the first derivative here.
+</details>
+
+OpenStax section 4.6 gives the contour picture and directional derivative. Read the calculus chapter in Dive into Deep Learning for the relation between partial derivatives and a gradient.
+
+</Section>

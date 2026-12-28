@@ -1,6 +1,8 @@
 # Progress
 
-Phase 3. Next units: gradients, random variables, expectation.
+Phase 3. Next units: random variables, expectation, sampling.
+
+Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
 The first revision pass added a prediction and two linked review bullets to each finished chapter. Browser tests cover hidden answers, the reveal and the tour handoff. Keep future revision passes separate.
 
@@ -32,7 +34,7 @@ Least squares |  | planned | -
 Eigenvectors |  | planned | -
 Singular value decomposition |  | planned | -
 Low-rank approximation |  | planned | -
-Gradients | 5 | planned | -
+Gradients | 5 | done | :/Derive steepest descent and test where a gradient step overshoots
 Chain rule and Jacobian-vector products | 31 | planned | -
 Curvature and conditioning |  | planned | -
 Random variables | 6 | planned | -

@@ -225,6 +225,17 @@ try {
         .click();
       await page.locator(".product output").getByText(/= -1/).waitFor();
       await captureChapter("matmul", ".product");
+      await page.goto(base + "#/gradients");
+      await page
+        .locator(".contours output")
+        .getByText(/4.1875/)
+        .waitFor();
+      await page.getByRole("slider").press("End");
+      await page
+        .locator(".contours output")
+        .getByText(/Actual loss 9/)
+        .waitFor();
+      await captureChapter("gradients", ".contours");
       await page.close();
       console.log(width, theme, "passed");
     }

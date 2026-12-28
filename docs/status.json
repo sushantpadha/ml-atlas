@@ -22,5 +22,9 @@
   "matmul": {
     "status": "done",
     "commit": "62c401a"
+  },
+  "gradients": {
+    "status": "done",
+    "commit": ":/Derive steepest descent and test where a gradient step overshoots"
   }
 }

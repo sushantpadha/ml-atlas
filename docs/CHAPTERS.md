@@ -35,3 +35,9 @@ OpenStax Calculus Volume 3 section 2.3 relates the coordinate and angle definiti
 Which pair of rows made a score? Arrange output features as columns, then swap the right operand between a learned map and a table of candidates. Trace a cell in a three-token example. Explain why an omitted transpose can give a plausible square answer.
 
 Dive into Deep Learning, Linear Algebra, Matrix-Matrix Products, gives the entry formula. PyTorch torch.matmul documents broadcasting of leading axes. Check the projection, scores, operation counts, transpose mistake and batched equivalence in checks/matmul.py.
+
+## gradients
+
+Why does a slope need a direction? Move a two-parameter prediction on a contour plot and separate local decrease from the best finite step. Test three two-dimensional moves against the exact loss, including a large overshoot.
+
+OpenStax Calculus Volume 3 section 4.6 gives directional derivatives and steepest ascent. Dive into Deep Learning Calculus connects derivatives to the first-order approximation. Compare an explicit expansion, autograd and a central difference in checks/gradients.py.

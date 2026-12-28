@@ -76,3 +76,5 @@ Name both the fixed query and the candidates it ranks. A row fixes an image and 
 ## Revision passes
 
 Ask for a prediction about a changed input before the next explanation. Keep the answer hidden. Link each revision bullet back to the section that reconstructs the idea.
+
+Keep the reference point fixed when testing a local approximation. Label the difference between a predicted change and the final loss.

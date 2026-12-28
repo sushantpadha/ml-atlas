@@ -1,0 +1,23 @@
+import math
+import torch
+
+p = torch.tensor([.49, .02, .49], dtype=torch.double)
+candidates = {"spread": [.33, .34, .33], "narrow": [.97, .02, .01]}
+expected = {  # forward terms and total, reverse terms and total
+    "spread": ((.194, -.057, .194, .331), (-.130, .963, -.130, .702)),
+    "narrow": ((-.335, 0, 1.907, 1.572), (.662, 0, -.039, .624)),
+}
+for name, values in candidates.items():
+    q = torch.tensor(values, dtype=torch.double)
+    for terms, want in zip((p * (p / q).log(), q * (q / p).log()), expected[name]):
+        got = terms.tolist() + [terms.sum().item()]
+        print(name, [round(v, 4) for v in got])
+        assert all(abs(a - b) < 6e-4 for a, b in zip(got, want)), (name, got)
+    entropy = -(q * q.log()).sum()
+    torch.testing.assert_close((q * (q / p).log()).sum(), -entropy - (q * p.log()).sum())
+    print(name, "entropy", entropy.item(), "teacher cost", -(q * p.log()).sum().item())
+
+kl = lambda a, b: sum(x * (math.log(x / y) if y else math.inf) for x, y in zip(a, b) if x)
+assert kl([.5, .5], [1, 0]) == math.inf and math.isfinite(kl([1, 0], [.5, .5]))
+assert kl(p.tolist(), p.tolist()) == 0
+print("reverse-kl ok")

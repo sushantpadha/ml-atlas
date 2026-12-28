@@ -1726,5 +1726,37 @@
     "url": "https://arxiv.org/pdf/2007.00224",
     "bestFor": "The latent class model of false negatives",
     "opened": "2026-12-29"
+  },
+  "tiny-supp": {
+    "title": "TinyCLIP supplementary material",
+    "authors": "Wu et al.",
+    "year": 2023,
+    "url": "https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf",
+    "bestFor": "Figure 7 temperature sweep and Table 8 training settings",
+    "opened": "2026-12-29"
+  },
+  "vision-cifar": {
+    "title": "torchvision 0.22 CIFAR dataset",
+    "authors": "torchvision contributors",
+    "year": 2025,
+    "url": "https://github.com/pytorch/vision/blob/v0.22.0/torchvision/datasets/cifar.py",
+    "bestFor": "Class metadata and integer targets",
+    "opened": "2026-12-29"
+  },
+  "vision-flickr": {
+    "title": "torchvision 0.22 Flickr datasets",
+    "authors": "torchvision contributors",
+    "year": 2025,
+    "url": "https://github.com/pytorch/vision/blob/v0.22.0/torchvision/datasets/flickr.py",
+    "bestFor": "The Flickr30k token file convention",
+    "opened": "2026-12-29"
+  },
+  "cocoapi": {
+    "title": "COCO API",
+    "authors": "COCO API contributors",
+    "year": 2014,
+    "url": "https://github.com/cocodataset/cocoapi/blob/master/PythonAPI/pycocotools/coco.py",
+    "bestFor": "createIndex grouping by image_id",
+    "opened": "2026-12-29"
   }
 }

@@ -369,8 +369,10 @@ const specific: Record<string, Source[]> = {
   inheritance: ["tiny"],
   stages: ["tiny"],
   "t-squared": ["kd"],
-  a0: ["transformer"],
-  a1: ["clip"],
+  paper: ["tiny", "tiny-supp", "clipkd", "softloss"],
+  a0: ["torchmha", "vit"],
+  a1: ["openclip", "vision-cifar"],
+  data: ["cocoapi", "vision-flickr", "scan"],
   "frontier-today": [
     "astra",
     "fable",

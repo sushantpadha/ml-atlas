@@ -839,3 +839,27 @@ SigLIP sections 3.2 and 3.3 give the computation and Table 4 tests initialisatio
 How does a decoder use patch features to write an answer? Separate the attention mask from the positions that contribute to the loss.
 
 LLaVA sections 4 and 5 describe the connector and training stages. checks/vlm.py verifies the label shift and connector gradient.
+
+## paper
+
+Which comparison supports each design choice? Separate the effects of the loss, starting weights and schedule, and identify the missing controls.
+
+TinyCLIP Tables 1 to 4 and 6 and supplement Figure 7 give the measurements. checks/paper.py computes the differences and draws the panels.
+
+## a0
+
+Where does the first head disagree with the reference? Check the per-head weights before testing either residual branch.
+
+PyTorch 2.9 specifies the reference interface and ViT equations 2 and 3 give the branch order. checks/a0.py tests the fixtures and shows how averaging hides a head swap.
+
+## a1
+
+Can plausible accuracy conceal a class-order error? Test label order, preprocessing and batching separately.
+
+The OpenCLIP README and torchvision CIFAR loader specify the inputs. checks/a1.py draws the blank audit table.
+
+## data
+
+How can the same annotations support pair training and retrieval? Track image identity through shuffles and split changes.
+
+The COCO API and torchvision Flickr30k loader describe the formats. SCAN section 4.1 gives the splits. checks/data.py checks the fixture and draws the blank grid.

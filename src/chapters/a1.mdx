@@ -1,0 +1,81 @@
+<Section id="task" title="A plausible accuracy can be wrong">
+
+In zero-shot classification the classifier is a list of text features, one per class, and a predicted class is a column number. If the list of names is in a different order from the dataset's label numbers, the code runs, the shapes agree and the accuracy may still look plausible. To catch this we need tests of the mapping between names and indices that do not pass through the accuracy itself, and they have to be separate from tests of image preprocessing.
+
+Your task is A1: evaluate a frozen OpenCLIP ViT-B/32 on the CIFAR-10 and CIFAR-100 test sets. The method is in <Link id="zero-shot" /> and the metric in <Link id="metrics" />.
+
+</Section>
+
+<Section id="spec" title="Two runs, one record each">
+
+Load the model with the calls in the [OpenCLIP 2.32 README, lines 58 to 74](https://github.com/mlfoundations/open_clip/blob/v2.32.0/README.md#usage). That example returns three objects from `create_model_and_transforms`, gets a tokenizer for the same model name, and calls `model.eval()`, noting that models start in train mode.
+
+For each run, record:
+
+- the model name and the pretrained tag. The same README warns that many existing checkpoints use the QuickGELU activation and need a `-quickgelu` model definition, or accuracy drops;
+- which image transform you apply, and why it is the evaluation one;
+- the fixed prompt set, for instance the single template `a photo of a {name}.`;
+- the class names in label order and where you read them.
+
+Let $B$ be the batch size, $d$ the shared feature width and $C\in\{10,100\}$ the number of classes. Produce image features $B\times d$, class features $C\times d$ and scores $B\times C$, comparing unit-length features.
+
+Read the dataset's [label metadata and targets in torchvision 0.22](https://github.com/pytorch/vision/blob/v0.22.0/torchvision/datasets/cifar.py#L95-L125). The class list comes from a metadata file shipped with the data, and each target is an integer into that list. CIFAR-100 uses the fine labels. Alphabetical order of your prompts need not match it.
+
+<figure>
+<img src="figures/a1/audit.svg" alt="An empty audit table with columns for class ID, name, prompt and score column" />
+<figcaption>Ours. Fill one row per class from your own run, and check that the score column number you read is the class ID you meant.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="tests" title="Checks that do not trust the accuracy">
+
+1. **Unit norms.** Every image and class feature has norm 1 within your stated floating point tolerance.
+2. **Class permutation.** Shuffle the class list, rebuild the class features and remap the labels to match. For a unique maximum the predicted name must stay the same. Break exact ties by the original class ID so that reordering cannot change the accuracy.
+3. **Singleton against batch.** One image scored alone gets the same scores as inside a batch, within a tolerance you state.
+4. **Short final batch.** Choose a batch size that does not divide the test set, and confirm the last batch is scored.
+5. **Count once.** The number of predictions you count equals `len(dataset)`, and no index appears twice.
+
+Report top-1 for both sets, with the four records above. An accuracy without them cannot be reproduced.
+
+</Section>
+
+<Section id="hints" title="Graded hints">
+
+Use these in order when a number looks off.
+
+<details>
+<summary>Hint 1: inspect one label</summary>
+Take a single test item. Show the image, its integer target, and the name your code would attach to that integer. Do the three agree? Print the names too, and ask whether each reads as English inside your template.
+</details>
+
+<details>
+<summary>Hint 2: trace the transform</summary>
+The model call returns more than one transform. Print the one you pass to the dataset and list its steps. Which of them are random?
+</details>
+
+<details>
+<summary>Hint 3: run the permutation test</summary>
+If accuracy changes when you only reorder the classes, find the place where a column number and a label number are assumed to mean the same thing.
+</details>
+
+</Section>
+
+<Section id="check" title="Check your understanding">
+
+<details>
+<summary>The permutation test passes. Are the class names therefore right?</summary>
+Not necessarily. It shows that your indices move together with your list. A list that was wrong before shuffling stays wrong after it, so one label must also be inspected against its image.
+</details>
+
+<details>
+<summary>Why test a singleton against a batch?</summary>
+It catches work that depends on the other items, such as a model left in train mode with batch statistics, or a softmax taken over the wrong axis before comparing.
+</details>
+
+<details>
+<summary>Does multiplying all scores by 100 change top-1?</summary>
+No for any positive factor, up to ties, since the largest entry in a row stays the largest. It does change the probabilities.
+</details>
+
+</Section>

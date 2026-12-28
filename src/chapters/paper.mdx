@@ -1,0 +1,92 @@
+<Section id="question" title="Three changes at once">
+
+TinyCLIP has to make both encoders of a CLIP model smaller, and its recipe changes three things together: the loss the student minimises, the weights it starts from, and the schedule by which it shrinks. A final accuracy cannot say which change earned it. For each decision we therefore look for a pair of runs that differ in that decision alone, and we record what that pair leaves untested. The paper is [Wu et al., TinyCLIP](https://arxiv.org/pdf/2309.12314). ImageNet top-1 below means zero-shot classification accuracy, and a point is one percentage point.
+
+In these TinyCLIP ViT names, the number before M counts millions of image encoder parameters. ViT-63M/32 has 63 million image and 31 million text parameters, while ViT-45M/32 has 45 and 18 million. The two totals are therefore 94 million and 63 million ([Table 1](https://arxiv.org/pdf/2309.12314#page=6)).
+
+</Section>
+
+<Section id="recipe" title="What the three ingredients are">
+
+**Affinity mimicking** matches two conditional distributions. For a batch $\mathcal B$ with normalised image features $I_i$ and text features $T_j$, define
+
+$$
+A_{I2T}(i,j)=\frac{e^{I_i\cdot T_j/\tau}}{\sum_{k\in\mathcal B}e^{I_i\cdot T_k/\tau}},\qquad
+A_{T2I}(i,j)=\frac{e^{I_i\cdot T_j/\tau}}{\sum_{k\in\mathcal B}e^{I_k\cdot T_j/\tau}} .
+$$
+
+The first is a distribution over captions for image $i$, and the second a distribution over images for caption $j$. Following the paper, write $\mathrm{CE}(p,q)=-\sum_k q_k\log p_k$ with the target second. With $s$ for student and $t$ for teacher, the paper sums the two directional cross-entropies, $\mathrm{CE}(A^s_{I2T},A^t_{I2T})+\mathrm{CE}(A^s_{T2I},A^t_{T2I})$ ([section 3.1, equations 1 to 3](https://arxiv.org/pdf/2309.12314#page=3)). The [training code](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/clip_soft_loss.py) averages the two directions, halving the loss and its gradient. The paper's default is $\tau=1/50$. A diagonal target would mark every off-diagonal pair as wrong. The teacher instead gives such a pair some probability, which matters when a second caption also fits, the case in <Link id="noise" />.
+
+**Weight inheritance** initialises the student with a subnetwork copied from the teacher, chosen either by a fixed slicing rule (manual) or by masks learned under a size penalty (automatic).
+
+**Progressive stages** reduce the size in successive steps. Each stage inherits from the previous student and then trains against the original large teacher ([Algorithm 1](https://arxiv.org/pdf/2309.12314#page=5)). <Link id="stages" /> treats why.
+
+</Section>
+
+<Section id="evidence" title="One comparison per decision">
+
+<figure>
+<img src="figures/paper/comparisons.svg" alt="Three bar panels: affinity loss against contrastive loss, three initialisations, and two stages against one" />
+<figcaption>Ours, redrawn from the ImageNet top-1 columns of Tables 2, 3 and 6 in <a href="https://arxiv.org/pdf/2309.12314#page=7">Wu et al., TinyCLIP, pages 7 and 8</a>. Compare bars inside one panel. The panels differ in model size and design.</figcaption>
+</figure>
+
+<table>
+<thead>
+<tr><th>Decision, with what is held fixed</th><th>Control, then change (top-1 %)</th><th>Left untested</th></tr>
+</thead>
+<tbody>
+<tr><td>Loss, Table 2. ViT-40M/32, manual inheritance, 1 LAION epoch</td><td>contrastive 53.4, affinity 55.5</td><td>feature matching, or the loss gap without inheritance</td></tr>
+<tr><td>Start, Table 3. 50% compression with distillation, 1 epoch</td><td>none 37.8, manual 54.0, automatic 54.9</td><td>a random choice of which teacher weights to copy</td></tr>
+<tr><td>Schedule, Table 6. Down to 25% size, 2 epochs in total</td><td>one stage 47.0, two stages 49.0</td><td>equal GPU time</td></tr>
+</tbody>
+</table>
+
+The differences are $55.5-53.4=2.1$ points for the loss, $54.0-37.8=16.2$ and $54.9-37.8=17.1$ for the two starts, and $49.0-47.0=2.0$ for the schedule. They cannot be added into a total, since each is measured from its own baseline with its own model, and a gain that comes from a good start may leave less for the loss to add. The paper reports one number per cell with no spread over seeds, so we also cannot say how much of a two point gap a rerun would move.
+
+The schedule row needs care. Both arms train for two epochs, but the two-stage arm spends its first epoch on a 50% model, which costs more arithmetic per step than a 25% model. Equal epochs are therefore not equal compute.
+
+[Table 4](https://arxiv.org/pdf/2309.12314#page=7) adds a second view of the start. Without any distillation and after one LAION epoch, ViT-40M/32 reaches 36.2% from scratch and 53.5% when inherited from OpenCLIP ViT-B/32. Inheritance therefore helps without the new loss. A larger teacher was not a better donor there, since starting from ViT-H/14 gave 41.1%.
+
+Table 2 also has a single-modality row at 19.2%. It compares student and teacher image features, and separately text features, with a cross-entropy against the identity matrix. No term asks the student's image and text to match each other. This differs from a mean squared error between features, which <Link id="clip-kd" /> compares under its own matched setting. [CLIP-KD's Table 1](https://arxiv.org/pdf/2307.12732#page=5) reports 34.2% for feature distillation against 30.6% without it, but on other data, another student and with the ordinary CLIP loss kept on, so those numbers do not belong in our table.
+
+</Section>
+
+<Section id="temperature" title="Where the factor 50 came from">
+
+The supplement ([Appendix A, Figure 7](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf)) sweeps $1/\tau$ on an inherited ViT-40M/32 after one LAION epoch. It reports 55.0, 55.4, 55.5 and 55.2% at 30, 40, 50 and 60, then between 54.0 and 54.2% at 80 to 140. The authors say that below 30 the distribution is nearly uniform and training does not converge, and that above 100 it approaches a hard label.
+
+The best scale need not carry to another batch size. Suppose one candidate has a similarity higher by $\Delta$ than each of the other $B-1$, which are tied. Its probability is
+
+$$
+p=\frac{e^{\Delta/\tau}}{e^{\Delta/\tau}+B-1}.
+$$
+
+At $\Delta=0.1$ and $1/\tau=50$ this is 0.127 for $B=1024$ and 0.0045 for $B=32768$, the LAION batch size in the supplement's Table 8. The same scale gives the teacher a much flatter target over more candidates.
+
+</Section>
+
+<Section id="judge" title="Read the headline last">
+
+[Table 1](https://arxiv.org/pdf/2309.12314#page=6) gives the finished models. On LAION-400M, manual ViT-61M/32 reaches 62.1% and automatic ViT-63M/32 63.9%, against 62.9% for OpenCLIP ViT-B/32 trained on the same data. The manual ViT-40M/32 reaches 59.7% there, against 55.5% after the single epoch of Table 2. These rows show what the whole recipe delivers with its full schedule. They do not isolate any one ingredient.
+
+<details>
+<summary>Why not say the recipe gains about 20 points by adding the three differences?</summary>
+Each difference has its own baseline and model, and the effects can overlap. A run with all three against a run with none would be needed.
+</details>
+
+<details>
+<summary>Does Table 6 establish a two-point gain at equal GPU time?</summary>
+No. It holds epochs fixed. To compare equal GPU time we would need timings and a run for each schedule at the same budget.
+</details>
+
+<details>
+<summary>Does the 19.2% row show that feature matching fails?</summary>
+No. It tests a cross-entropy inside each modality with no image to text term, which is a different objective from a feature regression added to the CLIP loss.
+</details>
+
+<details>
+<summary>You train with batch 1024. Should you keep the inverse temperature at 50?</summary>
+It is a reasonable start, but the sweep was run at another batch size, so you would treat it as a setting to check.
+</details>
+
+</Section>

@@ -313,10 +313,10 @@ The frontier today |  | drafted | :/Date the frontier and mark what nobody has p
 Chapter | Tour | Status | Commit
 ---|---|---|---
 A tour of TinyCLIP | 1 | done | 64d21f0
-Read the TinyCLIP paper | 61 | planned | -
+Read the TinyCLIP paper | 61 | drafted | :/Draft Batch 3: TinyCLIP paper reading
 Trace the official code | 62 | planned | -
-A0. Attention and a ViT block | 37 | planned | -
-A1. Zero-shot CIFAR | 45 | planned | -
-Data. COCO and Flickr30k | 47 | planned | -
+A0. Attention and a ViT block | 37 | drafted | :/Draft Batch 3: TinyCLIP paper reading
+A1. Zero-shot CIFAR | 45 | drafted | :/Draft Batch 3: TinyCLIP paper reading
+Data. COCO and Flickr30k | 47 | drafted | :/Draft Batch 3: TinyCLIP paper reading
 Plan a small experiment | 80 | planned | -
 Read the results | 81 | planned | -

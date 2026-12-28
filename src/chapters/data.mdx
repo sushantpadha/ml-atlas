@@ -1,0 +1,95 @@
+<Section id="task" title="One annotation file, two uses">
+
+Training consumes pairs of an image and one caption. Retrieval evaluation instead asks, for each caption or image, which items are valid matches, and an image with five captions has five of them. If expanding captions into pairs forgets which pairs share an image, evaluation counts a correct caption as wrong, and a random split over pairs can put one photograph in both training and test. Keeping a stable image ID on every pair serves both uses.
+
+Your task is the data layer for COCO and Flickr30k. <Link id="noise" /> and <Link id="metrics" /> cover what a match means.
+
+</Section>
+
+<Section id="contract" title="The Dataset contract">
+
+`__getitem__` returns, for one pair:
+
+- an image tensor of shape $C\times H\times W$,
+- a caption string,
+- an image ID that stays the same across runs, processes and any reordering of the annotation file.
+
+If image $i$ has $m_i$ captions, then `len` equals $\sum_i m_i$, and the evaluation gallery holds one entry per distinct image. Train, validation and test are sets of image IDs, pairwise disjoint.
+
+Our failure policy is to stop at construction. A missing image file, an annotation that names an unknown image, or an image in the split with no caption raises an error that lists every offending ID. Silent skipping would change the gallery, so two runs could report different numbers from the same files without saying why.
+
+</Section>
+
+<Section id="sources" title="Read the two formats">
+
+COCO stores records in JSON. The [pycocotools index builder](https://github.com/cocodataset/cocoapi/blob/master/PythonAPI/pycocotools/coco.py#L90-L116) keeps annotations and images in separate tables and groups annotations by their `image_id`. Each annotation also has an `id` of its own.
+
+Flickr30k comes as a text file with one tab-separated key and caption per line. Read the [torchvision 0.22 loader](https://github.com/pytorch/vision/blob/v0.22.0/torchvision/datasets/flickr.py#L116-L175) and work out what part of the key names the image. That loader returns one item per image with a list of captions, which is not the pair contract above.
+
+Both sets have published splits. [Lee et al., SCAN, section 4.1](https://arxiv.org/pdf/1803.08024#page=9) reports Flickr30k with 31,000 images and five captions each, 1,000 for validation, 1,000 for test and the rest for training. For COCO it takes 82,783 training, 5,000 validation and 5,000 test images, then adds 30,504 left-out images to training. Its COCO results are either the average of five folds of 1,000 test images or a run over all 5,000. State which you use. A smaller gallery has fewer competitors, so the two recall figures are not comparable.
+
+</Section>
+
+<Section id="fixture" title="A fixture you can check by hand">
+
+~~~python
+images = [{"id": 17, "file_name": "a.png"}, {"id": 42, "file_name": "b.png"}]
+annotations = [
+    {"id": 903, "image_id": 42, "caption": "a dog runs"},
+    {"id": 101, "image_id": 17, "caption": "a dog runs"},
+    {"id": 555, "image_id": 42, "caption": "two benches under a tree"},
+]
+~~~
+
+Create two tiny image files with those names. The fixture has the same caption text on two different images, unequal caption counts and annotations out of order. Test these cases:
+
+1. **Counts.** `len` and the gallery size follow the contract.
+2. **Shuffle.** Reorder both lists. The multiset of returned pairs with their IDs does not change.
+3. **Repeated text.** The two "a dog runs" pairs keep different image IDs.
+4. **Missing file.** Temporarily move one fixture image outside the dataset. Construction fails and names it.
+5. **Splits.** No image ID appears in two splits, and every caption of an image follows it.
+
+<figure>
+<img src="figures/data/relevance.svg" alt="A grid of two image IDs against three captions with every cell blank" />
+<figcaption>Ours. Before writing code, mark each cell where the caption is a valid match for the image. Then make your evaluation build the same grid.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="hints" title="Graded hints">
+
+<details>
+<summary>Hint 1: which field identifies an image?</summary>
+For each format, list every field or string that could serve as an ID. For each, ask whether two captions of one photograph would share it.
+</details>
+
+<details>
+<summary>Hint 2: which counts must agree?</summary>
+Count annotations, distinct image IDs, files on disk and items in your dataset. Write down which of these pairs of numbers should be equal before you print them.
+</details>
+
+<details>
+<summary>Hint 3: what survives a shuffle?</summary>
+Anything derived from a position in a list changes when the list is reordered. Look for a position that your code is treating as a name. A caption index is not safe as an image ID.
+</details>
+
+</Section>
+
+<Section id="check" title="Check your understanding">
+
+<details>
+<summary>Two images carry an identical caption. Should they share an ID?</summary>
+No. The ID names the photograph. Identical text is a reason a second image may also be a plausible match, which the annotations do not record.
+</details>
+
+<details>
+<summary>Why split by image rather than by pair?</summary>
+Captions of one image share that image. A pair-level split can train on a photograph and then test on it with another caption.
+</details>
+
+<details>
+<summary>A run skips unreadable images and reports higher recall. Is the model better?</summary>
+You cannot tell from that. The gallery changed, so compare on the same list of image IDs.
+</details>
+
+</Section>

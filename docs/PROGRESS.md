@@ -234,7 +234,7 @@ FlashAttention-2 |  | drafted | :/Find the three gaps left after the traffic was
 FlashAttention-3 |  | drafted | :/Overlap softmax with products and rotate before rounding to 8 bits
 After FlashAttention-3 |  | drafted | :/Count cycles per unit to compare attention kernels after version 3
 Triton |  | drafted | :/Write a fused softmax and a tiled attention kernel in Triton
-torch.compile |  | planned | -
+torch.compile |  | drafted | :/Fuse a chain of operations and count the graph breaks
 Profiling GPU work |  | planned | -
 GPU interconnects |  | planned | -
 Collective communication |  | planned | -

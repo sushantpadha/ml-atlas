@@ -462,6 +462,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "torch-compile": {
+    after: "breaks",
+    question:
+      "You remove the branch but call y.sum().item() to log the value. Is the graph whole again?",
+    answer:
+      "No. Asking for a Python number needs the result from the GPU, so the graph ends there. Log the tensor itself and convert it later.",
+    recall: [
+      [
+        "capture",
+        "The compiler records one run, fuses the operations and guards the result with checks on shapes and Python values.",
+      ],
+      [
+        "shapes",
+        "Compilation is a fixed price. Reuse pays for it, and changing shapes make you pay again.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

@@ -150,6 +150,12 @@ Which choices in a kernel need judgement and which only need patience? Split the
 
 OpenAI's post gives the block model and the table of who decides. The softmax tutorial counts 8MN + 4M against 2MN and expects a factor of four. The matmul tutorial gives grouping with 90 and 54 loads. checks/triton.py extracts both kernels from the chapter and runs them in Triton's interpreter on a CPU when Triton is installed.
 
+## torch-compile
+
+Why does a chain of three small operations cost six trips to memory? Fuse them and count again. Record two functions with a fake back end to see a graph break. Correct the beliefs that compiling helps every model equally and that a data-dependent branch is an error.
+
+Ansel et al. sections 3.3 and 3.8 describe guards and graph breaks, the abstract gives 2.27 and 1.41, and Table 4 the ablation from 1.91 to 1.68. Horace He gives 280 thousand operations per second and the fused cosine. checks/torch-compile.py counts graphs and recompilations with PyTorch 2.16 on a CPU.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

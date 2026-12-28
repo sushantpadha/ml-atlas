@@ -99,6 +99,10 @@
     "status": "drafted",
     "commit": ":/Write a fused softmax and a tiled attention kernel in Triton"
   },
+  "torch-compile": {
+    "status": "drafted",
+    "commit": ":/Fuse a chain of operations and count the graph breaks"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

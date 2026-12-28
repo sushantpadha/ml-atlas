@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  "torch-compile": ["pytorch2", "brrr", "triton-softmax"],
   triton: ["triton-intro", "triton-softmax", "triton-matmul", "flash4"],
   "flashattention-later": ["flash4", "flash3", "gpu"],
   "flashattention-3": ["flash3", "h100", "flash2"],
@@ -473,6 +474,11 @@ connect(
   "triton",
   "flashattention",
   "The tile program has the same loop as the derivation.",
+);
+connect(
+  "torch-compile",
+  "arithmetic-intensity",
+  "Fusion keeps the operations and removes bytes.",
 );
 connect(
   "temperature",

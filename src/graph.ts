@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "reward-models": ["instructgpt", "lengthbias"],
   sft: ["instructgpt", "lima", "newfacts"],
   "compute-milestones": [
     "alexnet",
@@ -633,6 +634,11 @@ connect(
   "sft",
   "sequence-kd",
   "If a larger model wrote the demonstrations, the same loss is sequence distillation.",
+);
+connect(
+  "reward-models",
+  "logistic",
+  "A comparison is a yes or no label on the difference between two scores.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

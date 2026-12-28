@@ -269,3 +269,9 @@ Published: AlexNet paper for hardware, days and error, Patterson et al. for GPT-
 Why does a model that knows the answer not give it? Show one conversation with a loss mask and grade three tokens. Then ask how little data is enough. Correct the beliefs that fine-tuning is a good way to add facts and that a rising validation loss means worse answers.
 
 InstructGPT gives 13 thousand training prompts, the compute of each stage and the remark on overfitting. LIMA gives 1000 examples, 43 percent and the hypothesis. Gekhman et al. give the effect of unknown facts. checks/sft.py verifies the masked cost, the missing gradient at masked positions, the learning of prompt embeddings through attention, the fitted frequencies and the share of compute.
+
+## reward-models
+
+How do you turn "A is better than B" into a number? Convert score gaps to win probabilities, derive the push on each score and look at what the data cannot tell you. Correct the beliefs that a score has an absolute meaning and that the model learns quality itself.
+
+InstructGPT section 3 gives the pairwise loss, 33 thousand prompts, rankings of 4 to 9 answers, the bias shift and 72.6 percent agreement. Singhal et al. give the share of reward explained by length. checks/reward-models.py verifies the table, the gradient, the shift, the pair counts, the gap for 72.6 percent agreement and the behaviour on a cycle.

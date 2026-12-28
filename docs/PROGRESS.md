@@ -1,6 +1,6 @@
 # Progress
 
-Phase 4 (Part 7: Scale and frontier models). Next units: reward-models, policy-gradients, ppo. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 4 (Part 7: Scale and frontier models). Next units: policy-gradients, ppo, rlhf. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -262,7 +262,7 @@ Power and energy |  | drafted | :/Turn GPU hours into gigawatt hours and separat
 Algorithmic progress |  | drafted | :/Shift the loss curve left and call the distance algorithmic progress
 What compute jumps enabled |  | drafted | :/Split a compute jump into chips, time and speed before crediting it
 Supervised fine-tuning |  | drafted | :/Grade the answer tokens and teach a model to reply
-Reward models |  | planned | -
+Reward models |  | drafted | :/Fit one score per answer from who beat whom
 Policy gradients |  | planned | -
 PPO |  | planned | -
 RLHF |  | planned | -

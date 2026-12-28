@@ -738,4 +738,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "reward-models": {
+    after: "gap",
+    question:
+      "The model gives A a score of 3 and B a score of 2 on one prompt, and C a score of 5 on another prompt. Is C the best answer?",
+    answer:
+      "You cannot tell. Judges only compared answers to the same prompt, so scores across prompts share no fixed zero.",
+    recall: [
+      [
+        "gap",
+        "The probability of a win is the sigmoid of the score gap. Only gaps have meaning.",
+      ],
+      [
+        "trust",
+        "A reward model learns what separated winners from losers, and length is often part of it.",
+      ],
+    ],
+  },
 };

@@ -1,0 +1,135 @@
+<Section id="moving" title="No labels and no teacher">
+
+Distillation needs a teacher, and a teacher is usually a larger network trained on labels. Suppose we have neither. We can still ask that two crops of one image produce the same output, but someone has to say what that output is.
+
+DINO builds the teacher from the student's own past. It has the same architecture, and its weights are an exponential moving average of the student's ([Caron et al., section 3](https://arxiv.org/pdf/2104.14294)), the device <Link id="moco" /> uses for its key encoder. DINO has no queue of negatives and no contrastive list. That raises an obvious problem, since a network that returns the same constant for every image satisfies "both crops agree" perfectly.
+
+</Section>
+
+<Section id="views" title="Ask a part to predict the whole">
+
+Each image yields two global views, large crops at 224 pixels, and $L$ local views, small crops at 96 pixels. The teacher sees only the global ones. The student sees all of them. Each teacher view supplies a target for every student view other than itself, so a small crop has to predict what the network says about most of the image.
+
+<figure>
+<img src="figures/dino/edges.svg" alt="Arrows from each of two teacher global views to every student view except the identical one, six arrows for two local views" />
+<figcaption>Ours, after the multi-crop rule of <a href="https://arxiv.org/pdf/2104.14294">Caron et al., Emerging Properties in Self-Supervised Vision Transformers, Eq. 3</a>, drawn for two local views. No gradient passes into the teacher.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="targets" title="Centre, sharpen, compare">
+
+The network maps a view to $K$ scores, one for each of $K$ output dimensions that have no preassigned meaning. Write $u$ for student scores and $v$ for teacher scores. The teacher subtracts a running centre $c$ and applies a low temperature $T_t$,
+
+$$
+P_t=\operatorname{softmax}\big((v-c)/T_t\big),\qquad P_s=\operatorname{softmax}(u/T_s),
+$$
+
+and the loss averages cross-entropy $H(P_t,P_s)=-\sum_k P_{t,k}\log P_{s,k}$ over the allowed pairs,
+
+$$
+\mathcal L=\frac{1}{2(L+1)}\sum_{g\in\{1,2\}}\ \sum_{x'\ne g}H\big(P_t(g),P_s(x')\big).
+$$
+
+Each of the 2 teacher views pairs with $2+L-1$ student views, which gives $2(L+1)$ terms, so 6 at $L=2$ and 14 at $L=6$. $P_t$ is treated as a constant. The paper writes the loss as a sum ([Eqs. 1 to 3](https://arxiv.org/pdf/2104.14294)), and averaging rescales it. It uses $T_s=0.1$ and raises $T_t$ from 0.04 to 0.07 over the first 30 epochs.
+
+</Section>
+
+<Section id="updates" title="Three updates per step">
+
+~~~text
+x_g1, x_g2, x_l1..x_lL = crops(x)          # two global, L local
+P_s[v] = softmax(student(v) / T_s)         # each view, [B, K]
+P_t[g] = softmax((teacher(g) - c) / T_t)   # global only, detached
+loss = mean cross-entropy over the 2(L+1) pairs
+update student by gradient descent
+teacher = lam * teacher + (1 - lam) * student
+c = m * c + (1 - m) * mean raw teacher scores over the 2B global views
+~~~
+
+The teacher weights follow $\theta_t\leftarrow\lambda\theta_t+(1-\lambda)\theta_s$, with $\lambda$ rising from 0.996 to 1 on a cosine schedule. The centre is a running mean of the teacher's scores before subtraction,
+
+$$
+c\leftarrow mc+(1-m)\,\frac1{2B}\sum_{i=1}^{2B}v_i ,
+$$
+
+with $B$ images and a rate $m$ close to one ([Eq. 4 and Algorithm 1](https://arxiv.org/pdf/2104.14294)).
+
+The choice of teacher matters. In the paper's comparison, copying the student into the teacher each step gave 0.1% k-NN top-1 on ImageNet, using the previous epoch's student gave 66.6% and the moving average 72.8% ([Figure 6](https://arxiv.org/pdf/2104.14294)).
+
+<CodeOnly>
+
+~~~python
+import torch
+
+def loss_fn(student_logits, teacher_logits, center, t_s=0.1, t_t=0.04):
+    # student: 2 + L views of [B, K], global views first; teacher: the 2 global views
+    total, terms = 0.0, 0
+    for g, v in enumerate(teacher_logits):
+        p = ((v.detach() - center) / t_t).softmax(1)
+        for i, u in enumerate(student_logits):
+            if i != g:
+                total = total - (p * (u / t_s).log_softmax(1)).sum(1).mean()
+                terms += 1
+    return total / terms, terms
+
+B, K, L = 4, 8, 2
+student = [torch.randn(B, K, requires_grad=True) for _ in range(2 + L)]
+teacher = [torch.randn(B, K) for _ in range(2)]
+center = torch.zeros(K)
+loss, terms = loss_fn(student, teacher, center)
+loss.backward()
+m = 0.9
+center = m * center + (1 - m) * torch.cat(teacher).mean(0)      # after the loss
+# then, for each parameter pair: theta_t = lam * theta_t + (1 - lam) * theta_s
+print(loss, terms)
+~~~
+
+Random scores stand in for the two networks, so this runs the loss and the centre update on a CPU.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="collapse" title="Two collapsed outputs">
+
+Centring and sharpening counter different failures. Take teacher scores $v_1=(5,1,0)$ and $v_2=(5,0,1)$ for two different images. At $T=0.1$, without a centre, both put more than 0.999 on the first dimension. This is single-class collapse, since a constant offset in one score drowns the differences between images.
+
+Subtract $c=(5,0.5,0.5)$, the mean over these two. The first image now puts 0.993 on the second dimension and the second image puts the same on the third. The shared offset is gone and the difference remains.
+
+Centring alone has its own failure. If the teacher returns the same scores for each image, then $c$ converges to them, geometrically at rate $m$, $v-c$ goes to zero and the target becomes uniform. A low temperature amplifies surviving differences but cannot break an exact tie. With $T_t=1$ in place of 0.1, the first image above gets only $(0.31,0.51,0.19)$.
+
+The entropy of the target tells the two collapses apart. Split the loss as
+
+$$
+H(P_t,P_s)=H(P_t)+\operatorname{KL}(P_t\Vert P_s).
+$$
+
+If a student copies a constant teacher, the KL term is zero in both cases. The entropy is 0 for a single class and $\log K$ for a uniform output, about 11.1 at $K=65536$. The paper reports these two limits when centring or sharpening is removed ([section 5.3, Eq. 5](https://arxiv.org/pdf/2104.14294)).
+
+The diagnostic needs one more check. Zero entropy with zero KL also describes a healthy batch in which each image gets a confident and different dimension, so look as well at how the mean of $P_t$ over a batch spreads across dimensions. A single-class collapse puts that mean on one dimension.
+
+</Section>
+
+<Section id="limits" title="What is not guaranteed">
+
+Centring and sharpening balance two tendencies, and the momentum teacher changes slowly. These measures worked in the paper's experiments. They are no proof that collapse cannot happen for another dataset, width or schedule, so monitor the entropy, the KL and the batch mean during training.
+
+The crops also carry an assumption, that two views of one image should get one answer. A local crop of sky and a global crop containing a plane may not deserve it, which is the problem <Link id="patient" /> raises for a supervised teacher.
+
+<details>
+<summary>The teacher scores all get the same constant added. What happens to the targets once the centre has caught up?</summary>
+Nothing. The centre absorbs the constant, and softmax is also unchanged by adding one constant to all scores.
+</details>
+
+<details>
+<summary>The student's loss equals log K for a long stretch and the KL is near zero. What do you suspect?</summary>
+Uniform collapse, with the teacher target uniform and the student matching it. Check the per-image target entropy.
+</details>
+
+<details>
+<summary>Why must no gradient reach the teacher?</summary>
+With gradients, both sides could move toward whatever makes agreement easiest, including a constant. The teacher changes only through the average of past student weights.
+</details>
+
+</Section>

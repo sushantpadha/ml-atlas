@@ -191,12 +191,12 @@ The squared temperature factor | 55 | drafted | :/Draft Batch 5 of Part 5
 Distillation families | 53 | drafted | :/Draft Batch 5 of Part 5
 FitNets and feature matching | 59 | drafted | :/Draft Batch 5 of Part 5
 Attention transfer |  | drafted | :/Draft Batch 5 of Part 5
-Relational distillation |  | planned | -
-Contrastive representation distillation |  | planned | -
-Decoupled distillation |  | planned | -
-The DeiT distillation token |  | planned | -
-Patient and consistent teachers |  | planned | -
-Self-distillation and DINO |  | planned | -
+Relational distillation |  | drafted | :/Draft Batch 6: relations, targets and views
+Contrastive representation distillation |  | drafted | :/Draft Batch 6: relations, targets and views
+Decoupled distillation |  | drafted | :/Draft Batch 6: relations, targets and views
+The DeiT distillation token |  | drafted | :/Draft Batch 6: relations, targets and views
+Patient and consistent teachers |  | drafted | :/Draft Batch 6: relations, targets and views
+Self-distillation and DINO |  | drafted | :/Draft Batch 6: relations, targets and views
 Sequence distillation |  | planned | -
 Forward and reverse KL |  | planned | -
 On-policy distillation |  | planned | -

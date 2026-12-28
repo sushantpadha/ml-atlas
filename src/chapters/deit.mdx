@@ -1,0 +1,118 @@
+<Section id="disagree" title="Two targets for one image">
+
+A dataset labels a photograph "cat". A strong convolutional classifier, shown the random crop the student sees, says "dog". Perhaps the crop removed the cat, or the label is wrong, or the classifier is. A student being trained on both signals has one image and two targets.
+
+Averaging the two losses on a single output asks it for one compromise. If $z$ are its logits, $y$ the label and $y_t$ the teacher's top class, then cross-entropy is linear in the target, so
+
+$$
+\tfrac12\operatorname{CE}(z,y)+\tfrac12\operatorname{CE}(z,y_t)=\operatorname{CE}\Big(z,\ \tfrac12(\mathbf 1_y+\mathbf 1_{y_t})\Big).
+$$
+
+When $y\ne y_t$ this is minimised by probability one half on each. DeiT calls this single-output objective hard-label distillation ([Touvron et al., section 4, Eq. 3](https://arxiv.org/pdf/2012.12877)). It also tries a second design, in which each target has its own output.
+
+</Section>
+
+<Section id="tokens" title="Add a second token">
+
+<Link id="vit" /> appends a class token to $N$ patch tokens and reads the answer from its final state. DeiT appends one more, the distillation token, so the sequence has $N+2$ rows of width $d$. Both extra tokens are learned vectors that attend to everything else through the same blocks. Each ends in its own linear head.
+
+With class logits $z_c$ and distillation logits $z_d$ the loss is
+
+$$
+L=\tfrac12\operatorname{CE}(z_c,y)+\tfrac12\operatorname{CE}(z_d,y_t),\qquad y_t=\arg\max_k z^{\text{teacher}}_k.
+$$
+
+The teacher is frozen, so it supplies $y_t$ and receives no gradient.
+
+<figure>
+<img src="figures/deit/two-paths.svg" alt="Class and distillation tokens pass through shared blocks to separate heads, one trained on the label cat and the other on the teacher's choice dog" />
+<figcaption>Ours, redrawn after <a href="https://arxiv.org/pdf/2012.12877">Touvron et al., Training data-efficient image transformers and distillation through attention, Figure 2</a>. The two targets disagree and reach the shared blocks through different heads. Label smoothing, which the paper applies to the label, is left out.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="gradients" title="Follow the disagreement back">
+
+Take three classes (cat, dog, fox) with $y$ = cat and $y_t$ = dog. Let $z_c=(2,1,0)$ and $z_d=(0.5,2,0)$. The class head puts 0.665 on cat, the distillation head 0.736 on dog, and the loss is $\tfrac12(0.408+0.306)=0.357$. A single head facing the same pair of targets could not go below $\log 2=0.693$.
+
+Now ask which parameters each term moves. The class head's weights appear only in the first term, and the distillation head's only in the second. The patch embedding, the position vectors, the attention and MLP weights of each block and the final normalisation serve both outputs, so they receive the sum of both gradients. So do the two token vectors, because each output attends to the other token inside the blocks.
+
+Separate heads therefore let the two answers differ, while the shared blocks still have to compute features that support both.
+
+<CodeOnly>
+
+~~~python
+import torch
+import torch.nn.functional as F
+
+B, N, d, C = 2, 4, 16, 3
+block = torch.nn.TransformerEncoderLayer(d, 2, 32, dropout=0.0, batch_first=True, norm_first=True)
+class_token = torch.randn(1, 1, d, requires_grad=True)
+dist_token = torch.randn(1, 1, d, requires_grad=True)
+class_head, dist_head = torch.nn.Linear(d, C), torch.nn.Linear(d, C)
+
+patches = torch.randn(B, N, d)                       # embedded patches with positions
+x = torch.cat([class_token.expand(B, -1, -1), dist_token.expand(B, -1, -1), patches], 1)
+x = block(x)                                         # [B, N + 2, d]
+z_class, z_dist = class_head(x[:, 0]), dist_head(x[:, 1])
+y = torch.tensor([0, 2])                             # labels
+y_teacher = torch.tensor([1, 2])                     # teacher argmax, no gradient
+loss = 0.5 * (F.cross_entropy(z_class, y) + F.cross_entropy(z_dist, y_teacher))
+loss.backward()
+prediction = (z_class.softmax(1) + z_dist.softmax(1)).argmax(1)
+print(loss, prediction)
+~~~
+
+One block on random patches stands in for the model. `checks/deit.py` confirms that each loss alone reaches both token vectors and only its own head.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="eval" title="Two answers at test time">
+
+At test time there is no label and no teacher. Either head can predict alone. The paper's preferred choice is late fusion, which adds the two softmax outputs and takes the largest ([section 4](https://arxiv.org/pdf/2012.12877)),
+
+$$
+\hat y=\arg\max_k\big[\operatorname{softmax}(z_c)_k+\operatorname{softmax}(z_d)_k\big].
+$$
+
+In the example the sums are 0.829 for cat, 0.981 for dog and 0.190 for fox, so fusion says dog. Here the more confident head wins. In general the sum depends on how both heads allocate probability to every class.
+
+The paper's ImageNet top-1 figures, after 300 epochs at 224 pixels with a RegNetY-16GF teacher, are these ([Table 3](https://arxiv.org/pdf/2012.12877)).
+
+| Training and readout | DeiT-Ti | DeiT-B |
+| --- | --- | --- |
+| No distillation | 72.2 | 81.8 |
+| One head, soft teacher | 72.2 | 81.8 |
+| One head, hard teacher | 74.3 | 83.0 |
+| Two heads, class only | 73.9 | 83.0 |
+| Two heads, distillation only | 74.6 | 83.1 |
+| Two heads, fused | 74.5 | 83.4 |
+
+Most of the gain over no distillation comes from the hard teacher itself. The second token adds 0.4 points to DeiT-B and 0.2 to DeiT-Ti, where the distillation head alone beats the fusion. The class and distillation token vectors stay nearly orthogonal at the input, with cosine 0.06, and reach 0.93 at the last layer. When the authors instead added a second class token with the same target, the two converged to cosine 0.999 and gave no gain ([section 4](https://arxiv.org/pdf/2012.12877)).
+
+</Section>
+
+<Section id="limits" title="What a hard target drops">
+
+A teacher that splits 0.51 to 0.49 between two classes and one that splits 0.99 to 0.01 give the same $y_t$. The hard target carries no runner-up probabilities and no confidence, unlike <Link id="soft-labels" />. Here the hard form nevertheless scored higher than the soft one, with these teachers, augmentations and settings, and the table does not show why.
+
+The teacher also sees each augmented image, so $y_t$ can change between epochs for one photograph, and the training pays a teacher forward pass for each. A teacher's systematic mistake enters the shared blocks through the distillation term whether or not the label contradicts it.
+
+<details>
+<summary>The teacher agrees with the label on an image. Do the two tokens then receive identical training?</summary>
+They receive the same target, but they start as different vectors with different heads, and on other images the targets differ.
+</details>
+
+<details>
+<summary>You delete the distillation head after training and keep the class head. Has the teacher's signal gone?</summary>
+No. It shaped the shared blocks and token vectors during training. The class-only rows in the table use such a readout.
+</details>
+
+<details>
+<summary>Both heads are linear layers on the same final class token instead. What changes?</summary>
+The two answers then come from one vector of features. They can still differ through their weights, but the model has no separate state in which to collect the evidence for each target.
+</details>
+
+</Section>

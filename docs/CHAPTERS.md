@@ -917,3 +917,39 @@ Romero et al. sections 2.2 and 2.3 and table 4 give the method and the MNIST evi
 Can two networks agree on where they respond? Pool two channels, swap them, then find what the map ignores.
 
 Zagoruyko and Komodakis section 3.1 and table 1 give the maps and the CIFAR-10 evidence. checks/transfer.py verifies the invariances.
+
+## relational
+
+Can we agree without sharing coordinates? Compare mean-normalised distances and triple angles, and see that a shear is penalised while a rotated, scaled copy is not.
+
+Park et al. Eqs. 5 to 10. See checks/relational.py.
+
+## crd
+
+How can the student identify its teacher counterpart? Derive the best binary critic and trace a negative bank.
+
+Tian et al. Eqs. 4 to 7, 18, 19 and Table 1. See checks/crd.py.
+
+## decoupled
+
+Why separate the true class from the others? Split forward KL at the label, then free the two weights.
+
+Zhao et al. Eqs. 1 to 7. See checks/decoupled.py.
+
+## deit
+
+Can a transformer learn two readouts? Follow one label and teacher disagreement through both heads.
+
+Touvron et al. section 4 and Table 3. See checks/deit.py.
+
+## patient
+
+What happens if the teacher sees a different crop? An independent teacher view turns the target into its mean over views.
+
+Beyer et al. section 3 and Table 1. See checks/patient.py.
+
+## dino
+
+Who teaches when labels are missing? Trace a multi-crop step and tell two collapses apart.
+
+Caron et al. Eqs. 1 to 5. See checks/dino.py.

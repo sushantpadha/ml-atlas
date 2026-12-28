@@ -1,0 +1,130 @@
+<Section id="basis" title="Same input, different coordinates">
+
+Apply the same rotation to every feature vector from the teacher. A linear layer that follows can undo it, so the rotated teacher carries the same information about the input. A squared error against the student now asks for something else. Coordinate matching therefore demands a basis that the task does not care about.
+
+What we do know is which teacher feature belongs to which student feature, because both came from the same input. A student whose features let a judge tell that pair from a mismatched one has kept something about the input that the teacher also kept. Contrastive representation distillation trains such a judge together with the student ([Tian et al., section 3.1](https://arxiv.org/pdf/1910.10699)).
+
+</Section>
+
+<Section id="pairs" title="One question per pair">
+
+Write $T$ and $S$ for the teacher and student features of an input. Matched pairs $(T,S)$ from one input follow a joint distribution $P$. Pairing the teacher feature of one input with the student feature of an independently drawn one follows $Q$, the product of the two marginals.
+
+Draw $K$ mismatched pairs for each matched pair and ask a critic $h(t,s)\in(0,1)$ for the probability that a given pair is matched. The log likelihood of its answers is
+
+$$
+\mathcal L(h)=\mathbb E_{P}\log h(T,S)+K\,\mathbb E_{Q}\log\big(1-h(T,S)\big).
+$$
+
+This is a yes or no question asked of each pair separately. <Link id="infonce" /> asks a different one, which single candidate in a list is the match, and normalises over that list.
+
+</Section>
+
+<Section id="optimum" title="What the best critic reports">
+
+Suppose $P$ and $Q$ have densities and let $h$ be any function. The objective is then an integral of $P\log h+KQ\log(1-h)$, and we can maximise it at each point $(t,s)$ separately. Setting the derivative in $h$ to zero gives
+
+$$
+\frac{P}{h}=\frac{KQ}{1-h}\quad\Longrightarrow\quad h^*=\frac{P}{P+KQ}=\frac{r}{r+K},\qquad r=\frac{P}{Q},
+$$
+
+where both densities are positive. The second derivative is negative there. If only one density is positive, the optimum is a limit as $h$ approaches 1 for $P$ alone or 0 for $Q$ alone. The best critic is the posterior probability of "matched" under prior odds of $1$ to $K$, and it depends on the pair through the density ratio $r$ alone.
+
+A pair with $r=1$ has equal likelihood under the two sampling rules, so the critic reports the prior $1/(K+1)$. With $K=16$, a ratio of 16 is needed just to reach one half.
+
+<figure>
+<img src="figures/crd/posterior.svg" alt="Two S-shaped curves of the optimal critic against the density ratio on a log scale, the curve for sixteen negatives shifted to the right of the curve for one" />
+<figcaption>Ours, computed by <code>checks/crd.py</code> from the optimum above, which follows <a href="https://arxiv.org/pdf/1910.10699">Tian et al., Contrastive Representation Distillation, Eqs. 5 to 7</a>. Raising K from 1 to 16 moves the curve right by a factor of 16 in P/Q. The paper calls the number of negatives N.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="critic" title="A critic built from two projections">
+
+We need a form for $h$ that accepts features of different widths. Give each side its own linear map into a shared space, normalise the results to unit length, and take their dot product $u=g_T(T)^\top g_S(S)$. With $M$ examples in the dataset and a temperature $\tau$, the paper sets ([Eqs. 18 and 19](https://arxiv.org/pdf/1910.10699))
+
+$$
+h=\frac{e^{u/\tau}}{e^{u/\tau}+K/M}.
+$$
+
+Comparing with $r/(r+K)$ shows what this assumes, namely $r=Me^{u/\tau}$. The implied estimate of the log density ratio is $u/\tau+\log M$. The shift suits an idealised case. If $M$ inputs are drawn uniformly and their features are all distinct, a matched pair has $r=M$ and a mismatched pair has $r=0$.
+
+The teacher network is frozen, while $g_T$, $g_S$ and the student are trained together. Each side having its own map, the critic can absorb a rotation of either feature space, which is the freedom we wanted.
+
+</Section>
+
+<Section id="bank" title="Keep the negatives in memory">
+
+A large $K$ drawn from the current batch would need a large batch. The paper keeps a memory with a projected feature for every training example, written in earlier steps ([section 3.1](https://arxiv.org/pdf/1910.10699)). One step for an anchor with index $i$ reads as follows.
+
+~~~text
+t = g_T(teacher(x_i))              # [d_p], unit length
+s = g_S(student(x_i))              # [d_p], unit length
+J = K indices other than i         # drawn at random
+h_pos = critic(t . s)
+h_neg = critic(t . bank_s[J])      # [K], no encoder passes
+loss = -log(h_pos) - sum(log(1 - h_neg))
+bank_s[i] = s                      # stored without gradient
+# repeat with s as anchor against bank_t
+~~~
+
+The bank approximates $Q$ in two respects. Excluding index $i$ conditions the draw on the anchor, whereas an independent uniform draw could repeat $i$ with probability $1/M$. The stored feature also comes from an earlier student.
+
+Take $M=50000$, $K=16384$ and $\tau=0.1$, so that $K/M=0.328$. A cosine of $0.8$ gives $h\approx0.99999$, a cosine of 0 gives $0.753$, and a cosine of $-0.5$ gives $0.020$. A negative at zero cosine is therefore scored as probably matched and costs $-\log(1-0.753)=1.40$. A bank of 128-wide rows holds 6.4 million numbers, and a batch of 64 anchors forms 1,048,640 dot products against it, with no extra encoder passes.
+
+<CodeOnly>
+
+~~~python
+import math
+import torch
+import torch.nn.functional as F
+
+M, B, K, d, tau = 1000, 4, 16, 8, 0.1
+bank_s = F.normalize(torch.randn(M, d), dim=1)      # student rows from earlier steps
+index = torch.randperm(M)[:B]                       # examples in this batch
+t = F.normalize(torch.randn(B, d), dim=1)           # g_T(teacher feature), anchors
+s = F.normalize(torch.randn(B, d, requires_grad=True), dim=1)   # g_S(student feature)
+
+# K draws per anchor from the other M - 1 rows
+neg = torch.randint(M - 1, (B, K))
+neg += (neg >= index[:, None]).long()
+scores = torch.cat([(t * s).sum(1, keepdim=True), torch.einsum("bd,bkd->bk", t, bank_s[neg])], 1)
+logit = scores / tau - math.log(K / M)              # sigmoid(logit) is h
+label = torch.zeros_like(logit)
+label[:, 0] = 1
+loss = F.binary_cross_entropy_with_logits(logit, label, reduction="sum") / B
+loss.backward()
+bank_s[index] = s.detach()                          # refresh after use
+print(loss)
+~~~
+
+Random vectors stand in for the two encoders. The code runs one of the two anchor directions, on a CPU.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="limits" title="What the result shows">
+
+On CIFAR-100 with a WRN-40-2 teacher at 75.61% and a WRN-16-2 student, the paper reports 73.26% for the student alone, 74.92% with the soft targets of <Link id="soft-labels" />, 75.48% with this loss and 75.64% with both, averaged over 5 runs ([Table 1](https://arxiv.org/pdf/1910.10699)). Raising the number of negatives from 4096 to 16384 changed accuracy by under 0.1% in the authors' ablation.
+
+These numbers concern image classifiers and the losses as the authors tuned them. A critic can succeed on any feature that identifies the input, and the loss alone does not require the feature that the label needs. The experiments keep a cross-entropy on labels.
+
+The initials recur in <Link id="clip-kd" />, where CRD means contrastive relational distillation. That loss makes the student's softmax distribution over batch candidates follow the teacher's, a distribution-matching task rather than the binary one here ([CLIP-KD, section 3.2.1](https://arxiv.org/pdf/2307.12732)).
+
+<details>
+<summary>The teacher features are all rotated by one fixed rotation. Can the critic reach the same loss?</summary>
+Yes. The linear map g_T can apply the inverse rotation first, so every score is reproduced.
+</details>
+
+<details>
+<summary>Two training inputs are exact duplicates. What goes wrong?</summary>
+A draw of the duplicate's row is labelled mismatched although its features fit the anchor. The critic is asked to push apart a pair it cannot separate.
+</details>
+
+<details>
+<summary>K is doubled and the encoders are fixed. What happens to the optimal h for a given pair?</summary>
+It falls from r/(r+K) to r/(r+2K). The density ratio is a property of the data and features, while h also carries the prior odds.
+</details>
+
+</Section>

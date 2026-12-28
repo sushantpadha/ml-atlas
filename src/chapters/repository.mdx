@@ -1,0 +1,125 @@
+<Section id="question" title="Which loss is the student getting?">
+
+The repository holds an ordinary CLIP loss and a distillation loss, and it defines flags that weight either one. Reading the class of the distillation loss does not tell you whether the launch script uses it, at what weight, against which candidates or with which gradients. Those answers sit in the argument defaults and the training loop, so we trace one run from the shell script to the optimiser step. All lines refer to <a href="https://github.com/wkcn/TinyCLIP/tree/ad981bf308f007c4a47c1b34786cc90bbfd2c43c">commit ad981bf</a>. This is a reading of the code, and nothing here was run on a GPU.
+
+The script is <code>script/auto_weight_inherit_100to75.sh</code>, the first stage of automatic inheritance, which learns what to remove from OpenCLIP ViT-B/32. Before reading on, predict whether this run adds the ordinary image-text loss, which treats the matching pair as the only right answer.
+
+</Section>
+
+<Section id="flags" title="From flag to line">
+
+<table>
+<thead><tr><th>Flag or default</th><th>Where it acts</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>--distillation-teacher</code> (script 25)</td><td>params.py 428-429, main.py 225-236</td><td>Turns distillation on and loads a frozen teacher in evaluation mode</td></tr>
+<tr><td>alpha = 1, weight = 1 (not in script)</td><td>params.py 399-411, train.py 173-195</td><td>Soft loss at weight 1, ordinary loss skipped</td></tr>
+<tr><td><code>--logit-scale 50</code> (35)</td><td>train.py 408-409, 526-530</td><td>Writes scale 50 into teacher and student</td></tr>
+<tr><td><code>--local-loss</code>, <code>--gather-with-grad</code> (18, 22)</td><td>clip_soft_loss.py 29-43</td><td>Own rows against all workers' keys, with gradient</td></tr>
+<tr><td><code>--batch-size 1024</code>, 8 GPUs (2, 12)</td><td>same</td><td>8192 candidates for every row</td></tr>
+<tr><td><code>--prune-image</code>, <code>--prune-text</code>, <code>--total-loss-flag</code> (29-31)</td><td>train.py 260-283</td><td>Adds a sparsity penalty over both towers</td></tr>
+<tr><td><code>--prune-step 3000</code> (28)</td><td>train.py 333-384</td><td>Removes masked units and rebuilds the optimiser</td></tr>
+<tr><td><code>--train-data synthetic</code> (8, 9)</td><td>data.py, SyntheticDataset</td><td>One black image and one dummy caption, repeated</td></tr>
+</tbody>
+</table>
+
+The parameter files live in <code>src/training/</code> and the loss in <code>src/open_clip/</code>. A flag that the script does not mention still has a value, and here it decides the objective: <code>--distillation-alpha</code> defaults to 1.0, and the ordinary loss is added only when alpha is below 1.
+
+</Section>
+
+<Section id="objective" title="The objective before pruning">
+
+With $G=8$ workers and $B=1024$ local pairs, worker $r$ takes its own $B$ image embeddings and compares them with all $GB=8192$ text embeddings, giving a $B \times GB$ table of logits. It does the same from its texts to all images. The teacher embeddings are normalised and gathered the same way (train.py 319-327), and the student is asked for normalised embeddings, so each logit is a cosine times the scale $s=1/\tau=50$, the paper's $\tau=1/50$ ([TinyCLIP section 4.1](https://arxiv.org/pdf/2309.12314)).
+
+<figure>
+<img src="figures/repository/gather.svg" alt="A grid with one worker's image rows against text keys from two workers, with the teacher target grid below it marked as carrying no gradient" />
+<figcaption>Ours, computed by <code>checks/repository.py</code>. Rows stay on their worker while the keys are gathered. The dashed box is the teacher, which only supplies targets.</figcaption>
+</figure>
+
+For one direction, let $p_i$ be the teacher's softmax over row $i$ and $q_i$ the student's. The soft cross-entropy is $H=-\frac1B\sum_i\sum_j p_{ij}\log q_{ij}$, and the loss that reaches the optimiser is
+
+$$
+\mathcal L=\frac{w\alpha}{2}\bigl(H_{I\to T}+H_{T\to I}\bigr)+w(1-\alpha)\,\mathcal L_{\text{hard}}+\mathcal L_{\text{sparse}},
+$$
+
+where $w=\alpha=1$, so the middle term is absent. Equation 1 of the paper sums the two directions without the one half ([section 3.1](https://arxiv.org/pdf/2309.12314)), so its distillation term is twice the code's. That factor would matter here, because it changes the balance against $\mathcal L_{\text{sparse}}$.
+
+No $T^2$ factor appears. <Link id="t-squared">Hinton's factor</Link> keeps a softened term comparable with a hard-label term as the temperature changes, and this run holds the temperature fixed and has no hard-label term.
+
+<MathOnly>
+
+The gradient on the logits of one row is $(q_i-p_i)/(2B)$ for the code's average. It has a column for each of the 8192 keys, and because the gather keeps gradients, it flows back into keys that other workers computed. The teacher runs under <code>torch.no_grad()</code> with its parameters frozen, so $p$ is a constant.
+
+</MathOnly>
+
+<CodeOnly>
+
+~~~python
+def soft_loss(student_img, student_txt, teacher_img, teacher_txt, rank, B, s=50.0, w=1.0, alpha=1.0):
+    # student_*: all G*B rows; teacher_*: all G*B rows, already detached
+    own = slice(rank * B, (rank + 1) * B)
+    total = 0.0
+    for a, k, ta, tk in ((student_img, student_txt, teacher_img, teacher_txt),
+                         (student_txt, student_img, teacher_txt, teacher_img)):
+        logits = s * a[own] @ k.T
+        target = F.softmax(s * ta[own] @ tk.T, dim=-1)
+        total = total + 0.5 * w * alpha * F.cross_entropy(logits, target)
+    return total
+~~~
+
+This sample shows the arithmetic with the embeddings already gathered. It imports <code>torch.nn.functional as F</code> and omits the distributed calls.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="update" title="One update, before and after pruning">
+
+The penalty $\mathcal L_{\text{sparse}}$ compares the parameters the masks are expected to keep, pooled over both towers, with a target sparsity that rises from 0 to 0.25 over the first 1000 steps. It is one-sided: it charges only while the model has removed less than the target.
+
+~~~text
+step < 3000:
+  write scale 50 into teacher
+  teacher embeddings, no gradient           # [B, d] per tower
+  student embeddings, masks sampled         # [B, d] per tower
+  gather keys                               # [8B, d]
+  loss = soft + sparsity penalty
+  backward; unscale; clip norm at 5
+  AdamW step for image, text, scale, masks
+  write scale 50 into student
+step == 3000, before the forward pass:
+  delete masked units from both towers
+  build new AdamW optimisers and a cosine schedule
+step >= 3000:
+  same steps with smaller towers, loss = soft, no masks
+~~~
+
+Two details are easy to miss. The optimisers built at step 3000 start with empty first and second moments, so after bias correction the first pruned update moves each weight by about the learning rate, apart from weight decay, however small its gradient. The student's scale is written only after its optimiser step, so the very first forward pass uses the value the model was built with. The script loads only encoder weights into the student, which leaves that value at $1/0.07\approx14.3$, while the teacher is already at 50.
+
+The smaller stage that follows is a separate launch with a larger target, and <Link id="learned-masks" /> explains how the masks choose what goes.
+
+</Section>
+
+<Section id="synthetic" title="What the example run cannot show">
+
+The script's data is synthetic. Every example is the same black image with the same caption, so the teacher sees 8192 identical candidates and returns the uniform distribution. The soft loss can then be no lower than $\log 8192\approx9.01$, whatever the student does, and the target says nothing about which image goes with which text. A run that finishes shows that the plumbing works. To train on content, replace the data flags, as the repository's pretraining notes say.
+
+The candidate count also differs from the paper. The launch gives $8\times1024=8192$, while the LAION-400M settings in the <a href="https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf">supplement</a> (Appendix B, Table 8) use a batch of 32,768.
+
+The target for this run is matching the teacher's softmax, which is what <Link id="affinity" /> studies.
+
+<details>
+<summary>Set alpha to 0.5 on the command line. What changes?</summary>
+The soft term is weighted 0.25 per direction, and the ordinary CLIP loss is added at weight 0.5.
+</details>
+
+<details>
+<summary>Remove --gather-with-grad and keep everything else. What changes in the gradient?</summary>
+The rows still see 8192 keys, but no key carries a gradient, not even the worker's own, since with --local-loss the code takes every key from the gathered copy. Each embedding now learns only as a row, in the direction where it is the anchor.
+</details>
+
+<details>
+<summary>A colleague reports that the soft loss sits near 9.01 on the synthetic data. Is something broken?</summary>
+Not on that evidence. A uniform target over 8192 candidates has cross-entropy of at least log 8192, about 9.01, so the value is expected.
+</details>
+
+</Section>

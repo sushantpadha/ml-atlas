@@ -1,0 +1,67 @@
+<Section id="two" title="Two budgets, two answers">
+
+To make a <Link id="block" /> smaller we have to choose what to remove: heads, MLP width, depth or features. Weights set what a checkpoint occupies, and multiplications set part of what a forward pass costs, and the two can point at different parts of the same block. Count both before choosing.
+
+Predict first. A block has width 512, an MLP of width 2048 and reads 77 tokens. Which part holds more weights, and which does more arithmetic?
+
+</Section>
+
+<Section id="ledger" title="Count one block">
+
+Take ordinary full <Link id="heads">multi-head attention</Link> of total width $d$, a two-layer MLP of hidden width $f$, a batch of $B$ sequences and $N$ tokens. Ignore norms and biases, and count one multiply-accumulate (MAC) per product that is added into a sum.
+
+Attention has four maps of size $d \times d$, for queries, keys, values and output, so $4d^2$ weights. The MLP has a $d \times f$ map and an $f \times d$ map, so $2df$ weights. Each weight multiplies one number per token, so the projections cost $BN(4d^2+2df)$ MACs.
+
+Attention also does work that no weight pays for. Each of the $h$ heads of width $d/h$ forms an $N \times N$ score table, $N^2 d/h$ MACs, and uses it to sum the values, another $N^2 d/h$. Over all heads and the batch this is $2BN^2d$. Softmax and masking add work that is not a MAC and that we leave out.
+
+With $d=512$, $f=2048$ and $N=77$, attention holds 1,048,576 weights and the MLP 2,097,152, so the MLP has two thirds of the block. It also does most of the arithmetic, 161 million MACs per sequence against 81 million for the attention projections and 6 million for the score and value products.
+
+</Section>
+
+<Section id="cross" title="Length changes the winner">
+
+The projections grow linearly in $N$ and the products grow as $N^2$, so a long enough sequence moves the arithmetic into attention while the weight counts stay fixed.
+
+<figure>
+<img src="figures/redundancy/macs.svg" alt="MACs per block on log scales against token count at width 512 and MLP width 2048. The quadratic score and value products cross the attention projections at 1024, the MLP at 2048 and all projections at 3072" />
+<figcaption>Ours, computed by <code>checks/redundancy.py</code> for one sequence. Both axes are logarithmic, so the quadratic term is the steeper line. The three dots are where it passes each linear cost.</figcaption>
+</figure>
+
+<MathOnly>
+
+Set $f=4d$, the ratio used by the original Transformer ([Vaswani et al., sections 3.2.2 and 3.3](https://arxiv.org/pdf/1706.03762)). All projections cost $12BNd^2$. The dense products equal them when $2BN^2d=12BNd^2$, that is at $N=6d$, or 3072 tokens at $d=512$.
+
+Attention as a whole, projections plus products, costs $4BNd^2+2BN^2d$ against $8BNd^2$ for the MLP, so it becomes the larger part at $N=2d=1024$.
+
+</MathOnly>
+
+So a text encoder reading 77 tokens spends its MACs in the projections, and a model reading tens of thousands of tokens spends them in attention while most of its weights may still sit in MLPs. A MAC count is not a time, since memory traffic and kernel shapes also set speed, as <Link id="roofline" /> explains.
+
+</Section>
+
+<Section id="towers" title="Check it on two real towers">
+
+A ledger is worth trusting when it reproduces a published total. OpenCLIP ViT-B/32 has a 12-block image tower ($d=768$, $f=3072$, $N=50$) and a 12-block text tower ($d=512$, $f=2048$, $N=77$). The blocks hold 85 million and 38 million weights. The image tower also has a patch map of 2.4 million weights used on 49 patches, and projections and norms that bring it to 87.8 million.
+
+The text tower has one thing the block count misses, a table of 49,408 token embeddings of width 512, 25.3 million weights. A lookup costs no MACs. [TinyCLIP's Table 1](https://arxiv.org/pdf/2309.12314) lists 88 + 38 million parameters and 7.4 GMACs. Our counts give 4.41 + 2.98 = 7.4 GMACs, and 38 million matches the text tower without the token table, so compare parameter totals only after checking whether embeddings are included.
+
+In the image tower the score and value products are about 1% of the MACs. Cutting heads there shrinks the projections that feed the head along with the products, which is what <Link id="structured" /> does.
+
+A large share of parameters says what a part costs to store. It does not say that the part can be spared, and only an accuracy measurement after removing it can.
+
+<details>
+<summary>Halve the MLP width f from 4d to 2d. What fraction of the block's weights remain?</summary>
+The block had 4d squared in attention and 8d squared in the MLP. The MLP now has 4d squared, so 8 of the original 12 parts remain, two thirds.
+</details>
+
+<details>
+<summary>Halve the number of tokens in the image tower. Which costs change?</summary>
+The projections halve and the score and value products fall to a quarter. The weights of the blocks stay the same.
+</details>
+
+<details>
+<summary>Remove the MLP from the ledger. Where is the crossover between products and projections now?</summary>
+The projections cost 4BNd squared, so they equal the products at N = 2d.
+</details>
+
+</Section>

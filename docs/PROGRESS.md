@@ -1,6 +1,13 @@
 # Progress
 
-Phase 4 (Part 7: Scale and frontier models). Part 7 is drafted. Next: verify the drafts of Part 3 and then Part 7, in order. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase A (drafting & verification). Merged Parts 3 (27 drafts) and 7 (39 drafts) onto `main` (`29b7d23`, `npm run check` passes on 73 chapters: 7 done, 66 drafted). Part 6 (`duet/part6-gpus`) is in flight. Planned phases:
+1. Merge `duet/part6-gpus` (skip 10 bare-basics GPU nodes).
+2. Draft Part 1 (Classical ML, first principles) via Duet on its own branch.
+3. One focused Opus UI cleanup session (lazy-loading, default Attention -> Modern LLMs view, `setProgress` fix; consult `big-report-*` skills).
+4. Astra batch verification & promotion (`drafted` -> `done`): 5 chapters/reviewer, dedicated single-chapter reviews for `rope`, `mla`, `linear-attention`, `policy-gradients`, `ppo`, `dpo`, `grpo`, plus one `npm run browser` pass (390 px / 1440 px).
+5. Astra writes the whole-book **spine / planner** (`docs/SPINE.md` or per-part plan): raw source summaries, intended topics, and sub-topic lists expanding `docs/CHAPTERS.md`, so cheaper models can deepen chapters on demand.
+6. Draft Parts 4 (Contrastive/CLIP), 5 (Compression/Distillation), and 8 (TinyCLIP).
+7. On-demand deepening from the spine (`full` chapters + flagged chapters in `docs/FEEDBACK.md`). Remaining Part 0 and Part 2 chapters stay deferred until requested.
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 

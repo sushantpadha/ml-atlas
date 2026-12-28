@@ -220,7 +220,7 @@ Matmul tiled for GPUs |  | drafted | :/Share matrix tiles inside a thread block 
 Tensor cores |  | drafted | :/Explain matrix units by the inputs they reuse
 Mixed precision | 68 | drafted | :/Freeze a float16 weight and keep a master copy
 Loss scaling |  | drafted | :/Slide float16 gradients into range by scaling the loss
-Activation checkpointing | 69 | planned | -
+Activation checkpointing | 69 | drafted | :/Replay groups of layers to shrink the activation peak
 Gradient accumulation | 70 | planned | -
 Effective batch and contrastive negatives | 79 | planned | -
 Attention reads and writes |  | planned | -

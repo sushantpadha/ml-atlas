@@ -242,6 +242,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  checkpointing: {
+    after: "segments",
+    question:
+      "You have 36 equal layers. How many groups give the smallest peak, and how many inputs do you hold?",
+    answer:
+      "6 groups. You hold 6 group inputs and 5 more inside the replayed group, 11 in total instead of 36.",
+    recall: [
+      [
+        "segments",
+        "Keep group inputs and replay one group at a time. With the square root of n groups the peak is about twice that root.",
+      ],
+      [
+        "blocks",
+        "Cut between transformer blocks, where one table of width d carries everything.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

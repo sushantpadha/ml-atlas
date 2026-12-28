@@ -47,6 +47,10 @@
     "status": "drafted",
     "commit": ":/Slide float16 gradients into range by scaling the loss"
   },
+  "checkpointing": {
+    "status": "drafted",
+    "commit": ":/Replay groups of layers to shrink the activation peak"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

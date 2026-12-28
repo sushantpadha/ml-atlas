@@ -72,6 +72,12 @@ Why do some float16 gradients come out as zero? Multiply two values of 0.0001. S
 
 Micikevicius et al. section 3.2 gives loss scaling, the limit at 2 to the minus 24 and the 5% of gradients below it. The GradScaler docstring in PyTorch 2.16 gives the defaults 65536, 2, 0.5 and 2000 and the skipped steps. checks/loss-scaling.py shows the lost product, the linearity of gradients, the four skipped steps and the figure coordinates.
 
+## checkpointing
+
+Why does training need so much more memory than evaluation? Compare saving 16 layer inputs, saving one and saving every fourth. Estimate a small ViT and cut it at the block inputs. Correct the beliefs that checkpointing helps with weights and that more groups cost more time.
+
+Chen et al. give the split into k groups, the square root and about 30% extra time. The Scaling Book counts 20 saved tables per block, 7 with only the large products and 1 per block. The docstring in PyTorch 2.16 describes the preserved random state. checks/checkpointing.py simulates the schedules and compares gradients.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

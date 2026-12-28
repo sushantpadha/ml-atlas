@@ -135,6 +135,30 @@
     "bestFor": "autocast regions, operation types and GradScaler defaults",
     "opened": "2026-12-29"
   },
+  "sublinear": {
+    "title": "Training Deep Nets with Sublinear Memory Cost",
+    "authors": "Chen et al.",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1604.06174",
+    "bestFor": "The square root schedule, one extra forward pass and the measured slowdown",
+    "opened": "2026-12-29"
+  },
+  "scaling-transformer": {
+    "title": "How To Scale Your Model, All the Transformer Math You Need to Know",
+    "authors": "The Scaling Book authors",
+    "year": 2025,
+    "url": "https://jax-ml.github.io/scaling-book/transformers/",
+    "bestFor": "The Gradient checkpointing section with 20, 7 and 1 saved tables per layer",
+    "opened": "2026-12-29"
+  },
+  "torchcheckpoint": {
+    "title": "torch.utils.checkpoint",
+    "authors": "PyTorch contributors",
+    "year": 2026,
+    "url": "https://docs.pytorch.org/docs/2.16/checkpoint.html",
+    "bestFor": "The non-reentrant variant and how random state is preserved",
+    "opened": "2026-12-29"
+  },
   "clip": {
     "title": "Learning Transferable Visual Models From Natural Language Supervision",
     "authors": "Radford et al.",

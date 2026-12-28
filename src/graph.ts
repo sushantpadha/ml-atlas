@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  checkpointing: ["sublinear", "scaling-transformer", "torchcheckpoint"],
   "loss-scaling": ["mixed", "torchamp"],
   precision: ["mixed", "torchamp", "ampere", "t4"],
   "tensor-cores": ["ampere", "gpu", "h100"],

@@ -1095,4 +1095,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "speculative-decoding": {
+    after: "rule",
+    question:
+      "The draft gives a token probability 0.1 and the target 0.4. The draft proposes it. How often is it accepted?",
+    answer:
+      "Always. The target wants it more often than the draft proposes it. The missing 0.3 comes from replacements after other tokens are rejected.",
+    recall: [
+      [
+        "rule",
+        "Accept with the ratio of target to draft, capped at one. Fill rejections from what is missing. The result is exactly the target.",
+      ],
+      [
+        "speed",
+        "The gain comes from idle arithmetic in decode. It needs a cheap draft that agrees often.",
+      ],
+    ],
+  },
 };

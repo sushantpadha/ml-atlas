@@ -262,5 +262,9 @@
   "paged-attention": {
     "status": "drafted",
     "commit": ":/Give the cache out in small blocks and let answers share them"
+  },
+  "speculative-decoding": {
+    "status": "drafted",
+    "commit": ":/Let a small model guess ahead and repair what the target rejects"
   }
 }

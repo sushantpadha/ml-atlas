@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "speculative-decoding": ["speculative"],
   "paged-attention": ["vllm"],
   "continuous-batching": ["orca", "sarathi"],
   "prefill-decode": ["palminference", "splitwise", "h100"],
@@ -789,6 +790,11 @@ connect(
   "paged-attention",
   "memory",
   "Virtual memory for a GPU. A table maps places in the text to blocks that lie anywhere.",
+);
+connect(
+  "speculative-decoding",
+  "monte-carlo",
+  "Rejection sampling. Draw from an easy distribution and correct it so that the hard one comes out.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

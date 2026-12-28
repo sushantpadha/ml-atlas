@@ -1,0 +1,100 @@
+<Section id="guess" title="An assistant who finishes your sentences">
+
+Decoding is slow because the large model spends each pass on a single token, and that pass is mostly waiting for memory. A pass over five tokens costs almost the same. If only you knew the next five tokens in advance, you could check them all in one pass.
+
+You can guess them. Much of a text is easy. After "the United States of" even a tiny model knows what comes next. So let a small, fast model write a few tokens ahead. Then let the large one read them all at once and say how far it agrees.
+
+That works like an assistant who drafts and a boss who signs. The worry is obvious. Does the text now sound like the assistant?
+
+</Section>
+
+<Section id="rule" title="Accept, or repair">
+
+No, and you can prove it. The rule for accepting is chosen so that the final text has exactly the distribution of the large model. Look at one position with three possible tokens.
+
+<figure>
+<svg viewBox="0 0 380 216" role="img" aria-label="Probabilities for tokens A, B and C. The draft gives 0.7, 0.2, 0.1. The target gives 0.5, 0.3, 0.2. The overlap of the bars is 0.5, 0.2 and 0.1, together 0.8.">
+<path d="M30 154H360" stroke="var(--ink)" fill="none" />
+<g fill="var(--link)"><rect x="60" y="74" width="60" height="80" /><rect x="165" y="122" width="60" height="32" /><rect x="270" y="138" width="60" height="16" /></g>
+<g fill="none" stroke="var(--ink)" strokeWidth="2" strokeDasharray="5 4"><rect x="60" y="42" width="60" height="32" /></g>
+<g fill="none" stroke="var(--ink)" strokeWidth="2"><rect x="165" y="106" width="60" height="16" /><rect x="270" y="122" width="60" height="16" /></g>
+<g textAnchor="middle"><text x="90" y="174">A</text><text x="195" y="174">B</text><text x="300" y="174">C</text><text x="90" y="34">draft 0.7</text><text x="195" y="96">target 0.3</text><text x="300" y="112">target 0.2</text></g>
+<text x="128" y="66">too much</text>
+<text x="30" y="204">Filled: both models agree on 0.8 of the mass</text>
+</svg>
+<figcaption>The filled part is the smaller of the two probabilities. The dashed box is mass that the draft puts on A and the target does not. The open boxes are what the target still needs on B and C.</figcaption>
+</figure>
+
+The draft likes A too much. It proposes A $70\%$ of the time, and the target wants $50\%$. So when A is proposed, accept it five times out of seven. B and C are proposed less often than the target wants, so always accept them. If A is turned down, a replacement must be drawn, and it has to fill exactly what is missing, which is $0.1$ on B and $0.1$ on C.
+
+Add it up. A appears with $0.7\cdot\frac57=0.5$. B appears with $0.2$ from the draft plus half of the $0.2$ that gets rejected, which is $0.3$. C ends at $0.2$. That is the target.
+
+<MathOnly>
+
+Let $q$ be the draft and $p$ the target distribution at some position. Draw $x\sim q$ and accept it with probability $\min(1,p(x)/q(x))$. Otherwise draw from
+
+$$
+r(x)=\frac{\max(0,\,p(x)-q(x))}{1-\alpha},\qquad \alpha=\sum_x\min(p(x),q(x)).
+$$
+
+The accepted part contributes $q(x)\min(1,p(x)/q(x))=\min(q(x),p(x))$. Summed over $x$ this is $\alpha$, the chance of accepting. The rest has probability $1-\alpha$, and the missing mass $\sum\max(0,p-q)$ is also $1-\alpha$. So the total probability of $x$ is
+
+$$
+\min(p(x),q(x))+(1-\alpha)\,r(x)=\min(p(x),q(x))+\max(0,p(x)-q(x))=p(x).
+$$
+
+With $k$ guesses, each accepted with probability $\alpha$, a pass of the target yields on average
+
+$$
+1+\alpha+\alpha^2+\dots+\alpha^k=\frac{1-\alpha^{k+1}}{1-\alpha}
+$$
+
+tokens. The first term is there because every pass yields one token of the target's own, as a repair or as a bonus after all guesses were right.
+
+~~~text
+repeat:
+    y, q = draft k tokens with their distributions      # small model, k steps
+    p = target(text + y)                                # one pass, k+1 distributions
+    for i in 1..k:
+        if random() < min(1, p[i][y[i]] / q[i][y[i]]): keep y[i]
+        else: append a draw from max(0, p[i] - q[i]), normalised; stop
+    if all kept: append a draw from p[k+1]
+    trim both caches to the kept text
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="speed" title="How much faster?">
+
+Say four of five guesses are right, so $\alpha=0.8$, and you draft four tokens. A pass then yields $3.36$ tokens on average. If a draft step costs a tenth of a target pass, the round costs $1.4$ passes and you are $2.4$ times faster. With $\alpha=0.5$ the gain drops to $1.4$. With $\alpha=0.2$ you are slower than without the trick.
+
+Longer drafts help only up to a point. Guess number eight counts only if the first seven were right. With $\alpha=0.8$ and this cost, six guesses are best.
+
+Leviathan and colleagues reported speedups of two to three times on a translation and a summarisation model, with acceptance rates such as $0.75$ and $0.82$ for two of the draft models. You need no retraining, and the draft can be any model with the same tokens. Later systems let the large model draft for itself through small extra heads.
+
+Remember where the gain comes from. The target does more arithmetic in total, because rejected guesses are thrown away. You win only because its arithmetic units were idle. On a busy server with large batches they are not idle, and the gain shrinks or disappears. This is a tool for making one user's text appear faster.
+
+The proof assumes that $p$ and $q$ are the real distributions used for sampling. If you apply a temperature or cut the tail, do it to both before comparing. A mismatch here is the classic bug. The output still looks fluent, and it is no longer the target's.
+
+To check an implementation, use a tiny vocabulary, sample many times and compare the frequencies with the target alone. To check the speed, log the acceptance rate. It falls when the topic moves away from what the draft model knows.
+
+<details>
+<summary>What happens if you accept every guess whose probability under the target is above 0.1?</summary>
+The text becomes a mix of both models. It may be fast and good enough, but the guarantee is gone.
+</details>
+
+<details>
+<summary>The draft model is identical to the target. What are the acceptance rate and the speedup?</summary>
+Every guess is accepted. The draft now costs as much as the target, so you gain nothing.
+</details>
+
+<details>
+<summary>Why does a rejected token end the round?</summary>
+The later guesses were written as a continuation of the rejected token. They answer a text that does not exist.
+</details>
+
+Section 2 of Leviathan et al. has the algorithm and the proof, and section 3 the choice of the number of guesses.
+
+</Section>

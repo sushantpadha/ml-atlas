@@ -395,3 +395,9 @@ Orca gives iteration-level scheduling, selective batching and 36.9 times the thr
 How do you store something that grows by an unknown amount? Compare a reservation of 2048 tokens with blocks of 16 for a conversation of 300. Show two answers that share a prompt. Correct the beliefs that paging changes the attention result and that it shrinks the cache of one long text.
 
 Kwon et al. give 20.4 to 38.2 percent of useful memory, the default block of 16 tokens, copy on write, preemption by swapping or recomputing and 2 to 4 times the throughput. checks/paged-attention.py verifies the counts, the capacity of 8 GiB, a small pool with reference counts and copy on write, the sharing example and the average waste.
+
+## speculative-decoding
+
+Can a weak model speed up a strong one without changing its text? Work one position with three tokens, showing the overlap, the excess and the missing mass. Then price drafts of different lengths. Correct the beliefs that the output becomes a mixture and that the trick always pays.
+
+This derivation is checked with exact fractions. Leviathan et al. give the acceptance rule, the replacement distribution, the expected number of tokens, acceptance rates in table 3 and speedups of 2 to 3 times. checks/speculative-decoding.py verifies the example, the identity on 200 random pairs of distributions, the expected tokens by simulation, the speed estimates and the best draft length.

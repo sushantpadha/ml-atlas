@@ -1,6 +1,6 @@
 # Progress
 
-Phase 4 (Part 7: Scale and frontier models). Next units: speculative-decoding, long-context, agents-tools. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 4 (Part 7: Scale and frontier models). Next units: long-context, agents-tools, evaluation. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -283,7 +283,7 @@ KV cache |  | drafted | :/Keep old keys and values because the past does not cha
 Prefill and decode |  | drafted | :/Time one pass against two limits and split serving into two phases
 Continuous batching |  | drafted | :/Swap requests between decoding steps and fill the idle slots
 Paged attention |  | drafted | :/Give the cache out in small blocks and let answers share them
-Speculative decoding |  | planned | -
+Speculative decoding |  | drafted | :/Let a small model guess ahead and repair what the target rejects
 Long context |  | planned | -
 Agents and tool use |  | planned | -
 Model evaluation |  | planned | -

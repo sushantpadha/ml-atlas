@@ -617,3 +617,27 @@ figure label {
   border: 1px solid var(--line);
   margin: 6px;
 }
+.cells {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  text-align: center;
+  align-items: center;
+  gap: 5px;
+  margin: 15px 0;
+}
+.cells button {
+  border: 1px solid var(--line);
+  padding: 13px 0;
+}
+.cells button.shared {
+  background: color-mix(in srgb, var(--link) 19%, var(--paper));
+}
+.cells button[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+}
+.axes output {
+  display: block;
+  text-align: center;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}

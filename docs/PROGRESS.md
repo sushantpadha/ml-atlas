@@ -1,6 +1,8 @@
 # Progress
 
-Phase 3. Next units: shapes, dot products, matrix multiplication.
+Phase 3. Next units: dot products, matrix multiplication, gradients.
+
+The shapes chapter passed numerical, browser and reviewer checks. A clean clone at 64d21f0 also passed npm ci and npm run check with AIML_VENV_PATH set.
 
 The tour introduction uses invented unit vectors. Verified both retrieval directions, the rotation invariant, the soft loss reduction and the first tour handoff. The starter tasks remain unsolved.
 
@@ -16,7 +18,7 @@ Phase 2 complete. Two full chapters passed technical and teaching reviews with c
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-Shapes, batching and broadcasting | 2 | planned | -
+Shapes, batching and broadcasting | 2 | done | :/Expose a silent broadcasting error with unequal axes
 Vectors and dot products as similarity | 3 | planned | -
 Matrices as maps and matmul as many dot products | 4 | planned | -
 Projections |  | planned | -
@@ -283,7 +285,7 @@ The frontier today |  | planned | -
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-A tour of TinyCLIP | 1 | done | :/Open the TinyCLIP tour with a harbour retrieval example
+A tour of TinyCLIP | 1 | done | 64d21f0
 Read the TinyCLIP paper | 61 | planned | -
 Trace the official code | 62 | planned | -
 A0. Attention and a ViT block | 37 | planned | -

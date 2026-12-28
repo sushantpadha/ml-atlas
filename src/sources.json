@@ -126,5 +126,13 @@
     "url": "https://github.com/wkcn/TinyCLIP/blob/main/src/open_clip/clip_soft_loss.py",
     "bestFor": "The single_loss_fn target and the average_two_losses branch",
     "opened": "2026-12-28"
+  },
+  "broadcast": {
+    "title": "Broadcasting semantics",
+    "authors": "PyTorch contributors",
+    "year": 2026,
+    "url": "https://docs.pytorch.org/docs/2.16/notes/broadcasting.html",
+    "bestFor": "General semantics for aligning axes and expanding singleton dimensions",
+    "opened": "2026-12-28"
   }
 }

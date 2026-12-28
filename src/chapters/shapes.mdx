@@ -1,0 +1,128 @@
+import Axes from "../Axes"
+
+<Section id="coincidence" title="The test that passes twice">
+
+You want to add one offset to every token in a sentence. Each sentence gets its own offset. You run the code, check the output shape and inspect the first token of the first sentence. Everything looks right.
+
+Now swap the first two sentences and their offsets. The output should follow them. Instead, a token in the last sentence changes. How can a calculation on one sentence depend on where you put the others?
+
+Start with a nested loop. You would pick the sentence, look up its offset once, then walk along its tokens. When you replace those loops with a single addition, you still have to say which lookup belongs outside the inner loop. A dimension of size one does that job.
+
+</Section>
+
+<Section id="index" title="Give each index a job">
+
+A batch is a collection of examples processed together. Here an example is a sentence. The tensor $X$ has shape $[B,N,d]$. Read one entry aloud. $X[b,n,r]$ is feature $r$ of token $n$ in example $b$.
+
+Take three examples with three tokens each and two features per token. Fill the entries with consecutive integers starting at zero. The first token of the second example is $[6,7]$. We count indices from zero.
+
+Our three offsets are $[10,20]$, $[30,40]$ and $[50,60]$. Select the cell at example one, token zero. Which other cells should share its offset?
+
+<Axes />
+
+In the first view, every token of the second sentence gets $[30,40]$. The selected pair becomes $[36,47]$. Switch to per token. Token zero now gets $[10,20]$ across every sentence. The result becomes $[16,27]$.
+
+Both outputs have shape $[3,3,2]$. At example zero, token zero, both use offset zero. In fact, checking only the diagonal would miss every error. Pick a cell where the indices differ.
+
+</Section>
+
+<Section id="right" title="Why the right edge matters">
+
+PyTorch aligns axes for addition starting at the right. Imagine stacking two index cards so their right edges touch. Write the shape of the activations across the top and the shape of the offsets underneath. Add a leading one wherever the lower card runs out of axes.
+
+An offset table of shape $[3,2]$ lines up as $[1,3,2]$. Its last axis matches the features. The next axis meets the tokens. The missing axis on the left means that all examples reuse the same table.
+
+To give each example its own offset, write $[3,1,2]$. That middle one says there is only one offset row for this example, regardless of which token asks for it. Broadcasting lets many output indices read the same input entry. You can picture repeated rows without allocating copies of the offset table.
+
+The rule for one aligned pair is short. Equal sizes fit. A size of one can take the other size. If neither condition holds, the operation fails. This rule compares positions. It cannot see the names you gave the axes.
+
+<MathOnly>
+
+Let the original table $A$ have shape $[B,d]$. Insert a singleton in the middle to get $U$ of shape $[B,1,d]$. By construction $U[b,0,r]=A[b,r]$. The token index can take any valid value in the output, but the only legal index on the middle axis of $U$ is zero.
+
+$$
+Y[b,n,r]=X[b,n,r]+U[b,0,r]
+=X[b,n,r]+A[b,r].
+$$
+
+Leave the table alone and alignment instead gives $[1,B,d]$. When $B=N$, the addition is legal and computes
+
+$$
+Z[b,n,r]=X[b,n,r]+A[n,r].
+$$
+
+Subtract the expressions. The common input cancels. The difference is $A[b,r]-A[n,r]$, independent of $X$. This explains why changing the input features alone cannot expose the bug on the diagonal.
+
+</MathOnly>
+
+</Section>
+
+<Section id="test" title="Choose a batch that can fail">
+
+Keep the three examples but shorten each sentence to two tokens. Now the incorrect addition compares a token count of two with an offset count of three. Neither is one. You get an error at the operation that confused the axes.
+
+For a second test, change a single example's offset. Only that example's output should move. You can run this test even when the shapes have to stay equal.
+
+<MathOnly>
+
+~~~text
+X = stack(sentences)                    # [B,N,d]
+A = stack(offsets)                      # [B,d]
+U = insert_axis(A, position=1)          # [B,1,d]
+Y = X + U                               # [B,N,d]
+check Y[b,n,:] equals X[b,n,:] + A[b,:] # [d]
+~~~
+
+</MathOnly>
+
+<CodeOnly>
+
+~~~python
+import torch
+
+x = torch.arange(18).reshape(3, 3, 2)
+offset = torch.tensor([[10, 20], [30, 40], [50, 60]])
+per_example = x + offset[:, None, :]
+per_token = x + offset
+print(per_example[1, 0], per_token[1, 0])
+assert per_example.shape == per_token.shape
+assert not torch.equal(per_example, per_token)
+~~~
+
+The colon keeps an existing axis. The new axis appears exactly where you wrote `None`. If you inspect an expanded view of the offsets, the token stride is zero. Moving along tokens advances the offset address by zero elements.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="budget" title="Count the output before running the operation">
+
+The offset table has six numbers. Its expanded view describes eighteen positions. The sum also has eighteen positions, and a fresh output needs storage for all of them. With four bytes per feature, the output alone takes $72$ bytes. The integer example uses eight bytes per feature, so its actual output takes $144$ bytes. Use the actual element size when estimating a real tensor.
+
+The same reasoning scales to attention. A padding mask says which keys exist in each example. If the scores have shape $[B,h,N,N]$, the mask can have shape $[B,1,1,N]$. The ones share each decision across heads and query positions. The final axis chooses the key. You will use that distinction when you build your first attention block.
+
+In the harbour example, a row meant one photograph. Here a row of the drawing means one sentence. Write down what stays fixed as you move across the page. That tells you where a singleton belongs.
+
+<details>
+<summary>What happens if you remove the singleton when the batch and token counts differ?</summary>
+If both sizes exceed one, they conflict and addition fails. If either size is one, broadcasting can still succeed. Check the meaning and the output shape.
+</details>
+
+<details>
+<summary>Which shape gives one offset per feature shared by every token and example?</summary>
+A single vector of shape $[d]$ aligns as $[1,1,d]$. Both leading axes reuse it.
+</details>
+
+<details>
+<summary>How do you subtract the mean token vector of each sentence?</summary>
+Average over the token axis and keep it as a singleton. The result has shape $[B,1,d]$ and subtracts from each token of its own example.
+</details>
+
+<details>
+<summary>Does broadcasting make a large result free?</summary>
+It can avoid repeating the input in storage. A separate output still needs room for each result.
+</details>
+
+Read General semantics in the PyTorch broadcasting notes for the right alignment rule and examples that fail.
+
+</Section>

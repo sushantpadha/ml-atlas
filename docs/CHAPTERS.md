@@ -17,3 +17,9 @@ Milakov and Gimelshein, Algorithm 3 gives the running maximum and denominator an
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.
 
 Radford et al., section 2.3 and Figure 3 cover normalisation and symmetric matching. Wu et al., sections 3.1 to 3.3 introduce affinity mimicking, inheritance and progressive distillation. Use invented unit vectors and a classroom scale, with no training implementation. checks/tour.py verifies all scores and the effect of a shared rotation.
+
+## shapes
+
+What can a shape check miss? A singleton tells PyTorch which axis reuses an entry. Compare a per-example offset with a per-token offset when B and N coincide. Highlight the cells that change. Break the coincidence in the test.
+
+PyTorch 2.16 Broadcasting semantics, General semantics, covers right alignment, singleton expansion and compatibility. Verify the two broadcasts, storage, reduction and padding example with checks/shapes.py on CPU.

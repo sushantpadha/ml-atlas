@@ -41,7 +41,7 @@ type Row = [
 ];
 // prettier-ignore
 const rows:Row[]=[
-["shapes", 0, "full", 1, "part0", [], "Shapes, batching and broadcasting", "When can a batch of vectors be multiplied by one matrix?", "Each row must have as many entries as the matrix has rows. Compatible batch axes broadcast without copying the matrix."],
+["shapes", 0, "full", 1, "part0", [], "Shapes, batching and broadcasting", "How can an output have the right shape but use the wrong examples?", "Broadcasting aligns axes from the right. A singleton tells the operation which input to reuse."],
 ["dot", 0, "full", 1, "shapes", ["shapes"], "Vectors and dot products as similarity", "Why does a dot product measure alignment?", "It sums pairwise coordinate products, so unit vectors have a larger dot product when their directions align."],
 ["matmul", 0, "full", 1, "dot", ["dot", "shapes"], "Matrices as maps and matmul as many dot products", "What does one entry of a matrix product compute?", "Entry i,j is the dot product of row i of the left matrix and column j of the right matrix."],
 ["projections", 0, "standard", 0, "dot", ["dot"], "Projections", "What is the closest point to a vector on a line?", "The projection is its component along the line, found by a dot product divided by the line vector's squared norm."],
@@ -291,6 +291,7 @@ const reading: Source[][] = [
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
   tour: ["clip", "tiny", "softloss"],
+  shapes: ["broadcast"],
   "kernel-regression": ["d2l"],
   "online-softmax": ["online", "flash"],
   "clip-kd": ["clipkd", "tiny"],

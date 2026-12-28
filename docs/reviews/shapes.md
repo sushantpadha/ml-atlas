@@ -1,0 +1,1 @@
+PASS. The reviewer checked the equations, worked values, diagram, memory counts and whiteboard explanation against PyTorch broadcasting semantics. The parent ran checks/shapes.py in the shared PyTorch environment and tested example swaps and unequal axes.

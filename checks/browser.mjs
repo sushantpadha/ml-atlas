@@ -157,16 +157,57 @@ try {
       assert(
         await page.evaluate(() => document.body.scrollWidth <= innerWidth),
       );
-      await page.getByLabel("Chapter complete").check()
-      await page.getByRole("link",{name:"Map",exact:true}).click()
-      await page.getByText("Follow TinyCLIP tour").click()
-      assert.equal(await page.getByText("Continue",{exact:true}).getAttribute("href"),"#/shapes")
-      await page.getByText("Continue",{exact:true}).click()
-      await page.getByText("Not written yet",{exact:true}).waitFor()
-      await page.getByRole("searchbox",{name:"Search",exact:true}).fill("pulling away")
-      await page.locator(".matches a").filter({hasText:"A tour of TinyCLIP"}).click()
-      await page.locator(".pairs").waitFor()
-      assert(await page.getByLabel("Chapter complete").isChecked())
+      await page.getByLabel("Chapter complete").check();
+      await page.getByRole("link", { name: "Map", exact: true }).click();
+      await page.getByText("Follow TinyCLIP tour").click();
+      assert.equal(
+        await page.getByText("Continue", { exact: true }).getAttribute("href"),
+        "#/shapes",
+      );
+      await page.getByText("Continue", { exact: true }).click();
+      await page.getByText("+ Code", { exact: true }).click();
+      await page
+        .locator(".axes output")
+        .getByText(/36, 47/)
+        .waitFor();
+      await page.getByRole("button", { name: "Example 0 token 2" }).click();
+      await page
+        .locator(".axes output")
+        .getByText(/14, 25/)
+        .waitFor();
+      await page.getByRole("button", { name: "Example 1 token 0" }).click();
+      await page.getByText("Per token", { exact: true }).click();
+      await page
+        .locator(".axes output")
+        .getByText(/16, 27/)
+        .waitFor();
+      await page.evaluate(() =>
+        document
+          .querySelectorAll("article details")
+          .forEach((d) => (d.open = true)),
+      );
+      await page
+        .locator(".axes")
+        .evaluate((n) => n.scrollIntoView({ block: "center" }));
+      await page.screenshot({
+        path: ".test-output/shapes-" + width + theme + ".png",
+      });
+      writeFileSync(
+        ".test-output/shapes.txt",
+        await page.locator(".reader>article").innerText(),
+      );
+      assert(
+        await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+      );
+      await page
+        .getByRole("searchbox", { name: "Search", exact: true })
+        .fill("pulling away");
+      await page
+        .locator(".matches a")
+        .filter({ hasText: "A tour of TinyCLIP" })
+        .click();
+      await page.locator(".pairs").waitFor();
+      assert(await page.getByLabel("Chapter complete").isChecked());
       await page.close();
       console.log(width, theme, "passed");
     }

@@ -1,0 +1,95 @@
+<Section id="gap" title="Four tenths of a fast kernel">
+
+The first FlashAttention was two to four times faster than what came before. It still ran at only $25$ to $40\%$ of the A100's peak. Large matrix products get far closer. If traffic is no longer the problem, what is?
+
+Tri Dao's second paper lists three causes. Some operations run on the slow cores. Some SMs have no work. And the warps inside an SM spend time passing partial results to each other. None of the three changes what attention computes.
+
+</Section>
+
+<Section id="slow" title="The small operations are expensive">
+
+Tensor cores run matrix products at $16$ times the rate of the ordinary cores. So an operation outside the products costs as much time as $16$ inside. Weigh one tile of $128$ queries by $128$ keys with width $64$. For each query, the two products take $4\times128\times64=32768$ operations. The softmax subtracts, exponentiates, sums and compares $128$ scores. How do they compare in time?
+
+<MathOnly>
+
+Count each of those four as one operation per score, which is generous to the exponential. That is $4\times128=512$ slow operations. Converting and adding to the partial output takes two more per coordinate, $128$ in all. In units of tensor core time,
+
+$$
+32768+16\,(512+128)=43008.
+$$
+
+If the slow and fast parts never overlap, the share of time spent in products is at most
+
+$$
+\frac{32768}{43008}\approx76\%.
+$$
+
+~~~text
+products    = 4 * b * d                 # per query and tile
+softmax     = 4 * b                     # subtract, exp, sum, max
+accumulate  = 2 * d                     # scale the old row, add
+share       = products / (products + 16 * (softmax + accumulate))
+~~~
+
+This is our own estimate. The paper gives no such formula.
+
+</MathOnly>
+
+So a tile's $2\%$ of odd jobs can cost a quarter of the time. The first version did more of them than it had to. After every tile it divided the partial output by the new total, then multiplied it back at the next one. The second version carries the plain sum and divides once at the end, as we did.
+
+The estimate also says something about the limit. Even with nothing else wrong, a kernel that alternates between products and softmax stays below about three quarters. The paper reports $50$ to $73\%$ of the peak. Getting past that needs overlap, which is the subject of the third version.
+
+</Section>
+
+<Section id="blocks" title="Give every SM a job">
+
+The first version used one thread block for each head of each example. An A100 has $108$ SMs. That works for $64$ examples with $16$ heads. It fails exactly when you need it. A long context forces a small batch. Take two examples with $32$ heads. That makes $64$ blocks, and $44$ SMs sit idle.
+
+But a head does not have to be one job. Output rows belong to queries, and different tiles of queries do not need each other. For $8192$ tokens there are $64$ tiles of $128$ queries. Splitting along queries gives $64\times64=4096$ independent blocks. Now every SM has work.
+
+This also explains the loop order you saw. Queries on the outside means that a block starts and finishes its own output rows. It keeps the running sums in registers and writes once.
+
+</Section>
+
+<Section id="warps" title="Cut the patch so that warps need not talk">
+
+Inside a block, several warps share the patch. You can cut it in two ways. Which one needs less talking between warps?
+
+<figure>
+<svg viewBox="0 0 390 196" role="img" aria-label="Two ways to divide a patch among four warps. Cutting along keys gives each warp a vertical strip, so every output row needs parts from all four warps. Cutting along queries gives each warp a horizontal strip that finishes its own rows.">
+<g fontSize="13" textAnchor="middle"><text x="90" y="16">Cut along keys</text><text x="296" y="16">Cut along queries</text><text x="90" y="170">Each row needs</text><text x="90" y="188">all four warps</text><text x="296" y="170">Each warp finishes</text><text x="296" y="188">its own rows</text></g>
+<g fill="var(--link)"><rect x="30" y="28" width="30" height="120" fillOpacity="0.75" /><rect x="60" y="28" width="30" height="120" fillOpacity="0.5" /><rect x="90" y="28" width="30" height="120" fillOpacity="0.3" /><rect x="120" y="28" width="30" height="120" fillOpacity="0.12" /><rect x="236" y="28" width="120" height="30" fillOpacity="0.75" /><rect x="236" y="58" width="120" height="30" fillOpacity="0.5" /><rect x="236" y="88" width="120" height="30" fillOpacity="0.3" /><rect x="236" y="118" width="120" height="30" fillOpacity="0.12" /></g>
+<g fill="none" stroke="var(--muted)"><rect x="30" y="28" width="120" height="120" /><rect x="236" y="28" width="120" height="120" /></g>
+<path d="M36 43H144M242 43H350" stroke="var(--ink)" strokeWidth="2" strokeDasharray="5 4" fill="none" />
+</svg>
+<figcaption>One patch of scores with queries as rows and keys as columns. Each shade belongs to one warp. The dashed line is the row of a single query.</figcaption>
+</figure>
+
+If each warp takes some of the keys, every output row is spread over four warps. They have to add their parts through shared memory and wait for each other. That was the first version. If each warp takes some of the queries, it owns its rows from start to finish. The maximum, the mass and the partial output stay in that warp's registers.
+
+It is the same decision as for the SMs, one level down. Cut along the axis on which the outputs are independent.
+
+</Section>
+
+<Section id="result" title="What it added up to">
+
+The paper reports a speedup between $1.7$ and $3$ over the first version in its attention benchmarks. Training a GPT model with 2.7 billion weights on contexts of 8K reached $225$ TFLOPS per A100. The first version reached $175$ and ordinary attention $80$. Out of a peak of $312$, that is $72\%$.
+
+Notice the order of the two papers. The first removed traffic, and only then did the slow cores and idle SMs become visible. Fixing one limit shows you the next.
+
+<details>
+<summary>Would a larger tile reduce the share of slow operations?</summary>
+Barely. Products and softmax both grow with the number of keys in the tile. Only the update of the partial output is spread over more keys. Larger tiles also need more registers, and the paper warns that spilling them slows the kernel down.
+</details>
+
+<details>
+<summary>Would a wider head help?</summary>
+Yes. The products grow with the width and the softmax does not. In the estimate above, width 128 raises the share to about 84 percent.
+</details>
+
+<details>
+<summary>You serve many short prompts in large batches. Does splitting heads into more blocks matter to you?</summary>
+Little. Heads times examples already exceed the number of SMs. The split helps when long sequences force small batches.
+</details>
+
+</Section>

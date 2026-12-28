@@ -7,6 +7,138 @@
     "status": "done",
     "commit": "c71ff2b"
   },
+  "memory": {
+    "status": "drafted",
+    "commit": ":/Divide the A100 memory by thread and reorder passes to save traffic"
+  },
+  "bandwidth": {
+    "status": "drafted",
+    "commit": ":/Turn bandwidth into a floor under run time and time a copy"
+  },
+  "arithmetic-intensity": {
+    "status": "drafted",
+    "commit": ":/Count operations per byte and let the tile size set the ratio"
+  },
+  "roofline": {
+    "status": "drafted",
+    "commit": ":/Bound a kernel by two limits and predict a measured knee"
+  },
+  "occupancy": {
+    "status": "drafted",
+    "commit": ":/Count the warps that hide a trip to device memory"
+  },
+  "coalescing": {
+    "status": "drafted",
+    "commit": ":/Count the packets a warp fetches for each index pattern"
+  },
+  "gpu-tiled-matmul": {
+    "status": "drafted",
+    "commit": ":/Share matrix tiles inside a thread block and choose the tile width"
+  },
+  "tensor-cores": {
+    "status": "drafted",
+    "commit": ":/Explain matrix units by the inputs they reuse"
+  },
+  "precision": {
+    "status": "drafted",
+    "commit": ":/Freeze a float16 weight and keep a master copy"
+  },
+  "loss-scaling": {
+    "status": "drafted",
+    "commit": ":/Slide float16 gradients into range by scaling the loss"
+  },
+  "checkpointing": {
+    "status": "drafted",
+    "commit": ":/Replay groups of layers to shrink the activation peak"
+  },
+  "effective-batch": {
+    "status": "drafted",
+    "commit": ":/Recover the missing negatives from cached embedding gradients"
+  },
+  "accumulation": {
+    "status": "drafted",
+    "commit": ":/Build one optimiser step from several microbatches"
+  },
+  "attention-io": {
+    "status": "drafted",
+    "commit": ":/Count every trip that ordinary attention makes to memory"
+  },
+  "attention-matrix": {
+    "status": "drafted",
+    "commit": ":/Show that the score matrix outgrows every fast memory"
+  },
+  "attention-tiling": {
+    "status": "drafted",
+    "commit": ":/Tile the two products of attention and leave the softmax out"
+  },
+  "softmax-tiling-problem": {
+    "status": "drafted",
+    "commit": ":/Reduce the softmax obstacle to one missing number per tile"
+  },
+  "flashattention": {
+    "status": "drafted",
+    "commit": ":/Assemble FlashAttention and time one tile against the hardware"
+  },
+  "flashattention-backward": {
+    "status": "drafted",
+    "commit": ":/Rebuild attention patches in the backward pass from two numbers"
+  },
+  "flashattention-2": {
+    "status": "drafted",
+    "commit": ":/Find the three gaps left after the traffic was gone"
+  },
+  "flashattention-3": {
+    "status": "drafted",
+    "commit": ":/Overlap softmax with products and rotate before rounding to 8 bits"
+  },
+  "flashattention-later": {
+    "status": "drafted",
+    "commit": ":/Count cycles per unit to compare attention kernels after version 3"
+  },
+  "triton": {
+    "status": "drafted",
+    "commit": ":/Write a fused softmax and a tiled attention kernel in Triton"
+  },
+  "torch-compile": {
+    "status": "drafted",
+    "commit": ":/Fuse a chain of operations and count the graph breaks"
+  },
+  "profiling": {
+    "status": "drafted",
+    "commit": ":/Find the limit by asking three questions in order"
+  },
+  "interconnects": {
+    "status": "drafted",
+    "commit": ":/Price each path out of a GPU in missed operations"
+  },
+  "collectives": {
+    "status": "drafted",
+    "commit": ":/Follow a sum around a ring and split it into two halves"
+  },
+  "data-parallel": {
+    "status": "drafted",
+    "commit": ":/Average gradients across copies and count tokens per GPU"
+  },
+  "tensor-parallel": {
+    "status": "drafted",
+    "commit": ":/Cut an MLP across GPUs so that one sum closes the block"
+  },
+  "pipeline-parallel": {
+    "status": "drafted",
+    "commit": ":/Count the empty slots in a pipeline of layers"
+  },
+  "expert-parallel": {
+    "status": "drafted",
+    "commit": ":/Send tokens to the GPUs that hold their experts"
+  },
+  "zero": {
+    "status": "drafted",
+    "commit": ":/Put the optimiser between the two halves of an all-reduce"
+  },
+  "fsdp": {
+    "status": "drafted",
+    "commit": ":/Gather one layer at a time from slices on eight GPUs"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

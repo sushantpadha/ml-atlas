@@ -290,6 +290,52 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  fsdp: ["fsdp-paper", "zero-paper", "scaling-gpus"],
+  zero: ["zero-paper", "scaling-gpus"],
+  "expert-parallel": ["scaling-gpus", "gpu"],
+  "pipeline-parallel": ["gpipe", "scaling-gpus"],
+  "tensor-parallel": ["megatron", "scaling-gpus"],
+  "data-parallel": ["scaling-gpus", "zero-paper", "torchddp"],
+  collectives: ["ring", "scaling-gpus"],
+  interconnects: ["scaling-gpus", "h100", "cudabest"],
+  profiling: ["brrr", "nsight", "roofline-paper"],
+  "torch-compile": ["pytorch2", "brrr", "triton-softmax"],
+  triton: ["triton-intro", "triton-softmax", "triton-matmul", "flash4"],
+  "flashattention-later": ["flash4", "flash3", "gpu"],
+  "flashattention-3": ["flash3", "h100", "flash2"],
+  "flashattention-2": ["flash2", "ampere"],
+  "flashattention-backward": ["flash", "flash2"],
+  flashattention: ["flash", "online", "ampere"],
+  "softmax-tiling-problem": ["flash", "online"],
+  "attention-tiling": ["flash", "ampere"],
+  "attention-matrix": ["flash", "ampere"],
+  "attention-io": ["flash", "roofline-paper", "ampere"],
+  accumulation: ["torchamp-examples", "openclip", "clip"],
+  "effective-batch": ["gradcache", "openclip", "clip"],
+  checkpointing: ["sublinear", "scaling-transformer", "torchcheckpoint"],
+  "loss-scaling": ["mixed", "torchamp"],
+  precision: ["mixed", "torchamp", "ampere", "t4"],
+  "tensor-cores": ["ampere", "gpu", "h100"],
+  "gpu-tiled-matmul": ["cudabest", "ampere", "gpu"],
+  coalescing: ["cudabest", "ampere"],
+  occupancy: ["cudabest", "volta-latency", "gpu"],
+  roofline: ["roofline-paper", "brrr", "scaling-roofline", "ampere"],
+  "arithmetic-intensity": [
+    "roofline-paper",
+    "scaling-roofline",
+    "ampere",
+    "h100",
+  ],
+  bandwidth: [
+    "ampere",
+    "t4",
+    "h100",
+    "volta-latency",
+    "cudabest",
+    "rtx4050",
+    "flash",
+  ],
+  memory: ["ampere", "volta-latency", "cudabest", "gpu"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -462,6 +508,136 @@ connect(
   "softmax",
   "clip",
   "Each candidate in the batch takes the place of a class.",
+);
+connect(
+  "memory",
+  "attention-tiling",
+  "Keep data close until all its uses are done.",
+);
+connect(
+  "bandwidth",
+  "interconnects",
+  "Bytes divided by a rate also bound the time between GPUs.",
+);
+connect(
+  "arithmetic-intensity",
+  "gpu-tiled-matmul",
+  "The tile width sets how often each loaded entry is used.",
+);
+connect(
+  "occupancy",
+  "roofline",
+  "Too few warps in flight put a kernel far below the roof.",
+);
+connect(
+  "gpu-tiled-matmul",
+  "attention-tiling",
+  "Load a tile of each input and combine them on chip.",
+);
+connect(
+  "tensor-cores",
+  "flashattention-2",
+  "Work outside the matrix units costs 16 times as much on an A100.",
+);
+connect(
+  "loss-scaling",
+  "t-squared",
+  "Both multiply gradients by a known constant and have to account for it.",
+);
+connect(
+  "effective-batch",
+  "checkpointing",
+  "Both run the encoder twice so that activations need not be stored for the whole batch.",
+);
+connect(
+  "attention-io",
+  "arithmetic-intensity",
+  "A huge intermediate result pins the ratio at half the head width.",
+);
+connect(
+  "attention-matrix",
+  "checkpointing",
+  "Throw away something large that a small input can rebuild.",
+);
+connect(
+  "attention-matrix",
+  "low-rank",
+  "The scores factor through strips only d_h wide.",
+);
+connect(
+  "attention-tiling",
+  "linear-attention",
+  "Without the softmax the square can be avoided by regrouping.",
+);
+connect(
+  "flashattention",
+  "gpu-tiled-matmul",
+  "Load input tiles once, combine them on chip and keep a running sum.",
+);
+connect(
+  "flashattention-backward",
+  "softmax",
+  "The gradient of a softmax row subtracts the row's weighted average.",
+);
+connect(
+  "flashattention-3",
+  "ptq",
+  "A single large entry sets the scale and wastes the levels of all others.",
+);
+connect(
+  "triton",
+  "flashattention",
+  "The tile program has the same loop as the derivation.",
+);
+connect(
+  "torch-compile",
+  "arithmetic-intensity",
+  "Fusion keeps the operations and removes bytes.",
+);
+connect(
+  "profiling",
+  "occupancy",
+  "A kernel far below both limits may have too few warps in flight.",
+);
+connect(
+  "profiling",
+  "torch-compile",
+  "Gaps between many small kernels point to launch overhead.",
+);
+connect(
+  "interconnects",
+  "occupancy",
+  "Latency times bandwidth is the number of bytes that must be under way.",
+);
+connect(
+  "data-parallel",
+  "arithmetic-intensity",
+  "Each weight that crosses a wire must serve enough tokens.",
+);
+connect(
+  "tensor-parallel",
+  "online-softmax",
+  "A loss over a split vocabulary needs one maximum and one sum per token from each part.",
+);
+connect(
+  "pipeline-parallel",
+  "checkpointing",
+  "Each stage keeps its input and recomputes the inside for the backward pass.",
+);
+connect(
+  "expert-parallel",
+  "tensor-parallel",
+  "Both need a wide hidden layer to pay for each token's row on the link.",
+);
+connect(
+  "zero",
+  "collectives",
+  "The optimiser runs between the reduce-scatter and the all-gather.",
+);
+connect(
+  "fsdp",
+  "checkpointing",
+  "A recomputed block can use the weights gathered for its backward pass.",
 );
 connect(
   "temperature",

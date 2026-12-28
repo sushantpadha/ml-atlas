@@ -1,0 +1,92 @@
+<Section id="line" title="Hand over at the thinnest point">
+
+Tensor parallelism cuts every layer, so the GPUs talk inside every layer. There is another way to cut a model that is too large. Leave the layers whole and deal them out. With $32$ layers and four GPUs, each GPU gets eight.
+
+Between two blocks of a transformer, all that passes is one row of width $d$ per token. For $2048$ tokens of width $4096$ in bfloat16 that is $17$ MB. Even over the network between servers, at $50$ GB/s, it takes a third of a millisecond. The GPU that sends it has just spent about $7$ ms on its share of a model with $7$ billion weights.
+
+So communication is no longer the problem. Then why does nobody get four times the speed from this? Follow one batch through the line. While GPU 0 works, what are the other three doing?
+
+They wait. The batch is in one place at a time. Four GPUs run at the speed of one, and all you have gained is memory.
+
+</Section>
+
+<Section id="micro" title="Send the next one before the first is done">
+
+A car factory has the same layout, and it does not build one car at a time. Cut the batch into microbatches. As soon as GPU 0 has finished the first, it starts the second while GPU 1 takes over the first.
+
+<figure>
+<svg viewBox="0 0 390 170" role="img" aria-label="Four GPUs process eight microbatches in eleven time steps. GPU 1 starts one step after GPU 0, and so on. Twelve of the 44 slots are empty, at the start and at the end.">
+<text x="52" y="14" fontSize="12" fill="var(--muted)">Time, one step per microbatch</text>
+<g fill="var(--link)" fillOpacity="0.35"><rect x="52" y="26" width="28" height="26" /><rect x="82" y="26" width="28" height="26" /><rect x="112" y="26" width="28" height="26" /><rect x="142" y="26" width="28" height="26" /><rect x="172" y="26" width="28" height="26" /><rect x="202" y="26" width="28" height="26" /><rect x="232" y="26" width="28" height="26" /><rect x="262" y="26" width="28" height="26" /><rect x="82" y="56" width="28" height="26" /><rect x="112" y="56" width="28" height="26" /><rect x="142" y="56" width="28" height="26" /><rect x="172" y="56" width="28" height="26" /><rect x="202" y="56" width="28" height="26" /><rect x="232" y="56" width="28" height="26" /><rect x="262" y="56" width="28" height="26" /><rect x="292" y="56" width="28" height="26" /><rect x="112" y="86" width="28" height="26" /><rect x="142" y="86" width="28" height="26" /><rect x="172" y="86" width="28" height="26" /><rect x="202" y="86" width="28" height="26" /><rect x="232" y="86" width="28" height="26" /><rect x="262" y="86" width="28" height="26" /><rect x="292" y="86" width="28" height="26" /><rect x="322" y="86" width="28" height="26" /><rect x="142" y="116" width="28" height="26" /><rect x="172" y="116" width="28" height="26" /><rect x="202" y="116" width="28" height="26" /><rect x="232" y="116" width="28" height="26" /><rect x="262" y="116" width="28" height="26" /><rect x="292" y="116" width="28" height="26" /><rect x="322" y="116" width="28" height="26" /><rect x="352" y="116" width="28" height="26" /></g>
+<g fill="none" stroke="var(--muted)" strokeDasharray="3 3"><rect x="292.5" y="26.5" width="27" height="25" /><rect x="322.5" y="26.5" width="27" height="25" /><rect x="352.5" y="26.5" width="27" height="25" /><rect x="52.5" y="56.5" width="27" height="25" /><rect x="322.5" y="56.5" width="27" height="25" /><rect x="352.5" y="56.5" width="27" height="25" /><rect x="52.5" y="86.5" width="27" height="25" /><rect x="82.5" y="86.5" width="27" height="25" /><rect x="352.5" y="86.5" width="27" height="25" /><rect x="52.5" y="116.5" width="27" height="25" /><rect x="82.5" y="116.5" width="27" height="25" /><rect x="112.5" y="116.5" width="27" height="25" /></g>
+<g fontSize="13" textAnchor="middle"><text x="66" y="44">1</text><text x="96" y="44">2</text><text x="126" y="44">3</text><text x="156" y="44">4</text><text x="186" y="44">5</text><text x="216" y="44">6</text><text x="246" y="44">7</text><text x="276" y="44">8</text><text x="96" y="74">1</text><text x="126" y="74">2</text><text x="156" y="74">3</text><text x="186" y="74">4</text><text x="216" y="74">5</text><text x="246" y="74">6</text><text x="276" y="74">7</text><text x="306" y="74">8</text><text x="126" y="104">1</text><text x="156" y="104">2</text><text x="186" y="104">3</text><text x="216" y="104">4</text><text x="246" y="104">5</text><text x="276" y="104">6</text><text x="306" y="104">7</text><text x="336" y="104">8</text><text x="156" y="134">1</text><text x="186" y="134">2</text><text x="216" y="134">3</text><text x="246" y="134">4</text><text x="276" y="134">5</text><text x="306" y="134">6</text><text x="336" y="134">7</text><text x="366" y="134">8</text></g>
+<g fontSize="13"><text x="0" y="44">GPU 0</text><text x="0" y="74">GPU 1</text><text x="0" y="104">GPU 2</text><text x="0" y="134">GPU 3</text></g>
+<text x="52" y="162" fontSize="12" fill="var(--muted)">Dashed slots are idle, 12 of 44</text>
+</svg>
+<figcaption>Forward pass of eight microbatches through four stages of equal length. Numbers are microbatches.</figcaption>
+</figure>
+
+The line needs time to fill and time to drain. Those empty slots are called the bubble. The factory picture fails in one respect. Cars leave for good, but in training each microbatch has to travel back through the line for its gradients. That gives a second bubble of the same kind in the other direction.
+
+<MathOnly>
+
+Let there be $S$ stages and $M$ microbatches, each taking one time unit per stage. The last microbatch enters after $M-1$ units and needs $S$ more.
+
+$$
+t=M+S-1,\qquad\text{busy share}=\frac{M}{M+S-1}.
+$$
+
+With $S=4$ and $M=8$ that is $8/11$, about $73\%$. With $M=32$ it is $91\%$. GPipe's authors found the bubble negligible once $M$ is at least $4S$.
+
+The gradients of all microbatches are added before the update. The result is exactly the step of the full batch, as in accumulation.
+
+~~~text
+# stage s, forward
+for each microbatch m:
+    x = receive from stage s-1       # stage 0 reads the data
+    y = my layers(x), keep x for the backward pass
+    send y to stage s+1              # the last stage computes the loss
+# then the same in reverse with gradients, adding them up
+# one optimiser step after the last microbatch
+~~~
+
+</MathOnly>
+
+More microbatches make the bubble smaller. They also make each one smaller, and small matrix products use the GPU less well. For a fixed batch you cannot have both.
+
+</Section>
+
+<Section id="memory" title="What waits in the pipe">
+
+Each stage stores its own weights and optimiser state, so those shrink with the number of stages. Activations are a different matter. A stage runs microbatches forward long before their gradients come back. In the simple schedule, GPU 0 holds data for all eight microbatches at once.
+
+Two remedies are common. GPipe keeps only the input of each stage and recomputes the inside during the backward pass. That is activation checkpointing with the stages as groups. Other schedules start going backward as early as possible. As soon as the first microbatch reaches the end, it turns around, and stages alternate between forward and backward work. The number of microbatches in flight then depends on the number of stages and not on the size of the batch.
+
+The slowest stage sets the pace. If one GPU got ten layers and the others seven, the others idle a third of the time. GPipe saw this. With eight devices and $32$ microbatches, a transformer with equal layers ran $6.3$ times as fast as on two devices without pipelining, and a convolutional network with uneven layers only $3.5$ times.
+
+</Section>
+
+<Section id="mix" title="Where it fits">
+
+Compare what crosses the wire. Tensor parallelism sends a row per token four times for every layer. Pipelining sends a row per token twice for every stage. For a stage of eight layers that is a factor of sixteen less, before counting that an all-reduce costs double. So pipelining is the method that crosses between servers.
+
+It has a price elsewhere. The weights of a stage serve one small microbatch at a time, so any scheme that fetches weights from other GPUs has to fetch them again and again or keep them. And gradients are complete only after the last microbatch, so there is less time to hide an all-reduce between copies of the model.
+
+Large training runs combine the methods. By the Scaling Book's account, Llama 3 used eight-way tensor parallelism inside each server, sixteen pipeline stages across servers and $128$ copies of the whole arrangement. That makes $16384$ GPUs.
+
+<details>
+<summary>You have a batch of 8 microbatches and go from 4 to 8 stages. How does the time for the forward pass change?</summary>
+Each stage has half the layers, so a unit is half as long. The count goes from 11 units to 15. In old units that is 7.5 instead of 11. Twice the GPUs give 1.47 times the speed.
+</details>
+
+<details>
+<summary>Can each stage update its weights as soon as a microbatch has passed backward?</summary>
+Then later microbatches would use weights that differ from those of earlier ones, and forward and backward passes of one microbatch could see different weights. Some systems accept this. It is no longer the gradient of the full batch.
+</details>
+
+<details>
+<summary>Does pipelining help when you generate text for a single user?</summary>
+It lets a large model fit. It does not make a token appear sooner, because each token visits all stages in turn. With many users the stages can work on different requests at once.
+</details>
+
+</Section>

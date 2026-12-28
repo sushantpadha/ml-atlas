@@ -31,6 +31,8 @@ Part 3 draft report. All 27 remaining Part 3 chapters are drafted on branch duet
 
 Part 7 draft report. All 39 Part 7 chapters are drafted on branch duet/part7-frontier, one commit each, plus a few small commits for figure labels and this note. Every chapter script and the full check pass on CPU. Figures were rendered at 390 and 1440 pixels and checked for overlapping labels. Sources were read through a web fetch tool and not as PDFs, so check quoted table values against the papers. Not done: npm run browser and the fresh reviewer passes. Give single-chapter reviews to policy-gradients, grpo and dpo. Reopen every source of frontier-today, because its claims stop at 29 December 2026.
 
+Part 6 draft report. All 33 requested Part 6 chapters are drafted on branch duet/part6-gpus, one commit each, plus commits for corrections and a merge of main. The ten bare-basics nodes stay planned. The files of accumulation first appear in the commit for effective-batch, and its metadata follows in its own commit. Every chapter script and the full check pass on CPU. Static figures were rendered once outside the site to look for overlaps. Papers and vendor pages were read through a web fetch tool, so check quoted values against the originals. Not done: npm run browser, any run on a GPU, and the fresh reviewer passes. Untested GPU samples are labelled in the chapters. Give single-chapter reviews to flashattention and flashattention-backward.
+
 <!-- generated -->
 
 ## 0. Mathematics
@@ -215,46 +217,46 @@ Throughput and latency | 63 | planned | -
 CPU and GPU | 64 | planned | -
 SIMT execution | 65 | planned | -
 Warps and SMs | 66 | planned | -
-The GPU memory hierarchy | 67 | planned | -
-Bandwidth in numbers | 71 | planned | -
-Arithmetic intensity | 72 | planned | -
-The roofline model | 73 | planned | -
+The GPU memory hierarchy | 67 | drafted | :/Divide the A100 memory by thread and reorder passes to save traffic
+Bandwidth in numbers | 71 | drafted | :/Turn bandwidth into a floor under run time and time a copy
+Arithmetic intensity | 72 | drafted | :/Count operations per byte and let the tile size set the ratio
+The roofline model | 73 | drafted | :/Bound a kernel by two limits and predict a measured knee
 CUDA kernels |  | planned | -
 CUDA blocks and grids |  | planned | -
 Shared memory |  | planned | -
 GPU synchronisation |  | planned | -
-Occupancy |  | planned | -
-Coalesced access |  | planned | -
+Occupancy |  | drafted | :/Count the warps that hide a trip to device memory
+Coalesced access |  | drafted | :/Count the packets a warp fetches for each index pattern
 Naive matmul |  | planned | -
 Matmul tiled for caches |  | planned | -
-Matmul tiled for GPUs |  | planned | -
-Tensor cores |  | planned | -
-Mixed precision | 68 | planned | -
-Loss scaling |  | planned | -
-Activation checkpointing | 69 | planned | -
-Gradient accumulation | 70 | planned | -
-Effective batch and contrastive negatives | 79 | planned | -
-Attention reads and writes |  | planned | -
-The matrix that does not fit |  | planned | -
-Tile attention |  | planned | -
-The softmax obstacle |  | planned | -
+Matmul tiled for GPUs |  | drafted | :/Share matrix tiles inside a thread block and choose the tile width
+Tensor cores |  | drafted | :/Explain matrix units by the inputs they reuse
+Mixed precision | 68 | drafted | :/Freeze a float16 weight and keep a master copy
+Loss scaling |  | drafted | :/Slide float16 gradients into range by scaling the loss
+Activation checkpointing | 69 | drafted | :/Replay groups of layers to shrink the activation peak
+Gradient accumulation | 70 | drafted | :/Build one optimiser step from several microbatches
+Effective batch and contrastive negatives | 79 | drafted | :/Recover the missing negatives from cached embedding gradients
+Attention reads and writes |  | drafted | :/Count every trip that ordinary attention makes to memory
+The matrix that does not fit |  | drafted | :/Show that the score matrix outgrows every fast memory
+Tile attention |  | drafted | :/Tile the two products of attention and leave the softmax out
+The softmax obstacle |  | drafted | :/Reduce the softmax obstacle to one missing number per tile
 Online softmax |  | done | c71ff2b
-FlashAttention |  | planned | -
-FlashAttention backward |  | planned | -
-FlashAttention-2 |  | planned | -
-FlashAttention-3 |  | planned | -
-After FlashAttention-3 |  | planned | -
-Triton |  | planned | -
-torch.compile |  | planned | -
-Profiling GPU work |  | planned | -
-GPU interconnects |  | planned | -
-Collective communication |  | planned | -
-Data parallelism |  | planned | -
-Tensor parallelism |  | planned | -
-Pipeline parallelism |  | planned | -
-Expert parallelism |  | planned | -
-ZeRO |  | planned | -
-Fully sharded data parallelism |  | planned | -
+FlashAttention |  | drafted | :/Assemble FlashAttention and time one tile against the hardware
+FlashAttention backward |  | drafted | :/Rebuild attention patches in the backward pass from two numbers
+FlashAttention-2 |  | drafted | :/Find the three gaps left after the traffic was gone
+FlashAttention-3 |  | drafted | :/Overlap softmax with products and rotate before rounding to 8 bits
+After FlashAttention-3 |  | drafted | :/Count cycles per unit to compare attention kernels after version 3
+Triton |  | drafted | :/Write a fused softmax and a tiled attention kernel in Triton
+torch.compile |  | drafted | :/Fuse a chain of operations and count the graph breaks
+Profiling GPU work |  | drafted | :/Find the limit by asking three questions in order
+GPU interconnects |  | drafted | :/Price each path out of a GPU in missed operations
+Collective communication |  | drafted | :/Follow a sum around a ring and split it into two halves
+Data parallelism |  | drafted | :/Average gradients across copies and count tokens per GPU
+Tensor parallelism |  | drafted | :/Cut an MLP across GPUs so that one sum closes the block
+Pipeline parallelism |  | drafted | :/Count the empty slots in a pipeline of layers
+Expert parallelism |  | drafted | :/Send tokens to the GPUs that hold their experts
+ZeRO |  | drafted | :/Put the optimiser between the two halves of an all-reduce
+Fully sharded data parallelism |  | drafted | :/Gather one layer at a time from slices on eight GPUs
 
 ## 7. Scale and frontier models
 

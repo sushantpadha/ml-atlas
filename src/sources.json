@@ -47,6 +47,254 @@
     "bestFor": "Algorithm 1 and memory traffic",
     "opened": "2026-12-28"
   },
+  "ampere": {
+    "title": "NVIDIA A100 Tensor Core GPU Architecture",
+    "authors": "NVIDIA",
+    "year": 2020,
+    "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf",
+    "bestFor": "Table 4 for A100 sizes, bandwidths and peak rates as of 2020",
+    "opened": "2026-12-29"
+  },
+  "volta-latency": {
+    "title": "Dissecting the NVIDIA Volta GPU Architecture via Microbenchmarking",
+    "authors": "Jia et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1804.06826",
+    "bestFor": "Table 3.1 and Figure 3.2 for measured V100 latencies at each memory level",
+    "opened": "2026-12-29"
+  },
+  "cudabest": {
+    "title": "CUDA C++ Best Practices Guide 12.9",
+    "authors": "NVIDIA",
+    "year": 2025,
+    "url": "https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html",
+    "bestFor": "Memory optimizations, coalesced access, shared memory in matrix products and occupancy",
+    "opened": "2026-12-29"
+  },
+  "t4": {
+    "title": "NVIDIA T4 Tensor Core GPU datasheet",
+    "authors": "NVIDIA",
+    "year": 2018,
+    "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet.pdf",
+    "bestFor": "T4 memory bandwidth and peak rates as of December 2018",
+    "opened": "2026-12-29"
+  },
+  "rtx4050": {
+    "title": "Compare GeForce RTX Laptop GPUs",
+    "authors": "NVIDIA",
+    "year": 2026,
+    "url": "https://nvidia.com/en-us/geforce/laptops/compare/",
+    "bestFor": "Core count, memory size and interface width of the RTX 4050 Laptop GPU",
+    "opened": "2026-12-29"
+  },
+  "roofline-paper": {
+    "title": "Roofline: An Insightful Visual Performance Model",
+    "authors": "Williams, Waterman and Patterson",
+    "year": 2008,
+    "url": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/EECS-2008-134.pdf",
+    "bestFor": "Operational intensity, the roofline bound, the ridge point and ceilings",
+    "opened": "2026-12-29"
+  },
+  "scaling-roofline": {
+    "title": "How To Scale Your Model, All About Rooflines",
+    "authors": "The Scaling Book authors",
+    "year": 2025,
+    "url": "https://jax-ml.github.io/scaling-book/roofline/",
+    "bestFor": "Worked intensities for dot products and matrix products and the lower and upper time bounds",
+    "opened": "2026-12-29"
+  },
+  "brrr": {
+    "title": "Making Deep Learning Go Brrrr From First Principles",
+    "authors": "Horace He",
+    "year": 2022,
+    "url": "https://horace.io/brrr_intro.html",
+    "bestFor": "Compute, bandwidth and overhead limits with an A100 experiment on repeated multiplication",
+    "opened": "2026-12-29"
+  },
+  "mixed": {
+    "title": "Mixed Precision Training",
+    "authors": "Micikevicius et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1710.03740",
+    "bestFor": "Sections 3.1 to 3.3 on the master copy, loss scaling and accumulation in float32",
+    "opened": "2026-12-29"
+  },
+  "torchamp": {
+    "title": "Automatic Mixed Precision package",
+    "authors": "PyTorch contributors",
+    "year": 2026,
+    "url": "https://docs.pytorch.org/docs/2.16/amp.html",
+    "bestFor": "autocast regions, operation types and GradScaler defaults",
+    "opened": "2026-12-29"
+  },
+  "sublinear": {
+    "title": "Training Deep Nets with Sublinear Memory Cost",
+    "authors": "Chen et al.",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1604.06174",
+    "bestFor": "The square root schedule, one extra forward pass and the measured slowdown",
+    "opened": "2026-12-29"
+  },
+  "scaling-transformer": {
+    "title": "How To Scale Your Model, All the Transformer Math You Need to Know",
+    "authors": "The Scaling Book authors",
+    "year": 2025,
+    "url": "https://jax-ml.github.io/scaling-book/transformers/",
+    "bestFor": "The Gradient checkpointing section with 20, 7 and 1 saved tables per layer",
+    "opened": "2026-12-29"
+  },
+  "torchcheckpoint": {
+    "title": "torch.utils.checkpoint",
+    "authors": "PyTorch contributors",
+    "year": 2026,
+    "url": "https://docs.pytorch.org/docs/2.16/checkpoint.html",
+    "bestFor": "The non-reentrant variant and how random state is preserved",
+    "opened": "2026-12-29"
+  },
+  "gradcache": {
+    "title": "Scaling Deep Contrastive Learning Batch Size under Memory Limited Setup",
+    "authors": "Gao et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2101.06983",
+    "bestFor": "The four steps that cache embedding gradients and the reported overhead",
+    "opened": "2026-12-29"
+  },
+  "torchamp-examples": {
+    "title": "Automatic Mixed Precision examples",
+    "authors": "PyTorch contributors",
+    "year": 2026,
+    "url": "https://docs.pytorch.org/docs/2.16/notes/amp_examples.html",
+    "bestFor": "Gradient accumulation over an effective batch and where to unscale and clip",
+    "opened": "2026-12-29"
+  },
+  "openclip": {
+    "title": "OpenCLIP README 2.32",
+    "authors": "OpenCLIP contributors",
+    "year": 2025,
+    "url": "https://raw.githubusercontent.com/mlfoundations/open_clip/v2.32.0/README.md",
+    "bestFor": "The Gradient accumulation section on accum-freq and its second forward pass",
+    "opened": "2026-12-29"
+  },
+  "flash2": {
+    "title": "FlashAttention-2",
+    "authors": "Tri Dao",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2307.08691",
+    "bestFor": "Section 3 on non-matmul work, thread blocks and warps, Algorithm 2 and Table 1",
+    "opened": "2026-12-29"
+  },
+  "flash3": {
+    "title": "FlashAttention-3",
+    "authors": "Shah et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2407.08608",
+    "bestFor": "Section 3 on asynchrony, ping-pong scheduling and FP8, with Tables 2 and 3",
+    "opened": "2026-12-29"
+  },
+  "flash4": {
+    "title": "FlashAttention-4: Algorithm and Kernel Pipelining Co-Design",
+    "authors": "Tri Dao et al.",
+    "year": 2026,
+    "url": "https://tridao.me/blog/2026/flash4/",
+    "bestFor": "Cycle counts per unit on a B200, the polynomial exponential and comparisons with cuDNN",
+    "opened": "2026-12-29"
+  },
+  "triton-intro": {
+    "title": "Introducing Triton",
+    "authors": "OpenAI",
+    "year": 2021,
+    "url": "https://openai.com/index/triton/",
+    "bestFor": "The block model and what the compiler takes over from CUDA code",
+    "opened": "2026-12-29"
+  },
+  "triton-softmax": {
+    "title": "Triton tutorial, Fused Softmax",
+    "authors": "Triton contributors",
+    "year": 2026,
+    "url": "https://triton-lang.org/main/getting-started/tutorials/02-fused-softmax.html",
+    "bestFor": "The traffic count of 8MN + 4M against 2MN and the measured gain",
+    "opened": "2026-12-29"
+  },
+  "triton-matmul": {
+    "title": "Triton tutorial, Matrix Multiplication",
+    "authors": "Triton contributors",
+    "year": 2026,
+    "url": "https://triton-lang.org/main/getting-started/tutorials/03-matrix-multiplication.html",
+    "bestFor": "tl.dot, tile sizes, autotuning and grouping programs for the L2 cache",
+    "opened": "2026-12-29"
+  },
+  "pytorch2": {
+    "title": "PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation",
+    "authors": "Ansel et al.",
+    "year": 2024,
+    "url": "https://docs.pytorch.org/assets/pytorch2-2.pdf",
+    "bestFor": "Bytecode capture, guards, graph breaks and measured speedups on 180 models",
+    "opened": "2026-12-29"
+  },
+  "nsight": {
+    "title": "Nsight Compute Profiling Guide",
+    "authors": "NVIDIA",
+    "year": 2026,
+    "url": "https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html",
+    "bestFor": "Roofline charts, warp states, achieved occupancy and the cost of kernel replay",
+    "opened": "2026-12-29"
+  },
+  "scaling-gpus": {
+    "title": "How To Scale Your Model, How to Think About GPUs",
+    "authors": "The Scaling Book authors",
+    "year": 2025,
+    "url": "https://jax-ml.github.io/scaling-book/gpus/",
+    "bestFor": "NVLink and InfiniBand rates, collectives and rooflines for four kinds of parallelism",
+    "opened": "2026-12-29"
+  },
+  "ring": {
+    "title": "Bandwidth Optimal All-reduce Algorithms for Clusters of Workstations",
+    "authors": "Patarasuk and Yuan",
+    "year": 2009,
+    "url": "https://www.cs.fsu.edu/~xyuan/paper/09jpdc.pdf",
+    "bestFor": "The lower bound for all-reduce and the ring of reduce-scatter and all-gather",
+    "opened": "2026-12-29"
+  },
+  "zero-paper": {
+    "title": "ZeRO: Memory Optimizations Toward Training Trillion Parameter Models",
+    "authors": "Rajbhandari et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/1910.02054",
+    "bestFor": "Sixteen bytes per weight, three stages of sharding and their communication volumes",
+    "opened": "2026-12-29"
+  },
+  "torchddp": {
+    "title": "DistributedDataParallel",
+    "authors": "PyTorch contributors",
+    "year": 2026,
+    "url": "https://docs.pytorch.org/docs/2.16/generated/torch.nn.parallel.DistributedDataParallel.html",
+    "bestFor": "What the wrapper copies at the start and averages after backward",
+    "opened": "2026-12-29"
+  },
+  "megatron": {
+    "title": "Megatron-LM",
+    "authors": "Shoeybi et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1909.08053",
+    "bestFor": "Section 3 on cutting the MLP, attention and embeddings, with two all-reduces per layer in each direction",
+    "opened": "2026-12-29"
+  },
+  "gpipe": {
+    "title": "GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism",
+    "authors": "Huang et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1811.06965",
+    "bestFor": "Microbatches, the bubble, recomputation per stage and Table 2 on speedup",
+    "opened": "2026-12-29"
+  },
+  "fsdp-paper": {
+    "title": "PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel",
+    "authors": "Zhao et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2304.11277",
+    "bestFor": "How stage 3 sharding works in practice, with prefetching and measured throughput",
+    "opened": "2026-12-29"
+  },
   "clip": {
     "title": "Learning Transferable Visual Models From Natural Language Supervision",
     "authors": "Radford et al.",

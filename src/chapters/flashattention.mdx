@@ -1,0 +1,154 @@
+<Section id="assemble" title="Put the pieces on the table">
+
+You have three facts. The output rows can be built by adding up tiles of keys and values. The softmax blocks this, because a tile does not know the total of its row. Online softmax removes the block. It keeps the largest score so far and the sums measured against it, and it converts the old sums whenever a larger score turns up.
+
+FlashAttention is what you get when one GPU kernel does all of this at once. Dao and colleagues published it in 2022. The scores, the softmax and the mixing of values happen for one patch at a time, inside one SM, and the patch never touches device memory.
+
+Follow a single SM. It owns $128$ queries of a head with width $64$. Before you read the loop, list what it has to remember when it moves from one tile of keys to the next.
+
+<MathOnly>
+
+~~~text
+load q                                    # [b, d], b queries
+m = [-inf] * b;  z = [0] * b              # one max and one mass per query
+u = zeros(b, d)                           # unnormalised output
+for each tile of b keys and values:
+    load k, v                             # [b, d] each
+    s = q @ transpose(k) / sqrt(d)        # [b, b]
+    new = max(m, rowmax(s))               # [b]
+    w = exp(s - new)                      # [b, b], one reference per row
+    c = exp(m - new)                      # [b], converts the old sums
+    z = c * z + rowsum(w)
+    u = c * u + w @ v                     # [b, d]
+    m = new
+store u / z                               # [b, d]
+~~~
+
+Each row of the patch belongs to one query and runs its own online softmax. The state is $d_h+2$ numbers per query. For $128$ queries of width $64$ in float32 that is about $34$ KB, whatever the length of the text.
+
+The paper normalises the partial output after every tile and undoes it at the next one. We carry the unnormalised sum, as in the chapter on online softmax. FlashAttention-2 later made the same change to save work.
+
+</MathOnly>
+
+It remembers one maximum, one mass and one partial output row per query. The patch, its exponentials and the keys are gone.
+
+</Section>
+
+<Section id="budget" title="Is one SM kept busy?">
+
+Now check the plan against the hardware, one step of the loop at a time. A step loads $128$ keys and $128$ values, $32$ KB in float16. It does two matrix products with $4.2$ million operations between them. One SM of an A100 has a $108$th of the chip's matrix rate and a $108$th of its memory bandwidth.
+
+<figure>
+<svg viewBox="0 0 390 158" role="img" aria-label="Time for one step in one SM. Two matrix products take 1.45 microseconds. Loading keys and values takes 2.28 microseconds from device memory or 0.49 from the L2 cache.">
+<g fontSize="13"><text x="0" y="16">Two matrix products</text><text x="0" y="66">Load the tile from device memory</text><text x="0" y="116">Load the tile from the L2 cache</text></g>
+<g fill="var(--line)"><rect x="0" y="24" width="320" height="16" /><rect x="0" y="74" width="320" height="16" /><rect x="0" y="124" width="320" height="16" /></g>
+<rect x="0" y="24" width="193" height="16" fill="var(--link)" /><rect x="0" y="74" width="304" height="16" fill="var(--ink)" /><rect x="0" y="124" width="65" height="16" fill="var(--ink)" />
+<g fontSize="13" textAnchor="end"><text x="390" y="37">1.45 µs</text><text x="390" y="87">2.28 µs</text><text x="390" y="137">0.49 µs</text></g>
+</svg>
+<figcaption>Lower bounds for one tile of 128 queries by 128 keys with width 64 in float16. Each SM gets an equal share of the peak rates of an A100 with 40 GB.</figcaption>
+</figure>
+
+From device memory the load would take longer than the arithmetic. From the L2 cache it takes a third as long. All SMs working on the same head read the same keys and values, and for $4096$ tokens those fill only $1$ MB. So the first SM pays for the trip and the rest read from L2. Tiling makes the traffic small enough, and the shared cache finishes the job.
+
+Ordinary attention cannot do this. Its square matrix takes $34$ MB for one head, which nearly fills the L2 by itself, and every head brings another.
+
+</Section>
+
+<Section id="measured" title="More arithmetic, less time">
+
+The paper measured a GPT-2 medium setting on an A100, forward and backward together.
+
+<figure>
+<table>
+<thead><tr><th>Measured</th><th>Ordinary</th><th>FlashAttention</th></tr></thead>
+<tbody>
+<tr><td>Operations</td><td>66.6 billion</td><td>75.2 billion</td></tr>
+<tr><td>Device memory traffic</td><td>40.3 GB</td><td>4.4 GB</td></tr>
+<tr><td>Time</td><td>41.7 ms</td><td>7.3 ms</td></tr>
+</tbody>
+</table>
+<figcaption>Figure 2 of Dao et al., with sequences of 1024 tokens and 16 heads of width 64. The extra operations come from computing patches again in the backward pass.</figcaption>
+</figure>
+
+It does $13\%$ more arithmetic and finishes $5.7$ times sooner, with nine times less traffic. If you only counted operations you would have picked the wrong kernel.
+
+What about memory? The kernel needs its inputs, its output and two numbers per query. The square is gone, so memory grows in step with the length. This is what made long contexts trainable on ordinary cards.
+
+<MathOnly>
+
+Let $M$ be the words of fast memory. With tiles of about $M/d_h$ tokens, the paper's Theorem 2 gives
+
+$$
+\Theta(Nd_h+N^2)\ \text{for ordinary attention},\qquad
+\Theta\!\Big(\frac{N^2d_h^2}{M}\Big)\ \text{for FlashAttention}
+$$
+
+words of traffic. The second is smaller when $d_h^2$ is well below $M$. A head width of $64$ gives $4096$, and an SM holds tens of thousands of words. The arithmetic stays at order $N^2d_h$. FlashAttention removes the quadratic memory. It leaves the quadratic work.
+
+</MathOnly>
+
+</Section>
+
+<Section id="run" title="Same answer, tile by tile">
+
+Every pair of query and key is still scored. Nothing is dropped or approximated. The output differs from ordinary attention only by rounding, because sums are taken in another order.
+
+A causal mask fits in neatly. A tile whose keys all come after its queries contributes nothing, so skip it. With $32$ tiles in each direction, $528$ of the $1024$ patches remain. Only patches on the diagonal need a mask inside.
+
+<CodeOnly>
+
+~~~python
+import torch
+
+def flash(Q, K, V, b, causal=False):
+    N, d = Q.shape
+    out = torch.empty_like(V)
+    for i in range(0, N, b):
+        q = Q[i:i+b]
+        m = q.new_full((len(q), 1), -torch.inf)
+        z, u = torch.zeros_like(m), torch.zeros_like(V[i:i+b])
+        for j in range(0, i + b if causal else N, b):
+            s = q @ K[j:j+b].T / d**0.5
+            if causal and i == j:
+                s = s.masked_fill(torch.ones_like(s).triu(1).bool(), -torch.inf)
+            new = torch.maximum(m, s.amax(1, keepdim=True))
+            w, c = (s - new).exp(), (m - new).exp()
+            z = c * z + w.sum(1, keepdim=True)
+            u = c * u + w @ V[j:j+b]
+            m = new
+        out[i:i+b] = u / z
+    return out
+
+torch.manual_seed(0)
+Q, K, V = torch.randn(3, 256, 16, dtype=torch.double)
+plain = torch.nn.functional.scaled_dot_product_attention
+for causal in (False, True):
+    same = torch.allclose(flash(Q, K, V, 32, causal), plain(Q, K, V, is_causal=causal))
+    print(causal, same)
+~~~
+
+This is the algorithm on a CPU, for checking the mathematics. It says nothing about speed. In PyTorch, call scaled_dot_product_attention and it picks a fused kernel when your inputs allow one.
+
+</CodeOnly>
+
+<details>
+<summary>Remove the correction c. Which rows come out wrong?</summary>
+Rows whose maximum rises after the first tile. A row whose best key sits in the first tile still comes out right, so a test on easy data can pass.
+</details>
+
+<details>
+<summary>Why does the kernel not return the attention weights?</summary>
+They never exist all at once. If you need them for a plot, compute them for the few queries you care about. Asking a library for the weights usually switches the fast path off.
+</details>
+
+<details>
+<summary>The sequence is 128 tokens long. Does FlashAttention help?</summary>
+Hardly. The whole problem is one patch, and even ordinary code with fused kernels keeps it in cache. The gain grows with the length.
+</details>
+
+<details>
+<summary>Would a chip with enormous memory bandwidth make FlashAttention pointless?</summary>
+The speed advantage would shrink. The memory advantage would remain, since the square would still have to be stored somewhere.
+</details>
+
+</Section>

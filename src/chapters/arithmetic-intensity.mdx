@@ -1,0 +1,103 @@
+<Section id="ratio" title="How hard does each byte work?">
+
+Two kernels take the same input. One doubles each float. The other evaluates a long polynomial at each float. Put both on a faster memory and one of them speeds up. Which one?
+
+The doubling kernel reads $4$ bytes, does one multiply and writes $4$ bytes. That is $1$ operation for $8$ bytes, or $0.125$. A polynomial with $16$ multiply-adds does $32$ operations for the same $8$ bytes, or $4$. We call this ratio the arithmetic intensity. The doubling kernel mostly moves data, so it gains from faster memory.
+
+<figure>
+<table>
+<thead><tr><th>Kernel on float32</th><th>FLOPs</th><th>Bytes</th><th>FLOPs per byte</th></tr></thead>
+<tbody>
+<tr><td>y = 2x</td><td>n</td><td>8n</td><td>0.125</td></tr>
+<tr><td>y = ax + y</td><td>2n</td><td>12n</td><td>0.17</td></tr>
+<tr><td>16 multiply-adds per entry</td><td>32n</td><td>8n</td><td>4</td></tr>
+<tr><td>n by n matrix product</td><td>2n³</td><td>12n²</td><td>n / 6</td></tr>
+</tbody>
+</table>
+<figcaption>Counts for each kernel when every input is read once and every output written once. One multiply-add counts as two operations.</figcaption>
+</figure>
+
+Three rows have a constant in the last column. No matter how large the tensor gets, doubling it stays a memory problem. The last row grows. A matrix product has $n^3$ work on $n^2$ data, so a large one can keep the arithmetic busy. Much of deep learning runs fast on GPUs because it is built from that row.
+
+</Section>
+
+<Section id="traffic" title="Count the bytes that cross">
+
+The table assumed each input crosses once. That is a best case. To know a kernel's true intensity you have to say which wire you are watching and count what really crosses it.
+
+Take the matrix product with no reuse at all. Each multiply-add fetches one entry of $A$ and one of $B$ from device memory. That is $2$ operations for $8$ bytes, or $0.25$. The arithmetic is identical to the ideal version. Only the traffic changed.
+
+<MathOnly>
+
+Now cut the matrices into tiles of $b$ by $b$ and keep one tile of the output $C$ on chip while you add up its products. There are $(n/b)^3$ tile products. Each loads one tile of $A$ and one of $B$, which is $2b^2$ words. Writing $C$ once adds $n^2$ words.
+
+$$
+W=\Big(\frac nb\Big)^3 2b^2+n^2=\frac{2n^3}{b}+n^2.
+$$
+
+Divide the $2n^3$ operations by $4W$ bytes. For $n$ much larger than $b$ the second term disappears.
+
+$$
+I=\frac{2n^3}{4W}\approx\frac{b}{4}.
+$$
+
+The tile size sets the intensity. With $b=32$ you get about $8$ operations per byte, and with $b=128$ about $32$. A larger matrix does not help once it no longer fits on the chip.
+
+~~~text
+flops = 0; bytes = 0
+for each tile product (i, j, k):       # (n/b)^3 of them
+    bytes += tile(A, i, k) + tile(B, k, j)
+    flops += 2 * b**3
+bytes += size(C)
+return flops / bytes
+~~~
+
+</MathOnly>
+
+<CodeOnly>
+
+~~~python
+def tiled_intensity(n, b, word=4):
+    words = flops = 0
+    for i in range(0, n, b):
+        for j in range(0, n, b):
+            for k in range(0, n, b):
+                words += 2 * b * b      # one tile of A, one of B
+                flops += 2 * b**3
+            words += b * b              # write the tile of C
+    return flops / (word * words)
+
+for b in (8, 32, 128):
+    print(b, round(tiled_intensity(512, b), 2))
+~~~
+
+The loop counts words and does no arithmetic on real matrices.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="balance" title="Compare it with the machine">
+
+The hardware has a ratio of its own. The A100 can do $19.5\times10^{12}$ operations per second on its ordinary cores while $1.555\times10^{12}$ bytes arrive. Divide and you get about $12.5$ operations per byte. A kernel below that number waits for memory. A kernel above it waits for arithmetic.
+
+The matrix units are faster, so they demand more. At $312\times10^{12}$ the balance point is about $201$. An H100 needs about $295$. From the A100 to the H100, peak matrix arithmetic grew by a factor of $3.2$ and memory bandwidth by $2.2$, so the newer card asks for more reuse.
+
+Compare the tiled product with $12.5$. At $b=32$ the intensity is $8$ and memory still limits it. At $b=128$ the intensity is $32$ and the cores set the pace. You can choose a tile size before writing a line of CUDA.
+
+<details>
+<summary>You switch the matrix product to float16. What happens to its intensity?</summary>
+It doubles. The operations stay the same and each number takes two bytes. The matrix units are also much faster for float16, so the balance point moves too.
+</details>
+
+<details>
+<summary>Why does a sum over a tensor have low intensity even though it writes almost nothing?</summary>
+It does one addition for each 4 bytes read, or 0.25. Dropping the write only helps by a factor of two compared with doubling.
+</details>
+
+<details>
+<summary>Two kernels each double a tensor, one after the other. How can one kernel do better?</summary>
+Do both operations while the number is in a register. The combined kernel reads and writes once, so it does twice the work for the same bytes. This is called fusion.
+</details>
+
+</Section>

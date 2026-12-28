@@ -1,0 +1,85 @@
+<Section id="ledger" title="Follow the bytes through one head">
+
+Attention is built from matrix products, and GPUs love matrix products. So it should run close to the peak rate. For years it did not. To see why, write down every trip to device memory.
+
+Take one head with $N=4096$ tokens and width $d_h=64$ in float16. The textbook code runs three kernels. The first computes the scores, the second takes the softmax and the third mixes the values. Each kernel reads its inputs from device memory and writes its result back.
+
+The queries fill $4096\times64\times2$ bytes, about $0.5$ MB. The scores are $4096$ by $4096$. How much larger is that than the queries?
+
+<figure>
+<table>
+<thead><tr><th>Kernel</th><th>Reads</th><th>Writes</th></tr></thead>
+<tbody>
+<tr><td>Scores from Q and K</td><td>0.5 + 0.5 MB</td><td>33.6 MB</td></tr>
+<tr><td>Softmax of the scores</td><td>33.6 MB</td><td>33.6 MB</td></tr>
+<tr><td>Output from weights and V</td><td>33.6 + 0.5 MB</td><td>0.5 MB</td></tr>
+<tr><td>Total</td><td>68.7 MB</td><td>67.6 MB</td></tr>
+</tbody>
+</table>
+<figcaption>Traffic for one head with 4096 tokens, width 64 and two bytes per number, counted from the shapes. A mask or dropout as a separate kernel would add another 67 MB.</figcaption>
+</figure>
+
+It is $64$ times larger. The matrix crosses the wire four times and makes up $98\%$ of the traffic. You asked for an output of half a megabyte and moved $136$.
+
+</Section>
+
+<Section id="limit" title="Who is waiting for whom?">
+
+Put this on the roofline. The two matrix products need $4N^2d_h$ operations, about $4.3$ billion here. On an A100 the matrix units could do that in $14$ microseconds. Moving $136$ MB at $1555$ GB/s takes $88$. Memory sets the pace by a factor of six.
+
+Would a longer sequence help? A larger matrix product usually has more work per byte.
+
+<MathOnly>
+
+Count words. The scores and the weights are each written once and read once, and $Q$, $K$, $V$ and $Y$ each cross once.
+
+$$
+W=4N^2+4Nd_h.
+$$
+
+Each product does $2N^2d_h$ operations. Divide the total by $2W$ bytes.
+
+$$
+I=\frac{4N^2d_h}{2(4N^2+4Nd_h)}=\frac{N\,d_h}{2(N+d_h)}\;\longrightarrow\;\frac{d_h}{2}.
+$$
+
+For long sequences the intensity settles at half the head width. With $d_h=64$ that is $32$ operations per byte, and the A100 wants $201$.
+
+~~~text
+S = Q @ transpose(K)     # read 2*N*d,      write N*N
+P = softmax(S)           # read N*N,        write N*N
+Y = P @ V                # read N*N + N*d,  write N*d
+~~~
+
+</MathOnly>
+
+No. The work grows with $N^2$, and so does the traffic, because the intermediate matrix is as big as the work is wide. The ratio depends on the width of the head and not on the length of the text. More heads do not change it either.
+
+This is an odd kind of product. In an ordinary one, the inputs are large squares and each entry gets used many times. Here the inputs are thin strips and the middle result is huge. Nobody asked for that middle result.
+
+</Section>
+
+<Section id="flops" title="Fewer operations, same wait">
+
+Many papers tried to speed up attention by doing fewer operations. They dropped scores or approximated the matrix with thin factors. Dao and colleagues noticed that many of these methods cut the operation count and still did not run faster. If the kernel waits for bytes, saving arithmetic saves nothing.
+
+They measured the other direction. On a GPT-2 medium setting, FlashAttention does more arithmetic than the ordinary version, $75.2$ against $66.6$ billion operations. It moves $4.4$ GB instead of $40.3$. It runs in $7.3$ ms instead of $41.7$. Before you learn how, notice which of the three numbers predicted the run time.
+
+The road there has a few steps. Can the matrix stay on the chip? If it does not fit, can we work on it in tiles? Tiles turn out to be easy for the two products and awkward for the softmax. Fixing the softmax is the central trick.
+
+<details>
+<summary>A compiler fuses the softmax into the first kernel. How much traffic goes away?</summary>
+The scores no longer cross, so two of the four crossings vanish. About half of the traffic is left.
+</details>
+
+<details>
+<summary>You use float32 instead of float16. What happens to the two times?</summary>
+The traffic doubles. The arithmetic also gets slower, because the fastest matrix units want short inputs. Memory still dominates.
+</details>
+
+<details>
+<summary>Does the head count change the ratio for a fixed model width?</summary>
+Yes, through the head width. Twice as many heads means half the width each, so half as many operations per byte and twice as many matrices.
+</details>
+
+</Section>

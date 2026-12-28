@@ -1,6 +1,6 @@
 # Progress
 
-Phase 4 (Part 7: Scale and frontier models). Next units: prefill-decode, continuous-batching, paged-attention. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 4 (Part 7: Scale and frontier models). Next units: continuous-batching, paged-attention, speculative-decoding. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -280,7 +280,7 @@ The o1 generation |  | drafted | :/Separate what was published about o1 from wha
 The R1 generation |  | drafted | :/Read an open reasoning recipe and price it
 Reasoning after R1 |  | drafted | :/Compare later reasoning models by score, effort and tools
 KV cache |  | drafted | :/Keep old keys and values because the past does not change
-Prefill and decode |  | planned | -
+Prefill and decode |  | drafted | :/Time one pass against two limits and split serving into two phases
 Continuous batching |  | planned | -
 Paged attention |  | planned | -
 Speculative decoding |  | planned | -

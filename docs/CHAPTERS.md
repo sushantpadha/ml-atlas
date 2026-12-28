@@ -377,3 +377,9 @@ All system facts are published by the labs: Qwen3 (14 May 2025) for modes and bu
 Why does generating 500 tokens not cost 500 full passes? Count token passes with and without a cache, then show the triangle of scores with one new row. Correct the beliefs that the cache is an approximation and that any edit can reuse it.
 
 Pope et al. describe the cache and its costs. The vLLM paper supports its importance on servers. Mistral 7B table 1 gives the shape for the size estimate. checks/kv-cache.py verifies the counts, the size, the equality of cached and full attention step by step, and which cached rows change after an edit with and without a causal mask.
+
+## prefill-decode
+
+Why does a chip read a thousand tokens faster than it writes five? Estimate compute time and read time for one pass in both phases, find the token count where they meet and add users to the decode. Correct the belief that more FLOPs make generation faster.
+
+Pope et al. analyse the phases. Patel et al. give the medians of 1500 and 13 tokens for coding and 1020 and 129 for conversation and the effect of power caps. NVIDIA's page gives the rated speeds. checks/prefill-decode.py computes all times, the crossing at 295 tokens and the table.

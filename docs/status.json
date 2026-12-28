@@ -250,5 +250,9 @@
   "kv-cache": {
     "status": "drafted",
     "commit": ":/Keep old keys and values because the past does not change"
+  },
+  "prefill-decode": {
+    "status": "drafted",
+    "commit": ":/Time one pass against two limits and split serving into two phases"
   }
 }

@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "prefill-decode": ["palminference", "splitwise", "h100"],
   "kv-cache": ["palminference", "vllm", "mistral"],
   "reasoning-after-r1": ["qwen3", "glm5", "kimik3", "effort"],
   "r1-generation": ["r1", "s1", "deepseekv3", "drgrpo"],
@@ -771,6 +772,11 @@ connect(
   "kv-cache",
   "state-space-models",
   "Both carry the past forward. A cache grows with every token and a state keeps its size.",
+);
+connect(
+  "prefill-decode",
+  "roofline",
+  "Prefill sits under the flat compute limit and decode under the slanted memory limit.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

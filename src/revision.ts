@@ -1044,4 +1044,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "prefill-decode": {
+    after: "limits",
+    question:
+      "You keep the chip and switch to a model twice as large. At which number of tokens per pass do compute and memory now take equal time?",
+    answer:
+      "Still about 295. Both times double, so the size of the model cancels.",
+    recall: [
+      [
+        "limits",
+        "A pass takes the longer of compute and reading. Decode has one token per user, so reading wins.",
+      ],
+      [
+        "share",
+        "Batching users shares one read of the weights. Speed claims need a load, a first-token time and a time per token.",
+      ],
+    ],
+  },
 };

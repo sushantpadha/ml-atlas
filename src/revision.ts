@@ -1197,4 +1197,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "frontier-today": {
+    after: "snapshot",
+    question:
+      "A post says that a closed model has exactly 3.2 trillion weights. The developer published nothing. How do you write that down?",
+    answer:
+      "As an outside claim, with the author, the date and the method. If there is no method, write unknown.",
+    recall: [
+      [
+        "snapshot",
+        "The leading closed models publish no size, tokens or compute. For open ones you can estimate the work from active weights and tokens.",
+      ],
+      [
+        "ranking",
+        "A ranking needs version, date, setting and who measured. Small gaps change with any of these.",
+      ],
+    ],
+  },
 };

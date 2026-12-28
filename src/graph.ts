@@ -304,6 +304,15 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "frontier-today": [
+    "astra",
+    "fable",
+    "gemini4",
+    "kimik3",
+    "deepseekv4",
+    "glm5",
+    "epochbench",
+  ],
   interpretability: ["controltasks", "rome", "monosemantic"],
   contamination: ["gsm1k", "rephrased", "livecodebench", "gpt4"],
   evaluation: ["mmluscores", "errorbars", "judge"],
@@ -825,6 +834,11 @@ connect(
   "interpretability",
   "autoencoders",
   "A sparse autoencoder has a code that is longer than the input, with only a few entries active.",
+);
+connect(
+  "frontier-today",
+  "compute-milestones",
+  "The same table of dated claims, continued to December 2026.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

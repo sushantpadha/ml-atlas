@@ -431,3 +431,9 @@ GSM1k gives drops of up to 8 points and small ones for leading models. Yang et a
 You can print every number and still have no explanation. Split the question into present and used. Probe a toy network that carries a colour it ignores, then swap values. Correct the beliefs that a good probe proves use, that one neuron is one concept, and that a named feature is a finished finding.
 
 Hewitt and Liang give the control task and the accuracies. Meng et al. give the three runs and the site in middle layers. The Anthropic report from May 2024 gives the size, the variance explained, the bridge and the limits. checks/interpretability.py builds the toy network, trains both probes, swaps and patches values, and verifies the overlaps of three features in two dimensions.
+
+## frontier-today
+
+One page, one table and one equation, dated 29 December 2026. Show who publishes sizes and who does not. Estimate pretraining work for two open models. Correct the beliefs that one leaderboard settles the question and that precise rumours are facts.
+
+Published claims come from the launch page of GPT-6.3 Astra, the system card of Claude Fable 5.2, the model card of Gemini 4 Carbon and the reports on Kimi K3, DeepSeek-V4 and GLM-5. Epoch AI is the outside source. checks/frontier-today.py computes both estimates and the active shares.

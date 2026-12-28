@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "linear-attention": ["linear"],
   "sparse-attention": ["sparse", "longformer", "bigbird", "nsa"],
   "sliding-window": ["mistral", "longformer"],
   mla: ["deepseekv2"],
@@ -497,6 +498,16 @@ connect(
   "sparse-attention",
   "moe",
   "Both spend compute on a chosen subset and skip the rest.",
+);
+connect(
+  "linear-attention",
+  "kernels",
+  "A kernel that is a finite dot product of features lets you sum the keys first.",
+);
+connect(
+  "linear-attention",
+  "rnn",
+  "The causal form carries a fixed state from token to token.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

@@ -179,3 +179,9 @@ Mistral 7B section 2 gives the 4096 token window, the reach of W times k tokens,
 Can a cheap pattern connect any two tokens in two steps? Combine a window of four with a stride of four on sixteen tokens and route a message from 2 to 13. Prove that the route always exists and choose the stride that minimises the links. Correct the belief that skipped pairs are free speed.
 
 Child et al. section 4.2 states the path requirement and section 4.3 the strided and fixed sets. Their abstract gives the N root N cost. Longformer section 3.1 gives global tokens. BigBird section 2 gives the three kinds of link and section 3.4 the limitation. Native sparse attention gives learned block selection. checks/sparse-attention.py verifies connectivity for several sizes, the figure's cells and the best stride.
+
+## linear-attention
+
+When can you sum over keys before you know the query? Compute one blend in both orders with two features and three keys, then add a fourth key to the running store. Correct the belief that linear attention is a faster way to compute softmax attention.
+
+Katharopoulos et al. equations 3 to 5 give the regrouping, equation 7 the elu feature map, equations 8 to 12 the causal sums and 16 to 20 the recurrent form. Section 3.2 states that the exponential kernel has infinite dimensional features. This is a sensitive derivation. checks/linear-attention.py verifies both orders, the causal recurrence, the rank bound, the sharpness example and the cost ratio.

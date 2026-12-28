@@ -118,5 +118,9 @@
   "sparse-attention": {
     "status": "drafted",
     "commit": ":/Connect distant tokens in two hops with sparse links"
+  },
+  "linear-attention": {
+    "status": "drafted",
+    "commit": ":/Regroup attention sums with a kernel that factors"
   }
 }

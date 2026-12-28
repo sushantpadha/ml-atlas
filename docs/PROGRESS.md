@@ -1,6 +1,6 @@
 # Progress
 
-Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Next units: linear-attention, state-space-models, hybrids. Part 3 drafts are on branch duet/part3-attention and wait for verification. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Next units: state-space-models, hybrids, moe. Part 3 drafts are on branch duet/part3-attention and wait for verification. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -140,7 +140,7 @@ Grouped-query attention |  | drafted | :/Group query heads and convert a trained
 Multi-head latent attention |  | drafted | :/Cache one latent vector and absorb the key rebuild
 Sliding-window attention |  | drafted | :/Limit attention to a window and follow its reach
 Sparse attention |  | drafted | :/Connect distant tokens in two hops with sparse links
-Linear attention |  | planned | -
+Linear attention |  | drafted | :/Regroup attention sums with a kernel that factors
 State space models |  | planned | -
 Attention and state space hybrids |  | planned | -
 Mixture of experts |  | planned | -

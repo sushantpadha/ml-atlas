@@ -484,4 +484,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "linear-attention": {
+    after: "hand",
+    question:
+      "A second query with features (2, 1) arrives after the third key. Which numbers do you need, and what is the answer?",
+    answer:
+      "S and Z are enough. The answer is (2 x 3 + 1 x 12) / (2 x 2 + 1 x 3), which is 18 / 7 or about 2.57. No key is read again.",
+    recall: [
+      [
+        "order",
+        "If the weight splits into a query part and a key part, add up the key part once.",
+      ],
+      [
+        "price",
+        "The fixed store costs sharpness and capacity. Its weights have rank at most the feature count.",
+      ],
+    ],
+  },
 };

@@ -76,7 +76,7 @@ The model, loss and optimizer recipe | 13 | drafted | :/Name the three decisions
 Linear regression | 15 | drafted | :/Fit a line and see why the leftover stands at a right angle
 Ridge regression |  | drafted | :/Charge for large weights and shrink the weak directions first
 Lasso regression |  | drafted | :/Put a corner in the penalty and let weights reach zero
-Logistic regression | 21 | planned | -
+Logistic regression | 21 | drafted | :/Let a line predict log odds and charge for confident mistakes
 Softmax regression | 22 | planned | -
 Discriminative and generative models |  | planned | -
 Naive Bayes |  | planned | -

@@ -66,6 +66,12 @@ How can a fit return a short list of features? Compare the price of a tiny weigh
 
 Tibshirani section 2.3 gives the geometry with a rotated square and section 5 the double exponential prior. Bishop section 3.1.4 gives equation 3.29 and figure 3.4. Scaling Monosemanticity gives the modern use of the penalty. checks/lasso.py verifies the two closest points on a grid, the threshold and the optimality conditions of the iterative solver.
 
+## logistic
+
+How can a line predict a chance? Fit six windy evenings with a line and read 1.4 at force 8. Let the line predict log odds instead, then compare the push of the log loss with the push of the square when the model is confidently wrong. Correct the belief that squared error is fine once the sigmoid is in place.
+
+Bishop equations 4.87 to 4.91 give the model, the derivative of the sigmoid and the gradient, and the text after them the infinite weights on separable data. CS229 chapter 2 gives the same update. checks/logistic.py verifies both fits, the table of slopes, the stable loss and the effect of a storm at force 12.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

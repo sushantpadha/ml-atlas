@@ -175,6 +175,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  logistic: {
+    after: "over",
+    question:
+      "Add an evening with force 12 and a cancellation. Which fit changes its opinion about force 3, the line or the logistic curve?",
+    answer:
+      "The line. Its slope drops to about half, because it tries to come down to 1 at force 12. The logistic curve already gave that evening a chance near 1, so it hardly moves.",
+    recall: [
+      [
+        "odds",
+        "The line predicts log odds. One more unit of a feature multiplies the odds by e to its weight.",
+      ],
+      [
+        "loss",
+        "With the log loss the push on the score is the predicted chance minus the answer. Derive it and watch p(1 - p) cancel.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

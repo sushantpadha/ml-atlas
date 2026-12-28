@@ -1,0 +1,168 @@
+<Section id="over" title="A probability of 1.4">
+
+The harbour writes down the wind force and whether the evening ferry was cancelled. At forces $1$ to $6$ the record reads no, no, yes, no, yes, yes. Will tomorrow's ferry run at force $4$?
+
+Code a cancellation as $1$ and fit a line. Least squares gives $-0.2+0.2$ times the force. At force $4$ it says $0.6$, which you could read as a chance. At force $8$ it says $1.4$. At force $0$ it says $-0.2$. A line does not know that chances live between zero and one.
+
+There is a second problem. Suppose you add a storm at force $12$ with a cancellation. Everyone expected that. The line would predict $2.2$, call this a large miss and tilt itself to reduce it. The easy example damages the fit for the hard ones.
+
+We want a curve that bends towards zero on one side and towards one on the other, and a loss that stays calm about obvious cases.
+
+<figure>
+<svg viewBox="0 0 390 216" role="img" aria-label="Cancellation chance against wind force. The straight fit passes one at force 6 and reaches 1.4 at force 8. The logistic curve stays between zero and one and crosses one half at 3.5.">
+<path d="M42 20V186H376" stroke="var(--ink)" fill="none" /><path d="M42 156H376M42 66H376M42 111H376" stroke="var(--line)" />
+<path d="M42.0 174.0L338.0 40.8" stroke="var(--ink)" strokeWidth="2" strokeDasharray="6 4" fill="none" />
+<path d="M42.0 154.7L50.0 154.4L58.0 154.0L66.0 153.4L74.0 152.7L82.0 151.9L90.0 150.8L98.0 149.5L106.0 147.8L114.0 145.9L122.0 143.5L130.0 140.6L138.0 137.3L146.0 133.4L154.0 129.0L162.0 124.3L170.0 119.1L178.0 113.7L186.0 108.3L194.0 102.9L202.0 97.7L210.0 93.0L218.0 88.6L226.0 84.7L234.0 81.4L242.0 78.5L250.0 76.1L258.0 74.2L266.0 72.5L274.0 71.2L282.0 70.1L290.0 69.3L298.0 68.6L306.0 68.0L314.0 67.6L322.0 67.3L330.0 67.0L338.0 66.8L346.0 66.6L354.0 66.5L362.0 66.4L370.0 66.3" stroke="var(--link)" strokeWidth="3" fill="none" />
+<g fill="var(--ink)">{[1,2,4].map((f)=><circle key={f} cx={42+40*f} cy="156" r="4.5" />)}{[3,5,6].map((f)=><circle key={f} cx={42+40*f} cy="66" r="4.5" />)}</g>
+<g textAnchor="end"><text x="36" y="160">0</text><text x="36" y="115">0.5</text><text x="36" y="70">1</text></g>
+<g textAnchor="middle"><text x="82" y="203">1</text><text x="162" y="203">3</text><text x="242" y="203">5</text><text x="322" y="203">7</text></g>
+<text x="246" y="36">line</text><text x="312" y="98">logistic</text><text x="376" y="203" textAnchor="end">Force</text>
+</svg>
+<figcaption>Six evenings and two fits. Dots at the top are cancellations. Both fits are computed from the same six points.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="odds" title="Keep the line and change its meaning">
+
+The line is worth keeping. It is easy to fit and easy to read. We only need a quantity that may run from minus infinity to plus infinity.
+
+Bookmakers have one. Instead of a chance of $0.8$ they say four to one. The odds are $p/(1-p)$, which run from zero to infinity. Take the logarithm and even chances become $0$, four to one becomes $1.39$ and one to four becomes $-1.39$. The log odds have no walls and treat yes and no alike.
+
+So let the line predict the log odds. Call its output the score $s$. To get back to a chance, undo both steps.
+
+$$
+\log\frac{p}{1-p}=s
+\quad\Longleftrightarrow\quad
+p=\sigma(s)=\frac{1}{1+e^{-s}}.
+$$
+
+For our six evenings the fitted score is $-4.25+1.21$ times the force. It is zero at force $3.5$, where the two outcomes are equally likely. Each step in force adds $1.21$ to the score and so multiplies the odds by $e^{1.21}$, about $3.4$. That factor is the same at every force. The change in the chance is not. Near force $3.5$ one step moves it by almost $0.3$. At force $8$ one more step hardly matters, since the ferry is not sailing anyway.
+
+</Section>
+
+<Section id="loss" title="What should a wrong answer cost?">
+
+A model that says $0.99$ and is wrong should pay more than one that says $0.6$ and is wrong. How much more?
+
+Judge the model by the probability it gave to what happened. Multiply these probabilities over all evenings and prefer the model with the larger product. That is maximum likelihood. Take the negative logarithm, so that the product becomes a sum and smaller is better. An event that you gave probability $p$ costs $-\log p$.
+
+Compare this with the squared miss $(1-p)^2$ for an evening that was cancelled. A model with score $-6$ gave cancellation a chance of $0.0025$. Which loss gives it the stronger push to improve?
+
+<figure>
+<table>
+<thead><tr><th>Score</th><th>Chance</th><th>Log loss</th><th>Its slope</th><th>Slope of the square</th></tr></thead>
+<tbody>
+<tr><td>−6</td><td>0.002</td><td>6.00</td><td>−0.998</td><td>−0.005</td></tr>
+<tr><td>−2</td><td>0.119</td><td>2.13</td><td>−0.881</td><td>−0.185</td></tr>
+<tr><td>0</td><td>0.500</td><td>0.69</td><td>−0.500</td><td>−0.250</td></tr>
+<tr><td>2</td><td>0.881</td><td>0.13</td><td>−0.119</td><td>−0.025</td></tr>
+</tbody>
+</table>
+<figcaption>The true answer is yes in every row. A slope says how strongly gradient descent pushes the score up.</figcaption>
+</figure>
+
+The square almost goes silent in the first row. The model is badly wrong and receives a push of $0.005$. The log loss pushes with nearly full force. It never pushes harder than $1$, so a single odd evening cannot shake the whole fit as it could with least squares.
+
+<MathOnly>
+
+Let $y$ be $0$ or $1$. The loss for one example covers both cases at once.
+
+$$
+\ell=-y\log p-(1-y)\log(1-p),\qquad p=\sigma(s),\qquad s=w^\top x.
+$$
+
+The derivative of the sigmoid is $\sigma'(s)=p(1-p)$. Apply the chain rule.
+
+$$
+\frac{\partial\ell}{\partial s}
+=\left(-\frac{y}{p}+\frac{1-y}{1-p}\right)p(1-p)
+=-y(1-p)+(1-y)p
+=p-y.
+$$
+
+The factor $p(1-p)$, which silences the square, has cancelled. What remains is the miss. With $s=w^\top x$ the gradient for the weights is $(p-y)\,x$, and for a batch with $X$ of shape $[B,d]$ it is
+
+$$
+\nabla L=\frac1B X^\top(p-y).
+$$
+
+This is the gradient of linear regression with a different prediction inside. The second derivative of $\ell$ with respect to $s$ is $p(1-p)$, which is never negative, so the loss is a bowl in $w$. There is no formula for the bottom, because $p$ depends on $w$ through the sigmoid. We walk.
+
+~~~text
+repeat:
+    s = X @ w                       # [B]
+    p = sigmoid(s)                  # [B]
+    g = transpose(X) @ (p - y) / B  # [d]
+    w = w - eta * g                 # [d]
+~~~
+
+</MathOnly>
+
+<CodeOnly>
+
+~~~python
+import torch
+import torch.nn.functional as F
+
+force = torch.arange(1., 7.)
+off = torch.tensor([0., 0., 1., 0., 1., 1.])
+X = torch.stack([torch.ones(6), force], dim=1)
+w = torch.zeros(2)
+for step in range(20000):
+    p = torch.sigmoid(X @ w)
+    w -= 0.1 * X.T @ (p - off) / 6
+print(w, p.mean())
+
+score = torch.tensor([-1000.])
+print(F.binary_cross_entropy_with_logits(score, torch.ones(1)))
+print(-torch.sigmoid(score).log())
+~~~
+
+The last two lines compute the same loss. The first gives $1000$. The second gives infinity, because the sigmoid rounded to zero before the logarithm saw it. Pass scores to the loss function and never probabilities.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="limits" title="Where it stands and where it breaks">
+
+The boundary between yes and no is where the score is zero. That is a point for one feature, a line for two and a flat sheet in general. If the ferry stops both in calm and in storm, no single score can express it, and you must add a feature such as the squared force or learn one.
+
+Our record has a no at force $4$ and a yes at force $3$. Swap those two evenings and a single threshold would separate all answers. Then the best score is infinitely steep, since doubling the weights always lowers the loss a little more. The weights grow without end. A penalty from <Link id="ridge" /> or an early stop keeps them finite.
+
+At the best fit with an offset the misses $p-y$ add up to zero, as in linear regression. So the average predicted chance equals the share of cancellations in the training data. Check that first when somebody hands you a trained classifier. If the average is far off, the model was trained on data with a different share of yes.
+
+</Section>
+
+<Section id="reuse" title="One yes or no question, asked everywhere">
+
+Much of modern training is this loss with an unusual score.
+
+<Link id="reward-models" /> ask whether people preferred answer A, and the score is the difference of two learned numbers. <Link id="dpo" /> keeps the question and builds the score from log probabilities of the model itself. <Link id="siglip" /> asks of every image and caption whether they belong together. In all of them the push on the score is $p-y$, so pairs that are already judged correctly with confidence contribute almost nothing.
+
+People call $s$ a logit. In a language model that word names the raw scores before the softmax. It is the same idea, extended to many answers in the next chapter.
+
+<details>
+<summary>What happens if you remove the sigmoid and train the raw score with squared error?</summary>
+You are back at linear regression. Predictions leave the range from zero to one, and examples that are correct by a wide margin are punished for it.
+</details>
+
+<details>
+<summary>The model says 0.9 on a hundred evenings and is right on 90 of them. Is it wrong too often?</summary>
+No. That is what 0.9 should mean. A model like this is called calibrated.
+</details>
+
+<details>
+<summary>You rescale the force to half steps. What happens to the weight and to the chances?</summary>
+The weight halves and every predicted chance stays the same, as long as you use no penalty.
+</details>
+
+<details>
+<summary>Why is the loss for an ignorant model 0.69?</summary>
+It gives each answer one half, and the negative logarithm of one half is 0.693. A balanced yes or no classifier that starts far above this value starts out confidently wrong.
+</details>
+
+Bishop section 4.3.2 derives the gradient in a few lines and explains the infinite weights. Chapter 2 of the CS229 notes gives the same update beside the one for linear regression.
+
+</Section>

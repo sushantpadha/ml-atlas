@@ -43,6 +43,10 @@
     "status": "drafted",
     "commit": ":/Put a corner in the penalty and let weights reach zero"
   },
+  "logistic": {
+    "status": "drafted",
+    "commit": ":/Let a line predict log odds and charge for confident mistakes"
+  },
   "tokens": {
     "status": "drafted",
     "commit": ":/Draft tokens as the rows a transformer compares"

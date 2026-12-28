@@ -294,6 +294,7 @@ const specific: Record<string, Source[]> = {
   linear: ["bishop", "cs229", "linreg"],
   ridge: ["bishop", "ridgeesl", "weightdecay"],
   lasso: ["lasso", "bishop", "monosemantic"],
+  logistic: ["bishop", "cs229"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -496,6 +497,16 @@ connect(
   "lasso",
   "activations",
   "The threshold is a ReLU with a negative offset, applied to both signs.",
+);
+connect(
+  "logistic",
+  "siglip",
+  "SigLIP asks this yes or no question of every image and caption pair.",
+);
+connect(
+  "logistic",
+  "verifiers",
+  "A verifier predicts the chance that a solution is right, trained with the same loss.",
 );
 connect(
   "kernel-regression",

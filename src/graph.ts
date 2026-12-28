@@ -303,6 +303,7 @@ const specific: Record<string, Source[]> = {
   kernels: ["bishop", "randomfeatures"],
   "kernel-regression": ["bishop", "pooling"],
   "nearest-neighbours": ["bishop", "coverhart", "knnlm"],
+  "metric-learning": ["lmnn", "facenet"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -610,6 +611,21 @@ connect(
   "nearest-neighbours",
   "metrics",
   "Recall at K asks whether the right match is among the K nearest.",
+);
+connect(
+  "metric-learning",
+  "triplet",
+  "The same loss, one match and one stranger with a margin between them.",
+);
+connect(
+  "metric-learning",
+  "clip",
+  "CLIP learns one space for two kinds of input and uses the whole batch as strangers.",
+);
+connect(
+  "metric-learning",
+  "reward-models",
+  "Both learn a scale from comparisons and never see an absolute value.",
 );
 connect(
   "kernel-regression",

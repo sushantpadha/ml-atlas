@@ -1,0 +1,107 @@
+<Section id="wrong" title="Close for the wrong reason">
+
+You search the harbour archive with a photo of a ferry at noon. Two features describe each photo, its brightness and its shape. The query sits at $(0,0)$. Another photo of the same ferry, taken at dusk, sits at $(3,1)$. A photo of a crane at noon sits at $(1,2)$.
+
+Which one does a nearest neighbour search return? The squared distance to the ferry is $9+1=10$. To the crane it is $1+4=5$. You asked for a ferry and got a crane, because both photos were taken in good light.
+
+Nothing is broken in the search. The distance treats a step in brightness like a step in shape, and we care about one of them only. We could shrink the brightness axis by hand. With two features that works. With a thousand we need a method that learns from examples which differences to ignore.
+
+</Section>
+
+<Section id="stretch" title="Learn to squeeze an axis">
+
+Multiply brightness by a number $s$ before you measure. The distances become $9s^2+1$ to the ferry and $s^2+4$ to the crane. At $s=1$ the crane wins. How far must you squeeze?
+
+<figure>
+<svg viewBox="0 0 390 184" role="img" aria-label="At scale 1 the crane at 1, 2 is closer to the query than the ferry at 3, 1. At scale 0.5 the ferry moves to 1.5, 1 and is closer.">
+<path d="M30 146H186M30 146V28M232 146H384M232 146V28" stroke="var(--line)" />
+<g fill="none" stroke="var(--ink)" strokeWidth="1.5"><path d="M30 146L156 104M232 146L295 104" /><path d="M30 146L72 62M232 146L253 62" strokeDasharray="4 3" /></g>
+<g fill="var(--link)"><circle cx="156" cy="104" r="5.5" /><circle cx="295" cy="104" r="5.5" /></g><g fill="var(--ink)"><rect x="67" y="57" width="10" height="10" /><rect x="248" y="57" width="10" height="10" /></g>
+<g><text x="156" y="92" textAnchor="middle">10</text><text x="72" y="48" textAnchor="middle">5</text><text x="306" y="108">3.25</text><text x="253" y="48" textAnchor="middle">4.25</text></g>
+<g textAnchor="middle"><text x="108" y="168">Brightness × 1</text><text x="308" y="168">Brightness × 0.5</text></g>
+</svg>
+<figcaption>The query is at the corner of each panel. The dot is the same ferry at dusk and the square is the crane. Labels give the squared distance to the query.</figcaption>
+</figure>
+
+They tie when $9s^2+1=s^2+4$, at $s=0.61$. A tie is fragile, so ask for a margin. The ferry should be closer by at least $1$. That holds from $s=0.5$ downwards.
+
+You have two forces here. One pulls matching pairs together. The other pushes strangers out until they are a margin further away than the match. Why not use the pull alone? Try it in your head before you go on. The pull is happiest at $s=0$, and if you may scale both axes it moves every photo to the same point. All distances are then zero, and the space is useless. The push prevents that collapse.
+
+<MathOnly>
+
+A linear map $L$ of shape $[k,d]$ gives the squared distance
+
+$$
+D(x,z)=\lVert L(x-z)\rVert^2=(x-z)^\top M(x-z),\qquad M=L^\top L.
+$$
+
+The matrix $M$ has shape $[d,d]$ and no negative eigenvalues, so this is an ordinary distance in a stretched and rotated space. If $k<d$ the map also reduces the number of coordinates.
+
+Take a query $a$ with a match $p$ and a stranger $n$, and a margin $m$. The loss is a hinge.
+
+$$
+\ell=\max\bigl(0,\ D(a,p)-D(a,n)+m\bigr).
+$$
+
+For our photos with $m=1$ it is $\max(0,\ 8s^2-2)$. At $s=1$ the loss is $6$ with slope $16$. A gradient step of size $0.02$ gives $s=0.68$ and the next one $s=0.46$. There the loss is zero and training stops, though the dusk photo is not yet on top of the query. It is close enough.
+
+~~~text
+for each step:
+    sample queries a, matches p, strangers n   # [B,d] each
+    za, zp, zn = f(a), f(p), f(n)              # [B,k], same f for all
+    dp = sum((za - zp)^2, features)            # [B]
+    dn = sum((za - zn)^2, features)            # [B]
+    loss = mean(maximum(0, dp - dn + m))
+    step on the gradient of loss in f
+~~~
+
+</MathOnly>
+
+Weinberger and Saul trained such a linear map in their large margin nearest neighbour method. They pull each example towards a few chosen neighbours with the same label and push away strangers that come within a margin of one.
+
+</Section>
+
+<Section id="deep" title="Swap the matrix for a network">
+
+Nothing in the loss needs $L$ to be a matrix. Replace it with a deep network that turns a photo into a row of numbers. FaceNet did this for faces in 2015. Its rows had $128$ numbers and length one, the margin was $0.2$, and two photos counted as the same person if they were close enough. On a standard test it was right $99.63\%$ of the time.
+
+This solves a problem that a softmax classifier cannot. A classifier has one row of weights per person, so a new person needs new weights. An embedding needs one photo. Whoever comes later is compared with it.
+
+The hard part moved to the choice of triplets. A thousand photos give almost a billion of them. Most have a stranger that is already far away, so they have zero loss and teach nothing. If you always take the hardest stranger, you train on mislabelled photos and the space may collapse. FaceNet took strangers from a middle band, further away than the match and still inside the margin.
+
+</Section>
+
+<Section id="today" title="From one stranger to a whole batch">
+
+Why compare with one stranger at a time? Every other example in the batch is a stranger, free of charge. Score the query against all of them, apply a softmax and ask for the match. That loss is <Link id="infonce" />, and it finds hard strangers by itself, because the softmax gives the largest push to those with the highest scores.
+
+<Link id="clip" /> is metric learning between two kinds of things. The photo goes through one network and the caption through another, and both land in one space where closeness means "describes the same scene".
+
+With rows of length one, distance and dot product are the same ruler read from two ends.
+
+$$
+\lVert u-v\rVert^2=2-2\,u^\top v.
+$$
+
+So a small distance is a large dot product, and you can switch between texts that use one or the other.
+
+Remember what defines close. It is the pairs you chose. If all your matches differ in light, the space learns to ignore light. If your matches always share a background, the space may use the background. The network follows the pairs and not your intention.
+
+<details>
+<summary>What happens if you remove the margin?</summary>
+The loss is zero as soon as the match is no further than the stranger. If all photos land on one point, both distances are zero and so is the loss. The margin rules that out.
+</details>
+
+<details>
+<summary>Would a larger margin change what a linear map learns?</summary>
+Without a limit on the size of L, scaling the whole space by a factor scales every distance, so a larger margin gives the same shape at a larger scale. With rows of length one the margin has a real meaning.
+</details>
+
+<details>
+<summary>How would you test whether the learned space is any good?</summary>
+Classify held-out examples by their nearest neighbours, or check how often the true match is among the closest K.
+</details>
+
+Section 3 of Weinberger and Saul defines pull and push. Section 3 of the FaceNet paper gives the triplet loss and the selection rule.
+
+</Section>

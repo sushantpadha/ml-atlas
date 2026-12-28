@@ -120,6 +120,12 @@ How can we predict without fitting anything? Ask one, three and ten neighbours i
 
 Bishop section 2.5.2 gives the vote as K_k / K and cites the bound. Cover and Hart state R* <= R <= R*(2 - M R*/(M - 1)). Khandelwal et al. equations 2 and 3 and table 1 give 103M entries, 1024 neighbours and 18.65 to 16.12 perplexity. checks/nearest-neighbours.py verifies the votes, both error formulas by simulation, the expanded square and the unit flip.
 
+## metric-learning
+
+How can a model learn what close means? Search with a ferry photo and get a crane because of the light. Squeeze the brightness axis by a learned number and stop at a margin. Correct the belief that pulling matches together is enough.
+
+Weinberger and Saul equations 1 to 3 give the linear map and M = L^T L, and equations 10 to 13 impostors, pull and push with a unit margin. Schroff et al. give the triplet loss, 128 dimensions, the margin of 0.2, semi-hard negatives and 99.63 percent on LFW. checks/metric-learning.py verifies the distances, the tie, two steps of descent, the matrix form and the collapse.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

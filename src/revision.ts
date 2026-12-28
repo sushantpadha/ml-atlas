@@ -328,6 +328,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "metric-learning": {
+    after: "stretch",
+    question:
+      "Suppose the crane photo sat at (1, 1.2) instead of (1, 2). Its shape is closer to the ferry's. Must brightness be squeezed more or less to rank the ferry first?",
+    answer:
+      "More. The tie moves from 0.61 down to about 0.23. When the useful feature separates less, the useless one must be silenced more.",
+    recall: [
+      [
+        "stretch",
+        "Pull matches together and push strangers beyond a margin. The pull alone collapses everything to one point.",
+      ],
+      [
+        "today",
+        "For rows of length one the squared distance is 2 - 2 times the dot product. A softmax over the batch replaces the single stranger.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

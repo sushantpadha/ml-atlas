@@ -24,6 +24,12 @@ What is the least time a kernel can take if it touches these bytes? Sweep an A10
 
 The A100 whitepaper gives the interface width, memory clock and L2 bytes per clock. The T4 datasheet (December 2018) and the H100 page (opened December 2026) give their rates. Jia et al. section 3.7 measures 750 of 900 on a V100. The Best Practices Guide gives 16 GB/s for PCIe gen 3. checks/bandwidth.py verifies each time and runs the copy timer on a CPU.
 
+## arithmetic-intensity
+
+Which kernels gain from faster memory? Count FLOPs and bytes for four kernels, then recount a matrix product with tiles. Compare with the balance point of an A100. Correct the belief that intensity belongs to an algorithm, whatever its order.
+
+Williams et al. define operational intensity as operations per byte of DRAM traffic and count bytes after the caches. The Scaling Book roofline chapter gives the matrix product and a tiled version in a footnote. checks/arithmetic-intensity.py counts words tile by tile and compares with the closed form.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

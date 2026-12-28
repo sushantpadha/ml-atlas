@@ -95,6 +95,22 @@
     "bestFor": "Core count, memory size and interface width of the RTX 4050 Laptop GPU",
     "opened": "2026-12-29"
   },
+  "roofline-paper": {
+    "title": "Roofline: An Insightful Visual Performance Model",
+    "authors": "Williams, Waterman and Patterson",
+    "year": 2008,
+    "url": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/EECS-2008-134.pdf",
+    "bestFor": "Operational intensity, the roofline bound, the ridge point and ceilings",
+    "opened": "2026-12-29"
+  },
+  "scaling-roofline": {
+    "title": "How To Scale Your Model, All About Rooflines",
+    "authors": "The Scaling Book authors",
+    "year": 2025,
+    "url": "https://jax-ml.github.io/scaling-book/roofline/",
+    "bestFor": "Worked intensities for dot products and matrix products and the lower and upper time bounds",
+    "opened": "2026-12-29"
+  },
   "clip": {
     "title": "Learning Transferable Visual Models From Natural Language Supervision",
     "authors": "Radford et al.",

@@ -206,7 +206,7 @@ SIMT execution | 65 | planned | -
 Warps and SMs | 66 | planned | -
 The GPU memory hierarchy | 67 | drafted | :/Divide the A100 memory by thread and reorder passes to save traffic
 Bandwidth in numbers | 71 | drafted | :/Turn bandwidth into a floor under run time and time a copy
-Arithmetic intensity | 72 | planned | -
+Arithmetic intensity | 72 | drafted | :/Count operations per byte and let the tile size set the ratio
 The roofline model | 73 | planned | -
 CUDA kernels |  | planned | -
 CUDA blocks and grids |  | planned | -

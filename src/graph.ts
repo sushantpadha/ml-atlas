@@ -290,6 +290,12 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  "arithmetic-intensity": [
+    "roofline-paper",
+    "scaling-roofline",
+    "ampere",
+    "h100",
+  ],
   bandwidth: [
     "ampere",
     "t4",
@@ -377,6 +383,11 @@ connect(
   "bandwidth",
   "interconnects",
   "Bytes divided by a rate also bound the time between GPUs.",
+);
+connect(
+  "arithmetic-intensity",
+  "gpu-tiled-matmul",
+  "The tile width sets how often each loaded entry is used.",
 );
 connect(
   "temperature",

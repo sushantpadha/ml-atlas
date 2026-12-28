@@ -1,0 +1,117 @@
+<Section id="problem" title="A denominator that needs the whole row">
+
+<Link id="clip">CLIP</Link> normalises each row and column of a $B\times B$ score matrix. One image's loss therefore depends on all $B$ caption scores, and on $D$ devices the embeddings have to be gathered before any row is finished. The matrix grows as $B^2$, so it can exhaust device memory long before the towers do.
+
+Suppose instead that each pair answers its own yes or no question, "do this image and this caption belong together?" Then the loss is a sum of independent terms, one per cell, and a block of cells can be scored, added to a running total and discarded. This is the sigmoid loss of SigLIP.
+
+</Section>
+
+<Section id="loss" title="One logistic regression per pair">
+
+Let $z_{ij}=1$ if $i=j$ and $-1$ otherwise, and let $a_{ij}=\alpha\cos_{ij}+b$, with a learned scale $\alpha$ and a learned bias $b$ shared by all pairs. Each pair is a <Link id="logistic">logistic regression</Link> with probability $\sigma(a_{ij})$ of belonging together, and the loss is
+
+$$
+L=\frac1B\sum_{i=1}^{B}\sum_{j=1}^{B}\log\left(1+e^{-z_{ij}a_{ij}}\right).
+$$
+
+The sum is over all $B^2$ cells but the average over $B$ ([Zhai et al., section 3.2](https://arxiv.org/pdf/2303.15343)). Differentiating one term gives $-z\,\sigma(-za)$. For $z=1$ this is $\sigma(a)-1$, and for $z=-1$ it is $\sigma(a)$, so
+
+$$
+\frac{\partial L}{\partial a_{ij}}=\frac{\sigma(a_{ij})-\mathbb{1}[i=j]}{B}.
+$$
+
+No score appears in another score's derivative. Gradients still meet in the towers, since each image embedding takes part in the $B$ pairs of its row and each text embedding in the $B$ of its column.
+
+</Section>
+
+<Section id="bias" title="Start near the answer">
+
+Each row holds one positive and $B-1$ negatives. Suppose at the start all cosines are zero, so every $a_{ij}=b$, and ask which constant $b$ is best. One row costs $\log(1+e^{-b})+(B-1)\log(1+e^{b})$, with derivative
+
+$$
+-(1-\sigma(b))+(B-1)\,\sigma(b)=B\,\sigma(b)-1 .
+$$
+
+Setting it to zero gives $\sigma(b)=1/B$, the fraction of positives, so for $B>1$
+
+$$
+b^\star=-\log(B-1).
+$$
+
+For $B=8192$, $b^\star=-9.01$, and the row costs about 10. At $b=0$ each cell costs $\log2$ and the row costs 5,678, so the first steps would mostly push all scores down. The paper initialises $b=-10$ and $\alpha=10$. That is a chosen constant. It equals $b^\star$ only near $B=22{,}000$.
+
+In an ablation at batch 8k, ImageNet zero-shot accuracy was 63.0 with $b=-10$ and $\alpha=10$, 61.7 with $b=0$ and $\alpha=10$, and 53.7 with $b=0$ and $\alpha=1$ ([Table 4](https://arxiv.org/pdf/2303.15343)).
+
+</Section>
+
+<Section id="chunks" title="Trace two chunks">
+
+Split $B$ pairs over $D$ devices, $b_{\rm loc}=B/D$ each. A device first scores its images against its own texts, a $b_{\rm loc}\times b_{\rm loc}$ block holding its positives. It then receives the next device's text embeddings, scores that block of negatives, adds it to its total, and repeats until all $D$ blocks have been seen. The final step sums one scalar per device.
+
+<figure>
+<img src="figures/siglip/chunks.svg" alt="Two devices each score a two by two block, swap text blocks, score again, and add both results into one scalar per device" />
+<figcaption>Ours, with B = 4 and D = 2. A positive appears only in a device's own block.</figcaption>
+</figure>
+
+<figure>
+<img src="figures/siglip/siglip-fig1.webp" alt="Four stages of a twelve by twelve pair grid on three devices, filling one four by four block per device at each stage" />
+<figcaption>Read left to right, then top to bottom. Only the bright block is in memory at each stage. The paper's image columns and text rows are the transpose of our layout. From Zhai et al., <a href="https://arxiv.org/pdf/2303.15343">Sigmoid Loss for Language Image Pre-Training, Figure 1</a>, CC BY 4.0, panels rearranged into two rows.</figcaption>
+</figure>
+
+A device holds $b_{\rm loc}^2$ scores at a time in place of $B^2$, a factor of $D^2$ fewer. The arithmetic does not shrink, because all $B^2$ scores are still computed. The figure covers the forward pass. Training also has to accumulate gradients for each embedding across the steps.
+
+<CodeOnly>
+
+~~~python
+import torch
+import torch.nn.functional as F
+
+B, D, d = 4, 2, 3
+b_local = B // D
+x = F.normalize(torch.randn(B, d, dtype=torch.double), dim=1)
+y = F.normalize(torch.randn(B, d, dtype=torch.double), dim=1)
+scale, bias = 10.0, -10.0
+
+def chunk_sum(xs, ys, positive):
+    a = scale * xs @ ys.T + bias                  # [b_local, b_local]
+    z = 2 * positive - 1
+    return F.softplus(-z * a).sum()
+
+total = 0.0
+for shift in range(D):
+    for device in range(D):
+        other = (device + shift) % D
+        xs = x[device * b_local:(device + 1) * b_local]
+        ys = y[other * b_local:(other + 1) * b_local]
+        positive = torch.eye(b_local, dtype=torch.double) if shift == 0 else torch.zeros(b_local, b_local, dtype=torch.double)
+        total += chunk_sum(xs, ys, positive)
+full = chunk_sum(x, y, torch.eye(B, dtype=torch.double))
+torch.testing.assert_close(total / B, full / B)
+~~~
+
+</CodeOnly>
+
+The loop runs the devices in turn on one machine and was not run on several GPUs.
+
+</Section>
+
+<Section id="evidence" title="When it helps">
+
+In the paper's study with a frozen image tower, the sigmoid loss clearly beat softmax below a batch of 16k, and softmax caught up as the batch grew ([section 4.1](https://arxiv.org/pdf/2303.15343)). The sigmoid loss does not remove the false negatives of <Link id="noise" />. Each still carries a target of zero, and its derivative $\sigma(a_{ij})/B$ still grows with its score.
+
+<details>
+<summary>Double B at fixed initial b. What happens to the best constant bias?</summary>
+It falls by about log 2, since the positive fraction halves. A fixed initial value is then a little further from it.
+</details>
+
+<details>
+<summary>Can two images both give the same caption a probability near one?</summary>
+Yes. Each cell has its own sigmoid, so no sum-to-one constraint ties them.
+</details>
+
+<details>
+<summary>Chunking cuts memory for scores. Does it cut the number of score multiplications?</summary>
+No. All pairs are still scored once, so the work stays order B squared times d.
+</details>
+
+</Section>

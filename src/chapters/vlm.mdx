@@ -1,0 +1,97 @@
+<Section id="problem" title="A score cannot write a sentence">
+
+<Link id="clip">CLIP</Link> turns an image and a sentence into one number, so it can rank the sentences you supply and pick the best of $G$ candidates. Asked "what is on the table?", it has no way to produce an answer you did not write. A language model such as <Link id="gpt">GPT</Link> writes one token at a time but reads only tokens. We want the image to enter the decoder as something it can attend to, so that each answer token can depend on the image and on the words before it.
+
+The pooled vector used for similarity is a poor input for this, since one vector has to summarise the whole picture. The vision tower also has one output per patch, and those keep location.
+
+</Section>
+
+<Section id="connector" title="A projection as the connector">
+
+Let the vision tower give $Z\in\mathbb{R}^{N\times d_v}$, one row for each of $N$ patches, and let the decoder have width $d$. A trainable matrix $W\in\mathbb{R}^{d_v\times d}$ maps the rows into the decoder's input space,
+
+$$
+H=ZW\in\mathbb{R}^{N\times d}.
+$$
+
+The $N$ rows of $H$ are placed in the sequence beside the word embeddings and attended to like any token. LLaVA writes the same map as $H_v=W Z_v$ with vectors as columns. Its vision tower is CLIP's ViT-L/14, and the authors consider the patch features both before and after its last Transformer layer ([Liu et al., section 4.1, equation 1](https://arxiv.org/pdf/2304.08485)).
+
+<figure>
+<img src="figures/vlm/llava-fig1.webp" alt="An image passes through a vision encoder and projection into visual tokens, which join instruction tokens as input to a language model that emits the response" />
+<figcaption>Follow the curved arrow from the image to the visual tokens. Its X, Z and H are the image, patch features and projected rows. From Liu et al., <a href="https://arxiv.org/pdf/2304.08485">Visual Instruction Tuning, Figure 1</a>, CC BY 4.0.</figcaption>
+</figure>
+
+Assume 224 pixel input, so patches of 14 pixels give $N=16^2=256$, with $d_v=1024$ and a decoder width of $d=4096$. Then $W$ has about 4.2 million entries, and every image adds 256 positions to the sequence the decoder has to process.
+
+</Section>
+
+<Section id="loss" title="Predict the answer, token by token">
+
+Let $v$ be the image, $q$ the prompt and $a=(a_1,\dots,a_n)$ the answer tokens. By the chain rule of probability,
+
+$$
+p(a\mid v,q)=\prod_{k=1}^{n}p(a_k\mid v,q,a_{<k}),
+$$
+
+and the loss is $-\sum_k\log p(a_k\mid v,q,a_{<k})$. The decoder's causal mask supplies each condition. As in GPT, the output at one position scores the next token, so the labels are shifted by one. Only positions that predict an answer token are scored. Image and prompt positions are inputs.
+
+<figure>
+<img src="figures/vlm/masks.svg" alt="A causal attention mask over two image vectors, two prompt tokens and two answer tokens, and a loss mask marking the second prompt and first answer positions" />
+<figcaption>Ours. The attention mask says what a position may read, and the loss mask says which outputs are scored.</figcaption>
+</figure>
+
+The dialogue layout places the image with the first question, in either order. Later turns add questions and answers, and the loss covers the assistant's answers and the stop marker that ends each ([section 4.2](https://arxiv.org/pdf/2304.08485)).
+
+<CodeOnly>
+
+~~~python
+import torch
+import torch.nn.functional as F
+
+N, d_v, d, vocab = 3, 5, 4, 7
+Z = torch.randn(N, d_v)                        # patch features from the vision tower
+W = torch.nn.Linear(d_v, d, bias=False)        # the trainable connector
+E = torch.nn.Embedding(vocab, d)
+ids = torch.tensor([1, 2, 3, 4])               # q1 q2 a1 a2
+inputs = torch.cat([W(Z), E(ids)])             # [N + 4, d], image vectors first
+logits = torch.randn(len(inputs), vocab)       # stand-in for the causal decoder's output
+labels = torch.full((len(inputs),), -100)
+labels[N + 2:] = ids[2:]                       # only answer positions are labelled
+loss = F.cross_entropy(logits[:-1], labels[1:], reduction="sum", ignore_index=-100)
+print(inputs.shape, loss)
+~~~
+
+</CodeOnly>
+
+</Section>
+
+<Section id="stages" title="Train the connector, then the decoder">
+
+At the start $H$ is unrelated to anything the decoder has seen. LLaVA therefore trains in two stages, with the vision encoder frozen in both.
+
+In stage 1 the decoder is frozen as well and only $W$ learns, from image and caption pairs filtered to 595,000, with the caption as the answer. The frozen decoder still passes gradient back to its inputs. Since $H=ZW$, the chain rule gives
+
+$$
+\frac{\partial L}{\partial W}=Z^\top\frac{\partial L}{\partial H}.
+$$
+
+In stage 2 the decoder's weights train along with $W$, on 158,000 instruction examples. The gradient for $W$ has the same form, and $\partial L/\partial H$ now comes through a decoder that is changing too. The paper trains stage 1 for one epoch at learning rate $2\times10^{-3}$ and stage 2 for three at $2\times10^{-5}$ ([section 5](https://arxiv.org/pdf/2304.08485)).
+
+The design has limits. The vision encoder never adapts, so detail that its features have lost is not available to the decoder. A fluent answer also need not rest on the image, because the decoder can fill in from language statistics alone.
+
+<details>
+<summary>Is the decoder's gradient zero in stage 1 because it is frozen?</summary>
+Its weights receive no update, but the gradient still flows through it to H and on to W.
+</details>
+
+<details>
+<summary>Why not feed the pooled CLIP vector as one token?</summary>
+It can be done, but the decoder would see one summary of the image. Patch rows let attention pick out different regions for different words.
+</details>
+
+<details>
+<summary>The loss is computed on the image positions too. What is the target?</summary>
+There is none, since image vectors are not vocabulary tokens. Those positions are left out of the loss.
+</details>
+
+</Section>

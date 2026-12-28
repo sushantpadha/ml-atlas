@@ -1,0 +1,99 @@
+<Section id="problem" title="One answer or several">
+
+A classification image comes with one class index, so "the model is right" has one meaning. A dataset such as Flickr30K gives each image five captions, any of which answers the query "describe this image". Scoring only the first listed caption as correct would mark a model wrong for returning the second. We need a count that accepts any valid item, and its value depends on what was searched and in which direction.
+
+</Section>
+
+<Section id="define" title="Count the queries that hit">
+
+For classification, let $y_m$ be the class index of image $m$ and $\hat y_m=\arg\max_c Z_{mc}$ the predicted index. Top-1 accuracy is the fraction of the $M$ images with a correct prediction,
+
+$$
+\text{top-1}=\frac1M\sum_{m=1}^{M}\mathbb{1}[\hat y_m=y_m].
+$$
+
+Retrieval ranks a gallery of $G$ items for each query $q$. Let $R_q$ be the set of gallery indices that are relevant to $q$, assumed nonempty, and let $\operatorname{rank}_q(j)$ count from 1 in order of decreasing score, breaking ties in favour of the smaller index. Recall at $K$ is
+
+$$
+\text{R@}K=\frac1{|Q|}\sum_{q\in Q}\mathbb{1}\Big[\min_{j\in R_q}\operatorname{rank}_q(j)\le K\Big].
+$$
+
+A query counts once if any relevant item is in the top $K$. This is the convention of [Lee et al., section 4](https://arxiv.org/pdf/1803.08024), who define R@K as the fraction of queries for which the correct item is among the $K$ closest. It differs from set recall, the fraction of $R_q$ retrieved. Fix the tie rule in advance, since a model that gives all items one score gets whatever the order hands it.
+
+</Section>
+
+<Section id="example" title="Score a small gallery">
+
+Take two images and five captions. Image A has three valid captions, 1, 3 and 4, and image B has two, 2 and 5. The score matrix is images by captions.
+
+| | c1 | c2 | c3 | c4 | c5 |
+| --- | --- | --- | --- | --- | --- |
+| A | 0.20 | 0.90 | 0.50 | 0.80 | 0.10 |
+| B | 0.70 | 0.30 | 0.60 | 0.40 | 0.65 |
+
+<figure>
+<img src="figures/metrics/gallery.svg" alt="Two rows of five ranked captions, with each image's valid captions shaded, none of them in first place" />
+<figcaption>Ours, computed by <code>checks/metrics.py</code>. The best rank of a valid caption is 2 for both images.</figcaption>
+</figure>
+
+For image queries, R@1 is 0 and R@2 is 1. At $K=2$ set recall is $(1/3+1/2)/2=0.42$, since each image has one valid caption in its top two.
+
+Now reverse the relation. Each caption is a query over a gallery of two images, with one relevant image. Ranking each column of the matrix puts the right image first for captions 4 and 5 only, so R@1 is $2/5=0.4$. The same scores give 0 in one direction and 0.4 in the other, because both the queries and the gallery changed.
+
+</Section>
+
+<Section id="report" title="Say what was searched">
+
+The size of the gallery sets how hard the task is. Suppose ranking is uniformly random and a query has $r$ relevant items among $G$. The chance that the top $K$ misses all of them is the number of ways to choose $K$ items from the other $G-r$, divided by all choices, so
+
+$$
+\Pr(\text{hit})=1-\frac{\binom{G-r}{K}}{\binom{G}{K}} .
+$$
+
+With 5 captions per image and a gallery of 5,000 captions, random R@10 is about 1.0%. In the example above, random R@1 for image queries is 0.6 for A and 0.4 for B, well above the model's 0.
+
+A trained model shows the same dependence. The SCAN variant i-t LSE scores, on MS-COCO ([Lee et al., Table 2](https://arxiv.org/pdf/1803.08024)),
+
+| Test images | Image to sentence R@1 | Sentence to image R@1 |
+| --- | --- | --- |
+| 1,000, mean of 5 folds | 68.4 | 54.8 |
+| 5,000 | 46.4 | 34.4 |
+
+So report the direction, the split, the gallery size in items, the number of queries, how relevance is defined and how ties are broken. Choose settings on a validation split and report on held-out images. Classification numbers need the class list too. For example, CLIP's Table 1 gives 76.2 on ImageNet, which is a choice among 1,000 classes ([section 3.1.3](https://arxiv.org/pdf/2103.00020)).
+
+<CodeOnly>
+
+~~~python
+import torch
+
+def recall_at_k(scores, relevant, k):
+    # scores [queries, gallery]; relevant is a boolean tensor of the same shape
+    order = scores.argsort(dim=1, descending=True, stable=True)   # ties keep index order
+    top = relevant.gather(1, order[:, :k])
+    return top.any(dim=1).float().mean()
+
+scores = torch.tensor([[.20, .90, .50, .80, .10], [.70, .30, .60, .40, .65]])
+relevant = torch.tensor([[1, 0, 1, 1, 0], [0, 1, 0, 0, 1]], dtype=torch.bool)
+print(recall_at_k(scores, relevant, 2), recall_at_k(scores.T, relevant.T, 1))
+assert recall_at_k(scores, relevant, 2) == 1.0
+assert torch.isclose(recall_at_k(scores.T, relevant.T, 1), torch.tensor(.4))
+~~~
+
+</CodeOnly>
+
+<details>
+<summary>An image has five valid captions and one ranks third. What does it contribute to R@5?</summary>
+One. The metric asks whether any valid caption is in the top five, so it does not reward the other four.
+</details>
+
+<details>
+<summary>Model X has R@1 of 60 on a gallery of 1,000 and model Y has 50 on 5,000. Which is better?</summary>
+The numbers do not settle it, because the larger gallery holds more competitors. Run both on the same gallery.
+</details>
+
+<details>
+<summary>A model returns the same score for each item. What is its R@1 under our tie rule?</summary>
+It depends on how often the item with the smallest index is relevant, which shows that a tie rule is part of the result.
+</details>
+
+</Section>

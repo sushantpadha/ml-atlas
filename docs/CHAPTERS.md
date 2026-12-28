@@ -131,3 +131,9 @@ Wu et al. describe beam search, the bias towards short results and the length pe
 How do you get variety without drawing nonsense from the tail? Add up a tail of tiny probabilities over fifty steps. Apply temperature, top-k and top-p to five tokens and compare the rows. Correct the belief that temperature removes unlikely tokens or adds knowledge.
 
 Holtzman et al. define the nucleus, the renormalisation and the temperature and criticise a constant k. Fan et al. section 5.4 sample from ten candidates. The min-p paper defines a threshold relative to the largest probability. checks/decoder-sampling.py verifies the table, the power form, the order of operations and the tail estimate.
+
+## rope
+
+How can a score depend on the distance between tokens for any content? Rotate queries and keys by their positions and move the pair to show that the angle stays. Prove it from two facts about rotations. Correct the beliefs that RoPE handles any length and that it forces a preference for near tokens.
+
+Su et al. section 3.2 equations 11 to 16 state the goal and the solution, equation 34 the direct computation, section 3.4.3 the decay. This is a sensitive derivation. checks/rope.py verifies the shift invariance, norms, block matrices, the cosine form through complex numbers, the previous token head and the equivalence of two pairings.

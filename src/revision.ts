@@ -356,4 +356,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  rope: {
+    after: "turn",
+    question:
+      "The query and key start in the same direction and stand 90 degrees worth of positions apart, which is three steps here. What do they score?",
+    answer:
+      "Zero. They are at right angles. At six steps the score is minus one, and at twelve steps the pair is back where it started. One pair alone cannot tell twelve from zero, which is why a head uses many speeds.",
+    recall: [
+      [
+        "turn",
+        "Position turns the arrow. A shared turn cancels, so the offset is all that remains.",
+      ],
+      [
+        "hold",
+        "Rotate queries and keys and leave values alone. Shift every position and the weights must not move.",
+      ],
+    ],
+  },
 };

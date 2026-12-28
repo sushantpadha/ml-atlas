@@ -86,5 +86,9 @@
   "decoder-sampling": {
     "status": "drafted",
     "commit": ":/Reshape and cut the next token distribution"
+  },
+  "rope": {
+    "status": "drafted",
+    "commit": ":/Rotate queries and keys so scores see only the offset"
   }
 }

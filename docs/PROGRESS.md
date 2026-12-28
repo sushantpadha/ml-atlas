@@ -1,6 +1,6 @@
 # Progress
 
-Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Next units: rope, rmsnorm, swiglu. Part 3 drafts are on branch duet/part3-attention and wait for verification. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Next units: rmsnorm, swiglu, mqa. Part 3 drafts are on branch duet/part3-attention and wait for verification. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -132,7 +132,7 @@ Tokenisers |  | drafted | :/Cut text reversibly and search for the cheapest piec
 Byte pair encoding |  | drafted | :/Learn subword pieces by merging frequent pairs
 Decoding |  | drafted | :/Show where greedy decoding misses the best sequence
 Sampling strategies |  | drafted | :/Reshape and cut the next token distribution
-RoPE |  | planned | -
+RoPE |  | drafted | :/Rotate queries and keys so scores see only the offset
 RMSNorm |  | planned | -
 SwiGLU |  | planned | -
 Multi-query attention |  | planned | -

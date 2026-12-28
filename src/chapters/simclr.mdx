@@ -1,0 +1,70 @@
+<Section id="shortcut" title="Two crops, one histogram">
+
+Take two random crops of one photograph and ask a model to recognise them as a pair among crops of other photographs. A model could learn what is in the picture. It could also compare colour histograms, since the crops of one image usually share a palette that the crops of another do not. The second route solves the task and teaches nothing about objects.
+
+The repair is to change what the two views share. Distort the colours of each view independently, and the histogram no longer identifies the pair, so the model has to look for something that survives both distortions. SimCLR's policy is a random crop with resize and flip, then colour distortion, then Gaussian blur ([Chen et al., section 2.1](https://arxiv.org/pdf/2002.05709)). The choice of transforms decides what counts as the same image, so it supplies the supervision that labels would.
+
+The paper tested this on ImageNet with the linear probe of <Link id="representation" />. In a setup that crops both views and applies the tested transforms to one branch only, crop alone scored 33.1% and colour distortion alone 18.8%, while crop followed by colour scored 56.3% ([Figure 5](https://arxiv.org/pdf/2002.05709)). The authors' histogram plot shows why they suspect the shortcut ([Figure 6](https://arxiv.org/pdf/2002.05709)). Stronger colour distortion raised the probe from 59.6% to 63.2% for SimCLR and lowered it from 77.0% to 75.7% for the supervised ResNet-50 ([Table 1](https://arxiv.org/pdf/2002.05709)).
+
+</Section>
+
+<Section id="batch" title="A batch is its own candidate list">
+
+Draw $B$ images and two augmented views of each, so $2B$ views in all. Encode each as $h=f(x)$, project to $z=g(h)$ and scale $z$ to unit length. Each view is an anchor in turn. Its partner is the other view of the same image, and the remaining $2B-2$ views are negatives. The anchor itself is removed from the list, since its similarity to itself is one which is the largest value a cosine can take.
+
+This is <Link id="infonce" /> with $2B-1$ candidates, a temperature $\tau$ and the sibling as the target. For anchor $i$ with sibling $j$,
+
+$$
+\ell_i=-\log\frac{\exp(z_i\cdot z_j/\tau)}{\sum_{k\ne i}\exp(z_i\cdot z_k/\tau)},\qquad
+L=\frac1{2B}\sum_{i=1}^{2B}\ell_i .
+$$
+
+Both orders of each pair appear, because each view has its own list. At $B=1$ the only candidate is the sibling, the probability is one and the loss is zero whatever the encoder does.
+
+<figure>
+<img src="figures/simclr/mask.svg" alt="Six by six grid with the diagonal removed and the sibling cell of each row marked as the target" />
+<figcaption>Ours, after the pairing in Chen et al., Algorithm 1. Rows are anchors and columns are candidates. Crosses are the self scores, set to minus infinity.</figcaption>
+</figure>
+
+Put six unit vectors at angles 0, 20, 120, 150, 240 and 250 degrees, in sibling pairs, and take $\tau=0.5$. The first row has cosines $0.94,-0.50,-0.87,-0.50,-0.34$ to the other five, and softmax gives its sibling probability 0.82. Its loss is $0.196$. The mean over the six rows is $0.242$, against $\log5=1.61$ for equal scores.
+
+<CodeOnly>
+
+~~~python
+import torch
+import torch.nn.functional as F
+
+B, d, tau = 3, 4, 0.5
+z = F.normalize(torch.randn(2 * B, d), dim=1)     # rows 0,1 are siblings, then 2,3
+S = z @ z.T / tau                                 # [2B, 2B]
+S.fill_diagonal_(float("-inf"))                   # a view is not its own candidate
+target = torch.arange(2 * B) ^ 1                  # 1, 0, 3, 2, 5, 4
+loss = F.cross_entropy(S, target)
+print(loss)
+~~~
+
+</CodeOnly>
+
+The diagonal is removed here because it compares a view with itself. A two-tower model such as <Link id="clip" /> compares images with captions, so its diagonal is the positive and must stay.
+
+</Section>
+
+<Section id="limits" title="What the batch costs">
+
+One step costs $2B$ encoder passes and a $2B\times2B$ score matrix. More candidates need more images, and the paper trained with batches up to 8192, which gives each anchor 16382 negatives. Longer training narrowed the gap between batch sizes ([section 5.2](https://arxiv.org/pdf/2002.05709)). <Link id="moco" /> separates the number of negatives from the batch size.
+
+Batch normalisation needs care here. With statistics computed per device, a model can use them to detect that two views were processed together, so SimCLR aggregates them across devices. The probe is read from $h$, the layer before the head, which scored more than 10 points above $z$ ([Figure 8](https://arxiv.org/pdf/2002.05709)). <Link id="representation" /> gives the reason.
+
+Each negative is another image, so the loss also pushes apart two photographs of the same object, having no information that they match.
+
+<details>
+<summary>Your augmentation includes a full colour-to-grey conversion for both views. What can the model no longer learn?</summary>
+Colour, if it is always removed. The objective rewards only what both views keep, so a task that needs colour will probe poorly.
+</details>
+
+<details>
+<summary>A batch holds two copies of one photograph. What happens?</summary>
+Each copy's views appear as negatives for the other, and the loss asks the model to separate views it cannot tell apart.
+</details>
+
+</Section>

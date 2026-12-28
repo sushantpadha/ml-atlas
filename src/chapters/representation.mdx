@@ -1,0 +1,74 @@
+<Section id="nuisance" title="Which differences should not matter?">
+
+Two photographs of one mug differ in pixel after pixel. The light has changed, the camera has moved, and the background is another table. A recogniser should give both the same answer, yet the raw pixels give it no reason to. We want numbers computed from a photograph that stay put under the differences we do not care about and move under the ones we do.
+
+A classifier gets this from labels. Without labels we need another source of the same information, and pairs of views provide one. An augmentation is a random change to an image, such as a crop or a colour shift, that we believe preserves what the image is about. Apply two independent augmentations to one photograph and ask the model to give the results similar numbers. Each pairing rule is then a statement about which differences to ignore.
+
+The statement is weaker than it sounds. The model has to find something the two views share, and any shared thing will do. If every photograph from one source carries the same watermark, a model that reads the watermark agrees with itself on every pair and has learned nothing about mugs.
+
+<figure>
+<img src="figures/representation/pairing.svg" alt="Four items, two colours by two shapes, grouped once by colour and once by shape" />
+<figcaption>Ours, computed by <code>checks/representation.py</code>. The same four items are grouped two ways. The grouping decides what a good representation keeps.</figcaption>
+</figure>
+
+Let each item be a colour and a shape, coded as $-1$ or $+1$, and treat the two members of a dashed group as two views of one thing. Under the left rule a view keeps its colour and changes its shape, so agreement is possible only through colour. Under the right rule it is possible only through shape. Nothing about the four items says which rule is right. You supply that when you choose the augmentations.
+
+</Section>
+
+<Section id="agreement" title="Agreement alone is not enough">
+
+Name the parts. An image is $x$. An encoder $f$ turns it into a representation $h=f(x)$, and a second map $g$, the projection head, turns that into $z=g(h)$, which is what training compares. Draw two augmentations independently for one image and call the results $z$ and $z'$. The obvious score is the expected squared distance $\mathbb{E}\lVert z-z'\rVert^2$, taken over images and augmentations.
+
+Set every output to the same constant vector. The score is zero, the best possible, and the representation carries no information. So we have to compare the distance within an image with the distance between images. Let $\tilde z$ come from a view of an independently drawn image.
+
+| Encoder | Within a colour group | Between independent items |
+| --- | --- | --- |
+| keeps colour | 0 | 2 |
+| keeps shape | 2 | 2 |
+| constant | 0 | 0 |
+
+Under the colour rule only the first encoder has views closer than strangers. The constant encoder matches it in the middle column and fails in the last.
+
+The table is a case of an identity. Conditional on the image $x$, the two views are independent draws from one distribution, so their expected squared distance is twice the variance of $z$ given $x$, summed over coordinates. Two independent images give twice the total variance. The law of total variance splits the total into the part within images and the part between their means, which gives
+
+$$
+\mathbb{E}\lVert z-\tilde z\rVert^2-\mathbb{E}\lVert z-z'\rVert^2
+=2\,\operatorname{tr}\operatorname{Cov}\bigl(\mathbb{E}[z\mid x]\bigr).
+$$
+
+The gap is twice the spread of the image means. It is zero for a constant, and it grows when different images land in different places. A training loss therefore has to pull views together and also keep images apart. <Link id="infonce" /> does both with one softmax.
+
+The identity does not say which features produce the spread. A watermark that differs between sources gives a positive gap too.
+
+</Section>
+
+<Section id="probe" title="Test what survived">
+
+A low training loss shows that the model solved the pairing task, and we wanted something else. To see what the representation holds, freeze $f$, take a small labelled task, and fit only a linear classifier on top of it,
+
+$$
+\hat y=\arg\max_c\,(Wh+b)_c .
+$$
+
+Fit $W$ and $b$ on labelled training examples and report accuracy on images held out from that fit. The encoder gets no gradient, so a high score means that the labels were already separable in $h$ by a linear rule. This procedure is called a linear probe.
+
+The probe answers a narrow question. Code four items by colour and shape again, and label each by whether the two signs agree. The label is a function of $h$, yet no linear rule gets more than three of the four right. A poor probe score shows that the information is not linearly accessible, which is weaker than showing it is gone.
+
+Which layer should we probe? SimCLR trains its loss on $z$ and discards $g$ afterwards. With a nonlinear head, a probe on $h$ scored more than 10 percentage points above a probe on $z$ on ImageNet, and a nonlinear head beat a linear one by 3 points ([Chen et al., Figure 8 and section 4.2](https://arxiv.org/pdf/2002.05709)). The authors conjecture that the loss rewards $z$ for ignoring what the augmentations change, so $g$ discards it while $h$ keeps some. In support, a second classifier recovered the applied rotation from $h$ with 67.6% accuracy and from $z$ with 25.6%, where guessing gives 25% ([Table 3](https://arxiv.org/pdf/2002.05709)). That test used $h$ and $z$ of equal width, 2048, in runs that added rotation to the augmentations.
+
+<details>
+<summary>Your pairs are two crops of one photograph. Which shortcut survives?</summary>
+Anything both crops share. Two crops usually have similar colour histograms, so colour statistics alone can identify the pair. <Link id="simclr" /> tests this.
+</details>
+
+<details>
+<summary>Every view of an image maps to one point, and different images map to different points. Is the representation good?</summary>
+The pairing score is perfect and the gap is positive. Usefulness still depends on whether the points are arranged by anything your task needs. A lookup table of image identities satisfies both.
+</details>
+
+<details>
+<summary>Why hold out images from the probe's training set?</summary>
+A probe with many features and few examples can fit labels that carry no information. Held-out accuracy measures what transfers to new images.
+</details>
+
+</Section>

@@ -1,0 +1,13 @@
+DRAFTED (needs review): Tier full.
+
+Sources opened: SimCLR pp. 2 and 7 (equation 1, Table 5). CLIP (arXiv 2103.00020) p. 5, section 2.5. Read from the PDF.
+
+Figure: `gradient-norm.svg` is our own, computed by `checks/temperature.py`.
+
+Final edit: unslop and technical-writing passes done.
+
+Checks: `checks/temperature.py` compares the gradient formula with autograd and tests both limits. `npm run check` passes. No browser pass.
+
+Double-check:
+
+- SimCLR Table 5 uses 100 epochs and normalised features. It also has unnormalised rows that we omit.

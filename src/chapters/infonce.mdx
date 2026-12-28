@@ -1,0 +1,92 @@
+<Section id="index" title="Turn a pairing into a class">
+
+We want an encoder to score a query high against its partner and low against other things, without a list of classes to predict. A pairing supplies a target anyway. Put the partner of the query into a list with other candidates, shuffle, and ask which position holds it. The position is a class label that costs nothing, because we chose it.
+
+Give a query $x$ a list $y_1,\dots,y_K$ with one partner and $K-1$ strangers, and a score $s_i=s(x,y_i)$ for each. Softmax turns the scores into a distribution over positions, and cross-entropy, the negative log probability of the true position $I$, gives the loss
+
+$$
+\ell=-\log\frac{e^{s_I}}{\sum_{j=1}^{K}e^{s_j}}
+=\log\sum_{j}e^{s_j}-s_I .
+$$
+
+This is called InfoNCE. With all scores equal every position gets probability $1/K$ and $\ell=\log K$, which is the value of a model that knows nothing.
+
+Take three candidates with scores $\log 6,\log 2,0$, the partner first. The probabilities are $6/9,2/9,1/9$, the loss is $\log 1.5=0.405$, and an uninformed model would pay $\log 3=1.099$. The gradient with respect to the scores is the probability vector minus the one-hot target, $(-1/3,\,2/9,\,1/9)$. The partner's score rises and each stranger's falls in proportion to the share it took.
+
+<figure>
+<img src="figures/infonce/posterior.svg" alt="Bar charts of position probabilities, uniform on the left and 0.667, 0.222, 0.111 on the right" />
+<figcaption>Ours, computed by <code>checks/infonce.py</code>. The posterior over positions when the three candidates have the density ratios 6, 2 and 1, beside the uninformed one.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="ratio" title="What should the best score be?">
+
+Why did the example use the numbers 6, 2 and 1? To find the best possible scores we have to say how the list was made. Draw the position $I$ uniformly from $1,\dots,K$. Draw $y_I$ from the conditional $p(y\mid x)$ and the other $K-1$ entries independently from the marginal $p(y)$. Then the probability of seeing a particular list, given that position $i$ holds the partner, is
+
+$$
+p(y_i\mid x)\prod_{j\ne i}p(y_j)
+=\frac{p(y_i\mid x)}{p(y_i)}\prod_{j}p(y_j),
+$$
+
+where all marginals are positive on the values drawn. The product on the right is the same for every $i$. Bayes' rule with a uniform prior therefore gives
+
+$$
+p(I=i\mid x,y_1,\dots,y_K)=\frac{r_i}{\sum_j r_j},\qquad r_i=\frac{p(y_i\mid x)}{p(y_i)} .
+$$
+
+The ratio $r$ asks how much more likely this candidate is as a partner of $x$ than as a random draw. A candidate that turns up everywhere has a large $p(y)$ and is discounted for it.
+
+Expected cross-entropy over lists is smallest when the model's distribution equals this posterior, since any other distribution adds a KL divergence. A softmax of $s$ equals it when
+
+$$
+s(x,y)=\log\frac{p(y\mid x)}{p(y)}+c(x),
+$$
+
+with any $c(x)$, which cancels in the softmax. The best score is a log density ratio and contains no explicit $K$ ([van den Oord et al., section 2.3 and equation 5](https://arxiv.org/pdf/1807.03748)). So the three numbers in the example were ratios, and exponentiating the optimal scores recovers them up to a shared factor.
+
+The result has three limits. It describes the population optimum over all score functions, and a finite encoder with a particular form of $s$, fitted on finite data, need not reach it. It depends on the sampler, so negatives drawn from another distribution change the ratio. And a stranger drawn from the marginal may itself be a good partner of $x$, which the loss still counts as wrong, a problem taken up in <Link id="noise" />.
+
+The paper also shows that $\log K-\mathbb{E}\,\ell$ is a lower bound on the mutual information between query and partner. Since $\ell\ge0$, the bound cannot exceed $\log K$, however much the two share.
+
+</Section>
+
+<Section id="scores" title="Score with dot products">
+
+In a network, $q=f(x)$ embeds the query and $k_j=g(y_j)$ embeds each candidate, and the score is a dot product $q\cdot k_j$, divided by a constant $\tau$ whose effect is the subject of <Link id="temperature" />. MoCo writes the loss in this form, with one positive key and $K$ negatives, so its list has length $K+1$ ([He et al., equation 1](https://arxiv.org/pdf/1911.05722)).
+
+A batch of $B$ pairs gives every query $B$ candidates for the price of $B$ embeddings on each side. The partner sits on the diagonal of the $B\times B$ score matrix.
+
+<CodeOnly>
+
+~~~python
+import torch
+import torch.nn.functional as F
+
+q = F.normalize(torch.tensor([[1., 0.], [0., 1.]]), dim=1)   # [B, d]
+k = F.normalize(torch.tensor([[1., 1.], [-1., 2.]]), dim=1)  # [B, d]
+scores = q @ k.T / 0.5                                       # [B, B]
+loss = F.cross_entropy(scores, torch.arange(len(q)))         # partner on the diagonal
+print(loss)
+~~~
+
+</CodeOnly>
+
+The strangers here are the other items of the batch. They are draws from the marginal when the batch is shuffled from the data, and they are not when a batch is grouped by topic, which makes them harder negatives and changes what the optimal ratio is relative to.
+
+<details>
+<summary>A model reports a loss of 4.6 with 100 candidates. What has it learned?</summary>
+About nothing, since the natural log of 100 is 4.605, the loss of a uniform guess.
+</details>
+
+<details>
+<summary>Add 10 to every score in one row. What changes?</summary>
+Nothing. The sum of exponentials gains a factor that the numerator gains too. This is the c(x) in the optimal score.
+</details>
+
+<details>
+<summary>Why does a popular caption not win for every image at the optimum?</summary>
+The optimal score divides by its marginal probability. A caption that matches every image equally well has ratio near one everywhere.
+</details>
+
+</Section>

@@ -371,3 +371,9 @@ Published by DeepSeek (January 2025, version 2 of January 2026): the two rewards
 How do you compare models that think for different lengths? Tabulate three open reports by date, setting and training, then divide tokens by solved questions for two invented models. Correct the habit of ranking models by one score. Tier short, one equation and one table.
 
 All system facts are published by the labs: Qwen3 (14 May 2025) for modes and budget, GLM-5 (24 February 2026) for per-turn thinking, groups of 32 and 30.5 against 50.4 on Humanity's Last Exam, Kimi K3 (version 2 of 7 August 2026) for effort levels, budgets and nine experts. Raschka (18 July 2026) is an outside overview. checks/reasoning-after-r1.py verifies the ratio and the budgeted reward.
+
+## kv-cache
+
+Why does generating 500 tokens not cost 500 full passes? Count token passes with and without a cache, then show the triangle of scores with one new row. Correct the beliefs that the cache is an approximation and that any edit can reuse it.
+
+Pope et al. describe the cache and its costs. The vLLM paper supports its importance on servers. Mistral 7B table 1 gives the shape for the size estimate. checks/kv-cache.py verifies the counts, the size, the equality of cached and full attention step by step, and which cached rows change after an edit with and without a causal mask.

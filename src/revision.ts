@@ -1027,4 +1027,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "kv-cache": {
+    after: "past",
+    question:
+      "You move the system prompt from the start of the text to the end. Which cached tokens can two users with different questions now share?",
+    answer:
+      "None. Their texts differ from the first token, so no beginning is shared.",
+    recall: [
+      [
+        "past",
+        "A causal token never changes when text is added after it, so its keys and values can be kept.",
+      ],
+      [
+        "bill",
+        "The cache is exact and tied to the text before it. An edit spoils everything after the edited token.",
+      ],
+    ],
+  },
 };

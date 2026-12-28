@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "kv-cache": ["palminference", "vllm", "mistral"],
   "reasoning-after-r1": ["qwen3", "glm5", "kimik3", "effort"],
   "r1-generation": ["r1", "s1", "deepseekv3", "drgrpo"],
   "o1-generation": ["o1", "arco3", "testtime"],
@@ -765,6 +766,11 @@ connect(
   "reasoning-after-r1",
   "on-policy",
   "Several experts are merged into one model by distillation on the student's own samples.",
+);
+connect(
+  "kv-cache",
+  "state-space-models",
+  "Both carry the past forward. A cache grows with every token and a state keeps its size.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

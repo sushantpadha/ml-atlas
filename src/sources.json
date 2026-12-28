@@ -998,5 +998,21 @@
     "url": "https://magazine.sebastianraschka.com/p/controlling-reasoning-effort-in-llms",
     "bestFor": "An overview of effort settings up to July 2026",
     "opened": "2026-12-29"
+  },
+  "palminference": {
+    "title": "Efficiently Scaling Transformer Inference",
+    "authors": "Pope et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2211.05102",
+    "bestFor": "Costs of prefill and decode and the role of the cache",
+    "opened": "2026-12-29"
+  },
+  "vllm": {
+    "title": "Efficient Memory Management for LLM Serving with PagedAttention",
+    "authors": "Kwon et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2309.06180",
+    "bestFor": "How servers waste cache memory and how paging fixes it",
+    "opened": "2026-12-29"
   }
 }

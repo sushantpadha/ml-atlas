@@ -94,5 +94,9 @@
   "rmsnorm": {
     "status": "drafted",
     "commit": ":/Keep the scale and drop the mean with RMSNorm"
+  },
+  "swiglu": {
+    "status": "drafted",
+    "commit": ":/Gate the MLP and keep its size fixed"
   }
 }

@@ -383,4 +383,21 @@ export const revision: Record<string, Review> = {
       ["why", "The two norms agree on rows with mean zero."],
     ],
   },
+  swiglu: {
+    after: "gate",
+    question:
+      "Double the token row x. Does a unit with a large positive gate input double its output?",
+    answer:
+      "It roughly quadruples. The gate and the content both double, and the unit multiplies them. A plain ReLU unit would double.",
+    recall: [
+      [
+        "gate",
+        "One matrix proposes content and another opens the gate. Multiply them unit by unit.",
+      ],
+      [
+        "budget",
+        "Two thirds of the usual hidden width pays for the third matrix.",
+      ],
+    ],
+  },
 };

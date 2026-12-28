@@ -143,3 +143,9 @@ Su et al. section 3.2 equations 11 to 16 state the goal and the solution, equati
 Which half of layer norm does the work? Normalise one row, a scaled copy and a shifted copy with both methods. Correct the belief that RMSNorm shrinks the model in a noticeable way.
 
 Zhang and Sennrich section 4 gives the equation, the scale invariance and the hypothesis. Their abstract gives the running time range of 7 to 64 percent. LLaMA section 2.2 uses RMSNorm before each part. checks/rmsnorm.py verifies the table, the fixed length and the agreement on centred rows.
+
+## swiglu
+
+What does a hidden unit gain from a separate gate? Multiply three contents by three gates and watch the loudest unit go silent. Count three matrices against two. Correct the beliefs that a gate lies between zero and one and that the gain has a known cause.
+
+Shazeer section 2 gives FFN_SwiGLU, the two thirds rule and the variants. Table 1 gives log perplexities of 1.677 for ReLU, 1.648 for the bilinear layer and 1.636 for SwiGLU at 524288 steps. LLaMA section 2.2 and Mistral Table 1 give hidden widths. checks/swiglu.py verifies the table, the counts and the effect of swapping roles.

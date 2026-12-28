@@ -518,4 +518,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  hybrids: {
+    after: "mix",
+    question:
+      "You double the context and also halve the number of attention layers. What happens to the cache?",
+    answer:
+      "It stays the same. The cache is proportional to the product of attention layers and tokens.",
+    recall: [
+      [
+        "mix",
+        "The cache scales with the number of attention layers, so one in eight layers keeps an eighth of it.",
+      ],
+      [
+        "why",
+        "Attention layers fetch exact earlier tokens. State space layers carry order and a running summary.",
+      ],
+    ],
+  },
 };

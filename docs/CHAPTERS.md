@@ -191,3 +191,9 @@ Katharopoulos et al. equations 3 to 5 give the regrouping, equation 7 the elu fe
 Can a model carry the past in a fixed state and still train in parallel? Follow one leaky state through four inputs and get the same answer from a convolution. Let the token set the leak and merge two steps into one. Correct the belief that flat cost means unlimited memory.
 
 Gu, Goel and Re section 2 gives the continuous model, the discrete recurrence and the kernel. Gu and Dao make the step and the input and output weights depend on the token, note that this loses the convolution and use a parallel scan. Their Theorem 1 gives the gated form. checks/state-space-models.py verifies both forms, the zero-order hold formula, the tree of merges and the half-life.
+
+## hybrids
+
+Do all layers need the same kind of memory? Estimate the cache of three layer mixes at 256K tokens and compare it with the published table. Correct the belief that a hybrid has linear cost.
+
+The Jamba paper gives the 1 to 7 ratio, the cache table, the ablation scores on a prompted sentiment task (48.8, 84.1 and 90.9) and the result on positions. The Nemotron-H report gives 4 attention, 24 Mamba-2 and 24 MLP layers for its 8B model. checks/hybrids.py computes the three caches from the shapes of the compared models.

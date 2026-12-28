@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  hybrids: ["jamba", "nemotronh", "mamba"],
   "state-space-models": ["s4", "mamba"],
   "linear-attention": ["linear"],
   "sparse-attention": ["sparse", "longformer", "bigbird", "nsa"],
@@ -524,6 +525,11 @@ connect(
   "state-space-models",
   "online-softmax",
   "Partial results merge in any grouping because the update is associative.",
+);
+connect(
+  "hybrids",
+  "long-context",
+  "Both ask how much memory a very long prompt needs.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

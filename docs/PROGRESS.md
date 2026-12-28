@@ -1,6 +1,6 @@
 # Progress
 
-Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Next units: masks, positions, transformer-mlp. Part 3 drafts are on branch duet/part3-attention and wait for verification. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Next units: positions, transformer-mlp, block. Part 3 drafts are on branch duet/part3-attention and wait for verification. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -121,7 +121,7 @@ Embeddings | 20 | drafted | :/Turn token ids into learned rows and trace their g
 Attention as a soft lookup | 25 | drafted | :/Build attention as a soft lookup and tie it to kernel regression
 Why we divide by the square root of d_h | 26 | done | e754ce5
 Multi-head attention | 27 | drafted | :/Show what a second attention head can reach that one cannot
-Causal and padding masks | 28 | planned | -
+Causal and padding masks | 28 | drafted | :/Hide future and padded tokens before the softmax
 Position information | 29 | planned | -
 The transformer MLP | 30 | planned | -
 The pre-LN transformer block | 35 | planned | -

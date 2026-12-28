@@ -65,3 +65,9 @@ Vaswani et al. section 3.2 gives the definition with queries, keys and values. B
 What can two heads return that one cannot? Give two tokens two features and ask for one feature from each. Draw the segment one head can reach and the box two heads can reach. Correct the belief that heads cost extra parameters or receive assigned roles.
 
 Vaswani et al. section 3.2.2 gives the projections, the eight heads of width 64 and the cost argument. Michel et al. tables 2 and 3 report test-time head removal. checks/heads.py verifies the reachable points, the parameter count, the strip decomposition and the reshape mistake. A0 is a starter task, so the chapter and script stop short of a full layer.
+
+## masks
+
+How can one training pass give an honest prediction at every position? Compare three ways to hide a third score and raise that score to expose the leak through the denominator. Draw the triangle and one padded column. Correct the belief that zero hides a score and that True always means the same thing.
+
+Vaswani et al. section 3.2.3 describes setting illegal connections to minus infinity. The PyTorch references for scaled_dot_product_attention and MultiheadAttention document opposite boolean conventions. checks/masks.py verifies the table, the zero gradient, the combined mask, both conventions and the empty row.

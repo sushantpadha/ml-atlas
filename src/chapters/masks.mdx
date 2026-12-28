@@ -1,0 +1,151 @@
+<Section id="leak" title="The answer is on the page">
+
+You train a model to guess the next word. The training sentence is "the ferry left the pier". At the second word the model should predict "left". But you feed the whole sentence in at once, and attention lets every token read every other token. The token "ferry" can simply look one place to its right and copy.
+
+The loss falls to nearly zero. Then you ask the model to write, and there is no next word to copy. It never learned to guess.
+
+You could feed the sentence in one prefix at a time. That needs a separate run for each position. A mask gets the same training signal from a single run. Each token may read itself and everything before it, and the rest must behave as if it were not there.
+
+A second case needs the same tool. Sentences in a batch have different lengths, so you pad the short ones. Nobody should read the padding.
+
+</Section>
+
+<Section id="zero" title="Three ways to hide a token">
+
+Look at one row of scores, $2$, $1$ and a third score that belongs to a future token. We want the weights we would have had without the third token. Those are the softmax of $2$ and $1$, about $0.731$ and $0.269$.
+
+Here are three plausible attempts. Set the future score to zero. Or run softmax and then set the future weight to zero. Or set the future score to minus infinity before the softmax. Which ones survive when the future score changes?
+
+<figure>
+<table>
+<thead><tr><th>Attempt</th><th>Future score 0</th><th>Future score 5</th></tr></thead>
+<tbody>
+<tr><td>Score set to zero</td><td>0.665, 0.245, 0.090</td><td>0.665, 0.245, 0.090</td></tr>
+<tr><td>Weight set to zero afterwards</td><td>0.665, 0.245, 0</td><td>0.047, 0.017, 0</td></tr>
+<tr><td>Score set to minus infinity</td><td>0.731, 0.269, 0</td><td>0.731, 0.269, 0</td></tr>
+</tbody>
+</table>
+<figcaption>Computed weights for scores 2, 1 and a hidden third score. Only the last row matches the two token softmax.</figcaption>
+</figure>
+
+The first attempt fails because zero is an ordinary score. Its exponential is one, so the future token still gets $9\%$ of the vote and its value enters the blend.
+
+The second attempt is worse than it looks. The future value never enters the sum, but the future score sat in the denominator. When that score rises to $5$, the visible weights shrink from a total of $0.91$ to about $0.06$. The size of the output tells the model something about the token it was not supposed to see. Dividing by the new total would repair this, at the price of an extra step.
+
+The third attempt removes the token from the numerator and the denominator together. The exponential of minus infinity is zero.
+
+<MathOnly>
+
+Let $\mathcal A_i$ be the set of keys that query $i$ may read. Add a mask $M_{ij}$ equal to $0$ for allowed pairs and $-\infty$ otherwise.
+
+$$
+a_{ij}=\frac{e^{s_{ij}+M_{ij}}}{\sum_m e^{s_{im}+M_{im}}}
+=\begin{cases}\dfrac{e^{s_{ij}}}{\sum_{m\in\mathcal A_i}e^{s_{im}}}&j\in\mathcal A_i\\[2ex]0&\text{otherwise.}\end{cases}
+$$
+
+Forbidden terms vanish from the sum, so the result is exactly a softmax over the allowed keys. For the gradient, use the softmax derivative from the scaling chapter. For $j\neq m$ it is $-a_{ij}a_{im}$, and for $j=m$ it is $a_{im}(1-a_{im})$. Both are zero when $a_{im}=0$. A masked score neither affects the output nor receives a gradient.
+
+</MathOnly>
+
+</Section>
+
+<Section id="triangle" title="Draw the allowed square">
+
+Put queries down the side and keys across the top. For next word prediction, row one may read column one. Row two may read columns one and two. The allowed cells form a triangle that includes the diagonal.
+
+Padding cuts the square the other way. If the last key of a sentence is padding, its whole column goes dark, whoever is asking.
+
+<figure>
+<svg viewBox="0 0 380 212" role="img" aria-label="Allowed query and key pairs for four tokens, the last of which is padding. Ferry reads the and ferry. Left reads the, ferry and left. The padding column is dark in every row.">
+<text x="222" y="16" textAnchor="middle">Keys</text>
+<g textAnchor="middle"><text x="132" y="40">the</text><text x="192" y="40">ferry</text><text x="252" y="40">left</text><text x="312" y="40">pad</text></g>
+<g textAnchor="end"><text x="94" y="73">the</text><text x="94" y="111">ferry</text><text x="94" y="149">left</text><text x="94" y="187">pad</text></g>
+<g fill="var(--link)"><rect x="104" y="52" width="56" height="34" opacity="0.5" /><rect x="104" y="90" width="56" height="34" opacity="0.5" /><rect x="164" y="90" width="56" height="34" opacity="0.5" /><rect x="104" y="128" width="56" height="34" opacity="0.5" /><rect x="164" y="128" width="56" height="34" opacity="0.5" /><rect x="224" y="128" width="56" height="34" opacity="0.5" /><rect x="104" y="166" width="56" height="34" opacity="0.5" /><rect x="164" y="166" width="56" height="34" opacity="0.5" /><rect x="224" y="166" width="56" height="34" opacity="0.5" /></g>
+<g fill="none" stroke="var(--muted)"><rect x="164" y="52" width="56" height="34" /><rect x="224" y="52" width="56" height="34" /><rect x="284" y="52" width="56" height="34" /><rect x="224" y="90" width="56" height="34" /><rect x="284" y="90" width="56" height="34" /><rect x="284" y="128" width="56" height="34" /><rect x="284" y="166" width="56" height="34" /></g>
+</svg>
+<figcaption>Filled cells are allowed. The triangle hides the future and the last column hides padding. The padding row still computes something, and the loss skips it.</figcaption>
+</figure>
+
+A pair is allowed only if both rules allow it. The triangle is the same for every sentence. The padding rule belongs to one sentence and says nothing about the query. You saw in the shapes chapter how a singleton axis states exactly that.
+
+<MathOnly>
+
+The causal mask has shape $[N,N]$. The padding mask has shape $[B,1,1,N]$. Combining them by broadcasting gives $[B,1,N,N]$, which every head shares. The triangle keeps
+
+$$
+1+2+\cdots+N=\frac{N(N+1)}{2}
+$$
+
+pairs. For $N=1024$ that is $524800$ of $1048576$, just over half.
+
+~~~text
+causal = lower_triangle(N, N)            # [N,N], True means read
+real = ids != pad_id                     # [B,N]
+allowed = causal & real[:, None, None]   # [B,1,N,N]
+scores = where(allowed, scores, -inf)    # [B,h,N,N]
+weights = softmax(scores, axis=keys)     # [B,h,N,N]
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="opposite" title="True can mean two opposite things">
+
+PyTorch offers two common entry points and they disagree. In `scaled_dot_product_attention`, a boolean mask marks the pairs that take part. In `MultiheadAttention`, a boolean mask marks the pairs to ignore. Copy a mask from one to the other and the model reads only the future. The shapes match and nothing complains.
+
+<CodeOnly>
+
+~~~python
+import torch
+from torch.nn.functional import scaled_dot_product_attention as attend
+
+torch.manual_seed(0)
+x = torch.randn(1, 4, 8)
+causal = torch.ones(4, 4, dtype=torch.bool).tril()
+before = attend(x, x, x, attn_mask=causal)
+x2 = x.clone()
+x2[0, 3] += 5.0
+after = attend(x2, x2, x2, attn_mask=causal)
+print((before - after).abs().amax(-1))
+~~~
+
+We changed the last token and only the last output moved. Run this on any causal model you write. It catches a flipped mask, a shifted triangle and a softmax on the wrong axis.
+
+</CodeOnly>
+
+One more failure is worth knowing. If a query may read nothing at all, every score in its row is minus infinity. The denominator is zero, and a plain softmax returns not-a-number values that then spread. PyTorch's built-in attention guards against this. In our CPU test it returned zeros for such a row. An empty row happens when padding sits on the left of a causal model. The first padded query can only see itself, and it is padding. Let such rows read themselves and skip them in the loss.
+
+</Section>
+
+<Section id="hold" title="What the mask does and does not save">
+
+Think of the mask as a choice of who is in the room before the vote. A softmax with a mask is an ordinary softmax over a smaller set. Everything you know about the row still holds for the keys that remain.
+
+The mask buys parallel training. One pass over $N$ tokens produces $N$ predictions, each made from its own prefix. When the model writes, the future does not exist yet, so the triangle is satisfied automatically.
+
+The mask alone does not make attention cheap. A plain implementation still computes the full square and throws half away. Kernels that know about the triangle can skip that half.
+
+<details>
+<summary>What happens if you remove the causal mask during training and keep everything else?</summary>
+The training loss drops far below what the task allows, because each position can read its own target. Generated text is poor, since that shortcut is missing when the model writes.
+</details>
+
+<details>
+<summary>Your triangle leaves out the diagonal. What breaks?</summary>
+The first token may read nothing, so a plain softmax returns not-a-number values for it. Later tokens lose direct access to their own features in this step, although a residual path still carries them.
+</details>
+
+<details>
+<summary>Why use minus infinity and not a large negative number such as minus one billion?</summary>
+A finite number works if it is large compared with the scores. In 16 bit floats minus one billion does not fit and becomes minus infinity anyway. A number like minus ten would leak a little.
+</details>
+
+<details>
+<summary>Does an image encoder need a causal mask?</summary>
+No. Nothing in classification depends on hiding later patches, and a fixed patch count means no padding either. Both masks drop out of a plain Vision Transformer.
+</details>
+
+Section 3.2.3 of the transformer paper describes the masked decoder. The two PyTorch reference pages state their opposite conventions.
+
+</Section>

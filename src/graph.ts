@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  masks: ["transformer", "sdpa", "torchmha"],
   heads: ["transformer", "prunedheads"],
   attention: ["transformer", "bahdanau", "pooling"],
   embeddings: ["torchembedding", "tying", "vit", "gpt2", "gpt1"],
@@ -399,6 +400,11 @@ connect(
   "Both return a softmax weighted sum, with a different score.",
 );
 connect("heads", "low-rank", "Each head writes through a space only d_h wide.");
+connect(
+  "masks",
+  "online-softmax",
+  "A hidden key adds zero mass to the running denominator.",
+);
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),
     path: Chapter[] = [];

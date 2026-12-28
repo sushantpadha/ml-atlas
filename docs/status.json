@@ -42,5 +42,9 @@
   "heads": {
     "status": "drafted",
     "commit": ":/Show what a second attention head can reach that one cannot"
+  },
+  "masks": {
+    "status": "drafted",
+    "commit": ":/Hide future and padded tokens before the softmax"
   }
 }

@@ -445,6 +445,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  triton: {
+    after: "fuse",
+    question:
+      "A framework fuses only the subtraction and the exponential. How many words per entry are left for long rows?",
+    answer:
+      "6. The exponential no longer reads and the subtraction no longer writes, so 8 falls by 2.",
+    recall: [
+      [
+        "level",
+        "Write the program of one tile. You choose the tile and the grid. The compiler places threads, shared memory and barriers.",
+      ],
+      [
+        "fuse",
+        "Fusing five operations turns eight trips per entry into two without removing any arithmetic.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

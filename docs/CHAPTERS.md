@@ -144,6 +144,12 @@ What happens to a tuned kernel when only one unit gets faster? Count the cycles 
 
 The FlashAttention-4 post gives 8192 operations, 16 exponentials and 128 bytes per cycle and SM on a B200, 1024, 1024 and 768 cycles for one patch, and 1605 TFLOPS at 71%. The H100 column is computed. checks/flashattention-later.py verifies the cycles and tests the cubic polynomial.
 
+## triton
+
+Which choices in a kernel need judgement and which only need patience? Split them between author and compiler. Fuse a softmax and count its traffic, then write the FlashAttention loop. Correct the belief that a higher level language must hide the tile size.
+
+OpenAI's post gives the block model and the table of who decides. The softmax tutorial counts 8MN + 4M against 2MN and expects a factor of four. The matmul tutorial gives grouping with 90 and 54 loads. checks/triton.py extracts both kernels from the chapter and runs them in Triton's interpreter on a CPU when Triton is installed.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

@@ -95,6 +95,10 @@
     "status": "drafted",
     "commit": ":/Count cycles per unit to compare attention kernels after version 3"
   },
+  "triton": {
+    "status": "drafted",
+    "commit": ":/Write a fused softmax and a tiled attention kernel in Triton"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

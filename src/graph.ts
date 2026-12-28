@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  triton: ["triton-intro", "triton-softmax", "triton-matmul", "flash4"],
   "flashattention-later": ["flash4", "flash3", "gpu"],
   "flashattention-3": ["flash3", "h100", "flash2"],
   "flashattention-2": ["flash2", "ampere"],
@@ -467,6 +468,11 @@ connect(
   "flashattention-3",
   "ptq",
   "A single large entry sets the scale and wastes the levels of all others.",
+);
+connect(
+  "triton",
+  "flashattention",
+  "The tile program has the same loop as the derivation.",
 );
 connect(
   "temperature",

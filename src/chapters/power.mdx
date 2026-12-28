@@ -1,0 +1,94 @@
+<Section id="watts" title="A training run as an electricity bill">
+
+A single H100 can draw $700$ watts, about as much as a small space heater. Put sixteen thousand of them in one building and run them for two months. At some point the question stops being about code. Can the local grid carry this?
+
+Start with GPT-3, where the inputs are public. It used $10000$ GPUs for $14.8$ days at an average of $330$ watts each. The building needed a further $10\%$ for cooling and losses. Guess the total before you multiply. Is it a village or a city?
+
+The answer is about $1.3$ gigawatt hours. An average American home uses $10.8$ megawatt hours in a year, so this is a year of electricity for about $120$ homes. A village.
+
+</Section>
+
+<Section id="factors" title="Four factors and one ratio">
+
+<figure>
+<table>
+<thead><tr><th></th><th>GPT-3</th><th>Llama 3.1 405B</th></tr></thead>
+<tbody>
+<tr><td>GPU hours</td><td>3.55 million</td><td>30.84 million</td></tr>
+<tr><td>Watts per GPU</td><td>330, average</td><td>700, rated maximum</td></tr>
+<tr><td>GPU energy</td><td>1.2 GWh</td><td>21.6 GWh</td></tr>
+<tr><td>Operations</td><td>3.1e23</td><td>3.8e25</td></tr>
+<tr><td>Energy per operation</td><td>13.4 pJ</td><td>2.0 pJ</td></tr>
+</tbody>
+</table>
+<figcaption>GPUs only, without the rest of the building. Hours, watts and operations are published. The energy rows are our products. A picojoule is a millionth of a millionth of a joule.</figcaption>
+</figure>
+
+Between the two runs the operations grew by more than a hundred times and the energy by about eighteen. The difference is the last row. Newer chips do each operation with less energy, partly because they use smaller transistors and partly because they use fewer bits.
+
+<MathOnly>
+
+For $n$ chips, $t$ hours and average power $p$ per chip,
+
+$$
+E=n\,t\,p\cdot\text{PUE}.
+$$
+
+PUE is the energy entering the building divided by the energy that reaches the computers. It was $1.10$ for GPT-3 in Patterson et al., which gives $1.29$ GWh. Now write the same energy from the other side.
+
+$$
+E=C\cdot e,
+$$
+
+with $C$ operations and $e$ joules per operation. The power you need is the energy divided by the time. So for growth per year,
+
+$$
+g_{\text{power}}=\frac{g_C}{g_{\text{efficiency}}\,g_{\text{duration}}}.
+$$
+
+With compute growing $4.5$ times, chips improving $1.4$ times and runs getting $1.4$ times longer, power grows $2.3$ times per year.
+
+~~~text
+chip_power  = chips * watts
+site_power  = chip_power * server_factor * PUE
+energy      = site_power * hours
+compare site_power with what the grid connection allows
+compare energy with the bill
+~~~
+
+</MathOnly>
+
+Epoch AI and EPRI reported in August 2025 that the power of the largest runs had grown by $2.2$ times per year, and that the largest ones exceeded $100$ megawatts. They project runs of $4$ to $16$ gigawatts by 2030. That is a forecast that assumes the trend goes on.
+
+</Section>
+
+<Section id="limits" title="Power is the hard limit, energy the small bill">
+
+Keep two words apart. Energy is what you pay for. Power is what must be available at every moment. In the study of Cottier and colleagues, energy was only $2$ to $6\%$ of the cost of developing a model. So electricity is cheap compared with the chips. But a chip needs a connection, and Epoch AI estimates that a data centre for a gigawatt takes about two years to build. This is why labs talk about sites and gigawatts even though the bill is modest.
+
+Watch the difference between a chip and a system. Sixteen thousand GPUs at $700$ watts are $11$ megawatts. An NVIDIA server with eight of them is rated at up to $10.2$ kilowatts, which is $1.3$ kilowatts per GPU. Now the same cluster needs up to $20$ megawatts, before cooling. Statements about "the power of a training run" can differ by a factor of two for this reason alone.
+
+Synchronised training adds a strange problem. All GPUs compute at the same time and then all wait for the network at the same time. The Llama 3 team reports that the power of the data centre could swing by tens of megawatts within moments. Grids dislike that.
+
+Energy also does not equal emissions. The same energy produces very different amounts of carbon dioxide on a coal grid and next to a dam. And training is only part of the total, because a popular model may use more energy answering questions than it used to learn.
+
+To check any claim about energy, ask for the average power rather than the rated one, whether it covers chips, servers or the building, and whether it covers one run or a whole project.
+
+<details>
+<summary>What happens to energy and power if you train on twice as many chips for half as long?</summary>
+The energy stays about the same. The power doubles. The grid connection cares about the second.
+</details>
+
+<details>
+<summary>Why use the average power and not the rated power?</summary>
+Chips draw less while they wait for data. Multiplying by the rated power gives an upper estimate for the chips.
+</details>
+
+<details>
+<summary>Chips become twice as efficient and the lab trains with four times the compute in the same time. What happens to the power?</summary>
+It doubles.
+</details>
+
+Section 2.5 of Patterson et al. gives the formulas and table 4 the inputs. The Epoch AI and EPRI report has the projections.
+
+</Section>

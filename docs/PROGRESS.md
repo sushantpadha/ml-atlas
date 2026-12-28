@@ -1,6 +1,6 @@
 # Progress
 
-Phase 4 (Part 7: Scale and frontier models). Next units: power, algorithmic-progress, compute-milestones. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 4 (Part 7: Scale and frontier models). Next units: algorithmic-progress, compute-milestones, sft. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -258,7 +258,7 @@ Scaling after Chinchilla |  | drafted | :/Count the served tokens and train a sm
 Emergent abilities debate |  | drafted | :/Grade one smooth model twice and make a skill appear to jump
 Training compute by year |  | drafted | :/Weigh a training run by its arithmetic in two independent ways
 FLOPs per dollar |  | drafted | :/Turn a training bill into work per dollar and follow the budgets
-Power and energy |  | planned | -
+Power and energy |  | drafted | :/Turn GPU hours into gigawatt hours and separate power from energy
 Algorithmic progress |  | planned | -
 What compute jumps enabled |  | planned | -
 Supervised fine-tuning |  | planned | -

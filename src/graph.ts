@@ -304,6 +304,16 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  power: [
+    "patterson",
+    "llama3",
+    "llamacard",
+    "epochpower",
+    "epochtrends",
+    "trainingcost",
+    "dgx",
+    "eia",
+  ],
   "flops-dollar": [
     "deepseekv3",
     "trainingcost",
@@ -593,6 +603,11 @@ connect(
   "flops-dollar",
   "roofline",
   "The share of peak speed you reach is a factor in every bill.",
+);
+connect(
+  "power",
+  "bandwidth",
+  "Moving data costs time and energy, so chips that wait still draw power.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

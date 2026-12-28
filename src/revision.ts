@@ -671,4 +671,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  power: {
+    after: "factors",
+    question:
+      "A run takes twice as long on the same chips because the data loader is slow. The chips draw 60 percent of their usual power while waiting. Does the energy go up or down?",
+    answer:
+      "Up. The same work needs the same busy time, and the waiting time now adds energy without adding work.",
+    recall: [
+      [
+        "factors",
+        "Energy is chips times hours times watts times building overhead. It is also operations times joules per operation.",
+      ],
+      [
+        "limits",
+        "Energy decides the bill. Power decides whether the site can run at all.",
+      ],
+    ],
+  },
 };

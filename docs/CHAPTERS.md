@@ -245,3 +245,9 @@ Published: Patterson et al. table 4 for GPT-3 and T5, Llama 3 paper and card, Al
 What does one dollar compute, and who pays for growth? Convert the DeepSeek-V3 bill to operations per dollar. Divide two growth rates and compare with a third. Correct the belief that better chips explain most of the growth in compute, and separate three meanings of cost.
 
 Published: DeepSeek-V3 table 1 (December 2024). Estimates: Epoch AI trends page of 5 November 2026 (1.49, 5 and 3.5 times per year with intervals), Cottier et al. 2024 (40 million dollars for GPT-4, shares of cost), Epoch AI 2023 (8 times from 16-bit matrix units). checks/flops-dollar.py verifies the bill, the rate and the growth arithmetic.
+
+## power
+
+What does a training run draw from the grid? Compute the energy of GPT-3 and compare with homes. Then compare energy per operation between two runs. Correct the confusion of power with energy and of a chip's rating with a site's draw.
+
+Published: Patterson et al. table 4 and section 2.5 for GPT-3, the Llama 3.1 card for GPU hours and rated watts, NVIDIA for server power, EIA for homes (2022 data). Estimates: Epoch AI and EPRI (August 2025) for growth of 2.2 times per year and the 2030 projection, Cottier et al. for the share of energy in cost. checks/power.py verifies the products.

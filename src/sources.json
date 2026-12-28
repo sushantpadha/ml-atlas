@@ -494,5 +494,37 @@
     "url": "https://arxiv.org/pdf/2504.03624",
     "bestFor": "Table 1 for the layer counts of a hybrid model",
     "opened": "2026-12-29"
+  },
+  "mixtral": {
+    "title": "Mixtral of Experts",
+    "authors": "Jiang et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2401.04088",
+    "bestFor": "Section 2 and Table 1 for the routing formula and layer sizes",
+    "opened": "2026-12-29"
+  },
+  "switch": {
+    "title": "Switch Transformers",
+    "authors": "Fedus, Zoph and Shazeer",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2101.03961",
+    "bestFor": "Section 2 for capacity and the load balancing loss",
+    "opened": "2026-12-29"
+  },
+  "sparsemoe": {
+    "title": "Outrageously Large Neural Networks",
+    "authors": "Shazeer et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1701.06538",
+    "bestFor": "Section 4 on experts that take over",
+    "opened": "2026-12-29"
+  },
+  "deepseekmoe": {
+    "title": "DeepSeekMoE",
+    "authors": "Dai et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2401.06066",
+    "bestFor": "Small experts and shared experts",
+    "opened": "2026-12-29"
   }
 }

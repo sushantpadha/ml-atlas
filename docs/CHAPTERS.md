@@ -197,3 +197,9 @@ Gu, Goel and Re section 2 gives the continuous model, the discrete recurrence an
 Do all layers need the same kind of memory? Estimate the cache of three layer mixes at 256K tokens and compare it with the published table. Correct the belief that a hybrid has linear cost.
 
 The Jamba paper gives the 1 to 7 ratio, the cache table, the ablation scores on a prompted sentiment task (48.8, 84.1 and 90.9) and the result on positions. The Nemotron-H report gives 4 attention, 24 Mamba-2 and 24 MLP layers for its 8B model. checks/hybrids.py computes the three caches from the shapes of the compared models.
+
+## moe
+
+Can a model own many weights and use few of them per token? Route one token to two of four experts, then rebuild the 47 and 13 billion figures of Mixtral from its layer sizes. Show how a popular expert grows more popular. Correct the beliefs that experts match topics and that a sparse model needs little memory.
+
+Mixtral section 2 gives the top two softmax and Table 1 the sizes. Switch Transformer equations 3 to 6 give capacity and the balancing loss with alpha 0.01. Shazeer et al. describe the collapse towards a few experts. DeepSeekMoE gives small and shared experts and 2.8 of 16.4 billion active weights. checks/moe.py verifies the routing, both totals, the balance example, its gradient and grouped execution.

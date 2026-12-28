@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  moe: ["mixtral", "switch", "sparsemoe", "deepseekmoe"],
   hybrids: ["jamba", "nemotronh", "mamba"],
   "state-space-models": ["s4", "mamba"],
   "linear-attention": ["linear"],
@@ -530,6 +531,11 @@ connect(
   "hybrids",
   "long-context",
   "Both ask how much memory a very long prompt needs.",
+);
+connect(
+  "moe",
+  "attention",
+  "A router scores experts as a query scores keys, then keeps only the best few.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

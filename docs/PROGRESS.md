@@ -1,6 +1,6 @@
 # Progress
 
-Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Next units: moe. Part 3 drafts are on branch duet/part3-attention and wait for verification. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 3 (reprioritised to Part 3: Attention -> Modern LLMs). Next units: none in Part 3. Part 3 drafts are on branch duet/part3-attention and wait for verification. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -143,7 +143,7 @@ Sparse attention |  | drafted | :/Connect distant tokens in two hops with sparse
 Linear attention |  | drafted | :/Regroup attention sums with a kernel that factors
 State space models |  | drafted | :/Carry history in a linear state and merge its steps
 Attention and state space hybrids |  | drafted | :/Mix a few attention layers into a state space stack
-Mixture of experts |  | planned | -
+Mixture of experts |  | drafted | :/Route tokens to a few experts and count what they cost
 
 ## 4. Contrastive learning
 

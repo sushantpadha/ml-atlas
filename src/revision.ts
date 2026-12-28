@@ -535,4 +535,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  moe: {
+    after: "route",
+    question:
+      "Raise the fourth score from -1 to 0.5. Does the output change? What if you raise it to 1.5?",
+    answer:
+      "At 0.5 nothing changes, because the top two are still 2 and 1. At 1.5 the fourth expert replaces the second, and the output jumps. Routing has steps that a softmax over all experts would not have.",
+    recall: [
+      [
+        "route",
+        "Score the experts, keep the best few and blend their answers.",
+      ],
+      [
+        "bill",
+        "Memory follows the stored weights. Arithmetic follows the used weights.",
+      ],
+    ],
+  },
 };

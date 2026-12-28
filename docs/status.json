@@ -130,5 +130,9 @@
   "hybrids": {
     "status": "drafted",
     "commit": ":/Mix a few attention layers into a state space stack"
+  },
+  "moe": {
+    "status": "drafted",
+    "commit": ":/Route tokens to a few experts and count what they cost"
   }
 }

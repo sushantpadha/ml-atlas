@@ -22,6 +22,8 @@ Phase 2 complete. Two full chapters passed technical and teaching reviews with c
 
 Part 3 draft report. All 27 remaining Part 3 chapters are drafted on branch duet/part3-attention, one commit each, with a final commit for corrections. Every chapter script and the full check pass on CPU. Reviews in docs/reviews list the sources opened and the claims to double-check. Not done: npm run browser, visual inspection and the fresh reviewer passes. Give single-chapter reviews to rope, mla and linear-attention. The heads, block and vit chapters stop short of a runnable A0 solution.
 
+Part 7 draft report. All 39 Part 7 chapters are drafted on branch duet/part7-frontier, one commit each, plus two small commits for figure labels and one for this note. Every chapter script and the full check pass on CPU. Figures were rendered at 390 and 1440 pixels and checked for overlapping labels. Sources were read through a web fetch tool and not as PDFs, so check quoted table values against the papers. Not done: npm run browser and the fresh reviewer passes. Give single-chapter reviews to policy-gradients, grpo and dpo. Reopen every source of frontier-today, because its claims stop at 29 December 2026.
+
 <!-- generated -->
 
 ## 0. Mathematics

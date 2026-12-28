@@ -295,6 +295,7 @@ const specific: Record<string, Source[]> = {
   ridge: ["bishop", "ridgeesl", "weightdecay"],
   lasso: ["lasso", "bishop", "monosemantic"],
   logistic: ["bishop", "cs229"],
+  softmax: ["bishop", "d2lsoftmax", "clip"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -507,6 +508,21 @@ connect(
   "logistic",
   "verifiers",
   "A verifier predicts the chance that a solution is right, trained with the same loss.",
+);
+connect(
+  "softmax",
+  "infonce",
+  "The other examples of the batch are the wrong classes.",
+);
+connect(
+  "softmax",
+  "attention",
+  "The same shares. Attention uses them to blend values and has no target for them.",
+);
+connect(
+  "softmax",
+  "zero-shot",
+  "A class row computed from a sentence needs no training of its own.",
 );
 connect(
   "kernel-regression",

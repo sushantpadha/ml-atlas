@@ -77,7 +77,7 @@ Linear regression | 15 | drafted | :/Fit a line and see why the leftover stands 
 Ridge regression |  | drafted | :/Charge for large weights and shrink the weak directions first
 Lasso regression |  | drafted | :/Put a corner in the penalty and let weights reach zero
 Logistic regression | 21 | drafted | :/Let a line predict log odds and charge for confident mistakes
-Softmax regression | 22 | planned | -
+Softmax regression | 22 | drafted | :/Share one unit of belief among classes and let the classes be sentences
 Discriminative and generative models |  | planned | -
 Naive Bayes |  | planned | -
 Gaussian discriminant analysis |  | planned | -

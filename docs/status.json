@@ -47,6 +47,10 @@
     "status": "drafted",
     "commit": ":/Let a line predict log odds and charge for confident mistakes"
   },
+  "softmax": {
+    "status": "drafted",
+    "commit": ":/Share one unit of belief among classes and let the classes be sentences"
+  },
   "tokens": {
     "status": "drafted",
     "commit": ":/Draft tokens as the rows a transformer compares"

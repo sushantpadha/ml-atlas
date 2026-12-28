@@ -72,6 +72,12 @@ How can a line predict a chance? Fit six windy evenings with a line and read 1.4
 
 Bishop equations 4.87 to 4.91 give the model, the derivative of the sigmoid and the gradient, and the text after them the infinite weights on separable data. CS229 chapter 2 gives the same update. checks/logistic.py verifies both fits, the table of slopes, the stable loss and the effect of a storm at force 12.
 
+## softmax
+
+How do several classes share one unit of belief? Score one photo against three class rows, take one gradient step by hand and watch every share move. Then replace the class rows by encoded sentences and arrive at CLIP. Correct the belief that a high share means the photo belongs to a listed class.
+
+Bishop equations 4.104 to 4.109 give the model and the gradient. Dive into Deep Learning section 4.1 gives the derivative as softmax minus target. CLIP section 2.3 and figure 3 give the symmetric loss over a batch. checks/softmax.py verifies the step, the outer product, the invariances, mixed targets and the diagonal form of the batch loss.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

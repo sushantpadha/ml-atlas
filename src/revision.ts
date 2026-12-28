@@ -192,6 +192,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  softmax: {
+    after: "three",
+    question:
+      "Double every feature of the photo. The scores become 4, 2 and -2. Does the ranking change, and do the shares?",
+    answer:
+      "The ranking stays. The shares sharpen to about 0.88, 0.12 and 0.002, because every gap doubled.",
+    recall: [
+      [
+        "step",
+        "The push on each score is its share minus its target. The pushes add up to zero across the classes.",
+      ],
+      [
+        "clip",
+        "In CLIP the captions of the batch are the classes. A row of the score matrix is one softmax problem with the diagonal as its answer.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

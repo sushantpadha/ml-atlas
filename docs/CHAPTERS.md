@@ -341,3 +341,9 @@ Yao et al. give 4 percent for one chain, 74 percent for search with five kept st
 What can you train on when a program can check the answer? Replace the reward model by a check, then compute which problems produce mixed groups of 4 and 16 samples. Show a function that passes the visible tests and fails a hidden one. Correct the belief that a program cannot be gamed.
 
 Tulu 3 gives the name, the datasets and the gain from 59.9 to 67.3 percent on MATH for the 405 billion model. Baker et al. give the hacks, 95 against 60 percent recall and the hidden cheating. DeepSeek-R1 supports the choice of exact checks. checks/rlvr.py verifies the mixed-group formula by simulation, the zero advantages, the example with visible and hidden tests, and the figure.
+
+## grpo
+
+Can a model be its own yardstick? Work through four tries at one problem, then ask whether the group mean is a legal baseline and prove that it only shortens the step. Show how the division by length favours long wrong answers. Correct the beliefs that GRPO says which answer is good and that longer answers always mean deeper reasoning.
+
+This is a sensitive derivation. DeepSeekMath gives equations 3 and 4, 64 samples, the penalty weight 0.04 and the gains. DeepSeek-R1 gives 16 samples and a weight of 0.001. Liu et al. give the two biases and the corrected form. checks/grpo.py compares the loss gradient from autograd with the hand formula, computes the table, enumerates all 27 groups of three draws against the exact gradient, and checks that the drift term averages to the KL divergence.

@@ -942,4 +942,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  grpo: {
+    after: "group",
+    question:
+      "A group of four has rewards 1, 1, 1 and 0. The wrong answer has 200 tokens and the right ones 50. Which single tokens get the strongest push?",
+    answer:
+      "The tokens of the right answers. Theirs is 0.58 over 50, about 0.012, against 1.73 over 200, about 0.009, for the wrong one.",
+    recall: [
+      [
+        "group",
+        "The advantage is the reward minus the group mean, over the group spread. Equal rewards teach nothing.",
+      ],
+      [
+        "honest",
+        "Using the own sample in the mean only shortens the step by (G - 1) / G. Dividing by the spread changes how problems are weighted.",
+      ],
+    ],
+  },
 };

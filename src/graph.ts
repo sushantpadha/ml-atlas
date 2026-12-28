@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  grpo: ["deepseekmath", "drgrpo", "backtobasics", "r1"],
   rlvr: ["tulu3", "r1", "monitoring"],
   search: ["tot", "testtime"],
   "process-rewards": ["verifystep", "shepherd", "r1"],
@@ -730,6 +731,16 @@ connect(
   "rlvr",
   "reward-models",
   "A program takes the place of the learned score.",
+);
+connect(
+  "grpo",
+  "ppo",
+  "The same clipped ratio, with the group's average in place of a critic.",
+);
+connect(
+  "grpo",
+  "batchnorm",
+  "Both subtract a mean and divide by a spread computed from the current group.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

@@ -126,6 +126,12 @@ How can a model learn what close means? Search with a ferry photo and get a cran
 
 Weinberger and Saul equations 1 to 3 give the linear map and M = L^T L, and equations 10 to 13 impostors, pull and push with a unit margin. Schroff et al. give the triplet loss, 128 dimensions, the margin of 0.2, semi-hard negatives and 99.63 percent on LFW. checks/metric-learning.py verifies the distances, the tie, two steps of descent, the matrix form and the collapse.
 
+## k-means
+
+How do we group points without labels? Anchor two buoys for six boats from a bad start and follow the cost for two rounds. Show a rectangle where nothing moves and the answer is poor. Correct the belief that a lower cost with more groups means more groups exist.
+
+Bishop equations 9.1 to 9.4 give the cost and both steps. Arthur and Vassilvitskii give the squared distance seeding and theorem 3.1 with 8(ln k + 2). van den Oord et al. give the lookup, K = 512 and the link to k-means in appendix A.1. checks/k-means.py verifies every round, the rectangle, the falling cost and the best grouping for each number of centres.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

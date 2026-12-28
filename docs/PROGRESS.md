@@ -86,7 +86,7 @@ Kernels | 23 | drafted | :/Fold a line to cut it once and take the dot product b
 Kernel regression, Nadaraya-Watson | 24 | drafted | :/Average the neighbours by distance and recognise attention
 Nearest neighbours |  | drafted | :/Classify by asking the closest examples and count what one vote costs
 Metric learning |  | drafted | :/Squeeze the brightness axis until the right photo is closest
-K-means |  | planned | -
+K-means |  | drafted | :/Move two buoys to the average of their boats until nobody switches
 Expectation-maximization |  | planned | -
 Principal component analysis |  | planned | -
 Decision trees |  | planned | -

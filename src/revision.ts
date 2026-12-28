@@ -345,6 +345,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "k-means": {
+    after: "down",
+    question:
+      "The last boat moves out from 14 to 32. Starting from the buoys at 1 and 11, where do they end up?",
+    answer:
+      "At 4.4 and 32. The lost boat keeps a buoy for itself and the other five share one, because its squared distance dominates the cost.",
+    recall: [
+      [
+        "down",
+        "Choosing the closest centre and moving to the mean each lower the same cost. It must stop, though perhaps at a poor place.",
+      ],
+      [
+        "codebook",
+        "Read the centres as a codebook. Each vector is stored as one id, and the cost is the decoding error.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

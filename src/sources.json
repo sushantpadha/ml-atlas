@@ -135,6 +135,22 @@
     "bestFor": "The triplet loss with a network and the choice of triplets",
     "opened": "2026-12-29"
   },
+  "kmeanspp": {
+    "title": "k-means++: The Advantages of Careful Seeding",
+    "authors": "Arthur and Vassilvitskii",
+    "year": 2007,
+    "url": "https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf",
+    "bestFor": "Why the start matters and a bound for a spread-out one",
+    "opened": "2026-12-29"
+  },
+  "vqvae": {
+    "title": "Neural Discrete Representation Learning",
+    "authors": "van den Oord et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1711.00937",
+    "bestFor": "A learned codebook that turns vectors into token ids",
+    "opened": "2026-12-29"
+  },
   "transformer": {
     "title": "Attention Is All You Need",
     "authors": "Vaswani et al.",

@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "kernel-regression": ["bishop", "pooling"],
   "nearest-neighbours": ["bishop", "coverhart", "knnlm"],
   "metric-learning": ["lmnn", "facenet"],
+  "k-means": ["bishop", "kmeanspp", "vqvae"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -626,6 +627,16 @@ connect(
   "metric-learning",
   "reward-models",
   "Both learn a scale from comparisons and never see an absolute value.",
+);
+connect(
+  "k-means",
+  "tokens",
+  "A codebook turns each vector into the id of its closest entry.",
+);
+connect(
+  "k-means",
+  "moe",
+  "A router sends each token to its best matching experts, as a point picks its centre.",
 );
 connect(
   "kernel-regression",

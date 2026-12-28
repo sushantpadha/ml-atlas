@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "test-time-compute": ["testtime", "monkeys"],
   grpo: ["deepseekmath", "drgrpo", "backtobasics", "r1"],
   rlvr: ["tulu3", "r1", "monitoring"],
   search: ["tot", "testtime"],
@@ -741,6 +742,11 @@ connect(
   "grpo",
   "batchnorm",
   "Both subtract a mean and divide by a spread computed from the current group.",
+);
+connect(
+  "test-time-compute",
+  "scaling-after-chinchilla",
+  "Both trade work done once in training against work done for every answer.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

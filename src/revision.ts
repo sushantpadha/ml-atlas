@@ -959,4 +959,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "test-time-compute": {
+    after: "where",
+    question:
+      "On a new test the average jumps from 0.30 to 0.60 between 1 and 4 samples and then stays flat to 256. What does the test contain?",
+    answer:
+      "Two groups. Some questions have a high success rate and are solved quickly. The rest have a success rate near zero.",
+    recall: [
+      [
+        "where",
+        "Coverage saturates fast for each question. The slow average reflects a wide mix of difficulties.",
+      ],
+      [
+        "trade",
+        "Extra thinking makes a skill reliable. It cannot supply a skill the model lacks, and you pay for it on every request.",
+      ],
+    ],
+  },
 };

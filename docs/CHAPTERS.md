@@ -347,3 +347,9 @@ Tulu 3 gives the name, the datasets and the gain from 59.9 to 67.3 percent on MA
 Can a model be its own yardstick? Work through four tries at one problem, then ask whether the group mean is a legal baseline and prove that it only shortens the step. Show how the division by length favours long wrong answers. Correct the beliefs that GRPO says which answer is good and that longer answers always mean deeper reasoning.
 
 This is a sensitive derivation. DeepSeekMath gives equations 3 and 4, 64 samples, the penalty weight 0.04 and the gains. DeepSeek-R1 gives 16 samples and a weight of 0.001. Liu et al. give the two biases and the corrected form. checks/grpo.py compares the loss gradient from autograd with the hand formula, computes the table, enumerates all 27 groups of three draws against the exact gradient, and checks that the drift term averages to the KL divergence.
+
+## test-time-compute
+
+What can you buy after training stops? Plot coverage for three kinds of question and their average, then split a budget of twenty. Compare a small thinking model with one fourteen times larger, including traffic. Correct the belief that test-time compute and training compute are interchangeable.
+
+Snell et al. give the dependence on difficulty, the factor of about four, the comparison with a 14 times larger model and the role of inference load. Brown et al. give coverage curves. checks/test-time-compute.py verifies the coverage values, finds the best split by trying all, the equal-work comparison and the traffic at which the larger model becomes cheaper.

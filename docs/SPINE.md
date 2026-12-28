@@ -180,3 +180,111 @@ Use [SimCLR](https://arxiv.org/pdf/2002.05709), [FaceNet](https://arxiv.org/pdf/
 
 **Boundaries.** Recall GPT shifting. CLIP supplies the vision backbone. A pooled similarity scalar cannot substitute for the patch sequence.
 
+## Part 8. TinyCLIP
+
+Use [tiny](https://arxiv.org/pdf/2309.12314), [clipkd](https://arxiv.org/pdf/2307.12732), [vit](https://arxiv.org/pdf/2010.11929) and [mixed](https://arxiv.org/pdf/1710.03740). Code paths start at [repo ad981bf](https://github.com/wkcn/TinyCLIP/tree/ad981bf308f007c4a47c1b34786cc90bbfd2c43c), cached in `.sources/repo/TinyCLIP`. These are source readings. No training results have been measured here.
+
+### Batch 3. Evidence and starter tasks
+
+### paper
+
+**Core.** Shrinking both towers changes the loss, starting weights and training schedule at once. Read one controlled comparison per decision before judging the final checkpoint. Each table answers a narrower question than the headline result.
+
+**Form.** Heavy. Build an evidence table with controls, intervention, metric and missing comparison.
+
+**Math.** Preview affinity as matching both conditional distributions, inheritance as copying a subnetwork and stages as successive reductions. Compute ImageNet percentage-point differences within rows of evidence. Compare 55.5 against 53.4 for loss, 54.0 and 54.9 against 37.8 for initialisation, and 49.0 against 47.0 at equal total epochs. Never add the gains.
+
+**Resources.** Tiny p. 3 sec. 3.1 Eqs. 1-3 for targets, pp. 4-5 sec. 3.3 and Algorithm 1 for stages, p. 6 Table 1 for model names, p. 7 Tables 2-4 and p. 8 Table 6 for controls. Clipkd p. 5 Table 1 for the feature alternative.
+
+**Figures.** Draw three paired comparisons with separate baselines and epoch labels.
+
+**Boundaries.** Recall noise. Leave the matched experiment to clip-kd. Tiny's single-modality contrast in Table 2 differs from feature MSE. Temperature sensitivity in the supplement remains unopened.
+
+### a0
+
+**Core.** Attention can mix examples while returning exactly the expected shape. A reference with identical parameters lets the student isolate the first disagreement before adding the second residual branch.
+
+**Form.** Heavy. Give an interface, test fixtures and graded hints only.
+
+**Math.** Specify batch-first input and output B by N by d, h equal heads with h dividing d, per-head weights B by h by N by N and two pre-LN residual branches. Require agreement with torch.nn.MultiheadAttention on unmasked float64 inputs at absolute tolerance 1e-8 with dropout off and identical biases. Test B=2,N=5,d=12,h=3, batch independence, gradients and a zero-branch identity.
+
+**Resources.** [torchmha](https://docs.pytorch.org/docs/2.9/generated/torch.nn.MultiheadAttention.html) forward parameters and outputs for batch_first and average_attn_weights. Vit p. 4 sec. 3.1 Eqs. 2-3 for block order.
+
+**Figures.** Draw empty checkpoints for per-head weights, attention output and each residual output.
+
+**Boundaries.** Refer back to heads and block. Hints progress from naming axes to comparing a single example to checking parameter parity. Averaged weights can hide a head swap.
+
+### a1
+
+**Core.** A plausible accuracy can conceal a class-order mistake. Fixed text weights let the student test the mapping between names and indices separately from image preprocessing.
+
+**Form.** Heavy. Specify two evaluation runs and independent checks with graded hints.
+
+**Math.** Use OpenCLIP ViT-B/32 with a recorded checkpoint, evaluation transform and fixed prompt set. Require B by d image features, C by d class features and B by C scores for C=10 and 100. Test unit norms, class permutation with corresponding label remap, singleton versus batch and a short final batch. Count each test item once.
+
+**Resources.** [openclip](https://github.com/mlfoundations/open_clip/blob/v2.32.0/README.md#usage) lines 58-74 for model, tokenizer and evaluation mode. [Vision CIFAR](https://github.com/pytorch/vision/blob/v0.22.0/torchvision/datasets/cifar.py#L95-L125) lines 95-125 and 146 onward for metadata and targets.
+
+**Figures.** Draw an unfilled audit table for class ID, name, prompt and score column.
+
+**Boundaries.** Use zero-shot and metrics. Hints ask for one label inspection, then transform provenance, then a permutation test. Alphabetical prompt order need not match metadata.
+
+### data
+
+**Core.** Training consumes pairs while evaluation needs every valid match. An image identity that survives caption expansion lets the same annotations support both uses without leaking images across splits.
+
+**Form.** Heavy. Give a Dataset contract, miniature fixtures and graded hints.
+
+**Math.** Require image tensor C by H by W, caption string and stable image ID per pair. For m_i captions on image i expect sum_i m_i examples and one gallery entry per distinct image. Test shuffled annotations, repeated text on different images, unequal counts, missing files and disjoint split IDs. Specify a failure policy.
+
+**Resources.** [cocoapi](https://github.com/cocodataset/cocoapi/blob/master/PythonAPI/pycocotools/coco.py#L90-L116) createIndex for image_id. [Vision Flickr30k](https://github.com/pytorch/vision/blob/v0.22.0/torchvision/datasets/flickr.py#L116-L175) lines 116-175 for the token-file convention. SCAN p. 9 sec. 4.1 for evaluation splits.
+
+**Figures.** Draw an input fixture with two image IDs and blank relevance cells for the reader.
+
+**Boundaries.** Recall noise and metrics. Hints ask which field identifies an image, which counts must agree and what survives shuffling. A caption index is unsafe as an image ID.
+
+### Batch 4. A reproducible comparison
+
+Finish this batch with redundancy at the start of Part 5.
+
+### repository
+
+**Core.** A loss class alone cannot tell you which gradients the launch script uses. Trace one automatic run through the parser, frozen teacher, candidate gathering and optimiser to identify the objective the student actually sees.
+
+**Form.** Heavy. Give a flag-to-line table and trace one update before and after pruning.
+
+**Math.** With G workers and B local pairs form B by GB logits per direction. Weight each soft CE by w alpha/2 and the mean hard loss by w(1-alpha). Here w=alpha=1, both scales are 50, teacher gradients stop and there is no T squared. Track the separate sparsity term. Eq. 1 sums directions, so its relative scale differs.
+
+**Resources.** Repo script/auto_weight_inherit_100to75.sh lines 1-35 for synthetic input, gathering and scale. Under src/training use params.py 399-429 for defaults, main.py 225-236 for freezing, train.py 173-195, 333-384, 408-409 and 527-530 for mixing, pruning and scale resets. Under src/open_clip use clip_soft_loss.py 29-43 and 70-88 for targets. Tiny p. 5 sec. 4.1 for tau=1/50.
+
+**Figures.** Draw local anchor rows against two workers' keys and mark the detached branch.
+
+**Boundaries.** Preview affinity and learned-masks. The example launch uses synthetic data. A parser default alone cannot establish an active loss.
+
+### experiment
+
+**Core.** A laptop run can test whether soft targets help a fixed student. Keep the physical candidate pool identical across arms and measure peak memory before choosing the batch, since accumulation changes the update without enlarging that pool.
+
+**Form.** Heavy. Give a two-arm protocol, byte ledger and fallback order for the 6 GB laptop and a T4.
+
+**Math.** Count FP32 student weights, gradients and two AdamW moments as 16P bytes for P trainable scalars. Add frozen teacher storage by dtype, saved activations, B squared scores per live matrix and workspace. Measure a full warmed update including optimiser state. Reduce B in both arms if needed. With k equal microbatches average gradients over kB examples but retain B candidates. Compare hard CE with affinity at scale 50 using the same initial weights, crops, split, order, steps and paired seeds.
+
+**Resources.** Mixed pp. 2-3 sec. 3.1 for master-weight alternatives. Tiny p. 7 Table 2 for the intervention. Repo train.py under src/training lines 173-195 for the mixture.
+
+**Figures.** Draw a memory worksheet with explicit unknowns and a B by B grid repeated k times.
+
+**Boundaries.** Recap AdamW moments, decoupled decay, activation recomputation and the bandwidth limit. Freeze the teacher in both arms and report extra teacher time. Never promise a batch fits from parameter counts.
+
+### results
+
+**Core.** A smaller model can improve retrieval yet lose classification accuracy or cost more to train. Pair runs by seed and compare the quality changes against measured resources before choosing a checkpoint.
+
+**Form.** Light. Supply an empty results sheet and a clearly synthetic arithmetic example.
+
+**Math.** Record split, gallery, prompts, top-1, both R@1 and R@5 directions, peak allocated bytes, examples per second and total training time. For n paired runs compute differences d_i, mean and sample SD with denominator n-1 for n>1. Show each difference. Compare warmed inference latency at fixed hardware, dtype and batch separately.
+
+**Resources.** Tiny p. 6 Table 1 for separate tower counts, compute and accuracy, p. 8 Fig. 6 for training cost. Clipkd p. 6 Table 3 for retrieval columns.
+
+**Figures.** Draw a blank quality versus latency plot with preferred corner marked and attach run IDs to the example.
+
+**Boundaries.** Use metrics and experiment. One seed gives no estimate of seed variation. Keep paper values, illustrative numbers and local measurements separate.
+

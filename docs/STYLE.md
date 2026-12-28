@@ -60,3 +60,7 @@ Put the prediction above the control. State which inputs you chose and which qua
 Start each control at the value used in the worked example beside it.
 
 For a running state, show one update where the reference changes and one where it stays fixed. Use a constant coordinate to test a weighted average.
+
+## Slice review
+
+Derive the quantity the reader cares about. Attention uses score gaps, so explain the gap even after deriving a single score's variance. Expose changing numbers to screen readers. Keep the phone reading action above the description. Test keyboard focus and touch alongside hover.

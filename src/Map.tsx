@@ -76,6 +76,8 @@ export function Atlas({
     return list.filter((n) => done.has(n.id)).length + " / " + list.length;
   }
   function toggle(n: Chapter) {
+    if (!closed.includes(n.id) && descendants(n).includes(selected))
+      setFocus(n.id);
     fold(
       closed.includes(n.id)
         ? closed.filter((k) => k !== n.id)
@@ -88,6 +90,40 @@ export function Atlas({
       <div className="branch">
         <button
           className="label"
+          data-node={n.id}
+          onKeyDown={(event) => {
+            const key = event.key;
+            if (key === "Enter" && n === selected) {
+              event.preventDefault();
+              location.hash = "/" + n.id;
+              return;
+            }
+            if (
+              !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(key)
+            )
+              return;
+            event.preventDefault();
+            const labels = Array.from(
+              event.currentTarget
+                .closest(".outline,.canvas")!
+                .querySelectorAll<HTMLButtonElement>(".label"),
+            );
+            const index = labels.indexOf(event.currentTarget);
+            let target = labels[index + (key === "ArrowUp" ? -1 : 1)];
+            if (key === "ArrowLeft" || key === "ArrowRight") {
+              const goBack = key === "ArrowLeft";
+              if (!goBack && closed.includes(n.id)) {
+                toggle(n);
+                return;
+              }
+              const id = goBack ? n.parent : children(n)[0]?.id;
+              target =
+                labels.find((b) => b.dataset.node === id) ??
+                event.currentTarget;
+            }
+            target?.focus();
+            if (target?.dataset.node) select(byId.get(target.dataset.node)!);
+          }}
           onClick={() => select(n)}
           onDoubleClick={() => (location.hash = "/" + n.id)}
           aria-current={n === selected}
@@ -129,7 +165,13 @@ export function Atlas({
   }
   function outline(n: Chapter): React.ReactNode {
     return (
-      <li key={n.id} className={n.onRoute ? "route" : ""}>
+      <li
+        key={n.id}
+        className={[
+          n.onRoute ? "route" : "",
+          trace && path.includes(n) ? "lit" : "",
+        ].join(" ")}
+      >
         {branch(n, true)}
         {!closed.includes(n.id) && <ul>{children(n).map(outline)}</ul>}
       </li>
@@ -220,7 +262,7 @@ export function Atlas({
             ))}
           </select>
           <button aria-pressed={tour} onClick={() => setTour(!tour)}>
-            TinyCLIP tour {tour ? "on" : "off"}
+            {tour ? "Show all chapters" : "Follow TinyCLIP tour"}
           </button>
           {tour && next && <a href={"#/" + next.id}>Continue</a>}
           <div className="zoom">
@@ -277,7 +319,7 @@ export function Atlas({
                 {nodes.map((n) => n.parent && line(byId.get(n.parent)!, n))}
                 {[
                   ...new Set([
-                    ...active.needs,
+                    ...active.needs.filter((id) => id !== active.parent),
                     ...active.sameIdeaAs.map((l) => l.id),
                   ]),
                 ].map((id) => line(active, byId.get(id)!, true))}
@@ -306,11 +348,32 @@ export function Atlas({
         </div>
         <ul className="outline">{roots.map(outline)}</ul>
       </div>
-      <aside className="preview">
+      <aside
+        className="preview"
+        key={selected.id}
+        aria-label="Selected chapter"
+      >
+        {tour && (
+          <details className="tour-list">
+            <summary>TinyCLIP tour · {count(route)}</summary>
+            <ol>
+              {route.map((n) => (
+                <li key={n.id}>
+                  <button
+                    aria-current={n === selected}
+                    onClick={() => select(n)}
+                  >
+                    {state(n)} {n.title}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
         <div className="kicker">
           Part 0{part} / {selected.tier}
         </div>
-        <h2>{selected.title}</h2>
+        <h2 aria-live="polite">{selected.title}</h2>
         <p>
           <strong>{selected.question}</strong>
         </p>

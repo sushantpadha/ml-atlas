@@ -10,10 +10,27 @@ export default function Spread() {
           min="0"
           max="8"
           type="range"
+          aria-valuetext={d + " coordinates"}
           value={power}
           onChange={(e) => set(+e.target.value)}
         />
       </label>
+      <output className="sr" aria-live="polite">
+        {[Math.sqrt(d), 1].map((a, i) => {
+          const mass = [1, Math.exp(-a), Math.exp(-2 * a)];
+          return (
+            (i ? "Scaled" : "Unscaled") +
+            " probabilities for A, B and C " +
+            mass
+              .map(
+                (x) =>
+                  ((100 * x) / mass.reduce((x, y) => x + y)).toFixed(2) + "%",
+              )
+              .join(", ") +
+            ". "
+          );
+        })}
+      </output>
       <svg
         viewBox="0 0 420 224"
         role="img"

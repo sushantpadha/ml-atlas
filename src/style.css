@@ -566,3 +566,49 @@ figure label {
 .outline .lit > .branch {
   border-left: 4px solid var(--link);
 }
+.sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.hint-toggle {
+  display: none;
+}
+.hint {
+  display: block;
+  background: var(--panel);
+  border-left: 2px solid var(--link);
+  padding: 12px;
+  margin: 8px 0;
+  font: 15px/1.5 "IBM Plex Sans";
+}
+.hint[hidden] {
+  display: none;
+}
+.hint strong {
+  display: block;
+}
+@media (hover: none), (max-width: 760px) {
+  .hint-toggle {
+    display: inline;
+    color: var(--link);
+    text-decoration: underline;
+    padding: 4px 10px;
+  }
+  .preview {
+    display: flex;
+    flex-direction: column;
+  }
+  .preview .primary {
+    order: -1;
+    margin: 0 0 16px;
+  }
+  .preview h2 {
+    margin-bottom: 6px;
+  }
+  .preview p {
+    margin: 8px 0;
+  }
+}

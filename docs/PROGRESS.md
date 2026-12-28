@@ -1,10 +1,12 @@
 # Progress
 
-Phase 2. Next units: slice review, TinyCLIP tour introduction, shapes.
+Phase 3. Next units: TinyCLIP tour introduction, shapes, dot products.
 
 Map and reader built. Chrome passed offline reload, chapter note and backup restoration at both widths and in both themes. Passage notes and section progress passed the same round trip with the scaling chapter. Its PyTorch, autograd and reviewer checks passed after aligning the slider with the text.
 
 Phase 1 complete. Validated the graph, tour closure, source IDs and generated table. Added notation, initial readings and design notes. Chapter evidence, timeline dates and browser checks follow in their respective units.
+
+Phase 2 complete. Two full chapters passed technical and teaching reviews with corrections. Verified the map at both zoom densities, read and annotated offline, and restored progress in both themes at 390 and 1440 px. Checked examples and gradients on CPU. No GPU benchmarks ran. Next, write the optional tour in order.
 
 <!-- generated -->
 
@@ -213,7 +215,7 @@ Attention reads and writes |  | planned | -
 The matrix that does not fit |  | planned | -
 Tile attention |  | planned | -
 The softmax obstacle |  | planned | -
-Online softmax |  | done | :/Derive online softmax one tile at a time
+Online softmax |  | done | c71ff2b
 FlashAttention |  | planned | -
 FlashAttention backward |  | planned | -
 FlashAttention-2 |  | planned | -

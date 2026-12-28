@@ -26,6 +26,8 @@ After two steps the endpoints are $2,0,0,-2$. Their average is zero. That tells 
 
 Every fresh independent step adds one to the average square. The previous position sometimes helps the new step and sometimes cancels it. Those cross terms average away. After $d_h$ steps the typical distance is $\sqrt{d_h}$, even though a walk that always goes right reaches $d_h$.
 
+What about the gap between two keys? Use the same query for both walks. At each coordinate you now take a step equal to $q_i(k_i-k_i')$. With independent fair signs, the keys agree half the time, giving a zero step. Otherwise the step is $+2$ or $-2$. The average squared step is $2$. The gap therefore has a typical size of $\sqrt{2d_h}$. Sharing a query has not stopped the gap from growing.
+
 That last distinction matters. Divide by the number of steps and a typical score shrinks towards zero. Then the weights drift towards a uniform average. Divide by the square root and the typical score keeps the same scale.
 
 A trained query can align with a key on purpose. Then the walk has a preferred direction. Scaling still allows the model to make a decisive choice.
@@ -62,7 +64,7 @@ $$
 \operatorname{Var}\left(\frac{q^\top k}{\sqrt{d_h}}\right)=\frac{d_h}{d_h}=1.
 $$
 
-The argument concerns a single score. Scores in a row share a query. We never needed to assume that the scores themselves were independent.
+For two independent keys, also independent of the query, the difference $k_i-k_i'$ has mean zero and variance $1+1=2$. Multiplying by the independent $q_i$ preserves that second moment. Summing across coordinates gives gap variance $2d_h$ before scaling and $2$ afterwards. The two scores share a query. The argument never assumes independent scores. Identical keys, for example, would always tie.
 
 </MathOnly>
 

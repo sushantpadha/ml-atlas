@@ -12,3 +12,4 @@
 
 - Chrome caches the static build on first load. Match bundled URLs independently of Vary because the initial cache fetch and module requests use different headers. Keep the network fallback for unrelated requests.
 - Use a Vite module for searchable chapter text. The MDX plugin also compiled raw imports, which broke the outline. Use AIML_VENV_PATH, a local .venv or python3 for PyTorch verification, in that order.
+- The default tree highlights route nodes in teal and numbers them. Following the tour also dims other chapters. Keep that mode optional as requested in the interview. Label the action explicitly to avoid implying an unmarked route.

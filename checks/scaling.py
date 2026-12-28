@@ -21,3 +21,8 @@ for a in [2, math.sqrt(2), 1, 8, 0.125]:
     slope, = torch.autograd.grad(p[0],z)
     torch.testing.assert_close(slope[0],p[0]*(1-p[0]))
     print(a, p.detach().numpy().round(6),slope[0].item())
+for d in (1, 2, 4):
+    signs = torch.tensor(list(itertools.product([-1., 1.], repeat=3*d)))
+    q, a, b = signs.split(d, dim=1)
+    gap = (q * (a - b)).sum(-1)
+    assert gap.var(correction=0).item() == 2*d

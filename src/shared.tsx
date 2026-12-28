@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 import { byId, type Chapter } from "./graph";
 import sources from "./sources.json";
 export type Progress = Record<string, string[]>;
@@ -16,10 +16,39 @@ import prose from "virtual:chapters";
 export const written = (id: string) => prose[id];
 export function Link({ id }: { id: string }) {
   const n = byId.get(id)!;
+  const hint = useId();
+  const [open, setOpen] = useState(false);
   return (
-    <a href={"#/" + id} title={n.question + " " + n.idea}>
-      {n.title}
-    </a>
+    <span
+      className="xref"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
+    >
+      <a href={"#/" + id} onFocus={() => setOpen(true)} aria-describedby={hint}>
+        {n.title}
+      </a>
+      <button
+        type="button"
+        className="hint-toggle"
+        aria-expanded={open}
+        aria-label={"Preview " + n.title}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen(!open);
+        }}
+      >
+        ?
+      </button>
+      <span id={hint} className="hint" hidden={!open} role="tooltip">
+        <strong>{n.question}</strong> {n.idea}
+      </span>
+    </span>
   );
 }
 export function Readings({ node }: { node: Chapter }) {

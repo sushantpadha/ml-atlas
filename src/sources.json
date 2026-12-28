@@ -71,6 +71,30 @@
     "bestFor": "Memory optimizations, coalesced access, shared memory in matrix products and occupancy",
     "opened": "2026-12-29"
   },
+  "t4": {
+    "title": "NVIDIA T4 Tensor Core GPU datasheet",
+    "authors": "NVIDIA",
+    "year": 2018,
+    "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet.pdf",
+    "bestFor": "T4 memory bandwidth and peak rates as of December 2018",
+    "opened": "2026-12-29"
+  },
+  "h100": {
+    "title": "NVIDIA H100 GPU",
+    "authors": "NVIDIA",
+    "year": 2026,
+    "url": "https://www.nvidia.com/en-us/data-center/h100/",
+    "bestFor": "H100 specification table. Its tensor core rates assume sparsity, so halve them for dense work",
+    "opened": "2026-12-29"
+  },
+  "rtx4050": {
+    "title": "Compare GeForce RTX Laptop GPUs",
+    "authors": "NVIDIA",
+    "year": 2026,
+    "url": "https://nvidia.com/en-us/geforce/laptops/compare/",
+    "bestFor": "Core count, memory size and interface width of the RTX 4050 Laptop GPU",
+    "opened": "2026-12-29"
+  },
   "clip": {
     "title": "Learning Transferable Visual Models From Natural Language Supervision",
     "authors": "Radford et al.",

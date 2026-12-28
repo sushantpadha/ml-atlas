@@ -18,6 +18,12 @@ How much fast memory does one thread own? Divide each level of an A100 by its SM
 
 The A100 whitepaper Table 4 gives the sizes. Jia et al. Table 3.1 and Figure 3.2 give V100 latencies of 19, 28, about 193 and about 375 cycles. checks/memory.py verifies the shares and simulates a least recently used cache.
 
+## bandwidth
+
+What is the least time a kernel can take if it touches these bytes? Sweep an A100 once, then copy a billion floats at several levels. Derive the peak from wires and clock. Correct the habit of timing a GPU without waiting for it.
+
+The A100 whitepaper gives the interface width, memory clock and L2 bytes per clock. The T4 datasheet (December 2018) and the H100 page (opened December 2026) give their rates. Jia et al. section 3.7 measures 750 of 900 on a V100. The Best Practices Guide gives 16 GB/s for PCIe gen 3. checks/bandwidth.py verifies each time and runs the copy timer on a CPU.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

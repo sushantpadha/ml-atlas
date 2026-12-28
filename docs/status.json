@@ -11,6 +11,10 @@
     "status": "drafted",
     "commit": ":/Divide the A100 memory by thread and reorder passes to save traffic"
   },
+  "bandwidth": {
+    "status": "drafted",
+    "commit": ":/Turn bandwidth into a floor under run time and time a copy"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

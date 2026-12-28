@@ -290,6 +290,15 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  bandwidth: [
+    "ampere",
+    "t4",
+    "h100",
+    "volta-latency",
+    "cudabest",
+    "rtx4050",
+    "flash",
+  ],
   memory: ["ampere", "volta-latency", "cudabest", "gpu"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
@@ -363,6 +372,11 @@ connect(
   "memory",
   "attention-tiling",
   "Keep data close until all its uses are done.",
+);
+connect(
+  "bandwidth",
+  "interconnects",
+  "Bytes divided by a rate also bound the time between GPUs.",
 );
 connect(
   "temperature",

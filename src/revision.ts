@@ -90,6 +90,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  bandwidth: {
+    after: "pins",
+    question:
+      "A card has half the interface width of another and twice the data rate per wire. Which one copies a large tensor faster?",
+    answer:
+      "Neither. The product of width and rate is the same, so the floor is the same.",
+    recall: [
+      [
+        "sweep",
+        "Bytes divided by bandwidth is a floor under the run time. Count reads and writes.",
+      ],
+      [
+        "feed",
+        "Divide the arithmetic rate by the rate at which numbers arrive. That is how often each number must be used.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

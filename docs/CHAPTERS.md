@@ -185,3 +185,9 @@ Child et al. section 4.2 states the path requirement and section 4.3 the strided
 When can you sum over keys before you know the query? Compute one blend in both orders with two features and three keys, then add a fourth key to the running store. Correct the belief that linear attention is a faster way to compute softmax attention.
 
 Katharopoulos et al. equations 3 to 5 give the regrouping, equation 7 the elu feature map, equations 8 to 12 the causal sums and 16 to 20 the recurrent form. Section 3.2 states that the exponential kernel has infinite dimensional features. This is a sensitive derivation. checks/linear-attention.py verifies both orders, the causal recurrence, the rank bound, the sharpness example and the cost ratio.
+
+## state-space-models
+
+Can a model carry the past in a fixed state and still train in parallel? Follow one leaky state through four inputs and get the same answer from a convolution. Let the token set the leak and merge two steps into one. Correct the belief that flat cost means unlimited memory.
+
+Gu, Goel and Re section 2 gives the continuous model, the discrete recurrence and the kernel. Gu and Dao make the step and the input and output weights depend on the token, note that this loses the convolution and use a parallel scan. Their Theorem 1 gives the gated form. checks/state-space-models.py verifies both forms, the zero-order hold formula, the tree of merges and the half-life.

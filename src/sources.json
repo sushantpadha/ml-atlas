@@ -462,5 +462,21 @@
     "url": "https://arxiv.org/pdf/2006.16236",
     "bestFor": "Section 3.2 for the regrouped sum and section 3.3 for the recurrent form",
     "opened": "2026-12-29"
+  },
+  "s4": {
+    "title": "Efficiently Modeling Long Sequences with Structured State Spaces",
+    "authors": "Gu, Goel and Re",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2111.00396",
+    "bestFor": "Section 2 for the discrete model and its convolution kernel",
+    "opened": "2026-12-29"
+  },
+  "mamba": {
+    "title": "Mamba",
+    "authors": "Gu and Dao",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2312.00752",
+    "bestFor": "Section 3 for input-dependent parameters, the gate and the parallel scan",
+    "opened": "2026-12-29"
   }
 }

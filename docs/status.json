@@ -122,5 +122,9 @@
   "linear-attention": {
     "status": "drafted",
     "commit": ":/Regroup attention sums with a kernel that factors"
+  },
+  "state-space-models": {
+    "status": "drafted",
+    "commit": ":/Carry history in a linear state and merge its steps"
   }
 }

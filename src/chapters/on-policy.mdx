@@ -1,0 +1,104 @@
+<Section id="drift" title="One different choice">
+
+A student trained on fixed target strings has learned what to predict after prefixes of those strings. At test time it generates its own prefixes, and after its first choice that differs from the target it is at a prefix for which training gave no direct target. The next prediction then starts from that prefix, so an early deviation can lead to further ones.
+
+Return to the translation tree of <Link id="sequence-kd" />, where the target is "a ferry". The student prefers "the", which leads to a prefix the data never contained. The teacher can still be asked what should follow "the", because it computes next-token probabilities for any prefix we give it. We can therefore let the student choose the prefixes and let the teacher label them.
+
+<figure>
+<img src="figures/on-policy/visited.svg" alt="The translation tree with a dashed student path through the then ferry, a solid reference path through a ferry, and rings on the three prefixes where the teacher is queried" />
+<figcaption>Ours, computed by <code>checks/on-policy.py</code>. The rings mark where the teacher is queried on the student's rollout, including after it has left the reference. The method is from Agarwal and coauthors, <a href="https://arxiv.org/pdf/2306.13649">On-Policy Distillation of Language Models</a>, section 3.1.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="objective" title="Choose who supplies the prefix">
+
+Sampling a complete string from the current student is called a rollout, and training on rollouts is called on-policy because the model being trained is the one that produced the data. For a sequence $y$ of length $N$, average a chosen divergence $D$ over its positions,
+
+$$
+\bar D_\theta(x,y)=\frac1N\sum_{t=1}^{N}D\big(p(\cdot\mid x,y_{<t}),\,q_\theta(\cdot\mid x,y_{<t})\big),
+$$
+
+where $p$ is the teacher, $q_\theta$ the student and both use the same vocabulary in the same order. In a batch with padding, only positions up to and including EOS enter the sum.
+
+Generalised knowledge distillation (GKD) then mixes two sources of strings. With probability $\lambda$, a training step draws inputs $x$ and samples $y$ from the current student. Otherwise it takes pairs $(x,y)$ from the data. In expectation,
+
+$$
+L(\theta)=(1-\lambda)\,\mathbb E_{(x,y)\sim\text{data}}\big[\bar D_\theta(x,y)\big]
++\lambda\,\mathbb E_{x}\,\mathbb E_{y\sim q_{\theta'}(\cdot\mid x)}\big[\bar D_\theta(x,y)\big].
+$$
+
+The symbol $\theta'$ is a copy of the current parameters that is held fixed for the update. At $\lambda=0$ this is token-level distillation on fixed strings. At $\lambda=1$ all prefixes come from the student. The teacher supplies a full distribution at every position in both cases, and the choice of $D$ is separate from the choice of $\lambda$ (<Link id="reverse-kl" />).
+
+~~~text
+repeat
+  draw u uniformly from [0, 1]
+  if u <= lambda:
+    x = batch of inputs                       # B examples
+    y = sample from student, stop-gradient    # [B, N]
+  else:
+    x, y = batch from data
+  p = teacher(x, y)                           # [B, N, V]
+  q = student(x, y)                           # [B, N, V]
+  loss = mean of D(p, q) over valid positions of each row, then rows
+  update theta
+~~~
+
+The argument $y$ at position $t$ supplies only the prefix $y_{<t}$, as in ordinary decoder training. The student never has to copy the sampled token. It is scored on the whole next-token distribution.
+
+</Section>
+
+<Section id="branch" title="Follow one rollout">
+
+Suppose the student samples "the ferry" followed by EOS, and use forward KL. The teacher and student distributions at the three positions are as follows. The third row puts "not EOS" in one column.
+
+| Prefix | Teacher | Student | KL in nats |
+| --- | --- | --- | --- |
+| start | the 0.6, a 0.4 | the 0.7, a 0.3 | 0.023 |
+| the | boat 0.55, ship 0.45, ferry 0 | boat 0.2, ship 0.1, ferry 0.7 | 1.233 |
+| the ferry | EOS 1, other 0 | EOS 0.9, other 0.1 | 0.105 |
+
+The average is $\bar D=0.454$ nats. The teacher assigns zero probability to "the ferry", so its distribution over complete strings does not determine what follows that prefix. Here we specify its answer to that extra query explicitly. A neural decoder can score a prefix supplied as input even if it would never generate it.
+
+The gradient of forward KL with respect to the student's logits at one position is $q-p$, here divided by $N=3$. After "the" it is $(-0.117,\,-0.117,\,0.233)$ for boat, ship and ferry, so a gradient step raises the logits of "boat" and "ship" and lowers that of "ferry". The student learns how to continue from its own mistake. The loss at this prefix says nothing about whether "the" was the right first word, and that signal comes from the first row, where the step also moves mass from "the" toward "a".
+
+</Section>
+
+<Section id="sampling" title="The derivative left out">
+
+The student's parameters appear twice, in the divergence and in the sampling law. Writing $D_\theta(y)$ for $\bar D_\theta(x,y)$ and differentiating the sum over strings by the product rule,
+
+$$
+\nabla_\theta\sum_y q_\theta(y)D_\theta(y)
+=\sum_y q_\theta(y)\nabla_\theta D_\theta(y)
++\sum_y q_\theta(y)\,D_\theta(y)\,\nabla_\theta\log q_\theta(y).
+$$
+
+The second term uses $\nabla q=q\nabla\log q$. GKD keeps the first term and drops the second, so the sampled tokens are fixed data during the update.
+
+The dropped term is a policy gradient with reward $-D_\theta$. Following it would lower the probability of strings with high divergence, which could reduce the loss by steering the student away from hard prefixes without improving its predictions there. Omitting it means the update is not the exact gradient of $L$ with $\theta'=\theta$. This update needs only the gradients of the divergences at the visited prefixes.
+
+</Section>
+
+<Section id="evidence" title="What the experiments support">
+
+Agarwal and coauthors distilled a T5-XL teacher into T5 students of three sizes for summarisation, translation and arithmetic. All students first had ordinary supervised fine-tuning. Averaged over student sizes, they report that on-policy GKD's gains over the initial student were 2.1 times those of baseline distillation on summarisation, 1.7 times on translation and 1.9 times on arithmetic ([page 2](https://arxiv.org/pdf/2306.13649)). In their ablations, on-policy and mixed prefixes consistently beat fixed ones (page 6).
+
+The starting point matters. A randomly initialised student produces prefixes that are nearly noise, and the authors assume a student that already generates sequences of adequate quality. Each step also has to generate with the student one token at a time, then run the teacher and student once over the result. The paper notes that this is cheaper than generating with the larger teacher, but it is more work than reading stored targets. The experiments do not isolate how long a warm-up is needed.
+
+<details>
+<summary>Does the teacher need to generate any text at lambda equal to one?</summary>
+No. It only scores the student's strings, one forward pass over each.
+</details>
+
+<details>
+<summary>After the prefix "the", does the loss push the student toward the token "a"?</summary>
+No. The targets at that position are next-token probabilities for what follows "the". The first position is where mass moves toward "a".
+</details>
+
+<details>
+<summary>What changes if you include the derivative of the rollout distribution?</summary>
+You add the policy-gradient term, which rewards low-divergence strings. It is the full derivative of the expected divergence, and GKD does not use it.
+</details>
+
+</Section>

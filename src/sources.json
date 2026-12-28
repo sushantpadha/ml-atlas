@@ -1822,5 +1822,29 @@
     "url": "https://arxiv.org/pdf/2104.14294",
     "bestFor": "Centring, sharpening and collapse",
     "opened": "2026-12-29"
+  },
+  "seqkd": {
+    "title": "Sequence-Level Knowledge Distillation",
+    "authors": "Kim and Rush",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1606.07947",
+    "bestFor": "Distilling with teacher beam outputs",
+    "opened": "2026-12-29"
+  },
+  "gkd": {
+    "title": "On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes",
+    "authors": "Agarwal et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2306.13649",
+    "bestFor": "Student rollouts and choice of divergence",
+    "opened": "2026-12-29"
+  },
+  "traces": {
+    "title": "Distilling Step-by-Step!",
+    "authors": "Hsieh et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2305.02301",
+    "bestFor": "Rationales as auxiliary targets",
+    "opened": "2026-12-29"
   }
 }

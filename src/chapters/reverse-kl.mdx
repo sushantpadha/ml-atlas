@@ -1,0 +1,74 @@
+<Section id="forced" title="Two kinds of error">
+
+Let the teacher's next-token distribution at some prefix be $p=(0.49,0.02,0.49)$. The teacher favours the outer two tokens and rarely emits the middle one. A student with too little capacity to reproduce this shape may have to choose. It can cover both good tokens and leak probability onto the middle one, or it can commit to one good token and miss the other. To train it we need a number that says which error is worse.
+
+The KL divergence is the excess expected log loss from predicting with one distribution when outcomes come from another (<Link id="kl" />). We can take that expectation under either the teacher or the student. With $q$ the student, the forward and reverse divergences are
+
+$$
+D(p\,\|\,q)=\mathbb E_{p}\!\left[\log\frac{p}{q}\right],\qquad
+D(q\,\|\,p)=\mathbb E_{q}\!\left[\log\frac{q}{p}\right].
+$$
+
+Forward KL weights each outcome by how often the teacher produces it. Reverse KL weights it by how often the student does.
+
+</Section>
+
+<Section id="support" title="Where each one is infinite">
+
+The weights decide which mistake can cost an unbounded amount. A forward term $p_i\log(p_i/q_i)$ grows without bound as $q_i\to0$ while $p_i>0$, so a finite $D(p\|q)$ requires the student to put mass everywhere the teacher does. A reverse term $q_i\log(q_i/p_i)$ grows without bound as $p_i\to0$ while $q_i>0$, so a finite $D(q\|p)$ requires the student to stay where the teacher has mass. Terms with zero weight count as zero.
+
+Both divergences are zero exactly when $q=p$. A student that can represent $p$ therefore has the same optimum under either, and the choice matters when it cannot.
+
+</Section>
+
+<Section id="candidates" title="Score two students">
+
+Suppose the student can reach only two distributions, a spread one $(0.33,0.34,0.33)$ and a narrow one $(0.97,0.02,0.01)$. Each entry below is one outcome's term in nats.
+
+| Divergence | Student | Token 1 | Token 2 | Token 3 | Total |
+| --- | --- | --- | --- | --- | --- |
+| Forward | spread | 0.194 | -0.057 | 0.194 | 0.331 |
+| Forward | narrow | -0.335 | 0.000 | 1.907 | 1.572 |
+| Reverse | spread | -0.130 | 0.963 | -0.130 | 0.702 |
+| Reverse | narrow | 0.662 | 0.000 | -0.039 | 0.624 |
+
+Forward KL prefers the spread student, 0.331 against 1.572, because the narrow one gives the third token 0.01 where the teacher produces it 49% of the time. Reverse KL prefers the narrow student, 0.624 against 0.702, because the spread one emits the middle token 34% of the time where the teacher emits it 2% of the time. Single terms can be negative although each total is nonnegative.
+
+</Section>
+
+<Section id="entropy" title="Why reverse KL does not simply collapse">
+
+It is tempting to read reverse KL as "put everything on the teacher's best token". Splitting the logarithm shows the term that resists this. With $H(q)=-\sum_i q_i\log q_i$ the student's entropy,
+
+$$
+D(q\,\|\,p)=\underbrace{\sum_i q_i(-\log p_i)}_{\text{teacher's cost of student samples}}-H(q).
+$$
+
+The first term alone is smallest when all of $q$ sits on a most probable teacher token. Subtracting the entropy rewards the student for spreading, and the balance of the two is at $q=p$ when the family allows it. In the example the narrow student wins although its entropy is far lower, since it pays much less under the first term. In distillation over a vocabulary, both sums can be computed exactly, so reverse KL needs no sampled tokens at a fixed prefix.
+
+</Section>
+
+<Section id="limits" title="A tendency, with conditions">
+
+The usual summary is that forward KL covers the teacher's modes and reverse KL seeks one of them. It describes restricted students in examples like this one. With other numbers or another family, both divergences may pick the same candidate.
+
+Agarwal and coauthors argue that for distilling language models, forward KL can leave a much smaller student placing probability on tokens the teacher considers unlikely, while mode-seeking divergences such as reverse KL avoid this at the cost of less diverse output ([On-Policy Distillation of Language Models, pages 4 and 5](https://arxiv.org/pdf/2306.13649)). Their experiments find that the best divergence depends on the task, and that the differences were small under greedy decoding (page 6).
+
+Everything here compares distributions at one fixed prefix. Which prefixes the student is trained on is a separate choice, treated in <Link id="on-policy" />.
+
+<details>
+<summary>The teacher gives a token probability zero and the student gives it 0.01. Which divergence is infinite?</summary>
+Reverse KL, since the student places weight 0.01 on a ratio with zero in the denominator. Forward KL gives the token zero weight.
+</details>
+
+<details>
+<summary>Your student can match the teacher exactly. Does the direction change the optimum?</summary>
+No. Both are zero at q equal to p and positive elsewhere. The gradients along the way still differ.
+</details>
+
+<details>
+<summary>Which single token would minimise only the first term of reverse KL here?</summary>
+Token 1 or token 3, which tie at 0.49. The entropy term then favours sharing mass between them.
+</details>
+
+</Section>

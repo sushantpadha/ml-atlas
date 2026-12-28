@@ -197,10 +197,10 @@ Decoupled distillation |  | drafted | :/Draft Batch 6: relations, targets and vi
 The DeiT distillation token |  | drafted | :/Draft Batch 6: relations, targets and views
 Patient and consistent teachers |  | drafted | :/Draft Batch 6: relations, targets and views
 Self-distillation and DINO |  | drafted | :/Draft Batch 6: relations, targets and views
-Sequence distillation |  | planned | -
-Forward and reverse KL |  | planned | -
-On-policy distillation |  | planned | -
-Reasoning traces |  | planned | -
+Sequence distillation |  | drafted | :/Draft Batch 7: sequence distillation
+Forward and reverse KL |  | drafted | :/Draft Batch 7: sequence distillation
+On-policy distillation |  | drafted | :/Draft Batch 7: sequence distillation
+Reasoning traces |  | drafted | :/Draft Batch 7: sequence distillation
 Magnitude pruning |  | planned | -
 Structured pruning | 50 | planned | -
 Learnable masks | 51 | planned | -

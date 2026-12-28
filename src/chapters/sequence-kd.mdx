@@ -1,0 +1,105 @@
+<Section id="modes" title="Many acceptable strings">
+
+A translation teacher receives a source sentence $x$ and can render it in many ways. "The boat", "the ship" and "a ferry" may all be acceptable, and the teacher assigns a probability to each. We want a smaller student to learn what the teacher knows about whole sentences, but the number of sentences grows exponentially with length, so we cannot list the teacher's distribution and train on it.
+
+A decoder offers a way to write that distribution down, since it builds a string one token at a time (<Link id="gpt" />). Write $y=(y_1,\dots,y_N)$, where $y_N$ is the end-of-sequence token EOS, and $y_{<t}$ for the first $t-1$ tokens. The chain rule of probability gives
+
+$$
+p(y\mid x)=\prod_{t=1}^{N}p(y_t\mid x,y_{<t}).
+$$
+
+Here $p$ is the teacher. The student $q_\theta$ factors the same way with its own parameters $\theta$, over the same vocabulary.
+
+</Section>
+
+<Section id="tree" title="A tree with two steps">
+
+Take a teacher with two first words and two second words after each, and let EOS follow every second word with probability one. Multiply along a path to get the probability of a string.
+
+<figure>
+<img src="figures/sequence-kd/tree.svg" alt="Tree of first and second words with teacher probabilities. The dashed greedy path ends at 0.33 and the solid path through a ferry ends at 0.36" />
+<figcaption>Ours, computed by <code>checks/sequence-kd.py</code>. Compare the dashed greedy path with the solid path to the most probable string. The approximation it prepares for is from Kim and Rush, <a href="https://arxiv.org/pdf/1606.07947">Sequence-Level Knowledge Distillation</a>, section 3.2.</figcaption>
+</figure>
+
+Greedy decoding takes the most probable token at each step. It chooses "the" with 0.6 and then "boat" with 0.55, which gives a string of probability $0.6\times0.55=0.33$. The string "a ferry" has probability $0.4\times0.9=0.36$, although its first word was the less likely one. A beam of width two keeps both first words, scores all four strings and finds "a ferry".
+
+A beam of fixed width can still miss the mode, meaning the most probable string, because a mode whose first tokens rank below the kept ones is discarded before its later, more probable tokens are seen (<Link id="decoding" />).
+
+</Section>
+
+<Section id="factor" title="Matching the whole distribution">
+
+Suppose we could afford the ideal objective, the expected negative log likelihood of strings drawn from the teacher. It is a cross-entropy over strings, and it is smallest when $q_\theta=p$ (<Link id="kl" />). Assume the teacher terminates almost surely. The log of a string probability is a sum over positions through EOS. Define each later contribution to be zero. With $h$ a prefix and $H(p,q)=-\sum_v p(v)\log q(v)$ the cross-entropy over next tokens $v$,
+
+$$
+\mathbb E_{y\sim p}\!\left[-\log q_\theta(y\mid x)\right]
+=\sum_{t\ge1}\mathbb E_{y\sim p}\!\left[-\log q_\theta(y_t\mid x,y_{<t})\right]
+=\sum_{t\ge1}\sum_{h}P_p(h)\,H\big(p(\cdot\mid x,h),\,q_\theta(\cdot\mid x,h)\big).
+$$
+
+The second equality averages in two stages, first over the next token given the prefix and then over prefixes of length $t-1$. The weight $P_p(h)$ is the probability that the teacher produces $h$, and a string that has ended contributes no further terms. Matching the distribution over strings therefore means matching next-token distributions at every prefix, each weighted by how often the teacher reaches it.
+
+In the tree, the teacher's own entropy splits this way. The first step contributes 0.673 nats, the prefix "the" contributes $0.6\times0.688=0.413$ and the prefix "a" contributes $0.4\times0.325=0.130$. The total, 1.216 nats, is the entropy of the four-string distribution and the lowest value the objective can take here.
+
+</Section>
+
+<Section id="collapse" title="Keep one string">
+
+The sum over prefixes has as many terms as the tree has nodes, which grows exponentially with $N$. Kim and Rush replace the teacher's distribution by a point mass on $\hat y$, the best string a beam search finds. Only the path through $\hat y$ then has nonzero weight, and each next-token target puts all its probability on one token,
+
+$$
+-\log q_\theta(\hat y\mid x)=\sum_{t=1}^{|\hat y|}-\log q_\theta(\hat y_t\mid x,\hat y_{<t}).
+$$
+
+This is ordinary next-token cross-entropy on a new target sentence. We generate the targets once and train as usual, without the teacher in the training loop.
+
+This discards the rest of the distribution. With $\hat y$ = "a ferry", a student that fits this example exactly puts probability one on it and discards the other 0.64 of teacher mass. The loss also places no constraint on what follows "the", because that prefix does not appear in the target.
+
+Word-level distillation discards something else. It keeps the teacher's full next-token distribution but asks only at the prefixes of a reference translation $y^\ast$,
+
+$$
+\sum_{t=1}^{|y^\ast|}H\big(p(\cdot\mid x,y^\ast_{<t}),\,q_\theta(\cdot\mid x,y^\ast_{<t})\big).
+$$
+
+With the reference "the boat", the student learns that "ship" is a plausible alternative after "the". It never receives the teacher's targets after "a".
+
+| Objective | Prefixes | Target at each prefix |
+| --- | --- | --- |
+| Full sequence distillation | All, weighted by $P_p$ | Teacher distribution |
+| Sequence-level KD | Those of $\hat y$ | The token of $\hat y$ |
+| Word-level KD | Those of $y^\ast$ | Teacher distribution |
+
+</Section>
+
+<Section id="evidence" title="What one string achieved">
+
+On English to German translation, Kim and Rush trained a two-layer LSTM with 500 units per layer to imitate a four-layer teacher with 1000. BLEU, a word-overlap score against reference translations, was as follows ([Table 1](https://arxiv.org/pdf/1606.07947), page 7).
+
+| Student | Greedy | Beam of 5 |
+| --- | --- | --- |
+| Trained on the data | 14.7 | 17.6 |
+| Word-level KD | 15.4 | 17.7 |
+| Sequence-level KD | 18.9 | 19.0 |
+
+Sequence-level KD raised greedy BLEU by 4.2 points, and a beam of 5 then added only 0.1. The same table reports the probability a model gives its own greedy output. It was 16.9% for the sequence-KD student and 0.9% for the data-trained student, which is consistent with a student concentrated around fewer strings. The paper offers as a hypothesis that this spares a small model from spending capacity on the rest of the teacher's distribution.
+
+The approximation is coarse, since the teacher's greedy output held 1.3% of its probability on average. The sequence-KD student also had a higher perplexity on the reference translations, 22.7 against 8.2, so better BLEU here did not mean better probabilities for held-out sentences. The figures above refer to the English-to-German test set and this particular pair of LSTMs.
+
+<details>
+<summary>In the tree, what does beam width one return, and how much teacher probability does it hold?</summary>
+It returns "the boat", which holds 0.33. Width one is greedy decoding.
+</details>
+
+<details>
+<summary>A student fits sequence-level targets perfectly. What can you say about its distribution after the prefix "the"?</summary>
+The training example gives no target there, so what it predicts depends on the other examples and on how the network generalises.
+</details>
+
+<details>
+<summary>Why are the cross-entropies weighted by the teacher's prefix probabilities?</summary>
+Strings are drawn from the teacher, so a prefix appears in the average as often as the teacher produces it.
+</details>
+
+Which token distribution should the student be penalised for missing, when it cannot match all of them? <Link id="reverse-kl" /> takes up that choice.
+
+</Section>

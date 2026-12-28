@@ -953,3 +953,27 @@ Beyer et al. section 3 and Table 1. See checks/patient.py.
 Who teaches when labels are missing? Trace a multi-crop step and tell two collapses apart.
 
 Caron et al. Eqs. 1 to 5. See checks/dino.py.
+
+## sequence-kd
+
+Can a teacher supply a simpler translation target? Follow a tree where greedy decoding misses the best string, then count what one target discards.
+
+Kim and Rush sections 3.1 and 3.2 and Table 1. checks/sequence-kd.py verifies the tree and the prefix decomposition.
+
+## reverse-kl
+
+Whose mistakes get the most weight? Score a spread and a narrow student under both directions.
+
+Agarwal et al. pages 3 to 6. checks/reverse-kl.py verifies each term.
+
+## on-policy
+
+Who chooses the prefixes during training? Trace one student rollout that leaves the reference, and the update it causes.
+
+Agarwal et al. section 3.1 and Algorithm 1. checks/on-policy.py verifies the losses, gradients and the omitted derivative.
+
+## traces
+
+What can an intermediate solution teach? Compare answer-only, auxiliary and concatenated targets, then audit the steps.
+
+Hsieh et al. section 3.2, equation 5 and Tables 1 and 2. checks/traces.py verifies the counts and differences.

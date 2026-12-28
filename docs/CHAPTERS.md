@@ -96,6 +96,12 @@ How can class averages make a classifier? Draw a bell for terns and one for gull
 
 Bishop equations 4.64 to 4.70 give the shared covariance case and the text after them the quadratic one. CS229 section 4.1.3 compares with logistic regression. checks/gda.py verifies the score, both borders, the vector form, the unequal spread and the effect of one outlier on a small sample.
 
+## svm
+
+Why prefer one separating line? Widen a channel between two groups of rocks until it touches, then add a rock in the wrong place and set a price for breaking the rule. Correct the belief that all examples shape the border and that the score is a chance.
+
+Bishop equations 7.2 to 7.13 give the margin, the constraint form, the mixture and the dual score. Equations 7.20 and 7.21 give the soft margin. Cortes and Vapnik introduce the soft hyperplane. checks/svm.py verifies the widest channel by a search over directions, the balance of forces and the three soft solutions.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

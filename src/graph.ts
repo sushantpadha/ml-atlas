@@ -299,6 +299,7 @@ const specific: Record<string, Source[]> = {
   "discriminative-generative": ["bishop", "ngjordan", "cs229"],
   "naive-bayes": ["cs229", "bishop", "ngjordan"],
   gda: ["bishop", "cs229"],
+  svm: ["bishop", "svm"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -557,6 +558,12 @@ connect(
   "logistic",
   "The same sigmoid of a linear score, with weights from averages instead of descent.",
 );
+connect(
+  "svm",
+  "triplet",
+  "A margin that switches the loss off once a match is good enough.",
+);
+connect("svm", "ridge", "A wide margin is a small squared weight.");
 connect(
   "kernel-regression",
   "attention",

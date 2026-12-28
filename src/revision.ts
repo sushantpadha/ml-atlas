@@ -260,6 +260,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  svm: {
+    after: "channel",
+    question:
+      "The open rock at (3, 3) turns out to lie at (2, 2). What happens to the margin, and which rocks hold the channel now?",
+    answer:
+      "The margin halves to about 0.71. The rocks at (1, 1) and (2, 2) hold it.",
+    recall: [
+      [
+        "margin",
+        "The margin is one over the length of the weight. A few touching examples decide it.",
+      ],
+      [
+        "soft",
+        "The hinge charges max(0, 1 - y s) and is exactly zero for safe examples. The price C sets how much one odd example may bend the border.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

@@ -1,0 +1,124 @@
+<Section id="channel" title="Steer between the rocks">
+
+A chart shows rocks on both sides of a passage. Three lie to the south-west and three to the north-east. You must announce one straight course. Many lines miss all the rocks. Which one would you give to a captain who cannot steer perfectly?
+
+You would keep as far from the rocks as possible on both sides. Imagine a straight channel between the two groups and widen it until it touches rock. Then steer down its middle. That is a support vector machine. The rocks are training examples of two classes, the course is the border and half the width of the channel is the margin.
+
+Before you look, decide which rocks fix the course. How many could you remove without changing it?
+
+<figure>
+<svg viewBox="0 0 390 262" role="img" aria-label="Two groups of three points. The widest channel touches the point 1, 1 and the point 3, 3. The other four points do not touch it.">
+<path d="M40 236V16M40 236H282" stroke="var(--line)" />
+<path d="M40 60L216 236" stroke="var(--link)" strokeWidth="3" /><path d="M40 148L128 236M84 16L260 192" stroke="var(--ink)" strokeDasharray="5 4" />
+<g fill="var(--ink)"><circle cx="84" cy="192" r="5" /><circle cx="40" cy="192" r="5" /><circle cx="84" cy="236" r="5" /></g>
+<g fill="none" stroke="var(--ink)" strokeWidth="2.5"><circle cx="172" cy="104" r="5" /><circle cx="216" cy="104" r="5" /><circle cx="172" cy="60" r="5" /></g>
+<path d="M84 192L172 104" stroke="var(--ink)" strokeWidth="1.5" />
+<g><text x="76" y="215" textAnchor="end">(1, 1)</text><text x="158" y="108" textAnchor="end">(3, 3)</text><text x="222" y="250">course</text><text x="268" y="204">score +1</text><text x="112" y="254">score −1</text></g>
+</svg>
+<figcaption>The widest channel between filled and open rocks. The thin line joins the two rocks that hold it. Its length is 2.83, so the margin is 1.41.</figcaption>
+</figure>
+
+Two rocks hold the channel. Take away any of the other four and nothing moves. Those that touch are called support vectors. A logistic regression would listen to all six, a little.
+
+</Section>
+
+<Section id="margin" title="Turn width into a small weight">
+
+Give every position a score $w^\top x+b$ and let the sign pick the side. The course is where the score is zero. Scores have no natural unit, since doubling $w$ and $b$ leaves the line in place. So fix the unit. Demand a score of at least $1$ on one side and at most $-1$ on the other.
+
+For the chart, $w=(0.5,\ 0.5)$ and $b=-2$. The rock at $(1,1)$ scores $-1$, the rock at $(3,3)$ scores $1$ and the others score further out. The score changes by $\lVert w\rVert$ for each unit you move straight across the channel, so the distance from score $0$ to score $1$ is $1/\lVert w\rVert$. A wide channel means a small weight. That is the penalty of ridge regression, reached from a different direction.
+
+<MathOnly>
+
+Let $y_b$ be $+1$ or $-1$. The widest channel solves
+
+$$
+\min_{w,b}\ \tfrac12\lVert w\rVert^2
+\quad\text{subject to}\quad y_b(w^\top x_b+b)\ge1\ \text{ for all } b.
+$$
+
+At the solution the weight is a mixture of the examples, $w=\sum_b a_b\,y_b\,x_b$ with $a_b\ge0$, and $a_b$ is positive only for examples that touch the channel. To see why, imagine each touching rock pushing the channel wall with force $a_b$. In balance the forces must add up to $w$ and cancel each other along the border, so $\sum_b a_by_b=0$. For the chart $a=0.25$ for both rocks, and $0.25\,(3,3)-0.25\,(1,1)=(0.5,\ 0.5)$.
+
+Put the mixture into the score.
+
+$$
+w^\top x+b=\sum_b a_b\,y_b\,x_b^\top x+b.
+$$
+
+The examples appear only inside dot products with $x$. The next chapter replaces that dot product.
+
+</MathOnly>
+
+</Section>
+
+<Section id="soft" title="One rock in the wrong place">
+
+A survey reports a new open rock at $(1.5,\ 1.5)$, close to the filled ones. Obeying every rock now forces a channel with a margin of $0.35$, a quarter of what it was. Perhaps the report is a mistake. Would you give up the wide channel for one rock?
+
+Let the model break the rule and pay for it. An example with label $y$ and score $s$ pays $\max(0,\ 1-ys)$. It costs nothing if it is on its side and outside the channel, and the cost grows steadily with every step into or across it. This is the hinge loss. A number $C$ sets the price of a violation against the value of width.
+
+<figure>
+<table>
+<thead><tr><th>Price C</th><th>Margin</th><th>Cost paid by the new rock</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1.41</td><td>1.5</td></tr>
+<tr><td>2</td><td>0.71</td><td>1</td></tr>
+<tr><td>5</td><td>0.35</td><td>0</td></tr>
+</tbody>
+</table>
+<figcaption>Best soft channel for the seven rocks at three prices. At price 1 the course is the same as before the report.</figcaption>
+</figure>
+
+A small $C$ trusts the crowd and a large one trusts every report. You choose it on held-out data, like the penalty in <Link id="ridge" />.
+
+<MathOnly>
+
+The two demands add up to one loss over $B$ examples.
+
+$$
+L(w,b)=\tfrac12\lVert w\rVert^2+C\sum_{b=1}^{B}\max\bigl(0,\ 1-y_b(w^\top x_b+b)\bigr).
+$$
+
+Its slope with respect to a score is $-y$ inside the channel or beyond, and $0$ outside. Compare the logistic loss, whose slope is $-y\,\sigma(-ys)$. That one is small for safe examples and never zero. So the hinge ignores safe examples completely, and this is why only a few of them remain in the solution.
+
+~~~text
+repeat:
+    s = X @ w + b                         # [B]
+    inside = y * s < 1                    # [B], true or false
+    g = w - C * sum(y * X over inside)    # [d]
+    w = w - eta * g
+    b = b + eta * C * sum(y over inside)
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="today" title="Where the margin went">
+
+Support vector machines were the standard choice for small and medium datasets before deep networks. Cortes and Vapnik presented the soft version in 1995 and tested it on handwritten digits. Today you will meet its two ideas more often than the machine itself.
+
+The first idea is the margin as a stopping rule. The triplet loss in <Link id="metric-learning" /> asks that a wrong match be further away than a right one by a fixed amount, and then leaves the pair alone. That is a hinge. Contrastive losses with a softmax behave like the logistic loss instead. They keep pulling on every pair, though ever more gently.
+
+The second idea is that the answer rests on a few hard examples. Modern training looks for them on purpose, because the easy ones carry almost no gradient.
+
+One warning. The score of an SVM is a distance in units of the margin and not a chance. Do not read a score of $2$ as twice as likely. And the width depends on your units. Measure one coordinate in metres and the other in kilometres, and the widest channel changes direction. Put the features on one scale first.
+
+<details>
+<summary>What happens if you remove the squared weight and keep only the hinge?</summary>
+If a separating line exists, scaling it up makes every hinge zero. All separating lines are then equally good, and nothing prefers the wide channel.
+</details>
+
+<details>
+<summary>Delete a rock that lies far from the channel and fit again. Does the course change?</summary>
+No. Its force was zero. You would get the same solution from the touching rocks alone.
+</details>
+
+<details>
+<summary>What does the hinge charge an example that sits exactly on the course?</summary>
+One. It is not on the wrong side, and it is not safe either.
+</details>
+
+Bishop section 7.1 derives the wide channel and section 7.1.1 the soft one. Section 7.1.2 plots the hinge beside the logistic loss.
+
+</Section>

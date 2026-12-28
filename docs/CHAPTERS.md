@@ -221,3 +221,9 @@ Kaplan et al. section 1.2 gives exponents 0.076, 0.095 and 0.050 and the constan
 Same compute, two models. Which wins? Compare Gopher with Chinchilla, then plot the loss along a fixed budget and derive the condition at the bottom. Correct the belief that twenty tokens per weight is a constant of nature.
 
 Hoffmann et al. give the sizes, tokens, MMLU scores, table 2 exponents and equation 10. Besiroglu et al. give the refit with E 1.8172, A 482.01, a 0.3478, B 2085.43 and b 0.3658, and the reason for the mismatch. Llama 3 gives 402 billion weights at 16.55 trillion tokens. checks/chinchilla.py verifies the optimum by formula and grid, the even split and the figure.
+
+## scaling-after-chinchilla
+
+Which model is cheapest over its whole life? Compare two models with equal predicted loss and find where serving pays back the longer training. Then ask how often a corpus can be read again. Correct the belief that a model far from twenty tokens per weight was trained by mistake.
+
+Sardana et al. equations 2 and 3 give the objective, and section 2 the example of 13.6 billion weights on 2.84 times the data with a 28 percent saving. Muennighoff et al. give the effective data formula with 15.39. Llama 3 gives the statement on longer training of small models. checks/scaling-after-chinchilla.py reproduces the equal loss, the crossing, the 28 percent and the value of repeats.

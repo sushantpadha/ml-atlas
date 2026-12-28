@@ -603,4 +603,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "scaling-after-chinchilla": {
+    after: "bill",
+    question:
+      "You expect to serve 1 trillion tokens. Which of the two models in the figure uses less compute in total?",
+    answer:
+      "The 30B model. The lines cross near 2.5 trillion tokens, so the cheaper training still wins before that point.",
+    recall: [
+      [
+        "bill",
+        "Training is paid once and serving is paid per token, so heavy use favours a smaller model trained for longer.",
+      ],
+      [
+        "wall",
+        "Four passes over a corpus are worth nearly four corpora. Later passes fade.",
+      ],
+    ],
+  },
 };

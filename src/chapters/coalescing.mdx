@@ -1,0 +1,82 @@
+<Section id="segment" title="Memory comes in packets of 32 bytes">
+
+You ask device memory for one float. It sends $32$ bytes. The rest of the packet is useful only if somebody else in your warp wanted it.
+
+When a warp issues a load, the hardware looks at all $32$ addresses at once. It works out which aligned $32$ byte segments they touch and fetches each segment once. That merging is called coalescing. Threads that read neighbouring floats share packets. Threads that read scattered floats each drag in a packet of their own.
+
+Look at the four patterns below. In the first, thread $k$ reads float $k$. In the last, thread $k$ reads float $8k$. How many packets does each need?
+
+<figure>
+<svg viewBox="0 0 390 206" role="img" aria-label="Four rows of memory segments of eight floats. Neighbouring reads use four full segments. Reads shifted by one float touch five. Reads with stride two use eight half full segments. Reads with stride eight use one float in each of 32 segments.">
+<g fontSize="13"><text x="0" y="14">Neighbours</text><text x="390" y="14" textAnchor="end">4 packets, 100% used</text><text x="0" y="64">Shifted by one float</text><text x="390" y="64" textAnchor="end">5 packets, 80% used</text><text x="0" y="114">Every second float</text><text x="390" y="114" textAnchor="end">8 packets, 50% used</text><text x="0" y="164">Every eighth float</text><text x="390" y="164" textAnchor="end">32 packets, 13% used</text></g>
+<g fill="var(--link)"><path d="M0 22H192V38H0Z" /><path d="M6 72H198V88H6Z" />
+<path d="M0 122h6v16h-6zM12 122h6v16h-6zM24 122h6v16h-6zM36 122h6v16h-6zM48 122h6v16h-6zM60 122h6v16h-6zM72 122h6v16h-6zM84 122h6v16h-6zM96 122h6v16h-6zM108 122h6v16h-6zM120 122h6v16h-6zM132 122h6v16h-6zM144 122h6v16h-6zM156 122h6v16h-6zM168 122h6v16h-6zM180 122h6v16h-6zM192 122h6v16h-6zM204 122h6v16h-6zM216 122h6v16h-6zM228 122h6v16h-6zM240 122h6v16h-6zM252 122h6v16h-6zM264 122h6v16h-6zM276 122h6v16h-6zM288 122h6v16h-6zM300 122h6v16h-6zM312 122h6v16h-6zM324 122h6v16h-6zM336 122h6v16h-6zM348 122h6v16h-6zM360 122h6v16h-6zM372 122h6v16h-6z" />
+<path d="M0 172h6v16h-6zM48 172h6v16h-6zM96 172h6v16h-6zM144 172h6v16h-6zM192 172h6v16h-6zM240 172h6v16h-6zM288 172h6v16h-6zM336 172h6v16h-6z" /></g>
+<g fill="none" stroke="var(--muted)"><path d="M0 22h192v16h-192zM48 22v16M96 22v16M144 22v16" /><path d="M0 72h240v16h-240zM48 72v16M96 72v16M144 72v16M192 72v16" /><path d="M0 122h384v16h-384zM48 122v16M96 122v16M144 122v16M192 122v16M240 122v16M288 122v16M336 122v16" /><path d="M0 172h384v16h-384zM48 172v16M96 172v16M144 172v16M192 172v16M240 172v16M288 172v16M336 172v16" /></g>
+</svg>
+<figcaption>Each outlined box is one packet of eight floats. Filled cells are the floats that one warp of 32 threads asked for. The last row shows the first 8 of its 32 packets.</figcaption>
+</figure>
+
+The last pattern moves $1024$ bytes to deliver $128$. On an A100 the useful share of $1555$ GB/s falls to about $194$. A stride larger than eight gets no worse, because each thread already pays for a whole packet.
+
+</Section>
+
+<Section id="count" title="Count before you run">
+
+You can predict the waste from the index expression in your kernel. Write the address as a function of the thread number and see how many segments a warp touches.
+
+<MathOnly>
+
+Let thread $k$ read the byte address $a_k$ and let each read take $4$ bytes. With aligned addresses the warp needs
+
+$$
+p=\Big|\big\{\lfloor a_k/32\rfloor:\;k=0,\dots,31\big\}\Big|
+$$
+
+packets, the number of distinct segments. If all $32$ words differ, the useful share is
+
+$$
+u=\frac{32\times4}{32\,p}=\frac4p.
+$$
+
+For a stride of $s$ floats from an aligned start, $p=4s$ up to $s=8$ and then stays at $32$.
+
+~~~text
+segments = set()
+for thread in warp:
+    segments.add(address(thread) // 32)
+useful = 128 / (32 * len(segments))
+~~~
+
+</MathOnly>
+
+The order of threads inside the warp does not matter. If the threads read the same four segments in shuffled order, the hardware still makes four requests.
+
+The most common offender is a matrix stored row by row and read by column. Neighbouring threads then sit a full row apart. Another is an array of structs. If each struct holds four floats and your kernel needs one of them, the stride is four and you use $25\%$ of what you fetch. Store four separate arrays and the stride is one.
+
+</Section>
+
+<Section id="caches" title="When the next warp saves you">
+
+The count for one warp is a worst case. A packet that your warp uses partly may land in a cache, and the next warp may use the rest. NVIDIA shows this on a V100. Reading with an offset of one float should reach $4/5$ of the aligned speed. The measured speed was about $9/10$, because neighbouring warps touched the same lines while they were still cached.
+
+You can rely on that when the unused part is needed soon. A stride of eight floats across a large matrix is different. The neighbours arrive after a whole column, when the line may be gone.
+
+If you must read across the grain, do it once. Copy a tile into shared memory with neighbouring reads, then let the threads read the copy in any order. Shared memory has no packets to waste, though it is split into banks and two threads that hit the same bank in one cycle take turns.
+
+<details>
+<summary>One warp has all 32 threads read the same float. How many packets?</summary>
+One. The useful share looks tiny, but the warp got everything it asked for with a single request.
+</details>
+
+<details>
+<summary>Your kernel reads x[2*k]. A colleague changes the data to float16. What happens to the packets per warp?</summary>
+The addresses move closer together, so the warp needs 4 packets instead of 8. Half of each is still wasted, because the stride is still two.
+</details>
+
+<details>
+<summary>Can better coalescing lift a kernel above its roofline?</summary>
+No. The roofline counts the bytes that cross. Poor coalescing adds bytes you never use, and removing them brings you closer to the bound for the useful ones.
+</details>
+
+</Section>

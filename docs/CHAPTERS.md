@@ -42,6 +42,12 @@ How many waiting warps does it take to keep memory busy? Apply Little's law to a
 
 The Best Practices Guide gives 65536 registers, 2048 threads per SM, the definition of occupancy and the statement that low occupancy always interferes with hiding latency. Jia et al. give 375 cycles, 1380 MHz, 80 SMs and a 4 cycle dependent latency. checks/occupancy.py computes the table and simulates a memory that accepts one load per step.
 
+## coalescing
+
+How many bytes does a warp really fetch? Count 32 byte packets for four index patterns. Show arrays of structs as a stride. Correct the belief that a misaligned read always costs its predicted share, since neighbouring warps can reuse cache lines.
+
+The CUDA Best Practices Guide, Coalesced Access to Global Memory, gives the packet size, the four, five and eight packet cases, permuted accesses, and the V100 measurement of about 90% where 80% was expected. checks/coalescing.py counts distinct segments for each pattern.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

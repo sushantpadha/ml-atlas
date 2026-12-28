@@ -27,6 +27,10 @@
     "status": "drafted",
     "commit": ":/Count the warps that hide a trip to device memory"
   },
+  "coalescing": {
+    "status": "drafted",
+    "commit": ":/Count the packets a warp fetches for each index pattern"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

@@ -213,7 +213,7 @@ CUDA blocks and grids |  | planned | -
 Shared memory |  | planned | -
 GPU synchronisation |  | planned | -
 Occupancy |  | drafted | :/Count the warps that hide a trip to device memory
-Coalesced access |  | planned | -
+Coalesced access |  | drafted | :/Count the packets a warp fetches for each index pattern
 Naive matmul |  | planned | -
 Matmul tiled for caches |  | planned | -
 Matmul tiled for GPUs |  | planned | -

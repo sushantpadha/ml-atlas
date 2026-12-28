@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  coalescing: ["cudabest", "ampere"],
   occupancy: ["cudabest", "volta-latency", "gpu"],
   roofline: ["roofline-paper", "brrr", "scaling-roofline", "ampere"],
   "arithmetic-intensity": [

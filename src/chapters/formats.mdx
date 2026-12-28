@@ -1,0 +1,65 @@
+<Section id="budget" title="A step that vanishes">
+
+A format with $k$ bits names at most $2^k$ values, and those values must cover both the largest magnitude we store and the smallest change we want to keep. Under <Link id="precision" /> a float16 weight equal to 1 ignored a step of $10^{-4}$. The reason is where the format puts its values, and we can derive it from the bit layout.
+
+</Section>
+
+<Section id="grid" title="Where the values sit">
+
+A normal binary floating point number is a sign times $2^e(1+k/2^f)$, where the integer $k$ satisfies $0\le k<2^f$. The exponent $e$ picks an interval $[2^e,2^{e+1})$, and the $f$ fraction bits cut that interval into $2^f$ equal parts. The gap between neighbours is therefore
+
+$$
+2^e/2^f=2^{e-f}.
+$$
+
+The gap doubles each time the magnitude crosses a power of two, so the relative gap stays between $2^{-f-1}$ and $2^{-f}$.
+
+FP16 has one sign bit, five exponent bits and $f=10$. Two of the 32 exponent codes are reserved, one for zero and subnormals and one for infinity and NaN, which leaves $-14\le e\le15$. The largest finite value takes the top exponent and fraction,
+
+$$
+2^{15}\left(2-2^{-10}\right)=65504.
+$$
+
+Below $2^{-14}$ the leading 1 is dropped and the number is $k\,2^{-24}$ with $1\le k<2^{10}$. These are the subnormals. Their gap stays at $2^{-24}$ all the way to zero, so the smallest positive value is $2^{-24}\approx6\times10^{-8}$ and relative precision falls as $k$ shrinks. This is gradual underflow. Some hardware or math modes flush subnormals to zero, which raises the smallest positive value to $2^{-14}$.
+
+</Section>
+
+<Section id="round" title="Round one update">
+
+Add $2^{-12}$ to 1 and round to nearest. Just above 1 the exponent is 0, so the gap is $2^{-10}$. The exact sum lies a quarter of the way to the next value and rounds back to 1. Just below 1 the exponent is $-1$ and the gap is $2^{-11}$.
+
+<figure>
+<img src="figures/formats/grid-at-one.svg" alt="Number line around one. Ticks are twice as dense below one as above. The sum one plus two to the minus twelve lies near one and rounds to it" />
+<figcaption>Ours, computed by <code>checks/formats.py</code>. Compare the tick spacing on the two sides of 1. The dot is the exact sum.</figcaption>
+</figure>
+
+The same step downward, $1-2^{-12}$, lands exactly halfway between $1-2^{-11}$ and 1. The default rounding mode breaks the tie toward the even fraction, which is 1. A slightly larger downward step survives, although its mirror image above 1 does not.
+
+Now apply $2^{-12}$ four times. In FP16 each sum rounds back before the next step arrives, so the result is 1. FP32 has $f=23$ and holds every partial sum exactly, so it reaches $1+2^{-10}$, which FP16 can also represent. Rounding once at the end keeps what rounding after every step destroys. Micikevicius et al. use this in two places, an FP32 master copy of the weights and FP32 accumulation of FP16 products ([Mixed Precision Training, sections 3.1 to 3.3](https://arxiv.org/pdf/1710.03740)).
+
+The same paper measures the range problem. About 5% of the weight gradient values in one of their networks have exponents below $-24$, so FP16 would store them as zero (section 3.1). <Link id="loss-scaling" /> moves them back into range.
+
+</Section>
+
+<Section id="integer" title="A grid with one gap">
+
+Integer quantisation stores an integer $q$ and reconstructs $r=S(q-Z)$ with a shared scale $S>0$ and zero point $Z$ ([Jacob et al., equation 1](https://arxiv.org/pdf/1712.05877)). Its gap is $S$ everywhere. A change smaller than $S/2$ to a value already on the grid rounds away whether that value is near zero or near the largest magnitude, and an 8-bit grid spanning a range $R$ has $S=R/255$.
+
+Floating point suits values whose magnitudes span many powers of two. A uniform grid suits values with a known range, and <Link id="ptq" /> asks how to choose that range.
+
+<details>
+<summary>What is the gap just above 2048 in FP16, and what happens to 2048 + 1?</summary>
+Here $e=11$, so the gap is $2^{1}=2$. The sum is a tie between 2048 and 2050 and rounds to the even one, 2048. Under this rounding, a counter adding ones stops at 2048.
+</details>
+
+<details>
+<summary>Would subnormals have saved the update at 1?</summary>
+No. They fill the interval below $2^{-14}$. The gap near 1 is set by $e$ and $f$.
+</details>
+
+<details>
+<summary>Why can 2 to the minus 24 be stored alone but not added to 1?</summary>
+Range and local precision differ. Near zero the gap is $2^{-24}$, while near 1 it is at least $2^{-11}$.
+</details>
+
+</Section>

@@ -840,4 +840,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "chain-of-thought": {
+    after: "tape",
+    question:
+      "You allow the model to write 50 tokens, but they must all be dots. How many layers can act in a row, and does the score rise?",
+    answer:
+      "Still up to 1600 layers, and in the original test the score did not rise. Those models had not learned to store anything useful in dots.",
+    recall: [
+      [
+        "tape",
+        "Written tokens are memory. Each one gives the calculation another pass through all layers.",
+      ],
+      [
+        "trust",
+        "Working makes good answers likely and can be checked. It is no record of what decided the answer.",
+      ],
+    ],
+  },
 };

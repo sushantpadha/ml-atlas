@@ -305,3 +305,9 @@ This is a sensitive derivation. Rafailov et al. give the closed form, the cancel
 Can a page of principles replace thousands of verdicts? Follow a draft through critique and revision, then a pair through a judge. Derive the score gap that a soft label asks for and explain the clamp. Correct the belief that AI feedback removes human choices.
 
 Bai et al. give the two stages, 16 principles, soft labels, the clamp to 40 to 60 percent after reasoning, less evasive answers and the overtrained boilerplate. checks/constitutional.py verifies the normalised label, the gaps, the fit by gradient descent and the gradient.
+
+## chain-of-thought
+
+Why does writing the steps change the answer? Compare a blurted product with one on paper, then read the table for four models. Count sequential layers and the decay of a chain. Correct the belief that the written steps reveal the cause of the answer.
+
+Wei et al. table of GSM8K results gives the eight percentages, the eight examples and the tests with dots and with the working after the answer (on LaMDA 137B: 6.5 percent base, 14.3 with working, 6.4 dots, 6.1 after the answer). Turpin et al. give the bias toward option A and the 36 percent. checks/chain-of-thought.py verifies the arithmetic, the sum over chains, the layer count and the decay.

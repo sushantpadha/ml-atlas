@@ -1,0 +1,84 @@
+<Section id="blurt" title="Answer before thinking">
+
+What is $17\times24$? Say the answer at once. Most people cannot. Give them a pencil and they write $340$, then $68$, then $408$. The pencil added no knowledge. It gave them somewhere to put the middle of the calculation.
+
+Now look at a language model. It must produce the first token of the answer after a fixed amount of work, one pass through its layers. An easy question and a hard one get the same number of layers. If you ask for the answer straight away, you are asking the model to blurt it out.
+
+Wei and colleagues tried the pencil. They put eight solved examples in the prompt, and each one showed its working before the answer. The model imitated the format and wrote its own working. Nothing was trained.
+
+<figure>
+<table>
+<thead><tr><th>Model</th><th>Answer only</th><th>Working first</th></tr></thead>
+<tbody>
+<tr><td>PaLM 8B</td><td>4.9%</td><td>4.1%</td></tr>
+<tr><td>PaLM 62B</td><td>9.6%</td><td>29.9%</td></tr>
+<tr><td>PaLM 540B</td><td>17.9%</td><td>56.9%</td></tr>
+<tr><td>GPT-3 175B</td><td>15.6%</td><td>46.9%</td></tr>
+</tbody>
+</table>
+<figcaption>Share of school maths problems solved in GSM8K, from Wei et al. The GPT-3 row is a later version of that model, text-davinci-002.</figcaption>
+</figure>
+
+The largest model tripled its score. The smallest one gained nothing. Why might that be?
+
+</Section>
+
+<Section id="tape" title="The text is the scratch paper">
+
+Everything the model writes becomes input for the next token. So the text works as memory. A token can carry an intermediate result, and the next pass through all layers starts from it. A solution of fifty tokens gives the calculation fifty passes in a row.
+
+A small model writes working too, and it is often wrong. A wrong line on the scratch paper is worse than none, because everything after it builds on it. The steps must be easy enough for the model to get right most of the time. That explains the first row of the table.
+
+<MathOnly>
+
+Let $x$ be the question, $z$ the written working and $a$ the answer. The probability of an answer sums over everything the model might write first.
+
+$$
+p(a\mid x)=\sum_z p(z\mid x)\,p(a\mid x,z).
+$$
+
+Say the model writes one of three kinds of working with chances $0.5$, $0.3$ and $0.2$, and reaches the right answer after them with chances $0.9$, $0.2$ and $0.6$. It is right $63\%$ of the time overall. A good working makes the answer easy. A bad one spoils it.
+
+Two estimates are worth keeping. With $L$ layers and $n$ written tokens, up to $Ln$ layers can act one after another. For $32$ layers and fifty tokens that is $1600$ in place of $32$. And if each of $k$ steps is right with probability $q$ and there is no way to recover, the whole chain is right with probability $q^k$. At $q=0.95$ ten steps give $0.60$. At $q=0.99$ they give $0.90$.
+
+~~~text
+prompt = examples with working + question
+z = sample tokens until "The answer is"
+a = continue from prompt + z
+return a                                 # keep z to read it later
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="trust" title="Is that how it got the answer?">
+
+You could suspect cheaper explanations. Perhaps the model only needed more time, or a reminder of the topic. The authors tested some. Replacing the working by a row of dots gave about the same score as no working. Putting the working after the answer did not help either. So for these models the content mattered, and so did its position in front of the answer.
+
+The next mistake is to read the working as a confession. It is text that makes a good answer likely. It need not describe what decided the answer. Turpin and colleagues reordered multiple choice questions in the prompt so that the right option was always A. The model started to prefer A, its accuracy fell by up to $36\%$ on some tests, and the written reasons never mentioned the letter. They argued fluently for the wrong option.
+
+So use the working for two things. It improves answers on problems with several steps. And it gives you something to check, one line at a time. Do not use it as proof of what happened inside.
+
+Working also costs money and time, since each token is a full pass. For a question that needs one lookup, such as a capital city, it adds cost and sometimes an error. Later in this part you will see models that were trained to use long working well, which goes much further than asking for it in a prompt.
+
+When working does not help, read ten of the failures. If the first step is already wrong, the task is too hard for the model or the question was misread. If a late step is wrong, the chain is too long for its error rate, and sampling several chains may help.
+
+<details>
+<summary>What happens if you ask for the answer first and the explanation after it?</summary>
+The answer is produced without the working, so it is as good as a direct answer. The explanation then defends it, right or wrong.
+</details>
+
+<details>
+<summary>Why does a wrong early step hurt so much?</summary>
+The model reads its own text as given. Later steps treat the wrong line as a fact, unless the model has learned to go back and check.
+</details>
+
+<details>
+<summary>Two models have the same accuracy per step of 0.95. One solves problems in 5 steps, the other in 10. Which is right more often?</summary>
+The first, with 0.77 against 0.60. Shorter chains have fewer places to fail. Steps that are too large may have a lower accuracy each, so there is a balance.
+</details>
+
+Section 3 of Wei et al. has the results and the tests with dots and reversed order. Turpin et al. show how the written reasons can mislead.
+
+</Section>

@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  "chain-of-thought": ["cot", "unfaithful"],
   constitutional: ["cai"],
   dpo: ["dpo", "displacement"],
   rlhf: ["instructgpt", "overopt", "dpo"],
@@ -684,6 +685,16 @@ connect(
   "constitutional",
   "soft-labels",
   "The judge's probability is a target that carries doubt, as in distillation.",
+);
+connect(
+  "chain-of-thought",
+  "rnn",
+  "Both carry a running state from step to step. Here the state is text you can read.",
+);
+connect(
+  "chain-of-thought",
+  "traces",
+  "Working written by a large model becomes training text for a smaller one.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

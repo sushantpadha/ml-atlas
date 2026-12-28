@@ -830,5 +830,21 @@
     "url": "https://arxiv.org/pdf/2212.08073",
     "bestFor": "The two stages, the principles and the use of soft labels",
     "opened": "2026-12-29"
+  },
+  "cot": {
+    "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+    "authors": "Wei et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2201.11903",
+    "bestFor": "Section 3 for the maths results and the tests of other explanations",
+    "opened": "2026-12-29"
+  },
+  "unfaithful": {
+    "title": "Language Models Don't Always Say What They Think",
+    "authors": "Turpin et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2305.04388",
+    "bestFor": "Written reasons that hide what drove the answer",
+    "opened": "2026-12-29"
   }
 }

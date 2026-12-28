@@ -47,3 +47,9 @@ OpenStax Calculus Volume 3 section 4.6 gives directional derivatives and steepes
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.
 
 GPT-2 section 2.2 gives the case for a 256 entry byte base. Dosovitskiy et al. section 3.1 gives the patch count and patch length. checks/tokens.py verifies the counts, the patch order, the index formula and the renumbering invariance. The piece list is invented and labelled as such.
+
+## embeddings
+
+Why can a network not use token ids as numbers? Fit a line through two ids and read off the forced value of a third. Fetch rows of a four token table, then rewrite the fetch as a one-hot product to get the gradient. Correct the belief that an embedding holds the meaning of a word in context.
+
+The PyTorch Embedding reference documents the lookup. Press and Wolf propose the shared input and output table and GPT equation 2 uses it. GPT-2 section 2.3 and Table 2 give the vocabulary and width. Dosovitskiy et al. equation 1 gives the patch projection. checks/embeddings.py compares the lookup, the product and the gradients.

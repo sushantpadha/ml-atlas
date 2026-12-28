@@ -124,4 +124,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  embeddings: {
+    after: "product",
+    question:
+      'Two sentences in a batch both contain "ferry", and their gradients at that position are [1,0] and [-1,0]. How far does the row for "ferry" move under plain gradient descent?',
+    answer:
+      "It stays put. The row adds the gradients from every position that used it, and these two cancel. Two sentences can disagree about a token without leaving a trace in its row.",
+    recall: [
+      [
+        "lookup",
+        "An id picks a row. The row is the same wherever the token appears.",
+      ],
+      [
+        "product",
+        "Only rows that appear in the batch get a gradient from the lookup, summed over their positions.",
+      ],
+    ],
+  },
 };

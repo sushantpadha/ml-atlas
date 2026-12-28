@@ -30,5 +30,9 @@
   "tokens": {
     "status": "drafted",
     "commit": ":/Draft tokens as the rows a transformer compares"
+  },
+  "embeddings": {
+    "status": "drafted",
+    "commit": ":/Turn token ids into learned rows and trace their gradients"
   }
 }

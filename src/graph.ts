@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  embeddings: ["torchembedding", "tying", "vit", "gpt2", "gpt1"],
   tokens: ["vit", "gpt2"],
 };
 export const graph: Chapter[] = rows.map(
@@ -383,6 +384,12 @@ connect(
   "tokens",
   "shapes",
   "A wrong cut keeps the shape and changes which numbers share a row.",
+);
+connect("embeddings", "matmul", "A lookup is a product with a one-hot row.");
+connect(
+  "embeddings",
+  "word2vec",
+  "Both learn one row of features per vocabulary entry.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

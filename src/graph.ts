@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  "loss-scaling": ["mixed", "torchamp"],
   precision: ["mixed", "torchamp", "ampere", "t4"],
   "tensor-cores": ["ampere", "gpu", "h100"],
   "gpu-tiled-matmul": ["cudabest", "ampere", "gpu"],
@@ -409,6 +410,11 @@ connect(
   "tensor-cores",
   "flashattention-2",
   "Work outside the matrix units costs 16 times as much on an A100.",
+);
+connect(
+  "loss-scaling",
+  "t-squared",
+  "Both multiply gradients by a known constant and have to account for it.",
 );
 connect(
   "temperature",

@@ -43,6 +43,10 @@
     "status": "drafted",
     "commit": ":/Freeze a float16 weight and keep a master copy"
   },
+  "loss-scaling": {
+    "status": "drafted",
+    "commit": ":/Slide float16 gradients into range by scaling the loss"
+  },
   "tour": {
     "status": "done",
     "commit": "64d21f0"

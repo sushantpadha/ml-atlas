@@ -66,6 +66,12 @@ Why not store everything in 16 bits? Compare the two short formats, then add a s
 
 Micikevicius et al. section 3.1 gives the master copy and notes that activations dominate training memory. Section 3.3 gives accumulation in float32. The autocast docstring in PyTorch 2.16 describes regions. checks/precision.py verifies the gaps, the rounding thresholds, the frozen weight, the types of an autocast layer and the memory table.
 
+## loss-scaling
+
+Why do some float16 gradients come out as zero? Multiply two values of 0.0001. Slide the whole range up by scaling the loss, then follow a scaler that starts too high. Correct the habit of clipping before unscaling.
+
+Micikevicius et al. section 3.2 gives loss scaling, the limit at 2 to the minus 24 and the 5% of gradients below it. The GradScaler docstring in PyTorch 2.16 gives the defaults 65536, 2, 0.5 and 2000 and the skipped steps. checks/loss-scaling.py shows the lost product, the linearity of gradients, the four skipped steps and the figure coordinates.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

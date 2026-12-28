@@ -225,6 +225,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "loss-scaling": {
+    after: "slide",
+    question:
+      "You use S = 1024 and the largest true gradient is 100. Does anything overflow?",
+    answer:
+      "Yes. The scaled value is 102400, above 65504. A scale of 512 gives 51200 and fits.",
+    recall: [
+      [
+        "slide",
+        "Multiplying the loss multiplies every gradient behind it. Divide in float32 before the update.",
+      ],
+      [
+        "search",
+        "Start with a large scale, halve it on overflow and drop that step.",
+      ],
+    ],
+  },
   scaling: {
     after: "walk",
     question:

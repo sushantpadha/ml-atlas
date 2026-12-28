@@ -96,6 +96,12 @@ Why did attention run far below the peak of a matrix product? List the reads and
 
 Dao et al. section 1 and Figure 2 give 66.6 and 75.2 GFLOPs, 40.3 and 4.4 GB of traffic, and 41.7 and 7.3 ms. They note that many approximate methods do not improve wall-clock time. checks/attention-io.py counts the traffic from the shapes and compares both limits on an A100.
 
+## attention-matrix
+
+Can the score matrix stay in fast memory? Compare the square with the on-chip memory of one SM and of the whole A100, and with the strips that produce it. Correct the belief that a large intermediate has to be stored because it is needed.
+
+Dao et al. sections 1 and 2.1 give 192 KB per SM and the quadratic memory of standard attention. The rest follows from shapes. checks/attention-matrix.py computes the longest text that fits, the ratio to the inputs, the figure and the rank of scores and weights.
+
 ## tour
 
 What should survive compression? Keep the relative image and caption preferences. Move one caption between two nearby images and inspect rows and columns. Correct the belief that a student must copy coordinates or that accuracy alone captures its preferences.

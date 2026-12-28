@@ -224,7 +224,7 @@ Activation checkpointing | 69 | drafted | :/Replay groups of layers to shrink th
 Gradient accumulation | 70 | drafted | :/Build one optimiser step from several microbatches
 Effective batch and contrastive negatives | 79 | drafted | :/Recover the missing negatives from cached embedding gradients
 Attention reads and writes |  | drafted | :/Count every trip that ordinary attention makes to memory
-The matrix that does not fit |  | planned | -
+The matrix that does not fit |  | drafted | :/Show that the score matrix outgrows every fast memory
 Tile attention |  | planned | -
 The softmax obstacle |  | planned | -
 Online softmax |  | done | c71ff2b

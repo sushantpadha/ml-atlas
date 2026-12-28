@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  "attention-matrix": ["flash", "ampere"],
   "attention-io": ["flash", "roofline-paper", "ampere"],
   accumulation: ["torchamp-examples", "openclip", "clip"],
   "effective-batch": ["gradcache", "openclip", "clip"],
@@ -429,6 +430,16 @@ connect(
   "attention-io",
   "arithmetic-intensity",
   "A huge intermediate result pins the ratio at half the head width.",
+);
+connect(
+  "attention-matrix",
+  "checkpointing",
+  "Throw away something large that a small input can rebuild.",
+);
+connect(
+  "attention-matrix",
+  "low-rank",
+  "The scores factor through strips only d_h wide.",
 );
 connect(
   "temperature",

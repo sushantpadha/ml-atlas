@@ -806,4 +806,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  dpo: {
+    after: "backwards",
+    question:
+      "Two policies raise the same winner by the same factor over the same reference. One also raises the loser by that factor. Which has the lower DPO loss?",
+    answer:
+      "The one that left the loser alone. If both rise equally the gap is zero and the loss stays at log 2.",
+    recall: [
+      [
+        "backwards",
+        "The price times the log ratio of policy to reference is a reward, up to a shift that cancels within a prompt.",
+      ],
+      [
+        "down",
+        "The loss fixes only a difference, so the preferred answer can become less likely while the loss falls.",
+      ],
+    ],
+  },
 };

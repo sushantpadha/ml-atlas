@@ -1,6 +1,6 @@
 # Progress
 
-Phase 4 (Part 7: Scale and frontier models). Next units: dpo, constitutional, chain-of-thought. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
+Phase 4 (Part 7: Scale and frontier models). Next units: constitutional, chain-of-thought, self-consistency. Part 3 drafts are on branch duet/part3-attention. Part 7 drafts are on branch duet/part7-frontier, which starts from it. Rows marked drafted have no independent review or browser pass yet. (Skipping remaining Part 0, Part 1, and Part 6 GPUs for now; see docs/FEEDBACK.md.)
 
 Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
 
@@ -266,7 +266,7 @@ Reward models |  | drafted | :/Fit one score per answer from who beat whom
 Policy gradients |  | drafted | :/Push sampled answers by their advantage and climb the average reward
 PPO |  | drafted | :/Reuse a batch of samples and stop when it is used up
 RLHF |  | drafted | :/Chase a learned score on a leash and watch the true score turn
-DPO |  | planned | -
+DPO |  | drafted | :/Read the reward out of the policy and drop the reward model
 Constitutional methods |  | planned | -
 Chain of thought |  | planned | -
 Self-consistency |  | planned | -

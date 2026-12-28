@@ -293,3 +293,9 @@ Schulman et al. equations 1, 6, 7, 9, 11 and 12 give the estimator, the objectiv
 What goes wrong when you optimise a learned judge? Chain the three stages, show the turn of the true score and solve the penalised problem for three answers at four prices. Correct the beliefs that a rising reward means a better model and that the penalty cures overoptimisation.
 
 InstructGPT gives the pipeline, the 1.3 billion against 175 billion result, 85 percent and the compute. Gao et al. give the functional form for best-of-n, the gold reward setup and the effect of the penalty. The DPO paper gives the closed form. checks/rlhf.py verifies the table, compares the closed form with gradient ascent, checks that the optimum equals beta log Z and computes the figure.
+
+## dpo
+
+Can comparisons train a policy directly? Recover three scores from two sets of probabilities, then insert that hidden reward into the comparison loss. Show two states with equal loss, one good and one bad. Correct the belief that DPO always makes the preferred answer more likely.
+
+This is a sensitive derivation. Rafailov et al. give the closed form, the cancelled normaliser, equation 7, the gradient and the summarisation win rates of 61 and 57 percent. Razin et al. give the fall in refusals from 74.4 to 33.4 percent. checks/dpo.py recovers the reward, checks the gradient against autograd, verifies the table and shows that DPO with ideal comparisons converges to the closed form.

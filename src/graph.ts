@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  dpo: ["dpo", "displacement"],
   rlhf: ["instructgpt", "overopt", "dpo"],
   ppo: ["ppo", "backtobasics"],
   "policy-gradients": ["backtobasics", "ppo"],
@@ -667,6 +668,16 @@ connect(
   "rlhf",
   "temperature",
   "The best policy is a softmax of the reward with the penalty as its temperature.",
+);
+connect(
+  "dpo",
+  "reward-models",
+  "The same comparison loss, with the policy's log ratio as the score.",
+);
+connect(
+  "dpo",
+  "logistic",
+  "A yes or no label on a difference, where the features are log probabilities.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

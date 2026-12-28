@@ -294,6 +294,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "kernel-regression": {
+    after: "ask",
+    question:
+      "You ask for the time to the mooring at 2 kilometres, which was measured at 20 minutes. Does the method return 20 at width 1?",
+    answer:
+      "Almost, but not exactly. It gives about 19.6. The neighbours at 10 and 60 minutes still have weight, and here their pulls nearly cancel.",
+    recall: [
+      [
+        "why",
+        "At each query, minimise a weighted squared miss over one constant. The weighted mean and its normaliser follow.",
+      ],
+      [
+        "attention",
+        "Query, keys and values are the question, the stored inputs and the stored targets. Attention learns the space in which distance is measured.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

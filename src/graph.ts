@@ -301,12 +301,12 @@ const specific: Record<string, Source[]> = {
   gda: ["bishop", "cs229"],
   svm: ["bishop", "svm"],
   kernels: ["bishop", "randomfeatures"],
+  "kernel-regression": ["bishop", "pooling"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
   matmul: ["matrix", "torchmm"],
   dot: ["projection", "clip"],
-  "kernel-regression": ["d2l"],
   "online-softmax": ["online", "flash"],
   "clip-kd": ["clipkd", "tiny"],
   affinity: ["tiny", "repo"],
@@ -579,6 +579,21 @@ connect(
   "kernels",
   "mlp",
   "A kernel fixes the features in advance. A network learns them.",
+);
+connect(
+  "kernel-regression",
+  "temperature",
+  "The squared width divides the scores before the softmax.",
+);
+connect(
+  "kernel-regression",
+  "masks",
+  "Both hide an example from itself so that training asks an honest question.",
+);
+connect(
+  "kernel-regression",
+  "linear-attention",
+  "Kernels with a short list of features let the sums be prepared before the query arrives.",
 );
 connect(
   "kernel-regression",

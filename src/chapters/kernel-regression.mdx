@@ -1,0 +1,162 @@
+<Section id="ask" title="Ask the neighbours and weigh their answers">
+
+A crew measured the travel time to three moorings, at $1$, $2$ and $4$ kilometres. They got $10$, $20$ and $60$ minutes. The last one is slow because of the current. You want to moor at $2.5$ kilometres. What time do you announce?
+
+You could fit a line. It would run through a pattern that is not a line. You could average all three and say $30$, which ignores where you are going. Or you could look at the closest mooring and say $20$, and a step later jump to $60$.
+
+Do something in between. Average all three answers and give more weight to those closer to you. Let the weight fall smoothly with distance, along a bell curve of width $1$.
+
+The distances are $1.5$, $0.5$ and $1.5$. The bell gives them $0.325$, $0.882$ and $0.325$. Divide by their sum so that they add up to one, and you get $0.21$, $0.58$ and $0.21$. The answer is
+
+$$
+0.212\times10+0.576\times20+0.212\times60\approx26.4\text{ minutes}.
+$$
+
+Nadaraya and Watson each proposed this in 1964. There is no training. You store the examples and do the work when a question arrives.
+
+The width of the bell decides who gets a say. Make it narrow and the closest mooring decides alone, so you announce $20$. Make it very wide and all three count the same, so you announce $30$.
+
+</Section>
+
+<Section id="why" title="Why a weighted average?">
+
+The formula was not pulled from a hat. Go back to the first chapter. If you must name one number for a set of targets and pay the squared miss, the best number is the mean. Now keep the question and change the price. A miss on a nearby example should cost more than a miss on a distant one. The best number under those prices is the weighted mean.
+
+So this method solves a tiny regression at every point where you ask. Its model is a single constant, and the weights say which examples matter here.
+
+<MathOnly>
+
+Let $K_h(u)=e^{-u^2/(2h^2)}$ be the bell with bandwidth $h$. At a query $x$, choose the constant $c$ that minimises the weighted squared miss.
+
+$$
+\min_c\ \sum_{b=1}^{B}K_h(x-x_b)\,(c-y_b)^2
+\quad\Longrightarrow\quad
+2\sum_bK_h(x-x_b)(c-y_b)=0
+\quad\Longrightarrow\quad
+\hat y(x)=\sum_b\frac{K_h(x-x_b)}{\sum_{j}K_h(x-x_j)}\,y_b.
+$$
+
+The normaliser is not an extra rule. It falls out of the minimisation. The bell's own scale factor cancels as well.
+
+Write the weights as a softmax. The scores are minus half the squared distance, divided by $h^2$.
+
+$$
+a_b=\operatorname{softmax}_b\!\left(-\frac{(x-x_b)^2}{2h^2}\right).
+$$
+
+The bandwidth squared plays the part of a temperature. Halving $h$ makes every score gap four times larger. For $M$ queries, all distances form a table of shape $[M,B]$.
+
+~~~text
+D = squared distances, queries to examples   # [M,B]
+A = softmax(-D / (2 h^2), axis=examples)     # [M,B]
+prediction = A @ y                           # [M]
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="width" title="Choose the width with questions you can check">
+
+Here are $16$ depth soundings along a quay, given as the difference from the chart. They carry a lot of noise. Three widths give three stories about the sea floor. Which one would you bet on?
+
+<figure>
+<svg viewBox="0 0 390 226" role="img" aria-label="Sixteen noisy soundings with three smoothed curves. Width 0.1 passes through every point. Width 0.6 follows one hill and one valley. Width 3 is almost flat.">
+<path d="M34 110H378" stroke="var(--line)" />
+<path d="M44.0 110.0L46.7 109.9L49.4 109.4L52.1 105.7L54.8 92.0L57.5 78.3L60.2 74.6L62.9 74.1L65.6 74.0L68.3 74.1L71.0 74.4L73.7 76.9L76.4 86.0L79.1 95.1L81.8 97.6L84.5 97.9L87.2 98.0L89.9 97.9L92.6 97.1L95.3 92.3L98.0 74.0L100.7 55.7L103.4 50.9L106.1 50.1L108.8 50.0L111.5 49.9L114.2 49.6L116.9 47.1L119.6 38.0L122.3 28.9L125.0 26.4L127.7 26.1L130.4 26.0L133.1 26.1L135.8 26.8L138.5 31.0L141.2 47.0L143.9 63.0L146.6 67.2L149.3 67.9L152.0 68.0L154.7 67.9L157.4 67.0L160.1 61.6L162.8 41.0L165.5 20.4L168.2 15.0L170.9 14.1L173.6 14.1L176.3 14.3L179.0 16.4L181.7 29.7L184.4 80.0L187.1 130.3L189.8 143.6L192.5 145.7L195.2 145.9L197.9 145.9L200.6 145.5L203.3 142.4L206.0 131.0L208.7 119.6L211.4 116.5L214.1 116.1L216.8 116.0L219.5 116.1L222.2 116.5L224.9 119.6L227.6 131.0L230.3 142.4L233.0 145.5L235.7 145.9L238.4 146.0L241.1 146.0L243.8 146.0L246.5 146.0L249.2 146.0L251.9 146.0L254.6 146.0L257.3 146.0L260.0 146.0L262.7 146.1L265.4 146.5L268.1 149.6L270.8 161.0L273.5 172.4L276.2 175.5L278.9 175.9L281.6 176.0L284.3 175.9L287.0 175.2L289.7 171.0L292.4 155.0L295.1 139.0L297.8 134.8L300.5 134.1L303.2 134.0L305.9 134.1L308.6 134.4L311.3 136.9L314.0 146.0L316.7 155.1L319.4 157.6L322.1 157.9L324.8 158.0L327.5 157.9L330.2 157.5L332.9 154.4L335.6 143.0L338.3 131.6L341.0 128.5L343.7 128.1L346.4 128.0L349.1 128.0L351.8 127.7L354.5 125.9L357.2 119.0L359.9 112.1L362.6 110.3L365.3 110.0L368.0 110.0" stroke="var(--muted)" strokeWidth="1.5" fill="none" /><path d="M44.0 91.5L46.7 91.7L49.4 91.8L52.1 92.0L54.8 92.2L57.5 92.4L60.2 92.6L62.9 92.9L65.6 93.1L68.3 93.3L71.0 93.5L73.7 93.7L76.4 93.9L79.1 94.1L81.8 94.3L84.5 94.6L87.2 94.8L89.9 95.0L92.6 95.2L95.3 95.5L98.0 95.7L100.7 95.9L103.4 96.2L106.1 96.4L108.8 96.6L111.5 96.9L114.2 97.1L116.9 97.4L119.6 97.6L122.3 97.9L125.0 98.1L127.7 98.4L130.4 98.6L133.1 98.9L135.8 99.1L138.5 99.4L141.2 99.6L143.9 99.9L146.6 100.1L149.3 100.4L152.0 100.7L154.7 100.9L157.4 101.2L160.1 101.4L162.8 101.7L165.5 102.0L168.2 102.2L170.9 102.5L173.6 102.8L176.3 103.0L179.0 103.3L181.7 103.6L184.4 103.8L187.1 104.1L189.8 104.4L192.5 104.6L195.2 104.9L197.9 105.2L200.6 105.5L203.3 105.7L206.0 106.0L208.7 106.3L211.4 106.5L214.1 106.8L216.8 107.1L219.5 107.4L222.2 107.6L224.9 107.9L227.6 108.2L230.3 108.5L233.0 108.7L235.7 109.0L238.4 109.3L241.1 109.5L243.8 109.8L246.5 110.1L249.2 110.3L251.9 110.6L254.6 110.9L257.3 111.1L260.0 111.4L262.7 111.7L265.4 111.9L268.1 112.2L270.8 112.5L273.5 112.7L276.2 113.0L278.9 113.2L281.6 113.5L284.3 113.8L287.0 114.0L289.7 114.3L292.4 114.5L295.1 114.8L297.8 115.0L300.5 115.3L303.2 115.5L305.9 115.8L308.6 116.0L311.3 116.2L314.0 116.5L316.7 116.7L319.4 117.0L322.1 117.2L324.8 117.4L327.5 117.7L330.2 117.9L332.9 118.1L335.6 118.4L338.3 118.6L341.0 118.8L343.7 119.0L346.4 119.3L349.1 119.5L351.8 119.7L354.5 119.9L357.2 120.1L359.9 120.3L362.6 120.5L365.3 120.8L368.0 121.0" stroke="var(--ink)" strokeWidth="2" strokeDasharray="6 4" fill="none" /><path d="M44.0 91.3L46.7 90.5L49.4 89.7L52.1 88.8L54.8 87.9L57.5 87.0L60.2 86.0L62.9 84.9L65.6 83.8L68.3 82.7L71.0 81.5L73.7 80.3L76.4 79.0L79.1 77.6L81.8 76.2L84.5 74.8L87.2 73.3L89.9 71.8L92.6 70.3L95.3 68.8L98.0 67.3L100.7 65.8L103.4 64.3L106.1 62.9L108.8 61.5L111.5 60.2L114.2 58.9L116.9 57.8L119.6 56.8L122.3 55.9L125.0 55.2L127.7 54.6L130.4 54.2L133.1 53.9L135.8 53.8L138.5 54.0L141.2 54.3L143.9 54.8L146.6 55.6L149.3 56.5L152.0 57.7L154.7 59.1L157.4 60.6L160.1 62.4L162.8 64.4L165.5 66.6L168.2 68.9L170.9 71.4L173.6 74.0L176.3 76.8L179.0 79.7L181.7 82.6L184.4 85.7L187.1 88.7L189.8 91.8L192.5 95.0L195.2 98.1L197.9 101.2L200.6 104.2L203.3 107.2L206.0 110.1L208.7 112.9L211.4 115.6L214.1 118.2L216.8 120.8L219.5 123.2L222.2 125.5L224.9 127.7L227.6 129.8L230.3 131.7L233.0 133.6L235.7 135.4L238.4 137.1L241.1 138.6L243.8 140.1L246.5 141.5L249.2 142.8L251.9 144.0L254.6 145.1L257.3 146.1L260.0 147.0L262.7 147.8L265.4 148.5L268.1 149.1L270.8 149.6L273.5 150.0L276.2 150.3L278.9 150.5L281.6 150.6L284.3 150.6L287.0 150.5L289.7 150.3L292.4 150.1L295.1 149.7L297.8 149.3L300.5 148.8L303.2 148.3L305.9 147.6L308.6 147.0L311.3 146.2L314.0 145.4L316.7 144.6L319.4 143.8L322.1 142.9L324.8 141.9L327.5 141.0L330.2 140.0L332.9 139.0L335.6 138.0L338.3 137.0L341.0 136.0L343.7 135.0L346.4 134.0L349.1 133.0L351.8 132.1L354.5 131.1L357.2 130.1L359.9 129.2L362.6 128.3L365.3 127.4L368.0 126.6" stroke="var(--link)" strokeWidth="3.5" fill="none" />
+<g fill="var(--ink)">{[[44.0,110],[65.6,74],[87.2,98],[108.8,50],[130.4,26],[152.0,68],[173.6,14],[195.2,146],[216.8,116],[238.4,146],[260.0,146],[281.6,176],[303.2,134],[324.8,158],[346.4,128],[368.0,110]].map(([x,y])=><circle key={x} cx={x} cy={y} r="3.5" />)}</g>
+<g textAnchor="end"><text x="28" y="54">1</text><text x="28" y="114">0</text><text x="28" y="174">−1</text></g>
+<g textAnchor="middle"><text x="44" y="202">0</text><text x="152" y="202">2</text><text x="260" y="202">4</text><text x="368" y="202">6</text><text x="206" y="221">Position along the quay</text></g>
+</svg>
+<figcaption>Thin line, width 0.1. Thick line, width 0.6. Dashed line, width 3. The soundings are simulated.</figcaption>
+</figure>
+
+The thin curve passes through every dot. If you judge by the soundings it has seen, it is perfect. That is the wrong exam. Hide one sounding, predict it from the other $15$, and repeat for each. Now the curve must say something about a place it was not told about.
+
+<figure>
+<table>
+<thead><tr><th>Width</th><th>Miss on seen points</th><th>Miss on hidden points</th></tr></thead>
+<tbody>
+<tr><td>0.1</td><td>0.00</td><td>0.47</td></tr>
+<tr><td>0.6</td><td>0.16</td><td>0.32</td></tr>
+<tr><td>1.2</td><td>0.28</td><td>0.39</td></tr>
+<tr><td>3</td><td>0.48</td><td>0.56</td></tr>
+</tbody>
+</table>
+<figcaption>Average squared miss for the soundings above. A hidden point is predicted without its own value.</figcaption>
+</figure>
+
+A narrow bell listens to few soundings and repeats their noise. A wide one listens to so many that hill and valley cancel. The best width sits between, and it shrinks as you collect more data, because a narrow window then still holds enough points.
+
+</Section>
+
+<Section id="attention" title="Three small changes make it attention">
+
+Rename the parts. The place you ask about is the query. The places you have measured are the keys. The measurements are the values. The answer is a softmax over scores, used to average the values. That sentence describes <Link id="attention" /> word for word.
+
+What did the transformer change? First, the score is a dot product instead of a squared distance. For keys of equal length the two give the same weights. Second, keys, queries and values are produced by learned matrices. Kernel regression must take the distance as you define it. If the current matters more than the distance, it never finds out. Attention learns the space in which close means relevant. Third, the examples are not a fixed table. They are the other tokens of the same text.
+
+The width survives as well. In attention it hides in the length of the queries and keys, and in the divisor $\sqrt{d_h}$ that keeps the scores in a useful range.
+
+The limits carry over too. The output is an average, so it can never leave the range of the values. Ask for a mooring at $8$ kilometres and the answer will stay below $60$ minutes. And a query that is far from every key gets no warning. The weights still add up to one, and the least distant key wins by default.
+
+<CodeOnly>
+
+The missing step is small. Give kernel regression one learned number, its width, and train it on hidden points.
+
+~~~python
+import torch
+
+depth = torch.tensor([0.0, 0.6, 0.2, 1.0, 1.4, 0.7, 1.6, -0.6,
+                      -0.1, -0.6, -0.6, -1.1, -0.4, -0.8, -0.3, 0.0])
+place = 0.4 * torch.arange(16)
+gaps = (place[:, None] - place).square()
+hide = torch.full((16,), float("-inf")).diag().nan_to_num(0.0, neginf=float("-inf"))
+log_h = torch.zeros((), requires_grad=True)
+optimizer = torch.optim.Adam([log_h], lr=0.05)
+for step in range(200):
+    weights = (-gaps / (2 * (2 * log_h).exp()) + hide).softmax(1)
+    loss = (weights @ depth - depth).square().mean()
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
+print(round(log_h.exp().item(), 2), round(loss.item(), 3))
+~~~
+
+The mask stops each sounding from reading its own value. It is the same trick as the causal mask of a language model, for the same reason.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="space" title="Neighbours are rare in large spaces">
+
+With one coordinate, $16$ soundings cover a quay. With two coordinates you would need $16\times16$ for the same spacing. With ten you would need about $10^{12}$. In a space with many coordinates almost every example is far away, and all of them are about equally far. Then the weights are nearly even and the method returns the global average.
+
+That is why the classical method lives in low dimensions, and why learned features matter so much. A good embedding places related items near each other, so that neighbours exist again.
+
+The cost sits in the wrong place as well. A question about a stored table of $B$ examples touches all $B$. In a transformer the same fact makes attention quadratic in the length of the text. <Link id="linear-attention" /> attacks it by choosing a kernel whose sums can be prepared in advance.
+
+<details>
+<summary>What happens if you remove the division by the sum of weights?</summary>
+The answer depends on how crowded the place is. Far from all examples it falls to zero, and in a dense region it grows with the number of neighbours. Equal targets no longer come back unchanged.
+</details>
+
+<details>
+<summary>At the left end of the quay all neighbours lie to the right. What goes wrong when the floor slopes?</summary>
+The average is pulled towards the values on the right, so the estimate is off at the edge. Fitting a small line in each window instead of a constant repairs most of it.
+</details>
+
+<details>
+<summary>One sounding appears twice in the table by mistake. Does the answer change?</summary>
+Yes. Its weight counts double nearby. Attention has the same property. Two identical keys share the vote and together take more of it.
+</details>
+
+<details>
+<summary>You add 100 minutes to every stored time. What happens to every answer?</summary>
+Each rises by exactly 100, because the weights add up to one and do not depend on the values.
+</details>
+
+Bishop section 6.3.1 derives the method from a density estimate. Dive into Deep Learning, section 11.2, plots several kernels and names queries, keys and values.
+
+</Section>

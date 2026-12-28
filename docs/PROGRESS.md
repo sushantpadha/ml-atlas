@@ -83,7 +83,7 @@ Naive Bayes |  | drafted | :/Add up the evidence of single words and see it coun
 Gaussian discriminant analysis |  | drafted | :/Draw a bell for each class and find a straight border
 SVMs and margins |  | drafted | :/Steer down the widest channel and let two rocks hold it
 Kernels | 23 | drafted | :/Fold a line to cut it once and take the dot product by a shortcut
-Kernel regression, Nadaraya-Watson | 24 | planned | -
+Kernel regression, Nadaraya-Watson | 24 | drafted | :/Average the neighbours by distance and recognise attention
 Nearest neighbours |  | planned | -
 Metric learning |  | planned | -
 K-means |  | planned | -

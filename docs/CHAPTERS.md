@@ -108,6 +108,12 @@ How can a linear method separate the middle from both ends? Add the square of th
 
 Bishop equations 6.2 to 6.9 give the dual form, 6.11 and 6.12 the pair features and the text after them the test on the Gram matrix. Rahimi and Recht section 3 gives random features and their convergence. checks/kernels.py verifies the features, the series, the equality with explicit ridge, the impossible table and the error rate of random features.
 
+## kernel-regression
+
+How can stored examples answer a new question? Weigh three measured times by their distance to the query, derive the weighted mean from a local squared loss, then choose the width with hidden points. Rename the parts and arrive at attention. Correct the belief that a perfect fit on seen points means a good width.
+
+Bishop section 6.3.1 gives equations 6.45 and 6.46. Dive into Deep Learning section 11.2 gives queries, keys, values and the bandwidth. checks/kernel-regression.py verifies the worked answer, the minimisation, the table of widths, the learned width, the equality with dot product scores and the evening out of distances.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

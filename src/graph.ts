@@ -308,6 +308,7 @@ const specific: Record<string, Source[]> = {
   em: ["bishop", "restem"],
   pca: ["bishop", "lora"],
   trees: ["bishop", "tabular"],
+  boosting: ["friedman", "xgboost", "bishop"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -685,6 +686,16 @@ connect(
   "trees",
   "attention",
   "Both look up stored answers. A tree picks one leaf and attention blends all values.",
+);
+connect(
+  "boosting",
+  "residual",
+  "Both add corrections to a running sum. A network trains all of them together.",
+);
+connect(
+  "boosting",
+  "sgd",
+  "Boosting is descent on the predictions, with a tree that carries each step to new inputs.",
 );
 connect(
   "kernel-regression",

@@ -175,6 +175,22 @@
     "bestFor": "Section 5, three tested reasons for the lead of trees on tables",
     "opened": "2026-12-29"
   },
+  "friedman": {
+    "title": "Greedy Function Approximation: A Gradient Boosting Machine",
+    "authors": "Friedman",
+    "year": 2001,
+    "url": "https://www.cse.cuhk.edu.hk/irwin.king/_media/presentations/2001_greedy_function_approximation_a_gradient_boosting_machine.pdf",
+    "bestFor": "Boosting as descent on predictions, with the effect of the learning rate",
+    "opened": "2026-12-29"
+  },
+  "xgboost": {
+    "title": "XGBoost: A Scalable Tree Boosting System",
+    "authors": "Chen and Guestrin",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1603.02754",
+    "bestFor": "Leaf weights and split gains from slope and curvature",
+    "opened": "2026-12-29"
+  },
   "transformer": {
     "title": "Attention Is All You Need",
     "authors": "Vaswani et al.",

@@ -150,6 +150,12 @@ How can nested questions predict a number? Compute the error left by each of fiv
 
 Bishop section 14.4 gives greedy growth, leaf averages, pruning with a price per leaf (14.31) and the Gini index (14.33). Grinsztajn et al. give the comparison near 10000 rows and three findings in section 5. checks/trees.py verifies every cut, a small tree learner, the invariance to a logarithm and the memorising tree.
 
+## boosting
+
+How can weak models add up to a strong one? Fit a second stump to the misses of the first, then read the misses as a gradient on predictions. Follow the error on new data over a thousand rounds. Correct the belief that more rounds are always better.
+
+Friedman algorithm 1 gives pseudo-responses, section 4.1 the squared error case and section 5 the learning rate. Chen and Guestrin equations 2 to 7 give the penalised objective and the leaf weight, and section 1 the Kaggle count. checks/boosting.py verifies both stumps, both gradients, the leaf weight and the simulated curves.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

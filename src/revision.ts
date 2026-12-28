@@ -412,6 +412,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  boosting: {
+    after: "second",
+    question:
+      "Add only half of the second stump's answer. Does the squared error of 4 fall by half as much as before?",
+    answer:
+      "No. It falls to 3.1, which is 0.9 of the possible 1.2. The error is a bowl along the step, so the first half of the way brings three quarters of the gain.",
+    recall: [
+      [
+        "slope",
+        "The next tree is fitted to the negative slope of the loss at the current predictions. For squared error that is the miss.",
+      ],
+      [
+        "patience",
+        "Training error falls with every round. Watch held-out error, take small steps and stop at its lowest point.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

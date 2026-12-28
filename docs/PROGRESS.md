@@ -90,7 +90,7 @@ K-means |  | drafted | :/Move two buoys to the average of their boats until nobo
 Expectation-maximization |  | drafted | :/Split each bird between two species and refit until it settles
 Principal component analysis |  | drafted | :/Keep the direction that spreads the shadows and lose the least
 Decision trees |  | drafted | :/Try every first question about the wind and keep the best
-Boosting |  | planned | -
+Boosting |  | drafted | :/Fit each new stump to the mistakes and stop in time
 Train and test error | 43 | planned | -
 Bias-variance tradeoff |  | planned | -
 Double descent |  | planned | -

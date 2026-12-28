@@ -1150,5 +1150,29 @@
     "url": "https://arxiv.org/pdf/2403.07974",
     "bestFor": "Scores by the release date of the problem",
     "opened": "2026-12-29"
+  },
+  "controltasks": {
+    "title": "Designing and Interpreting Probes with Control Tasks",
+    "authors": "Hewitt and Liang",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1909.03368",
+    "bestFor": "Probe accuracy against accuracy on random labels",
+    "opened": "2026-12-29"
+  },
+  "rome": {
+    "title": "Locating and Editing Factual Associations in GPT",
+    "authors": "Meng et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2202.05262",
+    "bestFor": "Section 2 for clean, corrupted and restored runs",
+    "opened": "2026-12-29"
+  },
+  "monosemantic": {
+    "title": "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet",
+    "authors": "Templeton et al., Anthropic",
+    "year": 2024,
+    "url": "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html",
+    "bestFor": "Sparse autoencoders on a production model, steering and limits",
+    "opened": "2026-12-29"
   }
 }

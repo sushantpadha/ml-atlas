@@ -425,3 +425,9 @@ The Hugging Face note gives 0.637, 0.488 and 0.636 for LLaMA 65B under three pro
 The exam lies on the web and the crawler reads it. Compute the reported score for a leak of 30 percent, then show what a ten-word overlap search finds and misses. Correct the beliefs that contamination requires cheating, that filters solve it, and that all progress is contamination.
 
 GSM1k gives drops of up to 8 points and small ones for leading models. Yang et al. give about 86 percent on MMLU after training on rewordings. LiveCodeBench gives the drop after a release date. The GPT-4 report states the use of GSM8K data. checks/contamination.py verifies the mixture, a second mixture with the same score, and the overlap search on three made-up texts.
+
+## interpretability
+
+You can print every number and still have no explanation. Split the question into present and used. Probe a toy network that carries a colour it ignores, then swap values. Correct the beliefs that a good probe proves use, that one neuron is one concept, and that a named feature is a finished finding.
+
+Hewitt and Liang give the control task and the accuracies. Meng et al. give the three runs and the site in middle layers. The Anthropic report from May 2024 gives the size, the variance explained, the bridge and the limits. checks/interpretability.py builds the toy network, trains both probes, swaps and patches values, and verifies the overlaps of three features in two dimensions.

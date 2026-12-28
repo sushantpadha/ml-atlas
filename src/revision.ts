@@ -1180,4 +1180,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  interpretability: {
+    after: "cause",
+    question:
+      "A probe finds the author's age in a layer with 95 percent accuracy. You erase that direction and no output changes. What have you learned?",
+    answer:
+      "The layer contains the age, and on these inputs the model does not depend on that direction. A second copy elsewhere could still carry it.",
+    recall: [
+      [
+        "cause",
+        "A probe shows that information is present. Only an intervention shows that the model uses it.",
+      ],
+      [
+        "features",
+        "Networks pack more features than dimensions. Sparse autoencoders look for a longer list with few active entries.",
+      ],
+    ],
+  },
 };

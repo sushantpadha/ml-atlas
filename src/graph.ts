@@ -304,6 +304,7 @@ const specific: Record<string, Source[]> = {
   "t-squared": ["kd"],
   a0: ["transformer"],
   a1: ["clip"],
+  interpretability: ["controltasks", "rome", "monosemantic"],
   contamination: ["gsm1k", "rephrased", "livecodebench", "gpt4"],
   evaluation: ["mmluscores", "errorbars", "judge"],
   "agents-tools": ["react", "timehorizon", "injection"],
@@ -819,6 +820,11 @@ connect(
   "contamination",
   "generalisation",
   "A test measures generalisation only if the model has not seen it. Here the leak comes from the web.",
+);
+connect(
+  "interpretability",
+  "autoencoders",
+  "A sparse autoencoder has a code that is longer than the input, with only a few entries active.",
 );
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),

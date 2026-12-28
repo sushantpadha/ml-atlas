@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  recipe: ["bishop", "linreg", "gpt2"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -453,6 +454,16 @@ function connect(a: string, b: string, why: string) {
   byId.get(a)!.sameIdeaAs.push({ id: b, why });
   byId.get(b)!.sameIdeaAs.push({ id: a, why });
 }
+connect(
+  "recipe",
+  "gpt",
+  "The same three slots. A transformer fills the model and next token cross-entropy fills the loss.",
+);
+connect(
+  "recipe",
+  "rlhf",
+  "Both are only as good as the loss. A learned reward pushed too far stops matching what people want.",
+);
 connect(
   "kernel-regression",
   "attention",

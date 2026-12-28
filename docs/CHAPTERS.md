@@ -42,6 +42,12 @@ Why does a slope need a direction? Move a two-parameter prediction on a contour 
 
 OpenStax Calculus Volume 3 section 4.6 gives directional derivatives and steepest ascent. Dive into Deep Learning Calculus connects derivatives to the first-order approximation. Compare an explicit expansion, autograd and a central difference in checks/gradients.py.
 
+## recipe
+
+What must be decided before anything can learn? Print one number for three timed crossings and let the choice of loss pick the mean or the median. Then fit one weight by gradient descent and watch the stride. Correct the belief that a low loss means the right goal.
+
+Bishop section 1.1 fits the first curve, section 1.5.5 gives the conditional mean for squared loss and the median for absolute loss, and equations 1.61 and 1.62 give squared error from Gaussian noise. Dive into Deep Learning section 3.1 gives the loop. GPT-2 gives the vocabulary of 50257. checks/recipe.py verifies both minimisers, the slope, every step in the table, the stability limit and the likelihood identity.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

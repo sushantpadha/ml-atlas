@@ -72,7 +72,7 @@ Learning rate decay | 78 | planned | -
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-The model, loss and optimizer recipe | 13 | planned | -
+The model, loss and optimizer recipe | 13 | drafted | :/Name the three decisions behind every training loop
 Linear regression | 15 | planned | -
 Ridge regression |  | planned | -
 Lasso regression |  | planned | -

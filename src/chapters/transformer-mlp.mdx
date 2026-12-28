@@ -1,0 +1,149 @@
+<Section id="gather" title="Attention gathers. Who thinks?">
+
+After attention, the row for "it" holds a blend of rows from the sentence. That blend is a weighted average. Averages can move information around, but there is a lot they cannot do.
+
+Give each token two flags. The first says "I just read a noun". The second says "I just read a second noun". You want a feature that fires when exactly one flag is on. The four cases are $(0,0)$, $(1,0)$, $(0,1)$ and $(1,1)$, and the answers you want are $0,1,1,0$.
+
+Try to get there with one weight per flag and a bias. If either flag alone should raise the output, both together must raise it further. A straight line fit gives up and answers $0.5$ in all four cases. No blend of rows will help either, since a blend is linear too once the weights are fixed.
+
+You need a bend somewhere. The transformer puts one after every attention step.
+
+</Section>
+
+<Section id="bend" title="Two hidden units solve it">
+
+Use two hidden units. Both add the flags. The second one also subtracts one. Then clip negative numbers to zero. Finally take the first unit minus twice the second.
+
+Fill in the last row of the table before you check it.
+
+<figure>
+<table>
+<thead><tr><th>Flags</th><th>Sum</th><th>First unit</th><th>Second unit</th><th>Output</th></tr></thead>
+<tbody>
+<tr><td>(0, 0)</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>(1, 0)</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>(0, 1)</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>(1, 1)</td><td>2</td><td>2</td><td>1</td><td>0</td></tr>
+</tbody>
+</table>
+<figcaption>The first unit is the sum clipped at zero. The second is the sum minus one, clipped at zero. The output is the first minus twice the second.</figcaption>
+</figure>
+
+The second unit stays silent until both flags are on. Then it wakes up and cancels the first. That is the whole trick of a hidden layer. Units that switch on in different regions let you glue flat pieces together at an angle.
+
+A transformer uses the same recipe with many more units. Widen each token's row, bend, and come back to the original width. The first paper went from $512$ features to $2048$ and back.
+
+<MathOnly>
+
+For one token $x$ of shape $[1,d]$ the paper writes
+
+$$
+\operatorname{FFN}(x)=\max(0,\;xW_1+b_1)\,W_2+b_2,
+$$
+
+with $W_1$ of shape $[d,d_{ff}]$ and $W_2$ of shape $[d_{ff},d]$. The maximum acts on each hidden unit separately. Our example has $d=2$, $d_{ff}=2$ and a single output.
+
+$$
+W_1=\begin{bmatrix}1&1\\1&1\end{bmatrix},\quad b_1=(0,-1),\quad W_2=\begin{bmatrix}1\\-2\end{bmatrix},\quad b_2=0.
+$$
+
+Remove the maximum and the two matrices multiply into one. $W_1W_2$ becomes $(-1,-1)^\top$ and you are back to a straight line.
+
+</MathOnly>
+
+</Section>
+
+<Section id="alone" title="One token at a time">
+
+The same two matrices serve every token, and no token sees another. Put five tokens in and the network runs five times on five separate rows. Attention mixes across tokens and leaves each feature's weights alone. This network mixes across features and leaves the tokens alone. The layers alternate, so information travels along one axis and then the other.
+
+The paper mentions another name for the same computation. It is a pair of convolutions with kernel size one. If you have used a one by one convolution to mix image channels, you have already used this layer.
+
+<MathOnly>
+
+~~~text
+X                               # [B,N,d]
+H = bend(X @ W_1 + b_1)         # [B,N,d_ff]
+Y = H @ W_2 + b_2               # [B,N,d]
+~~~
+
+The matrix products touch only the last axis. Changing $X$ at token $j$ leaves $Y$ at every other token fixed.
+
+</MathOnly>
+
+<CodeOnly>
+
+~~~python
+import torch
+
+flags = torch.tensor([[0., 0.], [1., 0.], [0., 1.], [1., 1.]])
+W1 = torch.tensor([[1., 1.], [1., 1.]])
+b1 = torch.tensor([0., -1.])
+W2 = torch.tensor([[1.], [-2.]])
+print(((flags @ W1 + b1).relu() @ W2).squeeze())
+print((flags @ W1 @ W2).squeeze())
+~~~
+
+The first line prints the four answers we wanted. The second leaves out the bend and the bias.
+
+</CodeOnly>
+
+Later models changed the bend. BERT, GPT and the Vision Transformer use GELU, which multiplies its input by the chance that a standard normal draw falls below it. At $1$ it returns about $0.841$ and at $-1$ about $-0.159$. A clipped unit has zero slope for every negative input. GELU still passes a small signal just below zero.
+
+</Section>
+
+<Section id="memory" title="A lookup table that training filled in">
+
+Here is a second way to read the layer. Each hidden unit owns two vectors. Its incoming weights are a pattern to match against the token. Its outgoing weights are what gets added to the token when the pattern matches. That sounds familiar. It is a key and a value.
+
+Geva and colleagues studied trained language models from this angle. They found units whose keys respond to recognisable patterns in the text, with simpler patterns in lower layers. They also found that in upper layers the values tend to push towards words that plausibly come next.
+
+The comparison with attention tells you what differs. In attention the keys and values come from the other tokens in this sentence. Here they are weights, the same for every sentence. And the match strengths here are not forced to add up to one, so many units can fire together or none at all.
+
+<MathOnly>
+
+Let $k_u$ be column $u$ of $W_1$ and $v_u$ row $u$ of $W_2$, and write $f$ for the bend. Leaving out the biases,
+
+$$
+\operatorname{FFN}(x)=f(xW_1)\,W_2=\sum_{u=1}^{d_{ff}} f(x\cdot k_u)\,v_u.
+$$
+
+Attention has the same form with $x$ replaced by a query, a softmax in place of $f$, and a sum over tokens in place of units.
+
+</MathOnly>
+
+</Section>
+
+<Section id="budget" title="Most of the weights live here">
+
+With a hidden layer four times the model width, this network holds two matrices of $4d^2$ numbers each. The four matrices of attention hold $d^2$ each. So two thirds of the weights in a standard layer sit here. If you plan to shrink a transformer, this is the first place to look.
+
+What about time? The network costs $8d^2$ multiplications per token whatever the sequence length. Attention costs $4d^2$ per token for its projections and about $2Nd$ more for the scores and the blend. The two bills match when $N=2d$. At width $512$ that is a sequence of $1024$ tokens. Below that length this network does more of the arithmetic. Above it, attention takes over.
+
+A common misconception is that the network after attention is a small finishing step. By weight and often by arithmetic it is the larger half of the layer. Attention gets the diagrams.
+
+When you debug a block, test this layer by permuting the tokens. The output must be permuted in the same way. Then check that changing one token changes one output row.
+
+<details>
+<summary>What happens if you remove this layer and keep a stack of attention layers?</summary>
+Each token could still be reweighted by softmax, which is a bend in the weights. The values would only ever be averaged and projected. The model loses most of its parameters and its main source of new features.
+</details>
+
+<details>
+<summary>What happens if you remove only the bend?</summary>
+The two matrices collapse into a single matrix of rank at most the model width. You pay for the wide hidden layer and get a linear map.
+</details>
+
+<details>
+<summary>Why go wider before coming back?</summary>
+Each hidden unit bends along one direction. More units give more places to bend, so the layer can carve the feature space into more regions. The return to width d lets the result be added to the token's row.
+</details>
+
+<details>
+<summary>You halve the hidden width. How much of a layer's weights do you save?</summary>
+This network falls from eight to four units of d squared. The layer goes from twelve to eight, so you save a third.
+</details>
+
+Read section 3.3 of the transformer paper for the equation and sizes. Geva et al. section 2 sets up the key and value reading.
+
+</Section>

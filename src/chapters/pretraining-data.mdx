@@ -1,0 +1,104 @@
+<Section id="crawl" title="The web is mostly not worth reading">
+
+Suppose you have a GPU cluster and want text to feed it. Common Crawl gives you copies of billions of web pages for free. Open a few at random. You find menus, cookie notices, product codes, the same press release on forty sites and an occasional good paragraph. A model trained on this learns menus.
+
+So before the first gradient step somebody decides what counts as text. That decision is made by a pipeline of filters. Many labs say little about theirs. The FineWeb team published every step.
+
+<figure>
+<table>
+<thead><tr><th>Stage</th><th>Tokens left</th></tr></thead>
+<tbody>
+<tr><td>Language, address and basic quality filters</td><td>36 trillion</td></tr>
+<tr><td>Near copies removed inside each crawl</td><td>20 trillion</td></tr>
+<tr><td>Rules for broken lines and boilerplate</td><td>15 trillion</td></tr>
+<tr><td>Pages a classifier calls educational</td><td>1.3 trillion</td></tr>
+</tbody>
+</table>
+<figcaption>The FineWeb pipeline over 96 crawls. The last row is a separate dataset called FineWeb-Edu. Numbers are from the paper.</figcaption>
+</figure>
+
+More than half of the text that passed the first filters is gone by the third row. Which of these steps would you guess matters most to the model?
+
+</Section>
+
+<Section id="copies" title="Find copies without comparing pages">
+
+Copies are a real problem. One sentence of $61$ words appears more than sixty thousand times in C4, an older web corpus. Lee and colleagues found that models trained on such data often recite it. More than $1\%$ of the text their model wrote without a prompt was copied word for word from training. Removing near copies cut that by about ten times and did not hurt the validation loss.
+
+Exact copies are easy to find. Near copies are hard, because comparing every pair of a billion pages is hopeless. You need a short summary of each page such that similar pages get equal summaries.
+
+Cut each page into overlapping word groups and treat them as a set. "The red ferry left late" and "the red ferry left early" have three word pairs in common out of five in total. Their overlap is $0.6$. Now give every word group a random number and keep only the smallest number on each page. When do two pages keep the same one?
+
+The smallest number in the combined set belongs to a random group. The pages agree if that group is on both. So they agree with probability $0.6$, which is the overlap itself. This trick is called MinHash. Repeat it with $112$ different sets of random numbers and you have a short fingerprint for a page of any length.
+
+<figure>
+<svg viewBox="0 0 380 206" role="img" aria-label="Chance of being flagged against the overlap of two pages. The rule stays near zero up to about 0.5, reaches 0.77 at an overlap of 0.75 and is nearly one at 0.9.">
+<g stroke="var(--line)" fill="none"><path d="M44 164H360M44 94H360M44 24H360" /></g>
+<path d="M44 24V164H360" stroke="var(--ink)" fill="none" />
+<path d="M44.0 164.0L51.9 160.5L59.8 157.0L67.7 153.5L75.6 150.0L83.5 146.5L91.4 143.0L99.3 139.5L107.2 136.0L115.1 132.5L123.0 129.0L130.9 125.5L138.8 122.0L146.7 118.5L154.6 115.0L162.5 111.5L170.4 108.0L178.3 104.5L186.2 101.0L194.1 97.5L202.0 94.0L209.9 90.5L217.8 87.0L225.7 83.5L233.6 80.0L241.5 76.5L249.4 73.0L257.3 69.5L265.2 66.0L273.1 62.5L281.0 59.0L288.9 55.5L296.8 52.0L304.7 48.5L312.6 45.0L320.5 41.5L328.4 38.0L336.3 34.5L344.2 31.0L352.1 27.5L360.0 24.0" stroke="var(--muted)" strokeDasharray="5 4" fill="none" />
+<path d="M44.0 164.0L51.9 164.0L59.8 164.0L67.7 164.0L75.6 164.0L83.5 164.0L91.4 164.0L99.3 164.0L107.2 164.0L115.1 164.0L123.0 164.0L130.9 163.9L138.8 163.9L146.7 163.8L154.6 163.6L162.5 163.2L170.4 162.7L178.3 161.9L186.2 160.7L194.1 159.0L202.0 156.5L209.9 153.1L217.8 148.5L225.7 142.3L233.6 134.4L241.5 124.7L249.4 113.0L257.3 99.6L265.2 85.0L273.1 70.1L281.0 56.0L288.9 43.9L296.8 34.7L304.7 28.8L312.6 25.6L320.5 24.4L328.4 24.1L336.3 24.0L344.2 24.0L352.1 24.0L360.0 24.0" stroke="var(--link)" strokeWidth="3" fill="none" />
+<circle cx="281" cy="55.9" r="4" fill="var(--ink)" />
+<g textAnchor="end"><text x="38" y="168">0</text><text x="38" y="98">0.5</text><text x="38" y="28">1</text><text x="270" y="52">0.75 gives 0.77</text></g>
+<g textAnchor="middle"><text x="44" y="182">0</text><text x="202" y="182">0.5</text><text x="360" y="182">1</text><text x="202" y="201">Overlap of two pages</text></g>
+<text x="92" y="98">one hash</text>
+</svg>
+<figcaption>Chance that two pages are flagged as copies, computed for the FineWeb setting of 14 groups of 8 hashes. A single hash gives the dashed line.</figcaption>
+</figure>
+
+A single hash flags too many unrelated pages. FineWeb groups the hashes to make the rule sharper. The two ferry sentences, at $0.6$, get flagged about one time in five. Two pages with an overlap of $0.9$ almost always do.
+
+<MathOnly>
+
+Let $s$ be the overlap, the size of the intersection divided by the size of the union. One hash agrees with probability $s$. All $r$ hashes in a group agree with probability $s^r$, since the hashes are independent. A group fails with probability $1-s^r$, and all $b$ groups fail with probability $(1-s^r)^b$. Two pages become a candidate pair if at least one group agrees.
+
+$$
+P(\text{flagged})=1-(1-s^r)^b,\qquad r=8,\quad b=14.
+$$
+
+At $s=0.75$ this is $0.77$ and at $s=0.6$ it is $0.21$. A larger $r$ moves the rise to the right. A larger $b$ moves it to the left. You store $rb=112$ numbers per page.
+
+~~~text
+groups = set of 5-word groups in page
+for i in 1..112:
+    f[i] = min(hash_i(g) for g in groups)
+for j in 1..14:
+    key = f[8j-7 .. 8j]                  # 8 numbers
+    put page in bucket (j, key)
+pages that share a bucket are candidates # no all-pairs loop
+keep one page per cluster of candidates
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="taste" title="Every filter has an opinion">
+
+Here is a surprise. If removing copies is good, removing them across all $96$ crawls should be better than removing them inside each crawl. The FineWeb team tried it. The global version kept only $4$ trillion tokens and the models trained on it were worse. A page that survives on the web for years gets crawled many times, so global removal throws away the lasting pages and keeps the strange ones. Counting copies and judging quality are two different jobs.
+
+The strongest filter asks for quality directly. A large model scored $460000$ pages for educational value, a small classifier learned the scores, and the classifier read everything. A model trained on the selected pages reached $37\%$ on the MMLU exam against $33\%$ for the unselected ones, with the same number of tokens. Part of that gain is taste. MMLU is an exam, and the filter prefers pages that look like textbooks. Nobody measured what the model lost about recipes and football forums.
+
+So a token count tells you little. Ask four things of a corpus. What does it cover? How much of it is repeated? Who judged its quality and by what rule? Does it contain the test you plan to report? Then ask whether the owners of the text allow this use. No quality score can answer that.
+
+There is also an end to the supply. Villalobos and colleagues estimated in 2024 that public human text comes to about $320$ trillion tokens after adjusting for quality and repetition, with a very wide interval from $65$ to $1700$ trillion. That is about twenty FineWebs.
+
+When a new model scores oddly well on one benchmark, look at the data before the architecture. When it repeats itself or recites, look for copies.
+
+<details>
+<summary>What happens if you skip the removal of copies?</summary>
+The most copied pages dominate the gradient. The model memorises them and wastes compute on text it already knows. Copies can also sit in both the training and the validation set, which makes the validation loss look better than it is.
+</details>
+
+<details>
+<summary>You raise the number of groups b and keep r. What changes?</summary>
+Each pair gets more chances to match, so the curve moves left. You catch more true copies and flag more pages that only resemble each other. The fingerprint grows too.
+</details>
+
+<details>
+<summary>Why does a page need no comparison with every other page?</summary>
+Pages with the same eight numbers in a group land in the same bucket. You only look inside buckets.
+</details>
+
+Sections 3 and 4 of the FineWeb paper describe each filter with its ablation. Lee et al. measure the damage done by copies. Villalobos et al. estimate the stock of text.
+
+</Section>

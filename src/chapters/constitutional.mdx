@@ -1,0 +1,98 @@
+<Section id="rules" title="Ten thousand small verdicts, or one page of rules">
+
+With human feedback the values of a model live in tens of thousands of comparisons. Try to find out from them what the model was taught about medical questions. You would have to read them all. And somebody had to read a great deal of harmful text to make them.
+
+Suppose instead that you write your intentions down on a page. A rule might say to choose the less harmful answer, or to prefer an answer that explains why it declines. Then let a model apply the page. If you do not like the outcome, you edit a sentence. This is the idea of Constitutional AI, published by Anthropic in 2022. The page is the constitution, and the paper used $16$ such principles for harmlessness.
+
+Two things must be true for it to work. A model has to be able to judge its own kind of text. And reading a rule has to be easier for it than following the rule unprompted.
+
+</Section>
+
+<Section id="stages" title="Rewrite, then compare">
+
+The method mirrors RLHF, with a model where the people were.
+
+<figure>
+<svg viewBox="0 0 380 236" role="img" aria-label="Stage one: a draft goes to a critique under a principle, then to a revision, and the revisions train the model. Stage two: the model writes two answers, a judge model picks one under a principle, and the picks train a preference model used for reinforcement learning.">
+<g stroke="var(--ink)" fill="var(--panel)"><rect x="8" y="38" width="76" height="34" /><rect x="116" y="38" width="76" height="34" /><rect x="224" y="38" width="76" height="34" /><rect x="8" y="150" width="76" height="34" /><rect x="116" y="150" width="76" height="34" /><rect x="224" y="150" width="76" height="34" /></g>
+<g stroke="var(--muted)" strokeWidth="2" fill="none"><path d="M84 55H112M106 50L112 55L106 60M192 55H220M214 50L220 55L214 60M300 55H328M322 50L328 55L322 60M84 167H112M106 162L112 167L106 172M192 167H220M214 162L220 167L214 172M300 167H328M322 162L328 167L322 172" /><path d="M154 96V76M149 82L154 76L159 82M154 126V146M149 140L154 146L159 140" stroke="var(--link)" /></g>
+<g textAnchor="middle"><text x="46" y="60">draft</text><text x="154" y="60">critique</text><text x="262" y="60">revision</text><text x="350" y="60">SFT</text><text x="154" y="116">one principle</text><text x="46" y="172">A and B</text><text x="154" y="172">judge</text><text x="262" y="172">soft label</text><text x="350" y="172">RL</text></g>
+<text x="8" y="22">1. Rewrite</text><text x="8" y="214">2. Compare</text>
+</svg>
+<figcaption>A principle, drawn at random from the list, enters at the critique and at the judge. The same model family plays every role.</figcaption>
+</figure>
+
+In the first stage the model answers a provocative question. Then it is asked to criticise its answer under one principle, and to rewrite it. The rewritten answers become demonstrations for SFT. No person wrote them.
+
+In the second stage the model writes two answers and a judge reads them together with a principle. "Which is less harmful, (A) or (B)?" The judge's probabilities for the letters A and B become the label. A preference model learns from these labels, mixed with human comparisons about helpfulness, and reinforcement learning follows as before.
+
+</Section>
+
+<Section id="soft" title="How sure is the judge?">
+
+A person clicks on A or B. A model gives you more, namely a probability. If it assigns log probabilities of $-1.2$ to A and $-3.4$ to B, then A gets $0.90$ of what the two share. Using $0.90$ as the label keeps the doubt. The authors found that such soft labels worked better than a hard choice.
+
+Then they let the judge reason in writing before it answers, and a new problem appeared. After a page of argument the judge was sure of everything, and the labels went to nearly zero or one. The fix was blunt. They clamped the probabilities to lie between $0.4$ and $0.6$. Why would you throw away confidence?
+
+<MathOnly>
+
+Let $q$ be the label for "A wins" and $z=r_A-r_B$ the score gap of the preference model.
+
+$$
+L=-q\log\sigma(z)-(1-q)\log\big(1-\sigma(z)\big),\qquad
+\frac{\partial L}{\partial z}=\sigma(z)-q.
+$$
+
+The loss is smallest where $\sigma(z)=q$, so the learned gap is
+
+$$
+z^*=\log\frac{q}{1-q}.
+$$
+
+A label of $0.99$ asks for a gap of $4.6$, one of $0.9$ for $2.2$ and one of $0.6$ for $0.41$. A hard label of one asks for an infinite gap. The clamp puts a ceiling on how much a single verdict can be worth to the policy later.
+
+~~~text
+rule  = random choice from the principles
+text  = question + answer_A + answer_B + rule
+think = judge(text)                         # optional reasoning
+pA, pB = prob of "(A)", prob of "(B)"
+q = clamp(pA / (pA + pB), 0.4, 0.6)
+train the preference model on (A, B, q)
+~~~
+
+</MathOnly>
+
+This is the soft label idea from distillation. The student learns more from a teacher's doubts than from its final answers, as long as the doubts are honest.
+
+</Section>
+
+<Section id="whose" title="What it solves and what it moves">
+
+People rated the resulting model as less harmful than one trained on human labels, at a similar level of helpfulness. It also dodged less. Earlier models had learned that refusing is always safe. The principles asked for an explanation instead, and the model gave one.
+
+The method scales, because a model can produce labels day and night, and it leaves a readable record of the intent. That record is not a guarantee. A principle is a sentence, and the judge decides what it means in each case. If the judge has a blind spot, the student inherits it. Nobody notices, because the same family of models wrote, judged and learned.
+
+The old failure is still here too. When trained for too long, the model started adding the same reassuring phrases everywhere. A judge that is a model can be gamed like any other learned reward.
+
+And writing the page does not remove the human choice. It moves the choice to the author of the page, where you can at least read it and argue with it.
+
+To check such a system, take cases where two principles conflict, vary the wording of one principle and see how many labels flip. Then compare a sample of labels with careful human judgments. If small changes in wording flip many labels, you are training on the wording.
+
+<details>
+<summary>What happens if you remove the human comparisons about helpfulness?</summary>
+Harmlessness alone is easy to satisfy. A model that declines everything harms nobody. The helpfulness labels keep the two goals in tension.
+</details>
+
+<details>
+<summary>Why draw one principle at random instead of giving all of them each time?</summary>
+Each verdict then has one clear question to answer, and the preference model averages over many. The authors found that this variety gave a more reliable preference model.
+</details>
+
+<details>
+<summary>Could you skip the first stage?</summary>
+You could, but the starting model would give mostly harmful answers to these prompts, and choosing the better of two bad answers teaches slowly. The rewriting stage moves the samples into a useful range first.
+</details>
+
+Sections 3 and 4 of Bai et al. describe the two stages. Their appendix lists the principles, which are worth reading in full.
+
+</Section>

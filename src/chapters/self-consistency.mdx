@@ -1,0 +1,82 @@
+<Section id="many" title="Ask the same model forty times">
+
+You sample one solution to a maths problem and get $18$. Is it right? You cannot tell from one sample. Ask again, with some randomness in the sampling, and you get $18$ by a different route. Ask a third time and you get $26$. By now you would bet on $18$.
+
+The reason is a lopsidedness between right and wrong. There are many ways to reason correctly, and they all end at the same number. There are many ways to go wrong, and they end at different numbers. Right answers pile up while mistakes scatter.
+
+Wang and colleagues turned this into a method called self-consistency. Sample several solutions, ignore how they got there, and take the most common final answer. On school maths with PaLM 540B the score went from $56.5\%$ to $74.4\%$ with $40$ samples. Nothing was trained and no checker was used.
+
+</Section>
+
+<Section id="vote" title="When does the crowd help?">
+
+Take a question where the model is right only $40\%$ of the time. The other $60\%$ is spread over four wrong answers, and the most common of them gets $20\%$. A single sample is wrong more often than not. What about a vote of forty?
+
+Now take a second question. The model is right $30\%$ of the time and has one favourite mistake at $45\%$. Predict that curve too.
+
+<figure>
+<svg viewBox="0 0 380 206" role="img" aria-label="Chance that the vote is right against the number of samples. When the right answer is the most common one it rises from 0.40 to 0.94. When one mistake is more common it falls from 0.30 to 0.13.">
+<g stroke="var(--line)" fill="none"><path d="M48 94H360M48 24H360" /></g>
+<path d="M48 24V164H360" stroke="var(--ink)" fill="none" />
+<path d="M48.0 108.0L106.6 108.0L140.9 99.9L165.3 92.6L184.1 88.0L199.5 84.1L223.9 76.0L242.7 69.8L264.9 61.9L282.5 55.7L301.4 49.2L320.2 43.2L341.1 37.3L360.0 32.9" stroke="var(--link)" strokeWidth="3" fill="none" />
+<path d="M48.0 122.0L106.6 122.0L140.9 123.1L165.3 122.4L184.1 123.0L199.5 123.9L223.9 125.2L242.7 126.8L264.9 129.2L282.5 131.5L301.4 134.4L320.2 137.7L341.1 141.6L360.0 145.2" stroke="var(--ink)" strokeWidth="2.5" strokeDasharray="7 4" fill="none" />
+<g textAnchor="end"><text x="42" y="168">0</text><text x="42" y="98">0.5</text><text x="42" y="28">1</text><text x="246" y="52">right answer leads</text><text x="352" y="118">one mistake leads</text></g>
+<g textAnchor="middle"><text x="48" y="182">1</text><text x="184.1" y="182">5</text><text x="242.7" y="182">10</text><text x="354" y="182">40</text><text x="204" y="201">Samples</text></g>
+</svg>
+<figcaption>Chance that the most common answer is the right one, computed exactly for two invented questions. Ties are split evenly.</figcaption>
+</figure>
+
+The first curve climbs to $0.94$. The second one falls to $0.13$. The vote does not find the truth. It finds what the model says most often. With enough samples it becomes certain of that, right or wrong.
+
+<MathOnly>
+
+Let $p_a$ be the chance that one sample ends in answer $a$. This already sums over all the ways to get there, as in the last chapter, $p_a=\sum_z p(z\mid x)p(a\mid x,z)$. Each sample is one draw of $a$. After $n$ draws the vote returns
+
+$$
+\hat a=\arg\max_a\;\frac{1}{n}\sum_{i=1}^n\mathbf 1[a_i=a].
+$$
+
+Each average tends to $p_a$, so $\hat a$ tends to the answer with the largest $p_a$. The error of each average shrinks like $1/\sqrt n$. If the gap between the first and second answer is $\Delta$, you need on the order of $1/\Delta^2$ samples to see it. That is why the first few samples bring most of the gain and later ones bring little.
+
+~~~text
+answers = []
+for i in 1..n:
+    z, a = sample(model, question, temperature=0.7)
+    answers.append(normalise(a))         # "18" and "18.0" must match
+return most_common(answers), share of votes
+~~~
+
+</MathOnly>
+
+This is a Monte Carlo estimate. The sum over all possible solutions is too long to compute, so you sample it. Greedy decoding is a poor substitute. It returns the ending of one likely path, and the likeliest path need not lead to the likeliest answer.
+
+</Section>
+
+<Section id="share" title="The share of votes is information">
+
+Keep the count as well as the winner. The authors found that questions with high agreement were answered correctly more often. If $38$ of $40$ samples agree, move on. If the top answer has nine votes, send the question to a larger model or a person.
+
+You pay for this in full. Forty samples cost forty times the generation, though they can run in parallel. The authors report that five to ten samples bring much of the gain.
+
+The method needs answers that can be compared. It fits numbers, letters and short names. Two good essays never agree word for word, so there is nothing to count. It also cannot rescue a rare insight. A later study let Llama-3-8B try hard maths problems up to $10000$ times each. Somewhere among the samples was a right answer for $98\%$ of the problems, and the vote was right on only $41\%$. The right answer was there and lost the election. To use it, you need somebody who recognises it.
+
+If voting does not help, count distinct answers. When all samples are identical, the temperature is too low and you are paying for copies. When all are different, check whether the answers are being compared in the same format.
+
+<details>
+<summary>What happens at temperature zero?</summary>
+All samples are the same, so the vote returns the greedy answer at n times the cost.
+</details>
+
+<details>
+<summary>The model is right on 30 percent of samples for some question. Can voting still work?</summary>
+Yes, if no single wrong answer is more common. What counts is being the largest group. A majority is not required.
+</details>
+
+<details>
+<summary>Why not weight each vote by the probability of its text?</summary>
+The authors tried it and gained nothing over plain counting. The model gives its right and wrong solutions similar probabilities, so the weights carry little information.
+</details>
+
+Section 2 of Wang et al. defines the method and section 3 tests it. Brown et al. show how far coverage and voting can drift apart.
+
+</Section>

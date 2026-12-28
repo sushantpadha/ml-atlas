@@ -1,0 +1,153 @@
+<Section id="pronoun" title="What does it refer to?">
+
+"The ferry left the pier because it was late." To make sense of "it", you glance back at the sentence and settle on the ferry. You did not reread every word with equal care. Something about "it" told you what to look for, and "ferry" matched.
+
+A model has the same problem. After the embedding step, the row for "it" is the same in every sentence. It has to collect information from other rows before it can mean anything.
+
+Earlier translation models read a sentence one word at a time and squeezed it into a single vector of fixed size. Bahdanau, Cho and Bengio suspected that this one vector was the bottleneck. They kept a vector for every source word and let the decoder decide, at each step, which ones to read. That decision is attention.
+
+How should a row decide what to read? Think of a dictionary in a program. You hold a key and you get back the value stored under it. If the key is missing you get an error. The trouble is that a lookup like that has no slope. A slightly better match returns the same value, so gradient descent has nothing to improve.
+
+Soften the dictionary. Compare your question with every key, turn the match scores into shares that add up to one, and return a blend of the values.
+
+</Section>
+
+<Section id="row" title="Work the lookup by hand">
+
+Each token offers three small vectors. The query says what this token is looking for. The key says what this token can be found by. The value says what it hands over when somebody reads it.
+
+Take "it" as the reader. Its query is $(1,0)$. The keys of "ferry", "pier" and "it" are $(2,0)$, $(1,1)$ and $(0,1)$. Their values are $(4,0)$, $(0,4)$ and $(1,1)$. Multiply the query by each key and the scores are $2$, $1$ and $0$.
+
+Before looking at the bars, guess how much of the answer comes from "pier".
+
+<figure>
+<svg viewBox="0 0 390 136" role="img" aria-label="Weights for the query of it. Ferry 66.52 percent, pier 24.47 percent, it 9.00 percent.">
+<g fontWeight="600"><text x="0" y="18">Token</text><text x="58" y="18">Score</text><text x="112" y="18">Weight</text><text x="330" y="18">Value</text></g>
+<text x="0" y="51">ferry</text><text x="0" y="85">pier</text><text x="0" y="119">it</text>
+<text x="70" y="51">2</text><text x="70" y="85">1</text><text x="70" y="119">0</text>
+<g fill="var(--line)"><rect x="112" y="40" width="140" height="13" /><rect x="112" y="74" width="140" height="13" /><rect x="112" y="108" width="140" height="13" /></g>
+<g fill="var(--link)"><rect x="112" y="40" width="93.1" height="13" /><rect x="112" y="74" width="34.3" height="13" /><rect x="112" y="108" width="12.6" height="13" /></g>
+<text x="258" y="51">66.5%</text><text x="258" y="85">24.5%</text><text x="258" y="119">9.0%</text>
+<text x="330" y="51">(4, 0)</text><text x="330" y="85">(0, 4)</text><text x="330" y="119">(1, 1)</text>
+</svg>
+<figcaption>One query reads three keys. The vectors are chosen for the example and the weights are computed from the scores.</figcaption>
+</figure>
+
+To get the weights, exponentiate the scores. That gives about $7.389$, $2.718$ and $1$, with a sum of $11.107$. Divide each by the sum. The ferry gets about two thirds of the vote, the pier about a quarter.
+
+Now blend the values with those weights. The first coordinate is $0.665\times4+0.245\times0+0.090\times1$, about $2.75$. The second is about $1.07$. A strict dictionary would have returned $(4,0)$. The soft one leans the same way and keeps a trace of the others.
+
+Every weight is positive and they add up to one. So the output always lies between the values. If all three values were equal, you would get that value back whatever the scores said. That is a good test for any attention code you write.
+
+</Section>
+
+<Section id="roles" title="Why three vectors per token?">
+
+Why not compare the embeddings directly and skip the extra vectors? Then the score of "it" against "ferry" would equal the score of "ferry" against "it". The pronoun needs the noun far more than the noun needs the pronoun. Separate queries and keys let the two directions differ.
+
+The value is separate for another reason. What makes a token easy to find may differ from what you want to know once you have found it. You find a book by the number on its spine. You read the pages.
+
+All three come from the same row of features through three learned matrices. The library picture stops working in one place. You take one book from the shelf, and attention takes a weighted blend of every book in the building.
+
+<MathOnly>
+
+For self-attention start with $X$ of shape $[N,d]$. Three learned matrices $W_Q,W_K,W_V$, each $[d,d_h]$ here, give $Q=XW_Q$, $K=XW_K$ and $V=XW_V$. Token $i$ scores token $j$ with
+
+$$
+s_{ij}=q_i^\top k_j,\qquad
+a_{ij}=\frac{e^{s_{ij}}}{\sum_{m=1}^{N}e^{s_{im}}},\qquad
+y_i=\sum_{j=1}^{N}a_{ij}v_j.
+$$
+
+The denominator sums over keys, so each row of weights adds up to one. Stack the rows. The scores are all the dot products between rows of $Q$ and rows of $K$, which is a matrix product with a transpose.
+
+$$
+Y=\operatorname{softmax}(QK^\top)\,V.
+$$
+
+The shapes run $[N,d_h]\,[d_h,N]\,[N,d_h]\to[N,d_h]$. The transformer paper also divides the scores by $\sqrt{d_h}$ before the softmax. The next chapter explains that divisor.
+
+~~~text
+Q, K, V = X @ W_Q, X @ W_K, X @ W_V    # [N,d_h] each
+scores = Q @ transpose(K)              # [N,N]
+weights = softmax(scores, axis=keys)   # [N,N]
+Y = weights @ V                        # [N,d_h]
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="kernel" title="An old idea with learned distances">
+
+Statisticians had this formula in the 1960s. Suppose you know the price of a few houses and want to guess the price of a new one. Average the known prices and give more weight to houses that resemble yours. This is Nadaraya-Watson kernel regression. The new house is the query, the known houses are the keys and their prices are the values.
+
+The classical method fixes the measure of similarity in advance, for example a bell curve in the distance. Attention keeps the weighted average and learns the features in which similarity is measured.
+
+<MathOnly>
+
+The match is exact in one common case. Use a Gaussian kernel of bandwidth one and expand the square.
+
+$$
+-\tfrac12\lVert q-k_j\rVert^2=q^\top k_j-\tfrac12\lVert q\rVert^2-\tfrac12\lVert k_j\rVert^2.
+$$
+
+The term $\lVert q\rVert^2$ is the same for every key, so it cancels in the ratio. If all keys have the same length, their term cancels too. What remains is $e^{q^\top k_j}$ over its sum, which is dot product attention. When key lengths differ, dot product attention favours the longer keys along the query, as you saw with unnormalised dot products.
+
+</MathOnly>
+
+<CodeOnly>
+
+~~~python
+import torch
+
+q = torch.tensor([1., 0.])
+K = torch.tensor([[2., 0.], [1., 1.], [0., 1.]])
+V = torch.tensor([[4., 0.], [0., 4.], [1., 1.]])
+weights = (K @ q).softmax(0)
+print(weights, weights @ V)
+
+K = K / K.norm(dim=1, keepdim=True)
+gauss = (-0.5 * (q - K).square().sum(1)).softmax(0)
+print(torch.allclose(gauss, (K @ q).softmax(0)))
+~~~
+
+The last line compares the two sets of weights after giving every key unit length.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="use" title="What it costs and what it ignores">
+
+Every token scores every token. With $1024$ tokens that is just over a million scores for one head, and doubling the sequence multiplies it by four. The number of learned weights does not change at all. The same three matrices work for a sentence of five words and a page of a thousand.
+
+The lookup also ignores order. Shuffle the keys together with their values and the sums contain the same terms, so the answer stays the same. "Dog bites man" and "man bites dog" give the reader the same material. Position signals fix this later in the part.
+
+People often read a weight as an explanation of what the model used. Take care. A weight says how much of a value entered the blend. If two values are nearly equal, moving weight between them changes nothing.
+
+When attention looks wrong, check the axis of the softmax first. Each row should add up to one across the keys. If the columns add up to one instead, every key is handing out a fixed budget to the queries, and the shapes will not complain.
+
+<details>
+<summary>What happens if you remove the softmax and use the raw scores as weights?</summary>
+The weights can be negative and no longer add up to one, so the output grows with the number of tokens. Equal values no longer come back unchanged. You gain something too, since the sums can then be regrouped, which is the idea behind linear attention.
+</details>
+
+<details>
+<summary>All scores in a row rise by ten. What changes?</summary>
+Nothing. Every exponential gains the same factor and the ratio cancels it. Only the gaps between scores matter.
+</details>
+
+<details>
+<summary>A query matches no key at all, so every score is zero. What comes back?</summary>
+The plain average of all values. A soft lookup cannot report a missing key. It always returns something.
+</details>
+
+<details>
+<summary>Why can one set of weights serve sentences of any length?</summary>
+The learned matrices act on features, one token at a time. The sequence length only decides how many dot products you take.
+</details>
+
+Read the first two pages of section 3.2 in the transformer paper for the definition. Section 3.1 of Bahdanau et al. shows the earlier form with a small network as the score. Dive into Deep Learning works through the kernel regression view.
+
+</Section>

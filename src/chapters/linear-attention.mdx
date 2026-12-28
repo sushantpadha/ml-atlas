@@ -1,0 +1,101 @@
+<Section id="order" title="Do the same sum in another order">
+
+You run a shop with three suppliers and a million customers. For each customer you could visit all three suppliers and add up the order. Or you could collect everything in a warehouse once and serve each customer from there. The goods are the same. The walking is not.
+
+Attention visits every key for every query. Is there a warehouse? If each score were a plain product of something about the query and something about the key, you could add up the key side once, before any query arrives.
+
+Softmax stands in the way. It exponentiates the score of each pair, and that ties the query to each key separately. So replace it. Pass queries and keys through a function $\phi$ that returns positive numbers, and use the plain dot product of the results as the weight. Then divide by the total, as before.
+
+</Section>
+
+<Section id="hand" title="Work it both ways">
+
+Take a query with features $(1,2)$ and three keys with features $(1,0)$, $(1,1)$ and $(0,2)$. The values are $3$, $0$ and $6$. We start from the features, so $\phi$ has already been applied.
+
+The usual order comes first. The weights before division are $1$, $3$ and $4$, with a sum of $8$. The blend is $(1\times3+3\times0+4\times6)/8=3.375$.
+
+Now use the warehouse. Multiply each key by its value and add, which gives $S=(3,12)$. Add the keys themselves to get $Z=(2,3)$. Only now does the query appear. What do you get for $1\times3+2\times12$ over $1\times2+2\times3$?
+
+<figure>
+<table>
+<thead><tr><th>After key</th><th>S</th><th>Z</th><th>Answer for (1, 2)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>(3, 0)</td><td>(1, 0)</td><td>3 / 1 = 3</td></tr>
+<tr><td>2</td><td>(3, 0)</td><td>(2, 1)</td><td>3 / 4 = 0.75</td></tr>
+<tr><td>3</td><td>(3, 12)</td><td>(2, 3)</td><td>27 / 8 = 3.375</td></tr>
+<tr><td>4</td><td>(5, 14)</td><td>(3, 4)</td><td>33 / 11 = 3</td></tr>
+</tbody>
+</table>
+<figcaption>The store after each key. The fourth key is (1, 1) with value 2. Each row needs only the row above it and the new key.</figcaption>
+</figure>
+
+It is $27/8$, the same number. When a fourth token arrives you add its contribution and forget it. The store never grows.
+
+<MathOnly>
+
+Let $\phi$ map to $C$ positive features and values have width $M$. Start from the weighted average and pull the query out of both sums. It does not depend on $j$.
+
+$$
+y_i=\frac{\sum_j\big(\phi(q_i)^\top\phi(k_j)\big)v_j^\top}{\sum_j\phi(q_i)^\top\phi(k_j)}
+=\frac{\phi(q_i)^\top\overbrace{\sum_j\phi(k_j)v_j^\top}^{S}}{\phi(q_i)^\top\underbrace{\sum_j\phi(k_j)}_{Z}}.
+$$
+
+$S$ has shape $[C,M]$ and $Z$ has shape $[C]$. Neither has a token axis. In the first form you do about $N^2(C+M)$ multiplications. In the second you do about $NCM$ to build $S$ and $NCM$ to read it. With $C=M=64$ and $N=4096$ the ratio is $64$, which is $N/C$.
+
+For a causal model let the sums run to $j=i$. Then
+
+$$
+S_i=S_{i-1}+\phi(k_i)v_i^\top,\qquad Z_i=Z_{i-1}+\phi(k_i).
+$$
+
+This is a recurrent network with a fixed state. Katharopoulos et al. use $\phi(x)=\operatorname{elu}(x)+1$, which is $x+1$ for positive $x$ and $e^x$ for the rest.
+
+~~~text
+S, Z = 0, 0                          # [C,M], [C]
+for each token i:
+    q, k, v = project(x_i)
+    S = S + outer(phi(k), v)
+    Z = Z + phi(k)
+    y_i = phi(q) @ S / (phi(q) @ Z)  # [M]
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="price" title="What the shortcut gives up">
+
+This is a different kernel from softmax and not a faster way to compute softmax. You met that view in the attention chapter. Attention is kernel regression, and here you chose a kernel that splits into a query part and a key part. The exponential kernel does not split into finitely many features. The authors point this out as the reason that exact softmax cannot be treated this way.
+
+The first loss is sharpness. Let the query be $(3,0)$ and two keys be $(3,0)$ and $(0,3)$. Softmax without scaling gives the matching key $99.99\%$. With the elu features it gets $68\%$. The query cannot point firmly.
+
+The second loss is capacity. Every earlier token has been poured into one table of $C\times M$ numbers. Suppose each of $N$ tokens should read exactly one place of its own. The table of weights would then be an identity matrix of rank $N$. The factored form has rank at most $C$. Once the text is longer than the feature count, some readings must blur into each other.
+
+So this method suits settings where a running summary is enough and struggles where you need to fetch one exact item from far back.
+
+If results look wrong, check that all features are positive. A negative feature can push the denominator near zero, and the output explodes. Then test the reordering itself. Compute both forms on ten random tokens and compare.
+
+<MathOnly>
+
+The rank bound survives the division. The unnormalised weights are $\Phi_Q\Phi_K^\top$ with inner size $C$. Dividing each row by its sum multiplies from the left by a diagonal matrix, which cannot raise the rank.
+
+</MathOnly>
+
+<details>
+<summary>What happens if you remove the denominator?</summary>
+The output grows with the number of tokens, since nothing keeps the weights summing to one. Some later designs drop it and control the scale with a decay or a norm instead.
+</details>
+
+<details>
+<summary>Can you keep the softmax and still regroup the sums?</summary>
+Not exactly. The softmax needs each pair's score before it exponentiates. Approximations with random features exist and trade accuracy for the regrouping.
+</details>
+
+<details>
+<summary>The state has 64 by 64 numbers plus 64 per head. When is it smaller than a cache of keys and values of width 64?</summary>
+The cache holds 128 numbers per token. It passes 4160 numbers at 33 tokens, and the state stays the same size after that.
+</details>
+
+Section 3.2 of Katharopoulos et al. gives the regrouping and section 3.3 the recurrent form.
+
+</Section>

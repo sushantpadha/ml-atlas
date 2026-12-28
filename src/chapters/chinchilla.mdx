@@ -1,0 +1,97 @@
+<Section id="twins" title="Two models for the same bill">
+
+Gopher and Chinchilla both came from DeepMind and cost about the same to train. Gopher has $280$ billion weights and read $300$ billion tokens. Chinchilla has $70$ billion weights and read $1.4$ trillion. One is a big student who skimmed the library once. The other is a smaller student with nearly five times the reading. Who does better in the exam?
+
+Chinchilla scored $67.6\%$ on MMLU and Gopher $60.0\%$. The smaller model also costs a quarter as much to run, for every user, forever.
+
+This was awkward, because the scaling law of 2020 said the opposite. It told you to spend most of new compute on size. Something in the first measurement was off.
+
+</Section>
+
+<Section id="valley" title="Fix the budget and slide along it">
+
+Compute is about six operations per weight per token. So for a fixed budget you can trade weights against tokens, and only their product is bound. Try every split of the Chinchilla budget and plot the predicted loss.
+
+<figure>
+<svg viewBox="0 0 380 206" role="img" aria-label="Predicted loss against model size at a fixed compute budget. The curve falls to a flat bottom of 1.974 near 73 billion parameters, and rises to 1.99 at 280 billion and 2.05 at one trillion.">
+<g stroke="var(--line)" fill="none"><path d="M48 117.3H360M48 70.7H360" /></g>
+<path d="M48 24V164H360" stroke="var(--ink)" fill="none" />
+<path d="M48.0 42.0L53.2 49.8L58.4 57.2L63.6 64.2L68.8 70.9L74.0 77.2L79.2 83.2L84.4 88.8L89.6 94.2L94.8 99.2L100.0 103.9L105.2 108.2L110.4 112.3L115.6 116.2L120.8 119.7L126.0 122.9L131.2 125.9L136.4 128.6L141.6 131.1L146.8 133.3L152.0 135.2L157.2 136.9L162.4 138.3L167.6 139.5L172.8 140.4L178.0 141.1L183.2 141.5L188.4 141.7L193.6 141.7L198.8 141.4L204.0 140.8L209.2 140.0L214.4 138.9L219.6 137.6L224.8 136.1L230.0 134.3L235.2 132.2L240.4 129.8L245.6 127.2L250.8 124.3L256.0 121.1L261.2 117.6L266.4 113.9L271.6 109.8L276.8 105.4L282.0 100.7L287.2 95.7L292.4 90.3L297.6 84.6L302.8 78.6L308.0 72.2L313.2 65.4L318.4 58.2L323.6 50.6L328.8 42.6L334.0 34.1L339.2 25.2" stroke="var(--link)" strokeWidth="3" fill="none" />
+<circle cx="187.9" cy="141.7" r="4" fill="var(--ink)" /><circle cx="250.5" cy="124.5" r="4" fill="var(--ink)" />
+<g textAnchor="end"><text x="42" y="121.3">2.00</text><text x="42" y="74.7">2.05</text></g>
+<g textAnchor="middle"><text x="188" y="132">70B</text><text x="250" y="114">280B</text><text x="100" y="182">10B</text><text x="204" y="182">100B</text><text x="308" y="182">1T</text><text x="202" y="201">Parameters</text><text x="100" y="40">too small</text><text x="262" y="40">too few tokens</text></g>
+</svg>
+<figcaption>Loss predicted by a published fit for 5.9e23 operations. To the left the model is too small to use its data. To the right it has too little data for its size.</figcaption>
+</figure>
+
+The curve is a valley. A tiny model runs out of room, whatever it reads. A giant one has read almost nothing. The bottom sits near seventy billion weights and about twenty tokens per weight.
+
+Notice how flat the bottom is. Being off by a factor of two in size barely changes the predicted loss. That is good news for anyone who must choose before knowing the exact curve.
+
+The team trained over $400$ models to map this valley and fitted it in three ways. All three said that weights and tokens should grow at about the same rate. With four times the compute, double both.
+
+<MathOnly>
+
+Model the loss as a floor plus one penalty for finite size and one for finite data. For $P$ weights and $D$ tokens,
+
+$$
+L(P,D)=E+\frac{A}{P^{a}}+\frac{B}{D^{b}},\qquad C=6PD.
+$$
+
+Replace $D$ with $C/(6P)$ and set the derivative with respect to $P$ to zero.
+
+$$
+-\frac{aA}{P^{a+1}}+bB\left(\frac{6}{C}\right)^{b}P^{b-1}=0
+\quad\Longrightarrow\quad
+\frac{aA}{P^{a}}=\frac{bB}{D^{b}}.
+$$
+
+At the best point both penalties hurt equally, once each is weighted by its exponent. If one were larger, you would move budget towards it. Solving for the size gives
+
+$$
+P^*=\left(\frac{aA}{bB}\right)^{\frac{1}{a+b}}\left(\frac{C}{6}\right)^{\frac{b}{a+b}}.
+$$
+
+With $a=0.348$ and $b=0.366$ the power of $C$ is $0.51$. That is close to a square root, so size and tokens share new compute almost evenly. If you accept $D=20P$ as a rule, then $C=120P^2$ and $P=\sqrt{C/120}$.
+
+~~~text
+for a set of budgets C:
+    for P in sizes around the guess:
+        D = C / (6 * P)
+        train with a schedule that ends at D tokens
+    best[C] = the P with the lowest loss
+fit log(best) against log(C)             # slope near one half
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="why" title="Where the first measurement went wrong">
+
+Two careful teams, two answers. The Chinchilla authors point at the learning rate schedule. A schedule lowers the learning rate towards the end of training, and much of the loss drop happens in that last stretch. The earlier study used one fixed schedule and read off the losses of shorter runs on the way. Those runs never got their final stretch, so short training looked worse than it is. Smaller models with more tokens were judged unfairly. Match the schedule to the length of each run and the picture changes.
+
+This is a good story to remember outside of scaling laws. The comparison was fair in every number that was written down. It was unfair in a setting that nobody thought of as part of the comparison.
+
+The number twenty deserves some suspicion too. In 2024 Besiroglu and colleagues redid the third fit and found that the published constants imply about seventy tokens per weight, which does not match the other two methods. They trace it to an optimiser that stopped early. Their corrected fit, used in the figure, gives about twenty. The ratio also depends on the data. For Llama 3 the authors measured their own law and arrived at $402$ billion weights with $16.6$ trillion tokens for $3.8\times10^{25}$ operations. That is about forty tokens per weight. The simple rule would have said $563$ billion weights.
+
+So remember the shape and measure the constant. And remember what is being optimised. The valley shows the lowest loss for a training budget. It does not know that somebody will have to run the model afterwards.
+
+<details>
+<summary>What happens if you ignore the rule and train a model five times smaller on five times more tokens?</summary>
+You spend the same compute and land on the left side of the valley. The loss is a little higher, and the model is five times cheaper to run. Many teams choose exactly that.
+</details>
+
+<details>
+<summary>Your budget grows by a factor of 100. How much bigger should the model be?</summary>
+About ten times bigger, with ten times more tokens. The exponent is close to one half.
+</details>
+
+<details>
+<summary>Why must every run on the curve have its own schedule?</summary>
+The learning rate decay produces part of the final loss. A run cut from a longer schedule misses it and looks worse than a run planned for that length.
+</details>
+
+Section 3 of Hoffmann et al. describes the three methods and section 3.4 compares with Kaplan et al. Besiroglu et al. explain the refit in a few pages.
+
+</Section>

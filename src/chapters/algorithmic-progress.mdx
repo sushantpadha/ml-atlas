@@ -1,0 +1,88 @@
+<Section id="again" title="Train AlexNet again, seven years later">
+
+Suppose you had to reach AlexNet's accuracy in 2019 and could use anything invented since. How much less arithmetic would you need?
+
+Hernandez and Brown at OpenAI answered this by measuring. A network called EfficientNet-B0 reaches the same $79.1\%$ top-5 accuracy with $44$ times fewer operations. The chips did not enter the comparison. The operations themselves became better spent, through better layers, better normalisation, residual connections and better proportions. Over the same seven years a doubling every two years would have made hardware $11$ times cheaper.
+
+So there are two engines. One gives you more operations. The other gets more out of each operation. This chapter is about the second and about why it is hard to measure.
+
+</Section>
+
+<Section id="shift" title="Slide the curve to the left">
+
+Draw loss against compute for last year's best recipe. A new recipe reaches the same loss earlier, so its whole curve sits further left.
+
+<figure>
+<svg viewBox="0 0 380 206" role="img" aria-label="Loss against training compute for an old and a new recipe. The new curve is the old one moved left by a factor of 23. From one point on the old curve, moving left gives the same loss for less compute and moving down gives a lower loss for the same compute.">
+<path d="M48 24V164H360" stroke="var(--ink)" fill="none" />
+<path d="M141.6 25.6L147.8 31.3L154.1 36.7L160.3 42.0L166.6 47.1L172.8 52.0L179.0 56.8L185.3 61.3L191.5 65.8L197.8 70.1L204.0 74.2L210.2 78.2L216.5 82.1L222.7 85.8L229.0 89.4L235.2 92.9L241.4 96.3L247.7 99.5L253.9 102.6L260.2 105.7L266.4 108.6L272.6 111.4L278.9 114.2L285.1 116.8L291.4 119.4L297.6 121.8L303.8 124.2L310.1 126.5L316.3 128.7L322.6 130.9L328.8 133.0L335.0 135.0L341.3 136.9L347.5 138.8L353.8 140.6L360.0 142.3" stroke="var(--ink)" strokeWidth="2.5" strokeDasharray="7 4" fill="none" />
+<path d="M60.5 29.1L66.7 34.6L73.0 40.0L79.2 45.2L85.4 50.1L91.7 55.0L97.9 59.6L104.2 64.1L110.4 68.4L116.6 72.6L122.9 76.7L129.1 80.6L135.4 84.4L141.6 88.0L147.8 91.6L154.1 95.0L160.3 98.3L166.6 101.5L172.8 104.5L179.0 107.5L185.3 110.4L191.5 113.1L197.8 115.8L204.0 118.4L210.2 120.9L216.5 123.3L222.7 125.6L229.0 127.9L235.2 130.1L241.4 132.2L247.7 134.2L253.9 136.2L260.2 138.1L266.4 139.9L272.6 141.7L278.9 143.4L285.1 145.0L291.4 146.6L297.6 148.2L303.8 149.6L310.1 151.1L316.3 152.5L322.6 153.8L328.8 155.1L335.0 156.4L341.3 157.6L347.5 158.7L353.8 159.9L360.0 161.0" stroke="var(--link)" strokeWidth="3" fill="none" />
+<g stroke="var(--muted)" strokeWidth="2" fill="none"><path d="M235.2 92.9H158M164 88L158 92.9L164 98M235.2 92.9V123M230 117L235.2 123L240 117" /></g>
+<circle cx="235.2" cy="92.9" r="4" fill="var(--ink)" /><circle cx="150.2" cy="92.9" r="4" fill="var(--link)" /><circle cx="235.2" cy="130.1" r="4" fill="var(--link)" />
+<g textAnchor="middle"><text x="48" y="182">1e20</text><text x="172.8" y="182">1e22</text><text x="297.6" y="182">1e24</text><text x="204" y="201">Training compute</text></g>
+<text x="268" y="92">old recipe</text><text x="60" y="140">new recipe</text><text x="242" y="114">2</text><text x="200" y="107">1</text>
+</svg>
+<figcaption>An invented loss law and the same law shifted by a factor of 23, which is three years at one doubling every eight months. Arrow 1 keeps the loss and saves compute. Arrow 2 keeps the compute and lowers the loss.</figcaption>
+</figure>
+
+You can spend the improvement in two ways. Move left and get last year's model for less. Or stay at the same budget and get a better model. Frontier labs do the second, so their bills never shrink.
+
+How fast does the curve move for language models? Ho and colleagues collected results from 2012 to 2023 and estimated that the compute needed for a fixed score halves about every $8$ months. The uncertainty is large. Their $95\%$ interval runs from $5$ to $14$ months, which is anything between $1.8$ and $5.3$ times per year.
+
+<MathOnly>
+
+If a better recipe acts like a multiplier $r$ on compute, the loss obeys
+
+$$
+L_{\text{new}}(C)=L_{\text{old}}(rC).
+$$
+
+We call $rC$ the effective compute. On a log axis a multiplier is a shift by $\log r$. With a halving time of $m$ months, $r$ grows each year by $2^{12/m}$. For $m=8$ that is $2.8$. Physical compute has grown about $5$ times per year, so effective compute has grown about
+
+$$
+5\times2.8\approx14\ \text{times per year}.
+$$
+
+On a log scale physical compute contributes $\log5/\log14\approx0.61$ of this growth and better recipes the rest.
+
+~~~text
+pick a fixed score on a fixed test
+for each year:
+    find the cheapest run that reaches it
+    record its compute
+fit log(compute) against year
+the slope is the rate of progress, for that score
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="doubt" title="Why the number is slippery">
+
+Try to use the definition and the trouble starts. Which score should stay fixed? A recipe can save ten times at a low score and nothing at a high one. The 2019 study found faster progress for translation than for image recognition, with $61$ times less compute after only three years. Every task and every threshold has its own rate.
+
+The two engines also feed each other. The shift from one recipe to the next is often only visible at large scale, and finding it takes thousands of experiments that run on the same chips. Ho and colleagues tried to separate the contributions of scale and recipes over time. They attribute $60$ to $95\%$ of the gains to scale and $5$ to $40\%$ to algorithms. Our split above, with $61\%$ for scale, sits at the edge of their range. That tells you how loose these figures are.
+
+And some ideas are missing from the count. A method that makes something possible for the first time has no earlier cost to compare with. A model that learns from the outputs of a larger one looks very efficient, because the larger one's compute is left out.
+
+People like to say that algorithms matter more than hardware, or the reverse. The honest summary is that both have been large, that the interval on one of them is wide, and that they are hard to pull apart. When someone claims a recipe is ten times more efficient, ask at which score, on whose test, and whether the baseline got the same tuning.
+
+<details>
+<summary>What happens to an old model's rank if its lab retrains it with today's recipe and the same compute?</summary>
+It improves. By this estimate three years of recipes are worth about 23 times more compute, so the comparison between an old and a new model mixes both effects.
+</details>
+
+<details>
+<summary>Your new recipe halves the compute at one score. Does it halve it at every score?</summary>
+Only if the curve shifts by a constant on the log axis. Check at least two scores that are far apart.
+</details>
+
+<details>
+<summary>Why did cheaper training not reduce spending?</summary>
+Labs used the saving to train better models at the same or a higher budget. A lower price per unit of quality made more quality worth buying.
+</details>
+
+Hernandez and Brown describe the measure and its limits in a few pages. Ho et al. give the estimate for language models and discuss its weaknesses in section 4.2.
+
+</Section>

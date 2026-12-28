@@ -1,0 +1,149 @@
+<Section id="stack" title="Twelve layers that refuse to train">
+
+You have the parts. Attention moves information between tokens. The MLP turns what arrived into new features. One round is rarely enough, so you stack them. Feed each output into the next part and you have a deep network.
+
+It trains badly. Each layer replaces its input, so every layer must learn to pass on whatever it does not need. A little distortion in each of twenty-four steps leaves nothing of the original row.
+
+Two repairs turn the parts into a block. A residual path gives each part the smaller job of proposing a change. Layer norm gives each part an input of a predictable size. The remaining question is where to put the norm, and that choice has a name.
+
+</Section>
+
+<Section id="wires" title="A road with two stops">
+
+Draw a long horizontal road and send the token's row along it. At the first stop, attention takes a copy, normalises it, works on it and adds its result back to the road. At the second stop, the MLP does the same. Nothing on the road is ever replaced. People call it the residual stream.
+
+<figure>
+<svg viewBox="0 0 380 250" role="img" aria-label="In the pre-LN block the norm sits on each branch and the main path has only additions. In the post-LN block the norm sits on the main path after each addition.">
+<g fill="none" stroke="var(--ink)" strokeWidth="2.5"><path d="M10 40H370" /><path d="M10 170H370" /></g>
+<g fill="none" stroke="var(--muted)" strokeWidth="1.5"><path d="M24 40V86H168V48M200 40V86H344V48" /><path d="M24 170V216H126V178M200 170V216H302V178" /></g>
+<g fill="var(--paper)" stroke="var(--ink)" strokeWidth="1.5"><circle cx="168" cy="40" r="9" /><circle cx="344" cy="40" r="9" /><circle cx="126" cy="170" r="9" /><circle cx="302" cy="170" r="9" /></g>
+<g fill="var(--panel)" stroke="var(--link)"><rect x="34" y="73" width="34" height="26" /><rect x="210" y="73" width="34" height="26" /><rect x="146" y="157" width="34" height="26" /><rect x="322" y="157" width="34" height="26" /></g>
+<g fill="var(--panel)" stroke="var(--muted)"><rect x="80" y="73" width="74" height="26" /><rect x="256" y="73" width="74" height="26" /><rect x="40" y="203" width="74" height="26" /><rect x="216" y="203" width="74" height="26" /></g>
+<g textAnchor="middle"><text x="51" y="91">LN</text><text x="227" y="91">LN</text><text x="163" y="175">LN</text><text x="339" y="175">LN</text><text x="117" y="91">Attention</text><text x="293" y="91">MLP</text><text x="77" y="221">Attention</text><text x="253" y="221">MLP</text><text x="168" y="45">+</text><text x="344" y="45">+</text><text x="126" y="175">+</text><text x="302" y="175">+</text></g>
+<text x="10" y="18" fontWeight="600">Pre-LN</text><text x="10" y="146" fontWeight="600">Post-LN</text>
+</svg>
+<figcaption>The thick line is the residual stream. Pre-LN normalises the copy on the branch. Post-LN normalises the stream itself.</figcaption>
+</figure>
+
+The original transformer put the norm on the road, after each addition. That version is called post-LN. GPT-2 moved the norm to the entrance of each branch. That is pre-LN, and most later language models and the Vision Transformer use it.
+
+Follow the thick line in both drawings. Which one lets the first row travel to the end untouched?
+
+</Section>
+
+<Section id="trace" title="Follow one row through">
+
+Let a token arrive with features $(3,-1,3,-1)$. Its mean is $1$ and its standard deviation is $2$. Layer norm hands attention the copy $(1,-1,1,-1)$. We will ignore the learned scale and offset.
+
+Suppose attention answers $(0,2,0,0)$. Add that to the road, not to the normalised copy. The road now carries $(3,1,3,-1)$.
+
+At the second stop the MLP gets a fresh copy, about $(0.90,-0.30,0.90,-1.51)$. Suppose it answers $(0,0,-1,1)$. The block's output is $(3,1,2,0)$. The first feature started at $3$ and is still $3$, because nobody proposed a change to it.
+
+Now do the first stop the post-LN way. The road carries the sum $(3,1,3,-1)$ and then passes through the norm itself. The first feature becomes about $0.90$ though no part asked for that. Every later stop rescales it again.
+
+<MathOnly>
+
+Write $A$ for attention and $F$ for the MLP. A pre-LN block computes
+
+$$
+x'=x+A(\operatorname{LN}(x)),\qquad y=x'+F(\operatorname{LN}(x')).
+$$
+
+A post-LN block computes $x'=\operatorname{LN}(x+A(x))$ and $y=\operatorname{LN}(x'+F(x'))$.
+
+Unroll $L$ pre-LN steps, counting two per block. Call the change at step $l$ $u_l$. Then
+
+$$
+x_L=x_0+\sum_{l=1}^{L}u_l,\qquad
+\frac{\partial x_L}{\partial x_0}=\mathrm{Id}+\sum_{l=1}^{L}\frac{\partial u_l}{\partial x_0}.
+$$
+
+The identity is there at any depth. The gradient always has one path with no matrix on it.
+
+</MathOnly>
+
+</Section>
+
+<Section id="fade" title="How fast does the first row fade?">
+
+Here is a rough model of an untrained stack. Suppose the road carries a signal of variance one and each part adds an independent change of variance one. The sum has variance two. Post-LN then divides by the square root of two to get back to one, and the original signal is divided with it.
+
+One stop leaves $71\%$ of the original. Two leave half. After the $24$ stops of a twelve layer model only one part in $4096$ is left. The first row has almost vanished before training starts.
+
+Pre-LN never divides the road. The original stays at full strength and the total grows instead. After $24$ stops the variance is $25$. That growth is why a pre-LN model needs one more norm at the very end, before the output layer reads the road. GPT-2 also shrinks the initial weights that write to the road, by one over the square root of the number of residual layers, to hold the total down.
+
+<MathOnly>
+
+Let $c_l$ be the coefficient of $x_0$ on the stream after step $l$, in this model with independent changes of unit variance per feature. For post-LN
+
+$$
+c_l=\frac{c_{l-1}}{\sqrt{1+1}}\quad\Rightarrow\quad c_L=2^{-L/2}.
+$$
+
+For pre-LN $c_L=1$ and the variance is $1+L$. Xiong et al. reach a related conclusion for gradients at initialisation. The input to the final norm of a pre-LN model grows with depth, and gradients shrink by about $\sqrt L$ as a result, which keeps them moderate. In the post-LN model the gradients near the output are large, and the authors give this as the reason it needs a learning rate warmup.
+
+~~~text
+for each block:
+    x = x + attention(norm(x))     # [B,N,d]
+    x = x + mlp(norm(x))           # [B,N,d]
+x = norm(x)                        # once, after the last block
+~~~
+
+</MathOnly>
+
+A test follows directly from the picture. Set the last weights of attention and of the MLP to zero, so both parts propose no change. A pre-LN block must return its input exactly. A post-LN block cannot.
+
+<CodeOnly>
+
+~~~python
+import torch
+
+torch.manual_seed(0)
+x = 3 * torch.randn(2, 5, 8) + 1
+for first in (True, False):
+    layer = torch.nn.TransformerEncoderLayer(8, 2, 32, 0.0, batch_first=True, norm_first=first)
+    for part in (layer.self_attn.out_proj, layer.linear2):
+        torch.nn.init.zeros_(part.weight)
+        torch.nn.init.zeros_(part.bias)
+    print(first, torch.allclose(layer(x), x))
+~~~
+
+This uses PyTorch's own layer. Run the same test on the block you write for starter task A0.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="count" title="Twelve times the width squared">
+
+Attention holds $4d^2$ weights and the MLP holds $8d^2$. A block holds $12d^2$, plus a small amount for norms and biases. Remember that one number and you can size most transformers in your head.
+
+Try it on models whose sizes you can look up. ViT-Base has $12$ blocks of width $768$. The estimate gives $84.9$ million and the paper's table says $86$. GPT-3 has $96$ blocks of width $12288$. The estimate gives $173.9$ billion and the paper says $175$. The rest is mostly embeddings.
+
+The usual misconception is that the residual path is a trick to help gradients and nothing more. It also fixes what each part means. A part writes a change that every later part can read. If you remove a block from the middle of a pre-LN stack, the road still runs. The later blocks lose one contribution and keep the rest.
+
+If a deep model stalls early in training, print the size of the road after each block. In a pre-LN model it should grow slowly. A sudden jump points at the part that wrote it. If the size is the same after every stop, a norm is sitting on the road.
+
+<details>
+<summary>What happens if you remove the residual path around attention?</summary>
+Each token's row becomes a blend of values and its own features survive only if attention copies them. After a few blocks the tokens can become hard to tell apart.
+</details>
+
+<details>
+<summary>What happens if you forget the final norm in a pre-LN model?</summary>
+The output layer reads a stream whose scale depends on depth and on everything the blocks wrote. The logits can start far too large, so the first losses are high and unstable.
+</details>
+
+<details>
+<summary>Why does the MLP get its own norm? Attention already normalised its input.</summary>
+Attention normalised a copy. Its answer was then added to the original road, so the sum has a new mean and a new scale.
+</details>
+
+<details>
+<summary>You double the width and halve the number of blocks. What happens to the weight count?</summary>
+It doubles. The square of the width contributes a factor of four and the depth takes back a factor of two.
+</details>
+
+Read Xiong et al. for the comparison of the two placements. Section 2.3 of the GPT-2 paper lists the move of the norm, the extra norm at the end and the scaled initial weights.
+
+</Section>

@@ -1,0 +1,99 @@
+<Section id="detour" title="Is the reward model a detour?">
+
+RLHF takes comparisons, turns them into a reward model, and uses the reward model to generate a signal for an unstable reinforcement learning loop. You keep four networks in memory and tune a dozen knobs. At the end you have a policy and throw the reward model away.
+
+Look at the ends of that chain. Comparisons go in, a policy comes out. Could you train the policy on the comparisons directly, with an ordinary loss and no sampling?
+
+The answer hides in a formula from the last chapter. For a given reward there is exactly one best policy under the KL penalty. If a reward determines a policy, then a policy should also reveal its reward. Read the formula backwards.
+
+</Section>
+
+<Section id="backwards" title="Every policy carries a reward">
+
+Take the three answers again, with reference probabilities $0.6$, $0.3$ and $0.1$ and a price of $0.5$. The best policy was $0.07$, $0.27$ and $0.66$. Suppose I show you only the two sets of probabilities. Can you recover the scores $0$, $1$ and $2$?
+
+For each answer take the log of new over old and multiply by the price. You get $-1.06$, $-0.06$ and $0.94$. These are the scores, shifted down by the same $1.06$. A shift does not matter, because comparisons only use differences. So the policy itself is a reward model. An answer is worth as much as the policy has raised it over the reference.
+
+Now use the loss of the reward model chapter, with this built-in score in place of a separate network. That is direct preference optimization.
+
+<MathOnly>
+
+Start from $\pi^*(y)=\frac1Z\pi_{ref}(y)e^{r(y)/\beta}$. Take logs and solve for the reward.
+
+$$
+r(y)=\beta\log\frac{\pi^*(y)}{\pi_{ref}(y)}+\beta\log Z.
+$$
+
+$Z$ sums over all possible answers, so nobody can compute it. But it depends only on the prompt. In the difference between a winner $w$ and a loser $l$ for the same prompt it cancels.
+
+$$
+r(w)-r(l)=\beta\left[\log\frac{\pi(w)}{\pi_{ref}(w)}-\log\frac{\pi(l)}{\pi_{ref}(l)}\right]=:z.
+$$
+
+Put this gap into the comparison loss and train the policy on it.
+
+$$
+L_{DPO}=-\log\sigma(z),\qquad
+\nabla L_{DPO}=-\beta\,(1-\sigma(z))\big[\nabla\log\pi_\theta(w)-\nabla\log\pi_\theta(l)\big].
+$$
+
+The gradient raises the winner and lowers the loser. The factor $1-\sigma(z)$ is near one when the policy ranks the pair wrongly and fades once it is clearly right.
+
+~~~text
+lw, ll = sum log_prob(policy, x, winner), same for loser    # [m]
+rw, rl = sum log_prob(ref, x, winner), same for loser       # [m], no gradient
+z = beta * ((lw - rw) - (ll - rl))                          # [m]
+loss = mean(softplus(-z))
+~~~
+
+</MathOnly>
+
+There is no sampling, no critic and no reward model. The reference is frozen, so you can compute its log probabilities once and store them. In the original paper the method matched or beat PPO on a summarisation task, with a win rate of $61\%$ against $57\%$ when a stronger model judged both against human summaries.
+
+</Section>
+
+<Section id="down" title="Both can go down">
+
+The loss sees one quantity, the difference. Watch four situations with a price of $0.1$. The first two columns say how much the log probability of each answer has changed since the start.
+
+<figure>
+<table>
+<thead><tr><th>Winner</th><th>Loser</th><th>Loss</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0.69</td></tr>
+<tr><td>+1</td><td>-1</td><td>0.60</td></tr>
+<tr><td>+5</td><td>-5</td><td>0.31</td></tr>
+<tr><td>-5</td><td>-15</td><td>0.31</td></tr>
+</tbody>
+</table>
+<figcaption>Changes in log probability against the reference, and the DPO loss for a price of 0.1. The last two rows have the same loss.</figcaption>
+</figure>
+
+In the last row the preferred answer has become $150$ times less likely than it was. The loss is as low as in the row above, because the other one fell further. Where did the probability go? To answers that nobody compared.
+
+This happens in practice. Razin and colleagues call it likelihood displacement. In one experiment they trained a model to prefer refusing unsafe requests, and its refusal rate on those requests fell from $74\%$ to $33\%$. The pairs were two similar refusals. Pushing one below the other pulled both down, and compliance filled the gap.
+
+That points to the main difference from RLHF. DPO never looks at what the policy says today. It learns from a fixed set of answers, often written by other models. If the policy drifts to a new kind of answer, no comparison is there to correct it. Teams reduce the problem by sampling fresh pairs from the current policy, or by adding a term that keeps the winner likely.
+
+DPO is sometimes described as RLHF without the reward model. A better sentence is that the reward model and the policy share one set of weights. The assumptions stay, including that judges follow the comparison model and that the price was chosen well.
+
+When you train with DPO, plot the log probability of winners and losers separately. The loss and the ranking accuracy look perfect in both of the last two rows.
+
+<details>
+<summary>What is the loss at the very first step, and why is it the same for every dataset?</summary>
+It is log 2, or 0.69. The policy starts as a copy of the reference, so every log ratio is zero and the gap is zero.
+</details>
+
+<details>
+<summary>What happens if you remove the reference from the formula?</summary>
+The score of an answer becomes its log probability. Long answers have low log probability, so length enters the comparison, and nothing holds the policy near the starting model.
+</details>
+
+<details>
+<summary>Why does the sum Z never need to be computed?</summary>
+It is the same number for both answers to one prompt, and the loss only uses their difference.
+</details>
+
+Section 4 of the DPO paper derives the loss and its gradient. Razin et al. explain when winners become less likely.
+
+</Section>

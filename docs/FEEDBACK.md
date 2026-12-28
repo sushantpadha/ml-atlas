@@ -18,3 +18,10 @@
 - **Do not touch unrelated app code, CSS, or finished chapters** during chapter units — keep diffs and context small. Reuse existing figure helpers.
 - **Batch verification to save quota:** One fresh reviewer per **5 chapters** (single-chapter review only for hard derivations like `rope`, `mla`, `policy-gradients`, `dpo`, `grpo`, `linear-attention`). Run `npm run browser` once per batch of 5–10 chapters unless adding a new complex widget.
 - Start a fresh thread every **4–6 chapters**; rely on repo state for recovery.
+
+## 2026-12-29 — Phased plan after merging Parts 3 & 7
+
+- **Applied (2026-12-29):** Updated `docs/PROGRESS.md`, `docs/DECISIONS.md`, and `docs/WORK.md`.
+- Work in planned phases (see `docs/PROGRESS.md`): merge `duet/part6-gpus`, draft first-principles Part 1 (Classical ML) via Duet, run one Opus UI cleanup session (using ideas from `big-report-*` skills), run Astra batch verification + whole-book spine/planner, then Parts 4/5/8, then on-demand deepening.
+- Keep Part 0 (remaining basic math) and Part 2 (older deep nets) deferred until explicitly requested.
+- Deepening targets `full` chapters plus any explicitly requested here; keep `short` and `standard` drafts tight.

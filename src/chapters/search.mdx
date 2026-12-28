@@ -1,0 +1,90 @@
+<Section id="corner" title="A first move you cannot take back">
+
+Use the numbers $4$, $9$, $10$ and $13$ once each, with plus, minus, times and divide, to make $24$. Try it before you read on.
+
+Most people try something, get stuck, and go back. A language model that writes from left to right does not go back on its own. If it begins with $10+13=23$, it is lost, because no combination of $4$, $9$ and $23$ gives $24$. It will write the remaining lines anyway, and they will end somewhere else.
+
+There are $36$ different first moves here, and only $7$ of them can still reach the goal. A single chain must hit one of those seven, then make two more good choices. In the Tree of Thoughts paper, GPT-4 solved $4\%$ of such puzzles by writing one chain of thought. The authors then let it explore, and the figure rose to $74\%$.
+
+</Section>
+
+<Section id="tree" title="Grow a few branches and cut the bad ones">
+
+Think of all partial solutions as a tree. The root is the puzzle, each branch is one step, and the leaves are finished attempts. A chain of thought walks down one path. Voting walks many separate paths. Search looks at the partial solutions along the way and decides which deserve more work.
+
+<figure>
+<svg viewBox="0 0 380 226" role="img" aria-label="A search tree for making 24 from 4, 9, 10 and 13. The step 10 minus 4 leaves 6, 9, 13 and continues with 13 minus 9 to 4 and 6, then 24. The steps 10 plus 13 and 10 times 13 are dead ends.">
+<g stroke="var(--muted)" strokeWidth="1.5" fill="none"><path d="M190 36L58 84M190 36L190 84M190 36L322 84" /><path d="M58 112V136M58 164V186" stroke="var(--link)" strokeWidth="3" /><path d="M190 36L58 84" stroke="var(--link)" strokeWidth="3" /></g>
+<g fill="var(--panel)" stroke="var(--ink)"><rect x="132" y="8" width="116" height="28" /><rect x="136" y="84" width="108" height="28" strokeDasharray="4 4" /><rect x="268" y="84" width="108" height="28" strokeDasharray="4 4" /></g>
+<g fill="var(--panel)" stroke="var(--link)" strokeWidth="2"><rect x="4" y="84" width="108" height="28" /><rect x="4" y="136" width="108" height="28" /><rect x="4" y="186" width="108" height="28" /></g>
+<g textAnchor="middle"><text x="190" y="27">4  9  10  13</text><text x="58" y="103">10 - 4: 6 9 13</text><text x="190" y="103">10 + 13: 4 9 23</text><text x="322" y="103">10x13: 4 9 130</text><text x="58" y="155">13 - 9: 4 6</text><text x="58" y="205">4 x 6 = 24</text><text x="190" y="132">dead end</text><text x="322" y="132">dead end</text></g>
+</svg>
+<figcaption>Three of the 36 first steps. After the colon are the numbers that remain. We checked by listing every continuation that the two dashed boxes cannot reach 24.</figcaption>
+</figure>
+
+You need three pieces. A proposer suggests next steps. A judge looks at a partial solution and says whether it can still succeed. A rule decides which branches to extend. In the paper GPT-4 plays both the proposer and the judge, and the rule keeps the five best partial solutions at each level.
+
+How much does the judge buy? Suppose one step in five is a good one and you need three in a row.
+
+- One chain succeeds with probability $0.008$.
+- Ten separate chains contain a full solution with probability $0.08$.
+- Ten tries per step, with a perfect judge that keeps a good one, succeed with probability $0.71$.
+
+The last two write the same number of steps. Checking on the way saves you from finishing what is already broken.
+
+<MathOnly>
+
+Let $g$ be the chance that a proposed step is good, $k$ the depth and $b$ the tries per step.
+
+$$
+\underbrace{g^k}_{\text{one chain}},\qquad
+\underbrace{1-(1-g^k)^n}_{n\text{ chains}},\qquad
+\underbrace{\big(1-(1-g)^b\big)^k}_{\text{perfect judge at every step}}.
+$$
+
+With $n=b$, both ways of using many tries write $bk$ steps. The first has to get $k$ things right at the same time. The second gets them right one after another. The advantage vanishes with a poor judge. If it lets one bad step in ten pass and we keep one passing step at random, the success falls from $0.71$ to $0.33$.
+
+~~~text
+beam = [start]
+for level in 1..k:
+    options = [s for state in beam for s in propose(state)]
+    scores  = [judge(s) for s in options]
+    beam    = the 5 options with the best scores
+    if any state in beam is solved: return it
+return the best state in beam
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="limits" title="The judge decides everything">
+
+Beam search for text, from the decoding chapter, is the same procedure with a weak judge. There the score of a partial text is its own probability, and a likely start can lead nowhere. Here the judge tries to look ahead.
+
+Search with a model playing the judge has a familiar failure. Snell and colleagues compared it with simple best-of-many on maths problems, with a learned step model as the judge. Search won at small budgets and on harder problems. With larger budgets on easy problems it fell behind, probably because it had started to exploit the judge's mistakes.
+
+The puzzle flatters the method. Its steps are short, clearly separated and easy to judge. In an open problem it is hard to say what a step is, and a partial proof may look hopeless until the last line. The system around the model also gets slower and more complicated, since branches have to wait for scores.
+
+So in practice many reasoning models do their search inside one long text. They try something, write "wait, that fails", and return to an earlier idea. The tree is still there, written as a single chain. The later chapters on o1 and R1 are about training that habit.
+
+Before building a search, measure the judge alone. Give it partial solutions with a known fate and count its errors. Then compare with the simplest rival at equal cost, which is to sample many full solutions and pick the best.
+
+<details>
+<summary>What happens if you remove the judge and keep five random branches at each level?</summary>
+The search becomes about as good as sampling separate chains. The structure alone brings nothing. The gain comes from cutting bad branches early.
+</details>
+
+<details>
+<summary>When are many full samples better than a search of the same size?</summary>
+When partial solutions are hard to judge but finished ones are easy to check, as with code that has tests.
+</details>
+
+<details>
+<summary>Why do dead ends hurt a left-to-right writer more than a person with paper?</summary>
+Every written token stays in the context as given. Without a habit of revising, the model continues from the mistake.
+</details>
+
+Yao et al. describe the puzzle, the prompts and the costs in section 4. Snell et al. compare search with sampling at equal compute.
+
+</Section>

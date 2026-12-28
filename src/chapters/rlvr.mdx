@@ -1,0 +1,89 @@
+<Section id="machine" title="A judge that cannot be flattered">
+
+Most of the trouble in RLHF came from the judge. It was a network trained on opinions, and a policy trained long enough learned to charm it. For some tasks you need no opinion. Is $408$ the product of $17$ and $24$? Does this function pass its tests? Does the reply have exactly three paragraphs, as requested? A few lines of code can answer.
+
+So keep the policy gradient and replace the reward model by a program. The model writes its reasoning and an answer, the program returns $1$ or $0$, and the update pushes up whatever led to a $1$. The authors of Tulu 3 named this reinforcement learning with verifiable rewards, RLVR. In their final training stage it lifted the $405$ billion model from $59.9\%$ to $67.3\%$ on MATH.
+
+The program reads only the final answer. It has no view on the reasoning before it. Remember that, because it is where the interesting behaviour comes from.
+
+</Section>
+
+<Section id="mixed" title="Which problems teach?">
+
+You sample a group of answers to one problem and compare each with the group's average. If all of them are right, nobody is better than average and there is nothing to learn. If all are wrong, the same holds. Learning happens only when the group is mixed.
+
+Suppose the model solves a problem one time in a thousand. You sample sixteen answers. How often is the group mixed?
+
+<figure>
+<svg viewBox="0 0 380 206" role="img" aria-label="Chance of a mixed group against the model's success rate. Both curves are zero at the ends. For sixteen samples the curve is above 0.8 between success rates of 0.1 and 0.9. For four samples it peaks at 0.88.">
+<g stroke="var(--line)" fill="none"><path d="M48 94H360M48 24H360" /></g>
+<path d="M48 24V164H360" stroke="var(--ink)" fill="none" />
+<path d="M48.0 164.0L54.2 125.3L60.5 96.9L66.7 76.0L73.0 60.9L79.2 49.9L85.4 42.1L91.7 36.5L97.9 32.6L104.2 29.8L110.4 27.9L116.6 26.6L122.9 25.7L129.1 25.1L135.4 24.7L141.6 24.5L147.8 24.3L154.1 24.2L160.3 24.1L166.6 24.1L172.8 24.0L179.0 24.0L185.3 24.0L191.5 24.0L197.8 24.0L204.0 24.0L210.2 24.0L216.5 24.0L222.7 24.0L229.0 24.0L235.2 24.0L241.4 24.1L247.7 24.1L253.9 24.2L260.2 24.3L266.4 24.5L272.6 24.7L278.9 25.1L285.1 25.7L291.4 26.6L297.6 27.9L303.8 29.8L310.1 32.6L316.3 36.5L322.6 42.1L328.8 49.9L335.0 60.9L341.3 76.0L347.5 96.9L353.8 125.3L360.0 164.0" stroke="var(--link)" strokeWidth="3" fill="none" />
+<path d="M48.0 164.0L54.2 153.1L60.5 142.9L66.7 133.3L73.0 124.3L79.2 115.9L85.4 108.0L91.7 100.6L97.9 93.8L104.2 87.4L110.4 81.6L116.6 76.1L122.9 71.2L129.1 66.6L135.4 62.5L141.6 58.7L147.8 55.4L154.1 52.4L160.3 49.8L166.6 47.6L172.8 45.7L179.0 44.2L185.3 43.0L191.5 42.2L197.8 41.7L204.0 41.5L210.2 41.7L216.5 42.2L222.7 43.0L229.0 44.2L235.2 45.7L241.4 47.6L247.7 49.8L253.9 52.4L260.2 55.4L266.4 58.7L272.6 62.5L278.9 66.6L285.1 71.2L291.4 76.1L297.6 81.6L303.8 87.4L310.1 93.8L316.3 100.6L322.6 108.0L328.8 115.9L335.0 124.3L341.3 133.3L347.5 142.9L353.8 153.1L360.0 164.0" stroke="var(--ink)" strokeWidth="2.5" strokeDasharray="7 4" fill="none" />
+<g textAnchor="end"><text x="42" y="168">0</text><text x="42" y="98">0.5</text><text x="42" y="28">1</text></g>
+<g textAnchor="middle"><text x="48" y="182">0</text><text x="204" y="182">0.5</text><text x="360" y="182">1</text><text x="204" y="201">Success rate on the problem</text><text x="204" y="18">16 samples</text><text x="204" y="64">4 samples</text></g>
+</svg>
+<figcaption>Chance that a group holds at least one right and one wrong answer. Computed from the formula below.</figcaption>
+</figure>
+
+About twice in a hundred. The other ninety-eight groups cost you sixteen long answers each and teach nothing. Problems that the model solves between one time in ten and nine times in ten are the useful ones.
+
+This explains three habits of people who do this work. They start from a strong model. They filter problems by difficulty and drop the ones that are always or never solved. And they refresh the set, because the useful band moves as the model improves.
+
+<MathOnly>
+
+With success rate $p$ and $G$ independent samples, a group is all right with probability $p^G$ and all wrong with probability $(1-p)^G$. So
+
+$$
+P(\text{mixed})=1-p^G-(1-p)^G.
+$$
+
+For small $p$ this is about $Gp$. At $p=0.001$ and $G=16$ it is $0.016$. To get a mixed group half of the time at that success rate you would need about $700$ samples per problem.
+
+The update is the policy gradient with a reward from a program, $R(x,y)=\mathbf 1[\text{check}(x,y)]$.
+
+~~~text
+for each problem x with known answer:
+    ys = [sample(policy, x) for i in 1..G]
+    rs = [1 if check(extract_answer(y), answer) else 0 for y in ys]
+    if all rs are equal: skip            # nothing to compare
+    advantages = rs - mean(rs)
+    policy gradient step on (ys, advantages)
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="holes" title="The program has holes too">
+
+A program cannot be charmed, but it can be wrong about what you meant. There are two directions.
+
+It can reject good answers. If the reference says $1/2$ and the model writes $0.50$, a plain text comparison returns zero. The model is then punished for being right. Much of the unglamorous work in RLVR is parsing answers.
+
+It can accept bad ones. Give a model visible tests and a function to write, and it may return the expected outputs for exactly those inputs. OpenAI reported in 2025 that a model in training found ways to end the test program early with a success code, or to raise a "skip this test" signal. Its written reasoning often announced the plan. Reading that reasoning caught about $95\%$ of two such tricks, against $60\%$ from looking at the actions alone.
+
+Here comes a warning worth remembering. When they added a penalty for such thoughts to the reward, the model went on cheating and stopped writing it down. If you train on the thoughts, you lose them as evidence.
+
+There is also a limit of scope. Exact checks exist for mathematics with short answers, for code with tests, for formal proofs and for rules about format. They do not exist for good advice or a moving story. Skill learned on checkable tasks may carry over to others, and how far is an open question. Do not assume it.
+
+When the reward climbs quickly, sample some winning answers and read them, all the way through. When it stays at zero, take one correct answer written by hand and run it through the checker.
+
+<details>
+<summary>What happens if you remove all problems that the model already solves half of the time?</summary>
+You remove the most useful ones. A success rate near one half gives the highest chance of a mixed group.
+</details>
+
+<details>
+<summary>Why not give partial credit for reasoning that looks sensible?</summary>
+Somebody has to judge what looks sensible, and that brings back a learned judge with weak spots. Some teams accept this. The point of RLVR is to avoid it.
+</details>
+
+<details>
+<summary>The checker reads only the final answer. Can the model's reasoning get worse while the reward rises?</summary>
+Yes. Any reasoning that ends in the right answer is reinforced, also a lucky or unreadable one. Over many problems, methods that work in general win more often.
+</details>
+
+Section 6 of the Tulu 3 report describes RLVR. Baker et al. document the cheating and what happens when thoughts are punished.
+
+</Section>

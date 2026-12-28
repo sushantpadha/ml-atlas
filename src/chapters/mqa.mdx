@@ -1,0 +1,88 @@
+<Section id="wait" title="The chip is waiting for memory">
+
+A trained model writes one token at a time. For each new token it runs every layer once, and in each layer the new query must meet the keys and values of all earlier tokens. Those are kept in memory so that nobody has to compute them again. This store is the KV cache.
+
+Look at what one step does. The arithmetic is small, since there is a single new row. The reading is large, since every cached number has to travel from memory to the chip. Modern accelerators multiply far faster than they read. So the chip sits idle and waits for old keys.
+
+How large is the store? Take a model with $32$ layers, $32$ heads of width $128$ and a context of $8192$ tokens, with two bytes per number. The cache for one sequence is $4$ GiB. Every step reads all of it.
+
+</Section>
+
+<Section id="share" title="One set of labels for every head">
+
+Shazeer proposed a drastic cut. Let the heads keep their own queries and share a single set of keys and values. The method is called multi-query attention.
+
+Would shared keys make all heads alike? Take two tokens with shared keys $(1,0)$ and $(0,1)$. One head asks with $(2,0)$ and another with $(0,2)$. The first puts $88\%$ on the first token. The second puts $88\%$ on the second token. The labels are common and the questions still differ.
+
+<figure>
+<table>
+<thead><tr><th>Design</th><th>KV heads</th><th>Numbers per token</th><th>Cache at 8192 tokens</th></tr></thead>
+<tbody>
+<tr><td>Multi-head</td><td>32</td><td>262144</td><td>4 GiB</td></tr>
+<tr><td>Multi-query</td><td>1</td><td>8192</td><td>128 MiB</td></tr>
+</tbody>
+</table>
+<figcaption>Cache for 32 layers, head width 128 and two bytes per number. The model shape is an example. Both designs have 32 query heads.</figcaption>
+</figure>
+
+The cache shrinks by the number of heads. What you lose is variety. With separate keys, one head can label tokens by grammar and another by topic. Now one label has to serve both, and one value has to hold whatever any head might need.
+
+<MathOnly>
+
+Count memory traffic when a batch of $b$ sequences generates $n$ tokens, with $d=h\,d_h$. At step $t$ standard attention reads about $2td$ cached numbers per sequence. Summing over the steps gives order $bn^2d$. Reading the weight matrices adds $nd^2$. The arithmetic is order $bnd^2$. Divide traffic by arithmetic.
+
+$$
+\frac{bn^2d+nd^2}{bnd^2}=\frac{n}{d}+\frac1b.
+$$
+
+A large batch makes the second term small. The first stays, and it grows with the length of the text. When $n$ is close to $d$ the chip reads about one number per multiplication.
+
+Sharing keys and values replaces $d$ by $d_h$ in the cached part. The queries and outputs still take $bnd$.
+
+$$
+\frac{bnd+bn^2d_h+nd^2}{bnd^2}=\frac1d+\frac{n}{d\,h}+\frac1b.
+$$
+
+The troublesome term is now $h$ times smaller. These are orders of growth, so constants such as the two for keys and values are left out.
+
+~~~text
+q = x @ W_Q, split into h heads     # [B,h,1,d_h]
+k = x @ W_K                         # [B,1,1,d_h]
+v = x @ W_V                         # [B,1,1,d_h]
+append k, v to the cache            # [B,1,N,d_h]
+weights = softmax(q @ cached_k^T / sqrt(d_h))   # [B,h,1,N]
+out = join(weights @ cached_v) @ W_O
+~~~
+
+Broadcasting lets all $h$ queries read the same cached table.
+
+</MathOnly>
+
+</Section>
+
+<Section id="price" title="What it costs in quality">
+
+In Shazeer's translation experiment the decoder's cost per token dropped from $46$ to $3.8$ microseconds. The quality was described as slightly worse than the baseline on the development data. That is a good trade for a service that writes a lot of text, and a poor one if every bit of accuracy counts. The next chapter looks for a middle way.
+
+A common mix-up is that sharing keys saves the attention scores. It does not. Every query head still scores every token, so there are as many scores as before. What shrinks is the storage and the reading of keys and values, along with two of the projection matrices. During training, when all tokens are processed at once, the gain is small.
+
+To estimate any cache, multiply six numbers. Two for keys and values, then layers, KV heads, head width, tokens and bytes per number. Multiply by the batch size for a server. If a model runs out of memory only on long prompts, this product is the first thing to compute.
+
+<details>
+<summary>What happens if you share the queries as well?</summary>
+All heads compute the same weights and return the same output. You have a single narrow head repeated h times.
+</details>
+
+<details>
+<summary>Does multi-query attention help when you process one long prompt before any writing starts?</summary>
+Only a little. All rows are computed together, so arithmetic is the larger bill. The smaller cache still helps once writing begins.
+</details>
+
+<details>
+<summary>You double the number of heads at the same model width. What happens to the multi-query cache?</summary>
+It halves, because the head width halves and there is still one key and one value per token.
+</details>
+
+Section 2.4 of Shazeer's paper works out the memory traffic, and section 3 gives the shared version.
+
+</Section>

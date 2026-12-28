@@ -1,0 +1,47 @@
+<Section id="snapshot" title="Which model is best right now?">
+
+This page is a snapshot from 29 December 2026. It will be wrong soon, so learn how to redo it.
+
+You would like one table with size, compute and score for each leading model. You cannot have it. Look at who publishes what.
+
+<figure>
+<table>
+<thead><tr><th>Model, 2026</th><th>Weights, total and active</th><th>Training tokens</th></tr></thead>
+<tbody>
+<tr><td>GPT-6.3 Astra, Dec</td><td>withheld</td><td>withheld</td></tr>
+<tr><td>Gemini 4 Carbon, Nov</td><td>withheld</td><td>withheld</td></tr>
+<tr><td>Claude Fable 5.2, Nov</td><td>withheld</td><td>withheld</td></tr>
+<tr><td>Kimi K3, Aug</td><td>2.8T, 104B</td><td>not found</td></tr>
+<tr><td>DeepSeek-V4 Pro, Apr</td><td>1.6T, 49B</td><td>33T</td></tr>
+<tr><td>GLM-5, Feb</td><td>744B, 40B</td><td>28.5T</td></tr>
+</tbody>
+</table>
+<figcaption>Claims by the developers, with the month of the document we opened. B is billion and T is trillion. Withheld means that the launch page or system card gives no number. The lower three have open weights.</figcaption>
+</figure>
+
+For the open ones you can estimate the work of pretraining from the active weights and the tokens.
+
+$$
+C\approx6\,P_{\text{active}}N=6\cdot49\times10^{9}\cdot33\times10^{12}\approx9.7\times10^{24}
+$$
+
+That is our estimate for DeepSeek-V4 Pro. For GLM-5 it is $6.8\times10^{24}$. Both leave out reinforcement learning, failed runs and experiments. For the closed models we found no estimate that we trust, so the honest entry is "unknown". A rumour with a decimal point is still a rumour.
+
+</Section>
+
+<Section id="ranking" title="So who leads?">
+
+It depends on who measures. OpenAI's launch page of 11 December gives Astra $67.3\%$ on Terminal-Bench 4.1 and Fable 5.2 $65.8\%$. The same page shows Fable ahead on a broad index, with $64.8$ against $64.0$. Epoch AI, which belongs to neither, wrote on 15 December that Astra had taken the top place on its combined index. Its page also lists a higher score for GPT-Ada, which only selected users can reach.
+
+These gaps are small, and effort matters as much as the name. On OpenAI's own set of hard math problems Astra solved $67.3\%$ at its highest normal setting and $78.5\%$ when it could work on a problem for up to $24$ hours. One model, eleven points apart.
+
+So a claim about the frontier needs five things. Name the model version, the date, the setting, the person who measured, and whether the number is published or estimated. If one is missing, ask for it before you repeat the claim.
+
+<details>
+<summary>What changes if a developer reports its own model at the highest effort and a rival at the default?</summary>
+Part of the gap is bought with more thinking. Compare at equal cost, or show both curves.
+</details>
+
+Open the launch pages for claims and the Epoch AI pages for outside measurements. Then replace the table above.
+
+</Section>

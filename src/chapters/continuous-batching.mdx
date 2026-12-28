@@ -1,0 +1,86 @@
+<Section id="bus" title="Waiting for the longest answer">
+
+You run a server and group requests into batches, since batches are cheap. Four people ask something at the same moment and you have room for two at a time. Their answers will need $2$, $6$, $3$ and $1$ tokens. You do not know that in advance.
+
+The classic way fills both seats, runs until everybody in the batch is done, and then loads the next two. The first person's answer is ready after two steps. It waits four more steps for its neighbour, and an empty seat travels along. How many steps do you need for all four?
+
+</Section>
+
+<Section id="step" title="Change passengers at every step">
+
+Nine, with the classic way. Look at the seats in the upper half of the figure.
+
+<figure>
+<svg viewBox="0 0 380 236" role="img" aria-label="Two schedules on two slots. Fixed batches: A for 2 steps then idle, beside B for 6, then C for 3 beside D for 1. It ends after 9 steps. Continuous: A, C and D follow each other in one slot beside B, and all end after 6 steps.">
+<g stroke="var(--line)" fill="none"><path d="M60 28V96M96 28V96M132 28V96M168 28V96M204 28V96M240 28V96M276 28V96M312 28V96M348 28V96" strokeDasharray="2 4" /></g>
+<g stroke="var(--panel)" strokeWidth="2"><rect x="24" y="32" width="72" height="28" fill="var(--link)" /><rect x="24" y="64" width="216" height="28" fill="var(--link)" /><rect x="240" y="32" width="108" height="28" fill="var(--link)" /><rect x="240" y="64" width="36" height="28" fill="var(--link)" /></g>
+<g stroke="var(--muted)" strokeDasharray="4 4" fill="none"><rect x="97" y="33" width="142" height="26" /><rect x="277" y="65" width="70" height="26" /></g>
+<g stroke="var(--panel)" strokeWidth="2"><rect x="24" y="148" width="72" height="28" fill="var(--link)" /><rect x="96" y="148" width="108" height="28" fill="var(--link)" /><rect x="204" y="148" width="36" height="28" fill="var(--link)" /><rect x="24" y="180" width="216" height="28" fill="var(--link)" /></g>
+<g textAnchor="middle" style={{ fill: "var(--paper)" }}><text x="60" y="51">A</text><text x="132" y="83">B</text><text x="294" y="51">C</text><text x="258" y="83">D</text><text x="60" y="167">A</text><text x="150" y="167">C</text><text x="222" y="167">D</text><text x="132" y="199">B</text></g>
+<g textAnchor="middle"><text x="168" y="51">idle</text><text x="312" y="83">idle</text></g>
+<text x="24" y="20">Fixed batches, 9 steps</text><text x="24" y="136">Continuous, 6 steps</text><text x="24" y="228">Time in decoding steps</text>
+</svg>
+<figcaption>Two slots and four requests that arrive together. Every filled box is a token slot in use.</figcaption>
+</figure>
+
+Now use what you know about decoding. Between two steps nothing is in flight. Each request is a cache and its last token. So you may change the group between any two steps. When A finishes, send it home and give its seat to C at once. This is continuous batching. The same four answers now take six steps, no seat is empty, and the average answer arrives after $4.75$ steps where it took $7.5$.
+
+The Orca paper introduced this in 2022 as iteration-level scheduling. On a model of the size of GPT-3 its authors measured $36.9$ times the throughput of an earlier system at the same delay.
+
+<MathOnly>
+
+With fixed batches of $b$ requests and answer lengths $\ell_1,\dots,\ell_b$, the group runs for the longest one. The share of slots in use is
+
+$$
+u=\frac{\sum_i\ell_i}{b\,\max_i\ell_i}=\frac{\text{mean length}}{\text{longest length}}.
+$$
+
+One answer of $1000$ tokens among thirty-one of $50$ gives $u=0.08$. The spread of lengths decides the loss, and answer lengths spread widely. Continuous batching keeps $u$ close to one as long as requests are waiting.
+
+~~~text
+running, waiting = [], queue
+loop:
+    while waiting and memory allows:
+        r = waiting.pop(); prefill(r); running.append(r)
+    logits = decode_step(last token of each r in running)   # [m,V]
+    for r in running:
+        append pick(logits[r]) to r
+        if r is finished: send r; free its cache; remove r
+~~~
+
+</MathOnly>
+
+The sequences in such a batch have different lengths and different positions. For the MLP and the projections that does not matter, since they treat each token alone. For attention each sequence must read its own cache. Orca runs the first kind together and handles attention per sequence.
+
+</Section>
+
+<Section id="stall" title="The newcomer with the long letter">
+
+A new problem walks in with the open door. A request arrives with a prompt of $30000$ tokens. Its prefill is one large pass, and with the estimate from the last chapter it takes about $0.4$ seconds. In that time nobody else gets a word. Users see their text freeze.
+
+The remedy is to cut the long prefill into chunks. Each step then carries one token for every running answer plus one chunk of the new prompt. With chunks of $512$ tokens a step takes about $7.5$ milliseconds longer, and nobody freezes. Sarathi-Serve, from 2024, works like this and reports up to $2.6$ times more load for Mistral 7B on one GPU at the same promised delay.
+
+You are now balancing two wishes. Large steps use the hardware well. Small steps keep everybody's text flowing. The chunk size is the dial, and the right setting depends on what you promised your users.
+
+People often confuse throughput with speed. Continuous batching makes the server serve more. A single user on an empty server gains nothing, and on a full one each step carries more passengers and takes a little longer.
+
+If throughput is low, plot how many requests take part in each step. If the number falls while requests are waiting, memory is the obstacle, and the next chapter is for you. If text comes in bursts, look for long prefills.
+
+<details>
+<summary>What happens to the gain if all answers have the same length?</summary>
+It disappears for requests that arrive together. Nobody finishes early, so no seat becomes free before the end. Requests that arrive later still benefit, because they can join.
+</details>
+
+<details>
+<summary>Why can you swap requests between steps but not inside a step?</summary>
+Inside a step all layers are being computed for the current group. Between steps the whole state of a request is its cache and its last token.
+</details>
+
+<details>
+<summary>In the figure, would it help to run D before B?</summary>
+The total stays at six steps or more, since B alone needs six. Serving short requests first lowers the average waiting time, but you rarely know the lengths in advance.
+</details>
+
+Sections 3 and 4 of the Orca paper explain both ideas. The Sarathi-Serve paper covers the stall.
+
+</Section>

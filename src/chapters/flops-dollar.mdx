@@ -1,0 +1,88 @@
+<Section id="price" title="What does a dollar compute?">
+
+DeepSeek trained its V3 model with $2.788$ million GPU hours. The report assumes a rental price of two dollars per hour and arrives at $5.576$ million dollars. What does that tell you about anyone else's bill?
+
+To find out, turn it into a rate. Counting six operations for each of the $37$ billion weights used per token and $14.8$ trillion tokens gives $3.3\times10^{24}$ operations for pretraining. That stage cost $5.3$ million dollars. So one dollar bought about $6\times10^{17}$ operations. That is slightly more than the whole training of AlexNet.
+
+FLOPs per dollar is the number that connects physics and money. Three things feed it: how fast the chip is, how much of that speed you use, and what an hour costs.
+
+</Section>
+
+<Section id="race" title="Budgets run faster than chips improve">
+
+Chips get better. Epoch AI's page of November 2026 estimates that the performance you get per dollar has improved by $1.49$ times per year since 2023, with a $90\%$ interval from $1.36$ to $1.66$. Training compute has grown by about five times per year. Can better chips pay for that?
+
+<figure>
+<table>
+<thead><tr><th>After</th><th>Compute per run</th><th>Work per dollar</th><th>Spending per run</th></tr></thead>
+<tbody>
+<tr><td>1 year</td><td>5x</td><td>1.5x</td><td>3.4x</td></tr>
+<tr><td>3 years</td><td>125x</td><td>3.3x</td><td>38x</td></tr>
+</tbody>
+</table>
+<figcaption>Our arithmetic from Epoch AI's two growth rates. The last column divides the second by the third.</figcaption>
+</figure>
+
+They cover a small part. Everything else is more money. The same page estimates training cost separately and finds $3.5$ times per year, with an interval from $2.8$ to $4.4$. Our division gives $3.4$. The two estimates fit together.
+
+<MathOnly>
+
+A run of $C$ operations costs
+
+$$
+\text{cost}=\frac{C}{F\,u\cdot3600}\times\text{price per hour}=\frac{C}{W},\qquad W=\frac{3600\,F\,u}{\text{price per hour}}.
+$$
+
+$F$ is the peak speed, $u$ the share you achieve and $W$ the work per dollar. If compute grows by a factor $g_C$ per year and work per dollar by $g_W$, then
+
+$$
+g_{\text{cost}}=\frac{g_C}{g_W}=\frac{5}{1.49}\approx3.4.
+$$
+
+For DeepSeek-V3, $3.3\times10^{24}$ operations in $2.664$ million hours is about $343$ trillion per second on each GPU. At two dollars per hour that is $W=6.2\times10^{17}$. Halve the achieved speed and the work per dollar halves too, on the same chip at the same price.
+
+~~~text
+work    = 6 * used_weights * tokens
+rate    = work / (gpu_hours * 3600)      # achieved, per GPU
+per_usd = rate * 3600 / price_per_hour
+check:  rate must be below the peak at that number format
+~~~
+
+</MathOnly>
+
+This is why software people matter in a story about hardware. An improvement in utilisation is a price cut.
+
+</Section>
+
+<Section id="which" title="Which cost, and which FLOP?">
+
+Two people can quote honest costs for one model that differ by ten times. They are answering different questions.
+
+- Renting. GPU hours times a market price. DeepSeek's number is of this kind. The report says that it leaves out earlier research and experiments.
+- Wear and power. The value that the hardware loses during the run, plus energy. Cottier and colleagues at Epoch estimated about $40$ million dollars for GPT-4 this way, in 2024. OpenAI has not published a cost.
+- Development. Add salaries and all the experiments. The same study put staff at $29$ to $49\%$ of the total for four models it could examine.
+
+In the second kind, chips are only about $44\%$ of the bill. The other server parts take $29\%$, the network $17\%$ and energy $9\%$. Buying a cheaper chip does not cut the total in proportion.
+
+The word FLOP hides a choice too. An operation on $16$-bit numbers is not an operation on $32$-bit numbers. In a study of chips up to 2023, the special matrix units with $16$-bit numbers ran about eight times faster than ordinary $32$-bit arithmetic on the same chip. Part of what looks like better hardware is the field learning to live with fewer bits. So when you compare work per dollar across years, check that both numbers use the same format.
+
+If someone shows you a surprisingly cheap training run, ask which cost it is, whether it counts experiments, and what the achieved rate per chip was. If that rate is above the peak, the story is wrong.
+
+<details>
+<summary>What happens to spending if chips stop improving and compute keeps growing five times a year?</summary>
+Spending grows five times a year as well. Hardware progress currently takes a third off that growth.
+</details>
+
+<details>
+<summary>Two clusters rent the same chip at the same price. One trains a model for half the money. How?</summary>
+It achieves a higher share of the peak speed, or it uses a lower precision, or it needs fewer operations for the same result.
+</details>
+
+<details>
+<summary>Why is the rental figure usually higher than the wear and power figure?</summary>
+The rental price includes the owner's profit, idle time and building. Cottier et al. found cloud estimates about twice as high on average.
+</details>
+
+Table 1 of the DeepSeek-V3 report shows its assumptions. Cottier et al. compare the cost definitions. Epoch AI's trends page has the growth rates and their dates.
+
+</Section>

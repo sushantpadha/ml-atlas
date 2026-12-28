@@ -1,0 +1,98 @@
+<Section id="after" title="Training is over. Can you still get better answers?">
+
+The weights are frozen. A hard question arrives, and you have a spare hour of GPU time. Until a few years ago there was little to do with it. The model gave its answer in seconds and an hour changed nothing. A person would use the hour.
+
+The last chapters gave you ways to spend it. You can write longer reasoning. You can sample many solutions and vote, or pick one with a verifier. You can search. All of them turn computation at answer time into accuracy. The name for this is test-time compute, and it gives you a second dial besides the size of the model.
+
+Two questions follow. How far does the dial go? And when is it a better buy than a bigger model?
+
+</Section>
+
+<Section id="where" title="The average hides three kinds of question">
+
+Suppose you sample $n$ solutions and have a perfect checker. Take a test with three kinds of question in equal numbers. On easy ones a sample is right $60\%$ of the time, on hard ones $5\%$, and on hopeless ones never. What does the score look like as $n$ grows?
+
+<figure>
+<svg viewBox="0 0 380 206" role="img" aria-label="Share solved against the number of samples from 1 to 256. Easy questions reach one by eight samples. Hard questions rise from 0.05 to nearly one at 128. Hopeless ones stay at zero. The average rises from 0.22 to 0.67 and flattens.">
+<g stroke="var(--line)" fill="none"><path d="M48 94H360M48 24H360" /></g>
+<path d="M48 24V164H360" stroke="var(--ink)" fill="none" />
+<g stroke="var(--muted)" strokeWidth="1.5" strokeDasharray="5 4" fill="none"><path d="M48.0 80.0L57.8 71.1L67.5 62.3L77.2 54.0L87.0 46.4L96.8 39.8L106.5 34.5L116.2 30.4L126.0 27.6L135.8 25.8L145.5 24.8L155.2 24.3L165.0 24.1L174.8 24.0L184.5 24.0L194.2 24.0L204.0 24.0L213.8 24.0L223.5 24.0L233.2 24.0L243.0 24.0L252.8 24.0L262.5 24.0L272.2 24.0L282.0 24.0L291.8 24.0L301.5 24.0L311.2 24.0L321.0 24.0L330.8 24.0L340.5 24.0L350.2 24.0L360.0 24.0" /><path d="M48.0 157.0L57.8 155.7L67.5 154.2L77.2 152.4L87.0 150.3L96.8 147.9L106.5 145.1L116.2 141.8L126.0 138.0L135.8 133.7L145.5 128.7L155.2 123.1L165.0 116.9L174.8 109.9L184.5 102.4L194.2 94.2L204.0 85.6L213.8 76.8L223.5 67.9L233.2 59.2L243.0 51.1L252.8 43.9L262.5 37.7L272.2 32.9L282.0 29.3L291.8 26.8L301.5 25.3L311.2 24.6L321.0 24.2L330.8 24.1L340.5 24.0L350.2 24.0L360.0 24.0" /><path d="M48.0 164.0L57.8 164.0L67.5 164.0L77.2 164.0L87.0 164.0L96.8 164.0L106.5 164.0L116.2 164.0L126.0 164.0L135.8 164.0L145.5 164.0L155.2 164.0L165.0 164.0L174.8 164.0L184.5 164.0L194.2 164.0L204.0 164.0L213.8 164.0L223.5 164.0L233.2 164.0L243.0 164.0L252.8 164.0L262.5 164.0L272.2 164.0L282.0 164.0L291.8 164.0L301.5 164.0L311.2 164.0L321.0 164.0L330.8 164.0L340.5 164.0L350.2 164.0L360.0 164.0" /></g>
+<path d="M48.0 133.7L57.8 130.3L67.5 126.8L77.2 123.5L87.0 120.2L96.8 117.3L106.5 114.5L116.2 112.1L126.0 109.9L135.8 107.8L145.5 105.8L155.2 103.8L165.0 101.7L174.8 99.3L184.5 96.8L194.2 94.1L204.0 91.2L213.8 88.3L223.5 85.3L233.2 82.4L243.0 79.7L252.8 77.3L262.5 75.2L272.2 73.6L282.0 72.4L291.8 71.6L301.5 71.1L311.2 70.9L321.0 70.7L330.8 70.7L340.5 70.7L350.2 70.7L360.0 70.7" stroke="var(--link)" strokeWidth="3" fill="none" />
+<g textAnchor="end"><text x="42" y="168">0</text><text x="42" y="98">0.5</text><text x="42" y="28">1</text><text x="352" y="156">hopeless</text><text x="352" y="90">average</text></g>
+<g textAnchor="middle"><text x="48" y="182">1</text><text x="126" y="182">4</text><text x="204" y="182">16</text><text x="282" y="182">64</text><text x="356" y="182">256</text><text x="204" y="201">Samples per question</text><text x="92" y="18">easy</text><text x="196" y="118">hard</text></g>
+</svg>
+<figcaption>Share of questions with at least one right sample. The dashed lines are the three invented kinds of question and the solid line is their average.</figcaption>
+</figure>
+
+The average climbs in a gentle line on this log axis and looks as if it obeyed one simple law. Underneath, each kind of question behaves in its own way. The easy ones are finished after a few samples. All the later progress comes from the hard ones. The hopeless ones never move, and they set the ceiling.
+
+This tells you how to spend a budget. With twenty samples for one easy and one hard question, an even split solves $70\%$ of such pairs on average. Four for the easy one and sixteen for the hard one solve $77\%$. Snell and colleagues did this on real maths problems. They estimated the difficulty first and chose the method for it, and needed about a quarter of the compute for the same result.
+
+<MathOnly>
+
+If question $q$ has success rate $p_q$ per sample, the expected coverage is
+
+$$
+\operatorname{cov}(n)=\mathbb E_q\big[1-(1-p_q)^n\big].
+$$
+
+Every term approaches its limit exponentially fast. The average can still rise slowly over many powers of ten, if the values of $p_q$ are spread over many powers of ten. The slow curve is a statement about the mix of questions.
+
+The best split of a budget gives the next sample to the question where it helps most. The gain from one more sample is $p_q(1-p_q)^{n_q}$. It is small when the question is nearly solved, and it is small when it is nearly impossible.
+
+~~~text
+for each question:
+    guess its difficulty with a few cheap samples
+    if they agree:            return the answer
+    if the guess is medium:   sample more, verify or search
+    if nothing ever passes:   stop and hand over
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="trade" title="Think longer or build bigger?">
+
+Compare a small model with one fourteen times larger. The large one answers once. For the same work the small one may draw fourteen samples. If it is right $5\%$ of the time and you can recognise a right answer, fourteen tries bring it to $51\%$. The large model wins only if it is better than that in one go.
+
+Snell and colleagues ran this comparison with real models and the same factor of fourteen. On easy and medium questions, the small model with extra thinking often won. On the hardest questions the larger model won, because no amount of sampling helps when the skill is missing.
+
+The answer also depends on traffic. Training is paid once and thinking is paid on every request.
+
+<MathOnly>
+
+Let the small model have $P$ weights and draw $k$ samples per answer. The large one has $mP$ weights and answers once. Both trained on $D$ tokens and both must produce $D_s$ answer tokens over their life.
+
+$$
+\underbrace{6PD+2PkD_s}_{\text{small, thinking}}\quad\text{against}\quad\underbrace{6mPD+2mPD_s}_{\text{large}}.
+$$
+
+The large one becomes cheaper once $D_s>3D\,(m-1)/(k-m)$. With $m=14$ and $k=64$ that happens at $0.78$ times the number of training tokens. For rare hard questions you think. For a service with heavy traffic you train.
+
+</MathOnly>
+
+So the two kinds of compute can replace each other only in part. A good way to hold it is that training decides what is possible and thinking decides how reliably you get it.
+
+One warning about reading results. A score without its test-time budget is half a number. "The model solves $80\%$" may mean one attempt or a thousand attempts with a checker. When you compare two systems, ask for the tokens per question, the number of samples, and how the final answer was chosen.
+
+If more samples stop helping, look at the questions that are still unsolved. If none of a hundred samples is right, spend on a better model. If right samples exist and are not chosen, spend on a better verifier.
+
+<details>
+<summary>What happens to the ceiling of the average curve if the checker is perfect and n grows without limit?</summary>
+It stops at the share of questions with a success rate above zero, here two thirds.
+</details>
+
+<details>
+<summary>Why might ten parallel samples be preferred to one chain that is ten times longer?</summary>
+They finish in the time of one. A longer chain can build on its own earlier steps, which parallel samples cannot. Which is better depends on the task.
+</details>
+
+<details>
+<summary>You have a budget of 20 samples and do not know which question is hard. What do you do first?</summary>
+Spend a few on each and look at the agreement. Agreement marks the easy one, and the rest goes to the other.
+</details>
+
+Snell et al. compare methods and model sizes at equal compute. Brown et al. measure coverage up to ten thousand samples.
+
+</Section>

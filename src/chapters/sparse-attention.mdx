@@ -1,0 +1,80 @@
+<Section id="relay" title="Any token in two hops">
+
+A sliding window is cheap, but news travels slowly. To carry a fact across a thousand tokens with a window of $32$ you need more than thirty layers. Full attention does it in one step and pays for every pair. Is there a pattern that is nearly as cheap as the window and gets anywhere in two steps?
+
+Think of a postal service. Your letter goes to a local office, then along a long line between offices, then to the address. Nobody builds a road between every two houses.
+
+Use two kinds of links. Local links join a token to its recent neighbours. Long links join it to tokens at regular distances behind it, every fourth one, say. Neither kind alone is enough. Together they connect everything.
+
+</Section>
+
+<Section id="two" title="Get from 2 to 13 in two hops">
+
+Take sixteen tokens with a local window of four and a stride of four. Token $13$ needs something that token $2$ knows. Token $13$ can read $10$ to $13$ through local links and $1$, $5$, $9$ and $13$ through long ones. Token $2$ is in neither list. Before you read on, find a token that can pass the message.
+
+<figure>
+<svg viewBox="0 0 380 262" role="img" aria-label="Sixteen tokens. Pale cells near the diagonal are local links. Dark cells every four places back are long links. Token 13 reads token 5 by a long link and token 5 reads token 2 by a local link.">
+<text x="144" y="16" textAnchor="middle">Token being read</text>
+<g fill="var(--link)" opacity="0.35"><rect x="40" y="26" width="12" height="12" /><rect x="40" y="39" width="12" height="12" /><rect x="53" y="39" width="12" height="12" /><rect x="40" y="52" width="12" height="12" /><rect x="53" y="52" width="12" height="12" /><rect x="66" y="52" width="12" height="12" /><rect x="40" y="65" width="12" height="12" /><rect x="53" y="65" width="12" height="12" /><rect x="66" y="65" width="12" height="12" /><rect x="79" y="65" width="12" height="12" /><rect x="53" y="78" width="12" height="12" /><rect x="66" y="78" width="12" height="12" /><rect x="79" y="78" width="12" height="12" /><rect x="92" y="78" width="12" height="12" /><rect x="66" y="91" width="12" height="12" /><rect x="79" y="91" width="12" height="12" /><rect x="92" y="91" width="12" height="12" /><rect x="105" y="91" width="12" height="12" /><rect x="79" y="104" width="12" height="12" /><rect x="92" y="104" width="12" height="12" /><rect x="105" y="104" width="12" height="12" /><rect x="118" y="104" width="12" height="12" /><rect x="92" y="117" width="12" height="12" /><rect x="105" y="117" width="12" height="12" /><rect x="118" y="117" width="12" height="12" /><rect x="131" y="117" width="12" height="12" /><rect x="105" y="130" width="12" height="12" /><rect x="118" y="130" width="12" height="12" /><rect x="131" y="130" width="12" height="12" /><rect x="144" y="130" width="12" height="12" /><rect x="118" y="143" width="12" height="12" /><rect x="131" y="143" width="12" height="12" /><rect x="144" y="143" width="12" height="12" /><rect x="157" y="143" width="12" height="12" /><rect x="131" y="156" width="12" height="12" /><rect x="144" y="156" width="12" height="12" /><rect x="157" y="156" width="12" height="12" /><rect x="170" y="156" width="12" height="12" /><rect x="144" y="169" width="12" height="12" /><rect x="157" y="169" width="12" height="12" /><rect x="170" y="169" width="12" height="12" /><rect x="183" y="169" width="12" height="12" /><rect x="157" y="182" width="12" height="12" /><rect x="170" y="182" width="12" height="12" /><rect x="183" y="182" width="12" height="12" /><rect x="196" y="182" width="12" height="12" /><rect x="170" y="195" width="12" height="12" /><rect x="183" y="195" width="12" height="12" /><rect x="196" y="195" width="12" height="12" /><rect x="209" y="195" width="12" height="12" /><rect x="183" y="208" width="12" height="12" /><rect x="196" y="208" width="12" height="12" /><rect x="209" y="208" width="12" height="12" /><rect x="222" y="208" width="12" height="12" /><rect x="196" y="221" width="12" height="12" /><rect x="209" y="221" width="12" height="12" /><rect x="222" y="221" width="12" height="12" /><rect x="235" y="221" width="12" height="12" /></g>
+<g fill="var(--link)"><rect x="40" y="78" width="12" height="12" /><rect x="53" y="91" width="12" height="12" /><rect x="66" y="104" width="12" height="12" /><rect x="79" y="117" width="12" height="12" /><rect x="40" y="130" width="12" height="12" /><rect x="92" y="130" width="12" height="12" /><rect x="53" y="143" width="12" height="12" /><rect x="105" y="143" width="12" height="12" /><rect x="66" y="156" width="12" height="12" /><rect x="118" y="156" width="12" height="12" /><rect x="79" y="169" width="12" height="12" /><rect x="131" y="169" width="12" height="12" /><rect x="40" y="182" width="12" height="12" /><rect x="92" y="182" width="12" height="12" /><rect x="144" y="182" width="12" height="12" /><rect x="53" y="195" width="12" height="12" /><rect x="105" y="195" width="12" height="12" /><rect x="157" y="195" width="12" height="12" /><rect x="66" y="208" width="12" height="12" /><rect x="118" y="208" width="12" height="12" /><rect x="170" y="208" width="12" height="12" /><rect x="79" y="221" width="12" height="12" /><rect x="131" y="221" width="12" height="12" /><rect x="183" y="221" width="12" height="12" /></g>
+<g fill="none" stroke="var(--ink)" strokeWidth="2"><rect x="65" y="90" width="14" height="14" /><rect x="104" y="194" width="14" height="14" /></g>
+<g textAnchor="end"><text x="34" y="37">0</text><text x="34" y="102">5</text><text x="34" y="206">13</text></g>
+<g textAnchor="middle"><text x="72" y="250">2</text><text x="111" y="250">5</text><text x="215" y="250">13</text></g>
+<g><text x="252" y="60">Pale: local</text><text x="252" y="82">Dark: every 4th</text><text x="252" y="124">Hop 1: 5 reads 2</text><text x="252" y="146">Hop 2: 13 reads 5</text></g>
+</svg>
+<figcaption>Rows read columns. The two outlined cells carry a message from token 2 to token 13. The pattern follows the strided attention of Child et al.</figcaption>
+</figure>
+
+Token $5$ works. It lies eight places before $13$, so a long link reaches it. It also lies three places after $2$, so a local link reaches that. In the first layer $5$ reads $2$. In the second, $13$ reads $5$. This always works, whichever pair you pick.
+
+<MathOnly>
+
+Let the local set of token $i$ be $\{i-l+1,\dots,i\}$ and the long set be all $j\le i$ with $(i-j)\bmod l=0$. The paper's local set has one more token. Take any $j\le i$. Among the $l$ consecutive positions $j,j+1,\dots,j+l-1$ exactly one, call it $m$, has the same remainder as $i$. It satisfies $m\le i$, because $i$ is the first such position if $i<j+l$, and otherwise all $l$ positions lie before $i$. So $i$ reads $m$ by a long link. And $m-j\le l-1$, so $m$ reads $j$ by a local link.
+
+What does a row cost? At most $l$ local links and about $N/l$ long ones. Choose $l$ to make the total small.
+
+$$
+\frac{\mathrm d}{\mathrm dl}\left(l+\frac Nl\right)=1-\frac{N}{l^2}=0\quad\Rightarrow\quad l=\sqrt N,
+$$
+
+which gives about $2\sqrt N$ links per row and $O(N\sqrt N)$ in total. For $N=1024$ use $l=32$. The last token then reads $63$ tokens, itself included, where full attention reads $1024$.
+
+~~~text
+local[i, j] = 0 <= i - j < l
+long[i, j]  = i >= j and (i - j) mod l == 0
+layer A: attention with mask local       # or half of the heads
+layer B: attention with mask long        # or the other half
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="kinds" title="Who gets the long links?">
+
+A regular stride is one answer. Longformer keeps the window and names a few special tokens that read everything and are read by everyone. For a question about a document, the question's tokens get that role. BigBird adds random links to the window and the special tokens. Its authors prove that such a pattern can still approximate any sequence function that full attention can. They also describe a task that full attention solves in a constant number of layers and any sparse pattern of this size needs many more for. Sparse links are a trade.
+
+All these patterns are fixed before the model reads a word. Later work lets the content choose. DeepSeek's native sparse attention summarises blocks of tokens, uses the summaries to pick the blocks that matter for this query, and reads those in full beside a local window. It picks whole blocks because a GPU reads neighbouring numbers much faster than scattered ones.
+
+That last point deserves suspicion in every design you meet. A pattern that skips $90\%$ of the pairs does not run ten times faster by itself. If you compute all scores and mask them, you save nothing. If you gather scattered keys one by one, the gathering may cost more than the arithmetic you avoided. Ask how the skipped pairs are skipped.
+
+To test a pattern, treat the mask as a table of links and multiply it with itself. Every pair you want connected must be nonzero after as many products as you have layers.
+
+<details>
+<summary>What happens if you remove the long links?</summary>
+You are left with a sliding window. News moves by the window size per layer, so distant pairs need many layers.
+</details>
+
+<details>
+<summary>What happens if you remove the local links and keep the stride?</summary>
+Token 13 can reach 9, 5 and 1, then tokens four steps before those, and never token 2. The sequence splits into four groups that never talk.
+</details>
+
+<details>
+<summary>N grows from 1024 to 4096. How do the links per row grow for full and for strided attention?</summary>
+Full attention reads four times as many. With the best stride, the count grows with the square root, so it doubles from about 64 to about 128.
+</details>
+
+Section 4 of the Sparse Transformer paper defines the strided pattern. The BigBird paper covers random links and their limits in section 3. The native sparse attention paper explains block selection.
+
+</Section>

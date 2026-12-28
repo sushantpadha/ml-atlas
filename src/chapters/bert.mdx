@@ -1,0 +1,93 @@
+<Section id="blank" title="Fill in the blank">
+
+"The ferry ____ the pier." You can fill that gap because you read both sides. A model that only sees "the ferry" has a harder job. Many language tasks, such as labelling a review or finding an answer in a page, give you the whole text at once. Why train on half of it?
+
+The obstacle is copying. Let every token read every other token and ask for the word at position three. The model reads position three and hands it back. It learns nothing. The BERT paper describes this as a word that can indirectly see itself.
+
+You can hide the future, as in the last chapters, and lose the right-hand context. BERT hides the word instead. It replaces some words with a special mask token, lets every row read every row and asks for the originals.
+
+</Section>
+
+<Section id="corrupt" title="Hide a few, keep the rest honest">
+
+In each sequence BERT picks $15\%$ of the tokens at random. Those are the positions it will be graded on. Of the chosen tokens, $80\%$ become the mask token, $10\%$ become a random token and $10\%$ stay as they are.
+
+Why leave a chosen token alone? After training, real text contains no mask tokens. If only masked positions ever counted, the model would have no reason to build a good row for an ordinary word. Now it can never be sure. Any visible word may be wrong and may be graded.
+
+For a full sequence of $512$ tokens, work out the counts before you read them.
+
+<figure>
+<table>
+<thead><tr><th>Group</th><th>Share</th><th>Expected tokens</th><th>Graded</th></tr></thead>
+<tbody>
+<tr><td>Not chosen</td><td>85%</td><td>435.2</td><td>No</td></tr>
+<tr><td>Shown as mask</td><td>12%</td><td>61.4</td><td>Yes</td></tr>
+<tr><td>Shown as a random token</td><td>1.5%</td><td>7.7</td><td>Yes</td></tr>
+<tr><td>Shown unchanged</td><td>1.5%</td><td>7.7</td><td>Yes</td></tr>
+</tbody>
+</table>
+<figcaption>Expected counts for 512 tokens. About 77 positions carry a loss in each pass.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="loss" title="Grade the hidden words only">
+
+Suppose two positions were chosen. The model gives the correct words probabilities $0.6$ and $0.25$. The losses are $0.511$ and $1.386$, with a mean of $0.949$.
+
+Divide by the wrong count and the number still looks reasonable. Averaging over all five tokens of a short sentence gives $0.379$. The loss then depends on how many words you happened to hide.
+
+<MathOnly>
+
+Let $M$ be the set of chosen positions, $\tilde x$ the corrupted sequence and $x_n$ the original token. With final rows $z_n$ of shape $[d]$ and a score matrix over the vocabulary,
+
+$$
+L=-\frac{1}{|M|}\sum_{n\in M}\log p(x_n\mid\tilde x).
+$$
+
+Every probability is conditioned on the same corrupted sequence. The model predicts the hidden words separately, so these factors do not multiply into the probability of the sentence. That is why BERT does not come with a natural way to write text.
+
+~~~text
+chosen = random(B, N) < 0.15             # [B,N]
+shown = corrupt(ids, chosen)             # 80% mask, 10% random, 10% same
+X = token[shown] + segment + position    # [B,N,d]
+Z = encoder(X, padding_mask)             # [B,N,d], no causal mask
+loss = mean(cross_entropy(Z[chosen], ids[chosen]))
+~~~
+
+</MathOnly>
+
+This is the plan of an autoencoder that receives a damaged input and has to repair it. The damage is what makes the task worth solving.
+
+</Section>
+
+<Section id="use" title="Read the rows afterwards">
+
+The input rows add a token embedding, a position embedding and a segment embedding. The segment says whether a token belongs to the first or second sentence of a pair. A special token called CLS stands at the front, and its final row is used for decisions about the whole text. The Vision Transformer borrowed that idea. BERT also trained the row on a second task, where it judges whether two sentences followed each other.
+
+For a new task you keep the encoder, add a small output layer and continue training on your labels. A review classifier reads the CLS row. A tagger reads every row.
+
+You can check the size with the block estimate. BERT-Base has $12$ blocks of width $768$ and about $30000$ tokens. That gives $84.9$ million for the blocks and $23.0$ million for the embedding table. The paper reports $110$ million.
+
+People sometimes call BERT a language model without the arrow of time. The difference goes deeper than direction. GPT learns from a target at every position and can write. BERT learns from about one position in seven per pass and gets context from both sides.
+
+If fine-tuning goes nowhere, check the inputs. Look for a missing CLS token, a padding mask with the wrong meaning of true, or text split by a different vocabulary.
+
+<details>
+<summary>What happens if you remove the masking and keep the loss?</summary>
+Every position can see its own answer. The loss falls almost to zero and the rows carry little beyond the identity of each token.
+</details>
+
+<details>
+<summary>What if you mask 80% of the tokens instead of 15%?</summary>
+You get more graded positions per pass but little context to predict them from. The task turns into guessing common words.
+</details>
+
+<details>
+<summary>Can you use BERT to write a sentence one word at a time?</summary>
+You could append a mask token and fill it repeatedly. The model was trained to repair complete texts, so unfinished prefixes are unfamiliar inputs.
+</details>
+
+Section 3 of the BERT paper describes the inputs, and section 3.1 gives the masking rule and the sentence pair task.
+
+</Section>

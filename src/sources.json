@@ -79,14 +79,6 @@
     "bestFor": "T4 memory bandwidth and peak rates as of December 2018",
     "opened": "2026-12-29"
   },
-  "h100": {
-    "title": "NVIDIA H100 GPU",
-    "authors": "NVIDIA",
-    "year": 2026,
-    "url": "https://www.nvidia.com/en-us/data-center/h100/",
-    "bestFor": "H100 specification table. Its tensor core rates assume sparsity, so halve them for dense work",
-    "opened": "2026-12-29"
-  },
   "rtx4050": {
     "title": "Compare GeForce RTX Laptop GPUs",
     "authors": "NVIDIA",
@@ -430,5 +422,1037 @@
     "url": "https://d2l.ai/chapter_preliminaries/calculus.html",
     "bestFor": "Partial derivatives and the gradient of a scalar function",
     "opened": "2026-12-28"
+  },
+  "vit": {
+    "title": "An Image is Worth 16x16 Words",
+    "authors": "Dosovitskiy et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2010.11929",
+    "bestFor": "Section 3.1 for patches, the class token and positions, and Table 1 for model sizes",
+    "opened": "2026-12-29"
+  },
+  "gpt2": {
+    "title": "Language Models are Unsupervised Multitask Learners",
+    "authors": "Radford et al.",
+    "year": 2019,
+    "url": "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf",
+    "bestFor": "Section 2.2 for byte-level tokens and section 2.3 for the model changes",
+    "opened": "2026-12-29"
+  },
+  "tying": {
+    "title": "Using the Output Embedding to Improve Language Models",
+    "authors": "Press and Wolf",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1608.05859",
+    "bestFor": "Sharing one table between the input lookup and the output scores",
+    "opened": "2026-12-29"
+  },
+  "torchembedding": {
+    "title": "torch.nn.Embedding",
+    "authors": "PyTorch contributors",
+    "year": 2026,
+    "url": "https://docs.pytorch.org/docs/2.16/generated/torch.nn.Embedding.html",
+    "bestFor": "The lookup, its shapes and the sparse gradient option",
+    "opened": "2026-12-29"
+  },
+  "gpt1": {
+    "title": "Improving Language Understanding by Generative Pre-Training",
+    "authors": "Radford et al.",
+    "year": 2018,
+    "url": "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf",
+    "bestFor": "Equations 1 and 2 for the language model and its shared table, and section 4.1 for its sizes",
+    "opened": "2026-12-29"
+  },
+  "bahdanau": {
+    "title": "Neural Machine Translation by Jointly Learning to Align and Translate",
+    "authors": "Bahdanau, Cho and Bengio",
+    "year": 2014,
+    "url": "https://arxiv.org/pdf/1409.0473",
+    "bestFor": "Section 3.1 for attention as a weighted sum of annotations",
+    "opened": "2026-12-29"
+  },
+  "pooling": {
+    "title": "Dive into Deep Learning, Attention Pooling by Similarity",
+    "authors": "Zhang et al.",
+    "year": 2023,
+    "url": "https://d2l.ai/chapter_attention-mechanisms-and-transformers/attention-pooling.html",
+    "bestFor": "Kernel regression written with queries, keys and values",
+    "opened": "2026-12-29"
+  },
+  "prunedheads": {
+    "title": "Are Sixteen Heads Really Better than One?",
+    "authors": "Michel, Levy and Neubig",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1905.10650",
+    "bestFor": "Tables 2 and 3 on keeping one head per layer",
+    "opened": "2026-12-29"
+  },
+  "sdpa": {
+    "title": "torch.nn.functional.scaled_dot_product_attention",
+    "authors": "PyTorch contributors",
+    "year": 2026,
+    "url": "https://docs.pytorch.org/docs/2.16/generated/torch.nn.functional.scaled_dot_product_attention.html",
+    "bestFor": "A boolean mask where True takes part",
+    "opened": "2026-12-29"
+  },
+  "torchmha": {
+    "title": "torch.nn.MultiheadAttention",
+    "authors": "PyTorch contributors",
+    "year": 2025,
+    "url": "https://docs.pytorch.org/docs/2.9/generated/torch.nn.MultiheadAttention.html",
+    "bestFor": "A boolean mask where True is ignored",
+    "opened": "2026-12-29"
+  },
+  "ffnmemory": {
+    "title": "Transformer Feed-Forward Layers Are Key-Value Memories",
+    "authors": "Geva et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2012.14913",
+    "bestFor": "Section 2 for hidden units as keys and values",
+    "opened": "2026-12-29"
+  },
+  "gelu": {
+    "title": "Gaussian Error Linear Units",
+    "authors": "Hendrycks and Gimpel",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1606.08415",
+    "bestFor": "The definition of GELU and its contrast with ReLU",
+    "opened": "2026-12-29"
+  },
+  "prenorm": {
+    "title": "On Layer Normalization in the Transformer Architecture",
+    "authors": "Xiong et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2002.04745",
+    "bestFor": "The two placements of layer norm and their gradients at initialisation",
+    "opened": "2026-12-29"
+  },
+  "gpt3": {
+    "title": "Language Models are Few-Shot Learners",
+    "authors": "Brown et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2005.14165",
+    "bestFor": "Section 2.1 and Table 2.1 for model sizes, and section 2 for the few-shot settings",
+    "opened": "2026-12-29"
+  },
+  "bert": {
+    "title": "BERT",
+    "authors": "Devlin et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1810.04805",
+    "bestFor": "Section 3 for the inputs and section 3.1 for the masking rule",
+    "opened": "2026-12-29"
+  },
+  "gpt2code": {
+    "title": "GPT-2 source code",
+    "authors": "OpenAI",
+    "year": 2019,
+    "url": "https://github.com/openai/gpt-2",
+    "bestFor": "The README note on corrected parameter counts",
+    "opened": "2026-12-29"
+  },
+  "sentencepiece": {
+    "title": "SentencePiece",
+    "authors": "Kudo and Richardson",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1808.06226",
+    "bestFor": "Reversible tokenisation and the treatment of spaces",
+    "opened": "2026-12-29"
+  },
+  "unigram": {
+    "title": "Subword Regularization",
+    "authors": "Kudo",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1804.10959",
+    "bestFor": "The unigram model and the Viterbi search over cuts",
+    "opened": "2026-12-29"
+  },
+  "bpe": {
+    "title": "Neural Machine Translation of Rare Words with Subword Units",
+    "authors": "Sennrich, Haddow and Birch",
+    "year": 2015,
+    "url": "https://arxiv.org/pdf/1508.07909",
+    "bestFor": "Section 3.2 for the merge algorithm",
+    "opened": "2026-12-29"
+  },
+  "gnmt": {
+    "title": "Google's Neural Machine Translation System",
+    "authors": "Wu et al.",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1609.08144",
+    "bestFor": "Beam search with length normalisation",
+    "opened": "2026-12-29"
+  },
+  "nucleus": {
+    "title": "The Curious Case of Neural Text Degeneration",
+    "authors": "Holtzman et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1904.09751",
+    "bestFor": "Nucleus sampling and the comparison of beam search with human text",
+    "opened": "2026-12-29"
+  },
+  "topk": {
+    "title": "Hierarchical Neural Story Generation",
+    "authors": "Fan, Lewis and Dauphin",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1805.04833",
+    "bestFor": "Section 5.4 for sampling from the ten most likely tokens",
+    "opened": "2026-12-29"
+  },
+  "minp": {
+    "title": "Min-p Sampling",
+    "authors": "Nguyen et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2407.01082",
+    "bestFor": "Section 3 for a threshold relative to the most likely token",
+    "opened": "2026-12-29"
+  },
+  "rope": {
+    "title": "RoFormer",
+    "authors": "Su et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2104.09864",
+    "bestFor": "Section 3.2 for the rotation and equation 34 for the direct computation",
+    "opened": "2026-12-29"
+  },
+  "rmsnorm": {
+    "title": "Root Mean Square Layer Normalization",
+    "authors": "Zhang and Sennrich",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1910.07467",
+    "bestFor": "Section 4 for the equation and the scale argument",
+    "opened": "2026-12-29"
+  },
+  "llama": {
+    "title": "LLaMA",
+    "authors": "Touvron et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2302.13971",
+    "bestFor": "Section 2.2 for the changes to the block and Table 2 for sizes",
+    "opened": "2026-12-29"
+  },
+  "glu": {
+    "title": "GLU Variants Improve Transformer",
+    "authors": "Shazeer",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2002.05202",
+    "bestFor": "Section 2 for the gated layers and Table 1 for the comparison",
+    "opened": "2026-12-29"
+  },
+  "mistral": {
+    "title": "Mistral 7B",
+    "authors": "Jiang et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2310.06825",
+    "bestFor": "Table 1 for sizes and section 2 for sliding-window attention",
+    "opened": "2026-12-29"
+  },
+  "mqa": {
+    "title": "Fast Transformer Decoding: One Write-Head is All You Need",
+    "authors": "Shazeer",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1911.02150",
+    "bestFor": "Section 2.4 for memory traffic and section 3 for shared keys and values",
+    "opened": "2026-12-29"
+  },
+  "gqa": {
+    "title": "GQA: Training Generalized Multi-Query Transformer Models",
+    "authors": "Ainslie et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2305.13245",
+    "bestFor": "Section 2.2 for the conversion and section 3 for the comparisons",
+    "opened": "2026-12-29"
+  },
+  "deepseekv2": {
+    "title": "DeepSeek-V2",
+    "authors": "DeepSeek-AI",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2405.04434",
+    "bestFor": "Section 2.1 for latent attention and Table 1 for cache sizes",
+    "opened": "2026-12-29"
+  },
+  "longformer": {
+    "title": "Longformer",
+    "authors": "Beltagy, Peters and Cohan",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2004.05150",
+    "bestFor": "Section 3.1 for window, dilated and global attention",
+    "opened": "2026-12-29"
+  },
+  "sparse": {
+    "title": "Generating Long Sequences with Sparse Transformers",
+    "authors": "Child et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1904.10509",
+    "bestFor": "Section 4 for factorised, strided and fixed patterns",
+    "opened": "2026-12-29"
+  },
+  "bigbird": {
+    "title": "Big Bird",
+    "authors": "Zaheer et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2007.14062",
+    "bestFor": "Section 2 for the three kinds of link and section 3 for theory and limits",
+    "opened": "2026-12-29"
+  },
+  "nsa": {
+    "title": "Native Sparse Attention",
+    "authors": "Yuan et al.",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2502.11089",
+    "bestFor": "Block compression and selection learned with the model",
+    "opened": "2026-12-29"
+  },
+  "linear": {
+    "title": "Transformers are RNNs",
+    "authors": "Katharopoulos et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2006.16236",
+    "bestFor": "Section 3.2 for the regrouped sum and section 3.3 for the recurrent form",
+    "opened": "2026-12-29"
+  },
+  "s4": {
+    "title": "Efficiently Modeling Long Sequences with Structured State Spaces",
+    "authors": "Gu, Goel and Re",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2111.00396",
+    "bestFor": "Section 2 for the discrete model and its convolution kernel",
+    "opened": "2026-12-29"
+  },
+  "mamba": {
+    "title": "Mamba",
+    "authors": "Gu and Dao",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2312.00752",
+    "bestFor": "Section 3 for input-dependent parameters, the gate and the parallel scan",
+    "opened": "2026-12-29"
+  },
+  "jamba": {
+    "title": "Jamba",
+    "authors": "Lieber et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2403.19887",
+    "bestFor": "Table 1 for cache sizes and section 6 for the ablations",
+    "opened": "2026-12-29"
+  },
+  "nemotronh": {
+    "title": "Nemotron-H",
+    "authors": "NVIDIA",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2504.03624",
+    "bestFor": "Table 1 for the layer counts of a hybrid model",
+    "opened": "2026-12-29"
+  },
+  "mixtral": {
+    "title": "Mixtral of Experts",
+    "authors": "Jiang et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2401.04088",
+    "bestFor": "Section 2 and Table 1 for the routing formula and layer sizes",
+    "opened": "2026-12-29"
+  },
+  "switch": {
+    "title": "Switch Transformers",
+    "authors": "Fedus, Zoph and Shazeer",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2101.03961",
+    "bestFor": "Section 2 for capacity and the load balancing loss",
+    "opened": "2026-12-29"
+  },
+  "sparsemoe": {
+    "title": "Outrageously Large Neural Networks",
+    "authors": "Shazeer et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1701.06538",
+    "bestFor": "Section 4 on experts that take over",
+    "opened": "2026-12-29"
+  },
+  "deepseekmoe": {
+    "title": "DeepSeekMoE",
+    "authors": "Dai et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2401.06066",
+    "bestFor": "Small experts and shared experts",
+    "opened": "2026-12-29"
+  },
+  "fineweb": {
+    "title": "The FineWeb Datasets",
+    "authors": "Penedo et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2406.17557",
+    "bestFor": "Section 3 for the filters and their ablations, section 4 for the educational classifier",
+    "opened": "2026-12-29"
+  },
+  "dedup": {
+    "title": "Deduplicating Training Data Makes Language Models Better",
+    "authors": "Lee et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2107.06499",
+    "bestFor": "Copy rates in common corpora and their effect on memorised output",
+    "opened": "2026-12-29"
+  },
+  "datastock": {
+    "title": "Will We Run Out of Data?",
+    "authors": "Villalobos et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2211.04325",
+    "bestFor": "Estimates of the stock of public human text",
+    "opened": "2026-12-29"
+  },
+  "kaplan": {
+    "title": "Scaling Laws for Neural Language Models",
+    "authors": "Kaplan et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2001.08361",
+    "bestFor": "Section 1.2 for the three power laws and section 6 for the compute split",
+    "opened": "2026-12-29"
+  },
+  "chinchilla": {
+    "title": "Training Compute-Optimal Large Language Models",
+    "authors": "Hoffmann et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2203.15556",
+    "bestFor": "Section 3 for the three estimates of the best split",
+    "opened": "2026-12-29"
+  },
+  "chinchillafit": {
+    "title": "Chinchilla Scaling: A Replication Attempt",
+    "authors": "Besiroglu et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2404.10102",
+    "bestFor": "Corrected constants for the parametric loss",
+    "opened": "2026-12-29"
+  },
+  "llama3": {
+    "title": "The Llama 3 Herd of Models",
+    "authors": "Grattafiori et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2407.21783",
+    "bestFor": "Section 3 for data, compute, scaling law and training failures",
+    "opened": "2026-12-29"
+  },
+  "beyondchinchilla": {
+    "title": "Beyond Chinchilla-Optimal",
+    "authors": "Sardana et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2401.00448",
+    "bestFor": "Section 2 for a scaling law that includes inference",
+    "opened": "2026-12-29"
+  },
+  "dataconstrained": {
+    "title": "Scaling Data-Constrained Language Models",
+    "authors": "Muennighoff et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2305.16264",
+    "bestFor": "The value of repeated training data",
+    "opened": "2026-12-29"
+  },
+  "emergent": {
+    "title": "Emergent Abilities of Large Language Models",
+    "authors": "Wei et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2206.07682",
+    "bestFor": "The definition, the collected examples and a discussion of metrics",
+    "opened": "2026-12-29"
+  },
+  "mirage": {
+    "title": "Are Emergent Abilities of Large Language Models a Mirage?",
+    "authors": "Schaeffer et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2304.15004",
+    "bestFor": "Section 2 for the metric argument and the tests on GPT-3",
+    "opened": "2026-12-29"
+  },
+  "computetrends": {
+    "title": "Compute Trends Across Three Eras of Machine Learning",
+    "authors": "Sevilla et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2202.05924",
+    "bestFor": "How training compute is estimated and how it grew since 1952",
+    "opened": "2026-12-29"
+  },
+  "patterson": {
+    "title": "Carbon Emissions and Large Neural Network Training",
+    "authors": "Patterson et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2104.10350",
+    "bestFor": "Table 4 for the hardware, time and energy behind GPT-3 and others",
+    "opened": "2026-12-29"
+  },
+  "epochgrowth": {
+    "title": "Training Compute of Frontier AI Models Grows by 4-5x per Year",
+    "authors": "Epoch AI",
+    "year": 2024,
+    "url": "https://epoch.ai/blog/training-compute-of-frontier-ai-models-grows-by-4-5x-per-year",
+    "bestFor": "Growth rates up to May 2024 with their intervals",
+    "opened": "2026-12-29"
+  },
+  "epochtrends": {
+    "title": "Trends in AI: Compute",
+    "authors": "Epoch AI",
+    "year": 2026,
+    "url": "https://epoch.ai/trends/compute",
+    "bestFor": "Current growth rates, updated 5 November 2026",
+    "opened": "2026-12-29"
+  },
+  "epochconfidence": {
+    "title": "Computation used to train notable AI systems",
+    "authors": "Our World in Data",
+    "year": 2026,
+    "url": "https://ourworldindata.org/grapher/artificial-intelligence-training-computation",
+    "bestFor": "What Epoch's confidence labels mean",
+    "opened": "2026-12-29"
+  },
+  "alexnet": {
+    "title": "ImageNet Classification with Deep Convolutional Neural Networks",
+    "authors": "Krizhevsky et al.",
+    "year": 2012,
+    "url": "https://proceedings.neurips.cc/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf",
+    "bestFor": "The network, its two GPUs and its ImageNet result",
+    "opened": "2026-12-29"
+  },
+  "llamacard": {
+    "title": "Llama 3.1 405B model card",
+    "authors": "Meta",
+    "year": 2024,
+    "url": "https://huggingface.co/meta-llama/Llama-3.1-405B",
+    "bestFor": "GPU hours, device power and emissions per model",
+    "opened": "2026-12-29"
+  },
+  "h100": {
+    "title": "NVIDIA H100 GPU",
+    "authors": "NVIDIA",
+    "year": 2026,
+    "url": "https://www.nvidia.com/en-us/data-center/h100/",
+    "bestFor": "Peak speeds, bandwidth and power of the H100",
+    "opened": "2026-12-29"
+  },
+  "deepseekv3": {
+    "title": "DeepSeek-V3 Technical Report",
+    "authors": "DeepSeek-AI",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2412.19437",
+    "bestFor": "Table 1 for GPU hours, the assumed price and what the cost leaves out",
+    "opened": "2026-12-29"
+  },
+  "trainingcost": {
+    "title": "The Rising Costs of Training Frontier AI Models",
+    "authors": "Cottier et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2405.21015",
+    "bestFor": "Three ways to define the cost of a training run",
+    "opened": "2026-12-29"
+  },
+  "epochhardware": {
+    "title": "Trends in Machine Learning Hardware",
+    "authors": "Epoch AI",
+    "year": 2023,
+    "url": "https://epoch.ai/publications/trends-in-machine-learning-hardware",
+    "bestFor": "Price, precision, memory and energy trends of chips up to 2023",
+    "opened": "2026-12-29"
+  },
+  "epochpower": {
+    "title": "Power Demands of Frontier AI Training",
+    "authors": "Epoch AI and EPRI",
+    "year": 2025,
+    "url": "https://epoch.ai/publications/power-demands-of-frontier-ai-training",
+    "bestFor": "Growth of training power and projections to 2030",
+    "opened": "2026-12-29"
+  },
+  "dgx": {
+    "title": "NVIDIA DGX H100 datasheet",
+    "authors": "NVIDIA",
+    "year": 2023,
+    "url": "https://i.dell.com/sites/csdocuments/App-Merchandizing_Documents/en/us/nvidia-dgx-h100-datasheet.pdf",
+    "bestFor": "Maximum power of a server with eight H100 GPUs",
+    "opened": "2026-12-29"
+  },
+  "eia": {
+    "title": "How much electricity does an American home use?",
+    "authors": "US Energy Information Administration",
+    "year": 2024,
+    "url": "https://www.eia.gov/tools/faqs/faq.php?id=97&t=3",
+    "bestFor": "Average household electricity use",
+    "opened": "2026-12-29"
+  },
+  "efficiency": {
+    "title": "Measuring the Algorithmic Efficiency of Neural Networks",
+    "authors": "Hernandez and Brown",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2005.04305",
+    "bestFor": "Compute needed for a fixed result between 2012 and 2019",
+    "opened": "2026-12-29"
+  },
+  "algoprogress": {
+    "title": "Algorithmic Progress in Language Models",
+    "authors": "Ho et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2403.05812",
+    "bestFor": "Halving time of the compute for a fixed score, with its uncertainty",
+    "opened": "2026-12-29"
+  },
+  "gpt4": {
+    "title": "GPT-4 Technical Report",
+    "authors": "OpenAI",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2303.08774",
+    "bestFor": "Benchmark results, contamination checks and what OpenAI declined to publish",
+    "opened": "2026-12-29"
+  },
+  "instructgpt": {
+    "title": "Training Language Models to Follow Instructions with Human Feedback",
+    "authors": "Ouyang et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2203.02155",
+    "bestFor": "Section 3 for the three training stages and their data",
+    "opened": "2026-12-29"
+  },
+  "lima": {
+    "title": "LIMA: Less Is More for Alignment",
+    "authors": "Zhou et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2305.11206",
+    "bestFor": "How far a thousand good examples go",
+    "opened": "2026-12-29"
+  },
+  "newfacts": {
+    "title": "Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations?",
+    "authors": "Gekhman et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2405.05904",
+    "bestFor": "What happens when fine-tuning teaches unknown facts",
+    "opened": "2026-12-29"
+  },
+  "lengthbias": {
+    "title": "A Long Way to Go: Investigating Length Correlations in RLHF",
+    "authors": "Singhal et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2310.03716",
+    "bestFor": "How much of the reward gain is answer length",
+    "opened": "2026-12-29"
+  },
+  "backtobasics": {
+    "title": "Back to Basics: Revisiting REINFORCE Style Optimization",
+    "authors": "Ahmadian et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2402.14740",
+    "bestFor": "REINFORCE and leave-one-out baselines for language models",
+    "opened": "2026-12-29"
+  },
+  "ppo": {
+    "title": "Proximal Policy Optimization Algorithms",
+    "authors": "Schulman et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1707.06347",
+    "bestFor": "Equation 1 for the estimator and equation 7 for the clipped objective",
+    "opened": "2026-12-29"
+  },
+  "overopt": {
+    "title": "Scaling Laws for Reward Model Overoptimization",
+    "authors": "Gao et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2210.10760",
+    "bestFor": "How true and learned reward part ways as a policy moves",
+    "opened": "2026-12-29"
+  },
+  "dpo": {
+    "title": "Direct Preference Optimization",
+    "authors": "Rafailov et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2305.18290",
+    "bestFor": "The best policy under a KL penalty and the loss that follows from it",
+    "opened": "2026-12-29"
+  },
+  "displacement": {
+    "title": "Unintentional Unalignment: Likelihood Displacement in DPO",
+    "authors": "Razin et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2410.08847",
+    "bestFor": "Why preferred answers can become less likely",
+    "opened": "2026-12-29"
+  },
+  "cai": {
+    "title": "Constitutional AI: Harmlessness from AI Feedback",
+    "authors": "Bai et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2212.08073",
+    "bestFor": "The two stages, the principles and the use of soft labels",
+    "opened": "2026-12-29"
+  },
+  "cot": {
+    "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+    "authors": "Wei et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2201.11903",
+    "bestFor": "Section 3 for the maths results and the tests of other explanations",
+    "opened": "2026-12-29"
+  },
+  "unfaithful": {
+    "title": "Language Models Don't Always Say What They Think",
+    "authors": "Turpin et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2305.04388",
+    "bestFor": "Written reasons that hide what drove the answer",
+    "opened": "2026-12-29"
+  },
+  "selfconsistency": {
+    "title": "Self-Consistency Improves Chain of Thought Reasoning",
+    "authors": "Wang et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2203.11171",
+    "bestFor": "The voting method and its gains on reasoning tasks",
+    "opened": "2026-12-29"
+  },
+  "monkeys": {
+    "title": "Large Language Monkeys",
+    "authors": "Brown et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2407.21787",
+    "bestFor": "Coverage with many samples and the limits of voting",
+    "opened": "2026-12-29"
+  },
+  "gsm8k": {
+    "title": "Training Verifiers to Solve Math Word Problems",
+    "authors": "Cobbe et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2110.14168",
+    "bestFor": "The GSM8K problems and learned verifiers that rank solutions",
+    "opened": "2026-12-29"
+  },
+  "verifystep": {
+    "title": "Let's Verify Step by Step",
+    "authors": "Lightman et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2305.20050",
+    "bestFor": "Step labels, process reward models and the comparison with outcome rewards",
+    "opened": "2026-12-29"
+  },
+  "shepherd": {
+    "title": "Math-Shepherd",
+    "authors": "Wang et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2312.08935",
+    "bestFor": "Step labels made automatically from completed solutions",
+    "opened": "2026-12-29"
+  },
+  "r1": {
+    "title": "DeepSeek-R1",
+    "authors": "DeepSeek-AI",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2501.12948",
+    "bestFor": "Reinforcement learning with checked answers, the training stages and the distilled models",
+    "opened": "2026-12-29"
+  },
+  "tot": {
+    "title": "Tree of Thoughts",
+    "authors": "Yao et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2305.10601",
+    "bestFor": "Search over partial solutions with a model as proposer and judge",
+    "opened": "2026-12-29"
+  },
+  "testtime": {
+    "title": "Scaling LLM Test-Time Compute Optimally",
+    "authors": "Snell et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2408.03314",
+    "bestFor": "When extra computation at answer time beats a larger model",
+    "opened": "2026-12-29"
+  },
+  "tulu3": {
+    "title": "Tulu 3: Pushing Frontiers in Open Language Model Post-Training",
+    "authors": "Lambert et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2411.15124",
+    "bestFor": "Reinforcement learning with verifiable rewards in an open recipe",
+    "opened": "2026-12-29"
+  },
+  "monitoring": {
+    "title": "Monitoring Reasoning Models for Misbehavior",
+    "authors": "Baker et al.",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2503.11926",
+    "bestFor": "Reward hacks in coding and what happens when written thoughts are punished",
+    "opened": "2026-12-29"
+  },
+  "deepseekmath": {
+    "title": "DeepSeekMath",
+    "authors": "Shao et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2402.03300",
+    "bestFor": "Section 3.2 for GRPO and its comparison with PPO",
+    "opened": "2026-12-29"
+  },
+  "drgrpo": {
+    "title": "Understanding R1-Zero-Like Training: A Critical Perspective",
+    "authors": "Liu et al.",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2503.20783",
+    "bestFor": "The length bias and the difficulty bias of GRPO",
+    "opened": "2026-12-29"
+  },
+  "o1": {
+    "title": "Learning to Reason with LLMs",
+    "authors": "OpenAI",
+    "year": 2024,
+    "url": "https://openai.com/index/learning-to-reason-with-llms/",
+    "bestFor": "The published results and claims about o1, 12 September 2024",
+    "opened": "2026-12-29"
+  },
+  "arco3": {
+    "title": "OpenAI o3 Breakthrough High Score on ARC-AGI-Pub",
+    "authors": "ARC Prize",
+    "year": 2024,
+    "url": "https://arcprize.org/blog/oai-o3-pub-breakthrough",
+    "bestFor": "Scores, samples and tokens for o3 preview, with later corrections",
+    "opened": "2026-12-29"
+  },
+  "s1": {
+    "title": "s1: Simple Test-Time Scaling",
+    "authors": "Muennighoff et al.",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2501.19393",
+    "bestFor": "A thousand examples and a word that extends thinking",
+    "opened": "2026-12-29"
+  },
+  "qwen3": {
+    "title": "Qwen3 Technical Report",
+    "authors": "Qwen Team",
+    "year": 2025,
+    "url": "https://arxiv.org/abs/2505.09388",
+    "bestFor": "Thinking and non-thinking modes with a budget in one model",
+    "opened": "2026-12-29"
+  },
+  "glm5": {
+    "title": "GLM-5",
+    "authors": "Zhipu AI and Tsinghua University",
+    "year": 2026,
+    "url": "https://arxiv.org/pdf/2602.15763",
+    "bestFor": "Reasoning and agentic reinforcement learning, results with and without tools",
+    "opened": "2026-12-29"
+  },
+  "kimik3": {
+    "title": "Kimi K3: Open Frontier Intelligence",
+    "authors": "Kimi Team",
+    "year": 2026,
+    "url": "https://arxiv.org/pdf/2607.24653",
+    "bestFor": "Section 4.1 for budgets, effort levels and merging of experts",
+    "opened": "2026-12-29"
+  },
+  "effort": {
+    "title": "Controlling Reasoning Effort in LLMs",
+    "authors": "Raschka",
+    "year": 2026,
+    "url": "https://magazine.sebastianraschka.com/p/controlling-reasoning-effort-in-llms",
+    "bestFor": "An overview of effort settings up to July 2026",
+    "opened": "2026-12-29"
+  },
+  "palminference": {
+    "title": "Efficiently Scaling Transformer Inference",
+    "authors": "Pope et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2211.05102",
+    "bestFor": "Costs of prefill and decode and the role of the cache",
+    "opened": "2026-12-29"
+  },
+  "vllm": {
+    "title": "Efficient Memory Management for LLM Serving with PagedAttention",
+    "authors": "Kwon et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2309.06180",
+    "bestFor": "How servers waste cache memory and how paging fixes it",
+    "opened": "2026-12-29"
+  },
+  "splitwise": {
+    "title": "Splitwise: Efficient Generative LLM Inference Using Phase Splitting",
+    "authors": "Patel et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2311.18677",
+    "bestFor": "Measured differences between prompt and token phases",
+    "opened": "2026-12-29"
+  },
+  "orca": {
+    "title": "Orca: A Distributed Serving System for Transformer-Based Generative Models",
+    "authors": "Yu et al.",
+    "year": 2022,
+    "url": "https://www.usenix.org/system/files/osdi22-yu.pdf",
+    "bestFor": "Iteration-level scheduling and selective batching",
+    "opened": "2026-12-29"
+  },
+  "sarathi": {
+    "title": "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve",
+    "authors": "Agrawal et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2403.02310",
+    "bestFor": "Chunked prefills that avoid stalls",
+    "opened": "2026-12-29"
+  },
+  "speculative": {
+    "title": "Fast Inference from Transformers via Speculative Decoding",
+    "authors": "Leviathan et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2211.17192",
+    "bestFor": "The acceptance rule, its proof and measured speedups",
+    "opened": "2026-12-29"
+  },
+  "ruler": {
+    "title": "RULER: What's the Real Context Size of Your Long-Context Language Models?",
+    "authors": "Hsieh et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2404.06654",
+    "bestFor": "Claimed against effective context length",
+    "opened": "2026-12-29"
+  },
+  "lostmiddle": {
+    "title": "Lost in the Middle: How Language Models Use Long Contexts",
+    "authors": "Liu et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2307.03172",
+    "bestFor": "Accuracy by the place of the useful document",
+    "opened": "2026-12-29"
+  },
+  "interpolation": {
+    "title": "Extending Context Window of Large Language Models via Positional Interpolation",
+    "authors": "Chen et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2306.15595",
+    "bestFor": "Squeezing positions into the trained range",
+    "opened": "2026-12-29"
+  },
+  "deepseekv4": {
+    "title": "DeepSeek-V4",
+    "authors": "DeepSeek-AI",
+    "year": 2026,
+    "url": "https://arxiv.org/pdf/2606.19348",
+    "bestFor": "Attention for a million tokens and the published size of the model",
+    "opened": "2026-12-29"
+  },
+  "react": {
+    "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+    "authors": "Yao et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2210.03629",
+    "bestFor": "Thoughts and actions in one loop, with ablations",
+    "opened": "2026-12-29"
+  },
+  "timehorizon": {
+    "title": "Measuring AI Ability to Complete Long Tasks",
+    "authors": "Kwa et al., METR",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2503.14499",
+    "bestFor": "The 50 percent time horizon and its limits",
+    "opened": "2026-12-29"
+  },
+  "injection": {
+    "title": "Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection",
+    "authors": "Greshake et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2302.12173",
+    "bestFor": "Instructions hidden in retrieved text",
+    "opened": "2026-12-29"
+  },
+  "errorbars": {
+    "title": "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations",
+    "authors": "Miller",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2411.00640",
+    "bestFor": "Standard errors, clustered questions and paired comparisons",
+    "opened": "2026-12-29"
+  },
+  "mmluscores": {
+    "title": "What's going on with the Open LLM Leaderboard?",
+    "authors": "Fourrier et al., Hugging Face",
+    "year": 2023,
+    "url": "https://huggingface.co/blog/open-llm-leaderboard-mmlu",
+    "bestFor": "Three ways to score the same MMLU answers",
+    "opened": "2026-12-29"
+  },
+  "judge": {
+    "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+    "authors": "Zheng et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2306.05685",
+    "bestFor": "Agreement with people and the biases of model judges",
+    "opened": "2026-12-29"
+  },
+  "gsm1k": {
+    "title": "A Careful Examination of Large Language Model Performance on Grade School Arithmetic",
+    "authors": "Zhang et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2405.00332",
+    "bestFor": "A freshly written twin of GSM8K",
+    "opened": "2026-12-29"
+  },
+  "rephrased": {
+    "title": "Rethinking Benchmark and Contamination for Language Models with Rephrased Samples",
+    "authors": "Yang et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2311.04850",
+    "bestFor": "Paraphrases that pass the overlap filters",
+    "opened": "2026-12-29"
+  },
+  "livecodebench": {
+    "title": "LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code",
+    "authors": "Jain et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2403.07974",
+    "bestFor": "Scores by the release date of the problem",
+    "opened": "2026-12-29"
+  },
+  "controltasks": {
+    "title": "Designing and Interpreting Probes with Control Tasks",
+    "authors": "Hewitt and Liang",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1909.03368",
+    "bestFor": "Probe accuracy against accuracy on random labels",
+    "opened": "2026-12-29"
+  },
+  "rome": {
+    "title": "Locating and Editing Factual Associations in GPT",
+    "authors": "Meng et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2202.05262",
+    "bestFor": "Section 2 for clean, corrupted and restored runs",
+    "opened": "2026-12-29"
+  },
+  "monosemantic": {
+    "title": "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet",
+    "authors": "Templeton et al., Anthropic",
+    "year": 2024,
+    "url": "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html",
+    "bestFor": "Sparse autoencoders on a production model, steering and limits",
+    "opened": "2026-12-29"
+  },
+  "astra": {
+    "title": "Introducing GPT-6.3 Astra",
+    "authors": "OpenAI",
+    "year": 2026,
+    "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+    "bestFor": "Launch claims of 11 December 2026 and effort settings",
+    "opened": "2026-12-29"
+  },
+  "fable": {
+    "title": "Claude Fable 5.2 System Card",
+    "authors": "Anthropic",
+    "year": 2026,
+    "url": "https://assets.claude.com/27d60918d218125e7504bc7354c4b4626ec56b11.pdf",
+    "bestFor": "Evaluations at release on 9 November 2026",
+    "opened": "2026-12-29"
+  },
+  "gemini4": {
+    "title": "Gemini 4 Carbon Model Card",
+    "authors": "Google DeepMind",
+    "year": 2026,
+    "url": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+    "bestFor": "Published facts of 10 November 2026",
+    "opened": "2026-12-29"
+  },
+  "epochbench": {
+    "title": "AI Benchmarking",
+    "authors": "Epoch AI",
+    "year": 2026,
+    "url": "https://epoch.ai/benchmarks",
+    "bestFor": "Outside measurements, updated 28 December 2026",
+    "opened": "2026-12-29"
   }
 }

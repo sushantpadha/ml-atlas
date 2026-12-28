@@ -290,6 +290,7 @@ const reading: Source[][] = [
 ];
 const specific: Record<string, Source[]> = {
   scaling: ["transformer"],
+  memory: ["ampere", "volta-latency", "cudabest", "gpu"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -357,6 +358,11 @@ connect(
   "softmax",
   "clip",
   "Each candidate in the batch takes the place of a class.",
+);
+connect(
+  "memory",
+  "attention-tiling",
+  "Keep data close until all its uses are done.",
 );
 connect(
   "temperature",

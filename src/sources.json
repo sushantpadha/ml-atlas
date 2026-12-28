@@ -47,6 +47,30 @@
     "bestFor": "Algorithm 1 and memory traffic",
     "opened": "2026-12-28"
   },
+  "ampere": {
+    "title": "NVIDIA A100 Tensor Core GPU Architecture",
+    "authors": "NVIDIA",
+    "year": 2020,
+    "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf",
+    "bestFor": "Table 4 for A100 sizes, bandwidths and peak rates as of 2020",
+    "opened": "2026-12-29"
+  },
+  "volta-latency": {
+    "title": "Dissecting the NVIDIA Volta GPU Architecture via Microbenchmarking",
+    "authors": "Jia et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1804.06826",
+    "bestFor": "Table 3.1 and Figure 3.2 for measured V100 latencies at each memory level",
+    "opened": "2026-12-29"
+  },
+  "cudabest": {
+    "title": "CUDA C++ Best Practices Guide 12.9",
+    "authors": "NVIDIA",
+    "year": 2025,
+    "url": "https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html",
+    "bestFor": "Memory optimizations, coalesced access, shared memory in matrix products and occupancy",
+    "opened": "2026-12-29"
+  },
   "clip": {
     "title": "Learning Transferable Visual Models From Natural Language Supervision",
     "authors": "Radford et al.",

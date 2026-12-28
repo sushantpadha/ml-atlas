@@ -162,6 +162,12 @@ Does a good training score mean anything? Start from networks that memorise rand
 
 Zhang et al. table 1 gives 100.0 percent training and 9.78 percent test accuracy for Inception on random labels, and 89.05 with true labels. Recht et al. give drops of 11 to 14 points on ImageNet and the preserved ranking. Dive into Deep Learning section 3.6 gives the definitions. checks/generalisation.py verifies the standard errors, the linear regression formulas and the exact expected maximum.
 
+## bias-variance-tradeoff
+
+Why can a more flexible model do worse? Let thousands of crews fit curves to the same floor and split their error into being wrong together and being wrong apart. Correct the belief that the split says variance must grow with the number of weights.
+
+Bishop section 3.2 gives equations 3.41 to 3.47 and the experiment with 100 data sets. checks/bias-variance-tradeoff.py measures both parts for degrees 0 to 10 over 20000 simulated crews, checks that the parts add up to the error on new soundings and tests the effect of averaging and of more data.
+
 ## tokens
 
 What does one row of a transformer's input describe? Cut one sentence into characters, words and pieces and count rows and scores. Then cut a four by four image into tiles. Correct the belief that a token is a word and the reshape that turns tiles into strips.

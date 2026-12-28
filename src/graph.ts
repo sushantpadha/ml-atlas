@@ -310,6 +310,7 @@ const specific: Record<string, Source[]> = {
   trees: ["bishop", "tabular"],
   boosting: ["friedman", "xgboost", "bishop"],
   generalisation: ["randomlabels", "recht", "d2lgeneral"],
+  "bias-variance-tradeoff": ["bishop", "d2lgeneral"],
   tour: ["clip", "tiny", "softloss"],
   shapes: ["broadcast"],
   gradients: ["direction", "calculus"],
@@ -707,6 +708,16 @@ connect(
   "generalisation",
   "pretraining-data",
   "Near copies across a split turn a new question into an old one.",
+);
+connect(
+  "bias-variance-tradeoff",
+  "self-consistency",
+  "A vote removes scatter between samples and keeps a shared mistake.",
+);
+connect(
+  "bias-variance-tradeoff",
+  "policy-gradients",
+  "Baselines lower the variance of a gradient that is right on average.",
 );
 connect(
   "kernel-regression",

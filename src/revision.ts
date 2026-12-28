@@ -446,6 +446,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "bias-variance-tradeoff": {
+    after: "split",
+    question:
+      "Every crew now takes 60 soundings instead of 15 and still fits a straight line. Which part of the error shrinks, and does the line become a good choice?",
+    answer:
+      "The variance falls to about a quarter. The squared bias stays near 0.18, so the line remains a poor choice. The extra data pay off only for a curve that can bend.",
+    recall: [
+      [
+        "split",
+        "Error is noise plus squared bias plus variance. Add and subtract the average prediction and the cross terms vanish.",
+      ],
+      [
+        "which",
+        "High training error points to bias. A large gap points to variance. Averaging independent models lowers variance alone.",
+      ],
+    ],
+  },
   tokens: {
     after: "pieces",
     question:

@@ -92,7 +92,7 @@ Principal component analysis |  | drafted | :/Keep the direction that spreads th
 Decision trees |  | drafted | :/Try every first question about the wind and keep the best
 Boosting |  | drafted | :/Fit each new stump to the mistakes and stop in time
 Train and test error | 43 | drafted | :/Judge a model on questions it has never helped to choose
-Bias-variance tradeoff |  | planned | -
+Bias-variance tradeoff |  | drafted | :/Send many crews to one sea floor and split their error in two
 Double descent |  | planned | -
 
 ## 2. Deep networks

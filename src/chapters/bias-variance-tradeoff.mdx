@@ -1,0 +1,96 @@
+<Section id="crews" title="Fifteen soundings, many crews">
+
+The sea floor along a quay follows a smooth curve. A crew takes $15$ depth soundings at fixed places, each with some error, and fits a curve. Now imagine that hundreds of crews do the same on different days. The floor is the same, the places are the same and only the errors differ.
+
+If every crew fits a straight line, the crews agree with each other and are all wrong in the same way. A line cannot bend. If every crew fits a wiggly polynomial of degree $10$, each curve chases its own errors. Average all the curves and you get the true floor. Pick one crew and you may be far off.
+
+There are two ways to be wrong. You can be wrong together, which is bias. You can be wrong each in your own way, which is variance. A single crew suffers from both and cannot see which is which.
+
+Guess how the two change as the curves become more flexible, and where their sum is smallest.
+
+<figure>
+<svg viewBox="0 0 390 226" role="img" aria-label="Error against polynomial degree. Squared bias falls from 0.18 at degree 1 to almost zero at degree 3. Variance rises from 0.01 at degree 0 to 0.15 at degree 10. Their sum is lowest at degree 3.">
+<path d="M46 20V176H374" stroke="var(--ink)" fill="none" /><path d="M46 126H374M46 76H374M46 26H374" stroke="var(--line)" />
+<path d="M114 26L140 172L170 172L200 176L230 176L260 176L290 176L320 176L350 176" stroke="var(--ink)" strokeWidth="2.5" strokeDasharray="6 4" fill="none" /><path d="M50 165L80 156L110 147L140 138L170 130L200 121L230 110L260 98L290 84L320 62L350 22" stroke="var(--muted)" strokeWidth="2.5" fill="none" /><path d="M120 26L140 134L170 126L200 121L230 110L260 98L290 84L320 62L350 22" stroke="var(--link)" strokeWidth="3.5" fill="none" />
+<g textAnchor="end"><text x="40" y="180">0</text><text x="40" y="130">0.05</text><text x="40" y="80">0.10</text><text x="40" y="30">0.15</text></g>
+<g textAnchor="middle"><text x="80" y="194">1</text><text x="140" y="194">3</text><text x="200" y="194">5</text><text x="260" y="194">7</text><text x="320" y="194">9</text><text x="206" y="216">Degree of the polynomial</text></g>
+<text x="142" y="48">sum</text><text x="152" y="169">bias</text><text x="282" y="150">variance</text>
+</svg>
+<figcaption>Measured over 20000 simulated crews. The dashed line is squared bias, the thin line variance and the thick line their sum.</figcaption>
+</figure>
+
+A line has a squared bias of $0.184$ and a variance of $0.020$. At degree $3$ the bias has almost vanished and the variance is $0.038$. From there on, more freedom only adds variance. The training error meanwhile falls at every degree, from $0.35$ to $0.12$ to $0.04$, and gives no hint of the turn.
+
+</Section>
+
+<Section id="split" title="Where the split comes from">
+
+Think of darts. One player's darts land in a tight group, a hand's width left of the centre. Another's land all over the board, centred on the bull's eye. Both have the same average squared distance to the centre. You would tell the first to aim differently and the second to hold still.
+
+In the picture, a dart is the prediction of one crew at one place and the centre is the true depth. The analogy ends in one respect. A player can throw many darts, and you have a single training set. You see one dart and no board.
+
+<MathOnly>
+
+Fix a place $x$. Let $f$ be the true value there, $\hat f$ the prediction of a random crew and $m=\mathbb E[\hat f]$ the average over crews. A new sounding is $y=f+\varepsilon$ with noise variance $\sigma^2$. Add and subtract $m$.
+
+$$
+y-\hat f=\underbrace{\varepsilon}_{\text{noise}}+\underbrace{(f-m)}_{\text{fixed number}}+\underbrace{(m-\hat f)}_{\text{mean zero}}.
+$$
+
+Square and average. The three cross terms vanish, because $\varepsilon$ and $m-\hat f$ have mean zero and are independent of each other, and $f-m$ is a constant.
+
+$$
+\mathbb E[(y-\hat f)^2]=\sigma^2+(f-m)^2+\operatorname{Var}(\hat f).
+$$
+
+For least squares with $d$ weights on $B$ soundings, the variance averaged over the measured places is $\sigma^2d/B$. A line has two weights, and $0.16\times2/15=0.021$, close to the measured value. So each new weight costs the same variance. It pays off only if it removes more bias than that.
+
+~~~text
+for r in 1 .. R:                    # crews
+    y = f(places) + noise           # [B]
+    curve[r] = fit(places, y) on a grid     # [R,G]
+m = mean(curve, crews)              # [G]
+bias2 = mean((m - f(grid))^2)
+variance = mean((curve - m)^2)
+~~~
+
+</MathOnly>
+
+</Section>
+
+<Section id="which" title="Which one do you have?">
+
+You cannot measure either from one training set, but you can look at the signs. If training and validation error are both high and close together, bias rules. More data will not help. Use a richer model, better features or a weaker penalty. If the training error is low and the validation error much higher, variance rules. More data, a penalty, an earlier stop or a simpler model will help.
+
+You have already met several dials that trade one for the other. The width in <Link id="kernel-regression" />, the number of voters in <Link id="nearest-neighbours" />, the penalty in <Link id="ridge" /> and the depth of a tree all do it. Ridge accepts a little bias on purpose because it buys a large drop in variance.
+
+One move reduces variance and leaves bias alone. Average several models. If their errors are independent, the variance of the average of $M$ models is that of one divided by $M$. Real models share training data, so their errors are related and the gain is smaller. Random forests work hard to make their trees differ for this reason.
+
+</Section>
+
+<Section id="modern" title="Votes, gradients and a missing curve">
+
+The same split helps far away from polynomials. In <Link id="self-consistency" />, a language model answers a question many times and the majority wins. That removes the scatter between samples. If the model misunderstands the question, all samples share the mistake and the vote only confirms it. Votes cure variance and not bias.
+
+In <Link id="policy-gradients" />, the gradient is right on average and very noisy, so most of the engineering goes into reducing variance without adding much bias.
+
+Then there is a puzzle. By the figure above, a network with far more weights than examples should be a disaster of variance. In practice such networks do well. The split is not wrong, because it is an identity and holds for every method. What fails is the assumption that variance must keep rising with the number of weights. The next chapter looks past the right edge of the figure.
+
+<details>
+<summary>What happens to bias and variance if every crew takes four times as many soundings?</summary>
+The variance falls to about a quarter. The bias of a line stays, because a line still cannot bend. The best degree moves up or stays.
+</details>
+
+<details>
+<summary>A model ignores its data and always predicts zero. Describe its bias and variance.</summary>
+The variance is zero, since all crews get the same answer. The bias is as large as the thing it should predict.
+</details>
+
+<details>
+<summary>Can you reduce the noise term with a better model?</summary>
+No. It belongs to the new measurement. Better instruments or additional features can lower it.
+</details>
+
+Bishop section 3.2 derives the split and plots it for a hundred data sets. He also remarks that it has limited practical value, since it needs many data sets.
+
+</Section>

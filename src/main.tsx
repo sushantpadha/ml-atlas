@@ -66,6 +66,7 @@ function App() {
   }, []);
   useEffect(() => {
     localStorage.setItem("last", location.hash);
+    if (n) localStorage.setItem("focus", JSON.stringify(id));
     document.title = (n?.title ?? "ML Atlas") + " • " + parts.length + " parts";
     if (n && written(id) && !progress[id])
       setProgress({ ...progress, [id]: ["reading"] });
@@ -185,7 +186,7 @@ function App() {
             progress={progress}
             setProgress={setProgress}
           />
-          <InlineNotes key={id} {...props} />
+          <InlineNotes key={"notes-" + id} {...props} />
         </main>
       ) : (
         <Atlas

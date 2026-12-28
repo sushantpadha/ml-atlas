@@ -1,0 +1,171 @@
+import Tiles from "../Tiles"
+
+<Section id="late" title="The last tile changes the first">
+
+You have room for a few scores in fast memory. The rest of the attention row will arrive later. Your first tile contains $2$ and $1$. Can you finish with those scores and reuse their storage?
+
+Try softmax on just that tile. The first score gets about $73\%$. Now a score of $4$ arrives. The first score deserves only about $11\%$ of the full row. If you already wrote its probability to memory, you have to go back and fix it.
+
+You could read the whole row to find its maximum, read it again to sum the shifted exponentials, then read it once more to write the probabilities. The maximum makes the calculation safe. Subtract it before exponentiating and the largest exponential is one, even if the scores themselves are huge.
+
+The price is a separate trip through the row just to find that maximum. Can we start adding before we know it?
+
+</Section>
+
+<Section id="mass" title="Keep the mass, delay the division">
+
+Call each shifted exponential a mass. Its share of the total mass is its probability. For the first tile, use $2$ as the reference. The two masses are $e^0=1$ and $e^{-1}$, about $0.368$. Keep their sum, about $1.368$, and the reference $2$.
+
+Here comes the $4$. It needs to become the new reference. Before clicking the second step, predict what should happen to the ratio of the two old bars.
+
+<Tiles />
+
+Both old scores are now two units farther below the maximum. Their masses both shrink by $e^{-2}$. Their ratio does not change. That is the whole opportunity. If every term in a sum gets the same multiplier, you can multiply the sum once.
+
+So the old mass becomes $1.368$ times about $0.1353$, or roughly $0.185$. Add one for the new winner. Its share is $1/1.185$, about $84.38\%$.
+
+Turn off the correction. The last score gets only $42.23\%$. The first and last scores now have equal mass, even though one beats the other by two. Each was the winner when it arrived. You accidentally compared them in different units.
+
+Rewind to the first tile. Suppose the last score is $0$ instead of $4$. The maximum stays at $2$. Keep the old bars exactly as they were. The new score contributes $e^{0-2}$, about $0.1353$, so the total becomes about $1.5032$. Even a tile that loses adds mass.
+
+Here is the rule to reconstruct at the board. Pick the larger maximum. If it rose, shrink the old totals to that reference. Then add the new contributions using the same reference.
+
+The figure keeps the old bars so you can see the change. The algorithm needs only the old sum and its reference to update the denominator.
+
+</Section>
+
+<Section id="merge" title="Write down the promise after each tile">
+
+After any prefix, you should be able to say which score was largest and how much mass the prefix would have if you recomputed it using that largest score. That promise is enough to process the next tile.
+
+<MathOnly>
+
+For a nonempty prefix $A$ of finite scores $s_i$, keep two scalars per row.
+
+$$
+m=\max_{i\in A}s_i,\qquad z=\sum_{i\in A}e^{s_i-m}.
+$$
+
+Let $C$ be the next nonempty tile. The maximum of the union is $m'=\max(m,\max_{j\in C}s_j)$. Split the new sum into old and new terms.
+
+$$
+z'=\sum_{i\in A}e^{s_i-m'}+\sum_{j\in C}e^{s_j-m'}.
+$$
+
+Insert $-m+m$ in each old exponent. This exposes the old mass and a correction independent of $i$.
+
+$$
+e^{s_i-m'}=e^{s_i-m}e^{m-m'}.
+$$
+
+Pull that common factor outside the first sum.
+
+$$
+z'=e^{m-m'}z+\sum_{j\in C}e^{s_j-m'}.
+$$
+
+The sign gives a quick test. The maximum can only rise, so the factor lies between zero and one, inclusive in floating point. When the next tile loses, the old sum stays intact. Its new competitors still add mass.
+
+Start with $m=-\infty$ and $z=0$. A finite first maximum gives a correction of zero. Skip all-masked tiles before subtracting infinities. A fully masked row needs an explicit convention because it has no probability distribution over valid keys.
+
+</MathOnly>
+
+You now know the denominator after one pass. If the caller wants every probability, you still need the individual scores. Read them again or keep them somewhere. Two scalars cannot tell you which key came first.
+
+</Section>
+
+<Section id="values" title="What attention actually asks for">
+
+Attention usually wants a mixture of values. Suppose the three values are $3,0,6$. Give the first two their unnormalised masses. Their weighted sum is $1\cdot3+e^{-1}\cdot0=3$.
+
+The same correction that shrinks the old mass must shrink this sum. After the second tile the numerator is $3e^{-2}+6$, about $6.406$. Divide by the final mass of about $1.185$ and you get $5.405$ using the unrounded numbers.
+
+Give each value a second coordinate equal to one. Now the values are $(3,1),(0,1),(6,1)$. The first tile contributes $(3,1.368)$ before the reference changes. Shrink both coordinates and add $(6,1)$. The numerator becomes approximately $(6.406,1.185)$. Divide both coordinates by the same total mass. You get $(5.405,1)$.
+
+Why exactly one in the second slot? The numerator there is the sum of the masses themselves. You have built a check into the example.
+
+That is the way out of the storage problem. Before you discard a tile, use its masses to collect its contribution to the answer. Carry the partial answer forward in the same units as the denominator.
+
+<MathOnly>
+
+Let $v_i$ be a vector of width $d_v$. Keep $u=\sum_{i\in A}e^{s_i-m}v_i$. The common multiplier is a scalar, so it distributes over every coordinate.
+
+$$
+u'=e^{m-m'}u+\sum_{j\in C}e^{s_j-m'}v_j.
+$$
+
+After the last tile, divide by $z$. Distributing the division back over the sum gives exactly the softmax-weighted values in real arithmetic. Tile order can change rounding.
+
+For one query, a tile with $L$ keys has scores of shape $[L]$ and values of shape $[L,d_v]$. The persistent state has $d_v+2$ numbers. That excludes the input tile and temporary products.
+
+~~~text
+m, z = -infinity, 0
+u = zeros(value_width)                 # [d_v]
+for scores, values in tiles:           # [L], [L,d_v]
+    new = max(m, max(scores))
+    scale = exp(m - new)
+    w = exp(scores - new)              # [L]
+    z = scale * z + sum(w)             # scalar
+    u = scale * u + w @ values         # [d_v]
+    m = new
+return u / z                           # [d_v]
+~~~
+
+</MathOnly>
+
+<CodeOnly>
+
+~~~python
+import torch
+
+def attend(scores, values, tile):
+    m = scores.new_tensor(-torch.inf)
+    z = scores.new_zeros(())
+    u = values.new_zeros(values.size(1))
+    for x, v in zip(scores.split(tile), values.split(tile)):
+        new = torch.maximum(m, x.max())
+        scale = (m - new).exp()
+        w = (x - new).exp()
+        z = scale * z + w.sum()
+        u = scale * u + w @ v
+        m = new
+    return u / z
+
+scores = torch.tensor([2., 1., 4.])
+values = torch.tensor([[3., 1.], [0., 1.], [6., 1.]])
+print(attend(scores, values, 2))
+~~~
+
+This CPU example uses finite, nonempty scores and a positive tile length. It starts with a stored row so you can test the recurrence alone. A fused kernel computes each score tile as it needs it.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="test" title="Catch a missing correction">
+
+Give every key the same value. The output must equal that value for every tile size. If it changes, check whether you rescaled both running sums. Then try unequal values with the largest score last. A shared mistake in both sums can pass the constant-value test.
+
+The online normaliser paper gives the scalar recurrence in Algorithm 3. FlashAttention's Algorithm 1 keeps a normalised partial output. We kept its numerator instead. Multiplying their partial output by the corresponding mass recovers our accumulator.
+
+<details>
+<summary>What breaks if each tile gets its own softmax and you average the outputs?</summary>
+Each tile gets equal total influence. A tile full of poor matches gets as much say as a tile containing the best key.
+</details>
+
+<details>
+<summary>What if the next score ties the maximum?</summary>
+The correction is one. The new score adds one unit of mass and one copy of its value to the numerator.
+</details>
+
+<details>
+<summary>Can you emit the first probability after seeing the first tile?</summary>
+You can emit a provisional value. The final denominator still depends on future scores, so that value can change.
+</details>
+
+<details>
+<summary>Does this save the dot products between queries and keys?</summary>
+No. Dense attention still scores each pair. Tiling lets the kernel consume those scores without a round trip through device memory for the whole matrix.
+</details>
+
+</Section>

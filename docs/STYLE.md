@@ -58,3 +58,5 @@ Then follow these rules:
 Put the prediction above the control. State which inputs you chose and which quantities the figure computes. Give the reader one test they can run on a broken model. Use a subscript in the chapter heading when the plain graph title contains a variable.
 
 Start each control at the value used in the worked example beside it.
+
+For a running state, show one update where the reference changes and one where it stays fixed. Use a constant coordinate to test a weighted average.

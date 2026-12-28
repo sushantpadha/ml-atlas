@@ -536,3 +536,33 @@ td {
     font-size: 26px;
   }
 }
+.steps {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+figure input[type="checkbox"] {
+  width: auto;
+}
+figure label {
+  display: block;
+  margin: 10px 0;
+}
+.tour-list {
+  margin-bottom: 15px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+.tour-list ol {
+  max-height: 35vh;
+  overflow: auto;
+}
+.tour-list summary {
+  color: var(--accent);
+}
+.outline .lit {
+  box-shadow: none;
+}
+.outline .lit > .branch {
+  border-left: 4px solid var(--link);
+}

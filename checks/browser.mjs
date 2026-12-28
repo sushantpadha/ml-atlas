@@ -39,7 +39,10 @@ try {
       await page.locator(".preview h2").waitFor();
       await page.locator(".primary").click();
       await page.locator(".reader h1").waitFor();
-      await page.locator("figure").getByText("99.97%",{exact:true}).waitFor()
+      await page
+        .locator("figure")
+        .getByText("99.97%", { exact: true })
+        .waitFor();
       await page.getByText("+ Code", { exact: true }).click();
       await page.getByText("Run the code").click();
       await page.evaluate(() => {
@@ -95,6 +98,39 @@ try {
       assert(await page.getByLabel("Section complete").first().isChecked());
       await page.waitForFunction(
         () => CSS.highlights.get("atlas-note-quotes")?.size === 1,
+      );
+      await page.goto(base + "#/online-softmax");
+      await page.getByText("+ Code", { exact: true }).click();
+      await page.getByText("Add score 4").click();
+      await page
+        .locator("figure")
+        .getByText("84.38%", { exact: true })
+        .waitFor();
+      await page.getByLabel("Rescale the old tile").uncheck();
+      assert.equal(
+        await page
+          .locator("figure")
+          .getByText("42.23%", { exact: true })
+          .count(),
+        2,
+      );
+      await page.getByLabel("Rescale the old tile").check();
+      await page.evaluate(() => {
+        document
+          .querySelectorAll("article details")
+          .forEach((d) => (d.open = true));
+      });
+      assert.equal(await page.locator(".reader>article").count(), 1);
+      await page.locator("section#mass figure").scrollIntoViewIfNeeded();
+      await page.screenshot({
+        path: ".test-output/online-softmax-" + width + theme + ".png",
+      });
+      writeFileSync(
+        ".test-output/online-softmax.txt",
+        await page.locator(".reader>article").innerText(),
+      );
+      assert(
+        await page.evaluate(() => document.body.scrollWidth <= innerWidth),
       );
       await page.close();
       console.log(width, theme, "passed");

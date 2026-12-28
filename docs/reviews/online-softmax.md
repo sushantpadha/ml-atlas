@@ -1,0 +1,1 @@
+PASS after correction. The technical reviewer checked both papers, the recurrence and the CPU comparisons against direct softmax and autograd. Added a second value coordinate and verified its invariant. The teaching reviewer requested the case where the maximum stays fixed. The chapter and script now cover it.

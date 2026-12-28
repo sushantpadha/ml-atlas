@@ -1,0 +1,346 @@
+import { useState, useRef, useEffect } from "react";
+import { graph, parts, route, byId, pathTo, type Chapter } from "./graph";
+import { Link, Readings, written, useStored, type Progress } from "./shared";
+
+function children(n: Chapter) {
+  return graph.filter((x) => x.parent === n.id);
+}
+function descendants(n: Chapter): Chapter[] {
+  return [n, ...children(n).flatMap(descendants)];
+}
+export function Atlas({
+  progress,
+  noted,
+}: {
+  progress: Progress;
+  noted: Set<string>;
+}) {
+  const [focus, setFocus] = useStored("focus", "scaling");
+  const selected = byId.get(focus) ?? graph[0];
+  const [part, setPart] = useState(selected.part);
+  const [tour, setTour] = useStored("tour", false);
+  const [zoom, setZoom] = useStored("zoom", 1);
+  const [closed, fold] = useStored<string[]>("closed", []);
+  const [hover, point] = useState("");
+  const [trace, tracePath] = useState(false);
+  const viewport = useRef<HTMLDivElement>(null);
+  const drag = useRef<number[]>([]);
+  const done = new Set(
+    Object.keys(progress).filter((k) => progress[k].includes("done")),
+  );
+  const path = pathTo(selected.id, done);
+  const active = byId.get(hover) ?? selected;
+  const roots = graph.filter((n) => n.part === part && !n.parent);
+  const local = graph.filter((n) => n.part === part);
+  const width = zoom === 2 ? 340 : 234,
+    height = zoom === 2 ? 244 : 86;
+  const positions = new Map<Chapter, { x: number; y: number }>();
+  let row = 0,
+    columns = 0;
+  function layout(n: Chapter, col: number): number {
+    const ys = children(n).map((k) => layout(k, col + 1));
+    const y = ys.length ? (ys[0] + ys.at(-1)!) / 2 : row++ * height + 52;
+    positions.set(n, { x: col * width + 30, y });
+    columns = Math.max(columns, col + 1);
+    return y;
+  }
+  roots.forEach((n) => layout(n, 0));
+  function visible(n: Chapter): boolean {
+    return (
+      !n.parent || (!closed.includes(n.parent) && visible(byId.get(n.parent)!))
+    );
+  }
+  const nodes = local.filter(visible);
+  function select(n: Chapter) {
+    setFocus(n.id);
+    setPart(n.part);
+    if (!zoom) setZoom(1);
+    fold(closed.filter((k) => !descendants(byId.get(k)!).slice(1).includes(n)));
+  }
+  useEffect(() => {
+    const p = positions.get(selected),
+      v = viewport.current;
+    if (v && p)
+      v.scrollTo(
+        Math.max(0, p.x - v.clientWidth / 2 + width / 2),
+        Math.max(0, p.y - v.clientHeight / 2 + height / 2),
+      );
+  }, [focus, zoom, part]);
+  function state(n: Chapter) {
+    return (
+      (done.has(n.id) ? "✓" : progress[n.id]?.length ? "◐" : "○") +
+      (noted.has(n.id) ? " ✎" : "")
+    );
+  }
+  function count(list: Chapter[]) {
+    return list.filter((n) => done.has(n.id)).length + " / " + list.length;
+  }
+  function toggle(n: Chapter) {
+    fold(
+      closed.includes(n.id)
+        ? closed.filter((k) => k !== n.id)
+        : [...closed, n.id],
+    );
+  }
+  function branch(n: Chapter, outline = false) {
+    const nested = descendants(n).slice(1);
+    return (
+      <div className="branch">
+        <button
+          className="label"
+          onClick={() => select(n)}
+          onDoubleClick={() => (location.hash = "/" + n.id)}
+          aria-current={n === selected}
+          title={n.question + " " + n.idea}
+        >
+          <span
+            aria-label={
+              done.has(n.id)
+                ? "Done"
+                : progress[n.id]?.length
+                  ? "Reading"
+                  : "Unread"
+            }
+          >
+            {state(n)}
+          </span>{" "}
+          {n.title}
+          {n.onRoute && <sup>{route.indexOf(n) + 1}</sup>}
+          {zoom === 2 && !outline && (
+            <small>
+              {n.question}
+              <br />
+              {n.idea}
+            </small>
+          )}
+        </button>
+        {!!nested.length && (
+          <button
+            className="fold"
+            aria-label={"Toggle " + n.title}
+            aria-expanded={!closed.includes(n.id)}
+            onClick={() => toggle(n)}
+          >
+            {closed.includes(n.id) ? "+ " + count(nested) : "−"}
+          </button>
+        )}
+      </div>
+    );
+  }
+  function outline(n: Chapter): React.ReactNode {
+    return (
+      <li key={n.id} className={n.onRoute ? "route" : ""}>
+        {branch(n, true)}
+        {!closed.includes(n.id) && <ul>{children(n).map(outline)}</ul>}
+      </li>
+    );
+  }
+  function line(a: Chapter, b: Chapter, cross = false) {
+    const p = positions.get(a),
+      q = positions.get(b);
+    if (!p || !q || !visible(a) || !visible(b)) return null;
+    const x = p.x + width - 44,
+      y = p.y + 24,
+      end = q.y + 24;
+    return (
+      <path
+        key={a.id + b.id + cross}
+        className={cross ? "cross" : a.onRoute && b.onRoute ? "route" : ""}
+        d={
+          cross
+            ? "M" +
+              p.x +
+              " " +
+              y +
+              " Q" +
+              (Math.min(p.x, q.x) - 55) +
+              " " +
+              (y + end) / 2 +
+              " " +
+              q.x +
+              " " +
+              end
+            : "M" +
+              x +
+              " " +
+              y +
+              " C" +
+              (x + 24) +
+              " " +
+              y +
+              " " +
+              (q.x - 24) +
+              " " +
+              end +
+              " " +
+              q.x +
+              " " +
+              end
+        }
+      />
+    );
+  }
+  const next = route.find((n) => !done.has(n.id));
+  return (
+    <main className={"atlas " + (tour ? "dim" : "")}>
+      <aside className="parts">
+        <h2>Contents</h2>
+        {parts.map((title, i) => {
+          const list = graph.filter((n) => n.part === i);
+          return (
+            <button
+              key={title}
+              aria-pressed={part === i}
+              onClick={() => select(list[0])}
+            >
+              <span>0{i}</span>
+              {title}
+              <small>{count(list)}</small>
+            </button>
+          );
+        })}
+        <div className="legend">
+          ○ Unread　◐ Reading　✓ Done
+          <br />✎ Notes　<em>01 TinyCLIP tour</em>
+        </div>
+      </aside>
+      <div className="map">
+        <div className="tools">
+          <select
+            aria-label="Part"
+            value={part}
+            onChange={(e) =>
+              select(graph.find((n) => n.part === Number(e.target.value))!)
+            }
+          >
+            {parts.map((p, i) => (
+              <option key={p} value={i}>
+                {i}. {p}
+              </option>
+            ))}
+          </select>
+          <button aria-pressed={tour} onClick={() => setTour(!tour)}>
+            TinyCLIP tour {tour ? "on" : "off"}
+          </button>
+          {tour && next && <a href={"#/" + next.id}>Continue</a>}
+          <div className="zoom">
+            {["Parts", "Chapters", "Ideas"].map((s, i) => (
+              <button
+                key={s}
+                aria-pressed={i === zoom}
+                onClick={() => setZoom(i)}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div
+          className="canvas"
+          ref={viewport}
+          onPointerDown={(e) => {
+            if ((e.target as Element).closest("button")) return;
+            const v = e.currentTarget;
+            v.setPointerCapture(e.pointerId);
+            drag.current = [e.clientX + v.scrollLeft, e.clientY + v.scrollTop];
+          }}
+          onPointerMove={(e) => {
+            if (drag.current.length)
+              e.currentTarget.scrollTo(
+                drag.current[0] - e.clientX,
+                drag.current[1] - e.clientY,
+              );
+          }}
+          onLostPointerCapture={() => (drag.current = [])}
+        >
+          {!zoom ? (
+            <div className="overview">
+              {parts.map((p, i) => (
+                <button
+                  key={p}
+                  onClick={() => select(graph.find((n) => n.part === i)!)}
+                >
+                  0{i}　{p}　
+                  <small>{count(graph.filter((n) => n.part === i))}</small>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div
+              style={{
+                width: columns * width + 60,
+                height: row * height + 110,
+                position: "relative",
+              }}
+            >
+              <svg aria-hidden width="100%" height="100%">
+                {nodes.map((n) => n.parent && line(byId.get(n.parent)!, n))}
+                {[
+                  ...new Set([
+                    ...active.needs,
+                    ...active.sameIdeaAs.map((l) => l.id),
+                  ]),
+                ].map((id) => line(active, byId.get(id)!, true))}
+              </svg>
+              {nodes.map((n) => {
+                const p = positions.get(n)!;
+                return (
+                  <div
+                    key={n.id}
+                    style={{ left: p.x, top: p.y, width: width - 44 }}
+                    className={[
+                      "node",
+                      n.onRoute ? "route" : "",
+                      trace && path.includes(n) ? "lit" : "",
+                      n === selected ? "selected" : "",
+                    ].join(" ")}
+                    onMouseEnter={() => point(n.id)}
+                    onMouseLeave={() => point("")}
+                  >
+                    {branch(n)}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+        <ul className="outline">{roots.map(outline)}</ul>
+      </div>
+      <aside className="preview">
+        <div className="kicker">
+          Part 0{part} / {selected.tier}
+        </div>
+        <h2>{selected.title}</h2>
+        <p>
+          <strong>{selected.question}</strong>
+        </p>
+        <p>{selected.idea}</p>
+        <a className="primary" href={"#/" + selected.id}>
+          {written(selected.id)
+            ? "Read chapter"
+            : "Not written yet · View plan"}
+        </a>
+        <button onClick={() => tracePath(!trace)} aria-expanded={trace}>
+          How do I get there? ({path.length})
+        </button>
+        {trace && (
+          <ol>
+            {path.map((n) => (
+              <li key={n.id}>
+                <button onClick={() => select(n)}>{n.title}</button>
+              </li>
+            ))}
+          </ol>
+        )}
+        {selected.sameIdeaAs.map((l) => (
+          <p key={l.id}>
+            <Link id={l.id} />
+            <br />
+            {l.why}
+          </p>
+        ))}
+        <Readings node={selected} />
+      </aside>
+    </main>
+  );
+}

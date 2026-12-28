@@ -1,6 +1,8 @@
 # Progress
 
-Phase 2. Next units: map and reader, attention scaling, online softmax.
+Phase 2. Next units: attention scaling, online softmax, slice review.
+
+Map and reader built. Chrome passed offline reload, chapter note and backup restoration at both widths and in both themes. Check passage notes and section progress with the first chapter.
 
 Phase 1 complete. Validated the graph, tour closure, source IDs and generated table. Added notation, initial readings and design notes. Chapter evidence, timeline dates and browser checks follow in their respective units.
 

@@ -9,3 +9,5 @@
 - T3 already had an initial commit and a private ml2 origin. Keep both and track private ml-atlas as atlas/main.
 - Part headings group the roots. Only needs imposes reading order. Split compound seed entries where each question has its own derivation, especially optimisers, probability, attention traffic and GPU execution. Split A0, A1 and Data for independent progress. Add a tour introduction, explicit representation learning, kernels and GPU foundations for prerequisite closure. Distinguish decoder sampling from probability sampling. Separate the contrastive batch caveat from accumulation.
 - Source links on planned nodes are starting points by topic. Verify chapter claims against specific sections before drafting. Leave timeline dates unset until checked.
+
+- Chrome caches the static build on first load. Match bundled URLs independently of Vary because the initial cache fetch and module requests use different headers. Keep the network fallback for unrelated requests.

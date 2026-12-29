@@ -101,6 +101,7 @@ Since $\beta/C$ caps the rate at large batches, the remaining levers are in $C=2
 - [Multi-query attention](#/mqa) sets $h_{kv}=1$, and [grouped-query attention](#/gqa) chooses a value between $1$ and the number of query heads. Both change the model, so they are chosen at training time or recovered by further training.
 - [Multi-head latent attention](#/mla) stores one short vector per token from which all heads' keys and values are formed.
 - [Sliding windows](#/sliding-window) bound $t$, at the price of direct access to distant tokens.
+- [Linear attention](#/linear-attention) and [hybrids](#/hybrids) replace some or all of the growing store with a state of fixed size.
 - Fewer bytes $s$ per cached number reduce $C$ without changing the architecture, and change the outputs.
 - [Paged attention](#/paged-attention) leaves $C$ unchanged and reduces the memory reserved but unused around it, which raises $b$.
 

@@ -1,0 +1,122 @@
+Learning rate warmup raises the step size from near zero to its planned value over the first $T_w$ steps of training. It is used because the first steps are the ones at which a large learning rate most often does damage, both in large-batch SGD and under <Link id="adam" />. Several mechanisms have evidence behind them, no single one is established, and the right length is still found by experiment or by a rule of thumb.
+
+<Section id="introduction" title="A step size that is safe later but not at the start">
+
+Suppose we have found a learning rate $\eta$ at which training makes fast progress once it is under way, and using it from the first step raises the loss or leaves a gap that never closes. The first proposal is to use a smaller constant rate throughout. That avoids the early damage and pays for it at every later step, although the difficulty was only at the start. The second is to hold a small rate for a while and then jump to $\eta$. [Goyal et al. (2017)](https://arxiv.org/pdf/1706.02677) tried this *constant warmup* on ImageNet at batch size 8192 and saw the error spike at the jump. A ramp removes the jump.
+
+> **Warmup.** Multiply the planned learning rate by a factor that rises gradually from near zero to one, so that the first updates are short while the network and the optimiser's statistics are changing fastest.
+
+Goyal et al. proposed the gradual form for large-batch SGD, as an alternative to the constant warmup of earlier residual networks. The Transformer of the same year built a ramp into its Adam schedule ([Vaswani et al., p. 7](https://arxiv.org/pdf/1706.03762)). We answer three questions.
+
+- What does a ramp cost?
+- What happens without one, in SGD and in Adam?
+- What explains the benefit, and how long should the ramp be?
+
+</Section>
+
+<Section id="schedule" title="The linear ramp and its cost">
+
+The common form is $\eta_k=\eta\min(1,k/T_w)$ at step $k$, followed by a later schedule (<Link id="decay" />). The Transformer used
+$$
+\eta_k=d_{\rm model}^{-0.5}\min\bigl(k^{-0.5},\,k\,T_w^{-1.5}\bigr),
+$$
+where $d_{\rm model}$ is the model width. The two arguments are equal at $k=T_w$, so this is a linear ramp followed by inverse square root decay. At $d_{\rm model}=512$ and $T_w=4000$ the peak is $(d_{\rm model}T_w)^{-1/2}\approx7.0\times10^{-4}$.
+
+A ramp gives up some distance. Over the first $T_w$ steps the multipliers $k/T_w$ sum to $(T_w+1)/2$, where a constant rate would give $T_w$. A run of fixed length with a ramp therefore loses $(T_w-1)/2$ full steps' worth of learning rate. For $T_w=2000$ in a run of $10^5$ steps that is about 1% of a constant schedule. In PyTorch's <Link id="adamw" /> the multiplier scales the weight decay as well, so the early steps also shrink the weights less.
+
+The ramp needs no state beyond the step counter.
+
+<CodeOnly>
+
+~~~python
+import torch
+
+w = torch.zeros(3, requires_grad=True)
+opt = torch.optim.AdamW([w], lr=1e-3)
+eta, T_w = 1e-3, 2000
+for k in range(1, 4001):
+    opt.param_groups[0]["lr"] = eta * min(1.0, k / T_w)   # set before step
+    w.grad = torch.ones_like(w)
+    opt.step()
+~~~
+
+</CodeOnly>
+
+</Section>
+
+<Section id="large-batch" title="Large-batch SGD">
+
+The linear scaling rule of <Link id="sgd" /> multiplies the learning rate by the same factor as the batch size. Its justification is that $k$ small steps and one large step see nearly the same gradients, which fails when the network is changing fast, as it does at the start ([Goyal et al., p. 3](https://arxiv.org/pdf/1706.02677)). They trained ResNet-50 on ImageNet for 90 epochs with a nominal step of $3.2$ at batch size 8192. The ramp rose linearly from $0.1$ to $3.2$ over 5 epochs. Constant warmup held $0.1$ for 5 epochs.
+
+| Batch size | Warmup | Top-1 validation error (%) |
+| --- | --- | --- |
+| 256 | | $23.60\pm0.12$ |
+| 8192 | none | $24.84\pm0.37$ |
+| 8192 | constant | $25.88\pm0.56$ |
+| 8192 | gradual | $23.74\pm0.09$ |
+
+Each entry is a mean and standard deviation over five runs. Gradual warmup brought the large batch close to the small-batch baseline. The experiment does not isolate why, and in the same study larger batches still lost accuracy.
+
+</Section>
+
+<Section id="adam-steps" title="The first Adam steps">
+
+Adam has a second reason to start gently, which follows from its update. Write $g_1$ for one coordinate of the first gradient and $\Delta_k$ for the normalised step, the ratio that multiplies $\eta_k$. At $k=1$ the bias-corrected averages are $g_1$ and $g_1^2$, so $\Delta_1=g_1/(\lvert g_1\rvert+\varepsilon)$, where $\varepsilon$ is Adam's small denominator constant. Every coordinate with a gradient well above $\varepsilon$ moves a full $\eta_1$, on the evidence of one batch. [The Adam chapter](#/adam/warmup) derives how this changes over later steps. If the gradients were independent zero-mean noise, the root mean square of $\Delta_k$ at the default constants would fall from 1 to about $0.23$ within some tens of steps. A ramp with $T_w=2000$ multiplies it as follows.
+
+| $k$ | 1 | 10 | 100 | 2000 |
+| --- | --- | --- | --- | --- |
+| Root mean square of $\Delta_k$ on noise | 1.00 | 0.33 | 0.23 | 0.23 |
+| Ramp $k/T_w$ | 0.0005 | 0.005 | 0.05 | 1 |
+| Root mean square of the move, in units of $\eta$ | 0.0005 | 0.0017 | 0.012 | 0.23 |
+
+The first move on noise falls from $\eta$ to $0.0005\eta$. For a gradient that is not noise, the step bound of [the Adam chapter](#/adam/step-size), $\lvert\Delta_k\rvert\le7.27$ with $\varepsilon=0$ at the defaults, gives a move of at most $7.27\,\eta k/T_w$ during the ramp.
+
+For the length, [Ma and Yarats (2019)](https://arxiv.org/pdf/1910.04209) find that a linear warmup over $2/(1-\beta_2)$ steps, where $\beta_2$ is the decay rate of the squared-gradient average, performs much like the more elaborate [RAdam](#/adam/radam) correction. At $\beta_2=0.999$ this is 2000 steps. It is an untuned starting value from their experiments and not an optimum.
+
+</Section>
+
+<Section id="explanations" title="Why the ramp helps">
+
+One account is curvature. On a quadratic with curvature $h$, gradient descent multiplies the error by $1-\eta h$ and is stable only for $\eta\lt2/h$ (<Link id="gradients" />). At $\eta=0.1$, a direction with $h=100$ grows ninefold in size at every step, while one with $h=10$ is solved at once. A ramp cannot rescue the first case on a fixed quadratic, since the rate still ends at $0.1$. It helps only if the early, short steps carry the weights to where the curvature is lower. [Gilmer et al. (2021)](https://arxiv.org/pdf/2110.04369) report that networks do start in such high-curvature regions and move to flatter ones, mostly in experiments with SGD and momentum.
+
+Other accounts name other quantities.
+
+- **Variance of the adaptive rate.** Early on $1/\sqrt{\hat v}$ rests on few gradients ([Liu et al., 2020](https://arxiv.org/pdf/1908.03265)). Ma and Yarats reply that this variance alone says little about the step, which at $k=1$ is exactly $\pm\eta$ with $\varepsilon=0$.
+- **Post-layer normalisation.** [Xiong et al. (2020)](https://arxiv.org/pdf/2002.04745) find large expected gradients near the output of Post-LN Transformers at initialisation, and their Pre-LN model trains without warmup (<Link id="block" />).
+- **Early updates in language models.** [Kosson, Messmer and Jaggi (2024)](https://arxiv.org/pdf/2410.23922) find that early updates are large relative to the initial weights and that early gradients are highly correlated. Correcting part of this reduces the benefit of warmup without removing it.
+
+These accounts are compatible, and each was tested in its own setting. [The Adam chapter](#/adam/warmup) sets out the evidence for each. The length also matters when runs are compared. A warmup so long that small models reached their optimum during it was one cause proposed for a biased scaling exponent (<Link id="chinchilla" />). Choose $T_w$ relative to the whole run, and report it.
+
+</Section>
+
+<Section id="questions" title="Check yourself">
+
+<details>
+<summary>A run has 10,000 steps and a linear warmup of 2000. What fraction of the constant-rate sum of learning rates does it lose, with no other schedule?</summary>
+
+It loses $(T_w-1)/2=999.5$ steps' worth out of 10,000, about 10%.
+
+</details>
+
+<details>
+<summary>You change the squared-gradient rate from 0.999 to 0.95 and follow the 2/(1 - beta2) rule. How long is the warmup, and is that enough?</summary>
+
+It is 40 steps. The rule was tested as a substitute for RAdam's correction, which concerns the early squared-gradient estimate. It does not address post-layer normalisation, curvature or early large updates, so a longer ramp may still help, and this has to be checked.
+
+</details>
+
+<details>
+<summary>On a fixed quadratic with largest curvature h, you warm up to a rate above 2/h. Does the ramp prevent divergence?</summary>
+
+No. While $\eta_k\lt2/h$ the sharpest direction shrinks or holds, but once $\eta_k$ exceeds $2/h$ its error grows at every step. The curvature has not changed. Warmup can help here only in a network or other loss where the curvature falls as training proceeds.
+
+</details>
+
+<details>
+<summary>New setting: you resume a finished run from a checkpoint but the optimiser averages were not saved. Would a short ramp be reasonable?</summary>
+
+Yes, as a precaution. The averages restart from zero. If the step counter restarts too, the first move is again $\pm\eta$ per coordinate on one batch. If the counter continues, bias correction is effectively absent and the uncorrected ratio reaches about $6.57$ under a steady gradient ([the Adam chapter](#/adam/step-size)). A ramp limits both, and saving the optimiser state avoids the problem.
+
+</details>
+
+</Section>

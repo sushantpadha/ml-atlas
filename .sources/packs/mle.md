@@ -237,7 +237,7 @@ So "asymptotic variance at least I⁻¹" is **false** for arbitrary estimators. 
 | 10⁴ | about 10⁻²¹ | 68.9 |
 | 10⁶ | about 0 | 858 |
 
-**Regular estimators and efficiency.** An estimator is **regular** if its limit law is the same along every sequence θ + h/√n as at θ (standard definition, **source not opened**). Hodges' estimator is not. For regular models the Hájek-Le Cam theory says the limit law of a regular estimator is no more concentrated than N(0, I⁻¹), and local minimax results say the same without regularity of the estimator. State it as cited, without proof: Duchi PDF p. 381 (summary, pointing to van der Vaart and Le Cam-Yang) and Corollary 15.3.3, PDF p. 384 (a local minimax lower bound of order I⁻¹/n up to a constant, one dimension). An estimator attaining N(0, I⁻¹) is **asymptotically efficient**; by the corollary of section 6 the MLE is one.
+**Regular estimators and efficiency.** In a locally asymptotically normal experiment with nonsingular information $I$, a root-$n$ estimator is regular if its error, centred at the local parameter $\theta+h/\sqrt n$ and scaled by $\sqrt n$, has the same limiting law for every fixed $h$. Hodges' estimator fails this condition. [Hájek (1970), pp. 324-325, conditions (2)-(3) and conclusion (4)](https://link.springer.com/content/pdf/10.1007/BF00533669.pdf) shows that each regular limit law is the convolution of $N(0,I^{-1})$ and an additional law. When the limit has finite covariance, the additional law contributes a positive semidefinite covariance. An MLE that is regular and attains the normal limit with covariance $I^{-1}$ is asymptotically efficient in this sense. The convolution theorem concerns limiting laws. It gives no finite-sample variance bound for biased estimators.
 
 ## 9. Standard errors and intervals (section 8)
 
@@ -405,7 +405,7 @@ Fetched for this pack: the Fisher scan, Freedman, and the arXiv abstract pages (
 - Huber 1967 and White 1982: no usable copy. Theorem 2 has its own proof here; credit them through Freedman and Buja.
 - Aldrich 1997, *R. A. Fisher and the making of maximum likelihood*: the download returns a web page (the old `.sources/aldrich-fisher/paper.pdf` is also an error page). History rests on Stigler and Fisher 1922.
 - Cramér 1946, Rao 1945, Wald 1949, Doob, Hotelling 1930, Neyman-Scott 1948, Le Cam 1953, Amari 1998, Ferguson 1996: cited through the sources named. No priority claim for Cramér or Rao beyond the conventional name.
-- Hájek's convolution theorem, the definition of a regular estimator, van der Vaart, Lehmann-Casella: not opened. Section 7's optimality statement is the weakest-sourced claim.
+- Van der Vaart and Lehmann-Casella were not opened. Hájek's original statement and regularity condition were checked directly in section 8.
 - Likelihood ratio tests (in the entry's appendix): no source opened. Omit them or gather one first.
 - The uniform law (Ferguson) and the convex convergence lemma are cited, not proved.
 - Fisher's 1922 efficiency and sufficiency arguments beyond the pages listed were not checked.

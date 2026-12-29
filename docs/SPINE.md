@@ -478,7 +478,7 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 - Murphy p. 190 joins the finite-sample bound for unbiased estimators to the asymptotic optimality of a possibly biased one. Keep them apart. His "empirical" Fisher (p. 185) is the observed Hessian, not squared gradients.
 - Ours, 20,000 simulations at n = 400 for section 6: nominal 95% intervals covered 83.5% from the model and 94.7% from the sandwich. The target is theta*, not a true parameter.
 
-**Pack notes.** For continuous observations, maximise the product of densities at the observed values. Reserve claims of asymptotic efficiency for the regular parametric setting and verify the precise bound before using it. The coverage comparison at sample size 400 gives 83.5% by exact calculation and 94.7% by simulation for the two interval constructions in the pack.
+**Pack notes.** For continuous observations, maximise the product of densities at the observed values. State the efficiency claim for a locally asymptotically normal experiment with nonsingular information and a regular estimator. See the convolution theorem in Hájek (1970), pp. 324-325, recorded in the pack. The coverage comparison at sample size 400 gives 83.5% by exact calculation and 94.7% by simulation for the two interval constructions in the pack.
 
 ### embeddings
 

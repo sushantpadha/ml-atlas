@@ -510,12 +510,12 @@ const specific: Record<string, Source[]> = {
   contamination: ["gsm1k", "rephrased", "livecodebench", "gpt4"],
   evaluation: ["mmluscores", "errorbars", "judge"],
   "agents-tools": ["react", "timehorizon", "injection"],
-  "long-context": ["interpolation", "lostmiddle", "ruler", "deepseekv4"],
-  "speculative-decoding": ["speculative"],
+  "long-context": ["interpolation", "lostmiddle", "ruler", "deepseekv4", "vllm"],
+  "speculative-decoding": ["speculative", "specsampling", "blockwise", "medusa"],
   "paged-attention": ["vllm"],
-  "continuous-batching": ["orca", "sarathi"],
+  "continuous-batching": ["orca", "sarathi", "splitwise", "vllm", "graham69"],
   "prefill-decode": ["palminference", "splitwise", "h100"],
-  "kv-cache": ["palminference", "vllm", "mistral"],
+  "kv-cache": ["palminference", "vllm", "mistral", "mqa", "orca", "h100"],
   "reasoning-after-r1": ["qwen3", "glm5", "kimik3", "effort"],
   "r1-generation": ["r1", "s1", "deepseekv3", "drgrpo"],
   "o1-generation": ["o1", "arco3", "r1"],
@@ -1479,7 +1479,7 @@ relate("flashattention", "attention", "makesPractical", "Tiling Q, K, and V in f
 relate("online-softmax", "flashattention", "makesPractical", "Single-pass running max and normaliser updates let FlashAttention stream attention blocks without reading logits twice.", "triton-softmax");
 relate("flashattention-2", "flashattention", "fixes", "Better parallelism and reduced non-matmul FLOPs double FlashAttention utilisation on modern GPUs.", "flash2");
 relate("flashattention-3", "flashattention-2", "fixes", "Warp specialisation and FP8 asynchronous pipelines lift utilisation further on Hopper Tensor Cores.", "flash3");
-relate("kv-cache", "decoding", "makesPractical", "Caching past keys and values turns autoregressive decoding from quadratic per-sequence work into linear per-token reads.");
+relate("kv-cache", "decoding", "makesPractical", "Caching past keys and values lets each decoding step compute one attention row per head in place of the whole causal triangle.");
 relate("paged-attention", "kv-cache", "fixes", "Storing KV caches in non-contiguous fixed-size blocks removes fragmentation and enables prefix sharing across requests.");
 relate("speculative-decoding", "decoding", "makesPractical", "Drafting several tokens with a small model and verifying in parallel cuts sequential decode steps without changing the target distribution.", "speculative");
 relate("siglip", "clip", "fixes", "A pairwise sigmoid loss drops the global batch softmax so contrastive training decouples loss scaling from batch size.", "siglip");

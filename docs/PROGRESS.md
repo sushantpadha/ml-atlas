@@ -266,12 +266,12 @@ Test-time compute |  | reviewed | :/Spend compute on the answer and ask when a b
 The o1 generation |  | reviewed | :/Separate what was published about o1 from what was guessed
 The R1 generation |  | reviewed | :/Read an open reasoning recipe and price it
 Reasoning after R1 |  | reviewed | :/Compare later reasoning models by score, effort and tools
-KV cache |  | drafted | :/Keep old keys and values because the past does not change
-Prefill and decode |  | drafted | :/Time one pass against two limits and split serving into two phases
-Continuous batching |  | drafted | :/Swap requests between decoding steps and fill the idle slots
-Paged attention |  | drafted | :/Give the cache out in small blocks and let answers share them
-Speculative decoding |  | drafted | :/Let a small model guess ahead and repair what the target rejects
-Long context |  | drafted | :/Pay for long prompts in memory, squared work and recall
+KV cache |  | reviewed | :/Keep old keys and values because the past does not change
+Prefill and decode |  | reviewed | :/Time one pass against two limits and split serving into two phases
+Continuous batching |  | reviewed | :/Swap requests between decoding steps and fill the idle slots
+Paged attention |  | reviewed | :/Give the cache out in small blocks and let answers share them
+Speculative decoding |  | reviewed | :/Let a small model guess ahead and repair what the target rejects
+Long context |  | reviewed | :/Pay for long prompts in memory, squared work and recall
 Agents and tool use |  | drafted | :/Put a model in a loop that acts, and count what each step risks
 Model evaluation |  | drafted | :/Ask how a score was computed and how much of it is luck
 Benchmark contamination |  | drafted | :/Ask whether the model has seen the exam

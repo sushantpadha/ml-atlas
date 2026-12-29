@@ -3059,5 +3059,37 @@
     "url": "https://arxiv.org/abs/2404.15758",
     "bestFor": "What filler tokens can and cannot compute",
     "opened": "2026-12-30"
+  },
+  "graham69": {
+    "title": "Bounds on Multiprocessing Timing Anomalies",
+    "authors": "Graham",
+    "year": 1969,
+    "url": "https://mathweb.ucsd.edu/~ronspubs/69_02_multiprocessing.pdf",
+    "bestFor": "Theorem 1, the factor 2 - 1/n for list scheduling on identical processors",
+    "opened": "2026-12-30"
+  },
+  "specsampling": {
+    "title": "Accelerating Large Language Model Decoding with Speculative Sampling",
+    "authors": "Chen et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2302.01318",
+    "bestFor": "The same acceptance rule, found concurrently, for a distributed 70B model",
+    "opened": "2026-12-30"
+  },
+  "blockwise": {
+    "title": "Blockwise Parallel Decoding for Deep Autoregressive Models",
+    "authors": "Stern et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1811.03115",
+    "bestFor": "Predicting ahead and verifying under greedy decoding",
+    "opened": "2026-12-30"
+  },
+  "medusa": {
+    "title": "Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads",
+    "authors": "Cai et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2401.10774",
+    "bestFor": "Drafting with extra heads on the target model",
+    "opened": "2026-12-30"
   }
 }

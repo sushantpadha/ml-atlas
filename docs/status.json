@@ -480,27 +480,27 @@
     "commit": ":/Compare later reasoning models by score, effort and tools"
   },
   "kv-cache": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Keep old keys and values because the past does not change"
   },
   "prefill-decode": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Time one pass against two limits and split serving into two phases"
   },
   "continuous-batching": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Swap requests between decoding steps and fill the idle slots"
   },
   "paged-attention": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Give the cache out in small blocks and let answers share them"
   },
   "speculative-decoding": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Let a small model guess ahead and repair what the target rejects"
   },
   "long-context": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Pay for long prompts in memory, squared work and recall"
   },
   "agents-tools": {

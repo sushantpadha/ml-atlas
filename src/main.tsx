@@ -119,9 +119,45 @@ function App() {
       setProgress((now) => (now[id] ? now : { ...now, [id]: ["reading"] }));
     window.scrollTo(0, Number(sessionStorage.getItem("scroll:" + url) ?? 0));
     if (anchor) document.getElementById(anchor)?.scrollIntoView();
-    const save = () => sessionStorage.setItem("scroll:" + url, String(scrollY));
-    window.addEventListener("scroll", save);
-    return () => window.removeEventListener("scroll", save);
+    let raf = 0;
+    let timer: number | undefined;
+    let pending: number | null = null;
+    const flush = () => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      if (timer !== undefined) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+      if (pending !== null) {
+        sessionStorage.setItem("scroll:" + url, String(pending));
+        pending = null;
+      }
+    };
+    const save = () => {
+      pending = scrollY;
+      if (!raf && timer === undefined) {
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          timer = window.setTimeout(() => {
+            timer = undefined;
+            if (pending !== null) {
+              sessionStorage.setItem("scroll:" + url, String(pending));
+              pending = null;
+            }
+          }, 150);
+        });
+      }
+    };
+    window.addEventListener("scroll", save, { passive: true });
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("scroll", save);
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
   }, [url]);
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -196,25 +232,7 @@ function App() {
           <aside>
             <a href="#/map">← Map</a>
             <p>{parts[n.part]}</p>
-            {written(id) && (
-              <>
-                <details
-                  className="chapter-outline"
-                  open={!matchMedia("(max-width:760px)").matches}
-                >
-                  <summary>In this chapter</summary>
-                  {written(id).map(([section, title]) => (
-                    <a
-                      className="toc"
-                      key={section}
-                      href={"#/" + id + "/" + section}
-                    >
-                      {title}
-                    </a>
-                  ))}
-                </details>
-              </>
-            )}
+            {written(id) && <ChapterOutline key={id} id={id} />}
           </aside>
           <Reader
             key={id}
@@ -234,6 +252,48 @@ function App() {
         />
       )}
     </>
+  );
+}
+function ChapterOutline({ id }: { id: string }) {
+  const sections = written(id);
+  const [active, setActive] = useState(sections[0]?.[0] ?? "");
+  useEffect(() => {
+    const els = Array.from(
+      document.querySelectorAll<HTMLElement>("article section[id]"),
+    );
+    if (!els.length || typeof IntersectionObserver === "undefined") return;
+    const visible = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
+        }
+        const first = sections.find(([sec]) => visible.has(sec));
+        if (first) setActive(first[0]);
+      },
+      { rootMargin: "-10% 0px -65% 0px" },
+    );
+    for (const el of els) observer.observe(el);
+    return () => observer.disconnect();
+  }, [id]);
+  return (
+    <details
+      className="chapter-outline"
+      open={!matchMedia("(max-width:760px)").matches}
+    >
+      <summary>In this chapter</summary>
+      {sections.map(([section, title]) => (
+        <a
+          className="toc"
+          key={section}
+          href={"#/" + id + "/" + section}
+          aria-current={active === section ? "location" : undefined}
+        >
+          {title}
+        </a>
+      ))}
+    </details>
   );
 }
 const Reading = createContext({
@@ -344,6 +404,26 @@ const Reader = memo(function Reader({
   const stop = path.stops.indexOf(n);
   const prev = stop > 0 ? path.stops[stop - 1] : undefined;
   const next = stop >= 0 && path.stops[stop + 1];
+  const nextId = next ? next.id : "";
+  useEffect(() => {
+    if (!nextId) return;
+    const conn = (navigator as { connection?: { saveData?: boolean } })
+      .connection;
+    if (conn?.saveData) return;
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const run = () => {
+      void load(nextId);
+    };
+    if (w.requestIdleCallback) {
+      const handle = w.requestIdleCallback(run);
+      return () => w.cancelIdleCallback?.(handle);
+    }
+    const handle = window.setTimeout(run, 300);
+    return () => clearTimeout(handle);
+  }, [nextId]);
   const tourPct = onTour
     ? Math.round(((stop + 1) / path.stops.length) * 100)
     : 0;
@@ -460,7 +540,7 @@ const Reader = memo(function Reader({
         <Readings node={n} />
         {written(n.id) && <Tick id="done" label="Chapter complete" />}
         {onTour ? (
-          <div className="tour-stepper" role="navigation" aria-label="Tour navigation">
+          <nav className="tour-stepper" aria-label="Tour navigation">
             {isTourEnd && (
               <div className="tour-finish-banner">
                 <span className="tour-badge end">Finish</span>
@@ -499,7 +579,7 @@ const Reader = memo(function Reader({
                 </a>
               )}
             </div>
-          </div>
+          </nav>
         ) : (
           next && (
             <p>

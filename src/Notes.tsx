@@ -243,7 +243,30 @@ export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
   const [lost, setLost] = useState<string[]>([]);
   const root = useRef<HTMLElement>(null);
+  const lastTrigger = useRef<HTMLButtonElement | null>(null);
   const ownNotes = notes.filter((note) => note.chapter === chapter);
+  const isSheet = editing === "new" && !!anchor;
+
+  function closeEditor(restoreFocus = false) {
+    setEditing(null);
+    if (restoreFocus) {
+      requestAnimationFrame(() =>
+        lastTrigger.current?.focus({ preventScroll: true }),
+      );
+    }
+  }
+
+  useEffect(() => {
+    if (!isSheet) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeEditor(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isSheet]);
 
   useEffect(() => {
     const article = root.current?.parentElement?.querySelector("article");
@@ -314,9 +337,13 @@ export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
       <h2>Notes</h2>
       {anchor && editing === null && (
         <button
+          ref={lastTrigger}
           type="button"
           className="atlas-note-selection"
-          onClick={() => setEditing("new")}
+          onClick={(e) => {
+            lastTrigger.current = e.currentTarget;
+            setEditing("new");
+          }}
         >
           Note on selection
         </button>
@@ -324,7 +351,8 @@ export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
       {editing === null && (
         <button
           type="button"
-          onClick={() => {
+          onClick={(e) => {
+            lastTrigger.current = e.currentTarget;
             setAnchor(null);
             setEditing("new");
           }}
@@ -333,9 +361,18 @@ export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
         </button>
       )}
       {editing === "new" && (
-        <div className={anchor ? "atlas-note-sheet" : ""}>
-          <NoteEditor onSave={saveNew} onCancel={() => setEditing(null)} />
-        </div>
+        <>
+          {anchor && (
+            <div
+              className="atlas-note-backdrop"
+              aria-hidden="true"
+              onClick={() => closeEditor(true)}
+            />
+          )}
+          <div className={anchor ? "atlas-note-sheet" : ""}>
+            <NoteEditor onSave={saveNew} onCancel={() => closeEditor(true)} />
+          </div>
+        </>
       )}
       {lost.length > 0 && (
         <p role="status" className="atlas-note-lost">

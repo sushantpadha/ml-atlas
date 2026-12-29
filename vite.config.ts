@@ -38,6 +38,18 @@ function countWords(text: string) {
   return prose.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
 }
 
+// Add lazy loading and async decoding to chapter images.
+function lazyImages() {
+  return function visit(node: any) {
+    if (node.tagName === "img") {
+      node.properties ??= {};
+      node.properties.loading ??= "lazy";
+      node.properties.decoding ??= "async";
+    }
+    node.children?.forEach(visit);
+  };
+}
+
 export default defineConfig({
   base: "./",
   plugins: [
@@ -77,7 +89,12 @@ export default defineConfig({
       // Leave .md files alone, because notation.md is imported as raw text.
       mdExtensions: [],
       remarkPlugins: [math, gfm],
-      rehypePlugins: [unwrapSummary, [katex, { strict: "error" }], highlight],
+      rehypePlugins: [
+        unwrapSummary,
+        lazyImages,
+        [katex, { strict: "error" }],
+        highlight,
+      ],
     }),
   ],
 });

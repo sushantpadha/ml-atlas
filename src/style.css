@@ -320,6 +320,10 @@ sup {
   padding: 6px 0;
   text-decoration: none;
 }
+.toc[aria-current="location"] {
+  color: var(--ink);
+  font-weight: 600;
+}
 .page {
   max-width: 740px;
   margin: 45px auto;
@@ -932,6 +936,10 @@ figure label {
   .toc {
     padding: 4px 0;
   }
+  .chapter-outline .toc[aria-current="location"] {
+    box-shadow: inset 2px 0 var(--ink);
+    padding-left: 1.9em;
+  }
   .reader > aside summary {
     font-size: 13px;
   }
@@ -977,7 +985,7 @@ figure label {
   align-items: center;
   padding: 1px 6px;
   border-radius: 999px;
-  font: 600 9.5px/1.4 "IBM Plex Sans", sans-serif;
+  font: 600 10.5px/1.4 "IBM Plex Sans", sans-serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   vertical-align: middle;
@@ -1110,12 +1118,16 @@ figure label {
     )
     0 0 / 21px 21px;
 }
+.tour .canvas path.route-glow {
+  stroke: color-mix(in srgb, var(--accent) 26%, transparent);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
 .tour .canvas path.route {
   stroke: var(--accent);
   stroke-width: 2.4;
   stroke-dasharray: 8 6;
   animation: tour-dash-flow 1.4s linear infinite;
-  filter: url(#tour-glow);
 }
 .tour .node {
   transition:
@@ -1197,10 +1209,10 @@ figure label {
   color: var(--muted);
 }
 
-/* Fixed hairline progress rail at top of reader when walking the tour */
+/* Fixed hairline progress rail cleanly below the header border when walking the tour */
 .tour-rail-top {
   position: fixed;
-  top: 0;
+  top: 48px;
   left: 0;
   right: 0;
   height: 3px;
@@ -1259,6 +1271,7 @@ figure label {
 
 /* End-of-chapter tour stepper card */
 .tour-stepper {
+  display: block;
   margin-top: 28px;
   padding-top: 18px;
   border-top: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
@@ -1333,6 +1346,13 @@ figure label {
 
 /* Mobile outline & banner tweaks */
 @media (max-width: 760px) {
+  .reader {
+    position: relative;
+  }
+  .tour-rail-top {
+    position: absolute;
+    top: 0;
+  }
   .tour-banner {
     flex-wrap: wrap;
     padding: 8px;

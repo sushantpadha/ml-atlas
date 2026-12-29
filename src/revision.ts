@@ -1793,7 +1793,7 @@ export const revision: Record<string, Review> = {
     question:
       "You allow the model to write 50 tokens, but they must all be dots. How many layers can act in a row, and does the score rise?",
     answer:
-      "Still up to 1600 layers, and in the original test the score did not rise. Those models had not learned to store anything useful in dots.",
+      "Still 32. A dot fixed in advance carries nothing from the top layer back to the bottom, and attention only passes information from one layer to the next. In the original test the score did not rise either.",
     recall: [
       [
         "tape",

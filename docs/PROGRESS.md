@@ -247,15 +247,15 @@ Training compute by year |  | reviewed | :/Weigh a training run by its arithmeti
 FLOPs per dollar |  | reviewed | :/Turn a training bill into work per dollar and follow the budgets
 Power and energy |  | reviewed | :/Turn GPU hours into gigawatt hours and separate power from energy
 Algorithmic progress |  | reviewed | :/Shift the loss curve left and call the distance algorithmic progress
-What compute jumps enabled |  | drafted | :/Split a compute jump into chips, time and speed before crediting it
-Supervised fine-tuning |  | drafted | :/Grade the answer tokens and teach a model to reply
-Reward models |  | drafted | :/Fit one score per answer from who beat whom
+What compute jumps enabled |  | reviewed | :/Split a compute jump into chips, time and speed before crediting it
+Supervised fine-tuning |  | reviewed | :/Grade the answer tokens and teach a model to reply
+Reward models |  | reviewed | :/Fit one score per answer from who beat whom
 Policy gradients |  | done | :/Push sampled answers by their advantage and climb the average reward
 PPO |  | done | :/Reuse a batch of samples and stop when it is used up
-RLHF |  | drafted | :/Chase a learned score on a leash and watch the true score turn
+RLHF |  | reviewed | :/Chase a learned score on a leash and watch the true score turn
 DPO |  | done | :/Read the reward out of the policy and drop the reward model
-Constitutional methods |  | drafted | :/Let a model judge under written rules and cap its confidence
-Chain of thought |  | drafted | :/Give a model scratch paper and count the layers it buys
+Constitutional methods |  | reviewed | :/Let a model judge under written rules and cap its confidence
+Chain of thought |  | reviewed | :/Give a model scratch paper and count the layers it buys
 Self-consistency |  | reviewed | :/Let forty samples vote and see when the crowd is wrong
 Verifiers |  | reviewed | :/Pick one right answer out of many and meet the traps
 Process rewards |  | reviewed | :/Mark every line of a solution and find the weak step

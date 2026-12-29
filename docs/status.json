@@ -404,15 +404,15 @@
     "commit": ":/Shift the loss curve left and call the distance algorithmic progress"
   },
   "compute-milestones": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Split a compute jump into chips, time and speed before crediting it"
   },
   "sft": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Grade the answer tokens and teach a model to reply"
   },
   "reward-models": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Fit one score per answer from who beat whom"
   },
   "policy-gradients": {
@@ -424,7 +424,7 @@
     "commit": ":/Reuse a batch of samples and stop when it is used up"
   },
   "rlhf": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Chase a learned score on a leash and watch the true score turn"
   },
   "dpo": {
@@ -432,11 +432,11 @@
     "commit": ":/Read the reward out of the policy and drop the reward model"
   },
   "constitutional": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Let a model judge under written rules and cap its confidence"
   },
   "chain-of-thought": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Give a model scratch paper and count the layers it buys"
   },
   "self-consistency": {

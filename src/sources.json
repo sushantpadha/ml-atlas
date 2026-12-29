@@ -2995,5 +2995,69 @@
     "url": "https://arxiv.org/pdf/2502.17578",
     "bestFor": "Why exponential coverage per question averages to a power law",
     "opened": "2026-12-30"
+  },
+  "christiano17": {
+    "title": "Deep Reinforcement Learning from Human Preferences",
+    "authors": "Christiano et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1706.03741",
+    "bestFor": "Learning a reward from comparisons, and why queries continue during training",
+    "opened": "2026-12-30"
+  },
+  "ziegler19": {
+    "title": "Fine-Tuning Language Models from Human Preferences",
+    "authors": "Ziegler et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1909.08593",
+    "bestFor": "Reward learning on a language model with a KL penalty",
+    "opened": "2026-12-30"
+  },
+  "stiennon20": {
+    "title": "Learning to Summarize from Human Feedback",
+    "authors": "Stiennon et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2009.01325",
+    "bestFor": "Section 3 for the reward model loss and the KL term",
+    "opened": "2026-12-30"
+  },
+  "saunders-critique": {
+    "title": "Self-Critiquing Models for Assisting Human Evaluators",
+    "authors": "Saunders et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2206.05802",
+    "bestFor": "Model-written critiques before constitutional methods",
+    "opened": "2026-12-30"
+  },
+  "ling17": {
+    "title": "Program Induction by Rationale Generation",
+    "authors": "Ling et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/abs/1705.04146",
+    "bestFor": "Early training on generated answer rationales",
+    "opened": "2026-12-30"
+  },
+  "scratchpad": {
+    "title": "Show Your Work: Scratchpads for Intermediate Computation with Language Models",
+    "authors": "Nye et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2112.00114",
+    "bestFor": "Written intermediate steps for long addition and program execution",
+    "opened": "2026-12-30"
+  },
+  "kojima22": {
+    "title": "Large Language Models are Zero-Shot Reasoners",
+    "authors": "Kojima et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2205.11916",
+    "bestFor": "Eliciting steps without solved examples",
+    "opened": "2026-12-30"
+  },
+  "pfau24": {
+    "title": "Let's Think Dot by Dot: Hidden Computation in Transformer Language Models",
+    "authors": "Pfau et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2404.15758",
+    "bestFor": "What filler tokens can and cannot compute",
+    "opened": "2026-12-30"
   }
 }

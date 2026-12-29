@@ -1,6 +1,6 @@
 <Section id="watts" title="A training run as an electricity bill">
 
-A single H100 can draw $700$ watts, about as much as a small space heater. Put sixteen thousand of them in one building and run them for two months. At some point the question stops being about code. Can the local grid carry this?
+An H100 is rated at $700$ watts. Put sixteen thousand of them in one building and run them for two months. At some point the question stops being about code. Can the local grid carry this?
 
 Start with GPT-3, where the inputs are public. It used $10000$ GPUs for $14.8$ days at an average of $330$ watts each. The building needed a further $10\%$ for cooling and losses. Guess the total before you multiply. Is it a village or a city?
 
@@ -21,10 +21,10 @@ The answer is about $1.3$ gigawatt hours. An average American home uses $10.8$ m
 <tr><td>Energy per operation</td><td>13.4 pJ</td><td>2.0 pJ</td></tr>
 </tbody>
 </table>
-<figcaption>GPUs only, without the rest of the building. Hours, watts and operations are published. The energy rows are our products. A picojoule is a millionth of a millionth of a joule.</figcaption>
+<figcaption>GPUs only, without the rest of the building. GPT-3's hours are our product of $10000$ GPUs and $14.8$ days. The energy rows are our products too. A picojoule is a millionth of a millionth of a joule.</figcaption>
 </figure>
 
-Between the two runs the operations grew by more than a hundred times and the energy by about eighteen. The difference is the last row. Newer chips do each operation with less energy, partly because they use smaller transistors and partly because they use fewer bits.
+Between the two runs the operations grew by more than a hundred times and the energy by about eighteen. The difference is the last row. Part of that gap is newer hardware: [Epoch AI](https://epoch.ai/trends/compute) estimates that GPUs have become $34\%$ more energy efficient per year since 2008. The row compares an average power with a rated one, so it is rough.
 
 For $n$ chips, $t$ hours and average power $p$ per chip,
 
@@ -64,7 +64,7 @@ Keep two words apart. Energy is what you pay for. Power is what must be availabl
 
 Watch the difference between a chip and a system. Sixteen thousand GPUs at $700$ watts are $11$ megawatts. An NVIDIA server with eight of them is rated at up to $10.2$ kilowatts, which is $1.3$ kilowatts per GPU. Now the same cluster needs up to $20$ megawatts, before cooling. Statements about "the power of a training run" can differ by a factor of two for this reason alone.
 
-Synchronised training adds a strange problem. All GPUs compute at the same time and then all wait for the network at the same time. The Llama 3 team reports that the power of the data centre could swing by tens of megawatts within moments. Grids dislike that.
+Synchronised training adds a problem. Tens of thousands of GPUs can raise or lower their draw together, for example while all wait for a checkpoint or a collective communication, or when a job starts or stops. The [Llama 3 team](https://arxiv.org/pdf/2407.21783) reports instant swings of tens of megawatts, which stretch the limits of the grid.
 
 Energy also does not equal emissions. The same energy produces very different amounts of carbon dioxide on a coal grid and next to a dam. And training is only part of the total, because a popular model may use more energy answering questions than it used to learn.
 

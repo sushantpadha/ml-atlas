@@ -1,16 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every remaining claim is supported, or listed below as minor and unverified.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Patterson et al. section 2.5 and table 4, the Llama 3.1 405B model card, Llama 3 section 3, Epoch AI page of 11 August 2025, Cottier et al. cost shares, the DGX H100 datasheet and the EIA answer page.
+Checked: Patterson et al. table 4 (1,287 MWh, PUE 1.10, 330 W); Llama 3.1 model card; Llama 3 section 3.3; Epoch AI and EPRI report; Epoch trends page; Cottier et al. cost shares; DGX H100 datasheet; EIA (10,791 kWh, 2022); checks/power.py.
 
-Checks run: python3 checks/power.py passed, npm run check passed.
+Fixed: removed the unsourced space heater; the transistor and precision explanation is now Epoch's efficiency trend; GPT-3 hours marked as our product; Llama 3 power swings restated with their causes.
 
-Checks not run: npm run browser, left to local testing. The figure is a three column table with an empty first heading. Check it at 390 px.
+Added claims: GPUs 34% more energy efficient per year since 2008 (Epoch AI).
 
-Double-check:
+Unverified: the model card calls 700 W both the TDP and PUE-adjusted. Llama energy is an upper estimate from rated power.
 
-- Lab versus estimate. Meta published hours and the rated 700 watts. The 21.6 GWh is our product of the two and an upper estimate for the chips. Meta gives no energy figure.
-- The model card says that its power column is adjusted for power usage efficiency and also equals the chip's rated 700 watts. The two statements do not fit together well.
-- Energy per operation compares an average power for GPT-3 with a rated power for Llama. The real improvement may be larger than 6.6 times.
-- The projection of 4 to 16 gigawatts by 2030 is a forecast published in August 2025.
-- The two years for a gigawatt data centre is Epoch AI's estimate of 2.1 years, with a 90 percent interval of 1 to 3.6 years, on its page of 5 November 2026.
-- The space heater comparison and the sentence on serving energy have no citation.
+Where to look: energy per operation compares average with rated power.

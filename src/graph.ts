@@ -518,7 +518,7 @@ const specific: Record<string, Source[]> = {
   "kv-cache": ["palminference", "vllm", "mistral"],
   "reasoning-after-r1": ["qwen3", "glm5", "kimik3", "effort"],
   "r1-generation": ["r1", "s1", "deepseekv3", "drgrpo"],
-  "o1-generation": ["o1", "arco3", "testtime"],
+  "o1-generation": ["o1", "arco3", "r1"],
   "test-time-compute": ["testtime", "monkeys"],
   grpo: ["deepseekmath", "drgrpo", "backtobasics", "r1"],
   rlvr: ["tulu3", "r1", "monitoring"],

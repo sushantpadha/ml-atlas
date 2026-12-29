@@ -1933,11 +1933,11 @@ export const revision: Record<string, Review> = {
     recall: [
       [
         "known",
-        "Training gave the first jump. Voting and selecting among samples added more on top.",
+        "The table's first step compares two models with undisclosed differences. Voting and a learned scorer then added accuracy to o1.",
       ],
       [
         "price",
-        "A score needs its sample count, thinking budget, date and source. Each further gain costs a multiple of the last.",
+        "A score needs its sample count, thinking budget, date and source. In the o3 preview, halving the error took about 170 times the tokens.",
       ],
     ],
   },
@@ -1950,11 +1950,11 @@ export const revision: Record<string, Review> = {
     recall: [
       [
         "grow",
-        "A reward on the final answer alone can spread habits such as checking, if the base model already shows them sometimes.",
+        "R1-Zero's answers grew long and reflective under outcome rewards, though the length limit also doubled during training.",
       ],
       [
         "spread",
-        "Open weights let others distil, repeat and test the claims. The data and full code were not released.",
+        "Open weights let others distil and test the claims. The training data and training code were not released.",
       ],
     ],
   },
@@ -1967,7 +1967,7 @@ export const revision: Record<string, Review> = {
     recall: [
       [
         "dial",
-        "Later models treat thinking length as a setting and train for it with budgets.",
+        "Later models make thinking length a setting, by modes, budgets used in training or truncation of the reasoning.",
       ],
       [
         "compare",

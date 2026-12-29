@@ -53,6 +53,22 @@ torch.testing.assert_close((v @ R) @ (s @ R).T, v @ s.T)
 fd = ((v - v @ R).pow(2).sum(1) + (s - s @ R).pow(2).sum(1)).mean()
 assert fd > 1
 
+# CRD sums the directions and TinyCLIP averages them: at one temperature its gradient is twice as large
+C = (v @ s.T).clone().requires_grad_()
+T = torch.randn(5, 5, generator=g, dtype=d)
+parts = lambda z, dim: (torch.softmax(T, dim) * (torch.log_softmax(T, dim) - torch.log_softmax(z, dim))).sum() / 5
+crd = torch.autograd.grad(parts(50 * C, 1) + parts(50 * C, 0), C)[0]
+soft = lambda z, dim: -(torch.softmax(T, dim) * torch.log_softmax(z, dim)).sum() / 5
+tiny = torch.autograd.grad((soft(50 * C, 1) + soft(50 * C, 0)) / 2, C)[0]
+torch.testing.assert_close(crd, 2 * tiny)
+
+# Table 6: the starting FD loss per unit weight against Eq. 11 for unrelated unit vectors
+for weight, start in ((10, .079), (100, .794), (1000, 7.721), (2000, 15.880)):
+    assert 495 < 4 / (start / weight) < 520
+big = [unit(torch.randn(4000, 512, generator=g, dtype=d)) for _ in range(4)]
+start = ((big[0] - big[1]).pow(2).sum(1) + (big[2] - big[3]).pow(2).sum(1)).mean().item()
+assert abs(start - 4) < .02 and round(2000 / 512, 1) == 3.9 and round(10 / 512, 2) == .02
+
 # Table 5 (same table, teacher ViT-B/16, ViT-T/16 student)
 assert round(40.8 - 30.6, 1) == 10.2 and round(42.6 - 30.6, 1) == 12.0
 

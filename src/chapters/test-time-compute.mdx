@@ -1,6 +1,6 @@
 <Section id="after" title="Training is over. Can you still get better answers?">
 
-The weights are frozen. A hard question arrives, and you have a spare hour of GPU time. Until a few years ago there was little to do with it. The model gave its answer in seconds and an hour changed nothing. A person would use the hour.
+The weights are frozen. A hard question arrives, and you have a spare hour of GPU time. A single greedy answer takes seconds and would leave the hour unused. A person would use it.
 
 The last chapters gave you ways to spend it. You can write longer reasoning. You can sample many solutions and vote, or pick one with a verifier. You can search. All of them turn computation at answer time into accuracy. The name for this is test-time compute, and it gives you a second dial besides the size of the model.
 
@@ -26,7 +26,7 @@ Suppose you sample $n$ solutions and have a perfect checker. Take a test with th
 
 The average climbs in a gentle line on this log axis and looks as if it obeyed one simple law. Underneath, each kind of question behaves in its own way. The easy ones are finished after a few samples. All the later progress comes from the hard ones. The hopeless ones never move, and they set the ceiling.
 
-This tells you how to spend a budget. With twenty samples for one easy and one hard question, an even split solves $70\%$ of such pairs on average. Four for the easy one and sixteen for the hard one solve $77\%$. Snell and colleagues did this on real maths problems. They estimated the difficulty first and chose the method for it, and needed about a quarter of the compute for the same result.
+This tells you how to spend a budget. With twenty samples for one easy and one hard question, an even split solves $70\%$ of such pairs on average. Four for the easy one and sixteen for the hard one solve $77\%$. [Snell and colleagues](https://arxiv.org/pdf/2408.03314#page=10) used difficulty differently on real maths problems: at a fixed budget per question they chose the method and its settings by difficulty bin, and in places matched or beat best-of-$N$ with a quarter of the samples. The cost of estimating difficulty, from $2048$ samples per question, was not counted.
 
 If question $q$ has success rate $p_q$ per sample, the expected coverage is
 
@@ -52,7 +52,7 @@ for each question:
 
 Compare a small model with one fourteen times larger. The large one answers once. For the same work the small one may draw fourteen samples. If it is right $5\%$ of the time and you can recognise a right answer, fourteen tries bring it to $51\%$. The large model wins only if it is better than that in one go.
 
-Snell and colleagues ran this comparison with real models and the same factor of fourteen. On easy and medium questions, the small model with extra thinking often won. On the hardest questions the larger model won, because no amount of sampling helps when the skill is missing.
+[Snell and colleagues, section 7](https://arxiv.org/pdf/2408.03314#page=13), ran this comparison with real models and the same factor of fourteen, the large model trained on the same data and answering greedily. On easy questions, and when few answer tokens were needed relative to training tokens, the small model with extra test-time computation often won. With heavy inference traffic the larger model did better on harder questions, and on the hardest the test-time methods gained very little.
 
 The answer also depends on traffic. Training is paid once and thinking is paid on every request.
 

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   byId,
   graph,
@@ -211,6 +211,7 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
   const [expandedPhone, setExpandedPhone] = useState<string | null>(selectedId);
   const [scale, setScale] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  const wrapRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{
     sx: number;
     sy: number;
@@ -274,8 +275,35 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
   }
 
   function zoomBy(factor: number) {
-    setScale((s) => Math.max(0.65, Math.min(3.2, Number((s * factor).toFixed(2)))));
+    setScale((s) => Math.max(0.55, Math.min(3.2, Number((s * factor).toFixed(3)))));
   }
+
+  // Native non-passive wheel & Safari gesture listeners prevent browser page zoom.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        e.stopPropagation();
+        zoomBy(Math.exp(-e.deltaY * 0.008));
+      }
+    };
+    const stopGesture = (e: Event) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("gesturestart", stopGesture, { passive: false });
+    el.addEventListener("gesturechange", stopGesture, { passive: false });
+    el.addEventListener("gestureend", stopGesture, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("gesturestart", stopGesture);
+      el.removeEventListener("gesturechange", stopGesture);
+      el.removeEventListener("gestureend", stopGesture);
+    };
+  }, []);
 
   function resetView() {
     setScale(1);
@@ -326,6 +354,16 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
           >
             <IconMinus width={13} height={13} />
           </button>
+          <input
+            type="range"
+            className="map-zoom-slider"
+            min="0.55"
+            max="3.2"
+            step="0.05"
+            value={scale}
+            aria-label="Mega map zoom level"
+            onChange={(e) => setScale(Number(e.target.value))}
+          />
           <span className="mega-zoom-readout">{Math.round(scale * 100)}%</span>
           <button
             type="button"
@@ -364,6 +402,7 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
 
       {/* Organic node-and-subgraph network canvas (desktop) */}
       <div
+        ref={wrapRef}
         className="mega-canvas-wrap"
         onPointerDown={(e) => {
           if ((e.target as Element).closest(".mega-node, .mega-edge, button")) return;
@@ -385,11 +424,6 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
         }}
         onLostPointerCapture={() => {
           dragRef.current = null;
-        }}
-        onWheel={(e) => {
-          if (!e.ctrlKey && !e.metaKey) return;
-          e.preventDefault();
-          zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12);
         }}
       >
         <svg

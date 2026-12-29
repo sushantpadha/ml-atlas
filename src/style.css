@@ -955,7 +955,8 @@ td {
     width: 100%;
   }
   .canvas,
-  .zoom {
+  .zoom,
+  .map-zoom-dock {
     display: none;
   }
   .outline {
@@ -1531,6 +1532,20 @@ figure label {
   width: 100%;
   height: min(68vh, 720px);
   min-height: 440px;
+}
+.map-zoom-dock {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 8;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.map-zoom-slider {
+  width: 84px;
+  margin: 0 6px;
+  padding: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
 }
 .mega-zoom-controls {
   display: inline-flex;

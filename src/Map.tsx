@@ -66,6 +66,7 @@ export function Atlas({
   const guided = view !== "all";
   const [storedZoom, setZoom] = useStored("zoom", 1);
   const zoom = storedZoom === 2 ? 2 : 1; // Parts view removed; default to Chapters (1).
+  const [mapScale, setMapScale] = useState(1);
   const [mega, setMega] = useState(false);
   const [closed, fold] = useStored<string[]>("closed", []);
   const [hover, point] = useState("");
@@ -73,6 +74,34 @@ export function Atlas({
   const viewport = useRef<HTMLDivElement>(null);
   const stagesRef = useRef<HTMLDivElement>(null);
   const drag = useRef<number[]>([]);
+  const zoomMapBy = (factor: number) =>
+    setMapScale((s) => Math.max(0.45, Math.min(2.2, Number((s * factor).toFixed(3)))));
+  // Native non-passive wheel & Safari gesture listeners prevent browser page zoom.
+  useEffect(() => {
+    const el = viewport.current;
+    if (!el || mega) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        e.stopPropagation();
+        zoomMapBy(Math.exp(-e.deltaY * 0.008));
+      }
+    };
+    const stopGesture = (e: Event) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("gesturestart", stopGesture, { passive: false });
+    el.addEventListener("gesturechange", stopGesture, { passive: false });
+    el.addEventListener("gestureend", stopGesture, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("gesturestart", stopGesture);
+      el.removeEventListener("gesturechange", stopGesture);
+      el.removeEventListener("gestureend", stopGesture);
+    };
+  }, [mega]);
   const [tourOpen, setTourOpen] = useState(view === "tour");
   useEffect(() => {
     setTourOpen(view === "tour");
@@ -137,8 +166,8 @@ export function Atlas({
       v = viewport.current;
     if (v && p)
       v.scrollTo(
-        Math.max(0, p.x - v.clientWidth / 2 + width / 2),
-        Math.max(0, p.y - v.clientHeight / 2 + height / 2),
+        Math.max(0, (p.x + width / 2) * mapScale - v.clientWidth / 2),
+        Math.max(0, (p.y + height / 2) * mapScale - v.clientHeight / 2),
       );
   }, [focus, zoom, part]);
   function state(n: Chapter) {
@@ -630,9 +659,18 @@ export function Atlas({
           >
             <div
               style={{
+                width: Math.ceil((columns * width + 60) * mapScale),
+                height: Math.ceil((row * height + 110) * mapScale),
+                position: "relative",
+              }}
+            >
+            <div
+              style={{
                 width: columns * width + 60,
                 height: row * height + 110,
                 position: "relative",
+                transform: `scale(${mapScale})`,
+                transformOrigin: "0 0",
               }}
             >
               <svg aria-hidden width="100%" height="100%">
@@ -670,6 +708,43 @@ export function Atlas({
                 );
               })}
             </div>
+            </div>
+          </div>
+          <div className="map-zoom-dock mega-zoom-controls" role="group" aria-label="Chapter map zoom">
+            <button
+              type="button"
+              onClick={() => zoomMapBy(1 / 1.2)}
+              aria-label="Zoom out chapter map"
+              title="Zoom out"
+            >
+              <IconMinus width={13} height={13} />
+            </button>
+            <input
+              type="range"
+              className="map-zoom-slider"
+              min="0.45"
+              max="2.2"
+              step="0.05"
+              value={mapScale}
+              aria-label="Chapter map zoom level"
+              onChange={(e) => setMapScale(Number(e.target.value))}
+            />
+            <span className="mega-zoom-readout">{Math.round(mapScale * 100)}%</span>
+            <button
+              type="button"
+              onClick={() => zoomMapBy(1.2)}
+              aria-label="Zoom in chapter map"
+              title="Zoom in"
+            >
+              <IconPlus width={13} height={13} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setMapScale(1)}
+              className="mega-fit-btn"
+            >
+              Reset
+            </button>
           </div>
           {guided && (
             <div className="map-tour-dock">

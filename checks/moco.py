@@ -77,3 +77,11 @@ for r, (title, batches, offset) in enumerate(rows):
         body += f'<text x="{40 + 40 * i}" y="{top + 42}" text-anchor="middle">age {offset - b}</text>'
 figure("queue.svg", 222, body)
 print("moco ok")
+
+assert round(0.999**256, 2) == 0.77 and round(0.9**256 * 1e12, 1) == 1.9
+query_vec = torch.randn(4, dtype=torch.double, requires_grad=True)
+keys = torch.randn(9, 4, dtype=torch.double)
+scores = keys @ query_vec / 0.07
+objective = scores.logsumexp(0) - scores[0]
+torch.testing.assert_close(torch.autograd.grad(objective, query_vec)[0],
+                           (scores.softmax(0) @ keys - keys[0]) / 0.07)

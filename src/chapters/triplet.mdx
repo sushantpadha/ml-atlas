@@ -1,6 +1,8 @@
 <Section id="margin" title="How narrow may a win be?">
 
-A search returns the right photograph if the right one is nearer to the query than every wrong one. The difference in distance can be arbitrarily close to zero and the answer is still correct, but a slight change in lighting can then flip it. Ask instead for the wrong photograph to be farther by a fixed amount, and keep training until it is.
+A face recogniser must handle people absent from its training set. A classifier over training identities has no output for them, but the same distance rule can compare new faces. Identity labels tell us which of two photographs should be nearer to a query without specifying either distance.
+
+The ordering alone is fragile. A change in lighting can reverse an arbitrarily small difference, so we require a margin between the distances.
 
 Take an anchor $a$, a positive $p$ of the same identity and a negative $n$ of another, all embedded as unit vectors. Write $D_p=\lVert a-p\rVert^2$ and $D_n=\lVert a-n\rVert^2$. We want $D_n\ge D_p+m$ for a margin $m>0$, and we penalise the shortfall,
 
@@ -16,7 +18,7 @@ $$
 
 The constraint is met once the anchor's similarity to the positive exceeds its similarity to the negative by $m/2$.
 
-The picture below shows one step on one triplet. The positive is drawn closer to the anchor and the negative farther from it.
+The picture shows the intended change in distances. The positive is drawn closer to the anchor and the negative farther from it.
 
 <figure>
 <img src="figures/triplet/facenet-fig3.webp" alt="An anchor, a nearer negative and a farther positive before learning, then the positive near and the negative far after it" />
@@ -27,9 +29,9 @@ The picture below shows one step on one triplet. The positive is drawn closer to
 
 <Section id="two" title="One active, one satisfied">
 
-Set $m=0.2$, $a=(1,0)$ and $p=(0.8,0.6)$, so $D_p=0.4$. A negative at $(3/4,\sqrt{7}/4)$ has $D_n=0.5$. It is farther than the positive, so the search already ranks correctly, but the margin asks for $0.6$ and the loss is $0.1$. Its gradients are $2(n-p)$ for $a$, $-2(a-p)$ for $p$ and $2(a-n)$ for $n$, treating the coordinates as free before the projection back to the sphere. A descent step moves $p$ toward $a$ and $n$ away.
+Set $m=0.2$, $a=(1,0)$ and $p=(0.8,0.6)$, so $D_p=0.4$. A negative at $(3/4,\sqrt{7}/4)$ has $D_n=0.5$. It is farther than the positive, so the search already ranks correctly, but the margin asks for $0.6$ and the loss is $0.1$. Its gradients are $2(n-p)$ for $a$, $-2(a-p)$ for $p$ and $2(a-n)$ for $n$, treating the coordinates as free before the projection back to the sphere. Before projection, descent moves $p$ toward $a$, $n$ away from $a$ and the anchor in the direction $p-n$.
 
-Now move the negative until $D_n=0.9$. The hinge argument is $-0.3$, the loss is zero, and all three gradients are zero. Training learns nothing from this triplet, however long it sees it.
+Now move the negative until $D_n=0.9$. The hinge argument is $-0.3$, the loss is zero, and all three gradients are zero. This triplet supplies no gradient while the margin holds strictly.
 
 <figure>
 <img src="figures/triplet/hinge.svg" alt="Triplet loss falling linearly until the negative distance reaches 0.6, then zero, with the region from 0.4 to 0.6 shaded" />
@@ -42,7 +44,9 @@ The breakpoints divide negatives into three kinds. A hard negative has $D_n\lt D
 
 <Section id="mining" title="Choose which triplets to show">
 
-When each identity has a few photographs, the number of possible triplets grows as the square of the number of images, and as the model improves a growing share of them are easy. If you sample them uniformly, most of the batch then has zero gradient, and the sampler decides how often learning happens.
+When each identity has a few photographs, the number of possible triplets grows as the square of the number of images, and as the model improves a growing share of them are easy. If a fraction $\epsilon$ of a batch is active and no triplet sits on the hinge, the batch gradient is $\epsilon$ times the mean over active triplets.
+
+At collapse every triplet costs $m$. A hard triplet costs more than $m$, so mapping every input to one point would reduce the loss on a fixed batch of hard triplets. On semi-hard triplets the loss lies between zero and $m$, so collapse would increase it. This comparison explains the risk without predicting the path of gradient descent.
 
 The opposite choice, always taking the nearest negative, concentrates on the mistakes and also on mislabelled or badly imaged examples. FaceNet reports that choosing the hardest negatives early in training can cause collapse to a constant embedding, and it therefore selects semi-hard negatives inside each mini-batch, keeping every anchor and positive pair ([Schroff et al., section 3.2 and equation 4](https://arxiv.org/pdf/1503.03832)). Its margin was $0.2$ on unit embeddings.
 
@@ -57,7 +61,7 @@ No. It is semi-hard. The ranking is correct and the margin is not yet met.
 
 <details>
 <summary>Every embedding collapses to one point. What is the loss?</summary>
-Then $D_p=D_n=0$ and each triplet costs $m$. Collapse is not rewarded, but the gradients of the free coordinates all vanish there, so training cannot leave it through this loss.
+Then $D_p=D_n=0$ and each triplet costs $m$. All three differences in the gradient vanish there, even though the loss is positive.
 </details>
 
 </Section>

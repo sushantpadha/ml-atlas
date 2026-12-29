@@ -168,13 +168,13 @@ Mixture of experts |  | drafted | :/Route tokens to a few experts and count what
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-Representation learning | 38 | drafted | :/Draft Batch 1 of Part 4
-Triplet loss |  | drafted | :/Draft Batch 1 of Part 4
+Representation learning | 38 | done | :/Draft Batch 1 of Part 4
+Triplet loss |  | done | :/Draft Batch 1 of Part 4
 InfoNCE | 39 | done | :/Draft Batch 1 of Part 4
 Temperature | 40 | done | :/Draft Batch 1 of Part 4
-SimCLR |  | drafted | :/Draft Batch 1 of Part 4
-MoCo |  | drafted | :/Draft Batch 1 of Part 4
-CLIP and its two towers | 41 | drafted | :/Draft Batch 2 of Part 4
+SimCLR |  | done | :/Draft Batch 1 of Part 4
+MoCo |  | done | :/Draft Batch 1 of Part 4
+CLIP and its two towers | 41 | done | :/Draft Batch 2 of Part 4
 Zero-shot classification | 42 | drafted | :/Draft Batch 2 of Part 4
 Top-1 and recall at K | 44 | drafted | :/Draft Batch 2 of Part 4
 Web pairs and false negatives | 46 | drafted | :/Draft Batch 2 of Part 4

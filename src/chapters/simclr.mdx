@@ -2,7 +2,7 @@
 
 Take two random crops of one photograph and ask a model to recognise them as a pair among crops of other photographs. A model could learn what is in the picture. It could also compare colour histograms, since the crops of one image usually share a palette that the crops of another do not. The second route solves the task and teaches nothing about objects.
 
-The repair is to change what the two views share. Distort the colours of each view independently, and histograms become less reliable, so the model has to look for something that survives both distortions. SimCLR's policy is a random crop with resize and flip, then colour distortion, then Gaussian blur ([Chen et al., section 2.1](https://arxiv.org/pdf/2002.05709)). The choice of transforms decides what counts as the same image, so it supplies the supervision that labels would.
+Cropping can pair a detail with the whole object or two neighbouring parts of a scene ([Chen et al., Figure 3](https://arxiv.org/pdf/2002.05709)). Recognising that relationship would be useful for recognition, but matching the palette can solve the task without it. Distort the colours of each view independently, and histograms become less reliable, so the model has to look for something that survives both distortions. SimCLR's policy is a random crop with resize and flip, then colour distortion, then Gaussian blur ([Chen et al., section 2.1](https://arxiv.org/pdf/2002.05709)). The choice of transforms decides what counts as the same image, so it supplies the supervision that labels would.
 
 The panels below show what one view can look like after these operations.
 
@@ -11,7 +11,7 @@ The panels below show what one view can look like after these operations.
 <figcaption>Ask what each panel shares with the original. These are six of the ten panels, rearranged, and each shows one operator alone. From Chen et al., <a href="https://arxiv.org/pdf/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations, Figure 4</a>; original photograph by Von.grzanka, CC BY.</figcaption>
 </figure>
 
-The paper tested this on ImageNet with the linear probe of <Link id="representation" />. In a setup that crops both views and applies the tested transforms to one branch only, crop alone scored 33.1% and colour distortion alone 18.8%, while crop followed by colour scored 56.3% ([Figure 5](https://arxiv.org/pdf/2002.05709)). The authors' histogram plot shows why they suspect the shortcut ([Figure 6](https://arxiv.org/pdf/2002.05709)). Stronger colour distortion raised the probe from 59.6% to 63.2% for SimCLR and lowered it from 77.0% to 75.7% for the supervised ResNet-50 ([Table 1](https://arxiv.org/pdf/2002.05709)).
+The paper tested this on ImageNet with the linear probe of <Link id="representation" />. In a setup that crops both views and applies the tested transforms to one branch only, crop alone scored 33.1% and colour distortion alone 18.8%, while crop followed by colour scored 56.3% ([Figure 5](https://arxiv.org/pdf/2002.05709)). The authors' histogram plot shows why they suspect the shortcut ([Figure 6](https://arxiv.org/pdf/2002.05709)). Increasing colour distortion strength from 1/8 to 1 without blur raised the probe from 59.6% to 63.2% for SimCLR and lowered it from 77.0% to 75.7% for the supervised ResNet-50 ([Table 1](https://arxiv.org/pdf/2002.05709)).
 
 In the histograms below, crops of one image look alike until colour distortion is applied, after which a histogram says much less about which image a crop came from.
 
@@ -24,7 +24,7 @@ In the histograms below, crops of one image look alike until colour distortion i
 
 <Section id="batch" title="A batch is its own candidate list">
 
-Draw $B$ distinct images and two augmented views of each, so $2B$ views in all. Encode each as $h=f(x)$, project to $z=g(h)$ and scale $z$ to unit length. Each view is an anchor in turn. Its partner is the other view of the same image, and the remaining $2B-2$ views are negatives. The anchor itself is removed from the list, since its similarity to itself is one which is the largest value a cosine can take.
+Draw $B$ distinct images and two augmented views of each, so $2B$ views in all. Encode each as $h=f(x)$, project to $z=g(h)$ and scale $z$ to unit length. Each view is an anchor in turn. Its partner is the other view of the same image, and the remaining $2B-2$ views are negatives. The anchor itself is removed from the list, since its similarity to itself is one, the largest value a cosine can take.
 
 The path of one image through this pipeline is drawn below, with two augmentations $t$ and $t'$ sampled from one family $\mathcal T$.
 
@@ -72,11 +72,11 @@ The diagonal is removed here because it compares a view with itself. A two-tower
 
 <Section id="limits" title="What the batch costs">
 
-One step costs $2B$ encoder passes and a $2B\times2B$ score matrix. More candidates need more images, and the paper trained with batches up to 8192, which gives each anchor 16382 negatives. Longer training narrowed the gap between batch sizes ([section 5.2](https://arxiv.org/pdf/2002.05709)). <Link id="moco" /> separates the number of negatives from the batch size.
+One step costs $2B$ encoder passes and a $2B\times2B$ score matrix. A larger batch increases the chance of a visually similar negative. The two views of each other image are dependent, so the independent-negative proof in <Link id="infonce" /> does not apply directly. More candidates need more images, and the paper trained with batches up to 8192, which gives each anchor 16382 negatives. Longer training narrowed the gap between batch sizes ([section 5.2](https://arxiv.org/pdf/2002.05709)). <Link id="moco" /> separates the number of negatives from the batch size.
 
-Batch normalisation needs care here. With statistics computed per device, a model can use them to detect that two views were processed together, so SimCLR aggregates them across devices. The probe is read from $h$, the layer before the head, which scored more than 10 points above $z$ ([Figure 8](https://arxiv.org/pdf/2002.05709)). <Link id="representation" /> gives the reason.
+Batch normalisation needs care here. Both views of an image are on the same device. Local normalisation subtracts a mean shared by the views on that device, which can reveal which views were processed together. If the device were identifiable, an anchor could exclude all but $2n-1$ candidates for $n$ images per device. SimCLR therefore aggregates statistics across devices. The probe is read from $h$, the layer before the head, which scored more than 10 points above $z$ ([Figure 8](https://arxiv.org/pdf/2002.05709)). <Link id="representation" /> gives the reason.
 
-Each negative is another image, so the loss also pushes apart two photographs of the same object, having no information that they match.
+Each negative is a view of another image. Two photographs of the same object can therefore count as negatives even when the recognition task calls for the same label.
 
 <details>
 <summary>Your augmentation includes a full colour-to-grey conversion for both views. What can the model no longer learn?</summary>

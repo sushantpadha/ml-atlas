@@ -1,6 +1,6 @@
 <Section id="cost" title="Negatives are expensive">
 
-Increasing the number of negatives can improve linear probe accuracy, but in <Link id="simclr" /> every candidate costs an encoder pass with its activations held for the backward pass. The negatives do not need gradients to do their job. They only need to be vectors in the right coordinate system.
+A longer list in <Link id="infonce" /> makes it more likely that a negative resembles the positive. In <Link id="simclr" /> a longer list also means encoding more views and keeping their activations for backpropagation. To update the query encoder we need the values of the keys, but we need no derivatives through the keys themselves.
 
 So keep the vectors from earlier batches. A query $q$ from the current batch is compared with its positive key $k_+$, encoded now, and with $K$ stored keys $k_1,\dots,k_K$,
 
@@ -8,7 +8,13 @@ $$
 \ell=-\log\frac{\exp(q\cdot k_+/\tau)}{\exp(q\cdot k_+/\tau)+\sum_{i=1}^{K}\exp(q\cdot k_i/\tau)} .
 $$
 
-All vectors have unit length. Gradients flow into the query encoder $f_q$ only. At embedding width $d$, the stored keys cost $Kd$ numbers and no activations, so $K$ is set independently of the batch size ([He et al., sections 3.1 and 3.2](https://arxiv.org/pdf/1911.05722)).
+For unit vectors, let $p_+$ and $p_i$ be the softmax probabilities of the positive and negative keys. Each logit contributes its key divided by $\tau$ to the derivative with respect to $q$, weighted by its probability minus its target. Thus
+
+$$
+\nabla_q\ell=\frac1\tau\left(\sum_{i=1}^K p_i k_i-(1-p_+)k_+\right).
+$$
+
+Even a stored negative contributes to this gradient. Gradients flow into the query encoder $f_q$ only. At embedding width $d$, the stored keys cost $Kd$ numbers and no activations, so $K$ is set independently of the batch size ([He et al., sections 3.1 and 3.2](https://arxiv.org/pdf/1911.05722)).
 
 The two panels below set this against the end-to-end arrangement that SimCLR uses, where both sides receive gradients and every key comes from the current batch.
 
@@ -43,7 +49,7 @@ At step $t$ the loss reads keys from batches $t-4$ to $t-1$. Then the two keys o
 
 A queue creates a new problem. A key made 200 steps ago came from an encoder that has since been updated 200 times, so it may live in different coordinates from today's query. Updating the parameters does not touch a vector already stored.
 
-Copying $f_q$ into the key encoder at every step would make each batch of keys match the newest query encoder and differ from its neighbours. MoCo instead gives the keys their own encoder $f_k$, updated as an exponential average after each optimiser step,
+Copying $f_q$ at every step would encode the positive with the newest parameters and the negatives with older ones. A score difference could then reflect the age of a key. The query encoder can adapt to a lagging key encoder provided that the keys remain comparable to one another. MoCo instead gives the keys their own encoder $f_k$, updated as an exponential average after each optimiser step,
 
 $$
 \theta_k\leftarrow m\,\theta_k+(1-m)\,\theta_q,\qquad 0\le m<1 .
@@ -55,9 +61,11 @@ $$
 \theta_k^{(t)}=m^t\theta_k^{(0)}+(1-m)\sum_{i=1}^{t}m^{t-i}\theta_q^{(i)} .
 $$
 
-The weights on past query parameters decay geometrically, with a time scale of about $1/(1-m)$ steps, so $m=0.999$ averages over roughly 1000 steps. Take $m=0.9$ and a single parameter whose query value after two steps is 1 and then 2, starting the key at 0. The key becomes $0.1$, then $0.29$, far behind the query.
+The weights on past query parameters decay geometrically, with a time scale of about $1/(1-m)$ steps, so $m=0.999$ averages over roughly 1000 steps.
 
-The parameters of $f_k$ therefore move slowly, and keys made a few hundred steps apart come from similar encoders. This limits the drift of the parameters. It does not bound the change of any output without a further assumption about how outputs depend on parameters.
+Take $m=0.9$ and a single parameter whose query value after two steps is 1 and then 2, starting the key at 0. The key becomes $0.1$, then $0.29$, far behind the query.
+
+Over 256 steps, the weight on the starting parameters is $0.999^{256}\approx0.77$ at $m=0.999$ but only $0.9^{256}\approx1.9\times10^{-12}$ at $m=0.9$. A high retained weight limits the effect of recent updates. It gives no bound on feature drift without assumptions on those updates and the encoder.
 
 With $K=4096$ on ImageNet, linear probe accuracy was 55.2% at $m=0.9$, 57.8% at $0.99$, 59.0% at $0.999$ and 58.9% at $0.9999$, and training did not converge at $m=0$ ([section 4.1](https://arxiv.org/pdf/1911.05722)). Growing $K$ from 256 to 65536 raised accuracy from 54.7% to 60.6%. An end-to-end variant with live keys matched MoCo to within 0.3 points up to 1024, the largest batch the authors' hardware held, and no further comparison was possible ([Figure 3](https://arxiv.org/pdf/1911.05722)).
 
@@ -113,7 +121,7 @@ for step in range(2):
 
 </CodeOnly>
 
-Batch normalisation needs one more precaution. Its statistics mix the samples of a batch, and MoCo found that a model can use this to find the positive key without good features. It shuffles the key encoder's samples across GPUs and unshuffles the outputs afterwards, so a query and its positive key get statistics from different subsets ([section 3.3](https://arxiv.org/pdf/1911.05722)).
+Batch normalisation needs one more precaution. Without shuffling, the two encoders on a device see views of the same images, while queued negatives came from other batches. Similar batch statistics can therefore identify the positive without good image features. It shuffles the key encoder's samples across GPUs and unshuffles the outputs afterwards, so a query and its positive key get statistics from different subsets ([section 3.3](https://arxiv.org/pdf/1911.05722)).
 
 The keys are up to $K/B$ steps old, and queued images that happen to show the same thing as the query still count as negatives.
 

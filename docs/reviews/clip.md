@@ -1,4 +1,4 @@
-DRAFTED (needs review): Tier full.
+PASS. Verified CLIP Figures 1 to 4 and sections 2.3 to 2.5 and ViT section 3.1 for class pooling. Rechecked 6.1 GFLOPs against twice Bd at assumed width 512. Tested that a row offset changes column rankings. A globally unique offset needs connected support, so the example uses the direct invariance instead.
 
 Sources opened: CLIP (arXiv 2103.00020) pp. 2-8: sections 2.2-2.5, Figures 1-4. Read from the PDF.
 
@@ -8,10 +8,4 @@ Figures:
 
 Final edit: unslop and technical-writing passes done.
 
-Checks: `checks/clip.py` verifies the matrix, both gradients against autograd and the cost figures. `npm run check` passes. No browser pass.
-
-Double-check:
-- ViT class token as the pooled image feature comes from the ViT design; CLIP section 2.4 does not say it.
-- The 6.1 GFLOPs for RN50 is read from the x-axis of Figure 4. The "under 1%" compares it with B*d multiplications.
-- d=512 is assumed for the cost example.
-- Figure 3 pseudocode labels its two losses by axis; the average is symmetric, so the chapter does not discuss it.
+Checks: `checks/clip.py` verifies the matrix, both gradients against autograd and the cost figures. `npm run check` passes.

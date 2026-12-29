@@ -96,3 +96,9 @@ body += '<text x="14" y="312" fill="#555">Blue cells are the pairs from the data
 figure("grid.svg", 322, body)
 torch.set_default_dtype(torch.float32)  # later scripts share this process
 print("clip ok")
+
+shifted = S.clone()
+shifted[2] += 1
+torch.testing.assert_close(shifted.softmax(1), S.softmax(1))
+assert S[:, 0].argmax() == 0 and shifted[:, 0].argmax() == 2
+assert 2 * 32768 * 512 / 6.1e9 < 0.01

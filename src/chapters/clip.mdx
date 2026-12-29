@@ -2,13 +2,13 @@
 
 A classifier with 1,000 output rows can rank 1,000 categories and nothing else, so "a red ferry at dusk" has no row. Web images often arrive with captions that name the object, its colour and the scene, and we would like to learn from them without fixing a class list. What we need is a score $s(x,y)$ for any image $x$ and any string $y$.
 
-Training such a score contrastively means comparing each image with many captions, as in <Link id="infonce" />. If the score came from one network that reads an image and a caption together, a batch of $B$ pairs would need $B^2$ forward passes. At $B=32{,}768$, the batch CLIP trained with, that is about $10^9$ passes per step. If instead the image and the caption are encoded separately and meet only in a dot product, $2B$ encoder passes give all $B^2$ scores. The price is that all an image says to a caption must fit in one vector of width $d$.
+Training such a score contrastively means comparing each image with many captions, as in <Link id="infonce" />. If the score came from one network that reads an image and a caption together, a batch of $B$ pairs would need $B^2$ forward passes. At $B=32{,}768$, the batch CLIP trained with, that is about $10^9$ passes per step. If instead the image and the caption are encoded separately and meet only in a dot product, $2B$ encoder passes give all $B^2$ scores. The price is that the image can affect the score only through a vector of width $d$ computed before the caption is known.
 
 </Section>
 
 <Section id="towers" title="Two towers and one space">
 
-CLIP (contrastive language-image pre-training) has an image encoder and a text encoder, trained together from scratch. The image encoder is a ResNet or a <Link id="vit" />. The text encoder is a causally masked <Link id="block">Transformer</Link> over at most 76 tokens. Each tower reduces its input to one feature vector. In the ViT, the class token's output stands for the image. In the text tower, the output at the end-of-text position stands for the caption, since under a causal mask only the last position has seen every token.
+CLIP (contrastive language-image pre-training) has an image encoder and a text encoder, trained together from scratch. The image encoder is a ResNet or a <Link id="vit" />. The text encoder is a causally masked <Link id="block">Transformer</Link> with a sequence limit reported as 76 in section 2.4. Each tower reduces its input to one feature vector. In the ViT, the class token's output stands for the image. In the text tower, the output at the end-of-text position stands for the caption, since under a causal mask only the last position has seen every token.
 
 The two features have their own widths $d_i$ and $d_t$. A linear projection for each, $W_i\in\mathbb{R}^{d_i\times d}$ and $W_t\in\mathbb{R}^{d_t\times d}$, maps them to a common width $d$, and each row is then divided by its norm. For a batch this gives $U,V\in\mathbb{R}^{B\times d}$ with unit rows, assuming no projected vector is zero. The logits are
 
@@ -27,11 +27,13 @@ where $S_{ij}$ compares image $i$ with caption $j$. The scalar $t$ is learned, $
 
 <Section id="loss" title="Ask both questions of one matrix">
 
-The data say that image $i$ came with caption $i$. Row $i$ of $S$ therefore poses a classification over captions whose correct index is $i$, and column $i$ poses one over images with the same correct index. Let $P^{\rm r}$ be the softmax of $S$ along each row and $P^{\rm c}$ the softmax along each column. CLIP averages the two cross-entropies,
+In the data, image $i$ came with caption $i$. Row $i$ of $S$ therefore poses a classification over captions whose correct index is $i$, and column $i$ poses one over images with the same correct index. Let $P^{\rm r}$ be the softmax of $S$ along each row and $P^{\rm c}$ the softmax along each column. CLIP averages the two cross-entropies,
 
 $$
 L=-\frac{1}{2B}\sum_{i=1}^{B}\left(\log P^{\rm r}_{ii}+\log P^{\rm c}_{ii}\right).
 $$
+
+Why train both directions? Add a constant to every entry of one row. Its softmax is unchanged, but the corresponding image now ranks higher in each column if the constant is large enough. A row loss alone cannot distinguish these matrices. The column loss tests exactly the comparisons that the row loss leaves open.
 
 Unlike SimCLR, where an example's self-similarity is masked out, the diagonal here is the target, since $U_i$ and $V_i$ come from different encoders.
 
@@ -42,7 +44,7 @@ Take three pairs with the logits below, ten times a matrix of cosines. The matri
 <figcaption>Ours, computed by <code>checks/clip.py</code>. One logit enters two softmaxes with different competitors.</figcaption>
 </figure>
 
-The cell with logit 2.8 holds 0.645 of row 3 and 0.419 of column 1, so image 3 prefers caption 1 to its own caption, while caption 1 still prefers image 1. The row loss is 0.703, the column loss 0.635 and $L=0.669$. To compute the column direction in code, transpose $S$ and then apply the row loss, since normalising along the rows of $S$ and transposing afterwards gives a different matrix.
+The cell with logit 2.8 holds 0.645 of row 3 and 0.419 of column 1, so image 3 ranks caption 1 above its own caption, while image 1 still ranks first for caption 1. The row loss is 0.703, the column loss 0.635 and $L=0.669$. To compute the column direction in code, transpose $S$ and then apply the row loss, since normalising along the rows of $S$ and transposing afterwards gives a different matrix.
 
 The gradient follows from the gradient of one cross-entropy, probabilities minus the one-hot target. The row term contributes $(P^{\rm r}-I)/(2B)$ and the column term $(P^{\rm c}-I)/(2B)$, where row $i$ of the identity matrix $I$ is the one-hot vector for index $i$. Adding them,
 
@@ -50,7 +52,7 @@ $$
 G=\frac{\partial L}{\partial S}=\frac{P^{\rm r}+P^{\rm c}-2I}{2B}.
 $$
 
-For our cell, $G_{31}=(0.645+0.419)/6=0.177$, so a descent step pushes that logit down from both directions. By the chain rule through $S=e^tUV^\top$, the gradient on the unit image vectors is $e^tGV$, on the unit text vectors $e^tG^\top U$, and on $t$ it is $\sum_{ij}G_{ij}S_{ij}$.
+For our cell, $G_{31}=(0.645+0.419)/6=0.177$, so a descent step pushes that logit down from both directions. By the chain rule through $S=e^tUV^\top$, the gradient on the unit image vectors is $e^tGV$, on the unit text vectors $e^tG^\top U$, and away from the scale cap on the unclipped side, the derivative with respect to $t$ is $\sum_{ij}G_{ij}S_{ij}$.
 
 </Section>
 
@@ -82,9 +84,9 @@ print(loss)
 
 <Section id="limits" title="What the loss does not promise">
 
-Why predict the pairing instead of generating the caption? A caption can be worded many ways, and picking it out of a batch asks less of the model than producing each word. On zero-shot ImageNet with a bag-of-words text encoder, the authors report that the contrastive objective reached a given accuracy with about a quarter as many images than predicting the words ([Figure 2](https://arxiv.org/pdf/2103.00020)). That is one comparison on one evaluation, not a bound.
+Why predict the pairing instead of generating the caption? A caption can be worded many ways, and picking it out of a batch asks less of the model than producing each word. On zero-shot ImageNet with a bag-of-words text encoder, the authors report that the contrastive objective reached a given accuracy with about a quarter of the images needed for word prediction ([Figure 2](https://arxiv.org/pdf/2103.00020)). That is one comparison on one evaluation, not a bound.
 
-The loss also treats every caption $j\ne i$ as wrong for image $i$, including one that describes it well, which <Link id="noise" /> takes up. And because each tower sees its own input only, an image vector cannot be computed with the question in mind.
+The loss also treats every caption $j\ne i$ as wrong for image $i$, including one that describes it well, which <Link id="noise" /> takes up. Since the image tower has no access to the caption, it cannot select image regions in response to a particular phrase.
 
 <details>
 <summary>At initialisation all cosines in a batch of 100 are zero. What is the loss?</summary>

@@ -61,3 +61,9 @@ body += f'<text x="{X(0.8):.1f}" y="30" text-anchor="middle">zero loss</text>'
 body += '<text x="12" y="18">Loss</text><text x="195" y="230" text-anchor="middle">Negative distance Dn (squared)</text>'
 figure("hinge.svg", 240, body)
 print("triplet ok")
+
+assert run(0.3)[1].item() > m > run(0.5)[1].item() > 0
+same = a.detach().repeat(3, 1).requires_grad_()
+anchor, pos, neg = same
+collapsed = torch.relu((anchor-pos).square().sum() - (anchor-neg).square().sum() + m)
+assert collapsed.item() == m and not torch.autograd.grad(collapsed, same)[0].any()

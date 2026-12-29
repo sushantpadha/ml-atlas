@@ -1,6 +1,6 @@
 <Section id="dial" title="Thinking became a dial">
 
-The first reasoning models always thought. That is a waste for "what time is it in Tokyo". So after R1 the open question changed. It was no longer whether a model can reason. It was who decides how long, and how to compare models that think for different lengths.
+Long reasoning is a waste for "what time is it in Tokyo". So once a model can reason, the questions are who decides how long, and how to compare models that think for different lengths.
 
 Here are three systems with open reports. We use their own words for the settings.
 
@@ -8,8 +8,8 @@ Here are three systems with open reports. We use their own words for the setting
 <table>
 <thead><tr><th>Report</th><th>How thinking is set</th><th>How it was trained</th></tr></thead>
 <tbody>
-<tr><td>Qwen3</td><td>On, off, or a token budget</td><td>One model with both modes</td></tr>
-<tr><td style={{ whiteSpace: "nowrap" }}>GLM-5</td><td>On or off for each turn, also between tool calls</td><td>GRPO with groups of 32</td></tr>
+<tr><td>Qwen3</td><td>On, off, or a token budget imposed by cutting the reasoning short</td><td>One model fine-tuned on both modes; the budget is not trained</td></tr>
+<tr><td style={{ whiteSpace: "nowrap" }}>GLM-5</td><td>On or off for each turn; when on, also between tool calls</td><td>Fine-tuning, then reinforcement learning with GRPO</td></tr>
 <tr><td style={{ whiteSpace: "nowrap" }}>Kimi K3</td><td>Low, high or max</td><td>Nine experts, three domains at three efforts, merged into one model</td></tr>
 </tbody>
 </table>
@@ -36,13 +36,13 @@ B pays almost eight times more for each solved question. That may be right for a
 4. The tools the model could use, such as a browser or a Python shell.
 5. Who ran the test.
 
-The fourth entry has grown in importance. GLM-5 reports $30.5$ on Humanity's Last Exam without tools and $50.4$ with them. It is the same model on the same questions.
+The fourth entry has grown in importance. GLM-5 reports $30.5$ on Humanity's Last Exam without tools and $50.4$ with them. It is the same model, though the run with tools also had a longer length limit, $202752$ against $131072$ tokens.
 
-Do not read a table of two labs' own numbers as a race. Each lab chose its settings, and small print such as "at maximum effort" can be worth more than a year of progress. Prefer one outside tester who ran both.
+Do not read a table of two labs' own numbers as a race. Each lab chose its settings, and a score reported "at maximum effort" is not comparable with one at a lower setting. Prefer one outside tester who ran both.
 
 <details>
 <summary>What happens to a model that is trained only with tight budgets?</summary>
-It learns short reasoning and loses problems that need more. That is why Kimi trained experts at several budgets and merged them.
+It is pushed towards short reasoning and may lose problems that need more. Kimi trained experts at several budgets, the max ones with a large budget, and merged them.
 </details>
 
 <details>

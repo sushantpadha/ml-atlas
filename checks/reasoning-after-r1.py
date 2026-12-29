@@ -8,3 +8,4 @@ per = [t / s for s, t in (a, b)]
 print("tokens per solved question", per, per[1] / per[0])
 assert per[0] == 10000 and round(per[1]) == 76190 and round(per[1] / per[0], 1) == 7.6
 assert 131072 == 2**17 and 3 * 3 == 9
+assert round((64000 - 8000) / (0.84 - 0.80)) == 1400000

@@ -78,6 +78,15 @@ async function load(url: string) {
     }
   }
 }
+// Silent background prefetch — never reloads the page if a future chunk fails.
+function prefetch(id: string) {
+  const file = files["./chapters/" + id + ".mdx"];
+  if (!file || loaded.has(id)) return;
+  file().then(
+    (mod) => loaded.set(id, mod),
+    () => {},
+  );
+}
 const address = () => location.hash.slice(2) || "map";
 if (!location.hash)
   history.replaceState(null, "", localStorage.getItem("last") || "#/map");
@@ -93,6 +102,18 @@ function App() {
   const searchInput = useRef<HTMLInputElement>(null);
   const matchesBox = useRef<HTMLDivElement>(null);
   const pendingFocusIdx = useRef<number | null>(null);
+  const paletteReturnFocus = useRef<HTMLElement | null>(null);
+  const closePalette = (restore = true) => {
+    find("");
+    setPaletteOpen(false);
+    if (restore) {
+      const target = paletteReturnFocus.current;
+      paletteReturnFocus.current = null;
+      if (target && document.contains(target)) target.focus();
+    } else {
+      paletteReturnFocus.current = null;
+    }
+  };
   const [prose, setProse] = useState<Record<string, string>>();
   const [proseFailed, failProse] = useState(false);
   const loadProse = () => {
@@ -121,14 +142,14 @@ function App() {
     const keys = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        paletteReturnFocus.current = document.activeElement as HTMLElement | null;
         setPaletteOpen(true);
         loadProse();
         requestAnimationFrame(() => searchInput.current?.focus());
         return;
       }
       if (e.key === "Escape") {
-        find("");
-        setPaletteOpen(false);
+        closePalette(true);
       }
       if (
         e.key === "/" &&
@@ -286,9 +307,27 @@ function App() {
   const shownMatches = matches.slice(0, limit);
   const onSearchKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Escape") {
-      find("");
-      setPaletteOpen(false);
-      searchInput.current?.focus();
+      e.preventDefault();
+      closePalette(true);
+    } else if (e.key === "Tab" && paletteOpen && !e.shiftKey) {
+      const first = matchesBox.current?.querySelector<HTMLElement>(
+        "a[href], button:not(:disabled)",
+      );
+      if (first) {
+        e.preventDefault();
+        first.focus();
+      }
+    } else if (e.key === "Tab" && paletteOpen && e.shiftKey) {
+      const focusable = Array.from(
+        matchesBox.current?.querySelectorAll<HTMLElement>(
+          "a[href], button:not(:disabled)",
+        ) ?? [],
+      );
+      const last = focusable.at(-1);
+      if (last) {
+        e.preventDefault();
+        last.focus();
+      }
     } else if (e.key === "ArrowDown") {
       const first = matchesBox.current?.querySelector<HTMLAnchorElement>("a");
       if (first) {
@@ -298,18 +337,34 @@ function App() {
     } else if (e.key === "Enter" && shownMatches.length > 0) {
       e.preventDefault();
       const target = shownMatches[0];
-      find("");
-      setPaletteOpen(false);
+      closePalette(false);
       location.hash = "/" + target.id;
     }
   };
   const onMatchesKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Escape") {
       e.preventDefault();
-      find("");
-      setPaletteOpen(false);
-      searchInput.current?.focus();
+      closePalette(true);
       return;
+    }
+    if (e.key === "Tab" && paletteOpen) {
+      const focusable = Array.from(
+        matchesBox.current?.querySelectorAll<HTMLElement>(
+          "a[href], button:not(:disabled)",
+        ) ?? [],
+      );
+      const active = document.activeElement as HTMLElement | null;
+      const idx = active ? focusable.indexOf(active) : -1;
+      if (!e.shiftKey && idx === focusable.length - 1) {
+        e.preventDefault();
+        searchInput.current?.focus();
+        return;
+      }
+      if (e.shiftKey && idx === 0) {
+        e.preventDefault();
+        searchInput.current?.focus();
+        return;
+      }
     }
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     const links = Array.from(
@@ -578,14 +633,35 @@ function Section({
                         key={needId}
                         href={"#/" + needId}
                         onClick={() => {
-                          sessionStorage.setItem(
-                            "atlas-detour",
-                            JSON.stringify({
+                          try {
+                            const raw = sessionStorage.getItem("atlas-detour");
+                            const parsed = raw ? JSON.parse(raw) : [];
+                            const stack = Array.isArray(parsed)
+                              ? parsed
+                              : parsed
+                                ? [parsed]
+                                : [];
+                            stack.push({
                               chapter,
                               section: id,
                               title: byId.get(chapter)?.title ?? chapter,
-                            }),
-                          );
+                            });
+                            sessionStorage.setItem(
+                              "atlas-detour",
+                              JSON.stringify(stack),
+                            );
+                          } catch {
+                            sessionStorage.setItem(
+                              "atlas-detour",
+                              JSON.stringify([
+                                {
+                                  chapter,
+                                  section: id,
+                                  title: byId.get(chapter)?.title ?? chapter,
+                                },
+                              ]),
+                            );
+                          }
                         }}
                       >
                         Review {byId.get(needId)?.title ?? needId} →
@@ -662,7 +738,7 @@ const Reader = memo(function Reader({
       cancelIdleCallback?: (id: number) => void;
     };
     const run = () => {
-      void load(nextId);
+      prefetch(nextId);
     };
     if (w.requestIdleCallback) {
       const handle = w.requestIdleCallback(run);
@@ -679,19 +755,26 @@ const Reader = memo(function Reader({
   const tourPct = onTour
     ? Math.round((tourDone / path.stops.length) * 100)
     : 0;
-  const [detour, setDetour] = useState<{
-    chapter: string;
-    section: string;
-    title: string;
-  } | null>(() => {
+  const [detourStack, setDetourStack] = useState<
+    { chapter: string; section: string; title: string }[]
+  >(() => {
     try {
       const raw = sessionStorage.getItem("atlas-detour");
-      const parsed = raw ? JSON.parse(raw) : null;
-      return parsed && parsed.chapter !== n.id ? parsed : null;
+      const parsed = raw ? JSON.parse(raw) : [];
+      const arr = Array.isArray(parsed) ? parsed : parsed ? [parsed] : [];
+      return arr.filter((d) => d && d.chapter !== n.id);
     } catch {
-      return null;
+      return [];
     }
   });
+  const detour = detourStack.at(-1) ?? null;
+  const popDetour = () => {
+    const nextStack = detourStack.slice(0, -1);
+    if (nextStack.length)
+      sessionStorage.setItem("atlas-detour", JSON.stringify(nextStack));
+    else sessionStorage.removeItem("atlas-detour");
+    setDetourStack(nextStack);
+  };
   return (
     <Reading value={{ id: n.id, ticks, toggle }}>
       {onTour && (
@@ -708,18 +791,16 @@ const Reader = memo(function Reader({
           >
             <a
               href={"#/" + detour.chapter + "/" + detour.section}
-              onClick={() => {
-                sessionStorage.removeItem("atlas-detour");
-                setDetour(null);
-              }}
+              onClick={popDetour}
             >
               ← Return to {detour.title}
+              {detourStack.length > 1 ? ` (${detourStack.length} deep)` : ""}
             </a>
             <button
               type="button"
               onClick={() => {
                 sessionStorage.removeItem("atlas-detour");
-                setDetour(null);
+                setDetourStack([]);
               }}
             >
               Dismiss

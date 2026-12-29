@@ -626,7 +626,16 @@ export function Atlas({
                                 n === next ? "cur" : "",
                                 n === selected ? "sel" : "",
                               ].join(" ")}
-                              aria-label={`Stop ${idx}: ${n.title}`}
+                              aria-current={n === selected ? "true" : undefined}
+                              aria-label={
+                                `Stop ${idx}: ${n.title}` +
+                                (done.has(n.id)
+                                  ? ", done"
+                                  : n === next
+                                    ? ", next"
+                                    : ", unread") +
+                                (n === selected ? ", selected" : "")
+                              }
                               title={`Stop ${idx} · ${n.title}\n${n.question}`}
                               onClick={() => select(n)}
                             />

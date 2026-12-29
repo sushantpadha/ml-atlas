@@ -38,13 +38,33 @@ function countWords(text: string) {
   return prose.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
 }
 
-// Add lazy loading and async decoding to chapter images.
+// Add lazy loading and async decoding to both HTML and MDX JSX chapter images.
 function lazyImages() {
   return function visit(node: any) {
     if (node.tagName === "img") {
       node.properties ??= {};
       node.properties.loading ??= "lazy";
       node.properties.decoding ??= "async";
+    } else if (
+      (node.type === "mdxJsxFlowElement" ||
+        node.type === "mdxJsxTextElement") &&
+      node.name === "img"
+    ) {
+      node.attributes ??= [];
+      const has = (name: string) =>
+        node.attributes.some((a: any) => a?.name === name);
+      if (!has("loading"))
+        node.attributes.push({
+          type: "mdxJsxAttribute",
+          name: "loading",
+          value: "lazy",
+        });
+      if (!has("decoding"))
+        node.attributes.push({
+          type: "mdxJsxAttribute",
+          name: "decoding",
+          value: "async",
+        });
     }
     node.children?.forEach(visit);
   };

@@ -1651,6 +1651,9 @@ figure label {
   color: var(--muted);
 }
 @media (max-width: 760px) {
+  .ms-grid {
+    display: none;
+  }
   .detour-return-bar a,
   .detour-return-bar button {
     min-height: 44px;

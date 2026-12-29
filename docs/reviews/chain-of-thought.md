@@ -9,3 +9,5 @@ Outside the chapter: the hidden answer in src/revision.ts is wrong. Dots fixed i
 Unverified, minor: none beyond the advice on reading failures.
 
 Where to look: npm run check and browser were not run.
+
+Rewrite: added history (Ling, Cobbe, Nye, Kojima, abstracts opened), the Pfau et al. filler-token result (abstract opened), and the serial-depth bound for chosen against fixed tokens (check script).

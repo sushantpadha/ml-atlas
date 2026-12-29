@@ -2500,5 +2500,60 @@
     "url": "https://arxiv.org/pdf/2003.02218",
     "bestFor": "Section 2.1, a two-layer linear network whose kernel can be followed exactly",
     "opened": "2026-12-29"
+  },
+  "gneiting07": {
+    "title": "Strictly Proper Scoring Rules, Prediction, and Estimation",
+    "authors": "Gneiting and Raftery",
+    "year": 2007,
+    "url": "https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf",
+    "bestFor": "The definitions of proper scores and the Brier and logarithmic examples",
+    "opened": "2026-12-29"
+  },
+  "dawid-local": {
+    "title": "Proper local scoring rules on discrete sample spaces",
+    "authors": "Dawid, Lauritzen and Parry",
+    "year": 2012,
+    "url": "https://arxiv.org/pdf/1104.2224",
+    "bestFor": "Section 3.2, the only proper local rule on more than two outcomes",
+    "opened": "2026-12-29"
+  },
+  "parry12": {
+    "title": "Proper local scoring rules",
+    "authors": "Parry, Dawid and Lauritzen",
+    "year": 2012,
+    "url": "https://arxiv.org/pdf/1101.5011",
+    "bestFor": "Local rules that may use derivatives of the density",
+    "opened": "2026-12-29"
+  },
+  "shannon48": {
+    "title": "A Mathematical Theory of Communication",
+    "authors": "Shannon",
+    "year": 1948,
+    "url": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf",
+    "bestFor": "Theorem 2 and appendix 2, entropy from three axioms",
+    "opened": "2026-12-29"
+  },
+  "stats311": {
+    "title": "Statistics and Information Theory, lecture notes",
+    "authors": "Duchi",
+    "url": "https://web.stanford.edu/class/stats311/lecture-notes.pdf",
+    "bestFor": "Theorems 2.4.2 and 2.4.3, Kraft-McMillan and code lengths",
+    "opened": "2026-12-29"
+  },
+  "deletang23": {
+    "title": "Language Modeling Is Compression",
+    "authors": "Deletang et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2309.10668",
+    "bestFor": "Table 1, language models used as compressors",
+    "opened": "2026-12-29"
+  },
+  "hui-belkin": {
+    "title": "Evaluation of Neural Architectures Trained with Square Loss vs Cross-Entropy in Classification Tasks",
+    "authors": "Hui and Belkin",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2006.07322",
+    "bestFor": "Tables 2 to 7, squared loss against cross-entropy",
+    "opened": "2026-12-29"
   }
 }

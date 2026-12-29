@@ -62,7 +62,7 @@ Bayes' rule |  | planned | -
 Sampling | 8 | planned | -
 Monte Carlo estimates | 48 | planned | -
 Entropy | 10 | planned | -
-Cross-entropy | 11 | planned | -
+Cross-entropy | 11 | drafted | :/Draft the cross-entropy chapter
 KL divergence | 54 | planned | -
 Maximum likelihood | 12 | planned | -
 Priors and MAP |  | planned | -

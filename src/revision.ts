@@ -818,6 +818,23 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "cross-entropy": {
+    after: "likelihood",
+    question:
+      "The counts (6, 1, 3) become (12, 2, 6). What happens to the fitted theta and to the divergence from the observed frequencies?",
+    answer:
+      "Neither changes. The frequencies are the same, so theta stays 0.65 and the divergence stays 0.33 nats. Only the summed log likelihood doubles.",
+    recall: [
+      [
+        "decomposition",
+        "The expected log loss is the entropy of the truth plus the KL divergence of the forecast. Only the second part can be removed.",
+      ],
+      [
+        "likelihood",
+        "Maximum likelihood on discrete data finds the member of the family closest in KL divergence to the observed frequencies.",
+      ],
+    ],
+  },
   svm: {
     after: "channel",
     question:

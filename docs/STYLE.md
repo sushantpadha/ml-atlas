@@ -13,7 +13,7 @@ Leave a part out only when this idea has nothing to say there. Two chapters of t
 
 Exact math and pseudocode are there to drive the intuition in, so place each one right after the intuition it makes precise.
 
-Length follows from the argument, and depth needs room. Expect about 1,500 to 2,500 words of prose for a `full` chapter, 900 to 1,500 for `standard` and under 700 for `short`. A `full` chapter under 1,500 words usually stopped at the first equation. Any general instruction to draft at half length does not apply to chapters.
+Length follows from the argument, and depth needs room. Expect about 2,000 to 3,500 words of prose for a `full` chapter, 1,200 to 2,000 for `standard` and up to 800 for `short`. A `full` chapter under 2,000 words usually stopped at the first equation.
 
 ## Depth
 
@@ -25,7 +25,7 @@ A paper says what its authors did. A chapter explains why it works, so it has to
 4. **Second view.** Derive or explain the result again from a theory the reader may already know, such as projection, estimation, optimisation or information. Say what the second view predicts that the first did not.
 5. **Generalise.** After a worked example, say what varied, what the argument really used, and the general statement that follows.
 6. **Evidence.** Say what the theory predicts, then give the experiment that tests it and whether it agreed. Leave out a reported number that tests nothing in the chapter.
-7. **Place.** Say which earlier idea this one repeats or repairs, and what later work changed.
+7. **Origins.** Say where the idea came from and what became of it, as the next section describes.
 
 Read past the method paper. A `full` chapter also uses a source on the theory and a later paper that tests, explains or replaces the method. Mark a derivation of ours as ours and check it in `checks/<id>.py`.
 
@@ -38,6 +38,18 @@ This passage shows the depth to aim for. It follows the hint loss $\tfrac12\lVer
 > $$
 >
 > where $\sigma_1\ge\sigma_2\ge\dots$ are the singular values of $H$. The inequality is the Eckart-Young theorem, since $SA$ has rank at most $s$, and it is an equality when the columns of $S$ span the top $s$ left singular vectors of $H$. The student is therefore never asked for the teacher's $t$ channels. It is asked for the $s$ directions that hold most of the teacher's squared activation, in any basis, which is why the order of the channels never mattered. The bound also tells us when a hint is achievable. If the singular values of $H$ decay quickly, a thin layer loses little. If they are nearly equal, no setting of the lower layers makes the loss small, and a high hint loss then reflects the student's width and not its training. The paper's regressor ends in a nonlinearity, so there the bound is a guide and not a theorem.
+
+## Origins
+
+The reader is curious about how ideas happen. Tell them who noticed what, when, what people did before, and what the work added. This often makes the best introduction, because the problem that its authors faced is the motivation. Let it build up the concepts the chapter needs, then hand over to the argument.
+
+Be honest about credit. Separate what a famous paper introduced from what it borrowed, combined, scaled or named, and say so when the idea was not new. Say what the authors believed that later turned out wrong, and what is still disputed or unexplained.
+
+Take each claim about history from the original work, or from a source that cites it, and open that source. Papers disagree about dates and priority. When they do, give the range or say who claims what. Write "first" only when a source supports it.
+
+An example for `svm`, checked against Cortes and Vapnik's paper:
+
+> The margin is older than the machine that made it famous. Vapnik and Chervonenkis developed the maximum-margin hyperplane in the 1960s, for training data that a hyperplane separates without error. In 1992 Boser, Guyon and Vapnik observed that the method uses the data only through dot products, so a nonlinear function of the dot product can take its place, and the boundary becomes nonlinear without anyone computing the high-dimensional features. That substitution was not new either, since Aizerman, Braverman and Rozonoer had used it in 1964 under the name of potential functions. The paper that everyone cites, by Cortes and Vapnik in 1995, thus introduced neither the margin nor the kernel. It added the soft margin, which allows training errors at a price, and this is what made the method usable on real data, where classes overlap.
 
 ## Voice
 
@@ -84,10 +96,9 @@ Chapters drafted before 2026-12-29 have an older, choppier voice. Take their not
 
 ## Final edit
 
-When the argument is complete, edit the whole chapter in two passes.
+When the argument is complete, edit the whole chapter for technical precision. Replace "small", "fast" or "a lot" with a quantity, an order of growth or a comparison. Name the actor, the object and the condition. Define each term before its first use, and use one name per thing. Check that every "so" and "therefore" follows from what precedes it. Cut hype and filler.
 
-1. **Unslop.** Apply `~/.agents/skills/unslop/SKILL.md`. Where it asks for one idea per sentence (rule 28), the Voice section wins. The pass removes filler and keeps every step of the reasoning, so a chapter should come out about as long as it went in. Cut filler, hype and personified hardware.
-2. **Technical writing.** Replace "small", "fast" or "a lot" with a quantity, an order of growth or a comparison. Name the actor, the object and the condition. Check that every "so" and "therefore" follows from what precedes it.
+This is heavy text, and the general `unslop` skill does not apply to chapters. A sentence may carry a full inference, and a chapter should come out of the edit about as long as it went in.
 
 Keep every condition through the edit. A new claim needs a source or a derivation.
 
@@ -107,7 +118,7 @@ Use the original diagram from a paper, book, official blog, talk or lecture when
 
 ## Sources
 
-Prefer official sources: the original paper, the authors' code, vendor documentation, a lab's report. Then textbooks, then respected explainers. Paraphrase them, and list each in `src/sources.json` and on the chapter in `src/graph.ts`.
+For a claim about origins, open the original paper even when a textbook retells it. Otherwise prefer official sources: the original paper, the authors' code, vendor documentation, a lab's report. Then textbooks, then respected explainers. Paraphrase them, and list each in `src/sources.json` and on the chapter in `src/graph.ts`.
 
 - Books are in `/mnt/data/vault/books/`, read-only. Start with `bishop.pdf`, `pml-book.pdf` (Murphy), `ISLP_website.pdf`, `understanding-machine-learning-theory-algorithms.pdf`, `bv_cvxbook.pdf` and `CAQA-6e_hennessy-patterson-computer-architecture-2017.pdf`.
 - Downloads go in `/home/dietcoke/.t3/projects/ml2/.sources/<source-id>/`, which git ignores. Use this absolute path from every worktree.

@@ -5,7 +5,7 @@
 1. **Spine.** Complete. `docs/SPINE.md` plans all 48 unwritten chapters of Parts 4, 8 and 5 in ten batches and maps the other 187 chapters (`docs/briefs/spine.md`).
 2. **Build.** Complete. Astra edited and Claude Sonnet drafted those chapters (`docs/briefs/build.md`).
 3. **Review.** Complete. Opus, Sol and Gemini reviewed the new chapters and nine hard older ones. Astra made the final edit of 20 and Opus of 37 (`docs/briefs/review.md`).
-4. **Rewrite.** The other older chapters get the new voice and source figures, then a review. See issue #4.
+4. **Rewrite.** Every chapter gets the depth, origins and voice in `docs/STYLE.md`, most important first. Waiting for the owner to approve the plan (`docs/briefs/rewrite.md`, issue #4).
 5. **Practice.** Prediction prompts, connections and exercises (`docs/briefs/practice.md`). Lower priority, on request.
 6. **Mega map.** See issue #3.
 

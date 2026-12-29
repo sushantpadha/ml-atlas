@@ -249,7 +249,7 @@ These rules apply to every chapter:
 
 ## Writing style
 
-Use my installed skills `$unslop` and `$big-human-docs` (in `~/.agents/skills`) before you write prose, and apply them to every chapter and every UI string. If either is missing, raise it in the interview. Copy their rules into `docs/STYLE.md` so that they survive compaction. This book needs three exceptions:
+Chapters follow `docs/STYLE.md` alone. For UI strings, use my installed skills `$unslop` and `$big-human-docs` (in `~/.agents/skills`). If either is missing, raise it in the interview. Copy their rules into `docs/STYLE.md` so that they survive compaction. This book needs three exceptions:
 
 - Motivate from the technical problem. `docs/STYLE.md` says when an analogy may stay.
 - Math symbols are allowed in equations and figures. The plain-ASCII rule covers prose only.

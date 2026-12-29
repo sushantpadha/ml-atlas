@@ -2,6 +2,7 @@ import { useMemo, useState, useRef, useEffect } from "react";
 import { graph, parts, byId, pathTo, type Chapter } from "./graph";
 import { Link, Readings, written, useStored, type Progress } from "./shared";
 import { paths, type View } from "./views";
+import { MegaMap } from "./MegaMap";
 import {
   IconUnread,
   IconReading,
@@ -63,6 +64,7 @@ export function Atlas({
   const { title, stages, stops } = paths[view];
   const guided = view !== "all";
   const [zoom, setZoom] = useStored("zoom", 1);
+  const [mega, setMega] = useState(false);
   const [closed, fold] = useStored<string[]>("closed", []);
   const [hover, point] = useState("");
   const [trace, tracePath] = useState(false);
@@ -448,12 +450,29 @@ export function Atlas({
               </a>
             )}
           </div>
+          <button
+            type="button"
+            className="mega-mobile-btn"
+            aria-pressed={mega}
+            onClick={() => setMega((v) => !v)}
+          >
+            Mega map
+          </button>
           <div className="zoom">
+            <button
+              aria-pressed={mega}
+              onClick={() => setMega((v) => !v)}
+            >
+              Mega
+            </button>
             {["Parts", "Chapters", "Ideas"].map((s, i) => (
               <button
                 key={s}
-                aria-pressed={i === zoom}
-                onClick={() => setZoom(i)}
+                aria-pressed={!mega && i === zoom}
+                onClick={() => {
+                  setMega(false);
+                  setZoom(i);
+                }}
               >
                 {s}
               </button>
@@ -535,6 +554,24 @@ export function Atlas({
             </button>
           </div>
         )}
+        {mega ? (
+          <MegaMap
+            selectedId={selected.id}
+            onSelect={(ch) => {
+              setFocus(ch.id);
+              setPart(ch.part);
+            }}
+            onOpenPart={(p) => {
+              setMega(false);
+              setPart(p as Chapter["part"]);
+              const first = graph.find((n) => n.part === p);
+              if (first) setFocus(first.id);
+              setZoom(1);
+            }}
+            done={done}
+          />
+        ) : (
+        <>
         <div
           className="canvas"
           ref={viewport}
@@ -611,6 +648,8 @@ export function Atlas({
           )}
         </div>
         <ul className="outline">{roots.map(outline)}</ul>
+        </>
+        )}
       </div>
       <aside className="preview" aria-label="Selected chapter">
         {guided && (

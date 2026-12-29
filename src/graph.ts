@@ -13,6 +13,34 @@ export const parts = [
 type Part = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 type Link = { id: string; why: string };
 type Source = keyof typeof ledger;
+export const relationKinds = [
+  "needs",
+  "sameIdea",
+  "fixes",
+  "generalises",
+  "specialCaseOf",
+  "tradesOff",
+  "replaced",
+  "makesPractical",
+] as const;
+export type RelationKind = (typeof relationKinds)[number];
+export const relationLabels: Record<RelationKind, string> = {
+  needs: "Needs",
+  sameIdea: "Same idea",
+  fixes: "Fixes a problem in",
+  generalises: "Generalises",
+  specialCaseOf: "Special case of",
+  tradesOff: "Trades off against",
+  replaced: "Replaced",
+  makesPractical: "Makes practical",
+};
+export type Relation = {
+  from: string;
+  to: string;
+  kind: RelationKind;
+  why: string;
+  source?: Source;
+};
 export type Chapter = {
   id: string;
   part: Part;
@@ -592,6 +620,16 @@ export const graph: Chapter[] = rows.map(
   }),
 );
 export const byId = new Map(graph.map((n) => [n.id, n]));
+const typedRelations: Relation[] = [];
+function relate(
+  from: string,
+  to: string,
+  kind: Exclude<RelationKind, "needs" | "sameIdea">,
+  why: string,
+  source?: Source,
+) {
+  typedRelations.push({ from, to, kind, why, ...(source ? { source } : {}) });
+}
 for (const node of graph)
   for (const id of node.needs)
     byId.get(id)?.leadsTo.push({ id: node.id, why: node.question });
@@ -1387,6 +1425,61 @@ connect(
   "compute-milestones",
   "The same table of dated claims, continued to December 2026.",
 );
+// Typed cross-part and intra-part relations (separate from `needs` reading order).
+relate("svd", "eigenvectors", "generalises", "SVD extends eigendecomposition from square diagonalisable matrices to every rectangular matrix.");
+relate("logistic", "linear", "generalises", "Logistic regression passes the linear score through a sigmoid to model binary probabilities.");
+relate("softmax", "logistic", "generalises", "Softmax regression extends binary logistic regression to any finite number of mutually exclusive classes.", "d2lsoftmax");
+relate("ridge", "linear", "fixes", "An L2 penalty stabilises least-squares fits when features are collinear or outnumber examples.", "ridgeesl");
+relate("lasso", "ridge", "tradesOff", "An L1 penalty produces exact zero weights for feature selection at the cost of a non-smooth objective.", "lasso");
+relate("adamw", "adam", "fixes", "Decoupling weight decay from the adaptive second-moment scaling prevents decay from weakening on large-gradient weights.");
+relate("residual", "initialisation", "fixes", "Skip connections give gradients an additive identity path so very deep networks remain trainable even with imperfect scale.");
+relate("layernorm", "batchnorm", "tradesOff", "Layer norm normalises within each token instead of across the batch, removing batch-size dependence at the cost of ignoring batch statistics.");
+relate("rmsnorm", "layernorm", "tradesOff", "RMSNorm drops mean-centring to save memory reads while preserving comparable transformer training stability.", "rmsnorm");
+relate("lstm", "rnn", "fixes", "Gated additive cell states mitigate the vanishing gradients that stop vanilla RNNs from carrying long-range memory.");
+relate("mqa", "heads", "tradesOff", "Sharing one key-value head across all query heads shrinks the KV cache sharply with a small quality cost.", "mqa");
+relate("gqa", "mqa", "fixes", "Grouped-query attention recovers most of multi-head quality by sharing keys and values within groups instead of globally.", "gqa");
+relate("mla", "gqa", "tradesOff", "Low-rank latent compression shrinks the KV cache further than GQA at the cost of extra projection math during attention.", "deepseekv2");
+relate("rope", "positions", "replaced", "Rotary position embeddings encode relative offsets directly in query-key dot products instead of adding fixed vectors once at the input.", "rope");
+relate("flashattention", "attention", "makesPractical", "Tiling Q, K, and V in fast SRAM avoids materialising the quadratic attention matrix in HBM so long sequences fit in memory.", "flash");
+relate("online-softmax", "flashattention", "makesPractical", "Single-pass running max and normaliser updates let FlashAttention stream attention blocks without reading logits twice.", "triton-softmax");
+relate("flashattention-2", "flashattention", "fixes", "Better parallelism and reduced non-matmul FLOPs double FlashAttention utilisation on modern GPUs.", "flash2");
+relate("flashattention-3", "flashattention-2", "fixes", "Warp specialisation and FP8 asynchronous pipelines lift utilisation further on Hopper Tensor Cores.", "flash3");
+relate("kv-cache", "decoding", "makesPractical", "Caching past keys and values turns autoregressive decoding from quadratic per-sequence work into linear per-token reads.");
+relate("paged-attention", "kv-cache", "fixes", "Storing KV caches in non-contiguous fixed-size blocks removes fragmentation and enables prefix sharing across requests.");
+relate("speculative-decoding", "decoding", "makesPractical", "Drafting several tokens with a small model and verifying in parallel cuts sequential decode steps without changing the target distribution.", "speculative");
+relate("siglip", "clip", "fixes", "A pairwise sigmoid loss drops the global batch softmax so contrastive training decouples loss scaling from batch size.", "siglip");
+relate("moco", "simclr", "tradesOff", "A momentum queue supplies many negatives without requiring SimCLR's huge single-step batch size.", "moco");
+relate("dino", "simclr", "tradesOff", "Self-distillation with a centring teacher avoids explicit negative pairs entirely while learning strong visual features.", "dino");
+relate("paper", "clip", "specialCaseOf", "TinyCLIP compresses CLIP's dual-encoder family using affinity mimicking and weight inheritance while keeping its contrastive objective.", "tiny");
+relate("crd", "soft-labels", "generalises", "Contrastive representation distillation aligns intermediate features across modalities and layers, beyond output logits alone.", "crd");
+relate("decoupled", "soft-labels", "fixes", "Separating target and non-target KL terms reveals that standard logit distillation entangles them by target confidence.", "dkd");
+relate("qat", "ptq", "tradesOff", "Simulating rounding during training recovers accuracy lost under post-training quantisation at the cost of extra training compute.");
+relate("lora", "sft", "makesPractical", "Low-rank adapter updates cut trainable parameters and optimizer state so full-model fine-tuning fits on far fewer GPUs.", "lora");
+relate("dpo", "rlhf", "tradesOff", "Optimising preference pairs directly removes the separate reward model and PPO loop at the cost of relying on offline preference data.", "dpo");
+relate("chinchilla", "kaplan-scaling", "replaced", "Compute-optimal Chinchilla scaling found that tokens should grow roughly proportionally with parameters, revising Kaplan's parameter-heavy rule.", "chinchilla");
+relate("double-descent", "bias-variance-tradeoff", "generalises", "Tracking error past the interpolation threshold shows test error can fall again in the overparameterised regime rather than rising forever.");
+relate("backprop", "chain", "specialCaseOf", "Backpropagation is reverse-mode automatic differentiation applied to the scalar loss of a neural network.");
+relate("vit", "convolution", "replaced", "Patch embeddings with global self-attention replace local spatial convolutions for large-scale visual pretraining.", "vit");
+relate("moe", "transformer-mlp", "generalises", "Sparse mixture-of-experts routes each token through a subset of parallel MLP experts to decouple total capacity from per-token FLOPs.", "sparsemoe");
+relate("bert", "gpt", "tradesOff", "Bidirectional masked pretraining improves representation encoding at the cost of losing GPT's direct left-to-right generation.", "bert");
+
+export const relations: Relation[] = (() => {
+  const out: Relation[] = [];
+  const seenSame = new Set<string>();
+  for (const n of graph) {
+    for (const needId of n.needs) {
+      out.push({ from: needId, to: n.id, kind: "needs", why: n.question });
+    }
+    for (const link of n.sameIdeaAs) {
+      const key = n.id < link.id ? n.id + "\0" + link.id : link.id + "\0" + n.id;
+      if (seenSame.has(key)) continue;
+      seenSame.add(key);
+      out.push({ from: n.id, to: link.id, kind: "sameIdea", why: link.why });
+    }
+  }
+  out.push(...typedRelations);
+  return out;
+})();
 export function pathTo(id: string, done: ReadonlySet<string> = new Set()) {
   const seen = new Set<string>(),
     path: Chapter[] = [];

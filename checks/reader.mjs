@@ -78,6 +78,28 @@ async function read(width, colorScheme) {
   await page.screenshot({ path: ".test-output/view-" + name + ".png" });
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
 
+  // Mega map (#3): all 9 parts, bundled cross-part arrows, relation filters, phone outline.
+  if (width === 1440) {
+    await page.locator(".zoom button", { hasText: "Mega" }).click();
+    await page.locator(".mega-svg").waitFor();
+    assert.equal(await page.locator(".mega-part-frame").count(), 9);
+    assert(await page.locator(".mega-bundle").count() > 0);
+    await page.screenshot({ path: ".test-output/mega-" + name + ".png" });
+    await page.locator(".mega-bundle").first().click();
+    await page.locator(".mega-rel-card").waitFor();
+    await page.locator(".mega-mode button", { hasText: "All arrows" }).click();
+    await page.locator(".mega-mode button", { hasText: "Bundled" }).click();
+    assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+    await page.locator(".zoom button", { hasText: "Chapters" }).click();
+  } else {
+    await page.locator(".mega-mobile-btn").click();
+    await page.locator(".mega-outline").waitFor();
+    assert.equal(await page.locator(".mega-part-details").count(), 9);
+    await page.screenshot({ path: ".test-output/mega-" + name + ".png" });
+    assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+    await page.locator(".mega-mobile-btn").click();
+  }
+
   if (width === 1440) {
     const size = (selector, side) =>
       page
@@ -270,7 +292,8 @@ async function read(width, colorScheme) {
   const top = () =>
     page.locator("section#" + target).evaluate((s) => {
       const end = document.documentElement.scrollHeight - innerHeight;
-      return Math.min(Math.abs(s.getBoundingClientRect().top), end - scrollY);
+      const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      return Math.min(Math.abs(s.getBoundingClientRect().top - pad), end - scrollY);
     });
   await go(page, "rope/" + target);
   await settle(page);
@@ -396,6 +419,7 @@ async function phone(width) {
   await page.locator(".minimap-bar").click();
   await page.locator(".minimap-list").waitFor({ state: "hidden" });
   const reference = page.locator("article .xref").first();
+  await reference.locator("button").scrollIntoViewIfNeeded();
   await reference.locator("button").tap();
   await settle(page);
   assert(await reference.locator(".hint").isVisible(), "hint after a tap");

@@ -37,7 +37,9 @@ export function Link({ id, children }: { id: string; children?: ReactNode }) {
         // A tap also enters. Opening here would let its click close the hint.
         if (e.pointerType === "mouse") setOpen(true);
       }}
-      onMouseLeave={() => setOpen(false)}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") setOpen(false);
+      }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}

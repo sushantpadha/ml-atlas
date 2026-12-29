@@ -188,7 +188,13 @@ function App() {
     if (n && written(id))
       setProgress((now) => (now[id] ? now : { ...now, [id]: ["reading"] }));
     window.scrollTo(0, Number(sessionStorage.getItem("scroll:" + url) ?? 0));
-    if (anchor) document.getElementById(anchor)?.scrollIntoView();
+    let cancelled = false;
+    if (anchor) {
+      document.getElementById(anchor)?.scrollIntoView();
+      document.fonts?.ready.then(() => {
+        if (!cancelled) document.getElementById(anchor)?.scrollIntoView();
+      });
+    }
     let raf = 0;
     let timer: number | undefined;
     let pending: number | null = null;
@@ -224,6 +230,7 @@ function App() {
     window.addEventListener("scroll", save, { passive: true });
     window.addEventListener("pagehide", flush);
     return () => {
+      cancelled = true;
       window.removeEventListener("scroll", save);
       window.removeEventListener("pagehide", flush);
       flush();

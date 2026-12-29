@@ -1,6 +1,14 @@
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { graph, byId, parts, route, pathTo } from "../src/graph";
+import {
+  graph,
+  byId,
+  parts,
+  route,
+  pathTo,
+  relations,
+  relationKinds,
+} from "../src/graph";
 import { paths } from "../src/views";
 import sources from "../src/sources.json";
 assert.equal(graph.length, byId.size, "duplicate id");
@@ -102,4 +110,26 @@ const table = parts
 const next = previous.split(marker)[0] + marker + "\n" + table + "\n";
 if (process.argv.includes("--write")) writeFileSync(path, next);
 else assert(previous === next, "Run npm run progress");
-console.log(graph.length, "chapters,", route.length, "tour stops");
+const kindSet = new Set<string>(relationKinds);
+for (const rel of relations) {
+  assert(byId.has(rel.from), "relation missing from: " + rel.from);
+  assert(byId.has(rel.to), "relation missing to: " + rel.to);
+  assert(kindSet.has(rel.kind), "unknown relation kind: " + rel.kind);
+  assert(
+    typeof rel.why === "string" && rel.why.trim().length > 0,
+    `relation missing reason: ${rel.from} -> ${rel.to} (${rel.kind})`,
+  );
+  if (rel.source !== undefined)
+    assert(
+      Object.hasOwn(sources, rel.source),
+      `relation unknown source: ${rel.source} (${rel.from} -> ${rel.to})`,
+    );
+}
+console.log(
+  graph.length,
+  "chapters,",
+  route.length,
+  "tour stops,",
+  relations.length,
+  "relations",
+);

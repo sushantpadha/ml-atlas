@@ -291,7 +291,7 @@ Verifiers |  | drafted | :/Pick one right answer out of many and meet the traps
 Process rewards |  | drafted | :/Mark every line of a solution and find the weak step
 Search over reasoning |  | drafted | :/Explore partial solutions and cut the branches that cannot win
 RL on verifiable rewards |  | drafted | :/Reward answers with a program and find the problems that teach
-GRPO |  | drafted | :/Grade each answer against its siblings and drop the critic
+GRPO |  | done | :/Grade each answer against its siblings and drop the critic
 Test-time compute |  | drafted | :/Spend compute on the answer and ask when a bigger model is cheaper
 The o1 generation |  | drafted | :/Separate what was published about o1 from what was guessed
 The R1 generation |  | drafted | :/Read an open reasoning recipe and price it

@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier short.
+PASS: every remaining claim is supported by the cited reports or the check script, apart from the minor items under Unverified.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Qwen3 abstract, GLM-5 on training and evaluation, Kimi K3 sections 4.1.2 and 4.1.3, Raschka's overview of 18 July 2026.
+Checked: Qwen3 v1 (modes, budget), GLM-5 v2 (thinking modes, GRPO, HLE rows and limits), Kimi K3 v2 (section 4.1.2, evaluation settings), downloaded as PDFs; Raschka's overview through a web fetch. checks/reasoning-after-r1.py passed.
 
-Checks run: python3 checks/reasoning-after-r1.py passed, npm run check passed.
+Fixed: Qwen3's budget is manual truncation with a stop instruction, not training; GLM-5's HLE pair also differs in length limit; removed "the first reasoning models always thought" and the claim that maximum effort is worth more than a year of progress; weakened the stated reason for Kimi's merging.
 
-Checks not run: npm run browser, left to local testing. The figure is a three column table with long cells. Check it at 390 px.
+Added claims: Qwen3 sec. 4 (budget emerges without training); GLM-5 length limits; Kimi K3 over-budget reward -1 and annealed multiplier; marginal tokens per extra solved question (check script).
 
-Double-check:
+Unverified: the selection of three systems is ours. Models A and B are invented.
 
-- Lab versus estimate. Everything in the table is reported by the labs about their own models. The chapter contains no outside estimate.
-- The selection of three systems is ours. DeepSeek-V4 (April 2026) and others also offer modes. Update the table when the chapter is revised.
-- Qwen3 was opened as an abstract page only.
-- Dates are those of the versions opened. Kimi K3 was announced in July 2026.
-- Models A and B are invented.
+Where to look: the table and the last two paragraphs of section compare.

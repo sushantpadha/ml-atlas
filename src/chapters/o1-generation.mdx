@@ -1,14 +1,16 @@
-<Section id="shift" title="September 2024">
+OpenAI's o1, announced in September 2024, was presented as a language model trained by reinforcement learning to write a long chain of thought before it answers, with accuracy that rose both with more such training and with more computation per question. The announcement reported large gains on reasoning exams but disclosed little of the recipe, and the raw chain of thought stayed hidden. This chapter separates what was published from what was not, and prices the accuracy that extra samples bought in a later system, o3.
 
-On 12 September 2024 OpenAI showed a model called o1. It paused before answering, sometimes for a minute. In that pause it wrote a long chain of reasoning that users could not see. On AIME, a competition for strong high school students with fifteen problems and integer answers, it solved $74\%$ with a single attempt. GPT-4o solved $12\%$.
+<Section id="shift" title="Reasoning length as a trained behaviour">
 
-You know every ingredient from the last chapters. Working before the answer, sampling, verifiers, reinforcement learning on checkable tasks. What was new is that long reasoning had become something the model was trained to do well, and that the company sold it as the main feature.
+The [chapter on test-time compute](#test-time-compute) studied how to spend computation on a model whose weights are frozen, by writing longer reasoning, sampling several answers and choosing among them by vote or verifier. A natural next step is to train the model so that the computation is spent well. On 12 September 2024 [OpenAI announced](https://openai.com/index/learning-to-reason-with-llms/) a model called o1, which wrote a long chain of reasoning, hidden from users, before answering. On AIME, an olympiad qualifying exam for high school students with fifteen problems and integer answers, OpenAI reported $74\%$ solved with one sample per problem, against $12\%$ for GPT-4o.
 
-This chapter is partly about the model and partly about a skill, which is to separate what a lab has published from what others have guessed. You will need it for every closed model.
+> **The o1 claim.** A model trained with large-scale reinforcement learning to use a chain of thought becomes more accurate both as that training grows and as it is allowed to think longer.
+
+For a closed model, a claim of this kind arrives without the means to reproduce it, so reading it is a skill of its own. Which statements did the lab make, which did others infer, and what does a further step in accuracy cost?
 
 </Section>
 
-<Section id="known" title="What was published, and what was not">
+<Section id="known" title="Published results and undisclosed recipe">
 
 <figure>
 <table>
@@ -20,63 +22,65 @@ This chapter is partly about the model and partly about a skill, which is to sep
 <tr><td>o1, best of 1000 by a learned score</td><td>93%</td></tr>
 </tbody>
 </table>
-<figcaption>OpenAI's own numbers from its post of 12 September 2024, as averages over the 2024 exams.</figcaption>
+<figcaption>OpenAI's own numbers, averaged over the 2024 exams, from [its post of 12 September 2024](https://openai.com/index/learning-to-reason-with-llms/). The rows are for o1, which was not released that day. The post's appendix puts the released o1-preview at 44.6% with one sample and GPT-4o at 9.3%, not the 12% of its main text.</figcaption>
 </figure>
 
-Read the table with the previous chapters in mind. The first step up comes from training. The next two are self-consistency and a verifier, on top of a stronger model. They still help, so trained reasoning and sampling add to each other.
+The first step in the table compares two models whose differences in training and size were not disclosed, so it cannot be attributed to any one of them. The next two rows keep o1 fixed and change how the answer is chosen, first by the majority vote of [self-consistency](#self-consistency) and then by a learned scorer in the manner of a [verifier](#verifiers). Both still help, which shows that selection among samples adds accuracy that a single long chain of this model does not reach.
 
-OpenAI stated the following.
+About the method, OpenAI stated that o1 was trained with large-scale reinforcement learning to use its chain of thought, that its scores kept improving with more of that training and with more time to think, and that users would see a model-written summary in place of the raw reasoning. The post did not state the size of the model, its base model, the reward, whether intermediate steps were scored, whether any search ran at answer time, or the data.
 
-- The model was trained with large-scale reinforcement learning to use its chain of thought.
-- Its scores kept improving with more reinforcement learning and with more time to think.
-- The raw reasoning stays hidden. Users see a summary written by the model.
+An outside account that fills one of these gaps, say with tree search or [process rewards](#process-rewards), is therefore an inference until a source supports it. In January 2025 [DeepSeek-R1](https://arxiv.org/pdf/2501.12948) reported AIME 2024 scores comparable to o1's ($79.8\%$ against $79.2\%$ for a later o1 release) with a recipe that uses neither. This shows that such scores do not require them, but not what OpenAI did. A useful discipline is to keep three lists.
 
-It did not state the size of the model, the base model, the reward, whether steps were scored, whether any search ran at answer time, or the data. Many essays at the time explained in detail how o1 worked, often with tree search and process rewards. Those were guesses. Some of them were made less likely a few months later, when a simpler open recipe reached similar scores. That still does not tell us what OpenAI did.
-
-The two claims about scaling say that accuracy is a function of two budgets,
-
-$$
-\text{accuracy}=f(C_{RL},\ n_{think}),
-$$
-
-and that it was still rising in both on a log scale. No formula was published. You can check one consequence. If reasoning length is free to grow, the cost of an answer is no longer fixed by the length of the question. The price follows $2P\,n_{think}$, with $P$ the weights used per token.
+<CodeOnly>
 
 ~~~text
 published:   a number, with a date, a setting and a named source
 inferred:    a guess with its evidence and who made it
 unknown:     say so
-never move an item up a row without a new source
+never move an item up a list without a new source
 ~~~
+
+</CodeOnly>
+
+We may summarise the two scaling claims as
+
+$$
+\text{accuracy}=f(C_{RL},\ n_{think}),
+$$
+
+where $C_{RL}$ is the reinforcement learning compute and $n_{think}$ the number of reasoning tokens. OpenAI plotted accuracy rising against each on a log scale and published no formula for $f$. One consequence needs no formula. A model with $P$ weights used per token spends about $2P$ floating-point operations on each generated token, ignoring attention over the cache, so an answer costs about $2P\,n_{think}$ operations. If $n_{think}$ is free to grow, the cost of a question is no longer predictable from its length.
 
 </Section>
 
-<Section id="price" title="What does the last point cost?">
+<Section id="price" title="The cost of the last points of accuracy">
 
-In December 2024 the ARC Prize tested a preview of the next model, o3, on puzzles made to resist memorisation. It scored $75.7\%$ with $6$ samples per puzzle and $87.5\%$ with $1024$. The second run used about $170$ times more tokens. Errors fell from $24.3\%$ to $12.5\%$, a factor of two.
+In December 2024 the [ARC Prize reported](https://arcprize.org/blog/oai-o3-pub-breakthrough) results for a preview of the next model, o3, on ARC-AGI, a set of visual puzzles designed to resist memorisation. On $100$ held-back puzzles it scored $75.7\%$ with $6$ samples per puzzle and $87.5\%$ with $1024$. The second run used about $170$ times as many tokens, $5.7$ billion against $33.5$ million, and its error fell from $24.3\%$ to $12.5\%$. Halving the error here cost more than two orders of magnitude in compute. This is a single comparison of two settings, so it shows steeply diminishing returns between them without fixing the law in between.
 
-That is the usual shape of test-time compute. Each further step costs a multiple of the last one. The organisers added two notes that belong to the number. The tested model had seen most of the public training puzzles, and the version that OpenAI released later was a different one.
+Two conditions belong to these numbers. OpenAI had trained the tested model on $75\%$ of the public ARC training puzzles, and the version of o3 released in April 2025 differed from the one tested.
 
-Three misreadings are common.
+The same care applies to three common readings of reasoning models. That the model "thinks like a person" does not follow from its scores; the text it writes raises its chance of a right answer, and the [chapter on chain of thought](#chain-of-thought) showed that such text can leave out what decided the answer. That hidden reasoning must be safe reasoning does not follow either. One of OpenAI's reasons for hiding it was to keep it unfiltered so that it could be monitored, but a user cannot check it. Finally, gains on reasoning exams do not make a reasoning model better at everything. The same post reports that human raters did not prefer o1-preview on some natural language tasks.
 
-- "It thinks like a person." The model writes text that raises its chance of a right answer. The chapter on chain of thought showed that such text can leave out what decided the answer.
-- "Hidden reasoning must be safe reasoning." OpenAI gave reasons for hiding it, among them keeping it unfiltered so that it can be monitored. A user cannot check it.
-- "Reasoning models are better at everything." The gains were largest for maths, code and science. For a simple request the pause only costs time.
-
-When you read about a reasoning model, write down four things beside the score. The number of samples, the thinking budget, the date of the test and the source. If one is missing, the score is not comparable.
+The practical rule is to record four things beside any score, namely the number of samples, the thinking budget, the date of the test and the source. When one is missing, we cannot tell which setting of another system the score should be compared with.
 
 <details>
 <summary>What happens to the table if you remove the learned score and choose one of the 1000 samples at random?</summary>
-You are back at 74 percent. The gain of the last row comes from selecting, and the samples only provide the choice.
+
+The expected score returns to that of one sample, $74\%$. The gain of the last row comes from selecting, and the samples only provide the choice.
+
 </details>
 
 <details>
 <summary>An article says that o1 uses Monte Carlo tree search and gives no source. Where do you file that?</summary>
-Under inferred, with the author and the date. OpenAI has not said so in the post we use here.
+
+Under inferred, with the author and the date. The post we use here does not say so.
+
 </details>
 
 <details>
-<summary>Why did GPT-4o not reach 74 percent with a better prompt for step by step work?</summary>
-It already writes working on such problems. o1 was trained by reward on what makes long working succeed, such as noticing a mistake and starting over.
+<summary>Does the table show that no prompt could have brought GPT-4o to 74 percent?</summary>
+
+No. The published comparison does not test every prompt, so it cannot rule that out. The difference OpenAI reports is in training, and it says that o1 learned by reinforcement to recognise and correct its mistakes and to try another approach.
+
 </details>
 
 The post "Learning to reason with LLMs" contains the results and several full reasoning examples. The ARC Prize report lists samples, tokens and caveats for o3.

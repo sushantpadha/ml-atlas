@@ -7,6 +7,12 @@ print("R1-Zero gain", 77.9 - 15.6, "s1", 50.0 - 26.7, 56.7 - 50.0)
 assert round(77.9 - 15.6, 1) == 62.3 and round(50.0 - 26.7, 1) == 23.3
 assert round(7 * 2) == 14 and 800000 / 1000 == 800
 
+assert 512 * 198 == 101376 and 512 * 80 == 40960 and 101 + 5 + 41 == 147
+assert 600000 + 200000 == 800000 and 2 * 32768 == 65536
+assert round(7 * 60 / 16) == 26
+
+assert round(100 * (1 - 0.99**16)) == 15
+
 def reward(text, answer):
     """Format and accuracy, each worth one point."""
     import re

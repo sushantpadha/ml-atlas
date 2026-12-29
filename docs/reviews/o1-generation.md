@@ -1,16 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS: every remaining claim is supported by a cited page or the check script, apart from the minor items under Unverified.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: OpenAI's post of 12 September 2024 and the ARC Prize report of 20 December 2024 with its updates of 2025.
+Checked: OpenAI's post of 12 September 2024 (AIME rows, appendix pass@1, training and hiding claims) and the ARC Prize report with its updates, both through a web fetch summariser; DeepSeek-R1 AIME figures in the extracted paper. checks/o1-generation.py passed.
 
-Checks run: python3 checks/o1-generation.py passed, npm run check passed.
+Fixed: table rows are o1, not the released o1-preview (44.6%); GPT-4o is 12% in the post's text and 9.3% in its appendix; removed the uncited minute-long pause and product-emphasis remark; the first step of the table no longer attributed to training alone; ARC training data stated as 75% of the public training set; one data point no longer presented as a general law; dropped the claim that simple requests only lose time.
 
-Checks not run: npm run browser, left to local testing. The figure is a two column table.
+Added claims: o1-preview 44.6% and GPT-4o 9.3% (OpenAI appendix); 100 semi-private tasks (ARC); raters did not prefer o1-preview on some language tasks (OpenAI); R1 reported comparable scores without search or process rewards (R1 paper).
 
-Double-check:
+Unverified: quotations came through a summariser, since openai.com pages are not extracted locally. The function of two budgets is our summary of two plots.
 
-- Lab versus estimate. All rows of the table are OpenAI's own results. Nobody outside reproduced the last two settings.
-- The list of things that OpenAI did not state applies to this post. A later system card or interview may say more.
-- The ARC report labels the run with 6 samples high efficiency and the one with 1024 samples low efficiency. Its cost figures were revised twice, so the chapter gives tokens and no dollars.
-- The pause of up to a minute and the remark that the company sold it as the main feature have no citation.
-- The function f of two budgets is a summary of a claim and no published formula.
-- The simpler open recipe refers to DeepSeek-R1 in January 2025.
+Where to look: the table caption and the paragraph after it.

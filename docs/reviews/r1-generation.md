@@ -1,16 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS: every remaining claim is supported by the extracted papers or the check script, apart from the minor items under Unverified.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: DeepSeek-R1 version 2 on rewards, stages, results, costs and distillation, s1 on data, training cost and budget forcing, DeepSeek-V3 table 1, Liu et al. on base models.
+Checked: DeepSeek-R1 v2 (training settings, rewards, stages, results, costs, distillation, releases), s1, DeepSeek-V3 hours, Liu et al. on base models and self-reflection, all in extracted text. checks/r1-generation.py passed.
 
-Checks run: python3 checks/r1-generation.py passed, npm run check passed.
+Fixed: o1's 79.2% is quoted from official reports, not measured by DeepSeek; 147K GPU hours includes 5K of data creation; V3's 2.79M hours is its full training; the length limit doubled at step 8200, a confound for length growth; the self-checking explanation is now a hypothesis, against which Liu et al. found no positive correlation; 800K distillation data includes 200K non-reasoning examples, and the reasoning traces come from the first RL stage.
 
-Checks not run: npm run browser, left to local testing. The figure is a two column table with long cells.
+Added claims: step counts and length limits (R1 sec. 2.1, app. C.2); no positive correlation (Liu et al.); 72.6% against 47.0% (R1 table 16); Gemini as source of s1K traces.
 
-Double-check:
+Unverified: the date of R1 version 1 and its scores are not used. The hypothesis on how habits spread is ours.
 
-- Lab versus estimate. The scores for o1 in this chapter were measured by DeepSeek. The dollar figure is DeepSeek's calculation at an assumed 2 dollars per hour.
-- The 77.9 percent comes from version 2 of the paper. Version 1 is often quoted with 71.0 percent for R1-Zero.
-- The two runs on 512 GPUs for 198 and 80 hours give 142 thousand hours. The paper's total of 147 thousand includes further work.
-- The explanation of why checking habits spread is ours and simplified.
-- The claim that signs of self-checking appear in base models is from Liu et al. They report it for nearly all base models they examined, DeepSeek-V3-Base included.
-- The table shortens the paper's stage names.
+Where to look: section grow, and the cost paragraph.

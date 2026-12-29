@@ -25,13 +25,7 @@ export function useStored<T>(key: string, initial: T | (() => T)) {
 import outlines from "virtual:outlines";
 // The section list of a written chapter, or undefined for a planned one.
 export const written = (id: string) => outlines[id];
-export function Link({
-  id,
-  children,
-}: {
-  id: string;
-  children?: ReactNode;
-}) {
+export function Link({ id, children }: { id: string; children?: ReactNode }) {
   const n = byId.get(id)!;
   const hint = useId();
   const [open, setOpen] = useState(false);

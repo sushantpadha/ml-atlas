@@ -1,15 +1,15 @@
 # Progress
 
-`main` has 128 chapters, 7 done and 121 drafted, covering Parts 1, 3, 6 and 7 and the first tour stops. Phases, in order:
+`main` has 176 chapters, 64 done and 112 drafted, covering Parts 1 and 3 to 8 and the first tour stops. Phases, in order:
 
 1. **Spine.** Complete. `docs/SPINE.md` plans all 48 unwritten chapters of Parts 4, 8 and 5 in ten batches and maps the other 187 chapters (`docs/briefs/spine.md`).
-2. **Build.** Astra edits and Claude Sonnet drafts those chapters (`docs/briefs/build.md`).
-3. **Review.** Astra reviews the new chapters and nine hard older ones (`docs/briefs/review.md`).
+2. **Build.** Complete. Astra edited and Claude Sonnet drafted those chapters (`docs/briefs/build.md`).
+3. **Review.** Complete. Opus, Sol and Gemini reviewed the new chapters and nine hard older ones. Astra made the final edit of 20 and Opus of 37 (`docs/briefs/review.md`).
 4. **Rewrite.** The other older chapters get the new voice and source figures, then a review. See issue #4.
 5. **Practice.** Prediction prompts, connections and exercises (`docs/briefs/practice.md`). Lower priority, on request.
 6. **Mega map.** See issue #3.
 
-Phases 1 to 3 run on their own under `docs/briefs/coordinator.md`. The rest of Parts 0 and 2 stays deferred until requested.
+Phases 1 to 3 ran on their own under `docs/briefs/coordinator.md`. The rest of Parts 0 and 2 stays deferred until requested.
 
 The Opus UI cleanup is finished on `ui-cleanup`. Chapters load one at a time, and the service worker still caches all of them at install. The main bundle went from 6,417 kB to 903 kB (gzip 1,005 kB to 274 kB). New readers start in the Attention → Modern LLMs view (`src/views.ts`). Ticks no longer write back old progress or rebuild the chapter. A second pass set chapter text to 17px on desktop and 16px on phones, shrank the desktop header and side panels, and gave phones larger touch targets, a map outline that scrolls with the page and passage notes by touch. `checks/reader.mjs` covers these changes and is part of `npm run browser`.
 
@@ -205,15 +205,15 @@ Magnitude pruning |  | done | :/Derive when magnitude tracks a unit's contributi
 Structured pruning | 50 | done | :/Separate the quality and speed results for pruned heads and derive the gate score
 Learnable masks | 51 | done | :/Explain why stretching and clipping gives a gate exact zeros and a gradient
 Lottery tickets |  | done | :/State how the lottery ticket mask, metric and training cost are defined
-Affinity mimicking | 56 | drafted | :/Draft Batch 9 of Part 5
-Weight inheritance | 57 | drafted | :/Draft Batch 9 of Part 5
-Progressive compression | 58 | drafted | :/Draft Batch 9 of Part 5
-Comparing CLIP distillation methods | 60 | drafted | :/Draft Batch 9 of Part 5
-MobileCLIP |  | drafted | :/Draft Batch 9 of Part 5
-Number formats |  | drafted | :/Draft Batch 10: formats
-Post-training quantisation |  | drafted | :/Draft Batch 10: formats
-Quantisation-aware training |  | drafted | :/Draft Batch 10: formats
-LoRA |  | drafted | :/Draft Batch 10: formats
+Affinity mimicking | 56 | done | :/Say what the hard CLIP loss discards and how the affinity temperature was chosen
+Weight inheritance | 57 | done | :/Show why text loses depth and image loses width before stating the rule
+Progressive compression | 58 | done | :/Cost staged compression with the paper's batch and a forward-only teacher
+Comparing CLIP distillation methods | 60 | done | :/Explain why the two CLIP distillation rankings need not conflict
+MobileCLIP |  | done | :/Explain why teacher embeddings can be cached and what a replay must match
+Number formats |  | done | :/Motivate floating point spacing before deriving it
+Post-training quantisation |  | done | :/Derive when clipping an outlier pays and why bit width decides it
+Quantisation-aware training |  | done | :/Justify the straight-through slope and compare it with post-training results
+LoRA |  | done | :/Show what the rank limit does to the first LoRA step
 
 ## 6. GPUs and memory
 

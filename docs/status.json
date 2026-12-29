@@ -668,39 +668,39 @@
     "commit": ":/State how the lottery ticket mask, metric and training cost are defined"
   },
   "affinity": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 9 of Part 5"
+    "status": "done",
+    "commit": ":/Say what the hard CLIP loss discards and how the affinity temperature was chosen"
   },
   "inheritance": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 9 of Part 5"
+    "status": "done",
+    "commit": ":/Show why text loses depth and image loses width before stating the rule"
   },
   "stages": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 9 of Part 5"
+    "status": "done",
+    "commit": ":/Cost staged compression with the paper's batch and a forward-only teacher"
   },
   "clip-kd": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 9 of Part 5"
+    "status": "done",
+    "commit": ":/Explain why the two CLIP distillation rankings need not conflict"
   },
   "mobileclip": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 9 of Part 5"
+    "status": "done",
+    "commit": ":/Explain why teacher embeddings can be cached and what a replay must match"
   },
   "formats": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 10: formats"
+    "status": "done",
+    "commit": ":/Motivate floating point spacing before deriving it"
   },
   "ptq": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 10: formats"
+    "status": "done",
+    "commit": ":/Derive when clipping an outlier pays and why bit width decides it"
   },
   "qat": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 10: formats"
+    "status": "done",
+    "commit": ":/Justify the straight-through slope and compare it with post-training results"
   },
   "lora": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 10: formats"
+    "status": "done",
+    "commit": ":/Show what the rank limit does to the first LoRA step"
   }
 }

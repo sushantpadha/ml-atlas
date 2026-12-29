@@ -6,12 +6,38 @@
 
 Go from the top down. First give the motivation: what we want, and what stands in the way. Then give the intuition: the observation that removes the obstacle, and why it works. Then make it exact.
 
-Include a part only when this idea needs it. Two chapters of the same tier may look nothing alike.
+Leave a part out only when this idea has nothing to say there. Two chapters of the same tier may look nothing alike.
 
 - **A light idea** can be one observation. "This computation gets cheaper once you notice that the sum factors." The derivation follows, then the result, its conditions and its limits, and the chapter ends.
 - **A heavy idea** may also need definitions, a worked example, a diagram, pseudocode with shapes, code, a cost analysis or evidence from experiments.
 
-Exact math and pseudocode are there to drive the intuition in, so place each one right after the intuition it makes precise. Length follows from the argument.
+Exact math and pseudocode are there to drive the intuition in, so place each one right after the intuition it makes precise.
+
+Length follows from the argument, and depth needs room. Expect about 1,500 to 2,500 words of prose for a `full` chapter, 900 to 1,500 for `standard` and under 700 for `short`. A `full` chapter under 1,500 words usually stopped at the first equation. Any general instruction to draft at half length does not apply to chapters.
+
+## Depth
+
+A paper says what its authors did. A chapter explains why it works, so it has to go past the paper. Start from the entry in `docs/SPINE.md`, which is the minimum, and take the idea further with these moves. A `full` chapter makes every move that applies, a `standard` one makes at least the first three, and a `short` one makes the first.
+
+1. **Main result.** Name the one result the chapter exists for. State it as a displayed claim with its assumptions, prove it, then say in words what it means.
+2. **Solve it.** Once an objective is on the page, find what minimises it, the best value it can reach, and the different solutions it cannot tell apart. Once a mechanism is on the page, find the regime where it stops working.
+3. **Rival.** Take the design a good student would propose first, and show exactly where it fails or what it costs.
+4. **Second view.** Derive or explain the result again from a theory the reader may already know, such as projection, estimation, optimisation or information. Say what the second view predicts that the first did not.
+5. **Generalise.** After a worked example, say what varied, what the argument really used, and the general statement that follows.
+6. **Evidence.** Say what the theory predicts, then give the experiment that tests it and whether it agreed. Leave out a reported number that tests nothing in the chapter.
+7. **Place.** Say which earlier idea this one repeats or repairs, and what later work changed.
+
+Read past the method paper. A `full` chapter also uses a source on the theory and a later paper that tests, explains or replaces the method. Mark a derivation of ours as ours and check it in `checks/<id>.py`.
+
+This passage shows the depth to aim for. It follows the hint loss $\tfrac12\lVert SA-H\rVert_F^2$ in `fitnets`, where $S\in\mathbb R^{n\times s}$ holds student features, $H\in\mathbb R^{n\times t}$ teacher features and $A$ is a linear regressor. The present chapter gives the two gradients and stops.
+
+> What does this loss ask of the student? Fix $S$ and solve for the regressor first. The best $A$ is a least-squares fit, so $SA$ becomes $P_SH$, the projection of $H$ onto the column space of $S$, and
+>
+> $$
+> \min_A\tfrac12\lVert SA-H\rVert_F^2=\tfrac12\lVert(I-P_S)H\rVert_F^2\ \ge\ \tfrac12\sum_{i>s}\sigma_i(H)^2,
+> $$
+>
+> where $\sigma_1\ge\sigma_2\ge\dots$ are the singular values of $H$. The inequality is the Eckart-Young theorem, since $SA$ has rank at most $s$, and it is an equality when the columns of $S$ span the top $s$ left singular vectors of $H$. The student is therefore never asked for the teacher's $t$ channels. It is asked for the $s$ directions that hold most of the teacher's squared activation, in any basis, which is why the order of the channels never mattered. The bound also tells us when a hint is achievable. If the singular values of $H$ decay quickly, a thin layer loses little. If they are nearly equal, no setting of the lower layers makes the loss small, and a high hint loss then reflects the student's width and not its training. The paper's regressor ends in a nonlinearity, so there the bound is a guide and not a theorem.
 
 ## Voice
 
@@ -21,6 +47,11 @@ Write as a professor to a capable student who knows undergraduate mathematics an
 - Write connected paragraphs, each one step of the argument. Join a premise and its consequence in one sentence.
 - Keep the mechanism, the conditions, the numbers and what the evidence does not show.
 - Use an analogy only where each part maps to the math, and say where it breaks.
+- Guide the reader's judgement. Say which step is the important one, what is tempting and wrong, and which result is surprising and why.
+- Vary the sentences. A long one carries reasoning and a short one lands the result. A run of flat statements of equal length reads as notes.
+- Before a worked example, say what to watch for. After it, say what it showed. Keep only the numbers that show it.
+- Put a condition beside the claim it limits, once. Gather what remains into one passage on limits.
+- End on what the reader can now do or recognise, such as the cue in a new problem that calls for this idea.
 
 The owner approved this example. Match its density, its symbols and its stated conditions.
 
@@ -36,10 +67,14 @@ Chapters drafted before 2026-12-29 have an older, choppier voice. Take their not
 
 When the argument is complete, edit the whole chapter in two passes.
 
-1. **Unslop.** Apply `~/.agents/skills/unslop/SKILL.md`. Where it asks for one idea per sentence, the Voice section wins. Cut filler, hype and personified hardware.
+1. **Unslop.** Apply `~/.agents/skills/unslop/SKILL.md`. Where it asks for one idea per sentence (rule 28), the Voice section wins. The pass removes filler and keeps every step of the reasoning, so a chapter should come out about as long as it went in. Cut filler, hype and personified hardware.
 2. **Technical writing.** Replace "small", "fast" or "a lot" with a quantity, an order of growth or a comparison. Name the actor, the object and the condition. Check that every "so" and "therefore" follows from what precedes it.
 
 Keep every condition through the edit. A new claim needs a source or a derivation.
+
+## Self-check questions
+
+Ask at least one question that needs the main result in a new setting, such as a changed assumption, a limit or a design choice, and answer it with the reasoning. Recall questions alone show only that the page was read.
 
 ## Figures
 

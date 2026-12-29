@@ -17,9 +17,11 @@ assert math.isclose(sig((shift[0] - shift[1]).item()), sig(1))
 # Fit scores to a ranking of four answers. Six pairs come from one ranking.
 pairs = [(i, j) for i in range(4) for j in range(i + 1, 4)]
 assert len(pairs) == 6 and math.comb(9, 2) == 36
-# With judges who agree 73 percent of the time the best gap is one unit.
-print("best gap for 72.6 percent agreement", math.log(0.726 / 0.274))
-assert round(math.log(0.726 / 0.274), 2) == 0.97
+# Two independent judges, each preferring A with probability p, agree with probability p^2 + (1-p)^2.
+p = (1 + math.sqrt(2 * 0.726 - 1)) / 2
+assert math.isclose(p * p + (1 - p) ** 2, 0.726)
+print("win probability and gap at 72.6 percent agreement", p, math.log(p / (1 - p)))
+assert round(p, 2) == 0.84 and round(math.log(p / (1 - p)), 1) == 1.6
 
 # A cycle a > b > c > a cannot be fitted. The best scores are equal and the loss stays at log 2.
 s = torch.zeros(3, requires_grad=True)

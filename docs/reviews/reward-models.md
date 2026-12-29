@@ -1,14 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every remaining claim is supported or listed below as minor and unverified.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: InstructGPT section 3 and the labeler agreement figures, Singhal et al. abstract, length analysis and mitigation results.
+Checked: InstructGPT pages 8, 9, 18 (loss, K(K-1)/2 batching, mean-zero bias, agreement 72.6%), Singhal et al. pages 1-5 (length results, Bradley-Terry), Christiano et al. on Bradley-Terry. Script checks the table, gradients, agreement and the cycle.
 
-Checks run: python3 checks/reward-models.py passed, npm run check passed.
+Fixed: 73% agreement between judges was read as a win probability, giving a best gap of one; under independent judges it is p about 0.84 and gap about 1.6. Removed "a reward model cannot do much better than the people". The length-only comparison is on simulated preference. A score shift changes gradient variance, not the expected policy gradient. "Teams often shift" weakened.
 
-Checks not run: npm run browser, left to local testing. The figure is a three column table.
+Added claims: the independent-judge agreement formula (script).
 
-Double-check:
+Unverified, minor: Bradley and Terry (1952) not opened; cited as Christiano et al. and Singhal et al. do. The longer-answer baseline advice is ours.
 
-- The attribution to Bradley and Terry (1952) is standard and we did not open their paper. The DPO paper uses the same name.
-- The 73 percent agreement is a rate over all pairs. The sentence about a gap of about one treats one kind of pair with that agreement.
-- The 70 to 90 percent figure is for WebGPT and RLCD. The third dataset, Stack, was less affected.
-- The advice to compare with a rule that picks the longer answer is ours.
+Where to look: the table at 390 px (npm run browser not run).

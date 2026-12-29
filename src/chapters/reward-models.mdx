@@ -57,13 +57,13 @@ a ranking of K answers gives K*(K-1)/2 pairs
 
 <Section id="trust" title="What the number does and does not mean">
 
-A score of $7.3$ means nothing on its own. The zero is arbitrary, and scores for different prompts were never compared by anyone. Teams often shift the scores to a convenient zero afterwards. InstructGPT set it so that human demonstrations average zero.
+A score of $7.3$ means nothing on its own. The zero is arbitrary, and scores for different prompts were never compared by anyone. One may shift the scores to a convenient zero afterwards. InstructGPT added a bias so that human demonstrations average zero.
 
-The judge has limits too. InstructGPT's labelers agreed with each other about $73\%$ of the time. A reward model cannot do much better than the people it learns from, and it should not be more confident. If judges agree $73\%$ of the time on some kind of pair, the best gap for it is about one.
+The judge has limits too. InstructGPT's labelers agreed with each other about $73\%$ of the time. That is not the probability that one answer wins. If judges drawn independently from one population each prefer A with probability $p$, two of them agree with probability $p^2+(1-p)^2$. An agreement of $0.726$ on a pair then corresponds to $p\approx0.84$, and the best gap for it is about $1.6$.
 
 The model with one score per answer also makes an assumption. If A beats B, and B beats C, then A must beat C. Real groups of people can prefer in circles. Faced with such a circle the best this model can do is to give up and score all three the same.
 
-Most important, the reward model learns whatever separates winners from losers in the data. If winners tend to be longer, length is a cheap clue. Singhal and colleagues found that on two of three common datasets, $70$ to $90\%$ of the reward gained in training came from longer answers. Optimising length alone did almost as well as the real pipeline. The model measures what the judges rewarded. That is only a stand-in for what you wanted.
+Most important, the reward model learns whatever separates winners from losers in the data. If winners tend to be longer, length is a cheap clue. Singhal and colleagues found that on two of three common datasets, $70$ to $90\%$ of the reward gained in training came from longer answers. On a simulated preference measure, optimising length alone did about as well as the real pipeline. The model measures what the judges rewarded. That is only a stand-in for what you wanted.
 
 So test it like any classifier. Keep pairs that it has never seen and measure how often it picks the winner. Then compare it with a rule that always picks the longer answer. If the two are close, you have built an expensive ruler.
 
@@ -74,7 +74,7 @@ You can, with a regression loss. You then need judges who use the scale in the s
 
 <details>
 <summary>You add 100 to every score. Does the loss change?</summary>
-No. It depends on differences alone. A later training stage that uses the raw score as a reward may care, which is why a baseline is subtracted there.
+No. It depends on differences alone. A later stage that samples answers and weights them by the raw score keeps the same expected gradient but can have much higher variance, which is why a baseline is subtracted there.
 </details>
 
 <details>

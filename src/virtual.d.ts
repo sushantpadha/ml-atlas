@@ -10,3 +10,13 @@ declare module "virtual:prose" {
   const prose: Record<string, string>;
   export default prose;
 }
+declare module "virtual:glossary" {
+  export type GlossaryHit = {
+    chapter: string;
+    section: string;
+    title: string;
+    count: number;
+  };
+  const glossary: Record<string, GlossaryHit[]>;
+  export default glossary;
+}

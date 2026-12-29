@@ -1,0 +1,153 @@
+[
+  {
+    "id": "attention",
+    "term": "Attention",
+    "symbol": "Attn(Q, K, V)",
+    "aliases": ["self-attention", "scaled dot-product attention", "cross-attention"],
+    "definition": "Draft placeholder (final definition after #4): weighted combination of value vectors using normalised query-key similarity scores.",
+    "keyChapters": ["attention", "scaling", "heads"],
+    "draft": true
+  },
+  {
+    "id": "softmax",
+    "term": "Softmax",
+    "symbol": "softmax(z)",
+    "aliases": ["Boltzmann distribution", "Gibbs distribution"],
+    "definition": "Draft placeholder (final definition after #4): maps a vector of real logits to a probability distribution proportional to their exponentials.",
+    "keyChapters": ["softmax", "temperature", "online-softmax"],
+    "draft": true
+  },
+  {
+    "id": "softmax-bottleneck",
+    "term": "Softmax bottleneck",
+    "aliases": ["rank bottleneck"],
+    "definition": "Draft placeholder (final definition after #4): limit on representable log-probability matrices imposed by the hidden-dimension rank of the output projection.",
+    "keyChapters": ["softmax", "heads"],
+    "draft": true
+  },
+  {
+    "id": "svm",
+    "term": "Support vector machine",
+    "aliases": ["SVM", "margin classifier"],
+    "definition": "Draft placeholder (final definition after #4): linear classifier that maximises the margin between classes while penalising margin violations.",
+    "keyChapters": ["svm", "kernels"],
+    "draft": true
+  },
+  {
+    "id": "kv-cache",
+    "term": "KV cache",
+    "aliases": ["key-value cache", "prefix cache"],
+    "definition": "Draft placeholder (final definition after #4): stored past key and value tensors reused across autoregressive decoding steps.",
+    "keyChapters": ["kv-cache", "mqa", "gqa", "mla", "paged-attention"],
+    "draft": true
+  },
+  {
+    "id": "rope",
+    "term": "Rotary position embedding",
+    "aliases": ["RoPE", "rotary embedding"],
+    "definition": "Draft placeholder (final definition after #4): encodes relative token offsets by rotating query and key pairs according to token position.",
+    "keyChapters": ["rope", "positions", "long-context"],
+    "draft": true
+  },
+  {
+    "id": "layernorm",
+    "term": "Layer normalisation",
+    "symbol": "LN(x)",
+    "aliases": ["layer norm", "LayerNorm"],
+    "definition": "Draft placeholder (final definition after #4): standardises activations across the feature dimension of each example independently.",
+    "keyChapters": ["layernorm", "rmsnorm", "batchnorm"],
+    "draft": true
+  },
+  {
+    "id": "rmsnorm",
+    "term": "RMSNorm",
+    "aliases": ["root mean square normalisation", "RMS normalisation"],
+    "definition": "Draft placeholder (final definition after #4): rescales activations by their root mean square without subtracting the mean.",
+    "keyChapters": ["rmsnorm", "layernorm"],
+    "draft": true
+  },
+  {
+    "id": "infonce",
+    "term": "InfoNCE",
+    "aliases": ["contrastive loss", "NT-Xent"],
+    "definition": "Draft placeholder (final definition after #4): cross-entropy objective over scaled similarities contrasting positive pairs against in-batch or queued negatives.",
+    "keyChapters": ["infonce", "clip", "simclr", "moco"],
+    "draft": true
+  },
+  {
+    "id": "temperature",
+    "term": "Temperature",
+    "symbol": "τ",
+    "aliases": ["logit scale", "inverse temperature"],
+    "definition": "Draft placeholder (final definition after #4): positive scalar dividing logits before softmax to sharpen or flatten the resulting distribution.",
+    "keyChapters": ["temperature", "soft-labels", "softmax"],
+    "draft": true
+  },
+  {
+    "id": "gradient",
+    "term": "Gradient",
+    "symbol": "∇L",
+    "aliases": ["partial derivative", "steepest ascent"],
+    "definition": "Draft placeholder (final definition after #4): vector of partial derivatives of a scalar objective with respect to model parameters.",
+    "keyChapters": ["gradients", "chain", "backprop"],
+    "draft": true
+  },
+  {
+    "id": "backprop",
+    "term": "Backpropagation",
+    "aliases": ["backprop", "reverse-mode autodiff", "reverse-mode differentiation"],
+    "definition": "Draft placeholder (final definition after #4): reverse-mode automatic differentiation that computes all parameter gradients in one backward pass.",
+    "keyChapters": ["backprop", "chain"],
+    "draft": true
+  },
+  {
+    "id": "svd",
+    "term": "Singular value decomposition",
+    "symbol": "UΣVᵀ",
+    "aliases": ["SVD", "singular values"],
+    "definition": "Draft placeholder (final definition after #4): factorisation of any matrix into orthogonal input/output directions and nonnegative scaling factors.",
+    "keyChapters": ["svd", "low-rank", "pca"],
+    "draft": true
+  },
+  {
+    "id": "kl",
+    "term": "KL divergence",
+    "symbol": "D_KL(p ‖ q)",
+    "aliases": ["Kullback-Leibler divergence", "relative entropy"],
+    "definition": "Draft placeholder (final definition after #4): expected extra log loss incurred by coding outcomes from distribution p using distribution q.",
+    "keyChapters": ["kl", "cross-entropy", "entropy"],
+    "draft": true
+  },
+  {
+    "id": "flashattention",
+    "term": "FlashAttention",
+    "aliases": ["tiled attention", "online attention"],
+    "definition": "Draft placeholder (final definition after #4): IO-aware exact attention algorithm that tiles Q, K, and V in SRAM using online softmax.",
+    "keyChapters": ["flashattention", "online-softmax", "flashattention-2", "flashattention-3"],
+    "draft": true
+  },
+  {
+    "id": "lora",
+    "term": "LoRA",
+    "aliases": ["low-rank adaptation", "low-rank adapter"],
+    "definition": "Draft placeholder (final definition after #4): parameter-efficient fine-tuning that freezes base weights and trains low-rank matrix updates.",
+    "keyChapters": ["lora", "low-rank", "sft"],
+    "draft": true
+  },
+  {
+    "id": "dpo",
+    "term": "Direct preference optimisation",
+    "aliases": ["DPO", "preference optimisation"],
+    "definition": "Draft placeholder (final definition after #4): trains a policy directly on preferred versus rejected response pairs without fitting a separate reward model.",
+    "keyChapters": ["dpo", "rlhf"],
+    "draft": true
+  },
+  {
+    "id": "distillation",
+    "term": "Knowledge distillation",
+    "aliases": ["distillation", "soft labels", "affinity mimicking"],
+    "definition": "Draft placeholder (final definition after #4): transfers behaviour from a larger teacher model to a smaller student using soft targets or intermediate representations.",
+    "keyChapters": ["soft-labels", "crd", "decoupled", "affinity"],
+    "draft": true
+  }
+]

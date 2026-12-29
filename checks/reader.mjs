@@ -451,6 +451,10 @@ async function phone(width) {
   await page.locator("article.page td .katex").first().waitFor();
   assert.equal(await page.locator(".katex-error").count(), 0);
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+  await page.evaluate(() => (location.hash = "/glossary"));
+  await page.locator(".glossary-card").first().waitFor();
+  assert((await page.locator(".glossary-card").count()) >= 10);
+  assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   await page.context().close();
   console.log(width, "phone passed");
 }

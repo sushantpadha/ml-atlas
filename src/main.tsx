@@ -50,6 +50,7 @@ import "katex/dist/katex.min.css";
 import "./style.css";
 
 const NotationView = lazy(() => import("./NotationView"));
+const GlossaryView = lazy(() => import("./GlossaryView"));
 
 class NotationBoundary extends Component<
   { children: ReactNode },
@@ -409,11 +410,21 @@ function App() {
           ML Atlas
         </a>
         <nav aria-label="Primary">
-          <a href="#/map" aria-current={!n && id !== "notation" && id !== "notes" ? "page" : undefined}>
+          <a
+            href="#/map"
+            aria-current={
+              !n && id !== "notation" && id !== "glossary" && id !== "notes"
+                ? "page"
+                : undefined
+            }
+          >
             Map
           </a>
           <a href="#/notation" aria-current={id === "notation" ? "page" : undefined}>
             Notation
+          </a>
+          <a href="#/glossary" aria-current={id === "glossary" ? "page" : undefined}>
+            Glossary
           </a>
           <a href="#/notes" aria-current={id === "notes" ? "page" : undefined}>
             Notes
@@ -534,6 +545,14 @@ function App() {
           <NotationBoundary>
             <Suspense fallback={<p>Loading notation guide…</p>}>
               <NotationView />
+            </Suspense>
+          </NotationBoundary>
+        </article>
+      ) : id === "glossary" ? (
+        <article className="page">
+          <NotationBoundary>
+            <Suspense fallback={<p>Loading glossary…</p>}>
+              <GlossaryView />
             </Suspense>
           </NotationBoundary>
         </article>

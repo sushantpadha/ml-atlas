@@ -34,6 +34,27 @@ rule = lambda C: math.sqrt(C / 120)
 print("rule for 5.88e23 and 3.8e25", rule(C) / 1e9, rule(3.8e25) / 1e9, 16.55e12 / 402e9)
 assert round(rule(C) / 1e9) == 70 and round(rule(3.8e25) / 1e9) == 563 and round(16.55e12 / 402e9) == 41
 
+# Flatness: change of loss when the size is off by a factor, at fixed compute.
+gap = {k: loss(k * P, C / 6 / (k * P)) - loss(P, D) for k in (0.25, 0.5, 2, 4)}
+print("loss above the minimum", gap)
+assert all(round(gap[k], 3) == 0.005 for k in (0.5, 2))
+assert all(round(gap[k], 2) == 0.02 for k in (0.25, 4))
+
+# The constants as published, rounded and unrounded, imply many more tokens per parameter.
+def ratio(A0, a0, B0, b0):
+    p = (a0 * A0 / (b0 * B0) * (C / 6) ** b0) ** (1 / (a0 + b0))
+    return C / 6 / p / p
+published = ratio(406.4, 0.34, 410.7, 0.28), ratio(406.4, 0.3392, 410.7, 0.2849)
+print("tokens per parameter from published constants", published)
+assert [round(r) for r in published] == [93, 59]
+assert 0.25 < 124.58 / A < 0.27 and 1293.23 / B > 0.5
+
+# Llama 3 fit for the token count at 3.8e25, with the figure's slope and intercept.
+assert round(0.299 * 3.8e25**0.537 / 1e13, 1) == 1.6
+
+# The new setting with a = 0.6 and b = 0.3.
+assert math.isclose(0.3 / 0.9, 1 / 3) and math.isclose(0.6 / 0.3, 2)
+
 X = lambda p: 48 + 312 * (math.log10(p) - 9.5) / 3
 Y = lambda v: 164 - 140 * (v - 1.95) / 0.15
 pts = [10 ** (9.5 + 3 * i / 60) for i in range(61)]

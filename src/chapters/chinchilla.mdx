@@ -1,56 +1,26 @@
-<Section id="twins" title="Two models for the same bill">
+For a fixed training compute budget, a language model can be made larger or trained on more tokens, and the two pull the loss in different ways. In 2022 [Hoffmann and colleagues](https://arxiv.org/abs/2203.15556) at DeepMind found that model size and training tokens should grow in roughly equal proportion, against the earlier rule that put most new compute into size, and built the 70 billion parameter model Chinchilla to test it. The exponent, near one half each, has been broadly reproduced. The constant in front, how many tokens per parameter, depends on the data, the training recipe and the fit, and the whole analysis ignores the cost of running the model afterwards.
 
-Gopher and Chinchilla both came from DeepMind and cost about the same to train. Gopher has $280$ billion weights and read $300$ billion tokens. Chinchilla has $70$ billion weights and read $1.4$ trillion. One is a big student who skimmed the library once. The other is a smaller student with nearly five times the reading. Who does better in the exam?
+<Section id="twins" title="Chinchilla and Gopher">
 
-Chinchilla scored $67.6\%$ on MMLU and Gopher $60.0\%$. The smaller model also costs a quarter as much to run, for every user, forever.
+A training run of a large model is too costly to repeat, so the number of parameters $P$ and the number of training tokens $D$ must be chosen in advance for the compute $C$ that is available. <Link id="kaplan-scaling">Kaplan and colleagues</Link> had fitted power laws to this problem in 2020 and concluded that $P$ should grow as $C^{0.73}$ and $D$ only as $C^{0.27}$. The field followed. GPT-3, Jurassic-1, Gopher and Megatron-Turing NLG, of 175 to 530 billion parameters, were each trained for about 300 billion tokens ([table 1](https://arxiv.org/abs/2203.15556)).
 
-This was awkward, because the scaling law of 2020 said the opposite. It told you to spend most of new compute on size. Something in the first measurement was off.
+Hoffmann et al. redid the measurement and then staked a training run on it. Gopher has 280 billion parameters and saw 300 billion tokens. Chinchilla, trained on about the same compute, has 70 billion parameters and saw 1.4 trillion tokens, from the same data source with a different mixture of subsets. Which should score higher on MMLU, a benchmark of exam questions?
+
+On MMLU with five examples in the prompt, Chinchilla scored 67.6% and Gopher 60.0% (table 6). Chinchilla did better on most of their other evaluations too (section 4.2), and being a quarter of the size it needs less memory and compute to serve. One comparison cannot show that the split is optimal. It shows that the smaller model, trained on more tokens, was the better use of that budget.
+
+> **The compute-optimal rule.** Under a fixed training budget and the authors' recipe, the loss is lowest when parameters and training tokens both grow roughly as the square root of the compute.
+
+This chapter asks how the rule was measured, what follows from it on a simple model of the loss, why the two studies disagreed, and how far the number "20 tokens per parameter" can be trusted.
 
 </Section>
 
-<Section id="valley" title="Fix the budget and slide along it">
+<Section id="methods" title="Three estimates of the best split">
 
-Compute is about six operations per weight per token. So for a fixed budget you can trade weights against tokens, and only their product is bound. Try every split of the Chinchilla budget and plot the predicted loss.
+The quantity to choose is the pair that minimises the final loss $L(P,D)$ subject to the compute constraint $C\approx 6PD$, where 6 counts the operations per parameter per token in the forward and backward passes. Unlike Kaplan et al., Hoffmann et al. count all parameters, including embeddings. They trained over 400 models, from 70 million to more than 16 billion parameters, on 5 billion to more than 400 billion tokens, with the learning rate decayed over a horizon set to the run's own length, and estimated the optimum in three ways (section 3).
 
-<figure>
-<svg viewBox="0 0 380 206" role="img" aria-label="Predicted loss against model size at a fixed compute budget. The curve falls to a flat bottom of 1.974 near 73 billion parameters, and rises to 1.99 at 280 billion and 2.05 at one trillion.">
-<g stroke="var(--line)" fill="none"><path d="M48 117.3H360M48 70.7H360" /></g>
-<path d="M48 24V164H360" stroke="var(--ink)" fill="none" />
-<path d="M48.0 42.0L53.2 49.8L58.4 57.2L63.6 64.2L68.8 70.9L74.0 77.2L79.2 83.2L84.4 88.8L89.6 94.2L94.8 99.2L100.0 103.9L105.2 108.2L110.4 112.3L115.6 116.2L120.8 119.7L126.0 122.9L131.2 125.9L136.4 128.6L141.6 131.1L146.8 133.3L152.0 135.2L157.2 136.9L162.4 138.3L167.6 139.5L172.8 140.4L178.0 141.1L183.2 141.5L188.4 141.7L193.6 141.7L198.8 141.4L204.0 140.8L209.2 140.0L214.4 138.9L219.6 137.6L224.8 136.1L230.0 134.3L235.2 132.2L240.4 129.8L245.6 127.2L250.8 124.3L256.0 121.1L261.2 117.6L266.4 113.9L271.6 109.8L276.8 105.4L282.0 100.7L287.2 95.7L292.4 90.3L297.6 84.6L302.8 78.6L308.0 72.2L313.2 65.4L318.4 58.2L323.6 50.6L328.8 42.6L334.0 34.1L339.2 25.2" stroke="var(--link)" strokeWidth="3" fill="none" />
-<circle cx="187.9" cy="141.7" r="4" fill="var(--ink)" /><circle cx="250.5" cy="124.5" r="4" fill="var(--ink)" />
-<g textAnchor="end"><text x="42" y="121.3">2.00</text><text x="42" y="74.7">2.05</text></g>
-<g textAnchor="middle"><text x="188" y="132">70B</text><text x="250" y="114">280B</text><text x="100" y="182">10B</text><text x="204" y="182">100B</text><text x="308" y="182">1T</text><text x="202" y="201">Parameters</text><text x="100" y="40">too small</text><text x="262" y="40">too few tokens</text></g>
-</svg>
-<figcaption>Loss predicted by a published fit for 5.9e23 operations. To the left the model is too small to use its data. To the right it has too little data for its size.</figcaption>
-</figure>
+The first fixes a set of model sizes, trains each for four different lengths, and at each compute value keeps the lowest loss reached by any run. The second fixes the compute, varies the size, sets the length to $D=C/(6P)$, and fits a parabola to find the lowest point of each such **IsoFLOP** curve. The third fits one formula for $L(P,D)$ to all runs and minimises it analytically. Fitting $P_{\text{opt}}\propto C^{a}$ gave $a=0.50$, $0.49$ and $0.46$ (table 2), with $D_{\text{opt}}\propto C^{1-a}$. The second method, repeated on the C4 text corpus and on GitHub code, gave $a=0.50$ and $0.53$ (appendix C).
 
-The curve is a valley. A tiny model runs out of room, whatever it reads. A giant one has read almost nothing. The bottom sits near seventy billion weights and about twenty tokens per weight.
-
-Notice how flat the bottom is. Being off by a factor of two in size barely changes the predicted loss. That is good news for anyone who must choose before knowing the exact curve.
-
-The team trained over $400$ models to map this valley and fitted it in three ways. All three said that weights and tokens should grow at about the same rate. With four times the compute, double both.
-
-Model the loss as a floor plus one penalty for finite size and one for finite data. For $P$ weights and $D$ tokens,
-
-$$
-L(P,D)=E+\frac{A}{P^{a}}+\frac{B}{D^{b}},\qquad C=6PD.
-$$
-
-Replace $D$ with $C/(6P)$ and set the derivative with respect to $P$ to zero.
-
-$$
--\frac{aA}{P^{a+1}}+bB\left(\frac{6}{C}\right)^{b}P^{b-1}=0
-\quad\Longrightarrow\quad
-\frac{aA}{P^{a}}=\frac{bB}{D^{b}}.
-$$
-
-At the best point both penalties hurt equally, once each is weighted by its exponent. If one were larger, you would move budget towards it. Solving for the size gives
-
-$$
-P^*=\left(\frac{aA}{bB}\right)^{\frac{1}{a+b}}\left(\frac{C}{6}\right)^{\frac{b}{a+b}}.
-$$
-
-With $a=0.348$ and $b=0.366$ the power of $C$ is $0.51$. That is close to a square root, so size and tokens share new compute almost evenly. If you accept $D=20P$ as a rule, then $C=120P^2$ and $P=\sqrt{C/120}$.
+<CodeOnly>
 
 ~~~text
 for a set of budgets C:
@@ -61,33 +31,100 @@ for a set of budgets C:
 fit log(best) against log(C)             # slope near one half
 ~~~
 
+</CodeOnly>
+
 </Section>
 
-<Section id="why" title="Where the first measurement went wrong">
+<Section id="valley" title="Compute-optimal size under a fixed budget">
 
-Two careful teams, two answers. The Chinchilla authors point at the learning rate schedule. A schedule lowers the learning rate towards the end of training, and much of the loss drop happens in that last stretch. The earlier study used one fixed schedule and read off the losses of shorter runs on the way. Those runs never got their final stretch, so short training looked worse than it is. Smaller models with more tokens were judged unfairly. Match the schedule to the length of each run and the picture changes. Later reproductions dispute that this is the main cause, and point to the parameter count, the warmup length and hyperparameter tuning.
+The third method shows why there is an optimum at all. Model the loss as a floor plus a penalty for finite size and a penalty for finite data,
 
-This is a good story to remember outside of scaling laws. The comparison was fair in every number that was written down. The difference lay in settings that nobody thought of as part of the comparison.
+$$
+L(P,D)=E+\frac{A}{P^{a}}+\frac{B}{D^{b}},\qquad C=6PD .
+$$
 
-The number twenty deserves some suspicion too. In 2024 Besiroglu and colleagues redid the third fit and found that the published constants imply far more than twenty tokens per weight, about seventy by their account, which does not match the other two methods. They trace it to an optimiser that stopped early and to rounding of the constants. Their corrected fit, used in the figure, gives about twenty. The ratio also depends on the data. For Llama 3 the authors measured their own law and arrived at $402$ billion weights with $16.6$ trillion tokens for $3.8\times10^{25}$ operations. That is about forty tokens per weight. The simple rule would have said $563$ billion weights.
+The floor $E$ stands for the unpredictability of the text, the second term for what a transformer of $P$ parameters cannot represent, and the third for stopping after $D$ tokens (appendix D.2). Note that $a$ and $b$ are from here on the exponents of the loss. Substituting $D=C/(6P)$ and setting the derivative in $P$ to zero gives
 
-So remember the shape and measure the constant. And remember what is being optimised. The valley shows the lowest loss for a training budget. It does not know that somebody will have to run the model afterwards.
+$$
+-\frac{aA}{P^{a+1}}+bB\left(\frac{6}{C}\right)^{b}P^{b-1}=0
+\quad\Longrightarrow\quad
+\frac{aA}{P^{a}}=\frac{bB}{D^{b}}.
+$$
+
+At the best point the two penalties, each weighted by its exponent, are equal. If one weighted penalty were larger, moving compute toward the resource it limits would lower the loss. Solving for the size,
+
+$$
+P^*=\left(\frac{aA}{bB}\right)^{\frac{1}{a+b}}\left(\frac{C}{6}\right)^{\frac{b}{a+b}},
+\qquad
+D^*=\frac{C}{6P^*}\propto C^{\frac{a}{a+b}} .
+$$
+
+Both are power laws in $C$, and they scale equally exactly when $a=b$. The data put $a$ and $b$ close together. With the refitted values $a=0.348$ and $b=0.366$, discussed below, the size grows as $C^{0.51}$. For Chinchilla's budget, $5.9\times10^{23}$ operations, the minimum is at $P^*\approx73$ billion and $D^*\approx1.3$ trillion, about 18 tokens per parameter.
+
+<figure>
+<svg viewBox="0 0 380 206" role="img" aria-label="Predicted loss against model size at a fixed compute budget. The curve falls to a flat bottom of 1.974 near 73 billion parameters, and rises to 1.99 at 280 billion and 2.05 at one trillion.">
+<g stroke="var(--line)" fill="none"><path d="M48 117.3H360M48 70.7H360" /></g>
+<path d="M48 24V164H360" stroke="var(--ink)" fill="none" />
+<path d="M48.0 42.0L53.2 49.8L58.4 57.2L63.6 64.2L68.8 70.9L74.0 77.2L79.2 83.2L84.4 88.8L89.6 94.2L94.8 99.2L100.0 103.9L105.2 108.2L110.4 112.3L115.6 116.2L120.8 119.7L126.0 122.9L131.2 125.9L136.4 128.6L141.6 131.1L146.8 133.3L152.0 135.2L157.2 136.9L162.4 138.3L167.6 139.5L172.8 140.4L178.0 141.1L183.2 141.5L188.4 141.7L193.6 141.7L198.8 141.4L204.0 140.8L209.2 140.0L214.4 138.9L219.6 137.6L224.8 136.1L230.0 134.3L235.2 132.2L240.4 129.8L245.6 127.2L250.8 124.3L256.0 121.1L261.2 117.6L266.4 113.9L271.6 109.8L276.8 105.4L282.0 100.7L287.2 95.7L292.4 90.3L297.6 84.6L302.8 78.6L308.0 72.2L313.2 65.4L318.4 58.2L323.6 50.6L328.8 42.6L334.0 34.1L339.2 25.2" stroke="var(--link)" strokeWidth="3" fill="none" />
+<circle cx="187.9" cy="141.7" r="4" fill="var(--ink)" /><circle cx="250.5" cy="124.5" r="4" fill="var(--ink)" />
+<g textAnchor="end"><text x="42" y="121.3">2.00</text><text x="42" y="74.7">2.05</text></g>
+<g textAnchor="middle"><text x="188" y="132">70B</text><text x="250" y="114">280B</text><text x="100" y="182">10B</text><text x="204" y="182">100B</text><text x="308" y="182">1T</text><text x="202" y="201">Parameters</text><text x="100" y="40">too small</text><text x="262" y="40">too few tokens</text></g>
+</svg>
+<figcaption>Loss predicted for 5.9e23 operations by the refit of [Besiroglu et al. (2024)](https://arxiv.org/abs/2404.10102) to data reconstructed from Hoffmann et al. To the left the model is too small to use its data, and to the right it has too little data for its size.</figcaption>
+</figure>
+
+The minimum is flat. On this fit, halving or doubling the best size at fixed compute raises the loss by about $0.005$, and a factor of four by about $0.02$. A practitioner can therefore move away from the optimum for other reasons at a small cost in training loss. Small differences of loss can still matter for downstream accuracy, so this flatness is a statement about the loss only.
+
+For a quick estimate, the rule is often reduced to $D=20P$. Then $C=120P^2$ and $P=\sqrt{C/120}$, which gives 70 billion for Chinchilla's budget. Four times the compute doubles both $P$ and $D$.
+
+</Section>
+
+<Section id="why" title="Why the two studies disagreed">
+
+Both studies were careful and their exponents differ widely, $0.73$ against $0.50$. Hoffmann et al. blamed the learning rate schedule (section 2). A schedule lowers the rate toward the end of a run, and much of the final drop in loss happens there. Kaplan et al. used one schedule length and read the loss of shorter trainings from intermediate points, which had not yet had their final decay. Short training then looks worse than it is, and the fit favours large models over more tokens. They also noted that Kaplan's runs were mostly much smaller than theirs, many below 100 million parameters.
+
+They showed that a mismatched schedule raises the loss, but not that correcting it turns Kaplan's law into theirs. Two groups examined that question in 2024 and reached different accounts.
+
+[Porian and colleagues](https://arxiv.org/abs/2406.19146) reproduced an exponent of $0.835$ under Kaplan-like settings and then changed one thing at a time (section 3). Counting the compute of the final decoding layer, which Kaplan omitted, lowered it to $0.71$. Shortening the learning rate warmup, which was so long that small models reached their optimum during it, lowered it to $0.60$. Matching the decay to each run's length moved it only to about $0.57$, whereas tuning the optimiser's settings for each model size, with no decay at all, reached $0.50$. They conclude that careful decay is not essential.
+
+[Pearce and Song](https://arxiv.org/abs/2406.12907) argue analytically that much of the gap comes from counting non-embedding parameters at small scale. For small models the embeddings are a large share of the parameters, so a power law in total parameters looks like a different and steeper one in the rest. Simulating Kaplan's model sizes from the Chinchilla fit under that convention gives a local exponent near Kaplan's (section 3).
+
+The two accounts share the point that bookkeeping and tuning at small scale can change a fitted exponent, and they differ on which matters most. We should treat any single cause as unsettled. The general lesson is that a comparison across model sizes is fair only if each size is trained well, and that a setting held constant, such as warmup, is not thereby neutral.
+
+</Section>
+
+<Section id="refit" title="The constant, the data and the cost of use">
+
+The exponent is more stable than the ratio $D/P$. In 2024 [Besiroglu and colleagues](https://arxiv.org/abs/2404.10102) reconstructed 240 points from a figure of the paper and refitted the third method. The published constants imply about 70 tokens per parameter by their account, which conflicts with the other two methods and with the 20 that Chinchilla used. They traced this to an optimiser that stopped before converging and to rounding of the reported constants. Their fit gives about 20, and it is the fit plotted above. Its uncertainty is large, with a standard error of about a quarter on $A$ and more than half on $B$ (table 1), and at $10^{26}$ operations they find ratios from 4 to 40 consistent with the data.
+
+The ratio also depends on the corpus and recipe. For Llama 3, [Grattafiori and colleagues](https://arxiv.org/abs/2407.21783) fitted their own IsoFLOP curves up to $10^{22}$ operations and extrapolated to 402 billion parameters and 16.6 trillion tokens for $3.8\times10^{25}$ operations, about 41 tokens per parameter (section 3.2.1). The rule $D=20P$ would have said 563 billion parameters. They too saw the curves flatten near the minimum as compute grew.
+
+Finally, the objective counts only training. A deployed model is also run, and a forward pass costs about $2P$ operations per token, so a smaller model trained on more tokens can have the lower total cost even though its training loss at the same training compute is slightly worse. Which split minimises the total depends on how many tokens will be served, a question taken up in <Link id="scaling-after-chinchilla">scaling after Chinchilla</Link>.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you ignore the rule and train a model five times smaller on five times more tokens?</summary>
-You spend the same compute and land on the left side of the valley. The loss is a little higher, and the model is five times cheaper to run. Many teams choose exactly that.
+You spend the same compute and move to the left of the minimum. The loss is somewhat higher, and each forward pass is about five times cheaper. Whether that is a good trade depends on how much the model will be used.
 </details>
 
 <details>
 <summary>Your budget grows by a factor of 100. How much bigger should the model be?</summary>
-About ten times bigger, with ten times more tokens. The exponent is close to one half.
+About ten times bigger, trained on ten times more tokens, since the exponent is close to one half.
 </details>
 
 <details>
 <summary>Why must every run on the curve have its own schedule?</summary>
-The learning rate decay produces part of the final loss. A run cut from a longer schedule misses it and looks worse than a run planned for that length.
+The final decay of the learning rate produces part of the final loss. A loss read from the middle of a longer schedule misses it and overstates what a run planned for that length would reach. Later work suggests that warmup and optimiser settings need the same care.
 </details>
 
-Section 3 of Hoffmann et al. describes the three methods and section 3.4 compares with Kaplan et al. Besiroglu et al. explain the refit in a few pages.
+<details>
+<summary>An image model has a = 0.6 and b = 0.3 in the same formula. How do size and data grow with compute, and which weighted penalties balance?</summary>
+$P^*\propto C^{b/(a+b)}=C^{1/3}$ and $D^*\propto C^{2/3}$. At the optimum $0.6A/P^{0.6}=0.3B/D^{0.3}$, so the data penalty is twice the size penalty. New compute goes mostly into data, since its penalty falls more slowly.
+</details>
+
+For further reading, section 3 of [Hoffmann et al.](https://arxiv.org/abs/2203.15556) describes the three methods, and [Besiroglu et al.](https://arxiv.org/abs/2404.10102) explain the refit in a few pages.
 
 </Section>

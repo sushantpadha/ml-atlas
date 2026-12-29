@@ -106,6 +106,7 @@ function prefetch(id: string) {
     () => {},
   );
 }
+type ReaderWidth = "normal" | "wide" | "focus";
 const address = () => location.hash.slice(2) || "map";
 if (!location.hash)
   history.replaceState(null, "", localStorage.getItem("last") || "#/map");
@@ -146,6 +147,10 @@ function App() {
   const [notes, setNotes] = useStored<Note[]>("notes", []);
   const [progress, setProgress] = useStored<Progress>("progress", {});
   const [view, setView] = useStored<View>("view", firstView);
+  const [readerWidth, setReaderWidth] = useStored<ReaderWidth>(
+    "reader-width",
+    "normal",
+  );
   const [dark, theme] = useStored(
     "dark",
     matchMedia("(prefers-color-scheme: dark)").matches,
@@ -590,7 +595,7 @@ function App() {
           </NotationBoundary>
         </article>
       ) : n ? (
-        <main className="reader">
+        <main className="reader" data-width={readerWidth}>
           <aside>
             <a className="back-link" href="#/map">
               <IconArrowLeft width={13} height={13} /> Map
@@ -603,6 +608,8 @@ function App() {
             view={view}
             progress={progress}
             setProgress={setProgress}
+            readerWidth={readerWidth}
+            setReaderWidth={setReaderWidth}
           />
           <div className="reader-rail">
             {written(id) && (
@@ -959,11 +966,15 @@ const Reader = memo(function Reader({
   view,
   progress,
   setProgress,
+  readerWidth,
+  setReaderWidth,
 }: {
   n: Chapter;
   view: View;
   progress: Progress;
   setProgress: SetProgress;
+  readerWidth: ReaderWidth;
+  setReaderWidth: (w: ReaderWidth) => void;
 }) {
   const Content = loaded.get(n.id);
   const review = revision[n.id];
@@ -1108,7 +1119,36 @@ const Reader = memo(function Reader({
             Part 0{n.part}
             {stop >= 0 ? "　/　" + path.short + " " + (stop + 1) : ""}
           </div>
-          <StatusBadge status={chapterStatus(n.id)} />
+          <div className="chapter-meta-controls">
+            <StatusBadge status={chapterStatus(n.id)} />
+            <div
+              className="reader-width-control"
+              role="group"
+              aria-label="Reading width"
+            >
+              {(["normal", "wide", "focus"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={readerWidth === mode}
+                  onClick={() => setReaderWidth(mode)}
+                  title={
+                    mode === "normal"
+                      ? "Standard reading width with sidebars"
+                      : mode === "wide"
+                        ? "35% wider column with sidebars"
+                        : "55% wider column without sidebars"
+                  }
+                >
+                  {mode === "normal"
+                    ? "Normal"
+                    : mode === "wide"
+                      ? "Wide"
+                      : "Focus"}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
         <h1>
           {n.id === "scaling" ? (

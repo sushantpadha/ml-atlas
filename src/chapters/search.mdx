@@ -2,7 +2,7 @@
 
 Use the numbers $4$, $9$, $10$ and $13$ once each, with plus, minus, times and divide, to make $24$. Try it before you read on.
 
-Most people try something, get stuck, and go back. A language model that writes from left to right does not go back on its own. If it begins with $10+13=23$, it is lost, because no combination of $4$, $9$ and $23$ gives $24$. It will write the remaining lines anyway, and they will end somewhere else.
+Most people try something, get stuck, and go back. A language model that writes from left to right cannot unwrite a line. If it begins with $10+13=23$, it is lost, because no combination of $4$, $9$ and $23$ gives $24$. Unless it notices and starts again, the remaining lines end somewhere else.
 
 There are $36$ different first moves here, and only $7$ of them can still reach the goal. A single chain must hit one of those seven, then make two more good choices. In the Tree of Thoughts paper, GPT-4 solved $4\%$ of such puzzles by writing one chain of thought. The authors then let it explore, and the figure rose to $74\%$.
 
@@ -58,11 +58,11 @@ return the best state in beam
 
 Beam search for text, from the decoding chapter, is the same procedure with a weak judge. There the score of a partial text is its own probability, and a likely start can lead nowhere. Here the judge tries to look ahead.
 
-Search with a model playing the judge has a familiar failure. Snell and colleagues compared it with simple best-of-many on maths problems, with a learned step model as the judge. Search won at small budgets and on harder problems. With larger budgets on easy problems it fell behind, probably because it had started to exploit the judge's mistakes.
+Search with a model playing the judge has a familiar failure. Snell and colleagues compared it with simple best-of-many on maths problems, with a learned step model as the judge. Search won at small budgets and on problems of middling to high difficulty. With larger budgets on easy problems it fell behind, which the authors read as a sign that it was exploiting the judge's mistakes. On the hardest fifth of the problems no method made much progress.
 
 The puzzle flatters the method. Its steps are short, clearly separated and easy to judge. In an open problem it is hard to say what a step is, and a partial proof may look hopeless until the last line. The system around the model also gets slower and more complicated, since branches have to wait for scores.
 
-So in practice many reasoning models do their search inside one long text. They try something, write "wait, that fails", and return to an earlier idea. The tree is still there, written as a single chain. The later chapters on o1 and R1 are about training that habit.
+Some reasoning models instead do this inside one long text; [DeepSeek-R1](https://arxiv.org/pdf/2501.12948#page=5) is a documented case. They try something, write "wait, that fails", and return to an earlier idea. The tree is still there, written as a single chain. The later chapters on o1 and R1 are about training that habit.
 
 Before building a search, measure the judge alone. Give it partial solutions with a known fate and count its errors. Then compare with the simplest rival at equal cost, which is to sample many full solutions and pick the best.
 

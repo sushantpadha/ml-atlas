@@ -330,7 +330,7 @@ $$
 
 where $\bar v$ is the mean value. Likewise, subtracting the mean key from every key changes no weight. The scores of the two rows then differ by $(q_i-q_{i'})^\top(k_j-\bar k)/\sqrt{d_h}$, a product of two differences of order $\varepsilon$, so their weights differ by order $\varepsilon^2$. The third factor, $v_j-\bar v$, is again of order $\varepsilon$. One layer therefore turns differences of order $\varepsilon$ into differences of order $\varepsilon^3$.
 
-A transformer adds each layer's input to its output. The difference between two rows then contains their old difference as well as $y_i-y_{i'}$, and the argument no longer forces it to shrink. The authors show that skip connections stop the collapse (claim 3.1, p. 6). The theorem therefore describes what attention does unaided, and says nothing about how fast rows converge in a complete <Link id="block">transformer block</Link>.
+A transformer adds each layer's input to its output. The difference between two rows then contains their old difference as well as $y_i-y_{i'}$, and the argument no longer forces it to shrink. The authors show that some weights with skip connections avoid the collapse (claim 3.1, p. 6). Their claim leaves open which weights prevent it in general. The theorem therefore describes what attention does unaided, and says nothing about how fast rows converge in a complete <Link id="block">transformer block</Link>.
 
 ### A row must sum to one
 

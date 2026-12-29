@@ -2,12 +2,15 @@
 
 **Goal.** Turn a finished pack into a chapter that meets `docs/STYLE.md`. Starts when the owner says so.
 
-Each step is a fresh session for one chapter, started by the coordinator.
+Give each chapter its own session. Chapters follow `docs/STYLE.md` only. Do not use big-human-docs or unslop.
 
-1. **Write** (Sonnet, or Sol). Read `docs/STYLE.md`, `.sources/packs/<id>.md` and `src/chapters/svm.mdx`, and nothing else. Write `src/chapters/<id>.mdx`. Return the numbers and derivations to check, and any fact the pack lacked.
-2. **Style check** (a different cheap model). Read `docs/STYLE.md`, `src/chapters/svm.mdx` and the new chapter. Judge only the writing: titles, the introduction, the core statement, continuity between sentences, mathematical language. Rewrite the passages that fail and leave facts, equations and structure alone. Return what changed.
-3. **Finish** (Sonnet). Write `checks/<id>.py` for the listed numbers. Update `src/sources.json`, `src/graph.ts`, `src/revision.ts`, `docs/reviews/<id>.md` (figure URLs and licences, what is unverified) and `docs/status.json` with status `drafted`. Run `npm run check`. Change no prose.
-4. **Owner reads.** The coordinator runs `npm run browser` once per batch, commits, pushes and lists the chapters to read. Feedback goes into `docs/STYLE.md` before the next batch.
+1. **Write** (Sonnet, or Sol). Read `docs/STYLE.md`, `.sources/packs/<id>.md` and the approved examples `src/chapters/cross-entropy.mdx` and `src/chapters/svm.mdx`. Write `src/chapters/<id>.mdx`. Return the numbers and derivations to check, and any fact the pack lacked.
+2. **Style check** (Sonnet or stronger, in a fresh session). Read `docs/STYLE.md`, `src/chapters/svm.mdx` and the new chapter. Judge only the writing: titles, the introduction, the core statement, continuity between sentences, mathematical language. Identify each passage that fails `docs/STYLE.md` before rewriting it. Preserve the facts, equations, citations and structure. Return what changed.
+3. **Finish** (Sonnet). Read the entire style diff against the draft and restore any changed claim, condition or citation. Verify the listed derivations and numbers, write `checks/<id>.py` and `docs/reviews/<id>.md`, and return the exact proposed entries for the shared files.
+4. **Integrate** (coordinator). Apply all changes to `src/sources.json`, `src/graph.ts`, `src/revision.ts` and `docs/status.json` in one place. Set new chapters to `drafted`, regenerate progress and run `npm run check`.
+5. **Owner reads.** Run `npm run browser` for the batch, commit and push, then list the four or five chapters for the owner to read. Record feedback in `docs/STYLE.md` before drafting the next batch.
+
+**Satellites.** Write 800 to 1,800 words from the anchor's pack on the material specific to the satellite. Link to the anchor for the shared argument and proof. If an existing chapter already covers the satellite, preserve that chapter's links and examples when writing its short page.
 
 The deep technical review comes later. Until then chapters stay `drafted`.
 

@@ -16,7 +16,7 @@ Status: **written**, **packed** (framed, content collected), **framed**, or blan
 | Cluster | Anchor | Covers the core of | Status |
 | --- | --- | --- | --- |
 | Optimisation and information | `gradients` | `curvature` | packed |
-| | `cross-entropy` | `entropy`, `kl`, `priors-map` | packed |
+| | `cross-entropy` | `entropy` in part, `kl`, `priors-map` | packed |
 | | `mle` | | packed |
 | | `sgd` | `momentum`, `decay` | packed |
 | | `adam` | `adamw`, `warmup` | packed |
@@ -2065,7 +2065,7 @@ One line of scope for each chapter that has no entry.
 - `bayes` Update priors using likelihood and evidence. Naive-bayes factors the likelihood.
 - `sampling` (packed). Start with inverse transform sampling. Compare ordered index draws with and without replacement, then use an image-caption batch to show how identical per-position distributions can yield different batch laws. Distinguish the sampling rule from changes due to dataset construction. Leave sampled-gradient estimators to `sgd`.
 - `monte-carlo` Relate sample means and uncertainty to draw count. Policy-gradients estimates a derivative.
-- `entropy` Compute expected surprise under the generating law. Cross-entropy changes the predictor.
+- `entropy` (packed). Derive expected self-information, its uniform maximum, and conditional entropy. Use the TinyCLIP toy batch to distinguish an average reduction in entropy from a reduction in every condition. Leave forecast scoring and model projection to `cross-entropy`.
 - `cross-entropy` Score predictions under a target law. KL isolates the excess cost.
 - `kl` Derive the directed excess and support condition. Reverse-kl compares constrained fits.
 - `mle` Turn independent likelihood factors into summed log scores. Priors-map adds prior information.

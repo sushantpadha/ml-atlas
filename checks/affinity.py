@@ -87,6 +87,24 @@ U, V = torch.randn(3, 4, generator=g, dtype=d), torch.randn(3, 4, generator=g, d
 Q = torch.linalg.qr(torch.randn(4, 4, generator=g, dtype=d))[0]
 torch.testing.assert_close((U @ Q) @ (V @ Q).T, U @ V.T)
 
+# The hard loss asks for a higher score at the matched cell (2, 2)
+assert (Ps - 1 + Rs - 1)[1, 1] < 0
+
+# With shared encoders a score can move against its own logit derivative
+moved_against = 0
+for seed in range(20):
+    g = torch.Generator().manual_seed(seed)
+    X, Y = torch.randn(3, 5, generator=g, dtype=d), torch.randn(3, 5, generator=g, dtype=d)
+    A, C = (torch.randn(5, 2, generator=g, dtype=d).requires_grad_() for _ in range(2))
+    unit = lambda v: v / v.norm(dim=1, keepdim=True)
+    before = unit(X @ A) @ unit(Y @ C).T
+    before.retain_grad()
+    loss(before).backward()
+    with torch.no_grad():
+        after = unit(X @ (A - 1e-5 * A.grad)) @ unit(Y @ (C - 1e-5 * C.grad)).T
+    moved_against += int((((after - before) * before.grad) > 1e-12).sum())
+assert moved_against > 0
+
 # Figure: cell (image 1, text 2) under row and column softmax
 body = ""
 for r, (model, P, R) in enumerate((("teacher", Pt, Rt), ("student", Ps, Rs))):

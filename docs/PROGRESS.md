@@ -280,7 +280,7 @@ Algorithmic progress |  | drafted | :/Shift the loss curve left and call the dis
 What compute jumps enabled |  | drafted | :/Split a compute jump into chips, time and speed before crediting it
 Supervised fine-tuning |  | drafted | :/Grade the answer tokens and teach a model to reply
 Reward models |  | drafted | :/Fit one score per answer from who beat whom
-Policy gradients |  | drafted | :/Push sampled answers by their advantage and climb the average reward
+Policy gradients |  | done | :/Push sampled answers by their advantage and climb the average reward
 PPO |  | drafted | :/Reuse a batch of samples and stop when it is used up
 RLHF |  | drafted | :/Chase a learned score on a leash and watch the true score turn
 DPO |  | drafted | :/Read the reward out of the policy and drop the reward model

@@ -2169,7 +2169,7 @@ One line of scope for each chapter that has no entry.
 - `memory` Locate registers, shared storage, caches and device memory. Bandwidth prices transfers.
 - `bandwidth` Count reads and writes across a named boundary. Intensity adds useful work.
 - `arithmetic-intensity` Recount operations per byte after reuse. Roofline converts the ratio to a limit.
-- `roofline` Find the crossover of compute and bandwidth ceilings. Profiling tests realised performance.
+- `roofline` Find the crossover of compute and bandwidth ceilings. Profiling tests realised performance. The source pack has dedicated material for `throughput`, `cpu-gpu`, `simt` and `warps`. Keep warp-count estimates tied to their scheduling assumptions.
 - `cuda-kernel` Map a launch index to an output and check tails. CUDA blocks group workers.
 - `cuda-blocks` Distinguish grid coordinates and local cooperation. Shared-memory sets the reuse scope.
 - `shared-memory` Stage a tile for cooperating threads. Synchronisation establishes safe reuse.

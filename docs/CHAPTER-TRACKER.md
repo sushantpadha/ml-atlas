@@ -33,10 +33,10 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Layer norm (`layernorm`) | Pending | - | Covered in the `batchnorm` frame |
 | Monte Carlo estimates (`monte-carlo`) | Pending | - | Source pack ready |
 | KL divergence (`kl`) | Pending | - | Covered in the `cross-entropy` frame |
-| Throughput and latency (`throughput`) | Pending | - | Covered in the `roofline` frame |
-| CPU and GPU (`cpu-gpu`) | Pending | - | Covered in the `roofline` frame |
-| SIMT execution (`simt`) | Pending | - | Covered in the `roofline` frame |
-| Warps and SMs (`warps`) | Pending | - | Covered in the `roofline` frame |
+| Throughput and latency (`throughput`) | Pending | - | Ready in the `roofline` source pack |
+| CPU and GPU (`cpu-gpu`) | Pending | - | Ready in the `roofline` source pack |
+| SIMT execution (`simt`) | Pending | - | Ready in the `roofline` source pack |
+| Warps and SMs (`warps`) | Pending | - | Ready in the `roofline` source pack |
 | Momentum (`momentum`) | Pending | - | Covered in the `sgd` frame |
 | Adam (`adam`) | Pending | - | Source pack ready |
 | AdamW (`adamw`) | Pending | - | Covered in the `adam` frame |
@@ -100,7 +100,7 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Gradient accumulation (`accumulation`) | Drafted | - | - |
 | Bandwidth in numbers (`bandwidth`) | Drafted | - | - |
 | Arithmetic intensity (`arithmetic-intensity`) | Drafted | - | - |
-| The roofline model (`roofline`) | Drafted | - | Framed |
+| The roofline model (`roofline`) | Drafted | - | Source pack covers TinyCLIP prerequisites |
 | Effective batch and contrastive negatives (`effective-batch`) | Drafted | - | - |
 | Plan a small experiment (`experiment`) | Done | - | - |
 | Read the results (`results`) | Done | - | - |

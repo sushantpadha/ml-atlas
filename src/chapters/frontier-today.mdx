@@ -1,47 +1,70 @@
-<Section id="snapshot" title="Which model is best right now?">
+This chapter records the leading language models as their developers and one outside organisation described them on 29 December 2026. The leading closed models publish no weight count or training token count in the documents we opened, so their training work cannot be estimated from them. Open models allow a rough estimate. Rankings depend on the benchmark version, the reasoning effort and who ran the test, and several gaps between leaders are small. The numbers will age quickly; the way of reading them should last longer.
 
-This page is a snapshot from 29 December 2026. It will be wrong soon, so learn how to redo it.
+<Section id="snapshot" title="What developers publish">
 
-You would like one table with size, compute and score for each leading model. You cannot have it. Look at who publishes what.
+The question "which model is best?" hides two others. One asks how large a system is and what it cost to train, which only the developer observes directly. The other asks what it can do, which anyone with access can test. Developers once answered the first in some detail, and <Link id="compute-milestones" /> follows those disclosures. For the newest closed models we are left mostly with the second.
+
+> **A claim about the frontier.** It names a model version, a date, a measurement with its setting, and who made it, and it says whether each number was published or estimated.
+
+We ask what the developers disclose, what can be computed from it, and when one score supports calling one model better than another.
 
 <figure>
 <table>
 <thead><tr><th>Model, 2026</th><th>Weights, total and active</th><th>Training tokens</th></tr></thead>
 <tbody>
-<tr><td>GPT-6.3 Astra, Dec</td><td>withheld</td><td>withheld</td></tr>
-<tr><td>Gemini 4 Carbon, Nov</td><td>withheld</td><td>withheld</td></tr>
-<tr><td>Claude Fable 5.2, Nov</td><td>withheld</td><td>withheld</td></tr>
-<tr><td>Kimi K3, Aug</td><td>2.8T, 104B</td><td>not found</td></tr>
-<tr><td>DeepSeek-V4 Pro, Apr</td><td>1.6T, 49B</td><td>33T</td></tr>
-<tr><td>GLM-5, Feb</td><td>744B, 40B</td><td>28.5T</td></tr>
+<tr><td><a href="https://deploymentsafety.openai.com/gpt-6-3-astra">GPT-6.3 Astra, Dec</a></td><td>withheld</td><td>withheld</td></tr>
+<tr><td><a href="https://deepmind.google/models/model-cards/gemini-4-carbon/">Gemini 4 Carbon, Nov</a></td><td>withheld</td><td>withheld</td></tr>
+<tr><td><a href="https://assets.claude.com/27d60918d218125e7504bc7354c4b4626ec56b11.pdf">Claude Fable 5.2, Nov</a></td><td>withheld</td><td>withheld</td></tr>
+<tr><td><a href="https://arxiv.org/pdf/2607.24653">Kimi K3, Aug</a></td><td>2.8T, 104B</td><td>not found</td></tr>
+<tr><td><a href="https://arxiv.org/pdf/2606.19348">DeepSeek-V4 Pro, Apr</a></td><td>1.6T, 49B</td><td>33T</td></tr>
+<tr><td><a href="https://arxiv.org/pdf/2602.15763">GLM-5, Feb</a></td><td>744B, 40B</td><td>28.5T</td></tr>
 </tbody>
 </table>
-<figcaption>Claims by the developers, with the month of the document we opened. B is billion and T is trillion. Withheld means that the launch page or system card gives no number. The lower three have open weights.</figcaption>
+<figcaption>Developers' own figures, with the month of the document. B is 10^9 and T is 10^12. Withheld means that we found no number in the system or model card, which for Carbon includes the <a href="https://deepmind.google/models/model-cards/gemini-4-argon/">Argon card</a> it defers to. The lower three have open weights. The table is a selection.</figcaption>
 </figure>
 
-For the open ones you can estimate the work of pretraining from the active weights and the tokens.
+The last three are mixtures of experts, so a token passes through only the active weights, about $3$ to $5\%$ of the total. The table also leaves out other current models, among them Claude Opus 5.5 and Gemini 4 Neon, whose documents we did not open.
+
+For a model that publishes active weights $P_{\text{active}}$ and pretraining tokens $N$, the usual rule of six operations per active weight per token, derived in <Link id="training-compute" />, gives the arithmetic of pretraining,
 
 $$
-C\approx6\,P_{\text{active}}N=6\cdot49\times10^{9}\cdot33\times10^{12}\approx9.7\times10^{24}
+C\approx6\,P_{\text{active}}N=6\cdot49\times10^{9}\cdot33\times10^{12}\approx9.7\times10^{24}.
 $$
 
-That is our estimate for DeepSeek-V4 Pro. For GLM-5 it is $6.8\times10^{24}$. Both leave out reinforcement learning, failed runs and experiments. For the closed models we found no estimate that we trust, so the honest entry is "unknown". A rumour with a decimal point is still a rumour.
+That is our estimate for DeepSeek-V4 Pro. The same rule gives $6.8\times10^{24}$ for GLM-5, whose $28.5$ trillion tokens cover all stages of its base model. Both ignore the extra cost of attention over long sequences, reinforcement learning, failed runs and experiments, so neither is the cost of the released model. For the three closed models the honest entry is "unknown". An outside figure for one of them should carry its author and method.
 
 </Section>
 
-<Section id="ranking" title="So who leads?">
+<Section id="ranking" title="Reading a ranking">
 
-It depends on who measures. OpenAI's launch page of 11 December gives Astra $67.3\%$ on Terminal-Bench 4.1 and Fable 5.2 $65.8\%$. The same page shows Fable ahead on a broad index, with $64.8$ against $64.0$. Epoch AI, which belongs to neither, wrote on 15 December that Astra had taken the top place on its combined index. On 29 December its summary panel nevertheless shows a higher score for a model called GPT-Ada.
+Capability can be tested from outside, but a score is a property of more than the model. It depends on the benchmark and its version, on the harness that lets the model call tools, on the reasoning effort allowed, on the date and on who ran it.
 
-These gaps are small, and effort matters as much as the name. On OpenAI's own set of hard math problems Astra solved $67.3\%$ at its highest normal setting and $78.5\%$ when it could work on a problem for up to $24$ hours. One model, eleven points apart.
+Take the launch of GPT-6.3 Astra. [OpenAI's page](https://openai.com/index/introducing-gpt-6-3-astra/), released on 11 December, gives Astra $67.3\%$ on Terminal-Bench 4.1 and Claude Fable 5.2 $65.8\%$. The same table shows Fable ahead on a broad index from Artificial Analysis, $64.8$ against $64.0$. It also reports the price of each score: on the index Astra's tasks cost USD 6.13 each and Fable's USD 26.54, and on Terminal-Bench USD 4.40 and USD 49.98. Two models with nearly equal scores can differ greatly in what a correct answer costs.
 
-So a claim about the frontier needs five things. Name the model version, the date, the setting, the person who measured, and whether the number is published or estimated. If one is missing, ask for it before you repeat the claim.
+How much is a gap of $1.5$ points worth? [Anthropic's system card](https://assets.claude.com/27d60918d218125e7504bc7354c4b4626ec56b11.pdf) reports $67.6\%$ for Fable on Terminal-Bench, but on version 4.0, at maximum effort and in its own harness, so this figure cannot be set beside OpenAI's $67.3\%$ for Astra. The card also gives a standard error of $\pm1.8$ points over $660$ trials, treating them as independent. If OpenAI's run is of similar size, a gap of $1.5$ points is within sampling noise. <Link id="evaluation" /> explains how to put error bars on such comparisons.
+
+Effort matters too. On an internal set of hard mathematics problems that were open when first posed, OpenAI reports $67.3\%$ for Astra at maximum effort and $78.5\%$ in a persistent mode with up to $24$ hours per problem. That is one model and $11.2$ points apart. <Link id="reasoning-after-r1" /> treats effort and budgets.
+
+An outside measurement removes the developer's choice of settings, though not the choices of the measurer. [Epoch AI](https://epoch.ai/benchmarks), which also takes commissioned benchmarking work, reported on 15 December that Astra had passed Fable to take the top place on its combined index. On 29 December the summary panel of the same page showed a higher score for a model called GPT-Ada. We report both statements as they stand. "The leader" means little until one says which models were eligible and on which day.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What changes if a developer reports its own model at the highest effort and a rival at the default?</summary>
-Part of the gap is bought with more thinking. Compare at equal cost, or show both curves.
+
+Part of the gap may be bought with more computation. Compare at equal cost per task, or plot score against cost for both.
+
 </details>
 
-Open the launch pages for claims and the Epoch AI pages for outside measurements. Then replace the table above.
+<details>
+<summary>A vendor reports 71% on a new benchmark of 100 tasks, one trial each, against a rival's 68%. It publishes no model size. What can you write down?</summary>
+
+Write both scores with the model versions, date, benchmark version, settings and the vendor as the source. A pass rate near $0.7$ on $100$ independent tasks has a standard error of about $\sqrt{0.7\cdot0.3/100}\approx4.6$ points, so three points do not establish an order. Paired results on the same tasks would give a sharper test. Size and training work are unknown.
+
+</details>
+
+To bring the chapter up to date, open each developer's card for disclosures and an outside benchmark page for measurements, then replace the table and every date together.
 
 </Section>

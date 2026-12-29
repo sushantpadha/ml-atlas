@@ -607,7 +607,7 @@ function App() {
           </NotationBoundary>
         </article>
       ) : id === "bibliography" ? (
-        <article className="page">
+        <article className="page page-bib">
           <NotationBoundary>
             <Suspense fallback={<p>Loading bibliography…</p>}>
               <BibliographyView />

@@ -3,13 +3,34 @@ import rawEntries from "./bibliography.json";
 import { byId, parts } from "./graph";
 import { IconSearch } from "./icons";
 
+type Tag =
+  | "paper"
+  | "book"
+  | "notes"
+  | "docs"
+  | "code"
+  | "blog"
+  | "data"
+  | "web";
+
+type Citation = {
+  chapter: string;
+  section: string;
+  title: string;
+};
+
 type Entry = {
+  id: string;
   url: string;
   title: string;
+  authors?: string;
+  year?: number;
+  tag: Tag;
   fetched: string;
   topics: string[];
   tier: "core" | "supporting";
   cited: boolean;
+  cites: Citation[];
 };
 
 const entries = rawEntries as Entry[];
@@ -26,17 +47,42 @@ function formatMonth(ym: string): string {
   return monthFormatter.format(new Date(Date.UTC(year, month - 1, 1)));
 }
 
-function getHostname(url: string): string {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return "";
+function compareId(a: string, b: string): number {
+  const pa = a.split(".").map(Number);
+  const pb = b.split(".").map(Number);
+  for (let i = 0; i < 3; i++) {
+    const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (diff !== 0) return diff;
   }
+  return 0;
+}
+
+/** Trim long titles at their subtitle separator for compact citation lines. */
+function displayTitle(title: string): string {
+  const clean = title.trim();
+  if (clean.length <= 68) return clean;
+  const colonIdx = clean.indexOf(":");
+  if (colonIdx >= 16 && colonIdx < clean.length - 4) {
+    return clean.slice(0, colonIdx).trim();
+  }
+  const dashMatch = clean.match(/\s[—–]\s/);
+  if (dashMatch && dashMatch.index !== undefined && dashMatch.index >= 16) {
+    return clean.slice(0, dashMatch.index).trim();
+  }
+  return clean;
+}
+
+function formatAttribution(entry: Entry): string {
+  const partsOut: string[] = [];
+  if (entry.authors) partsOut.push(entry.authors);
+  if (entry.year !== undefined) partsOut.push(String(entry.year));
+  return partsOut.join(", ");
 }
 
 type IndexedEntry = Entry & {
   month: string;
-  hostname: string;
+  shortTitle: string;
+  attribution: string;
   searchText: string;
 };
 
@@ -47,11 +93,16 @@ const indexed: IndexedEntry[] = entries.map((e) => {
       return ch ? `${tid} ${ch.title}` : tid;
     })
     .join(" ");
+  const citeText = e.cites
+    .map((c) => `${byId.get(c.chapter)?.title ?? c.chapter} ${c.title}`)
+    .join(" ");
   return {
     ...e,
     month: e.fetched.slice(0, 7),
-    hostname: getHostname(e.url),
-    searchText: `${e.title} ${e.url} ${topicText}`.toLowerCase(),
+    shortTitle: displayTitle(e.title),
+    attribution: formatAttribution(e),
+    searchText:
+      `${e.id} ${e.tag} ${e.title} ${e.authors ?? ""} ${e.year ?? ""} ${e.url} ${topicText} ${citeText}`.toLowerCase(),
   };
 });
 
@@ -60,40 +111,52 @@ const summaryCounts = {
   core: entries.filter((e) => e.tier === "core").length,
   supporting: entries.filter((e) => e.tier === "supporting").length,
   cited: entries.filter((e) => e.cited).length,
-  consulted: entries.filter((e) => !e.cited).length,
 };
 
 function EntryRow({ entry }: { entry: IndexedEntry }) {
+  const trimmed = entry.shortTitle !== entry.title;
   return (
-    <li className="bib-entry">
-      <div className="bib-title-line">
-        <a href={entry.url} target="_blank" rel="noopener noreferrer">
-          {entry.title}
-        </a>
-        {!entry.cited && (
-          <span className="bib-mark">consulted, not cited</span>
+    <li className="bib-entry" id={`ref-${entry.id}`}>
+      <div className="bib-num">{entry.id}</div>
+      <div className="bib-body">
+        <div className="bib-line">
+          <span className={`bib-tag bib-tag-${entry.tag}`}>{entry.tag}</span>
+          <span className="bib-citation">
+            <a
+              href={entry.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={trimmed ? entry.title : undefined}
+            >
+              {entry.shortTitle}
+            </a>
+            {entry.attribution && (
+              <span className="bib-attr"> · {entry.attribution}</span>
+            )}
+          </span>
+        </div>
+        {entry.cited && entry.cites.length > 0 && (
+          <ul className="bib-cites" aria-label="Cited in">
+            {entry.cites.map((c) => {
+              const ch = byId.get(c.chapter);
+              const chTitle = ch?.title ?? c.chapter;
+              return (
+                <li key={`${c.chapter}#${c.section}`}>
+                  <a
+                    href={`#/${c.chapter}${c.section && "/" + c.section}`}
+                    title={ch ? parts[ch.part] : undefined}
+                  >
+                    <span className="bib-arrow" aria-hidden="true">
+                      ↪
+                    </span>{" "}
+                    {chTitle} · {c.title}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
-      <div className="bib-meta">
-        {entry.hostname && <span className="bib-host">{entry.hostname}</span>}
-        <time dateTime={entry.fetched}>{entry.fetched}</time>
-      </div>
-      {entry.topics.length > 0 && (
-        <div className="bib-topics">
-          {entry.topics.map((tid) => {
-            const ch = byId.get(tid);
-            return (
-              <a
-                key={tid}
-                href={`#/${tid}`}
-                title={ch ? parts[ch.part] : undefined}
-              >
-                {ch?.title ?? tid}
-              </a>
-            );
-          })}
-        </div>
-      )}
     </li>
   );
 }
@@ -130,10 +193,8 @@ export default function BibliographyView() {
       .map(([month, group]) => ({
         month,
         label: formatMonth(month),
-        core: group.core.sort((a, b) => a.title.localeCompare(b.title)),
-        supporting: group.supporting.sort((a, b) =>
-          a.title.localeCompare(b.title),
-        ),
+        core: group.core.sort((a, b) => compareId(a.id, b.id)),
+        supporting: group.supporting.sort((a, b) => compareId(a.id, b.id)),
       }));
 
     return { groups: sorted, matchCount: count };
@@ -141,15 +202,17 @@ export default function BibliographyView() {
 
   return (
     <section className="bib" aria-label="Bibliography">
-      <h1>Bibliography</h1>
-      <p className="bib-intro">
-        This book tracks {summaryCounts.total} sources:{" "}
-        {summaryCounts.core} core and {summaryCounts.supporting} supporting (
-        {summaryCounts.cited} cited in chapters, {summaryCounts.consulted}{" "}
-        consulted but not cited). A source is listed as core when a chapter
-        cites it three or more times or three or more chapters cite it. Being
-        listed here does not mean a source supports every claim near it.
-      </p>
+      <header className="bib-head">
+        <h1>Bibliography</h1>
+        <p className="bib-intro">
+          Core sources are cited 3+ times in one chapter or by 3+ chapters.
+          Listing a source does not mean it backs every nearby claim.
+        </p>
+        <p className="bib-counts">
+          {summaryCounts.total} sources · {summaryCounts.core} core ·{" "}
+          {summaryCounts.supporting} supporting · {summaryCounts.cited} cited
+        </p>
+      </header>
 
       <div className="bib-controls">
         <label className="bib-search">
@@ -158,23 +221,23 @@ export default function BibliographyView() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter by title, URL, or topic"
+            placeholder="Filter by number, tag, title, author, or chapter"
             aria-label="Filter bibliography"
           />
         </label>
+        {needle && (
+          <p className="bib-match">
+            {matchCount} of {summaryCounts.total}{" "}
+            {summaryCounts.total === 1 ? "source" : "sources"}
+          </p>
+        )}
       </div>
 
-      <p className="bib-count">
-        {needle
-          ? `${matchCount} of ${summaryCounts.total} ${summaryCounts.total === 1 ? "source" : "sources"}`
-          : `${summaryCounts.total} ${summaryCounts.total === 1 ? "source" : "sources"}`}
-      </p>
-
       {groups.length === 0 ? (
-        <p>No bibliography entries match that filter.</p>
+        <p className="bib-empty">No matching entries.</p>
       ) : (
         groups.map(({ month, label, core, supporting }) => {
-          const isOpen = !!openSupporting[month];
+          const isOpen = !!openSupporting[month] || !!needle;
           return (
             <section
               key={month}
@@ -186,10 +249,8 @@ export default function BibliographyView() {
               {core.length > 0 && (
                 <div className="bib-tier">
                   <h3>
-                    Core sources{" "}
-                    <span className="bib-tier-count">({core.length})</span>
+                    Core <span className="bib-tier-count">{core.length}</span>
                   </h3>
-                  <p className="bib-tier-note">The chapters rest on these.</p>
                   <ul className="bib-list">
                     {core.map((entry) => (
                       <EntryRow key={entry.url} entry={entry} />
@@ -203,6 +264,7 @@ export default function BibliographyView() {
                   className="bib-tier bib-supporting"
                   open={isOpen}
                   onToggle={(e) => {
+                    if (needle) return;
                     const nextOpen = (e.currentTarget as HTMLDetailsElement)
                       .open;
                     setOpenSupporting((prev) =>
@@ -213,10 +275,8 @@ export default function BibliographyView() {
                   }}
                 >
                   <summary>
-                    Supporting sources{" "}
-                    <span className="bib-tier-count">
-                      ({supporting.length})
-                    </span>
+                    Supporting{" "}
+                    <span className="bib-tier-count">{supporting.length}</span>
                   </summary>
                   {isOpen && (
                     <ul className="bib-list">

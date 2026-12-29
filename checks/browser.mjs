@@ -36,6 +36,22 @@ try {
           await page.locator(".reader>article").innerText(),
         );
         assert.equal(await page.locator(".katex-error").count(), 0);
+        assert.equal(
+          await page.locator("article details:not(:has(> summary))").count(),
+          0,
+          id + " has a question the browser hides behind the word Details",
+        );
+        assert(
+          await page.evaluate(() => {
+            const small = document.querySelector("article .katex .size3");
+            return (
+              !small ||
+              parseFloat(getComputedStyle(small).fontSize) <
+                parseFloat(getComputedStyle(small.closest(".katex")).fontSize)
+            );
+          }),
+          id + " has full-size subscripts, so the KaTeX CSS and markup differ",
+        );
         assert(
           await page.evaluate(() => document.body.scrollWidth <= innerWidth),
           id + " overflow",

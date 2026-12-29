@@ -5,6 +5,21 @@ import mdx from "@mdx-js/rollup";
 import math from "remark-math";
 import katex from "rehype-katex";
 import highlight from "rehype-highlight";
+// MDX puts "<summary>question</summary> answer" in one paragraph, and a browser
+// only accepts a summary that is a direct child of its details.
+function unwrapSummary() {
+  return function visit(node: any) {
+    if (node.name === "details")
+      node.children = node.children.flatMap((child: any) => {
+        const [first, ...rest] = child.children ?? [];
+        return child.tagName === "p" && first?.name === "summary"
+          ? [first, { ...child, children: rest }]
+          : [child];
+      });
+    node.children?.forEach(visit);
+  };
+}
+
 export default defineConfig({
   base: "./",
   plugins: [
@@ -42,7 +57,7 @@ export default defineConfig({
       // Leave .md files alone, because notation.md is imported as raw text.
       mdExtensions: [],
       remarkPlugins: [math],
-      rehypePlugins: [[katex, { strict: "error" }], highlight],
+      rehypePlugins: [unwrapSummary, [katex, { strict: "error" }], highlight],
     }),
   ],
 });

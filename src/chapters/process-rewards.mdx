@@ -26,9 +26,9 @@ A process reward model reads a solution and gives each step a probability of bei
 
 You learn two things that an outcome score hides. The solution is doubtful, and the doubt sits in step four. A person knows where to look. A search procedure knows where to go back to. A training algorithm knows which tokens to blame.
 
-To rank whole solutions you need a single number again. Multiply the scores. The product is $0.32$, the chance that all steps are right if they are judged independently.
+To rank whole solutions you need a single number again. Multiply the scores. The product is $0.32$, the chance that all steps are right if each score is the probability that its step is right given that the earlier ones are.
 
-For steps $s_1,\dots,s_k$ with probabilities $q_i=P(s_i\text{ correct}\mid x,s_{\lt i})$,
+For steps $s_1,\dots,s_k$ with probabilities $q_i=P(s_i\text{ correct}\mid x,s_{\le i},\ s_{\lt i}\text{ correct})$,
 
 $$
 P(\text{all correct})=\prod_{i=1}^k q_i,\qquad \log P=\sum_{i=1}^k\log q_i.
@@ -44,19 +44,19 @@ for each solution:
 return the solution with the highest score
 ~~~
 
-Lightman and colleagues at OpenAI compared the two kinds of reward on hard competition problems. They chose the best of $1860$ sampled solutions for each problem. The outcome model reached $72.4\%$, the process model $78.2\%$ and a simple vote $69.6\%$.
+Lightman and colleagues at OpenAI compared the two kinds of reward on hard competition problems. They chose the best of $1860$ sampled solutions for each problem. On $500$ test problems of MATH, the outcome model reached $72.4\%$, the process model $78.2\%$ and a simple vote $69.6\%$. The two models were trained on different data, so the authors call the training sets not directly comparable.
 
 </Section>
 
 <Section id="labels" title="Who marks all those lines?">
 
-That study rested on $800000$ step labels from people, about eleven per solution. Few teams can pay for that, and few labelers can judge a line of advanced maths.
+That study rested on $800000$ step labels from people, about eleven per solution.
 
-You can estimate a step's value without a person. Stop after the step and let the model finish the solution eight times. If six of eight endings reach the known answer, the step was probably fine. If one does, something has just gone wrong. The Math-Shepherd paper trained process models from such automatic labels.
+You can estimate a step's value without a person. Stop after the step and let the model finish the solution eight times. The share of endings that reach the known answer is a soft label, such as $6/8$. A hard label only records whether any ending reaches it. The Math-Shepherd authors define both and trained their process models on the hard one, with eight endings per step.
 
 Look closely at what this measures. It asks whether the model can still reach the answer from here. That is close to correctness and still different from it. A wrong step that the model often repairs scores well. A right step that leads into difficult territory scores badly.
 
-Process rewards are appealing, and they are no longer the obvious winner. Step scores are learned, so a policy trained against them can learn to write steps that look good. Splitting text into steps is easy for school maths and unclear for long, wandering thought. The DeepSeek-R1 team avoided learned reward models for reasoning because of such gaming, and used exact checks of the final answer. Which approach works better appears to depend on whether the final answer can be checked and on how good the step model is.
+Process rewards are appealing, and they are no longer the obvious winner. Step scores are learned, so a policy trained against them can learn to write steps that look good. Splitting text into steps is easy for school maths and unclear for long, wandering thought. The DeepSeek-R1 team used rule-based checks of the final answer and no learned reward model for reasoning tasks, citing such gaming and the cost of retraining. Which approach works better appears to depend on whether the final answer can be checked and on how good the step model is.
 
 If you build one, look at the solutions with a right answer and a low step score. They show you whether the model finds real errors, or only dislikes unusual but valid methods.
 
@@ -75,6 +75,6 @@ The product rises from 0.32 to 0.34. The minimum stays at 0.40.
 They measure how often that model reaches the answer from here. A stronger model repairs more mistakes and gives the same step a higher label.
 </details>
 
-Lightman et al. describe the labels and the comparison. Math-Shepherd explains the automatic labels in section 3.
+Lightman et al. describe the labels and the comparison. Math-Shepherd explains the automatic labels in section 3.3.
 
 </Section>

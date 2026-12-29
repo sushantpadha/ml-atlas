@@ -13,3 +13,7 @@ Double-check:
 - The paper's text says 10 and 30 views for DataCompDR-12M and -1B; Table 4c says 30 and 10. The chapter uses Table 4c for the 12.8M storage arithmetic.
 - The width 768 for the ViT-L/14 teacher embeddings is the standard value, not read from the paper.
 - The 21.1 h run includes online captioning; do not read it as teacher cost alone.
+
+Source figures:
+
+- `reinforced.webp`: Vasu et al., Figure 3, https://arxiv.org/abs/2311.17049. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).

@@ -16,6 +16,13 @@ $$
 
 We include the endpoints. This is the straight-through estimator ([Nagel et al., section 4.1, equations 36 and 37](https://arxiv.org/pdf/2106.08295)). It is a biased surrogate and is not the derivative of $q$. It passes $\partial L/\partial\hat w$ to the latent weight inside the interval and stops it where the weight is already clipped.
 
+In the computation graph, the forward pass goes through every quantiser and the backward pass goes around it.
+
+<figure>
+<img src="figures/qat/ste.webp" alt="A convolution layer with quantisers on its weights and activations. Black forward arrows pass through the quantisers and red backward arrows bypass them" />
+<figcaption>Compare the black and red paths at the two quantisers. $W$ is our latent $w$ and $\widehat W$ our $\hat w$. The activation $y$ is quantised to $\hat y$ by the same kind of map. From Nagel et al., <a href="https://arxiv.org/pdf/2106.08295">A White Paper on Neural Network Quantization, Figure 10</a>.</figcaption>
+</figure>
+
 ~~~text
 w = latent real weights
 for each batch:
@@ -59,6 +66,13 @@ w_{\text{fold}}=\frac{\gamma\,w}{\sqrt{\mathrm{EMA}(\sigma_B^2)+\varepsilon}},
 $$
 
 where $\gamma$ is the batch norm scale and $\sigma_B^2$ the batch variance of the convolution outputs (section 3.2, equation 14). Quantising $w$ before folding would train on a grid that the deployed weights do not use.
+
+Jacob et al. draw the two graphs side by side, and each quantiser node in training stands for a conversion that the integer kernel performs.
+
+<figure>
+<img src="figures/qat/simulated.webp" alt="An integer inference graph with uint8 and uint32 edges, and the training graph with inserted weight and activation quantisation nodes" />
+<figcaption>Match the pink nodes in (b) to the narrow integer types on the edges of (a). Weights and activations are 8-bit, while the accumulator and biases are 32-bit. From Jacob et al., <a href="https://arxiv.org/pdf/1712.05877">Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference, Figure 1.1(a) and (b)</a>, stacked.</figcaption>
+</figure>
 
 After export, run the same inputs through both paths and compare operator outputs in integer units. <code>checks/qat.py</code> simulates both paths on CPU for one matrix product with 8-bit inputs and weights and a 32-bit accumulator, and all 8192 outputs agree. A real kernel can differ by one unit where tie rules or the fixed-point multiplier differ. Larger or systematic differences point to a missing quantiser, a wrong scale or zero point, or an unfolded norm. Fake quantisation runs in floating point, so it says nothing about the speed of the integer kernel.
 

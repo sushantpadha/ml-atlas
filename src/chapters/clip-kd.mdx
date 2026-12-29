@@ -22,6 +22,13 @@ $$
 
 applied to the image and the text of each pair, then averaged over the batch (Eq. 11; a linear head adapts unequal widths). FD needs a shared coordinate system. CRD needs only matching scores, so at equal temperatures a common rotation of both towers leaves CRD at zero but can give a large FD loss.
 
+The difference is where the loss attaches. CRD compares the two models after each has turned its embeddings into distributions over the batch, while FD compares the embeddings themselves.
+
+<figure>
+<img src="figures/clip-kd/crd-fd.webp" alt="Two diagrams of student and teacher encoders. In the first a KL loss joins their similarity distributions, in the second an MSE loss joins their embeddings" />
+<figcaption>Follow the dashed arrows to see what each loss touches. Here $p$ and $q$ are the image-to-text and text-to-image distributions, with S and T for student and teacher, unlike our $p$ and $q$ above. Their $v$ and $s$ are our image and text embeddings. From Yang et al., <a href="https://arxiv.org/pdf/2307.12732">CLIP-KD, Figure 1(a) and (b)</a>, stacked.</figcaption>
+</figure>
+
 Both runs keep the hard-label CLIP loss: the total is $L_{\text{CLIP}}+\lambda L_{\text{KD}}$ (Eq. 18). TinyCLIP's default drops it.
 
 </Section>

@@ -12,3 +12,7 @@ Double-check:
 
 - FP16 range, subnormals and tie-to-even follow IEEE 754; the standard was not opened, PyTorch behaviour confirms them.
 - The underflow example assumes gradual underflow and checks both sides of the rounding threshold on CPU.
+
+Source figures:
+
+- `mixed.webp`: Micikevicius et al., Figure 1, https://arxiv.org/abs/1710.03740. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).

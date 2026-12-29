@@ -18,3 +18,7 @@ Double-check:
 - The argument that fixed positive lambda pushes p below q near p=q is our derivation.
 - Not in the chapter: in the `hidden` branch the code counts surviving weights without biases but divides by a size that includes them, so p is slightly above 0 with all gates open.
 - The TinyCLIP 63.9% against 62.1% comparison is at unequal sizes, as the chapter says.
+
+Source figures:
+
+- `hard-concrete.webp`: Louizos et al., Figure 2, https://arxiv.org/abs/1712.01312. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).

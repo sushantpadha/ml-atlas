@@ -10,6 +10,13 @@ In its timing for one epoch of 12.8 million samples on eight A100 GPUs, training
 
 For each image the dataset stores $m$ augmentation parameter sets $a$ (crop box, flip and so on), one image embedding per view and per teacher, and embeddings for the real and generated captions. The paper uses two ViT-L/14 teachers ([section 3.1 and Appendix D](https://arxiv.org/pdf/2311.17049)).
 
+The pipeline runs once from left to right, and training later reads only what reaches storage.
+
+<figure>
+<img src="figures/mobileclip/reinforced.webp" alt="An image and caption pass through augmentation and a caption generator, then through ensembles of image and text encoders, and the embeddings are stored with the data" />
+<figcaption>Follow each input from (a) into the teachers in (b) and the stored tuple in (c). Red marks what reinforcement adds to the pair. Their $a^{(i,j)}$ is our parameter set $a$ for view $j$ of image $i$. From Vasu et al., <a href="https://arxiv.org/pdf/2311.17049">MobileCLIP, Figure 3</a>, split after panel (a) and stacked.</figcaption>
+</figure>
+
 ~~~text
 offline, once per image:
   for each view j:  draw a_j; store a_j and emb_k(A(image, a_j))   # [K, d] per view

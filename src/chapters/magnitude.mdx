@@ -2,6 +2,13 @@
 
 Suppose a trained network must fit in a tenth of the memory and you cannot design a new one. Storing fewer weights means choosing which of them to set to zero. The obvious candidates are the weights nearest zero, since zeroing them changes the parameters least.
 
+In a network diagram, each zeroed weight removes one connection, and a unit left with no inputs or no outputs can then be removed as well.
+
+<figure>
+<img src="figures/magnitude/synapses.webp" alt="A small dense network before pruning and the same network after, with most connections gone and two neurons removed" />
+<figcaption>Compare the arrows, then count the circles. Each arrow, a synapse, is one of our weights, and each circle is a unit. A unit goes only when nothing flows into it or out of it (section 3.5). From Han, Pool, Tran and Dally, <a href="https://arxiv.org/pdf/1506.02626">Learning both Weights and Connections for Efficient Neural Networks, Figure 3</a>.</figcaption>
+</figure>
+
 A small change in the parameters need not be a small change in the loss. The loss depends on how sensitive it is to each weight, which the size of the weight does not record. So the ranking is a heuristic. You should measure the loss right after masking, and again after training the surviving weights.
 
 </Section>
@@ -53,6 +60,13 @@ return w, mask
 ~~~
 
 With that loop they report the following on their reference and pruned networks ([Table 1](https://arxiv.org/pdf/1506.02626)). LeNet-300-100 on MNIST went from $267$K to $22$K parameters, with top-1 error $1.64\%$ before and $1.59\%$ after. AlexNet on ImageNet went from $61$M to $6.7$M, with top-1 error $42.78\%$ before and $42.77\%$ after. Repeating the prune and retrain cycle raised AlexNet's compression from $5\times$ to $9\times$ compared with one aggressive step (section 3.4). The price is training time. Retraining the pruned AlexNet took $173$ hours against $75$ for the original (section 4.2).
+
+Retraining also moves the surviving weights. In the first fully connected layer of AlexNet, pruning empties the band of values around zero, and the retrained survivors spread into two modes.
+
+<figure>
+<img src="figures/magnitude/weights.webp" alt="Histogram of weights with one sharp peak at zero above, and two separate peaks on either side of zero after pruning and retraining" />
+<figcaption>Look at the centre of each histogram and at the two count scales, which differ by a factor of ten. The horizontal axis is our $w_i$, for one layer. From Han et al., <a href="https://arxiv.org/pdf/1506.02626">Learning both Weights and Connections, Figure 7</a>, panels stacked.</figcaption>
+</figure>
 
 <CodeOnly>
 

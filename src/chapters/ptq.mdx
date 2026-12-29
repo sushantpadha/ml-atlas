@@ -14,6 +14,13 @@ $$
 
 The reconstructions run from $-sz$ to $s(2^b-1-z)$. Inside this range the clamp does nothing and $z$ cancels, so $\hat x=s\operatorname{round}(x/s)$ and $|x-\hat x|\le s/2$. Outside it the error is the distance to the nearer end, which has no bound. Since $z$ is an integer, $x=0$ is stored exactly, which matters for padding and ReLU outputs ([Nagel et al., section 2.2, equations 4 to 7](https://arxiv.org/pdf/2106.08295)).
 
+At 8 bits the choices of zero point and signedness place the same evenly spaced levels differently on the real line.
+
+<figure>
+<img src="figures/ptq/grids.webp" alt="Three 8-bit grids, symmetric signed from minus 128 to 127, symmetric unsigned from 0 to 255, and asymmetric with its real zero inside the range" />
+<figcaption>Find where the real value 0 falls on each grid. Their $x_{\rm int}$ is our $q$, so the asymmetric grid starts at $-sz$. The symmetric signed grid shown uses $-128$, which we drop to keep $[-Q,Q]$. From Nagel et al., <a href="https://arxiv.org/pdf/2106.08295">A White Paper on Neural Network Quantization, Figure 3</a>, rearranged vertically.</figcaption>
+</figure>
+
 A symmetric signed grid fixes $z=0$ and keeps the integers in $[-Q,Q]$ with $Q=2^{b-1}-1$, so choosing a clipping threshold $A$ sets $s=A/Q$. Over $n$ calibration values the mean squared error then splits as
 
 $$

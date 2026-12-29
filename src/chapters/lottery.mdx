@@ -25,6 +25,13 @@ Record the number of iterations needed to reach a fixed validation target, and t
 
 On the LeNet fully connected network for MNIST, the authors report that at $21\%$ of weights remaining, the original values reach minimum validation loss $2.51$ times faster than fresh ones and are half a percentage point more accurate ([section 2, Figure 3 and the random reinitialisation paragraph](https://arxiv.org/pdf/1803.03635)). The reset networks stay at the original accuracy down to much smaller sizes than the reinitialised ones. A mask therefore does not carry the whole effect. For this setup, mask and starting values work together.
 
+<figure>
+<img src="figures/lottery/tickets.webp" alt="Early stopping iteration and test accuracy against percent of weights remaining. Iteratively found winning tickets learn earlier and stay accurate at smaller sizes than reinitialised ones" />
+<figcaption>Compare blue with orange, moving right toward fewer weights. These are our $m\odot w_0$ and $m\odot w_0'$ arms under iterative pruning. Green and red repeat the comparison for masks found in a single round. Bars span the trials. From Frankle and Carbin, <a href="https://arxiv.org/pdf/1803.03635">The Lottery Ticket Hypothesis, Figure 4(a)</a>, first two panels, stacked.</figcaption>
+</figure>
+
+The blue iteration count first falls as weights are removed, so moderately sparse winning tickets reach their best validation loss sooner than the dense network, and the orange count climbs from there.
+
 The claim is narrower than "small networks train well if you pick the right seed". The mask came from training $w_0$, so the comparison shows that these values suit this mask, not that they would suit another. In deeper networks the authors needed learning-rate warm-up to find such subnetworks at higher learning rates ([section 1](https://arxiv.org/pdf/1803.03635)). The experiments are on MNIST and CIFAR-10. The procedure also does not save training compute, since finding a mask at $21\%$ takes seven training rounds before the sparse network is ever trained on its own.
 
 </Section>

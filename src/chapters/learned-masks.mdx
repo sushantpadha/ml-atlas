@@ -24,6 +24,13 @@ $$
 
 This is equation 12 of the paper. With $l=-0.1$, $r=1.1$, $b=2/3$ and $a=0$ it is $0.832$, and $P(z=1)=0.168$.
 
+The authors' own plot shows the same construction at $b=0.5$ and $a=0$, where each endpoint carries probability $0.23$. Averaged over the noise, the gate is a smooth function of $a$, although the hard gate without noise has two kinks.
+
+<figure>
+<img src="figures/learned-masks/hard-concrete.webp" alt="Upper panel densities of the concrete and hard concrete variables, the latter with point masses at zero and one. Lower panel gate value and its average against the location parameter" />
+<figcaption>Above, compare the two densities and the spikes at 0 and 1. Below, compare the gate without noise with its expectation as the location moves. Their $\log\alpha$, $\beta$, $(\gamma,\zeta)$ are our $a$, $b$, $(l,r)$; concrete is our $s$ and hard concrete our $z$. From Louizos, Welling and Kingma, <a href="https://arxiv.org/pdf/1712.01312">Learning Sparse Neural Networks through L0 Regularization, Figure 2</a>, panels stacked.</figcaption>
+</figure>
+
 <figure>
 <img src="figures/learned-masks/gate.svg" alt="Upper plot of the sampled gate against u, flat at zero then rising then flat at one. Lower plot of the expected number of open gates among eight rising from zero to eight as a increases" />
 <figcaption>Ours, computed by <code>checks/learned-masks.py</code> for $l=-0.1$, $r=1.1$, $b=2/3$. The flat ends of the upper curve are the exact zeros and ones. The lower curve is $8\,P(z\gt 0)$ as $a$ moves.</figcaption>

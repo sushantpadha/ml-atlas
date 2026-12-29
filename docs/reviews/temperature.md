@@ -13,3 +13,7 @@ Checks: `checks/temperature.py` compares the gradient formula with autograd and 
 Double-check:
 
 - SimCLR Table 5 uses 100 epochs and normalised features. It also has unnormalised rows that we omit.
+
+Source figures:
+
+- `ratio.webp`: Wang and Liu, Figure 3, https://arxiv.org/abs/2012.09740. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).

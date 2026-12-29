@@ -12,3 +12,8 @@ Double-check:
 
 - The integer path is simulated in PyTorch, not run on a deployment kernel.
 - Equation 14 is transcribed from the PDF with gamma as the batch norm scale.
+
+Source figures:
+
+- `ste.webp`: Nagel et al., Figure 10, https://arxiv.org/abs/2106.08295. CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/).
+- `simulated.webp`: Jacob et al., Figure 1.1(a,b), https://arxiv.org/abs/1712.05877. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).

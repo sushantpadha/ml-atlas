@@ -1,16 +1,22 @@
-<Section id="lucky" title="Right answer, wrong reasons">
+A process reward model scores each step of a solution, where an outcome reward model scores only the solution as a whole. The step scores locate errors, and their product estimates the probability that every step is correct. The scores are learned from labels that are costly to collect from people or approximate when generated automatically, and they are no exact check.
 
-Solve $(x+1)^2=16$ for a positive $x$. A student writes "take away the square, so $x+1=16/4=4$, so $x=3$". The answer is right. The method is nonsense, and on the next problem it will fail.
+<Section id="lucky" title="Correct answers from incorrect reasoning">
 
-A checker that only looks at the end gives full marks. If you train on such marks, you reinforce nonsense. The reverse happens as well. Nine perfect steps and a slip in the last one get zero, and all nine are blamed.
+Solve $(x+1)^2=16$ for a positive $x$. A student writes "take away the square, so $x+1=16/4=4$, so $x=3$". The answer is right, but the rule used is false and will fail on the next problem.
 
-What if you marked every line, as a good teacher does? That is a process reward. The usual one is called an outcome reward.
+A check of the final answer gives this solution full marks, and training on such marks reinforces the false rule. The reverse also happens. A solution with nine correct steps and a slip in the last one gets zero, and the blame falls on all ten.
+
+A <Link id="verifiers">verifier</Link> trained from final answers inherits both problems ([Cobbe et al. 2021, section 4.2](https://arxiv.org/pdf/2110.14168)). The alternative is to supervise the reasoning itself. [Uesato et al. (2022)](https://arxiv.org/pdf/2211.14275) compared the two forms of supervision on grade-school problems. They found similar final-answer error rates, with outcome supervision needing fewer labels, but to get correct reasoning steps they needed either step labels or a learned reward model that imitated them. [Lightman et al. (2023)](https://arxiv.org/pdf/2305.20050) then compared learned step and outcome rewards as rules for choosing among many solutions to competition problems.
+
+> **Process rewards.** Give every step of a solution the probability that it is correct, and score the solution by combining these probabilities.
+
+A model that does this is a **process reward model**, and one that gives a single score to the finished solution is an **outcome reward model**. How should step scores be combined, where can step labels come from, and when are process rewards worth their cost?
 
 </Section>
 
-<Section id="lines" title="One score per line">
+<Section id="lines" title="Scoring each step">
 
-A process reward model reads a solution and gives each step a probability of being correct. Here is a solution with five steps.
+The model reads a problem and a solution divided into steps $s_1,\dots,s_k$, and returns a score $q_i$ after each step. Here is a solution with five steps.
 
 <figure>
 <svg viewBox="0 0 380 178" role="img" aria-label="Five steps with scores 0.95, 0.90, 0.98, 0.40 and 0.95. The fourth step stands out. The product is 0.32.">
@@ -24,17 +30,25 @@ A process reward model reads a solution and gives each step a probability of bei
 <figcaption>Invented step scores. The height of a bar is the probability that the step is correct. An outcome reward would only report one number at the end.</figcaption>
 </figure>
 
-You learn two things that an outcome score hides. The solution is doubtful, and the doubt sits in step four. A person knows where to look. A search procedure knows where to go back to. A training algorithm knows which tokens to blame.
+The step scores show two things that an outcome score hides, that the solution is doubtful and that the doubt is in step four. A person knows where to look, a search procedure knows where to branch again (<Link id="search" />), and a training algorithm knows which tokens to penalise.
 
-To rank whole solutions you need a single number again. Multiply the scores. The product is $0.32$, the chance that all steps are right if each score is the probability that its step is right given that the earlier ones are.
-
-For steps $s_1,\dots,s_k$ with probabilities $q_i=P(s_i\text{ correct}\mid x,s_{\le i},\ s_{\lt i}\text{ correct})$,
+To rank whole solutions we need a single number again. Define each score as the probability that the step is correct given that all earlier steps are,
 
 $$
-P(\text{all correct})=\prod_{i=1}^k q_i,\qquad \log P=\sum_{i=1}^k\log q_i.
+q_i=P(s_i\text{ correct}\mid x,\,s_{\le i},\ s_{\lt i}\text{ correct}).
 $$
 
-The product punishes length. Ten steps at $0.95$ give $0.60$ and five give $0.77$, though each step is equally good. Taking the smallest score avoids that and ignores how many weak steps there are. Both are used.
+The chain rule of probability then gives
+
+$$
+P(\text{all correct})=\prod_{i=1}^k q_i,\qquad \log P=\sum_{i=1}^k\log q_i,
+$$
+
+with no assumption that the steps are independent. Lightman and colleagues label solutions only up to the first incorrect step (section 3), which is what this conditioning requires. In the figure the product is $0.32$. A trained model only estimates the $q_i$, so its product is an estimate too.
+
+The product penalises length. Five steps at $0.95$ give $0.77$ and ten give $0.60$, although each step is equally good. Taking the smallest score removes this dependence on length, but it also ignores how many weak steps there are. Lightman et al. found the two rules within a point of each other, with $78.2\%$ for the product and $77.6\%$ for the minimum (appendix F).
+
+<CodeOnly>
 
 ~~~text
 for each solution:
@@ -44,25 +58,33 @@ for each solution:
 return the solution with the highest score
 ~~~
 
-Lightman and colleagues at OpenAI compared the two kinds of reward on hard competition problems. They chose the best of $1860$ sampled solutions for each problem. On $500$ test problems of MATH, the outcome model reached $72.4\%$, the process model $78.2\%$ and a simple vote $69.6\%$. The two models were trained on different data, so the authors call the training sets not directly comparable.
+</CodeOnly>
+
+They chose among $1860$ sampled solutions for each of $500$ test problems of MATH. The outcome model reached $72.4\%$, the process model $78.2\%$ and a majority vote (<Link id="self-consistency" />) $69.6\%$. The margin of the process model widened as the number of solutions grew (section 3). The two reward models were trained on different data, however, and the authors call the two training sets not directly comparable.
 
 </Section>
 
-<Section id="labels" title="Who marks all those lines?">
+<Section id="labels" title="Sources of step labels">
 
-That study rested on $800000$ step labels from people, about eleven per solution.
+The labels in that study came from people, who marked each step as positive, negative or neutral, the last for ambiguous steps. The filtered set, PRM800K, has about $800000$ step labels over $75000$ solutions, about eleven per solution. To spend the labelling effort where the model was wrong, the authors mostly showed labellers solutions that the current process model rated highly although their final answer was incorrect (section 2.4). For scoring they counted neutral as correct.
 
-You can estimate a step's value without a person. Stop after the step and let the model finish the solution eight times. The share of endings that reach the known answer is a soft label, such as $6/8$. A hard label only records whether any ending reaches it. The Math-Shepherd authors define both and trained their process models on the hard one, with eight endings per step.
+A step can also be labelled without a person, if the final answer is known. Stop after step $i$, let a model called the **completer** finish the solution $N$ times, and compare the final answers $a_1,\dots,a_N$ with the known answer $a^\star$. [Wang et al. (2023, section 3.3)](https://arxiv.org/pdf/2312.08935), in the Math-Shepherd paper, define two labels,
 
-Look closely at what this measures. It asks whether the model can still reach the answer from here. That is close to correctness and still different from it. A wrong step that the model often repairs scores well. A right step that leads into difficult territory scores badly.
+$$
+y_i^{\text{soft}}=\frac1N\sum_{j=1}^N\mathbf 1[a_j=a^\star],\qquad y_i^{\text{hard}}=\max_j\mathbf 1[a_j=a^\star].
+$$
 
-Process rewards are appealing, and they are no longer the obvious winner. Step scores are learned, so a policy trained against them can learn to write steps that look good. Splitting text into steps is easy for school maths and unclear for long, wandering thought. The DeepSeek-R1 team used rule-based checks of the final answer and no learned reward model for reasoning tasks, citing such gaming and the cost of retraining. Which approach works better appears to depend on whether the final answer can be checked and on how good the step model is.
+If six of eight endings reach $a^\star$, the soft label is $0.75$ and the hard label is $1$. If only one does, the soft label drops to $0.125$, while the hard label stays $1$. They trained their process models on hard labels with $N=8$, and ranked solutions by the smallest step score.
 
-If you build one, look at the solutions with a right answer and a low step score. They show you whether the model finds real errors, or only dislikes unusual but valid methods.
+This label measures whether the completer can still reach the answer from the prefix, which is related to correctness and different from it. A wrong step that the completer often repairs scores well, and a correct step that leads into difficult territory scores badly.
+
+Process rewards are not the obvious choice for training. Step scores are learned, so a policy optimised against them can learn to write steps that look good to the model. Splitting a solution into steps is easy for short school problems and unclear for long exploratory reasoning, and judging an intermediate step is hard. [DeepSeek-AI (2025, section 2.2 and supplement G.2)](https://arxiv.org/pdf/2501.12948) therefore trained R1 on reasoning tasks with rule-based checks of the final answer and no learned reward model. They note that process models helped to rerank samples and guide search, but not by enough to repay their cost during reinforcement learning (<Link id="rlvr" />). The choice depends on whether the final answer can be checked, on how accurate the step model is and on whether it is used to select or to train.
+
+If you build one, read the solutions that have a correct answer and a low step score. They show whether the model finds real errors or only dislikes unusual but valid methods.
 
 <details>
 <summary>What happens if you train only on outcome labels and there is a lot of data?</summary>
-The lucky solutions average out to some degree, because a bad method gives wrong answers on other problems. You need far more samples than with step labels to find which step deserved the blame.
+Lucky solutions can average out to some degree, since a false rule gives wrong answers on other problems. But an outcome label never says which step deserved the blame, so that has to be inferred by comparing many solutions.
 </details>
 
 <details>
@@ -74,7 +96,5 @@ The product rises from 0.32 to 0.34. The minimum stays at 0.40.
 <summary>Why are labels from finished rollouts tied to the model that made them?</summary>
 They measure how often that model reaches the answer from here. A stronger model repairs more mistakes and gives the same step a higher label.
 </details>
-
-Lightman et al. describe the labels and the comparison. Math-Shepherd explains the automatic labels in section 3.3.
 
 </Section>

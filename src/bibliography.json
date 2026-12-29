@@ -540,8 +540,8 @@
   "cites": [
    {
     "chapter": "o1-generation",
-    "section": "",
-    "title": "Sources"
+    "section": "price",
+    "title": "The cost of the last points of accuracy"
    }
   ]
  },
@@ -2553,6 +2553,27 @@
   ]
  },
  {
+  "id": "1.2.857",
+  "url": "https://arxiv.org/abs/1705.04146",
+  "title": "Program Induction by Rationale Generation",
+  "authors": "Ling et al.",
+  "year": 2017,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "chain-of-thought"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "chain-of-thought",
+    "section": "blurt",
+    "title": "Answering with and without intermediate steps"
+   }
+  ]
+ },
+ {
   "id": "1.2.229",
   "url": "https://arxiv.org/abs/1705.07774",
   "title": "Dissecting Adam: The Sign, Magnitude and Variance of Stochastic Gradients",
@@ -2660,15 +2681,29 @@
  {
   "id": "1.2.211",
   "url": "https://arxiv.org/abs/1706.03741",
-  "title": "Deep reinforcement learning from human preferences",
+  "title": "Deep Reinforcement Learning from Human Preferences",
   "authors": "Christiano et al.",
   "year": 2017,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "reward-models",
+   "rlhf"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "reward-models",
+    "section": "judge",
+    "title": "Learning from comparisons"
+   },
+   {
+    "chapter": "rlhf",
+    "section": "assemble",
+    "title": "The three-stage pipeline"
+   }
+  ]
  },
  {
   "id": "1.1.1",
@@ -5124,10 +5159,18 @@
   "year": 2019,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "rlhf"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rlhf",
+    "section": "assemble",
+    "title": "The three-stage pipeline"
+   }
+  ]
  },
  {
   "id": "1.2.181",
@@ -6127,8 +6170,8 @@
   "cites": [
    {
     "chapter": "algorithmic-progress",
-    "section": "",
-    "title": "Sources"
+    "section": "again",
+    "title": "Compute needed for a fixed result"
    }
   ]
  },
@@ -6214,6 +6257,7 @@
    "emergence",
    "gpt",
    "kaplan-scaling",
+   "power",
    "training-compute"
   ],
   "tier": "core",
@@ -6260,6 +6304,11 @@
     "title": "The three exponents"
    },
    {
+    "chapter": "power",
+    "section": "factors",
+    "title": "The energy equation and the growth of power"
+   },
+   {
     "chapter": "block",
     "section": "count",
     "title": "Parameters, operations and activation memory"
@@ -6276,8 +6325,8 @@
    },
    {
     "chapter": "compute-milestones",
-    "section": "",
-    "title": "Sources"
+    "section": "clean",
+    "title": "Controlled comparisons"
    }
   ]
  },
@@ -6663,15 +6712,23 @@
  {
   "id": "1.2.407",
   "url": "https://arxiv.org/abs/2009.01325",
-  "title": "Learning to summarize from human feedback",
+  "title": "Learning to Summarize from Human Feedback",
   "authors": "Stiennon et al.",
   "year": 2020,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "rlhf"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rlhf",
+    "section": "assemble",
+    "title": "The three-stage pipeline"
+   }
+  ]
  },
  {
   "id": "1.2.670",
@@ -7504,7 +7561,7 @@
   ]
  },
  {
-  "id": "1.2.164",
+  "id": "1.1.90",
   "url": "https://arxiv.org/abs/2104.10350",
   "title": "Carbon Emissions and Large Neural Network Training",
   "authors": "Patterson et al.",
@@ -7516,13 +7573,13 @@
    "power",
    "training-compute"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "power",
-    "section": "",
-    "title": "Sources"
+    "section": "watts",
+    "title": "Energy of a training run"
    },
    {
     "chapter": "training-compute",
@@ -7531,9 +7588,12 @@
    },
    {
     "chapter": "compute-milestones",
-    "section": "",
-    "title": "Sources"
+    "section": "parts",
+    "title": "Decomposing a compute ratio"
    }
+  ],
+  "retired": [
+   "1.2.164"
   ]
  },
  {
@@ -8082,7 +8142,7 @@
   "cites": []
  },
  {
-  "id": "1.2.728",
+  "id": "1.1.98",
   "url": "https://arxiv.org/abs/2110.14168",
   "title": "Training Verifiers to Solve Math Word Problems",
   "authors": "Cobbe et al.",
@@ -8090,16 +8150,43 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "chain-of-thought",
+   "process-rewards",
+   "self-consistency",
+   "test-time-compute",
    "verifiers"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
+    "chapter": "chain-of-thought",
+    "section": "blurt",
+    "title": "Answering with and without intermediate steps"
+   },
+   {
+    "chapter": "process-rewards",
+    "section": "lucky",
+    "title": "Correct answers from incorrect reasoning"
+   },
+   {
+    "chapter": "self-consistency",
+    "section": "many",
+    "title": "Aggregating sampled solutions"
+   },
+   {
+    "chapter": "test-time-compute",
+    "section": "after",
+    "title": "Computation after training"
+   },
+   {
     "chapter": "verifiers",
-    "section": "",
-    "title": "Sources"
+    "section": "spot",
+    "title": "Selecting among candidates"
    }
+  ],
+  "retired": [
+   "1.2.728"
   ]
  },
  {
@@ -8209,6 +8296,27 @@
   "cites": []
  },
  {
+  "id": "1.2.859",
+  "url": "https://arxiv.org/abs/2112.00114",
+  "title": "Show Your Work: Scratchpads for Intermediate Computation with Language Models",
+  "authors": "Nye et al.",
+  "year": 2021,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "chain-of-thought"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "chain-of-thought",
+    "section": "blurt",
+    "title": "Answering with and without intermediate steps"
+   }
+  ]
+ },
+ {
   "id": "1.2.78",
   "url": "https://arxiv.org/abs/2201.03545",
   "title": "A ConvNet for the 2020s",
@@ -8245,8 +8353,13 @@
   "cites": [
    {
     "chapter": "chain-of-thought",
-    "section": "",
-    "title": "Sources"
+    "section": "blurt",
+    "title": "Answering with and without intermediate steps"
+   },
+   {
+    "chapter": "chain-of-thought",
+    "section": "trust",
+    "title": "What the written reasons establish"
    }
   ]
  },
@@ -8426,7 +8539,7 @@
   ]
  },
  {
-  "id": "1.2.726",
+  "id": "1.1.97",
   "url": "https://arxiv.org/abs/2203.02155",
   "title": "Training Language Models to Follow Instructions with Human Feedback",
   "authors": "Ouyang et al.",
@@ -8439,7 +8552,7 @@
    "rlhf",
    "sft"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -8449,19 +8562,42 @@
    },
    {
     "chapter": "reward-models",
-    "section": "",
-    "title": "Sources"
+    "section": "gap",
+    "title": "The Bradley-Terry model"
+   },
+   {
+    "chapter": "reward-models",
+    "section": "judge",
+    "title": "Learning from comparisons"
+   },
+   {
+    "chapter": "reward-models",
+    "section": "trust",
+    "title": "Identifiability and limits"
    },
    {
     "chapter": "rlhf",
-    "section": "",
-    "title": "Sources"
+    "section": "assemble",
+    "title": "The three-stage pipeline"
+   },
+   {
+    "chapter": "rlhf",
+    "section": "leash",
+    "title": "The KL-regularised objective"
    },
    {
     "chapter": "sft",
-    "section": "",
-    "title": "Sources"
+    "section": "continue",
+    "title": "Continuation and instruction following"
+   },
+   {
+    "chapter": "sft",
+    "section": "little",
+    "title": "Data requirements and limits"
    }
+  ],
+  "retired": [
+   "1.2.726"
   ]
  },
  {
@@ -8556,15 +8692,26 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "self-consistency"
+   "self-consistency",
+   "test-time-compute"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
    {
     "chapter": "self-consistency",
-    "section": "",
-    "title": "Sources"
+    "section": "many",
+    "title": "Aggregating sampled solutions"
+   },
+   {
+    "chapter": "test-time-compute",
+    "section": "after",
+    "title": "Computation after training"
+   },
+   {
+    "chapter": "test-time-compute",
+    "section": "budget",
+    "title": "Dividing a budget"
    }
   ]
  },
@@ -8595,8 +8742,8 @@
    },
    {
     "chapter": "compute-milestones",
-    "section": "",
-    "title": "Sources"
+    "section": "clean",
+    "title": "Controlled comparisons"
    }
   ]
  },
@@ -8718,6 +8865,27 @@
   "cites": []
  },
  {
+  "id": "1.2.855",
+  "url": "https://arxiv.org/abs/2205.11916",
+  "title": "Large Language Models are Zero-Shot Reasoners",
+  "authors": "Kojima et al.",
+  "year": 2022,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "chain-of-thought"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "chain-of-thought",
+    "section": "blurt",
+    "title": "Answering with and without intermediate steps"
+   }
+  ]
+ },
+ {
   "id": "1.1.4",
   "url": "https://arxiv.org/abs/2205.14135",
   "title": "FlashAttention",
@@ -8821,6 +8989,27 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.858",
+  "url": "https://arxiv.org/abs/2206.05802",
+  "title": "Self-Critiquing Models for Assisting Human Evaluators",
+  "authors": "Saunders et al.",
+  "year": 2022,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "constitutional"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "constitutional",
+    "section": "rules",
+    "title": "Written principles in place of labels"
+   }
+  ]
  },
  {
   "id": "1.1.32",
@@ -9004,8 +9193,13 @@
   "cites": [
    {
     "chapter": "rlhf",
-    "section": "",
-    "title": "Sources"
+    "section": "hack",
+    "title": "Overoptimisation of the reward model"
+   },
+   {
+    "chapter": "rlhf",
+    "section": "leash",
+    "title": "The KL-regularised objective"
    }
   ]
  },
@@ -9070,10 +9264,18 @@
   "year": 2022,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "process-rewards"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "process-rewards",
+    "section": "lucky",
+    "title": "Correct answers from incorrect reasoning"
+   }
+  ]
  },
  {
   "id": "1.2.294",
@@ -9133,8 +9335,13 @@
   "cites": [
    {
     "chapter": "constitutional",
-    "section": "",
-    "title": "Sources"
+    "section": "rules",
+    "title": "Written principles in place of labels"
+   },
+   {
+    "chapter": "constitutional",
+    "section": "whose",
+    "title": "Evidence and limits"
    }
   ]
  },
@@ -9332,7 +9539,8 @@
   "fetched": "2026-12-29",
   "topics": [
    "compute-milestones",
-   "contamination"
+   "contamination",
+   "flops-dollar"
   ],
   "tier": "supporting",
   "cited": true,
@@ -9343,9 +9551,14 @@
     "title": "Sources"
    },
    {
-    "chapter": "compute-milestones",
+    "chapter": "flops-dollar",
     "section": "",
     "title": "Sources"
+   },
+   {
+    "chapter": "compute-milestones",
+    "section": "claim",
+    "title": "Confounded comparisons between milestones"
    }
   ]
  },
@@ -9543,13 +9756,13 @@
   "cites": [
    {
     "chapter": "chain-of-thought",
-    "section": "",
-    "title": "Sources"
+    "section": "trust",
+    "title": "What the written reasons establish"
    }
   ]
  },
  {
-  "id": "1.2.735",
+  "id": "1.1.99",
   "url": "https://arxiv.org/abs/2305.10601",
   "title": "Tree of Thoughts",
   "authors": "Yao et al.",
@@ -9559,18 +9772,31 @@
   "topics": [
    "search"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "search",
-    "section": "",
-    "title": "Sources"
+    "section": "corner",
+    "title": "Irreversible early steps"
+   },
+   {
+    "chapter": "search",
+    "section": "limits",
+    "title": "Judge errors and when to search"
+   },
+   {
+    "chapter": "search",
+    "section": "tree",
+    "title": "Beam search over partial solutions"
    }
+  ],
+  "retired": [
+   "1.2.735"
   ]
  },
  {
-  "id": "1.2.421",
+  "id": "1.1.94",
   "url": "https://arxiv.org/abs/2305.11206",
   "title": "LIMA: Less Is More for Alignment",
   "authors": "Zhou et al.",
@@ -9580,14 +9806,17 @@
   "topics": [
    "sft"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "sft",
-    "section": "",
-    "title": "Sources"
+    "section": "little",
+    "title": "Data requirements and limits"
    }
+  ],
+  "retired": [
+   "1.2.421"
   ]
  },
  {
@@ -9672,8 +9901,8 @@
    },
    {
     "chapter": "rlhf",
-    "section": "",
-    "title": "Sources"
+    "section": "leash",
+    "title": "The KL-regularised objective"
    }
   ]
  },
@@ -9708,8 +9937,8 @@
   "cites": [
    {
     "chapter": "process-rewards",
-    "section": "",
-    "title": "Sources"
+    "section": "lucky",
+    "title": "Correct answers from incorrect reasoning"
    }
   ]
  },
@@ -10311,13 +10540,21 @@
   "year": 2023,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "verifiers"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "verifiers",
+    "section": "kinds",
+    "title": "What a verifier certifies"
+   }
+  ]
  },
  {
-  "id": "1.2.85",
+  "id": "1.1.89",
   "url": "https://arxiv.org/abs/2310.03716",
   "title": "A Long Way to Go: Investigating Length Correlations in RLHF",
   "authors": "Singhal et al.",
@@ -10327,14 +10564,17 @@
   "topics": [
    "reward-models"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "reward-models",
-    "section": "",
-    "title": "Sources"
+    "section": "trust",
+    "title": "Identifiability and limits"
    }
+  ],
+  "retired": [
+   "1.2.85"
   ]
  },
  {
@@ -10592,8 +10832,8 @@
   "cites": [
    {
     "chapter": "process-rewards",
-    "section": "",
-    "title": "Sources"
+    "section": "labels",
+    "title": "Sources of step labels"
    }
   ]
  },
@@ -10865,15 +11105,21 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "algorithmic-progress"
+   "algorithmic-progress",
+   "compute-milestones"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
    {
     "chapter": "algorithmic-progress",
-    "section": "",
-    "title": "Sources"
+    "section": "shift",
+    "title": "A better recipe as a shift of the loss curve"
+   },
+   {
+    "chapter": "compute-milestones",
+    "section": "clean",
+    "title": "Controlled comparisons"
    }
   ]
  },
@@ -11055,6 +11301,27 @@
   "cites": []
  },
  {
+  "id": "1.2.856",
+  "url": "https://arxiv.org/abs/2404.15758",
+  "title": "Let's Think Dot by Dot: Hidden Computation in Transformer Language Models",
+  "authors": "Pfau et al.",
+  "year": 2024,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "chain-of-thought"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "chain-of-thought",
+    "section": "trust",
+    "title": "What the written reasons establish"
+   }
+  ]
+ },
+ {
   "id": "1.1.81",
   "url": "https://arxiv.org/abs/2404.19228",
   "title": "Weighted Point Set Embedding for Multimodal Contrastive Learning toward Optimal Similarity Metric",
@@ -11138,8 +11405,8 @@
   "cites": [
    {
     "chapter": "sft",
-    "section": "",
-    "title": "Sources"
+    "section": "little",
+    "title": "Data requirements and limits"
    }
   ]
  },
@@ -11160,13 +11427,13 @@
   "cites": [
    {
     "chapter": "flops-dollar",
-    "section": "",
-    "title": "Sources"
+    "section": "which",
+    "title": "Definitions of training cost and of FLOP"
    },
    {
     "chapter": "power",
-    "section": "",
-    "title": "Sources"
+    "section": "limits",
+    "title": "Power capacity, energy cost and what a figure includes"
    }
   ]
  },
@@ -11375,8 +11642,13 @@
    },
    {
     "chapter": "power",
-    "section": "",
-    "title": "Sources"
+    "section": "factors",
+    "title": "The energy equation and the growth of power"
+   },
+   {
+    "chapter": "power",
+    "section": "limits",
+    "title": "Power capacity, energy cost and what a figure includes"
    },
    {
     "chapter": "scaling-after-chinchilla",
@@ -11391,7 +11663,7 @@
   ]
  },
  {
-  "id": "1.2.399",
+  "id": "1.1.93",
   "url": "https://arxiv.org/abs/2407.21787",
   "title": "Large Language Monkeys",
   "authors": "Brown et al.",
@@ -11403,28 +11675,36 @@
    "test-time-compute",
    "verifiers"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "self-consistency",
-    "section": "",
-    "title": "Sources"
+    "section": "share",
+    "title": "Vote shares, cost and limits"
    },
    {
     "chapter": "test-time-compute",
-    "section": "",
-    "title": "Sources"
+    "section": "after",
+    "title": "Computation after training"
+   },
+   {
+    "chapter": "test-time-compute",
+    "section": "select",
+    "title": "Choosing the answer"
    },
    {
     "chapter": "verifiers",
-    "section": "",
-    "title": "Sources"
+    "section": "kinds",
+    "title": "What a verifier certifies"
    }
+  ],
+  "retired": [
+   "1.2.399"
   ]
  },
  {
-  "id": "1.2.627",
+  "id": "1.1.96",
   "url": "https://arxiv.org/abs/2408.03314",
   "title": "Scaling LLM Test-Time Compute Optimally",
   "authors": "Snell et al.",
@@ -11432,28 +11712,35 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "o1-generation",
    "search",
    "test-time-compute"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "search",
-    "section": "",
-    "title": "Sources"
+    "section": "limits",
+    "title": "Judge errors and when to search"
    },
    {
     "chapter": "test-time-compute",
-    "section": "",
-    "title": "Sources"
+    "section": "after",
+    "title": "Computation after training"
    },
    {
-    "chapter": "o1-generation",
-    "section": "",
-    "title": "Sources"
+    "chapter": "test-time-compute",
+    "section": "budget",
+    "title": "Dividing a budget"
+   },
+   {
+    "chapter": "test-time-compute",
+    "section": "trade",
+    "title": "Think longer or build bigger?"
    }
+  ],
+  "retired": [
+   "1.2.627"
   ]
  },
  {
@@ -11550,8 +11837,13 @@
   "cites": [
    {
     "chapter": "rlvr",
-    "section": "",
-    "title": "Sources"
+    "section": "machine",
+    "title": "Rewards computed by a program"
+   },
+   {
+    "chapter": "rlvr",
+    "section": "mixed",
+    "title": "Which problems teach?"
    }
   ]
  },
@@ -11585,18 +11877,18 @@
   "cites": [
    {
     "chapter": "flops-dollar",
-    "section": "",
-    "title": "Sources"
+    "section": "price",
+    "title": "Operations per dollar"
    },
    {
     "chapter": "r1-generation",
-    "section": "",
-    "title": "Sources"
+    "section": "grow",
+    "title": "Length and self-checking during training"
    }
   ]
  },
  {
-  "id": "1.2.213",
+  "id": "1.1.91",
   "url": "https://arxiv.org/abs/2501.12948",
   "title": "DeepSeek-R1",
   "authors": "DeepSeek-AI",
@@ -11605,11 +11897,13 @@
   "fetched": "2026-12-29",
   "topics": [
    "grpo",
+   "o1-generation",
    "process-rewards",
    "r1-generation",
-   "rlvr"
+   "rlvr",
+   "search"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -11619,19 +11913,37 @@
    },
    {
     "chapter": "process-rewards",
-    "section": "",
-    "title": "Sources"
+    "section": "labels",
+    "title": "Sources of step labels"
    },
    {
     "chapter": "rlvr",
-    "section": "",
-    "title": "Sources"
+    "section": "machine",
+    "title": "Rewards computed by a program"
+   },
+   {
+    "chapter": "search",
+    "section": "limits",
+    "title": "Judge errors and when to search"
+   },
+   {
+    "chapter": "o1-generation",
+    "section": "known",
+    "title": "Published results and undisclosed recipe"
    },
    {
     "chapter": "r1-generation",
-    "section": "",
-    "title": "Sources"
+    "section": "grow",
+    "title": "Length and self-checking during training"
+   },
+   {
+    "chapter": "r1-generation",
+    "section": "open",
+    "title": "The published recipe"
    }
+  ],
+  "retired": [
+   "1.2.213"
   ]
  },
  {
@@ -11650,8 +11962,8 @@
   "cites": [
    {
     "chapter": "r1-generation",
-    "section": "",
-    "title": "Sources"
+    "section": "spread",
+    "title": "Distillation and independent tests"
    }
   ]
  },
@@ -11735,10 +12047,18 @@
   "year": 2025,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "test-time-compute"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "test-time-compute",
+    "section": "where",
+    "title": "Coverage over questions of mixed difficulty"
+   }
+  ]
  },
  {
   "id": "1.2.586",
@@ -11769,10 +12089,34 @@
   "cites": []
  },
  {
-  "id": "1.2.469",
+  "id": "1.1.95",
   "url": "https://arxiv.org/abs/2503.11926",
   "title": "Monitoring Reasoning Models for Misbehavior",
   "authors": "Baker et al.",
+  "year": 2025,
+  "tag": "paper",
+  "fetched": "2026-12-29",
+  "topics": [
+   "rlvr"
+  ],
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rlvr",
+    "section": "holes",
+    "title": "Errors of the checker"
+   }
+  ],
+  "retired": [
+   "1.2.469"
+  ]
+ },
+ {
+  "id": "1.2.195",
+  "url": "https://arxiv.org/abs/2503.14476",
+  "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
+  "authors": "Yu et al.",
   "year": 2025,
   "tag": "paper",
   "fetched": "2026-12-29",
@@ -11784,23 +12128,10 @@
   "cites": [
    {
     "chapter": "rlvr",
-    "section": "",
-    "title": "Sources"
+    "section": "mixed",
+    "title": "Which problems teach?"
    }
   ]
- },
- {
-  "id": "1.2.195",
-  "url": "https://arxiv.org/abs/2503.14476",
-  "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
-  "authors": "Yu et al.",
-  "year": 2025,
-  "tag": "paper",
-  "fetched": "2026-12-29",
-  "topics": [],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
  },
  {
   "id": "1.2.446",
@@ -11845,8 +12176,8 @@
    },
    {
     "chapter": "r1-generation",
-    "section": "",
-    "title": "Sources"
+    "section": "grow",
+    "title": "Length and self-checking during training"
    }
   ]
  },
@@ -11907,10 +12238,18 @@
   "year": 2025,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "rlvr"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rlvr",
+    "section": "scope",
+    "title": "What a rising reward establishes"
+   }
+  ]
  },
  {
   "id": "1.2.314",
@@ -11941,8 +12280,8 @@
   "cites": [
    {
     "chapter": "reasoning-after-r1",
-    "section": "",
-    "title": "Sources"
+    "section": "dial",
+    "title": "Controlling reasoning length"
    }
   ]
  },
@@ -12047,8 +12386,8 @@
   "cites": [
    {
     "chapter": "reasoning-after-r1",
-    "section": "",
-    "title": "Sources"
+    "section": "dial",
+    "title": "Controlling reasoning length"
    },
    {
     "chapter": "frontier-today",
@@ -12101,8 +12440,8 @@
   "cites": [
    {
     "chapter": "reasoning-after-r1",
-    "section": "",
-    "title": "Sources"
+    "section": "dial",
+    "title": "Controlling reasoning length"
    },
    {
     "chapter": "frontier-today",
@@ -13722,8 +14061,8 @@
    },
    {
     "chapter": "compute-milestones",
-    "section": "",
-    "title": "Sources"
+    "section": "claim",
+    "title": "Confounded comparisons between milestones"
    }
   ]
  },
@@ -13743,8 +14082,8 @@
   "cites": [
    {
     "chapter": "power",
-    "section": "",
-    "title": "Sources"
+    "section": "factors",
+    "title": "The energy equation and the growth of power"
    }
   ]
  },
@@ -13764,13 +14103,13 @@
   "cites": [
    {
     "chapter": "flops-dollar",
-    "section": "",
-    "title": "Sources"
+    "section": "which",
+    "title": "Definitions of training cost and of FLOP"
    }
   ]
  },
  {
-  "id": "1.2.736",
+  "id": "1.1.100",
   "url": "https://epoch.ai/trends/compute",
   "title": "Trends in AI: Compute",
   "authors": "Epoch AI",
@@ -13783,29 +14122,37 @@
    "power",
    "training-compute"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "algorithmic-progress",
-    "section": "",
-    "title": "Sources"
+    "section": "shift",
+    "title": "A better recipe as a shift of the loss curve"
    },
    {
     "chapter": "flops-dollar",
-    "section": "",
-    "title": "Sources"
+    "section": "race",
+    "title": "Growth of compute, work per dollar and spending"
    },
    {
     "chapter": "power",
-    "section": "",
-    "title": "Sources"
+    "section": "factors",
+    "title": "The energy equation and the growth of power"
+   },
+   {
+    "chapter": "power",
+    "section": "limits",
+    "title": "Power capacity, energy cost and what a figure includes"
    },
    {
     "chapter": "training-compute",
     "section": "time",
     "title": "Growth over time"
    }
+  ],
+  "retired": [
+   "1.2.736"
   ]
  },
  {
@@ -14792,8 +15139,8 @@
   "cites": [
    {
     "chapter": "power",
-    "section": "",
-    "title": "Sources"
+    "section": "factors",
+    "title": "The energy equation and the growth of power"
    },
    {
     "chapter": "training-compute",
@@ -14818,8 +15165,8 @@
   "cites": [
    {
     "chapter": "power",
-    "section": "",
-    "title": "Sources"
+    "section": "limits",
+    "title": "Power capacity, energy cost and what a figure includes"
    }
   ]
  },
@@ -15443,8 +15790,8 @@
   "cites": [
    {
     "chapter": "reasoning-after-r1",
-    "section": "",
-    "title": "Sources"
+    "section": "compare",
+    "title": "Comparing score and cost together"
    }
   ]
  },
@@ -15742,8 +16089,13 @@
   "cites": [
    {
     "chapter": "o1-generation",
-    "section": "",
-    "title": "Sources"
+    "section": "known",
+    "title": "Published results and undisclosed recipe"
+   },
+   {
+    "chapter": "o1-generation",
+    "section": "shift",
+    "title": "Reasoning length as a trained behaviour"
    }
   ]
  },
@@ -16634,7 +16986,7 @@
   ]
  },
  {
-  "id": "1.2.365",
+  "id": "1.1.92",
   "url": "https://proceedings.neurips.cc/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf",
   "title": "ImageNet Classification with Deep Convolutional Neural Networks",
   "authors": "Krizhevsky et al.",
@@ -16645,7 +16997,7 @@
    "compute-milestones",
    "training-compute"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -16655,9 +17007,22 @@
    },
    {
     "chapter": "compute-milestones",
-    "section": "",
-    "title": "Sources"
+    "section": "claim",
+    "title": "Confounded comparisons between milestones"
+   },
+   {
+    "chapter": "compute-milestones",
+    "section": "clean",
+    "title": "Controlled comparisons"
+   },
+   {
+    "chapter": "compute-milestones",
+    "section": "parts",
+    "title": "Decomposing a compute ratio"
    }
+  ],
+  "retired": [
+   "1.2.365"
   ]
  },
  {
@@ -18184,8 +18549,8 @@
   "cites": [
    {
     "chapter": "power",
-    "section": "",
-    "title": "Sources"
+    "section": "watts",
+    "title": "Energy of a training run"
    }
   ]
  },

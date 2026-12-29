@@ -12,7 +12,7 @@ In order:
 2. **Introduction and history**, the first one or two sections, as long as the context needs. Start from what the student can already do and the exact point where it fails. Show the idea that removes the difficulty, then list the questions the chapter answers.
 3. **Core statement**, inside the introduction: the one or two sentences that hold the whole idea, exact enough to quote, as a blockquote with a bold label (`> **The kernel idea.** ...`).
 4. **The theory**, in several sections: definitions and assumptions, the main result with its proof, worked examples, a second derivation when it reveals something new.
-5. **Variants and alternatives**, with a table when they share axes. Include the design a good student would propose first, and show where it fails.
+5. **Variants and alternatives**, with a table when they share axes. Include the design a good student would propose first, and show where it fails. Say when to use each method, with a source for every threshold.
 6. **Evidence**: what the theory predicts, and whether experiments agreed, including those that did not.
 7. **Limits and open questions**, then **Check yourself**, with at least one question that uses the main result in a new setting.
 8. **Appendices**, if any, as last sections titled "Appendix: ...": long proofs, secondary variants, extra experiments.
@@ -27,6 +27,8 @@ Merge or rename sections to suit the idea. Write everything the subject deserves
 - **Lead the reader from sentence to sentence.** Begin with what the last sentence established and end with what is new. Say how they relate: "since", "this rests on the assumption that", "it remains to show". One new idea per sentence. When a sentence is hard to follow, add the missing step.
 - **Argue in paragraphs**, one step each. Say which step matters, what is tempting and wrong, and what is surprising. Say what an example is for before it, and what it showed after it.
 - **Use mathematical language in the prose too**, including the abstract, introduction and history. Name objects by their standard terms, define each before its first use, and keep one name per object.
+- **Build a model from its assumptions.** Introduce one assumption at a time, say why it is reasonable, and add the mathematics it contributes, so that the model appears as the conclusion. For a Gaussian mixture: a latent cluster, then its class-conditional density, then the joint, then the marginal.
+- **Separate notions that are easily confused** where they are defined. Say which one is meant and what it does not imply. A logistic model predicts a probability, and a decision needs a loss as well.
 - **Be exact.** Give a quantity or an order of growth in place of "small" or "fast". Put each condition beside the claim it limits.
 - **Be honest about history.** Say who did what and when, what they borrowed, what they believed that proved wrong, and what is disputed. Write "first" only when a source supports it.
 

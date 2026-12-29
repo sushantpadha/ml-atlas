@@ -25,7 +25,7 @@ Read the chapter's entry in `docs/SPINE.md`, its old text and its links in `src/
 - dated history with credit
 - definitions, theorems with conditions, and complete proofs or proof ideas, in the symbols of `src/notation.md`
 - worked examples with computed numbers
-- evidence for and against, with exact numbers, and variants with their costs
+- evidence for and against, with exact numbers, and variants with their costs and the conditions under which each is the right choice
 - what must survive from the old chapter: section ids, interactive figures with their code, examples, and text that `src/revision.ts` or a browser test uses
 - four to six source figures, cropped into `public/figures/<id>/` as `.webp` under 300 KB and legible at 390 px, each with a caption
 - what could not be opened or verified

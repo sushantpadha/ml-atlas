@@ -125,6 +125,7 @@ The five entries below are already packed, so they give the framing only. Histor
   11. Limits and open questions.
 - **Appendix.** The maximum-entropy dual, non-collapsibility of the odds ratio, and the high-dimensional equations.
 - **Neighbours.** `svm` owns the hinge loss and the drift to the maximum margin. `softmax` owns K classes. `discriminative-generative` owns that framing.
+- **From the owner's notes.** Keep score, predicted probability and decision apart from the start. Section 6 can add the Bayes decision rule with a reject option (predict only when the top probability exceeds 1 - reject cost / error cost), and section 9 why ROC curves mislead under heavy imbalance.
 
 ### softmax
 
@@ -1438,7 +1439,7 @@ One line of scope for each chapter that has no entry.
 - `nearest-neighbours` Vary neighbourhood size at fixed distance. Metric-learning changes the distance.
 - `metric-learning` Diagnose irrelevant similarity cues. Triplet specifies one ordering objective.
 - `k-means` Alternate assignments and centres. EM softens assignments under a probability model.
-- `em` Alternate responsibilities and parameter fits. Keep latent likelihood distinct from k-means distortion.
+- `em` Alternate responsibilities and parameter fits. Keep latent likelihood distinct from k-means distortion. Build the Gaussian mixture from its generative assumptions, one at a time, as the owner's notes do.
 - `pca` Maximise projected variance after centring. SVD supplies the computation.
 - `trees` Score local splits by error reduction. Boosting combines successive trees.
 - `boosting` Fit residual corrections. Connect squared loss to gradients beyond regression.

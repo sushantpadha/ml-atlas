@@ -54,3 +54,9 @@
 - Analyse the spine, then gather high quality content for the important chapters from papers and books. For each: the essence in one or two lines, the sections, and what goes in an appendix, all in `docs/SPINE.md`. Use Opus and Astra judiciously for this.
 - Length matters less for now, since chapters can be shortened with appendices later.
 - Writers need only the chapter context and slim style rules. Cheap subagents write, and separate ones check the style. The owner reviews by hand for the next few rounds, and a deep review follows later.
+
+## 2026-12-29 - Rules from the owner's own notes
+
+- **Applied (2026-12-29):** `docs/STYLE.md`, `docs/briefs/gather.md`, and the `logistic` and `em` entries in `docs/SPINE.md`.
+- The owner approved three habits found in their notes: build a model from its assumptions, separate notions that are easily confused, and say when to use each method.
+- Their playful headings, shorthand and "I believe" stay in the notes.

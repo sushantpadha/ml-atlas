@@ -16,4 +16,4 @@ Compared the full style diff from `099f6a8` to `1f8ac6e`, including conditions, 
 
 `wrong-classes.svg` is generated from the chapter's example. `menon-teacher-depth.webp` stacks panels from Menon et al., Figure 1. The source pack records CC BY-NC-SA 4.0 for the Menon figure. The other prepared source figures are outside this chapter.
 
-Hinton et al. give no labelled-loss weight or variation across seeds in the reported MNIST run. The full technical review and batch browser pass are pending. The graph check still reads the previous chapter's `done` status. Integration will set the new survey to `drafted`.
+Hinton et al. give no labelled-loss weight or variation across seeds in the reported MNIST run. The integrated survey is `drafted` and passed the batch graph and browser checks at `3c2456b`. Deep technical review is pending.

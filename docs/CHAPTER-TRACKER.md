@@ -4,7 +4,7 @@ Use the [progress table](PROGRESS.md#0-mathematics) for page status, the [spine]
 
 ## TinyCLIP
 
-After survey batch 2, 57 of 81 stops have a page. The ledger marks 29 done and 28 drafted. The 24 missing pages take priority over survey upgrades.
+Start with the core chapters and companion walkthroughs. Use the [TinyCLIP handoff](HANDOFF-TINYCLIP.md) for the next pass. After survey batch 2, 57 of 81 stops have a page. The ledger marks 29 done and 28 drafted.
 
 ### Core chapters
 
@@ -17,9 +17,11 @@ The four surveys are drafted. The method has shorter companion pages on [learnab
 
 ### Missing pages
 
+The prerequisite queue has 24 missing pages. Resume it after the core pass.
+
 | Pages | Chapters and preparation |
 | --- | --- |
-| 4 packed surveys | Maximum likelihood (`mle`), initialisation (`initialisation`), backprop and autodiff (`backprop`), Adam (`adam`). Start here. |
+| 4 packed surveys | Maximum likelihood (`mle`), initialisation (`initialisation`), backprop and autodiff (`backprop`), Adam (`adam`). |
 | 6 short foundations | Random variables, expectation, sampling, variance and Monte Carlo have packs. MLP needs a short pack. |
 | 14 satellites | Entropy and KL divergence (cross-entropy), activations and residual connections (initialisation), chain rule (backprop), layer norm (batch norm), throughput, CPU and GPU, SIMT and warps (roofline), momentum and learning rate decay (SGD), AdamW and warmup (Adam). Entropy has its own pack. |
 

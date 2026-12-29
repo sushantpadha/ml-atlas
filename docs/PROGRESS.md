@@ -1,6 +1,6 @@
 # Progress
 
-1. **Draft.** Prioritise the missing pages on the TinyCLIP tour. The [chapter tracker](CHAPTER-TRACKER.md) has the queue and survey batches. Use the [writing brief](briefs/write.md).
+1. **TinyCLIP core.** Continue with the core chapters and companion walkthroughs. Start with the [handoff](HANDOFF-TINYCLIP.md) and use the [chapter tracker](CHAPTER-TRACKER.md) for the prerequisite queue and survey batches.
 2. **Gather.** Prepare packs for upcoming chapters using the [spine](SPINE.md) and [gathering brief](briefs/gather.md).
 3. **Review.** Read each integrated batch, then schedule deep technical review. Use the [chapter review notes](reviews/) for the checks already run and the claims to revisit.
 4. **Practice.** Add prediction prompts, connections and exercises on request using the [practice brief](briefs/practice.md).

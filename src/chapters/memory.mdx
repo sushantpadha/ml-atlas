@@ -1,8 +1,8 @@
 <Section id="budget" title="How much room does a thread have?">
 
-You wrote a kernel that squares a number. Move the number to a different place and the kernel can run ten times slower, with the same arithmetic. Before asking why, look at how little room there is close to the arithmetic.
+You wrote a kernel that squares a number. Move the number to a different place and the kernel can run much slower, with the same arithmetic. Before asking why, look at how little room there is close to the arithmetic.
 
-Take NVIDIA's A100 with 40 GB, which we will reuse for the next chapters. It has 108 SMs, and each can hold 64 warps of 32 threads. Suppose all 2048 threads are resident. How many registers can each thread own? Guess before reading the last column.
+Take NVIDIA's A100 with 40 GB, which we will reuse for the next chapters. It has 108 SMs, and each can hold 64 warps of 32 threads ([CUDA Programming Guide, compute capability 8.0](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html)). Suppose all 2048 threads are resident. How many registers can each thread own? Guess before reading the last column.
 
 <figure>
 <table>
@@ -14,7 +14,7 @@ Take NVIDIA's A100 with 40 GB, which we will reuse for the next chapters. It has
 <tr><td>Device memory</td><td>40 GB</td><td>370 MB</td><td>181 KB</td></tr>
 </tbody>
 </table>
-<figcaption>Sizes from NVIDIA's A100 whitepaper of 2020, divided evenly over 108 SMs and 2048 threads each. L2 and device memory are shared by all SMs, so their last two columns are an average share. Units are binary except the 40 GB.</figcaption>
+<figcaption>Sizes from <a href="https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf">NVIDIA's A100 whitepaper of 2020</a>, divided evenly over 108 SMs and 2048 threads each. L2 and device memory are shared by all SMs, so their last two columns are an average share. The device memory row uses decimal units and the other rows binary ones.</figcaption>
 </figure>
 
 A thread gets 32 registers of four bytes. That is a handful of loop counters and a few matrix entries. Everything else has to come from somewhere farther away.
@@ -23,11 +23,11 @@ A thread gets 32 registers of four bytes. That is a handful of loop counters and
 
 <Section id="distance" title="What distance costs">
 
-Jia and colleagues timed each level on the previous generation, the V100. Shared memory answered in 19 cycles and an L1 hit in 28. An L2 hit took about 193 cycles. A read from device memory took about 375. An ordinary float multiply takes 4.
+[Jia and colleagues](https://arxiv.org/pdf/1804.06826) timed each level on the previous generation, the V100. Shared memory answered in 19 cycles and an L1 hit in 28. An L2 hit took about 193 cycles. A read from device memory took about 375. An ordinary float multiply takes 4.
 
-So one trip to device memory costs as much waiting as about ninety dependent multiplies. The chip hides much of that wait by running other warps, as you will see in the chapter on occupancy. It cannot hide the bytes. All 108 SMs share one connection to device memory, and each byte you fetch twice takes a slot from somebody else.
+So one trip to device memory costs as much waiting as about ninety dependent multiplies. The chip hides much of that wait by running other warps, as you will see in the chapter on occupancy. It cannot hide the bytes. All 108 SMs share the bandwidth to device memory, and each byte you fetch twice takes a share from somebody else.
 
-This gives you two separate questions about any access. How long does this thread wait? How many bytes cross the shared connection? Tuning on a GPU is mostly about the second one.
+This gives you two separate questions about any access. How long does this thread wait? How many bytes cross the shared connection? The rest of this chapter is about the second one.
 
 </Section>
 
@@ -37,13 +37,13 @@ Suppose a computation makes 8 passes over an array of 4096 floats. The array tak
 
 If the passes work on each element independently, reorder them. Bring in the first 4 KB, do all 8 passes on it, then move on. You fetch 16 KB once. The multiplies are the same and the traffic fell by a factor of 8.
 
-Let the array hold $n$ words, let the scratch space hold $S<n$ words and make $p$ passes. A cache that evicts the least recently used word misses on every access in the first order. The blocked order misses once per word.
+Let the array hold $n$ words, let the scratch space hold $S<n$ words and make $p$ passes. A fully associative cache of single words that evicts the least recently used one misses on every access in the first order. The blocked order misses once per word.
 
 $$
 W_{\text{passes}}=pn,\qquad W_{\text{blocked}}=n.
 $$
 
-The gain is $p$, the number of times you reuse a word while it is close. It does not depend on $S$, provided that one block fits. For attention and matrix products, a larger block will allow more reuse, and then $S$ enters the answer.
+The gain is $p$, the number of times you reuse a word while it is close. It does not depend on $S$, provided that one block fits. For <Link id="flashattention">attention</Link> and <Link id="arithmetic-intensity">matrix products</Link>, a larger block allows more reuse, and then $S$ enters the answer.
 
 ~~~text
 for each block of S words:        # n / S blocks
@@ -88,9 +88,9 @@ This is called tiling, or blocking. The rest of this part returns to it several 
 
 <Section id="check" title="Who moves the data?">
 
-The L1 cache and shared memory use the same physical storage. The difference is who decides. The hardware fills a cache by itself and throws out what it likes. You fill shared memory with explicit copies and it stays until the block ends. On the A100 you can claim up to 164 KB of the 192 KB as shared memory.
+The L1 cache and shared memory use the same physical storage. The difference is who decides. The hardware fills a cache by itself and throws out what it likes. You fill shared memory with explicit copies and it stays until the block ends. On the A100 a kernel can request up to 164 KB of the 192 KB as shared memory ([A100 whitepaper](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf)).
 
-One name misleads people. CUDA's "local memory" belongs to one thread, but it lives in device memory. When a kernel needs more registers than it was given, the compiler spills values there. The code looks the same and suddenly every loop has long trips in it.
+One name misleads people. CUDA's "local memory" belongs to one thread, but it lives off chip, in device memory, and is cached in L1 and L2. When a kernel needs more registers than it has, the compiler can spill values there ([CUDA Best Practices Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html)). The code looks the same, and reads that miss the caches now make the long trip.
 
 <details>
 <summary>Your scratch space doubles to 8 KB. How many bytes does the first order fetch now?</summary>
@@ -99,12 +99,12 @@ Still 128 KB. The array has 16 KB, so each pass still pushes out every word befo
 
 <details>
 <summary>What happens at 16 KB of scratch space?</summary>
-The whole array fits. Both orders fetch 16 KB. The cliff appears where the working set first fits, which is why run time can jump when a problem grows by a few percent.
+The whole array fits. Both orders fetch 16 KB. In this model the traffic jumps as soon as the working set stops fitting, here by a factor of 8 for one extra word.
 </details>
 
 <details>
-<summary>Does a bigger L2 cache help a kernel that reads each word once?</summary>
-No. There is nothing to reuse. Such a kernel runs at the speed of device memory, whatever the caches do.
+<summary>Does a bigger L2 cache help a kernel that reads each word once, starting with none of them cached?</summary>
+It does not reduce the traffic, since there is nothing to reuse. If the kernel is limited by moving bytes, it still runs at the speed of device memory.
 </details>
 
 </Section>

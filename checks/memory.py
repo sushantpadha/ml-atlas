@@ -40,4 +40,6 @@ assert round(40e9 / sms / 1e6) == 370
 assert round(40e9 / sms / threads / 1e3) == 181
 # V100 latencies measured by Jia et al.
 assert 375 / 4 == 93.75
+# quiz: one word more than the scratch space brings back every miss
+assert misses(passes, n) == n and misses([i for _ in range(p) for i in range(n + 1)], n) == p * (n + 1)
 print("ok")

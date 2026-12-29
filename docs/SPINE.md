@@ -35,7 +35,7 @@ Status: **written**, **packed** (framed, content collected), **framed**, or blan
 | | `block` | `heads`, `transformer-mlp`, `rmsnorm`, `swiglu` | packed |
 | | `gpt` | `bert`, `masks` | packed |
 | | `decoding` | `decoder-sampling` | framed |
-| | `vit` | `deit` | framed |
+| | `vit` | `deit` | packed |
 | | `kv-cache` | `mqa`, `gqa`, `mla`, `prefill-decode`, `sliding-window` in part | framed |
 | | `linear-attention` | `state-space-models`, `hybrids`, `sparse-attention`, `sliding-window` in part | framed |
 | | `moe` | `expert-parallel` | framed |
@@ -633,12 +633,12 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 
 **Question.** What does a convolutional network know about images in advance, and what does it cost to learn that instead?
 
-**Main result.** Cordonnier et al., theorem 1: multi-head self-attention with $K^2$ heads and suitable relative position encodings of dimension at least 3 can express any $K\times K$ convolution, for up to $\min(d_h,d_{\text{out}})$ output channels. Proof idea: each head concentrates on one offset through a quadratic position score, and its value and output matrices hold the kernel weights for that offset. So, in that setting, attention contains convolution. The difference lies in what training prefers from finite data, and this predicts a gap that shrinks as data grows.
+**Main result.** Cordonnier et al., theorem 1: multi-head self-attention with $K^2$ heads and suitable relative position encodings of dimension at least 3 can approximate any $K\times K$ convolution to any accuracy, for up to $\min(d_h,d_{\text{out}})$ output channels. Proof idea: each head concentrates on one offset through a quadratic position score, and its value and output matrices hold the kernel weights for that offset. So, in that setting, attention contains convolution. The difference lies in what training prefers from finite data, which suggests, without proving it, a gap that shrinks as data grows.
 
 **Sections.**
 1. Introduction and history: attention inside CNNs, attention on pixels, then ViT.
 2. Locality and weight sharing: what convolution fixes, and translation equivariance.
-3. Patches as tokens: $N=HW/P^2$. Halving $P$ gives 4 times the tokens and 16 times the attention scores.
+3. Patches as tokens: $N=HW/P^2$. Halving $P$ gives 4 times the tokens and 16 times the attention scores, though total arithmetic for ViT-B grows about 4.5 times from $P=16$ to $P=8$.
 4. The Vision Transformer: shapes, class token or mean pooling, parameter count.
 5. Attention can express convolution: the main result.
 6. Inductive bias and sample size: the prediction, then ViT's data experiment.
@@ -658,12 +658,10 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 - `deit` pp. 9 and 15: results and ablations. `howtotrainvit` pp. 5-7.
 - `convnext`; `convnets-scale` pp. 1-3: the challenge.
 
-**Open points.**
-- Theorem 1 assumes relative encodings on pixels. ViT adds absolute embeddings to patches. Look for a version covering patches before applying it to ViT.
-- Softmax reaches a one-offset head only in a limit. Check how the proof handles exactness.
-- ViT's dataset comparison also changes labels and schedule. The JFT subset experiment (sec. 4.3) is cleaner.
-- JFT-300M is private, so the key experiment cannot be repeated outside Google.
-- "Attention sees globally, so it is better" is not supported by these results.
+**Packed.** `.sources/packs/vit.md` settles the open points, and `vit-check.py` beside it reproduces the numbers.
+- With $K^2$ heads the theorem holds only in the limit. Finite position-only scores give every pixel some weight, so $K^2$ heads cannot realise every kernel exactly, and $K^2+1$ heads can. This is our argument, checked by the coordinator.
+- No published patch version was confirmed. Li et al. (2021) prove one for heads as wide as the token, and a search result says the paper was withdrawn from ICLR 2022. Present it with that caution or leave it out.
+- The same fixed permutation of patches in training and test leaves ViT's distribution of predictions unchanged. It shows how little ViT assumes about images.
 
 ### kv-cache
 

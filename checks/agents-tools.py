@@ -9,6 +9,9 @@ print("20 steps", p**20, "half after", math.log(0.5) / math.log(p), "needed for 
 assert round(p**20, 2) == 0.36 and round(math.log(0.5) / math.log(p), 1) == 13.5
 assert round(0.5 ** (1 / 100), 4) == 0.9931
 
+# The revision question.
+assert round(0.99**20, 2) == 0.82
+
 # A step whose failure is noticed can be tried once more.
 again = 1 - (1 - p) ** 2
 print("with one retry", again, again**20)

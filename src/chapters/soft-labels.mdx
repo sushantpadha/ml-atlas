@@ -14,9 +14,9 @@ How can we recover the logit differences at finite $T$, and how large must $T$ b
 
 ### Ensemble compression, logit regression and temperature scaling
 
-[Bucila, Caruana and Niculescu-Mizil (2006), sections 2-4](https://www.cs.cornell.edu/~caruana/compression.kdd06.pdf) used an ensemble to label a larger set of inputs and fitted a single neural network to the resulting predictions. When new unlabelled inputs were unavailable, their MUNGE procedure generated inputs by perturbing values using nearby training points. Across eight binary problems, the ensemble and the fitted network had average root mean squared errors of $0.263$ and $0.264$, compared with $0.282$ for the best network trained on the original data. Their timing for 10,000 cases was 5,396 seconds for the ensemble and 5.62 seconds for the fitted network. The extra ensemble evaluations needed for compression took place during training.
+The first use of a model's predictions as training targets was to make an ensemble cheap. An ensemble is accurate but slow, and it can label as many inputs as we care to give it. [Bucila, Caruana and Niculescu-Mizil (2006)](https://www.cs.cornell.edu/~caruana/compression.kdd06.pdf) fitted a single neural network to those labels, generating inputs from nearby training points when no unlabelled data were available (their MUNGE procedure). Across eight binary problems the ensemble and the fitted network had average root mean squared errors of $0.263$ and $0.264$, against $0.282$ for the best network trained on the original data. Scoring 10,000 cases took the ensemble 5,396 seconds and the fitted network 5.62 seconds.
 
-[Ba and Caruana (2014), section 2](https://arxiv.org/pdf/1312.6184) fitted logits directly by squared error. Their argument was that a teacher probability near $10^{-9}$ gives the corresponding class a tiny coefficient in cross-entropy. Squared error can fit that class's logit directly. [Hinton, Vinyals and Dean (2015), section 2](https://arxiv.org/pdf/1503.02531) changed the probabilities by dividing both models' logits by a common temperature before softmax. At large temperature they recovered a squared logit loss after subtracting the mean of each logit vector. Their objective also let the student fit observed labels, which need no teacher.
+With many classes a new difficulty appears, since a confident teacher gives most classes almost no probability. A probability near $10^{-9}$ leaves that class a tiny coefficient in cross-entropy, so the student has little incentive to reproduce it. [Ba and Caruana (2014)](https://arxiv.org/pdf/1312.6184) avoided the softmax and fitted the teacher's logits by squared error. [Hinton, Vinyals and Dean (2015)](https://arxiv.org/pdf/1503.02531) kept cross-entropy and divided both models' logits by a common temperature, which raises the small probabilities. At large temperature their loss becomes the squared error between logits after subtracting each vector's mean, so logit regression reappears as a limit. They also let the student fit the observed labels, which need no teacher.
 
 ### Softmax log odds and temperature limits
 
@@ -183,7 +183,7 @@ The binary divergence measures the error in the probability assigned to $y$. The
 One way to test what this decomposition isolates is to hold both distributions fixed and change only the observed label. Take teacher A and the student $z=(3,1,0)$ at $T=4$.
 
 | Observed class $y$ | Binary KL | $1-p_y$ | Conditional KL | Total KL |
-| --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- |
 | 1 | 0.01535 | 0.431 | 0.00748 | 0.01858 |
 | 2 | 0.00132 | 0.731 | 0.02359 | 0.01858 |
 

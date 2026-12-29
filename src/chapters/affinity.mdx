@@ -14,11 +14,11 @@ What gradient does an off-diagonal logit receive, and which changes to the logit
 
 ### Distillation before TinyCLIP
 
-[Hinton, Vinyals and Dean (2015, pp. 2-3)](https://arxiv.org/pdf/1503.02531#page=2) used a temperature to expose relative probabilities among the fixed classes of a classifier. [Passalis and Tefas (2018, pp. 6-8)](https://arxiv.org/pdf/1803.10837#page=6) took the outcomes to be the other examples in the batch. Within a single representation space they built conditional distributions using $(1+\cos)/2$, where $\cos$ denotes the cosine similarity between two examples. Matching those distributions by KL divergence allowed teacher and student embeddings to have different dimensions.
+Affinity mimicking joins two ideas that developed separately, soft targets from a teacher and contrastive training over a batch. The first began with classifiers, where [Hinton, Vinyals and Dean (2015)](https://arxiv.org/pdf/1503.02531#page=2) used a temperature to expose the relative probabilities a teacher assigns to a fixed set of classes. Retrieval has no fixed set of classes. [Passalis and Tefas (2018)](https://arxiv.org/pdf/1803.10837#page=6) instead took the outcomes of each distribution to be the other examples in the batch. Within one representation space they turned the cosine similarities between examples into conditional probabilities through $(1+\cos)/2$, then matched teacher and student by KL divergence. Since only the probabilities are compared, the two embeddings may have different dimensions.
 
-[Radford et al. (2021, p. 5)](https://arxiv.org/pdf/2103.00020#page=5) used batch examples as candidates in both retrieval directions. The identity matrix gives each image or caption a target with all its probability on the recorded partner. [Li et al. (2021, pp. 4-5)](https://arxiv.org/pdf/2107.07651#page=4) observed that this objective could penalise other valid matches. During ALBEF pre-training they mixed this hard target with predictions from a moving average of the model, giving those predictions weight $0.4$.
+The second idea supplies the candidates across two modalities. CLIP ([Radford et al., 2021](https://arxiv.org/pdf/2103.00020#page=5)) scored every image in a batch against every text and asked each to pick out its recorded partner, a target with all its probability on one candidate. Such a target counts every other candidate as wrong, including a second caption that also fits. [Li et al. (2021)](https://arxiv.org/pdf/2107.07651#page=4) raised this objection, and in ALBEF they mixed the hard target with predictions from a moving average of the model, weighted $0.4$.
 
-[Sun et al. (March 2023, Eq. 5)](https://arxiv.org/pdf/2303.18232v1#page=4) used a frozen CLIP teacher in DIME-FM. They matched both directions of the image-sentence score matrix on unpaired images and sentences, with additional score losses, and kept the teacher's text encoder in the student. Yang et al. posted CLIP-KD in July 2023. The [revised paper (2024, pp. 3-6)](https://arxiv.org/pdf/2307.12732#page=3) compares distribution matching with several other losses. In September 2023, [Wu et al. (2023, pp. 1-5)](https://arxiv.org/pdf/2309.12314) described TinyCLIP's combination of frozen-teacher targets, weight inheritance and successive reductions in the size of both encoders. The shared bidirectional objective lets us compare these recipes by asking which candidates, targets and parameters each one uses.
+A moving average is still the model being trained. With a separate, frozen CLIP teacher the soft targets come from a network that is not being trained, which brings the two ideas together. DIME-FM ([Sun et al., March 2023](https://arxiv.org/pdf/2303.18232v1#page=4)) matched both directions of the teacher's image-sentence score matrix on unpaired images and sentences, added further score losses and kept the teacher's text encoder in the student. CLIP-KD, posted by Yang et al. in July 2023, later compared such distribution matching with several other losses ([revised paper, 2024](https://arxiv.org/pdf/2307.12732#page=3)). TinyCLIP ([Wu et al., September 2023](https://arxiv.org/pdf/2309.12314)) used the frozen-teacher targets to shrink both encoders, combining them with weight inheritance and successive size reductions. Because all these recipes score a batch in both directions, we can compare them by asking which candidates, targets and parameters each one uses.
 
 </Section>
 
@@ -37,7 +37,7 @@ A row of $S_m$ fixes image $i$, so the image-to-text softmax normalises over cap
 
 $$
 P_{m,ij}=\frac{\exp(S_{m,ij})}{\sum_{k=1}^B\exp(S_{m,ik})},
-qquad
+\qquad
 R_{m,ij}=\frac{\exp(S_{m,ij})}{\sum_{k=1}^B\exp(S_{m,kj})}.
 \tag{2}
 $$
@@ -84,14 +84,14 @@ Use three pairs to see how the two normalisations weight the same off-diagonal c
 
 $$
 C_t=\begin{pmatrix}.30&.26&.18\\.22&.28&.20\\.14&.24&.26\end{pmatrix},
-qquad
+\qquad
 C_s=\begin{pmatrix}.28&.20&.22\\.24&.26&.16\\.18&.18&.30\end{pmatrix}.
 $$
 
 The matrices need not be symmetric: $(i,j)$ compares image $i$ with caption $j$, whereas $(j,i)$ compares image $j$ with caption $i$. For the teacher's cell $(1,2)$, the row logits are $(15,13,9)$ and the column logits are $(13,14,12)$. Subtract the largest logit in each list before exponentiating. This leaves each softmax invariant and gives
 
 $$
-P_{t,12}=\frac{e^{-2}}{1+e^{-2}+e^{-6}}\approx0.119,qquad
+P_{t,12}=\frac{e^{-2}}{1+e^{-2}+e^{-6}}\approx0.119,\qquad
 R_{t,12}=\frac{e^{-1}}{e^{-1}+1+e^{-2}}\approx0.245.
 $$
 
@@ -248,7 +248,7 @@ These are target sizes. Wu et al. report that the LAION-400M automatic checkpoin
 
 ### Target choice and scale
 
-The one-epoch loss ablation uses a manually inherited ViT-40M/32 on LAION-400M. Its ImageNet metric is zero-shot top-1 accuracy, the fraction of examples whose highest-scored class prompt has the correct label. Within this comparison, substituting affinity targets for hard CLIP targets improves top-1 by $2.1$ percentage points. Keeping both losses gives $55.1\%$, between the two individual results. Adding the cross-space terms to affinity improves ImageNet accuracy. The retrieval columns report recall at rank one, the percentage of queries with a correct result ranked first, separately for image and text queries. They give a different ranking of the loss combinations. [Wu et al. (2023, Table 2)](https://arxiv.org/pdf/2309.12314#page=7), [supplement, Table 10](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf#page=2).
+The one-epoch loss ablation uses a manually inherited ViT-40M/32 on LAION-400M. Its ImageNet metric is zero-shot top-1 accuracy, the fraction of examples whose highest-scored class prompt has the correct label. Within this comparison, substituting affinity targets for hard CLIP targets improves top-1 by $2.1$ percentage points. Keeping both losses gives $55.1\%$, between the two individual results. Adding the cross-space terms to affinity improves ImageNet accuracy. The retrieval columns report recall at rank one, the percentage of queries with a correct result ranked first, separately for image and text queries. They rank the loss combinations differently, with affinity alone ahead of affinity plus cross-space on Flickr30k image queries ($74.0$ against $72.9$) and MSCOCO text queries ($30.9$ against $30.5$). [Wu et al. (2023, Table 2)](https://arxiv.org/pdf/2309.12314#page=7), [supplement, Table 10](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf#page=2).
 
 | Objective | ImageNet top-1 (%) | Flickr30k image / text query (%) | MSCOCO image / text query (%) |
 | --- | --- | --- | --- |
@@ -280,7 +280,7 @@ For nominal $25\%$ retention and two total epochs, a direct cut achieves $47.0\%
 <figcaption>The horizontal arrows compare GPU-days at equal ImageNet accuracy. The baseline curve is full-size OpenCLIP trained from scratch. Wu et al. (2023), [TinyCLIP, figure 6](https://arxiv.org/pdf/2309.12314#page=8).</figcaption>
 </figure>
 
-In the full LAION-400M runs the automatic $94$M student reaches $63.9\%$, the $63$M student $61.4\%$ and the $32$M student $53.7\%$. The OpenCLIP ViT-B/32 baseline trained on LAION-400M reaches $62.9\%$. The $94$M student starts with inherited weights and receives targets from the LAION-2B teacher. The comparison measures that full recipe with access to the larger-data checkpoint. [Wu et al. (2023, Table 1)](https://arxiv.org/pdf/2309.12314#page=6).
+In the full LAION-400M runs the automatic $94$M student (ViT-63M/32, $94$M counting both towers) reaches $63.9\%$, the $63$M student (ViT-45M/32) $61.4\%$ and the $32$M student (ViT-22M/32) $53.7\%$. The OpenCLIP ViT-B/32 baseline trained on LAION-400M reaches $62.9\%$. The $94$M student starts with inherited weights and receives targets from the LAION-2B teacher. The comparison measures that full recipe with access to the larger-data checkpoint. [Wu et al. (2023, Table 1)](https://arxiv.org/pdf/2309.12314#page=6).
 
 </Section>
 
@@ -295,30 +295,30 @@ The reported loss and schedule ablations give one value per setting. They leave 
 <Section id="check" title="Check yourself">
 
 <details>
-<summary>Why use both a row and a column softmax?</summary>
+<summary>For a batch of at least two pairs, add a different constant to each student row. Which cross-entropies can change? Repeat with one constant added to the whole matrix.</summary>
 
-For a batch of at least two pairs, add a different constant to each student row. Which cross-entropies can change? Repeat with one constant added to the whole matrix.
-
-</details>
-
-<details>
-<summary>What gradient does a shared rotation give?</summary>
-
-Suppose both student towers have the teacher's width and both sets of student embeddings are a common orthogonal rotation of the teacher's. Compute the logit gradient. What changes if only the image embeddings are rotated?
+Adding a different constant to each row leaves every row softmax, and so every row cross-entropy, unchanged. It changes the relative entries within a column, so the column cross-entropies change. One constant added to the whole matrix changes neither.
 
 </details>
 
 <details>
-<summary>What changes when candidates come from one GPU?</summary>
+<summary>Suppose both student towers have the teacher's width and both sets of student embeddings are a common orthogonal rotation of the teacher's. Compute the logit gradient. What changes if only the image embeddings are rotated?</summary>
 
-Suppose a caption keeps its logit and stays in the candidate pool, but a higher-scoring caption lies on another GPU. How would normalising locally affect the first caption's teacher target? Which candidate lists must agree for the cross-entropy in (4)?
+A common orthogonal map $R$ preserves every dot product, $(Ru)^\top(Rv)=u^\top v$, so the student logits equal the teacher's and the logit gradient is zero. Rotating only the image embeddings changes the logits to $50\,u^\top R^\top v$, and the gradient $(P_s-P_t+R_s-R_t)/(2B)$ is then generally nonzero.
 
 </details>
 
 <details>
-<summary>Does the loss filter a wrong teacher preference?</summary>
+<summary>Suppose a caption keeps its logit and stays in the candidate pool, but a higher-scoring caption lies on another GPU. How would normalising locally affect the first caption's teacher target? Which candidate lists must agree for the cross-entropy in (4)?</summary>
 
-Assume the hard-loss weight is zero and the teacher's highest score for one image is on an unrelated caption. Which probabilities minimise the row loss? How does adding a column loss use the same score?
+Normalising over one GPU drops the higher-scoring caption from the denominator, so the teacher gives the first caption a larger probability than it would globally. In (4) the teacher and student distributions must be taken over the same candidates, in the same order.
+
+</details>
+
+<details>
+<summary>Assume the hard-loss weight is zero and the teacher's highest score for one image is on an unrelated caption. Which probabilities minimise the row loss? How does adding a column loss use the same score?</summary>
+
+No. The row loss is minimised when the student's row probabilities equal the teacher's, including the high probability on the unrelated caption. The column loss normalises the same score against other images, and its target comes from the same teacher logit. A student that copies the teacher's logits minimises both.
 
 </details>
 

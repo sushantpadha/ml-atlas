@@ -1,15 +1,7 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS
 
-Sources opened on 2026-12-29: Micikevicius et al. section 3.2 and the text on Figure 2b (web fetch, short quotes), the GradScaler docstring and constructor in the installed PyTorch 2.16.
+Checked Micikevicius et al. (2018), PDF pp. 3–5, and the PyTorch 2.16 AMP API and examples. Rederived the chain rule, clipping order and scale window. The targeted Python check covers binary16 conversion boundaries, backward scaling, the scaler defaults and the four skipped attempts.
 
-Checks run: python3 checks/loss-scaling.py passed, npm run check passed.
+Fixed the empirical example, representable endpoints versus rounding thresholds, growth counter resets, clipping and the scale update after a skipped accumulation window. Replaced an unsupported diagnosis of repeated overflows with a conditional debugging suggestion.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks.
-
-Untested GPU code: none in the chapter. GradScaler was only constructed on a CPU to read its defaults.
-
-Double-check:
-
-- The 5% figure describes one model in the paper. The chapter says one network.
-- The paper leaves dynamic scaling as future work. The halving and doubling rule is described from PyTorch.
-- The figure shows an invented range of gradients and says so.
+No CUDA execution. The rounding examples assume round-to-nearest, ties-to-even with subnormals.

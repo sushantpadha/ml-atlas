@@ -3,6 +3,11 @@ import torch
 h = torch.float16
 tiny = torch.tensor(2.**-24, dtype=h)
 assert tiny > 0 and round(2**-24 * 1e8, 0) == 6 and torch.tensor(2.**-26, dtype=h) == 0
+half_tiny = 2.**-25
+assert torch.tensor(half_tiny, dtype=h) == 0
+assert torch.tensor(1.5 * half_tiny, dtype=h) == tiny
+assert torch.tensor(65519., dtype=h) == 65504
+assert torch.isinf(torch.tensor(65520., dtype=h))
 a = torch.tensor(1e-4, dtype=h)
 assert a * a == 0
 S = 1024.
@@ -42,7 +47,7 @@ assert skipped == 5 and max(log[100:]) == 8192   # one probe upward after 2000 g
 s = torch.amp.GradScaler("cpu")
 assert (s.get_scale(), s.get_growth_factor(), s.get_backoff_factor(), s.get_growth_interval()) == (65536, 2, .5, 2000)
 # the two-layer quiz
-assert int(65504 / 1000) == 65 and 65 * 1e-11 < 2**-24
+assert 65520 / 1000 == 65.52 and 65.52 * 1e-11 < 2**-25
 # figure: 7 px per power of two, zero at x = 245
 X = lambda e: 245 + 7 * e
 assert [X(e) for e in (-30, -24, -14, -4, 0, 16, -20, 6)] == [35, 77, 147, 217, 245, 357, 105, 287]

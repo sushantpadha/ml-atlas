@@ -26,7 +26,7 @@ store u / z                               # [b, d]
 
 Each row of the patch belongs to one query and runs its own online softmax. The state is $d_h+2$ numbers per query. For $128$ queries of width $64$ in float32 that is about $34$ KB, whatever the length of the text.
 
-The paper normalises the partial output after every tile and undoes it at the next one. We carry the unnormalised sum, as in the chapter on online softmax. FlashAttention-2 later made the same change to save work.
+Algorithm 1 of FlashAttention loops over key tiles first and stores normalised partial outputs. Here we loop over query tiles first and keep the unnormalised sum until the final division, as in [FlashAttention-2, Algorithm 1](https://arxiv.org/pdf/2307.08691).
 
 </MathOnly>
 
@@ -36,7 +36,7 @@ It remembers one maximum, one mass and one partial output row per query. The pat
 
 <Section id="budget" title="Is one SM kept busy?">
 
-Now check the plan against the hardware, one step of the loop at a time. A step loads $128$ keys and $128$ values, $32$ KB in float16. It does two matrix products with $4.2$ million operations between them. One SM of an A100 has a $108$th of the chip's matrix rate and a $108$th of its memory bandwidth.
+Now check the plan against the hardware, one step of the loop at a time. A step loads $128$ keys and $128$ values, $32$ KiB in float16. It does two matrix products with $4.2$ million operations between them. For a throughput estimate, divide the peak rates of a 40 GB A100 evenly among its 108 SMs. Use 312 TFLOP/s for dense float16 matrix products, 1555 GB/s for device memory and 5120 bytes per cycle at 1.41 GHz for L2 reads.
 
 <figure>
 <svg viewBox="0 0 390 158" role="img" aria-label="Time for one step in one SM. Two matrix products take 1.45 microseconds. Loading keys and values takes 2.28 microseconds from device memory or 0.49 from the L2 cache.">
@@ -45,12 +45,12 @@ Now check the plan against the hardware, one step of the loop at a time. A step 
 <rect x="0" y="24" width="193" height="16" fill="var(--link)" /><rect x="0" y="74" width="304" height="16" fill="var(--ink)" /><rect x="0" y="124" width="65" height="16" fill="var(--ink)" />
 <g fontSize="13" textAnchor="end"><text x="390" y="37">1.45 µs</text><text x="390" y="87">2.28 µs</text><text x="390" y="137">0.49 µs</text></g>
 </svg>
-<figcaption>Lower bounds for one tile of 128 queries by 128 keys with width 64 in float16. Each SM gets an equal share of the peak rates of an A100 with 40 GB.</figcaption>
+<figcaption>Our ideal times for one tile of 128 queries by 128 keys with width 64 in float16. The equal shares are assumptions. Peak rates come from <a href="https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf">NVIDIA, Ampere Architecture, L2 cache and Table 3</a>.</figcaption>
 </figure>
 
-From device memory the load would take longer than the arithmetic. From the L2 cache it takes a third as long. All SMs working on the same head read the same keys and values, and for $4096$ tokens those fill only $1$ MB. So the first SM pays for the trip and the rest read from L2. Tiling makes the traffic small enough, and the shared cache finishes the job.
+At those rates the load takes longer than the arithmetic from device memory and about a third as long from L2. All SMs working on the same head read the same keys and values, and for $4096$ tokens those fill only $1$ MB. Other SMs can reuse those tiles in L2 if scheduling and competing traffic allow them to stay resident.
 
-Ordinary attention cannot do this. Its square matrix takes $34$ MB for one head, which nearly fills the L2 by itself, and every head brings another.
+By comparison, materialising a square float16 score matrix takes $34$ MB for one head, which nearly fills the L2 by itself, and every head brings another.
 
 </Section>
 
@@ -67,16 +67,16 @@ The paper measured a GPT-2 medium setting on an A100, forward and backward toget
 <tr><td>Time</td><td>41.7 ms</td><td>7.3 ms</td></tr>
 </tbody>
 </table>
-<figcaption>Figure 2 of Dao et al., with sequences of 1024 tokens and 16 heads of width 64. The extra operations come from computing patches again in the backward pass.</figcaption>
+<figcaption>Reported by <a href="https://arxiv.org/pdf/2205.14135">Dao et al., FlashAttention, Figure 2, left</a> for a batch of 64 sequences of 1024 tokens and 16 heads of width 64. The extra operations come from computing patches again in the backward pass.</figcaption>
 </figure>
 
-It does $13\%$ more arithmetic and finishes $5.7$ times sooner, with nine times less traffic. If you only counted operations you would have picked the wrong kernel.
+The figure reports $13\%$ more operations, a $5.7$-fold speedup and about one ninth the traffic. Its operation counts cannot be the full dense batch totals. Even one $QK^\top$ product across the stated batch costs $2\cdot64\cdot16\cdot1024^2\cdot64$, about 137 billion operations. If you only counted operations you would have picked the wrong kernel.
 
 What about memory? The kernel needs its inputs, its output and two numbers per query. The square is gone, so memory grows in step with the length. This is what made long contexts trainable on ordinary cards.
 
 <MathOnly>
 
-Let $M$ be the words of fast memory. With tiles of about $M/d_h$ tokens, the paper's Theorem 2 gives
+Let $M$ be the words of fast memory. For $d_h\le M\le Nd_h$ and key tiles of order $M/d_h$ tokens, the paper's Theorem 2 gives
 
 $$
 \Theta(Nd_h+N^2)\ \text{for ordinary attention},\qquad
@@ -133,17 +133,17 @@ This is the algorithm on a CPU, for checking the mathematics. It says nothing ab
 
 <details>
 <summary>Remove the correction c. Which rows come out wrong?</summary>
-Rows whose maximum rises after the first tile. A row whose best key sits in the first tile still comes out right, so a test on easy data can pass.
+Rows whose maximum rises after the first tile can come out wrong unless the old and new weighted averages happen to agree. A row whose best key sits in the first tile still comes out right, so a test on easy data can pass.
 </details>
 
 <details>
 <summary>Why does the kernel not return the attention weights?</summary>
-They never exist all at once. If you need them for a plot, compute them for the few queries you care about. Asking a library for the weights usually switches the fast path off.
+They never exist all at once. If you need them for a plot, compute them for the few queries you care about. For PyTorch MultiheadAttention, the documentation recommends setting need_weights=False to use optimised scaled dot product attention.
 </details>
 
 <details>
 <summary>The sequence is 128 tokens long. Does FlashAttention help?</summary>
-Hardly. The whole problem is one patch, and even ordinary code with fused kernels keeps it in cache. The gain grows with the length.
+With our tile size the whole score matrix fits in one patch. The traffic saved is smaller, so measure both kernels on the intended hardware.
 </details>
 
 <details>

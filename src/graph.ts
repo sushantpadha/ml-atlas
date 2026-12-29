@@ -327,7 +327,7 @@ const specific: Record<string, Source[]> = {
   "flashattention-3": ["flash3", "h100", "flash2"],
   "flashattention-2": ["flash2", "ampere"],
   "flashattention-backward": ["flash", "flash2"],
-  flashattention: ["flash", "online", "ampere"],
+  flashattention: ["flash", "flash2", "online", "ampere", "torchmha", "sdpa"],
   "softmax-tiling-problem": ["flash", "online"],
   "attention-tiling": ["flash", "ampere"],
   "attention-matrix": ["flash", "ampere"],

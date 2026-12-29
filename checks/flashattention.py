@@ -47,7 +47,7 @@ b, d, N, sms = 128, 64, 4096, 108
 work, load = 4 * b * b * d, 2 * b * d * 2
 assert load == 32 * 1024 and round(work / 1e6, 1) == 4.2
 us = lambda t: round(t * 1e6, 2)
-t = us(work / (312e12 / sms)), us(load / (1.555e12 / sms)), us(load / (7.219e12 / sms))
+t = us(work / (312e12 / sms)), us(load / (1.555e12 / sms)), us(load / (5120 * 1.41e9 / sms))
 assert t == (1.45, 2.28, .49) and round(t[2] / t[0], 1) == .3
 assert [round(x * 400 / 3) for x in t] == [193, 304, 65]
 assert round(b * (d + 2) * 4 / 1e3) == 34
@@ -57,3 +57,5 @@ assert n * n == 1024 and n * (n + 1) // 2 == 528
 assert round(75.2 / 66.6 * 100) == 113 and round(41.7 / 7.3, 1) == 5.7 and round(40.3 / 4.4) == 9
 assert d * d == 4096 < 192 * 1024 // 2
 print("ok")
+
+assert round(2 * 64 * 16 * 1024**2 * 64 / 1e9) == 137

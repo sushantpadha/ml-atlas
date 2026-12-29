@@ -1615,7 +1615,7 @@ export const revision: Record<string, Review> = {
       ],
       [
         "which",
-        "Ask whether a cost means rent, hardware wear and power, or the whole project.",
+        "Ask whether a cost means rental, amortised hardware and energy, or development.",
       ],
     ],
   },

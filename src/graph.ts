@@ -545,6 +545,7 @@ const specific: Record<string, Source[]> = {
   "algorithmic-progress": ["efficiency", "algoprogress", "epochtrends"],
   power: [
     "patterson",
+    "gpt3",
     "llama3",
     "llamacard",
     "epochpower",
@@ -558,6 +559,7 @@ const specific: Record<string, Source[]> = {
     "trainingcost",
     "epochtrends",
     "epochhardware",
+    "gpt4",
   ],
   "training-compute": [
     "computetrends",

@@ -1,14 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS: every remaining claim is supported by Kwon et al. (arXiv 2309.06180, PDF read), the check script or a short argument on the page.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Kwon et al. on memory waste, block design, sharing, preemption and results.
+Checked: allocation causes and the 20.4 to 38.2% figure (s.1, s.3), block table and copy on write (s.4), preemption and recovery (s.4.5, s.7.3), block size (s.7.2), kernel overhead (s.7.1), sharing savings (s.6.3, s.6.4), throughput (s.6.2), all arithmetic.
 
-Checks run: python3 checks/paged-attention.py passed, npm run check passed.
+Fixed: the 20 to 38% figure came from the authors' re-implemented baselines, not from real servers. The pseudocode copied a shared block without lowering the old user count. "To the last digit" now says exact arithmetic. The mean waste states its assumption.
 
-Checks not run: npm run browser, left to local testing. The figure has two tables and one memory column with crossing lines. Check the dark numbers on coloured blocks in both themes.
+Added claims: three kinds of waste, kernel slowdown, sharing savings, swap against recomputation, block-size ablation, limits of the throughput comparison. Worked numbers are in checks/paged-attention.py.
 
-Double-check:
+Unverified (minor): 128 KiB per token is the kv-cache chapter's model shape. Operating-system paging is stated as common background, as Kwon et al. s.4 describes it. No GPU code was run.
 
-- The per-token size of 128 KiB belongs to the model shape used in kv-cache. The paper's example, OPT-13B, needs 800 KB per token.
-- The paper pauses the latest requests first. We say the most recent request.
-- The average waste of 7.5 tokens assumes that lengths are spread evenly over the block.
-- The figure skips blocks 3 and 4 to show that blocks need not be adjacent.
+Where to look: the figure's dark labels on coloured blocks in both themes and its crossing lines. Browser check not run.

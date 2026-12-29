@@ -18,6 +18,8 @@ for n in (10_000, 100_000, 1_000_000):
     print(n, weights(n), attention(n), attention(n) / (weights(n) + attention(n)))
 share = [round(attention(n) / (weights(n) + attention(n)), 2) for n in (10_000, 100_000, 1_000_000)]
 assert share == [0.14, 0.62, 0.94]
+assert round(attention(2_000_000) / attention(1_000_000), 2) == 4.0
+assert 3.8 < (weights(2e6) + attention(2e6)) / (weights(1e6) + attention(1e6)) < 4
 total = [weights(n) + attention(n) for n in (10_000, 100_000, 1_000_000)]
 print("ratios", total[1] / total[0], total[2] / total[1])
 assert round(total[1] / total[0]) == 23 and round(total[2] / total[1]) == 66
@@ -35,3 +37,12 @@ fig = {"curve": "M" + " L".join(f"{x(p)} {y(v)}" for p, v in seen.items()), "clo
 print(fig)
 page = (Path(__file__).parents[1] / "src/chapters/long-context.mdx").read_text()
 assert all(v in page for v in fig.values())
+
+# A decoding step reads as many cache bytes as weight bytes, at two bytes a weight.
+assert round(2 * P / per_token, -3) == 122_000
+assert round(128_000 * per_token / 2**30) == 16 and round(100_000 * per_token / 2**30) == 12
+assert 8192 * per_token == 2**30
+
+# Rotary pairs that never finish a turn within 2047 offsets, head width 128.
+slow = [j for j in range(64) if 2047 * 10000 ** (-j / 64) < 2 * math.pi]
+assert slow[0] == 41 and len(slow) == 23

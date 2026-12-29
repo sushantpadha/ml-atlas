@@ -39,3 +39,33 @@ print("blocks apart and shared", apart, shared)
 assert (apart, shared) == (1100, 200)
 waste = sum(-n % block for n in range(1, 1601)) / 1600
 assert waste == 7.5
+
+# Contiguous room for exactly the used tokens, for comparison.
+assert budget // (used * per_token) == 218
+assert block * per_token == 2 * 2**20 and budget // (block * per_token) == 4096
+assert blocks * block * per_token == 38 * 2**20
+
+# A prompt that ends inside a block: 1608 tokens, ten answers of 160.
+span, full = math.ceil((1608 + 160) / block), 1608 // block
+pool = Pool(2000)
+prompt = [pool.take() for _ in range(math.ceil(1608 / block))]
+tables = [[pool.share(x) for x in prompt] for _ in range(10)]
+for x in prompt: pool.drop(x)                          # the prompt's own table is released
+copies = 0
+for t in tables:
+    before = t[full]
+    pool.write(t, full)
+    copies += t[full] != before
+    t += [pool.take() for _ in range(span - len(t))]
+print("span", span, "blocks", len(pool.count), "copies", copies, "apart", 10 * span)
+assert (span, len(pool.count), copies, 10 * span) == (111, 210, 9, 1110)
+
+# Mean waste of 215 sequences for two block sizes, in GiB.
+lost = {s: 215 * (s - 1) / 2 * per_token / 2**30 for s in (16, 256)}
+print("waste in GiB", lost)
+assert round(lost[16], 1) == 0.2 and round(lost[256], 1) == 3.3
+
+assert round(100_000 * per_token / 2**30) == 12
+shared_blocks = 2000 // block
+assert shared_blocks == 125 and shared_blocks * block * per_token == 250 * 2**20
+assert round(500 * 250 / 1024) == 122

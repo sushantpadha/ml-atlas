@@ -1,18 +1,70 @@
-<Section id="reserve" title="Booking a hall for a phone call">
+A language model server keeps a key and value cache for every request it is running, and the number of requests that fit in that cache limits the batch. The length of a request is unknown when it arrives, so a server that stores each cache as one contiguous array has to reserve room for the longest text it permits, and most of that room stays empty. PagedAttention divides the cache into blocks of a fixed number of tokens and records in a table where each block of a sequence lies. A sequence then wastes less than one block, and sequences with a common beginning can store it once. The attention computation is unchanged in exact arithmetic. What paging does not do is shrink the cache that one long sequence needs, and it requires attention kernels that read through the table.
 
-A request arrives. Its cache will grow by $128$ KiB with every token, and nobody knows how long the answer will be. The cache is an array, and arrays like to be contiguous. So the simplest server reserves room for the longest text it allows, say $2048$ tokens.
+<Section id="reserve" title="The memory cost of contiguous caches">
 
-The conversation ends after $300$. The other $85\%$ of the booking was locked the whole time and held nothing. The vLLM authors looked at real servers and found that only $20$ to $38\%$ of the cache memory held actual tokens. Since that memory limits how many people you can serve at once, the servers were running at a fraction of their capacity.
+The <Link id="kv-cache" /> stores the keys and values of every past token so that each decoding step computes them only for the new one. For a model shaped like Mistral 7B, with $32$ layers and $8$ key and value heads of width $128$ at two bytes, that is $2\cdot32\cdot8\cdot128\cdot2$ bytes, or $128$ KiB per token. <Link id="continuous-batching" /> showed that a server gains throughput by decoding many requests together, because one reading of the weights then serves all of them. Each of those requests holds its own cache, so the memory left after the weights bounds the batch.
 
-You have met this problem in an operating systems course. Programs also want large contiguous memory of unknown final size. What did the operating system do about it?
+A request has an unknown final length, since the model itself decides when to stop. Deep learning libraries expect a tensor to occupy contiguous memory, and earlier serving systems therefore allocated one array per request, sized for the longest sequence permitted. Take that limit to be $2048$ tokens and a conversation that ends after $300$. The array has $1748$ places that were never written, about $85\%$ of it, and no other request could use them while the conversation ran. In a cache budget of $8$ GiB the reservation admits $32$ requests, although the tokens of $218$ such conversations would fit.
+
+[Kwon et al. 2023](https://arxiv.org/pdf/2309.06180), section 3, separate three causes of this loss. The **reserved** places are those a request will fill later, which are held idle until it does. **Internal fragmentation** is the part of an array that its request never fills. **External fragmentation** is the free memory between arrays of different sizes, in pieces too small for the next array. Profiling their own implementations of earlier allocation schemes, the authors found that only $20.4$ to $38.2\%$ of the cache memory held actual tokens.
+
+The first repair one might try is to reserve less, for instance twice the current length, and to move the array when it fills. A move copies the whole cache accumulated so far, it needs the old and the new array at the same moment, and it leaves holes of many sizes behind. Compacting the memory to close the holes means moving gigabytes while requests wait, which the authors judge impractical in a server that must respond quickly. Predicting the final length exactly would remove the unused tail, but the places for future tokens would still be held from the start.
+
+Operating systems met the same difficulty with programs whose memory use is unknown in advance. Their answer, virtual memory with paging, gives a program a contiguous range of addresses, cuts it into pages of one size, and keeps a table that maps each page to wherever physical memory had room. Kwon and colleagues carried this idea to the KV cache under the name PagedAttention, inside a serving system called vLLM.
+
+> **Paged attention.** Store the KV cache of each sequence in blocks of $S$ tokens taken from a common pool as they are needed, and translate token positions to blocks through a table. A sequence then wastes fewer than $S$ places, and identical prefixes can share blocks.
+
+Four questions follow. How large is the remaining waste? When may two sequences share a block? What does a server do when the pool is empty? And how should $S$ be chosen?
 
 </Section>
 
-<Section id="pages" title="Small blocks and a table">
+<Section id="pages" title="Blocks and the block table">
 
-It gave out memory in small pages and kept a table for each program. The program sees one continuous space. The pages lie wherever there was room.
+A **block** is a region of memory with room for the keys and values of $S$ consecutive tokens. All blocks have the same size, and the free ones form a **pool**. Each sequence has a **block table**, a list whose entry $j$ is the number of the physical block that holds tokens $jS$ to $jS+S-1$, counting tokens from zero. Token $i$ is therefore found at
 
-PagedAttention does the same with the cache. Memory is cut into blocks that hold $16$ tokens each. A sequence gets a new block when its last one is full. A block table says where the blocks are.
+$$
+\operatorname{address}(i)=S\cdot\operatorname{table}\big[\lfloor i/S\rfloor\big]+(i\bmod S),
+$$
+
+measured in token places from the start of the pool. A sequence takes a new block only when its last block is full, and it returns its blocks when it finishes.
+
+A sequence of $N$ tokens then occupies $\lceil N/S\rceil$ blocks and leaves $\lceil N/S\rceil S-N$ places empty. That number is at most $S-1$ and lies entirely in the last block. If the lengths of sequences are spread evenly over the remainders modulo $S$, its average is $(S-1)/2$. A server with $R$ sequences wastes fewer than $RS$ places in all, however long the sequences grow. External fragmentation disappears too, because a request only ever asks for one block and every free block satisfies it.
+
+The vLLM default is $S=16$, so one block of the model above holds $2$ MiB and $8$ GiB holds $4096$ blocks. The conversation of $300$ tokens needs $19$ blocks, with room for $304$, and wastes $4$ places where the reservation wasted $1748$. The budget now holds $215$ such conversations. The table of each costs $19$ integers, which is negligible beside the $38$ MiB they point to.
+
+The attention sum does not change. The keys of a sequence are the keys of its blocks, read in table order, and the softmax and the weighted sum of values run over the same terms as before. What changes is the memory access pattern. A kernel has to look up each block, and the normaliser of the softmax needs all of them, which an <Link id="online-softmax">online softmax</Link> can accumulate block by block. The vLLM authors report attention kernels $20$ to $26\%$ slower than those of FasterTransformer, a library that reads contiguous arrays (section 7.1). The other operations of the model are unaffected.
+
+In pseudocode, the manager keeps a user count per block, which the next section needs.
+
+<CodeOnly>
+
+~~~text
+append(seq, k, v):
+    i = length(seq)
+    if i % S == 0:
+        seq.table.append(pool.take())        # users = 1
+    b = seq.table[i // S]
+    if users[b] > 1:                         # copy on write
+        users[b] -= 1
+        b = copy_block(b)                    # users = 1
+        seq.table[i // S] = b
+    write k, v at block b, slot i % S
+
+free(seq):
+    for b in seq.table:
+        users[b] -= 1
+        if users[b] == 0: pool.put(b)
+~~~
+
+</CodeOnly>
+
+</Section>
+
+<Section id="share" title="Shared prefixes and copy on write">
+
+The table also permits something that contiguous arrays cannot. Recall from the <Link id="kv-cache" /> that in a causal model the keys and values at position $i$ depend only on the tokens up to $i$. Two sequences that agree on their first $n$ tokens therefore have identical caches on those positions, and both tables may point to the same physical blocks.
+
+Suppose a user asks for ten sampled answers to one prompt. The prompt is computed once, and each answer starts with a copy of its table while the user counts of the blocks rise to ten. A block that is full is never written again, so sharing it is safe. A prompt rarely ends on a block boundary, however, and the answers differ from their first new token on. When one of them is about to write into a block with more than one user, the manager first copies that block, gives the writer the copy and lowers the count of the original. This is **copy on write**, which operating systems use when a process forks. The last sequence left on the original finds a count of one and writes in place.
 
 <figure>
 <svg viewBox="0 0 380 226" role="img" aria-label="Two sequences with block tables that point into one memory. Both point to shared blocks 0 and 1 for a common prompt. Sequence A continues in block 2 and sequence B in block 5.">
@@ -23,63 +75,79 @@ PagedAttention does the same with the cache. Memory is cut into blocks that hold
 <g textAnchor="middle" style={{ fill: "var(--paper)" }}><text x="190" y="58">0</text><text x="190" y="84">1</text><text x="190" y="110">2</text><text x="190" y="188">5</text></g>
 <g textAnchor="middle"><text x="59" y="59">0 to 15</text><text x="59" y="87">16 to 31</text><text x="59" y="115">32 to 47</text><text x="321" y="59">0 to 15</text><text x="321" y="87">16 to 31</text><text x="321" y="115">32 to 47</text><text x="190" y="136">free</text><text x="190" y="162">free</text><text x="59" y="26">Answer A</text><text x="321" y="26">Answer B</text><text x="190" y="26">GPU memory</text><text x="190" y="219">Two answers to one prompt</text></g>
 </svg>
-<figcaption>Each table maps token positions to a block. Both answers share the blocks of their common prompt and write their own text to separate blocks.</figcaption>
+<figcaption>Two tables map token positions to physical blocks. Both answers share the blocks of the common prompt and write their new tokens into separate blocks, which need not be adjacent.</figcaption>
 </figure>
 
-A conversation of $300$ tokens needs $19$ blocks, which hold $304$. Four places are wasted where it used to be $1748$. In $8$ GiB of cache you could reserve space for $32$ full-length requests. In blocks, $215$ conversations of $300$ tokens fit.
+In the figure both tables begin with blocks $0$ and $1$. Answer A continues in block $2$ and answer B in block $5$. For larger numbers, take a prompt of $1600$ tokens, exactly $100$ blocks, and ten answers of $160$ tokens each. Separate copies need $10\cdot110=1100$ blocks, while sharing needs $100+10\cdot10=200$, and no block is ever copied. If the prompt has $1608$ tokens, its last block is half full. Each sequence then spans $111$ blocks, of which the first $100$ are shared, so the total is $100+10\cdot11=210$ in place of $1110$, at the price of nine block copies of $2$ MiB.
 
-A sequence of $N$ tokens in blocks of $S$ needs $\lceil N/S\rceil$ blocks. Token $i$ lives at
-
-$$
-\text{address}(i)=S\cdot\text{table}\big[\lfloor i/S\rfloor\big]+(i\bmod S).
-$$
-
-Waste occurs only in the last block. It is below $S$ tokens and averages $(S-1)/2$, here $7.5$, whatever $N$ is. Attention itself does not change. The sum over keys runs over the same terms, fetched from different places.
-
-~~~text
-append(seq, k, v):
-    i = length(seq)
-    if i % S == 0: seq.table.append(pool.take())     # a new block when full
-    b = seq.table[i // S]
-    if users[b] > 1: b = copy_block(b); seq.table[i // S] = b
-    write k, v at block b, slot i % S
-free(seq):
-    for b in seq.table: users[b] -= 1; return b to the pool at zero
-~~~
+The saving depends on how much of the cache the common part is. Kwon et al. (section 6.3) measured, with OPT-13B on lengths drawn from the Alpaca dataset, a saving of $6.1$ to $9.8\%$ of blocks for parallel sampling and $37.6$ to $55.2\%$ for beam search, whose candidates keep sharing as they are extended. A system prompt used by many requests is shared in the same way. On their translation workload they reported $1.67$ times the throughput of their strongest baseline when the shared prefix had $80$ tokens and $3.58$ times when it had $341$.
 
 </Section>
 
-<Section id="share" title="Two readers, one page">
+<Section id="preempt" title="When the pool is empty">
 
-The table brings a second gift. Two tables may point to the same block.
+Allocating on demand means that the server has promised no request the room to finish. It may find that a running sequence needs a new block when none is free. Some request then has to give up its blocks. vLLM serves requests first come, first served, and preempts those that arrived last. All blocks of the victim are evicted together, since its next step would read every one of them, and the sequences of one request, such as beam candidates that may share blocks, are evicted and resumed together. The server admits no new requests until the preempted ones have finished.
 
-Ask for ten different answers to one prompt of $1600$ tokens. Without sharing you store the prompt ten times. With sharing you store it once and count how many tables use each block. When one answer wants to write into a shared block, it first gets its own copy. This is copy on write, again from operating systems. With $160$ tokens per answer the ten answers take $200$ blocks where they would take $1100$. The same trick lets many users share a long system prompt.
+Two ways bring a victim back. **Swapping** copies its blocks to the host's memory and copies them back later. **Recomputation** discards them and keeps only the tokens. When the request is resumed, the prompt and the tokens already generated form one new prompt, and a single <Link id="prefill-decode">prefill</Link> rebuilds the cache with all positions in parallel. Its cost is therefore much lower than that of generating those tokens the first time.
 
-On the paper's measurements all of this gave $2$ to $4$ times the throughput of earlier systems at similar delay.
+Which is cheaper depends on the hardware and on $S$. In the authors' measurements (section 7.3), swapping was slow with small blocks, because it then consists of many small transfers between host and accelerator, while the cost of recomputation did not depend on the block size. For blocks of $16$ to $64$ tokens the two gave comparable end-to-end performance.
 
-What if the blocks run out in the middle of an answer? You promised nothing in advance, so it can happen. The server then pauses the most recent request. It either moves that request's blocks to ordinary memory or deletes them and recomputes them later with one prefill. Recomputing is often fast, because all the tokens are now known and go through in parallel.
+</Section>
 
-Nothing here is free. The attention code must read keys from scattered blocks, which needs special kernels. The block size is a compromise. Large blocks waste more at the end and share less. Small ones make each read inefficient.
+<Section id="size" title="The block size">
 
-The name can mislead. PagedAttention computes ordinary attention, to the last digit. It changes where the numbers live and makes no difference to the answer. It also does not shrink the cache of a single long text. A context of $100000$ tokens still needs all of its blocks.
+The bound $S-1$ argues for small blocks, and so does sharing, since two sequences with a common prefix of $n$ tokens can share $\lfloor n/S\rfloor$ blocks without any copy. A large $S$ argues for itself through the kernel, which can then process longer contiguous runs of keys in parallel and follow fewer table entries.
 
-When a server runs out of memory early, compare the number of blocks in use with the number of tokens alive. If blocks hold far more places than tokens, look for blocks that were not returned. If they match, the cache is truly full, and you need fewer users, smaller keys or more memory.
+The waste can be estimated. With $215$ sequences and $S=16$, the average of $7.5$ empty places per sequence comes to about $0.2$ GiB. With $S=256$ the average is $127.5$ places and the total about $3.3$ GiB, out of a budget of $8$. The paper's ablation (section 7.2) agrees in direction. On lengths from the ShareGPT collection of conversations, block sizes from $16$ to $128$ performed best. On the shorter sequences of Alpaca, $16$ and $32$ worked well and larger blocks degraded performance sharply, as blocks became longer than whole sequences. The default of $16$ is a choice for these workloads and kernels, to be measured again on others.
+
+</Section>
+
+<Section id="evidence" title="Measured throughput, and what it does not show">
+
+The headline result of the paper is $2$ to $4$ times the throughput of FasterTransformer and Orca at similar latency. The experiments serve OPT and LLaMA models on A100 GPUs, with input and output lengths taken from ShareGPT and Alpaca and with simulated arrival times. Orca was not public, so the authors wrote their own version of it, in three variants that differ in how much room they reserve. The most favourable variant is told each output length in advance, which no real server knows. On ShareGPT, vLLM sustained $1.7$ to $2.7$ times its request rate.
+
+The advantage shrinks when memory is not the constraint. For OPT-175B on eight GPUs with the short Alpaca sequences, the simpler allocators also formed large batches, and arithmetic set the pace (section 6.2). The comparison with FasterTransformer mixes two effects, because that system also lacks iteration-level scheduling. These results establish that allocation limited throughput on the tested systems. They do not give the gain for a server whose batches are already limited by compute or by the latency a user tolerates.
+
+</Section>
+
+<Section id="limits" title="What paging does not change">
+
+Paging changes where the numbers of the cache live and how many of the allocated places are used. It does not reduce the number of numbers per token. A sequence of $100000$ tokens of the model above still needs about $12$ GiB, and each decoding step still reads all of it. Reducing that requires fewer or smaller keys and values, as in <Link id="gqa" /> and <Link id="mla" />, or a change of which tokens attention reads, as in <Link id="sliding-window" />. <Link id="long-context" /> works out these costs.
+
+Outputs agree with contiguous attention in exact arithmetic. In floating point, a different kernel may add the same terms in a different order, so individual bits can differ.
+
+The bound on waste also gives a diagnostic. With no sharing, $R$ live sequences should occupy more places than they have tokens by less than $RS$. If the pool reports many more, look for finished sequences whose blocks were never returned. If the counts agree and the server still runs out, the cache is full of real tokens, and the remedies are fewer concurrent requests, fewer bytes per token or more memory.
+
+**Check yourself.**
 
 <details>
 <summary>What happens if the block size is 2048?</summary>
-You are back to reserving. Each short conversation locks a full block, and two answers can share only if the prompt fills a whole block.
+
+Each sequence takes one block for the whole permitted length, which is the reservation again. A short conversation locks a full block, and two sequences can share without copying only if their common prefix is a whole block.
+
 </details>
 
 <details>
-<summary>Why do blocks end the trouble with gaps between allocations?</summary>
-All blocks have the same size, so any free block fits any request. Gaps that are too small to use can only appear with pieces of different sizes.
+<summary>Why do equal blocks end external fragmentation?</summary>
+
+Every request for memory is a request for one block, and every free block has that size, so no free memory is too small to use. Gaps that fit no request can arise only when pieces have different sizes.
+
 </details>
 
 <details>
 <summary>Two users send the same first 100 tokens and then differ. How many blocks of 16 can they share?</summary>
-Six, which hold the first 96 tokens. The seventh block contains different text.
+
+Six full blocks, which hold the first $96$ tokens. The seventh block receives different tokens from the two users, so each needs its own, although its first four places hold equal keys and values.
+
 </details>
 
-Sections 3 and 4 of the vLLM paper describe the waste and the design. The block table and copy on write appear in any textbook on operating systems.
+<details>
+<summary>A service sends the same 2000 token instruction to 500 concurrent requests. How much cache memory does sharing save for the model above?</summary>
+
+The instruction fills $125$ blocks, or $250$ MiB. Separate copies would take $500\cdot250$ MiB, about $122$ GiB, so sharing saves all but one of those copies. Each request still reads the shared keys in every decoding step, and each still needs its own blocks for what follows the instruction.
+
+</details>
+
+Sections 3 and 4 of [Kwon et al.](https://arxiv.org/pdf/2309.06180) describe the waste and the design, and sections 6 and 7 the measurements.
 
 </Section>

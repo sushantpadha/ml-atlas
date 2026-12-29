@@ -1,13 +1,11 @@
-DRAFTED (needs Astra verification): Tier full.
+PASS. Every claim is cited, derived in the text or computed by checks/arithmetic-intensity.py, apart from the minor items below.
 
-Sources opened on 2026-12-29: Williams, Waterman and Patterson technical report (web fetch, short quotes), the Scaling Book roofline chapter (read in full from its repository, dated 2026-12-13), NVIDIA A100 whitepaper and H100 page (web fetch).
+Checked: table counts, tiled word count and b/4 limit, A100 peaks and bandwidth, H100 balance (1979 TFLOPS with sparsity, 3.35 TB/s), terminology (Williams et al. section 3), Scaling Book definition.
 
-Checks run: python3 checks/arithmetic-intensity.py passed, npm run check passed.
+Fixed: the opening implied that only one of the two kernels speeds up with faster memory, but the polynomial (4 FLOPs/byte) is below the A100 balance point of 12.5 as well. Three tiles of b=128 (192 KB) exceed A100 shared memory (164 KB), now said. "Much of deep learning runs fast on GPUs because it is built from that row" replaced by the Scaling Book's weaker statement.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks.
+Added claims: terminology history (Williams et al.), intensity grows as sqrt(M) for this loop order (derived), 192 KB against 164 KB (check script).
 
-Double-check:
+Unverified, minor: the tile count is for one loop order, stated as such.
 
-- Williams et al. say operational intensity for DRAM traffic and reserve arithmetic intensity for traffic to the cache. The graph node defines arithmetic intensity as FLOPs per byte at the level being studied, so the chapter follows the node and the Scaling Book.
-- The tile count keeps one tile of C on chip and reloads A and B for each tile product. A better loop order can also keep A or B between products.
-- The H100 balance uses half of the published 1979 TFLOPS, because the published figure assumes sparsity.
+Where to look: tier is full but the body is far below 6,000 words.

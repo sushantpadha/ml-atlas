@@ -2064,7 +2064,7 @@ One line of scope for each chapter that has no entry.
 - `gaussians` Describe normal laws by means and covariances. GDA fits them per class.
 - `bayes` Update priors using likelihood and evidence. Naive-bayes factors the likelihood.
 - `sampling` (packed). Start with inverse transform sampling. Compare ordered index draws with and without replacement, then use an image-caption batch to show how identical per-position distributions can yield different batch laws. Distinguish the sampling rule from changes due to dataset construction. Leave sampled-gradient estimators to `sgd`.
-- `monte-carlo` Relate sample means and uncertainty to draw count. Policy-gradients estimates a derivative.
+- `monte-carlo` (packed, short page). Estimate an expectation with a sample mean and explain when the standard error decays as the inverse square root of the number of draws. Use independent TinyCLIP toy batches to show why estimating uncertainty over dependent rows undercovers. Leave the gradient estimators to `policy-gradients` and `sgd`.
 - `entropy` (packed). Derive expected self-information, its uniform maximum, and conditional entropy. Use the TinyCLIP toy batch to distinguish an average reduction in entropy from a reduction in every condition. Leave forecast scoring and model projection to `cross-entropy`.
 - `cross-entropy` Score predictions under a target law. KL isolates the excess cost.
 - `kl` Derive the directed excess and support condition. Reverse-kl compares constrained fits.

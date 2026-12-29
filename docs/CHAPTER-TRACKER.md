@@ -31,7 +31,7 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Backprop and autodiff (`backprop`) | Pending | - | Source pack ready |
 | Residual connections (`residual`) | Pending | - | Covered in the `initialisation` frame |
 | Layer norm (`layernorm`) | Pending | - | Covered in the `batchnorm` frame |
-| Monte Carlo estimates (`monte-carlo`) | Pending | - | - |
+| Monte Carlo estimates (`monte-carlo`) | Pending | - | Source pack ready |
 | KL divergence (`kl`) | Pending | - | Covered in the `cross-entropy` frame |
 | Throughput and latency (`throughput`) | Pending | - | Covered in the `roofline` frame |
 | CPU and GPU (`cpu-gpu`) | Pending | - | Covered in the `roofline` frame |

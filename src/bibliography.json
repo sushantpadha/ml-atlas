@@ -9231,8 +9231,13 @@
   "cites": [
    {
     "chapter": "agents-tools",
-    "section": "",
-    "title": "Sources"
+    "section": "loop",
+    "title": "The agent loop"
+   },
+   {
+    "chapter": "agents-tools",
+    "section": "react",
+    "title": "Reasoning between actions"
    }
   ]
  },
@@ -9322,6 +9327,27 @@
     "chapter": "prefill-decode",
     "section": "two",
     "title": "The two phases of generation"
+   }
+  ]
+ },
+ {
+  "id": "1.2.867",
+  "url": "https://arxiv.org/abs/2211.09110",
+  "title": "Holistic Evaluation of Language Models",
+  "authors": "Liang et al.",
+  "year": 2022,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "evaluation"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "evaluation",
+    "section": "same",
+    "title": "The evaluation protocol"
    }
   ]
  },
@@ -9503,6 +9529,32 @@
   ]
  },
  {
+  "id": "1.2.871",
+  "url": "https://arxiv.org/abs/2302.04761",
+  "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+  "authors": "Schick et al.",
+  "year": 2023,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "agents-tools"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "agents-tools",
+    "section": "check",
+    "title": "Check yourself"
+   },
+   {
+    "chapter": "agents-tools",
+    "section": "loop",
+    "title": "The agent loop"
+   }
+  ]
+ },
+ {
   "id": "1.2.632",
   "url": "https://arxiv.org/abs/2302.05442",
   "title": "Scaling Vision Transformers to 22 Billion Parameters",
@@ -9560,8 +9612,8 @@
   "cites": [
    {
     "chapter": "agents-tools",
-    "section": "",
-    "title": "Sources"
+    "section": "trust",
+    "title": "Indirect prompt injection"
    }
   ]
  },
@@ -9642,8 +9694,8 @@
   "cites": [
    {
     "chapter": "contamination",
-    "section": "",
-    "title": "Sources"
+    "section": "seen",
+    "title": "Public benchmarks in training data"
    },
    {
     "chapter": "flops-dollar",
@@ -10074,8 +10126,8 @@
   "cites": [
    {
     "chapter": "evaluation",
-    "section": "",
-    "title": "Sources"
+    "section": "judge",
+    "title": "Model judges and task validity"
    }
   ]
  },
@@ -10804,8 +10856,8 @@
   "cites": [
    {
     "chapter": "contamination",
-    "section": "",
-    "title": "Sources"
+    "section": "mix",
+    "title": "Mixed scores and overlap filters"
    }
   ]
  },
@@ -11291,8 +11343,8 @@
   "cites": [
    {
     "chapter": "contamination",
-    "section": "",
-    "title": "Sources"
+    "section": "fresh",
+    "title": "Fresh test questions"
    }
   ]
  },
@@ -11458,6 +11510,27 @@
   "cites": []
  },
  {
+  "id": "1.2.870",
+  "url": "https://arxiv.org/abs/2404.13208",
+  "title": "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions",
+  "authors": "Wallace et al.",
+  "year": 2024,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "agents-tools"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "agents-tools",
+    "section": "trust",
+    "title": "Indirect prompt injection"
+   }
+  ]
+ },
+ {
   "id": "1.2.856",
   "url": "https://arxiv.org/abs/2404.15758",
   "title": "Let's Think Dot by Dot: Hidden Computation in Transformer Language Models",
@@ -11520,8 +11593,8 @@
   "cites": [
    {
     "chapter": "contamination",
-    "section": "",
-    "title": "Sources"
+    "section": "fresh",
+    "title": "Fresh test questions"
    }
   ]
  },
@@ -11973,8 +12046,13 @@
   "cites": [
    {
     "chapter": "evaluation",
-    "section": "",
-    "title": "Sources"
+    "section": "noise",
+    "title": "Standard errors and paired comparisons"
+   },
+   {
+    "chapter": "evaluation",
+    "section": "same",
+    "title": "The evaluation protocol"
    }
   ]
  },
@@ -12231,6 +12309,27 @@
   "cites": []
  },
  {
+  "id": "1.2.868",
+  "url": "https://arxiv.org/abs/2503.09516",
+  "title": "Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning",
+  "authors": "Jin et al.",
+  "year": 2025,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "agents-tools"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "agents-tools",
+    "section": "check",
+    "title": "Check yourself"
+   }
+  ]
+ },
+ {
   "id": "1.2.733",
   "url": "https://arxiv.org/abs/2503.10622",
   "title": "Transformers without Normalization",
@@ -12306,8 +12405,8 @@
   "cites": [
    {
     "chapter": "agents-tools",
-    "section": "",
-    "title": "Sources"
+    "section": "steps",
+    "title": "Success over many steps"
    }
   ]
  },
@@ -12497,6 +12596,27 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.869",
+  "url": "https://arxiv.org/abs/2510.09023",
+  "title": "The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against LLM Jailbreaks and Prompt Injections",
+  "authors": "Nasr et al.",
+  "year": 2025,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "agents-tools"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "agents-tools",
+    "section": "trust",
+    "title": "Indirect prompt injection"
+   }
+  ]
  },
  {
   "id": "1.2.519",
@@ -15514,8 +15634,8 @@
   "cites": [
    {
     "chapter": "evaluation",
-    "section": "",
-    "title": "Sources"
+    "section": "same",
+    "title": "The evaluation protocol"
    }
   ]
  },

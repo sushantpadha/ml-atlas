@@ -1,3 +1,4 @@
+import math
 import random
 
 cover = lambda p, n: 1 - (1 - p) ** n
@@ -35,3 +36,7 @@ fig = {"cover": curve(lambda n: cover(p, n)), "pick": curve(pick_right)}
 print(round(X(44), 1), round(Y(pick_right(44)), 1), round(pick_right(44), 2))
 page = open("src/chapters/verifiers.mdx").read()
 assert all(s in page for s in fig.values())
+
+# Closed form of the trap model, its maximum, and the effect of halving the fooling rate.
+assert all(math.isclose(pick_right(n), (1 - fool) ** n - (1 - fool - p) ** n) for n in (1, 10, 44, 400))
+assert max(range(1, 2001), key=lambda n: pick_right(n, 0.0005)) > best

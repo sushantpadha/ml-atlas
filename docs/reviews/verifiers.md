@@ -10,7 +10,7 @@ Fixed:
 - The uncited claim about shared blind spots is replaced by Huang et al.
 - Cobbe et al. section numbers are 4.2 and 5.1.
 
-Added claims: none without a source.
+Added claims in the rewrite: Shen et al. as concurrent work, the token-level default verifier (Cobbe section 4.3), voting among top-ranked solutions (section 5.1), failing reference solutions in CodeContests (Brown section 4.2), and the closed form of the trap model, checked in the script.
 
 Unverified (minor): browser layout of the figure.
 

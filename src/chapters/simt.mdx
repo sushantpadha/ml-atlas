@@ -1,0 +1,133 @@
+In SIMT execution, short for single instruction, multiple threads, you write the program of one thread and the hardware runs it in groups of 32, issuing one instruction to the whole group. The saving is that one instruction fetch serves 32 threads. The cost appears when threads of a group take different branches, since the paths then run one after another with some lanes idle. The fraction of lanes doing work can be computed from the branch pattern, and the count assumes that issuing instructions, rather than moving data, is what takes the time.
+
+<Section id="one-instruction" title="One program, many threads">
+
+A GPU gets its throughput from a very large number of threads, as <Link id="cpu-gpu" /> explains. If each had its own machinery to fetch and decode instructions, much of the chip would again go to control. But the threads of one kernel run the same code, mostly in step, so one instruction can serve several of them.
+
+The older way to exploit this is SIMD, single instruction, multiple data. The program says "add these eight numbers to those eight", and the programmer or compiler must pack data into vectors of the hardware's width and handle the elements that need something else. SIMT keeps the shared instruction and changes what you write: the program describes a single scalar thread, with ordinary branches, and the hardware does the grouping.
+
+> **SIMT execution.** The programmer writes one thread. The hardware issues one instruction at a time to a **warp** of 32 threads, each with its own registers, and disables the lanes that are not on the path being executed.
+
+The name SIMT and the warp of 32 come from NVIDIA's Tesla architecture, described by [Lindholm and colleagues](https://doi.org/10.1109/MM.2008.31) in 2008. The word warp is borrowed from weaving. A **lane** is the position of a thread within its warp, and also the arithmetic unit that serves that position. In Hennessy and Patterson's vocabulary a warp is a thread of SIMD instructions, and the streaming multiprocessor (SM) that runs it is a multithreaded SIMD processor.
+
+This chapter asks how threads map to lanes, what a branch costs, and how to write a kernel so that it costs less.
+
+</Section>
+
+<Section id="mapping" title="Threads, warps and lanes">
+
+A block's threads are cut into warps by consecutive thread number, the first warp holding thread 0 ([CUDA C++ Programming Guide 12.9](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#simt-architecture), section 5). In a one-dimensional block, thread $t$ is in warp $\lfloor t/32\rfloor$ at lane $t \bmod 32$. A block of $T$ threads occupies $\lceil T/32\rceil$ warps, so $100$ threads take $4$ warps and fill $100$ of $128$ lanes, or $78\%$. The empty lanes are issued every instruction and do nothing, which is why block sizes are chosen as multiples of 32.
+
+<figure>
+<img src="figures/simt/lindholm-warp-scheduling.webp" alt="A scheduler sends one instruction at a time to all lanes of a chosen warp, and warps 8, 1 and 3 take turns." />
+<figcaption>Each row is one instruction issued to a whole warp, and the warps take turns in an order that their numbers do not fix. From Lindholm et al., <a href="https://doi.org/10.1109/MM.2008.31">NVIDIA Tesla, Figure 4</a>.</figcaption>
+</figure>
+
+The unit of issue is therefore the warp. Which warp goes next, and how that hides memory latency, belongs to <Link id="warps" />.
+
+</Section>
+
+<Section id="divergence" title="What a branch costs">
+
+Let the threads of a warp reach an `if` whose condition depends on their data. There is one instruction at a time for the warp, so it cannot execute both sides together. It runs one side with the other lanes disabled, then the other side, and the threads continue together afterwards. This is **divergence**. It happens only within a warp: two warps that take different sides do not slow each other.
+
+To measure the cost, define the **lane efficiency**
+
+$$
+\eta=\frac{\text{lane-instructions that are active}}{32\times\text{instructions issued}}.
+$$
+
+Let $k$ lanes, with $0<k<32$, take a path of $a$ instructions and the other $32-k$ take a path of $c$. Both paths are issued, so
+
+$$
+\eta=\frac{ka+(32-k)c}{32(a+c)}.
+$$
+
+For paths of equal length, $a=c$, the numerator is $32a$ and $\eta=1/2$, whatever $k$ is. One stray lane costs as much as sixteen. With unequal paths it matters which side the stray lane takes. If one lane runs $100$ instructions while the other $31$ run $10$, then $\eta$ is $11.6\%$. If $31$ lanes run the long path and one the short, it is $88.4\%$. When all lanes agree, $k=0$ or $32$, the hardware can skip the untaken side and $\eta=1$.
+
+Nesting compounds the loss. With $m$ levels of branches, each with two paths of equal length and all $2^m$ combinations taken in the warp, each instruction of the innermost level serves $32/2^m$ lanes, so $\eta=2^{-m}$ over that nest.
+
+Loops behave the same way. A warp stays in a loop until its last lane leaves. If lane $i$ runs $i$ iterations, for $i=0,\dots,31$, the warp issues $31$ iterations and the lanes use $15.5$ on average, so $\eta=1/2$.
+
+<CodeOnly>
+
+~~~python
+def efficiency(k, a, c, width=32):
+    """k lanes run a instructions, the rest run c"""
+    issued = (a if k > 0 else 0) + (c if k < width else 0)
+    return (k * a + (width - k) * c) / (width * issued)
+
+for k in (0, 1, 16, 31):
+    print(k, efficiency(k, 100, 100), efficiency(k, 100, 10))
+~~~
+
+</CodeOnly>
+
+</Section>
+
+<Section id="rare" title="A rare branch is common for a warp">
+
+Suppose each thread takes a slow path with probability $p$, independently of the others. You might expect a slow path with $p=0.01$ to matter little. A warp, though, pays for it if any of its 32 lanes takes it. The warp diverges with probability $1-p^{32}-(1-p)^{32}$, which is $27.5\%$ at $p=0.01$, $3.2\%$ at $p=0.001$ and $96.6\%$ at $p=0.1$.
+
+Let the slow path have $100$ instructions and the common one $10$. A warp issues on average
+
+$$
+100\,\big(1-(1-p)^{32}\big)+10\,\big(1-p^{32}\big)
+$$
+
+instructions for the branch, which is $37.5$ at $p=0.01$. A thread running alone would average $0.01\times100+0.99\times10=10.9$. Independence matters here. Neighbouring data are often correlated, and whether that helps depends on whether the slow cases cluster in a few warps.
+
+</Section>
+
+<Section id="avoid" title="Writing for the warp">
+
+For correctness you can mostly think about one thread at a time. For speed you should know where the warps fall. When a branch depends on the thread number, make the condition constant across each warp. The second branch below splits every warp, while the first splits none. The code has not been run.
+
+<CodeOnly>
+
+~~~cpp
+int t = threadIdx.x;              // block of 1024 threads
+if ((t / 32) % 2 == 0) f(); else g();   // whole warps agree
+if (t % 2 == 0)        f(); else g();   // every warp diverges
+~~~
+
+</CodeOnly>
+
+When the condition depends on data, you can reorder the work so that items taking the same path are neighbours. The compiler also has a tool of its own. It may replace a short branch by **predication**, in which every instruction on both sides is issued and a per-thread flag decides whether it takes effect ([Programming Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#control-flow-instructions), section on control flow). A predicated instruction with a false flag writes nothing, but its issue slot is still spent.
+
+</Section>
+
+<Section id="limits" title="How much it matters">
+
+When issuing arithmetic sets the run time, divergence lowers the reachable peak from $P$ to about $\eta P$, one of the lower ceilings of <Link id="roofline" />. A kernel that waits on memory can diverge and lose little time.
+
+Measured codes vary. Hennessy and Patterson report one eigenvalue kernel with deeply nested branches in which about $82\%$ of issues still had $29$ to $32$ of the $32$ lanes active (*Computer Architecture*, 6th edition, section 4.4). That is one code and gives no general rate. On the hardware side, [Fung and colleagues](https://people.ece.ubc.ca/~aamodt/publications/papers/wwlfung.micro2007.pdf) simulated regrouping the threads of different warps that are on the same path, and estimated a further $20.7\%$ speedup for $4.7\%$ more area. It was a simulator, not an NVIDIA chip.
+
+The model here, in which a warp is always in lockstep, also describes less than the current hardware. From the Volta architecture of 2017, each thread has its own program counter and the two sides of a branch may interleave. Lanes executing in the same cycle still share one instruction, so the count of $\eta$ keeps its meaning, but code must not assume that the threads of a warp move together. <Link id="warps" /> follows the masks through time.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
+<details>
+<summary>In a block of 1024 threads, which of the conditions t &lt; 512 and t % 2 == 0 make a warp diverge?</summary>
+
+Only the second. Since $512=16\times32$, the first 16 warps all satisfy $t<512$ and the last 16 all fail it. Every warp contains both even and odd threads.
+
+</details>
+
+<details>
+<summary>Does an if statement always halve the speed of the warp that meets it?</summary>
+
+No. Half is the efficiency for a divergent warp with two paths of equal length. A warp whose lanes agree loses nothing, and unequal paths give an efficiency above or below one half.
+
+</details>
+
+<details>
+<summary>A kernel processes sentences, one per thread, with a loop over tokens. In each warp 31 sentences have 10 tokens and one has 200. What is the efficiency of the loop, and what would you change?</summary>
+
+The warp issues $200$ iterations and uses $31\times10+200=510$ lane-iterations of $32\times200=6400$, so $\eta\approx8\%$. Put sentences of similar length in the same warp, for instance by sorting on length, or give the threads of one warp consecutive tokens instead of whole sentences, if the computation per token is independent.
+
+</details>
+
+</Section>

@@ -45,7 +45,7 @@ where $w=\alpha=1$, so the middle term is absent. Equation 1 of the paper sums t
 
 No $T^2$ factor appears. Hinton's factor (<Link id="t-squared" />) keeps a softened term comparable with a hard-label term as the temperature changes, and this run holds the temperature fixed and has no hard-label term.
 
-The gradient on the logits of one row is $(q_i-p_i)/(2B)$ for the code's average. It has a column for each of the 8192 keys, and because the gather keeps gradients, it flows back into keys that other workers computed. The teacher runs under <code>torch.no_grad()</code> with its parameters frozen, so $p$ is a constant.
+For this direction, the contribution to the gradient on one row of logits is $(q_i-p_i)/(2B)$. Each row has 8192 columns, one per gathered key. The reverse direction contributes through its own logit matrix, and the two contributions add when differentiated with respect to the student embeddings. Because the gather keeps gradients, both directions can update keys computed by other workers. The teacher runs under <code>torch.no_grad()</code> with its parameters frozen, so $p$ is a constant.
 
 <CodeOnly>
 

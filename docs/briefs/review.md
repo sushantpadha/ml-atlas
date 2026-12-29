@@ -15,8 +15,13 @@ The other older chapters wait for the rewrite in issue #4. In the nine older cha
 
 - **Truth.** Work through the math yourself. Compare quoted numbers and equations with the PDF. Settle every double-check item in the review note.
 - **Argument.** The motivation comes first, each step follows, and conditions sit beside the claims they limit. An omitted part is fine when the idea does not need it.
-- **Voice.** In the new chapters, the prose matches the approved example.
+- **Intuition.** The opening names what we want and what blocks it, and the key observation is stated in words before its formula. Several drafts go from the obstacle to a definition without that observation. `crd` opens with a "therefore" whose premise is missing.
+- **Voice.** In the new chapters, the prose matches the approved example, with no personified candidates or hardware ("strangers", "the winner discards").
 - **Figures.** Each is credited, explained and legible at 390 px.
+
+Other models read the same chapters and write to `.sources/findings/*.md`. Before each batch, read the entries for its chapters, check each one yourself, and fix or reject it.
+
+Separate workers add source figures on branches named in a message to you. Merge a branch between batches, look at its figures, and keep both the source figure and our computed one when each shows something different.
 
 Fix what you find, and record it in the review note. Claude Sonnet subagents through `delegate_task` may look up sources, at most 3 at once. The verdict is yours.
 

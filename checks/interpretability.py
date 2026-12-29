@@ -41,6 +41,21 @@ print("clean", p(clean), "broken", p(broken), "patched", {i: p(v) for i, v in pa
 assert round(p(clean), 2) == 0.96 and round(p(broken), 2) == 0.35
 assert round(p(patched[0]), 2) == 0.96 and round(p(patched[1]), 2) == 0.35
 
+# A third unit that is always zero and that the output reads. Exchanging only the
+# part of h along (colour + third) / sqrt(2) switches it on (Makelov et al.).
+h3 = torch.cat([h, torch.zeros(n, 1)], 1)
+out3 = lambda h: 3 * h[:, 0] + 6 * h[:, 2]
+assert torch.equal((out3(h3) > 0).float(), answer)
+v = torch.tensor([0.0, 1.0, 1.0]) / 2**0.5
+swaps = {
+    "colour": torch.stack([h3[:, 0], h3[flip, 1], h3[:, 2]], 1),
+    "third": torch.stack([h3[:, 0], h3[:, 1], h3[flip, 2]], 1),
+    "direction": h3 + ((h3[flip] - h3) @ v)[:, None] * v,
+}
+moved = {k: ((out3(g) > 0).float() != answer).float().mean().item() for k, g in swaps.items()}
+print("dormant pathway", moved)
+assert moved["colour"] == 0 and moved["third"] == 0 and abs(moved["direction"] - 0.26) < 0.02
+
 # Three features in two dimensions. Each can be read when only one is on.
 angle = torch.tensor([90.0, 210.0, 330.0]).deg2rad()
 W = torch.stack([angle.cos(), angle.sin()], 1)
@@ -49,6 +64,8 @@ print("overlaps", G)
 assert torch.allclose(G, 1.5 * torch.eye(3) - 0.5, atol=1e-6)
 one, two = torch.tensor([1.0, 0, 0]) @ G, torch.tensor([1.0, 1, 0]) @ G
 print("one on", one, "two on", two)
+assert torch.allclose(one.relu(), torch.tensor([1.0, 0, 0]), atol=1e-6)
+assert torch.allclose(two.relu(), torch.tensor([0.5, 0.5, 0]), atol=1e-6)
 assert torch.allclose(one, torch.tensor([1, -0.5, -0.5]), atol=1e-6)
 assert torch.allclose(two, torch.tensor([0.5, 0.5, -1.0]), atol=1e-6)
 

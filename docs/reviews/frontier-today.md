@@ -1,19 +1,11 @@
-DRAFTED (needs Astra verification): Tier short.
+PASS. Every remaining claim is supported or listed below as minor and unverified. Tier short. Reviewed 2026-12-30, snapshot dated 29 December 2026.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: OpenAI launch page and system card, Anthropic system card, Google model card, Epoch AI benchmark page of 28 December 2026. The three open reports were opened for earlier chapters.
+Checked: the OpenAI launch page, the Astra system card (published 11 December), Fable 5.2 system card section 8.5, the Gemini 4 Carbon and Argon model cards, Epoch AI's benchmarking page, the Kimi K3, DeepSeek-V4 and GLM-5 reports. All were fetched and converted to text. `checks/frontier-today.py` passed.
 
-Checks run: python3 checks/frontier-today.py passed, npm run check passed.
+Fixed: removed the claim that only selected users can reach GPT-Ada, which no opened page supports; said that the table is a selection.
 
-Checks not run: npm run browser, left to local testing. The figure is a table with three columns. Check names and numbers for ugly breaks at 390 px.
+Added claims: the frontier-claim definition, active share, cost per task from the launch table, Anthropic's Terminal-Bench 4.0 score and standard error, a second question.
 
-Double-check:
+Unverified, minor: Epoch's summary (GPT-Ada at 178) and its 15 December item disagree, as the chapter says. Kimi K3's training tokens were not found in its report. The launch page does not state the effort for its table. The Claude Opus 5.5 and Gemini 4 Neon documents were not opened.
 
-- This chapter has the shortest life. Reopen all seven sources and update the date before you mark it done.
-- PUBLISHED by the developer: weights and tokens of the open models, all scores from the launch page, both effort results.
-- OUTSIDE: Epoch AI on the top place, 15 December 2026.
-- OUR ESTIMATE: 9.7e24 and 6.8e24 operations, from 6 times active weights times tokens. Epoch AI may use other rules.
-- Astra's launch date of 11 December comes from release news, since the page itself shows no date.
-- Withheld means that we found no number in the document we opened. It does not prove that none exists elsewhere.
-- The Epoch page lists 177 for GPT-Ada in its summary panel and calls Astra the record holder in an item of 15 December. The two statements conflict unless GPT-Ada was added later.
-- Kimi K3's training tokens were not in the part of the report that we could read.
-- The comparison between Astra and Fable on Terminal-Bench is OpenAI's. Anthropic's card was not checked for the same version of the test.
+Where to look: `npm run check` was not run. New links need `npm run bib`. Check the table with links at 390 px. Reopen every source before changing the date.

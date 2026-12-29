@@ -2,7 +2,9 @@
 
 A word problem reads "Jesse's room is 11 feet by 15 feet and has 16 square feet of carpet. How much more carpet is needed to cover the floor?" A teacher labels it 149. A student trained on that label receives a short target and nothing about the area $11\times15=165$ or the subtraction that follows.
 
-A large teacher can also write the reasoning out (<Link id="chain-of-thought" />). Such a written explanation is called a rationale, and if we train on it, the student has a target for each step. This has a cost, because a rationale that reads fluently and is wrong becomes a training label too. We also want the student to answer without being handed a rationale, since otherwise the large model is still needed at test time.
+A large teacher can also write the reasoning out (<Link id="chain-of-thought" />). Such a written explanation is called a rationale, and if we train on it, the student has a target for each step. The obstacle is test time. If the student reads a rationale as part of its input, some model has to write one for every question. Using the teacher keeps the large model in service, and using the student means decoding a long text before each answer.
+
+A rationale can instead be a second target. The student learns to write it during training, on the same weights that produce the answer, and at test time it is asked only for the answer. The steps then supervise the student without appearing in its input or its output. The method inherits the teacher's mistakes, because a rationale that reads fluently and is wrong becomes a training label too.
 
 </Section>
 
@@ -23,7 +25,7 @@ $$
 -\log q(r,y\mid x)=-\log q(r\mid x)-\log q(y\mid x,r).
 $$
 
-Here the answer is predicted after reading the rationale, which the student must generate itself at test time. In the multi-task form the answer is predicted from $x$ alone and the rationale only trains the shared weights.
+Here the answer is predicted after reading the rationale. In training that is the teacher's rationale, and at test time it is one that the student has generated, so an error in it can carry over to the answer. This is the change of prefixes that <Link id="on-policy" /> describes. In the multi-task form the answer is predicted from $x$ alone and the rationale only trains the shared weights.
 
 The paper's example shows the two tasks on one input.
 
@@ -55,7 +57,7 @@ Auxiliary training supervises as many tokens as concatenation, using two forward
 
 <Section id="evidence" title="What the comparison measured">
 
-The paper prompts the 540 billion parameter PaLM model for rationales and fine-tunes a 220 million parameter T5 on all the data. Test accuracy in percent was as follows ([Table 2](https://arxiv.org/pdf/2305.02301), page 9).
+The paper prompts the 540 billion parameter PaLM model for rationales and fine-tunes a 220 million parameter T5 on all the data. The finetuning column trains on the ground-truth labels alone (section 4.1). Test accuracy in percent was as follows ([Table 2](https://arxiv.org/pdf/2305.02301), page 9).
 
 | Dataset | Finetuning | Concatenated target | Multi-task |
 | --- | --- | --- | --- |
@@ -72,7 +74,7 @@ Multi-task training gained between 1.1 and 6.0 points over finetuning, while con
 
 Suppose a teacher writes "The area is $11+15=26$" and still ends with 149. The final label is correct and the step is false. Training on this rationale supervises the false step as a target.
 
-Accuracy on the final answer does not detect it. Audit a sample of generated rationales separately and record two judgments for each, whether the answer is correct and whether each step is valid. The cell with a correct answer and an invalid step is the one that accuracy does not reveal. The paper does not report this audit.
+Accuracy on the final answer does not detect it. Detecting it takes an audit of a sample of rationales with two judgments for each, whether the answer is correct and whether each step is valid. In the resulting two-by-two table, the cell with a correct answer and an invalid step is the one that accuracy does not reveal. The paper does not report this audit.
 
 A second limit is about causes. A student that reproduces a rationale has learned to imitate the text, and that does not establish that the teacher computed its answer by the steps written.
 

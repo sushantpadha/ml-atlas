@@ -170,7 +170,7 @@ Chapter | Tour | Status | Commit
 ---|---|---|---
 Representation learning | 38 | done | :/Draft Batch 1 of Part 4
 Triplet loss |  | done | :/Draft Batch 1 of Part 4
-InfoNCE | 39 | drafted | :/Draft the attention and InfoNCE survey chapters
+InfoNCE | 39 | done | :/Complete the InfoNCE survey chapter
 Temperature | 40 | done | :/Draft Batch 1 of Part 4
 SimCLR |  | done | :/Draft Batch 1 of Part 4
 MoCo |  | done | :/Draft Batch 1 of Part 4

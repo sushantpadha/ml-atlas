@@ -1,11 +1,15 @@
-PASS. CPC equations 4 and 5 count all K slots here. MoCo equation 1 and our MoCo chapter count K negatives. Checked the posterior by cancelling the shared product, the three-way gradient and the uniform baseline. Used "negatives" throughout and distinguished score updates from encoder updates. Derived the information bound from the list mixture and checked its KL gap by enumeration. A valid negative still incurs a penalty on that draw.
+PASS: Tier full. Astra drafted the chapter, Opus checked it and Sonnet extended it.
 
-Sources opened: CPC (arXiv 1807.03748) pp. 3-4, section 2.3, equations 4-5. MoCo (arXiv 1911.05722) p. 2, equation 1. Both read from the PDF.
+Opus found no wrong proofs or misquoted numbers, and raised 11 points. All were addressed: Tschannen's batch size, ceiling and adversarial encoder; measured tests of list length (Poole, He, Ash); limits, open questions and missing variants; NCA and instance discrimination as precedents; dependent pairs; Poole's reversed roles; and wording and notation fixes.
 
-Figure: `posterior.svg` is our own, computed by `checks/infonce.py`.
+The shuffling argument in `limits` is credited to Saunshi et al. 2022, lemma 4.1.
 
-The original SVG uses no third-party artwork or licence.
+Figures. arXiv licence means the non-exclusive distribution licence; no reuse licence is stated beyond it.
 
-Final edit: unslop and technical-writing passes done.
+- `prediction.webp`, `horizon.webp`: https://arxiv.org/pdf/1807.03748, arXiv licence
+- `bias-batch.webp`: https://arxiv.org/pdf/1905.06922, arXiv licence
+- `moco-negatives.webp`: https://arxiv.org/pdf/1911.05722, arXiv licence
+- `invertible.webp`: https://arxiv.org/pdf/1907.13625, arXiv licence
+- `posterior.svg`: ours, from `checks/infonce.py`
 
-Checks: `checks/infonce.py` enumerates the Bayes rule on a 4-symbol example and tests that random score tables do no better. `npm run check` passes.
+`checks/infonce.py` checks the Bayes posterior, loss bound, convexity step, Gaussian ratio variance, quoted arithmetic, debiasing identity and E[r] ≥ e^I.

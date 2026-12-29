@@ -480,7 +480,7 @@ const specific: Record<string, Source[]> = {
   "pretraining-data": ["fineweb", "dedup", "datastock"],
   representation: ["simclr"],
   triplet: ["facenet"],
-  infonce: ["cpc", "moco"],
+  infonce: ["cpc", "nce", "nca", "npair", "jozefowicz", "instdisc", "tschannen", "poole", "moco", "ash", "simclr", "clip", "siglip", "debiased", "supcon", "byol", "simsiam", "barlow", "mcallester", "song-ermon", "arora-contrastive", "wang-isola", "saunshi"],
   temperature: ["simclr", "clip", "wang-liu"],
   simclr: ["simclr"],
   moco: ["moco"],

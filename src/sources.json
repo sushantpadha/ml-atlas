@@ -2157,5 +2157,141 @@
     "url": "https://arxiv.org/pdf/1703.03906",
     "bestFor": "Dot-product and additive scores compared",
     "opened": "2026-12-29"
+  },
+  "nce": {
+    "title": "Noise-Contrastive Estimation: A New Estimation Principle for Unnormalized Statistical Models",
+    "authors": "Gutmann and Hyvarinen",
+    "year": 2010,
+    "url": "https://proceedings.mlr.press/v9/gutmann10a.html",
+    "bestFor": "Fitting a data density, normaliser included, by classifying data against noise",
+    "opened": "2026-12-29"
+  },
+  "nca": {
+    "title": "Neighbourhood Components Analysis",
+    "authors": "Goldberger et al.",
+    "year": 2004,
+    "url": "https://proceedings.neurips.cc/paper/2004/file/42fe880812925e520249e808937738d2-Paper.pdf",
+    "bestFor": "Equation 1 for a softmax over the other examples",
+    "opened": "2026-12-29"
+  },
+  "npair": {
+    "title": "Improved Deep Metric Learning with Multi-class N-pair Loss Objective",
+    "authors": "Sohn",
+    "year": 2016,
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2016/file/6b180037abbebea991d8b1232f8a8ca9-Paper.pdf",
+    "bestFor": "Equations 3 and 7 for one positive against several negatives",
+    "opened": "2026-12-29"
+  },
+  "jozefowicz": {
+    "title": "Exploring the Limits of Language Modeling",
+    "authors": "Jozefowicz et al.",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1602.02410",
+    "bestFor": "Section 3.1 on picking the data word among noise words",
+    "opened": "2026-12-29"
+  },
+  "instdisc": {
+    "title": "Unsupervised Feature Learning via Non-Parametric Instance Discrimination",
+    "authors": "Wu et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1805.01978",
+    "bestFor": "Equation 2, a softmax with temperature over one class per image",
+    "opened": "2026-12-29"
+  },
+  "tschannen": {
+    "title": "On Mutual Information Maximization for Representation Learning",
+    "authors": "Tschannen et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/1907.13625",
+    "bestFor": "Figures 1 and 3, accuracy that moves apart from the information bound",
+    "opened": "2026-12-29"
+  },
+  "poole": {
+    "title": "On Variational Bounds of Mutual Information",
+    "authors": "Poole et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1905.06922",
+    "bestFor": "Equations 9 and 10 for the InfoNCE bound, figures 2 and 3 for its bias",
+    "opened": "2026-12-29"
+  },
+  "ash": {
+    "title": "Investigating the Role of Negatives in Contrastive Representation Learning",
+    "authors": "Ash et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2106.09943",
+    "bestFor": "Figures 2 and 3, where more negatives stop helping",
+    "opened": "2026-12-29"
+  },
+  "supcon": {
+    "title": "Supervised Contrastive Learning",
+    "authors": "Khosla et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2004.11362",
+    "bestFor": "The loss with several positives per query and the choice of where to average",
+    "opened": "2026-12-29"
+  },
+  "byol": {
+    "title": "Bootstrap Your Own Latent: A New Approach to Self-Supervised Learning",
+    "authors": "Grill et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2006.07733",
+    "bestFor": "Training without negatives and its sensitivity to batch size",
+    "opened": "2026-12-29"
+  },
+  "simsiam": {
+    "title": "Exploring Simple Siamese Representation Learning",
+    "authors": "Chen and He",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2011.10566",
+    "bestFor": "The stop-gradient ablation",
+    "opened": "2026-12-29"
+  },
+  "barlow": {
+    "title": "Barlow Twins: Self-Supervised Learning via Redundancy Reduction",
+    "authors": "Zbontar et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2103.03230",
+    "bestFor": "The cross-correlation objective",
+    "opened": "2026-12-29"
+  },
+  "mcallester": {
+    "title": "Formal Limitations on the Measurement of Mutual Information",
+    "authors": "McAllester and Stratos",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/1811.04251",
+    "bestFor": "Theorem 1.1, the cap on distribution-free lower bounds",
+    "opened": "2026-12-29"
+  },
+  "song-ermon": {
+    "title": "Understanding the Limitations of Variational Mutual Information Estimators",
+    "authors": "Song and Ermon",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/1910.06222",
+    "bestFor": "Theorem 2, the variance of bounds without a log K ceiling",
+    "opened": "2026-12-29"
+  },
+  "arora-contrastive": {
+    "title": "A Theoretical Analysis of Contrastive Unsupervised Representation Learning",
+    "authors": "Arora et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1902.09229",
+    "bestFor": "The latent class model and section 6.2 on the number of negatives",
+    "opened": "2026-12-29"
+  },
+  "wang-isola": {
+    "title": "Understanding Contrastive Representation Learning through Alignment and Uniformity on the Hypersphere",
+    "authors": "Wang and Isola",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2005.10242",
+    "bestFor": "Theorem 1, the large-negative limit of the loss",
+    "opened": "2026-12-29"
+  },
+  "saunshi": {
+    "title": "Understanding Contrastive Learning Requires Incorporating Inductive Biases",
+    "authors": "Saunshi et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2202.14037",
+    "bestFor": "Lemma 4.1, equal loss with chance linear accuracy",
+    "opened": "2026-12-29"
   }
 }

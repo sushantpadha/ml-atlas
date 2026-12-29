@@ -129,4 +129,24 @@ for size in (2, 10, 100):
     particles = torch.arange(size)
     risks = torch.log1p((particles == 0).double())
     assert math.isclose(risks.mean().item(), math.log(2) / size)
+# Correlated Gaussian pair, one coordinate: Var[r] under p(x)p(y), averaged over x, is e^(2I) - 1.
+rho = .5
+g = torch.linspace(-12, 12, 2401, dtype=torch.double)
+x, y = g[:, None], g[None, :]
+product = torch.exp(-(x*x + y*y) / 2) / (2 * math.pi)
+dens = torch.exp(-(x*x - 2*rho*x*y + y*y) / (2 * (1 - rho*rho))) / (2 * math.pi * math.sqrt(1 - rho*rho))
+var_r = torch.trapezoid(torch.trapezoid(dens.square() / product, g), g).item() - 1
+info = -.5 * math.log(1 - rho*rho)
+assert math.isclose(var_r, math.expm1(2 * info), rel_tol=1e-6)
+assert round(math.expm1(4) / 512, 1) == .1 and round(math.expm1(16) / 512, -3) == 17000
+# Table row 8 - log K, and the McAllester-Stratos cap for a million samples.
+assert [round(8 - math.log(k), 1) for k in (64, 128, 256, 512)] == [3.8, 3.1, 2.5, 1.8]
+assert round(2 * math.log(10**6) + 5) == 33
+# Debiasing: the marginal is a mixture of same-class and other-class draws.
+eta = .2
+p_pos, p_neg, h = (torch.tensor(t, dtype=torch.double) for t in ([.7, .2, .1], [.1, .3, .6], [2., -1., 5.]))
+p_all = eta * p_pos + (1 - eta) * p_neg
+torch.testing.assert_close(p_neg @ h, (p_all @ h - eta * (p_pos @ h)) / (1 - eta))
+# E[r] over true pairs is at least e^I.
+assert (joint_xy * ratio).sum() >= (joint_xy * ratio.log()).sum().exp()
 print("infonce ok")

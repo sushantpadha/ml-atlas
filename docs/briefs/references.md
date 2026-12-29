@@ -47,5 +47,4 @@ Every entry has one tag. `checks/bibliography.ts` guesses it from the URL when m
 
 - Citation lines are strictly formal.
 - Headings, blurbs, and totals are short, plain, and practical, with no forced casual tone.
-- Keep both facts in the page intro: core means cited 3+ times in one chapter or by 3+ chapters, and listing a source does not mean it backs every nearby claim.
 - Do not add horizontal rules between entries or sections; separate items with spacing and type hierarchy.

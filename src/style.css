@@ -2069,20 +2069,46 @@ figure label {
   margin-bottom: 24px;
 }
 .bib h1 {
-  margin: 0 0 8px;
-}
-.bib-intro {
-  font: 14.5px/1.55 "IBM Plex Sans", sans-serif;
-  color: var(--muted);
   margin: 0 0 10px;
-  max-width: 68ch;
+}
+.bib-subrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
 }
 .bib-counts {
-  font: 13px/1.4 "IBM Plex Sans", sans-serif;
-  color: var(--ink);
+  font: 13.5px/1.4 "IBM Plex Sans", sans-serif;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
   margin: 0;
-  opacity: 0.85;
+}
+.bib-export {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bib-btn {
+  font: 500 12.5px/1.2 "IBM Plex Sans", sans-serif;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 6px 11px;
+  cursor: pointer;
+}
+.bib-btn:hover {
+  border-color: color-mix(in srgb, var(--ink) 30%, var(--line));
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.bib-btn[data-state="copied"] {
+  color: var(--link);
+  border-color: color-mix(in srgb, var(--link) 50%, var(--line));
+}
+.bib-btn[data-state="failed"] {
+  color: #b42318;
+  border-color: #b42318;
 }
 .bib-controls {
   margin: 0 0 32px;
@@ -2221,8 +2247,8 @@ figure label {
   flex: 0 0 auto;
 }
 .bib-citation {
-  font-size: 15.5px;
-  line-height: 1.48;
+  font-size: 17.5px;
+  line-height: 1.45;
   min-width: 0;
 }
 .bib-citation a {
@@ -2237,6 +2263,70 @@ figure label {
 .bib-attr {
   color: var(--muted);
   font: 400 13.5px/1.45 "IBM Plex Sans", sans-serif;
+}
+.bib-copy-entry {
+  margin-left: 6px;
+  vertical-align: middle;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  flex: 0 0 auto;
+  vertical-align: middle;
+  transition: color 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+.bib-copy-entry:hover,
+.bib-copy-entry:focus-visible {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-color: var(--line);
+}
+.bib-copy-entry[data-state="copied"] {
+  color: var(--link);
+  border-color: color-mix(in srgb, var(--link) 45%, var(--line));
+}
+.bib-copy-entry[data-state="failed"] {
+  color: #b42318;
+  border-color: #b42318;
+}
+.bib-copy-tip {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 11px/1.2 "IBM Plex Sans", sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s ease;
+  z-index: 5;
+}
+.bib-copy-entry:hover .bib-copy-tip,
+.bib-copy-entry:focus-visible .bib-copy-tip,
+.bib-copy-entry[data-state="copied"] .bib-copy-tip,
+.bib-copy-entry[data-state="failed"] .bib-copy-tip {
+  opacity: 1;
+  visibility: visible;
+}
+.bib-copy-entry[data-state="copied"] .bib-copy-tip {
+  color: var(--link);
+}
+.bib-copy-entry[data-state="failed"] .bib-copy-tip {
+  color: #b42318;
 }
 .bib-cites {
   list-style: none;
@@ -2277,7 +2367,12 @@ figure label {
     line-height: 1.3;
   }
   .bib-citation {
-    font-size: 15px;
+    font-size: 16px;
+  }
+  .bib-copy-tip {
+    left: auto;
+    right: 0;
+    transform: none;
   }
   .bib-cites {
     flex-direction: column;

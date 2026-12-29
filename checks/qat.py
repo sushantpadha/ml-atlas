@@ -20,6 +20,14 @@ for value, want in ((0.3, 1), (1.75, 1), (-1.75, 1), (1.8, 0), (-2.0, 0)):
     fake(v).backward()
     assert v.grad.item() == want, (value, v.grad)
 
+# The staircase has average slope one across a gap.
+for left in (-0.6, 0.1, 0.33):
+    ends = [fake(torch.tensor(left + k * s, dtype=torch.double)).item() for k in (0, 1)]
+    assert abs((ends[1] - ends[0]) / s - 1) < 1e-12
+
+# Nagel et al., Tables 6 and 10, W4A8 per tensor.
+assert round(69.76 - 68.62, 2) == 1.14 and round(70.17 - 69.21, 2) == 0.96
+
 # Latent trajectory.
 w = torch.tensor(0.30, dtype=torch.double, requires_grad=True)
 eta, target = 0.2, 0.6

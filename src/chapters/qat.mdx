@@ -2,6 +2,8 @@
 
 <Link id="ptq" /> picks a grid for weights that were trained without one, and at low bit widths no grid may keep the accuracy. We would like training to see the rounding, so that the weights settle where their rounded versions work. The obstacle is that rounding is a staircase. Its derivative is zero between steps and undefined at them, so <Link id="backprop" /> would deliver no signal to the weight.
 
+The staircase still follows the line it rounds. Across one gap it rises by exactly one gap, so its average slope is 1 even though its derivative is 0 almost everywhere. If the weight can cross several gaps during training, the average slope is the more useful signal.
+
 The remedy is to keep a real-valued latent weight, use its rounded value in the forward pass, and replace the derivative of rounding in the backward pass with that of the identity.
 
 </Section>
@@ -74,9 +76,18 @@ Jacob et al. draw the two graphs side by side, and each quantiser node in traini
 <figcaption>Match the pink nodes in (b) to the narrow integer types on the edges of (a). Weights and activations are 8-bit, while the accumulator and biases are 32-bit. From Jacob et al., <a href="https://arxiv.org/pdf/1712.05877">Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference, Figure 1.1(a) and (b)</a>, stacked.</figcaption>
 </figure>
 
-After export, run the same inputs through both paths and compare operator outputs in integer units. <code>checks/qat.py</code> simulates both paths on CPU for one matrix product with 8-bit inputs and weights and a 32-bit accumulator, and all 8192 outputs agree. A real kernel can differ by one unit where tie rules or the fixed-point multiplier differ. Larger or systematic differences point to a missing quantiser, a wrong scale or zero point, or an unfolded norm. Fake quantisation runs in floating point, so it says nothing about the speed of the integer kernel.
+After export, run the same inputs through both paths and compare operator outputs in integer units. <code>checks/qat.py</code> simulates both paths on CPU for one matrix product with 8-bit inputs and weights. The accumulated sums fit in 32 bits, and all 8192 output codes agree. A real kernel can differ by one unit where tie rules or the fixed-point multiplier differ. Larger or systematic differences point to a missing quantiser, a wrong scale or zero point, or an unfolded norm. Fake quantisation runs in floating point, so it says nothing about the speed of the integer kernel.
 
-On ImageNet, Jacob et al. report floating-point ResNet accuracy of 76.4% and 78.0% at depths 50 and 100, against 74.9% and 76.6% after quantisation-aware training with 8-bit weights and activations (Table 4.1). These runs do not include a post-training baseline at the same depth, so they show the remaining loss and not the gain over <Link id="ptq" />.
+On ImageNet, Jacob et al. report floating-point ResNet accuracy of 76.4% and 78.0% at depths 50 and 100, against 74.9% and 76.6% after quantisation-aware training with 8-bit weights and activations (Table 4.1). These runs show the remaining loss and not the gain over <Link id="ptq" />.
+
+Nagel et al. run both pipelines on the same networks, here with 4-bit weights, 8-bit activations and one scale per tensor ([Tables 6 and 10](https://arxiv.org/pdf/2106.08295)).
+
+| Network | FP32 | Post-training | Quantisation-aware |
+| --- | --- | --- | --- |
+| ResNet18 | 69.68% | 68.62% | 69.76% |
+| MobileNetV2 | 71.72% | 69.21% | 70.17% |
+
+The gain is about one point in each. ResNet18 ends slightly above its FP32 score, which the authors suggest may come from the regularising effect of the noise or from the extra training itself, so not all of the gain need come from adapting to the grid.
 
 <details>
 <summary>A latent weight sits above q max. What does the surrogate do?</summary>

@@ -83,4 +83,11 @@ path = Path("public/figures/repository/gather.svg")
 if "--figures" in sys.argv:
     path.write_text(svg)
 assert path.read_text() == svg, f"rerun with --figures: {path}"
+# With the same embeddings and scales as the teacher, the soft loss has no gradient on the logits.
+logits = (50 * ti[:B] @ tt.T).detach().requires_grad_()
+target = logits.detach().softmax(-1)
+matched = F.cross_entropy(logits, target)
+(g,) = torch.autograd.grad(matched, logits)
+assert g.abs().max() < 1e-12
+torch.testing.assert_close(matched, -(target * target.log()).sum(-1).mean())
 print("repository ok")

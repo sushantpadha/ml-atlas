@@ -441,7 +441,19 @@ async function phone(width) {
     .first()
     .evaluate((p) => {
       p.scrollIntoView({ block: "center" });
-      getSelection().setBaseAndExtent(p.firstChild, 0, p.firstChild, 18);
+      const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (
+          !node.parentElement?.closest("button") &&
+          node.textContent.trim().length >= 18
+        ) {
+          break;
+        }
+      }
+      if (!node) throw new Error("No selectable text node in first paragraph");
+      const start = node.textContent.search(/\S/);
+      getSelection().setBaseAndExtent(node, start, node, start + 18);
     });
   const button = page.getByText("Note on selection");
   await button.waitFor();

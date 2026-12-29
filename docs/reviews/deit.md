@@ -1,4 +1,4 @@
-DRAFTED (needs review): Tier standard, heavy form.
+PASS. Redid the single-head optimum, the worked logits and the gradient paths, and read every quoted cell of Table 3 from a rendered page. The one-head identity is stated for unsmoothed labels, and the text now gives the paper's smoothing of 0.1. Defined CE and the one-hot vector, motivated the second token by the single output that forces a compromise, and replaced "appends", since the class token comes first. Table 3 marks the one-head distilled rows as trained without labels while Eqs. 2 and 3 include the label term, so the chapter does not credit the whole two-head gain to the token.
 
 Sources opened: Touvron et al. (arXiv 2012.12877) pp. 6-8, Eqs. 2-3, Figure 2; p. 10 Table 3; teacher choice (RegNetY-16GF).
 
@@ -7,8 +7,3 @@ Source figure: `fig2-token.webp`, Figure 2, from https://arxiv.org/abs/2012.1287
 Final edit: unslop and technical-writing passes done.
 
 Checks: `checks/deit.py` verifies the worked logits, the one-half optimum of a single head and which parameters each loss reaches.
-
-Double-check:
-
-- The single-head identity is exact without label smoothing; the paper smooths the true label with 0.1.
-- Table 3 values were read from extracted text.

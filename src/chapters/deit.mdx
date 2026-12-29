@@ -1,20 +1,20 @@
 <Section id="disagree" title="Two targets for one image">
 
-A dataset labels a photograph "cat". A strong convolutional classifier, shown the random crop the student sees, says "dog". Perhaps the crop removed the cat, or the label is wrong, or the classifier is. A student being trained on both signals has one image and two targets.
+We want to train a transformer on both the labels of a dataset and the predictions of a strong classifier, and the two do not always agree. A dataset labels a photograph "cat". A strong convolutional classifier, shown the random crop the student sees, says "dog". Perhaps the crop removed the cat, or the label is wrong, or the classifier is. A student being trained on both signals has one image and two targets.
 
-Averaging the two losses on a single output asks it for one compromise. If $z$ are its logits, $y$ the label and $y_t$ the teacher's top class, then cross-entropy is linear in the target, so
+Averaging the two losses on a single output asks it for one compromise. Let $z$ be its logits, $y$ the label and $y_t$ the teacher's top class. Write $\operatorname{CE}(z,p)=-\sum_k p_k\log\operatorname{softmax}(z)_k$ for the cross-entropy with target distribution $p$. When the target is a class $y$, it means the one-hot vector $\mathbf 1_y$. Cross-entropy is linear in the target, so
 
 $$
 \tfrac12\operatorname{CE}(z,y)+\tfrac12\operatorname{CE}(z,y_t)=\operatorname{CE}\Big(z,\ \tfrac12(\mathbf 1_y+\mathbf 1_{y_t})\Big).
 $$
 
-When $y\ne y_t$ this is minimised by probability one half on each. DeiT calls this single-output objective hard-label distillation ([Touvron et al., section 4, Eq. 3](https://arxiv.org/pdf/2012.12877)). It also tries a second design, in which each target has its own output.
+When $y\ne y_t$ this is minimised by probability one half on each, even if the features would support both answers separately. DeiT calls this single-output objective hard-label distillation ([Touvron et al., section 4, Eq. 3](https://arxiv.org/pdf/2012.12877)). It also tries a second design, in which each target has its own output.
 
 </Section>
 
 <Section id="tokens" title="Add a second token">
 
-<Link id="vit" /> appends a class token to $N$ patch tokens and reads the answer from its final state. DeiT appends one more, the distillation token, so the sequence has $N+2$ rows of width $d$. Both extra tokens are learned vectors that attend to everything else through the same blocks. Each ends in its own linear head.
+The compromise comes from having one output, and a transformer can have more outputs at little cost. <Link id="vit" /> adds a learned class token to the $N$ patch tokens and reads the answer from its final state. A second learned token can collect evidence for a second answer in the same way. DeiT adds this distillation token, so the sequence has $N+2$ rows of width $d$. Both extra tokens attend to every row through the same blocks, and each ends in its own linear head.
 
 With class logits $z_c$ and distillation logits $z_d$ the loss is
 
@@ -22,11 +22,11 @@ $$
 L=\tfrac12\operatorname{CE}(z_c,y)+\tfrac12\operatorname{CE}(z_d,y_t),\qquad y_t=\arg\max_k z^{\text{teacher}}_k.
 $$
 
-The teacher is frozen, so it supplies $y_t$ and receives no gradient. The paper's figure shows where the two terms attach.
+The teacher is frozen, so it supplies $y_t$ and receives no gradient. The paper also smooths the true label, giving it probability 0.9 and sharing 0.1 among the other classes, which we leave out.
 
 <figure>
 <img src="figures/deit/fig2-token.webp" alt="A class token, patch tokens and a distillation token pass through shared self-attention and feed-forward blocks to two separate heads with separate losses" />
-<figcaption>Follow the outer two tokens. The class token on the left ends in $\mathcal L_{\rm CE}$, our $\operatorname{CE}(z_c,y)$, and the distillation token on the right ends in $\mathcal L_{\rm teacher}$, our $\operatorname{CE}(z_d,y_t)$. Our loss leaves out the label smoothing the paper applies to the label. From Touvron et al., <a href="https://arxiv.org/pdf/2012.12877">Training data-efficient image transformers and distillation through attention, Figure 2</a>.</figcaption>
+<figcaption>Follow the outer two tokens. The class token on the left ends in $\mathcal L_{\rm CE}$, our $\operatorname{CE}(z_c,y)$, and the distillation token on the right ends in $\mathcal L_{\rm teacher}$, our $\operatorname{CE}(z_d,y_t)$. From Touvron et al., <a href="https://arxiv.org/pdf/2012.12877">Training data-efficient image transformers and distillation through attention, Figure 2</a>.</figcaption>
 </figure>
 
 </Section>
@@ -37,7 +37,7 @@ Take three classes (cat, dog, fox) with $y$ = cat and $y_t$ = dog. Let $z_c=(2,1
 
 Now ask which parameters each term moves. The class head's weights appear only in the first term, and the distillation head's only in the second. The patch embedding, the position vectors, the attention and MLP weights of each block and the final normalisation serve both outputs, so they receive the sum of both gradients. So do the two token vectors, because each output attends to the other token inside the blocks.
 
-Separate heads therefore let the two answers differ, while the shared blocks still have to compute features that support both.
+Separate tokens and heads therefore let the two answers differ, while the shared blocks still have to compute features that support both.
 
 <CodeOnly>
 
@@ -90,7 +90,9 @@ The paper's ImageNet top-1 figures, after 300 epochs at 224 pixels with a RegNet
 | Two heads, distillation only | 74.6 | 83.1 |
 | Two heads, fused | 74.5 | 83.4 |
 
-Most of the gain over no distillation comes from the hard teacher itself. The second token adds 0.4 points to DeiT-B and 0.2 to DeiT-Ti, where the distillation head alone beats the fusion. The class and distillation token vectors stay nearly orthogonal at the input, with cosine 0.06, and reach 0.93 at the last layer. When the authors instead added a second class token with the same target, the two converged to cosine 0.999 and gave no gain ([section 4](https://arxiv.org/pdf/2012.12877)).
+Most of the gain over no distillation is already present with one head and a hard teacher. The fused two-head model adds 0.4 points for DeiT-B and 0.2 for DeiT-Ti, where the distillation head alone beats the fusion. The second token may not account for all of that difference, because the table marks the one-head distilled rows as trained without labels, although the paper's equations 2 and 3 include them.
+
+The two tokens do learn different things. The learned class and distillation vectors have an average cosine of 0.06 at the input, and their states reach 0.93 at the last layer. When the authors instead added a second class token with the same target, the two converged to cosine 0.999 and gave no gain ([section 4](https://arxiv.org/pdf/2012.12877)). In that comparison, the different targets are what kept the tokens apart.
 
 </Section>
 

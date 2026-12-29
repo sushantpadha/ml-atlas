@@ -1,48 +1,91 @@
-<Section id="two" title="Two limits and no third">
+A processor completes arithmetic at one rate and receives data at another, so a kernel cannot finish before the slower of the two jobs is done. With $W$ operations, $D$ bytes moved, peak rate $P$ and bandwidth $B$, its speed is at most $\min(P,\,BI)$, where $I=W/D$. Which term is smaller says whether to reduce traffic or arithmetic. The result is an upper bound computed from counts, and a kernel may run far below it.
 
-A kernel has $W$ operations to do and $D$ bytes to move. You know both rates of the machine. How fast can it possibly run?
+<Section id="balance" title="Why operation counts do not predict time">
 
-The arithmetic needs at least $W/P$ seconds at a peak of $P$ operations per second. The memory needs at least $D/B$ seconds at bandwidth $B$. A GPU can do both at once, so the run time is at least the longer of the two. Turn that into a speed by dividing the work by the time.
+On an A100, take a billion float32 numbers. One kernel doubles each of them, which is $10^9$ operations. A second evaluates a polynomial with $16$ multiply-adds at each, which is $3.2\times10^{10}$ operations. Both read every number once and write one result, so both move $8\times10^9$ bytes. The operation count says that the second takes $32$ times as long. At the data sheet rates, however, moving the bytes takes $5.1$ ms in both cases, while the arithmetic of the polynomial takes $1.6$ ms. The arithmetic can be finished while the data is still in transit, so the counts allow both kernels to take the same time.
 
-$$
-\text{speed}\le\min(P,\;B\,I),\qquad I=\frac WD.
-$$
+The count fails because a chip has two rates and the count sees only one of them. [Kung](https://doi.org/10.1016/0885-064X(85)90026-3) (1985) called a processing element balanced when its computing time equals its input and output time, and asked what happens when arithmetic becomes faster relative to transfer. The element then waits unless the computation needs fewer transfers, which he obtained by enlarging its local memory. Compiler writers studied the same ratio for loops under the name machine balance, which Williams and colleagues trace to work including Callahan, Cocke and Kennedy (1988). [Williams, Waterman and Patterson](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/EECS-2008-134.pdf) (2008, pp. 3-5 of the report) put the two rates and one property of the kernel into a single graph, the roofline, and aimed it at traffic with main memory on multicore processors.
 
-$I$ is the arithmetic intensity from the last chapter. Williams, Waterman and Patterson plotted this bound and called it the roofline. The slanted part is memory and the flat part is arithmetic.
+> **The roofline bound.** A kernel that does $W$ operations and moves $D$ bytes, on a machine with peak rate $P$ and bandwidth $B$, takes at least $\max(W/P,\,D/B)$ seconds, so its speed is at most $\min(P,\,BW/D)$.
 
-Place a kernel that doubles each float, with intensity $0.125$, on the A100. What share of the $19.5$ TFLOPS can it reach?
-
-<figure>
-<svg viewBox="0 0 390 268" role="img" aria-label="Roofline of an A100. A slanted memory limit meets a flat vector limit at 12.5 operations per byte and a flat matrix unit limit at 201. Doubling reaches 0.19 TFLOPS, a polynomial 6.2, a product with tiles of 32 reaches 12.4 and with tiles of 128 reaches 19.5.">
-<g stroke="var(--line)" fill="none"><path d="M48 24V230H376" /><path d="M48 168.5H372M48 117.4H372M48 66.2H372" strokeDasharray="2 5" /></g>
-<g fontSize="12" fill="var(--muted)"><g textAnchor="end"><text x="42" y="172">1</text><text x="42" y="121">10</text><text x="42" y="70">100</text></g><g textAnchor="middle"><text x="71" y="246">1/8</text><text x="141" y="246">1</text><text x="210" y="246">8</text><text x="279" y="246">64</text><text x="349" y="246">512</text><text x="210" y="263">FLOPs per byte of device memory traffic</text></g><text x="4" y="14">TFLOPS</text></g>
-<g fill="none" strokeWidth="2.5"><path d="M48 220.2L317.6 41H372" stroke="var(--link)" /><path d="M225 102.5H372" stroke="var(--ink)" /></g>
-<g fontSize="13"><text x="372" y="32" textAnchor="end">Matrix units, 312</text><text x="372" y="95" textAnchor="end">Cores, 19.5</text></g>
-<g fill="var(--ink)"><circle cx="71.1" cy="204.8" r="5" /><circle cx="186.9" cy="127.9" r="5" /><circle cx="210" cy="112.5" r="5" /><circle cx="256.3" cy="102.5" r="5" /></g>
-<g fontSize="13"><text x="82" y="212">Double a tensor</text><text x="194" y="143">16 multiply-adds</text><text x="204" y="104" textAnchor="end">Tiles of 32</text><text x="250" y="123">Tiles of 128</text></g>
-</svg>
-<figcaption>Upper bounds for float32 kernels on an A100 with 40 GB, both axes logarithmic. The points show the bound for each count, not a measurement.</figcaption>
-</figure>
-
-It reaches $1.555\times0.125$, about $0.19$ TFLOPS. That is $1\%$ of the peak, and the kernel is already perfect. Rewriting its arithmetic cannot help.
+We ask why this holds, how close a real kernel can come, and which change to make to a kernel once we know its side of the bound.
 
 </Section>
 
-<Section id="predict" title="Predict an experiment before you see it">
+<Section id="two" title="The roofline bound">
 
-Horace He ran this on an A100. Read a float, multiply it by two again and again, then write it back. How many multiplications can you add before the run time moves?
+A kernel has $W$ operations to do and $D$ bytes to move across one boundary, say between device memory and the chip. The machine performs at most $P$ operations per second and moves at most $B$ bytes per second across that boundary. The arithmetic therefore needs at least $W/P$ seconds and the transfer at least $D/B$ seconds. The run cannot end before either job does, so
 
-A multiply without an addition uses half of the peak, so $P$ is $9.75$ TFLOPS. Every element moves $8$ bytes. With $k$ multiplications the intensity is $k/8$. The two limits meet where $1.555\times k/8=9.75$, which gives $k\approx50$.
+$$
+t\ge\max\Big(\frac WP,\frac DB\Big).
+$$
 
-He reports that memory limits the kernel below $32$ multiplications and arithmetic limits it above $64$. Between those two powers of two sits our estimate. The first fifty multiplications are almost free, because the chip was going to wait for the bytes anyway.
+Dividing the work by both sides turns a lower bound on time into an upper bound on speed,
 
-The bound assumes perfect overlap between moving and computing. With no overlap the time is the sum. The true time of a kernel that hits both peaks lies between them.
+$$
+\frac Wt\le\frac{W}{\max(W/P,\,D/B)}=\min(P,\;B\,I),\qquad I=\frac WD.
+$$
+
+$I$ is the arithmetic intensity of <Link id="arithmetic-intensity" />, in operations per byte. Williams and colleagues call it operational intensity and count the bytes that reach main memory after the caches have filtered the accesses. The machine enters through two numbers, measured once, and the kernel through one ratio.
+
+On logarithmic axes $BI$ is a line that rises by one decade per decade of intensity, and $P$ is a horizontal line. The two meet where $I=P/B$, the ridge point of the machine. Below the ridge point the transfer term is the larger one and we call the kernel memory bound. Above it the kernel is arithmetic bound. For an A100 with $P=19.5$ TFLOPS in float32 and $B=1555$ GB/s, the ridge point is $12.5$ operations per byte.
+
+Place the kernel that doubles each float, with intensity $0.125$, on this A100. What share of the $19.5$ TFLOPS can it reach?
+
+<figure>
+<svg viewBox="0 0 390 268" role="img" aria-label="Roofline of an A100. A slanted memory limit meets a flat float32 core limit at 12.5 operations per byte and a flat float16 matrix unit limit at 201. Doubling reaches 0.19 TFLOPS, a polynomial 6.2, a product with tiles of 32 reaches 12.4 and with tiles of 128 reaches 19.5.">
+<g stroke="var(--line)" fill="none"><path d="M48 24V230H376" /><path d="M48 168.5H372M48 117.4H372M48 66.2H372" strokeDasharray="2 5" /></g>
+<g fontSize="12" fill="var(--muted)"><g textAnchor="end"><text x="42" y="172">1</text><text x="42" y="121">10</text><text x="42" y="70">100</text></g><g textAnchor="middle"><text x="71" y="246">1/8</text><text x="141" y="246">1</text><text x="210" y="246">8</text><text x="279" y="246">64</text><text x="349" y="246">512</text><text x="210" y="263">FLOPs per byte of device memory traffic</text></g><text x="4" y="14">TFLOPS</text></g>
+<g fill="none" strokeWidth="2.5"><path d="M48 220.2L317.6 41H372" stroke="var(--link)" /><path d="M225 102.5H372" stroke="var(--ink)" /></g>
+<g fontSize="13"><text x="372" y="32" textAnchor="end">Matrix units, float16, 312</text><text x="372" y="95" textAnchor="end">Cores, float32, 19.5</text></g>
+<g fill="var(--ink)"><circle cx="71.1" cy="204.8" r="5" /><circle cx="186.9" cy="127.9" r="5" /><circle cx="210" cy="112.5" r="5" /><circle cx="256.3" cy="102.5" r="5" /></g>
+<g fontSize="13"><text x="82" y="212">Double a tensor</text><text x="194" y="143">16 multiply-adds</text><text x="204" y="104" textAnchor="end">Tiles of 32</text><text x="250" y="123">Tiles of 128</text></g>
+</svg>
+<figcaption>Upper bounds on an A100 with 40 GB, both axes logarithmic. The points are float32 kernels, which the cores bound at 19.5 TFLOPS. The upper roof applies to float16 products on the matrix units. Peaks and bandwidth are from [NVIDIA's whitepaper](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf) (2020). The points show the bound for each count, not a measurement.</figcaption>
+</figure>
+
+It can reach at most $1.555\times0.125$, about $0.19$ TFLOPS. That is $1\%$ of the peak, and no rewriting of its arithmetic can raise the bound. The other points follow from the same formula.
+
+<figure>
+<table>
+<thead><tr><th>Kernel on float32</th><th>Intensity</th><th>Bound in TFLOPS</th><th>Binding term</th></tr></thead>
+<tbody>
+<tr><td>Double a tensor</td><td>0.125</td><td>0.19</td><td>memory</td></tr>
+<tr><td>16 multiply-adds per entry</td><td>4</td><td>6.2</td><td>memory</td></tr>
+<tr><td>Matrix product, tiles of 32</td><td>about 8</td><td>12.4</td><td>memory</td></tr>
+<tr><td>Matrix product, tiles of 128</td><td>about 32</td><td>19.5</td><td>arithmetic</td></tr>
+</tbody>
+</table>
+<figcaption>Bounds on an A100, computed from the intensities.</figcaption>
+</figure>
+
+The matrix product shows what Kung had in view. With square tiles of side $b$ held on chip, the float32 product of two $n\times n$ matrices has $I\approx b/4$ for large $n$. It reaches the ridge point only when $b\ge4P/B$, about $50$. If $P/B$ is multiplied by $\alpha$, then $b$ must grow by $\alpha$ and the memory that holds a tile, which grows as $b^2$, by $\alpha^2$. This is Kung's result for matrix multiplication. <Link id="gpu-tiled-matmul" /> builds the tiled kernel.
+
+</Section>
+
+<Section id="predict" title="A repeated-multiplication experiment">
+
+[Horace He](https://horace.io/brrr_intro.html) (2022) ran the following kernel on an A100. Read a float, multiply it by two again and again, then write it back. How many multiplications can you add before the run time moves?
+
+A multiply without an addition uses half of the fused multiply-add peak, so $P$ is $9.75$ TFLOPS. Every element moves $8$ bytes. With $k$ multiplications the intensity is $k/8$. The two terms are equal where $1.555\times k/8=9.75$, which gives $k\approx50$.
+
+He reports that achieved speed starts near $0.2$ TFLOPS, that memory bandwidth is saturated below $32$ multiplications, and that arithmetic is saturated above $64$. Our estimate lies between those two numbers. Up to about $50$ multiplications the bound charges nothing for the added arithmetic, since the transfer takes longer in any case. The experiment shows this for one elementwise kernel on one chip. It does not show that other kernels come as close to their bounds.
+
+The first bound assumed perfect overlap between moving and computing. With no overlap the two times add. If each part runs at its peak rate and there is no other cost, the true time therefore satisfies ([Scaling Book](https://jax-ml.github.io/scaling-book/roofline/))
 
 $$
 \max\Big(\frac WP,\frac DB\Big)\;\le\;t\;\le\;\frac WP+\frac DB\;\le\;2\max\Big(\frac WP,\frac DB\Big).
 $$
 
-So overlap is worth at most a factor of two. It matters most near the corner of the roof, where both terms are equal. The corner sits at $I=P/B$, the balance point of the machine.
+Overlap is therefore worth at most a factor of two. It is worth that factor at the ridge point, where the two terms are equal, and little far from it, where one term dwarfs the other.
+
+</Section>
+
+<Section id="use" title="Choosing the next optimisation">
+
+Compare the measured time with the floor $\max(W/P,D/B)$.
+
+<CodeOnly>
 
 ~~~text
 floor = max(work / peak, bytes / bandwidth)
@@ -54,15 +97,11 @@ else:
     move fewer bytes
 ~~~
 
-</Section>
+</CodeOnly>
 
-<Section id="use" title="Use it to choose the next change">
+A kernel close to the slanted part gains from moving fewer bytes, by tiling, by fusing it with its neighbour so that an intermediate is never written out, or by using a smaller number format. A kernel close to the flat part gains from doing less arithmetic or from a faster unit. On an A100 the matrix units, or tensor cores, peak at $312$ TFLOPS in float16, $16$ times the float32 peak of the cores. That raises the ridge point to about $201$, so a kernel that was arithmetic bound can become memory bound. With float16 tiles the matrix product has $I\approx b/2$, and reaching this ridge point needs $b$ of about $400$.
 
-Put your kernel on the plot. If it touches the slanted roof, move fewer bytes. Tile, fuse kernels or use smaller number formats. If it touches the flat roof, move the work to the matrix units or do less of it.
-
-If it sits far below both, neither limit explains it. Warps may be stalled, the access pattern may waste bandwidth, or the GPU may sit idle between launches. The next chapters take these one at a time. The original paper drew them as lower ceilings under the roof. You cannot break through one without making the matching optimisation.
-
-The roofline has one bandwidth in it. Use the bandwidth and the byte count of the same wire. Mixing the traffic to shared memory with the speed of device memory gives a number that means nothing.
+A kernel far below both parts is limited by something the two terms leave out. Warps may be stalled, the access pattern may waste bandwidth, or the GPU may sit idle between launches. <Link id="profiling" /> shows how to tell these apart. Williams and colleagues drew such effects as ceilings, lower lines under the roof that a program cannot pass without making the matching optimisation. Their examples are for multicore processors. He's multiply-only peak of $9.75$ TFLOPS is a ceiling of this kind, since only fused multiply-adds reach $19.5$.
 
 <CodeOnly>
 
@@ -86,19 +125,50 @@ These are bounds from data sheet numbers. The script does not touch a GPU.
 
 </CodeOnly>
 
+</Section>
+
+<Section id="limits" title="Several boundaries and other limits">
+
+A real machine has more than one boundary. If the kernel moves $D_i$ bytes across level $i$ with bandwidth $B_i$, the same argument gives
+
+$$
+t\ge\max\Big(\frac WP,\;\max_i\frac{D_i}{B_i}\Big).
+$$
+
+Each ratio must use the bytes and the bandwidth of the same boundary. Dividing traffic to shared memory by the bandwidth of device memory gives a number that bounds nothing.
+
+The inputs deserve as much suspicion as the formula. $B=1555$ GB/s and $P=19.5$ TFLOPS are data sheet peaks. Williams and colleagues measured the bandwidth a machine sustains with microbenchmarks, which gives a lower and more useful roof. The intensity is a property of the algorithm together with the cache, because a larger cache can remove traffic. Finally, the bound says nothing about latency. Keeping a memory system at its bandwidth needs many requests in flight at once, the subject of <Link id="throughput" />, and a kernel with too little parallel work stays below the roof for that reason.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>A kernel has intensity 2 on an A100. You rewrite it to need half the operations for the same bytes. Is it faster?</summary>
-Hardly. At 2 operations per byte memory sets the pace, and the bytes did not change. The reported TFLOPS drop by half while the run time stays the same. Watch seconds, not FLOPS.
+
+The bound on its time does not change. At 2 and at 1 operations per byte memory sets the floor, and the bytes did not change. If the kernel runs at the floor, the reported TFLOPS drop by half while the run time stays the same, so compare seconds.
+
 </details>
 
 <details>
 <summary>What does a point above the roof mean?</summary>
-A mistake in a count. A cache may have removed traffic that you charged to device memory, or you compared against the wrong peak.
+
+A mistake in a count or in a rate. A cache may have removed traffic that you charged to device memory, or you compared against the wrong peak.
+
 </details>
 
 <details>
 <summary>Your kernel runs at a third of the bound. Is the model wrong?</summary>
-No. It says what cannot be exceeded. A gap that large tells you to look for something the model leaves out, such as latency, uneven work or launch overhead.
+
+No. The model states what cannot be exceeded. A gap that large tells you to look for something the two terms leave out, such as latency, uneven work or launch overhead.
+
+</details>
+
+<details>
+<summary>A new chip doubles the arithmetic peak and keeps the bandwidth. Which of the four kernels in the table can go faster?</summary>
+
+Only the product with tiles of 128. The ridge point moves to 25, which its intensity of about 32 still exceeds, so its bound doubles to 39 TFLOPS. The other three are memory bound and keep their bounds.
+
 </details>
 
 </Section>

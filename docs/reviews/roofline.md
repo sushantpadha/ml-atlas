@@ -1,13 +1,11 @@
-DRAFTED (needs Astra verification): Tier full.
+PASS. Every remaining claim is supported or listed below as minor and unverified.
 
-Sources opened on 2026-12-29: Williams, Waterman and Patterson technical report and Horace He's article (web fetch, short quotes), the Scaling Book roofline chapter (read in full from its repository), NVIDIA A100 whitepaper (web fetch).
+Checked on 2026-12-30: Williams et al. report pp. 3-5 and the fallacies section, Kung (1985) pp. 1-2, the A100 whitepaper pp. 15-16, Horace He's article (year from its BibTeX entry, 9.75 TFLOPS footnote, thresholds 32 and 64, start near 0.2 TFLOPS), the Scaling Book roofline chapter. checks/roofline.py recomputes every number.
 
-Checks run: python3 checks/roofline.py passed, npm run check passed. The figure coordinates are computed in the script.
+Fixed: the 312 TFLOPS roof was drawn under a caption for float32 kernels and is now labelled float16. Intensity is now tied to Williams's "operational intensity". "The kernel is already perfect" is weakened to what the bound shows. The upper time bound states its conditions.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks. Look at the labels Tiles of 32 and Tiles of 128, which sit close to the roof.
+Added claims: Kung's balance and the alpha squared memory growth; tiled intensity b/4 and b/2 with their ridge tile sizes (script); several-boundary bound (same argument); data sheet rates against sustained bandwidth (Williams p. 3).
 
-Double-check:
+Unverified, minor: Callahan, Cocke and Kennedy (1988) was not opened and is attributed through Williams's reference 8. npm run check and the browser check were not run.
 
-- The knee at about 50 multiplications uses the 9.75 TFLOPS that Horace He gives for multiplications alone and our 1555 GB/s. He uses 1.5 TB/s.
-- The year 2022 for the article comes from general knowledge. The page text returned to us had no date.
-- The upper time bound assumes that each part alone runs at its peak rate.
+Where to look: opening example, table after the figure, section "limits", new section ids balance, limits, check.

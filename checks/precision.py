@@ -39,4 +39,12 @@ assert math.isclose(w * 16, 1.6)
 assert math.exp(12) > 65504 > math.exp(11)
 # figure: 12 px per bit
 assert 12 + 8 * 12 == 108 and 12 + 5 * 12 == 72 and 32 * 12 == 384 and 16 * 12 == 192
+# a step toward zero from a power of two has half the threshold
+one = torch.tensor(1., dtype=torch.float64)
+assert (one - .99 * 2**-12).to(torch.float16) == 1 and (one - 1.01 * 2**-12).to(torch.float16) < 1
+# memory formula and peak ratios
+for W, A in [(1e8, 1e9), (1e9, 5e8)]:
+    assert (16 * W + 4 * A) - (18 * W + 2 * A) == 2 * A - 2 * W
+assert round((5.6 - 3.8) / 5.6, 2) == .32 and 2 * 5e8 - 2 * 1e9 == -1e9
+assert 312 / 19.5 == 16 and 312 / 156 == 2
 print("ok")

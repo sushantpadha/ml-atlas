@@ -1,10 +1,20 @@
-<Section id="bits" title="Sixteen bits to spend">
+Training in 16 bits halves the bytes of each number that is stored or moved and lets matrix products run on faster units. It fails if every number is shortened, because a small optimiser step added to a large weight rounds away and a small gradient rounds to zero. Mixed precision keeps a float32 copy of what needs it and runs large matrix products in 16 bits. The saving comes mainly from activations, so it approaches one half only when they dominate memory.
 
-Your laptop card has 6 GB. A model with 100 million weights needs four numbers per weight to train with Adam. They are the weight, its gradient and two running averages. In float32 that is $1.6$ GB before the first image arrives. Then come the activations that the backward pass needs, and those grow with the batch.
+<Section id="history" title="Why shorten numbers">
 
-Halve the bytes per number and almost everything about training gets cheaper. More examples fit, each load moves half the data, and the matrix units accept the smaller type. So why not store everything in 16 bits?
+A 6 GB card trains a model with 100 million weights. With Adam each weight needs four numbers, namely the weight, its gradient and two running averages, which is $1.6$ GB in float32 before the first image arrives. The activations that the backward pass needs come on top, and they grow with the batch. Halving the bytes of a number would fit more examples, halve the traffic of each load and give access to the faster matrix units. The difficulty is that a shorter number holds fewer values.
 
-Look at what 16 bits can buy. Some bits hold the exponent, which sets the range. The rest hold digits. Which of the two short formats would you trust with a gradient of $10^{-6}$?
+Earlier work had trained small networks with short numbers. [Gupta and colleagues](https://arxiv.org/pdf/1502.02551) (2015) used 16-bit fixed point with stochastic rounding and lost little accuracy on MNIST and CIFAR-10. [Micikevicius and colleagues](https://arxiv.org/pdf/1710.03740) (2018), at Baidu and NVIDIA, gave a recipe for the 16-bit floating point format float16 on large networks, which combines a float32 copy of the weights, a scaled loss and sums accumulated in float32. [Kalamkar and colleagues](https://arxiv.org/abs/1905.12322) (2019) then studied a second 16-bit format, bfloat16, which spends its bits differently.
+
+> **Mixed precision.** Compute large matrix products with 16-bit inputs, and keep in 32 bits every quantity whose small changes or long sums would be lost in 16.
+
+We ask which format to use, which quantities must stay long and why, and how much memory and time the change saves.
+
+</Section>
+
+<Section id="bits" title="Range and precision in 16 bits">
+
+A floating point number is a sign, an exponent and a fraction, as <Link id="formats" /> derives. The exponent bits set the range of magnitudes and the fraction bits set the spacing between neighbours. With 16 bits one must be traded against the other. Which of the two short formats would you trust with a gradient of $10^{-6}$?
 
 <figure>
 <svg viewBox="0 0 390 190" role="img" aria-label="Bit layouts. Float32 has 1 sign bit, 8 exponent bits and 23 fraction bits. Float16 has 1, 5 and 10. Bfloat16 has 1, 8 and 7.">
@@ -18,25 +28,27 @@ Look at what 16 bits can buy. Some bits hold the exponent, which sets the range.
 <figcaption>The gap at one is the distance from 1 to the next number the format can hold. It is about 0.00098 for float16 and 0.0078 for bfloat16.</figcaption>
 </figure>
 
-Bfloat16 keeps the range of float32 and gives up digits. Float16 keeps more digits and runs out of range. A gradient of $10^{-6}$ is comfortable in bfloat16. In float16 it falls below $6.1\times10^{-5}$, the smallest number with full precision, and digits start to disappear.
+Bfloat16 keeps the exponent width of float32, and hence nearly its range, and gives up fraction bits. Float16 keeps more fraction bits and has a much smaller range. A gradient of $10^{-6}$ is a normal number in bfloat16. In float16 it falls below $6.1\times10^{-5}$, the smallest number with full precision, and is stored with fewer significant bits.
 
 </Section>
 
-<Section id="vanish" title="The weight that never moves">
+<Section id="vanish" title="Rounding small updates">
 
-Take a weight equal to $1$ and a learning step of $0.0001$. In float16 the next number above $1$ is about $1.00098$. The sum $1.0001$ lies much closer to $1$, so it rounds back. Repeat a thousand times and the weight is still exactly $1$. In float32 it reaches $1.1$.
+The first design is to store everything in 16 bits and train as before. Take a weight equal to $1$ and an optimiser step of $0.0001$. In float16 the next number above $1$ is about $1.00098$. The sum $1.0001$ lies much closer to $1$, so it rounds back. Repeat a thousand times and the weight is still exactly $1$. In float32 it reaches $1.1$.
 
-The gradient was fine. The step was fine. Only their sum was lost. So store the weights in float32, add the small steps there, and make a short copy for the forward and backward passes. Micikevicius and colleagues call the long version the master copy.
-
-A format with $f$ fraction bits has a gap of $2^{e-f}$ around a number with exponent $e$. Rounding to the nearest number loses a step $\Delta$ on a weight $w$ when
+The gradient and the step can both be stored in float16, and only their sum is lost. The cause is that spacing grows with magnitude. A format with $f$ fraction bits has a gap of $2^{e-f}$ above a number with exponent $e$. Rounding to the nearest number therefore loses a step $\Delta$ that increases the magnitude of a weight $w$ when
 
 $$
 |\Delta|<\tfrac12\,2^{e-f},\qquad 2^e\le|w|<2^{e+1}.
 $$
 
-At $w=1$ the threshold is $2^{-11}$ in float16, about $0.00049$, and $2^{-8}$ in bfloat16, about $0.0039$. A training step is often smaller than one part in a thousand of its weight, so both formats would freeze many weights.
+At $w=1$ the threshold is $2^{-11}$ in float16, about $0.00049$, and $2^{-8}$ in bfloat16, about $0.0039$. A step toward zero from an exact power of two meets a finer gap, half as wide. Since the threshold is proportional to the weight, what matters is the size of the step relative to the weight. Micikevicius and colleagues (section 3.1) saw an $80\%$ relative loss of accuracy on a Mandarin speech model when they updated float16 weights directly.
 
-Sums have the same trouble. A long sum in float16 stops growing once each new term is below half a gap. So a matrix unit takes 16-bit inputs and adds up in 32 bits.
+The remedy is to store the weights in float32, add the small steps there, and make a short copy for the forward and backward passes. Micikevicius and colleagues call the long version the master copy.
+
+Sums have the same trouble. A long sum in float16 stops growing once each new term is below half a gap. A matrix unit can therefore take 16-bit inputs and accumulate their products in 32 bits.
+
+<CodeOnly>
 
 ~~~text
 master = float32 weights
@@ -47,13 +59,15 @@ repeat:
     master = optimizer(master, g)      # small steps in float32
 ~~~
 
-This is what "mixed" means in mixed precision. Large matrix products run in 16 bits. Weight updates, long sums and softmax keep 32.
+</CodeOnly>
+
+The word mixed refers to this split. Large matrix products run in 16 bits, while weight updates, long sums and softmax keep 32. A gradient below the range of float16 is a separate problem, which <Link id="loss-scaling" /> solves by multiplying the loss by a constant.
 
 </Section>
 
-<Section id="saves" title="What you save and what stays">
+<Section id="saves" title="Memory and time saved">
 
-Go back to the model with 100 million weights and suppose the forward pass keeps one billion activation numbers for the batch. How much does mixed precision free?
+Go back to the model with 100 million weights and suppose that the forward pass keeps one billion activation numbers for the batch. How much does mixed precision free?
 
 <figure>
 <table>
@@ -67,18 +81,26 @@ Go back to the model with 100 million weights and suppose the forward pass keeps
 <tr><td>Total</td><td>5.6 GB</td><td>3.8 GB</td></tr>
 </tbody>
 </table>
-<figcaption>Counts for 100 million weights and one billion saved activations, both chosen for the example. PyTorch keeps gradients in the type of the stored weights, so they stay in float32 here.</figcaption>
+<figcaption>Counts for 100 million weights and one billion saved activations, both chosen for the example, with every saved activation in 16 bits. PyTorch keeps gradients in the type of the stored weights, so they stay in float32 here.</figcaption>
 </figure>
 
-The weights cost slightly more than before. All of the saving comes from activations. That is why people say mixed precision halves memory when the batch is large, and why it hardly helps a big model with a tiny batch.
+The weights cost slightly more than before, since the short copy is added to the master copy. All of the saving comes from activations. With $W$ weights and $A$ saved activations, the table is the case $W=10^8$, $A=10^9$ of
 
-Time improves for two reasons. A kernel limited by memory moves half the bytes. A matrix product can use the tensor cores, whose peak on an A100 is $16$ times that of the ordinary cores.
+$$
+16W+4A\ \text{bytes in float32},\qquad 18W+2A\ \text{bytes mixed}.
+$$
+
+The difference is $2A-2W$, so memory shrinks only when the activations outnumber the weights, and the ratio tends to one half as $A/W$ grows. In the example it saves $1.8$ GB of $5.6$, or about a third. A large model with a tiny batch gains little. Micikevicius and colleagues report that activations dominate the training memory of their networks, so that the total is roughly halved.
+
+Time improves for two reasons. A kernel limited by memory moves half the bytes, as the <Link id="roofline">roofline</Link> predicts. A matrix product can also use the tensor cores, whose float16 peak on an A100 is $312$ TFLOPS against $19.5$ for float32 on the ordinary cores, a factor of $16$ ([NVIDIA](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf), 2020). The same whitepaper lists TF32, which also runs float32 data on the tensor cores at a lower fraction precision, at $156$ TFLOPS, so against that mode the factor is $2$. These are peak rates of one kernel type, and a training step speeds up by less if much of its time is spent elsewhere.
 
 </Section>
 
-<Section id="use" title="Which one on your machines?">
+<Section id="use" title="Choosing a format">
 
-Use bfloat16 where the hardware supports it. Its range matches float32, so gradients neither overflow nor vanish. NVIDIA added it to the tensor cores with the A100 generation in 2020. A Kaggle T4 dates from 2018 and offers float16, so there you also need loss scaling, which is the next chapter.
+Use bfloat16 where the hardware supports it. Its range is that of float32, so a gradient that float32 can hold neither overflows nor underflows to zero for lack of exponent bits. Kalamkar and colleagues emulated it and matched float32 results on image, speech, language and recommendation models without changing hyperparameters. NVIDIA added it to the tensor cores with the A100 generation. A Kaggle T4 is an older Turing card whose [datasheet](https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf) lists float16 tensor cores and no bfloat16, so there you use float16 and also need <Link id="loss-scaling">loss scaling</Link>.
+
+In PyTorch the [autocast](https://docs.pytorch.org/docs/2.16/amp.html) region makes the choice per operation. Matrix products and convolutions run in the short type, while softmax, sums and many reductions run in float32. The stored weights stay in float32 and serve as the master copy, so the model is not converted with `half()` or `bfloat16()`.
 
 <CodeOnly>
 
@@ -107,9 +129,19 @@ The layer keeps float32 weights and gradients. Inside the region its product run
 
 Keep the backward call outside the autocast region. Each backward operation picks the type its forward partner used.
 
+</Section>
+
+<Section id="limits" title="Limits">
+
+The evidence is empirical. Micikevicius and colleagues matched float32 accuracy on six ImageNet classifiers without loss scaling, but the SSD object detector diverged in float16 until the loss was scaled by $8$. A recipe that works for one model therefore does not carry a guarantee to the next, and a short run compared with float32 is the check. Mixed precision also leaves the master weights, gradients and Adam averages at their full size. When those dominate memory, the remedy lies elsewhere, for instance in <Link id="checkpointing" /> for activations or in sharding for optimiser states.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>What breaks if you call model.half() and train with plain SGD?</summary>
-The stored weights are float16. Steps below about one part in 2048 of a weight round away. The loss falls at first and then stalls.
+The stored weights are float16. A step smaller than about one part in 4096 to 2048 of its weight, depending on where the weight lies between powers of two, rounds away, so training can stall although the gradients are fine.
 </details>
 
 <details>
@@ -120,6 +152,13 @@ No, it would be worse. Its gap at 1 is eight times larger. The master copy solve
 <details>
 <summary>Why keep softmax in float32?</summary>
 It exponentiates and sums over many entries. A score of 12 already gives an exponential above 65504, which float16 cannot hold. Implementations subtract the maximum first, and the long sum still prefers 32 bits.
+</details>
+
+<details>
+<summary>A model has 1 billion weights and the batch keeps 500 million activation numbers. Does mixed precision save memory in the count above?</summary>
+
+No. The difference is $2A-2W=-10^9$ bytes, so the mixed run needs $1$ GB more, because the short copy of the weights costs more than the shorter activations save.
+
 </details>
 
 </Section>

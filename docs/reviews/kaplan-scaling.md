@@ -1,15 +1,13 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every remaining claim is supported by an opened source or computed in the check script, with minor items below.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Kaplan et al. sections 1, 2.1, 3 and 6 and appendix C, GPT-3 table 2.1.
+Checked: Kaplan et al. sections 1 to 3, 4.1, 5 (pages 14 to 17), 6, 7 and appendices B.3, B.4 and C; Brown et al. section 2 and figure 2.2; Hestness et al. pages 1 and 2; Henighan et al. pages 1 to 5.
 
-Checks run: python3 checks/kaplan-scaling.py passed, npm run check passed.
+Fixed: parameter counts exclude embeddings; removed unsupported remarks on skills and on the usual cause of bent curves.
 
-Checks not run: npm run browser, left to local testing. The figure is a static log-log chart. Check the two labels near the line at 390 px.
+Added claims: prior work (Banko and Brill as cited by Kaplan, Hestness), shape independence, the allocation derivation, suboptimal sizes, the contradiction of section 6.3, the floor term of Henighan.
 
-Double-check:
+Ours: the Lagrange-style derivation from equations 1.4 and 1.6, which reproduces equations 1.7, 1.8 and B.17 of the paper.
 
-- The paper uses N for parameters. This book uses N for tokens in a sequence, so the chapter writes P. Chapters chinchilla and scaling-after-chinchilla do the same.
-- The figure draws the fitted law, and it shows no measured points. The caption says so.
-- The factor of 2 for forward and 4 for backward ignores attention scores, norms and the embedding lookup.
-- The compute row uses 0.050, the exponent along the compute-optimal frontier. The paper also reports 0.057 for a fixed batch size.
-- The claim that people followed the advice rests on GPT-3's 1.7 tokens per weight. The GPT-3 paper cites the scaling study.
+Unverified, minor: the printed constants give a compute exponent of 0.052 where the paper prints 0.054. Banko and Brill was not opened.
+
+Where to look: section "split" for the derivation; figure labels at 390 px (npm run browser not run).

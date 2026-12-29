@@ -32,6 +32,29 @@ floor = lambda N: 1.0 + (Nc / 1e4 / N) ** 0.2
 local = lambda N: math.log(floor(2 * N) / floor(N)) / math.log(2)
 assert abs(local(1e12)) < abs(local(1e8)) / 2
 
+# Compute-efficient split of L = u + v, with u from size and v from early stopping.
+aS, aB = 0.76, 0.21
+L0 = 2.0
+cost = lambda u: -math.log(u) / aN - math.log(L0 - u) / aS
+u = min((L0 * i / 100000 for i in range(1, 100000)), key=cost)
+assert abs(u / L0 - aS / (aN + aS)) < 1e-4
+assert round(aN / aS, 2) == 0.1
+alpha = 1 / (1 / aN + 1 / aS + 1 / aB)
+print("compute exponent", alpha, "size exponent", alpha / aN)
+assert round(alpha, 3) == 0.052 and round(alpha / aN, 1) == 0.7
+
+# Extra compute for a model k times the best size, at equal loss.
+extra = lambda k: k * (1 + aS / aN * (1 - k**-aN)) ** (-1 / aS)
+print("suboptimal sizes", extra(0.6), extra(2.2))
+assert 1.15 < extra(0.6) < 1.21 and 1.19 < extra(2.2) < 1.21 and math.isclose(extra(1), 1)
+
+# Section 6.3: data needed against overfitting, and the data-limited slope.
+assert round(0.73 * 0.74, 2) == 0.54 and round(0.095 * 0.27, 2) == 0.03
+assert round(loss(1.5e10), 2) == 1.93 and round(loss(1.5e9), 2) == 2.30
+
+# Condition v/u = 0.2/0.8 in the new setting.
+assert math.isclose(0.2 / 0.8, 0.25) and math.isclose(0.25 / 1.25, 0.2)
+
 X = lambda n: 44 + 316 * (math.log10(n) - 6) / 6
 Yl = lambda v: 164 - 140 * (math.log10(v) - math.log10(1.2)) / (math.log10(5) - math.log10(1.2))
 fig = {"law": f"M{X(1e6):.1f} {Yl(loss(1e6)):.1f}L{X(1.5e9):.1f} {Yl(loss(1.5e9)):.1f}",

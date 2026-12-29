@@ -41,17 +41,36 @@ This passage shows the depth to aim for. It follows the hint loss $\tfrac12\lVer
 
 ## Voice
 
-Write as a professor to a capable student who knows undergraduate mathematics and introductory ML. The full style is the Professor section of `~/.agents/skills/big-learn/references/styles.md`.
+Write as a professor to a capable undergraduate. The reader already knows linear algebra, probability, calculus, basic optimisation and programming, and has met classification, loss, overfitting and noise. Use those ideas as the starting point. The full style is the Professor section of `~/.agents/skills/big-learn/references/styles.md`.
 
 - Use precise technical language and basic abstractions, such as distribution, expectation, subspace, invariance and order of growth. Define each term and symbol once, before its first use.
 - Write connected paragraphs, each one step of the argument. Join a premise and its consequence in one sentence.
 - Keep the mechanism, the conditions, the numbers and what the evidence does not show.
-- Use an analogy only where each part maps to the math, and say where it breaks.
 - Guide the reader's judgement. Say which step is the important one, what is tempting and wrong, and which result is surprising and why.
 - Vary the sentences. A long one carries reasoning and a short one lands the result. A run of flat statements of equal length reads as notes.
 - Before a worked example, say what to watch for. After it, say what it showed. Keep only the numbers that show it.
 - Put a condition beside the claim it limits, once. Gather what remains into one passage on limits.
 - End on what the reader can now do or recognise, such as the cue in a new problem that calls for this idea.
+
+### Motivate from the technical problem
+
+Open on the real problem, in terms the reader knows. Robustness, ambiguity, cost, variance and identifiability are intuitive enough to motivate an idea on their own.
+
+For any story or analogy, write the direct technical statement beside it. If the reader would follow the statement, keep that and delete the story. An analogy stays only when it explains something the statement cannot, and then it takes one sentence. A concrete instance of the problem is not an analogy, so small datasets, real inputs and measured systems are welcome. Give them plain names such as "class 1" and "feature 2", or use a realistic task.
+
+Before, from `svm`: "A chart shows rocks on both sides of a passage. You must announce one straight course. Which one would you give to a captain who cannot steer perfectly?" The reader has to translate rocks into examples, the course into a hyperplane and the captain into noise, and learns nothing from the trip.
+
+After:
+
+> Suppose two classes of training points in $\mathbb R^d$ are linearly separable. Infinitely many hyperplanes $w^\top x+b=0$ then classify them perfectly, so the training error cannot choose between them. Robustness can. If an input may be perturbed by any $\delta$ with $\lVert\delta\rVert\lt r$, a correctly classified $x_i$ keeps its label for every such $\delta$ exactly when its distance to the hyperplane is at least $r$. With labels $y_i=\pm1$, the largest perturbation that all the training points tolerate is therefore the smallest of these distances,
+>
+> $$
+> \gamma(w,b)=\min_i\frac{y_i(w^\top x_i+b)}{\lVert w\rVert},
+> $$
+>
+> which is called the margin. A support vector machine chooses the hyperplane that maximises it. Only the points that attain the minimum at the optimum hold the solution in place, and removing any other point leaves it unchanged. These are the support vectors.
+
+### Density
 
 The owner approved this example. Match its density, its symbols and its stated conditions.
 

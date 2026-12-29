@@ -251,7 +251,7 @@ These rules apply to every chapter:
 
 Use my installed skills `$unslop` and `$big-human-docs` (in `~/.agents/skills`) before you write prose, and apply them to every chapter and every UI string. If either is missing, raise it in the interview. Copy their rules into `docs/STYLE.md` so that they survive compaction. This book needs three exceptions:
 
-- Analogies are allowed and wanted. Map each piece of the analogy to a piece of the math, and say where it stops working.
+- Motivate from the technical problem. `docs/STYLE.md` says when an analogy may stay.
 - Math symbols are allowed in equations and figures. The plain-ASCII rule covers prose only.
 - Technical words those skills discourage, such as "vector", are fine in their technical sense.
 

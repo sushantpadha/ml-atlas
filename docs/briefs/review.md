@@ -16,6 +16,7 @@ The other older chapters wait for the rewrite in issue #4. In the nine older cha
 - **Truth.** Work through the math yourself. Compare quoted numbers and equations with the PDF. Settle every double-check item in the review note.
 - **Argument.** The motivation comes first, each step follows, and conditions sit beside the claims they limit. An omitted part is fine when the idea does not need it.
 - **Intuition.** The opening names what we want and what blocks it, and the key observation is stated in words before its formula. Several drafts go from the obstacle to a definition without that observation. `crd` opens with a "therefore" whose premise is missing.
+- **Stories.** Find every analogy or invented scene that stands in for a technical object, and replace it with the direct statement, as `docs/STYLE.md` shows for `svm`. Check figures, captions, labels, questions and `src/revision.ts` too, since the story's names carry over.
 - **Voice.** In the new chapters, the prose matches the approved example, with no personified candidates or hardware ("strangers", "the winner discards").
 - **Figures.** Each is credited, explained and legible at 390 px.
 

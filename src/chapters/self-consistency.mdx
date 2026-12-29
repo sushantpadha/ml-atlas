@@ -1,18 +1,38 @@
-<Section id="many" title="Ask the same model forty times">
+Self-consistency samples several solutions to one question from a fixed model, discards the reasoning and returns the most frequent final answer. As the number of samples grows, the returned answer converges to the answer the model is most likely to give, provided that one answer is strictly the likeliest. The method therefore improves accuracy on the questions where that answer is correct, and it makes the error more certain on the questions where it is not.
 
-You sample one solution to a maths problem and get $18$. Is it right? You cannot tell from one sample. Ask again, with some randomness in the sampling, and you get $18$ by a different route. Ask a third time and you get $26$. By now you would bet on $18$.
+<Section id="many" title="Aggregating sampled solutions">
 
-The reason is a lopsidedness between right and wrong. There are many ways to reason correctly, and they all end at the same number. There are many ways to go wrong, and they end at different numbers. Right answers pile up while mistakes scatter.
+A language model that reasons in text (<Link id="chain-of-thought" />) assigns probability to many solutions of the same problem, and different solutions can end in different answers. One example of [Wang et al. (2022, figure 1)](https://arxiv.org/pdf/2203.11171) is a word problem about selling eggs, for which three sampled solutions end in $18$, $26$ and $18$. No single sample says which answer to trust.
 
-Wang and colleagues turned this into a method called self-consistency. Sample several solutions, ignore how they got there, and take the most common final answer. On school maths with PaLM 540B the score went from $56.5\%$ to $74.4\%$ with $40$ samples. Nothing was trained and no checker was used.
+Choosing among several outputs was already common. [Cobbe et al. (2021)](https://arxiv.org/pdf/2110.14168) trained a <Link id="verifiers">verifier</Link> to rank sampled solutions, and others reranked samples by a learned score or by their probability under the model (Wang et al., sections 1 and 4). The learned rankers need extra training or annotation. Wang and colleagues replaced the ranker with a count. Their hypothesis was that correct solutions, even when they differ, agree on the final answer more than incorrect ones do, since a problem usually has one right answer and mistakes can lead to many wrong ones.
+
+> **Self-consistency.** Draw $n$ solutions independently for one question, extract the final answer of each, and return the most frequent answer.
+
+On the grade-school problems of GSM8K, PaLM 540B with chain-of-thought prompting solved $56.5\%$ with one greedy decode and $74.4\%$ with a vote over $40$ samples, averaged over $10$ runs (Wang et al., table 2). No weights were trained and no checker was used.
+
+What does the vote converge to, how many samples does it need, and what does the count of votes say about the winner?
 
 </Section>
 
-<Section id="vote" title="When does the crowd help?">
+<Section id="vote" title="What the vote converges to">
 
-Take a question where the model is right only $40\%$ of the time. The other $60\%$ is spread over four wrong answers, and the most common of them gets $20\%$. A single sample is wrong more often than not. What about a vote of forty?
+Let $x$ be the question, $z$ a reasoning text and $a$ a final answer. The probability that one sample ends in $a$ sums over all the reasoning that leads there,
 
-Now take a second question. The model is right $30\%$ of the time and has one favourite mistake at $45\%$. Predict that curve too.
+$$
+p_a=\sum_z p(z\mid x)\,p(a\mid x,z).
+$$
+
+The $n$ samples give independent draws $a_1,\dots,a_n$ from this distribution, and the vote returns
+
+$$
+\hat a=\arg\max_a\;\frac{1}{n}\sum_{i=1}^n\mathbf 1[a_i=a].
+$$
+
+By the law of large numbers each frequency tends to $p_a$. If one answer $a^\star$ has strictly the largest probability, then $\hat a$ tends to $a^\star$ with probability one. Nothing in the argument requires $a^\star$ to be correct.
+
+Take a question on which the model is right with probability $0.40$, while the other $0.60$ is spread over four wrong answers, the most common of which has $0.20$. A single sample is wrong more often than not. What about a vote of forty?
+
+Now take a second question. The model is right with probability $0.30$ and has one favourite mistake at $0.45$. Predict that curve too.
 
 <figure>
 <svg viewBox="0 0 380 206" role="img" aria-label="Chance that the vote is right against the number of samples. When the right answer is the most common one it rises from 0.40 to 0.94. When one mistake is more common it falls from 0.30 to 0.13.">
@@ -26,15 +46,17 @@ Now take a second question. The model is right $30\%$ of the time and has one fa
 <figcaption>Chance that the most common answer is the right one, computed exactly for two invented questions. Ties are split evenly.</figcaption>
 </figure>
 
-The first curve climbs to $0.94$. The second one falls to $0.13$. The vote does not find the truth. It finds what the model says most often. With enough samples it becomes certain of that, right or wrong.
+The first curve climbs from $0.40$ to $0.94$ at forty samples, and the second falls from $0.30$ to $0.13$. A majority of correct samples is not needed for the first. Being the largest group is.
 
-Let $p_a$ be the chance that one sample ends in answer $a$. This already sums over all the ways to get there, as in the last chapter, $p_a=\sum_z p(z\mid x)p(a\mid x,z)$. Each sample is one draw of $a$. After $n$ draws the vote returns
+How fast the limit is approached depends on the gap $\Delta=p_{a^\star}-p_b$ to a wrong answer $b$. Each sample contributes $\mathbf 1[a_i=a^\star]-\mathbf 1[a_i=b]$, a variable in $[-1,1]$ with mean $\Delta$, so Hoeffding's inequality gives
 
 $$
-\hat a=\arg\max_a\;\frac{1}{n}\sum_{i=1}^n\mathbf 1[a_i=a].
+P\left(\sum_{i=1}^n\big(\mathbf 1[a_i=a^\star]-\mathbf 1[a_i=b]\big)\le 0\right)\le e^{-n\Delta^2/2}.
 $$
 
-Each average tends to $p_a$, so $\hat a$ tends to the answer with the largest $p_a$. The error of each average shrinks like $1/\sqrt n$. If the gap between the first and second answer is $\Delta$, you need on the order of $1/\Delta^2$ samples to see it. That is why the first few samples bring most of the gain and later ones bring little.
+With $K$ wrong answers, each at a gap of at least $\Delta$, a union bound shows that the vote fails with probability at most $Ke^{-n\Delta^2/2}$. It is therefore at most $\delta$ once $n\ge 2\ln(K/\delta)/\Delta^2$. This is only an upper bound, but it shows the dependence on $1/\Delta^2$. A question with a wide gap is settled by a few samples, and only the close ones need many.
+
+<CodeOnly>
 
 ~~~text
 answers = []
@@ -44,19 +66,23 @@ for i in 1..n:
 return most_common(answers), share of votes
 ~~~
 
-This is a Monte Carlo estimate. The sum over all possible solutions is too long to compute, so you sample it. Greedy decoding is a poor substitute. It returns the ending of one likely path, and the likeliest path need not lead to the likeliest answer.
+</CodeOnly>
+
+The vote is a Monte Carlo estimate of $\arg\max_a p_a$. The sum over $z$ has too many terms to compute, so it is replaced by samples. Greedy decoding is a poor substitute, because it returns the ending of the one path built from the likeliest token at each step, which need not reach the likeliest answer.
 
 </Section>
 
-<Section id="share" title="The share of votes is information">
+<Section id="share" title="Vote shares, cost and limits">
 
-Keep the count as well as the winner. The authors found that questions with high agreement were answered correctly more often. If $38$ of $40$ samples agree, move on. If the top answer has nine votes, send the question to a larger model or a person.
+The count of votes is worth keeping beside the winner. Wang and colleagues found on GSM8K that accuracy rose with the share of samples agreeing on the returned answer (section 3.5, figure 5). A question on which $38$ of $40$ samples agree can be accepted, while one whose winner has nine votes can be sent to a larger model or a person. The share estimates how strongly the model prefers its answer. It is not the probability that the answer is correct, as the second curve above shows.
 
-You pay for this in full. Forty samples cost forty times the generation, though they can run in parallel. The authors report that five to ten samples bring much of the gain.
+The obvious refinement is to weight each vote by the probability of its solution. The authors tried it (section 2). Weighting by the raw probability did much worse than counting, and weighting by the length-normalised probability gained nothing, because the model gives its right and wrong solutions similar normalised probabilities.
 
-The method needs answers that can be compared. It fits numbers, letters and short names. Two good essays never agree word for word, so there is nothing to count. It also cannot rescue a rare insight. A later study let Llama-3-8B try hard maths problems up to $10000$ times each. Somewhere among the samples was a right answer for $98\%$ of the problems, and the vote was right on only $41\%$. The right answer was there and lost the election. To use it, you need somebody who recognises it.
+The gain depends on the model. Across the arithmetic tasks of table 2 it was $3$ to $7$ points for the $20$-billion-parameter UL2 and reached $24$ points for larger models on some tasks. Generation costs $n$ times as much, although the samples can run in parallel. The authors suggest starting with $5$ or $10$ samples, since accuracy usually saturated quickly in their experiments (section 5).
 
-If voting does not help, count distinct answers. When all samples are identical, the temperature is too low and you are paying for copies. When all are different, check whether the answers are being compared in the same format.
+Two limits remain. First, the method needs answers that can be tested for equality, such as numbers, letters and short names from a fixed set. Two good essays never agree word for word, so there is nothing to count without some other measure of agreement. Second, a vote cannot recover a rare correct answer. [Brown et al. (2024, section 1)](https://arxiv.org/pdf/2407.21787) let Llama-3-8B-Instruct try each of $128$ competition maths problems up to $10000$ times. A right answer appeared for $98\%$ of the problems, while voting and reward-model selection stayed near $41\%$. Using the rest needs a rule that can recognise a correct solution, which is the subject of <Link id="verifiers" />. How to divide a compute budget between longer solutions, more samples and checking belongs to <Link id="test-time-compute" />.
+
+When voting does not help, count the distinct answers. If all samples are identical, the temperature is too low and you are paying for copies. If all differ, either the model is guessing or equal answers are written in different formats.
 
 <details>
 <summary>What happens at temperature zero?</summary>
@@ -65,14 +91,17 @@ All samples are the same, so the vote returns the greedy answer at n times the c
 
 <details>
 <summary>The model is right on 30 percent of samples for some question. Can voting still work?</summary>
-Yes, if no single wrong answer is more common. What counts is being the largest group. A majority is not required.
+Yes, if no single wrong answer is as common. What counts is being the largest group. A majority is not required.
 </details>
 
 <details>
 <summary>Why not weight each vote by the probability of its text?</summary>
-The authors tried it and gained nothing over plain counting. The model gives its right and wrong solutions similar probabilities, so the weights carry little information.
+The authors tried it (section 2). Weighting by the raw probability did much worse than counting, and weighting by the length-normalised probability gained nothing, because the model gives its right and wrong solutions similar normalised probabilities.
 </details>
 
-Section 2 of Wang et al. defines the method and section 3 tests it. Brown et al. show how far coverage and voting can drift apart.
+<details>
+<summary>A yes-or-no question is answered correctly with probability 0.55. How many samples does the bound ask for before the vote fails at most 5 percent of the time?</summary>
+There is one wrong answer and the gap is 0.1, so the bound needs n of at least 2 ln(20) / 0.01, which is 600. The bound is not tight, and the exact requirement is smaller.
+</details>
 
 </Section>

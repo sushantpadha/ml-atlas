@@ -1,48 +1,30 @@
-<Section id="spot" title="Recognise it when you see it">
+A verifier scores or checks candidate solutions separately from the model that proposed them, so that a system can draw many candidates and keep one. The chance that a right solution is among $n$ independent candidates rises to one whenever a single sample has any chance of being right. The chance that the system picks it depends on the verifier's errors, and with a learned verifier it can fall as $n$ grows.
 
-Solving a sudoku takes an hour. Checking a finished one takes a minute. Many useful problems have this gap, and it changes what you need from a model. It no longer has to be right most of the time. It has to be right once, if something can pick that one out.
+<Section id="spot" title="Selecting among candidates">
 
-Say a model solves a problem on one try in ten. A vote will probably fail, because $10\%$ rarely wins an election. But draw ten samples and the chance that at least one is right is already $65\%$. With fifty it is $99\%$. What remains is to find it.
+For many problems, checking a proposed solution is far cheaper than finding one. A root can be substituted back into its equation, and a program can be run against tests. A language model that solves such a problem only occasionally can then be useful, because it has to be right on only one of many attempts, provided that something picks that attempt out.
 
-The thing that finds it is a verifier. There are two kinds. An exact checker runs the code against tests or substitutes the number back into the equation. A learned one is a model that reads a problem with a proposed solution and says how likely it is to be right.
+Suppose one sample is right with probability $p=0.1$. A vote over final answers (<Link id="self-consistency" />) fails whenever some single wrong answer is more likely than that. But if the samples are independent, the chance that at least one of $n$ is right, called the **coverage**, is
+
+$$
+1-(1-p)^n,
+$$
+
+which is $0.65$ for $n=10$ and $0.99$ for $n=50$. What remains is to find the right one.
+
+> **Verification.** Sample $n$ solutions from a generator, give each to a verifier, and return the one the verifier rates highest.
+
+A verifier can be an exact checker, such as a test suite or a proof checker, or a model that reads a problem with a proposed solution and estimates the probability that the solution is correct. [Cobbe et al. (2021)](https://arxiv.org/pdf/2110.14168) studied the learned kind on GSM8K, a set of grade-school word problems they released with the method, and cite concurrent work by Shen et al. that jointly trained a model to generate and rank solutions. A $6$-billion-parameter generator wrote $100$ solutions per problem and a $6$-billion-parameter verifier chose among them. On the full training set this slightly outperformed a fine-tuned $175$-billion-parameter model that answered directly, a gain comparable to making the model thirty times larger (section 6).
+
+How is such a verifier trained, does drawing more candidates always help, and what does an acceptance guarantee?
 
 </Section>
 
-<Section id="trap" title="More candidates, more traps">
+<Section id="trap" title="The effect of the number of candidates">
 
-Cobbe and colleagues trained a learned verifier for school maths in 2021. A $6$ billion generator wrote $100$ solutions per problem, and the verifier picked the one it liked best. This beat a fine-tuned model of $175$ billion weights that answered directly. It was worth about as much as making the model thirty times bigger.
+The training labels come from known answers. A generator samples many solutions to each training problem, each solution is marked correct or incorrect by its final answer alone, and the verifier is fitted to these labels (section 4.2). The default verifier of Cobbe et al. predicts the label after every token of the solution, and so estimates a value function over partial solutions.
 
-So why not draw ten thousand? They tried larger numbers, and beyond about $400$ the results got worse. Can you see how more choice can hurt?
-
-The verifier is wrong now and then. Among a few samples you will hardly meet a solution that fools it. Among thousands you will, and since you pick the highest score, that is exactly the one you pick.
-
-<figure>
-<svg viewBox="0 0 380 206" role="img" aria-label="Against the number of samples on a log scale. The chance that a right answer is among them rises to one. The chance that a fallible judge picks a right one rises to 0.95 near 44 samples and falls to 0.37 at 1000.">
-<g stroke="var(--line)" fill="none"><path d="M48 94H360M48 24H360" /></g>
-<path d="M48 24V164H360" stroke="var(--ink)" fill="none" />
-<path d="M48.0 150.0L79.3 137.4L97.6 126.1L110.6 115.9L120.7 106.7L128.9 98.4L135.9 91.0L141.9 84.3L152.0 72.8L160.2 63.5L170.3 52.8L178.5 45.0L187.6 37.8L195.2 33.0L204.5 28.8L212.3 26.6L220.9 25.1L229.8 24.4L238.6 24.1L247.6 24.0L256.0 24.0L264.6 24.0L273.4 24.0L282.0 24.0L290.6 24.0L299.3 24.0L308.0 24.0L316.7 24.0L325.3 24.0L334.0 24.0L342.6 24.0L351.3 24.0L360.0 24.0" stroke="var(--ink)" strokeWidth="2.5" strokeDasharray="7 4" fill="none" />
-<path d="M48.0 150.0L79.3 137.4L97.6 126.1L110.6 116.0L120.7 106.9L128.9 98.7L135.9 91.4L141.9 84.8L152.0 73.7L160.2 64.7L170.3 54.4L178.5 47.1L187.6 40.5L195.2 36.4L204.5 33.1L212.3 31.7L220.9 31.3L229.8 32.0L238.6 33.3L247.6 35.2L256.0 37.3L264.6 40.0L273.4 43.1L282.0 46.8L290.6 51.1L299.3 56.2L308.0 61.9L316.7 68.6L325.3 76.0L334.0 84.2L342.6 93.2L351.3 102.7L360.0 112.5" stroke="var(--link)" strokeWidth="3" fill="none" />
-<g textAnchor="end"><text x="42" y="168">0</text><text x="42" y="98">0.5</text><text x="42" y="28">1</text><text x="354" y="18">a right one exists</text><text x="300" y="116">a right one is picked</text></g>
-<g textAnchor="middle"><text x="48" y="182">1</text><text x="152" y="182">10</text><text x="256" y="182">100</text><text x="352" y="182">1000</text><text x="204" y="201">Samples</text></g>
-</svg>
-<figcaption>Our model, computed. One sample in ten is right. One in a thousand is a wrong solution that the judge scores above everything else.</figcaption>
-</figure>
-
-You have seen this shape before, in the chapter on RLHF. Choosing the best of many by a learned score is optimisation, and optimisation finds the flaws in the score.
-
-If each sample is right with probability $p$, independently, the chance that $n$ samples contain a right one is the coverage
-
-$$
-1-(1-p)^n.
-$$
-
-Now ask what an accepted answer is worth. Let the verifier accept a right solution with probability $t$ and a wrong one with probability $f$. By Bayes' rule
-
-$$
-P(\text{right}\mid\text{accepted})=\frac{pt}{pt+(1-p)f}.
-$$
-
-With $t=0.9$ and $f=0.05$, an accepted answer is right $95\%$ of the time when $p=0.5$, $67\%$ when $p=0.1$ and $15\%$ when $p=0.01$. The same verifier gets worse as the problem gets harder, because wrong solutions outnumber right ones.
+<CodeOnly>
 
 ~~~text
 train:
@@ -54,17 +36,53 @@ use:
     return the candidate with the highest verifier score
 ~~~
 
+</CodeOnly>
+
+Coverage only grows with $n$, so why not draw ten thousand candidates? The authors tried larger numbers, and with the $6$ billion verifier the results got worse beyond about $400$ (section 5.1). Can you see how more choice can hurt?
+
+Their explanation is that a larger pool is more likely to contain an adversarial solution, a wrong one that the verifier rates very highly. Because the system returns the highest score, one such solution is enough.
+
+A simple model of our own makes this quantitative. Let each sample be right with probability $p$, and let it be a **trap** with probability $f$, a wrong solution that outranks everything else. Let the verifier otherwise rank every right solution above every wrong one. The system then succeeds when the pool has no trap and at least one right solution. The probability of no trap is $(1-f)^n$, and from it we subtract the pools that contain neither a trap nor a right solution,
+
+$$
+P(\text{success})=(1-f)^n-(1-f-p)^n.
+$$
+
+The second term vanishes quickly, while the first decays to zero, so the success probability has a maximum in $n$. With $p=0.1$ and $f=0.001$ it is at $n=44$.
+
+<figure>
+<svg viewBox="0 0 380 206" role="img" aria-label="Against the number of samples on a log scale. The chance that a right answer is among them rises to one. The chance that a fallible verifier picks a right one rises to 0.95 near 44 samples and falls to 0.37 at 1000.">
+<g stroke="var(--line)" fill="none"><path d="M48 94H360M48 24H360" /></g>
+<path d="M48 24V164H360" stroke="var(--ink)" fill="none" />
+<path d="M48.0 150.0L79.3 137.4L97.6 126.1L110.6 115.9L120.7 106.7L128.9 98.4L135.9 91.0L141.9 84.3L152.0 72.8L160.2 63.5L170.3 52.8L178.5 45.0L187.6 37.8L195.2 33.0L204.5 28.8L212.3 26.6L220.9 25.1L229.8 24.4L238.6 24.1L247.6 24.0L256.0 24.0L264.6 24.0L273.4 24.0L282.0 24.0L290.6 24.0L299.3 24.0L308.0 24.0L316.7 24.0L325.3 24.0L334.0 24.0L342.6 24.0L351.3 24.0L360.0 24.0" stroke="var(--ink)" strokeWidth="2.5" strokeDasharray="7 4" fill="none" />
+<path d="M48.0 150.0L79.3 137.4L97.6 126.1L110.6 116.0L120.7 106.9L128.9 98.7L135.9 91.4L141.9 84.8L152.0 73.7L160.2 64.7L170.3 54.4L178.5 47.1L187.6 40.5L195.2 36.4L204.5 33.1L212.3 31.7L220.9 31.3L229.8 32.0L238.6 33.3L247.6 35.2L256.0 37.3L264.6 40.0L273.4 43.1L282.0 46.8L290.6 51.1L299.3 56.2L308.0 61.9L316.7 68.6L325.3 76.0L334.0 84.2L342.6 93.2L351.3 102.7L360.0 112.5" stroke="var(--link)" strokeWidth="3" fill="none" />
+<g textAnchor="end"><text x="42" y="168">0</text><text x="42" y="98">0.5</text><text x="42" y="28">1</text><text x="354" y="18">a right one exists</text><text x="300" y="116">a right one is picked</text></g>
+<g textAnchor="middle"><text x="48" y="182">1</text><text x="152" y="182">10</text><text x="256" y="182">100</text><text x="352" y="182">1000</text><text x="204" y="201">Samples</text></g>
+</svg>
+<figcaption>Our model, computed. One sample in ten is right. One in a thousand is a wrong solution that the verifier scores above everything else.</figcaption>
+</figure>
+
+Choosing the best of $n$ candidates by a learned score is a form of optimisation against that score, and it finds the score's errors, as in <Link id="rlhf" />. Cobbe et al. also found that the top candidate need not be used alone. A majority vote among the few best-ranked solutions did better, over about the top $3$ to $5$ of $100$ samples and the top $30$ of $3200$ (section 5.1).
+
 </Section>
 
-<Section id="kinds" title="What does it actually check?">
+<Section id="kinds" title="What a verifier certifies">
 
-A learned verifier is a reward model whose label is "right" or "wrong" instead of "preferred". It needs no human judge if the answers are known. It copies a weakness too. Labelled by the final answer, it calls a solution right when two mistakes cancel. The next chapter looks inside the steps to fix that.
+The model above ignores how often an acceptance can be trusted when the verifier gives a yes or no. Suppose it accepts a right solution with probability $t$ and a wrong one with probability $f$. By Bayes' rule,
 
-An exact checker is only exact about what it checks. Tests can be too few. A program can pass every test and still be wrong on the case you forgot. A proof checker for formal mathematics is at the strong end, since it accepts only valid proofs. Most tasks people care about, such as a good summary, have no exact checker at all.
+$$
+P(\text{right}\mid\text{accepted})=\frac{pt}{pt+(1-p)f}.
+$$
 
-A tempting shortcut is to ask the same model whether its answer is right. Sometimes that helps. Be careful, since the model that made the mistake shares its blind spots with the judge. Test any verifier on solutions from the generator you will use, and look at the wrong ones with the highest scores.
+With $t=0.9$ and $f=0.05$, an accepted solution is right with probability $0.95$ when $p=0.5$, $0.67$ when $p=0.1$ and $0.15$ when $p=0.01$. The same verifier is less reliable on a harder problem, because wrong solutions outnumber right ones by more.
 
-When adding samples stops helping, find out which half is to blame. Check by hand whether the right answer is among the candidates. If it is, improve the verifier. If it is not, improve the generator.
+A learned verifier is a reward model whose label is right or wrong instead of preferred (<Link id="reward-models" />). It needs no human judge when the answers are known. Since its labels come from final answers, a solution in which two mistakes cancel is labelled correct. <Link id="process-rewards" /> looks inside the steps to address this.
+
+An exact checker is exact only about what it checks. A program can pass every test and still be wrong on a case that no test covers. Tests can also err in the other direction. [Brown et al. (2024, section 4.2)](https://arxiv.org/pdf/2407.21787) found that in the CodeContests test set, $35$ of the $122$ problems with reference solutions in Python 3 had reference solutions that failed the tests. A proof checker for formal mathematics is at the strong end, since it accepts only valid proofs of the formal statement it is given. Most tasks, such as writing a good summary, have no exact checker at all.
+
+A tempting shortcut is to ask the generator itself whether its answer is right. [Huang et al. (2024)](https://arxiv.org/pdf/2310.01798) found that without external feedback, asking a model to review and revise its own reasoning did not improve accuracy and sometimes lowered it. Whatever the verifier, test it on solutions from the generator you will use, and read the wrong ones with the highest scores.
+
+When adding samples stops helping, find which half is to blame. Check whether a right answer is among the candidates. If it is, the verifier needs improvement. If it is not, the generator does, or more samples are needed. Spending a compute budget across these choices is the subject of <Link id="test-time-compute" />.
 
 <details>
 <summary>What happens if you replace the verifier with random choice?</summary>
@@ -73,14 +91,12 @@ You are back to one sample. The chance of picking a right one is p, whatever n i
 
 <details>
 <summary>Why did the verifier in the figure get worse with more samples while the coverage kept growing?</summary>
-More samples also bring more solutions that fool the judge, and one such solution is enough to win.
+More samples also bring more solutions that fool the verifier, and one such solution is enough to win.
 </details>
 
 <details>
 <summary>Your code passes all tests with n = 1000 samples but fails in production. What happened?</summary>
 You selected for passing the tests. With many tries, some program passes them for the wrong reason. Hold back some tests that the selection never sees.
 </details>
-
-Sections 4 and 5 of Cobbe et al. describe training verifiers and the effect of the number of samples. Brown et al. study coverage across tasks.
 
 </Section>

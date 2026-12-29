@@ -21,3 +21,7 @@ assert soft == [0.75, 0.75, 0.625, 0.125, 0.125] and hard == [1, 1, 1, 1, 1]
 drop = [a - b for a, b in zip(soft, soft[1:])]
 assert drop.index(max(drop)) + 2 == 4
 assert round(78.2 - 72.4, 1) == 5.8 and round(800 / 75) == 11
+
+# Lightman et al. table 4: product against minimum, neutral counted as positive.
+assert 78.2 - 77.6 < 1
+assert round(product / steps[-1], 2) == 0.34

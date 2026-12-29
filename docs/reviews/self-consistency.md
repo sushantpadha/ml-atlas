@@ -1,15 +1,16 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Wang et al. method, results and ablations, Brown et al. on coverage and majority voting.
+Checked against the extracted text of Wang et al. (sections 2, 3, tables 1, 2, figure 5, conclusion) and Brown et al. (sections 1, 2, 4.1). The vote curves and figure paths are recomputed by checks/self-consistency.py.
 
-Checks run: python3 checks/self-consistency.py passed, npm run check passed.
+Fixed:
 
-Checks not run: npm run browser, left to local testing. The figure has two computed curves on a log axis. Check the labels at 390 px.
+- 1/sqrt(n) error does not imply early saturation on one question. Replaced by the statement about wide and close gaps.
+- Greedy decoding does not return the likeliest path, only the locally likeliest tokens.
+- 41% on MATH is the best of voting and reward-model selection, on 128 problems, not the vote alone.
+- Raw-probability weighting did much worse than counting. Length-normalised weighting matched it.
 
-Double-check:
+Added claims in the rewrite: earlier reranking methods (Wang et al., sections 1 and 4), the gains of 3 to 24 points on arithmetic tasks (table 2), and a Hoeffding plus union bound on the failure probability, checked against the exact values in the script.
 
-- The two questions are invented. Their distributions are in the script.
-- The sample count of 1 over the squared gap is an order of magnitude.
-- The MATH figures in Brown et al. come from Llama-3-8B-Instruct on a subset of problems.
-- The explanation for why weighting does not help follows the authors' remark that the model gives similar probabilities to its solutions. Confirm in section 2.
-- The figure treats samples as independent, which holds for samples with separate random seeds given the question.
+Unverified (minor): the advice on reading the count of distinct answers is our reasoning. Browser layout of the figure.
+
+Where to look: the Brown paragraph in section share.

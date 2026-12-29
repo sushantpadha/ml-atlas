@@ -1208,7 +1208,7 @@ as a sum over hidden units. The surviving terms give exactly $\phi(XW_1[:,J]+b[J
 
 **Open points.**
 - With $p$ SMs, sum the bound over them, with $M$ per SM. We derived this. Loads may be served by L2, so it bounds traffic into SMs, not device memory.
-- On an A100 in float16, balance against device memory needs $b\approx401$, or 315 KB, above the 192 KB of shared memory. Against L2 it needs about 87. The L2 rate of 5120 bytes per cycle needs a page.
+- On an A100 in float16, balance against device memory needs $b\approx401$, or 315 KB, above the 192 KB of shared memory. Against L2 it needs about 87 (`ampere` p. 35: 5120 bytes per cycle).
 - The bound excludes Strassen and recomputation. "Optimal" always needs "for the ordinary algorithm".
 - Irony et al. was not opened. Their credit comes from `smith-lb` p. 5.
 
@@ -1287,7 +1287,7 @@ as a sum over hidden units. The surviving terms give exactly $\phi(XW_1[:,J]+b[J
 - `fsdp-paper` pp. 3-10: practice. `scaling-gpus`: parallelism rooflines.
 
 **Open points.**
-- Table in section 9, derived by us for float16, an MLP width of $4d$, $T$ tokens per GPU group and full overlap: data $1.5T$, tensor $4.5d/N$, pipeline $18dL/N$ operations per byte sent. H100 balance on NVLink is about 2,200, so width 4,096 supports about 8 GPUs. Check against `scaling-gpus`.
+- Table in section 9, derived by us for float16, an MLP width of $4d$, $T$ tokens per GPU (data) and full overlap: data $1.5T$, tensor $4.5d/N$, pipeline $18dL/N$ operations per byte sent. H100 balance on NVLink is about 2,200, so width 4,096 supports about 8 GPUs. Check against `scaling-gpus`.
 - The old chapter needs 2,200 tokens, since it overlaps only the backward pass. Full overlap gives 1,466. Choose one.
 - The bound covers all-reduce, not training. We found no proof that $3\Psi$ is minimal for stage 3.
 - "Unchanged" fails for optimisers that couple coordinates, and for rounding.

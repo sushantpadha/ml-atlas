@@ -61,6 +61,107 @@ Part 8, the TinyCLIP project, follows the starter tasks and keeps its own plan b
 
 <!-- anchors -->
 
+The five entries below are already packed, so they give the framing only. History, proofs, numbers and sources are in `.sources/packs/<id>.md`.
+
+### gradients
+
+- **Essence.** The gradient lists what a small move of each parameter costs, and it becomes a direction only after a norm fixes which moves have the same size. Reverse-mode differentiation returns all n slopes for a small constant times the cost of one evaluation, whatever n is.
+- **Question.** To lower one number that depends on a million others, which way should they all move, and what does it cost to find out?
+- **Main result.** Steepest descent for a chosen norm: the best first-order decrease over the unit ball is minus the dual norm of the gradient. The proof is the differentiability remainder, uniform over the ball. The second result is the cheap gradient principle, proved in full for a chain of layers.
+- **Sections.**
+  1. Introduction and history: Cauchy solving equations in 1847, and the many discoverers of reverse mode.
+  2. The gradient as a local linear model: n slopes predict every small move.
+  3. Steepest descent under a norm: the main result, with the Euclidean, diagonal and max-norm cases.
+  4. Step size and the descent lemma: how far the local model can be trusted.
+  5. Finite differences and random directions: what estimating the slopes by probing costs.
+  6. Reverse mode and the cheap gradient principle.
+  7. Memory cost of the backward pass.
+  8. Non-differentiable points and what the frameworks return.
+  9. Vanishing and exploding gradients: exact slopes that are of no use.
+  10. Limits and open questions.
+- **Appendix.** The random-direction variance calculation, conservative fields, and the operation counts behind the different constants.
+- **Neighbours.** `curvature` owns the Hessian and zigzag, `backprop` the algorithm on a general graph, and `sgd` sampled gradients.
+
+### linear
+
+- **Essence.** Least squares projects the targets onto the space the features span. The projection is always unique, and the weights are unique only when the features are linearly independent.
+- **Question.** When no weights satisfy every equation Xw = y, which weights should we pick, and what are they worth?
+- **Main result.** The complete set of least-squares solutions, for X of any rank: w is a minimiser exactly when X'Xw = X'y, and the minimisers are the pseudoinverse solution plus the null space of X. The proof is one use of Pythagoras.
+- **Sections.**
+  1. Introduction and history: Legendre, Gauss and the priority dispute, then Galton.
+  2. Model and notation.
+  3. The set of least-squares solutions: the main result and its SVD form.
+  4. Statistical justification: Gaussian likelihood, then Gauss-Markov without it.
+  5. Misspecification and the best linear predictor.
+  6. Conditioning and collinearity: normal equations against QR and SVD.
+  7. Gradient descent and its implicit bias.
+  8. Overparameterised regression: minimum-norm interpolation.
+  9. Leverage and outliers.
+  10. Interpretation of coefficients, and why they are not causal effects.
+  11. Limits and open questions.
+- **Appendix.** The Gauss-Markov proof, standard errors of a weight, and convergence rates per singular direction.
+- **Neighbours.** `ridge` and `lasso` own penalties, `double-descent` the test error peak, and `bias-variance-tradeoff` the decomposition.
+
+### logistic
+
+- **Essence.** Logistic regression assumes that the log odds are linear in the features. Its output is a probability to the extent that this assumption holds and the data are plentiful for the number of features.
+- **Question.** When may the number that a linear classifier prints be read as a probability?
+- **Main result.** The loss is strictly convex for full column rank. A minimiser exists exactly when no hyperplane separates the classes, even weakly, and at it the fitted probabilities reproduce every feature-weighted count of the labels.
+- **Sections.**
+  1. Introduction and history: the growth curve, probit, logit, and Cox.
+  2. Log odds as the linear quantity: Bayes' rule with Gaussian classes.
+  3. Maximum likelihood and the log loss, against squared error after the sigmoid.
+  4. Existence, uniqueness and the score equations: the main result.
+  5. Newton's method as reweighted least squares.
+  6. The population minimiser and proper scoring rules: what the fit estimates.
+  7. Calibration, with Platt and temperature scaling.
+  8. The proportional high-dimensional regime.
+  9. Odds ratios, intercepts and class imbalance.
+  10. Comparison with generative fitting, probit and the hinge loss.
+  11. Limits and open questions.
+- **Appendix.** The maximum-entropy dual, non-collapsibility of the odds ratio, and the high-dimensional equations.
+- **Neighbours.** `svm` owns the hinge loss and the drift to the maximum margin. `softmax` owns K classes. `discriminative-generative` owns that framing.
+
+### softmax
+
+- **Essence.** Softmax is the gradient of the log-sum-exp function. That one fact gives its convex loss, the error signal p - t, and the freedom to shift all scores together.
+- **Question.** Why turn K scores into probabilities by exponentiating and normalising, and what does that choice commit you to?
+- **Main result.** For the log-partition function A(s): its gradient is p and its Hessian is the covariance diag(p) - pp', with only the shift direction in the null space. Cross-entropy is then the target entropy plus a KL divergence, and is least at t = p. For a linear model the fitted probabilities match the label-weighted feature sums.
+- **Sections.**
+  1. Introduction and history: Boltzmann and Gibbs, Luce, McFadden, then Bridle's name for it.
+  2. The softmax map and its invariances.
+  3. Four derivations of the exponential form: maximum entropy, choice axiom, Gumbel noise, Gaussian classes.
+  4. The log-partition function and cross-entropy: the main result.
+  5. Fitting the linear model: moment matching, existence and separable data.
+  6. Numerical evaluation by log-sum-exp.
+  7. Large output spaces: hierarchical, sampled and noise-contrastive losses.
+  8. Rank limits of the output layer.
+  9. Confidence, label smoothing and neural collapse.
+  10. Alternatives: independent sigmoids, squared loss and sparse maps.
+  11. Classes computed from data, which leads to `infonce` and `clip`.
+- **Appendix.** The bound of one half on the Hessian eigenvalues, the sampled-softmax correction, and the Gumbel integral.
+- **Neighbours.** `attention` owns the entropy-regularised view, `temperature` the scale, and `infonce` candidate sampling.
+
+### clip
+
+- **Essence.** CLIP fits a rank-d approximation to the pointwise mutual information between images and captions, in a form where every score is one dot product of two separately computed vectors. That form makes a caption usable as a classifier weight, and it limits what the score can express.
+- **Question.** How can images and sentences share one classifier, without a fixed list of classes?
+- **Main result.** If the scores reach the unrestricted optimum on N images and N texts, the pointwise mutual information matrix has rank at most d + 1. The example with N concepts and noisy captions needs d of at least N - 1, and a regular simplex attains it. A first-order expansion shows where training begins: linear towers move towards the top singular directions of the image-text cross-covariance. State clearly that neither result says which approximation a trained network reaches.
+- **Sections.**
+  1. Introduction and history: DeViSE, caption prediction, ConVIRT, and why the authors gave up generating captions.
+  2. Two encoders and one score matrix.
+  3. The symmetric contrastive loss and its gradient.
+  4. Early training as a cross-covariance decomposition.
+  5. The optimum as a low-rank factorisation: the main result.
+  6. Zero-shot classification as maximum likelihood with a uniform prior.
+  7. Evidence: transfer, scaling laws and compute.
+  8. Robustness to distribution shift, and the controlled test that credits the data.
+  9. Failures: word order and binding, rare concepts, written words, the modality gap.
+  10. Variants: ALIGN, LiT, NegCLIP and SigLIP.
+  11. Limits and open questions.
+- **Appendix.** The Eckart-Young step, the simplex construction, sharded computation of the loss, and the bias probes.
+- **Neighbours.** `infonce` owns the unrestricted optimum and the information bound, `zero-shot` the prompts, `noise` false negatives, and `siglip` the sigmoid loss.
+
 ## Older entries
 
 These plans for Parts 4, 8 and 5 were made for shorter chapters. Their math, page references and boundaries still help, and an anchor entry above replaces the older one. Page numbers count PDF sheets from 1. Each lowercased paper id names a copy at `.sources/<id>/paper.pdf`. Use ledger ids `kd` for hinton and `transformer` for attention.

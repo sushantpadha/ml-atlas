@@ -23,6 +23,11 @@ torch.testing.assert_close(s.softmax(0).detach(), best(0.5), atol=1e-5, rtol=0)
 Z = (ref * (r / 0.5).exp()).sum().log().item() * 0.5
 assert math.isclose((best(0.5) * r).sum().item() - 0.5 * kl(best(0.5)), Z)
 
+# For any policy the objective is beta log Z - beta KL(pi || pi*), and a shift of r leaves pi* unchanged.
+rand = torch.tensor([0.2, 0.5, 0.3], dtype=torch.double)
+assert math.isclose((rand * r).sum().item() - 0.5 * kl(rand), Z - 0.5 * (rand * (rand / best(0.5)).log()).sum().item())
+torch.testing.assert_close((ref.log() + (r + 5)).softmax(0), best(1.0))
+
 # Overoptimisation: the published best-of-n form with invented constants.
 proxy, gold = (lambda d: 1.0 * d), (lambda d: d * (1.0 - 0.1 * d))
 top = 1 / (2 * 0.1)

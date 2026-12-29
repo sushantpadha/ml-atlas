@@ -9,3 +9,5 @@ Added claims: the identity E[r] - beta KL = beta log Z - beta KL(pi||pi*) (check
 Unverified, minor: the list of symptoms of reward hacking (length is in Gao et al. p. 9; flattery, repetition and lists are uncited).
 
 Where to look: the chart and table at 390 px; npm run check and browser were not run.
+
+Rewrite: abstract, history (Christiano, Ziegler, Stiennon, InstructGPT), core statement and headings added; one hidden answer on shift invariance added (check script). Section ids, table and chart values unchanged.

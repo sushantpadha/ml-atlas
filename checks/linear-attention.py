@@ -38,3 +38,8 @@ assert round(100 * sharp, 2) == 99.99 and soft.tolist() == [17, 8] and round(100
 n, c, m = 4096, 64, 64
 assert n * n * (c + m) / (2 * n * c * m) == 64 == n / c
 assert 64 * 64 + 64 == 4160 and 128 * 32 < 4160 < 128 * 33
+
+ones = torch.ones(10, 1, dtype=torch.double)
+masked = (ones @ ones.T).tril()
+assert torch.linalg.matrix_rank(masked / masked.sum(1, keepdim=True)) == 10
+assert round(100 * ((keys @ q) / 2**0.5).softmax(0)[0].item(), 2) == 99.83

@@ -159,7 +159,7 @@ Grouped-query attention |  | drafted | :/Group query heads and convert a trained
 Multi-head latent attention |  | done | :/Cache one latent vector and absorb the key rebuild
 Sliding-window attention |  | drafted | :/Limit attention to a window and follow its reach
 Sparse attention |  | drafted | :/Connect distant tokens in two hops with sparse links
-Linear attention |  | drafted | :/Regroup attention sums with a kernel that factors
+Linear attention |  | done | :/Regroup attention sums with a kernel that factors
 State space models |  | drafted | :/Carry history in a linear state and merge its steps
 Attention and state space hybrids |  | drafted | :/Mix a few attention layers into a state space stack
 Mixture of experts |  | drafted | :/Route tokens to a few experts and count what they cost

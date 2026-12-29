@@ -4,7 +4,7 @@ You run a shop with three suppliers and a million customers. For each customer y
 
 Attention visits every key for every query. Is there a warehouse? If each score were a plain product of something about the query and something about the key, you could add up the key side once, before any query arrives.
 
-Softmax stands in the way. It exponentiates the score of each pair, and that ties the query to each key separately. So replace it. Pass queries and keys through a function $\phi$ that returns positive numbers, and use the plain dot product of the results as the weight. Then divide by the total, as before.
+Softmax stands in the way. It exponentiates the score of each pair, and that ties the query to each key separately. So replace it. Pass queries and keys through a function $\phi$ that returns nonnegative numbers, and use the plain dot product of the results as the weight. Then divide by the total, which must be positive for every query.
 
 </Section>
 
@@ -26,21 +26,21 @@ Now use the warehouse. Multiply each key by its value and add, which gives $S=(3
 <tr><td>4</td><td>(5, 14)</td><td>(3, 4)</td><td>33 / 11 = 3</td></tr>
 </tbody>
 </table>
-<figcaption>The store after each key. The fourth key is (1, 1) with value 2. Each row needs only the row above it and the new key.</figcaption>
+<figcaption>Our running sums after each key. The fourth key is (1, 1) with value 2. Each row needs only the row above it and the new key.</figcaption>
 </figure>
 
 It is $27/8$, the same number. When a fourth token arrives you add its contribution and forget it. The store never grows.
 
 <MathOnly>
 
-Let $\phi$ map to $C$ positive features and values have width $M$. Start from the weighted average and pull the query out of both sums. It does not depend on $j$.
+Let $\phi$ map to $C$ nonnegative features and values have width $M$. Start from the weighted average and pull the query out of both sums. It does not depend on $j$.
 
 $$
 y_i=\frac{\sum_j\big(\phi(q_i)^\top\phi(k_j)\big)v_j^\top}{\sum_j\phi(q_i)^\top\phi(k_j)}
 =\frac{\phi(q_i)^\top\overbrace{\sum_j\phi(k_j)v_j^\top}^{S}}{\phi(q_i)^\top\underbrace{\sum_j\phi(k_j)}_{Z}}.
 $$
 
-$S$ has shape $[C,M]$ and $Z$ has shape $[C]$. Neither has a token axis. In the first form you do about $N^2(C+M)$ multiplications. In the second you do about $NCM$ to build $S$ and $NCM$ to read it. With $C=M=64$ and $N=4096$ the ratio is $64$, which is $N/C$.
+$S$ has shape $[C,M]$ and $Z$ has shape $[C]$. Neither has a token axis. Counting just the main products, without the feature map, normalisation or masking, in the first form you do about $N^2(C+M)$ multiplications. In the second you do about $NCM$ to build $S$ and $NCM$ to read it. With $C=M=64$ and $N=4096$ the ratio is $64$, which is $N/C$.
 
 For a causal model let the sums run to $j=i$. Then
 
@@ -67,23 +67,23 @@ for each token i:
 
 This is a different kernel from softmax and not a faster way to compute softmax. You met that view in the attention chapter. Attention is kernel regression, and here you chose a kernel that splits into a query part and a key part. The exponential kernel does not split into finitely many features. The authors point this out as the reason that exact softmax cannot be treated this way.
 
-The first loss is sharpness. Let the query be $(3,0)$ and two keys be $(3,0)$ and $(0,3)$. Softmax without scaling gives the matching key $99.99\%$. With the elu features it gets $68\%$. The query cannot point firmly.
+The new kernel can give less weight to a close match. Let the query be $(3,0)$ and two keys be $(3,0)$ and $(0,3)$. Softmax without scaling gives the matching key $99.99\%$. With the usual divisor $\sqrt{2}$ it gets $99.83\%$. The elu features give weights $17$ and $8$, so the matching key gets $68\%$ in this example.
 
-The second loss is capacity. Every earlier token has been poured into one table of $C\times M$ numbers. Suppose each of $N$ tokens should read exactly one place of its own. The table of weights would then be an identity matrix of rank $N$. The factored form has rank at most $C$. Once the text is longer than the feature count, some readings must blur into each other.
+For unmasked attention, all queries read the same table of $C\times M$ numbers. Suppose each of $N$ tokens should read exactly one place of its own. The table of weights would then be an identity matrix of rank $N$. The factored form has rank at most $C$. Once the text is longer than the feature count, some readings must blur into each other.
 
-So this method suits settings where a running summary is enough and struggles where you need to fetch one exact item from far back.
+This rank argument does not apply to the causal recurrence. Each query reads a different prefix. With strictly positive features the masked weight matrix is triangular with nonzero diagonal and has rank $N$, even for $C=1$.
 
 If results look wrong, check that all features are positive. A negative feature can push the denominator near zero, and the output explodes. Then test the reordering itself. Compute both forms on ten random tokens and compare.
 
 <MathOnly>
 
-The rank bound survives the division. The unnormalised weights are $\Phi_Q\Phi_K^\top$ with inner size $C$. Dividing each row by its sum multiplies from the left by a diagonal matrix, which cannot raise the rank.
+For unmasked attention the rank bound survives the division. The unnormalised weights are $\Phi_Q\Phi_K^\top$ with inner size $C$. Dividing each row by its sum multiplies from the left by a diagonal matrix, which cannot raise the rank.
 
 </MathOnly>
 
 <details>
 <summary>What happens if you remove the denominator?</summary>
-The output grows with the number of tokens, since nothing keeps the weights summing to one. Some later designs drop it and control the scale with a decay or a norm instead.
+The weights need no longer sum to one. Repeating an identical key and value doubles their contribution to the unnormalised sum.
 </details>
 
 <details>

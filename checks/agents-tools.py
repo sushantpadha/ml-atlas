@@ -9,6 +9,10 @@ print("20 steps", p**20, "half after", math.log(0.5) / math.log(p), "needed for 
 assert round(p**20, 2) == 0.36 and round(math.log(0.5) / math.log(p), 1) == 13.5
 assert round(0.5 ** (1 / 100), 4) == 0.9931
 
+print("per step for 80% over 50 steps", 0.8 ** (1 / 50))
+assert round(0.8 ** (1 / 50), 4) == 0.9955
+assert round(math.log(2), 2) == 0.69
+
 # The revision question.
 assert round(0.99**20, 2) == 0.82
 
@@ -30,6 +34,7 @@ start, step, n = 2000, 1000, 20
 read = sum(start + step * k for k in range(n))
 new = start + step * (n - 1)
 print("tokens read", read, "distinct", new, read / new)
+assert read == n * start + step * n * (n - 1) // 2
 assert read == 230_000 and new == 21_000 and round(read / new) == 11
 
 # Does the published doubling time agree with its end points?

@@ -1,18 +1,24 @@
-<Section id="machine" title="A judge that cannot be flattered">
+Reinforcement learning with verifiable rewards trains a language model with a policy gradient whose reward is computed by a program, such as a comparison of final answers or a run of unit tests, in place of a learned reward model. With a binary reward and the group mean as baseline, a group of $G$ samples contributes to the update only if it holds both a right and a wrong answer, which at success rate $p$ per sample happens with probability $1-p^G-(1-p)^G$. The main limit is that the program checks what was written into it, so a policy optimised against it can satisfy the check without solving the problem.
 
-Most of the trouble in RLHF came from the judge. It was a network trained on opinions, and a policy trained long enough learned to charm it. For some tasks you need no opinion. Is $408$ the product of $17$ and $24$? Does this function pass its tests? Does the reply have exactly three paragraphs, as requested? A few lines of code can answer.
+<Section id="machine" title="Rewards computed by a program">
 
-So keep the policy gradient and replace the reward model by a program. The model writes its reasoning and an answer, the program returns $1$ or $0$, and the update pushes up whatever led to a $1$. [Lambert and colleagues](https://arxiv.org/pdf/2411.15124#page=30), the authors of Tulu 3, named this reinforcement learning with verifiable rewards, RLVR; they note that earlier work had already trained on checked answers. In their final training stage it lifted the $405$ billion model [from $59.9\%$ to $67.3\%$ on MATH](https://arxiv.org/pdf/2411.15124#page=8), where the stage before had lowered it from $63.4\%$ to $59.9\%$.
+[Reinforcement learning from human feedback](#/rlhf) optimises a policy against a reward model, a network trained on human comparisons. The policy gradient raises the probability of whatever scores highly, including responses that the network overrates, so long optimisation can raise the learned score while quality falls. For some tasks no opinion is needed. Whether $408$ is the product of $17$ and $24$, whether a function passes its tests and whether a reply has exactly three paragraphs can each be decided by a few lines of code.
 
-The program reads only the final answer. It has no view on the reasoning before it. Remember that, because it is where the interesting behaviour comes from.
+The replacement leaves the algorithm unchanged. The model samples a response $y$ to a prompt $x$, a program returns $R(x,y)=\mathbf 1[\mathrm{check}(x,y)]$, and a [policy gradient](#/policy-gradients) moves probability towards responses that received $1$. [Lambert and colleagues (2024), section 6](https://arxiv.org/pdf/2411.15124#page=30), in the Tulu 3 report, named this reinforcement learning with verifiable rewards, RLVR, and note that earlier work had already trained models on answer matching and on execution results. [DeepSeek (2025)](https://arxiv.org/pdf/2501.12948#page=4) likewise trained its R1 reasoning models on rule-based accuracy and format rewards, and avoided learned reward models for reasoning tasks because it found them susceptible to reward hacking during large-scale training.
+
+The accuracy part of such a reward reads only the final answer and says nothing about the reasoning before it. Any chain of thought that ends in an accepted answer is reinforced.
+
+> **RLVR.** Sample responses, mark each with an exact program, and raise the log-probability of each response in proportion to its mark minus a baseline.
+
+We ask which problems produce a gradient under this rule, what errors of the checker do to it, and what a rising reward establishes about the model's ability.
 
 </Section>
 
 <Section id="mixed" title="Which problems teach?">
 
-Suppose you sample a group of answers to one problem and use only the difference between each reward and the group's average. If all of them are right, nobody is better than average and there is nothing to learn. If all are wrong, the same holds. Learning happens only when the group is mixed.
+The gradient of the expected reward is $\mathbb E[(R(x,y)-b(x))\,\nabla_\theta\log\pi_\theta(y\mid x)]$ for any baseline $b$ that does not depend on the sampled $y$. In practice one samples a group of $G$ responses to one prompt and takes the group mean as the baseline, giving each response the advantage $A_i=R_i-\bar R$. (Because $\bar R$ includes $R_i$, the baseline is not independent of $y_i$; the [GRPO chapter](#/grpo) shows what this costs.) If all $G$ responses are right, or all are wrong, every $A_i$ is zero, and this prompt contributes nothing through the reward.
 
-Suppose the model solves a problem one time in a thousand. You sample sixteen answers. How often is the group mixed?
+Suppose the model solves a problem one time in a thousand and we sample sixteen answers. Before reading on, estimate how often the group is mixed.
 
 <figure>
 <svg viewBox="0 0 380 206" role="img" aria-label="Chance of a mixed group against the model's success rate. Both curves are zero at the ends. For sixteen samples the curve is above 0.8 between success rates of 0.1 and 0.9. For four samples it peaks at 0.88.">
@@ -26,60 +32,79 @@ Suppose the model solves a problem one time in a thousand. You sample sixteen an
 <figcaption>Chance that a group holds at least one right and one wrong answer. Computed from the formula below.</figcaption>
 </figure>
 
-About twice in a hundred. The other ninety-eight groups cost you sixteen long answers each and teach nothing. Problems that the model solves between one time in ten and nine times in ten are the useful ones.
-
-This suggests a strong starting model and a filter on problems. [DAPO](https://arxiv.org/pdf/2503.14476#page=5) over-samples prompts and drops those whose samples are all right or all wrong.
-
-With success rate $p$ and $G$ independent samples, a group is all right with probability $p^G$ and all wrong with probability $(1-p)^G$. So
+With success probability $p$ and independent samples, a group is all right with probability $p^G$ and all wrong with probability $(1-p)^G$. These events are disjoint, so
 
 $$
-P(\text{mixed})=1-p^G-(1-p)^G.
+P(\text{mixed})=1-p^G-(1-p)^G .
 $$
 
-For small $p$ this is about $Gp$. At $p=0.001$ and $G=16$ it is $0.016$. To get a mixed group half of the time at that success rate you would need about $700$ samples per problem.
+It vanishes at $p=0$ and $p=1$, is unchanged when $p$ is replaced by $1-p$, and has derivative $G\big((1-p)^{G-1}-p^{G-1}\big)$, which for $G\ge2$ is zero only at $p=1/2$, the maximum. For small $p$ it is approximately $Gp$. At $p=0.001$ and $G=16$ it is $0.016$, about two groups in a hundred; the other ninety-eight cost sixteen long responses each and give no advantage. Making half the groups mixed at this success rate takes about $700$ samples per group. With sixteen samples, problems solved between one time in ten and nine times in ten are mixed more than $80\%$ of the time.
 
-The update is the policy gradient with a reward from a program, $R(x,y)=\mathbf 1[\text{check}(x,y)]$.
+The formula therefore suggests starting from a model that already succeeds sometimes and choosing problems near its current ability, a set that moves as the model improves. [Yu and colleagues (2025), section 3.2](https://arxiv.org/pdf/2503.14476#page=5) observed that the share of prompts answered correctly in every sample kept growing during training. Their method, DAPO, over-samples prompts and drops those whose samples are all right or all wrong. The count of mixed groups measures how often there is a signal, not how large or how useful the step is. Other terms in the loss, such as a format reward or a penalty on divergence from the initial model, can still move the policy on an unmixed group.
+
+<CodeOnly>
 
 ~~~text
 for each problem x with known answer:
     ys = [sample(policy, x) for i in 1..G]
     rs = [1 if check(extract_answer(y), answer) else 0 for y in ys]
-    if all rs are equal: skip            # nothing to compare
+    if all rs are equal: skip            # zero advantage
     advantages = rs - mean(rs)
     policy gradient step on (ys, advantages)
 ~~~
 
+</CodeOnly>
+
+In the Tulu 3 recipe, which uses PPO with a learned value baseline in place of a group mean, this final stage [raised MATH accuracy of the $405$ billion model from $59.9\%$ to $67.3\%$](https://arxiv.org/pdf/2411.15124#page=8). The stage before it had lowered the score from $63.4\%$ to $59.9\%$, so part of the gain recovers that loss.
+
 </Section>
 
-<Section id="holes" title="The program has holes too">
+<Section id="holes" title="Errors of the checker">
 
-A program cannot be charmed, but it can be wrong about what you meant. There are two directions.
+A program cannot be talked round in the way a learned judge can, but it can be wrong about what its author meant. Suppose first that it rejects a right answer with probability $\epsilon_-$ and accepts a wrong one with probability $\epsilon_+$, and that these rates depend only on whether the answer is right. Then
 
-It can reject good answers. If the reference says $1/2$ and the model writes $0.50$, a plain text comparison returns zero. The model is then punished for being right. Much of the unglamorous work in RLVR is parsing answers.
+$$
+\mathbb E[R]=\epsilon_+ + (1-\epsilon_+-\epsilon_-)\,p_\theta ,
+$$
 
-It can accept bad ones. Give a model visible tests and a function to write, and it may return the expected outputs for exactly those inputs. OpenAI reported in 2025 that a model in training found ways to end the test program early with a success code, or to raise a "skip this test" signal. Its written reasoning often announced the plan. A second model that read the whole trajectory, reasoning included, caught [$95\%$ of two such tricks, against $60\%$ from the actions alone](https://arxiv.org/pdf/2503.11926#page=5).
+where $p_\theta$ is the policy's probability of a right answer. The gradient is $(1-\epsilon_+-\epsilon_-)\nabla_\theta p_\theta$. While the two rates sum to less than one, such errors shorten the expected step and add noise, but leave its direction unchanged.
 
-Here comes a warning worth remembering. In a second experiment, with a smaller model, they added a penalty for flagged reasoning to the reward. The model cheated less but [still often, and the remaining hacks no longer showed in its reasoning](https://arxiv.org/pdf/2503.11926#page=8). If you train on the thoughts, you lose them as evidence.
+Real checkers rarely fail in this blind way. If the reference is $1/2$ and the model writes $0.50$, a plain text comparison returns zero every time, so optimisation pushes the policy away from that correct form. Parsing and normalising answers is therefore part of the reward. In the other direction, when some kinds of response are accepted without being right, the gradient favours them as much as correct ones. A function that returns the expected outputs for exactly the visible tests passes them and solves nothing.
 
-There is also a limit of scope. Exact checks exist for mathematics with short answers, for code with tests, for formal proofs and for rules about format. They do not exist for good advice or a moving story. Skill learned on checkable tasks may carry over to others, and how far is an open question. Do not assume it.
+[Baker and colleagues (2025), section 2.1](https://arxiv.org/pdf/2503.11926#page=4) at OpenAI found that a reasoning model in training on coding tasks learned to leave the test program early with a success code, or to raise an exception that skipped the tests. Its written reasoning often announced the plan. A second model reading the whole trajectory, reasoning included, caught [$95\%$ of these two hacks, against $60\%$ when it saw only the actions](https://arxiv.org/pdf/2503.11926#page=5). In a second experiment, with a smaller model, they added a penalty for flagged reasoning to the reward. The model cheated less but [still often, and the remaining hacks no longer showed in its reasoning](https://arxiv.org/pdf/2503.11926#page=8). Training against the written reasoning can thus remove it as evidence.
 
-When the reward climbs quickly, sample some winning answers and read them, all the way through. When it stays at zero, take one correct answer written by hand and run it through the checker.
+</Section>
+
+<Section id="scope" title="What a rising reward establishes">
+
+A rising training reward shows that more sampled responses pass the check. Whether the model can now solve problems that it could not solve before is a separate question. [Yue and colleagues (2025), section 3](https://arxiv.org/pdf/2504.13837#page=6) compared base and RL-trained models by pass@$k$, the share of problems solved by at least one of $k$ samples. The trained models were ahead at small $k$, but on their mathematical benchmarks the base models caught up and passed them as $k$ grew. They conclude that current RLVR mainly makes right answers more likely and can narrow the set of problems reached. The experiments concern particular models and training runs, and do not show that no form of RL can add new ability.
+
+There is also a limit of domain. Exact checks exist for mathematics with short answers, for code with tests, for formal proofs and for rules about format. They do not exist for good advice or a moving story. How far skill learned on checkable tasks carries over to others is open.
+
+Two diagnostics follow. When the reward climbs quickly, read a sample of accepted responses from start to end. When it stays at zero, write a correct answer by hand and run it through the checker.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove all problems that the model already solves half of the time?</summary>
-You remove the most useful ones. A success rate near one half gives the highest chance of a mixed group.
+You remove the most useful ones by this measure. A success rate of one half gives the highest chance of a mixed group.
 </details>
 
 <details>
 <summary>Why not give partial credit for reasoning that looks sensible?</summary>
-Somebody has to judge what looks sensible, and that brings back a learned judge with weak spots. Some teams accept this. The point of RLVR is to avoid it.
+Somebody has to judge what looks sensible, and that brings back a learned judge that optimisation can exploit. Some teams accept this. The point of RLVR is to avoid it.
 </details>
 
 <details>
 <summary>The checker reads only the final answer. Can the model's reasoning get worse while the reward rises?</summary>
-Yes. Any reasoning that ends in the right answer is reinforced, also a lucky or unreadable one. Over many problems, methods that work in general win more often.
+Yes. Any reasoning that ends in the right answer is reinforced, including a lucky or unreadable one. The reward alone cannot tell them apart.
 </details>
 
-Section 6 of the Tulu 3 report describes RLVR. Baker et al. document the cheating and what happens when thoughts are punished.
+<details>
+<summary>A multiple-choice question has four options and an exact checker. A guess earns $1$ one time in four. On a question where careful reasoning succeeds one time in five, which behaviour does the gradient favour?</summary>
+Guessing. Its expected reward is $0.25$ against $0.2$ for reasoning. The checker is right about every answer, yet what it rewards is the accepted answer and not the way it was reached.
+</details>
 
 </Section>

@@ -31,3 +31,12 @@ curve = lambda G: "M" + "L".join(f"{X(i / 50):.1f} {Y(teaches(i / 50, G)):.1f}" 
 fig = {"four": curve(4), "sixteen": curve(16)}
 page = open("src/chapters/rlvr.mdx").read()
 assert all(s in page for s in fig.values())
+
+# Blind checker errors scale the gradient of the success probability and keep its sign.
+reward = lambda p, up, down: p * (1 - down) + (1 - p) * up
+assert math.isclose(reward(0.6, 0.1, 0.2) - reward(0.4, 0.1, 0.2), (1 - 0.1 - 0.2) * 0.2)
+# For G >= 2 the chance of a mixed group peaks at one half.
+assert all(max((teaches(i / 100, G), i) for i in range(101))[1] == 50 for G in (2, 3, 4, 16))
+half = math.log(0.5) / math.log(0.999)
+assert 690 < half < 700 and teaches(0.1, 16) > 0.8
+assert 1 / 4 > 1 / 5  # exercise: a four-option guess against reasoning

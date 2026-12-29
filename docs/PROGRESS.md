@@ -151,7 +151,7 @@ Tokenisers |  | drafted | :/Cut text reversibly and search for the cheapest piec
 Byte pair encoding |  | drafted | :/Learn subword pieces by merging frequent pairs
 Decoding |  | drafted | :/Show where greedy decoding misses the best sequence
 Sampling strategies |  | drafted | :/Reshape and cut the next token distribution
-RoPE |  | drafted | :/Rotate queries and keys so scores see only the offset
+RoPE |  | done | :/Rotate queries and keys so scores see only the offset
 RMSNorm |  | drafted | :/Keep the scale and drop the mean with RMSNorm
 SwiGLU |  | drafted | :/Gate the MLP and keep its size fixed
 Multi-query attention |  | drafted | :/Shrink the decoding cache by sharing keys and values

@@ -2,27 +2,26 @@
 
 "The red ferry" on page one and "the red ferry" on page nine mean the same thing. The bond between "red" and "ferry" depends on their being neighbours. It has nothing to do with the page.
 
-Adding position rows to the tokens does not respect that. The query and key each contain content plus position, and their dot product has four parts. Two of those parts mix the content of one token with the absolute place of the other. Move the phrase and its score changes. The model has to learn, from examples, to treat all pages alike.
+Adding position rows to the tokens does not respect that. The query and key each contain content plus position, and their dot product has four parts. Two of those parts mix the content of one token with the absolute place of the other. Move the phrase and its score can change. The model has to learn, from examples, to treat all pages alike.
 
-You want a score in which only the distance between two tokens appears. The wave table had that property on its own and lost it when content was added. Can position enter in a way that content cannot disturb?
+You want a score in which position enters only through the signed offset between two tokens. The wave table had that property on its own and lost it when content was added. Can position enter in a way that content cannot disturb?
 
 </Section>
 
 <Section id="turn" title="Turn the arrows">
 
-A dot product of two arrows depends on their lengths and on the angle between them. Rotate both arrows by the same amount and nothing changes. So use rotation to encode position. Turn a query at position $m$ by $m$ steps and a key at position $n$ by $n$ steps. The angle between them then changes by $m-n$ steps.
+A dot product of two arrows depends on their lengths and on the angle between them. Rotate both arrows by the same amount and nothing changes. So use rotation to encode position. Turn a query at position $m$ by $m$ steps and a key at position $n$ by $n$ steps. The query angle minus the key angle then changes by $m-n$ steps.
 
-Let one step be $30$ degrees, and let a query and a key point the same way before turning. Put the query at position $3$ and the key at $1$. They end up $60$ degrees apart and score $0.5$. Now move both four places to the right. Will the score survive?
+Let one step be $30$ degrees, and let a unit query and a unit key point the same way before turning. Put the query at position $3$ and the key at $1$. They end up $60$ degrees apart and score $0.5$. Now move both four places to the right. Will the score survive?
 
 <figure>
 <svg viewBox="0 0 380 224" role="img" aria-label="Left, a query turned 90 degrees and a key turned 30 degrees. Right, a query turned 210 degrees and a key turned 150 degrees. The angle between them is 60 degrees both times.">
-<g fill="none" stroke="var(--line)"><circle cx="100" cy="112" r="70" /><circle cx="280" cy="112" r="70" /></g>
 <g stroke="var(--link)" strokeWidth="3" fill="none"><path d="M100 112L100 42" /><path d="M280 112L219.4 147" /></g>
 <g stroke="var(--ink)" strokeWidth="3" strokeDasharray="6 4" fill="none"><path d="M100 112L160.6 77" /><path d="M280 112L219.4 77" /></g>
 <g stroke="var(--muted)" fill="none"><path d="M100 86A26 26 0 0 1 122.5 99" /><path d="M257.5 99A26 26 0 0 0 257.5 125" /></g>
 <g textAnchor="middle"><text x="100" y="32">query, m = 3</text><text x="184" y="98">key, n = 1</text><text x="124" y="84">60°</text><text x="222" y="60">key, n = 5</text><text x="222" y="172">query, m = 7</text><text x="240" y="117">60°</text><text x="100" y="212">Score 0.5</text><text x="280" y="212">Score 0.5</text></g>
 </svg>
-<figcaption>One position turns an arrow by 30 degrees. Both pairs are two positions apart, so both pairs keep the same angle. The solid arrow is the query.</figcaption>
+<figcaption>Our diagram uses unit vectors. One position turns an arrow by 30 degrees. Both pairs are two positions apart, so both pairs keep the same angle. The solid arrow is the query.</figcaption>
 </figure>
 
 The query now turns by $210$ degrees and the key by $150$. They are still $60$ degrees apart and the score is still $0.5$. This scheme is called rotary position embedding, or RoPE.
@@ -53,7 +52,7 @@ $$
 |q|\,|k|\cos\big((m-n)\theta+\varphi_q-\varphi_k\big).
 $$
 
-A head of width $d_h$ splits its features into $d_h/2$ pairs. Pair $i=0,\dots,d_h/2-1$ uses the speed $\theta_i=10000^{-2i/d_h}$, the same speeds as the wave table. The full score adds one such term per pair, so it also depends on the offset alone.
+A head of even width $d_h$ splits its features into $d_h/2$ pairs. Pair $i=0,\dots,d_h/2-1$ uses the speed $\theta_i=10000^{-2i/d_h}$, the same speeds as the wave table. The full score adds one such term per pair, so it also depends on the offset alone.
 
 Building the large matrix is wasteful, since nearly all of it is zero. For a pair $(a,b)$ turned by $\alpha$ compute $(a\cos\alpha-b\sin\alpha,\;b\cos\alpha+a\sin\alpha)$ directly.
 
@@ -68,19 +67,19 @@ apply to Q and K, leave V alone
 
 </MathOnly>
 
-Look at the starting angles for a moment. If training points the query and key in different directions, the best match is no longer at distance zero. With a step of $30$ degrees, let the key start $30$ degrees ahead of the query. The score then peaks when the query stands one place after the key. That head looks at the previous token, on every page.
+Look at the starting angles for a moment. If training points the query and key in different directions, the best match is no longer at distance zero. With a step of $30$ degrees, let the key start $30$ degrees ahead of the query. The score then peaks when the query stands one place after the key. This pair has the same peak every twelve positions. Other pairs and the token content determine which key scores highest.
 
 </Section>
 
 <Section id="hold" title="What to keep in mind">
 
-RoPE turns queries and keys in every layer and adds nothing to the residual stream. Values stay as they are. A rotation keeps lengths, so the spread of the scores before the softmax does not change and the usual divisor still applies. There are no weights to learn and no table that ends.
+RoPE turns queries and keys in every layer and adds nothing to the residual stream. Values stay as they are. A rotation keeps lengths but can change the spread of scores. Under the usual assumption of independent, isotropic queries and keys with unit variance per coordinate, the rotated dot product still has variance $d_h$, so the divisor remains $\sqrt{d_h}$. There are no weights to learn and no table that ends.
 
-The missing table does not mean the model handles any length. For a head of width $128$ the slowest pair needs about $54000$ tokens for one full turn. At an offset longer than anything in training, the pairs show combinations of angles the model has never seen. Long context methods often adjust these speeds.
+The missing table does not mean the model handles any length. For a head of width $128$ the slowest pair needs about $54000$ tokens for one full turn. At an offset longer than anything in training, the pairs show combinations of angles the model has never seen. See <Link id="long-context" /> for the extrapolation problem.
 
-Another common belief is that RoPE forces nearby tokens to matter more. For equal starting angles the average over many pairs does shrink with distance, and the paper shows this. The starting angles are learned, so a head can prefer distance one, or ten.
+Another common belief is that RoPE forces nearby tokens to matter more. Figure 2 of RoFormer shows a downward trend in a factor of an upper bound on the absolute score. Individual scores can oscillate. Even two identical unit vectors in our example score $-1$ six positions apart and $1$ twelve positions apart. The starting angles are learned, so a head can prefer distance one, or ten.
 
-When you port weights between code bases, check how features are paired. Some pair neighbours and others pair the first half with the second half. Both are correct and each needs its own ordering of the weights. The quickest test shifts all positions by a constant. The attention weights must stay the same.
+When you port weights between code bases, check how features are paired. Some pair neighbours and others pair the first half with the second half. Both are correct and each needs its own ordering of the weights. With fixed content and mask, shifting all positions together must leave the attention weights unchanged. Either pairing passes this test, so also compare the rotated vectors with the original implementation after reordering.
 
 <details>
 <summary>What happens if you rotate the queries but not the keys?</summary>

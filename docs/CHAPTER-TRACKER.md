@@ -21,7 +21,7 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Random variables (`random-variables`) | Pending | - |
 | Expectation (`expectation`) | Pending | - |
 | Sampling (`sampling`) | Pending | - |
-| Gradient descent and SGD (`sgd`) | Pending | Pilot in finishing, Source pack ready |
+| Gradient descent and SGD (`sgd`) | Pending | Pilot build passed, Source pack ready |
 | Entropy (`entropy`) | Pending | Covered in the `cross-entropy` frame |
 | Cross-entropy (`cross-entropy`) | Pending | Pilot build passed, Source pack ready |
 | Maximum likelihood (`mle`) | Pending | Framed |

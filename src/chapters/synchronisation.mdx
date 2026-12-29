@@ -1,0 +1,141 @@
+Threads that share an array run at their own pace, so a thread can read a word before its owner has written it, or overwrite a word that another thread still needs. A block barrier rules out both, if every thread of the block takes part. This chapter derives where the barriers of a tiled loop must go and states what they do not cover.
+
+<Section id="hazard" title="A correct program that is sometimes wrong">
+
+A <Link id="shared-memory">staged tile</Link> is filled cooperatively: each thread copies one word into shared memory and then reads words that other threads copied. Reduce this to two threads. Thread $0$ writes $s_0$ and then reads $s_1$; thread $1$ writes $s_1$ and then reads $s_0$.
+
+Each thread runs its own instructions in order, but nothing relates the order across threads. Keeping each pair in order, four instructions can interleave in $\binom{4}{2}=6$ ways. In four of them both writes come before both reads. In the other two, one thread finishes before the other starts, and it reads a word that has not been written. The result depends on timing, so a test can pass many times and then fail.
+
+This is a read-after-write hazard. A loop over tiles adds its mirror image. After reading tile $k$, a fast thread starts writing tile $k+1$ into the same array while a slow thread is still reading tile $k$, which is a write-after-read hazard.
+
+> **The sharing rule.** Two accesses by different threads to the same shared word, at least one of them a write, must be ordered by synchronisation between them.
+
+A program that breaks this rule has a data race. Which synchronisation is needed, and how many of them does a tiled loop require?
+
+</Section>
+
+<Section id="barrier" title="What the block barrier promises">
+
+The call `__syncthreads()` promises two things. Every thread waits there until all threads of the block that have not exited have reached it, and memory accesses made before it are ordered against accesses made after it ([CUDA C++ language extensions](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html)). The first promise is about time and the second about visibility: a write made before the barrier is seen by reads made after it. A loop that merely waited on a counter would not, by itself, give the second.
+
+Now place barriers in the loop of a <Link id="gpu-tiled-matmul">tiled matrix product</Link>. In step $k$ each thread writes its cell of the tile and then reads cells written by others.
+
+~~~text
+for each tile step k:
+    write my cell of the shared tile
+    barrier                  # B1: writes of step k before its reads
+    read the cells I need
+    barrier                  # B2: reads of step k before writes of k+1
+~~~
+
+The conflicting pairs can be listed in full. A write and a read in the same step are separated by B1. A read in step $k$ and a write in step $k+1$ are separated by B2. Each cell has one writer in each step, and two writes to it in different steps have both barriers between them. A write in one step and a read in a later step have a barrier between them as well. So the loop is free of races on the tile, for any number of threads and steps. The thread's running sum lives in a register and is shared with nobody.
+
+Neither barrier can replace the other. We can count this on the two-thread program run for two steps, by listing every interleaving that the chosen barriers allow and checking that each read returns the value of its own step.
+
+<figure>
+<table>
+<thead><tr><th>Barriers</th><th>Orders allowed</th><th>Orders with correct reads</th></tr></thead>
+<tbody>
+<tr><td>none</td><td>70</td><td>16</td></tr>
+<tr><td>B1 only</td><td>24</td><td>16</td></tr>
+<tr><td>B2 only</td><td>36</td><td>16</td></tr>
+<tr><td>B1 and B2</td><td>16</td><td>16</td></tr>
+</tbody>
+</table>
+<figcaption>Two threads and two tile steps, counted by the script for this chapter. The counts are orders, not probabilities: hardware does not choose among them uniformly.</figcaption>
+</figure>
+
+<CodeOnly>
+
+~~~python
+def orders(steps, first, second):
+    """every order of the writes and reads of two threads, with the chosen barriers"""
+    code = []
+    for k in range(steps):
+        code += [("write", k)] + ["barrier"] * first
+        code += [("read", k)] + ["barrier"] * second
+
+    def run(pc, shared, ok):
+        if pc == (len(code), len(code)):
+            yield ok
+            return
+        if all(p < len(code) and code[p] == "barrier" for p in pc):
+            yield from run((pc[0] + 1, pc[1] + 1), shared, ok)
+            return
+        for i in (0, 1):
+            if pc[i] == len(code) or code[pc[i]] == "barrier":
+                continue
+            op, k = code[pc[i]]
+            after = (pc[0] + (i == 0), pc[1] + (i == 1))
+            if op == "write":
+                new = shared[:i] + (k,) + shared[i+1:]
+                yield from run(after, new, ok)
+            else:
+                yield from run(after, shared, ok and shared[1 - i] == k)
+
+    return list(run((0, 0), (None, None), True))
+~~~
+
+</CodeOnly>
+
+The model assumes that a write is visible to the other thread at once, which real memory need not do. It can exhibit a bug, but a program that passes it is not thereby proved correct on a GPU; the argument from the sharing rule does that work.
+
+<details>
+<summary>A loop has a single barrier, placed between the writes and the reads. Why is the second step unsafe when the first is fine?</summary>
+The first step has nothing before it. From the second step on, one thread can write the next tile before another has read the current one, because only the back edge of the loop separates them.
+</details>
+
+</Section>
+
+<Section id="warp" title="Lockstep is not a barrier">
+
+The 32 threads of a warp execute together, so it is tempting to skip synchronisation among them. The programming model does not promise this. Code whose lanes diverge, or that depends on one lane's write being seen by another, should synchronise explicitly with `__syncwarp()`, which orders memory among the lanes named in its mask ([CUDA C++ language extensions](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html), [advanced kernel programming](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html)).
+
+It covers one warp. NVIDIA notes that in a tiled product which stages only the tile of $A$, each warp reads what it loaded itself, so `__syncwarp()` suffices ([CUDA Best Practices Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html)). A block of $32\times32$ threads that stages both tiles has $32$ warps, and each reads rows of $B$ written by the others. It needs `__syncthreads()`.
+
+</Section>
+
+<Section id="everyone" title="Every thread has to arrive">
+
+A block barrier in a conditional branch is allowed only if the condition has the same value in every thread of the block. Otherwise execution may hang or have unintended effects ([CUDA C++ language extensions](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html)). A loop bound that is the same for all threads is safe. A test on `threadIdx` around a barrier is not.
+
+The tail of an array invites exactly this mistake. Suppose the last tile is only partly inside the matrix. Put the bounds test around the load, and leave the barrier outside it.
+
+<CodeOnly>
+
+~~~cpp
+// UNTESTED GPU CODE. Fragment: every thread reaches the barrier.
+s[t] = (p < n) ? x[p] : 0.0f;   // condition on the data
+__syncthreads();                // no condition
+~~~
+
+</CodeOnly>
+
+Returning early is a different failure. The barrier stops waiting for a thread that has exited, so the block need not hang, but the words that thread was meant to write stay unwritten, and the others read whatever was there.
+
+</Section>
+
+<Section id="limits" title="What a barrier does not cover">
+
+`__syncthreads()` orders the threads of one block. It says nothing about two blocks, which may run at different times or on different SMs, so results passed between blocks need another mechanism, most simply the end of one kernel launch and the start of the next. It also does not make an update atomic: two threads that both execute `s[0] += v` between barriers still race, and need an atomic operation or separate slots.
+
+The price is waiting. A step cannot begin its reads until the slowest load of the block has returned. CUDA also offers a barrier object whose arrival and wait are separate calls, `cuda::barrier`, which lets a thread do independent work in between ([advanced kernel programming](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html)).
+
+**Check yourself**
+
+<details>
+<summary>A kernel stages a tile, waits at a barrier, reads it and exits. There is no loop. Is a second barrier needed?</summary>
+No. The tile is never overwritten, so no write follows any read.
+</details>
+
+<details>
+<summary>Each thread adds its value into one shared total, and after a barrier thread 0 reads it. The kernel has the barrier and still gives wrong sums. Why?</summary>
+The additions conflict with each other. The barrier separates them from the read, not from one another. Use an atomic add, or give each thread a slot and combine them in stages with barriers between.
+</details>
+
+<details>
+<summary>A prefix sum in shared memory doubles its offset each round: s[i] += s[i - d]. What must happen for it to be right?</summary>
+In one round thread i writes s[i] while thread i + d reads it, which is a race even with a barrier between rounds. Read into a register, wait, then write and wait again; or write into a second array and swap the two after a barrier.
+</details>
+
+</Section>

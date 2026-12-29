@@ -1,10 +1,34 @@
-import { useEffect, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
+import {
+  Component,
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { byId } from "./graph";
 import type { SetProgress } from "./shared";
 import "./notes.css";
+
+const MarkdownView = lazy(() => import("./MarkdownView"));
+
+class RenderBoundary extends Component<
+  { fallback: ReactNode; children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidUpdate(prev: { children: ReactNode }) {
+    if (this.state.failed && prev.children !== this.props.children)
+      this.setState({ failed: false });
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
 
 export type Note = {
   id: string;
@@ -154,11 +178,21 @@ function selectionAnchor(article: HTMLElement): SelectionAnchor | null {
 }
 
 function NoteBody({ text }: { text: string }) {
+  const plain = (
+    <>
+      <p>{text}</p>
+      <small className="atlas-note-fallback">
+        Math formatting unavailable right now.
+      </small>
+    </>
+  );
   return (
     <div className="atlas-note-body">
-      <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
-        {text}
-      </ReactMarkdown>
+      <RenderBoundary fallback={plain}>
+        <Suspense fallback={<p>{text}</p>}>
+          <MarkdownView text={text} />
+        </Suspense>
+      </RenderBoundary>
     </div>
   );
 }

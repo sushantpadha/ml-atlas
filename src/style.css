@@ -1380,3 +1380,82 @@ figure label {
     transition: none;
   }
 }
+
+/* Batch 1 refinements: tour banner controls, active endpoint, search meta/more, mobile 44px targets */
+.tour-banner {
+  flex-wrap: wrap;
+}
+.tour-endpoint[aria-current="true"] {
+  background: color-mix(in srgb, var(--accent) 16%, var(--paper));
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.tour-banner-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tour-banner-controls button {
+  padding: 4px 9px;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: var(--paper);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tour-banner-controls button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 12%, var(--paper));
+  box-shadow: none;
+}
+.tour-banner-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.tour-banner-controls button.tour-locate {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.matches-meta {
+  margin: 0 0 10px;
+  font: 12px/1.4 "IBM Plex Sans", sans-serif;
+  color: var(--muted);
+}
+.matches-more {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  text-align: center;
+  font-size: 13px;
+}
+.atlas-note-fallback {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* Mobile parity & 44px touch targets */
+@media (max-width: 760px) {
+  .tour-banner-controls {
+    order: 4;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+  .tour-banner-controls button,
+  .tour-strip-nav a,
+  .tour-finish-banner a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .tour .outline li.stop.is-done > .branch {
+    background: color-mix(in srgb, var(--accent) 11%, var(--paper));
+  }
+  .tour .outline li.tour-next > .branch {
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+}

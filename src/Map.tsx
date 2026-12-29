@@ -35,7 +35,27 @@ export function Atlas({
   const [hover, point] = useState("");
   const [trace, tracePath] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
+  const stagesRef = useRef<HTMLDivElement>(null);
   const drag = useRef<number[]>([]);
+  const [tourOpen, setTourOpen] = useState(view === "tour");
+  useEffect(() => {
+    setTourOpen(view === "tour");
+  }, [view]);
+  useEffect(() => {
+    if (!tourOpen) return;
+    const container = stagesRef.current;
+    const activeRow = container?.querySelector<HTMLElement>(
+      'button[aria-current="true"]',
+    );
+    if (!container || !activeRow) return;
+    const cRect = container.getBoundingClientRect();
+    const rRect = activeRow.getBoundingClientRect();
+    if (rRect.top < cRect.top) {
+      container.scrollTop -= cRect.top - rRect.top + 8;
+    } else if (rRect.bottom > cRect.bottom) {
+      container.scrollTop += rRect.bottom - cRect.bottom + 8;
+    }
+  }, [selected.id, tourOpen]);
   const done = new Set(
     Object.keys(progress).filter((k) => progress[k].includes("done")),
   );
@@ -209,6 +229,7 @@ export function Atlas({
         className={[
           n.onRoute ? "route" : "",
           stops.includes(n) ? "stop" : "",
+          done.has(n.id) ? "is-done" : "",
           isStart ? "tour-start" : "",
           isEnd ? "tour-end" : "",
           isNext ? "tour-next" : "",
@@ -274,6 +295,12 @@ export function Atlas({
     );
   }
   const next = stops.find((n) => !done.has(n.id));
+  const selectedStopIdx = isTour ? tourStops.indexOf(selected) : -1;
+  const prevStop = selectedStopIdx > 0 ? tourStops[selectedStopIdx - 1] : undefined;
+  const nextStop =
+    selectedStopIdx >= 0 && selectedStopIdx < tourStops.length - 1
+      ? tourStops[selectedStopIdx + 1]
+      : undefined;
   return (
     <main className={"atlas " + view + (guided ? " dim" : "")}>
       <aside className="parts">
@@ -365,6 +392,7 @@ export function Atlas({
           <div className="tour-banner" role="region" aria-label="TinyCLIP tour route">
             <button
               className="tour-endpoint"
+              aria-current={selected === tourStart ? "true" : undefined}
               onClick={() => select(tourStart)}
               title={"Jump to start: " + tourStart.title}
             >
@@ -380,15 +408,51 @@ export function Atlas({
                 </strong>
                 <span>{progressPct}% complete</span>
               </div>
-              <div className="tour-progress-track">
+              <div
+                className="tour-progress-track"
+                role="progressbar"
+                aria-valuenow={doneInStops}
+                aria-valuemin={0}
+                aria-valuemax={stops.length}
+                aria-label="TinyCLIP tour completion"
+              >
                 <div
                   className="tour-progress-fill"
                   style={{ width: progressPct + "%" }}
                 />
               </div>
             </div>
+            <div className="tour-banner-controls">
+              <button
+                type="button"
+                disabled={!prevStop}
+                onClick={() => prevStop && select(prevStop)}
+                title={prevStop ? "Previous stop: " + prevStop.title : "No previous stop"}
+              >
+                ← Prev
+              </button>
+              <button
+                type="button"
+                disabled={!nextStop}
+                onClick={() => nextStop && select(nextStop)}
+                title={nextStop ? "Next stop: " + nextStop.title : "No next stop"}
+              >
+                Next →
+              </button>
+              {next && (
+                <button
+                  type="button"
+                  className="tour-locate"
+                  onClick={() => select(next)}
+                  title={"Locate next incomplete: " + next.title}
+                >
+                  Locate next incomplete
+                </button>
+              )}
+            </div>
             <button
               className="tour-endpoint"
+              aria-current={selected === tourEnd ? "true" : undefined}
               onClick={() => select(tourEnd)}
               title={"Jump to finish: " + tourEnd.title}
             >
@@ -487,13 +551,13 @@ export function Atlas({
         </div>
         <ul className="outline">{roots.map(outline)}</ul>
       </div>
-      <aside
-        className="preview"
-        key={selected.id}
-        aria-label="Selected chapter"
-      >
+      <aside className="preview" aria-label="Selected chapter">
         {guided && (
-          <details className="tour-list" open={isTour}>
+          <details
+            className="tour-list"
+            open={tourOpen}
+            onToggle={(e) => setTourOpen(e.currentTarget.open)}
+          >
             <summary>
               {title} · {count(stops)}
             </summary>
@@ -505,7 +569,7 @@ export function Atlas({
                 />
               </div>
             )}
-            <div className="stages">
+            <div className="stages" ref={stagesRef}>
               {stages.map(([stage, chapters]) => (
                 <section key={stage}>
                   {stage && (
@@ -540,6 +604,9 @@ export function Atlas({
                             {isEnd && (
                               <span className="tour-badge end">Finish</span>
                             )}
+                            {isNext && (
+                              <span className="tour-badge next">Next</span>
+                            )}
                           </button>
                         </li>
                       );
@@ -550,39 +617,41 @@ export function Atlas({
             </div>
           </details>
         )}
-        <div className="kicker">
-          Part 0{part} / {selected.tier}
-        </div>
-        <h2 aria-live="polite">{selected.title}</h2>
-        <p>
-          <strong>{selected.question}</strong>
-        </p>
-        <p>{selected.idea}</p>
-        <a className="primary" href={"#/" + selected.id}>
-          {written(selected.id)
-            ? "Read chapter"
-            : "Not written yet · View plan"}
-        </a>
-        <button onClick={() => tracePath(!trace)} aria-expanded={trace}>
-          How do I get there? ({path.length})
-        </button>
-        {trace && (
-          <ol>
-            {path.map((n) => (
-              <li key={n.id}>
-                <button onClick={() => select(n)}>{n.title}</button>
-              </li>
-            ))}
-          </ol>
-        )}
-        {selected.sameIdeaAs.map((l) => (
-          <p key={l.id}>
-            <Link id={l.id} />
-            <br />
-            {l.why}
+        <div className="preview-detail" key={selected.id}>
+          <div className="kicker">
+            Part 0{part} / {selected.tier}
+          </div>
+          <h2 aria-live="polite">{selected.title}</h2>
+          <p>
+            <strong>{selected.question}</strong>
           </p>
-        ))}
-        <Readings node={selected} />
+          <p>{selected.idea}</p>
+          <a className="primary" href={"#/" + selected.id}>
+            {written(selected.id)
+              ? "Read chapter"
+              : "Not written yet · View plan"}
+          </a>
+          <button onClick={() => tracePath(!trace)} aria-expanded={trace}>
+            How do I get there? ({path.length})
+          </button>
+          {trace && (
+            <ol>
+              {path.map((n) => (
+                <li key={n.id}>
+                  <button onClick={() => select(n)}>{n.title}</button>
+                </li>
+              ))}
+            </ol>
+          )}
+          {selected.sameIdeaAs.map((l) => (
+            <p key={l.id}>
+              <Link id={l.id} />
+              <br />
+              {l.why}
+            </p>
+          ))}
+          <Readings node={selected} />
+        </div>
       </aside>
     </main>
   );

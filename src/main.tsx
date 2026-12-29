@@ -1,20 +1,20 @@
 import { revision } from "./revision";
-import gfm from "remark-gfm";
 import { createRoot } from "react-dom/client";
 import {
+  Component,
   createContext,
+  lazy,
   memo,
+  Suspense,
   useContext,
   useEffect,
   useLayoutEffect,
+  useMemo,
+  useRef,
   useState,
   type ComponentType,
   type ReactNode,
 } from "react";
-import Markdown from "react-markdown";
-import math from "remark-math";
-import katex from "rehype-katex";
-import notation from "./notation.md?raw";
 import words from "virtual:words";
 import { Atlas } from "./Map";
 import { graph, parts, byId, type Chapter } from "./graph";
@@ -34,6 +34,25 @@ import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-600.css";
 import "katex/dist/katex.min.css";
 import "./style.css";
+
+const NotationView = lazy(() => import("./NotationView"));
+
+class NotationBoundary extends Component<
+  { children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? (
+      <p role="alert">The notation guide did not load. Reload to try again.</p>
+    ) : (
+      this.props.children
+    );
+  }
+}
 type Content = ComponentType<{ components: Record<string, unknown> }>;
 const files = import.meta.glob<Content>("./chapters/*.mdx", {
   import: "default",
@@ -68,6 +87,9 @@ function App() {
   const [id, anchor] = url.split("/");
   const n = byId.get(id);
   const [query, find] = useState("");
+  const [limit, setLimit] = useState(25);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const matchesBox = useRef<HTMLDivElement>(null);
   const [prose, setProse] = useState<Record<string, string>>();
   const [proseFailed, failProse] = useState(false);
   const loadProse = () => {
@@ -126,20 +148,97 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
   }, [dark]);
-  const matches = graph.filter((c) =>
-    [
-      c.title,
-      c.idea,
-      c.question,
-      prose?.[c.id],
-      ...notes
-        .filter((k) => k.chapter === c.id)
-        .map((k) => k.quote + " " + k.text),
-    ]
-      .join(" ")
-      .toLowerCase()
-      .includes(query.trim().toLowerCase()),
+  useEffect(() => {
+    setLimit(25);
+  }, [query]);
+  useEffect(() => {
+    if (!query) return;
+    const outside = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (
+        !searchInput.current?.contains(target) &&
+        !matchesBox.current?.contains(target)
+      )
+        find("");
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [query]);
+  const metaIndex = useMemo(
+    () =>
+      new Map(
+        graph.map((c) => [
+          c.id,
+          [c.title, c.idea, c.question].join(" ").toLowerCase(),
+        ]),
+      ),
+    [],
   );
+  const proseIndex = useMemo(() => {
+    if (!prose) return null;
+    const map = new Map<string, string>();
+    for (const [k, v] of Object.entries(prose)) map.set(k, v.toLowerCase());
+    return map;
+  }, [prose]);
+  const notesIndex = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const k of notes) {
+      const chunk = (k.quote + " " + k.text).toLowerCase();
+      map.set(k.chapter, (map.get(k.chapter) ?? "") + " " + chunk);
+    }
+    return map;
+  }, [notes]);
+  const needle = query.trim().toLowerCase();
+  const matches = useMemo(() => {
+    if (!needle) return [];
+    return graph.filter(
+      (c) =>
+        metaIndex.get(c.id)?.includes(needle) ||
+        proseIndex?.get(c.id)?.includes(needle) ||
+        notesIndex.get(c.id)?.includes(needle),
+    );
+  }, [needle, metaIndex, proseIndex, notesIndex]);
+  const shownMatches = matches.slice(0, limit);
+  const onSearchKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") {
+      find("");
+      searchInput.current?.focus();
+    } else if (e.key === "ArrowDown") {
+      const first = matchesBox.current?.querySelector<HTMLAnchorElement>("a");
+      if (first) {
+        e.preventDefault();
+        first.focus();
+      }
+    } else if (e.key === "Enter" && shownMatches.length > 0) {
+      e.preventDefault();
+      const target = shownMatches[0];
+      find("");
+      location.hash = "/" + target.id;
+    }
+  };
+  const onMatchesKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      find("");
+      searchInput.current?.focus();
+      return;
+    }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const links = Array.from(
+      matchesBox.current?.querySelectorAll<HTMLAnchorElement>("p > .xref > a") ??
+        [],
+    );
+    const active = document.activeElement as HTMLAnchorElement | null;
+    const idx = active ? links.indexOf(active) : -1;
+    if (idx === -1) return;
+    e.preventDefault();
+    if (e.key === "ArrowUp" && idx === 0) {
+      searchInput.current?.focus();
+      return;
+    }
+    const next = links[idx + (e.key === "ArrowDown" ? 1 : -1)];
+    next?.focus();
+  };
   return (
     <>
       <header>
@@ -152,11 +251,13 @@ function App() {
           <a href="#/notes">Notes</a>
         </nav>
         <input
+          ref={searchInput}
           type="search"
           aria-label="Search"
           placeholder="Search the atlas     /"
           value={query}
           onFocus={loadProse}
+          onKeyDown={onSearchKey}
           onChange={(e) => find(e.target.value)}
         />
         <button aria-label="Change theme" onClick={() => theme(!dark)}>
@@ -164,18 +265,44 @@ function App() {
         </button>
       </header>
       {query && (
-        <div className="matches" onClick={() => find("")}>
-          {matches.length
-            ? matches.map((c) => (
+        <div
+          className="matches"
+          ref={matchesBox}
+          onKeyDown={onMatchesKey}
+          onClick={(e) => {
+            if ((e.target as Element).closest(".xref > a")) find("");
+          }}
+        >
+          {!needle ? (
+            <p className="matches-meta">Type to search the atlas.</p>
+          ) : matches.length ? (
+            <>
+              <p className="matches-meta">
+                Showing {shownMatches.length} of {matches.length}{" "}
+                {matches.length === 1 ? "match" : "matches"}
+              </p>
+              {shownMatches.map((c) => (
                 <p key={c.id}>
                   <Link id={c.id} /> · {parts[c.part]}
                   <br />
                   {c.question}
                 </p>
-              ))
-            : prose
-              ? "No matches"
-              : !proseFailed && "Loading the chapter text"}
+              ))}
+              {matches.length > shownMatches.length && (
+                <button
+                  type="button"
+                  className="matches-more"
+                  onClick={() => setLimit((n) => n + 25)}
+                >
+                  Show more ({matches.length - shownMatches.length} remaining)
+                </button>
+              )}
+            </>
+          ) : prose ? (
+            "No matches"
+          ) : (
+            !proseFailed && "Loading the chapter text"
+          )}
           {proseFailed && (
             <p>The chapter text did not load. Reload the page to search it.</p>
           )}
@@ -187,9 +314,11 @@ function App() {
         </div>
       ) : id === "notation" ? (
         <article className="page">
-          <Markdown remarkPlugins={[math, gfm]} rehypePlugins={[katex]}>
-            {notation}
-          </Markdown>
+          <NotationBoundary>
+            <Suspense fallback={<p>Loading notation guide…</p>}>
+              <NotationView />
+            </Suspense>
+          </NotationBoundary>
         </article>
       ) : n ? (
         <main className="reader">
@@ -344,11 +473,14 @@ const Reader = memo(function Reader({
   const stop = path.stops.indexOf(n);
   const prev = stop > 0 ? path.stops[stop - 1] : undefined;
   const next = stop >= 0 && path.stops[stop + 1];
-  const tourPct = onTour
-    ? Math.round(((stop + 1) / path.stops.length) * 100)
-    : 0;
   const isTourStart = onTour && stop === 0;
   const isTourEnd = onTour && stop === path.stops.length - 1;
+  const tourDone = onTour
+    ? path.stops.filter((c) => (progress[c.id] ?? []).includes("done")).length
+    : 0;
+  const tourPct = onTour
+    ? Math.round((tourDone / path.stops.length) * 100)
+    : 0;
   return (
     <Reading value={{ id: n.id, ticks, toggle }}>
       {onTour && (
@@ -365,7 +497,8 @@ const Reader = memo(function Reader({
                   <span className="tour-badge start">Start</span>
                 )}
                 {isTourEnd && <span className="tour-badge end">Finish</span>}
-                TinyCLIP tour · Stop {stop + 1} of {path.stops.length}
+                TinyCLIP tour · Stop {stop + 1} of {path.stops.length} ·{" "}
+                {tourDone} / {path.stops.length} done
               </span>
               <span className="tour-strip-nav">
                 {prev && (
@@ -383,10 +516,10 @@ const Reader = memo(function Reader({
             <div
               className="tour-progress-track"
               role="progressbar"
-              aria-valuenow={stop + 1}
-              aria-valuemin={1}
+              aria-valuenow={tourDone}
+              aria-valuemin={0}
               aria-valuemax={path.stops.length}
-              aria-label="Tour stop progress"
+              aria-label="TinyCLIP tour completion"
             >
               <div
                 className="tour-progress-fill"
@@ -460,7 +593,7 @@ const Reader = memo(function Reader({
         <Readings node={n} />
         {written(n.id) && <Tick id="done" label="Chapter complete" />}
         {onTour ? (
-          <div className="tour-stepper" role="navigation" aria-label="Tour navigation">
+          <nav className="tour-stepper" aria-label="Tour navigation">
             {isTourEnd && (
               <div className="tour-finish-banner">
                 <span className="tour-badge end">Finish</span>
@@ -499,7 +632,7 @@ const Reader = memo(function Reader({
                 </a>
               )}
             </div>
-          </div>
+          </nav>
         ) : (
           next && (
             <p>

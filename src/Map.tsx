@@ -1,14 +1,36 @@
-import { useState, useRef, useEffect } from "react";
+import { useMemo, useState, useRef, useEffect } from "react";
 import { graph, parts, byId, pathTo, type Chapter } from "./graph";
 import { Link, Readings, written, useStored, type Progress } from "./shared";
 import { paths, type View } from "./views";
 
+const childrenById = new Map<string, Chapter[]>();
+for (const n of graph) {
+  if (!n.parent) continue;
+  const list = childrenById.get(n.parent);
+  if (list) list.push(n);
+  else childrenById.set(n.parent, [n]);
+}
+const descendantsById = new Map<string, Chapter[]>();
+function buildDescendants(n: Chapter): Chapter[] {
+  const cached = descendantsById.get(n.id);
+  if (cached) return cached;
+  const list = [n, ...(childrenById.get(n.id) ?? []).flatMap(buildDescendants)];
+  descendantsById.set(n.id, list);
+  return list;
+}
+for (const n of graph) buildDescendants(n);
+
 function children(n: Chapter) {
-  return graph.filter((x) => x.parent === n.id);
+  return childrenById.get(n.id) ?? [];
 }
 function descendants(n: Chapter): Chapter[] {
-  return [n, ...children(n).flatMap(descendants)];
+  return descendantsById.get(n.id) ?? [n];
 }
+const tourStops = paths.tour.stops;
+const tourStopsSet = new Set(tourStops);
+const partTourCounts = parts.map(
+  (_, i) => graph.filter((n) => n.part === i && tourStopsSet.has(n)).length,
+);
 const views: [View, string][] = [
   ["llm", paths.llm.title],
   ["tour", "Follow TinyCLIP tour"],
@@ -56,26 +78,34 @@ export function Atlas({
       container.scrollTop += rRect.bottom - cRect.bottom + 8;
     }
   }, [selected.id, tourOpen]);
-  const done = new Set(
-    Object.keys(progress).filter((k) => progress[k].includes("done")),
+  const done = useMemo(
+    () =>
+      new Set(
+        Object.keys(progress).filter((k) => progress[k].includes("done")),
+      ),
+    [progress],
   );
-  const path = pathTo(selected.id, done);
+  const path = useMemo(() => pathTo(selected.id, done), [selected.id, done]);
   const active = byId.get(hover) ?? selected;
-  const roots = graph.filter((n) => n.part === part && !n.parent);
-  const local = graph.filter((n) => n.part === part);
-  const width = zoom === 2 ? 340 : 234,
-    height = zoom === 2 ? 244 : 86;
-  const positions = new Map<Chapter, { x: number; y: number }>();
-  let row = 0,
-    columns = 0;
-  function layout(n: Chapter, col: number): number {
-    const ys = children(n).map((k) => layout(k, col + 1));
-    const y = ys.length ? (ys[0] + ys.at(-1)!) / 2 : row++ * height + 52;
-    positions.set(n, { x: col * width + 30, y });
-    columns = Math.max(columns, col + 1);
-    return y;
-  }
-  roots.forEach((n) => layout(n, 0));
+  const { roots, local, width, height, positions, columns, row } =
+    useMemo(() => {
+      const roots = graph.filter((n) => n.part === part && !n.parent);
+      const local = graph.filter((n) => n.part === part);
+      const width = zoom === 2 ? 340 : 234;
+      const height = zoom === 2 ? 244 : 86;
+      const positions = new Map<Chapter, { x: number; y: number }>();
+      let row = 0,
+        columns = 0;
+      function layout(n: Chapter, col: number): number {
+        const ys = children(n).map((k) => layout(k, col + 1));
+        const y = ys.length ? (ys[0] + ys.at(-1)!) / 2 : row++ * height + 52;
+        positions.set(n, { x: col * width + 30, y });
+        columns = Math.max(columns, col + 1);
+        return y;
+      }
+      roots.forEach((n) => layout(n, 0));
+      return { roots, local, width, height, positions, columns, row };
+    }, [part, zoom]);
   function visible(n: Chapter): boolean {
     return (
       !n.parent || (!closed.includes(n.parent) && visible(byId.get(n.parent)!))
@@ -116,7 +146,6 @@ export function Atlas({
     );
   }
   const isTour = view === "tour";
-  const tourStops = paths.tour.stops;
   const tourStart = tourStops[0];
   const tourEnd = tourStops[tourStops.length - 1];
   const doneInStops = stops.filter((n) => done.has(n.id)).length;
@@ -146,7 +175,14 @@ export function Atlas({
               return;
             }
             if (
-              !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(key)
+              ![
+                "ArrowUp",
+                "ArrowDown",
+                "ArrowLeft",
+                "ArrowRight",
+                "Home",
+                "End",
+              ].includes(key)
             )
               return;
             event.preventDefault();
@@ -156,7 +192,12 @@ export function Atlas({
                 .querySelectorAll<HTMLButtonElement>(".label"),
             );
             const index = labels.indexOf(event.currentTarget);
-            let target = labels[index + (key === "ArrowUp" ? -1 : 1)];
+            let target =
+              key === "Home"
+                ? labels[0]
+                : key === "End"
+                  ? labels[labels.length - 1]
+                  : labels[index + (key === "ArrowUp" ? -1 : 1)];
             if (key === "ArrowLeft" || key === "ArrowRight") {
               const goBack = key === "ArrowLeft";
               if (!goBack && closed.includes(n.id)) {
@@ -187,11 +228,11 @@ export function Atlas({
           )}
           <span
             aria-label={
-              done.has(n.id)
+              (done.has(n.id)
                 ? "Done"
                 : progress[n.id]?.length
                   ? "Reading"
-                  : "Unread"
+                  : "Unread") + (noted.has(n.id) ? ", has notes" : "")
             }
           >
             {state(n)}
@@ -256,41 +297,48 @@ export function Atlas({
     const x = p.x + width - 44,
       y = p.y + 24,
       end = q.y + 24;
+    const d = cross
+      ? "M" +
+        p.x +
+        " " +
+        y +
+        " Q" +
+        (Math.min(p.x, q.x) - 55) +
+        " " +
+        (y + end) / 2 +
+        " " +
+        q.x +
+        " " +
+        end
+      : "M" +
+        x +
+        " " +
+        y +
+        " C" +
+        (x + 24) +
+        " " +
+        y +
+        " " +
+        (q.x - 24) +
+        " " +
+        end +
+        " " +
+        q.x +
+        " " +
+        end;
+    if (isTour && !cross && a.onRoute && b.onRoute) {
+      return (
+        <g key={a.id + b.id}>
+          <path className="route-glow" d={d} />
+          <path className="route" d={d} />
+        </g>
+      );
+    }
     return (
       <path
         key={a.id + b.id + cross}
         className={cross ? "cross" : a.onRoute && b.onRoute ? "route" : ""}
-        d={
-          cross
-            ? "M" +
-              p.x +
-              " " +
-              y +
-              " Q" +
-              (Math.min(p.x, q.x) - 55) +
-              " " +
-              (y + end) / 2 +
-              " " +
-              q.x +
-              " " +
-              end
-            : "M" +
-              x +
-              " " +
-              y +
-              " C" +
-              (x + 24) +
-              " " +
-              y +
-              " " +
-              (q.x - 24) +
-              " " +
-              end +
-              " " +
-              q.x +
-              " " +
-              end
-        }
+        d={d}
       />
     );
   }
@@ -354,6 +402,9 @@ export function Atlas({
             {parts.map((p, i) => (
               <option key={p} value={i}>
                 {i}. {p}
+                {isTour && partTourCounts[i] > 0
+                  ? ` (${partTourCounts[i]} tour)`
+                  : ""}
               </option>
             ))}
           </select>
@@ -502,17 +553,6 @@ export function Atlas({
               }}
             >
               <svg aria-hidden width="100%" height="100%">
-                {isTour && (
-                  <defs>
-                    <filter id="tour-glow" x="-20%" y="-20%" width="140%" height="140%">
-                      <feGaussianBlur stdDeviation="2.5" result="blur" />
-                      <feMerge>
-                        <feMergeNode in="blur" />
-                        <feMergeNode in="SourceGraphic" />
-                      </feMerge>
-                    </filter>
-                  </defs>
-                )}
                 {nodes.map((n) => n.parent && line(byId.get(n.parent)!, n))}
                 {[
                   ...new Set([

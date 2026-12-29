@@ -126,6 +126,9 @@
 .atlas-notebook-exports li {
   margin: 0.4rem 0;
 }
+.atlas-note-backdrop {
+  display: none;
+}
 @media (max-width: 760px) {
   .atlas-inline-notes {
     box-sizing: border-box;
@@ -142,6 +145,13 @@
   }
   /* The notes sit below the chapter here, so a passage note opens in place. */
   .atlas-inline-notes > .atlas-note-selection,
+  .atlas-note-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    background: color-mix(in srgb, var(--ink) 32%, transparent);
+  }
   .atlas-note-sheet {
     position: fixed;
     z-index: 5;
@@ -152,6 +162,13 @@
     margin: 0;
     background: var(--ink);
     color: var(--paper);
+  }
+  .atlas-note-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    background: color-mix(in srgb, var(--ink) 32%, transparent);
   }
   .atlas-note-sheet {
     left: 12px;

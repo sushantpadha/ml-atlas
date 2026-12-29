@@ -18,7 +18,7 @@ Status: **written**, **packed** (framed, content collected), **framed**, or blan
 | Optimisation and information | `gradients` | `curvature` | packed |
 | | `cross-entropy` | `entropy`, `kl`, `priors-map` | framed |
 | | `mle` | | framed |
-| | `sgd` | `momentum`, `decay` | framed |
+| | `sgd` | `momentum`, `decay` | packed |
 | | `adam` | `adamw`, `warmup` | framed |
 | | `backprop` | `chain`, `checkpointing` | packed |
 | | `initialisation` | `activations`, `residual` | framed |
@@ -32,34 +32,34 @@ Status: **written**, **packed** (framed, content collected), **framed**, or blan
 | Transformers | `attention` | `scaling`, `bahdanau-attention`, `kernel-regression` | written |
 | | `embeddings` | `tokens`, `tokenisers`, `bpe`, `word2vec` | framed |
 | | `positions` | `rope` | framed |
-| | `block` | `heads`, `transformer-mlp`, `rmsnorm`, `swiglu` | framed |
-| | `gpt` | `bert`, `masks` | framed |
-| | `decoding` | `decoder-sampling` | |
+| | `block` | `heads`, `transformer-mlp`, `rmsnorm`, `swiglu` | packed |
+| | `gpt` | `bert`, `masks` | packed |
+| | `decoding` | `decoder-sampling` | framed |
 | | `vit` | `deit` | framed |
 | | `kv-cache` | `mqa`, `gqa`, `mla`, `prefill-decode`, `sliding-window` in part | framed |
 | | `linear-attention` | `state-space-models`, `hybrids`, `sparse-attention`, `sliding-window` in part | framed |
 | | `moe` | `expert-parallel` | framed |
 | Scale and reinforcement | `chinchilla` | `kaplan-scaling`, `scaling-after-chinchilla`, `emergence` | framed |
-| | `training-compute` | `algorithmic-progress`, `compute-milestones`, `flops-dollar`, `power` | |
+| | `training-compute` | `algorithmic-progress`, `compute-milestones`, `flops-dollar`, `power` | framed |
 | | `policy-gradients` | `ppo` | framed |
 | | `rlhf` | `sft`, `reward-models`, `constitutional`, `dpo` in part | framed |
 | | `test-time-compute` | `chain-of-thought`, `self-consistency`, `verifiers`, `process-rewards`, `search`, `o1-generation` in part | framed |
-| | `grpo` | `rlvr`, `r1-generation` in part | |
+| | `grpo` | `rlvr`, `r1-generation` in part | framed |
 | Contrastive learning | `infonce` | `noise` in part | written |
-| | `representation` | `triplet`, `metric-learning`, `simclr`, `moco`, `augmentation`, `dino` | |
-| | `temperature` | | |
+| | `representation` | `triplet`, `metric-learning`, `simclr`, `moco`, `augmentation`, `dino` | framed |
+| | `temperature` | | framed |
 | | `clip` | `zero-shot`, `metrics`, `siglip`, `noise` | packed |
-| Compression | `soft-labels` | `t-squared`, `families`, `decoupled` | |
-| | `fitnets` | `transfer`, `relational`, `crd`, `patient` | |
-| | `affinity` | `clip-kd`, `inheritance`, `stages`, `mobileclip` | |
-| | `structured` | `redundancy`, `magnitude`, `lottery`, `learned-masks` | |
+| Compression | `soft-labels` | `t-squared`, `families`, `decoupled` | packed |
+| | `fitnets` | `transfer`, `relational`, `crd`, `patient` | framed |
+| | `affinity` | `clip-kd`, `inheritance`, `stages`, `mobileclip` | packed |
+| | `structured` | `redundancy`, `magnitude`, `lottery`, `learned-masks` | packed |
 | | `ptq` | `formats`, `qat`, `precision` | |
 | | `lora` | `low-rank`, `svd` | |
 | | `on-policy` | `sequence-kd`, `reverse-kl`, `traces` | |
-| GPUs | `roofline` | `throughput`, `memory`, `bandwidth`, `arithmetic-intensity`, `simt`, `coalescing` | |
-| | `gpu-tiled-matmul` | `naive-matmul`, `cache-tiled-matmul`, `shared-memory`, `tensor-cores` | |
-| | `flashattention` | the attention tiling chapters, `online-softmax` and the later versions | |
-| | `zero` | `collectives`, `data-parallel`, `tensor-parallel`, `pipeline-parallel`, `fsdp` | |
+| GPUs | `roofline` | `throughput`, `memory`, `bandwidth`, `arithmetic-intensity`, `simt`, `coalescing`, `cpu-gpu`, `warps`, `occupancy`, `profiling` | framed |
+| | `gpu-tiled-matmul` | `naive-matmul`, `cache-tiled-matmul`, `shared-memory`, `tensor-cores`, `cuda-kernel`, `cuda-blocks`, `synchronisation` | framed |
+| | `flashattention` | the attention tiling chapters, `online-softmax` and the later versions | framed |
+| | `zero` | `collectives`, `data-parallel`, `tensor-parallel`, `pipeline-parallel`, `fsdp`, `interconnects` | framed |
 
 Part 8, the TinyCLIP project, follows the starter tasks and keeps its own plan below.
 
@@ -151,22 +151,22 @@ The five entries below are already packed, so they give the framing only. Histor
 
 ### clip
 
-- **Essence.** CLIP fits a rank-d approximation to the pointwise mutual information between images and captions, in a form where every score is one dot product of two separately computed vectors. That form makes a caption usable as a classifier weight, and it limits what the score can express.
+- **Essence.** CLIP scores each image and caption by a scaled dot product of two separately computed unit vectors. On a finite product space with full support and independent marginal negatives, attaining the unrestricted symmetric population optimum requires the pointwise mutual information matrix to have rank at most $d+1$.
 - **Question.** How can images and sentences share one classifier, without a fixed list of classes?
-- **Main result.** If the scores reach the unrestricted optimum on N images and N texts, the pointwise mutual information matrix has rank at most d + 1. The example with N concepts and noisy captions needs d of at least N - 1, and a regular simplex attains it. A first-order expansion shows where training begins: linear towers move towards the top singular directions of the image-text cross-covariance. State clearly that neither result says which approximation a trained network reaches.
+- **Main result.** The score matrix has rank at most $d$ and differs at the unrestricted symmetric population optimum from pointwise mutual information by one global constant. This necessary rank condition specifies no approximation norm. In the noisy-caption example with $N$ concepts, the optimum needs $d$ of at least $N-1$, and a regular simplex attains it.
 - **Sections.**
   1. Introduction and history: DeViSE, caption prediction, ConVIRT, and why the authors gave up generating captions.
   2. Two encoders and one score matrix.
   3. The symmetric contrastive loss and its gradient.
-  4. Early training as a cross-covariance decomposition.
-  5. The optimum as a low-rank factorisation: the main result.
+  4. The population optimum and its rank condition.
+  5. Hard targets in the two retrieval directions. Use the off-diagonal cell $(3,1)$ to ask what probabilities a second pair of towers could supply.
   6. Zero-shot classification as maximum likelihood with a uniform prior.
   7. Evidence: transfer, scaling laws and compute.
   8. Robustness to distribution shift, and the controlled test that credits the data.
   9. Failures: word order and binding, rare concepts, written words, the modality gap.
   10. Variants: ALIGN, LiT, NegCLIP and SigLIP.
   11. Limits and open questions.
-- **Appendix.** The Eckart-Young step, the simplex construction, sharded computation of the loss, and the bias probes.
+- **Appendix.** The first-order linear-tower expansion and its Eckart-Young step (product penalty, no feature normalisation), the simplex construction, sharded computation of the loss, and the bias probes.
 - **Neighbours.** `infonce` owns the unrestricted optimum and the information bound, `zero-shot` the prompts, `noise` false negatives, and `siglip` the sigmoid loss.
 
 Page numbers in the entries below are PDF pages as printed by `tools/sources.py page`. "Ours" marks a step or number computed for the plan, and "not opened" a source named from memory.
@@ -228,7 +228,7 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 5. *Step-size decay.* The floor is proportional to eta, so lowering eta is the remedy. Robbins-Monro conditions, step and cosine schedules, averaging.
 6. *Batch size.* The floor depends on eta/B, which suggests linear scaling. The cap eta <= 1/L ends it.
 7. *Total cost against full gradient descent.* n log(1/eps) against 1/eps.
-8. *Momentum.* With noise handled, the remaining cost is conditioning: kappa becomes sqrt(kappa) on quadratics.
+8. *Momentum.* Conditioning is a separate cost from noise. On noiseless quadratics kappa becomes sqrt(kappa), but momentum raises the noise floor about as a step of eta/(1 - beta) would.
 9. *Nonconvex objectives.* Only small average gradient norm is guaranteed.
 10. *Evidence.* Large-batch experiments.
 11. *Limits.* What the bound omits: generalisation, heavy tails, coordinate scales, which lead to `adam`.
@@ -245,11 +245,11 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 - `goyal17`, pp. 2-3: linear scaling and warmup.
 - `shallue19`, pp. 1, 15-16: test of scaling and its limits.
 
-**Open points.**
-- `bcn18` uses a more general second-moment assumption. Our form sets its mu = M_G = 1, M = sigma^2/B. Recheck the algebra.
-- The floor is an upper bound. On f = w^2/2 the exact value is eta sigma^2/(2(2 - eta)), about half of it (ours, simulated at eta = 0.1).
-- sqrt(kappa) for heavy ball holds for quadratics. Do not extend it to all strongly convex f or to noisy gradients.
-- Claims that small batches generalise better are disputed. `shallue19` finds no evidence that larger batches hurt.
+**Packed.** `.sources/packs/sgd.md` settles the open points, and `.sources/packs/sgd-check.py` reproduces its numbers.
+- The main bound matches `bcn18` Theorem 4.6, whose mu is an angle constant and whose c is our mu.
+- Bounded variance fails for least squares, so the more general assumption goes beside the theorem, with a smaller step cap.
+- On the quadratic the exact floor is 1/(2 - eta) of the bound: half for small steps, equal at eta = 1/L.
+- No batch-size scaling rule holds in general (`shallue19`), and 1/k steps need a constant above 1/mu.
 
 ### backprop
 
@@ -563,21 +563,21 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 
 **Question.** Why these parts, in this arrangement, and what fails when one is removed?
 
-**Main result.** With its attention weights held fixed, a head maps $X$ to $A_mXW_V^mW_O^m$, a Kronecker product of a token map and a feature map. A layer of $h$ heads is therefore a linear map of Kronecker rank at most $h$, and the MLP acts as the same function on every row. Proof: split $W_O$ into strips and vectorise. This fixes the role of each part. One head uses the same weights for every feature, several heads relax this, and the nonlinearity lies in the MLP, the norms and the computation of the weights. Yun et al. (theorem 2) show the combination is enough: such stacks approximate any continuous permutation-equivariant map on a compact set in $L^p$, $p<\infty$.
+**Main result.** With its attention weights held fixed, a head maps $X$ to $A_mXW_V^mW_O^m$, a Kronecker product of a token map and a feature map. A layer of $h$ heads is therefore a linear map of Kronecker rank at most $h$, and the MLP acts as the same function on every row. Proof: split $W_O$ into strips and vectorise. This fixes the role of each part. One head uses the same weights for every feature, several heads relax this, and the nonlinearity lies in the MLP, the norms and the computation of the weights. Yun et al. (theorem 2) show the combination is enough: such stacks, without normalisation, approximate any continuous permutation-equivariant map on a compact set in $L^p$, $p<\infty$.
 
 **Sections.**
 1. Introduction and history: the 2017 encoder layer, then what changed.
 2. Token mixing and feature mixing: the two axes and notation.
 3. Multi-head attention as a sum of Kronecker products: main result, parameter and operation counts.
 4. The position-wise MLP: why averages of values are not enough, with an example. Width and gating.
-5. Residual updates: unrolling gives a sum of all updates, which prevents the collapse proved in `attention`.
+5. Residual updates: unrolling gives a sum of all updates. The collapse theorem in `attention` no longer applies, though nothing proves that rows stay distinct.
 6. Placement of normalisation: pre-LN keeps an identity path, post-LN rescales it. Xiong et al. give the gradient orders.
 7. Expressive power: Yun's theorem and the roles in its proof.
 8. Parameters, operations and activation memory: $12d^2$ per standard block.
 9. Variants: RMSNorm, SwiGLU with the $2/3$ width rule, parallel sublayers.
 10. Evidence: ablations, head pruning, norm placement. Limits.
 
-**Appendix.** Sketch of Yun's construction, MLPs as key-value memories, head reshape test.
+**Appendix.** Sketch of Yun's construction, MLPs as key-value memories.
 
 **Neighbours.** Covers `heads`, `transformer-mlp`, `rmsnorm`, `swiglu`. Move the core of `masks` to `gpt`, with a paragraph on padding here. `heads` needs no survey: `attention` has the rank limit and head-count experiment, this chapter has the algebra, `vit` the convolution theorem and `structured` the pruning. Its page keeps the reshape and what trained heads do, including induction heads. `initialisation` owns residual gradients and layer norm.
 
@@ -588,12 +588,12 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 - `prenorm` p. 5, theorem 1. `glu` pp. 2-3. `rmsnorm` pp. 3-4. `ffnmemory` pp. 2-6.
 - `prunedheads` pp. 3-7: heads after training.
 
-**Open points.**
-- The Kronecker form appears in Elhage et al. (2021), not opened. Credit it. We checked the identity numerically.
-- Kronecker rank concerns fixed weights. The whole layer is not linear.
-- Check which normalisation and depth Yun's construction assumes. It proves existence at impractical depth and says nothing about training.
-- Theorem 1 of Xiong et al. is at initialisation, for the last layer, under strong assumptions.
-- GPT-2 did not invent pre-LN. Xiong et al. (p. 5) list earlier systems.
+**Packed.** `.sources/packs/block.md` settles the open points.
+- The Kronecker form is credited to Elhage et al. (2021). The rank is exactly h when the token maps and the feature maps are each linearly independent.
+- Section 4 proves that attention with residuals is linear on identical tokens, so it cannot compute XOR there. Keep the condition, since one different token removes the limit.
+- Yun's construction has no normalisation, unbounded weights and exponential depth.
+- Xiong's theorem gives upper bounds at initialisation. Some translation studies prefer post-LN at 6 layers or fewer.
+- `attention.mdx` says that skip connections stop the collapse (claim 3.1). The claim only shows that some weights avoid it. Correct that sentence.
 
 ### gpt
 
@@ -601,7 +601,7 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 
 **Question.** How can a transformer define a probability for a whole text, learn it without labels and then produce text?
 
-**Main result.** If output $t$ depends only on $x_{\le t}$, the softmax outputs $p_\theta(x_{t+1}\mid x_{\le t})$ multiply to a normalised distribution over sequences of fixed length, for every $\theta$. Normalisation follows by summing from the last token backwards. One pass on shifted input gives the exact log-likelihood, and its expected negative is $H(p)+\mathrm{KL}(p\Vert p_\theta)$. The minimum is the true conditional. Causality follows by induction over layers, since masked attention, per-token MLPs and per-token norms each preserve it. Sampling token by token then draws exactly from $p_\theta$.
+**Main result.** If output $t$ depends only on $x_{\le t}$, the softmax outputs $p_\theta(x_{t+1}\mid x_{\le t})$ multiply to a normalised distribution over sequences of fixed length, for every $\theta$, once the first token is fixed. Normalisation follows by summing from the last token backwards. One pass on shifted input gives the exact log-likelihood, and its expected negative is $H(p)+\mathrm{KL}(p\Vert p_\theta)$. For the population loss and a large enough model, the minimum is the true conditional on every prefix that can occur. Causality follows by induction over layers, since masked attention, per-token MLPs and per-token norms each preserve it. Sampling token by token then draws exactly from $p_\theta$.
 
 **Sections.**
 1. Introduction and history: Shannon, n-grams, neural and recurrent models, GPT-1 to GPT-3.
@@ -625,12 +625,12 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 - `bert` pp. 4 and 12: objective and corruption.
 - `catemptytongue` p. 3, table 1: exact search returns the empty translation for 51.8% of sentences. `nucleus` pp. 5-7, sec. 4.3.
 
-**Open points.**
-- The result needs fixed length or an end token reached with probability one. Find a source for the second case.
-- "Teacher forcing causes exposure bias" is disputed. The maximum-likelihood objective is still consistent.
-- BERT's conditionals need not come from one joint distribution. Check Wang and Cho (2019) and their correction before citing.
-- The empty-translation result concerns one translation model. Do not extend it to all language models.
-- Shannon's papers were not opened.
+**Packed.** `.sources/packs/gpt.md` settles the open points.
+- The product is a distribution over finite strings exactly when the model stops with probability one (Du et al. 2023). A softmax model with a finite window always does.
+- Section 3 uses the pack's two-token model. Its eight text probabilities sum to 1, and to 1.269 when the mask is removed.
+- Cho withdrew the claim that BERT is a Markov random field. BERT's conditionals need not come from one joint distribution.
+- The measured cost of exposure bias was small in one careful study, and its usual remedy, scheduled sampling, is inconsistent.
+- The old `bert` page overstates why some chosen tokens stay unchanged. The measured effect is small.
 
 ### vit
 
@@ -946,6 +946,395 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 - Expressivity theorems show that suitable weights exist, not that training finds them. The impossibility side assumes bounded precision and standard circuit conjectures.
 - The power law is asymptotic, and a benchmark is a finite set of questions, so it holds only over a range of n.
 - The search formula assumes a perfect judge and independent steps.
+
+### soft-labels
+
+**Essence.** A teacher distribution specifies a logit difference for every pair of classes through $\log(p_i/p_j)=(v_i-v_j)/T$. Matching those probabilities determines the student's logits up to a common additive constant when both networks use the same temperature.
+
+**Question.** Two teachers predict the same class with the same confidence. What can a student learn from the probabilities they assign to the other classes?
+
+**Main result.** Fix $C$ aligned classes, finite teacher logits $v$, student logits $z$ and $T>0$. Write $p=\mathrm{softmax}(v/T)$ and $q=\mathrm{softmax}(z/T)$. The excess cross-entropy over $H(p)$ is $D_{\rm KL}(p\|q)$, so an unrestricted student minimises this soft loss exactly when all logit differences agree. For fixed logits as $T$ grows,
+$T^2 D_{\rm KL}(p\|q)\to\|\tilde z-\tilde v\|^2/(2C)$,
+where each tilde subtracts that vector's mean. Differentiate with respect to $z$ to obtain $(q-p)/T$. Expand each softmax around the uniform distribution and integrate along the segment from $v$ to $z$. The expansion is uniform on that fixed segment.
+
+**Sections.**
+
+1. **Introduction and history of model compression.** Begin with the cost of evaluating an ensemble. Trace ensemble compression, explicit logit regression in Ba and Caruana, and the temperature parameter in Hinton, Vinyals and Dean.
+2. **Log odds under a change of temperature.** Compare $(5,2,0)$ and $(5,0,2)$ at temperatures 1 and 4. The two teachers reverse the odds of the alternatives while preserving the winning probability.
+3. **Cross-entropy with a fixed teacher.** Use the equality condition for KL and the odds calculation to characterise every optimum. Explain what a restricted student can lose.
+4. **Gradient scaling and centred logit regression.** Prove the limit. Combine the scaled soft loss with labelled cross-entropy at unit temperature and identify which gradient would otherwise vanish.
+5. **Conditional distributions over incorrect classes.** Split KL into the binary divergence for the label versus the rest plus $1-p_y$ times the conditional divergence on the rest. Independent coefficients in decoupled distillation change this weighting.
+6. **Evidence and limits of soft targets.** Hinton et al. report 146 versus 74 MNIST test errors for the smaller network without and with the auxiliary task at $T=20$. The study gives no small-network control with conventional regularisation. Ask which incorrect distinctions a confident teacher suppresses.
+
+**Appendix.** Give the expansion remainder and a finite-temperature gradient table.
+
+**Neighbours.** Cover `t-squared`, `decoupled` and the choice of outputs, features or relations in `families`. Leave feature alignment to `fitnets` and changing class lists to `affinity`.
+
+**Sources.** Bishop, pp. 229-230, and Murphy, pp. 84-85 and 382, supply the softmax calculus. Hinton et al. (`hinton`, ledger `kd`), pp. 1-4, give the history, limiting gradient and MNIST comparison. Zhao et al. (`dkd`), pp. 3 and 5-6, give the KL decomposition, modified objective and CIFAR-100 controls.
+
+**Open points.** The limit assumes fixed logits. A finite $T^2$ multiplier cannot equalise gradient norms across examples.
+
+### affinity
+
+**Essence.** Each image defines a distribution over the captions in its batch, and each caption defines one over the images. Matching both families of teacher distributions determines the student's score matrix up to one additive constant, even when the two models use different embedding widths.
+
+**Question.** If the candidate classes change every batch, what can a smaller pair of encoders imitate, and which weights should initialise them?
+
+**Main result.** For the same ordered batch of $B$ pairs, form $S_m=50U_mV_m^\top$ with unit rows for each model $m$. Let $P_m,R_m$ be its row and column softmaxes in image-by-text order. Average teacher-to-student cross-entropies over both directions and anchors. For a fixed teacher the student logit gradient is
+$(P_s-P_t+R_s-R_t)/(2B)$.
+Each excess loss is a nonnegative KL. For finite scores, zero excess requires and suffices for $S_s-S_t$ to be constant along every row and every column, hence constant on the whole grid. Apply the log-odds result twice. A narrower student may fail this condition. For $B=1$ the gradient vanishes. A common orthogonal transformation of both student towers preserves every score.
+
+**Sections.**
+
+1. **Introduction and history of image-text distillation.** Return to CLIP's off-diagonal cell. A second plausible caption gets zero target mass under the diagonal loss. DIME-FM uses a fixed teacher's conditional probabilities in both retrieval directions (v1, pp. 3-4). TinyCLIP combines this objective with weight inheritance and shrinks both towers.
+2. **Bidirectional cross-entropy and identifiability.** Work the cell under both models, differentiate and prove the result. Add a different constant to each row to show what one direction misses.
+3. **Feature regression and cached teacher embeddings.** With hard CLIP supervision on CC3M+12M, CLIP-KD's ViT-T/16 reaches 34.2% ImageNet top-1 with feature regression versus 31.9% with distribution matching. MobileCLIP stores teacher embeddings and crop parameters. Recompute the probabilities after shuffling because the denominators change.
+4. **Manual and automatic weight inheritance.** Trace a compatible checkpoint through leading image channels and selected text layers. For automatic selection use the coupled masks derived in `structured`. Distinguish the source of weights from the teacher supplying targets.
+5. **Progressive compression and recovery.** In Algorithm 1 the original teacher supervises every stage. Start with the previous checkpoint, optimise masks and weights for 3,000 steps, compact, then continue distillation. On LAION the stages retain 75%, 50% and 25% of the original parameters over 6, 16 and 16 epochs. The cuts therefore remove a quarter, a third and a half of the preceding model, respectively.
+6. **Controlled comparisons and limits.** Read ImageNet top-1 within each ablation. Affinity gives 55.5% versus 53.4% for hard targets. Adding cross-modal terms reaches 56.2%. In a separate comparison, accuracy rises from 37.8% without inheritance to 54.0% with manual selection and 54.9% with learned masks. At two total epochs, going through 50% before 25% gives 49.0% versus 47.0% directly. Equal epochs allow different compute.
+
+**Appendix.** Compare replay costs and design a loss-by-initialisation experiment.
+
+**Neighbours.** Cover `clip-kd`, `mobileclip`, `inheritance` and `stages`. Leave launch settings to `repository`.
+
+**Sources.** `tiny`, pp. 3-5 and 7-8, gives the method and Tables 2-4 and 6. `tiny-supp`, pp. 1-2, Figure 7 and Table 10, gives the scale sweep and mixtures. `clipkd`, pp. 3-5, and `mobileclip`, pp. 3 and 6, test alternatives. Derive the finite-batch result here using Bishop, pp. 229-230, and Murphy, pp. 84-85.
+
+**Open points.** Use the retained fractions and epoch counts in Section 4.1. Algorithm 1 switches between retained and removed fractions. TinyCLIP Equation 1 and CLIP-KD Equation 10 sum the directions. Both released implementations average them, which halves the affinity term relative to a fixed mask penalty. Table 2's single-modality contrast differs from feature regression. Tables 2 and 3 give different ImageNet accuracies for apparently similar manual-inheritance runs (55.5% and 54.0%). Keep comparisons within each table. With the released integer stride, successive cuts from 12 to 9 and then 6 layers retain original layers 0 through 5, while a direct cut to 6 retains the even-indexed layers (`weight_inherit.py`, lines 81-86).
+
+### structured
+
+**Essence.** A binary gate on a hidden unit or attention head selects matching slices of adjacent linear maps. Removing those slices implements the gated function with smaller dense matrices, provided the residual width and each surviving head's width stay fixed.
+
+**Question.** How can a student learn which weights to inherit under a shared parameter budget for two encoders?
+
+**Main result.** With row inputs, elementwise activation $\phi$ and a binary mask retaining indices $J$, expand
+$\phi(XW_1+b)\operatorname{diag}(m)W_2$
+as a sum over hidden units. The surviving terms give exactly $\phi(XW_1[:,J]+b[J])W_2[J,:]$. Deleting one unit saves $2d$ weights and one bias at residual width $d$. Expand the attention output as a sum of independently computed heads followed by their output blocks. Removing one width-$d_h$ head deletes its query, key and value columns and matching output rows, saving $4dd_h$ weights before biases. Disable dropout for both comparisons. Equality holds with the masked network. Accuracy against the original remains an empirical question.
+
+**Sections.**
+
+1. **Introduction and history of pruning.** Start with Han et al.'s train, prune and retrain procedure. A scalar zero leaves the dense product's dimensions unchanged. Michel et al.'s head ablations suggest a unit of removal that changes them.
+2. **Parameter counts and dense arithmetic.** At total attention width $d$ and intermediate width $f$, count $4d^2+2df$ projection weights and $2BN^2d$ additional attention multiply-accumulates. High cost alone gives no evidence of redundancy.
+3. **Magnitude pruning and initialisation controls.** Rescale successive bias-free ReLU layers by $c$ and $1/c$ for $c>0$. The same function gives different magnitude rankings. Compare original and fresh initialisations under a fixed lottery ticket mask. TinyCLIP inherits trained values.
+4. **Compaction of feed-forward layers and attention heads.** Prove both identities. Then trace a residual channel through all layers of one tower. Its shared mask must also cover normalisation and projections. Exact residual-width compaction requires normalising over the retained coordinates in both networks.
+5. **Hard-concrete gates and expected parameter count.** For uniform $u$ in $(0,1)$, stretch $\sigma((\operatorname{logit}u+a)/b)$ to $[l,r]$ with $l<0<1<r$ and clip. For log parameter $a$ and temperature $b>0$, solving the positive-gate inequality gives $\sigma(a-b\log(-l/r))$. Sum survival probabilities over weights in both towers. Multiply only for independent gates.
+6. **Learned masks and measured throughput.** Compare the retained image and text widths of 537 and 508 against 768 and 512. Table 9 averages head counts across layers, which explains the reported 9.3 heads. Use Michel et al.'s batch-size experiment and TinyCLIP's measured throughput to compare arithmetic savings with speed. TinyCLIP's automatically pruned 45M vision tower halves parameters and multiply-accumulates relative to its teacher and runs at 1.5 times the measured throughput.
+
+**Appendix.** Derive the diagonal curvature criterion and work a shared-gate count.
+
+**Neighbours.** Cover `redundancy`, `magnitude`, `lottery` and `learned-masks`. Return the compact checkpoint to `affinity` for recovery and subsequent cuts.
+
+**Sources.** Bishop, p. 269, motivates curvature. Murphy, p. 558, gives head layout. `han`, pp. 3-5, `lottery`, pp. 2 and 4, and `prunedheads`, pp. 3 and 6-7, give controls. `concrete`, pp. 4-6, derives gate probabilities. `tiny`, p. 4, and `tiny-supp`, pp. 1-2, give the masks and retained dimensions.
+
+**Open points.** Define $p,q$ as expected and target fractions removed. Equation 7 uses $p-q$ and its square. The pooled code uses $\max(q-p,0)$ and its square (`train.py`, lines 260-287). Equation 8 uses $p$ for the fraction kept. A deterministic mask can miss the expected count. The released prune routine also scales final projection weights by retained residual-width gates. The masked forward pass uses the retained coordinates for normalisation without scaling them. This code comparison has not been tested on a checkpoint.
+
+### temperature
+
+**Essence.** Multiplying fixed scores by $1/\tau>0$ preserves their order. The cross-entropy gradient depends both on this multiplier and on the probability mass remaining outside the winning class.
+
+**Main result.** For $p=\mathrm{softmax}(s/\tau)$ and one-hot target $y$, differentiate the log normaliser to get $(p-y)/\tau$. With a unique correct winner and gap $\Delta>0$ to the runner-up, the gradient norm is $O(e^{-\Delta/\tau}/\tau)$ as $\tau$ decreases to zero. With a unique wrong winner its component grows as $1/\tau$. At high temperature the probabilities tend to uniform. Compare the first two possible labels for $(.8,.6,.1)$.
+
+**Sections.** Temperature in contrastive learning. Score gaps and probability ratios. Gradient limits for correct and incorrect predictions. Fixed and learned scales. Transfer accuracy and calibration.
+
+**Boundary.** Use SimCLR, pp. 2 and 7, Equation 1 and Table 5, and CLIP, p. 5, for learned scale. `soft-labels` varies both distributions. `affinity` uses inverse temperature 50, selected for an inherited ViT-40M/32 after one LAION epoch (`tiny-supp`, p. 1, Figure 7).
+
+### representation
+
+**Essence.** A choice of positive pairs specifies which variations a representation should suppress. Agreement between views alone admits a constant representation, so evaluating the encoder requires a separate test of what it retains.
+
+**Main result.** Write $h=f(x)$ and $z=g(h)$. For conditionally independent, identically distributed views of one image $X$ with finite second moments, expected squared distance between their projections equals twice the expected trace of the conditional covariance. Independent images add $2\operatorname{tr}\operatorname{Cov}(E[z\mid X])$ by total covariance. Both distances vanish under constant output. A shared watermark can separate images without predicting the class. Fit a linear classifier on frozen $h$ and compare held-out accuracy with a probe on $z$.
+
+**Sections.** Metric learning and triplet margins. Positive pairs and augmentation. Within-image and between-image variation. SimCLR batches and MoCo queues. DINO and collapse. Linear evaluation before and after projection.
+
+**Boundary.** Use FaceNet, pp. 3-4, SimCLR, pp. 2-4 and 6, Figure 8, MoCo, pp. 2-4, and DINO, pp. 3-4 and 9. `infonce` derives the loss. A linear probe measures linear accessibility.
+
+### fitnets
+
+**Essence.** A student can predict an intermediate teacher activation through a learned regressor even when their channel counts differ. Fitting this regressor and the student prefix gives the full network an initialisation for output distillation.
+
+**Main result.** Stack corresponding spatial sites as rows of student features $S$ and fixed teacher hints $H$. For widths $s,t$ choose an $s$ by $t$ adapter $A$. Differentiating $\|SA-H\|_F^2/2$ gives $(SA-H)A^\top$ at the guided layer. Train the prefix and adapter, discard the adapter, then optimise the whole student on labels and teacher outputs. At unequal resolutions specify which receptive fields correspond before comparing tensors.
+
+**Sections.** Hint training for deep students. Spatial alignment and regression. Stage-wise optimisation. Activation maps and relational geometry. Contrastive representation distillation. Matched augmentations and training duration.
+
+**Boundary.** Use FitNets, pp. 3-4, Equation 3 and Algorithm 1. Compare `transfer`, pp. 3-5, `rkd`, pp. 3-4, `crd`, pp. 3-4, and `patient`, pp. 4-7. The binary critic in `crd` differs from CLIP-KD's distribution loss. `affinity` matches cross-modal probabilities without an adapter.
+
+### decoding
+
+**Essence.** A model gives a distribution over texts, and returning one text needs a utility. The best output maximises expected utility under the model, which is the most probable text only when nothing but an exact match counts. If the goal is varied text, the output is a draw, and temperature and truncation change the distribution drawn from.
+
+**Question.** The student can evaluate and sample p(y|x), but cannot say which text to return, or why the most probable one may be empty or repetitive.
+
+**Main result.** For a bounded utility u, the best output is argmax_h E_{Y~p}[u(Y,h)]. With u = 1[Y=h] this is the mode, and its expected utility is only p(mode). Proof: the expectation of an indicator is a probability. Example (ours): the empty string has probability 0.10 and ten paraphrases 0.09 each, with utility 0.8 between paraphrases and 0 against the empty string. The mode is empty and scores 0.10. A paraphrase scores 0.74.
+
+**Sections.**
+1. *Introduction and history.* Viterbi, beam search, Bayes risk, nucleus sampling.
+2. *Decoding as a decision.* Main result. Separates model error from search error.
+3. *Searching for the mode.* The oldest utility. Viterbi needs a small state, but here the state is the whole prefix. Greedy and beam search on the two-step tree.
+4. *Inadequacy of the mode.* Exact search tests the utility itself: empty translations, length bias and normalisation.
+5. *Typical sequences.* Why this is no accident. For independent tokens with probabilities 0.6 and 0.4, the mode costs 0.51 nats per token and a typical draw 0.67 (ours).
+6. *Minimum Bayes risk decoding.* Samples replace the mode, as candidates and pseudo-references. Self-consistency is exact match on the final answer.
+7. *Temperature.* When a draw is the goal. Tempering tokens is not tempering the sequence, because local normalisers depend on the prefix. On the tree at T = 0.5, A has probability 0.69 by token and 0.58 by sequence (ours). As T falls to 0 these become greedy search and the mode.
+8. *Truncation.* Temperature keeps the tail, and a tail of mass e is entered within n steps with probability 1-(1-e)^n. Top-k, nucleus and min-p adapt the cut differently.
+9. *Evidence and choice of method.* Holtzman's table, translation, table of tasks and rules.
+10. *Limits.* Repetition, metric bias, tuning.
+
+**Appendix.** Hardness of the best string, sampling error of Bayes risk, exact depth-first search, sequence-level tempering by rejection.
+
+**Neighbours.** Covers `decoder-sampling`. `gpt` owns ancestral sampling and only states the empty-translation result explained here. `softmax` owns the maximum-entropy view of temperature, `test-time-compute` voting accuracy and verifiers, `rlhf` best-of-n, `kv-cache` the cost of the loop.
+
+**Sources.**
+- `pml-book`, 5.1 pp. 197-199: decision theory. `bishop`, 13.2.5 pp. 649-651: Viterbi. `cs229`, pp. 206-207: sampling rules.
+- `kumar-mbr`, pp. 1-3, and `nucleus`, 3 pp. 4-6: originals.
+- `chen-rnnrec`, Theorems 8-11 pp. 6-8: hardness. `finlayson-degeneration`, Theorem 1 and Corollary 1 pp. 4-5: truncation.
+- `catemptytongue`, pp. 2-5. `eikema-mode`, 4 p. 4, 7 pp. 6-9. `freitag-mbr`, pp. 6-10. `zhang-tradeoff`, 3 pp. 3-4: local against global temperature. `minp-critique`, pp. 1-2: tests.
+
+**Open points.**
+- Nucleus sampling only narrowly beats a tuned top-k (HUSE 0.97 against 0.94, p. 7), on GPT-2 Large.
+- Eikema's Bayes risk loses to beam search on English-German news (31.5 against 34.9 METEOR, p. 7) and wins mainly with little data.
+- Finlayson assumes a bound on the model's underestimation. This does not justify p = 0.9.
+- Hardness is proved for ReLU recurrent networks, not transformers.
+- Section 5 assumes independent tokens. Language needs an ergodic theorem.
+- Not opened: MacKay 4.4 (typicality), Lowerre 1976 (beam search), Goel and Byrne 2000, the min-p paper.
+
+### grpo
+
+**Essence.** A checked answer gives one bit, so for each prompt the gradient of the success rate p is p(1-p) times the difference between the mean scores of right and wrong samples. Everything finer comes from the starting model and its parametrisation.
+
+**Question.** The student can estimate a policy gradient, but cannot say what a reward of 0 or 1 teaches, which prompts teach it, or whether it can add an ability.
+
+**Main result.** Let s = grad log pi(y|x), 0 < p < 1, and D = E[s|right] - E[s|wrong]. Then grad p = p(1-p) D. For G independent answers with a fraction q right, the group update is q(1-q) D^, or sqrt(q(1-q)) D^ after division by the spread, where D^ is the difference of group means. A uniform group gives zero. In expectation the first is (G-1)/G grad p. The second keeps the direction but reweights prompts, and tends to 2 grad arcsin sqrt(p) as G grows. Conditions: evaluated at the sampling policy, summed token scores, no KL term. Proof: E[s] = 0 splits grad p, and given q both groups are independent conditional draws (ours, checked by enumeration at G = 4).
+
+**Sections.**
+1. *Introduction and history.* STaR, DeepSeekMath, Tulu 3, R1.
+2. *The gradient of a success rate.* Main result, first half.
+3. *The ideal update.* Without a parametrisation, the `rlhf` tilt adds 1/beta to the log-odds of p and preserves proportions among right answers. Its limit is the starting model conditioned on success. Zero stays zero, and coverage cannot fall.
+4. *Group estimation.* At p = 0.001 and G = 16, 1.6% of groups are mixed.
+5. *Normalisation by the spread.* Changes the objective across prompts. At G = 16 it multiplies the weight p(1-p) by 3.7 at p = 0.01 and 1.9 at p = 0.5 (ours).
+6. *Normalisation by length.* The effective reward (r-p)/length changes the direction and favours short right and long wrong answers.
+7. *The full algorithm.* Clipping, KL term, Dr. GRPO, RLOO, DAPO.
+8. *Checker errors.* The limit conditions on acceptance, not truth. Exploits of probability e reach a share e/(e+p): for e = 0.01, 2% at p = 0.5 and half at p = 0.01 (ours).
+9. *Evidence.* R1-Zero, 15.6% to 77.9% on AIME 2024.
+10. *Sharpening or new ability.* Section 3 against Yue and ProRL.
+11. *Limits.* Uncheckable tasks, credit within an answer.
+
+**Appendix.** Finite-group weights, Mroueh's recursions, the KL estimator.
+
+**Neighbours.** Covers `rlvr` and the core of `r1-generation`, which keeps the stages, distillation and cost. `policy-gradients` owns the score identity, group-mean factor and PPO, `rlhf` the tilt and overoptimisation, `test-time-compute` coverage and step rewards.
+
+**Sources.**
+- `rlhf-book`, 6.2.8 pp. 72-74, 7.1 pp. 101-103, and `murphy-rl`, 6.2.4 pp. 151-153: textbooks.
+- `deepseekmath`, 4.1 pp. 13-15. `tulu3`, 6 pp. 30-34. `r1`, 2 pp. 3-5: originals.
+- `mroueh-grpo`, 2-5 pp. 2-9: theory.
+- `drgrpo`, 3.1-3.2 pp. 5-8. `dapo`, pp. 3-7. `yue-rlvr`, 3.1 p. 6, 4.1 pp. 8-9. `prorl`, 4 pp. 6-8. `monitoring`, 2-3 pp. 4-9: tests.
+
+**Open points.**
+- A limited search found no published finite-group identity. Mroueh's weights use exact p and diverge near 0. Ours never exceed sqrt(G-1).
+- Yue trained base models on GSM8K and MATH. ProRL started from an R1-distilled model with varied tasks, and lost coverage on some mathematics. Falling coverage contradicts the ideal update, so its cause must lie elsewhere.
+- DeepSeekMath used GRPO with learned reward models, Tulu 3 used PPO, and R1-Zero added a format reward.
+- Dr. GRPO also lengthens answers, only less. The base model already uses self-checking words (`drgrpo` p. 4).
+- Not opened: STaR, Kool et al.
+
+### roofline
+
+**Essence.** A processor does arithmetic at one rate and moves data at another, so a program takes at least the longer of the two times. Which limit applies depends on one ratio of the program, operations per byte moved, compared with the same ratio of the machine. A GPU raises both rates by keeping thousands of threads waiting at once, which helps only programs with that much independent work.
+
+**Question.** The student can count operations. Why does that count fail to predict run time, and what does?
+
+**Main result.** Let a kernel do $W$ operations and move $D_i$ bytes across level $i$. With peak $P$ and bandwidths $\beta_i$, $T\ge\max(W/P,\max_i D_i/\beta_i)$. For one level, speed is at most $\min(P,\beta I)$ with $I=W/D$. If each resource can reach its peak alone, running them in turn takes the sum, so overlap gains at most a factor of 2 (with $k$ resources, $k$). Second result: by Little's law, sustaining $\beta$ at latency $\ell$ needs $\beta\ell$ bytes in flight. This is why GPUs hold many threads.
+
+**Sections.**
+1. Introduction and history: the memory wall, balance (Kung, Callahan), roofline (2008).
+2. Throughput, latency and concurrency: Little's law gives the parallelism a fast memory requires.
+3. SIMT execution: how a GPU supplies it. Warps, SMs, divergence, occupancy.
+4. The memory hierarchy: capacity and bandwidth at each level, since the bound needs a named boundary.
+5. Arithmetic intensity: counting $W$ and $D$, first for an elementwise kernel.
+6. The roofline bound: main result, with the ridge point $P/\beta$.
+7. Ceilings below the roof: too few warps, uncoalesced access, missing matrix units. Each lowers one named rate.
+8. Several levels and several peaks: vector against matrix units, L2 against device memory.
+9. Prediction and measurement: He's repeated multiplication on an A100, then profiling.
+10. Limits: a bound, not a forecast. Intensity depends on the algorithm and the cache, which leads to `gpu-tiled-matmul`.
+
+**Appendix.** Coalescing counts, occupancy arithmetic, energy per operation and access.
+
+**Neighbours.** Covers `throughput`, `memory`, `bandwidth`, `arithmetic-intensity`, `simt`, `coalescing`. Add `cpu-gpu`, `warps`, `occupancy` and `profiling`, which have no anchor. `gpu-tiled-matmul` owns minimal traffic, `kv-cache` the decode ceiling, and `zero` links between GPUs.
+
+**Sources.**
+- `caqa-6e` pp. 339-342: roofline. Pp. 343-361: SIMT and GPU memory. Pp. 380-382: a CPU against a GPU. P. 877: Little's law. P. 61: energy.
+- `roofline-paper` pp. 3-5: model and ceilings. Pp. 9-10: fallacies.
+- `kung85` pp. 2-3: balance, the theory source.
+- `ampere` pp. 15-16, 35-37: rates and sizes. `volta-latency`: latencies. `brrr`: the experiment. `cudabest`: coalescing.
+- Second textbook: none on hand.
+
+**Open points.**
+- H&P call SIMD threads what NVIDIA calls warps. Give one mapping table, then use NVIDIA's terms.
+- Williams et al. say "operational intensity", for traffic between cache and DRAM. H&P say "arithmetic intensity". State ours.
+- The factor of 2 assumes that peaks are attainable and that no launch or latency cost exists. A slow kernel does not refute the bound.
+- A100 needs 622 KB in flight at an assumed 400 ns. Find a measured A100 latency.
+- Section 3 carries nearly all the new hardware vocabulary. If it exceeds a quarter of the chapter, move divergence out.
+
+### gpu-tiled-matmul
+
+**Essence.** Multiplying matrices uses each input entry many times, and traffic is saved only if those uses happen while the entry is in fast memory. The geometry of the product limits how much $M$ words can do, so $n^3$ multiply-adds need about $2n^3/\sqrt M$ transfers. A square tile of the output, held in place, attains this.
+
+**Question.** Tiling clearly helps, but how large should a tile be, and could another ordering do better?
+
+**Main result.** Any order of the $n^3$ multiply-adds of the ordinary algorithm, on a machine with $M$ words of fast memory, reads at least $2n^3/\sqrt M-2M$ words (Smith et al., theorem 3.7, for $C\leftarrow C+AB$).
+- *Proof.* Cut the run into segments of $R$ reads. A segment sees at most $M+R$ entries of $A$, $B$ and $C$. By Loomis-Whitney, $N_A,N_B,N_C$ entries allow at most $\sqrt{N_AN_BN_C}\le((M+R)/3)^{3/2}$ products. Count segments, then choose $R=2M$.
+- *Attained* to leading order: hold a $b\times b$ tile of $C$ with $b\approx\sqrt M$, and stream one column of $A$ and one row of $B$ at a time.
+- *Corollary.* If compute grows by $\alpha$ against bandwidth, balance needs $\alpha^2$ more memory (Kung).
+
+**Sections.**
+1. Introduction and history: blocked algorithms, Hong and Kung (1981), Irony et al. (2004), the sharp constant (2017).
+2. Traffic of the naive product: up to $2n^3$ reads, so 550 GB for $n=4096$ in float32.
+3. Loop order and blocking: a tile of side $b$ gives $2n^3/b$. Is that the best form?
+4. The communication lower bound.
+5. An optimal schedule: which matrix stays, and the $\sqrt3$ lost by holding three full tiles.
+6. Balance and tile size: join the bound to the roofline.
+7. The GPU kernel: blocks, shared memory, two barriers, sums in registers.
+8. Several levels: when one SM's tile is too small, tile again for L2.
+9. Tensor cores: faster arithmetic raises $\alpha$, so tiles must grow.
+10. Evidence: NVIDIA's staged kernels, and Goto's algorithm against the bound.
+11. Limits: Strassen, sparse inputs, small matrices.
+
+**Appendix.** Loomis-Whitney proof, reduction to fused multiply-adds, pebble game, CUDA listing.
+
+**Neighbours.** Covers `naive-matmul`, `cache-tiled-matmul`, `shared-memory`, `tensor-cores`. Add `cuda-kernel`, `cuda-blocks`, `synchronisation`. `triton` stays a satellite. `flashattention` reuses the segment argument. `ptq` owns formats.
+
+**Sources.**
+- `caqa-6e` pp. 139-141: blocking, with $2N^3/B+N^2$. Pp. 592-594: systolic arrays, the tensor core's relative.
+- `hongkung` pp. 2-3, 6: pebble game and the $n^3/\sqrt M$ order.
+- `smith-lb` pp. 3-8: proof and schedules. `ballard11` pp. 1-5: generalisation. `kung85` pp. 1-4: balance.
+- `cudabest`: staged kernel timings. `ampere` pp. 15-24, 35-37.
+
+**Open points.**
+- With $p$ SMs, sum the bound over them, with $M$ per SM. We derived this. Loads may be served by L2, so it bounds traffic into SMs, not device memory.
+- On an A100 in float16, balance against device memory needs $b\approx401$, or 315 KB, above the 192 KB of shared memory. Against L2 it needs about 87 (`ampere` p. 35: 5120 bytes per cycle).
+- The bound excludes Strassen and recomputation. "Optimal" always needs "for the ordinary algorithm".
+- Irony et al. was not opened. Their credit comes from `smith-lb` p. 5.
+
+### flashattention
+
+**Essence.** Attention has small inputs and a small output but a quadratic intermediate, and the intermediate need never leave the chip. Softmax seems to forbid this, because each weight needs its whole row. A running maximum and sum per query remove the obstacle exactly, so traffic falls while arithmetic stays quadratic.
+
+**Question.** Can exact attention run without storing its $N\times N$ matrix, and how little data can it move?
+
+**Main result.** For one head of width $d$ and $M$ words of fast memory.
+- *Exactness.* After any set of keys, keep $m=\max_j s_j$, $\ell=\sum_j e^{s_j-m}$ and $u=\sum_j e^{s_j-m}v_j$. Two such states merge by rescaling to the larger maximum. The merge is associative, so $u/\ell$ is the softmax output for every tiling (induction).
+- *Traffic.* Holding $b$ queries and their outputs while all keys and values stream past reads about $2N^2d/b$ words. With $b\approx M/2d$ this is $\Theta(N^2d^2/M)$.
+- *Optimality.* For $M\ge d^2$, no schedule using ordinary matrix products does better by more than a constant (Saha and Ye). A segment with $O(M)$ words sees $O(M/d)$ whole rows, so it completes $O(M^2/d^2)$ scores. Partial scores add only $O(M)$.
+
+**Sections.**
+1. Introduction and history: approximate attention cut arithmetic but often not time.
+2. Traffic of materialised attention: about $4N^2$ words forward.
+3. Tiling two chained products: possible at once without softmax.
+4. Online softmax: the first result removes the obstacle.
+5. The algorithm and its traffic: second result.
+6. The lower bound: third result. Attention beats the matrix-product bound $N^2d/\sqrt M$ by $\sqrt M/d$, because the scores are never output.
+7. The backward pass: rebuild scores from $m$ and $\ell$. More arithmetic, less time.
+8. Measured gains.
+9. After traffic: versions 2 and 3 attack non-matrix work, warp partition and idle units. The bottleneck moved, as the roofline predicts.
+10. Limits: quadratic arithmetic, short sequences, no returned weights.
+
+**Appendix.** Backward derivation, block-sparse variant, fast-multiplication bound, FlashAttention-4.
+
+**Neighbours.** Covers `attention-io`, `attention-matrix`, `attention-tiling`, `softmax-tiling-problem`, `online-softmax`, `flashattention-backward`, `-2`, `-3`, `-later`. `linear-attention` changes the function. `checkpointing` owns recomputation. A0 is multi-head attention, so stay with one head and give no module, head reshaping or mask plumbing.
+
+**Sources.**
+- No textbook on hand covers it. `caqa-6e` pp. 139-141 gives blocking.
+- `flash` pp. 5-6, 23-24: algorithm, theorem 2, figure 2. `online` pp. 3-4: the merge.
+- `attention-io-lb` pp. 3, 8-10: optimality.
+- `flash2` pp. 1-5, `flash3` pp. 1-6 and 9: later bottlenecks. `flash4`.
+
+**Open points.**
+- The original's proposition 3 only excludes improvement for *all* $M$ at once, from the size of the input and output. Credit optimality to Saha and Ye.
+- Theorem 2 gives materialised attention $\Theta(Nd+N^2)$ for all $M\ge d$. For $M<d^2$ this conflicts with the matrix-product bound. State $M\ge d^2$.
+- Figure 2's 66.6 GFLOPs is below one dense $QK^\top$ for the stated batch (137). Quote traffic and time, and flag the count.
+- "Exact" means in real arithmetic.
+- Our loop holds queries, as in version 2. Algorithm 1 holds keys. Traffic has the same order.
+
+### zero
+
+**Essence.** A training step can be split across GPUs by examples, by the width of each layer or by depth, and each cut sends a different tensor. Splitting by examples sends the least when batches are large but copies the whole training state. ZeRO removes the copies by giving each parameter's update one owner, and its first two stages add no traffic.
+
+**Question.** A model's training state does not fit on one GPU. What should be divided, and what does each choice cost?
+
+**Main result.** Let $N$ GPUs train $\Psi$ parameters.
+- *All-reduce.* Without compression, some GPU must communicate at least $2\frac{N-1}N\Psi$ numbers. For each number, $N-1$ messages are needed to form the sum and $N-1$ more to spread it. A ring attains this as a reduce-scatter followed by an all-gather.
+- *ZeRO.* If the update acts on each coordinate separately, it can run between the halves on $\Psi/N$ coordinates per GPU. The iterates are unchanged, traffic stays $2\Psi$, and state falls from $16\Psi$ bytes to $2\Psi+14\Psi/N$. Sharding the parameters too gives $16\Psi/N$ for $3\Psi$ traffic.
+
+**Sections.**
+1. Introduction and history: data parallel SGD, model parallelism, ZeRO (2019).
+2. Memory of a training step: the 16 bytes, and activations separately.
+3. Links and the cost model: time $a+V/\beta$ per message.
+4. Collectives and the all-reduce bound: first result.
+5. Data parallelism: identical iterates, and the tokens needed per GPU.
+6. Sharding the state: second result, in three stages.
+7. Tensor parallelism: cut the width when one layer or batch is too large.
+8. Pipeline parallelism: cut the depth. Idle share $(K-1)/(M+K-1)$ for $K$ stages and $M$ microbatches.
+9. Choosing the cut: one table of operations per byte sent.
+10. Evidence: ZeRO's memory table, FSDP, Megatron's combinations.
+11. Limits: latency, stragglers, failures, activations.
+
+**Appendix.** Ring trace, tree algorithms, FSDP prefetching, interleaved schedules, activation partitioning.
+
+**Neighbours.** Covers `collectives`, `data-parallel`, `tensor-parallel`, `pipeline-parallel`, `fsdp`. Add `interconnects`. Title it "Distributed training and ZeRO", keeping the id. `moe` owns `expert-parallel`, `sgd` batch size, `checkpointing` activations, `ptq` precision.
+
+**Sources.**
+- `caqa-6e` pp. 987-988: bisection bandwidth. P. 649: all-reduce exercise. No book on hand covers ZeRO.
+- `ring` pp. 4-10: bound and algorithm.
+- `zero-paper` pp. 7-14: state, stages, traffic.
+- `megatron` pp. 4-5, `gpipe` pp. 4-5, `megatron2` pp. 2-4: the other cuts.
+- `fsdp-paper` pp. 3-10: practice. `scaling-gpus`: parallelism rooflines.
+
+**Open points.**
+- Table in section 9, derived by us for float16, an MLP width of $4d$, $T$ tokens per GPU (data) and full overlap: data $1.5T$, tensor $4.5d/N$, pipeline $18dL/N$ operations per byte sent. H100 balance on NVLink is about 2,200, so width 4,096 supports about 8 GPUs. Check against `scaling-gpus`.
+- The old chapter needs 2,200 tokens, since it overlaps only the backward pass. Full overlap gives 1,466. Choose one.
+- The bound covers all-reduce, not training. We found no proof that $3\Psi$ is minimal for stage 3.
+- "Unchanged" fails for optimisers that couple coordinates, and for rounding.
+- Ring counts leave out latency, which grows with $N$.
+
+### training-compute
+
+**Essence.** Training compute counts the operations of a training run, which makes runs on different hardware comparable. The count is usually an estimate, from the model or from the hardware. Its growth splits into spending, hardware and duration, while better algorithms change how much the same count achieves.
+
+**Question.** How can the size of an unpublished training run be estimated, and what share of progress does compute explain?
+
+**Main result.**
+- *Two estimators.* $C=6P_{\text{active}}D$ from the model, and $C=ntFu$ from $n$ chips, time $t$, peak $F$ and utilisation $u$. Knowing both determines $u$. In logarithms, errors and growth rates add.
+- *When algorithmic progress is one number.* Let $C_i(\ell)$ be the compute that method $i$ needs for loss $\ell$, with strictly decreasing loss curves. The saving $C_0(\ell)/C_1(\ell)$ equals a constant $A$ at every $\ell$ exactly when $L_1(C)=L_0(AC)$, a pure shift in $\log C$. For $L_i=E+k_iC^{-\gamma_i}$ the saving varies as $(\ell-E)^{1/\gamma_1-1/\gamma_0}$, so different exponents make it depend on scale. Proof: invert the curves.
+
+**Sections.**
+1. Introduction and history: Amodei and Hernandez (2018), then Sevilla et al. (2022).
+2. Definition and scope: final run, operation type, precision, omissions.
+3. Estimation from the model: uses `chinchilla`'s count, corrected for sparse and convolutional layers.
+4. Estimation from the hardware: utilisation, bounded by the roofline.
+5. Agreement: GPT-3, and Llama 3.1 405B with $u\approx0.35$.
+6. Growth over time: log-linear regression, and why threefold errors barely move a slope over a decade.
+7. Decomposing growth: spending, operations per dollar, duration, utilisation.
+8. Power and energy: $E=\bar p\,t\cdot\mathrm{PUE}$, the physical constraint on the same product.
+9. Algorithmic progress: second result, then the measurements.
+10. Compute and capability: milestones, and why a correlation of dated systems is not a causal effect.
+11. Limits: post-training, synthetic data, disclosure.
+
+**Appendix.** AlexNet by layer, regression standard error, cost model, carbon.
+
+**Neighbours.** Covers `algorithmic-progress`, `compute-milestones`, `flops-dollar`, `power`. `chinchilla` owns $6PD$ and allocation, `emergence` thresholds, `test-time-compute` inference.
+
+**Sources.**
+- `caqa-6e` pp. 36-37, 90: the end of Dennard scaling. Pp. 515-516: PUE. P. 61: energy per operation. No second textbook.
+- `computetrends` pp. 1-6, 16, 24: original dataset, regressions and weaknesses.
+- `patterson` pp. 5-6, 18: GPT-3 inputs. `llama3`, `llamacard`.
+- `trainingcost` pp. 1-5: cost grows 2.4 times a year (90% interval 2.0 to 2.9).
+- `algoprogress` pp. 1-8: compute for fixed performance halves about every 8 months (95% interval 5 to 14).
+- `gundlach25` pp. 1-5: tests that figure and finds scale dependence. `epochgrowth`, `epochtrends`: current rates.
+
+**Open points.**
+- The two GPT-3 estimates are not independent if OpenAI's 24.6 TFLOP/s was computed from the operation count. Find out. Patterson et al. p. 18 only reports it.
+- Regression averages out independent errors, but not a shared bias in $u$ or selection of record runs.
+- Halving in 8 months assumes the pure shift. `algoprogress` p. 8 already warns of scale dependence.
+- Dividing Epoch's compute growth by cost growth mixes different samples. Treat it as a check only.
+- The equivalence is elementary. We did not search for its first statement.
+- Dated rates expire, so give the date in the text.
 
 ## Older entries
 

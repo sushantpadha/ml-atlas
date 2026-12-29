@@ -2500,5 +2500,125 @@
     "url": "https://arxiv.org/pdf/2003.02218",
     "bestFor": "Section 2.1, a two-layer linear network whose kernel can be followed exactly",
     "opened": "2026-12-29"
+  },
+  "bcn18": {
+    "title": "Optimization Methods for Large-Scale Machine Learning",
+    "authors": "Bottou, Curtis and Nocedal",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1606.04838",
+    "bestFor": "Sections 3 to 7, SGD convergence, batch size, momentum and variance reduction",
+    "opened": "2026-12-29"
+  },
+  "goyal17": {
+    "title": "Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour",
+    "authors": "Goyal et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1706.02677",
+    "bestFor": "Linear scaling, warmup and the batch size experiment on ResNet-50",
+    "opened": "2026-12-29"
+  },
+  "shallue19": {
+    "title": "Measuring the Effects of Data Parallelism on Neural Network Training",
+    "authors": "Shallue et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1811.03600",
+    "bestFor": "Steps to target against batch size with retuning at every size",
+    "opened": "2026-12-29"
+  },
+  "mccandlish18": {
+    "title": "An Empirical Model of Large-Batch Training",
+    "authors": "McCandlish et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1812.06162",
+    "bestFor": "Section 2.2, the gradient noise scale",
+    "opened": "2026-12-29"
+  },
+  "sutskever13": {
+    "title": "On the Importance of Initialization and Momentum in Deep Learning",
+    "authors": "Sutskever et al.",
+    "year": 2013,
+    "url": "https://proceedings.mlr.press/v28/sutskever13.pdf",
+    "bestFor": "Momentum, Nesterov and the transient phase",
+    "opened": "2026-12-29"
+  },
+  "lessard16": {
+    "title": "Analysis and Design of Optimization Algorithms via Integral Quadratic Constraints",
+    "authors": "Lessard, Recht and Packard",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1408.3595",
+    "bestFor": "Section 4.6, a strongly convex function on which heavy ball cycles",
+    "opened": "2026-12-29"
+  },
+  "kidambi18": {
+    "title": "On the Insufficiency of Existing Momentum Schemes for Stochastic Optimization",
+    "authors": "Kidambi et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1803.05591",
+    "bestFor": "Where stochastic heavy ball does no better than SGD",
+    "opened": "2026-12-29"
+  },
+  "sgdr": {
+    "title": "SGDR: Stochastic Gradient Descent with Warm Restarts",
+    "authors": "Loshchilov and Hutter",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1608.03983",
+    "bestFor": "Cosine decay, equation 5 and table 1",
+    "opened": "2026-12-29"
+  },
+  "smith18": {
+    "title": "Don't Decay the Learning Rate, Increase the Batch Size",
+    "authors": "Smith et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1711.00489",
+    "bestFor": "Growing the batch in place of step decay",
+    "opened": "2026-12-29"
+  },
+  "keskar17": {
+    "title": "On Large-Batch Training for Deep Learning",
+    "authors": "Keskar et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1609.04836",
+    "bestFor": "The reported large-batch generalisation gap",
+    "opened": "2026-12-29"
+  },
+  "dinh17": {
+    "title": "Sharp Minima Can Generalize For Deep Nets",
+    "authors": "Dinh et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1703.04933",
+    "bestFor": "Why parameter sharpness depends on parameterisation",
+    "opened": "2026-12-29"
+  },
+  "zhang-heavytail": {
+    "title": "Why Are Adaptive Methods Good for Attention Models?",
+    "authors": "Zhang et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/1912.03194",
+    "bestFor": "Heavy-tailed gradient noise in BERT pretraining",
+    "opened": "2026-12-29"
+  },
+  "rr20": {
+    "title": "Random Reshuffling: Simple Analysis with Vast Improvements",
+    "authors": "Mishchenko, Khaled and Richtarik",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2006.05988",
+    "bestFor": "Theorem 1, convergence with reshuffling",
+    "opened": "2026-12-29"
+  },
+  "bottou-bousquet": {
+    "title": "The Tradeoffs of Large Scale Learning",
+    "authors": "Bottou and Bousquet",
+    "year": 2007,
+    "url": "https://proceedings.neurips.cc/paper/2007/file/0d3180d672e08b4c5312dcdafdf6ef36-Paper.pdf",
+    "bestFor": "Approximation, estimation and optimisation error",
+    "opened": "2026-12-29"
+  },
+  "robbins-monro": {
+    "title": "A Stochastic Approximation Method",
+    "authors": "Robbins and Monro",
+    "year": 1951,
+    "url": "https://www.columbia.edu/~ww2040/8100F16/RM51.pdf",
+    "bestFor": "The original root-finding iteration",
+    "opened": "2026-12-29"
   }
 }

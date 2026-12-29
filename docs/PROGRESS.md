@@ -67,7 +67,7 @@ KL divergence | 54 | planned | -
 Maximum likelihood | 12 | planned | -
 Priors and MAP |  | planned | -
 Statistical bias and variance |  | planned | -
-Gradient descent and SGD | 9 | planned | -
+Gradient descent and SGD | 9 | drafted | :/Draft the stochastic gradient descent chapter
 Momentum | 74 | planned | -
 Adam | 75 | planned | -
 AdamW | 76 | planned | -

@@ -2145,4 +2145,25 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  sgd: {
+    after: "batch-size",
+    question:
+      "You multiply the step and the batch size by four on the noisy quadratic. Does the limiting error stay the same?",
+    answer:
+      "No. It rises from about 0.026 to 0.031. Only the upper bound stays fixed, and at a large enough factor the iteration has no finite limit.",
+    recall: [
+      [
+        "one-step",
+        "The gain from a step is linear in the step size and the noise penalty is quadratic.",
+      ],
+      [
+        "convergence",
+        "With a constant step the bound falls geometrically to a floor proportional to the step over the batch size.",
+      ],
+      [
+        "momentum",
+        "Momentum speeds up noiseless quadratics. At a small step it also raises the noise floor.",
+      ],
+    ],
+  },
 };

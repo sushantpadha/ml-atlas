@@ -61,8 +61,6 @@ The hidden features are $z_1=\mathrm{ReLU}(x_1+x_2)$ and $z_2=\mathrm{ReLU}(x_1+
 
 The network matches all four targets. ReLU changed only one number in the table, the $-1$ in the first row, which became $0$. Without that change the output is the affine function $2-x_1-x_2$, as the last section requires.
 
-<figure><img src="figures/mlp/xor-features.webp" alt="Left: the four XOR inputs, with the classes on opposite diagonals. Right: in hidden coordinates the two class-1 inputs coincide and a line separates them from class 0." /><figcaption>No line separates the classes in the input x. In the hidden features z the line z_1 - 2 z_2 = 1/2 does. Weights from Goodfellow, Bengio and Courville (2016), section 6.1; drawing ours.</figcaption></figure>
-
 In the coordinates $z$, the two inputs of class 1 coincide at $(1,0)$, and the line $z_1-2z_2=1/2$ separates them from the other two. The readout is still affine. What changed is the representation it reads.
 
 These weights were chosen by hand, so the example shows only that the network can represent XOR. Training has to find weights from data by following the gradient, which <Link id="backprop" /> computes. Gradient descent would usually not arrive at such tidy integers ([Goodfellow et al.](https://www.deeplearningbook.org/contents/mlp.html), section 6.1).

@@ -272,9 +272,9 @@ Continuous batching |  | reviewed | :/Swap requests between decoding steps and f
 Paged attention |  | reviewed | :/Give the cache out in small blocks and let answers share them
 Speculative decoding |  | reviewed | :/Let a small model guess ahead and repair what the target rejects
 Long context |  | reviewed | :/Pay for long prompts in memory, squared work and recall
-Agents and tool use |  | drafted | :/Put a model in a loop that acts, and count what each step risks
-Model evaluation |  | drafted | :/Ask how a score was computed and how much of it is luck
-Benchmark contamination |  | drafted | :/Ask whether the model has seen the exam
+Agents and tool use |  | reviewed | :/Put a model in a loop that acts, and count what each step risks
+Model evaluation |  | reviewed | :/Ask how a score was computed and how much of it is luck
+Benchmark contamination |  | reviewed | :/Ask whether the model has seen the exam
 Interpretability |  | drafted | :/Separate what a network contains from what it uses
 The frontier today |  | drafted | :/Date the frontier and mark what nobody has published
 

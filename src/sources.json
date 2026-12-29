@@ -3163,5 +3163,45 @@
     "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html",
     "bestFor": "Warp divergence and split arrive and wait barriers",
     "opened": "2026-12-30"
+  },
+  "hierarchy": {
+    "title": "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions",
+    "authors": "Wallace et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2404.13208",
+    "bestFor": "Training a model to rank instructions by their source",
+    "opened": "2026-12-30"
+  },
+  "adaptiveattack": {
+    "title": "The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against LLM Jailbreaks and Prompt Injections",
+    "authors": "Nasr et al.",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2510.09023",
+    "bestFor": "Adaptive attacks against published defences",
+    "opened": "2026-12-30"
+  },
+  "toolformer": {
+    "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+    "authors": "Schick et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2302.04761",
+    "bestFor": "Training a model on its own tool calls",
+    "opened": "2026-12-30"
+  },
+  "searchr1": {
+    "title": "Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning",
+    "authors": "Jin et al.",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2503.09516",
+    "bestFor": "Reinforcement learning of search calls from final answers",
+    "opened": "2026-12-30"
+  },
+  "helm": {
+    "title": "Holistic Evaluation of Language Models",
+    "authors": "Liang et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2211.09110",
+    "bestFor": "Many models evaluated under standardised conditions",
+    "opened": "2026-12-30"
   }
 }

@@ -1,16 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every remaining claim is supported or listed below as minor and unverified. Tier standard. Reviewed 2026-12-30.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Hewitt and Liang table 1, Meng et al. section 2, the Anthropic report up to its limits section.
+Checked: Hewitt and Liang table 1 and section 3 (ELMo1), Meng et al. section 2 and figure 2, the Anthropic report (method, feature assessment, coverage, limitations), Alain and Bengio, Vig et al. abstract, Elazar et al. abstract and control, Makelov et al. introduction, Elhage et al. on superposition, Cunningham et al. abstract. All were fetched and converted to text. `checks/interpretability.py` passed.
 
-Checks run: python3 checks/interpretability.py passed, npm run check passed.
+Fixed: the control task tags word types, not words; selectivity is no longer read as what the network may be credited with; Meng's "helped most" and "far more than attention" replaced by the two sites and the figures 8.7, 6.6 and 1.6; "about 65%" of variance is "at least 65%"; superposition is stated as a hypothesis.
 
-Checks not run: npm run browser, left to local testing. The figure is a table with three columns and a long third header. Check it at 390 px.
+Added claims: probe and mediation history, amnesic probing, the SAE equations and loss, coverage and limitation figures, the dormant-pathway example (our small version of Makelov et al., computed in the check), a fourth question.
 
-Double-check:
+Unverified, minor: "language researchers then probed for parts of speech and syntax" rests on Hewitt and Liang's introduction. The warnings on fresh inputs and large interventions are methodological advice without a citation.
 
-- The probe with a hidden layer reached 97.3 percent on part of speech and 92.8 percent on random labels. The linear one 97.2 and 71.2.
-- In the paper the subject's embeddings are corrupted by noise. Our toy uses another input as the broken run, which is the common variant today.
-- Meng et al. report an average effect of 8.7 percent for the best state, with 6.6 for MLPs against 1.6 for attention. The chapter says far more.
-- The report says that the features respond in several languages and to images. We saw this in the abstract, please confirm for the bridge.
-- Later critiques of sparse autoencoders are not covered. This is a possible addition.
-- The sentence that many neurons respond to unrelated things has no citation of its own.
+Where to look: `npm run check` was not run. The six new links need `npm run bib`. Check the two tables at 390 px.

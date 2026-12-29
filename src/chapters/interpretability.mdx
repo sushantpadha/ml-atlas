@@ -1,24 +1,45 @@
-<Section id="inside" title="You can see everything and understand nothing">
+Every weight and every activation of a trained network can be printed, yet the printout does not say why the network answers as it does. An explanation worth having has the form "this direction encodes that the text is in French, and the model uses it to choose the next word". It makes two claims, that information is present in an activation and that later layers depend on it, and they need different experiments. A probe tests the first and an intervention tests the second. Sparse autoencoders propose which directions to test. None of the three certifies that an explanation is complete.
 
-A network hides nothing from you. You can print every weight and every activation. A brain researcher would give a great deal for that. Then why do we say that we do not know how it works?
+<Section id="inside" title="What an explanation must establish">
 
-Because a list of numbers is no explanation. You want sentences such as "this direction means that the text is in French, and the model uses it to choose the next word". That sentence has two halves. The information is present, and the model uses it. They need different experiments.
+Fix a network, a layer of width $d$ and a token or image position. For an input $x$ the layer holds an activation $h(x)\in\mathbb{R}^d$, and the layers after it compute the output from such activations. Nothing is hidden, but the $d$ coordinates carry no names. Reading one input's $h$ gives a list of numbers, and reading a million inputs gives a cloud of points in $\mathbb{R}^d$.
 
-</Section>
+The first tool was supervised. [Alain and Bengio (2016)](https://arxiv.org/abs/1610.01644) fitted linear classifiers, which they called probes, to the frozen activations of each layer of two image networks and observed that the classes became steadily easier to separate with depth. Language researchers then probed for parts of speech and syntax. The difficulty is that a classifier with its own trainable weights may learn something the network never used. Interventions answer this by changing an activation and watching the output; [Vig and colleagues (2020)](https://arxiv.org/abs/2004.12265) brought the framework of causal mediation analysis to language models in this way. A further difficulty is that the meaningful directions of $\mathbb{R}^d$ need not be its coordinate axes, which motivates searching for them without labels.
 
-<Section id="probe" title="Is it in there?">
+> **Presence and use.** A probe shows that a property can be computed from $h$ by a function of the probe's class. An intervention shows that the output depends on what was changed in $h$, on the inputs where it was tried.
 
-Take the activations of one layer for many inputs. Train a small linear classifier to predict some property from them, for example whether a word is a noun. This is a probe. If it succeeds, the property can be read from the layer.
-
-How impressed should you be by $97\%$? Hewitt and Liang asked it in a clever way. They gave every word type a random tag and trained the same probes to predict it. A probe with a hidden layer reached $93\%$ on the nonsense. It had simply memorised words. A linear probe reached $97\%$ on the real task and $71\%$ on the nonsense. The gap between the two, which they call selectivity, shows how little of the real score this probe could have obtained by memorising word types alone.
+We ask four questions. How much does a successful probe credit to the network? How do we test whether the output depends on an activation? Why can a single neuron respond to unrelated things, and what can be done about it? Where does each kind of evidence stop?
 
 </Section>
 
-<Section id="cause" title="Does it matter?">
+<Section id="probe" title="Linear probes and control tasks">
 
-Now a small experiment you can do in your head. A network sees objects with a shape and a colour and has to name the shape. Its hidden layer carries both. A probe reads the shape with over $99\%$ and the colour with over $99\%$. Does the network use the colour?
+Suppose each input has a label $y$, such as the part of speech of a word. A linear probe keeps the network frozen and fits only
 
-Do not ask the probe. Change the colour value inside the network and see what comes out.
+$$
+\hat p(y\mid x)=\operatorname{softmax}\big(A\,h(x)+b\big),
+$$
+
+which is <Link id="linear" /> with a softmax output, trained on the features $h$. High accuracy on held-out inputs means that some affine map of $h$ predicts $y$. It does not say that the network computes that map.
+
+The natural objection to a linear probe is that it may be too weak, and the natural remedy is to add a hidden layer. The remedy raises accuracy and also raises the doubt. A sufficiently expressive classifier with enough data can learn almost any labelling of inputs that the activations keep distinct, so its success may describe the probe more than the network.
+
+[Hewitt and Liang (2019)](https://arxiv.org/pdf/1909.03368) turned the doubt into a measurement. In their control task every word type receives a random tag, the same at each occurrence. No representation can contain a linguistic reason for that tag, so a probe can succeed only by memorising which word received which. They define selectivity as accuracy on the real task minus accuracy on the control task, and report these figures for part-of-speech tagging from the first LSTM layer of ELMo, with default settings.
+
+| Probe | Real task | Control task | Selectivity |
+| --- | --- | --- | --- |
+| Linear | $97.2\%$ | $71.2\%$ | $26.0$ |
+| One hidden layer | $97.3\%$ | $92.8\%$ | $4.5$ |
+
+The two probes are almost equally accurate on parts of speech, but the second can also memorise nearly any tagging of the vocabulary. A high selectivity says that this probe could not have reached its real score by memorising word types alone. It is not a measure of how much the network encodes, and it depends on the probe's size and regularisation. With settings chosen for selectivity, the same study reports $33.0$ for the linear probe and $16.6$ for the one with a hidden layer.
+
+</Section>
+
+<Section id="cause" title="Interventions and activation patching">
+
+Consider a network built by hand. Its inputs are objects with a shape and a colour, each coded as $\pm1$, and it must name the shape. Two hidden units hold noisy copies of the two values, and the output reads only the first. A linear probe reads either value from the hidden layer with over $99\%$ accuracy. Does the network use the colour?
+
+The probe cannot say, since it scores the two units alike. Change the colour value inside the network instead and see what comes out.
 
 <figure>
 <table>
@@ -28,20 +49,18 @@ Do not ask the probe. Change the colour value inside the network and see what co
 <tr><td>Colour</td><td>over 99%</td><td>0%</td></tr>
 </tbody>
 </table>
-<figcaption>Each hidden value was replaced by that of a random other object. Half of the random objects have the other shape, so about half of the answers flip.</figcaption>
+<figcaption>Each hidden value was replaced by that of a random other object. Half of the random objects have the other shape, so about half of the answers flip when the shape value is swapped. Swapping the colour value changes none.</figcaption>
 </figure>
 
-The colour is there and nobody downstream looks at it. It is like a note left on a desk. Reading the note tells you nothing about whether anyone acted on it.
-
-In large models this test is called activation patching. You run a clean input and a broken one. Then you repeat the broken run and copy one clean activation into it. If the right answer comes back, that place carried the information that mattered.
-
-Let $p$ be the probability of the correct answer. The effect of one activation $h$ is
+The colour is present and the output does not depend on it. Large models call for the same manoeuvre, known as activation patching. Choose a clean input, on which the model answers correctly, and a broken one, on which it does not. Run the broken input, but replace one activation by its value $h$ from the clean run. If the correct answer returns, that activation carried information that sufficed to restore it in this context. With $p$ the probability of the correct answer, define
 
 $$
 \text{effect}(h)=p(\text{broken run with clean }h)-p(\text{broken run}).
 $$
 
-In our small network the clean run gives $0.96$ and the broken one $0.35$. Patching the shape value brings back $0.96$, an effect of $0.61$. Patching the colour leaves $0.35$, an effect of $0$.
+In the small network, take one clean input with $p=0.96$ and one broken input with $p=0.35$. Patching the shape value returns $p$ to $0.96$, an effect of $0.61$. Patching the colour value leaves $0.35$, an effect of $0$.
+
+<CodeOnly>
 
 ~~~text
 patch(model, clean, broken, place):
@@ -51,35 +70,70 @@ patch(model, clean, broken, place):
     return p1 - p0
 ~~~
 
-Meng and colleagues did this with facts such as the city where a landmark stands. They added noise to the name and then restored single activations. Besides the expected late layers at the last word of the prompt, they found a second important site, in middle layers at the last token of the name. At that site restoring MLP outputs raised the average probability by up to $6.6$ points and restoring attention outputs by $1.6$.
+</CodeOnly>
+
+[Meng and colleagues (2022, section 2)](https://arxiv.org/pdf/2202.05262) applied this to factual recall in GPT-2 XL, with prompts such as "The Space Needle is in downtown", whose answer is "Seattle". Their broken run adds Gaussian noise, three times as wide as the spread of the embeddings, to the embeddings of the subject's name. They call the average of the effect above the average indirect effect and estimate it on $1000$ facts. Late layers at the last word of the prompt matter, as one would expect. A second site appears in middle layers at the last token of the subject's name, where one state restores up to $8.7$ percentage points of probability. At that site, restoring the output of MLP layers reaches $6.6$ points and of attention layers $1.6$. This localises where clean information can repair this particular damage. It does not by itself show that the fact is stored only there.
+
+Patching asks what is sufficient to repair a run. The complementary test removes something and asks what breaks. [Elazar and colleagues (2021)](https://arxiv.org/abs/2006.00995) erased from BERT's representations the directions from which a property such as part of speech is linearly predictable, and compared the damage to word prediction with that from erasing equally many random directions. They found that how well a property can be probed did not correlate with how much its removal mattered.
+
+A finer intervention needs more care. It is tempting to exchange only the component of $h$ along one direction $v$, the direction a probe or a search has found, and to conclude from a changed output that $v$ is where the model keeps the variable. [Makelov and colleagues (2023)](https://arxiv.org/abs/2311.17030) showed why this can mislead. Add to the small network a third unit that is $0$ on every natural input and that the output does read. Swapping the colour unit alone changes no answers, and neither does swapping the third unit. Swapping only the component along $v=(0,1,1)/\sqrt2$ changes $26\%$, because the exchange writes the difference in colour into the third unit and so opens a pathway that natural inputs never use. A success of patching along a direction therefore needs a check that the direction, and the states produced, occur in ordinary runs.
 
 </Section>
 
-<Section id="features" title="Why not read one neuron at a time?">
+<Section id="features" title="Superposition and sparse autoencoders">
 
-You might hope that each neuron stands for one thing. Many respond to several unrelated ones. A layer has a few thousand neurons, and the world has more concepts than that. The superposition hypothesis says that the network therefore packs more directions into the space than it has axes. With only two dimensions you can place three features at $120$ degrees. If one is active, you read $1$ for it and $-0.5$ for the others, so a threshold finds the right one. If two are active, both fade to $0.5$. This works as long as few features are active at a time.
+The first proposal for naming the coordinates is that each neuron, meaning each axis of $h$, stands for one thing. Many neurons instead respond to several unrelated ones. The superposition hypothesis, studied in small ReLU networks by [Elhage and colleagues (2022)](https://transformer-circuits.pub/2022/toy_model/index.html), explains this by saying that a network represents more features than it has dimensions, as directions that are only nearly orthogonal, and pays for it with interference. This can work when features are sparse, meaning that few are active on any one input.
 
-Sparse autoencoders try to undo the packing. They rewrite an activation as a sum of a few entries from a very long list. In May 2024 Anthropic did it with up to $34$ million entries for a production model. Fewer than $300$ were active per token. One entry responded to the Golden Gate Bridge, in several languages and in pictures. When the authors turned it up to ten times its highest value, the model began to describe itself as the bridge. That is the second half of our sentence, tested on a large model.
+Take $d=2$ and three features whose unit directions $w_1,w_2,w_3$ lie $120^\circ$ apart. Represent an input by $h=\sum_j c_jw_j$ and read feature $i$ as $w_i^\top h$. Since $w_i^\top w_j=-\tfrac12$ for $i\ne j$, activating the first feature alone gives the readings $(1,-0.5,-0.5)$, and a ReLU returns $(1,0,0)$ exactly. Activating the first two gives $(0.5,0.5,-1)$. The right two features still lead, but each is read at half strength. Three features fit in two dimensions only at this price.
 
-The same authors list what is missing. The rewritten activations explained at least $65\%$ of the variance in the original. Many of the entries never fire. Nobody knows how many concepts were not found. And the label on an entry is an interpretation drawn from the inputs that activate it.
+Sparse autoencoders look for such directions without labels. They approximate an activation by a short sum from a long dictionary of $F>d$ directions,
 
-Be careful with stories. A direction that looks like "honesty" is a hypothesis. Test it on inputs you did not use to find it, compare it with a random direction of the same size, and check what else changes. Large interventions push the network into states it never visits by itself, and then anything can happen.
+$$
+\hat h=b+\sum_{i=1}^{F}f_i(h)\,u_i,\qquad f_i(h)=\operatorname{ReLU}(e_i^\top h+a_i),
+$$
+
+where $e_i,u_i\in\mathbb{R}^d$ and $a_i,b$ are learned. Training minimises the squared error $\lVert h-\hat h\rVert^2$ plus $\lambda\sum_i f_i(h)\lVert u_i\rVert$. The second term is the $\ell_1$ penalty of the <Link id="lasso" />, which drives most activities to zero; unlike the lasso, the dictionary is learned too, and one linear map with a ReLU stands in for solving each sparse regression. [Cunningham and colleagues (2023)](https://arxiv.org/abs/2309.08600) applied the method to language models, building on earlier work on dictionary learning.
+
+In May 2024 [Templeton and colleagues at Anthropic](https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html) trained dictionaries of up to about $34$ million entries on a middle layer of the production model Claude 3 Sonnet. Fewer than $300$ entries were active per token on average. One entry responded to the Golden Gate Bridge in text in several languages and in images. When the authors clamped it to ten times its largest observed value, the model began in their example to describe itself as the bridge. That is the second half of our sentence, tested on a large model.
+
+</Section>
+
+<Section id="limits" title="What the evidence does not show">
+
+The same report states how far its dictionaries are from a full account. They explained at least $65\%$ of the variance of the activations, which leaves up to $35\%$ unexplained. An entry counted as dead if it never fired over $10^7$ tokens, and about $65\%$ of the entries in the largest dictionary did. Coverage is incomplete: the model could name all the London boroughs, while the largest dictionary had features for only about $60\%$ of them. The authors also note that reconstruction and sparsity are only proxies for interpretability, that the $\ell_1$ penalty systematically shrinks the active values, and that one feature may be spread over several layers. The label attached to an entry is an interpretation drawn from the inputs that activate it.
+
+The same caution applies to any proposed direction. A direction that seems to mean "honesty" is a hypothesis. Test it on inputs that played no part in finding it, compare the effect of moving along it with that of a random direction of the same length, and record what else changes. A large enough intervention puts the network into states it does not visit on natural inputs, where its behaviour says little about ordinary computation. Each result also holds for the inputs, model and behaviour that were measured. Turning such local results into an account of a whole model remains open.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if the network stores the same fact in two places and you erase one?</summary>
-The answer survives, and you may conclude wrongly that the place did not matter. Erase both, or restore one in a broken run.
+
+The answer can survive on the other copy, and you may conclude wrongly that the erased place plays no part. Erase both, or restore one of them in a broken run.
+
 </details>
 
 <details>
 <summary>A model explains its own reasoning in words. Is that interpretability?</summary>
-It is another output. It can be tested like any other claim, by changing the stated reason and seeing whether the answer follows.
+
+The explanation is another output of the model. It can be tested like any other claim, by changing the stated reason and seeing whether the answer follows.
+
 </details>
 
 <details>
 <summary>Why use a linear probe when a deeper one is more accurate?</summary>
-A strong probe can compute the property itself. A weak one shows that the network has already done the work.
+
+A deeper probe can do more of the computing itself, so its accuracy says less about what the activation already makes accessible. A control task measures how much the probe can memorise. A linear probe can still miss a property encoded nonlinearly.
+
 </details>
 
-Hewitt and Liang treat probes, Meng et al. treat patching, and the Anthropic report covers sparse autoencoders with a long section on limits.
+<details>
+<summary>In a translation model a linear probe reads the grammatical gender of nouns with 90% accuracy, against 40% on a control task with random tags per noun. Exchanging the probe's direction between sentences changes the chosen article 20% of the time. What have you shown?</summary>
+
+The selectivity of $50$ points says that memorising noun types in the probe cannot by itself account for the accuracy. The exchange shows that the output can be moved along that direction. That is weaker than showing that the model keeps gender there, since a direction can act through a dormant pathway. Check that the patched states resemble ones seen on natural sentences, compare with random directions of the same size, erase the direction and measure the damage to article choice, and repeat on sentences that played no part in fitting the probe.
+
+</details>
 
 </Section>

@@ -1,0 +1,119 @@
+A device kernel that reads the same word from global memory in many threads pays for that word many times. Shared memory is a small on-chip array that the threads of one block can all read and write, so the block can fetch a word once and reuse it. This chapter counts what that saves on a moving sum, and states the two limits, capacity and bank conflicts.
+
+<Section id="reread" title="Neighbouring threads read the same words">
+
+Take a moving sum over an array. Output $y_i$ is the sum of $x_{i-r},\dots,x_{i+r}$, with entries outside the array taken as zero, and the natural <Link id="cuda-kernel">kernel</Link> gives each output to one thread. With $r=8$ each thread reads $17$ words. Its neighbour, computing $y_{i+1}$, reads $16$ of the same words again.
+
+For $n$ outputs the threads request about $(2r+1)n$ words of global memory, although the input holds only $n$. The <Link id="memory">memory hierarchy</Link> makes this costly, since on a V100 Jia and colleagues measured about $375$ cycles for a device memory load against $19$ for shared memory ([Jia et al. 2018](https://arxiv.org/pdf/1804.06826)). Registers cannot help, because a register belongs to one thread and the reuse here is between threads.
+
+> **Shared memory.** An array declared `__shared__` has one copy per thread block, which every thread of that block can read and write. It saves traffic when the block reads each staged word more often than once.
+
+Whether a block can reuse data therefore depends on how the work is grouped. Which outputs go to one <Link id="cuda-blocks">block</Link>, and what is the smallest set of inputs they need?
+
+</Section>
+
+<Section id="stage" title="Stage a tile, then read the copy">
+
+Give a block of $g$ threads $g$ consecutive outputs. Together they need $g+2r$ inputs: their own $g$ positions and a border of $r$ on each side. The block copies those words into shared memory, waits until every copy has arrived, and then each thread adds its $2r+1$ words from the copy. Copying data close before using it is called staging.
+
+The block requests $g+2r$ words and produces $g$ outputs, so the reuse per requested word is
+
+$$
+R=\frac{(2r+1)\,g}{g+2r}.
+$$
+
+For $r=8$ and $g=256$ a block loads $272$ words, which is $1088$ bytes, and $R=16$. Over $n=4096$ outputs the requests fall from $69{,}632$ words to $4352$, ignoring the two ends of the array. The border is why $R$ stays below $2r+1=17$. With $g=32$ the border is a third of each load and $R$ drops to about $11.3$.
+
+These are requests from the block. Some of the repeated reads in the first kernel would have hit a cache, so the fall in device memory traffic, and in run time, can be much smaller than $R$. Time both before concluding anything.
+
+The copy itself is shared among the threads. Thread $t$ loads word $t$ of the staged range, and the first $2r$ threads load a second word, so neighbouring lanes read neighbouring addresses and their <Link id="coalescing">accesses coalesce</Link>.
+
+~~~text
+each block, outputs start .. start+g-1:
+    thread t: copy x[start - r + i] to s[i]   # i = t, t+g, ...
+    barrier                                   # all copies are visible
+    thread t: y[start + t] = s[t] + ... + s[t + 2r]
+~~~
+
+<CodeOnly>
+
+The kernel in CUDA C++. Nobody has compiled or run it.
+
+~~~cpp
+// UNTESTED GPU CODE. n is a multiple of G, and 2 * R <= G.
+constexpr int G = 256, R = 8;
+__global__ void moving_sum(const float* x, float* y, int n) {
+  __shared__ float s[G + 2 * R];
+  int t = threadIdx.x, start = blockIdx.x * G;
+  for (int i = t; i < G + 2 * R; i += G) {
+    int p = start - R + i;
+    s[i] = (p >= 0 && p < n) ? x[p] : 0.0f;
+  }
+  __syncthreads();
+  float sum = 0;
+  for (int j = 0; j <= 2 * R; ++j) sum += s[t + j];
+  y[start + t] = sum;
+}
+~~~
+
+</CodeOnly>
+
+The barrier `__syncthreads()` holds every thread until the whole block has reached it, and <Link id="synchronisation">synchronisation</Link> shows what goes wrong without it.
+
+<details>
+<summary>With r = 0, what does staging achieve?</summary>
+Nothing. R = g/g = 1, so each word is loaded once either way, and staging adds a write and a read of shared memory and a barrier.
+</details>
+
+</Section>
+
+<Section id="capacity" title="The copy has to fit">
+
+A variable declared as `__shared__ float s[272]` has a size fixed at compile time. For a size chosen at launch, declare `extern __shared__ float s[];` and pass the number of bytes per block as the third launch argument ([CUDA Programming Guide, writing kernels](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html)). The contents cannot be initialised in the declaration and last no longer than the kernel.
+
+Space is scarce. On compute capability 8.0, the A100's, a block may use up to $163$ KB, but anything above $48$ KB requires dynamic allocation and an explicit opt-in ([compute capabilities](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html)). Resident blocks divide the SM's supply between them, so a larger tile can leave fewer warps resident and lower the <Link id="occupancy">occupancy</Link>.
+
+A <Link id="gpu-tiled-matmul">tiled matrix product</Link> makes the trade visible. It stages two square tiles of side $T$ in float32, which takes $8T^2$ bytes: $8$ KB at $T=32$, $32$ KB at $T=64$ and $128$ KB at $T=128$. Traffic falls as $1/T$ while space grows as $T^2$. That chapter derives the traffic and chooses $T$; the pattern is the one above, with a tile in place of a range and a loop over tiles.
+
+</Section>
+
+<Section id="banks" title="Thirty-two banks">
+
+On-chip does not mean that every access pattern is equally fast. Shared memory is split into $32$ banks, each serving one $32$-bit word per cycle, and requests from a warp for different words in one bank are served one after another ([CUDA Best Practices Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html)). Threads that read the same word receive it together.
+
+Model word $i$ as lying in bank $i \bmod 32$, and let lane $k$ of a warp read word $ks$, for a stride $s\ge1$. The number of passes is the largest number of distinct words that fall in one bank. Two lanes $k$ and $k'$ collide when $32$ divides $(k-k')s$, that is, when $32/\gcd(s,32)$ divides $k-k'$. So each occupied bank holds
+
+$$
+\gcd(s,32)
+$$
+
+words. A stride of $1$ takes one pass and a stride of $2$ takes two. A stride of $32$, which is what reading down a column of `a[32][32]` gives, takes $32$. The moving sum reads consecutive words, $s=1$, and has no conflict.
+
+The repair is to change the addresses while keeping the data. Declare `a[32][33]`, and a step down a column has stride $33$, which shares no factor with $32$. The unused column costs $128$ bytes. NVIDIA reports that this padding raised the effective bandwidth of a $C=AA^\top$ kernel on a V100 from $140.2$ to $199.4$ GB/s ([same guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html)).
+
+</Section>
+
+<Section id="limits" title="Where staging stops paying">
+
+Shared memory is scoped to a block. Two blocks that need the same border both load it, and no `__shared__` array carries a value from one block to another. It also pays nothing when the block has no reuse, when the tile does not fit, or when a cache already serves the repeats at little cost. The counts above are of words requested; only a measurement on the target GPU gives the time.
+
+Shared memory answers where the block keeps the copy. It leaves open when a thread may safely read it, or overwrite it with the next tile.
+
+**Check yourself**
+
+<details>
+<summary>A block of 128 threads computes a moving sum with r = 32. What is the reuse per loaded word?</summary>
+R = 65 * 128 / (128 + 64), which is about 43.3. The border is now a third of each load. Each thread loads at most two words, since 2r is at most g.
+</details>
+
+<details>
+<summary>A warp reads every fourth word of a float array in shared memory. How many passes?</summary>
+gcd(4, 32) = 4. The 32 lanes land in 8 banks with 4 words each.
+</details>
+
+<details>
+<summary>In a 2D image blur with a (2r+1) by (2r+1) window, a block owns a g by g tile of outputs. What should it stage, and what is the reuse?</summary>
+The tile plus a border of r on all four sides, (g+2r)^2 words. Each output reads (2r+1)^2, so R = (2r+1)^2 g^2 / (g+2r)^2. For r = 1 and g = 16 that is 9 * 256 / 324, about 7.1.
+</details>
+
+</Section>

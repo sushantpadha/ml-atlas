@@ -8,35 +8,35 @@ $$
 \text{speed}\le\min(P,\;B\,I),\qquad I=\frac WD.
 $$
 
-$I$ is the arithmetic intensity from the last chapter. Williams, Waterman and Patterson plotted this bound and called it the roofline. The slanted part is memory and the flat part is arithmetic.
+$I$ is the arithmetic intensity from the last chapter. [Williams, Waterman and Patterson](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/EECS-2008-134.pdf) (2008, pp. 3-5 of the report) plotted this bound and called it the roofline. They called $I$ the operational intensity and counted the bytes that reach main memory. The slanted part is memory and the flat part is arithmetic.
 
 Place a kernel that doubles each float, with intensity $0.125$, on the A100. What share of the $19.5$ TFLOPS can it reach?
 
 <figure>
-<svg viewBox="0 0 390 268" role="img" aria-label="Roofline of an A100. A slanted memory limit meets a flat vector limit at 12.5 operations per byte and a flat matrix unit limit at 201. Doubling reaches 0.19 TFLOPS, a polynomial 6.2, a product with tiles of 32 reaches 12.4 and with tiles of 128 reaches 19.5.">
+<svg viewBox="0 0 390 268" role="img" aria-label="Roofline of an A100. A slanted memory limit meets a flat float32 core limit at 12.5 operations per byte and a flat float16 matrix unit limit at 201. Doubling reaches 0.19 TFLOPS, a polynomial 6.2, a product with tiles of 32 reaches 12.4 and with tiles of 128 reaches 19.5.">
 <g stroke="var(--line)" fill="none"><path d="M48 24V230H376" /><path d="M48 168.5H372M48 117.4H372M48 66.2H372" strokeDasharray="2 5" /></g>
 <g fontSize="12" fill="var(--muted)"><g textAnchor="end"><text x="42" y="172">1</text><text x="42" y="121">10</text><text x="42" y="70">100</text></g><g textAnchor="middle"><text x="71" y="246">1/8</text><text x="141" y="246">1</text><text x="210" y="246">8</text><text x="279" y="246">64</text><text x="349" y="246">512</text><text x="210" y="263">FLOPs per byte of device memory traffic</text></g><text x="4" y="14">TFLOPS</text></g>
 <g fill="none" strokeWidth="2.5"><path d="M48 220.2L317.6 41H372" stroke="var(--link)" /><path d="M225 102.5H372" stroke="var(--ink)" /></g>
-<g fontSize="13"><text x="372" y="32" textAnchor="end">Matrix units, 312</text><text x="372" y="95" textAnchor="end">Cores, 19.5</text></g>
+<g fontSize="13"><text x="372" y="32" textAnchor="end">Matrix units, float16, 312</text><text x="372" y="95" textAnchor="end">Cores, float32, 19.5</text></g>
 <g fill="var(--ink)"><circle cx="71.1" cy="204.8" r="5" /><circle cx="186.9" cy="127.9" r="5" /><circle cx="210" cy="112.5" r="5" /><circle cx="256.3" cy="102.5" r="5" /></g>
 <g fontSize="13"><text x="82" y="212">Double a tensor</text><text x="194" y="143">16 multiply-adds</text><text x="204" y="104" textAnchor="end">Tiles of 32</text><text x="250" y="123">Tiles of 128</text></g>
 </svg>
-<figcaption>Upper bounds for float32 kernels on an A100 with 40 GB, both axes logarithmic. The points show the bound for each count, not a measurement.</figcaption>
+<figcaption>Upper bounds on an A100 with 40 GB, both axes logarithmic. The points are float32 kernels, which the cores bound at 19.5 TFLOPS. The upper roof applies to float16 products on the matrix units. Peaks and bandwidth are from [NVIDIA's whitepaper](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf) (2020). The points show the bound for each count, not a measurement.</figcaption>
 </figure>
 
-It reaches $1.555\times0.125$, about $0.19$ TFLOPS. That is $1\%$ of the peak, and the kernel is already perfect. Rewriting its arithmetic cannot help.
+It reaches $1.555\times0.125$, about $0.19$ TFLOPS. That is $1\%$ of the peak, and no rewriting of its arithmetic can raise the bound.
 
 </Section>
 
 <Section id="predict" title="Predict an experiment before you see it">
 
-Horace He ran this on an A100. Read a float, multiply it by two again and again, then write it back. How many multiplications can you add before the run time moves?
+[Horace He](https://horace.io/brrr_intro.html) (2022) ran this on an A100. Read a float, multiply it by two again and again, then write it back. How many multiplications can you add before the run time moves?
 
 A multiply without an addition uses half of the peak, so $P$ is $9.75$ TFLOPS. Every element moves $8$ bytes. With $k$ multiplications the intensity is $k/8$. The two limits meet where $1.555\times k/8=9.75$, which gives $k\approx50$.
 
 He reports that memory limits the kernel below $32$ multiplications and arithmetic limits it above $64$. Between those two powers of two sits our estimate. The first fifty multiplications are almost free, because the chip was going to wait for the bytes anyway.
 
-The bound assumes perfect overlap between moving and computing. With no overlap the time is the sum. The true time of a kernel that hits both peaks lies between them.
+The bound assumes perfect overlap between moving and computing. With no overlap the time is the sum. If each part runs at its peak rate and there is no other cost, the time lies between them.
 
 $$
 \max\Big(\frac WP,\frac DB\Big)\;\le\;t\;\le\;\frac WP+\frac DB\;\le\;2\max\Big(\frac WP,\frac DB\Big).

@@ -77,7 +77,7 @@ Double descent |  | drafted | :/Walk past the point of perfect fit and watch the
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-MLPs as learned features | 16 | planned | -
+MLPs as learned features | 16 | drafted | :/Leave out the MLP figure until its file is committed
 Backprop and autodiff | 32 | planned | -
 Activations and saturation | 17 | planned | -
 Initialisation and variance | 18 | planned | -

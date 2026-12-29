@@ -2318,4 +2318,21 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  mlp: {
+    after: "hidden",
+    question:
+      "Change the second readout weight from -2 to -1. Which of the four outputs change?",
+    answer:
+      "Only the output at (1,1), from 0 to 1, because the second hidden feature is zero elsewhere. The network then computes OR.",
+    recall: [
+      [
+        "affine",
+        "Stacked affine layers are one affine map. No affine map has the nonzero mixed difference that XOR needs.",
+      ],
+      [
+        "hidden",
+        "A nonlinearity between the layers moves the two class 1 inputs to one point, where an affine readout can separate them.",
+      ],
+    ],
+  },
 };

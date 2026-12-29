@@ -2971,5 +2971,29 @@
     "url": "https://arxiv.org/pdf/2310.01798",
     "bestFor": "Self-correction without external feedback on reasoning tasks",
     "opened": "2026-12-30"
+  },
+  "dapo": {
+    "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
+    "authors": "Yu et al.",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2503.14476",
+    "bestFor": "Dropping prompts whose samples are all right or all wrong",
+    "opened": "2026-12-30"
+  },
+  "yue-rlvr": {
+    "title": "Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?",
+    "authors": "Yue et al.",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2504.13837",
+    "bestFor": "Base against RL-trained models by pass@k at large k",
+    "opened": "2026-12-30"
+  },
+  "schaeffer-monkeys": {
+    "title": "How Do Large Language Monkeys Get Their Power (Laws)?",
+    "authors": "Schaeffer et al.",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2502.17578",
+    "bestFor": "Why exponential coverage per question averages to a power law",
+    "opened": "2026-12-30"
   }
 }

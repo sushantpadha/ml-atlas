@@ -452,11 +452,11 @@
     "commit": ":/Mark every line of a solution and find the weak step"
   },
   "search": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Explore partial solutions and cut the branches that cannot win"
   },
   "rlvr": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Reward answers with a program and find the problems that teach"
   },
   "grpo": {
@@ -464,7 +464,7 @@
     "commit": ":/Grade each answer against its siblings and drop the critic"
   },
   "test-time-compute": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Spend compute on the answer and ask when a bigger model is cheaper"
   },
   "o1-generation": {

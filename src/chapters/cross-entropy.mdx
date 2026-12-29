@@ -1,0 +1,591 @@
+A probabilistic model returns a distribution $q$ over the possible outcomes, while the data record only which outcome $x$ occurred, so training it requires a loss that compares a whole distribution with a single observation. We study the log loss, which charges $-\log q(x)$. Its expectation under the true distribution $p$ splits into the entropy $H(p)$, which no forecast can reduce, and the Kullback-Leibler divergence $\mathrm{KL}(p\Vert q)$, which vanishes only when $q=p$. Minimising the expected log loss over a family of models therefore projects $p$ onto the family, when a minimiser exists. With three or more outcomes the logarithm is also essentially the only strictly proper loss that depends on the forecast through $q(x)$ alone.
+
+These statements concern an expectation. A fitted model can remain far from $p$ when the family is wrong or the sample is small. The loss is unbounded when an observed outcome receives almost no probability, and nothing here decides which training loss gives the smallest classification error.
+
+<Section id="problem" title="Loss functions for probabilistic forecasts">
+
+A regression model returns a number, and we know how to judge it by the squared difference between that number and the observed target (<Link id="linear" />). A classifier or a language model returns a probability distribution $q$ over a set $\mathcal X$ of outcomes. The data, however, contain one outcome $x\in\mathcal X$ per observation, so there is no observed distribution to subtract from $q$. The loss must be a function $S(x,q)$ of an outcome and a forecast, and the problem is to choose that function.
+
+The natural first choice is to reward the probability placed on what happened, that is, to charge $-q(x)$. We will show that this choice pays a forecaster to report certainty about the most likely outcome, even when that outcome is far from certain. The source of the difficulty is that a single observation cannot show whether $q$ was right. A loss must therefore be judged by its average over outcomes drawn from the true distribution $p$, and we should ask that this average be smallest when $q=p$. Losses with this property are called proper, and there are many of them.
+
+One further requirement removes almost all of them. If the loss may depend on $q$ only through $q(x)$, the probability of the outcome that actually occurred, then with three or more outcomes strict propriety leaves only $-\log q(x)$, up to a positive factor and additive terms that do not depend on $q$. The resulting loss has an exact decomposition, which is the content of this chapter.
+
+> **The log loss.** Charging $-\log q(x)$ for the outcome that occurs costs $H(p)+\mathrm{KL}(p\Vert q)$ on average, so the cheapest report is the honest one, $q=p$, and fitting a model by this loss projects the truth onto the model in KL divergence.
+
+The last clause needs the condition that a closest member of the model family exists. We will answer the following questions in turn.
+
+- Which losses reward a truthful forecast, and what singles out the logarithm among them?
+- What is the smallest attainable loss, and what does a value above it measure?
+- What does maximum likelihood estimate when no member of the family equals $p$?
+- Which of the two directions of the divergence does it minimise, and what changes under the other?
+- What goes wrong when the sample is small?
+
+</Section>
+
+<Section id="history" title="Entropy and scoring rules from 1948 to 2012">
+
+The quantity that will turn out to be the floor of the log loss entered information theory as a measure of uncertainty. In 1948 [Shannon, theorem 2](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=11) showed that three axioms for such a measure determine it to be $-K\sum_i p_i\log p_i$ with a positive constant $K$. His [theorem 9](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=16) identified the same quantity as the limit of lossless compression. He noted that the formula is that of entropy in statistical mechanics, Boltzmann's $H$. Neither theorem involves a forecast that might be wrong.
+
+The problem of scoring a forecast was studied in its own right. Brier proposed a quadratic score for weather forecasts in 1950, and Good proposed the logarithmic score in his 1952 paper "Rational decisions". The survey by [Gneiting and Raftery (2007)](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf#page=5), through which we cite both, says that the logarithmic rule "dates back at least to Good (1952)". Meanwhile Kullback and Leibler introduced in 1951 the relative entropy that now bears their names, as recounted by [Bishop (2006)](https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=75).
+
+The general theory rests on convexity. McCarthy in 1956 and Savage in 1971 characterised proper scoring rules through the gradients, or supergradients, of convex or concave functions, as described by [Dawid, Lauritzen and Parry (2012)](https://arxiv.org/pdf/1104.2224#page=3) and by Gneiting and Raftery. Bernardo then showed in 1979, under regularity conditions, that the only proper local score is the logarithmic one ([Gneiting and Raftery, p. 8](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf#page=8)). The meaning of "local" matters in this statement. In 2012 [Parry, Dawid and Lauritzen](https://arxiv.org/pdf/1101.5011) showed that a loss which may also use derivatives of a density at the observed point admits further local proper rules, to which we return in an appendix.
+
+Two matters of attribution and terminology remain. The principle of choosing parameters that make the data most probable goes back to Fisher, and it belongs to the theory of <Link id="mle">maximum likelihood</Link>. The term cross-entropy is used with more than one meaning, and some authors use it for the divergence itself. Throughout this chapter it means the expected log loss, so that the cross-entropy equals the entropy plus the divergence.
+
+</Section>
+
+<Section id="proper" title="Proper scoring rules">
+
+Let $\mathcal X$ be a finite or countably infinite set of outcomes, $p$ the true distribution on it and $q$ a forecast distribution. A loss $S(x,q)$ is charged when $x$ occurs. Its expected value when outcomes are drawn from $p$ is
+
+$$
+S(p,q)=\sum_{x\in\mathcal X}p(x)\,S(x,q).
+$$
+
+The loss is **proper** if $S(p,p)\le S(p,q)$ for all $p$ and $q$, and **strictly proper** if equality holds only when $q=p$. It is **local** if $S(x,q)$ depends on $q$ only through $q(x)$, that is, if $S(x,q)=s_x(q(x))$ for some functions $s_x$. Gneiting and Raftery state the theory for rewards to be maximised. We use losses to be minimised, so their inequalities appear here with the signs reversed.
+
+Propriety should be distinguished from calibration, which asks, for example, that among the cases given probability $0.9$ about nine in ten have the event. Propriety is a property of the loss under an expectation over $p$. It does not say that a model fitted with that loss is calibrated (<Link id="logistic" />).
+
+### The linear score
+
+Consider the reward $q(x)$, called the linear score. Its expectation $\sum_x p(x)q(x)$ is linear in $q$, and
+
+$$
+\sum_x p(x)q(x)\le \max_x p(x)\sum_x q(x)=\max_x p(x).
+$$
+
+The bound is attained by placing all the mass on a most likely outcome. A forecaster paid by this rule therefore does best by reporting certainty, and honesty is optimal only in special cases such as a uniform $p$. The same failure occurs for densities, where a narrow uniform forecast earns a higher linear score than the true standard Gaussian ([Gneiting and Raftery, p. 8](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf#page=8)).
+
+To see the size of the incentive, take three outcomes with $p=(0.5,0.3,0.2)$ and compare three forecasts. The table also lists the two losses that we are about to examine, the Brier loss and the log loss $-\log q(x)$, so that the same forecasts test all three. Each entry is an expectation under $p$.
+
+| Forecast $q$ | Linear reward, higher is better | Brier loss, lower is better | Log loss in nats, lower is better |
+| --- | --- | --- | --- |
+| $(0.5,0.3,0.2)$, honest | 0.38 | 0.62 | 1.0297 |
+| $(0.7,0.2,0.1)$ | 0.43 | 0.68 | 1.1217 |
+| $(1,0,0)$ | 0.50 | 1.00 | $\infty$ |
+
+The linear reward rises from $0.38$ to $0.50$ as the forecaster abandons the truth for certainty. Both losses move in the opposite direction and are smallest for the honest report.
+
+### The Brier score
+
+The Brier loss is the squared distance between the forecast and the indicator vector of the outcome,
+
+$$
+B(x,q)=\sum_{k\in\mathcal X}\big(\mathbf 1[k=x]-q_k\big)^2 .
+$$
+
+To test propriety, expand the square to get $1-2q_x+\lVert q\rVert^2$, take the expectation under $p$ and complete the square in $q$. The result is
+
+$$
+B(p,q)=\lVert q-p\rVert^2+1-\lVert p\rVert^2 .
+\tag{1}
+$$
+
+Only the first term depends on the forecast, and it vanishes exactly when $q=p$. The Brier loss is therefore strictly proper.
+
+With three or more outcomes it is not local, because it depends on how the probability not placed on $x$ is divided among the other outcomes. Suppose the first of three outcomes occurs. The forecasts $(0.5,0.25,0.25)$ and $(0.5,0.5,0)$ give it the same probability, but their Brier losses are $0.375$ and $0.5$.
+
+For a yes-or-no event the two proper losses can be drawn completely, since a forecast is then a single number. Figure 2 of Gneiting and Raftery shows them as rewards. Their argument $p$ is the forecast probability of the event, which is our $q$, and their Brier reward counts the squared error of one of the two outcomes only, so it equals $-B/2$.
+
+<figure>
+<img src="figures/cross-entropy/gneiting-brier-log.webp" alt="Four plots. The expected reward of an honest forecast is a convex curve for both the Brier and the logarithmic score. The reward against the forecast is bounded for the Brier score and falls without limit for the logarithmic score." />
+<figcaption>Two proper scores for a yes-or-no event, as rewards. Top: expected reward of the honest forecast. Bottom: reward against the forecast when the event occurs (solid) and when it does not (dashed). The logarithmic reward is unbounded below. Gneiting and Raftery (2007), [part of figure 2](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf).</figcaption>
+</figure>
+
+The lower panels show the practical difference between the two. A confident forecast that turns out wrong costs a bounded amount under the quadratic rule and an unbounded amount under the logarithm. Both are strictly proper, so propriety alone does not choose between them.
+
+</Section>
+
+<Section id="decomposition" title="The cross-entropy decomposition">
+
+We now show that the log loss is strictly proper and compute exactly what a wrong forecast costs. Define the **entropy** of $p$, the **cross-entropy** of $p$ and $q$, and the **Kullback-Leibler (KL) divergence** of $q$ from $p$ by
+
+$$
+\begin{gathered}
+H(p)=-\sum_x p(x)\log p(x),\qquad H(p,q)=-\sum_x p(x)\log q(x),\\
+\mathrm{KL}(p\Vert q)=\sum_x p(x)\log\frac{p(x)}{q(x)} .
+\end{gathered}
+$$
+
+Terms with $p(x)=0$ are zero by convention, and $H(p,q)$ and $\mathrm{KL}(p\Vert q)$ are $+\infty$ when $q(x)=0<p(x)$ for some $x$. The logarithm is natural unless we write $\log_2$, so these quantities are measured in nats. With $\log_2$ they are measured in bits, and one nat equals $1/\ln 2\approx1.4427$ bits. The cross-entropy is the expected log loss, $H(p,q)=S(p,q)$ for $S(x,q)=-\log q(x)$.
+
+**Theorem.** Let $p$ be a distribution on a countable set $\mathcal X$ with $H(p)\lt\infty$, and let $q$ be any distribution on $\mathcal X$. Then
+
+$$
+H(p,q)=H(p)+\mathrm{KL}(p\Vert q)\ge H(p),
+\tag{2}
+$$
+
+with equality if and only if $q=p$.
+
+**Proof.** The inequality carries the content, and it rests on the bound $\log u\le u-1$ for $u>0$, where equality holds only at $u=1$. Let $A$ be the set on which $p>0$. If $q$ vanishes somewhere on $A$, then the divergence is infinite and there is nothing to prove. Otherwise, on $A$,
+
+$$
+p(x)\log\frac{q(x)}{p(x)}\le q(x)-p(x).
+\tag{3}
+$$
+
+The right side is absolutely summable, so the positive terms on the left have a finite sum, which makes the series for $\mathrm{KL}(p\Vert q)$ well defined with a value in $(-\infty,\infty]$. Summing (3) over $A$ then gives
+
+$$
+-\mathrm{KL}(p\Vert q)\le\sum_{x\in A}q(x)-1\le0 .
+$$
+
+For equality both inequalities must be tight. The first requires equality in (3) at every point of $A$, so $q=p$ there, and the second requires $q$ to place all its mass on $A$. Together they give $q=p$. It remains to establish the identity in (2). Write each term $-p(x)\log q(x)$ as $-p(x)\log p(x)$ plus $p(x)\log\big(p(x)/q(x)\big)$. The first series converges to $H(p)$ by assumption, so the two sums can be added. This completes the proof.
+
+Notice that the argument used only $\sum_x q(x)\le1$. We will need this slightly stronger form when we turn to codes. A second proof applies Jensen's inequality to the concave logarithm, giving $\sum_A p\log(q/p)\le\log\sum_A q\le0$ ([Murphy, theorem 6.2.1](https://probml.github.io/pml-book/book1.html); [Bishop, equation 1.118](https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=76)). The inequality $\mathrm{KL}\ge0$ is often called Gibbs' inequality, or the information inequality as in Murphy. [Shalev-Shwartz and Ben-David, equation 24.5](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf#page=345) read the identity (2) as a statement about the true risk of the log loss.
+
+### The floor and the excess
+
+Equation (2) separates two sources of loss. The floor $H(p)$ is a property of the data, which no forecast can lower, while the excess $\mathrm{KL}(p\Vert q)$ is the part that a better forecast removes. It follows that two forecasts scored against the same $p$ differ in expected loss by exactly the difference of their divergences. A single loss value, on the other hand, does not say how much of it is excess, since $H(p)$ is unknown.
+
+The divergence is not a distance. It is not symmetric and it does not satisfy the triangle inequality ([Murphy, PDF p. 243](https://probml.github.io/pml-book/book1.html)). The following example shows the asymmetry and fixes the units. Take $p=(1/2,1/4,1/4)$ and $q=(1/8,1/8,3/4)$. In bits,
+
+$$
+\begin{aligned}
+H(p)&=\tfrac12(1)+\tfrac14(2)+\tfrac14(2)=1.5,\\
+H(p,q)&=\tfrac12(3)+\tfrac14(3)+\tfrac14\log_2\tfrac43=2.3538,
+\end{aligned}
+$$
+
+so $\mathrm{KL}(p\Vert q)=0.8538$ bits. In nats the three values are $1.0397$, $1.6315$ and $0.5918$. Exchanging the arguments gives $\mathrm{KL}(q\Vert p)=0.8137$ bits, or $0.5640$ nats, a different number. In (2) the first argument is always the distribution that generates the outcomes.
+
+When $\mathcal X$ is infinite, the divergence can be infinite even though both $p$ and $q$ give every outcome positive probability. The theorem remains true in this case, with both sides of (2) infinite.
+
+</Section>
+
+<Section id="locality" title="Characterisation of the logarithmic score">
+
+The decomposition shows that the log loss is strictly proper, and it is visibly local. The Brier loss shows that strict propriety by itself permits other choices. It remains to see whether propriety together with locality permits any.
+
+**Theorem.** Let $\mathcal X$ be finite with at least three elements, let forecasts have $q(x)>0$ for every $x$, and let $S(x,q)=s_x(q(x))$ be a finite local loss. Then $S$ is proper if and only if
+
+$$
+s_x(v)=a_x-\lambda\log v
+\tag{4}
+$$
+
+for some constants $a_x$ and a single $\lambda\ge0$. It is strictly proper if and only if $\lambda>0$.
+
+No continuity or differentiability of $s_x$ is assumed. Bernardo proved the result "assuming regularity conditions", and [Dawid, Lauritzen and Parry, section 3.2](https://arxiv.org/pdf/1104.2224#page=6) state it for more than two outcomes with $\lambda>0$, citing him. The case $\lambda=0$ must be kept in the statement about propriety, since a loss that ignores the forecast is proper and local but not strictly proper.
+
+Sufficiency follows at once from the main theorem. For a loss of the form (4) the expected value is $S(p,q)=\sum_x p(x)a_x+\lambda H(p,q)$, which is minimised at $q=p$, and only there when $\lambda>0$. Necessity is the surprising direction. Its key step perturbs a forecast in two coordinates and compares what propriety says from two points of view, once with $p$ as the truth and once with the perturbed distribution as the truth. These two inequalities force each $s_x$ to be monotone, then differentiable, and finally to satisfy $v\,s_x'(v)=-\lambda$. We give the complete argument, which is ours, in <Ref id="proof-locality" />, since we found no published proof that avoids regularity assumptions.
+
+The third outcome is essential. It absorbs the probability $1-p_1-p_2$, so that the probabilities of two other outcomes can be varied independently. With only two outcomes, $q$ of the other outcome is $1-q(x)$, so *every* loss is local, the Brier loss included, and the theorem has no analogue. The family of proper losses for binary events is large (<Link id="logistic" />).
+
+The theorem also says that every local loss other than a logarithmic one or a constant is improper. The losses $-q(x)$ and $\big(1-q(x)\big)^2$ are two tempting examples. In a numerical test over 100,000 random pairs $(p,q)$ on three outcomes, misreporting lowered their expected values by as much as $0.15$ and $0.03$ respectively, whereas it never lowered the expected log loss.
+
+It settles a design question as well. Since (4) with $\lambda>0$ is unbounded as $v\to0$, no loss is at once bounded, local and strictly proper when there are three or more outcomes. A bounded loss must give up one of the other two properties.
+
+</Section>
+
+<Section id="coding" title="Entropy and optimal code lengths">
+
+We have called $H(p)$ a floor for forecasts. It is also a floor for data compression, and the connection explains what the number measures. Before turning to codes we record its range. Each term $-p(x)\log p(x)$ is nonnegative and vanishes only when $p(x)$ is zero or one, so $H(p)=0$ exactly when $p$ is concentrated on one point. For the upper end, let $\mathcal X$ be finite and apply (2) with $q$ uniform. The cross-entropy is then $\log|\mathcal X|$ whatever $p$ is, so
+
+$$
+H(p)=\log|\mathcal X|-\mathrm{KL}(p\Vert q)\le\log|\mathcal X|,
+$$
+
+with equality exactly for the uniform $p$ ([Shannon, p. 11](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=11); [Murphy, corollary 6.2.1](https://probml.github.io/pml-book/book1.html)).
+
+<figure>
+<img src="figures/cross-entropy/shannon-binary-entropy.webp" alt="A concave symmetric curve that rises from zero at probability zero to one bit at one half and returns to zero at probability one." />
+<figcaption>Entropy in bits of a two-outcome variable against the probability p of one outcome: zero at certainty, one bit at p = 1/2. Shannon (1948), [figure 7](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=11).</figcaption>
+</figure>
+
+### Prefix codes
+
+A binary **prefix code** assigns to each $x$ a string of bits of length $\ell(x)$ such that no string is a prefix of another. A concatenation of codewords can then be decoded in only one way. The lengths cannot all be short, because they satisfy **Kraft's inequality**
+
+$$
+\sum_{x\in\mathcal X}2^{-\ell(x)}\le1 .
+\tag{5}
+$$
+
+To see this for a prefix code, note that the infinite bit strings beginning with a codeword of length $\ell$ form a fraction $2^{-\ell}$ of all infinite strings, and that the prefix property makes these sets disjoint. Conversely, any integer lengths satisfying (5) are the lengths of some prefix code. The inequality holds more generally for every uniquely decodable code, a result known as Kraft-McMillan ([Duchi, theorem 2.4.2](https://web.stanford.edu/class/stats311/lecture-notes.pdf#page=36); [Shalev-Shwartz and Ben-David, lemma 7.6](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf#page=90)).
+
+**Theorem.** Let $\mathcal X$ be finite with $p(x)>0$, let $H_2$ be the entropy in bits and let $L^*$ be the smallest expected length $\mathbb E_p\,\ell(X)$ of a prefix code. Then $H_2(p)\le L^*\lt H_2(p)+1$.
+
+**Proof.** For the lower bound, take any prefix code, let $Z=\sum_x2^{-\ell(x)}\le1$ and define the distribution $r(x)=2^{-\ell(x)}/Z$. Solving for the length gives $\ell(x)=-\log_2 r(x)-\log_2 Z$, and therefore, by (2) in base two,
+
+$$
+\mathbb E_p\,\ell(X)=H_2(p)+\mathrm{KL}_2(p\Vert r)-\log_2 Z\ge H_2(p).
+\tag{6}
+$$
+
+For the upper bound, choose $\ell(x)=\lceil-\log_2 p(x)\rceil$. Then $2^{-\ell(x)}\le p(x)$, so (5) holds and a code with these lengths exists. Each length exceeds $-\log_2 p(x)$ by less than one, hence so does the average. This is the standard theorem, stated with a non-strict upper bound by [Duchi, theorem 2.4.3](https://web.stanford.edu/class/stats311/lecture-notes.pdf#page=37).
+
+Equation (6) says that a prefix code is a forecast. It implicitly predicts the distribution $r$, and its expected length exceeds the entropy by the divergence of that prediction from the truth, plus the waste incurred when $Z\lt1$. The same reasoning prices a mismatched model. If we build lengths $\lceil-\log_2 q(x)\rceil$ from a forecast $q$ while the data follow $p$, the expected length lies between $H_2(p,q)$ and $H_2(p,q)+1$. The cross-entropy is the cost, to within one bit, of encoding outcomes from $p$ with a code designed for $q$.
+
+The bound is attained when every probability is a power of one half. An example of [Bishop (after Cover and Thomas)](https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=70) has eight states with probabilities $1/2$, $1/4$, $1/8$, $1/16$ and four times $1/64$. The codewords 0, 10, 110, 1110, 111100, 111101, 111110 and 111111 have an average length of 2 bits, equal to the entropy, against 3 bits for a fixed-length code.
+
+For other probabilities rounding costs something. With $p=(0.5,0.3,0.2)$ the entropy is $1.4855$ bits. The lengths $\lceil-\log_2 p(x)\rceil$ are $(1,2,3)$, which average $1.7$ bits and leave the Kraft sum at $0.875$. A Huffman code for the same distribution uses lengths $(1,2,2)$ and averages $1.5$ bits.
+
+### Arithmetic coding
+
+The overhead of up to one bit can be spread over many symbols. Coding blocks of $N$ independent symbols as single outcomes applies the theorem to an entropy of $N H_2(p)$, so the overhead per symbol is below $1/N$ bit ([Shannon, p. 17](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=17) uses blocks for his coding theorem). Listing all blocks becomes impractical as $N$ grows. **Arithmetic coding** avoids the list. It turns any sequential model $\rho(x_i\mid x_{\lt i})$ into a code for the whole sequence with length about $-\log_2\rho(x_{1:n})$, and at most $\lceil-\log_2\rho(x_{1:n})\rceil+1$ bits at infinite precision ([Deletang et al. (2024), p. 3](https://arxiv.org/pdf/2309.10668#page=3); the displayed bound there has a misplaced sign).
+
+Apart from this rounding, the code length is thus the summed log loss of the model, measured in bits. Figure 1 of Deletang and coauthors encodes the string AIXI. The model probabilities of its four symbols, each conditional on those before, multiply to $0.45\times0.6\times0.35\times0.2=0.0189$. The ideal length is $5.73$ bits and the emitted code has $\lceil 5.73\rceil+1=7$ bits.
+
+<figure>
+<img src="figures/cross-entropy/deletang-arithmetic-coding.webp" alt="Four panels in which an interval is repeatedly subdivided in proportion to symbol probabilities, next to binary intervals naming the output bits 0101010." />
+<figcaption>Arithmetic coding of AIXI: each symbol narrows the interval by its model probability (blue), and the output bits name a binary interval inside the last one. Read the four panels left to right, top row first. Deletang et al. (2024), [figure 1](https://arxiv.org/pdf/2309.10668), rearranged.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="likelihood" title="Maximum likelihood as KL projection">
+
+So far $p$ was known. In learning we have instead observations $x_1,\dots,x_n$, drawn independently from $p$, and a family of forecasts $q_\theta$ indexed by parameters $\theta$. The method of maximum likelihood chooses $\theta$ to make the observations most probable, which is to minimise the negative log likelihood $-\sum_i\log q_\theta(x_i)$ ([Murphy, equations 4.3-4.7](https://probml.github.io/pml-book/book1.html); [Shalev-Shwartz and Ben-David, equation 24.4](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf#page=345)). This is the average log loss of $q_\theta$ on the sample, multiplied by $n$.
+
+**Proposition.** Let the outcomes be discrete and let $\hat p(x)$ be the fraction of the observations equal to $x$. Then
+
+$$
+-\frac1n\sum_{i=1}^n\log q_\theta(x_i)=H(\hat p)+\mathrm{KL}(\hat p\Vert q_\theta).
+\tag{7}
+$$
+
+**Proof.** Group equal observations. The left side becomes $-\sum_x\hat p(x)\log q_\theta(x)=H(\hat p,q_\theta)$. Since $\hat p$ is a distribution with finite support, its entropy is finite and (2) applies.
+
+The first term does not involve $\theta$. Hence a maximum likelihood estimate, when one exists, is a member of the family closest to the empirical distribution in KL divergence ([Murphy, equations 4.11-4.15](https://probml.github.io/pml-book/book1.html)). We call such a member a **KL projection** of $\hat p$ onto the family. If the family is the whole set of distributions, the theorem gives the unique minimiser $q=\hat p$, so the fitted probabilities are the observed frequencies. For a restricted family a minimiser need not exist or be unique. Logistic regression on separable data is an example in which it does not exist (<Link id="logistic" />).
+
+The proposition cannot be transcribed to densities. The empirical distribution of a sample has no density, so the divergence of a density model from it is not finite. What maximum likelihood minimises there is the empirical cross-entropy $-\frac1n\sum_i\log q_\theta(x_i)$. Its expectation is $\mathbb E_p[-\log q_\theta(X)]$, which equals a constant plus $\mathrm{KL}(p\Vert q_\theta)$ when $p$ has a density and the integrals exist. Some textbook displays write an empirical divergence here ([Murphy, equations 6.42-6.44](https://probml.github.io/pml-book/book1.html); [Bishop, equation 1.119](https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=77), which also omits the factor $1/n$). They should be read as the empirical cross-entropy.
+
+In the population limit, for each fixed $\theta$ the left side of (7) tends to $H(p,q_\theta)$ by the law of large numbers. This alone does not show that the *minimisers* converge. That step needs uniform convergence over $\theta$, which is part of the theory of <Link id="mle">maximum likelihood</Link>.
+
+### Squared error and logistic loss
+
+Two familiar losses are negative log likelihoods under particular conditional models $q_\theta(y\mid x)$. First let the target be Gaussian around a prediction $f_\theta(x)$ with a variance $\sigma^2$ that is fixed. Then
+
+$$
+-\log q_\theta(y\mid x)=\frac{(y-f_\theta(x))^2}{2\sigma^2}+\tfrac12\log(2\pi\sigma^2),
+$$
+
+so maximising the likelihood over $\theta$ is least squares ([Shalev-Shwartz and Ben-David, p. 344](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf#page=344) treat the Gaussian likelihood). The assumption that $\sigma$ is fixed matters. If the standard deviation varies with $x$, the squared errors are weighted by $1/\sigma(x)^2$.
+
+Second, let $y\in\{0,1\}$ and let the model give $y=1$ the probability $g(s)=1/(1+e^{-s})$, where $s=f_\theta(x)$ is a real score. Then
+
+$$
+-\log q_\theta(y\mid x)=-y\log g(s)-(1-y)\log\big(1-g(s)\big),
+$$
+
+which is the logistic loss. Its gradient and properties belong to <Link id="logistic" />, and the case of $K$ classes to <Link id="softmax" />.
+
+### A family that does not contain the data distribution
+
+Let there be three outcomes and let the family be $q_\theta=\big(\theta^2,\,2\theta(1-\theta),\,(1-\theta)^2\big)$ for $\theta\in[0,1]$. These are the Hardy-Weinberg proportions for a gene with two alleles, one of them with frequency $\theta$. The family is a curve inside the triangle of all distributions on three points, so it cannot match arbitrary frequencies.
+
+Suppose the counts are $(6,1,3)$, giving $\hat p=(0.6,0.1,0.3)$, with too few middle outcomes for any $\theta$. Up to a constant the log likelihood is $(2n_1+n_2)\log\theta+(n_2+2n_3)\log(1-\theta)=13\log\theta+7\log(1-\theta)$. It is concave with its maximum at $\hat\theta=13/20=0.65$, so the fitted distribution is $q_{\hat\theta}=(0.4225,\,0.455,\,0.1225)$. In nats,
+
+$$
+H(\hat p)=0.8979,\qquad H(\hat p,q_{\hat\theta})=1.2256,\qquad\mathrm{KL}(\hat p\Vert q_{\hat\theta})=0.3276 .
+$$
+
+The floor is not reached. The best member of the family remains $0.33$ nats above it, and no amount of fitting within the family removes that excess. We return to this example when we compare the two directions of the divergence.
+
+</Section>
+
+<Section id="conditional" title="Conditional models and misspecification">
+
+Most supervised models predict a label from an input, so we extend the decomposition to conditional distributions. Let inputs $X$ have distribution $p(x)$ and let labels $Y$ from a finite set have conditional distribution $p(y\mid x)$. The **conditional entropy** $H(Y\mid X)$ is the average over $X$ of the entropy of $p(\cdot\mid X)$. Applying (2) at each input and then averaging gives
+
+$$
+\begin{aligned}
+\mathbb E\big[-\log q_\theta(Y\mid X)\big]={}&H(Y\mid X)\\
+&+\mathbb E_X\,\mathrm{KL}\big(p(\cdot\mid X)\,\Vert\,q_\theta(\cdot\mid X)\big).
+\end{aligned}
+\tag{8}
+$$
+
+Both the unconditional and the conditional forms of this objective appear in [Murphy, PDF pp. 139-140](https://probml.github.io/pml-book/book1.html) and [Shalev-Shwartz and Ben-David, p. 345](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf#page=345). It has several consequences, which differ in what they assume about the family.
+
+With no restriction on the conditional distribution, the expectation of the divergence vanishes exactly when $q(\cdot\mid x)=p(\cdot\mid x)$ for $p(x)$-almost every $x$. The qualification is substantive. On inputs that carry no probability the loss says nothing, so the training distribution does not constrain the model there.
+
+We call the family **misspecified** when no $\theta$ makes $q_\theta$ equal to the true conditional distribution. In that case the population minimiser, if it exists, is the member closest to the truth in the average sense of (8), with each input **weighted by** $p(x)$. Changing the input distribution can therefore change the fitted model although $p(y\mid x)$ is unchanged. To see this in the smallest case, let there be two inputs with $p(y=1\mid x)$ equal to $0.2$ and $0.8$, and let the model be a constant $r$ that ignores $x$. Its expected loss is the cross-entropy between the marginal distribution of $Y$ and $r$, so the best constant is the marginal probability. With equally frequent inputs this is $0.5$. If the first input has probability $0.9$, it is $0.9\times0.2+0.1\times0.8=0.26$. The estimator's sampling variance under misspecification also takes a different form, which is treated with <Link id="mle">maximum likelihood</Link>.
+
+The first term of (8) is the floor. It measures the uncertainty that remains in the label when these particular features are known, often called label noise. A model with richer inputs faces a different floor.
+
+For sequences the same identity localises the error by position. A model of a sequence factors as $q(x_{1:N})=\prod_t q(x_t\mid x_{\lt t})$, and $p$ factors in the same way. The logarithm of the ratio of the products is a sum, whence
+
+$$
+\begin{aligned}
+&\mathrm{KL}\big(p(x_{1:N})\,\Vert\,q(x_{1:N})\big)\\
+&\quad=\sum_{t=1}^N\mathbb E_{x_{\lt t}\sim p}\,\mathrm{KL}\big(p(\cdot\mid x_{\lt t})\,\Vert\,q(\cdot\mid x_{\lt t})\big).
+\end{aligned}
+$$
+
+A language model trained by next-token cross-entropy thus minimises the divergence between whole strings, one prefix at a time, with prefixes weighted by how often the data produce them (<Link id="gpt" />).
+
+</Section>
+
+<Section id="direction" title="Direction and support of the divergence">
+
+Maximum likelihood minimises the **forward** divergence $\mathrm{KL}(p\Vert q)$, an expectation under the data distribution $p$. The **reverse** divergence $\mathrm{KL}(q\Vert p)$ takes the expectation under the model $q$. When $q$ is unrestricted the theorem shows that both are minimised by $q=p$, so the choice matters only when the family cannot represent $p$.
+
+The first difference concerns supports. The forward divergence is infinite if $q=0$ somewhere that $p>0$, so a fitted $q$ must cover every region that the data occupy. The reverse divergence is infinite if $q>0$ somewhere that $p=0$, so a fitted $q$ must avoid regions that the data never visit. [Murphy, PDF pp. 246-247](https://probml.github.io/pml-book/book1.html) calls the forward behaviour zero-avoiding or mode-covering and the minimiser a moment projection. The reverse behaviour is zero-forcing or mode-seeking and its minimiser an information projection. These are tendencies of restricted families and not theorems about every family.
+
+Figure 6.3 of Murphy illustrates the tendencies with a target $p$ having two peaks and a family of single Gaussians.
+
+<figure>
+<img src="figures/cross-entropy/murphy-forward-reverse.webp" alt="Three contour plots of a two-peak distribution. In the first a wide Gaussian covers both peaks. In the second and third a narrow Gaussian sits on one peak." />
+<figcaption>A one-peak Gaussian q (red) fitted to a two-peak p (blue). (a) Forward KL covers both. (b, c) Reverse KL has two solutions, each on one peak. Murphy, [Probabilistic Machine Learning](https://probml.github.io/pml-book/book1.html), figure 6.3 (CC-BY-NC-ND), adapted there from Bishop.</figcaption>
+</figure>
+
+The forward fit places mass between the peaks, where $p$ has little, in order to reach both. Each reverse solution accepts the loss of one peak to avoid the space between them.
+
+### Moment matching
+
+The name "moment projection" has a precise basis for exponential families. On a finite set let
+
+$$
+q_\theta(x)=h(x)\exp\big(\theta^\top\phi(x)-A(\theta)\big),
+$$
+
+where $h>0$ is a base weight, $\phi(x)$ is a vector of **sufficient statistics** and $A(\theta)$ normalises. The expected log loss is then $-\mathbb E_p\log h(X)-\theta^\top\mathbb E_p\,\phi(X)+A(\theta)$. Differentiating the normaliser gives $\nabla A(\theta)=\mathbb E_{q_\theta}\phi(X)$ and a Hessian equal to the covariance of $\phi$ under $q_\theta$. The loss is therefore convex, and a parameter minimises it exactly when
+
+$$
+\mathbb E_{q_\theta}\,\phi(X)=\mathbb E_p\,\phi(X).
+$$
+
+The forward projection matches the expected sufficient statistics of the model to those of the data. Our Hardy-Weinberg family is an instance, being the binomial distribution of the number of copies $\phi$ of the first allele in two draws. The model mean is $2\theta$ and the empirical mean is $2(0.6)+1(0.1)=1.3$, which gives $\theta=0.65$ again, this time without differentiating a likelihood. The corresponding statement for classification is visible in the gradient of <Link id="softmax" />.
+
+### The reverse fit of the same family
+
+To compare directions numerically, keep $p=(0.6,0.1,0.3)$. The forward fit is $\theta=0.65$ with $q\approx(0.42,0.46,0.12)$. Minimising $\mathrm{KL}(q_\theta\Vert p)$ numerically gives instead $\theta\approx0.876$ and $q\approx(0.77,0.22,0.02)$. The reverse divergence there is $0.312$ nats, while the forward divergence at the same point is $0.666$. The reverse fit nearly abandons the third outcome and concentrates on the largest one. The reverse objective has a single local minimum in this example, unlike the two solutions in the figure above.
+
+The available information often dictates the direction. The forward divergence can be estimated from samples of $p$ alone, since its $p$-dependent entropy term is a constant. The reverse divergence suits the opposite situation. If $p=\tilde p/Z$ with $\tilde p$ computable and $Z$ unknown, then
+
+$$
+\mathrm{KL}(q\Vert p)=\mathbb E_q\big[\log q(X)-\log\tilde p(X)\big]+\log Z,
+$$
+
+which can be estimated with samples from $q$, and $Z$ does not affect the minimiser. This is the setting of variational inference, and of distillation on samples from the student. Fits under further constraints are the subject of <Link id="reverse-kl" />.
+
+</Section>
+
+<Section id="finite" title="Finite samples and MAP estimation">
+
+The empirical distribution is only an estimate of $p$, and fitting it exactly has two defects. The first is that an outcome absent from the sample receives probability zero from the unrestricted estimate. If the outcome has positive probability under the truth, the expected log loss on new data is then infinite. [Murphy, PDF p. 152](https://probml.github.io/pml-book/book1.html) calls this the zero-count problem.
+
+The second defect is that the training loss is optimistic. Let $\hat L(\theta)$ be the average loss on the sample, the left side of (7). For every fixed $\theta'$ we have $\inf_\theta\hat L(\theta)\le\hat L(\theta')$. Taking expectations over samples, and then the infimum over $\theta'$, gives
+
+$$
+\mathbb E\Big[\inf_\theta\hat L(\theta)\Big]\le\inf_\theta\mathbb E\big[\hat L(\theta)\big]=\inf_\theta H(p,q_\theta).
+$$
+
+For the unrestricted family this reads $\mathbb E\,H(\hat p)\le H(p)$. The entropy of the empirical frequencies is therefore biased downward as an estimate of the entropy, and a training loss should not be taken as an estimate of $H(p)$.
+
+### Maximum a posteriori estimation
+
+A way to remove the zeros is to state what we believed before seeing the data. Let $\pi(\theta)$ be a prior density. The posterior is proportional to likelihood times prior, and the **maximum a posteriori** (MAP) estimate is its mode, the minimiser of
+
+$$
+-\sum_{i=1}^n\log q_\theta(x_i)-\log\pi(\theta).
+$$
+
+It is the log loss plus a penalty ([Murphy, equations 4.89-4.92](https://probml.github.io/pml-book/book1.html)). A flat prior recovers maximum likelihood. Because the penalty does not grow with $n$, its share of the average loss is $O(1/n)$ for each fixed $\theta$ at which it is finite.
+
+For a categorical distribution on $K$ outcomes the computation reduces to the main theorem. Take the Dirichlet prior with density proportional to $\prod_k q_k^{\alpha_k-1}$, where every $\alpha_k\ge1$, and let $n_k$ count the observations of outcome $k$. The MAP objective is $-\sum_k(n_k+\alpha_k-1)\log q_k$, which is a positive multiple of the cross-entropy from the normalised pseudo-counts $n_k+\alpha_k-1$. By (2) the minimiser is
+
+$$
+q_k=\frac{n_k+\alpha_k-1}{n+\sum_j\alpha_j-K},
+\tag{9}
+$$
+
+provided the denominator is positive. The choice $\alpha_k=2$ adds one to every count and is called **add-one smoothing** ([Murphy, equation 4.96](https://probml.github.io/pml-book/book1.html)), the device used in <Link id="naive-bayes" />. A Gaussian prior on the weights of a model gives in the same way the squared-norm penalty of <Link id="ridge" />.
+
+As an example, let the counts on three outcomes be $(3,1,0)$. Maximum likelihood gives $(0.75,0.25,0)$ and MAP with $\alpha_k=2$ gives $(4/7,2/7,1/7)$. Suppose the truth is $(0.5,0.3,0.2)$. The first estimate has infinite expected loss on new data, and the second has $1.0448$ nats against a floor of $1.0297$. The example shows how smoothing removes an infinite loss. It does not show that this prior helps for every truth.
+
+The mode that MAP reports depends on the parameterisation. Let the posterior of a probability $\theta$ be Beta, with density proportional to $\theta^{a-1}(1-\theta)^{b-1}$ and $a,b>1$. Its mode is $(a-1)/(a+b-2)$. Rewritten in the logit $\varphi=\log\big(\theta/(1-\theta)\big)$, the density gains the factor $d\theta/d\varphi=\theta(1-\theta)$, and its mode corresponds to $\theta=a/(a+b)$. The same posterior has two different modes in two coordinate systems. MAP is also not the Bayesian predictive distribution, which averages the forecasts over the posterior.
+
+</Section>
+
+<Section id="alternatives" title="Alternative scoring rules">
+
+The log loss is one choice among several losses on a forecast. The table compares them on the three properties that have appeared above, for $K\ge3$ outcomes. The quadratic, spherical and zero-one scores are examples in [Gneiting and Raftery, p. 5](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf#page=5), where the spherical score is defined, and the linear score is discussed on [p. 8](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf#page=8).
+
+| Loss on a forecast | Strictly proper | Local | Bounded | When to use it |
+| --- | --- | --- | --- | --- |
+| Logarithmic | yes | yes | no | the probabilities matter, as in likelihood fitting and compression |
+| Brier (quadratic) | yes | no | yes | one confident error must not dominate |
+| Spherical | yes | no | yes | the same purpose, rarely used |
+| Zero-one on the mode | no, only proper | no | yes | only the decision matters, as an evaluation metric |
+| Linear | no | yes | yes | not for eliciting probabilities |
+
+The zero-one loss charges one unit unless the outcome is the most probable one under $q$. It is proper, since reporting $p$ selects a best mode, but every forecast with the same mode does equally well, so it is not strictly proper. It cannot teach a model how confident to be.
+
+[Murphy, PDF p. 209](https://probml.github.io/pml-book/book1.html) recommends the Brier score as an alternative that is less sensitive than the log loss to rare events. Bounded "tempered" versions of cross-entropy have also been proposed for noisy labels ([Murphy, PDF pp. 391-393](https://probml.github.io/pml-book/book1.html)). By the theorem of <Ref id="locality" />, a bounded loss that remains local cannot be strictly proper with three or more outcomes. A different modification keeps the logarithm and changes the target instead, which is the label smoothing of <Link id="softmax" />.
+
+</Section>
+
+<Section id="evidence" title="Evidence from compression and classification">
+
+### Language models as compressors
+
+The theory of <Ref id="coding" /> predicts that a model with a lower log loss on a text compresses it into fewer bits. [Deletang et al. (2024)](https://arxiv.org/pdf/2309.10668) ran arithmetic coding with language models and compared them with standard compressors. Their Table 1 reports compressed size as a percentage of raw size on datasets of one gigabyte, where lower is better.
+
+| Compressor | enwik9 (text) | ImageNet patches | LibriSpeech |
+| --- | --- | --- | --- |
+| gzip, unchunked | 32.3 | 70.7 | 36.4 |
+| LZMA2, unchunked | 23.0 | 57.9 | 29.9 |
+| Chinchilla 70B, 2048-byte chunks | 8.3 | 48.0 | 21.0 |
+| Chinchilla 70B, parameters counted | 14,008.3 | 14,048.0 | 14,021.0 |
+
+The third row supports the prediction and goes further, since a model trained to minimise log loss on text also compressed image and speech data better than the classical programs. On enwik9 it reached 8.3% against 23.0% for LZMA2. Note that the classical rows here compress each file whole. Compressing in chunks changes their rates considerably, and gzip on enwik9 gives 48.1% when chunked against 32.3% when not. The abstract of the paper also quotes different figures for the image and speech data, and we report the table.
+
+The last row is the objection to a naive reading. A decoder needs the model, and once the parameters are counted the large model loses badly on one gigabyte ([pp. 5-6](https://arxiv.org/pdf/2309.10668#page=5)). The relevant total is compressed data plus model, and the size that minimises it grows with the amount of data.
+
+<figure>
+<img src="figures/cross-entropy/deletang-model-size.webp" alt="Three curves of adjusted compression rate against model size. The minimum moves to a larger model as the dataset grows from enwik7 to enwik9." />
+<figcaption>Compressed size plus model size, relative to raw size, against model size. Each dataset size (enwik7, 8, 9) has its own best model, larger for more data. Deletang et al. (2024), [figure 2](https://arxiv.org/pdf/2309.10668#page=7).</figcaption>
+</figure>
+
+Language modelling often reports the same quantity as **perplexity**, the exponential of the mean log loss per token. Computing with bits and raising two to that power gives the same number ([Murphy, equations 6.19-6.23](https://probml.github.io/pml-book/book1.html)). A uniform forecast over $K$ tokens has perplexity $K$, and for the pair $p,q$ of <Ref id="decomposition" /> the perplexity of $q$ is $5.11$ against a floor of $2.83$. In expectation a sequence model cannot go below the exponential of the entropy rate of the source. Perplexities computed with different tokenisations are not comparable.
+
+### Squared loss for classification
+
+Propriety does not decide which loss yields the most accurate classifier. [Hui and Belkin (2021)](https://arxiv.org/pdf/2006.07322) trained neural networks with squared loss in place of cross-entropy on 28 combinations of model and dataset. Squared loss was at least as accurate in 22 ([p. 2](https://arxiv.org/pdf/2006.07322#page=2)). This held in 12 of 14 language tasks ([p. 4](https://arxiv.org/pdf/2006.07322#page=4)) and in 7 of 8 speech recognition tasks, including one tie ([p. 5](https://arxiv.org/pdf/2006.07322#page=5)). For a VGG+BLSTM model on Librispeech the word error rate was 9.8% with squared loss and 10.6% with cross-entropy (Table 5). Results in vision were mostly level, with an exception in EfficientNet on ImageNet, which reached 74.6% accuracy against 77.0% for cross-entropy ([Table 7](https://arxiv.org/pdf/2006.07322#page=6)).
+
+The conditions matter. The results average five random seeds. Squared loss was applied to the network outputs without a softmax, with the learning rate tuned again, and for problems with 42 or more classes it was rescaled by two extra constants $k$ and $M$, set to $15$ and $30$ for ImageNet and Librispeech ([p. 8](https://arxiv.org/pdf/2006.07322#page=8)). Training could also converge more slowly when there were many classes ([pp. 7-8](https://arxiv.org/pdf/2006.07322#page=7)).
+
+<figure>
+<img src="figures/cross-entropy/hui-belkin-librispeech.webp" alt="Two accuracy curves over epochs. The cross-entropy curve rises within about ten epochs, the square loss curve rises more slowly and reaches a similar level after thirty." />
+<figcaption>Acoustic-model accuracy by epoch on Librispeech (1000 classes, rescaled square loss): square loss rises more slowly and needs more epochs than cross-entropy. Hui and Belkin (2021), [figure 2(b)](https://arxiv.org/pdf/2006.07322#page=7).</figcaption>
+</figure>
+
+The vertical axis is the accuracy of the classifier inside the speech system, which is not the word error rate quoted above.
+
+These results bear on the theory only in a limited way. The metric in these experiments is accuracy or error rate, and the authors place calibration outside their scope ([p. 3](https://arxiv.org/pdf/2006.07322#page=3)). Without a softmax the outputs need not be probabilities, so the experiments neither test nor contradict propriety. The algebra behind (1) does hold for any real output vector $f$, however, so without rescaling the unrestricted minimiser of the expected squared loss on one-hot targets is also $p$. The two losses then agree on the ideal output and differ in how they penalise a model that cannot reach it. That calculation does not cover the rescaled loss.
+
+</Section>
+
+<Section id="limits" title="Limits and open questions">
+
+**The loss is unbounded.** One observation given probability near zero can dominate an average over thousands of others. Selten argued that this unboundedness entails unacceptable value judgements ([Gneiting and Raftery, p. 5](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf#page=5)), and for the same reason the log loss is sensitive to rare events ([Murphy, PDF p. 209](https://probml.github.io/pml-book/book1.html)).
+
+**The target is the distribution of observed labels.** Propriety directs the model toward whatever generated the recorded outcomes, noise included. Suppose each label is replaced, with probability $\varepsilon$, by a label drawn uniformly from all $K$ classes. The unrestricted minimiser is then $(1-\varepsilon)p+\varepsilon/K$ and not the clean distribution $p$.
+
+**A local score ignores distance.** Probability placed close to the observed outcome earns nothing unless it is placed on it ([Gneiting and Raftery, p. 8](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf#page=8)). This matters when outcomes are ordered or numerical, and it is one of the points taken up in <Ref id="densities" />.
+
+**A proper loss does not certify a model.** A low log loss does not imply calibration of a fitted model, and a training loss is not an estimate of the entropy of the data. The divergence should not be treated as a distance, and values in bits and nats should not be mixed.
+
+The question left open for the reader is which projection to use. When the model is wrong, the answer depends on what the model is for, and the experiments above do not settle which training loss gives the lowest classification error.
+
+</Section>
+
+<Section id="questions" title="Check yourself">
+
+<details>
+<summary>A forecaster is paid log q(x) + c(x), with c independent of the forecast. Is honesty still optimal? What is reported if the payment is the square root of q(x)?</summary>
+
+The expected payment in the first case is $-H(p,q)+\mathbb E_p\,c(X)$. The second term does not involve $q$, so by (2) the maximum is at $q=p$, uniquely when $H(p)$ is finite. For the square root, the Cauchy-Schwarz inequality gives $\sum_x p(x)\sqrt{q(x)}\le\lVert p\rVert\big(\sum_x q(x)\big)^{1/2}=\lVert p\rVert$, with equality exactly when $\sqrt q$ is proportional to $p$. The report is $q(x)=p(x)^2/\sum_y p(y)^2$, which sharpens the truth, so this payment is not proper.
+
+</details>
+
+<details>
+<summary>Fit the Hardy-Weinberg family to the counts (4, 2, 4). What is the excess over the floor?</summary>
+
+The empirical mean number of copies is $2(0.4)+1(0.2)=1$, so moment matching gives $\hat\theta=0.5$ and $q=(0.25,0.5,0.25)$. Then $H(\hat p,q)=1.8\ln2=1.2477$ and $H(\hat p)=1.0549$, so the divergence is $0.1927$ nats.
+
+</details>
+
+<details>
+<summary>Two models have test losses of 2.1 and 1.9 nats on the same distribution. What can you say about their divergences from it?</summary>
+
+Treating the two numbers as exact expected losses, (2) says that the divergence of the first exceeds that of the second by $0.2$ nats. Neither divergence is known, because the common floor $H(p)$ is unknown. With a finite test set the difference is itself only an estimate.
+
+</details>
+
+<details>
+<summary>Every one-hot target is replaced by its mixture with the uniform vector, with weight epsilon on the latter. What does an unrestricted model learn, and what is the smallest expected loss at an input?</summary>
+
+The soft cross-entropy is linear in the target. Its average over labels at a fixed input is therefore the cross-entropy from $p'=(1-\varepsilon)\,p(\cdot\mid x)+\varepsilon/K$ to the forecast. By (2) the optimum is $q=p'$ and the smallest value is $H(p')$, which exceeds zero for $\varepsilon>0$ and $K\ge2$ even when the labels are deterministic.
+
+</details>
+
+</Section>
+
+<Section id="proof-locality" title="Appendix: Proof of the locality theorem">
+
+Sufficiency was shown in <Ref id="locality" />. For necessity assume that $S(x,q)=s_x(q(x))$ is proper, pick two outcomes, label them 1 and 2, and write $f=s_1$ and $g=s_2$. Take a forecast $p$ with all entries positive, so that $p_1+p_2\lt1$ by virtue of the third outcome. Let $q$ agree with $p$ except that $q_1=p_1+h$ and $q_2=p_2-h$, with $h\ne0$ small enough for both to be positive. Set $\Delta f=f(p_1+h)-f(p_1)$ and $\Delta g=g(p_2-h)-g(p_2)$.
+
+Propriety applies with either distribution as the truth. When $p$ is true, quoting $q$ cannot help, and when $q$ is true, quoting $p$ cannot help. All other coordinates cancel, leaving
+
+$$
+p_1\Delta f+p_2\Delta g\ge0,\qquad q_1\Delta f+q_2\Delta g\le0.
+\tag{10}
+$$
+
+**Monotonicity.** Subtract the first inequality from the second to get $h(\Delta f-\Delta g)\le0$. For $h>0$ this gives $\Delta f\le\Delta g$. Inserting it into the first inequality of (10) gives $(p_1+p_2)\Delta g\ge0$, so $\Delta g\ge0$. Inserting it into the second gives $(q_1+q_2)\Delta f\le0$, so $\Delta f\le0$. Hence $f$ and $g$ are non-increasing, and by relabelling so is every $s_x$.
+
+**Differentiability.** The two inequalities (10) can be solved for $\Delta f$, giving
+
+$$
+-\frac{p_2}{p_1}\Delta g\le\Delta f\le-\frac{q_2}{q_1}\Delta g .
+$$
+
+A monotone function is differentiable almost everywhere, by Lebesgue's theorem. Fix any $p_1\in(0,1)$ and choose $p_2\lt1-p_1$ at which $g$ is differentiable. Divide by $h$, which reverses the inequalities when $h\lt0$, and let $h\to0$. Both bounds tend to $(p_2/p_1)\,g'(p_2)$. Consequently $f$ is differentiable at *every* point $p_1$, and
+
+$$
+p_1f'(p_1)=p_2\,g'(p_2).
+\tag{11}
+$$
+
+**Constancy.** Exchanging the roles of the two outcomes shows that $g$ is also differentiable everywhere, so (11) holds for all positive $p_1,p_2$ with $p_1+p_2\lt1$. Given two values $p_1$ and $p_1'$, choose $p_2$ smaller than both $1-p_1$ and $1-p_1'$. The products $p_1f'(p_1)$ and $p_1'f'(p_1')$ both equal $p_2g'(p_2)$. Therefore $v\,s_x'(v)$ is a single constant on $(0,1)$, the same for every outcome, which we call $-\lambda$. Integration gives $s_x(v)=a_x-\lambda\log v$, and monotonicity gives $\lambda\ge0$. This completes the proof.
+
+</Section>
+
+<Section id="densities" title="Appendix: Densities and differential entropy">
+
+### Differential entropy
+
+For a density the analogue of entropy is the **differential entropy** $h(p)=-\int p(x)\log p(x)\,dx$. It can be negative. A uniform density on $(0,a)$ has $h=\log a$ ([Murphy, PDF p. 242](https://probml.github.io/pml-book/book1.html)), and a Gaussian with variance $\sigma^2$ has $h=\tfrac12\log(2\pi e\sigma^2)$, which is negative when $\sigma^2\lt1/(2\pi e)$ ([Bishop, p. 74](https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=74)). The log loss of a density model therefore has no floor at zero, and its value changes with the units of $x$.
+
+The divergence does not share this defect. Under a smooth invertible change of variables both densities are multiplied by the same Jacobian factor, which cancels in their ratio, so $\mathrm{KL}(p\Vert q)$ is unchanged.
+
+The nonnegativity of the divergence, which holds for densities by the same inequality, also identifies the density of largest differential entropy with a given mean and variance ([Bishop, p. 74](https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=74)). Let $q$ be the Gaussian with that mean and variance. Since $\log q$ is a quadratic polynomial, any such density $p$ gives it the same expectation as $q$ does, so the cross-entropy from $p$ to $q$ equals $h(q)$. Hence $h(q)-h(p)=\mathrm{KL}(p\Vert q)\ge0$. The link with the discrete entropy is by quantisation. For bins of width $\Delta$ the entropy of the binned variable is approximately $h(p)-\log\Delta$ ([Bishop, pp. 72-73](https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=72)).
+
+Two misuses follow from forgetting which kind of distribution is being scored. Scoring discrete data with densities rewards narrow spikes on the observed values ([Gneiting and Raftery, p. 8](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf#page=8)). Some continuous models, such as mixtures, can make the likelihood itself unbounded, a matter for <Link id="mle">maximum likelihood</Link>.
+
+### Local rules that use derivatives
+
+The characterisation in <Ref id="locality" /> takes "local" to mean that only the value $q(x)$ is used. For densities the pointwise statement rests on Bernardo's regularity conditions, and it changes if the loss may use derivatives of the density at $x$. [Parry, Dawid and Lauritzen](https://arxiv.org/pdf/1101.5011#page=1) show that other proper local rules then exist for every even order of derivative and none for odd order. The rule of order two is Hyvarinen's score
+
+$$
+\Delta\log q(x)+\tfrac12\lVert\nabla\log q(x)\rVert^2 ,
+$$
+
+where $\Delta$ is the Laplacian ([p. 5](https://arxiv.org/pdf/1101.5011#page=5)). It does not require the normalising constant of $q$, since a constant disappears under differentiation of $\log q$, and it underlies score matching. On discrete spaces the analogous rules use neighbourhoods of the observed outcome and lead to pseudo-likelihood ([Dawid, Lauritzen and Parry, p. 10](https://arxiv.org/pdf/1104.2224#page=10)).
+
+For ordered or numerical outcomes one may instead give up locality. The continuous ranked probability score does give credit for probability near the observed value ([Gneiting and Raftery, p. 9](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf#page=9)).
+
+</Section>
+
+<Section id="axioms" title="Appendix: Shannon's axioms">
+
+[Shannon, pp. 10-11](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=10) asks of a measure $H(p_1,\dots,p_n)$ of uncertainty that it be continuous in the probabilities, that for $n$ equally likely outcomes it increase with $n$, and that when a choice is broken into successive choices the total be the weighted sum of the measures of the parts. These axioms force $H=-K\sum_i p_i\log p_i$ with $K>0$.
+
+**Proof** ([pp. 28-29](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=28)). Let $A(n)$ be the measure of $n$ equally likely outcomes. A choice among $s^m$ options is $m$ successive choices among $s$, so $A(s^m)=mA(s)$. Take integers $s,t\ge2$, and for large $m$ choose $r$ with $s^r\le t^m\lt s^{r+1}$. Monotonicity places $mA(t)$ between $rA(s)$ and $(r+1)A(s)$, and $m\log t$ lies between $r\log s$ and $(r+1)\log s$. Hence $A(t)/A(s)$ and $\log t/\log s$ differ by at most $1/m$. It follows that $A(n)=K\log n$. Now let the probabilities be rational, $p_i=n_i/N$. Choosing uniformly among $N$ options amounts to choosing group $i$ with probability $p_i$ and then one of its $n_i$ members, so $A(N)=H+\sum_i p_iA(n_i)$. Solving for $H$ gives $-K\sum_i p_i\log p_i$. Continuity extends the formula to all probabilities.
+
+Shannon remarks that this theorem is "in no way necessary for the present theory". The operational justification of entropy is the coding theorem of <Ref id="coding" />.
+
+</Section>
+
+<Section id="information" title="Appendix: Mutual information">
+
+The **mutual information** of two discrete variables is the divergence of their joint distribution from the product of the marginals,
+
+$$
+I(X;Y)=\mathrm{KL}\big(p(x,y)\,\Vert\,p(x)p(y)\big).
+$$
+
+By the main theorem it is nonnegative and vanishes exactly when $X$ and $Y$ are independent ([Murphy, PDF p. 247](https://probml.github.io/pml-book/book1.html); [Bishop, p. 77](https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=77)). Suppose the entropies are finite. Splitting the logarithm of $p(x,y)/\big(p(x)p(y)\big)=p(y\mid x)/p(y)$ gives
+
+$$
+I(X;Y)=H(Y)-H(Y\mid X).
+$$
+
+In the language of forecasting, $I(X;Y)$ is the amount by which the smallest attainable log loss on $Y$ falls when $X$ is revealed. It follows that conditioning lowers entropy on average, although it need not do so for every value of $X$. The joint entropy satisfies the chain rule $H(X,Y)=H(X)+H(Y\mid X)$ ([Murphy, PDF p. 241](https://probml.github.io/pml-book/book1.html); [Shannon, p. 12](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=12)).
+
+</Section>

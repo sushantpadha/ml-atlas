@@ -41,6 +41,10 @@ $$
 
 With $D_1=1.56$ and $D_2=4.42$ trillion tokens this is $2.5$ trillion. For very large $D_s$ the saving tends to $1-P_2/P_1$, which is $55\%$ here.
 
+The numbers depend on the fit. [Sardana and colleagues (2024), section 2](https://arxiv.org/pdf/2401.00448#page=2) use the published Chinchilla constants, under which the best $30$ billion model reads about $52$ tokens per parameter. The <Link id="chinchilla">refit by Besiroglu and colleagues</Link> gives about $19$ at that size. Under the refit the $30$ billion model reads $0.58$ trillion tokens, the $13.6$ billion model needs $3.0$ times as many, and they cross at about $1.2$ trillion served tokens (our calculation).
+
+<CodeOnly>
+
 ~~~text
 for P in candidate sizes:
     D = tokens needed for the target loss at size P
@@ -49,7 +53,9 @@ for P in candidate sizes:
 choose the P with the lowest total
 ~~~
 
-You cannot shrink forever. The size penalty $A/P^a$ stays whatever you read, so below some size no amount of text reaches the target. The predictions also get shaky far from the valley. Sardana and colleagues trained $47$ models with up to ten thousand tokens per weight. The loss kept falling, and the earlier fits promised more improvement than the runs delivered.
+</CodeOnly>
+
+You cannot shrink forever. The size penalty $A/P^a$ stays whatever you read, so below some size no amount of text reaches the target. The predictions also get shaky far from the valley. Sardana and colleagues trained $47$ models with up to ten thousand tokens per weight. The loss kept falling, but fits that include the long runs are flatter than the Chinchilla fit, which therefore overestimates the gain from extra tokens (section 5). Their $28\%$ saving is computed with the Chinchilla fit.
 
 </Section>
 
@@ -57,7 +63,7 @@ You cannot shrink forever. The size penalty $A/P^a$ stays whatever you read, so 
 
 Longer training needs more text, and good text is limited. Can you read the same corpus again? You do it with a textbook, and the second reading teaches you less than the first.
 
-Muennighoff and colleagues measured this. Up to four passes, repeated text was almost as good as new text. After that the value fades, and around sixteen passes there is little left to gain.
+Muennighoff and colleagues measured this. Up to four passes, repeated text was almost as good as new text. After that the value fades, and they report that meaningful gains can be had up to around sixteen passes, beyond which returns diminish very fast.
 
 They model each repeat as worth a constant fraction of the one before. With $U$ unique tokens and $R$ repeats after the first pass, the effective amount is
 
@@ -65,27 +71,27 @@ $$
 D'=U+U\,R^*\left(1-e^{-R/R^*}\right),\qquad R^*\approx15.4.
 $$
 
-Four passes mean $R=3$ and give $3.7U$, or $93\%$ of the value of fresh text. Sixteen passes give $10.6U$, or $66\%$. No number of passes gets beyond $16.4U$.
+Four passes mean $R=3$ and give $3.7U$, or $93\%$ of the value of fresh text. Sixteen passes give $10.6U$, or $66\%$. No number of passes gets beyond $16.4U$. The constant was fitted on $182$ runs of up to $9$ billion parameters, and the formula cannot express a loss that rises again after too many passes (appendix A).
 
 Now the question "how big should the model be" has several answers. It depends on the training budget, on the expected use, on the text you have and on the hardware that must hold the model. When you read that a model is over-trained or not compute-optimal, ask which of these its builders were paying for. The phrase is a description and carries no blame.
 
-A useful habit is to compute tokens per weight for any model you read about. Near twenty means its builders optimised a training run. In the hundreds or thousands means they expected a lot of users, or a small device.
+Tokens per parameter alone does not reveal which objective a model's builders had, since the compute-optimal ratio itself depends on the fit and the data.
 
 <details>
 <summary>What happens if you apply the serving argument to a model that answers with long reasoning?</summary>
-Each request produces many more tokens, so the served count grows faster and the crossing comes sooner. The argument for a smaller model gets stronger, as long as the small model can still do the task.
+Each request produces many more tokens, so the crossing, which is a fixed number of tokens, is reached after fewer requests. The argument for a smaller model gets stronger, as long as the small model can still do the task.
 </details>
 
 <details>
 <summary>Your corpus has 1 trillion tokens and the plan needs 3.7 trillion. What do you try first?</summary>
-Four passes over it. By the fitted formula they are worth about 3.7 trillion fresh tokens.
+Four passes over it. By the fitted formula they are worth about 3.7 trillion fresh tokens, though they cost the compute of 4 trillion.
 </details>
 
 <details>
 <summary>Does the crossing point depend on the price of hardware?</summary>
-Not if training and serving run on the same hardware at the same efficiency. In practice generating tokens one at a time uses the hardware less well than training does, which makes serving more expensive and moves the crossing to the left.
+Not if training and serving run on the same hardware at the same efficiency. In practice generating tokens one at a time uses the hardware less well than training does, which makes serving more expensive and moves the crossing to the left. Sardana et al. assume a $50$ times lower utilisation per output token in their cost model (section 6).
 </details>
 
-Sections 2 and 3 of Sardana et al. set up the combined objective and test it. Section 3 of Muennighoff et al. derives the value of repeated data.
+Section 2 of Sardana et al. sets up the combined objective and sections 3 to 5 test the scaling law at long ratios. Section 3 and appendix A of Muennighoff et al. derive and fit the value of repeated data.
 
 </Section>

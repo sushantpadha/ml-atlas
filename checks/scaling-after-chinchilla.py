@@ -29,6 +29,16 @@ gains = [worth(e + 1) - worth(e) for e in range(1, 6)]
 assert all(math.isclose(y / x, math.exp(-1 / 15.39)) for x, y in zip(gains, gains[1:]))
 assert round(15e12 / 8e9, -2) == 1900
 
+# Tokens per parameter at 30B, and the same comparison under the refit of Besiroglu et al.
+assert round(D / 30e9) == 52
+rE, rA, ra, rB, rb = 1.8172, 482.01, 0.3478, 2085.43, 0.3658
+rD = (rb * rB / (ra * rA)) ** (1 / rb) * 30e9 ** (ra / rb)
+rD2 = (rB / (rB / rD**rb - rA / 13.6e9**ra + rA / 30e9**ra)) ** (1 / rb)
+cross = 3 * (13.6e9 * rD2 - 30e9 * rD) / (30e9 - 13.6e9)
+print("refit", rD / 30e9, rD, rD2 / rD, cross)
+assert round(rD / 30e9) == 19 and round(rD / 1e12, 2) == 0.58
+assert round(rD2 / rD, 1) == 3.0 and round(cross / 1e12, 1) == 1.2
+
 X = lambda t: 48 + 312 * t / 10
 Y = lambda c: 164 - 140 * c / 10
 fig = {n: f"M{X(0):.1f} {Y(train(m) / 1e23):.1f}L{X(10):.1f} {Y(total(m, 10e12) / 1e23):.1f}" for n, m in (("large", big), ("small", small))}

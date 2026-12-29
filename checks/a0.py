@@ -62,4 +62,11 @@ path = Path("public/figures/a0/checkpoints.svg")
 if "--figures" in sys.argv:
     path.write_text(svg)
 assert path.read_text() == svg, f"rerun with --figures: {path}"
+# Without batch_first the same module attends across examples and keeps the output shape.
+mixed = nn.MultiheadAttention(12, 3, dropout=0.0, dtype=torch.float64)
+mixed.load_state_dict(scope["reference"].state_dict())
+with torch.no_grad():
+    wrong, wrong_weights = mixed(scope["x"], scope["x"], scope["x"], average_attn_weights=False)
+assert wrong.shape == scope["output"].shape and not torch.allclose(wrong, scope["output"])
+assert wrong_weights.shape == (5, 3, 2, 2)
 print("a0 ok")

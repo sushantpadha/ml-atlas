@@ -52,7 +52,7 @@ Status: **written**, **packed** (framed, content collected), **framed**, or blan
 | Compression | `soft-labels` | `t-squared`, `families`, `decoupled` | packed |
 | | `fitnets` | `transfer`, `relational`, `crd`, `patient` | framed |
 | | `affinity` | `clip-kd`, `inheritance`, `stages`, `mobileclip` | packed |
-| | `structured` | `redundancy`, `magnitude`, `lottery`, `learned-masks` | framed |
+| | `structured` | `redundancy`, `magnitude`, `lottery`, `learned-masks` | packed |
 | | `ptq` | `formats`, `qat`, `precision` | |
 | | `lora` | `low-rank`, `svd` | |
 | | `on-policy` | `sequence-kd`, `reverse-kl`, `traces` | |
@@ -1016,9 +1016,9 @@ as a sum over hidden units. The surviving terms give exactly $\phi(XW_1[:,J]+b[J
 1. **Introduction and history of pruning.** Start with Han et al.'s train, prune and retrain procedure. A scalar zero leaves the dense product's dimensions unchanged. Michel et al.'s head ablations suggest a unit of removal that changes them.
 2. **Parameter counts and dense arithmetic.** At total attention width $d$ and intermediate width $f$, count $4d^2+2df$ projection weights and $2BN^2d$ additional attention multiply-accumulates. High cost alone gives no evidence of redundancy.
 3. **Magnitude pruning and initialisation controls.** Rescale successive bias-free ReLU layers by $c$ and $1/c$ for $c>0$. The same function gives different magnitude rankings. Compare original and fresh initialisations under a fixed lottery ticket mask. TinyCLIP inherits trained values.
-4. **Compaction of feed-forward layers and attention heads.** Prove both identities. Then trace a residual channel through all layers of one tower. Its shared mask must also cover normalisation and projections. Changing the normalisation width changes the statistics.
+4. **Compaction of feed-forward layers and attention heads.** Prove both identities. Then trace a residual channel through all layers of one tower. Its shared mask must also cover normalisation and projections. Exact residual-width compaction requires normalising over the retained coordinates in both networks.
 5. **Hard-concrete gates and expected parameter count.** For uniform $u$ in $(0,1)$, stretch $\sigma((\operatorname{logit}u+a)/b)$ to $[l,r]$ with $l<0<1<r$ and clip. For log parameter $a$ and temperature $b>0$, solving the positive-gate inequality gives $\sigma(a-b\log(-l/r))$. Sum survival probabilities over weights in both towers. Multiply only for independent gates.
-6. **Learned masks and measured throughput.** Compare the retained image and text widths of 537 and 508 against 768 and 512. Table 9 averages head counts across layers, which explains the reported 9.3 heads. Use Michel et al.'s batch-size experiment to test whether fewer heads imply proportional speedups.
+6. **Learned masks and measured throughput.** Compare the retained image and text widths of 537 and 508 against 768 and 512. Table 9 averages head counts across layers, which explains the reported 9.3 heads. Use Michel et al.'s batch-size experiment and TinyCLIP's measured throughput to compare arithmetic savings with speed. TinyCLIP's automatically pruned 45M vision tower halves parameters and multiply-accumulates relative to its teacher and runs at 1.5 times the measured throughput.
 
 **Appendix.** Derive the diagonal curvature criterion and work a shared-gate count.
 
@@ -1026,7 +1026,7 @@ as a sum over hidden units. The surviving terms give exactly $\phi(XW_1[:,J]+b[J
 
 **Sources.** Bishop, p. 269, motivates curvature. Murphy, p. 558, gives head layout. `han`, pp. 3-5, `lottery`, pp. 2 and 4, and `prunedheads`, pp. 3 and 6-7, give controls. `concrete`, pp. 4-6, derives gate probabilities. `tiny`, p. 4, and `tiny-supp`, pp. 1-2, give the masks and retained dimensions.
 
-**Open points.** Define $p,q$ as expected and target fractions removed. Equation 7 uses $p-q$ and its square. The pooled code uses $\max(q-p,0)$ and its square (`train.py`, lines 260-287). A deterministic mask can miss the expected count.
+**Open points.** Define $p,q$ as expected and target fractions removed. Equation 7 uses $p-q$ and its square. The pooled code uses $\max(q-p,0)$ and its square (`train.py`, lines 260-287). Equation 8 uses $p$ for the fraction kept. A deterministic mask can miss the expected count. The released prune routine also scales final projection weights by retained residual-width gates. The masked forward pass uses the retained coordinates for normalisation without scaling them. This code comparison has not been tested on a checkpoint.
 
 ### temperature
 

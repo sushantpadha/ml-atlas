@@ -2,7 +2,7 @@
 
 A request arrives. Its cache will grow by $128$ KiB with every token, and nobody knows how long the answer will be. The cache is an array, and arrays like to be contiguous. So the simplest server reserves room for the longest text it allows, say $2048$ tokens.
 
-The conversation ends after $300$. The other $85\%$ of the booking was locked the whole time and held nothing. The vLLM authors looked at real servers and found that only $20$ to $38\%$ of the cache memory held actual tokens. Since that memory limits how many people you can serve at once, the servers were running at a fraction of their capacity.
+The conversation ends after $300$. The other $85\%$ of the booking was locked the whole time and held nothing. [Kwon et al. 2023](https://arxiv.org/pdf/2309.06180) profiled their own implementations of earlier allocation schemes and found that only $20.4$ to $38.2\%$ of the cache memory held actual tokens. Since that memory limits how many people you can serve at once, the servers were running at a fraction of their capacity.
 
 You have met this problem in an operating systems course. Programs also want large contiguous memory of unknown final size. What did the operating system do about it?
 
@@ -34,14 +34,14 @@ $$
 \text{address}(i)=S\cdot\text{table}\big[\lfloor i/S\rfloor\big]+(i\bmod S).
 $$
 
-Waste occurs only in the last block. It is below $S$ tokens and averages $(S-1)/2$, here $7.5$, whatever $N$ is. Attention itself does not change. The sum over keys runs over the same terms, fetched from different places.
+Waste occurs only in the last block. It is below $S$ tokens and, if lengths are spread evenly over the remainders modulo $S$, averages $(S-1)/2$, here $7.5$. Attention itself does not change. The sum over keys runs over the same terms, fetched from different places.
 
 ~~~text
 append(seq, k, v):
     i = length(seq)
     if i % S == 0: seq.table.append(pool.take())     # a new block when full
     b = seq.table[i // S]
-    if users[b] > 1: b = copy_block(b); seq.table[i // S] = b
+    if users[b] > 1: users[b] -= 1; b = copy_block(b); seq.table[i // S] = b
     write k, v at block b, slot i % S
 free(seq):
     for b in seq.table: users[b] -= 1; return b to the pool at zero
@@ -57,11 +57,11 @@ Ask for ten different answers to one prompt of $1600$ tokens. Without sharing yo
 
 On the paper's measurements all of this gave $2$ to $4$ times the throughput of earlier systems at similar delay.
 
-What if the blocks run out in the middle of an answer? You promised nothing in advance, so it can happen. The server then pauses the most recent request. It either moves that request's blocks to ordinary memory or deletes them and recomputes them later with one prefill. Recomputing is often fast, because all the tokens are now known and go through in parallel.
+What if the blocks run out in the middle of an answer? You promised nothing in advance, so it can happen. The server then pauses the request that arrived last. It either moves that request's blocks to ordinary memory or deletes them and recomputes them later with one prefill. Recomputing is often fast, because all the tokens are now known and go through in parallel.
 
 Nothing here is free. The attention code must read keys from scattered blocks, which needs special kernels. The block size is a compromise. Large blocks waste more at the end and share less. Small ones make each read inefficient.
 
-The name can mislead. PagedAttention computes ordinary attention, to the last digit. It changes where the numbers live and makes no difference to the answer. It also does not shrink the cache of a single long text. A context of $100000$ tokens still needs all of its blocks.
+The name can mislead. PagedAttention computes ordinary attention. It changes where the numbers live and, in exact arithmetic, makes no difference to the answer. It also does not shrink the cache of a single long text. A context of $100000$ tokens still needs all of its blocks.
 
 When a server runs out of memory early, compare the number of blocks in use with the number of tokens alive. If blocks hold far more places than tokens, look for blocks that were not returned. If they match, the cache is truly full, and you need fewer users, smaller keys or more memory.
 

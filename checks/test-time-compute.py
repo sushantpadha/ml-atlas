@@ -34,3 +34,21 @@ curve = lambda f: "M" + "L".join(f"{X(n):.1f} {Y(f(n)):.1f}" for n in xs)
 fig = {k: curve(lambda n, p=p: 1 - (1 - p) ** n) for k, p in kinds.items()} | {"mean": curve(cover)}
 page = open("src/chapters/test-time-compute.mdx").read()
 assert all(s in page for s in fig.values())
+
+# Density b p^(b-1) of success rates: the uncovered share in closed form, against numeric integration.
+def miss(n, b):
+    return math.exp(math.lgamma(b + 1) + math.lgamma(n + 1) - math.lgamma(n + b + 1))
+for n, b in ((10, 1.0), (50, 0.5), (200, 2.0)):
+    # substitute u = p^b, which removes the singularity at zero
+    numeric = sum((1 - ((i + 0.5) / 200000) ** (1 / b)) ** n for i in range(200000)) / 200000
+    assert math.isclose(miss(n, b), numeric, rel_tol=1e-2), (n, b, miss(n, b), numeric)
+assert math.isclose(miss(64, 1), 1 / 65)
+assert math.isclose(miss(10**6, 0.5) * (10**6) ** 0.5 / math.gamma(1.5), 1, rel_tol=1e-4)
+
+# Greedy allocation of 20 samples by marginal gain finds the best split.
+counts = [0, 0]
+for _ in range(20):
+    gains = [p * (1 - p) ** c for p, c in zip((0.6, 0.05), counts)]
+    counts[gains.index(max(gains))] += 1
+assert counts == [4, 16]
+assert 0.97**100 < 0.05

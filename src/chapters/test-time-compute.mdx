@@ -1,16 +1,20 @@
-<Section id="after" title="Training is over. Can you still get better answers?">
+Extra computation at answer time, with the weights fixed, can be spent on a longer chain of reasoning, on many independent samples with a rule for choosing among them, or on search. For independent samples, accuracy is the probability that a right answer was drawn times the probability that the rule then picks it. The first factor, coverage, approaches its limit exponentially fast on each question but can rise like a power law over a benchmark of mixed difficulty. The main limit is that samples cannot reveal an answer the model never produces, and without a reliable verifier much of what they do reveal goes unselected.
 
-The weights are frozen. A hard question arrives, and you have a spare hour of GPU time. Until a few years ago there was little to do with it. The model gave its answer in seconds and an hour changed nothing. A person would use the hour.
+<Section id="after" title="Computation after training">
 
-The last chapters gave you ways to spend it. You can write longer reasoning. You can sample many solutions and vote, or pick one with a verifier. You can search. All of them turn computation at answer time into accuracy. The name for this is test-time compute, and it gives you a second dial besides the size of the model.
+The weights are frozen. A hard question arrives, and you have a spare hour of GPU time. A single greedy answer takes seconds and would leave the hour unused. The hour can instead go into writing [a longer chain of reasoning](#/chain-of-thought), into sampling many solutions and [voting](#/self-consistency) or ranking them with a [verifier](#/verifiers), or into [search](#/search). All of these are called test-time compute, and they give a second quantity to increase besides the size of the model and its training.
 
-Two questions follow. How far does the dial go? And when is it a better buy than a bigger model?
+The parallel form is the easiest to analyse. [Cobbe and colleagues (2021)](https://arxiv.org/pdf/2110.14168) trained verifiers to rank sampled solutions to maths word problems, and [Wang and colleagues (2022)](https://arxiv.org/pdf/2203.11171) took a majority vote over sampled chains of thought. [Brown and colleagues (2024)](https://arxiv.org/pdf/2407.21787) then measured repeated sampling over four orders of magnitude, up to ten thousand samples per problem, and [Snell and colleagues (2024)](https://arxiv.org/pdf/2408.03314) asked how to divide a budget and when it should replace pretraining.
+
+> **Coverage and selection.** If each sample answers a question correctly with probability $p$, then $n$ independent samples contain a right answer with probability $1-(1-p)^n$. A selection rule turns at most this much into accuracy.
+
+We ask how coverage grows with $n$ for one question and for a benchmark, how much of it each selection rule keeps, how to divide a budget, and when test-time compute is a better buy than a bigger model.
 
 </Section>
 
-<Section id="where" title="The average hides three kinds of question">
+<Section id="where" title="Coverage over questions of mixed difficulty">
 
-Suppose you sample $n$ solutions and have a perfect checker. Take a test with three kinds of question in equal numbers. On easy ones a sample is right $60\%$ of the time, on hard ones $5\%$, and on hopeless ones never. What does the score look like as $n$ grows?
+Suppose you sample $n$ solutions and have a perfect checker, so that a question is solved if any sample is right. Take a test with three kinds of question in equal numbers. On easy ones a sample is right $60\%$ of the time, on hard ones $5\%$, and on hopeless ones never. Before reading on, sketch how the score changes as $n$ grows.
 
 <figure>
 <svg viewBox="0 0 380 206" role="img" aria-label="Share solved against the number of samples from 1 to 256. Easy questions reach one by eight samples. Hard questions rise from 0.05 to nearly one at 128. Hopeless ones stay at zero. The average rises from 0.22 to 0.67 and flattens.">
@@ -24,51 +28,81 @@ Suppose you sample $n$ solutions and have a perfect checker. Take a test with th
 <figcaption>Share of questions with at least one right sample. The dashed lines are the three invented kinds of question and the solid line is their average.</figcaption>
 </figure>
 
-The average climbs in a gentle line on this log axis and looks as if it obeyed one simple law. Underneath, each kind of question behaves in its own way. The easy ones are finished after a few samples. All the later progress comes from the hard ones. The hopeless ones never move, and they set the ceiling.
-
-This tells you how to spend a budget. With twenty samples for one easy and one hard question, an even split solves $70\%$ of such pairs on average. Four for the easy one and sixteen for the hard one solve $77\%$. Snell and colleagues did this on real maths problems. They estimated the difficulty first and chose the method for it, and needed about a quarter of the compute for the same result.
-
-If question $q$ has success rate $p_q$ per sample, the expected coverage is
+The average climbs almost in a straight line on this logarithmic axis, as if it obeyed one simple law, although no single question behaves that way. The easy ones are finished after a few samples, the later progress comes from the hard ones, and those with $p=0$ never move and set the ceiling at two thirds. In general, with $p_q$ the success probability on question $q$, the expected coverage is
 
 $$
-\operatorname{cov}(n)=\mathbb E_q\big[1-(1-p_q)^n\big].
+c(n)=\mathbb E_q\big[1-(1-p_q)^n\big].
 $$
 
-Every term approaches its limit exponentially fast. The average can still rise slowly over many powers of ten, if the values of $p_q$ are spread over many powers of ten. The slow curve is a statement about the mix of questions.
+Each term with $p_q>0$ approaches $1$ exponentially fast. The average can still approach its limit slowly if many questions have very small $p_q$. To see how slowly, let the $p_q$ be spread on $[0,1]$ with density $b\,p^{b-1}$ for some $b>0$, so that a small $b$ puts much weight near zero. Then
 
-The best split of a budget gives the next sample to the question where it helps most. The gain from one more sample is $p_q(1-p_q)^{n_q}$. It is small when the question is nearly solved, and it is small when it is nearly impossible.
+$$
+1-c(n)=\int_0^1(1-p)^n\,b\,p^{b-1}\,dp=\frac{\Gamma(b+1)\,\Gamma(n+1)}{\Gamma(n+b+1)}\;\sim\;\Gamma(b+1)\,n^{-b}.
+$$
+
+The integral is $b$ times the Beta function $B(b,n+1)$, and the ratio $\Gamma(n+1)/\Gamma(n+b+1)$ behaves as $n^{-b}$ for large $n$. For $b=1$, a uniform spread, the uncovered share is exactly $1/(n+1)$. Exponential behaviour on each question and a power law on the benchmark are therefore compatible. [Schaeffer and colleagues (2025)](https://arxiv.org/pdf/2502.17578#page=2) give this explanation for the power laws observed in repeated sampling, with Beta-like tails of the measured success rates. The exponent is set by the mix of questions near $p=0$.
+
+</Section>
+
+<Section id="select" title="Choosing the answer">
+
+Without a checker we must still return one answer. Let $s(n)$ be the probability that the rule picks a right answer given that the $n$ samples contain one. Since a rule that returns a sampled answer cannot be right when none is,
+
+$$
+\text{accuracy}(n)=c(n)\,s(n).
+$$
+
+A majority vote returns, as $n$ grows, whichever final answer the model produces most often on that question. If that answer is wrong, more samples make the vote more reliably wrong, even though a right answer is almost surely among them. A learned verifier likewise converges to the answer it scores highest, including a wrong one that it overrates, and sampling more gives it more chances to find such an answer. Only an exact checker keeps $s(n)=1$.
+
+The gap can be large. On $128$ MATH problems, [Brown and colleagues, section 1](https://arxiv.org/pdf/2407.21787#page=3), found that the coverage of Llama-3-8B-Instruct rose from $82.9\%$ with $100$ samples to $98.44\%$ with $10{,}000$, while voting and reward-model selection rose at best from $40.50\%$ to $41.41\%$. Code with tests and formal proofs have checkers, although tests are only as good as the cases they contain.
+
+</Section>
+
+<Section id="budget" title="Dividing a budget">
+
+Samples need not be shared equally. With twenty samples for one easy and one hard question from the example, ten each solves $70\%$ of them on average, while four for the easy one and sixteen for the hard one solves $77\%$.
+
+The rule behind this is that the $(n+1)$th sample of question $q$ adds $p_q(1-p_q)^{n}$ to its coverage. This gain falls as $n$ grows. So giving each successive sample to the question with the largest current gain is optimal: it collects the largest available gains, and no large gain is hidden behind a smaller one. The gain is small both when a question is nearly solved and when $p_q$ is near zero. The difficulty is that $p_q$ is unknown, and estimating it uses samples.
+
+[Snell and colleagues, sections 5 and 6](https://arxiv.org/pdf/2408.03314#page=10), used difficulty differently on maths problems: at a fixed budget per question they chose the method and its settings by difficulty bin, for example sequential revisions for easy questions and a mix of revisions and fresh samples for harder ones. This in places matched or beat best-of-$N$ with a quarter of the samples. The difficulty bins were estimated from $2048$ samples per question, a cost the comparison does not count.
+
+A cheaper signal is agreement among a few samples, which [Wang and colleagues](https://arxiv.org/pdf/2203.11171#page=8) found to be highly correlated with accuracy. It is only a signal, since samples can agree on a wrong answer.
+
+<CodeOnly>
 
 ~~~text
 for each question:
-    guess its difficulty with a few cheap samples
+    draw a few samples
     if they agree:            return the answer
-    if the guess is medium:   sample more, verify or search
+    otherwise:                sample more, verify or search
     if nothing ever passes:   stop and hand over
 ~~~
+
+</CodeOnly>
+
+Parallel samples also finish in the time of one, given enough hardware, whereas each step of a chain or a sequence of revisions waits for the one before.
 
 </Section>
 
 <Section id="trade" title="Think longer or build bigger?">
 
-Compare a small model with one fourteen times larger. The large one answers once. For the same work the small one may draw fourteen samples. If it is right $5\%$ of the time and you can recognise a right answer, fourteen tries bring it to $51\%$. The large model wins only if it is better than that in one go.
+Compare a small model with one fourteen times larger. The large one answers once. For the same inference work the small one may draw fourteen samples. If it is right $5\%$ of the time and you can recognise a right answer, fourteen independent tries bring it to $51\%$. The large model wins only if it does better than that in one attempt.
 
-Snell and colleagues ran this comparison with real models and the same factor of fourteen. On easy and medium questions, the small model with extra thinking often won. On the hardest questions the larger model won, because no amount of sampling helps when the skill is missing.
-
-The answer also depends on traffic. Training is paid once and thinking is paid on every request.
-
-Let the small model have $P$ weights and draw $k$ samples per answer. The large one has $mP$ weights and answers once. Both trained on $D$ tokens and both must produce $D_s$ answer tokens over their life.
+Traffic changes the answer, because training is paid once and test-time computation on every request. Let the small model have $P$ weights and draw $k$ samples per answer, and let the large one have $mP$ weights and answer once. Both train on $D$ tokens and must produce $D_s$ answer tokens over their lives. With about six operations per weight per training token and two per generated token, the lifetime costs are
 
 $$
-\underbrace{6PD+2PkD_s}_{\text{small, thinking}}\quad\text{against}\quad\underbrace{6mPD+2mPD_s}_{\text{large}}.
+\underbrace{6PD+2PkD_s}_{\text{small, sampling}}\quad\text{and}\quad\underbrace{6mPD+2mPD_s}_{\text{large}}.
 $$
 
-The large one becomes cheaper once $D_s>3D\,(m-1)/(k-m)$. With $m=14$ and $k=64$ that happens at $0.78$ times the number of training tokens. For rare hard questions you think. For a service with heavy traffic you train.
+For $k>m$ the large model is cheaper once $D_s>3D\,(m-1)/(k-m)$. With $m=14$ and $k=64$ that happens when $D_s$ exceeds $0.78D$. For rare hard questions it can pay to sample; for a service with heavy traffic it can pay to train.
 
-So the two kinds of compute can replace each other only in part. A good way to hold it is that training decides what is possible and thinking decides how reliably you get it.
+[Snell and colleagues, section 7](https://arxiv.org/pdf/2408.03314#page=13), ran this comparison with PaLM 2 models and $m\approx14$, the large model trained on the same data and answering greedily. On easy questions, and when few answer tokens were needed relative to training tokens, the small model with test-time methods often won. With heavy inference traffic the larger model did better on harder questions, and on the hardest ones the test-time methods gained very little. Because the data were held fixed, the large model is not the best that the extra training compute could buy (see [Chinchilla](#/chinchilla)). The two kinds of computation therefore replace each other only in part: extra test-time computation can make a skill the model has more reliable, and cannot supply one it lacks.
 
-One warning about reading results. A score without its test-time budget is half a number. "The model solves $80\%$" may mean one attempt or a thousand attempts with a checker. When you compare two systems, ask for the tokens per question, the number of samples, and how the final answer was chosen.
+So a score means little without its test-time budget. "The model solves $80\%$" may mean one attempt or a thousand attempts with a checker. When you compare two systems, ask for the tokens per question, the number of samples and how the final answer was chosen.
 
-If more samples stop helping, look at the questions that are still unsolved. If none of a hundred samples is right, spend on a better model. If right samples exist and are not chosen, spend on a better verifier.
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens to the ceiling of the average curve if the checker is perfect and n grows without limit?</summary>
@@ -82,9 +116,12 @@ They finish in the time of one. A longer chain can build on its own earlier step
 
 <details>
 <summary>You have a budget of 20 samples and do not know which question is hard. What do you do first?</summary>
-Spend a few on each and look at the agreement. Agreement marks the easy one, and the rest goes to the other.
+Spend a few on each and look at the agreement. Agreement suggests the easy one, and more of the rest goes to the other.
 </details>
 
-Snell et al. compare methods and model sizes at equal compute. Brown et al. measure coverage up to ten thousand samples.
+<details>
+<summary>No sample out of a hundred is right, according to an exact checker. What can you say about p, and what would you change?</summary>
+If p were 0.03 or more, a hundred misses would have probability at most 0.97 to the power 100, below 0.05. So p is probably below 0.03, and it may be zero. Spending on a better model or a method that changes what is proposed is likely to help more than a better selection rule. If right samples appear and are not chosen, improve the verifier instead.
+</details>
 
 </Section>

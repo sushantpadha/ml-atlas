@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS (tier standard, satellite of test-time-compute)
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Yao et al. on the game of 24 with success rates and costs, Snell et al. on beam search against best-of-n.
+Checked: all numbers and the 24 enumeration (script); Yao et al. (sections 1, 4.1, tables 2 and 7), Snell et al. (sections 5.1-5.3) and DeepSeek-R1 (p. 5, appendix G.2) against the extracted texts.
 
-Checks run: python3 checks/search.py passed, npm run check passed.
+Fixed: Snell's search helped on levels 3 and 4 of 5 and neither method on level 5, not on "harder problems" in general; "many reasoning models" search inside one text narrowed to DeepSeek-R1 as a documented case.
 
-Checks not run: npm run browser, left to local testing. The figure is a tree with boxes that nearly touch the edges. Check the text in the boxes at 390 px.
+Added claims: tree with a perfect judge never does worse than as many chains (grid containment, checked by script); closed form and ceiling for an imperfect judge (script); ToT against best of 100 chains, tokens and cost; R1's MCTS report.
 
-Double-check:
+Unverified (minor): Newell, Shaw and Simon are cited through Yao et al.
 
-- The puzzle 4 9 10 13 is solved by (13 - 9) times (10 - 4). The script proves by enumeration with exact fractions that the two dashed states cannot reach 24.
-- The 36 first moves count distinct remaining sets of numbers. Different orders that leave the same numbers count once.
-- The comparison at equal length ignores the cost of the judge. In the paper the whole search cost about as much as 150 single chains at the prices of 2023.
-- The imperfect judge keeps one passing step at random. A judge with graded scores does better.
-- The explanation that search exploits the judge at large budgets is the authors' suspicion.
+Where to look: npm run check and browser not run; figure boxes nearly touch the edges at 390 px. The revision.ts entry still agrees with the chapter.

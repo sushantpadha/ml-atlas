@@ -33,3 +33,20 @@ ok = 0.2 / (0.2 + 0.8 * 0.1)
 imperfect = ((1 - (1 - 0.28) ** 10) * ok) ** 3
 print("with an imperfect judge", ok, imperfect)
 assert round(ok, 2) == 0.71 and round(imperfect, 2) == 0.33
+
+# The imperfect judge in closed form, its ceiling, and the exercise with a rarer good step.
+def judged(g, beta, b, k):
+    return ((1 - ((1 - g) * (1 - beta)) ** b) * g / (g + (1 - g) * beta)) ** k
+assert round(judged(0.2, 0.1, 10, 3), 3) == round(imperfect, 3)
+ceiling = (0.2 / 0.28) ** 3
+print("ceiling", ceiling)
+assert round(ceiling, 2) == 0.36 and judged(0.2, 0.1, 1000, 3) <= ceiling + 1e-12
+q = 0.05 / (0.05 + 0.95 * 0.02)
+assert round(q, 2) == 0.72 and round(q**10, 2) == 0.04
+
+# A good row puts a good entry in every column: check all 2x3 grids.
+from itertools import product
+for cells in product((0, 1), repeat=6):
+    grid = (cells[:3], cells[3:])
+    if any(all(row) for row in grid):
+        assert all(any(column) for column in zip(*grid))

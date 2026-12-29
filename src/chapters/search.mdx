@@ -1,16 +1,20 @@
-<Section id="corner" title="A first move you cannot take back">
+A model that writes a solution token by token cannot unwrite a step that has made the goal unreachable. Search keeps several partial solutions, asks a judge which of them can still succeed, and spends further computation on those. If each proposed step is good with probability $g$, a solution needs $k$ steps, and a perfect judge selects among $b$ proposals at each step, the success probability rises from $g^k$ for one chain to $(1-(1-g)^b)^k$, which is never below that of $b$ independent chains. The main limit is the judge: with a judge that passes some bad steps, more proposals cannot raise the accuracy of a kept step above a ceiling set by its error rate.
 
-Use the numbers $4$, $9$, $10$ and $13$ once each, with plus, minus, times and divide, to make $24$. Try it before you read on.
+<Section id="corner" title="Irreversible early steps">
 
-Most people try something, get stuck, and go back. A language model that writes from left to right does not go back on its own. If it begins with $10+13=23$, it is lost, because no combination of $4$, $9$ and $23$ gives $24$. It will write the remaining lines anyway, and they will end somewhere else.
+Use the numbers $4$, $9$, $10$ and $13$ exactly once each, with addition, subtraction, multiplication and division, to make $24$. This is an instance of the Game of 24. A solver that works forwards replaces two numbers by the result of one operation, three times over. There are $36$ distinct sets of numbers that can remain after the first operation, and by exhaustive enumeration only $7$ of them can still reach $24$. Writing $10+13=23$, for example, leaves $4$, $9$ and $23$, from which $24$ is unreachable.
 
-There are $36$ different first moves here, and only $7$ of them can still reach the goal. A single chain must hit one of those seven, then make two more good choices. In the Tree of Thoughts paper, GPT-4 solved $4\%$ of such puzzles by writing one chain of thought. The authors then let it explore, and the figure rose to $74\%$.
+A language model generating a chain of thought faces the same tree one token at a time. A written line stays in its context as a premise, so unless the model notices the mistake and starts again, the remaining lines cannot repair it. [Yao and colleagues (2023), table 2](https://arxiv.org/pdf/2305.10601#page=6) ran GPT-4 on $100$ relatively hard instances of this game. A single chain of thought solved $4.0\%$ on average, and about $60\%$ of the samples had already failed after the first step. Their Tree of Thoughts, which keeps several partial solutions and lets the model assess each one, solved $74\%$.
+
+The idea of problem solving as search through a tree of partial solutions is much older than language models; Yao and colleagues credit the programme of [Newell, Shaw and Simon](https://arxiv.org/pdf/2305.10601#page=2) from the 1950s. What their paper adds is that one language model both proposes the steps and evaluates them in words.
+
+We ask how much the evaluation of partial solutions buys over drawing more complete solutions, how that depends on the quality of the evaluator, and when the simpler method should be preferred.
 
 </Section>
 
-<Section id="tree" title="Grow a few branches and cut the bad ones">
+<Section id="tree" title="Beam search over partial solutions">
 
-Think of all partial solutions as a tree. The root is the puzzle, each branch is one step, and the leaves are finished attempts. A chain of thought walks down one path. Voting walks many separate paths. Search looks at the partial solutions along the way and decides which deserve more work.
+The partial solutions form a tree. The root is the problem, an edge is one step and a leaf is a finished attempt. A chain of thought follows one path from the root. [Self-consistency](#/self-consistency) draws many paths independently and takes a vote. Search examines the interior nodes and chooses which to extend.
 
 <figure>
 <svg viewBox="0 0 380 226" role="img" aria-label="A search tree for making 24 from 4, 9, 10 and 13. The step 10 minus 4 leaves 6, 9, 13 and continues with 13 minus 9 to 4 and 6, then 24. The steps 10 plus 13 and 10 times 13 are dead ends.">
@@ -22,53 +26,61 @@ Think of all partial solutions as a tree. The root is the puzzle, each branch is
 <figcaption>Three of the 36 first steps. After the colon are the numbers that remain. We checked by listing every continuation that the two dashed boxes cannot reach 24.</figcaption>
 </figure>
 
-You need three pieces. A proposer suggests next steps. A judge looks at a partial solution and says whether it can still succeed. A rule decides which branches to extend. In the paper GPT-4 plays both the proposer and the judge, and the rule keeps the five best partial solutions at each level.
+Three components define a search. A **proposer** suggests next steps from a partial solution. A **judge** scores a partial solution by whether it can still be completed. A **selection rule** decides which nodes to extend. Breadth-first beam search of width $m$ extends each of $m$ kept nodes with several proposals, scores all the children and keeps the best $m$. Yao and colleagues use GPT-4 as proposer and judge, with $m=5$; the judge labels each node sure, maybe or impossible, and is sampled three times ([section 4.1](https://arxiv.org/pdf/2305.10601#page=5)).
 
-How much does the judge buy? Suppose one step in five is a good one and you need three in a row.
-
-- One chain succeeds with probability $0.008$.
-- Ten separate chains contain a full solution with probability $0.08$.
-- Ten tries per step, with a perfect judge that keeps a good one, succeed with probability $0.71$.
-
-The last two write the same number of steps. Checking on the way saves you from finishing what is already broken.
-
-Let $g$ be the chance that a proposed step is good, $k$ the depth and $b$ the tries per step.
-
-$$
-\underbrace{g^k}_{\text{one chain}},\qquad
-\underbrace{1-(1-g^k)^n}_{n\text{ chains}},\qquad
-\underbrace{\big(1-(1-g)^b\big)^k}_{\text{perfect judge at every step}}.
-$$
-
-With $n=b$, both ways of using many tries write $bk$ steps. The first has to get $k$ things right at the same time. The second gets them right one after another. The advantage vanishes with a poor judge. If it lets one bad step in ten pass and we keep one passing step at random, the success falls from $0.71$ to $0.33$.
+<CodeOnly>
 
 ~~~text
 beam = [start]
 for level in 1..k:
     options = [s for state in beam for s in propose(state)]
     scores  = [judge(s) for s in options]
-    beam    = the 5 options with the best scores
+    beam    = the m options with the best scores
     if any state in beam is solved: return it
 return the best state in beam
 ~~~
 
+</CodeOnly>
+
+To see what the judge contributes, take a model simple enough to solve. A solution needs $k$ good steps, and each proposal from a good partial solution is good with probability $g$, independently of the history. The judge is perfect, and we keep a single node ($m=1$).
+
+> **Search with a perfect judge.** With $b$ proposals at each of $k$ levels, search succeeds with probability $\big(1-(1-g)^b\big)^k$, while one chain succeeds with probability $g^k$ and $n$ independent chains, checked at the end, with probability $1-(1-g^k)^n$.
+
+One chain needs $k$ independent successes. Among $n$ chains, the run fails only if all of them fail, which gives the second expression. In the search, a level fails only if all $b$ proposals are bad, an event of probability $(1-g)^b$. The perfect judge keeps a good proposal whenever one exists, and the $k$ levels then succeed independently.
+
+Both ways of using many attempts write $bk$ steps when $n=b$, and the search never does worse. Lay out $b\times k$ independent good-or-bad outcomes in a grid with a column for each level. Independent chains succeed if some row is good throughout. Search succeeds if every column contains a good entry. A fully good row puts a good entry in every column, so the first event is contained in the second. The containment is strict for $k,b\ge2$ and $0<g<1$, because the good entries may sit in different rows.
+
+With $g=0.2$ and $k=3$, one chain succeeds with probability $0.008$. Ten chains succeed with probability $0.08$. Ten proposals per step with a perfect judge succeed with probability $0.71$. The comparison counts generated steps only. The search also makes $bk=30$ calls to the judge.
+
 </Section>
 
-<Section id="limits" title="The judge decides everything">
+<Section id="limits" title="Judge errors and when to search">
 
-Beam search for text, from the decoding chapter, is the same procedure with a weak judge. There the score of a partial text is its own probability, and a likely start can lead nowhere. Here the judge tries to look ahead.
+Now let the judge pass every good step and also each bad step with probability $\beta$, independently, and keep one passing proposal at random. A level yields at least one passing proposal with probability $1-\big((1-g)(1-\beta)\big)^b$, and by symmetry between the proposals the one kept is good with probability $g/(g+(1-g)\beta)$. Hence
 
-Search with a model playing the judge has a familiar failure. Snell and colleagues compared it with simple best-of-many on maths problems, with a learned step model as the judge. Search won at small budgets and on harder problems. With larger budgets on easy problems it fell behind, probably because it had started to exploit the judge's mistakes.
+$$
+P(\text{success})=\left[\Big(1-\big((1-g)(1-\beta)\big)^b\Big)\frac{g}{g+(1-g)\beta}\right]^k .
+$$
 
-The puzzle flatters the method. Its steps are short, clearly separated and easy to judge. In an open problem it is hard to say what a step is, and a partial proof may look hopeless until the last line. The system around the model also gets slower and more complicated, since branches have to wait for scores.
+With $\beta=0.1$ and the numbers above, the success probability falls from $0.71$ to $0.33$. As $b\to\infty$ it tends only to $\big(g/(g+(1-g)\beta)\big)^k$, here $0.36$. Extra proposals cannot compensate for a judge that does not discriminate. A judge with graded scores can do better than this pass-or-fail model, and one whose errors are correlated across proposals can do worse.
 
-So in practice many reasoning models do their search inside one long text. They try something, write "wait, that fails", and return to an earlier idea. The tree is still there, written as a single chain. The later chapters on o1 and R1 are about training that habit.
+The word *judge* covers two different scores. The beam search of the [decoding chapter](#/decoding) ranks a partial text by its own probability, which says nothing direct about whether it can be completed correctly. Search for reasoning needs a score that estimates eventual success, such as a model prompted to assess the state, or a trained [process reward model](#/process-rewards).
 
-Before building a search, measure the judge alone. Give it partial solutions with a known fate and count its errors. Then compare with the simplest rival at equal cost, which is to sample many full solutions and pick the best.
+A trained judge can be exploited by the search itself, since a stronger optimiser finds more of the inputs it overrates. [Snell and colleagues (2024), section 5.3](https://arxiv.org/pdf/2408.03314#page=9) compared beam search against a process reward model with best-of-$N$, which samples $N$ complete solutions and selects among them with the same model, on the MATH benchmark. At small budgets beam search did better. As the budget grew its advantage shrank, and it often fell behind. Split by difficulty, it consistently beat best-of-$N$ on the third and fourth of five levels, degraded on the two easiest, which the authors read as a sign of exploitation, and on the hardest neither made much progress.
+
+The experiments on the Game of 24 also need to be read with their conditions. The steps there are short, clearly separated and checkable by arithmetic. [Against the best of $100$ chains](https://arxiv.org/pdf/2305.10601#page=14), which solved $49\%$ when a correct checker picks any right answer, the search solved $74\%$ with $5.5$ thousand generated tokens against $6.7$ thousand, but cost more, $\$0.74$ against $\$0.47$ a problem, at the prices of 2023. In an open-ended proof it is hard to say what one step is, and a promising state may look hopeless until the end. The surrounding system also becomes slower and more complicated, since branches wait for their scores. [DeepSeek (2025), appendix G.2](https://arxiv.org/pdf/2501.12948#page=64) report that Monte Carlo tree search could improve answers at inference with a trained value model, but that they did not succeed in using it to keep improving a model in training.
+
+Search need not be an external program. A model can propose a step, reject it in writing and try another within one long chain, as [DeepSeek-R1-Zero](https://arxiv.org/pdf/2501.12948#page=5) began to do during training. The [R1 chapter](#/r1-generation) covers how that habit was trained, and [test-time compute](#/test-time-compute) covers how to divide a budget between such methods.
+
+Before building a search, measure the judge alone on partial solutions whose fate is known, and estimate how often it passes a bad step and rejects a good one. Then compare with sampling complete solutions at equal cost, counting the judge's calls.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the judge and keep five random branches at each level?</summary>
-The search becomes about as good as sampling separate chains. The structure alone brings nothing. The gain comes from cutting bad branches early.
+The pass-or-fail judge with $\beta=1$ keeps a proposal at random, which is good with probability $g$, so each branch behaves like an ordinary chain. Five such branches behave about like five chains; they share ancestors, so they are not fully independent. The tree structure alone brings nothing. The gain comes from discarding bad branches early.
 </details>
 
 <details>
@@ -78,9 +90,12 @@ When partial solutions are hard to judge but finished ones are easy to check, as
 
 <details>
 <summary>Why do dead ends hurt a left-to-right writer more than a person with paper?</summary>
-Every written token stays in the context as given. Without a habit of revising, the model continues from the mistake.
+Every written token stays in the context. Without a habit of revising, the model continues from the mistake.
 </details>
 
-Yao et al. describe the puzzle, the prompts and the costs in section 4. Snell et al. compare search with sampling at equal compute.
+<details>
+<summary>A judge passes one bad step in fifty. With $g=0.05$ and ten steps, can more proposals make success likely?</summary>
+No. A kept step is good with probability at most $0.05/(0.05+0.95\times0.02)\approx0.72$, so ten steps succeed with probability at most about $0.04$, however large $b$ is. The judge has to improve.
+</details>
 
 </Section>

@@ -53,10 +53,50 @@ def critic(s):
 
 
 assert round(c, 3) == 0.328
-assert round(critic(0.8), 4) == 0.9999 and round(critic(0.0), 3) == 0.753 and round(critic(-0.5), 3) == 0.020
+assert round(critic(0.8), 5) == 0.99989 and round(critic(0.0), 3) == 0.753 and round(critic(-0.5), 3) == 0.020
 for s in (-0.5, 0.0, 0.8):
     r = M * math.exp(s / tau)
     assert math.isclose(critic(s), r / (r + K))
+assert round(tau * math.log(c), 3) == -0.112 and critic(tau * math.log(c)) == 0.5
+
+# The bound L(h) <= L(h*) <= I - log K and its shortfall, on a random joint table of T and S.
+torch.manual_seed(0)
+joint = torch.rand(6, 5, dtype=torch.double) ** 4
+joint /= joint.sum()
+product = joint.sum(1, keepdim=True) * joint.sum(0, keepdim=True)
+ratio = joint / product
+information = (joint * ratio.log()).sum()
+
+
+def objective(h, k, p=joint, q=product):
+    return (p * h.log()).sum() + k * (q * (1 - h).log()).sum()
+
+
+assert math.isclose((product * ratio).sum(), 1)
+previous = math.inf
+for k in (1, 4, 16, 256, 10**6):
+    best = objective(ratio / (ratio + k), k)
+    gap = information - math.log(k) - best
+    assert math.isclose(gap, (product * (ratio + k) * (1 + ratio / k).log()).sum(), rel_tol=1e-6)
+    assert 1 <= gap < previous
+    previous = gap
+    for _ in range(20):
+        assert objective(torch.rand_like(joint).clamp(1e-3, 1 - 1e-3), k) <= best
+assert previous < 1.0001
+# A constant student feature makes T and S independent, and the best critic reports the prior.
+flat = torch.ones(6, 1, dtype=torch.double) / 6
+assert math.isclose(objective(flat * 0 + 1 / 17, 16, flat, flat), 16 * math.log(16) - 17 * math.log(17))
+
+
+def certified(k):  # idealised dataset: r = M on matched pairs, 0 elsewhere
+    return math.log(M) - (1 + k / M) * math.log(1 + M / k)
+
+
+assert round(math.log(M), 2) == 10.82 and abs(certified(1)) < 1e-3 and round(certified(16384), 2) == 8.96
+# The released code divides by M times the mean score, so the implied ratios average 1.
+e = torch.exp(torch.rand(100, dtype=torch.double) / tau)
+implied = M * e / (M * e.mean())
+assert math.isclose(implied.mean(), 1)
 assert 64 * (K + 1) == 1048640 and M * 128 == 6_400_000
 
 sample = """import math

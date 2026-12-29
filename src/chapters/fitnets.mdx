@@ -1,8 +1,10 @@
-<Section id="hint" title="A narrow student cannot subtract a wide tensor">
+<Section id="hint" title="Give a middle layer its own target">
 
-FitNets asks for a student that is **thinner and deeper** than its teacher. Depth can buy accuracy per parameter, but Romero and coauthors found that such networks were hard to train, even with soft targets from the teacher. Their remedy is to guide an early layer of the student with an intermediate layer of the teacher, the **hint**, before training the whole network.
+FitNets asks for a student that is **thinner and deeper** than its teacher. Thin layers keep the parameter count low, and depth can buy accuracy per parameter. The obstacle is optimisation. Within a budget of 30 million multiplications on CIFAR-10, Romero and coauthors could train at most 5 layers from the labels, and at most 7 when they added the teacher's softened outputs ([section 4.1](https://arxiv.org/pdf/1412.6550)).
 
-The obstacle is shape. The guided layer has fewer channels than the hint, so the two tensors cannot be subtracted directly. Stack the student's features at $n$ aligned spatial sites as $S\in\mathbb R^{n\times s}$ and the teacher's fixed hint features as $H\in\mathbb R^{n\times t}$. A learned **regressor** $A\in\mathbb R^{s\times t}$ maps each student vector into the teacher's space, and the hint loss is
+Both of those targets sit at the output, so the early layers receive only what reaches them through the whole network above. The teacher can offer a closer target, since its own middle layer already holds features that are known to support a good classifier. The remedy is to train the lower part of the student to predict a middle layer of the teacher, called the **hint**, before training the whole network. With it the same budget reached 13 layers.
+
+The student's chosen layer, the guided layer, has fewer channels than the hint, so the two tensors cannot be subtracted. They need not be equal, though. It is enough that the teacher's features can be computed from the student's by one simple map, and we can learn that map. Stack the student's features at $n$ aligned spatial sites, collected over the batch, as $S\in\mathbb R^{n\times s}$ and the teacher's fixed hint features as $H\in\mathbb R^{n\times t}$. A learned **regressor** $A\in\mathbb R^{s\times t}$ maps each student vector into the teacher's space, and the hint loss is
 
 $$
 L=\tfrac12\lVert SA-H\rVert_F^2 .
@@ -14,7 +16,7 @@ The regressor absorbs the difference in coordinates, so channel $k$ of the stude
 
 <Section id="gradient" title="Where the gradient goes">
 
-Let $E=SA-H$, so $L=\tfrac12\sum_{kj}E_{kj}^2$ and $dL=\sum_{kj}E_{kj}\,dE_{kj}$. Since $dE=dS\,A+S\,dA$, collecting the coefficients of $dS$ and $dA$ gives
+Let $E=SA-H$, so $L=\tfrac12\sum_{kj}E_{kj}^2$ and $dL=\sum_{kj}E_{kj}\,dE_{kj}$. Here $dE=dS\,A+S\,dA$. The entry $dS_{ki}$ enters $dE_{kj}$ with factor $A_{ij}$, so its coefficient in $dL$ is $\sum_j E_{kj}A_{ij}=(EA^\top)_{ki}$. Likewise $dA_{ij}$ enters $dE_{kj}$ with factor $S_{ki}$, and its coefficient is $(S^\top E)_{ij}$. Hence
 
 $$
 \frac{\partial L}{\partial S}=(SA-H)A^\top,\qquad \frac{\partial L}{\partial A}=S^\top(SA-H).
@@ -28,13 +30,13 @@ $$
 S=\begin{pmatrix}1&2\\0&1\end{pmatrix},\ A=\begin{pmatrix}1&0&1\\0&1&0\end{pmatrix},\ H=\begin{pmatrix}0&2&1\\1&1&1\end{pmatrix}.
 $$
 
-Then $E$ has rows $(1,0,0)$ and $(-1,0,-1)$, the loss is $1.5$, $\partial L/\partial S$ has rows $(1,0)$ and $(-2,0)$, and the second channel of $S$ receives no correction, since $A$ maps it only to a teacher channel with zero error.
+Then $E$ has rows $(1,0,0)$ and $(-1,0,-1)$, the loss is $1.5$, and $\partial L/\partial S$ has rows $(1,0)$ and $(-2,0)$. The second channel of $S$ receives no correction, since $A$ maps it only to a teacher channel with zero error.
 
 </Section>
 
 <Section id="stages" title="Train in two passes">
 
-The hint concerns a prefix, so the first pass trains only the prefix. The teacher is frozen. The student's layers up to the guided layer $g$ and the regressor are fitted to the teacher's layer $h$, and the layers above $g$ are not run. The second pass discards the regressor and trains the whole student from those weights, with the label and the teacher's softened outputs.
+The hint concerns a prefix, so the first pass trains only the prefix. The teacher is frozen. The student's layers up to the guided layer $g$ and the regressor are fitted to the teacher's layer $h$, and the layers above $g$ are not run. The second pass discards the regressor and trains the whole student from those weights, with the label and the teacher's softened outputs. The order matters in the authors' hardest case. When they optimised the hint loss and the second-pass loss together on a 19-layer student for CIFAR-10, it failed to learn, and in two passes it reached 91.61% ([section 3.1](https://arxiv.org/pdf/1412.6550)).
 
 ~~~text
 # pass 1: hint
@@ -56,19 +58,17 @@ for x, y in data:
 <figcaption>Panel (a) marks the hint layer $h$ and the guided layer $g$, panel (b) is pass 1 and panel (c) is pass 2. The paper's $\mathbf W_r$ is our $A$, $\mathcal L_{HT}$ our hint loss $L$ and $\mathcal L_{DK}$ our pass 2 loss. Panels stacked from Romero et al., <a href="https://arxiv.org/pdf/1412.6550">FitNets: Hints for Thin Deep Nets, Figure 1</a>.</figcaption>
 </figure>
 
-Panel (b) fits only the regressor and the student layers up to the guided layer. Panel (c) starts the whole student from them.
-
 The second loss is the one from <Link id="soft-labels" />. The paper writes $\tau$ for our $T$, includes no $T^2$ factor, and decays $\lambda$ linearly during training ([section 2 and algorithm 1](https://arxiv.org/pdf/1412.6550)).
 
 </Section>
 
 <Section id="align" title="Align the sites first">
 
-The rows of $S$ and $H$ must describe the same part of the input. Equal tensor sizes alone do not guarantee that, since two layers with the same grid can have different receptive fields and strides. When the grids differ, a fully connected regressor from a whole feature map to a whole feature map would be very large, so the paper uses a stride-one convolution without padding whose kernel size satisfies $N_g-k+1=N_h$ for guided and hint grids of side $N_g\ge N_h$, so that each output site sees roughly the input region the teacher's site sees.
+The rows of $S$ and $H$ must describe the same part of the input. Equal tensor sizes alone do not guarantee that, since two layers with the same grid can have different receptive fields and strides. When the grids differ, a fully connected regressor between whole feature maps would fit any shapes, at the cost of one weight for every pair of entries. The paper instead uses a stride-one convolution without padding. For guided and hint grids of side $N_g\ge N_h$, its kernel size $k$ satisfies $N_g-k+1=N_h$. The aim is for each output site to see approximately the input region that the teacher's site sees, which requires that neighbouring sites be the same input distance apart in both layers.
 
 With illustrative numbers, a $10\times10\times32$ guided layer and an $8\times8\times128$ hint need $k=3$. The convolution has $3\cdot3\cdot32\cdot128=36{,}864$ weights, against $26{,}214{,}400$ for the dense map, about 1/711 of the dense count.
 
-The choice of $h$ and $g$ matters. A deeper guided layer constrains more of the student, which the authors warn can over-regularise it, and they used the middle layers of both networks. On MNIST, their student had about 30K parameters against the teacher's 361K and was twice as deep. Its test error was 1.9% with plain training, 0.65% with soft targets and 0.51% with hints followed by soft targets ([table 4](https://arxiv.org/pdf/1412.6550)). That is one small benchmark, with teacher error at 0.55%, and each pass requires teacher forward passes.
+The choice of $h$ and $g$ matters. A deeper guided layer constrains more of the student, which the authors warn can over-regularise it, and they used the middle layers of both networks. On MNIST, their student had about 30K parameters against the teacher's 361K and was twice as deep. Its test error was 1.9% with plain training, 0.65% with soft targets and 0.51% with hints followed by soft targets ([table 4](https://arxiv.org/pdf/1412.6550)). The teacher's own error was 0.55%, and the authors present this small benchmark as a sanity check. Training also pays for the teacher, up to the hint layer in pass 1 and in full in pass 2.
 
 <details>
 <summary>Why can the hint loss be low while the student's channels look nothing like the teacher's?</summary>

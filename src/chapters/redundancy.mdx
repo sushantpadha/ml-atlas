@@ -1,22 +1,24 @@
 <Section id="two" title="Two budgets, two answers">
 
-To make a <Link id="block" /> smaller we have to choose what to remove: heads, MLP width, depth or features. Weights set what a checkpoint occupies, and multiplications set part of what a forward pass costs, and the two can point at different parts of the same block. Count both before choosing.
+We want a smaller <Link id="block" /> that loses as little accuracy as possible, and we have to choose what to remove: heads, MLP width, depth or features. The obstacle is that "smaller" has two meanings. The number of weights sets what a checkpoint occupies, and the number of multiplications sets part of what a forward pass costs, and the largest contributor to one need not be the largest contributor to the other.
+
+They separate for one reason. A weight is applied once to every token, so the work it causes grows in proportion to the number of tokens. Attention also compares every token with every other, which involves no weight and grows with the square of that number. The part of the block that dominates the arithmetic therefore depends on the sequence length, and the part that dominates the storage does not.
 
 </Section>
 
 <Section id="ledger" title="Count one block">
 
-Take ordinary full <Link id="heads">multi-head attention</Link> of total width $d$, a two-layer MLP of hidden width $f$, a batch of $B$ sequences and $N$ tokens. Ignore norms and biases, and count one multiply-accumulate (MAC) per product that is added into a sum.
+Take ordinary full <Link id="heads">multi-head attention</Link> of total width $d$, a two-layer MLP of hidden width $f$, and a batch of $B$ sequences of $N$ tokens each. Ignore norms and biases, and count one multiply-accumulate (MAC) per product that is added into a sum.
 
 Attention has four maps of size $d \times d$, for queries, keys, values and output, so $4d^2$ weights. The MLP has a $d \times f$ map and an $f \times d$ map, so $2df$ weights. Each weight multiplies one number per token, so the projections cost $BN(4d^2+2df)$ MACs.
 
-Attention also does work that no weight pays for. Each of the $h$ heads of width $d/h$ forms an $N \times N$ score table, $N^2 d/h$ MACs, and uses it to sum the values, another $N^2 d/h$. Over all heads and the batch this is $2BN^2d$. Softmax and masking add work that is not a MAC and that we leave out.
+The comparisons between tokens come on top. Let $h$ heads divide the width evenly. In each head, $N$ queries take an inner product of length $d/h$ with $N$ keys, which costs $N^2 d/h$ MACs, and the resulting $N \times N$ table weights a sum of value vectors of the same length, which costs another $N^2 d/h$. Over all heads and the batch this is $2BN^2d$. Softmax and masking add work that is not a MAC and that we leave out.
 
 With $d=512$, $f=2048$ and $N=77$, attention holds 1,048,576 weights and the MLP 2,097,152, so the MLP has two thirds of the block. It also does most of the arithmetic, 161 million MACs per sequence against 81 million for the attention projections and 6 million for the score and value products.
 
 </Section>
 
-<Section id="cross" title="Length changes the winner">
+<Section id="cross" title="Length decides which part costs more">
 
 The projections grow linearly in $N$ and the products grow as $N^2$, so a long enough sequence moves the arithmetic into attention while the weight counts stay fixed.
 
@@ -33,19 +35,19 @@ Attention as a whole, projections plus products, costs $4BNd^2+2BN^2d$ against $
 
 </MathOnly>
 
-So a text encoder reading 77 tokens spends its MACs in the projections, and a model reading tens of thousands of tokens spends them in attention while most of its weights may still sit in MLPs. A MAC count is not a time, since memory traffic and kernel shapes also set speed, as <Link id="roofline" /> explains.
+So at $f=4d$ a text encoder reading 77 tokens spends most of its MACs in the projections, and a model reading more than $6d$ tokens spends most of them in the score and value products, while two thirds of the weights of its blocks sit in MLPs at any length. A MAC count is not a time, since memory traffic and kernel shapes also set speed, as <Link id="roofline" /> explains.
 
 </Section>
 
 <Section id="towers" title="Check it on two real towers">
 
-A ledger is worth trusting when it reproduces a published total. OpenCLIP ViT-B/32 has a 12-block image tower ($d=768$, $f=3072$, $N=50$) and a 12-block text tower ($d=512$, $f=2048$, $N=77$). The blocks hold 85 million and 38 million weights. The image tower also has a patch map of 2.4 million weights used on 49 patches, and projections and norms that bring it to 87.8 million.
+A ledger is worth trusting when it reproduces a published total. OpenCLIP ViT-B/32 has a 12-block image tower ($d=768$, $f=3072$, $N=50$) and a 12-block text tower ($d=512$, $f=2048$, $N=77$). The blocks hold 85 million and 38 million weights. The image tower also has a patch map of 2.4 million weights used on 49 patches, and its position table, norms, biases and output projection bring it to 87.8 million.
 
-The text tower has one thing the block count misses, a table of 49,408 token embeddings of width 512, 25.3 million weights. A lookup costs no MACs. [TinyCLIP's Table 1](https://arxiv.org/pdf/2309.12314) lists 88 + 38 million parameters and 7.4 GMACs. Our counts give 4.41 + 2.98 = 7.4 GMACs, and 38 million matches the text tower without the token table, so compare parameter totals only after checking whether embeddings are included.
+The text tower has one thing the block count misses, a table of 49,408 token embeddings of width 512, 25.3 million weights. A lookup costs no MACs. [TinyCLIP's Table 1](https://arxiv.org/pdf/2309.12314) lists 88 + 38 million parameters and 7.4 GMACs. Our counts give 4.41 + 2.98 = 7.4 GMACs. The table's 38 million matches the text tower only when the token embeddings are left out, although the paper does not say so. Before comparing parameter totals from two sources, check whether both include the embeddings.
 
-In the image tower the score and value products are about 1% of the MACs. Removing heads while keeping each remaining head at its original width shrinks the projections that feed the head along with the products, which is what <Link id="structured" /> does.
+The image tower reads $N=50$ tokens, far below $2d=1536$, and its score and value products are about 1% of the MACs. Removing heads would save almost nothing if it reduced only those products. If each remaining head keeps its original width, the four projections shrink in proportion to the number of heads, and nearly all of the saving comes from them. <Link id="structured" /> removes heads in this way.
 
-A large share of parameters says what a part costs to store. It does not say that the part can be spared, and only an accuracy measurement after removing it can.
+The ledger measures what a part costs. Whether the model can do without that part is a separate question, which only an accuracy measurement after removing it can answer.
 
 <details>
 <summary>Halve the MLP width f from 4d to 2d. What fraction of the block's weights remain?</summary>

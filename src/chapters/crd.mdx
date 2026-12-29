@@ -1,16 +1,16 @@
 <Section id="basis" title="Same input, different coordinates">
 
-Apply the same rotation to every feature vector from the teacher. A linear layer that follows can undo it, so the rotated teacher carries the same information about the input. A squared error against the student now asks for something else. Coordinate matching therefore demands a basis that the task does not care about.
+We want a narrow student to keep what a wide teacher's features say about an input. Regression onto those features asks for more. Rotate every teacher feature by one fixed rotation. A linear layer that follows can undo it, so the rotated features serve any later classifier as well as the originals did, yet a squared error now asks the student to reproduce the rotated coordinates. The loss depends on a basis that is irrelevant to the task. The learned regressor of <Link id="fitnets" /> removes this dependence, but it still asks for every teacher coordinate, and a linear map from $s$ student channels can only produce predictions in a subspace of dimension at most $s$ of the teacher's space.
 
-What we do know is which teacher feature belongs to which student feature, because both came from the same input. A student whose features let a judge tell that pair from a mismatched one has kept something about the input that the teacher also kept. Contrastive representation distillation trains such a judge together with the student ([Tian et al., section 3.1](https://arxiv.org/pdf/1910.10699)).
+One correspondence between the networks needs no coordinates at all. We know which teacher feature and which student feature came from the same input. So show a judge one feature from each network and ask whether they share an input. The judge can beat guessing only if the student's feature carries information about the input that the teacher's also carries, in whatever basis either is written. Contrastive representation distillation trains such a judge, and trains the student to make its question answerable ([Tian et al., section 3.1](https://arxiv.org/pdf/1910.10699)).
 
 </Section>
 
 <Section id="pairs" title="One question per pair">
 
-Write $T$ and $S$ for the teacher and student features of an input. Matched pairs $(T,S)$ from one input follow a joint distribution $P$. Pairing the teacher feature of one input with the student feature of an independently drawn one follows $Q$, the product of the two marginals.
+Write $T$ and $S$ for the features of an input at the last layer before the logits of the teacher and the student. Here $T$ is a random vector, not a temperature. Matched pairs $(T,S)$ from one input follow a joint distribution $P$. Pairing the teacher feature of one input with the student feature of an independently drawn one follows $Q$, the product of the two marginals.
 
-Draw $K$ mismatched pairs for each matched pair and ask a critic $h(t,s)\in(0,1)$ for the probability that a given pair is matched. The log likelihood of its answers is
+Draw $K$ mismatched pairs for each matched pair. The judge, called the critic, is a function $h(t,s)\in(0,1)$ that reports the probability that a given pair is matched. The expected log likelihood of its answers, per matched pair, is
 
 $$
 \mathcal L(h)=\mathbb E_{P}\log h(T,S)+K\,\mathbb E_{Q}\log\big(1-h(T,S)\big).
@@ -18,24 +18,22 @@ $$
 
 This is a yes or no question asked of each pair separately. <Link id="infonce" /> asks a different one, which single candidate in a list is the match, and normalises over that list.
 
-The paper draws the two kinds of pair in a shared space, where the matched pair should lie close and the mismatched one far apart.
-
 <figure>
 <img src="figures/crd/fig1a-compression.webp" alt="A wide teacher and a narrow student map inputs into a shared circle, where the two features of one input are close and the feature of another input is far" />
-<figcaption>In the circle, $(f^T(x_i), f^S(x_i))$ is a matched pair drawn from $P$ and $(f^T(x_i), f^S(x_j))$ a mismatched pair drawn from $Q$. The paper's $f^T(x)$ and $f^S(x)$ are our $T$ and $S$. Cropped from Tian et al., <a href="https://arxiv.org/pdf/1910.10699">Contrastive Representation Distillation, Figure 1a</a>.</figcaption>
+<figcaption>The circle is a space shared by both networks. In it, $(f^T(x_i), f^S(x_i))$ is a matched pair drawn from $P$ and $(f^T(x_i), f^S(x_j))$ a mismatched pair drawn from $Q$. The paper's $f^T(x)$ and $f^S(x)$ are our $T$ and $S$. Cropped from Tian et al., <a href="https://arxiv.org/pdf/1910.10699">Contrastive Representation Distillation, Figure 1a</a>.</figcaption>
 </figure>
 
 </Section>
 
 <Section id="optimum" title="What the best critic reports">
 
-Suppose $P$ and $Q$ have densities and let $h$ be any function. The objective is then an integral of $P\log h+KQ\log(1-h)$, and we can maximise it at each point $(t,s)$ separately. Setting the derivative in $h$ to zero gives
+A pair is evidence of a match to the extent that it occurs more often among matched pairs than among mismatched ones. To see that this ratio is all the critic needs, suppose $P$ and $Q$ have densities and let $h$ be any function into $(0,1)$. The objective is then an integral of $P\log h+KQ\log(1-h)$, and we can maximise it at each point $(t,s)$ separately. Setting the derivative in $h$ to zero gives
 
 $$
-\frac{P}{h}=\frac{KQ}{1-h}\quad\Longrightarrow\quad h^*=\frac{P}{P+KQ}=\frac{r}{r+K},\qquad r=\frac{P}{Q},
+\frac{P}{h}=\frac{KQ}{1-h}\quad\Longrightarrow\quad h^*=\frac{P}{P+KQ}
 $$
 
-where both densities are positive. The second derivative is negative there. If only one density is positive, the optimum is a limit as $h$ approaches 1 for $P$ alone or 0 for $Q$ alone. The best critic is the posterior probability of "matched" under prior odds of $1$ to $K$, and it depends on the pair through the density ratio $r$ alone.
+where both densities are positive. In terms of the density ratio $r=P/Q$ this is $h^*=r/(r+K)$. The second derivative is negative there. If only one density is positive, the optimum is a limit as $h$ approaches 1 for $P$ alone or 0 for $Q$ alone. The best critic is the posterior probability of "matched" under prior odds of $1$ to $K$, and it depends on the pair through the density ratio $r$ alone.
 
 A pair with $r=1$ has equal likelihood under the two sampling rules, so the critic reports the prior $1/(K+1)$. With $K=16$, a ratio of 16 is needed just to reach one half.
 
@@ -46,23 +44,57 @@ A pair with $r=1$ has equal likelihood under the two sampling rules, so the crit
 
 </Section>
 
+<Section id="student" title="Why the critic's objective trains the student">
+
+So far $P$ and $Q$ were fixed. The student determines both of them, so it can also raise the score of the best critic. If the student maps every input to one vector, then $T$ and $S$ are independent, $r=1$ everywhere, and even the best critic can only report the prior. The more $S$ says about the $T$ it came with, the further $r$ moves from 1. The mutual information measures this dependence,
+
+$$
+I(T;S)=\mathbb E_P\log\frac{P}{Q}=\mathbb E_P\log r .
+$$
+
+It is zero exactly when $T$ and $S$ are independent, and an invertible map applied to either feature leaves it unchanged, which is the indifference to coordinates we asked for. We cannot compute it, because we do not know $r$. The critic's objective bounds it from below. Substituting $h^*$ gives
+
+$$
+\mathcal L(h^*)=\mathbb E_P\log\frac{r}{r+K}+K\,\mathbb E_Q\log\frac{K}{r+K}.
+$$
+
+Since $r\ge0$, the denominator $r+K$ is at least $K$. The first logarithm is therefore at most $\log r-\log K$, and the second is at most zero. No critic exceeds $h^*$, so for every $h$
+
+$$
+\mathcal L(h)\le\mathcal L(h^*)\le I(T;S)-\log K .
+$$
+
+The critic and the student can therefore maximise the same quantity. Raising $\mathcal L(h)$ over the critic, with the student fixed, closes the first inequality. Raising it over the student lifts $\mathcal L(h)+\log K$, a level that the mutual information cannot fall below. The bound holds for every $h$, so the critic need not reach its optimum before the student moves ([Tian et al., Eqs. 8 to 18](https://arxiv.org/pdf/1910.10699)). It is only a lower bound, so an increase in $\mathcal L$ does not prove that $I(T;S)$ itself increased.
+
+The proof also shows what the negatives buy. Collect the two discarded terms, and use $\mathbb E_P f=\mathbb E_Q[rf]$ to write both under $Q$. At the best critic, $\mathcal L(h^*)+\log K$ falls short of the mutual information by
+
+$$
+\mathbb E_Q\!\left[(r+K)\log\Big(1+\frac rK\Big)\right].
+$$
+
+This shortfall decreases as $K$ grows, but since $(1+x)\log(1+x)\ge x$ and $\mathbb E_Q r=1$, it never drops below 1 nat.
+
+Consider an idealised dataset of $M$ equally likely inputs whose features are all distinct in both networks. A matched pair has probability $1/M$ under $P$ and $1/M^2$ under $Q$, so $r=M$, and a mismatched pair has $r=0$. The mutual information is $\log M$ and the shortfall is $(1+K/M)\log(1+M/K)$. With $M=50000$ the mutual information is 10.82 nats. One negative certifies none of it, and $K=16384$ negatives certify 8.96 nats.
+
+</Section>
+
 <Section id="critic" title="A critic built from two projections">
 
-We need a form for $h$ that accepts features of different widths. Give each side its own linear map into a shared space, normalise the results to unit length, and take their dot product $u=g_T(T)^\top g_S(S)$. With $M$ examples in the dataset and a temperature $\tau$, the paper sets ([Eqs. 18 and 19](https://arxiv.org/pdf/1910.10699))
+We need a form for $h$ that accepts features of different widths. Give each side its own linear map into a shared space, normalise the results to unit length, and take their dot product $u=g_T(T)^\top g_S(S)$. With $M$ examples in the dataset and a temperature $\tau$, the paper sets ([Eq. 19](https://arxiv.org/pdf/1910.10699))
 
 $$
 h=\frac{e^{u/\tau}}{e^{u/\tau}+K/M}.
 $$
 
-Comparing with $r/(r+K)$ shows what this assumes, namely $r=Me^{u/\tau}$. The implied estimate of the log density ratio is $u/\tau+\log M$. The shift suits an idealised case. If $M$ inputs are drawn uniformly and their features are all distinct, a matched pair has $r=M$ and a mismatched pair has $r=0$.
+Comparing with $r/(r+K)$ shows what this assumes, namely $r=Me^{u/\tau}$. The implied estimate of the log density ratio is $u/\tau+\log M$. The factor $M$ is the ratio of a matched pair in the idealised dataset above, so the critic assigns that ratio to a pair at zero cosine, and a mismatched pair has to reach a negative cosine to be recognised.
 
-The teacher network is frozen, while $g_T$, $g_S$ and the student are trained together. Each side having its own map, the critic can absorb a rotation of either feature space, which is the freedom we wanted.
+The teacher network is frozen, while $g_T$, $g_S$ and the student are trained together. Since each side has its own linear map, the critic can undo a rotation of either feature space, as we wanted. Restricting $h$ to this family lowers the best attainable $\mathcal L(h)$ and leaves the bound valid.
 
 </Section>
 
 <Section id="bank" title="Keep the negatives in memory">
 
-A large $K$ drawn from the current batch would need a large batch. The paper keeps a memory with a projected feature for every training example, written in earlier steps ([section 3.1](https://arxiv.org/pdf/1910.10699)). One step for an anchor with index $i$ reads as follows.
+A large $K$ drawn from the current batch would need a large batch. A negative only has to supply a vector to compare against, so the paper keeps a memory with a projected feature for every training example, written in earlier steps ([section 3.1](https://arxiv.org/pdf/1910.10699)). One step for an anchor with index $i$ reads as follows.
 
 ~~~text
 t = g_T(teacher(x_i))              # [d_p], unit length
@@ -75,9 +107,11 @@ bank_s[i] = s                      # stored without gradient
 # repeat with s as anchor against bank_t
 ~~~
 
-The bank approximates $Q$ in two respects. Excluding index $i$ conditions the draw on the anchor, whereas an independent uniform draw could repeat $i$ with probability $1/M$. The stored feature also comes from an earlier student.
+The bank approximates $Q$ in two respects. Excluding index $i$ conditions the draw on the anchor, whereas an independent uniform draw could repeat $i$ with probability $1/M$. The stored feature also comes from an earlier student. The [released code](https://github.com/HobbitLong/RepDistiller/blob/master/crd/memory.py) averages the new feature with the old row and renormalises, where we overwrite the row.
 
-Take $M=50000$, $K=16384$ and $\tau=0.1$, so that $K/M=0.328$. A cosine of $0.8$ gives $h\approx0.99999$, a cosine of 0 gives $0.753$, and a cosine of $-0.5$ gives $0.020$. A negative at zero cosine is therefore scored as probably matched and costs $-\log(1-0.753)=1.40$. A bank of 128-wide rows holds 6.4 million numbers, and a batch of 64 anchors forms 1,048,640 dot products against it, with no extra encoder passes.
+Take $M=50000$, $K=16384$ and $\tau=0.1$, so that $K/M=0.328$. A cosine of $0.8$ gives $h\approx0.99989$, a cosine of 0 gives $0.753$, and a cosine of $-0.5$ gives $0.020$. A negative at zero cosine is therefore scored as probably matched and costs $-\log(1-0.753)=1.40$, and $h$ falls below one half only when the cosine is below $\tau\log(K/M)=-0.112$. The released code avoids this start by dividing $e^{u/\tau}$ by $M$ times its mean over the first batch. The implied ratio $r$ then averages 1 on that batch, as a true density ratio does under $Q$.
+
+A bank of 128-wide rows holds 6.4 million numbers, and a batch of 64 anchors forms 1,048,640 dot products against it, with no extra encoder passes.
 
 <CodeOnly>
 
@@ -115,13 +149,18 @@ Random vectors stand in for the two encoders. The code runs one of the two ancho
 
 On CIFAR-100 with a WRN-40-2 teacher at 75.61% and a WRN-16-2 student, the paper reports 73.26% for the student alone, 74.92% with the soft targets of <Link id="soft-labels" />, 75.48% with this loss and 75.64% with both, averaged over 5 runs ([Table 1](https://arxiv.org/pdf/1910.10699)). Raising the number of negatives from 4096 to 16384 changed accuracy by under 0.1% in the authors' ablation.
 
-These numbers concern image classifiers and the losses as the authors tuned them. A critic can succeed on any feature that identifies the input, and the loss alone does not require the feature that the label needs. The experiments keep a cross-entropy on labels.
+Mutual information counts everything the two features share about the input, whether or not the label depends on it. A critic can succeed on any feature that identifies the input, so the experiments keep a cross-entropy on labels beside this loss.
 
 The initials recur in <Link id="clip-kd" />, where CRD means contrastive relational distillation. That loss makes the student's softmax distribution over batch candidates follow the teacher's, a distribution-matching task rather than the binary one here ([CLIP-KD, section 3.2.1](https://arxiv.org/pdf/2307.12732)).
 
 <details>
 <summary>The teacher features are all rotated by one fixed rotation. Can the critic reach the same loss?</summary>
 Yes. The linear map g_T can apply the inverse rotation first, so every score is reproduced.
+</details>
+
+<details>
+<summary>During training, L(h) + log K is negative. Does the student share nothing with the teacher?</summary>
+That does not follow. Mutual information is never negative, so a negative lower bound says nothing about it. The critic may be poor or K may be small, and even the best critic falls at least 1 nat short.
 </details>
 
 <details>

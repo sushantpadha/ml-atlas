@@ -60,6 +60,11 @@ dist_loss = F.huber_loss(h[1], t[1], reduction="sum", delta=1.0)
 angle_loss = F.huber_loss(h[2], t[2], reduction="sum", delta=1.0)
 print(dist_loss.item(), angle_loss.item())
 assert round(dist_loss.item(), 3) == 0.034 and round(angle_loss.item(), 3) == 0.133
+# Distances alone recover the angles, by the law of cosines
+for v in (t, h):
+    a, b, c = v[1].tolist()  # sides 01, 02, 12 over their mean
+    law = [(a * a + b * b - c * c) / (2 * a * b), (a * a + c * c - b * b) / (2 * a * c), (b * b + c * c - a * a) / (2 * b * c)]
+    torch.testing.assert_close(torch.tensor(law, dtype=torch.double), v[2])
 B = 128
 assert B * (B - 1) // 2 == 8128 and B * (B - 1) * (B - 2) // 2 == 1024128
 

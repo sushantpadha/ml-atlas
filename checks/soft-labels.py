@@ -26,6 +26,11 @@ kl = (p * (p.log() - logq)).sum()
 torch.testing.assert_close(ce, entropy + kl)
 assert kl > 0
 torch.testing.assert_close(-(p * torch.log_softmax((teachers["A"] + 3) / 4, 0)).sum(), entropy)
+# Wrong-class mass and gap at both temperatures; an exact match at one T is a match at every T
+assert [round(100 * (1 - probs["A", T][0].item())) for T in (1, 4)] == [5, 43]
+assert [round((probs["A", T][1] - probs["A", T][2]).item(), 3) for T in (1, 4)] == [0.041, 0.106]
+for T in (1, 4, 20):
+    torch.testing.assert_close(torch.softmax((teachers["A"] + 3) / T, 0), torch.softmax(teachers["A"] / T, 0))
 # hard loss is the same for both teachers
 print("hard", -torch.log_softmax(z, 0)[0].item(), "H(p)", entropy.item())
 

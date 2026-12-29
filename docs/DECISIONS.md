@@ -37,3 +37,4 @@
 - 2026-12-29 survey papers: the atlas should read like a set of survey papers, with numbered sections and much more content. Lengths in `docs/STYLE.md` are now minimums. CSS counters produce the numbers, so titles, notes and search text stay free of them. Source figures stay for now, and our own versions wait for issue #5.
 - 2026-12-29 one reading mode: math and code are always visible, which replaces the Intuition, + Math and + Code switch. History and introduction always fill the first one or two sections.
 - 2026-12-29 Codex usage: Codex models only write, from a prepared pack, in one fresh session per chapter. Claude workers do the rest. Reasons and roles are in `docs/briefs/rewrite.md`.
+- 2026-12-29 writers: Sonnet and Sol write from the packs, and Astra only where their drafts fall short. Each chapter is prepared and written in its own context. The owner does the visual checks, so agents keep screenshots and browser runs to a minimum.

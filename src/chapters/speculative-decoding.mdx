@@ -1,16 +1,34 @@
-<Section id="guess" title="An assistant who finishes your sentences">
+A language model writes one token per pass, and on an accelerator that pass spends most of its time reading weights and cache from memory. Speculative decoding has a small draft model propose several tokens, which the large target model then checks in one pass. The checking rule accepts each proposal with a probability computed from the two models and, after a rejection, draws a replacement from the probability that the target has and the draft lacks. The output then has exactly the distribution of the target, whatever the draft. The gain is a gain in time alone, and only where the target's arithmetic units would otherwise be idle: the target performs at least as much arithmetic, and a poor or expensive draft makes decoding slower.
 
-Decoding is slow because the large model spends each pass on a single token, and that pass is mostly waiting for memory. When memory sets the pace, a pass over five tokens costs almost the same. If only you knew the next five tokens in advance, you could check them all in one pass.
+<Section id="guess" title="One token per pass">
 
-You can guess them. Much of a text is easy. After "the United States of" even a tiny model knows what comes next. So let a small, fast model write a few tokens ahead. Then let the large one read them all at once and say how far it agrees.
+A causal language model defines the probability of each next token given the text so far. Sampling from it is sequential, since token $t+1$ cannot be drawn before token $t$ is known. <Link id="prefill-decode" /> showed what this costs. A decoding step fetches all the weights from memory to process a single token, and for one request the arithmetic units wait for that transfer almost the whole time.
 
-That works like an assistant who drafts and a boss who signs. The worry is obvious. Does the text now sound like the assistant?
+The same chapter showed the other side. When the tokens are already known, as in the prompt, one pass processes all of them side by side and reads the weights once. A causal pass over $u_1,\dots,u_k$ appended to the cached text returns $k+1$ next-token distributions, one conditioned on the text and on each of its prefixes $u_1,\dots,u_i$. While memory sets the pace, such a pass takes about as long as a pass over one token. If we knew the next $k$ tokens, we could therefore check all of them at once.
+
+We do not know them, but much of a text is easy to predict, and a model a hundred times smaller often agrees with a large one. So let the small **draft model** generate $k$ tokens one at a time, which is cheap, and let the large **target model** score them together. Processors use the same idea under the name speculative execution: they carry out work before knowing that it is needed and discard it if it was not.
+
+> **Speculative sampling.** Draw a token from a draft distribution $q$ and accept it with probability $\min(1,p/q)$, where $p$ is the target distribution. After a rejection, draw from the positive part of $p-q$, normalised. The result is distributed exactly as $p$.
+
+[Stern et al. 2018](https://arxiv.org/pdf/1811.03115) had already decoded blocks of tokens in parallel by having a model predict ahead and then verify, in a form that handled greedy decoding and required additional training. The sampling rule above, which covers any sampling method and works with existing models, was published by [Leviathan et al. 2022](https://arxiv.org/pdf/2211.17192). [Chen et al. 2023](https://arxiv.org/pdf/2302.01318), working concurrently and independently at DeepMind, found the same rule and reported speedups of $2$ to $2.5$ times on Chinchilla, a model of $70$ billion parameters, in a distributed setting.
+
+We have to answer three questions. Why does the rule return the target's distribution, and could a better rule keep more drafts? How many tokens does a pass yield? And when is the whole scheme faster?
 
 </Section>
 
-<Section id="rule" title="Accept, or repair">
+<Section id="rule" title="Acceptance and residual sampling">
 
-No, and you can prove it. The rule for accepting is chosen so that the final text has exactly the distribution of the large model. Look at one position with three possible tokens.
+Fix one position, with a finite vocabulary, a target distribution $p$ and a draft distribution $q$. We have a token $y$ drawn from $q$ and want a token distributed as $p$. Accepting every $y$ gives $q$. Accepting those to which $p$ assigns more than some threshold gives a mixture that depends on the threshold and is in general neither distribution.
+
+An exact method is to draw $x$ from $p$ independently and to keep the draft only if $x=y$, using $x$ otherwise. The output is $x$, so its distribution is certainly $p$. The drafts survive, however, with probability $\sum_x p(x)q(x)$. In the example below that is $0.43$, although the two distributions are close. The loss comes from drawing $x$ without looking at $y$.
+
+How often could any procedure do better? Suppose some method produces an output $X$ distributed as $p$ from a draft $Y$ distributed as $q$. The event $X=Y=x$ is contained in $X=x$ and in $Y=x$, so its probability is at most $\min(p(x),q(x))$. Summing over $x$,
+
+$$
+\Pr[X=Y]\ \le\ \alpha=\sum_x\min\big(p(x),q(x)\big).
+$$
+
+A rule that reaches this bound must keep token $x$ with probability $\min(p(x),q(x))$ in total, which is to accept a drafted $x$ with probability $\min(1,p(x)/q(x))$. The figure shows the three-token case $p=(0.5,0.3,0.2)$ and $q=(0.7,0.2,0.1)$, where $\alpha=0.8$.
 
 <figure>
 <svg viewBox="0 0 380 216" role="img" aria-label="Probabilities for tokens A, B and C. The draft gives 0.7, 0.2, 0.1. The target gives 0.5, 0.3, 0.2. The overlap of the bars is 0.5, 0.2 and 0.1, together 0.8.">
@@ -22,75 +40,156 @@ No, and you can prove it. The rule for accepting is chosen so that the final tex
 <text x="128" y="66">too much</text>
 <text x="30" y="204">Filled: both models agree on 0.8 of the mass</text>
 </svg>
-<figcaption>The filled part is the smaller of the two probabilities. The dashed box is mass that the draft puts on A and the target does not. The open boxes are what the target still needs on B and C.</figcaption>
+<figcaption>The filled part of each bar is the smaller of the two probabilities. The dashed box is probability that the draft puts on A and the target does not. The open boxes are what the target still needs on B and C.</figcaption>
 </figure>
 
-The draft likes A too much. It proposes A $70\%$ of the time, and the target wants $50\%$. So when A is proposed, accept it five times out of seven. B and C are proposed less often than the target wants, so always accept them. If A is turned down, a replacement must be drawn, and it has to fill exactly what is missing, which is $0.1$ on B and $0.1$ on C.
+The draft proposes A too often, $70\%$ of the time against a target of $50\%$, so a proposed A is accepted five times out of seven. B and C are proposed less often than the target wants and are always accepted. The rejections occur with probability $0.2$, and the replacement must supply exactly what is still missing, $0.1$ on B and $0.1$ on C. It is therefore B or C with equal probability. Adding up, A appears with probability $0.7\cdot\frac57=0.5$, B with $0.2+0.2\cdot\frac12=0.3$ and C with $0.1+0.2\cdot\frac12=0.2$.
 
-Add it up. A appears with $0.7\cdot\frac57=0.5$. B appears with $0.2$ from the draft plus half of the $0.2$ that gets rejected, which is $0.3$. C ends at $0.2$. That is the target.
-
-Let $q$ be the draft and $p$ the target distribution at some position. Draw $x\sim q$ and accept it with probability $\min(1,p(x)/q(x))$. Otherwise draw from
+**The rule in general.** Draw $y\sim q$ and accept it with probability $\min(1,p(y)/q(y))$. Otherwise draw from the **residual distribution**
 
 $$
-r(x)=\frac{\max(0,\,p(x)-q(x))}{1-\alpha},\qquad \alpha=\sum_x\min(p(x),q(x)).
+r(x)=\frac{\max\big(0,\,p(x)-q(x)\big)}{1-\alpha}.
 $$
 
-The accepted part contributes $q(x)\min(1,p(x)/q(x))=\min(q(x),p(x))$. Summed over $x$ this is $\alpha$, the chance of accepting. The rest has probability $1-\alpha$, and the missing mass $\sum\max(0,p-q)$ is also $1-\alpha$. So the total probability of $x$ is
+**Theorem.** The output is distributed as $p$, and the draft is accepted with probability $\alpha$.
+
+**Proof.** The output is an accepted $x$ with probability $q(x)\min(1,p(x)/q(x))=\min(q(x),p(x))$, and summing over $x$ gives the acceptance probability $\alpha$. A rejection, of probability $1-\alpha$, occurs only when $\alpha<1$. The numerators of $r$ are $\max(0,p-q)=p-\min(p,q)$, which sum to $1-\alpha$, so $r$ is a distribution. The total probability of output $x$ is
 
 $$
-\min(p(x),q(x))+(1-\alpha)\,r(x)=\min(p(x),q(x))+\max(0,p(x)-q(x))=p(x).
+\min\big(p(x),q(x)\big)+(1-\alpha)\,r(x)=p(x).\qquad\blacksquare
 $$
 
-With $k$ guesses, each accepted with probability $\alpha$, a pass of the target yields on average
+The quantity $1-\alpha=\frac12\sum_x|p(x)-q(x)|$ is the total variation distance between the two models, so a rejection is exactly as likely as the two distributions are far apart. The procedure differs from classical rejection sampling, which would draw from $q$ again and again until a proposal is accepted. Here a single rejection ends the attempt with a token from $r$.
 
-$$
-1+\alpha+\alpha^2+\dots+\alpha^k=\frac{1-\alpha^{k+1}}{1-\alpha}
-$$
+**From one token to a text.** The draft generates $y_1,\dots,y_k$, each from $q_i$, the draft distribution given the text and $y_1,\dots,y_{i-1}$. The target computes $p_1,\dots,p_{k+1}$ on the same prefixes in one pass. The tokens are then tested from left to right. At the first rejection we emit a token from the residual of that position and discard the later drafts, which were written as continuations of a token that is no longer there. If all $k$ are accepted, we emit one more token from $p_{k+1}$, which the pass has already computed.
 
-tokens. The first term is there because every pass yields one token of the target's own, as a repair or as a bonus after all guesses were right.
+<CodeOnly>
 
 ~~~text
 repeat:
-    y, q = draft k tokens with their distributions      # small model, k steps
-    p = target(text + y)                                # one pass, k+1 distributions
+    for i in 1..k:                         # small model, k steps
+        q[i] = draft(text + y[1..i-1])
+        y[i] = sample(q[i])
+    p[1..k+1] = target(text + y[1..k])     # one pass
     for i in 1..k:
-        if random() < min(1, p[i][y[i]] / q[i][y[i]]): keep y[i]
-        else: append a draw from max(0, p[i] - q[i]), normalised; stop
-    if all kept: append a draw from p[k+1]
-    trim both caches to the kept text
+        if random() < min(1, p[i][y[i]] / q[i][y[i]]):
+            append y[i] to text
+        else:
+            append sample(normalise(max(0, p[i] - q[i])))
+            stop this round
+    if every y[i] was accepted:
+        append sample(p[k+1])
+    cut both KV caches back to the kept tokens
 ~~~
+
+</CodeOnly>
+
+Each token that is emitted has, conditionally on all the tokens before it, the distribution $p$ for that prefix. The theorem gives this for tested positions, and the extra token is drawn from $p_{k+1}$ directly. By the chain rule of probability the whole text then has the distribution it would have under the target alone, although the number of tokens per round is random. The statement is about distributions. A run with a given random seed need not reproduce the text of plain sampling, and floating-point results from a batched pass may differ slightly from those of single steps.
+
+Two conditions carry the proof. First, $p$ must be the target distribution one wants, after temperature, top-$k$ or nucleus truncation have been applied, as <Link id="decoder-sampling" /> defines them. Second, $q$ must be the distribution from which $y$ was actually drawn. The draft may use different settings from the target. But if the implementation draws with one $q$ and tests with another, the identity fails. If in the example the test assumed a uniform $q$ while the draft sampled from $(0.7,0.2,0.1)$, the output would be $(0.76,0.18,0.06)$ in place of $p$, and the text would still look fluent.
+
+Two special cases follow. A draft that is deterministic, such as one that copies the next words from the prompt, has $q$ concentrated on one token $y$. It is accepted with probability $p(y)$, and otherwise the replacement is drawn from $p$ restricted to the other tokens. A greedy target has $p$ concentrated on its most probable token, so a draft is accepted exactly when it proposes that token.
 
 </Section>
 
-<Section id="speed" title="How much faster?">
+<Section id="speed" title="Expected speedup">
 
-Say four of five guesses are right, so $\alpha=0.8$, and you draft four tokens. A pass then yields $3.36$ tokens on average. If a draft step costs a tenth of a target pass, the round costs $1.4$ passes and you are $2.4$ times faster. With $\alpha=0.5$ the gain drops to $1.4$. With $\alpha=0.2$ you are slower than without the trick.
+Assume that each draft is accepted independently with the same probability $\alpha$, the mean of the per-position values. The number of accepted drafts is at least $j$ with probability $\alpha^j$ for $j\le k$, and every round emits one further token, from the residual or from $p_{k+1}$. The expected number of tokens per round is therefore
 
-Longer drafts help only up to a point. Guess number eight counts only if the first seven were right. With $\alpha=0.8$ and this cost, six guesses are best.
+$$
+\mathbb E[\text{tokens}]=1+\alpha+\dots+\alpha^k=\frac{1-\alpha^{k+1}}{1-\alpha}\qquad(\alpha<1).
+$$
 
-[Leviathan et al. 2022](https://arxiv.org/pdf/2211.17192) reported speedups of up to $3.4$ times for one large model, T5-XXL, on translation and summarisation. On greedy translation a small draft with acceptance rate $0.75$ gained $3.4$ times, and a larger one with $0.82$ only $1.7$ times. You need no retraining, and the draft can be any model with the same tokens. [Medusa](https://arxiv.org/pdf/2401.10774) lets the large model draft for itself through small extra heads, which are trained.
+Measure time in passes of the target over one token, and let a draft step cost $c$. Assume also that the target's pass over $k+1$ positions costs no more than a pass over one, which holds while memory sets the pace. A round then costs $1+kc$ and plain decoding costs one unit per token, so the speedup is
 
-Remember where the gain comes from. The target does more arithmetic in total, because rejected guesses are thrown away. You win only because its arithmetic units were idle. Where a large batch already keeps them busy, the gain shrinks or disappears. This is a tool for making one user's text appear faster.
+$$
+\text{speedup}(k)=\frac{1-\alpha^{k+1}}{(1-\alpha)(1+kc)}.
+$$
 
-The proof assumes that $p$ is the target distribution you want, after any temperature or truncation, and that $q$ is the distribution the guess was actually drawn from. The draft may use other settings than the target. If the $q$ in the test is not the one that was sampled, the output still looks fluent, and it is no longer the target's.
+Take $\alpha=0.8$, $k=4$ and $c=0.1$. A round yields $3.36$ tokens and costs $1.4$ passes, so decoding is $2.4$ times as fast. With $\alpha=0.5$ the factor falls to $1.4$, and with $\alpha=0.2$ it is $0.89$: the method is then slower than plain decoding. A longer draft helps only up to a point, because the $j$-th guess counts only if the first $j$ are accepted while its cost is always paid. The best $k$ follows by trying the small integers.
 
-To check an implementation, use a tiny vocabulary, sample many times and compare the frequencies with the target alone. To check the speed, log the acceptance rate. It falls when the topic moves away from what the draft model knows.
+<figure>
+<table>
+<thead><tr><th>Acceptance rate</th><th>Best draft length</th><th>Speedup</th></tr></thead>
+<tbody>
+<tr><td>0.5</td><td>2</td><td>1.46</td></tr>
+<tr><td>0.8</td><td>6</td><td>2.47</td></tr>
+<tr><td>0.9</td><td>10</td><td>3.43</td></tr>
+</tbody>
+</table>
+<figcaption>Our calculation from the formula above with a draft step costing a tenth of a target pass.</figcaption>
+</figure>
+
+Even a free draft, $c=0$, gives at most $1/(1-\alpha)$, approached as $k$ grows. With a single draft token the speedup is $(1+\alpha)/(1+c)$, which exceeds one exactly when $\alpha>c$.
+
+The formula shows that $\alpha$ alone does not rank drafts. Leviathan et al. used T5-XXL, with $11$ billion parameters, as the target on English to German translation with greedy decoding, batch size one and one TPU (tables 2 and 4). They drafted $7$ tokens with three smaller T5 models.
+
+<figure>
+<table>
+<thead><tr><th>Draft</th><th>Acceptance</th><th>Draft cost</th><th>Predicted</th><th>Measured</th></tr></thead>
+<tbody>
+<tr><td>T5-small</td><td>0.75</td><td>0.02</td><td>3.2</td><td>3.4</td></tr>
+<tr><td>T5-base</td><td>0.80</td><td>0.04</td><td>3.3</td><td>2.8</td></tr>
+<tr><td>T5-large</td><td>0.82</td><td>0.11</td><td>2.5</td><td>1.7</td></tr>
+</tbody>
+</table>
+<figcaption>Acceptance rate, cost of a draft step relative to a target step, and speedup, from Leviathan et al., tables 2 and 4.</figcaption>
+</figure>
+
+The largest draft agrees most often and gains least, because it costs five times as much per step as the smallest. The predictions are close for the small draft and optimistic for the large one. The authors attribute the gaps to differences between their implementation and the baseline and to the independence assumption. With temperature $1$ the two distributions are less sharp, the acceptance rate of the small draft fell to $0.62$, and its speedup to $2.6$.
+
+</Section>
+
+<Section id="cost" title="Arithmetic, memory and batches">
+
+Speculation buys time with arithmetic. Each round runs the target on $k+1$ positions, and those after the first rejection are wasted. Neglecting the draft, the target therefore performs $(1-\alpha)(k+1)/(1-\alpha^{k+1})$ times the arithmetic of plain decoding per token. With $\alpha=0.8$ and $k=5$ this is $1.63$. In contrast, the target's weights and cache are read once per round, so the memory traffic for them per token falls by the number of tokens a round yields.
+
+This trade pays when bandwidth is the constraint and arithmetic is spare, as for a single request. A server that already decodes a large batch shares each reading of the weights among many requests, by the estimate in <Link id="prefill-decode" />. Its arithmetic units are then busy, the assumption that $k+1$ positions cost as much as one fails, and the rejected positions take time that other requests could have used. Speculation is primarily a way to lower the latency of each request where there is room to spare. Batching it also needs care, since every sequence stops at a different rejection, so their rounds yield different numbers of tokens and their caches must be cut back to different lengths.
+
+</Section>
+
+<Section id="drafts" title="Choosing the draft">
+
+The theorem places no condition on the draft beyond knowing $q$ over the target's vocabulary, so the choice affects speed and leaves the output distribution alone. It balances $\alpha$ against $c$.
+
+The simplest choice is a smaller model of the same family, trained on similar data and already available. Leviathan et al. found that drafts about two orders of magnitude smaller than the target usually did best (section 3.6). Much weaker drafts can still help if they are free. On greedy translation a table of word-pair frequencies, a bigram model, had $\alpha$ near $0.2$, which with $k=3$ gives a predicted speedup of $1.25$. When the output repeats parts of the input, as in editing code, copying from the context is another nearly free draft.
+
+The draft can also live inside the target. [Medusa](https://arxiv.org/pdf/2401.10774) (Cai et al. 2024) trains extra output heads that predict several positions ahead and verifies a tree of their candidates in one pass. Its form with the original model frozen leaves the target's predictions unchanged, and its authors report over $2.2$ times the speed. For sampling they propose a looser rule, **typical acceptance**, which keeps tokens that the target finds sufficiently probable and does not preserve the distribution (section 2.3).
+
+That rule is one instance of a general bargain: more acceptances for a controlled change of the output. Leviathan et al. describe another (appendix A.5). Multiplying $q$ by a factor $l\le1$ inside the acceptance test keeps more drafts, and no token is then sampled with more than $1/l$ times its target probability. The guarantee of exactness is given up for that bound.
+
+To test an implementation, use a tiny vocabulary with known $p$ and $q$, sample many times and compare the observed frequencies with $p$. To test whether it pays, record the acceptance rate and the time per token against plain decoding on the traffic the server receives, since $\alpha$ depends on the text as well as on the models.
+
+**Check yourself.**
 
 <details>
-<summary>What happens if you accept every guess whose probability under the target is above 0.1?</summary>
-The text becomes a mix of both models. It may be fast and good enough, but the guarantee is gone.
+<summary>What goes wrong if you accept every draft whose target probability is above 0.1?</summary>
+
+The output is no longer distributed as $p$. A token can then appear as often as the draft proposes it, and the probability of each token depends on both models and on the threshold.
+
 </details>
 
 <details>
 <summary>The draft model is identical to the target. What are the acceptance rate and the speedup?</summary>
-Every guess is accepted. The draft now costs as much as the target, so you gain nothing.
+
+Then $\alpha=1$ and every draft is accepted, so a round yields $k+1$ tokens. A draft step costs as much as a target step, $c=1$, so the round costs $1+k$ and the speedup is one.
+
 </details>
 
 <details>
-<summary>Why does a rejected token end the round?</summary>
-The later guesses were written as a continuation of the rejected token. They answer a text that does not exist.
+<summary>Why does a rejection end the round?</summary>
+
+The later drafts, and the target's distributions at those positions, were conditioned on the rejected token. The replacement changes the prefix, so neither applies.
+
 </details>
 
-Section 2 of Leviathan et al. has the algorithm and the proof, and section 3 the choice of the number of guesses.
+<details>
+<summary>A model must produce valid JSON, and the next characters are forced by the format to be a fixed key. How can the idea be used?</summary>
+
+Draft the key without any model, so that $q$ puts all its mass on it, and accept each token with probability $p$ of that token. If $p$ is the target distribution restricted to valid JSON and really is concentrated on the key, every token is accepted and one target pass covers the whole key.
+
+</details>
+
+Sections 2 and 3 of [Leviathan et al.](https://arxiv.org/pdf/2211.17192) give the algorithm and the analysis, and appendix A.1 the proof.
 
 </Section>

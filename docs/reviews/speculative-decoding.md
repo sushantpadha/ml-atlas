@@ -1,16 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS: every remaining claim is supported by a PDF read for this review, the check script or a proof on the page.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Leviathan et al. algorithm, proof, analysis and tables 2 and 3.
+Checked: rule and proof (Leviathan et al. s.2, app. A.1), token count, speedup and operation factors (s.3), measured drafts (tables 2 to 4), lenience (app. A.5), Chen et al. abstract and related work, Stern et al. abstract and s.2, Medusa s.2.
 
-Checks run: python3 checks/speculative-decoding.py passed, npm run check passed.
+Fixed: temperature and truncation need not match between draft and target. The test must use the q that was sampled. "Two to three times on a translation and a summarisation model" now names T5-XXL and its measured range. Added the condition that memory sets the pace. The extra-heads sentence has its citation and says the heads are trained.
 
-Checks not run: npm run browser, left to local testing. The figure shows overlapping bars with labels beside them.
+Added claims: maximal agreement bound (proof on page), independent-sample design (0.43), history, chain-rule argument, draft-length and measured-draft tables, arithmetic and memory factors, deterministic and greedy cases, Medusa typical acceptance.
 
-Double-check:
+Unverified (minor): draft cost 0.1 is an assumption. The bigram speedup 1.25 is the paper's prediction with zero draft cost. The batch argument is our inference from the cost model.
 
-- Please check the proof that the total probability equals the target. It is verified exactly for random distributions.
-- The expected number of tokens assumes that each guess is accepted independently with the same probability.
-- The cost of a draft step at a tenth of a target pass is an assumption.
-- The acceptance rates 0.75 and 0.82 are for T5-small and T5-large as drafts on English to German translation without sampling (table 3).
-- The sentence on models that draft for themselves with extra heads has no citation. Medusa and multi-token prediction in DeepSeek-V3 are candidates.
-- The paper tests T5-XXL on translation and summarisation.
+Where to look: the two new tables at 390 px and the old bar figure's labels. Browser check not run.

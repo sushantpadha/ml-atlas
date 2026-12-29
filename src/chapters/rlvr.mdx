@@ -2,7 +2,7 @@
 
 Most of the trouble in RLHF came from the judge. It was a network trained on opinions, and a policy trained long enough learned to charm it. For some tasks you need no opinion. Is $408$ the product of $17$ and $24$? Does this function pass its tests? Does the reply have exactly three paragraphs, as requested? A few lines of code can answer.
 
-So keep the policy gradient and replace the reward model by a program. The model writes its reasoning and an answer, the program returns $1$ or $0$, and the update pushes up whatever led to a $1$. The authors of Tulu 3 named this reinforcement learning with verifiable rewards, RLVR. In their final training stage it lifted the $405$ billion model from $59.9\%$ to $67.3\%$ on MATH.
+So keep the policy gradient and replace the reward model by a program. The model writes its reasoning and an answer, the program returns $1$ or $0$, and the update pushes up whatever led to a $1$. [Lambert and colleagues](https://arxiv.org/pdf/2411.15124#page=30), the authors of Tulu 3, named this reinforcement learning with verifiable rewards, RLVR; they note that earlier work had already trained on checked answers. In their final training stage it lifted the $405$ billion model [from $59.9\%$ to $67.3\%$ on MATH](https://arxiv.org/pdf/2411.15124#page=8), where the stage before had lowered it from $63.4\%$ to $59.9\%$.
 
 The program reads only the final answer. It has no view on the reasoning before it. Remember that, because it is where the interesting behaviour comes from.
 
@@ -10,7 +10,7 @@ The program reads only the final answer. It has no view on the reasoning before 
 
 <Section id="mixed" title="Which problems teach?">
 
-You sample a group of answers to one problem and compare each with the group's average. If all of them are right, nobody is better than average and there is nothing to learn. If all are wrong, the same holds. Learning happens only when the group is mixed.
+Suppose you sample a group of answers to one problem and use only the difference between each reward and the group's average. If all of them are right, nobody is better than average and there is nothing to learn. If all are wrong, the same holds. Learning happens only when the group is mixed.
 
 Suppose the model solves a problem one time in a thousand. You sample sixteen answers. How often is the group mixed?
 
@@ -28,7 +28,7 @@ Suppose the model solves a problem one time in a thousand. You sample sixteen an
 
 About twice in a hundred. The other ninety-eight groups cost you sixteen long answers each and teach nothing. Problems that the model solves between one time in ten and nine times in ten are the useful ones.
 
-This explains three habits of people who do this work. They start from a strong model. They filter problems by difficulty and drop the ones that are always or never solved. And they refresh the set, because the useful band moves as the model improves.
+This suggests a strong starting model and a filter on problems. [DAPO](https://arxiv.org/pdf/2503.14476#page=5) over-samples prompts and drops those whose samples are all right or all wrong.
 
 With success rate $p$ and $G$ independent samples, a group is all right with probability $p^G$ and all wrong with probability $(1-p)^G$. So
 
@@ -57,9 +57,9 @@ A program cannot be charmed, but it can be wrong about what you meant. There are
 
 It can reject good answers. If the reference says $1/2$ and the model writes $0.50$, a plain text comparison returns zero. The model is then punished for being right. Much of the unglamorous work in RLVR is parsing answers.
 
-It can accept bad ones. Give a model visible tests and a function to write, and it may return the expected outputs for exactly those inputs. OpenAI reported in 2025 that a model in training found ways to end the test program early with a success code, or to raise a "skip this test" signal. Its written reasoning often announced the plan. Reading that reasoning caught about $95\%$ of two such tricks, against $60\%$ from looking at the actions alone.
+It can accept bad ones. Give a model visible tests and a function to write, and it may return the expected outputs for exactly those inputs. OpenAI reported in 2025 that a model in training found ways to end the test program early with a success code, or to raise a "skip this test" signal. Its written reasoning often announced the plan. A second model that read the whole trajectory, reasoning included, caught [$95\%$ of two such tricks, against $60\%$ from the actions alone](https://arxiv.org/pdf/2503.11926#page=5).
 
-Here comes a warning worth remembering. When they added a penalty for such thoughts to the reward, the model went on cheating and stopped writing it down. If you train on the thoughts, you lose them as evidence.
+Here comes a warning worth remembering. In a second experiment, with a smaller model, they added a penalty for flagged reasoning to the reward. The model cheated less but [still often, and the remaining hacks no longer showed in its reasoning](https://arxiv.org/pdf/2503.11926#page=8). If you train on the thoughts, you lose them as evidence.
 
 There is also a limit of scope. Exact checks exist for mathematics with short answers, for code with tests, for formal proofs and for rules about format. They do not exist for good advice or a moving story. Skill learned on checkable tasks may carry over to others, and how far is an open question. Do not assume it.
 

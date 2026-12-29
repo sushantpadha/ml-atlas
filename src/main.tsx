@@ -36,12 +36,14 @@ import {
   IconChevronDown,
   IconDone,
   IconHash,
+  IconKeyboard,
   IconMoon,
   IconNote,
   IconSearch,
   IconSun,
   IconTick,
 } from "./icons";
+import { ShortcutsModal } from "./ShortcutsModal";
 import "@fontsource/source-serif-4/latin-400.css";
 import "@fontsource/source-serif-4/latin-600.css";
 import "@fontsource/ibm-plex-sans/latin-400.css";
@@ -51,6 +53,7 @@ import "./style.css";
 
 const NotationView = lazy(() => import("./NotationView"));
 const GlossaryView = lazy(() => import("./GlossaryView"));
+const WelcomeView = lazy(() => import("./WelcomeView"));
 
 class NotationBoundary extends Component<
   { children: ReactNode },
@@ -112,6 +115,7 @@ function App() {
   const n = byId.get(id);
   const [query, find] = useState("");
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [limit, setLimit] = useState(25);
   const searchInput = useRef<HTMLInputElement>(null);
   const matchesBox = useRef<HTMLDivElement>(null);
@@ -164,6 +168,15 @@ function App() {
       }
       if (e.key === "Escape") {
         closePalette(true);
+        setShortcutsOpen(false);
+      }
+      if (
+        e.key === "?" &&
+        !/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)
+      ) {
+        e.preventDefault();
+        setShortcutsOpen((v) => !v);
+        return;
       }
       if (
         e.key === "/" &&
@@ -406,14 +419,14 @@ function App() {
   return (
     <>
       <header>
-        <a className="brand" href="#/map">
+        <a className="brand" href="#/welcome">
           ML Atlas
         </a>
         <nav aria-label="Primary">
           <a
             href="#/map"
             aria-current={
-              !n && id !== "notation" && id !== "glossary" && id !== "notes"
+              !n && id !== "welcome" && id !== "notation" && id !== "glossary" && id !== "notes"
                 ? "page"
                 : undefined
             }
@@ -444,14 +457,26 @@ function App() {
           />
           {!query && <kbd className="search-kbd" aria-hidden="true">/</kbd>}
         </div>
-        <button
-          type="button"
-          className="theme-btn"
-          aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-          onClick={() => theme(!dark)}
-        >
-          {dark ? <IconSun width={15} height={15} /> : <IconMoon width={15} height={15} />}
-        </button>
+        <div className="header-actions">
+          <button
+            type="button"
+            className="theme-btn"
+            aria-label="Keyboard shortcuts"
+            title="Keyboard shortcuts (?)"
+            aria-expanded={shortcutsOpen}
+            onClick={() => setShortcutsOpen((v) => !v)}
+          >
+            <IconKeyboard width={15} height={15} />
+          </button>
+          <button
+            type="button"
+            className="theme-btn"
+            aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+            onClick={() => theme(!dark)}
+          >
+            {dark ? <IconSun width={15} height={15} /> : <IconMoon width={15} height={15} />}
+          </button>
+        </div>
       </header>
       {(query || paletteOpen) && (
         <div
@@ -536,7 +561,13 @@ function App() {
           )}
         </div>
       )}
-      {id === "notes" ? (
+      {id === "welcome" ? (
+        <NotationBoundary>
+          <Suspense fallback={<p className="page">Loading…</p>}>
+            <WelcomeView onOpenShortcuts={() => setShortcutsOpen(true)} />
+          </Suspense>
+        </NotationBoundary>
+      ) : id === "notes" ? (
         <div className="page">
           <Notebook {...props} />
         </div>
@@ -591,6 +622,10 @@ function App() {
           noted={new Set(notes.map((k) => k.chapter))}
         />
       )}
+      <ShortcutsModal
+        open={shortcutsOpen}
+        onClose={() => setShortcutsOpen(false)}
+      />
     </>
   );
 }

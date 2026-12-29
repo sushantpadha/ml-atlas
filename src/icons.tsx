@@ -153,3 +153,21 @@ export function IconChevronDown(props: IconProps) {
     </Svg>
   );
 }
+
+export function IconKeyboard(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="1.75" y="4" width="12.5" height="8" rx="1.25" />
+      <path d="M4.25 6.5h.01M6.75 6.5h.01M9.25 6.5h.01M11.75 6.5h.01M5 9.5h6" />
+    </Svg>
+  );
+}
+
+export function IconBook(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M2.75 3.5h4a1.5 1.5 0 0 1 1.5 1.5v7.75a1.25 1.25 0 0 0-1.25-1.25h-4.25Z" />
+      <path d="M13.25 3.5h-4a1.5 1.5 0 0 0-1.5 1.5v7.75a1.25 1.25 0 0 1 1.25-1.25h4.25Z" />
+    </Svg>
+  );
+}

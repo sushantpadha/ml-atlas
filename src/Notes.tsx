@@ -288,7 +288,18 @@ function NoteCard({
 
 export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
   const [anchor, setAnchor] = useState<SelectionAnchor | null>(null);
-  const [editing, setEditing] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(() => {
+    try {
+      const target = sessionStorage.getItem("atlas-open-note");
+      if (target === chapter) {
+        sessionStorage.removeItem("atlas-open-note");
+        return "new";
+      }
+    } catch {
+      /* ignore */
+    }
+    return null;
+  });
   const [lost, setLost] = useState<string[]>([]);
   const root = useRef<HTMLElement>(null);
   const lastTrigger = useRef<HTMLButtonElement | null>(null);

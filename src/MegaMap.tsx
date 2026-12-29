@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   byId,
   graph,
@@ -12,7 +12,12 @@ import {
 } from "./graph";
 import sources from "./sources.json";
 import { written } from "./shared";
-import { IconArrowLeft, IconArrowRight } from "./icons";
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconMinus,
+  IconPlus,
+} from "./icons";
 
 type Props = {
   selectedId: string;
@@ -23,60 +28,196 @@ type Props = {
 
 const partVar = (i: number) => `var(--part-${i})`;
 
-// Stable 3×3 grid coordinates (SVG logical units) for all 9 parts.
-const COLS = 3;
-const CELL_W = 340;
-const CELL_H = 260;
-const GAP_X = 64;
-const GAP_Y = 54;
-const PAD = 24;
-const SVG_W = PAD * 2 + COLS * CELL_W + (COLS - 1) * GAP_X;
-const SVG_H = PAD * 2 + 3 * CELL_H + 2 * GAP_Y;
+const WORLD_W = 1900;
+const WORLD_H = 1260;
 
-function partRect(part: number) {
-  const col = part % COLS;
-  const row = Math.floor(part / COLS);
-  return {
-    x: PAD + col * (CELL_W + GAP_X),
-    y: PAD + row * (CELL_H + GAP_Y),
-    w: CELL_W,
-    h: CELL_H,
-    cx: PAD + col * (CELL_W + GAP_X) + CELL_W / 2,
-    cy: PAD + row * (CELL_H + GAP_Y) + CELL_H / 2,
-  };
-}
+// Deterministic archipelago centers for all 9 subgraphs (spread generously).
+const PART_ANCHORS: [number, number][] = [
+  [330, 310],   // 0 Mathematics
+  [790, 220],   // 1 Classical ML
+  [1290, 250],  // 2 Deep networks
+  [1580, 590],  // 3 Attention & transformers
+  [1040, 620],  // 4 Contrastive learning
+  [520, 740],   // 5 Model compression
+  [1480, 990],  // 6 GPUs & memory
+  [970, 1020],  // 7 Scale & frontier models
+  [310, 1010],  // 8 TinyCLIP
+];
 
-function edgeCurve(ax: number, ay: number, bx: number, by: number, bend = 0) {
-  const mx = (ax + bx) / 2;
-  const my = (ay + by) / 2;
+type Pos = { x: number; y: number };
+
+// Fast deterministic force-directed relaxation computed once at module load.
+// Intra-part `parent → child` edges stay tight so each part forms a crisp branching subgraph;
+// cross-part edges gently orient neighboring subgraphs without collapsing them.
+const { worldPos, partCentroids, nodeDegree } = (() => {
+  const n = graph.length;
+  const idxOf = new Map<string, number>();
+  graph.forEach((c, i) => idxOf.set(c.id, i));
+
+  // Count degree so hub nodes render larger and keep labels visible at wider zoom.
+  const deg = new Map<string, number>();
+  for (const c of graph) deg.set(c.id, c.parent ? 1 : 0);
+  for (const r of relations) {
+    deg.set(r.from, (deg.get(r.from) ?? 0) + 1);
+    deg.set(r.to, (deg.get(r.to) ?? 0) + 1);
+  }
+
+  // Deterministic pseudo-random seed (golden-angle spiral per part).
+  const countInPart = new Array<number>(parts.length).fill(0);
+  const xs = new Float64Array(n);
+  const ys = new Float64Array(n);
+  const vx = new Float64Array(n);
+  const vy = new Float64Array(n);
+
+  graph.forEach((c, i) => {
+    const k = countInPart[c.part]++;
+    const [ax, ay] = PART_ANCHORS[c.part];
+    const angle = k * 2.399963229728653; // golden angle
+    const radius = 26 + Math.sqrt(k) * 28;
+    xs[i] = ax + Math.cos(angle) * radius;
+    ys[i] = ay + Math.sin(angle) * radius;
+  });
+
+  // Build spring lists.
+  const treeEdges: [number, number][] = [];
+  for (const c of graph) {
+    if (!c.parent) continue;
+    const a = idxOf.get(c.parent);
+    const b = idxOf.get(c.id);
+    if (a !== undefined && b !== undefined) treeEdges.push([a, b]);
+  }
+  const crossEdges: [number, number][] = [];
+  for (const r of relations) {
+    const a = idxOf.get(r.from);
+    const b = idxOf.get(r.to);
+    if (a !== undefined && b !== undefined && a !== b) {
+      if (graph[a].part !== graph[b].part) crossEdges.push([a, b]);
+    }
+  }
+
+  const ITERS = 140;
+  for (let iter = 0; iter < ITERS; iter++) {
+    const cooling = 1 - iter / ITERS;
+    vx.fill(0);
+    vy.fill(0);
+
+    // Pairwise repulsion (stronger inside the same part to open crisp branches).
+    for (let i = 0; i < n; i++) {
+      const pi = graph[i].part;
+      for (let j = i + 1; j < n; j++) {
+        let dx = xs[i] - xs[j];
+        let dy = ys[i] - ys[j];
+        let d2 = dx * dx + dy * dy;
+        if (d2 < 1) {
+          dx = (i % 2 === 0 ? 1 : -1) * 0.5;
+          dy = (j % 2 === 0 ? 1 : -1) * 0.5;
+          d2 = 0.5;
+        }
+        const same = pi === graph[j].part;
+        const maxD = same ? 220 : 140;
+        if (d2 > maxD * maxD) continue;
+        const d = Math.sqrt(d2);
+        const f = (same ? 2600 : 1800) / (d2 + 120);
+        const fx = (dx / d) * f;
+        const fy = (dy / d) * f;
+        vx[i] += fx;
+        vy[i] += fy;
+        vx[j] -= fx;
+        vy[j] -= fy;
+      }
+    }
+
+    // Tight intra-part tree springs.
+    for (const [a, b] of treeEdges) {
+      const dx = xs[b] - xs[a];
+      const dy = ys[b] - ys[a];
+      const d = Math.hypot(dx, dy) || 1;
+      const target = 56;
+      const f = (d - target) * 0.085;
+      const fx = (dx / d) * f;
+      const fy = (dy / d) * f;
+      vx[a] += fx;
+      vy[a] += fy;
+      vx[b] -= fx;
+      vy[b] -= fy;
+    }
+
+    // Very gentle cross-part relation pull (keeps subgraphs legible, not tangled).
+    for (const [a, b] of crossEdges) {
+      const dx = xs[b] - xs[a];
+      const dy = ys[b] - ys[a];
+      const d = Math.hypot(dx, dy) || 1;
+      if (d < 220) continue;
+      const f = (d - 220) * 0.00075;
+      const fx = (dx / d) * f;
+      const fy = (dy / d) * f;
+      vx[a] += fx;
+      vy[a] += fy;
+      vx[b] -= fx;
+      vy[b] -= fy;
+    }
+
+    // Gentle gravity toward each part's archipelago center.
+    for (let i = 0; i < n; i++) {
+      const [ax, ay] = PART_ANCHORS[graph[i].part];
+      vx[i] += (ax - xs[i]) * 0.022;
+      vy[i] += (ay - ys[i]) * 0.022;
+    }
+
+    // Integrate with clamping inside world bounds.
+    const stepMax = 28 * cooling + 2;
+    for (let i = 0; i < n; i++) {
+      const mag = Math.hypot(vx[i], vy[i]);
+      const scale = mag > stepMax ? stepMax / mag : 1;
+      xs[i] = Math.max(70, Math.min(WORLD_W - 70, xs[i] + vx[i] * scale));
+      ys[i] = Math.max(70, Math.min(WORLD_H - 70, ys[i] + vy[i] * scale));
+    }
+  }
+
+  const pos = new Map<string, Pos>();
+  const sums = parts.map(() => ({ x: 0, y: 0, n: 0 }));
+  graph.forEach((c, i) => {
+    pos.set(c.id, { x: xs[i], y: ys[i] });
+    sums[c.part].x += xs[i];
+    sums[c.part].y += ys[i];
+    sums[c.part].n += 1;
+  });
+
+  const centroids = sums.map((s) => ({
+    x: s.x / Math.max(1, s.n),
+    y: s.y / Math.max(1, s.n),
+  }));
+
+  return { worldPos: pos, partCentroids: centroids, nodeDegree: deg };
+})();
+
+function curve(ax: number, ay: number, bx: number, by: number, bend = 0.14) {
   const dx = bx - ax;
   const dy = by - ay;
-  const len = Math.hypot(dx, dy) || 1;
-  const nx = (-dy / len) * bend;
-  const ny = (dx / len) * bend;
+  const mx = (ax + bx) / 2;
+  const my = (ay + by) / 2;
+  const nx = -dy * bend;
+  const ny = dx * bend;
   return `M${ax.toFixed(1)} ${ay.toFixed(1)} Q${(mx + nx).toFixed(1)} ${(my + ny).toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`;
-}
-
-function edgeMid(ax: number, ay: number, bx: number, by: number, bend = 0) {
-  const mx = (ax + bx) / 2;
-  const my = (ay + by) / 2;
-  const dx = bx - ax;
-  const dy = by - ay;
-  const len = Math.hypot(dx, dy) || 1;
-  const nx = (-dy / len) * bend * 0.5;
-  const ny = (dx / len) * bend * 0.5;
-  return { x: mx + nx, y: my + ny };
 }
 
 export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
   const [activeKinds, setActiveKinds] = useState<Set<RelationKind>>(
     () => new Set(relationKinds),
   );
-  const [bundled, setBundled] = useState(true);
   const [focusChapter, setFocusChapter] = useState<string>(selectedId);
-  const [selectedBundle, setSelectedBundle] = useState<string | null>(null);
+  const [hoverChapter, setHoverChapter] = useState<string>("");
   const [selectedRel, setSelectedRel] = useState<Relation | null>(null);
   const [expandedPhone, setExpandedPhone] = useState<string | null>(selectedId);
+  const [scale, setScale] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const dragRef = useRef<{
+    sx: number;
+    sy: number;
+    px: number;
+    py: number;
+    moved: boolean;
+  } | null>(null);
 
   const kindCounts = useMemo(() => {
     const counts = new Map<RelationKind, number>();
@@ -95,62 +236,18 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
     [],
   );
 
-  // Deterministic dot positions for every chapter inside its part frame.
-  const nodePos = useMemo(() => {
-    const map = new Map<string, { x: number; y: number; part: number }>();
-    chaptersByPart.forEach((list, p) => {
-      const rect = partRect(p);
-      const innerTop = rect.y + 42;
-      const innerH = rect.h - 54;
-      const innerLeft = rect.x + 16;
-      const innerW = rect.w - 32;
-      const cols = Math.max(4, Math.ceil(Math.sqrt(list.length * 1.45)));
-      const rows = Math.ceil(list.length / cols);
-      list.forEach((ch, idx) => {
-        const c = idx % cols;
-        const r = Math.floor(idx / cols);
-        const x =
-          cols === 1 ? innerLeft + innerW / 2 : innerLeft + (c / (cols - 1)) * innerW;
-        const y =
-          rows === 1 ? innerTop + innerH / 2 : innerTop + (r / (rows - 1)) * innerH;
-        map.set(ch.id, { x, y, part: p });
-      });
-    });
-    return map;
-  }, [chaptersByPart]);
-
-  // Cross-part bundles aggregated by unordered part pair.
-  const bundles = useMemo(() => {
-    const map = new Map<
-      string,
-      { key: string; a: number; b: number; items: Relation[] }
-    >();
-    for (const r of filtered) {
-      const pa = byId.get(r.from)?.part;
-      const pb = byId.get(r.to)?.part;
-      if (pa === undefined || pb === undefined || pa === pb) continue;
-      const a = Math.min(pa, pb);
-      const b = Math.max(pa, pb);
-      const key = `${a}-${b}`;
-      let entry = map.get(key);
-      if (!entry) {
-        entry = { key, a, b, items: [] };
-        map.set(key, entry);
-      }
-      entry.items.push(r);
-    }
-    return [...map.values()].sort((x, y) => y.items.length - x.items.length);
-  }, [filtered]);
-
+  const activeId = hoverChapter || focusChapter || selectedId;
+  const activeNode = byId.get(activeId) ?? graph[0];
   const focusedChapter = byId.get(focusChapter) ?? byId.get(selectedId) ?? graph[0];
+
   const neighborIds = useMemo(() => {
-    const s = new Set<string>([focusedChapter.id]);
+    const s = new Set<string>([activeNode.id]);
     for (const r of filtered) {
-      if (r.from === focusedChapter.id) s.add(r.to);
-      if (r.to === focusedChapter.id) s.add(r.from);
+      if (r.from === activeNode.id) s.add(r.to);
+      if (r.to === activeNode.id) s.add(r.from);
     }
     return s;
-  }, [filtered, focusedChapter.id]);
+  }, [filtered, activeNode.id]);
 
   const focusedRelations = useMemo(
     () =>
@@ -158,11 +255,6 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
         (r) => r.from === focusedChapter.id || r.to === focusedChapter.id,
       ),
     [filtered, focusedChapter.id],
-  );
-
-  const activeBundle = useMemo(
-    () => bundles.find((b) => b.key === selectedBundle) ?? null,
-    [bundles, selectedBundle],
   );
 
   function toggleKind(kind: RelationKind) {
@@ -177,13 +269,17 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
 
   function pickChapter(ch: Chapter) {
     setFocusChapter(ch.id);
-    setSelectedBundle(null);
     setSelectedRel(null);
     onSelect(ch);
   }
 
-  function pickRelation(r: Relation) {
-    setSelectedRel(r);
+  function zoomBy(factor: number) {
+    setScale((s) => Math.max(0.65, Math.min(3.2, Number((s * factor).toFixed(2)))));
+  }
+
+  function resetView() {
+    setScale(1);
+    setPan({ x: 0, y: 0 });
   }
 
   const relKey = (r: Relation, i: number) => `${r.from}-${r.kind}-${r.to}-${i}`;
@@ -194,8 +290,12 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
       aria-label="Mega map of all nine parts"
       onKeyDown={(e) => {
         if (e.key === "Escape") {
-          setSelectedBundle(null);
           setSelectedRel(null);
+          setHoverChapter("");
+        } else if (e.key === "+" || e.key === "=") {
+          zoomBy(1.2);
+        } else if (e.key === "-") {
+          zoomBy(1 / 1.2);
         }
       }}
     >
@@ -217,20 +317,26 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
             );
           })}
         </div>
-        <div className="mega-mode" role="group" aria-label="Arrow density">
+        <div className="mega-zoom-controls" role="group" aria-label="Map zoom">
           <button
             type="button"
-            aria-pressed={bundled}
-            onClick={() => setBundled(true)}
+            onClick={() => zoomBy(1 / 1.25)}
+            aria-label="Zoom out mega map"
+            title="Zoom out (−)"
           >
-            Bundled
+            <IconMinus width={13} height={13} />
           </button>
+          <span className="mega-zoom-readout">{Math.round(scale * 100)}%</span>
           <button
             type="button"
-            aria-pressed={!bundled}
-            onClick={() => setBundled(false)}
+            onClick={() => zoomBy(1.25)}
+            aria-label="Zoom in mega map"
+            title="Zoom in (+)"
           >
-            All arrows
+            <IconPlus width={13} height={13} />
+          </button>
+          <button type="button" onClick={resetView} className="mega-fit-btn">
+            Fit
           </button>
         </div>
       </div>
@@ -256,188 +362,211 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
         ))}
       </div>
 
-      {/* Desktop interactive 9-part SVG + HTML map */}
-      <div className="mega-canvas-wrap">
+      {/* Organic node-and-subgraph network canvas (desktop) */}
+      <div
+        className="mega-canvas-wrap"
+        onPointerDown={(e) => {
+          if ((e.target as Element).closest(".mega-node, .mega-edge, button")) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          dragRef.current = {
+            sx: e.clientX,
+            sy: e.clientY,
+            px: pan.x,
+            py: pan.y,
+            moved: false,
+          };
+        }}
+        onPointerMove={(e) => {
+          if (!dragRef.current) return;
+          const dx = e.clientX - dragRef.current.sx;
+          const dy = e.clientY - dragRef.current.sy;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragRef.current.moved = true;
+          setPan({ x: dragRef.current.px + dx, y: dragRef.current.py + dy });
+        }}
+        onLostPointerCapture={() => {
+          dragRef.current = null;
+        }}
+        onWheel={(e) => {
+          if (!e.ctrlKey && !e.metaKey) return;
+          e.preventDefault();
+          zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12);
+        }}
+      >
         <svg
-          className="mega-svg"
-          viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+          className="mega-svg mega-network"
+          viewBox={`0 0 ${WORLD_W} ${WORLD_H}`}
           role="img"
-          aria-label={`All nine parts with ${filtered.length} active relations`}
+          aria-label={`Organic network map of all nine parts and ${filtered.length} relations`}
         >
-          {/* Part frames */}
-          {parts.map((title, i) => {
-            const r = partRect(i);
-            const count = chaptersByPart[i].length;
-            const doneCount = chaptersByPart[i].filter((c) => done.has(c.id)).length;
-            return (
-              <g key={title} className="mega-part-frame">
-                <rect
-                  x={r.x}
-                  y={r.y}
-                  width={r.w}
-                  height={r.h}
-                  rx="4"
-                  className="mega-part-bg"
-                  style={{ stroke: partVar(i) }}
-                />
-                <rect
-                  x={r.x}
-                  y={r.y}
-                  width={r.w}
-                  height="26"
-                  rx="4"
-                  className="mega-part-cap"
-                  style={{ fill: partVar(i) }}
-                />
-                <text
-                  x={r.x + 12}
-                  y={r.y + 17}
-                  className="mega-part-title"
-                >
-                  {`0${i}  ${title}`}
-                </text>
-                <text
-                  x={r.x + r.w - 12}
-                  y={r.y + 17}
-                  textAnchor="end"
-                  className="mega-part-meta"
-                >
-                  {`${doneCount}/${count}`}
-                </text>
-              </g>
-            );
-          })}
-
-          {/* Cross-part bundles (drawn without hover) */}
-          {bundled &&
-            bundles.map((b, idx) => {
-              const ra = partRect(b.a);
-              const rb = partRect(b.b);
-              const bend = (idx % 2 === 0 ? 1 : -1) * (18 + (b.b - b.a) * 4);
-              const d = edgeCurve(ra.cx, ra.cy, rb.cx, rb.cy, bend);
-              const mid = edgeMid(ra.cx, ra.cy, rb.cx, rb.cy, bend);
-              const isSel = selectedBundle === b.key;
-              const width = Math.min(4.2, 1.1 + Math.log2(b.items.length + 1) * 0.7);
+          <g
+            transform={`translate(${WORLD_W / 2 + pan.x} ${WORLD_H / 2 + pan.y}) scale(${scale}) translate(${-WORLD_W / 2} ${-WORLD_H / 2})`}
+          >
+            {/* Subtle halo behind each subgraph cluster (no rectangles, no borders) */}
+            {parts.map((title, i) => {
+              const c = partCentroids[i];
               return (
-                <g
-                  key={b.key}
-                  className={isSel ? "mega-bundle is-selected" : "mega-bundle"}
+                <circle
+                  key={"halo-" + title}
+                  cx={c.x}
+                  cy={c.y}
+                  r={chaptersByPart[i].length > 26 ? 215 : 155}
+                  className="mega-halo"
+                  style={{ fill: partVar(i) }}
+                  aria-hidden="true"
+                />
+              );
+            })}
+
+            {/* Intra-part branching tree edges */}
+            {graph.map((ch) => {
+              if (!ch.parent) return null;
+              const a = worldPos.get(ch.parent);
+              const b = worldPos.get(ch.id);
+              if (!a || !b) return null;
+              const isFocus = ch.id === activeNode.id || ch.parent === activeNode.id;
+              return (
+                <path
+                  key={"tree-" + ch.id}
+                  d={curve(a.x, a.y, b.x, b.y, 0.08)}
+                  className={isFocus ? "mega-tree-edge is-focus" : "mega-tree-edge"}
+                  style={{ stroke: partVar(ch.part) }}
+                  aria-hidden="true"
+                />
+              );
+            })}
+
+            {/* Direct node-to-node relation edges (cross-part & typed links drawn without hover) */}
+            {filtered.map((r, i) => {
+              const pa = worldPos.get(r.from);
+              const pb = worldPos.get(r.to);
+              if (!pa || !pb) return null;
+              const chA = byId.get(r.from)!;
+              const chB = byId.get(r.to)!;
+              const samePart = chA.part === chB.part;
+              if (samePart && r.kind === "needs") return null; // already shown by tree edge
+              const touchesFocus = r.from === activeNode.id || r.to === activeNode.id;
+              const isSel =
+                selectedRel?.from === r.from &&
+                selectedRel?.to === r.to &&
+                selectedRel?.kind === r.kind;
+              const bend = samePart ? 0.16 : 0.12 * (i % 2 === 0 ? 1 : -1);
+              return (
+                <path
+                  key={relKey(r, i)}
+                  d={curve(pa.x, pa.y, pb.x, pb.y, bend)}
+                  className={[
+                    "mega-edge",
+                    `kind-${r.kind}`,
+                    samePart ? "is-intra" : "is-cross",
+                    touchesFocus ? "is-focus" : "is-quiet",
+                    isSel ? "is-selected" : "",
+                  ].join(" ")}
+                  style={
+                    touchesFocus || isSel
+                      ? { stroke: partVar(chA.part) }
+                      : undefined
+                  }
                   role="button"
-                  tabIndex={0}
-                  aria-label={`${b.items.length} relations between ${parts[b.a]} and ${parts[b.b]}`}
-                  onClick={() => {
-                    setSelectedBundle(b.key);
-                    setSelectedRel(b.items[0] ?? null);
-                  }}
+                  tabIndex={touchesFocus ? 0 : -1}
+                  aria-label={`${chA.title} — ${relationLabels[r.kind]} — ${chB.title}`}
+                  onClick={() => setSelectedRel(r)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
-                      setSelectedBundle(b.key);
-                      setSelectedRel(b.items[0] ?? null);
+                      setSelectedRel(r);
                     }
                   }}
                 >
-                  <path d={d} strokeWidth={width} className="mega-bundle-line" />
-                  <circle cx={mid.x} cy={mid.y} r="11" className="mega-bundle-badge" />
-                  <text
-                    x={mid.x}
-                    y={mid.y + 3.5}
-                    textAnchor="middle"
-                    className="mega-bundle-count"
-                  >
-                    {b.items.length}
-                  </text>
+                  <title>{`${chA.title} · ${relationLabels[r.kind]} · ${chB.title}: ${r.why}`}</title>
+                </path>
+              );
+            })}
+
+            {/* Chapter nodes */}
+            {graph.map((ch) => {
+              const p = worldPos.get(ch.id)!;
+              const deg = nodeDegree.get(ch.id) ?? 1;
+              const isFocus = ch.id === activeNode.id;
+              const isSelected = ch.id === focusedChapter.id;
+              const isNeighbor = neighborIds.has(ch.id);
+              const baseR = Math.min(9.5, 4.2 + Math.sqrt(deg) * 1.15);
+              const r = isFocus ? baseR + 3 : isNeighbor ? baseR + 1.1 : baseR;
+              const showLabel =
+                isFocus ||
+                isSelected ||
+                isNeighbor ||
+                scale >= 1.55 ||
+                (scale >= 0.95 && deg >= 10);
+              return (
+                <g
+                  key={ch.id}
+                  className={[
+                    "mega-node",
+                    isFocus ? "is-focus" : "",
+                    isNeighbor ? "is-neighbor" : "is-other",
+                    done.has(ch.id) ? "is-done" : "",
+                  ].join(" ")}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${ch.title} (Part 0${ch.part}: ${parts[ch.part]})`}
+                  aria-pressed={isSelected}
+                  onMouseEnter={() => setHoverChapter(ch.id)}
+                  onMouseLeave={() => setHoverChapter("")}
+                  onFocus={() => setHoverChapter(ch.id)}
+                  onBlur={() => setHoverChapter("")}
+                  onClick={() => pickChapter(ch)}
+                  onDoubleClick={() => (location.hash = "/" + ch.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      pickChapter(ch);
+                    }
+                  }}
+                >
+                  <circle
+                    cx={p.x}
+                    cy={p.y}
+                    r={r}
+                    style={{
+                      fill: isFocus || isSelected || done.has(ch.id) ? partVar(ch.part) : "var(--paper)",
+                      stroke: partVar(ch.part),
+                    }}
+                  />
+                  {showLabel && (
+                    <text
+                      x={p.x + r + 5}
+                      y={p.y + 3.5}
+                      className={isFocus || isSelected ? "mega-node-label is-focus" : "mega-node-label"}
+                    >
+                      {ch.title}
+                    </text>
+                  )}
+                  <title>{`${ch.title} (Part 0${ch.part}: ${parts[ch.part]})`}</title>
                 </g>
               );
             })}
 
-          {/* Individual edges (always drawn in All arrows mode, or for focused chapter in Bundled mode) */}
-          {filtered.map((r, i) => {
-            const touchesFocus =
-              r.from === focusedChapter.id || r.to === focusedChapter.id;
-            if (bundled && !touchesFocus) return null;
-            const pa = nodePos.get(r.from);
-            const pb = nodePos.get(r.to);
-            if (!pa || !pb) return null;
-            const samePart = pa.part === pb.part;
-            const d = edgeCurve(pa.x, pa.y, pb.x, pb.y, samePart ? 14 : 24);
-            const isSel =
-              selectedRel?.from === r.from &&
-              selectedRel?.to === r.to &&
-              selectedRel?.kind === r.kind;
-            return (
-              <path
-                key={relKey(r, i)}
-                d={d}
-                className={[
-                  "mega-edge",
-                  `kind-${r.kind}`,
-                  touchesFocus ? "is-focus" : "",
-                  isSel ? "is-selected" : "",
-                ].join(" ")}
-                role="button"
-                tabIndex={touchesFocus ? 0 : -1}
-                aria-label={`${byId.get(r.from)?.title} — ${relationLabels[r.kind]} — ${byId.get(r.to)?.title}`}
-                onClick={() => pickRelation(r)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    pickRelation(r);
-                  }
-                }}
-              >
-                <title>
-                  {`${byId.get(r.from)?.title} · ${relationLabels[r.kind]} · ${byId.get(r.to)?.title}: ${r.why}`}
-                </title>
-              </path>
-            );
-          })}
-
-          {/* Chapter nodes across all 9 parts */}
-          {graph.map((ch) => {
-            const p = nodePos.get(ch.id);
-            if (!p) return null;
-            const isFocus = ch.id === focusedChapter.id;
-            const isNeighbor = neighborIds.has(ch.id);
-            return (
-              <g
-                key={ch.id}
-                className={[
-                  "mega-node",
-                  isFocus ? "is-focus" : "",
-                  isNeighbor ? "is-neighbor" : "is-other",
-                  done.has(ch.id) ? "is-done" : "",
-                ].join(" ")}
-                role="button"
-                tabIndex={0}
-                aria-label={`${ch.title} (Part 0${ch.part}: ${parts[ch.part]})`}
-                aria-pressed={isFocus}
-                onClick={() => pickChapter(ch)}
-                onDoubleClick={() => (location.hash = "/" + ch.id)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    pickChapter(ch);
-                  }
-                }}
-              >
-                <circle
-                  cx={p.x}
-                  cy={p.y}
-                  r={isFocus ? 7 : isNeighbor ? 5.2 : 3.8}
-                  style={{
-                    fill: isFocus ? partVar(ch.part) : "var(--paper)",
-                    stroke: partVar(ch.part),
-                  }}
-                />
-                <title>{`${ch.title} (Part 0${ch.part})`}</title>
-              </g>
-            );
-          })}
+            {/* Floating subgraph typography labels (no boxes or rectangles) */}
+            {parts.map((title, i) => {
+              const c = partCentroids[i];
+              return (
+                <text
+                  key={"label-" + title}
+                  x={c.x}
+                  y={c.y - (chaptersByPart[i].length > 26 ? 195 : 138)}
+                  textAnchor="middle"
+                  className="mega-cluster-title"
+                  style={{ fill: partVar(i) }}
+                >
+                  {`0${i}  ${title}`}
+                </text>
+              );
+            })}
+          </g>
         </svg>
       </div>
 
-      {/* Inspector for selected relation / bundle / chapter */}
+      {/* Inspector for selected relation & chapter */}
       <div className="mega-inspector" aria-live="polite">
         {selectedRel && (
           <div className="mega-rel-card">
@@ -455,10 +584,8 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
                   }}
                 >
                   {byId.get(selectedRel.from)?.title}
-                </button>
-                {" "}
-                <IconArrowRight width={12} height={12} />
-                {" "}
+                </button>{" "}
+                <IconArrowRight width={12} height={12} />{" "}
                 <button
                   type="button"
                   className="mega-jump"
@@ -480,44 +607,6 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
                 </a>
               </p>
             )}
-          </div>
-        )}
-
-        {activeBundle && (
-          <div className="mega-list-card">
-            <div className="mega-list-head">
-              <strong>
-                {`0${activeBundle.a} ${parts[activeBundle.a]}`}
-                {" ↔ "}
-                {`0${activeBundle.b} ${parts[activeBundle.b]}`}
-                {` (${activeBundle.items.length})`}
-              </strong>
-              <button
-                type="button"
-                className="mega-clear"
-                onClick={() => setSelectedBundle(null)}
-              >
-                Close
-              </button>
-            </div>
-            <ul className="mega-rel-list">
-              {activeBundle.items.map((r, i) => (
-                <li key={relKey(r, i)}>
-                  <button
-                    type="button"
-                    className="mega-rel-row"
-                    onClick={() => pickRelation(r)}
-                  >
-                    <span className={`mega-rel-kind kind-${r.kind}`}>
-                      {relationLabels[r.kind]}
-                    </span>
-                    <span>
-                      {byId.get(r.from)?.title} → {byId.get(r.to)?.title}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
           </div>
         )}
 
@@ -549,7 +638,7 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
                   <button
                     type="button"
                     className="mega-rel-row"
-                    onClick={() => pickRelation(r)}
+                    onClick={() => setSelectedRel(r)}
                   >
                     <span className={`mega-rel-kind kind-${r.kind}`}>
                       {outgoing ? (

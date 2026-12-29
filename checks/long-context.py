@@ -18,6 +18,8 @@ for n in (10_000, 100_000, 1_000_000):
     print(n, weights(n), attention(n), attention(n) / (weights(n) + attention(n)))
 share = [round(attention(n) / (weights(n) + attention(n)), 2) for n in (10_000, 100_000, 1_000_000)]
 assert share == [0.14, 0.62, 0.94]
+assert round(attention(2_000_000) / attention(1_000_000), 2) == 4.0
+assert 3.8 < (weights(2e6) + attention(2e6)) / (weights(1e6) + attention(1e6)) < 4
 total = [weights(n) + attention(n) for n in (10_000, 100_000, 1_000_000)]
 print("ratios", total[1] / total[0], total[2] / total[1])
 assert round(total[1] / total[0]) == 23 and round(total[2] / total[1]) == 66

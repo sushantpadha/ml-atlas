@@ -1,8 +1,8 @@
 <Section id="cost" title="Can you paste in the whole library?">
 
-A model with a window of a million tokens can take ten novels in one prompt. The KV cache already saves you from recomputing old keys and values. So what still grows?
+A model with a window of a million tokens can take several books in one prompt. The KV cache already saves you from recomputing old keys and values. So what still grows?
 
-Memory grows first. With $128$ KiB of cache per token, a million tokens need $122$ GiB. An H100 has $80$ GB in total, and you have not loaded the weights yet.
+Memory grows first. With $128$ KiB of cache per token, a million tokens need $122$ GiB. An H100 has at most $80$ GB ([Kwon et al. 2023](https://arxiv.org/pdf/2309.06180), section 3), and you have not loaded the weights yet.
 
 Then comes the reading. Every token passes through the weights once, and that cost is the same for each. But every token also looks back at all earlier ones. For a short prompt this second cost is small change. When does it take over?
 
@@ -21,13 +21,13 @@ prefill_cost(N):
     memory    = N * 2 * L * kv_width * bytes
 ~~~
 
-For $10000$ tokens attention is $14\%$ of the work. For $100000$ it is $62\%$, and for a million it is $94\%$. From there a doubled prompt costs almost four times as much. This is why models that sell long windows change the attention itself. DeepSeek reports that its V4 Pro at a million tokens needs about a tenth of the cache of its predecessor and about a quarter of the operations per token.
+For $10000$ tokens attention is $14\%$ of the work. For $100000$ it is $62\%$, and for a million it is $94\%$. From there a doubled prompt costs almost four times as much. One response is to change attention itself. [DeepSeek-AI 2026](https://arxiv.org/pdf/2606.19348) estimates that at a million tokens its V4 Pro needs $10\%$ of the KV cache of V3.2 and $27\%$ of the operations per token.
 
 </Section>
 
 <Section id="positions" title="Places it has never seen">
 
-Suppose you have the memory. Take a model trained on texts of $2048$ tokens and hand it $32768$. It breaks down completely. Why? The weights are the same and attention accepts any length.
+Suppose you have the memory. Take a model trained on texts of $2048$ tokens and hand it $32768$. [Chen et al. 2023](https://arxiv.org/pdf/2306.15595) saw the perplexity of LLaMA models pass $10^3$, as for an untrained model. Why? The weights are the same and attention accepts any length.
 
 The positions are new. Rotary embeddings turn queries and keys by an angle that grows with the position. At token $20000$ some of these angles have values that never occurred in training.
 
@@ -37,13 +37,13 @@ $$
 \theta'(m)=\theta\!\left(m\cdot\frac{2048}{32768}\right)
 $$
 
-Neighbours are now only a sixteenth of a step apart. The model has to learn to see that finely, and about $1000$ steps of further training were enough. Reading between known values is easier for a network than reading beyond them.
+Neighbours are now only a sixteenth of a step apart. The model has to learn to see that finely, and $1000$ steps of further training or fewer were enough. Reading between known values is easier for a network than reading beyond them.
 
 </Section>
 
 <Section id="recall" title="Room for a million, attention for how many?">
 
-Now the text fits and the model does not break. Will it find what you need? Liu and colleagues gave GPT-3.5-Turbo twenty documents, one of which held the answer. They changed only where that document stood. Guess the shape of the curve.
+Now the text fits and the model does not break. Will it find what you need? [Liu et al. 2023](https://arxiv.org/pdf/2307.03172) gave GPT-3.5-Turbo twenty documents, one of which held the answer. They changed only where that document stood. Guess the shape of the curve.
 
 <figure>
 <svg viewBox="0 0 380 214" role="img" aria-label="Accuracy by position of the answer among 20 documents. 75.8 percent at the first place, 57.2 at the fifth, 53.8 at the tenth, 55.4 at the fifteenth and 63.2 at the twentieth. Without documents 56.1 percent.">
@@ -59,13 +59,13 @@ Now the text fits and the model does not break. Will it find what you need? Liu 
 
 It remembered the start best and the end second best. In the middle the documents were worse than useless.
 
-Models have improved a great deal since. The lesson about measuring remains. The advertised window is the length a model accepts. The useful window is the length at which it still does your task. The RULER benchmark mixes finding several facts, following chains of variables and counting words. By its standard in 2024, a model sold with $128$ thousand tokens held up to $64$ thousand, and one sold with $200$ thousand held up to $32$ thousand.
+The curve describes one model of 2023, on prompts of about $4000$ tokens. The lesson about measuring is wider. The advertised window is the length a model accepts. The useful window is the length at which it still does your task. The RULER benchmark ([Hsieh et al. 2024](https://arxiv.org/pdf/2404.06654)) mixes finding several facts, following chains of variables and counting words. By its standard in 2024, a model sold with $128$ thousand tokens held up to $64$ thousand, and one sold with $200$ thousand held up to $32$ thousand.
 
 Finding one odd sentence in a long text is the easiest of these tests. The strange sentence stands out. A model can pass it and still fail to combine ten facts from ten places.
 
 So does a long window replace search? It makes some searches unnecessary. For a book you ask about once, paste it. For a library you ask about all day, retrieval sends far fewer tokens through all of this machinery.
 
-If a long prompt gives poor answers, move the key passage to the start or the end and ask again. If the answer improves, the model had trouble with recall. If it stays wrong, the length was not your problem.
+If a long prompt gives poor answers, move the key passage to the start or the end and ask again. If the answer improves, the model had trouble with recall. If it stays wrong, position may still not be the only cause, so test a shorter prompt too.
 
 <details>
 <summary>What happens to the cost if you ask ten questions about the same book in a row?</summary>

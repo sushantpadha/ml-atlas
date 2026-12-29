@@ -27,6 +27,8 @@ torch.testing.assert_close(HR @ A, H)
 torch.testing.assert_close(A, R.T)
 torch.testing.assert_close((2 * H) @ (2 * H).T, 4 * gram)
 assert not torch.allclose((H + 1) @ (H + 1).T, gram)
+relative = lambda X: torch.pdist(X) / torch.pdist(X).mean()
+torch.testing.assert_close(relative(2 * HR + 1), relative(H))
 
 def figure(name, height, body):
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 {height}" font-family="sans-serif" '

@@ -1,4 +1,4 @@
-DRAFTED (needs review): Tier full.
+PASS. Redid the three tests, the residuals 14 and 0 and the mean KL of 0.652, and checked the survey's three-way split and the two cited equations against the PDFs. The tests now read as one argument, each with its reason before its algebra, orthogonal maps are said to include reflections, and the closing names the freedom that each published method allows.
 
 Sources opened: Gou et al. survey (arXiv 2006.05525) pp. 3-7, figure 3 and sections 2.1-2.3; FitNets p. 3 equation 3; RKD (arXiv 1904.05068) p. 3 equation 5.
 

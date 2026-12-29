@@ -2,7 +2,7 @@
 
 Two networks can give the same predictions while representing inputs in different coordinates. A student need not imitate everything about a teacher, so before choosing a loss we should ask which differences between them we are willing to allow. For a batch of $B$ inputs there are three common objects to copy.
 
-**Responses** are the class probabilities, matched by KL divergence as in <Link id="soft-labels" />. **Features** are the internal vectors, stacked as rows of $H_S\in\mathbb R^{B\times s}$ for the student and $H_T\in\mathbb R^{B\times t}$ for the teacher, matched by a squared residual $\lVert H_SA-H_T\rVert_F^2$ after a width adapter $A\in\mathbb R^{s\times t}$. **Relations** compare examples with one another, for instance through the Gram matrices, $\lVert H_SH_S^\top-H_TH_T^\top\rVert_F^2$. Gou and coauthors use this three-way split, response, feature and relation based, in their [survey](https://arxiv.org/pdf/2006.05525) (figure 3, sections 2.1 to 2.3).
+**Responses** are the class probabilities, matched by KL divergence as in <Link id="soft-labels" />. **Features** are the internal vectors, stacked as rows of $H_S\in\mathbb R^{B\times s}$ for the student and $H_T\in\mathbb R^{B\times t}$ for the teacher, matched by the sum of squared entries $\lVert H_SA-H_T\rVert_F^2$ of the residual after a width adapter $A\in\mathbb R^{s\times t}$. **Relations** compare examples with one another within each network, for instance through the $B\times B$ Gram matrices of inner products, matched by $\lVert H_SH_S^\top-H_TH_T^\top\rVert_F^2$. Gou and coauthors use this three-way split, response, feature and relation based, in their [survey](https://arxiv.org/pdf/2006.05525) (figure 3, sections 2.1 to 2.3).
 
 The three need different things to line up. Response matching needs the same input for both networks and classes in the same order. Feature and Gram matching need row $k$ of $H_S$ and row $k$ of $H_T$ to describe the same input. Gram matching needs nothing from the column widths, since both matrices are $B\times B$.
 
@@ -17,13 +17,13 @@ The survey's figure places the three sources on one teacher. Its hint layers are
 
 <Section id="rotate" title="Rotate the representation">
 
-To see what each loss tolerates, suppose a student has learned the teacher's features exactly and then rotates them. Let $H$ have width $d$ and let $R\in\mathbb R^{d\times d}$ be orthogonal, $RR^\top=I$. The rotated features are $HR$. Three tests follow.
+To see what each loss tolerates, suppose a student has learned the teacher's features exactly and then rotates them. The features hold the same information as before, so any penalty comes from the choice of coordinates. Let $H$ have width $d$ and let $R\in\mathbb R^{d\times d}$ be orthogonal, $RR^\top=I$, which allows rotations and reflections. The new features are $HR$.
 
-**Gram.** $(HR)(HR)^\top=HRR^\top H^\top=HH^\top$. Every inner product between examples, and so every length and distance, is preserved.
+An inner product between two examples does not refer to any axis, so the relational loss should not notice the change. Indeed $(HR)(HR)^\top=HRR^\top H^\top=HH^\top$, and every length and distance is preserved with the inner products.
 
-**Raw features.** $HR\ne H$ unless $R$ happens to fix every row, so a residual with no adapter is generally positive.
+The feature loss compares coordinates directly. Since $HR\ne H$ unless $R$ happens to fix every row, a residual with no adapter is generally positive.
 
-**Predictions.** A linear head gives logits $HW$ with $W\in\mathbb R^{d\times C}$. A rotated representation with head $R^\top W$ gives $(HR)(R^\top W)=HW$, so the logits are unchanged. A response loss cannot detect the rotation when the head compensates for it.
+The response loss sees only what the output layer makes of the features. A linear head gives logits $HW$ with $W\in\mathbb R^{d\times C}$ for $C$ classes. With the head $R^\top W$ the rotated features give $(HR)(R^\top W)=HW$, so the logits are unchanged, and a response loss cannot detect the rotation when the head compensates for it.
 
 Take three examples in two dimensions, rows $(2,0)$, $(0,1)$ and $(-1,-1)$, and a quarter turn.
 
@@ -42,7 +42,7 @@ A fitted adapter changes the second test. Choosing $A=R^\top$ gives $(HR)A=H$, s
 
 A Gram match has its own limits. It tolerates rotations and reflections, but not rescaling, since $2H$ multiplies the Gram matrix by 4, and not translation, since inner products are taken about the origin. A loss over distances between examples, as in <Link id="relational" />, chooses a different set.
 
-The families supply concrete targets. FitNets matches a hidden layer through a learned regressor ([equation 3](https://arxiv.org/pdf/1412.6550)). Relational distillation matches pairwise distances divided by their mean ([Park et al., equation 5](https://arxiv.org/pdf/1904.05068)). <Link id="fitnets" /> takes up the adapter. When the teacher is updated, whether it is frozen, trained alongside the student or derived from it, is a separate choice that combines with any of the three.
+Published methods differ in exactly this freedom. FitNets matches a hidden layer through a learned regressor and so leaves the student's basis free ([equation 3](https://arxiv.org/pdf/1412.6550)), as <Link id="fitnets" /> explains. Relational distillation matches pairwise distances divided by their mean, which also frees the scale and the origin ([Park et al., equation 5](https://arxiv.org/pdf/1904.05068)). Whether the teacher is frozen, trained alongside the student or derived from it is a separate choice that combines with any of the three.
 
 <details>
 <summary>Which losses still work if the teacher has 512 features and the student 128?</summary>

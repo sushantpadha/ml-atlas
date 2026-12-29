@@ -43,7 +43,7 @@ $$
 2\times\text{layers}\times\text{KV heads}\times d_h\times\text{bytes per number}.
 $$
 
-For a model shaped like Mistral 7B, with $32$ layers and $8$ key and value heads of width $128$ at two bytes, this is $2\cdot32\cdot8\cdot128\cdot2=131072$ bytes, or $128$ KiB per token. A context of $8192$ tokens fills $1$ GiB.
+For a model shaped like Mistral 7B, with $32$ layers and $8$ key and value heads of width $128$ at two bytes, this is $2\cdot32\cdot8\cdot128\cdot2=131072$ bytes, or $128$ KiB per token. A context of $8192$ tokens fills $1$ GiB. Mistral 7B itself keeps at most $4096$ tokens per sequence, in a rolling buffer for its sliding window ([Jiang et al., 2023, section 2](https://arxiv.org/pdf/2310.06825)).
 
 ~~~text
 cache = run(prompt)                      # K,V per layer: [h,N,d_h]
@@ -59,13 +59,13 @@ while token is not stop:
 
 <Section id="bill" title="Memory in place of arithmetic">
 
-The cache is a trade. You save arithmetic and pay with memory, and the payment grows with every token of every user. On a server this store, more than the weights, decides how many people you can serve at once. Much of the rest of this part is about living with it. Fewer key heads, windows and hybrids make it smaller. The next chapters deal with batching and allocation.
+The cache is a trade. You save arithmetic and pay with memory, and the payment grows with every token of every user. On a server the weights are stored once, so this store is what limits how many people you can serve at once. Much of the rest of this part is about living with it. Fewer key heads, windows and hybrids make it smaller. The next chapters deal with batching and allocation.
 
-The cache is tied to the exact text before it. Change one word in the middle of the prompt and everything from there on is wrong, because later tokens looked at that word. Everything before it stays valid. This is why providers can reuse the cache of a long shared beginning, and why it pays to put the fixed part of a prompt first and the changing part last.
+The cache is tied to the exact text before it. Change one word in the middle of the prompt and everything from there on is wrong, because later tokens looked at that word. Everything before it stays valid. This is why a server can reuse the cache of a long shared beginning, as vLLM does for a system prompt ([Kwon et al., 2023, section 4.4](https://arxiv.org/pdf/2309.06180)), and why it pays to put the fixed part of a prompt first and the changing part last.
 
 BERT-style models cannot do this. Their tokens look in both directions, so a new last word changes every row.
 
-A common misunderstanding is that the cache is an approximation that makes answers slightly worse. It is exact. If cached and uncached outputs differ by more than rounding, there is a bug. The usual ones are a position counter that restarts at zero for the new token, and a mask that has the wrong length. Compare the two outputs token by token. That test takes ten lines and finds both.
+A common misunderstanding is that the cache is an approximation that makes answers slightly worse. In exact arithmetic it changes nothing. If cached and uncached outputs differ by more than rounding, there is a bug. Two places to look are the position of the new token, which must not restart at zero, and the length of the mask. Comparing the two outputs token by token tests both.
 
 <details>
 <summary>What happens if you cache the queries as well?</summary>

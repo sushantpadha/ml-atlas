@@ -1,4 +1,4 @@
-DRAFTED (needs review): Tier standard, light form.
+PASS. Redid the identity and the three-class numbers. Read Table 5 from a rendered page, and Table 1 and the ablation of beta from the PDF text. In Table 5 the column 0-50% is the more confident half, with 74.23%, and the other half gave 73.96%. The opening now states the two-decision reading before the algebra. Added the ablation of beta, which is the direct evidence for decoupling.
 
 Sources opened: Zhao et al. (arXiv 2203.08679) pp. 3-5, Eqs. 1-7, Algorithm 1, Tables 1 and 5.
 
@@ -7,9 +7,5 @@ Figure: `weights.svg`, both coefficients of ordinary KL against p_t. Our own SVG
 Final edit: unslop and technical-writing passes done.
 
 Checks: `checks/decoupled.py` verifies the identity, the three-class numbers and that alpha=1, beta=1-p_t recovers KL.
-
-Double-check:
-
-- Table 5 rows were read from extracted text layout: top half 74.23, bottom half 73.96. Please confirm against the page.
 
 Source figure: `fig1-dkd.webp`, Figure 1, from https://arxiv.org/abs/2203.08679. Licence: CC BY 4.0.

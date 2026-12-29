@@ -1,14 +1,14 @@
 <Section id="weight" title="The wrong classes get a shrinking weight">
 
-A teacher shown a photograph of a husky puts 0.99 on "husky". The remaining 0.01 says how it ranks the other classes, perhaps wolf far above teapot, and that ranking is a large part of what <Link id="soft-labels" /> hopes to transfer. The hard label does not carry it.
+We distil to learn what the teacher knows beyond the label. A teacher shown a photograph of a husky puts 0.99 on "husky". The remaining 0.01 says how it ranks the other classes, perhaps wolf far above teapot, and that ranking is a large part of what <Link id="soft-labels" /> hopes to transfer. The hard label does not carry it.
 
-Under ordinary KL distillation, the more confident the teacher is in the true class, the less this ranking counts. The reason is an exact identity, and once it is written down we can choose the weighting ourselves ([Zhao et al., section 3](https://arxiv.org/pdf/2203.08679)).
+Under ordinary KL distillation, the more confident the teacher is in the true class, the less this ranking counts. To see why, read a prediction as two decisions. The first is whether the class is the label, and the second is which wrong class it is if not. The second decision matters only when the first one says "not the label", so its error is weighted by the teacher's probability of that event, here 0.01. The split is an exact identity, and once it is written down we can choose the weighting ourselves ([Zhao et al., section 3](https://arxiv.org/pdf/2203.08679)).
 
 </Section>
 
 <Section id="partition" title="Split the loss at the label">
 
-Let $p$ be the teacher's probabilities over $C$ classes, $q$ the student's, and $t$ the index of the true class. Assume $0<p_t<1$ and likewise for $q$, which softmax of finite logits guarantees when $C\ge2$. For a wrong class $i\ne t$, factor its probability into the chance of being wrong and the share of that chance it receives,
+Let $p$ be the teacher's probabilities over $C$ classes, $q$ the student's, and $t$ the index of the true class. Assume $0<p_t<1$ and likewise for $q$, which softmax of finite logits guarantees when $C\ge2$. For a wrong class $i\ne t$, factor its probability into the probability of not being the label and the share of that probability it receives,
 
 $$
 p_i=(1-p_t)\,\hat p_i,\qquad \hat p_i=\frac{p_i}{1-p_t},\qquad\sum_{i\ne t}\hat p_i=1,
@@ -32,10 +32,8 @@ The paper calls the two parts target class and non-target class distillation ([E
 
 <figure>
 <img src="figures/decoupled/fig1-dkd.webp" alt="Classical distillation applies one KL loss to all classes, while decoupled distillation splits it into a target-class loss and a non-target-class loss with separate weights" />
-<figcaption>Compare the equations under panel (b): the fixed coupling $1-p_t^{\mathcal T}$, our $1-p_t$, becomes a free weight $\beta$. From Zhao et al., <a href="https://arxiv.org/pdf/2203.08679">Decoupled Knowledge Distillation, Figure 1</a>.</figcaption>
+<figcaption>Panel (b) separates the blue target entry from the green non-target entries before computing a loss on each. In its equations the fixed coupling $1-p_t^{\mathcal T}$, our $1-p_t$, becomes a free weight $\beta$. From Zhao et al., <a href="https://arxiv.org/pdf/2203.08679">Decoupled Knowledge Distillation, Figure 1</a>.</figcaption>
 </figure>
-
-Panel (b) separates the blue target entry from the green non-target entries before either loss is computed, which lets each term take its own weight.
 
 </Section>
 
@@ -64,9 +62,9 @@ $$
 
 This is a different objective. To recover the coefficients of ordinary KL on an example, set $\alpha=1$ and $\beta=1-p_t$, and the second value changes from one example to the next. With constants, confidence in the label no longer sets how much the wrong classes count. Both $p$ and $q$ are computed at a distillation temperature $T$, and the paper's algorithm multiplies the loss by $T^2$, for the reason given in <Link id="t-squared" />.
 
-The authors' ablation motivates the change. On CIFAR-100 with a ResNet32x4 teacher and ResNet8x4 student, a student trained without distillation scored 72.50%, ordinary KD 73.63%, TCKD alone 68.63% and NCKD alone 74.26% ([Table 1](https://arxiv.org/pdf/2203.08679), label cross-entropy kept and weights set to 1). They then applied NCKD to half the training examples, split by $p_t$. The more confident half gave 74.23% and the less confident half 73.96% ([Table 5](https://arxiv.org/pdf/2203.08679)).
+The authors' ablation motivates the change. On CIFAR-100 with a ResNet32x4 teacher and ResNet8x4 student, a student trained without distillation scored 72.50%, ordinary KD 73.63%, TCKD alone 68.63%, below the student trained without distillation, and NCKD alone 74.26% ([Table 1](https://arxiv.org/pdf/2203.08679), label cross-entropy kept and weights set to 1). They then applied NCKD to half the training examples, split by $p_t$. The more confident half gave 74.23% and the less confident half 73.96% ([Table 5](https://arxiv.org/pdf/2203.08679)).
 
-The first result suggests that the wrong-class ranking carries much of the benefit in that setting. The second is a gap of 0.27 points on one teacher and student pair, so it is weak support for the claim that confident examples rank wrong classes better.
+The first result suggests that the wrong-class ranking carries much of the benefit in that setting. The second is a gap of 0.27 points on one teacher and student pair, so it is weak support for the claim that confident examples rank wrong classes better. The direct test of the new weights is stronger. With $\alpha=1$ and the same pair, replacing $1-p_t$ by the constant $\beta=1$ raised accuracy from 73.63% to 74.79%, and $\beta=8$ gave 76.32% ([ablation in section 4.1](https://arxiv.org/pdf/2203.08679)).
 
 <CodeOnly>
 
@@ -103,7 +101,7 @@ With the per-example `beta` above the two printed numbers agree. The logarithms 
 
 </CodeOnly>
 
-A larger $\beta$ also amplifies the teacher's errors. If the teacher ranks wrong classes by an accident of its training data, the student now copies that ranking with more force. The values of $\alpha$ and $\beta$ are tuning choices to validate on held-out data.
+A larger $\beta$ also amplifies the teacher's errors. If the teacher ranks wrong classes by an accident of its training data, that ranking now has a larger weight in the student's loss. The values of $\alpha$ and $\beta$ are tuning choices to validate on held-out data.
 
 <details>
 <summary>The student matches the teacher's order and ratios among wrong classes but has a much lower label probability. Which term is nonzero?</summary>

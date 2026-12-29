@@ -1,8 +1,16 @@
-<Section id="bill" title="The bill that keeps arriving">
+A compute-optimal language model has the size and the training token count that minimise loss for a fixed training budget. A deployed model also costs compute every time it answers, and that cost grows with its size. Minimising training and serving compute together at a fixed target loss therefore favours a smaller model trained on more tokens once enough tokens will be served. Longer training needs more text, and repeating text is worth less on each pass. Both conclusions rest on fitted scaling laws, whose constants move the computed crossing points by large factors.
 
-You train a model once. You run it for every user, every day, until you retire it. The Chinchilla valley only counts the first cost. If a million people show up, the second one takes over.
+<Section id="bill" title="Training cost and serving cost">
 
-Take the published fit and a model of $30$ billion weights at the bottom of its valley. A model of $13.6$ billion weights reaches the same predicted loss if it reads $2.84$ times more tokens. Its training costs more, $3.6\times10^{23}$ operations against $2.8\times10^{23}$. Every token it serves costs less than half. When does the small one win?
+<Link id="chinchilla">The Chinchilla analysis</Link> fixes the training compute $C\approx6PD$, where $P$ counts parameters and $D$ training tokens, and asks which split gives the lowest loss. It charges nothing for using the model. If two models reach the same loss, however, the smaller one is cheaper on every token it later processes, and over a long deployment this saving can exceed any extra cost of training it.
+
+In February 2023 the authors of LLaMA made this argument when choosing their sizes. [Touvron and colleagues (2023), section 1](https://arxiv.org/pdf/2302.13971#page=1) observed that the Chinchilla objective "disregards the inference budget", and trained models of 7 to 65 billion parameters on more tokens than was typical. [Muennighoff and colleagues (2023)](https://arxiv.org/pdf/2305.16264#page=1) then measured what happens when the extra tokens must be repeats. [Sardana and colleagues (2024)](https://arxiv.org/pdf/2401.00448) put inference demand into the scaling-law objective and tested the law at very long training runs.
+
+> **Lifetime compute.** Among all models that reach a target loss, choose the one that minimises training plus inference compute. As the number of served tokens grows, the choice moves from the compute-optimal size towards smaller models trained on more tokens.
+
+We will ask when a smaller model wins, how far the size can be reduced, what repeated data is worth, and how much of the answer depends on the fit.
+
+Take a $30$ billion parameter model that is compute-optimal under the published Chinchilla fit. By that fit, a $13.6$ billion model reaches the same loss if it trains on $2.84$ times as many tokens. Its training takes $3.6\times10^{23}$ operations against $2.8\times10^{23}$, while each served token costs less than half as much.
 
 <figure>
 <svg viewBox="0 0 380 206" role="img" aria-label="Total compute against tokens served. The 30 billion model starts at 2.8 and rises to 8.8. The 13.6 billion model starts at 3.6 and rises to 6.3. They cross near 2.5 trillion tokens.">
@@ -14,34 +22,30 @@ Take the published fit and a model of $30$ billion weights at the bottom of its 
 <g textAnchor="end"><text x="42" y="168">0</text><text x="42" y="98">5</text><text x="42" y="28">10</text><text x="296" y="46">30B</text><text x="352" y="122">13.6B, longer training</text></g>
 <g textAnchor="middle"><text x="48" y="182">0</text><text x="126" y="182">2.5</text><text x="204" y="182">5</text><text x="282" y="182">7.5</text><text x="360" y="182">10</text><text x="204" y="201">Tokens served, trillions</text></g>
 </svg>
-<figcaption>Training plus serving compute, in units of 1e23 operations, for two models with the same predicted loss. Computed from the constants in Sardana et al.</figcaption>
+<figcaption>Training plus serving compute, in units of 1e23 operations, for two models with the same predicted loss. The solid line is the 30 billion model and the dashed line the 13.6 billion model, which starts higher and crosses below at about 2.5 trillion tokens. Our figure, computed with the constants used by Sardana et al.</figcaption>
 </figure>
 
-They meet at about $2.5$ trillion served tokens. By ten trillion the small model has used $28\%$ less in total. After that the lead keeps growing.
-
-So the best model to train depends on how much you expect to use it. A model for one experiment should sit in the valley. A model for the public should be smaller and train for longer than the valley says.
+The two totals are equal at about $2.5$ trillion served tokens. At ten trillion the smaller model has used $28\%$ less compute in total, the saving that Sardana et al. report for this pair ([section 2](https://arxiv.org/pdf/2401.00448#page=4)).
 
 </Section>
 
-<Section id="math" title="Add serving to the objective">
+<Section id="math" title="The objective with inference">
 
-Meta says this openly about Llama 3. The largest model was sized to be close to compute-optimal. The smaller ones trained for much longer than that, because they perform better at the same running cost. An $8$ billion model on about $15$ trillion tokens sees around $1900$ tokens per weight, close to a hundred times the famous twenty.
-
-A served token needs only a forward pass, about $2P$ operations. For a target loss $\ell$ and $D_s$ served tokens, solve
+Processing a token at inference needs only the forward pass, about $2P$ operations, against $6P$ for the forward and backward passes of training. For a target loss $\ell$ and $D_s$ served tokens, counting both prompts and outputs, [Sardana et al., section 2](https://arxiv.org/pdf/2401.00448#page=3) solve
 
 $$
-\min_{P,D}\;6PD+2PD_s\quad\text{subject to}\quad E+\frac{A}{P^{a}}+\frac{B}{D^{b}}=\ell.
+\min_{P,D}\;6PD+2PD_s\quad\text{subject to}\quad E+\frac{A}{P^{a}}+\frac{B}{D^{b}}=\ell,
 $$
 
-Compare two models with equal loss, sizes $P_1>P_2$ and tokens $D_1\lt D_2$. The smaller one wins once
+where the constraint is Chinchilla's parametric loss law with fitted constants $E,A,B,a,b$. The formulation assumes that $D_s$ can be estimated before training and that demand does not depend on which of two equal-loss models is served. With $D_s=0$ it is the compute-optimal problem read in reverse, with the loss fixed and the compute minimised. With $D_s>0$ the authors report no closed form and solve it numerically.
+
+Comparing two candidates needs no solver. Let both reach loss $\ell$, with sizes $P_1>P_2$ and tokens $D_1\lt D_2$. The smaller model has the lower total exactly when $6P_2D_2+2P_2D_s<6P_1D_1+2P_1D_s$, that is, when
 
 $$
 D_s>\frac{3\,(P_2D_2-P_1D_1)}{P_1-P_2}.
 $$
 
-With $D_1=1.56$ and $D_2=4.42$ trillion tokens this is $2.5$ trillion. For very large $D_s$ the saving tends to $1-P_2/P_1$, which is $55\%$ here.
-
-The numbers depend on the fit. [Sardana and colleagues (2024), section 2](https://arxiv.org/pdf/2401.00448#page=2) use the published Chinchilla constants, under which the best $30$ billion model reads about $52$ tokens per parameter. The <Link id="chinchilla">refit by Besiroglu and colleagues</Link> gives about $19$ at that size. Under the refit the $30$ billion model reads $0.58$ trillion tokens, the $13.6$ billion model needs $3.0$ times as many, and they cross at about $1.2$ trillion served tokens (our calculation).
+With $D_1=1.56$ and $D_2=4.42$ trillion tokens, the right side is $2.5$ trillion. As $D_s$ grows, training becomes negligible and the fraction saved tends to $1-P_2/P_1$, here $55\%$. The same test, applied over a list of sizes, gives a simple search.
 
 <CodeOnly>
 
@@ -55,43 +59,64 @@ choose the P with the lowest total
 
 </CodeOnly>
 
-You cannot shrink forever. The size penalty $A/P^a$ stays whatever you read, so below some size no amount of text reaches the target. The predictions also get shaky far from the valley. Sardana and colleagues trained $47$ models with up to ten thousand tokens per weight. The loss kept falling, but fits that include the long runs are flatter than the Chinchilla fit, which therefore overestimates the gain from extra tokens (section 5). Their $28\%$ saving is computed with the Chinchilla fit.
+The skipped branch shows why the size cannot shrink indefinitely. The term $A/P^a$ does not depend on $D$, so a target is reachable only if $\ell>E+A/P^a$. Near that limit the required token count, and with it the training cost, grows without bound.
+
+### How much the fit matters
+
+The example reads about $52$ tokens per parameter at $30$ billion, well above the $20$ usually quoted, because the published Chinchilla constants imply such ratios. The <Link id="chinchilla">refit by Besiroglu and colleagues</Link> gives about $19$ at this size. Under the refit the $30$ billion model trains on $0.58$ trillion tokens, the $13.6$ billion model needs $3.0$ times as many, and the totals cross at about $1.2$ trillion served tokens (our calculation). The direction of the trade survives the change of constants, but the crossing moves by a factor of two.
+
+Extrapolation is a second source of error, since the fits mostly used runs below about $100$ tokens per parameter and serving-heavy choices lie far beyond that. [Sardana et al., sections 4 and 5](https://arxiv.org/pdf/2401.00448#page=5) trained $47$ models of $150$ million to $6$ billion parameters on $10$ to $10{,}000$ tokens per parameter, the top of the range only at $150$ million. Loss was still falling at the longest runs. Fits that included those runs were flatter than the Chinchilla fit, which therefore overestimates what extra tokens buy. These experiments do not measure the $30$ billion example, and its $28\%$ saving is computed with the Chinchilla fit.
+
+Operation counts are also not prices. Output tokens are generated one at a time, which leaves an accelerator limited by memory bandwidth and poorly utilised (<Link id="prefill-decode" />). In a cost model that gives each output token $50$ times lower utilisation than training, [Sardana et al., section 6](https://arxiv.org/pdf/2401.00448#page=7) find that for a $30$ billion Chinchilla-quality model and $1.5$ billion expected requests, a $16$ billion model trained on $3.35$ trillion tokens costs $17\%$ less.
+
+### Llama 3
+
+[Grattafiori and colleagues (2024), section 1](https://arxiv.org/pdf/2407.21783#page=2) state that the largest Llama 3 model is approximately compute-optimal for its budget, while the smaller models were trained much longer than that and perform better than compute-optimal models at the same inference budget. [Sardana et al.](https://arxiv.org/pdf/2401.00448#page=6) note that the $8$ billion model was trained on $15$ trillion tokens, about $1900$ per parameter. This shows a lab choosing to pay in training for quality at a given size. It does not show that the chosen size minimises lifetime compute, which would need the demand.
 
 </Section>
 
-<Section id="wall" title="When you run out of text">
+<Section id="wall" title="Limited data">
 
-Longer training needs more text, and good text is limited. Can you read the same corpus again? You do it with a textbook, and the second reading teaches you less than the first.
+Longer training needs more text, and the supply of good text is finite. The obvious remedy is to train for several epochs. If a repeated token were as useful as a new one, the loss law would apply unchanged with $D$ counting all tokens processed. A model learns something from the first pass, however, so later passes should be worth less.
 
-Muennighoff and colleagues measured this. Up to four passes, repeated text was almost as good as new text. After that the value fades, and they report that meaningful gains can be had up to around sixteen passes, beyond which returns diminish very fast.
+[Muennighoff et al., section 6](https://arxiv.org/pdf/2305.16264#page=7) measured this at fixed model size and training compute. With up to four epochs the loss was nearly that of unique data. An $8.7$ billion parameter model trained for four epochs ended with a validation loss only $0.5\%$ higher than with one. They report meaningful gains up to around sixteen epochs, beyond which returns diminish very fast.
 
-They model each repeat as worth a constant fraction of the one before. With $U$ unique tokens and $R$ repeats after the first pass, the effective amount is
+To model this, let $U$ count unique tokens and $R$ the repetitions after the first pass. Suppose each further repetition is worth a factor $e^{-1/R^*}$ of the one before. Integrating $U e^{-r/R^*}$ over $r$ from $0$ to $R$, on top of the $U$ fresh tokens, gives the effective token count
 
 $$
-D'=U+U\,R^*\left(1-e^{-R/R^*}\right),\qquad R^*\approx15.4.
+D'=U+U\,R^*\left(1-e^{-R/R^*}\right),\qquad R^*\approx15.4,
 $$
 
-Four passes mean $R=3$ and give $3.7U$, or $93\%$ of the value of fresh text. Sixteen passes give $10.6U$, or $66\%$. No number of passes gets beyond $16.4U$. The constant was fitted on $182$ runs of up to $9$ billion parameters, and the formula cannot express a loss that rises again after too many passes (appendix A).
+which replaces $D$ in their loss law ([section 3.1](https://arxiv.org/pdf/2305.16264#page=4)). Four epochs mean $R=3$ and give $D'\approx3.7U$, or $93\%$ of the value of fresh text. Sixteen give $10.6U$, or $66\%$. No number of epochs exceeds $16.4U$. The constant was fitted on $182$ runs of up to $9$ billion parameters, and the formula cannot express a loss that rises again after too many epochs ([appendix A](https://arxiv.org/pdf/2305.16264#page=23)). It belongs to their fit, so do not insert it into the constants of the previous section without refitting.
 
-Now the question "how big should the model be" has several answers. It depends on the training budget, on the expected use, on the text you have and on the hardware that must hold the model. When you read that a model is over-trained or not compute-optimal, ask which of these its builders were paying for. The phrase is a description and carries no blame.
+Repetition also changes the best size. Their fit discounts excess parameters faster than repeated data, and so assigns extra compute mainly to more epochs. With $25$ billion unique tokens and $9.3\times10^{21}$ operations, the model it recommended had $27\%$ fewer parameters than Chinchilla scaling suggested and reached better loss and downstream performance ([section 5](https://arxiv.org/pdf/2305.16264#page=6)).
 
-Tokens per parameter alone does not reveal which objective a model's builders had, since the compute-optimal ratio itself depends on the fit and the data.
+The model size therefore depends on the training budget, the expected demand, the unique text available and the hardware that serves it. A ratio of tokens to parameters cannot by itself tell us which of these a model's builders were optimising, since the compute-optimal ratio already depends on the fit and the data.
+
+### Check yourself
 
 <details>
 <summary>What happens if you apply the serving argument to a model that answers with long reasoning?</summary>
-Each request produces many more tokens, so the crossing, which is a fixed number of tokens, is reached after fewer requests. The argument for a smaller model gets stronger, as long as the small model can still do the task.
+
+Each request produces many more tokens, so the crossing, which is a fixed number of tokens, is reached after fewer requests. The case for the smaller model gets stronger, provided it can still do the task at the required quality.
 </details>
 
 <details>
 <summary>Your corpus has 1 trillion tokens and the plan needs 3.7 trillion. What do you try first?</summary>
-Four passes over it. By the fitted formula they are worth about 3.7 trillion fresh tokens, though they cost the compute of 4 trillion.
+
+Four epochs. By the fitted formula they are worth about $3.7$ trillion fresh tokens, although they cost the compute of $4$ trillion.
 </details>
 
 <details>
 <summary>Does the crossing point depend on the price of hardware?</summary>
-Not if training and serving run on the same hardware at the same efficiency. In practice generating tokens one at a time uses the hardware less well than training does, which makes serving more expensive and moves the crossing to the left. Sardana et al. assume a $50$ times lower utilisation per output token in their cost model (section 6).
+
+Not if a training operation and a serving operation cost the same, since the price then multiplies both totals. If a serving operation costs $k$ times as much, replace $D_s$ by $kD_s$ in the inequality. The crossing in served tokens is then $1/k$ of its old value, so poor utilisation during generation moves it earlier.
 </details>
 
-Section 2 of Sardana et al. sets up the combined objective and sections 3 to 5 test the scaling law at long ratios. Section 3 and appendix A of Muennighoff et al. derive and fit the value of repeated data.
+<details>
+<summary>A 30 billion model needs 1.56 trillion training tokens and a 20 billion model needs 2.6 trillion for the same loss. Above how many served tokens does the smaller one win?</summary>
+
+The extra training work is $3(P_2D_2-P_1D_1)=3(20\times2.6-30\times1.56)\times10^{21}=1.56\times10^{22}$, and dividing by $P_1-P_2=10^{10}$ gives $1.56$ trillion served tokens.
+</details>
 
 </Section>

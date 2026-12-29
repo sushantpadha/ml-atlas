@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS (tier standard, satellite of chinchilla)
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Sardana et al. abstract, sections 1 and 2 and table 1, Muennighoff et al. abstract, section 6 and appendix A, Llama 3 section 3.
+Checked: crossover algebra and every number (script), against the extracted texts of Sardana et al. (sections 1-6), Muennighoff et al. (abstract, sections 3.1, 5, 6, appendix A), Llama 3 section 1 and LLaMA section 1.
 
-Checks run: python3 checks/scaling-after-chinchilla.py passed, npm run check passed.
+Fixed: the example silently used the published constants (52 tokens per parameter), now stated and compared with the Besiroglu refit; added that the Chinchilla fit overestimates gains from long training; corrected the reading of the 16-epoch result; removed the rule that the token ratio reveals a builder's intent.
 
-Checks not run: npm run browser, left to local testing. The figure is two computed lines. Check the long label under the lower line at 390 px.
+Added claims: LLaMA's inference argument; 17% cost example; 0.5% loss at four epochs; 27% smaller model; refit crossing and one exercise (ours, script).
 
-Double-check:
+Unverified (minor): Besiroglu constants are taken from the chinchilla check, not reread. The 8B token count comes from Sardana's citation of the model card.
 
-- We derived the 1.56 trillion tokens for the 30 billion model from the optimum of their fit. The paper's text gives only the 2.84 ratio and the 28 percent, and both come out right.
-- The paper gives the 28 percent under sufficient demand. We find it at 10 trillion served tokens.
-- The 1900 tokens per weight for the 8 billion Llama 3 model divides the family's 15 trillion tokens by 8 billion. The paper has no separate token count for that model in the text we read.
-- The last answer says that generation uses hardware less well than training. The chapter prefill-decode explains it.
-- The section numbers for Muennighoff et al. need a check against the PDF.
+Where to look: browser layout of the figure labels at 390 px (npm run browser not run).

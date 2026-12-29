@@ -39,6 +39,8 @@ print("refit", rD / 30e9, rD, rD2 / rD, cross)
 assert round(rD / 30e9) == 19 and round(rD / 1e12, 2) == 0.58
 assert round(rD2 / rD, 1) == 3.0 and round(cross / 1e12, 1) == 1.2
 
+assert math.isclose(3 * (20e9 * 2.6e12 - 30e9 * 1.56e12) / 10e9, 1.56e12)
+
 X = lambda t: 48 + 312 * t / 10
 Y = lambda c: 164 - 140 * c / 10
 fig = {n: f"M{X(0):.1f} {Y(train(m) / 1e23):.1f}L{X(10):.1f} {Y(total(m, 10e12) / 1e23):.1f}" for n, m in (("large", big), ("small", small))}

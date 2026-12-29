@@ -241,9 +241,9 @@ Chapter | Tour | Status | Commit
 Pretraining data |  | reviewed | :/Follow web text through its filters and find near copies
 Kaplan scaling laws |  | reviewed | :/Fit a straight line to loss and predict a model nobody trained
 Chinchilla compute allocation |  | reviewed | :/Slide along a fixed budget and find the Chinchilla valley
-Scaling after Chinchilla |  | drafted | :/Count the served tokens and train a smaller model for longer
-Emergent abilities debate |  | drafted | :/Grade one smooth model twice and make a skill appear to jump
-Training compute by year |  | drafted | :/Weigh a training run by its arithmetic in two independent ways
+Scaling after Chinchilla |  | reviewed | :/Count the served tokens and train a smaller model for longer
+Emergent abilities debate |  | reviewed | :/Grade one smooth model twice and make a skill appear to jump
+Training compute by year |  | reviewed | :/Weigh a training run by its arithmetic in two independent ways
 FLOPs per dollar |  | drafted | :/Turn a training bill into work per dollar and follow the budgets
 Power and energy |  | drafted | :/Turn GPU hours into gigawatt hours and separate power from energy
 Algorithmic progress |  | drafted | :/Shift the loss curve left and call the distance algorithmic progress

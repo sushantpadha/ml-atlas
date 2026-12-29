@@ -562,6 +562,7 @@ const specific: Record<string, Source[]> = {
   "training-compute": [
     "computetrends",
     "patterson",
+    "gpt3",
     "epochgrowth",
     "epochtrends",
     "epochconfidence",
@@ -571,7 +572,7 @@ const specific: Record<string, Source[]> = {
     "alexnet",
   ],
   emergence: ["emergent", "mirage", "gpt3"],
-  "scaling-after-chinchilla": ["beyondchinchilla", "dataconstrained", "llama3"],
+  "scaling-after-chinchilla": ["beyondchinchilla", "dataconstrained", "llama3", "llama"],
   chinchilla: ["chinchilla", "chinchillafit", "kaplan", "llama3", "porian", "pearce"],
   "kaplan-scaling": ["kaplan", "gpt3", "hestness", "henighan"],
   "pretraining-data": ["fineweb", "dedup", "datastock", "broder"],

@@ -613,6 +613,22 @@ const specific: Record<string, Source[]> = {
   mlp: ["bishop", "murphy", "dlbook"],
   "naive-matmul": ["cudaguide", "cudabest", "ampere"],
   "cache-tiled-matmul": ["smith-lb", "goto"],
+  adam: [
+    "adam",
+    "amsgrad",
+    "adam-converge",
+    "adamw",
+    "adagrad",
+    "rmsprop",
+    "radam",
+    "prenorm",
+    "mayarats19",
+    "kosson24",
+    "kunstner24",
+    "wilson17",
+    "choi19",
+    "murphy",
+  ],
 };
 export const graph: Chapter[] = rows.map(
   ([id, part, tier, route, parent, needs, title, question, idea]) => ({

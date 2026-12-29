@@ -3307,5 +3307,173 @@
     "url": "https://docs.pytorch.org/docs/2.9/notes/cuda.html",
     "bestFor": "Asynchronous execution and synchronising before timing",
     "opened": "2026-12-30"
+  },
+  "adam": {
+    "title": "Adam: A Method for Stochastic Optimization",
+    "authors": "Kingma and Ba",
+    "year": 2015,
+    "url": "https://arxiv.org/pdf/1412.6980",
+    "bestFor": "Section 2 for the update and step bound, section 3 for bias correction, section 6 for experiments",
+    "opened": "2026-12-29"
+  },
+  "adagrad": {
+    "title": "Adaptive Subgradient Methods for Online Learning and Stochastic Optimization",
+    "authors": "Duchi, Hazan and Singer",
+    "year": 2011,
+    "url": "https://jmlr.org/papers/volume12/duchi11a/duchi11a.pdf",
+    "bestFor": "Section 1 and Corollary 1 for diagonal AdaGrad and sparse features",
+    "opened": "2026-12-29"
+  },
+  "mcmahan10": {
+    "title": "Adaptive Bound Optimization for Online Convex Optimization",
+    "authors": "McMahan and Streeter",
+    "year": 2010,
+    "url": "https://arxiv.org/pdf/1002.4908",
+    "bestFor": "The concurrent account of per-coordinate adaptive rates",
+    "opened": "2026-12-29"
+  },
+  "rmsprop": {
+    "title": "Neural Networks for Machine Learning, Lecture 6",
+    "authors": "Hinton, Srivastava and Swersky",
+    "year": 2012,
+    "url": "https://www.cs.toronto.edu/~tijmen/csc321/slides/lecture_slides_lec6.pdf",
+    "bestFor": "Rprop with mini-batches and the RMSProp average",
+    "opened": "2026-12-29"
+  },
+  "amsgrad": {
+    "title": "On the Convergence of Adam and Beyond",
+    "authors": "Reddi, Kale and Kumar",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1904.09237",
+    "bestFor": "Theorems 1 to 4 for the counterexamples and AMSGrad",
+    "opened": "2026-12-29"
+  },
+  "tranphong19": {
+    "title": "On the Convergence Proof of AMSGrad and a New Version",
+    "authors": "Tran and Phong",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1904.03590",
+    "bestFor": "The gap in the first AMSGrad proof",
+    "opened": "2026-12-29"
+  },
+  "adam-converge": {
+    "title": "Adam Can Converge Without Any Modification on Update Rules",
+    "authors": "Zhang et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2208.09632",
+    "bestFor": "Theorem 3.1 and Proposition 3.3 on large and small beta2",
+    "opened": "2026-12-29"
+  },
+  "adamw": {
+    "title": "Decoupled Weight Decay Regularization",
+    "authors": "Loshchilov and Hutter",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1711.05101",
+    "bestFor": "Propositions 1 to 3, Algorithm 2 and Figure 2",
+    "opened": "2026-12-29"
+  },
+  "torch-adamw": {
+    "title": "PyTorch, torch/optim/adam.py",
+    "authors": "PyTorch contributors",
+    "year": 2026,
+    "url": "https://github.com/pytorch/pytorch/blob/main/torch/optim/adam.py",
+    "bestFor": "The decoupled decay line, multiplied by the learning rate",
+    "opened": "2026-12-29"
+  },
+  "torch-adamw-docs": {
+    "title": "torch.optim.AdamW",
+    "authors": "PyTorch contributors",
+    "year": 2026,
+    "url": "https://docs.pytorch.org/docs/main/generated/torch.optim.AdamW.html",
+    "bestFor": "Signature and default hyperparameters",
+    "opened": "2026-12-29"
+  },
+  "radam": {
+    "title": "On the Variance of the Adaptive Learning Rate and Beyond",
+    "authors": "Liu et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/1908.03265",
+    "bestFor": "The variance account of warmup and RAdam",
+    "opened": "2026-12-29"
+  },
+  "mayarats19": {
+    "title": "On the adequacy of untuned warmup for adaptive optimization",
+    "authors": "Ma and Yarats",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1910.04209",
+    "bestFor": "Section 3, linear warmup over 2/(1 - beta2) steps against RAdam",
+    "opened": "2026-12-29"
+  },
+  "gilmer21": {
+    "title": "A Loss Curvature Perspective on Training Instability in Deep Learning",
+    "authors": "Gilmer et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2110.04369",
+    "bestFor": "The curvature account of warmup",
+    "opened": "2026-12-29"
+  },
+  "kosson24": {
+    "title": "Analyzing and Reducing the Need for Learning Rate Warmup in GPT Training",
+    "authors": "Kosson, Messmer and Jaggi",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2410.23922",
+    "bestFor": "Figure 1 and the three causes of the warmup benefit",
+    "opened": "2026-12-29"
+  },
+  "kunstner24": {
+    "title": "Heavy-Tailed Class Imbalance and Why Adam Outperforms Gradient Descent on Language Models",
+    "authors": "Kunstner et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2402.19449",
+    "bestFor": "Figure 1 and Theorem 3 on rare classes",
+    "opened": "2026-12-29"
+  },
+  "kunstner-fisher": {
+    "title": "Limitations of the Empirical Fisher Approximation for Natural Gradient Descent",
+    "authors": "Kunstner, Balles and Hennig",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1905.12558",
+    "bestFor": "Why the empirical Fisher is not second-order information",
+    "opened": "2026-12-29"
+  },
+  "wilson17": {
+    "title": "The Marginal Value of Adaptive Gradient Methods in Machine Learning",
+    "authors": "Wilson et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1705.08292",
+    "bestFor": "The separable construction and Figure 1 on CIFAR-10",
+    "opened": "2026-12-29"
+  },
+  "choi19": {
+    "title": "On Empirical Comparisons of Optimizers for Deep Learning",
+    "authors": "Choi et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1910.05446",
+    "bestFor": "Figure 3, rankings under fuller tuning",
+    "opened": "2026-12-29"
+  },
+  "adafactor": {
+    "title": "Adafactor: Adaptive Learning Rates with Sublinear Memory Cost",
+    "authors": "Shazeer and Stern",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1804.04235",
+    "bestFor": "Lemma 1 and Table 2",
+    "opened": "2026-12-29"
+  },
+  "shampoo": {
+    "title": "Shampoo: Preconditioned Stochastic Tensor Optimization",
+    "authors": "Gupta, Koren and Singer",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1802.09568",
+    "bestFor": "Algorithm 1 and Theorem 7",
+    "opened": "2026-12-29"
+  },
+  "algoperf25": {
+    "title": "Accelerating neural network training: An analysis of the AlgoPerf competition",
+    "authors": "Kasimbeg et al.",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2502.15015",
+    "bestFor": "Pages 2, 6 and 10 on results and caveats",
+    "opened": "2026-12-29"
   }
 }

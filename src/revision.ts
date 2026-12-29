@@ -2369,4 +2369,25 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  adam: {
+    after: "step-size",
+    question:
+      "A rare token's embedding gets no gradient for 100,000 steps and then a steady one. Can one Adam step exceed the learning rate at the default constants?",
+    answer:
+      "Yes. It reaches about 6.57 times the learning rate at the twelfth active step, because the bias correction is long over. No step can exceed 7.27 times.",
+    recall: [
+      [
+        "step-size",
+        "Rescaling a coordinate's gradients leaves its update unchanged, and every update is bounded by a constant times the learning rate.",
+      ],
+      [
+        "convergence",
+        "The normalised step is a biased direction, so convergence needs a second-moment average that is slow enough or never decreases.",
+      ],
+      [
+        "decoupled-decay",
+        "A penalty inside Adam is normalised with the gradient. AdamW shrinks the weights outside the ratio.",
+      ],
+    ],
+  },
 };

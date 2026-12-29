@@ -39,7 +39,7 @@ Priors and MAP |  | planned | -
 Statistical bias and variance |  | planned | -
 Gradient descent and SGD | 9 | drafted | :/Draft the stochastic gradient descent chapter
 Momentum | 74 | planned | -
-Adam | 75 | planned | -
+Adam | 75 | drafted | :/Draft the Adam chapter
 AdamW | 76 | planned | -
 Learning rate warmup | 77 | planned | -
 Learning rate decay | 78 | planned | -

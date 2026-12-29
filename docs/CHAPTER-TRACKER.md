@@ -59,7 +59,7 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Tokens (`tokens`) | Drafted | - | - |
 | Embeddings (`embeddings`) | Drafted | - | Framed |
 | Logistic regression (`logistic`) | Drafted | - | Source pack ready |
-| Softmax regression (`softmax`) | Drafted | - | Survey draft waiting for Claude reset, source pack ready |
+| Softmax regression (`softmax`) | Drafted | - | Survey checks passed in worktree, batch integration pending |
 | Kernels (`kernels`) | Done | Yes | Source pack ready |
 | Kernel regression, Nadaraya-Watson (`kernel-regression`) | Drafted | - | - |
 | Attention as a soft lookup (`attention`) | Done | Yes | Pilot source notes |

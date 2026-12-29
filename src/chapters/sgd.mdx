@@ -8,7 +8,7 @@ Let $w\in\mathbb R^d$ be the parameter vector, and let $\ell_i(w)$ be the loss o
 
 Suppose we use $B$ sampled examples per update, where $B$ is the batch size. At a fixed $w$, the batch gradient is correct in expectation. However, an update changes the parameter to a new random vector, and the objective at that new point depends nonlinearly on the sampled gradient. Unbiasedness alone does not constrain expected improvement. We must instead control the curvature of $f$ and the variance of the gradient estimate.
 
-> **The stochastic gradient step.** For a smooth objective, an unbiased batch gradient gives an expected one-step bound with a descent term of first order in the step size and a variance penalty of second order. With strong convexity and a uniform variance bound, a sufficiently small constant step gives a geometric upper bound on expected objective error plus a residual proportional to the step size divided by the batch size.
+> **The stochastic gradient step.** An unbiased batch gradient gives progress of first order in the step size and a noise penalty of second order, so a constant step reduces the error quickly only down to a floor. The ratio of the step size to the batch size sets the height of that floor.
 
 ### From root finding to optimisation
 
@@ -23,7 +23,14 @@ The training-loss curves below show why early progress is a useful quantity to m
 <figcaption>The plotted training objective $R_n$ is our $f$. The red SGD curve falls earlier in the first passes through the data. The blue batch L-BFGS curve catches up after several passes. Bottou, Curtis and Nocedal (2018), figure 3.1.</figcaption>
 </figure>
 
-We first determine what the gradient estimate preserves and what the objective loses to its variance. This lets us ask how to change the step or batch size when improvement slows, how much work a target accuracy requires, and when momentum changes that comparison.
+We will answer the following questions in turn.
+
+- What does a batch gradient preserve, and what does its variance cost the objective?
+- How fast does a constant step converge, and where does it stop?
+- When should the step size decay, and what does a larger batch buy?
+- How many component gradients does a target accuracy require?
+- What does momentum gain on an ill-conditioned problem, and what does it do to the noise?
+- Which of these predictions agree with experiments?
 
 </Section>
 
@@ -46,16 +53,7 @@ $$
 $$
 The root-mean-square error falls as $1/\sqrt B$. Reducing it by a factor of ten therefore requires a hundred times as many independent examples. This is the variance calculation for a sample mean in <Link id="variance" />. Here each sample is a gradient vector evaluated at the same parameter.
 
-### Sampling without replacement
-
-A simple random batch of $B$ distinct examples from $n>1$ is still unbiased, since each position in the batch has a uniform marginal distribution. The cross terms now change. For the finite set of deviations $\xi_i=\nabla\ell_i(w)-\nabla f(w)$, we have $\sum_i\xi_i=0$. Consequently the sum of $\xi_i^\top \xi_j$ over ordered pairs with $i\ne j$ is $-\sum_i\lVert\xi_i\rVert^2$. Dividing by the number of pairs gives the mean cross term $-\sigma^2(w)/(n-1)$. Inserting it in the squared norm of the batch average gives
-$$
-\mathbb E\lVert g-\nabla f(w)\rVert^2
-=\frac{\sigma^2(w)}B\frac{n-B}{n-1}.
-$$
-For ten scalar gradient values $0,\ldots,9$, the variance of the mean of four values is $2.0625$ with replacement and $1.375$ without replacement. At $B=n$ the batch recovers the full gradient exactly.
-
-This calculation assumes that the subset is drawn afresh at each update. A common implementation shuffles the examples at the start of an epoch, a pass over the data, and walks through the resulting permutation. At an intermediate step, the past determines which examples remain and has already affected $w$. Conditional on that past, each next example is uniform among the remaining ones. Its mean gradient can differ from the gradient of the whole set at the current $w$. The conditional unbiasedness used below therefore needs a separate argument for each sampling procedure. [Mishchenko, Khaled and Richtarik (2020), theorem 1](https://arxiv.org/pdf/2006.05988#page=6) analyse reshuffling directly and give a neighbourhood bound for strongly convex component losses and a step at most $1/L$, where $L$ bounds the component smoothness.
+The theory below draws a fresh batch with replacement at each update. A batch of distinct examples remains unbiased and has smaller variance. Reshuffling once per epoch, a pass over the data, is different, since the examples left in the epoch depend on the past and conditional unbiasedness can fail. <Ref id="sampling-order" /> treats both cases.
 
 </Section>
 
@@ -95,7 +93,7 @@ $$
 $$
 Fresh independent mini-batches satisfy both conditions whenever $\sigma^2(w)\le\sigma^2$ for all $w$. These conditional-moment assumptions allow the gradient distribution to change with the current parameters, a flexibility we will need.
 
-**Theorem.** For the iteration $w_{k+1}=w_k-\eta g_k$ with $0\lt\eta\le 1/L$, set
+**Theorem.** Let $f$ be $L$-smooth and $\mu$-strongly convex on $\mathbb R^d$, and let the stochastic gradients $g_k$ be conditionally unbiased with conditional variance at most $\sigma^2/B$, as above. For the iteration $w_{k+1}=w_k-\eta g_k$ with $0\lt\eta\le 1/L$, set
 $$
 F=\frac{\eta L\sigma^2}{2\mu B},\qquad e_k=\mathbb E[f(w_k)-f^*].
 $$
@@ -121,16 +119,7 @@ The corresponding affine map has fixed point $F$. Subtracting $F$ gives $e_{k+1}
 
 The quantity $F$ is the noise floor **of the bound**. Equation (4) ensures $\limsup_k e_k\le F$. It permits a smaller limit, and it supplies no positive lower bound and no convergence claim about individual trajectories. When $\sigma^2=0$, the bound is geometric all the way to zero. With $\sigma^2>0$, decreasing $\eta$ lowers the residual but makes the factor $1-\eta\mu$ closer to one. At a given $\eta$, the floor bound grows with the condition number $\kappa=L/\mu$.
 
-### Gradient noise that depends on the iterate
-
-In least squares the stochastic gradient is $x(x^\top w-y)$ at an example $(x,y)$. The random matrix $xx^\top$ multiplies $w$, so the gradient variance can grow quadratically with distance from $w^*$. For such a problem, a uniform variance bound on all of $\mathbb R^d$ can fail even though the gradients have finite second moments at every point.
-
-For such problems, a more general condition keeps conditional unbiasedness while replacing the uniform bound. It requires
-$$
-\mathbb E[\lVert g_k\rVert^2\mid\mathcal F_k]
-\le \sigma^2/B+M_G\lVert\nabla f(w_k)\rVert^2
-$$
-for a constant $M_G\ge1$. In the descent lemma the expected linear term is still $-\eta\lVert\nabla f\rVert^2$. The upper bound for the quadratic term now contributes $L\eta^2 M_G\lVert\nabla f\rVert^2/2$ as well as the additive variance penalty. Hence $\eta\le1/(LM_G)$ suffices for (5) and the same $F$. If the second-moment bound holds with $\sigma^2=0$, as can occur when each example is fitted exactly at $w^*$, the estimate gives geometric convergence even with $M_G>1$. See [Bottou, Curtis and Nocedal (2018), assumption 4.3 and equation 4.9](https://arxiv.org/pdf/1606.04838#page=24).
+The assumption most likely to fail here is the uniform variance bound, which least squares can violate. A bound on the second moment that grows with $\lVert\nabla f(w_k)\rVert^2$, with constant $M_G\ge1$, gives the same recursion (5) and the same $F$ under the smaller cap $\eta\le1/(LM_G)$ (<Ref id="iterate-noise" />). To see how far the bound (4) is from the actual error, we next take a case where the error can be computed exactly.
 
 ### Exact error for mean estimation
 
@@ -157,9 +146,9 @@ The constant-step theorem gives a reason to use different steps early and late i
 
 ### Diminishing steps
 
-Let $\eta_k$ be the step used at $w_k$. The Robbins-Monro conditions for this analysis are $\sum_k\eta_k=\infty$ and $\sum_k\eta_k^2\lt\infty$. The first keeps the total weight of future gradient information infinite. The second makes the sum of the variance penalties finite. To see how both enter, put $C=L\sigma^2/(2B)$ and use (5) with $\eta_k$ in place of $\eta$. Summing the resulting inequalities gives $\mu\sum_k\eta_k e_k\le e_0+C\sum_k\eta_k^2$. Since the steps have infinite sum, the errors cannot stay bounded away from zero. Also, $e_k+C\sum_{j\ge k}\eta_j^2$ is nonnegative and nonincreasing by (5). Its added tail tends to zero, so $e_k$ has a limit, which must be zero. This argument uses the strong-convexity and conditional moment assumptions of <Ref id="convergence" /> and a step cap of $1/L$. See [Bottou, Curtis and Nocedal (2018), equation 4.19](https://arxiv.org/pdf/1606.04838#page=28) for those step conditions.
+A constant step leaves a floor, so convergence to $f^*$ requires steps that tend to zero without doing so too quickly. Let $\eta_k$ be the step used at $w_k$, with $\eta_k\le1/L$. Under the strong-convexity and conditional moment assumptions of <Ref id="convergence" />, the Robbins-Monro conditions $\sum_k\eta_k=\infty$ and $\sum_k\eta_k^2\lt\infty$ imply $e_k\to0$ (<Ref id="diminishing" />).
 
-An inverse-time schedule $\eta_k=a/(\gamma+k)$ with a shift $\gamma$ large enough to satisfy the cap gives $e_k=O(1/k)$ when $a>1/\mu$. The strict inequality is the sufficient coefficient condition for the general bound, proved in <Ref id="inverse-time" />. In particular, choosing $a$ using an overestimate of $\mu$ can make the guaranteed rate substantially worse. The mean-estimation quadratic gives an exact illustration. Index updates from $w_0$ and use $\eta_k=1/(k+1)$. The update assigns weight $k/(k+1)$ to the mean of the previous $k$ batches and $1/(k+1)$ to the new batch. Since the first step replaces $w_0$ by the first batch mean, $w_k$ is the sample mean of $kB$ observations for $k\ge1$. Its expected objective error is exactly $\sigma^2/(2Bk)$. This special case achieves the rate at the boundary $a=1/\mu$. A generic noisy strongly convex problem can require order $1/k$ error in the worst case. See [Bottou, Curtis and Nocedal (2018), sections 4.2 and 4.5](https://arxiv.org/pdf/1606.04838#page=37).
+These conditions give no rate, for which we need a particular schedule. An inverse-time schedule $\eta_k=a/(\gamma+k)$ with a shift $\gamma$ large enough to satisfy the cap gives $e_k=O(1/k)$ when $a>1/\mu$. The strict inequality is the sufficient coefficient condition for the general bound, proved in <Ref id="inverse-time" />. In particular, choosing $a$ using an overestimate of $\mu$ can make the guaranteed rate substantially worse. The mean-estimation quadratic gives an exact illustration. Index updates from $w_0$ and use $\eta_k=1/(k+1)$. The update assigns weight $k/(k+1)$ to the mean of the previous $k$ batches and $1/(k+1)$ to the new batch. Since the first step replaces $w_0$ by the first batch mean, $w_k$ is the sample mean of $kB$ observations for $k\ge1$. Its expected objective error is exactly $\sigma^2/(2Bk)$. This special case achieves the rate at the boundary $a=1/\mu$. A generic noisy strongly convex problem can require order $1/k$ error in the worst case. See [Bottou, Curtis and Nocedal (2018), sections 4.2 and 4.5](https://arxiv.org/pdf/1606.04838#page=37).
 
 ### Stagewise decay and averaging
 
@@ -192,11 +181,13 @@ The convergence argument depends on how much contraction and how much variance t
 
 <Section id="batch-size" title="Batch size and linear learning rate scaling">
 
-Decaying the step size is one way to change the ratio $\eta/B$ in (4). Increasing the batch size is another. At fixed $\eta$, increasing $B$ decreases the floor bound without changing the multiplier $1-\eta\mu$. If we multiply both $\eta$ and $B$ by $m$, the bound's floor stays fixed and the initial-error term decays faster. For small $m\eta\mu$, using $(1-\eta\mu)^k\approx\exp(-k\eta\mu)$ shows why the same reduction can take about $1/m$ as many updates. Each update then uses $m$ times as many examples, so the total number of examples is approximately unchanged. The calculation counts examples in the gradient for one update. When that gradient is formed over several smaller physical batches, their means must be combined with the appropriate weights. See <Link id="accumulation" />. A parallel implementation can gain time if it processes the larger batch in less than $m$ times the time of the smaller one.
+In (4) the floor depends on the step size and batch size through the ratio $\eta/B$, while the contraction factor $1-\eta\mu$ involves the step alone. Decay lowers the ratio through $\eta$. A larger batch lowers it through $B$, which reduces the floor bound and leaves the contraction unchanged. This suggests multiplying both $\eta$ and $B$ by $m$, provided that $m\eta\le1/L$. The bound's floor then stays fixed while the initial-error term decays faster. For small $m\eta\mu$, the approximation $(1-\eta\mu)^k\approx\exp(-k\eta\mu)$ shows why the same reduction can take about $1/m$ as many updates.
 
-[Goyal et al. (2017), section 2.1](https://arxiv.org/pdf/1706.02677#page=3) give a second argument for this linear scaling rule. Sum the displacements from $m$ small-batch steps. If each component gradient is nearly unchanged over those steps, evaluate all those gradients at the initial point instead. Their sum equals one larger-batch update with $m$ times the step size, assuming all batches have the same size. This isolates the approximation the rule requires. Gradients can change substantially over those $m$ steps, and the cap $\eta\le1/L$ in (4) is independent of $B$.
+Since each of those updates uses $m$ times as many examples, the total number of examples is approximately unchanged. What the rule can save is therefore serial updates, and a parallel implementation gains time only if it processes the larger batch in less than $m$ times the time of the smaller one. The count concerns the examples in the gradient of one update. When that gradient is formed over several smaller physical batches, their means must be combined with the appropriate weights (<Link id="accumulation" />).
 
-The exact quadratic shows what happens even before we exceed the cap. Start at $(\eta,B)=(0.1,1)$ with $\sigma^2=1$ and multiply both by $m$. In (6) the factor $\eta/B$ stays fixed, but $2-\eta$ decreases.
+[Goyal et al. (2017), section 2.1](https://arxiv.org/pdf/1706.02677#page=3) reach the same linear scaling rule by a second argument, which compares trajectories and needs no strong convexity. Sum the displacements from $m$ small-batch steps. If each component gradient is nearly unchanged over those steps, evaluate all those gradients at the initial point instead. Their sum equals one larger-batch update with $m$ times the step size, assuming all batches have the same size. The argument isolates the approximation the rule requires, and that approximation can fail because gradients can change substantially over those $m$ steps. The bound gives a second limit, since its cap $\eta\le1/L$ is independent of $B$ and therefore stops the scaling at some $m$.
+
+Even before we reach the cap, an unchanged bound does not mean an unchanged error. The exact quadratic shows the difference. Start at $(\eta,B)=(0.1,1)$ with $\sigma^2=1$ and multiply both by $m$. In (6) the factor $\eta/B$ stays fixed, but $2-\eta$ decreases, so the exact floor rises.
 
 | $B$ | $\eta$ | Exact floor | Floor bound in (4) |
 | --- | --- | --- | --- |
@@ -209,27 +200,13 @@ The exact quadratic shows what happens even before we exceed the cap. Start at $
 | 19 | 1.9 | 0.500 | Outside the step cap |
 | 20 | 2.0 | No finite limit | Outside the step cap |
 
-Starting from $w_0=3$, reaching an expected gap of $0.0526$ requires $25$, $12$, and $6$ steps for $B=1,2,4$ respectively. This translates to $25$, $24$, and $24$ component gradients—nearly equal work. At $B=16$, the target gap falls below the exact floor in (6), so no finite run from this start reaches it. A scaling rule that preserved the bound's floor across different batch sizes can lead to distinct exact limits and, at large $m$, to instability.
+The rising floor still permits the predicted saving at first. Starting from $w_0=3$, reaching an expected gap of $0.0526$ takes $25$, $12$ and $6$ steps for $B=1,2,4$, respectively. That is $25$, $24$ and $24$ component gradients, so the number of updates falls at nearly equal work. The saving does not continue indefinitely. At $B=16$ the target is below the exact floor, so even with arbitrarily many steps the expected gap would never reach it from this start. Holding the floor *bound* fixed has thus led to distinct exact floors and eventually to instability.
 
-### A local gradient noise scale
-
-The global step cap limits which scaled steps a theorem guarantees. To estimate where scaling ceases to help at a particular point, [McCandlish et al. (2018), section 2.2](https://arxiv.org/pdf/1812.06162#page=5) model the objective near that point by its quadratic expansion. Let $G=\nabla f(w)$, let $H$ be the Hessian at $w$, and let $\Sigma$ be the covariance of a single-example gradient. Under independent draws the covariance of $g$ is $\Sigma/B$. Expanding the quadratic term about $G$ and taking expectations gives the local model for expected change
-$$
--\eta\lVert G\rVert^2
-+\frac{\eta^2}{2}\bigl(G^\top HG+\operatorname{tr}(H\Sigma)/B\bigr).
-$$
-The quadratic coefficient splits into curvature along the mean gradient and curvature in directions of gradient noise. When $G^\top HG>0$ and $\operatorname{tr}(H\Sigma)>0$, minimizing over $\eta$ gives
-$$
-\eta_{\rm opt}=\frac{\eta_{\max}}{1+B_{\rm noise}/B},\qquad
-\eta_{\max}=\frac{\lVert G\rVert^2}{G^\top HG},\qquad
-B_{\rm noise}=\frac{\operatorname{tr}(H\Sigma)}{G^\top HG}.
-\tag{7}
-$$
-For $B\ll B_{\rm noise}$, the predicted best step is approximately proportional to $B$. For $B\gg B_{\rm noise}$, it is near $\eta_{\max}$. Substituting the optimal step into the model makes the gain per example proportional to $1/(B+B_{\rm noise})$, so at $B=B_{\rm noise}$ it is half the limiting small-batch efficiency. This predicts a local effect on training loss under a quadratic approximation. The Hessian, covariance and gradient can all change over training, and the predicted gain is for one step. An empirical test of the saturation is discussed in <Ref id="evidence" />.
+The cap is a condition on the whole domain, whereas scaling may stop helping earlier or later at a particular point. A local quadratic model estimates that point from the curvature and the gradient covariance there. It predicts that the best step grows nearly in proportion to $B$ while $B$ is much smaller than a noise scale $B_{\rm noise}$, and saturates when $B$ is much larger (<Ref id="noise-scale" />).
 
 ### Increasing batch size during training
 
-If parallel capacity is available later in training, one can reduce the noise term in (5) by increasing $B_k$ at constant $\eta$. Geometric growth of the batch size makes the additive term decay geometrically, so a geometric error bound can hold if enough fresh samples are available. [Bottou, Curtis and Nocedal (2018), theorem 5.1 and corollary 5.2](https://arxiv.org/pdf/1606.04838#page=41) show a total component-gradient cost of $O(1/\epsilon)$ for a suitable growth factor $\tau>1$ with $\tau\le(1-\eta\mu/2)^{-1}$ in the corresponding unbiased case. [Smith et al. (2018), pp. 1-5](https://arxiv.org/pdf/1711.00489) found similar curves in epochs on CIFAR-10 and ImageNet when multiplying the batch size at points where their original schedule divided the step. In their experiments they stopped growing the batch around one tenth of the data and then decayed the step. That cutoff was a choice for those runs.
+So far $B$ has been fixed throughout a run. Since the variance term in (5) is inversely proportional to $B$, we can also reduce it late in training by increasing $B_k$ at constant $\eta$, where <Ref id="decay" /> decayed the step. This is attractive when parallel capacity becomes available later in training. Geometric growth of the batch size makes the additive term decay geometrically, so a geometric error bound can hold if enough fresh samples are available. [Bottou, Curtis and Nocedal (2018), theorem 5.1 and corollary 5.2](https://arxiv.org/pdf/1606.04838#page=41) show a total component-gradient cost of $O(1/\epsilon)$ for a suitable growth factor $\tau>1$ with $\tau\le(1-\eta\mu/2)^{-1}$ in the corresponding unbiased case. [Smith et al. (2018), pp. 1-5](https://arxiv.org/pdf/1711.00489) found similar curves in epochs on CIFAR-10 and ImageNet when multiplying the batch size at points where their original schedule divided the step. In their experiments they stopped growing the batch around one tenth of the data and then decayed the step. That cutoff was a choice for those runs.
 
 </Section>
 
@@ -250,61 +227,46 @@ The absence of an explicit $n$ in the SGD count follows from sampling the compon
 
 <Section id="momentum" title="Momentum and quadratic conditioning">
 
-A small step can be necessary even with exact gradients. On a quadratic with a positive definite Hessian, stability is set by the largest eigenvalue. The same step can change the component along the smallest eigenvalue very slowly. <Link id="curvature" /> describes this conditioning problem. Momentum modifies the response to curvature by carrying part of the previous displacement into the next update. The extra state also changes how gradient errors persist across steps.
+The step size and batch size control the noise, but another difficulty remains when the gradients are exact. On a quadratic with a positive definite Hessian, stability is set by the largest eigenvalue, so a small step can be necessary. The same step can change the component along the smallest eigenvalue very slowly (<Link id="curvature" />). Momentum modifies this response to curvature by carrying part of the previous displacement into the next update. Since that displacement also contains past gradient errors, the extra state changes how errors persist across steps. We therefore take the two effects in turn, first the rate without noise and then the stationary error with it.
 
 ### Heavy ball and Nesterov updates
 
-Polyak's heavy-ball method (1964) maintains momentum with constant step $\eta$ and coefficient $0\le\beta<1$:
+The simplest way to carry the displacement is Polyak's heavy-ball method (1964). With constant step $\eta$ and momentum coefficient $0\le\beta<1$, its update is
 $$
 w_{k+1}=w_k-\eta g_k+\beta(w_k-w_{k-1}).
-\tag{8}
+\tag{7}
 $$
-Here $g_k=\nabla f(w_k)$ in the deterministic method. If $w_{-1}=w_0$, the same updates follow from $m_0=0$ and the buffer rules $m_{k+1}=\beta m_k+g_k$ and $w_{k+1}=w_k-\eta m_{k+1}$. Expanding the buffer gives $\sum_{j=0}^k\beta^{k-j}g_j$. Contributions with alternating signs can cancel. A constant gradient is eventually amplified by $1/(1-\beta)$, a factor of ten at $\beta=0.9$. If the buffer instead uses the exponential average $m_{k+1}=\beta m_k+(1-\beta)g_k$, the same nominal $\eta$ gives the displacements of (8) with step $\eta(1-\beta)$. With a changing step, storing gradients in the buffer and storing displacements can give different updates. See [Bottou, Curtis and Nocedal (2018), equations 7.1-7.3](https://arxiv.org/pdf/1606.04838#page=68) and [Goyal et al. (2017), p. 4](https://arxiv.org/pdf/1706.02677#page=4).
+Here $g_k=\nabla f(w_k)$ in the deterministic method. To see what the added term carries, rewrite the method with a buffer of past gradients. If $w_{-1}=w_0$, the same updates follow from $m_0=0$ and the buffer rules $m_{k+1}=\beta m_k+g_k$ and $w_{k+1}=w_k-\eta m_{k+1}$. Expanding the buffer gives $\sum_{j=0}^k\beta^{k-j}g_j$. The displacement is therefore a weighted sum of all past gradients, in which contributions with alternating signs can cancel while a constant gradient is eventually amplified, by $1/(1-\beta)$, a factor of ten at $\beta=0.9$. The meaning of $\eta$ depends on this convention. If the buffer instead uses the exponential average $m_{k+1}=\beta m_k+(1-\beta)g_k$, the same nominal $\eta$ gives the displacements of (7) with step $\eta(1-\beta)$. With a changing step there is a further distinction, since storing gradients in the buffer and storing displacements can give different updates. See [Bottou, Curtis and Nocedal (2018), equations 7.1-7.3](https://arxiv.org/pdf/1606.04838#page=68) and [Goyal et al. (2017), p. 4](https://arxiv.org/pdf/1706.02677#page=4).
 
-Nesterov's accelerated method uses the exact gradient at the look-ahead point $w_k+\beta(w_k-w_{k-1})$ in the deterministic version of (8). For a smooth convex objective and suitable coefficients tending to one, it gives an $O(1/k^2)$ objective-gap bound, compared with $O(1/k)$ for gradient descent in the same convex setting. On a quadratic, the look-ahead makes the displacement coefficient effectively $\beta(1-\eta\lambda)$ along an eigenvector of curvature $\lambda$. Polyak's and Nesterov's methods thus agree on the gradient at $w_k$ and differ in the coefficient of the preceding displacement in each eigendirection. See [Bottou, Curtis and Nocedal (2018), p. 70](https://arxiv.org/pdf/1606.04838#page=70) and [Sutskever et al. (2013), theorem 2.1](https://proceedings.mlr.press/v28/sutskever13.pdf#page=4).
+Heavy ball evaluates the gradient at the current point and then adds the previous displacement. Nesterov's accelerated method instead uses the exact gradient at the look-ahead point $w_k+\beta(w_k-w_{k-1})$ in the deterministic version of (7). For a smooth convex objective and suitable coefficients tending to one, it gives an $O(1/k^2)$ objective-gap bound, compared with $O(1/k)$ for gradient descent in the same convex setting. On a quadratic, the look-ahead makes the displacement coefficient effectively $\beta(1-\eta\lambda)$ along an eigenvector of curvature $\lambda$. Polyak's and Nesterov's methods can thus both be written with the gradient at $w_k$, and they differ in the coefficient of the preceding displacement in each eigendirection. See [Bottou, Curtis and Nocedal (2018), p. 70](https://arxiv.org/pdf/1606.04838#page=70) and [Sutskever et al. (2013), theorem 2.1](https://proceedings.mlr.press/v28/sutskever13.pdf#page=4).
 
 ### Noiseless quadratic rates
 
-Let $f(w)=\tfrac12(w-w^*)^\top H(w-w^*)$ with smallest eigenvalue $\mu$ and largest eigenvalue $L$, both positive. For exact gradient descent, the multiplier on the error in direction $\lambda$ is $1-\eta\lambda$. The largest magnitude occurs at an endpoint of $[\mu,L]$. Equalising those endpoint magnitudes with opposite signs gives $\eta=2/(L+\mu)$ and worst-case norm contraction factor $(\kappa-1)/(\kappa+1)$. The step here is chosen using the exact quadratic dynamics, which allow steps above the sufficient cap of (4).
+To measure what the carried displacement gains, we need a model whose whole trajectory can be computed. Let $f(w)=\tfrac12(w-w^*)^\top H(w-w^*)$ with smallest eigenvalue $\mu$ and largest eigenvalue $L$, both positive. Gradient descent with exact gradients gives the baseline, since the multiplier on the error in direction $\lambda$ is $1-\eta\lambda$. The largest magnitude occurs at an endpoint of $[\mu,L]$. Equalising those endpoint magnitudes with opposite signs gives $\eta=2/(L+\mu)$ and worst-case norm contraction factor $(\kappa-1)/(\kappa+1)$. The step here is chosen using the exact quadratic dynamics, which allow steps above the sufficient cap of (4).
 
-Heavy-ball momentum replaces the single multiplier $1-\eta\lambda$ with roots of a quadratic characteristic equation in each direction, allowing tuning of $\eta$ and $\beta$ to equalize all root magnitudes:
+Heavy ball replaces the single multiplier $1-\eta\lambda$ of this baseline with the two roots of a quadratic characteristic equation in each direction. The second parameter makes it possible to tune $\eta$ and $\beta$ so that all the roots have equal magnitude, namely
 $$
 \eta=\frac4{(\sqrt L+\sqrt\mu)^2},\qquad
 \beta=\left(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\right)^2.
 $$
-The asymptotic factor for the iterate error is $(\sqrt\kappa-1)/(\sqrt\kappa+1)$, with a possible polynomial prefactor from repeated roots. Thus the reciprocal of the asymptotic rate's distance from one scales as $\sqrt\kappa$ instead of $\kappa$. <Ref id="spectral" /> derives the parameters. For $H=\operatorname{diag}(1,100)$, starting at $(1,1)$ with $w_{-1}=w_0$, reducing the error norm by a factor of $10^6$ takes $691$ steps of optimally tuned constant-step gradient descent or $93$ of tuned heavy ball. These are noiseless iterate-norm comparisons. [Bottou, Curtis and Nocedal (2018), equation 7.2](https://arxiv.org/pdf/1606.04838#page=69) gives the heavy-ball factor for this quadratic setting.
+The asymptotic factor for the iterate error is $(\sqrt\kappa-1)/(\sqrt\kappa+1)$, with a possible polynomial prefactor from repeated roots. The improvement is in the dependence on conditioning, since the reciprocal of the asymptotic rate's distance from one scales as $\sqrt\kappa$ instead of $\kappa$. <Ref id="spectral" /> derives the parameters. For example, with $H=\operatorname{diag}(1,100)$, starting at $(1,1)$ with $w_{-1}=w_0$, reducing the error norm by a factor of $10^6$ takes $691$ steps of optimally tuned constant-step gradient descent or $93$ of tuned heavy ball. These are noiseless iterate-norm comparisons. [Bottou, Curtis and Nocedal (2018), equation 7.2](https://arxiv.org/pdf/1606.04838#page=69) gives the heavy-ball factor for this quadratic setting.
 
-The tuning depends on the Hessian being the same at every step. [Lessard, Recht and Packard (2016), section 4.6](https://arxiv.org/pdf/1408.3595#page=23) exhibit a one-dimensional smooth strongly convex objective with $\mu=1$ and $L=25$ for which the corresponding heavy-ball parameters approach a period-three cycle. Exact gradient descent converges on that function with a sufficiently small step. The example in <Ref id="spectral" /> gives the derivative explicitly.
+This conclusion uses the fact that the Hessian is the same at every step, and strong convexity with smoothness is not enough to replace it. [Lessard, Recht and Packard (2016), section 4.6](https://arxiv.org/pdf/1408.3595#page=23) exhibit a one-dimensional smooth strongly convex objective with $\mu=1$ and $L=25$ for which the corresponding heavy-ball parameters approach a period-three cycle. By contrast, exact gradient descent converges on that function with a sufficiently small step. The example in <Ref id="spectral" /> gives the derivative explicitly.
 
 ### Stationary error under additive noise
 
-We can also compare stationary errors at a fixed curvature. In one quadratic direction, choose the origin at the minimiser and let $h>0$ be the curvature. Write $g_k=hw_k+\xi_k$, where the $\xi_k$ are independent of the past and have mean zero and variance $\sigma^2/B$. Equation (8) gives a linear recurrence driven by this additive noise. In the stable range $0\lt\eta h\lt2(1+\beta)$ with $0\le\beta\lt1$, its limiting expected loss above the minimum is
+All of these rates assume exact gradients. To find what the carried displacement does to the noise floor, we compare stationary errors at a fixed curvature. In one quadratic direction, choose the origin at the minimiser and let $h>0$ be the curvature. Write $g_k=hw_k+\xi_k$, where the $\xi_k$ are independent of the past and have mean zero and variance $\sigma^2/B$. Equation (7) then gives a linear recurrence driven by this additive noise. In the stable range $0\lt\eta h\lt2(1+\beta)$ with $0\le\beta\lt1$, its limiting expected loss above the minimum is
 $$
 F_{\rm HB}=
 \frac{\eta\sigma^2(1+\beta)}
 {2B(1-\beta)\bigl(2(1+\beta)-\eta h\bigr)} .
-\tag{9}
+\tag{8}
 $$
-The calculation in <Ref id="spectral" /> uses the lag-one covariance of the stationary distribution. Setting $\beta=0$ recovers the plain SGD formula $\eta\sigma^2/[2B(2-\eta h)]$.
+Formula (8) differs from the plain floor only through $\beta$. The calculation in <Ref id="spectral" /> uses the lag-one covariance of the stationary distribution. Setting $\beta=0$ recovers the plain SGD formula $\eta\sigma^2/[2B(2-\eta h)]$.
 
-When $\eta h$ is small, (9) is approximately $\eta\sigma^2/[4B(1-\beta)]$. At the same nominal step in the unnormalised buffer convention, this is an increase by about $1/(1-\beta)$ over plain SGD. Plain SGD using the larger step $\eta/(1-\beta)$ gives the same leading term when that larger step times $h$ is also small. For instance, $B=\sigma^2=h=1$ and $(\eta,\beta)=(0.01,0.9)$ give about $0.02507$ for heavy ball. Plain SGD at step $0.1$ gives about $0.02632$. These are stationary expected gaps for scalar additive noise. The small-step comparison concerns matched effective steps and says nothing about equality of the transient rates. Near a stability boundary the full denominators matter.
+The size of the difference is clearest when $\eta h$ is small, where (8) is approximately $\eta\sigma^2/[4B(1-\beta)]$. At the same nominal step in the unnormalised buffer convention, this is an increase by about $1/(1-\beta)$ over plain SGD. The increase matches the amplification of the buffer, and indeed plain SGD using the larger step $\eta/(1-\beta)$ gives the same leading term when that larger step times $h$ is also small. For instance, $B=\sigma^2=h=1$ and $(\eta,\beta)=(0.01,0.9)$ give about $0.02507$ for heavy ball. Plain SGD at step $0.1$ gives about $0.02632$. These are stationary expected gaps for scalar additive noise. The small-step comparison concerns matched effective steps and says nothing about equality of the transient rates. Near a stability boundary the full denominators matter.
 
-For a separate comparison, use the quadratic-optimal steps for the noiseless problem with curvatures $1$ and $100$. With independent additive noise of variance one in each direction and $B=1$, (9) gives a gap of about $0.0253$ in the first direction and $2.525$ in the second. Plain SGD at the gradient descent step $2/101$ gives about $0.005$ and $0.50$. The same tuning that improved the deterministic transient gives a higher limiting error under this noise model. That tradeoff can matter at the end of training. [Sutskever et al. (2013), pp. 2-3](https://proceedings.mlr.press/v28/sutskever13.pdf#page=2) distinguish early progress from the period dominated by stochastic gradient noise. [Kidambi et al. (2018), sections 1 and 2](https://arxiv.org/pdf/1803.05591) give linear regression problems on which stochastic heavy ball does no better than SGD for any choice of its parameters, while a different stochastic acceleration method improves the rate on those problems.
-
-</Section>
-
-<Section id="nonconvex" title="Expected gradient norms for nonconvex objectives">
-
-The proof of (4) used strong convexity to convert a gradient norm into an objective gap. Without that conversion, (2) still controls the progress attainable on a smooth objective. Assume $f$ is $L$-smooth and bounded below by $f_{\inf}$, and keep conditional unbiasedness and the uniform variance bound. For a constant step $0\lt\eta\le1/L$ and $K$ updates,
-$$
-\frac1K\sum_{k=0}^{K-1}\mathbb E\lVert\nabla f(w_k)\rVert^2
-\le \frac{\eta L\sigma^2}{B}
-+\frac{2(f(w_0)-f_{\inf})}{\eta K}.
-\tag{10}
-$$
-Summing (2) over updates with total expectation and using $1-L\eta/2\ge1/2$, the objective changes telescope. Bounding $\mathbb E f(w_K)$ below and dividing by $\eta K/2$ yields (10). This is the unbiased bounded-variance case from [Bottou, Curtis and Nocedal (2018), theorem 4.8](https://arxiv.org/pdf/1606.04838#page=32).
-
-The left side is the expected squared gradient norm at an iterate chosen uniformly from the first $K$ and independently of the run. It also bounds the smallest of the $K$ expected squared norms. When $\sigma^2>0$ and $f(w_0)>f_{\inf}$, choosing $\eta$ of order $1/\sqrt K$ up to the cap balances the two terms and gives an $O(1/\sqrt K)$ bound at fixed $B$. Exact gradients allow $\eta=1/L$ and a bound of order $1/K$. A saddle or a local maximum can have a zero gradient, so stationarity has a different meaning from small objective error.
+The same effect appears at the tuning that gave the fast noiseless rate. Take the quadratic-optimal steps for the noiseless problem with curvatures $1$ and $100$. With independent additive noise of variance one in each direction and $B=1$, (8) gives a gap of about $0.0253$ in the first direction and $2.525$ in the second. Plain SGD at the gradient descent step $2/101$ gives about $0.005$ and $0.50$. The same tuning that improved the deterministic transient gives a higher limiting error under this noise model. That tradeoff can matter at the end of training. [Sutskever et al. (2013), pp. 2-3](https://proceedings.mlr.press/v28/sutskever13.pdf#page=2) distinguish early progress from the period dominated by stochastic gradient noise. [Kidambi et al. (2018), sections 1 and 2](https://arxiv.org/pdf/1803.05591) give linear regression problems on which stochastic heavy ball does no better than SGD for any choice of its parameters, while a different stochastic acceleration method improves the rate on those problems.
 
 </Section>
 
@@ -335,11 +297,11 @@ The entries are means and standard deviations over five runs. With gradual warmu
 
 ### Saturation and retuning
 
-Equation (7) predicts a change from linear scaling to saturation under a local quadratic model. [McCandlish et al. (2018), figure 5](https://arxiv.org/pdf/1812.06162) report that a constant learning rate selected by a sweep for an SVHN classifier behaves qualitatively this way. They reported critical batch sizes ranging from about $20$ for an SVHN autoencoder to over $10$ million in their Dota experiments, and found that the noise scale can grow substantially during training. The scale varies with the task and the point in parameter space.
+The local quadratic model of <Ref id="noise-scale" /> predicts a change from linear scaling to saturation. [McCandlish et al. (2018), figure 5](https://arxiv.org/pdf/1812.06162) report that a constant learning rate selected by a sweep for an SVHN classifier behaves qualitatively this way. They reported critical batch sizes ranging from about $20$ for an SVHN autoencoder to over $10$ million in their Dota experiments, and found that the noise scale can grow substantially during training. The scale varies with the task and the point in parameter space.
 
 <figure>
 <img src="figures/sgd/optimal-rate-vs-batch.webp" alt="Best constant learning rate on an SVHN classifier increases with batch size at first and then levels off." />
-<figcaption>The learning rate selected by the sweep corresponds to a constant $\eta$ over training. Equation (7) models the best step for a single local quadratic. Compare the change in slope with the predicted saturation. McCandlish et al. (2018), figure 5, left panel.</figcaption>
+<figcaption>The learning rate selected by the sweep corresponds to a constant $\eta$ over training. Equation (9) of <Ref id="noise-scale" /> models the best step for a single local quadratic. Compare the change in slope with the predicted saturation. McCandlish et al. (2018), figure 5, left panel.</figcaption>
 </figure>
 
 [Shallue et al. (2019), pp. 15-19 and 26-31](https://arxiv.org/pdf/1811.03600) retuned the training parameters at each batch size across 35 workloads. They measured updates to a target validation error. Where scaling was close to perfect, doubling $B$ roughly halved the required updates. Across workloads, this regime ended at batch sizes between about $2^4$ and $2^{13}$. The largest batch size that provided any update reduction ranged from about $2^9$ to $2^{16}$. They found no dependable fixed rule for transferring a step size between batch sizes. Their curves use the best trial found in hand-chosen search spaces, so the comparison depends on the tuning effort as well as the workloads.
@@ -349,15 +311,11 @@ Equation (7) predicts a change from linear scaling to saturation under a local q
 <figcaption>The dashed line shows perfect scaling, where doubling $B$ halves the number of updates to the target. The point at which the curves depart from it varies by workload. Shallue et al. (2019), four panels from figure 1, rearranged, CC BY 4.0.</figcaption>
 </figure>
 
-In that study, momentum gave similar update counts to plain SGD at small batches and extended the nearly linear regime to larger ones. On ResNet-8 the reported end of perfect scaling moved from $16$ to $256$. A benefit at large $B$ is consistent with quicker early progress once gradient estimates have lower variance. The stationary comparison in (9) uses a scalar quadratic with independent additive noise and fixed parameters. The experiment measures updates to a validation threshold on neural networks with tuned schedules.
+In that study, momentum gave similar update counts to plain SGD at small batches and extended the nearly linear regime to larger ones. On ResNet-8 the reported end of perfect scaling moved from $16$ to $256$. A benefit at large $B$ is consistent with quicker early progress once gradient estimates have lower variance. The stationary comparison in (8) uses a scalar quadratic with independent additive noise and fixed parameters. The experiment measures updates to a validation threshold on neural networks with tuned schedules.
 
 For finite-horizon decay, [Loshchilov and Hutter (2017), table 1](https://arxiv.org/pdf/1608.03983#page=6) report median CIFAR-10 test errors of $4.13\%$ and $4.24\%$ for two step schedules and $3.86\%$ for 200 epochs of cosine decay without restarting on WRN-28-10. The runs establish a comparison for that model and those schedule choices. [Shallue et al. (2019), p. 15](https://arxiv.org/pdf/1811.03600#page=15) found that linear decay performed at least as well as the other schedules they tried on ResNet-50.
 
-### Generalisation at different budgets
-
-[Keskar et al. (2017), table 2](https://arxiv.org/pdf/1609.04836#page=4) found cases where large-batch training with Adam had similar training accuracy and lower test accuracy than small-batch training. For one network the test accuracy fell from $80.04\%$ to $77.26\%$ when increasing the batch from $256$ to one tenth of the training data. They attributed the gap to sharper minima. [Dinh et al. (2017), pp. 1-2](https://arxiv.org/pdf/1703.04933) show that a reparameterisation of a ReLU network can make a minimum arbitrarily sharp while preserving the network's predictions. Parameter-space sharpness alone therefore cannot establish that explanation.
-
-In the workloads studied by Shallue and colleagues, there was no consistent evidence that larger batches hurt out-of-sample error when training was retuned. With a fixed update budget, larger batches can process more data. With a fixed epoch budget, smaller batches can take more updates. The comparison depends on the budget that the training problem imposes. The objective-gap bound in (4) supplies no generalisation comparison between these regimes.
+The same study found no consistent evidence that larger batches hurt out-of-sample error when training was retuned, although others have reported a gap. <Ref id="generalisation-budgets" /> examines that disagreement and the role of the training budget.
 
 </Section>
 
@@ -370,10 +328,10 @@ The previous comparisons use three distinct quantities: the number of component 
 | Full gradient descent | Small finite sum, accurate training solution | Compare $n\kappa\log(e_0/\epsilon)$ with the SGD gradient count in <Ref id="cost" />. |
 | SGD with $B=1$ | Stream of observations or little batch parallelism | For small steps, matching $\eta/B$ preserves approximate work to a given error bound. [Bottou, Curtis and Nocedal (2018), p. 31](https://arxiv.org/pdf/1606.04838#page=31) |
 | Mini-batch SGD | Parallel evaluation of component gradients | The local model puts the halfway point for gain per example at $B_{\rm noise}$. The measured transition is task-dependent. [McCandlish et al. (2018), pp. 5-7](https://arxiv.org/pdf/1812.06162#page=5) |
-| Constant step | Early progress, or vanishing noise under interpolation | Cap $\eta$ by $1/L$ for uniform variance, or $1/(LM_G)$ for the general second-moment bound. See <Ref id="convergence" />. |
+| Constant step | Early progress, or vanishing noise under interpolation | Cap $\eta$ by $1/L$ for uniform variance, or $1/(LM_G)$ for the general second-moment bound. See <Ref id="convergence" /> and <Ref id="iterate-noise" />. |
 | Inverse-time or stagewise decay | Decreasing target error under strong convexity | The inverse-time guarantee uses $a>1/\mu$. A stagewise bound can halve the step after reaching twice the previous floor. See <Ref id="decay" />. |
 | Linear or cosine decay | Specified finite budget | The horizon sets the scaling in time. The comparisons in <Ref id="evidence" /> depend on the task and tuning. |
-| Heavy ball | Ill-conditioned quadratic directions and a useful deterministic transient | The parameters for the $\sqrt\kappa$ dependence use the curvature endpoints. Under additive noise, the relevant stationary comparison is (9). |
+| Heavy ball | Ill-conditioned quadratic directions and a useful deterministic transient | The parameters for the $\sqrt\kappa$ dependence use the curvature endpoints. Under additive noise, the relevant stationary comparison is (8). |
 | Nesterov acceleration | Smooth convex objectives with exact gradients | Appropriate momentum schedules give $O(1/k^2)$ objective error. [Bottou, Curtis and Nocedal (2018), p. 70](https://arxiv.org/pdf/1606.04838#page=70) |
 | Variance reduction | Fixed finite sum with high target accuracy | Snapshot passes or stored gradients cost additional work and memory. See <Ref id="variance-reduction" />. |
 
@@ -381,9 +339,9 @@ The previous comparisons use three distinct quantities: the number of component 
 
 <Section id="limits" title="Limits of the stochastic gradient model">
 
-The strong-convexity result controls objective values under specified smoothness and conditional moment assumptions. The nonconvex analysis controls an average of squared gradient norms. Neither quantity identifies which minimiser an algorithm selects, and prediction quality depends on the relation between the objective and held-out data. See <Link id="generalisation" /> and the least-squares example in <Link id="linear" />.
+The strong-convexity result controls objective values under specified smoothness and conditional moment assumptions. The nonconvex analysis of <Ref id="nonconvex" /> controls an average of squared gradient norms. Neither quantity identifies which minimiser an algorithm selects, and prediction quality depends on the relation between the objective and held-out data. See <Link id="generalisation" /> and the least-squares example in <Link id="linear" />.
 
-Conditional sampling assumptions and the variance bound are also separate from smoothness. Reshuffling changes the conditional mean within an epoch. Least-squares gradients can have variance that grows with the iterate. [Zhang et al. (2020), pp. 1-3](https://arxiv.org/pdf/1912.03194) found much heavier empirical tails in gradient noise during BERT pretraining than in their ResNet experiment and observed that the variance estimate for BERT did not settle. The observation motivates examining clipping and alternatives to a bounded-variance analysis. Finite experiments cannot establish whether the true second moment is infinite.
+Conditional sampling assumptions and the variance bound are also separate from smoothness. Reshuffling changes the conditional mean within an epoch (<Ref id="sampling-order" />). Least-squares gradients can have variance that grows with the iterate (<Ref id="iterate-noise" />). [Zhang et al. (2020), pp. 1-3](https://arxiv.org/pdf/1912.03194) found much heavier empirical tails in gradient noise during BERT pretraining than in their ResNet experiment and observed that the variance estimate for BERT did not settle. The observation motivates examining clipping and alternatives to a bounded-variance analysis. Finite experiments cannot establish whether the true second moment is infinite.
 
 These methods apply a single step size to all parameters. Momentum modulates the iteration's response to gradient sequences while keeping a uniform nominal step across coordinates. When parameter scales vary widely, one must choose the metric for measuring displacements. <Link id="adam" /> addresses this question.
 
@@ -401,7 +359,7 @@ With $\sigma^2=1$, (6) gives $0.4/[8(2-0.4)]=0.03125$, up from about $0.0263$. E
 <details>
 <summary>A scalar quadratic has curvature 2 and additive gradient noise of variance 4 per example. What does halving the step from 0.1 to 0.05 do to the exact gap at batch size 2?</summary>
 
-The exact gap for plain SGD is $\eta\sigma^2/[2B(2-\eta h)]$, using $\beta=0$ in (9). It falls from $0.1/1.8$ to $0.05/1.9$. The noiseless iterate multiplier moves from $0.8$ to $0.9$, so approach to the smaller plateau is slower.
+The exact gap for plain SGD is $\eta\sigma^2/[2B(2-\eta h)]$, using $\beta=0$ in (8). It falls from $0.1/1.8$ to $0.05/1.9$. The noiseless iterate multiplier moves from $0.8$ to $0.9$, so approach to the smaller plateau is slower.
 
 </details>
 
@@ -415,9 +373,41 @@ Given the past, every example still has the same inclusion probability in a fres
 <details>
 <summary>At a small step, what happens to the stationary expected gap if we add heavy ball with coefficient 0.9 and keep the unnormalised buffer's nominal step?</summary>
 
-In the stable additive-noise quadratic model, the leading term in (9) is about ten times the plain SGD gap at the same step. Holding the normalised buffer's nominal step instead also scales the step in (8) by $1-\beta$, changing the comparison.
+In the stable additive-noise quadratic model, the leading term in (8) is about ten times the plain SGD gap at the same step. Holding the normalised buffer's nominal step instead also scales the step in (7) by $1-\beta$, changing the comparison.
 
 </details>
+
+</Section>
+
+<Section id="sampling-order" title="Appendix: Sampling without replacement and reshuffling">
+
+A simple random batch of $B$ distinct examples from $n>1$ is still unbiased, since each position in the batch has a uniform marginal distribution. The cross terms now change. For the finite set of deviations $\xi_i=\nabla\ell_i(w)-\nabla f(w)$, we have $\sum_i\xi_i=0$. Consequently the sum of $\xi_i^\top \xi_j$ over ordered pairs with $i\ne j$ is $-\sum_i\lVert\xi_i\rVert^2$. Dividing by the number of pairs gives the mean cross term $-\sigma^2(w)/(n-1)$. Inserting it in the squared norm of the batch average gives
+$$
+\mathbb E\lVert g-\nabla f(w)\rVert^2
+=\frac{\sigma^2(w)}B\frac{n-B}{n-1}.
+$$
+For ten scalar gradient values $0,\ldots,9$, the variance of the mean of four values is $2.0625$ with replacement and $1.375$ without replacement. At $B=n$ the batch recovers the full gradient exactly.
+
+This calculation assumes that the subset is drawn afresh at each update. A common implementation shuffles the examples at the start of an epoch and walks through the resulting permutation. At an intermediate step, the past determines which examples remain and has already affected $w$. Conditional on that past, each next example is uniform among the remaining ones. Its mean gradient can differ from the gradient of the whole set at the current $w$. The conditional unbiasedness used in <Ref id="convergence" /> therefore needs a separate argument for each sampling procedure. [Mishchenko, Khaled and Richtarik (2020), theorem 1](https://arxiv.org/pdf/2006.05988#page=6) analyse reshuffling directly and give a neighbourhood bound for strongly convex component losses and a step at most $1/L$, where $L$ bounds the component smoothness.
+
+</Section>
+
+<Section id="iterate-noise" title="Appendix: Gradient noise that depends on the iterate">
+
+In least squares the stochastic gradient is $x(x^\top w-y)$ at an example $(x,y)$. The random matrix $xx^\top$ multiplies $w$, so the gradient variance can grow quadratically with distance from $w^*$. For such a problem, a uniform variance bound on all of $\mathbb R^d$ can fail even though the gradients have finite second moments at every point.
+
+For such problems, a more general condition keeps conditional unbiasedness while replacing the uniform bound. It requires
+$$
+\mathbb E[\lVert g_k\rVert^2\mid\mathcal F_k]
+\le \sigma^2/B+M_G\lVert\nabla f(w_k)\rVert^2
+$$
+for a constant $M_G\ge1$. In the descent lemma the expected linear term is still $-\eta\lVert\nabla f\rVert^2$. The upper bound for the quadratic term now contributes $L\eta^2 M_G\lVert\nabla f\rVert^2/2$ as well as the additive variance penalty. Hence $\eta\le1/(LM_G)$ suffices for (5) and the same $F$. If the second-moment bound holds with $\sigma^2=0$, as can occur when each example is fitted exactly at $w^*$, the estimate gives geometric convergence even with $M_G>1$. See [Bottou, Curtis and Nocedal (2018), assumption 4.3 and equation 4.9](https://arxiv.org/pdf/1606.04838#page=24).
+
+</Section>
+
+<Section id="diminishing" title="Appendix: Convergence with diminishing steps">
+
+Let $\eta_k$ be the step used at $w_k$. The Robbins-Monro conditions for this analysis are $\sum_k\eta_k=\infty$ and $\sum_k\eta_k^2\lt\infty$. The first keeps the total weight of future gradient information infinite. The second makes the sum of the variance penalties finite. Take a step cap of $1/L$ and the strong-convexity and conditional moment assumptions of <Ref id="convergence" />. To see how both conditions enter, put $C=L\sigma^2/(2B)$ and use (5) with $\eta_k$ in place of $\eta$. Summing the resulting inequalities gives $\mu\sum_k\eta_k e_k\le e_0+C\sum_k\eta_k^2$. Since the steps have infinite sum, the errors cannot stay bounded away from zero. Also, $e_k+C\sum_{j\ge k}\eta_j^2$ is nonnegative and nonincreasing by (5). Its added tail tends to zero, so $e_k$ has a limit, which must be zero. See [Bottou, Curtis and Nocedal (2018), equation 4.19](https://arxiv.org/pdf/1606.04838#page=28) for those step conditions.
 
 </Section>
 
@@ -433,7 +423,25 @@ e_{k+1}\le
 (1-a\mu/t)\frac{\nu}{t}+\frac{Ca^2}{t^2}
 =\frac{(t-1)\nu}{t^2}-\frac{(a\mu-1)\nu-Ca^2}{t^2}.
 $$
-The last numerator is nonnegative by the second entry in the maximum. Since $(t-1)/t^2\le 1/(t+1)$, the estimate follows by induction. The same proof works under the general second-moment assumption with the smaller cap $1/(LM_G)$ on $a/\gamma$. This is [Bottou, Curtis and Nocedal (2018), theorem 4.7](https://arxiv.org/pdf/1606.04838#page=28), reindexed to start at $w_0$.
+The last numerator is nonnegative by the second entry in the maximum. Since $(t-1)/t^2\le 1/(t+1)$, the estimate follows by induction. The same proof works under the general second-moment assumption of <Ref id="iterate-noise" /> with the smaller cap $1/(LM_G)$ on $a/\gamma$. This is [Bottou, Curtis and Nocedal (2018), theorem 4.7](https://arxiv.org/pdf/1606.04838#page=28), reindexed to start at $w_0$.
+
+</Section>
+
+<Section id="noise-scale" title="Appendix: A local gradient noise scale">
+
+The step cap of (4) limits which scaled steps a theorem guarantees. To estimate where scaling ceases to help at a particular point, [McCandlish et al. (2018), section 2.2](https://arxiv.org/pdf/1812.06162#page=5) model the objective near that point by its quadratic expansion. Let $G=\nabla f(w)$, let $H$ be the Hessian at $w$, and let $\Sigma$ be the covariance of a single-example gradient. Under independent draws the covariance of $g$ is $\Sigma/B$. Expanding the quadratic term about $G$ and taking expectations gives the local model for expected change
+$$
+-\eta\lVert G\rVert^2
++\frac{\eta^2}{2}\bigl(G^\top HG+\operatorname{tr}(H\Sigma)/B\bigr).
+$$
+The quadratic coefficient splits into curvature along the mean gradient and curvature in directions of gradient noise. When $G^\top HG>0$ and $\operatorname{tr}(H\Sigma)>0$, minimising over $\eta$ gives
+$$
+\eta_{\rm opt}=\frac{\eta_{\max}}{1+B_{\rm noise}/B},\qquad
+\eta_{\max}=\frac{\lVert G\rVert^2}{G^\top HG},\qquad
+B_{\rm noise}=\frac{\operatorname{tr}(H\Sigma)}{G^\top HG}.
+\tag{9}
+$$
+For $B\ll B_{\rm noise}$, the predicted best step is approximately proportional to $B$. For $B\gg B_{\rm noise}$, it is near $\eta_{\max}$. Substituting the optimal step into the model makes the gain per example proportional to $1/(B+B_{\rm noise})$, so at $B=B_{\rm noise}$ it is half the limiting small-batch efficiency. This predicts a local effect on training loss under a quadratic approximation. The Hessian, covariance and gradient can all change over training, and the predicted gain is for one step. An empirical test of the saturation is discussed in <Ref id="evidence" />.
 
 </Section>
 
@@ -455,7 +463,7 @@ A separate convex bound uses averaging even without smoothness or strong convexi
 
 <Section id="spectral" title="Appendix: Heavy-ball roots and stationary covariance">
 
-Let $u_k$ be the component of $w_k-w^*$ along a unit eigenvector of $H$ with eigenvalue $\lambda$. For exact gradients, (8) gives $u_{k+1}=(1+\beta-\eta\lambda)u_k-\beta u_{k-1}$. Its characteristic polynomial is
+Let $u_k$ be the component of $w_k-w^*$ along a unit eigenvector of $H$ with eigenvalue $\lambda$. For exact gradients, (7) gives $u_{k+1}=(1+\beta-\eta\lambda)u_k-\beta u_{k-1}$. Its characteristic polynomial is
 $$
 r^2-(1+\beta-\eta\lambda)r+\beta .
 $$
@@ -480,7 +488,7 @@ The derivative is continuous, and its linear pieces have slopes in $[1,25]$. Thu
 
 <figure>
 <img src="figures/sgd/heavy-ball-cycle.webp" alt="The heavy-ball iterates repeat a three-point cycle on a smooth strongly convex objective." />
-<figcaption>The values plotted are the scalar iterates of (8) using the quadratic-optimal parameters for $\mu=1$ and $L=25$. Lessard, Recht and Packard (2016), figure 7.</figcaption>
+<figcaption>The values plotted are the scalar iterates of (7) using the quadratic-optimal parameters for $\mu=1$ and $L=25$. Lessard, Recht and Packard (2016), figure 7.</figcaption>
 </figure>
 
 ### Additive noise
@@ -491,7 +499,30 @@ Denote the limiting variance by $v$ and the limiting lag-one covariance by $c$. 
 $$
 v=(a^2+\beta^2)v-2a\beta c+\eta^2\sigma^2/B .
 $$
-After substituting $c$, the coefficient multiplying $v$ on the left is $(1-\beta)((1+\beta)^2-a^2)/(1+\beta)$. Since $(1+\beta)^2-a^2=\eta h(2(1+\beta)-\eta h)$, multiplying the solution for $v$ by $h/2$ yields (9). This calculation describes a linear recurrence with additive noise of fixed variance. If noise depends on the current parameter through the sampled curvature, the covariance equations change.
+After substituting $c$, the coefficient multiplying $v$ on the left is $(1-\beta)((1+\beta)^2-a^2)/(1+\beta)$. Since $(1+\beta)^2-a^2=\eta h(2(1+\beta)-\eta h)$, multiplying the solution for $v$ by $h/2$ yields (8). This calculation describes a linear recurrence with additive noise of fixed variance. If noise depends on the current parameter through the sampled curvature, the covariance equations change.
+
+</Section>
+
+<Section id="nonconvex" title="Appendix: Expected gradient norms for nonconvex objectives">
+
+The proof of (4) used strong convexity to convert a gradient norm into an objective gap. Without that conversion, (2) still controls the progress attainable on a smooth objective. Assume $f$ is $L$-smooth and bounded below by $f_{\inf}$, and keep conditional unbiasedness and the uniform variance bound. For a constant step $0\lt\eta\le1/L$ and $K$ updates,
+$$
+\frac1K\sum_{k=0}^{K-1}\mathbb E\lVert\nabla f(w_k)\rVert^2
+\le \frac{\eta L\sigma^2}{B}
++\frac{2(f(w_0)-f_{\inf})}{\eta K}.
+\tag{10}
+$$
+Summing (2) over updates with total expectation and using $1-L\eta/2\ge1/2$, the objective changes telescope. Bounding $\mathbb E f(w_K)$ below and dividing by $\eta K/2$ yields (10). This is the unbiased bounded-variance case from [Bottou, Curtis and Nocedal (2018), theorem 4.8](https://arxiv.org/pdf/1606.04838#page=32).
+
+The left side is the expected squared gradient norm at an iterate chosen uniformly from the first $K$ and independently of the run. It also bounds the smallest of the $K$ expected squared norms. When $\sigma^2>0$ and $f(w_0)>f_{\inf}$, choosing $\eta$ of order $1/\sqrt K$ up to the cap balances the two terms and gives an $O(1/\sqrt K)$ bound at fixed $B$. Exact gradients allow $\eta=1/L$ and a bound of order $1/K$. A saddle or a local maximum can have a zero gradient, so stationarity has a different meaning from small objective error.
+
+</Section>
+
+<Section id="generalisation-budgets" title="Appendix: Generalisation at different budgets">
+
+[Keskar et al. (2017), table 2](https://arxiv.org/pdf/1609.04836#page=4) found cases where large-batch training with Adam had similar training accuracy and lower test accuracy than small-batch training. For one network the test accuracy fell from $80.04\%$ to $77.26\%$ when increasing the batch from $256$ to one tenth of the training data. They attributed the gap to sharper minima. [Dinh et al. (2017), pp. 1-2](https://arxiv.org/pdf/1703.04933) show that a reparameterisation of a ReLU network can make a minimum arbitrarily sharp while preserving the network's predictions. Parameter-space sharpness alone therefore cannot establish that explanation.
+
+In the workloads studied by Shallue and colleagues, there was no consistent evidence that larger batches hurt out-of-sample error when training was retuned. With a fixed update budget, larger batches can process more data. With a fixed epoch budget, smaller batches can take more updates. The comparison depends on the budget that the training problem imposes. The objective-gap bound in (4) supplies no generalisation comparison between these regimes.
 
 </Section>
 

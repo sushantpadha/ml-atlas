@@ -144,6 +144,94 @@ async function read(width, colorScheme) {
   await page.waitForFunction(
     () => JSON.parse(localStorage.progress).heads?.join() === "reading,corner",
   );
+  // Chapter minimap (#6): right-side numbered list, no left outline, progress & overlap checks.
+  const sections = outline("heads");
+  assert.equal(await page.locator(".reader > aside .chapter-outline").count(), 0);
+  assert.equal(await page.locator(".reader-rail .chapter-minimap").count(), 1);
+  if (width === 1440) {
+    const nums = await page.locator(".minimap-list .minimap-num").allInnerTexts();
+    assert.deepEqual(
+      nums,
+      sections.map((_, i) => String(i + 1).padStart(2, "0")),
+    );
+    assert.equal(
+      await page.locator('.minimap-list .minimap-link[title], .minimap-mark[title="Completed"]').count(),
+      1,
+    );
+    const bounds = await page.evaluate(() => {
+      const m = document.querySelector(".chapter-minimap").getBoundingClientRect();
+      const n = document.querySelector(".atlas-inline-notes").getBoundingClientRect();
+      return { mBottom: m.bottom, nTop: n.top };
+    });
+    assert(bounds.mBottom <= bounds.nTop + 1, "minimap overlaps notes");
+    // Clicking an entry updates hash and aria-current.
+    await page.locator(".minimap-link").nth(1).click();
+    assert.equal(
+      await page.evaluate(() => location.hash),
+      "#/heads/" + sections[1],
+    );
+    await page
+      .locator('.minimap-link[aria-current="location"]')
+      .filter({ hasText: "02" })
+      .waitFor();
+    // Scrolling to the end highlights the last section.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await settle(page);
+    await page
+      .locator('.minimap-link[aria-current="location"]')
+      .filter({ hasText: String(sections.length).padStart(2, "0") })
+      .waitFor();
+    // Collapsing all sections still updates aria-current cleanly.
+    await page.evaluate(() => {
+      document.querySelectorAll("article section > details").forEach((d) => (d.open = false));
+      window.scrollTo(0, 0);
+    });
+    await settle(page);
+    await page
+      .locator('.minimap-link[aria-current="location"]')
+      .filter({ hasText: "01" })
+      .waitFor();
+    await page.evaluate(() => {
+      document.querySelectorAll("article section > details").forEach((d) => (d.open = true));
+    });
+    // Long list of notes still does not overlap minimap at 1440 px.
+    await page.evaluate(() => {
+      const existing = JSON.parse(localStorage.notes ?? "[]");
+      const extra = Array.from({ length: 18 }, (_, i) => ({
+        id: "minimap-test-" + i,
+        chapter: "heads",
+        block: "corner",
+        quote: "",
+        text: "Synthetic long note #" + (i + 1) + " to check minimap/notes overlap.",
+      }));
+      localStorage.setItem("notes", JSON.stringify([...existing, ...extra]));
+    });
+    await page.reload();
+    await page.locator(".minimap-mark[title='Has notes']").first().waitFor();
+    const boundsAfter = await page.evaluate(() => {
+      const m = document.querySelector(".chapter-minimap").getBoundingClientRect();
+      const n = document.querySelector(".atlas-inline-notes").getBoundingClientRect();
+      return { mBottom: m.bottom, nTop: n.top, overflow: document.body.scrollWidth > innerWidth };
+    });
+    assert(boundsAfter.mBottom <= boundsAfter.nTop + 1, "minimap overlaps long notes");
+    assert(!boundsAfter.overflow, "overflow with long notes");
+    // Clean up synthetic notes so subsequent checks see clean state.
+    await page.evaluate(() => {
+      const kept = JSON.parse(localStorage.notes ?? "[]").filter(
+        (n) => !String(n.id).startsWith("minimap-test-"),
+      );
+      localStorage.setItem("notes", JSON.stringify(kept));
+    });
+    await page.reload();
+    await page.locator("article section#corner").waitFor();
+  } else {
+    assert(await page.locator(".minimap-bar").isVisible());
+    assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+    await page.locator(".minimap-bar").click();
+    assert.equal(await page.locator(".minimap-bar").getAttribute("aria-expanded"), "true");
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator(".minimap-bar").getAttribute("aria-expanded"), "false");
+  }
   await page.getByLabel("Section complete").first().uncheck();
 
   // Ticks in quick succession are all kept, and a tick leaves the page alone.
@@ -295,15 +383,18 @@ async function phone(width) {
   await page.locator('.outline [data-node="heads"]').tap();
   await page.locator(".node-detail a").tap();
   await page.locator("section#corner").waitFor();
+  await page.locator(".minimap-bar").click();
+  await page.locator(".minimap-list").waitFor({ state: "visible" });
   const small = await page.evaluate(() => {
-    document.querySelector(".chapter-outline").open = true;
     const targets =
-      "header a, header button, header input, .toc, .reader aside > a, article label, article section > details > summary";
+      "header a, header button, header input, .minimap-bar, .minimap-link, .reader aside > a, article label, article section > details > summary";
     return [...document.querySelectorAll(targets)]
       .map((e) => [e.textContent, e.getBoundingClientRect().height])
       .filter(([, height]) => height < 40);
   });
   assert.deepEqual(small, []);
+  await page.locator(".minimap-bar").click();
+  await page.locator(".minimap-list").waitFor({ state: "hidden" });
   const reference = page.locator("article .xref").first();
   await reference.locator("button").tap();
   await settle(page);

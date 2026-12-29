@@ -53,6 +53,15 @@
   padding: 0 0 0 18px;
   border-left: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
 }
+.reader-rail > .atlas-inline-notes {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0;
+  border-left: 0;
+  overflow-y: auto;
+}
 .atlas-inline-notes h2,
 .atlas-notebook h1,
 .atlas-notebook h2 {

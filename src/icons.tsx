@@ -145,3 +145,11 @@ export function IconExternal(props: IconProps) {
     </Svg>
   );
 }
+
+export function IconChevronDown(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4.25 6.25 8 10l3.75-3.75" />
+    </Svg>
+  );
+}

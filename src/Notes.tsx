@@ -317,7 +317,7 @@ export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
   }, [isSheet]);
 
   useEffect(() => {
-    const article = root.current?.parentElement?.querySelector("article");
+    const article = root.current?.closest(".reader")?.querySelector("article");
     if (!article) return;
     const capture = () => setAnchor(selectionAnchor(article));
     article.addEventListener("mouseup", capture);
@@ -337,7 +337,7 @@ export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
   }, [chapter]);
 
   useEffect(() => {
-    const article = root.current?.parentElement?.querySelector("article");
+    const article = root.current?.closest(".reader")?.querySelector("article");
     const highlights = CSS.highlights;
     if (!article || !highlights || typeof Highlight === "undefined") return;
     const ranges: Range[] = [];

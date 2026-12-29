@@ -59,4 +59,5 @@ assert round((4 / 3 - 1) * 100) == 33
 assert round(2 * 20 * 4e6 * 8192 * 64 / 1e12) == 84 and round(2 * 4e6 * 8192 * 64 / 1e12, 1) == 4.2
 # attention weights of one block, if stored: 12 heads, float16
 assert round(64 * 12 * 197 * 197 * 2 / 1e6) == 60
+assert min((k + 400 // k - 1, k) for k in range(1, 401) if 400 % k == 0) == (39, 20)
 print("ok")

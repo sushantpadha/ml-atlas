@@ -1,20 +1,26 @@
-<Section id="kept" title="What the backward pass left on the table">
+Training keeps the intermediate activations of the forward pass until the backward pass uses them. Activation checkpointing keeps only some of them and recomputes the rest when needed. For a chain of $n$ equal layers, $\sqrt n$ saved groups reduce the number of stored layer inputs from $n$ to about $2\sqrt n$, at the price of at most one more forward pass. The gradient is unchanged, provided that the recomputation repeats the first run, and the weights and optimiser state take the same memory as before.
 
-Your batch of 64 images fits during evaluation and runs out of memory during training. The weights are the same. What else is on the card?
+<Section id="kept" title="Why training keeps activations">
 
-Evaluation can throw away a layer's input as soon as the next layer has used it. Training cannot. To get the gradient of a weight matrix you need the input it was multiplied with. So the forward pass keeps nearly everything, and the backward pass uses it up in reverse order.
+A batch of 64 images fits during evaluation and runs out of memory during training, with the same weights. Evaluation can discard a layer's input as soon as the next layer has used it. Training cannot, because the gradient of a weight matrix needs the input that the matrix was multiplied with, as <Link id="backprop">backpropagation</Link> shows. The forward pass therefore keeps nearly everything, and the backward pass consumes it in reverse order.
 
-Estimate it for a small ViT. Take $64$ images of $197$ tokens, width $768$ and $12$ blocks in float16. One copy of the token table takes $64\times197\times768\times2$ bytes, about $19$ MB. The Scaling Book counts roughly $20$ such tables per block, since each intermediate step saves its own. That makes $4.6$ GB ([Scaling Book](https://jax-ml.github.io/scaling-book/transformers/)), before counting attention weights if the kernel stores them. The weights of such a model take well under one.
+Estimate the cost for a ViT with $64$ images of $197$ tokens, width $768$ and $12$ blocks in float16. One copy of the token table takes $64\times197\times768\times2$ bytes, about $19$ MB. The [Scaling Book](https://jax-ml.github.io/scaling-book/transformers/) counts roughly $20$ such tables per block, since each intermediate step saves its own, which makes $4.6$ GB. This leaves out attention weights, which add about $60$ MB per block if the kernel stores them. The weights of such a model take well under one gigabyte.
 
-You could save nothing and recompute whatever the backward pass asks for. Then the last layer needs the whole forward pass again, and the one before it nearly the whole, and so on. How much extra work is that for $16$ layers?
+Trading memory for recomputation is older than deep learning. In reverse-mode automatic differentiation it is called checkpointing, and [Griewank and Walther](https://doi.org/10.1145/347837.347846) (2000) implemented a schedule for it. [Chen and colleagues](https://arxiv.org/pdf/1604.06174) (2016) brought the idea to deep networks and showed $O(\sqrt n)$ memory for one extra forward pass on an $n$ layer chain. [Gruslys and colleagues](https://arxiv.org/pdf/1606.03401) (2016) computed, by dynamic programming, the cheapest schedule for a recurrent network under a given memory budget.
+
+> **Activation checkpointing.** Save the inputs of selected groups of layers. In the backward pass, recompute one group at a time from its saved input, use the activations and free them.
+
+We ask how to choose the groups, what the recomputation costs, where to cut a real network and when the gradient stays the same.
+
+The first proposal is to save nothing but the input and to recompute whatever the backward pass asks for. The last layer then needs the whole forward pass again, the one before it nearly the whole, and so on. How much extra work is that for $16$ layers?
 
 </Section>
 
-<Section id="segments" title="Save a few and replay between them">
+<Section id="segments" title="Groups of layers">
 
-Recomputing everything from the start costs $15+14+\dots+0=120$ extra layer evaluations. That is more than seven forward passes. Saving all $16$ inputs costs no extra work. There is a good deal in between.
+Saving nothing but the input costs $15+14+\dots+0=120$ extra layer evaluations, more than seven forward passes. Saving all $16$ inputs costs no extra work. The useful choices lie between these two.
 
-Keep the input of every fourth layer. When the backward pass reaches the last group, start from its saved input, run the four layers again and keep their inputs just for now. Use them, throw them away and move to the group before.
+Keep the input of every fourth layer. When the backward pass reaches the last group, start from its saved input, run the four layers again and keep their inputs for the moment. Use them, discard them and move to the group before.
 
 <figure>
 <svg viewBox="0 0 390 196" role="img" aria-label="Sixteen layer inputs. Saving all keeps 16. Saving only the first keeps 1 and needs 120 extra layer runs. Saving every fourth keeps 4 plus 3 while the last group is replayed, for at most 16 extra runs.">
@@ -27,17 +33,19 @@ Keep the input of every fourth layer. When the backward pass reaches the last gr
 <figcaption>Inputs held in memory when the backward pass starts on the last group of layers. An extra run is one more forward evaluation of one layer.</figcaption>
 </figure>
 
-You hold at most $7$ inputs instead of $16$ and you repeat each layer once. This is called activation checkpointing. The name has nothing to do with saving a model to disk.
+At most $7$ inputs are held instead of $16$, and each layer runs one extra time. The name has nothing to do with saving a model to disk.
 
-Cut $n$ equal layers into $k$ groups. You keep $k$ group inputs. While replaying one group you hold its other $n/k-1$ inputs as well.
+Cut $n$ equal layers into $k$ groups, where $k$ divides $n$, and count memory in layer inputs. The $k$ group inputs are held, and while one group is replayed, its other $n/k-1$ inputs are held as well, so the peak is
 
 $$
 m(k)=k+\frac nk-1.
 $$
 
-Set the derivative $1-n/k^2$ to zero. The best number of groups is $k=\sqrt n$, and the memory is $2\sqrt n-1$. [Chen and colleagues](https://arxiv.org/pdf/1604.06174) (2016) give this scaling, $O(\sqrt n)$ memory for one extra forward pass. With $16$ layers you get $7$. With $100$ layers you get $19$.
+The first term grows with the number of groups and the second shrinks, and the derivative $1-n/k^2$ vanishes at $k=\sqrt n$. The smallest peak is therefore $2\sqrt n-1$. With $16$ layers this is $7$, and with $100$ layers it is $19$.
 
-Now the time. For matrix products, the backward pass needs about twice the work of the forward pass, once for the input gradient and once for the weight gradient. Call the forward pass one unit. Training costs three. Replaying every layer adds one, so four units, or $33\%$ more. Chen and colleagues measured roughly $30\%$. It does not depend on $k$, because each layer is replayed once whatever the grouping.
+The time does not depend on $k$, since every layer is replayed once however the layers are grouped. For matrix products the backward pass costs about twice the forward pass, once for the gradient of the input and once for that of the weights. Call the forward pass one unit. Ordinary training costs three units and checkpointed training four, or $33\%$ more. Chen and colleagues measured roughly $30\%$ in their experiments on a Titan X. A schedule that keeps the activations of the last group from the first run saves a little of the extra work.
+
+<CodeOnly>
 
 ~~~text
 x = input
@@ -51,15 +59,17 @@ for each group in reverse:      # backward
     free h and the saved x
 ~~~
 
+</CodeOnly>
+
 </Section>
 
-<Section id="blocks" title="Cut where the data is thin">
+<Section id="blocks" title="Where to cut a transformer">
 
-Real layers are not equal. Inside a transformer block the hidden layer of the MLP is four times as wide as the token table, and attention keeps queries, keys and values as well. Between two blocks there is a single table. That is the place to cut.
+Real layers are not equal, and the count of inputs must become a count of bytes. Inside a transformer block the hidden layer of the MLP is four times as wide as the token table, and attention keeps queries, keys and values as well. Between two blocks there is a single table, which is the place to cut.
 
-Save only the block inputs of the ViT above. That takes $12$ tables, about $0.23$ GB. While you replay one block you hold its $20$ tables, another $0.39$ GB. The peak falls from $4.6$ GB to about $0.6$, for at most a third more time. On a 6 GB card this can decide whether the batch fits.
+Save only the block inputs of the ViT above. They are $12$ tables, about $0.23$ GB. While one block is replayed, its $20$ tables are held too, another $0.39$ GB. The peak of saved tables falls from $4.6$ GB to about $0.6$ GB, for at most a third more time. On a 6 GB card this can decide whether the batch fits.
 
-You do not have to replay everything. Another policy keeps the outputs of the big matrix products and recomputes only the cheap steps between them. By the Scaling Book's count that cuts $20$ tables per block to about $7$, with very little extra arithmetic. FlashAttention will use the same idea inside a single operation.
+One need not replay everything. Another policy keeps the outputs of the large matrix products and recomputes only the cheap steps between them. By the Scaling Book's count this cuts $20$ tables per block to about $7$, with very little extra arithmetic. Chen and colleagues made the same proposal for convolution outputs. <Link id="flashattention-backward" /> uses the idea inside a single operation.
 
 <CodeOnly>
 
@@ -93,17 +103,21 @@ again, m = grads(True)
 print(n, m, all(torch.allclose(a, b) for a, b in zip(plain, again)))
 ~~~
 
-The gradients match and the number of block evaluations doubles from 6 to 12. This ran on a CPU, so it shows the extra work and not the memory saved.
+The gradients match and the number of block evaluations doubles from $6$ to $12$. This ran on a CPU, so it shows the extra work and not the memory saved.
 
 </CodeOnly>
 
 </Section>
 
-<Section id="limits" title="Same gradient, smaller peak">
+<Section id="limits" title="Conditions and limits">
 
-The replay must produce the same numbers as the first run. Dropout is the usual trap. If the second run drops other units, the gradient belongs to a different network. PyTorch saves and restores the random state for this reason, by default.
+The replay must produce the same numbers as the first run. Dropout is the usual trap, since a second run that drops other units gives the gradient of a different network. PyTorch [saves and restores the random state](https://docs.pytorch.org/docs/2.16/checkpoint.html) for this reason by default. It cannot restore everything, and its documentation warns that a function that reads a global variable which changes between the two runs can give wrong gradients without an error.
 
-Checkpointing does nothing for weights, gradients or optimiser averages. It shrinks activations. If the weights and optimiser state alone exceed the card, look elsewhere.
+Checkpointing shrinks activations only, so it does nothing for weights, gradients or optimiser averages. If those alone exceed the card, the remedy lies elsewhere. Nor is one level of grouping the limit. Applying the construction inside each group again, Chen and colleagues reach $O(\log n)$ memory, at the price of $O(n\log n)$ forward work.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>You checkpoint 12 blocks as one big group. What happens to the peak?</summary>
@@ -117,7 +131,14 @@ Possibly not at all. The GPU was idle part of the time, and the replay fills tha
 
 <details>
 <summary>Would you rather checkpoint or halve the batch and accumulate two gradients?</summary>
-For an ordinary loss, accumulation costs no extra arithmetic. For a contrastive loss it changes the loss itself, and checkpointing does not. The next two chapters explain why.
+For an ordinary loss, accumulation costs no extra arithmetic. For a contrastive loss it changes the loss itself, and checkpointing does not. <Link id="accumulation" /> and <Link id="effective-batch" /> explain why.
+</details>
+
+<details>
+<summary>A recurrent network is unrolled for 400 equal steps. How many groups give the smallest peak, how large is it, and what does the replay cost?</summary>
+
+With $n=400$, take $k=20$ groups of $20$ steps. The peak is $20+20-1=39$ saved states instead of $400$. Every step runs once more, which adds about a third to the time under the three unit count above.
+
 </details>
 
 </Section>

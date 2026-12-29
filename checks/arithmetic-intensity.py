@@ -28,4 +28,8 @@ assert round(1979e12 / 2 / 3.35e12) == 295
 assert 8 < 12.5 < 32
 assert round(989.5 / 312, 1) == 3.2 and round(3.35 / 1.555, 1) == 2.2
 assert 1 / 4 == 2 * .125
+# three float32 tiles at b=128 exceed A100 shared memory
+assert 3 * 128**2 * 4 == 192 * 1024 > 164 * 1024
+# the 16 multiply-add polynomial is below the A100 balance point too
+assert 4 < 19.5e12 / hbm
 print("ok")

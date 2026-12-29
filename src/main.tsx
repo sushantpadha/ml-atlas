@@ -27,6 +27,7 @@ import {
   type SetProgress,
 } from "./shared";
 import { firstView, paths, type View } from "./views";
+import { symbols } from "./symbols";
 import { InlineNotes, Notebook, type Note } from "./Notes";
 import "@fontsource/source-serif-4/latin-400.css";
 import "@fontsource/source-serif-4/latin-600.css";
@@ -87,6 +88,7 @@ function App() {
   const [id, anchor] = url.split("/");
   const n = byId.get(id);
   const [query, find] = useState("");
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [limit, setLimit] = useState(25);
   const searchInput = useRef<HTMLInputElement>(null);
   const matchesBox = useRef<HTMLDivElement>(null);
@@ -111,12 +113,23 @@ function App() {
   useEffect(() => {
     const change = async () => {
       find("");
+      setPaletteOpen(false);
       const target = address();
       await load(target);
       if (target === address()) navigate(target);
     };
     const keys = (e: KeyboardEvent) => {
-      if (e.key === "Escape") find("");
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen(true);
+        loadProse();
+        requestAnimationFrame(() => searchInput.current?.focus());
+        return;
+      }
+      if (e.key === "Escape") {
+        find("");
+        setPaletteOpen(false);
+      }
       if (
         e.key === "/" &&
         !/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)
@@ -202,18 +215,20 @@ function App() {
     }
   }, [limit]);
   useEffect(() => {
-    if (!query) return;
+    if (!query && !paletteOpen) return;
     const outside = (e: PointerEvent) => {
       const target = e.target as Node;
       if (
         !searchInput.current?.contains(target) &&
         !matchesBox.current?.contains(target)
-      )
+      ) {
         find("");
+        setPaletteOpen(false);
+      }
     };
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
-  }, [query]);
+  }, [query, paletteOpen]);
   const metaIndex = useMemo(
     () =>
       new Map(
@@ -239,19 +254,40 @@ function App() {
     return map;
   }, [notes]);
   const needle = query.trim().toLowerCase();
+  const symbolHits = useMemo(() => {
+    if (!needle) return [];
+    return symbols.filter(
+      (s) =>
+        s.symbol.toLowerCase().includes(needle) ||
+        s.meaning.toLowerCase().includes(needle) ||
+        s.aliases.some((a) => a.toLowerCase().includes(needle)),
+    );
+  }, [needle]);
+  const symbolChapterIds = useMemo(
+    () => new Set(symbolHits.map((s) => s.chapterId).filter(Boolean) as string[]),
+    [symbolHits],
+  );
   const matches = useMemo(() => {
     if (!needle) return [];
     return graph.filter(
       (c) =>
         metaIndex.get(c.id)?.includes(needle) ||
         proseIndex?.get(c.id)?.includes(needle) ||
-        notesIndex.get(c.id)?.includes(needle),
+        notesIndex.get(c.id)?.includes(needle) ||
+        symbolChapterIds.has(c.id),
     );
-  }, [needle, metaIndex, proseIndex, notesIndex]);
+  }, [needle, metaIndex, proseIndex, notesIndex, symbolChapterIds]);
+  const nextTourStop = useMemo(
+    () =>
+      paths.tour.stops.find((c) => !(progress[c.id] ?? []).includes("done")) ??
+      paths.tour.stops[0],
+    [progress],
+  );
   const shownMatches = matches.slice(0, limit);
   const onSearchKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Escape") {
       find("");
+      setPaletteOpen(false);
       searchInput.current?.focus();
     } else if (e.key === "ArrowDown") {
       const first = matchesBox.current?.querySelector<HTMLAnchorElement>("a");
@@ -263,6 +299,7 @@ function App() {
       e.preventDefault();
       const target = shownMatches[0];
       find("");
+      setPaletteOpen(false);
       location.hash = "/" + target.id;
     }
   };
@@ -270,6 +307,7 @@ function App() {
     if (e.key === "Escape") {
       e.preventDefault();
       find("");
+      setPaletteOpen(false);
       searchInput.current?.focus();
       return;
     }
@@ -314,41 +352,77 @@ function App() {
           {dark ? "Light" : "Dark"}
         </button>
       </header>
-      {query && (
+      {(query || paletteOpen) && (
         <div
-          className="matches"
+          className={"matches" + (paletteOpen ? " is-palette" : "")}
           ref={matchesBox}
           onKeyDown={onMatchesKey}
           onClick={(e) => {
-            if ((e.target as Element).closest(".xref > a")) find("");
+            if ((e.target as Element).closest("a")) {
+              find("");
+              setPaletteOpen(false);
+            }
           }}
         >
           {!needle ? (
-            <p className="matches-meta">Type to search the atlas.</p>
-          ) : matches.length ? (
             <>
+              <div className="matches-group-title">Resume TinyCLIP</div>
+              <a className="matches-resume" href={"#/" + nextTourStop.id}>
+                <div>
+                  <strong>{nextTourStop.title}</strong>
+                  <small>
+                    Stop {paths.tour.stops.indexOf(nextTourStop) + 1} of{" "}
+                    {paths.tour.stops.length} · {parts[nextTourStop.part]}
+                  </small>
+                </div>
+                <span className="tour-badge start">Continue</span>
+              </a>
               <p className="matches-meta">
-                Showing {shownMatches.length} of {matches.length}{" "}
-                {matches.length === 1 ? "match" : "matches"}
+                Type to search chapters, notes, or symbols (e.g.{" "}
+                <code>tau</code>, <code>τ</code>, <code>dh</code>). Press{" "}
+                <kbd>⌘K</kbd> or <kbd>/</kbd> anytime.
               </p>
-              {shownMatches.map((c) => (
-                <p key={c.id}>
-                  <Link id={c.id} /> · {parts[c.part]}
-                  <br />
-                  {c.question}
-                </p>
-              ))}
-              {matches.length > shownMatches.length && (
-                <button
-                  type="button"
-                  className="matches-more"
-                  onClick={() => {
-                    pendingFocusIdx.current = shownMatches.length;
-                    setLimit((n) => n + 25);
-                  }}
-                >
-                  Show more ({matches.length - shownMatches.length} remaining)
-                </button>
+            </>
+          ) : matches.length || symbolHits.length ? (
+            <>
+              {symbolHits.length > 0 && (
+                <>
+                  <div className="matches-group-title">Notation & Symbols</div>
+                  {symbolHits.slice(0, 5).map((s) => (
+                    <div className="matches-symbol" key={s.symbol}>
+                      <strong>{s.symbol}</strong> — {s.meaning}
+                    </div>
+                  ))}
+                </>
+              )}
+              {matches.length > 0 && (
+                <>
+                  <div className="matches-group-title">Chapters</div>
+                  <p className="matches-meta">
+                    Showing {shownMatches.length} of {matches.length}{" "}
+                    {matches.length === 1 ? "match" : "matches"}
+                  </p>
+                  {shownMatches.map((c) => (
+                    <p key={c.id}>
+                      <Link id={c.id} /> · {parts[c.part]}
+                      <br />
+                      {c.question}
+                    </p>
+                  ))}
+                  {matches.length > shownMatches.length && (
+                    <button
+                      type="button"
+                      className="matches-more"
+                      onClick={() => {
+                        pendingFocusIdx.current = shownMatches.length;
+                        setLimit((n) => n + 25);
+                      }}
+                    >
+                      Show more ({matches.length - shownMatches.length}{" "}
+                      remaining)
+                    </button>
+                  )}
+                </>
               )}
             </>
           ) : prose ? (
@@ -492,6 +566,33 @@ function Section({
             <details>
               <summary>Check your prediction</summary>
               <p>{review.answer}</p>
+              {(byId.get(chapter)?.needs.length ?? 0) > 0 && (
+                <div className="pred-prereqs">
+                  <span className="wip-badge">WIP</span>
+                  Need a refresher?{" "}
+                  {byId
+                    .get(chapter)!
+                    .needs.slice(0, 2)
+                    .map((needId) => (
+                      <a
+                        key={needId}
+                        href={"#/" + needId}
+                        onClick={() => {
+                          sessionStorage.setItem(
+                            "atlas-detour",
+                            JSON.stringify({
+                              chapter,
+                              section: id,
+                              title: byId.get(chapter)?.title ?? chapter,
+                            }),
+                          );
+                        }}
+                      >
+                        Review {byId.get(needId)?.title ?? needId} →
+                      </a>
+                    ))}
+                </div>
+              )}
             </details>
           </div>
         )}
@@ -578,6 +679,19 @@ const Reader = memo(function Reader({
   const tourPct = onTour
     ? Math.round((tourDone / path.stops.length) * 100)
     : 0;
+  const [detour, setDetour] = useState<{
+    chapter: string;
+    section: string;
+    title: string;
+  } | null>(() => {
+    try {
+      const raw = sessionStorage.getItem("atlas-detour");
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && parsed.chapter !== n.id ? parsed : null;
+    } catch {
+      return null;
+    }
+  });
   return (
     <Reading value={{ id: n.id, ticks, toggle }}>
       {onTour && (
@@ -586,6 +700,32 @@ const Reader = memo(function Reader({
         </div>
       )}
       <article className={onTour ? "on-tour" : ""}>
+        {detour && (
+          <div
+            className="detour-return-bar"
+            role="region"
+            aria-label="Return to previous chapter"
+          >
+            <a
+              href={"#/" + detour.chapter + "/" + detour.section}
+              onClick={() => {
+                sessionStorage.removeItem("atlas-detour");
+                setDetour(null);
+              }}
+            >
+              ← Return to {detour.title}
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                sessionStorage.removeItem("atlas-detour");
+                setDetour(null);
+              }}
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
         {onTour && (
           <nav className="tour-strip" aria-label="TinyCLIP tour progress">
             <div className="tour-strip-head">
@@ -642,10 +782,13 @@ const Reader = memo(function Reader({
           )}
         </h1>
         {written(n.id) && (
-          <p className="reading-time">
-            {words[n.id].toLocaleString("en-US")} words ·{" "}
-            {Math.ceil(words[n.id] / 200)} min read
-          </p>
+          <>
+            <p className="reading-time">
+              {words[n.id].toLocaleString("en-US")} words ·{" "}
+              {Math.ceil(words[n.id] / 200)} min read
+            </p>
+            <p className="chapter-opener">{n.question}</p>
+          </>
         )}
         {Content ? (
           <Content components={components} />

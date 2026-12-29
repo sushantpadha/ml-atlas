@@ -199,16 +199,21 @@ function NoteBody({ text }: { text: string }) {
 
 function NoteEditor({
   initial = "",
+  quote,
   onSave,
   onCancel,
 }: {
   initial?: string;
+  quote?: string;
   onSave: (text: string) => void;
   onCancel: () => void;
 }) {
   const [text, setText] = useState(initial);
   return (
     <div className="atlas-note-editor">
+      {quote && (
+        <blockquote className="atlas-editor-quote">{quote}</blockquote>
+      )}
       <label>
         Note in Markdown and LaTeX
         <textarea
@@ -244,11 +249,13 @@ function NoteCard({
   note,
   onEdit,
   onDelete,
+  onJump,
   recovered,
 }: {
   note: Note;
   onEdit: () => void;
   onDelete: () => void;
+  onJump?: () => void;
   recovered?: boolean;
 }) {
   return (
@@ -261,6 +268,11 @@ function NoteCard({
       )}
       <NoteBody text={note.text} />
       <div className="atlas-note-actions">
+        {note.block && onJump && (
+          <button type="button" onClick={onJump}>
+            Jump to passage
+          </button>
+        )}
         <button type="button" onClick={onEdit}>
           Edit
         </button>
@@ -404,7 +416,11 @@ export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
             />
           )}
           <div className={anchor ? "atlas-note-sheet" : ""}>
-            <NoteEditor onSave={saveNew} onCancel={() => closeEditor(true)} />
+            <NoteEditor
+              quote={anchor?.quote}
+              onSave={saveNew}
+              onCancel={() => closeEditor(true)}
+            />
           </div>
         </>
       )}
@@ -425,6 +441,7 @@ export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
             <li key={note.id}>
               <NoteEditor
                 initial={note.text}
+                quote={note.quote}
                 onSave={(text) => {
                   setNotes(
                     notes.map((item) =>
@@ -441,6 +458,20 @@ export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
               key={note.id}
               note={note}
               recovered={lost.includes(note.id) ? false : undefined}
+              onJump={() => {
+                const section = document.getElementById(note.block);
+                if (!section) return;
+                const details = section.querySelector("details");
+                if (details) details.open = true;
+                section.scrollIntoView({ behavior: "smooth", block: "start" });
+                section.classList.remove("atlas-passage-flash");
+                void section.offsetWidth;
+                section.classList.add("atlas-passage-flash");
+                window.setTimeout(
+                  () => section.classList.remove("atlas-passage-flash"),
+                  1400,
+                );
+              }}
               onEdit={() => setEditing(note.id)}
               onDelete={() =>
                 setNotes(notes.filter((item) => item.id !== note.id))

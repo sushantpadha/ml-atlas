@@ -602,12 +602,41 @@ export function Atlas({
               {title} · {count(stops)}
             </summary>
             {isTour && (
-              <div className="tour-progress-track tour-list-bar">
-                <div
-                  className="tour-progress-fill"
-                  style={{ width: progressPct + "%" }}
-                />
-              </div>
+              <>
+                <div className="tour-progress-track tour-list-bar">
+                  <div
+                    className="tour-progress-fill"
+                    style={{ width: progressPct + "%" }}
+                  />
+                </div>
+                <div className="ms-grid" aria-label="TinyCLIP milestone stops">
+                  {stages.map(([stage, chapters]) => (
+                    <div className="ms-group" key={stage}>
+                      <span className="ms-label">{stage}</span>
+                      <div className="ms-squares">
+                        {chapters.map((n) => {
+                          const idx = stops.indexOf(n) + 1;
+                          return (
+                            <button
+                              key={n.id}
+                              type="button"
+                              className={[
+                                "ms-sq",
+                                done.has(n.id) ? "done" : "",
+                                n === next ? "cur" : "",
+                                n === selected ? "sel" : "",
+                              ].join(" ")}
+                              aria-label={`Stop ${idx}: ${n.title}`}
+                              title={`Stop ${idx} · ${n.title}\n${n.question}`}
+                              onClick={() => select(n)}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
             )}
             <div className="stages" ref={stagesRef}>
               {stages.map(([stage, chapters]) => (

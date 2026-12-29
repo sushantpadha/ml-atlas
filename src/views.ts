@@ -80,10 +80,22 @@ const stages = llm.map(([title, ids]): [string, Chapter[]] => [
   title,
   ids.map((id) => byId.get(id)!),
 ]);
+const tourMilestones: [title: string, start: number, end: number][] = [
+  ["Start & Foundations", 0, 18],
+  ["Attention & ViT", 18, 37],
+  ["Contrastive & CLIP", 37, 48],
+  ["Compression & Distillation", 48, 60],
+  ["TinyCLIP Paper & Code", 60, 62],
+  ["GPUs & Optimisers", 62, 79],
+  ["Experiment & Results", 79, route.length],
+];
+const tourStages: [string, Chapter[]][] = tourMilestones.map(
+  ([title, start, end]) => [title, route.slice(start, end)],
+);
 const tour: Path = {
   title: "TinyCLIP tour",
   short: "Tour",
-  stages: [["", route]],
+  stages: tourStages,
   stops: route,
 };
 // "All chapters" keeps the tour numbers, because teal marks the tour in every view.

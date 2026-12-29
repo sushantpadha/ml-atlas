@@ -1,6 +1,6 @@
 <Section id="problem" title="A denominator that needs the whole row">
 
-<Link id="clip">CLIP</Link> normalises each row and column of a $B\times B$ score matrix. One image's loss therefore depends on all $B$ caption scores, so a distributed implementation must combine information across devices to finish each row. Gathering all embeddings is one way to do this. A full float32 matrix at $B=32{,}768$ occupies 4.3 GB. CLIP reduces storage by keeping only local rows and columns. Even when computed in blocks, each softmax still needs a normaliser over all its candidates.
+CLIP normalises each row and column of a $B\times B$ score matrix (<Link id="clip" />). One image's loss therefore depends on all $B$ caption scores, and no score can be turned into a loss until its whole row has been seen. An implementation that gathers every embedding and forms the full matrix on each device needs 4.3 GB of float32 scores at $B=32{,}768$. CLIP keeps only the rows and columns of a device's own examples, about $2B^2/D$ scores on $D$ devices, but each softmax still needs a normaliser over all $B$ candidates.
 
 Suppose instead that each pair answers its own yes or no question, "do this image and this caption belong together?" Then the loss is a sum of terms that each depend on one logit, one per cell, and a block of cells can be scored, added to a running total and discarded. This is the sigmoid loss of SigLIP.
 
@@ -8,7 +8,7 @@ Suppose instead that each pair answers its own yes or no question, "do this imag
 
 <Section id="loss" title="One logistic regression per pair">
 
-Let $z_{ij}=1$ if $i=j$ and $-1$ otherwise, and let $a_{ij}=\alpha\cos_{ij}+b$, with a learned scale $\alpha$ and a learned bias $b$ shared by all pairs. Each pair is a <Link id="logistic">logistic regression</Link> with probability $\sigma(a_{ij})$ of belonging together, and the loss is
+Let $z_{ij}=1$ if $i=j$ and $-1$ otherwise, and let $a_{ij}=\alpha\cos_{ij}+b$, with a learned scale $\alpha$ and a learned bias $b$ shared by all pairs. Each pair is then a binary classification with probability $\sigma(a_{ij})$ of belonging together, as in <Link id="logistic" />, and the loss is
 
 $$
 L=\frac1B\sum_{i=1}^{B}\sum_{j=1}^{B}\log\left(1+e^{-z_{ij}a_{ij}}\right).
@@ -46,15 +46,15 @@ $$
 b^\star=-\log(B-1).
 $$
 
-For $B=8192$, $b^\star=-9.01$, and the row costs about 10. At $b=0$ each cell costs $\log2$ and the row costs 5,678, with derivative $-0.5$ on the positive and $+0.5$ on each of 8,191 negatives before averaging. The gradient on the shared bias therefore strongly favours decreasing it. The paper initialises $b=-10$ and $\alpha=10$. That is a chosen constant. It equals $b^\star$ only near $B=22{,}000$.
+For $B=8192$, $b^\star=-9.01$, and the row costs about 10. At $b=0$ each cell costs $\log2$ and the row costs 5,678, with derivative $-0.5$ on the positive and $+0.5$ on each of 8,191 negatives before averaging, so the first updates mostly push every score down. The paper avoids this by initialising $b=-10$ and $\alpha=10$. The same constant is used at every batch size, and it equals $b^\star$ only near $B=22{,}000$.
 
-In an ablation at batch 8k, ImageNet zero-shot accuracy was 63.0 with $b=-10$ and $\alpha=10$, 61.7 with $b=0$ and $\alpha=10$, and 53.7 with $b=0$ and $\alpha=1$ ([Table 4](https://arxiv.org/pdf/2303.15343)).
+An ablation at batch 8k separates the bias from its starting value. With $\alpha=10$ at the start, ImageNet zero-shot accuracy was 62.0% without a bias, 61.7% with a bias started at 0, and 63.0% with one started at $-10$, so the bias helped only when it began near the prior odds. Starting from $b=0$ and $\alpha=1$ gave 53.7% ([Table 4](https://arxiv.org/pdf/2303.15343)).
 
 </Section>
 
 <Section id="chunks" title="Trace two chunks">
 
-Split $B$ pairs over $D$ devices, $b_{\rm loc}=B/D$ each. A device first scores its images against its own texts, a $b_{\rm loc}\times b_{\rm loc}$ block holding its positives. It then receives the next device's text embeddings, scores that block of negatives, adds it to its total, and repeats until all $D$ blocks have been seen. The final step sums one scalar per device.
+Because the loss is a sum over cells, a device can finish one block before it sees the next. Split $B$ pairs over $D$ devices, $b_{\rm loc}=B/D$ each. A device first scores its images against its own texts, a $b_{\rm loc}\times b_{\rm loc}$ block holding its positives. It then receives the next device's text embeddings, scores that block of negatives, adds it to its total, and repeats until all $D$ blocks have been seen. The final step sums one scalar per device.
 
 <figure>
 <img src="figures/siglip/chunks.svg" alt="Two devices each score a two by two block, swap text blocks, score again, and add both results into one scalar per device" />
@@ -105,9 +105,9 @@ The loop runs the devices in turn on one machine and was not run on several GPUs
 
 <Section id="evidence" title="When it helps">
 
-In the paper's study with a frozen image tower, the sigmoid loss clearly beat softmax below a batch of 16k, and softmax caught up as the batch grew ([section 4.1](https://arxiv.org/pdf/2303.15343)). The sigmoid loss does not remove the false negatives of <Link id="noise" />. Each still carries the label $z=-1$, and its derivative $\sigma(a_{ij})/B$ still grows with its score.
+In the paper's study with a frozen image tower, the sigmoid loss clearly beat softmax below a batch of 16k, and softmax caught up as the batch grew ([section 4.1](https://arxiv.org/pdf/2303.15343)). The sigmoid loss does not remove false negatives, described in <Link id="noise" />. Each still carries the label $z=-1$, and its derivative $\sigma(a_{ij})/B$ still grows with its score.
 
-The curves from that study are below. Past a batch of about 32k both losses are nearly flat.
+Past a batch of about 32k both curves are nearly flat, so the advantage lies in reaching a good accuracy with fewer pairs per batch.
 
 <figure>
 <img src="figures/siglip/siglip-fig2-batch.webp" alt="ImageNet zero-shot accuracy against batch size, sigmoid above softmax at small batches and close to it at large ones" />

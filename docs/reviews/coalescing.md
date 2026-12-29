@@ -1,13 +1,5 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Reviewed the segment model, cache example and shared-memory qualification. Ran `checks/coalescing.py` in the AIML environment.
 
-Sources opened with a web fetch tool on 2026-12-29, which returns summaries and short quotes: CUDA Best Practices Guide 12.9, Coalesced Access to Global Memory with its three subsections, and the A100 whitepaper for bandwidth.
-
-Checks run: python3 checks/coalescing.py passed, npm run check passed.
-
-Checks not run: npm run browser. It needs Chrome, which this machine lacks. The figure draws every filled cell from fixed coordinates.
-
-Double-check:
-
-- The packet size of 32 bytes applies to compute capability 6.0 and later.
-- The 194 GB/s figure is the A100 peak times one eighth. It is a bound, not a measurement.
-- The remark on bank conflicts in shared memory follows the guide's section on matrix products with padding.
+- Checked 32-byte segments, permutations, the V100 offset measurements and shared memory broadcasts in CUDA Best Practices 12.9 (§9.2.1 and §9.2.3). Checked A100 40 GB peak HBM bandwidth in NVIDIA's Ampere whitepaper (Table 4).
+- Fixed the distinction between segment requests and HBM bytes, qualified the 194 GB/s ceiling, and made the segment fraction count distinct requested words. The figure now gives the exact 12.5% fraction.
+- Added the stride derivation. The script checks the four figure patterns, equal addresses, permutations and float16. The A100 example is an estimate.

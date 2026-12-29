@@ -26,6 +26,11 @@ joint = torch.stack([pyx[ys[:, i]] * torch.stack([py[ys[:, j]] for j in range(3)
 posterior = joint / joint.sum(1, keepdim=True)
 torch.testing.assert_close(posterior, r[ys] / r[ys].sum(1, keepdim=True))
 best = -(joint * posterior.log()).sum()
+mi_x = (pyx * r.log()).sum()
+mixture = joint.sum(1)
+kl = (mixture * (mixture / py[ys].prod(1)).log()).sum()
+torch.testing.assert_close(math.log(3) - best, mi_x - kl)
+assert kl >= 0 and [round(math.log(k), 1) for k in (256, 65536)] == [5.5, 11.1]
 for _ in range(100):  # no other score table does better
     other = (r.log() + 0.3 * torch.randn(4, dtype=torch.double))[ys].log_softmax(1)
     assert -(joint * other).sum() >= best - 1e-12

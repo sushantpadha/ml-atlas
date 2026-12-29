@@ -1,8 +1,8 @@
 <Section id="index" title="Turn a pairing into a class">
 
-We want an encoder to score a query high against its partner and low against other things, without a list of classes to predict. A pairing supplies a target anyway. Put the partner of the query into a list with other candidates, shuffle, and ask which position holds it. The position is a class label that costs nothing, because we chose it.
+We want an encoder to assign a higher score to the observed pair than to alternative pairings, without a list of classes to predict. A pairing supplies a target anyway. Put the partner of the query into a list with other candidates, shuffle, and ask which position holds it. Since we chose the position, we already know the class label.
 
-Give a query $x$ a list $y_1,\dots,y_K$ with one partner and $K-1$ strangers, and a score $s_i=s(x,y_i)$ for each. Softmax turns the scores into a distribution over positions, and cross-entropy, the negative log probability of the true position $I$, gives the loss
+Give a query $x$ a list $y_1,\dots,y_K$ with one partner and $K-1$ negatives, and a score $s_i=s(x,y_i)$ for each. Softmax turns the scores into a distribution over positions, and cross-entropy, the negative log probability of the true position $I$, gives the loss
 
 $$
 \ell=-\log\frac{e^{s_I}}{\sum_{j=1}^{K}e^{s_j}}
@@ -11,7 +11,7 @@ $$
 
 This is called InfoNCE. With all scores equal every position gets probability $1/K$ and $\ell=\log K$, which is the value of a model that knows nothing.
 
-Take three candidates with scores $\log 6,\log 2,0$, the partner first. The probabilities are $6/9,2/9,1/9$, the loss is $\log 1.5=0.405$, and an uninformed model would pay $\log 3=1.099$. The gradient with respect to the scores is the probability vector minus the one-hot target, $(-1/3,\,2/9,\,1/9)$. The partner's score rises and each stranger's falls in proportion to the share it took.
+Take three candidates with scores $\log 6,\log 2,0$, the partner first. The probabilities are $6/9,2/9,1/9$, the loss is $\log 1.5=0.405$, and an uninformed model would pay $\log 3=1.099$. The gradient with respect to the scores is the probability vector minus the one-hot target, $(-1/3,\,2/9,\,1/9)$. A gradient step on the scores themselves would raise the positive score and lower each negative score in proportion to its probability. With a shared encoder, a parameter change can affect several scores at once.
 
 <figure>
 <img src="figures/infonce/posterior.svg" alt="Bar charts of position probabilities, uniform on the left and 0.667, 0.222, 0.111 on the right" />
@@ -22,7 +22,7 @@ Take three candidates with scores $\log 6,\log 2,0$, the partner first. The prob
 
 <Section id="ratio" title="What should the best score be?">
 
-Why did the example use the numbers 6, 2 and 1? To find the best possible scores we have to say how the list was made. Draw the position $I$ uniformly from $1,\dots,K$. Draw $y_I$ from the conditional $p(y\mid x)$ and the other $K-1$ entries independently from the marginal $p(y)$. Then the probability of seeing a particular list, given that position $i$ holds the partner, is
+How much evidence does a candidate provide for a pairing? A frequent candidate can appear by chance, so we need to compare its frequency given the query with its frequency among negatives. The sampling rule determines both frequencies. Draw the position $I$ uniformly from $1,\dots,K$. Draw $y_I$ from the conditional $p(y\mid x)$ and the other $K-1$ entries independently from the marginal $p(y)$. Then the probability of seeing a particular list, given that position $i$ holds the partner, is
 
 $$
 p(y_i\mid x)\prod_{j\ne i}p(y_j)
@@ -45,13 +45,35 @@ $$
 
 for positive ratios, with any $c(x)$, which cancels in the softmax. A zero ratio requires a score tending to negative infinity. The best score is a log density ratio and contains no explicit $K$ ([van den Oord et al., section 2.3 and equation 5](https://arxiv.org/pdf/1807.03748)). So the three numbers in the example were ratios, and exponentiating the optimal scores recovers them up to a shared factor.
 
-The result has three limits. It describes the population optimum over all score functions, and a finite encoder with a particular form of $s$, fitted on finite data, need not reach it. It depends on the sampler, so negatives drawn from another distribution change the ratio. And a stranger drawn from the marginal may itself be a good partner of $x$, which the loss still counts as wrong, a problem taken up in <Link id="noise" />.
+The result has three limits. It describes the population optimum over all score functions, and a finite encoder with a particular form of $s$, fitted on finite data, need not reach it. It depends on the sampler, so negatives drawn from another distribution change the ratio. A negative drawn from the marginal can also be a valid match. The posterior allows for this ambiguity, but the loss on one list penalises a high score for any unmarked match, as <Link id="noise" /> explains.
+
+</Section>
+
+<Section id="length" title="Why use a longer list?">
+
+The optimal score has no $K$, yet a feature that separates two candidates can leave many ties in a longer list. If a fraction $a$ of marginal draws share the partner's feature, the probability that at least one negative shares it is $1-(1-a)^{K-1}$. A longer list gives the encoder more occasions to learn finer distinctions.
+
+We can quantify how much shared information a low loss establishes. Measure the gain over guessing uniformly, $\log K-\mathbb E\ell$. Even perfect predictions can establish at most $\log K$ nats by this measure, about 5.5 for 256 candidates and 11.1 for 65,536.
+
+To see why the gain is a lower bound on mutual information, write $Y$ for the list and $Q(Y)=\prod_j p(y_j)$ for the distribution of an all-negative list. Averaging the slot likelihoods above gives $p(Y\mid x)/Q(Y)=\sum_j r_j/K$. At the optimal scores the gain on one list is therefore
+
+$$
+\log K-\ell_* = \log r_I - \log\frac{p(Y\mid x)}{Q(Y)}.
+$$
+
+The first term averages to the mutual information $\mathcal I(X;Y_+)$ between a random query $X$ and its partner $Y_+$, by definition. At each $x$ the second logarithm averages to a nonnegative KL divergence. Since no other scores reduce expected loss further,
+
+$$
+\log K-\mathbb E\ell \le \mathcal I(X;Y_+).
+$$
+
+A longer list raises the ceiling on this bound ([van den Oord et al., section 2.3](https://arxiv.org/pdf/1807.03748)). It does not guarantee better downstream accuracy.
 
 </Section>
 
 <Section id="scores" title="Score with dot products">
 
-In a network, $q=f(x)$ embeds the query and $k_j=g(y_j)$ embeds each candidate, and the score is a dot product $q\cdot k_j$, divided by a constant $\tau$ whose effect is the subject of <Link id="temperature" />. MoCo writes the loss in this form, with one positive key and $K$ negatives, so its list has length $K+1$ ([He et al., equation 1](https://arxiv.org/pdf/1911.05722)).
+In a network, $q=f(x)$ embeds the query and $k_j=g(y_j)$ embeds each candidate, and the score is a dot product $q\cdot k_j$, divided by a positive temperature $\tau$ whose effect is the subject of <Link id="temperature" />. MoCo writes the loss in this form, with one positive key and $K$ negatives, so its list has length $K+1$ ([He et al., equation 1](https://arxiv.org/pdf/1911.05722)).
 
 A batch of $B$ pairs gives every query $B$ candidates for the price of $B$ embeddings on each side. The partner sits on the diagonal of the $B\times B$ score matrix.
 
@@ -70,7 +92,7 @@ print(loss)
 
 </CodeOnly>
 
-The strangers here are the other items of the batch. Independent sampling of pairs gives the marginal negatives assumed above. Grouping by topic changes the negative distribution conditional on the query.
+The negatives are the partners of the other queries. If the pairs are independent draws from the same joint distribution, these partners are independent draws from the marginal. Grouping pairs by topic changes the negative distribution given the query.
 
 <details>
 <summary>A model reports a loss of 4.6 with 100 candidates. What has it learned?</summary>
@@ -84,7 +106,7 @@ Nothing. The sum of exponentials gains a factor that the numerator gains too. Th
 
 <details>
 <summary>Why does a popular caption not win for every image at the optimum?</summary>
-The optimal score divides by its marginal probability. A caption that matches every image equally well has ratio near one everywhere.
+The density ratio divides the conditional probability by the marginal probability. A caption that matches every image equally well has ratio one and score $c(x)$, below any caption with ratio greater than one.
 </details>
 
 </Section>

@@ -2063,7 +2063,7 @@ One line of scope for each chapter that has no entry.
 - `variance` Measure squared spread and when variances add. Scaling applies it to attention.
 - `gaussians` Describe normal laws by means and covariances. GDA fits them per class.
 - `bayes` Update priors using likelihood and evidence. Naive-bayes factors the likelihood.
-- `sampling` Distinguish draws from the underlying law. SGD uses sampled gradients.
+- `sampling` (packed). Start with inverse transform sampling. Compare ordered index draws with and without replacement, then use an image-caption batch to show how identical per-position distributions can yield different batch laws. Distinguish the sampling rule from changes due to dataset construction. Leave sampled-gradient estimators to `sgd`.
 - `monte-carlo` Relate sample means and uncertainty to draw count. Policy-gradients estimates a derivative.
 - `entropy` Compute expected surprise under the generating law. Cross-entropy changes the predictor.
 - `cross-entropy` Score predictions under a target law. KL isolates the excess cost.

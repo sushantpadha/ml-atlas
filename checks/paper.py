@@ -42,4 +42,6 @@ path = Path("public/figures/paper/comparisons.svg")
 if "--figures" in sys.argv:
     path.write_text(svg)
 assert path.read_text() == svg, f"rerun with --figures: {path}"
+assert 49408 * 512 == 25_296_896  # token table excluded from the counts
+assert round(54.9 - 54.0, 1) == 0.9 and round(55.5 - 54.0, 1) == 1.5
 print("paper ok")

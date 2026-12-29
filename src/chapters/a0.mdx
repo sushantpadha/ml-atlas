@@ -58,7 +58,7 @@ with torch.no_grad():
 print(output.shape, weights.shape)
 ~~~
 
-Pass `batch_first=True`, since the default puts tokens first, and pass `average_attn_weights=False`, since the default averages over heads. Averaging can hide a fault: the mean $\frac1h\sum_{a=1}^{h}A_a$ does not change when the heads $A_a$ are reordered, so a comparison of averaged weights passes with two heads exchanged.
+Pass `batch_first=True`. The default reads the first axis as tokens and the second as examples, so on this input it would attend across the two examples and still return an output of shape `[2, 5, 12]`, which is the fault described at the start. Also pass `average_attn_weights=False`, since the default averages over heads. Averaging can hide a fault, because the mean $\frac1h\sum_{a=1}^{h}A_a$ does not change when the heads $A_a$ are reordered, so a comparison of averaged weights passes with two heads exchanged.
 
 Before comparing, give both implementations identical weights and biases. Find how the reference stores them by inspecting `list(reference.named_parameters())`. Then require, with absolute tolerance $10^{-8}$ and no relative tolerance:
 

@@ -1,6 +1,6 @@
 <Section id="task" title="A plausible accuracy can be wrong">
 
-In zero-shot classification the classifier is a list of text features, one per class, and a predicted class is a column number. If the list of names is in a different order from the dataset's label numbers, the code runs, the shapes agree and the accuracy may still look plausible. To catch this we need tests of the mapping between names and indices that do not pass through the accuracy itself, and they have to be separate from tests of image preprocessing.
+In zero-shot classification the classifier is a list of text features, one per class, and a predicted class is a column number. If the list of names is in a different order from the dataset's label numbers, the code runs, the shapes agree and the accuracy may still look plausible. Exchange two of the 100 names of CIFAR-100, and only the 200 test images of those two classes can change between right and wrong, so accuracy moves by at most 2 points. To catch this we need tests of the mapping between names and indices that do not pass through the accuracy itself, and they have to be separate from tests of image preprocessing.
 
 Your task is A1: evaluate a frozen OpenCLIP ViT-B/32 on the CIFAR-10 and CIFAR-100 test sets. The method is in <Link id="zero-shot" /> and the metric in <Link id="metrics" />.
 

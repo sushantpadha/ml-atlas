@@ -1,8 +1,8 @@
 <Section id="problem" title="A score cannot write a sentence">
 
-<Link id="clip">CLIP</Link> turns an image and a sentence into one number, so it can rank the sentences you supply and pick the best of $G$ candidates. Asked "what is on the table?", it has no way to produce an answer you did not write. A language model such as <Link id="gpt">GPT</Link> writes one token at a time but reads only tokens. We want the image to enter the decoder as something it can attend to, so that each answer token can depend on the image and on the words before it.
+CLIP (<Link id="clip" />) turns an image and a sentence into one number, so it can rank the sentences you supply and pick the best of $G$ candidates. Asked "what is on the table?", it has no way to produce an answer you did not write. A language model such as <Link id="gpt" /> writes one token at a time but reads only tokens. We want the image to enter the decoder as something it can attend to, so that each answer token can depend on the image and on the words before it.
 
-The pooled vector used for similarity is a poor input for this, since one vector has to summarise the whole picture. The vision tower also has one output per patch, and those keep location.
+The pooled vector used for similarity is a poor input for this, since one vector has to summarise the whole picture. The vision tower also produces one output per patch, and each of these belongs to a known place in the image.
 
 </Section>
 
@@ -16,14 +16,16 @@ $$
 H=ZW\in\mathbb{R}^{N\times d}.
 $$
 
-The $N$ rows of $H$ are placed in the sequence beside the word embeddings and attended to like any token. LLaVA writes the same map as $H_v=W Z_v$ with vectors as columns. Its vision tower is CLIP's ViT-L/14, and its ScienceQA ablation scored 90.92% with features just before the last layer and 89.96% after it ([Liu et al., section 4.1, equation 1 and Table 8](https://arxiv.org/pdf/2304.08485)).
+Row $n$ of $H$ is $\sum_j Z_{nj}W_j$, where $W_j$ is row $j$ of $W$, so $W$ acts as an embedding table for visual features. The map can translate features that the vision tower computes and cannot detect new ones, which is why the choice of tower matters.
+
+The $N$ rows of $H$ are placed in the sequence beside the word embeddings and attended to like any token. LLaVA writes the same map as $H_v=W Z_v$ with vectors as columns. Its vision tower is CLIP's ViT-L/14. On ScienceQA it scored 90.92% with features taken before the last layer and 89.96% with those after it, and the authors suggest that the last layer describes the image more globally ([Liu et al., section 4.1, equation 1 and Table 8](https://arxiv.org/pdf/2304.08485)).
 
 <figure>
 <img src="figures/vlm/llava-fig1.webp" alt="An image passes through a vision encoder and projection into visual tokens, which join instruction tokens as input to a language model that emits the response" />
 <figcaption>Follow the curved arrow from the image to the visual tokens. Its X, Z and H are the image, patch features and projected rows. From Liu et al., <a href="https://arxiv.org/pdf/2304.08485">Visual Instruction Tuning, Figure 1</a>, CC BY 4.0.</figcaption>
 </figure>
 
-Assume 224 pixel input, so patches of 14 pixels give $N=16^2=256$, with $d_v=1024$ and a decoder width of $d=4096$. Then $W$ has about 4.2 million entries, and every image adds 256 positions to the sequence the decoder has to process.
+Assume 224 pixel input, so patches of 14 pixels give $N=16^2=256$, with $d_v=1024$ and $d=4096$, the width of the 7B LLaMA decoder ([Touvron et al., Table 2](https://arxiv.org/pdf/2302.13971)). Then $W$ has about 4.2 million entries, and every image adds 256 positions to the sequence the decoder has to process.
 
 </Section>
 
@@ -69,7 +71,7 @@ print(inputs.shape, loss)
 
 <Section id="stages" title="Train the connector, then the decoder">
 
-A randomly initialised projection has no reason to produce vectors the decoder can interpret. Freezing the decoder first forces the projection to adapt to the existing language model. LLaVA keeps the vision encoder frozen through both stages.
+At the start $W$ is random, so the decoder receives vectors unlike any word embedding, and the loss is high for a reason unrelated to its language ability. If the decoder trained at once, its weights would move to accommodate these inputs and could lose what pretraining gave them. LLaVA therefore fits $W$ against a fixed decoder first, and trains the decoder once its visual inputs carry information. The vision encoder stays frozen in both stages.
 
 In stage 1 the decoder is frozen as well and only $W$ learns, from image and caption pairs filtered to 595,000, with the caption as the answer. The frozen decoder still passes gradient back to its inputs. Since $H=ZW$, the chain rule gives
 
@@ -77,9 +79,9 @@ $$
 \frac{\partial L}{\partial W}=Z^\top\frac{\partial L}{\partial H}.
 $$
 
-In stage 2 the decoder's weights train along with $W$, on 158,000 instruction examples. The gradient for $W$ has the same form, and $\partial L/\partial H$ now comes through a decoder that is changing too. The paper trains stage 1 for one epoch at learning rate $2\times10^{-3}$ and stage 2 for three at $2\times10^{-5}$ ([section 5](https://arxiv.org/pdf/2304.08485)).
+In stage 2 the decoder's weights train along with $W$, on 158,000 instruction examples. The gradient for $W$ has the same form, and $\partial L/\partial H$ now comes through a decoder that is changing too. The paper trains stage 1 for one epoch at learning rate $2\times10^{-3}$ and stage 2 for three at $2\times10^{-5}$ ([section 5](https://arxiv.org/pdf/2304.08485)). On ScienceQA, skipping stage 1 lowered accuracy from 90.92% to 85.81% (Table 8).
 
-The projection can combine only the features it receives. The vision encoder never adapts, so detail that its features have lost is not available to the decoder. When the question alone nearly determines the answer, the decoder can achieve low loss with little visual evidence. Replacing the image while keeping the question fixed tests whether the prediction depends on it.
+The projection can combine only the features it receives. The vision encoder never adapts, so detail that its features have lost is not available to the decoder. Nor does a low loss prove that the image was used. For a decoder that matches the true conditional probabilities, seeing the image lowers the expected answer loss from the entropy $H(a\mid q)$ to $H(a\mid v,q)$, a gain equal to the conditional mutual information $I(a;v\mid q)$. When the question alone nearly determines the answer, this gain is close to zero and training gives the decoder little reason to attend to the image. Replacing the image while keeping the question fixed tests whether the prediction depends on it.
 
 <details>
 <summary>Is the decoder's gradient zero in stage 1 because it is frozen?</summary>

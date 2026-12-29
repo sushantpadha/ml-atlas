@@ -1,6 +1,6 @@
 <Section id="task" title="One annotation file, two uses">
 
-Training consumes pairs of an image and one caption. Retrieval evaluation instead asks, for each caption or image, which items are valid matches, and an image with five captions has five of them. If expanding captions into pairs forgets which pairs share an image, evaluation counts a correct caption as wrong, and a random split over pairs can put one photograph in both training and test. Keeping a stable image ID on every pair serves both uses.
+Training consumes pairs of an image and one caption. Retrieval evaluation instead asks, for each caption or image, which items are valid matches, and an image with five captions has five of them. If expanding captions into pairs forgets which pairs share an image, evaluation counts a correct caption as wrong, and a random split over pairs puts one photograph in both training and test. With five captions per image and 10% of the pairs held out independently, a held-out pair has a sibling in training with probability $1-0.1^4=0.9999$. Keeping a stable image ID on every pair serves both uses.
 
 Your task is the data layer for COCO and Flickr30k. <Link id="noise" /> and <Link id="metrics" /> cover what a match means.
 
@@ -26,7 +26,7 @@ COCO stores records in JSON. The [pycocotools index builder](https://github.com/
 
 Flickr30k comes as a text file with one tab-separated key and caption per line. Read the [torchvision 0.22 loader](https://github.com/pytorch/vision/blob/v0.22.0/torchvision/datasets/flickr.py#L116-L175) and work out what part of the key names the image. That loader returns one item per image with a list of captions, which is not the pair contract above.
 
-Both sets have published splits. [Lee et al., SCAN, section 4.1](https://arxiv.org/pdf/1803.08024#page=9) reports Flickr30k with 31,000 images and five captions each, 1,000 for validation, 1,000 for test and the rest for training. For COCO it takes 82,783 training, 5,000 validation and 5,000 test images, then adds 30,504 left-out images to training. Its COCO results are either the average of five folds of 1,000 test images or a run over all 5,000. State which you use. A smaller gallery has fewer competitors, so the two recall figures are not comparable.
+Both sets have published splits. [Lee et al., SCAN, section 4.1](https://arxiv.org/pdf/1803.08024#page=9) reports Flickr30k with 31,000 images and five captions each, 1,000 for validation, 1,000 for test and the rest for training. For COCO it takes 82,783 training, 5,000 validation and 5,000 test images, then adds 30,504 left-out images to training. Its COCO results are either the average of five folds of 1,000 test images or a run over all 5,000. State which you use. Removing wrong candidates from a gallery can only improve the rank of a match that stays, so for a given model the average over folds is at least the full-gallery recall, and the two figures are not comparable.
 
 </Section>
 

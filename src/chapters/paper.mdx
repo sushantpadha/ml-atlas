@@ -1,8 +1,8 @@
 <Section id="question" title="Three changes at once">
 
-TinyCLIP has to make both encoders of a CLIP model smaller, and its recipe changes three things together: the loss the student minimises, the weights it starts from, and the schedule by which it shrinks. A final accuracy cannot say which change earned it. For each decision we therefore look for a pair of runs that differ in that decision alone, and we record what that pair leaves untested. The paper is [Wu et al., TinyCLIP](https://arxiv.org/pdf/2309.12314). ImageNet top-1 below means zero-shot classification accuracy, and a point is one percentage point.
+TinyCLIP has to make both encoders of a CLIP model smaller, and its recipe changes three things together: the loss the student minimises, the weights it starts from, and the schedule by which it shrinks. A final accuracy cannot say which change earned it. For each decision we therefore look for the pair of runs that comes closest to changing that decision alone, and we record what the pair leaves untested. The paper is [Wu et al., TinyCLIP](https://arxiv.org/pdf/2309.12314). ImageNet top-1 below means zero-shot classification accuracy, and a point is one percentage point.
 
-In these TinyCLIP ViT names, the number before M counts millions of image encoder parameters. ViT-63M/32 has 63 million image and 31 million text parameters, while ViT-45M/32 has 45 and 18 million. The two totals are therefore 94 million and 63 million ([Table 1](https://arxiv.org/pdf/2309.12314#page=6)).
+In these TinyCLIP ViT names, the number before M counts millions of image encoder parameters. ViT-63M/32 has 63 million image and 31 million text parameters, while ViT-45M/32 has 45 and 18 million. The two totals are therefore 94 million and 63 million ([Table 1](https://arxiv.org/pdf/2309.12314#page=6)). These counts exclude the text token table ([section 4.1](https://arxiv.org/pdf/2309.12314#page=5)), which at 49,408 tokens and width 512 would add another 25 million.
 
 </Section>
 
@@ -36,16 +36,18 @@ The first is a distribution over captions for image $i$, and the second a distri
 </thead>
 <tbody>
 <tr><td>Loss, Table 2. ViT-40M/32, manual inheritance, 1 LAION epoch</td><td>contrastive 53.4, affinity 55.5</td><td>feature matching, or the loss gap without inheritance</td></tr>
-<tr><td>Start, Table 3. 50% compression with distillation, 1 epoch</td><td>none 37.8, manual 54.0, automatic 54.9</td><td>a random choice of which teacher weights to copy</td></tr>
+<tr><td>Start, Table 3. 50% compression with distillation, 1 epoch</td><td>none 37.8, manual 54.0, automatic 54.9</td><td>a random choice of which teacher weights to copy, or two starts on one identical architecture</td></tr>
 <tr><td>Schedule, Table 6. Down to 25% size, 2 epochs in total</td><td>one stage 47.0, two stages 49.0</td><td>equal GPU time</td></tr>
 </tbody>
 </table>
 
-The differences are $55.5-53.4=2.1$ points for the loss, $54.0-37.8=16.2$ and $54.9-37.8=17.1$ for the two starts, and $49.0-47.0=2.0$ for the schedule. They cannot be added into a total, since each is measured from its own baseline with its own model, and a gain that comes from a good start may leave less for the loss to add. The paper reports one number per cell with no spread over seeds, so we also cannot say how much of a two point gap a rerun would move.
+The differences are $55.5-53.4=2.1$ points for the loss, $54.0-37.8=16.2$ and $54.9-37.8=17.1$ for the two starts, and $49.0-47.0=2.0$ for the schedule. They cannot be added into a total, since each is measured from its own baseline with its own model, and a gain that comes from a good start may leave less for the loss to add. Even nominally similar runs differ between tables. For distillation with manual inheritance and one epoch at about half size, Table 2 reports 55.5 and Table 3 reports 54.0. The paper gives one number per cell with no spread over seeds, so we also cannot say how far a rerun would move a gap of two points.
 
-The schedule row needs care. Both arms train for two epochs, but the two-stage arm spends its first epoch on a 50% model, which costs more arithmetic per step than a 25% model. Equal epochs are therefore not equal compute.
+In the row for the start, manual inheritance fixes the student's widths and depths by rule, while automatic inheritance learns them. The 0.9 points between the two therefore mix the choice of weights with the choice of architecture.
 
-[Table 4](https://arxiv.org/pdf/2309.12314#page=7) adds a second view of the start. Without any distillation and after one LAION epoch, ViT-40M/32 reaches 36.2% from scratch and 53.5% when inherited from OpenCLIP ViT-B/32. Inheritance therefore helps without the new loss. A larger teacher was not a better donor there, since starting from ViT-H/14 gave 41.1%.
+In the schedule row, both arms train for two epochs, but the two-stage arm spends its first epoch on a 50% model, which costs more arithmetic per step than a 25% model. At equal epochs the two-stage arm therefore receives more compute.
+
+[Table 4](https://arxiv.org/pdf/2309.12314#page=7) adds a second view of the start. Without any distillation and after one LAION epoch, ViT-40M/32 reaches 36.2% from scratch and 53.5% when inherited from an OpenCLIP ViT-B/32 of 62.9% accuracy. Inheritance therefore helps without the new loss. A larger teacher was not a better donor there, since starting from ViT-H/14, with 78.0% accuracy of its own, gave 41.1%. The authors conclude that a donor should be accurate and close to the student in architecture.
 
 Table 2 also has a single-modality row at 19.2%. It compares student and teacher image features, and separately text features, with a cross-entropy against the identity matrix. No term asks the student's image and text to match each other. This differs from a mean squared error between features, which <Link id="clip-kd" /> compares under its own matched setting. [CLIP-KD's Table 1](https://arxiv.org/pdf/2307.12732#page=5) reports 34.2% for feature distillation against 30.6% without it, but on other data, another student and with the ordinary CLIP loss kept on, so those numbers do not belong in our table.
 
@@ -72,7 +74,7 @@ At $\Delta=0.1$ and $1/\tau=50$ this is 0.127 for $B=1024$ and 0.0045 for $B=327
 
 <Section id="judge" title="Read the headline last">
 
-[Table 1](https://arxiv.org/pdf/2309.12314#page=6) gives the finished models. On LAION-400M, manual ViT-61M/32 reaches 62.1% and automatic ViT-63M/32 63.9%, against 62.9% for OpenCLIP ViT-B/32 trained on the same data. The manual ViT-40M/32 reaches 59.7% there, against 55.5% after the single epoch of Table 2. These rows show what the whole recipe delivers with its full schedule. They do not isolate any one ingredient.
+[Table 1](https://arxiv.org/pdf/2309.12314#page=6) gives the finished models. On LAION-400M, manual ViT-61M/32 reaches 62.1% and automatic ViT-63M/32 63.9%, against 62.9% for OpenCLIP ViT-B/32 trained on the same data. The students also draw on LAION-2B, since the model that supplies their weights and their soft targets was trained on it and reaches 65.7%. Matching the smaller baseline is therefore no evidence that a student needs only LAION-400M. The manual ViT-40M/32 reaches 59.7% there, against 55.5% after the single epoch of Table 2. These rows show what the whole recipe delivers with its full schedule, without isolating any one ingredient.
 
 The paper's opening figure makes the same kind of claim, accuracy against total size for the whole recipe.
 

@@ -9,10 +9,16 @@ teacher = 87849216 + 63428096 + 1
 assert teacher == 151277313
 assert (4 * teacher, 2 * teacher) == (605109252, 302554626)
 
-# An example trainable student: 61M image + 29M text blocks + a 25.3M token table.
-student = 61_000_000 + 29_000_000 + 49408 * 512
-assert round(student / 1e6, 1) == 115.3
-assert round(16 * student / 1e9, 2) == 1.84
+# An example trainable student: TinyCLIP ViT-61M/32 counted from its config, with the token table.
+def blocks(d, n):
+    return n * (12 * d * d + 13 * d)  # attention and MLP weights, biases, two LayerNorms
+
+
+image = 3 * 32 * 32 * 640 + 640 + 50 * 640 + 2 * 640 + blocks(640, 12) + 2 * 640 + 640 * 512
+text = 49408 * 512 + 77 * 512 + blocks(512, 9) + 2 * 512 + 512 * 512
+student = image + text + 1
+assert student == 115_382_145
+assert round(16 * student / 1e9, 2) == 1.85 and round(4 * student / 1e9, 2) == 0.46
 assert round((16 * student + 4 * teacher) / 1e9, 2) == 2.45
 assert 6 * 2**30 == 6442450944
 
@@ -24,6 +30,7 @@ def score_bytes(B, matrices=4, dtype_bytes=4):
 assert score_bytes(256, 1) == 256 * 1024
 assert score_bytes(256) == 1024**2
 assert score_bytes(8192, 1) == 256 * 1024**2
+assert 4 * 1024 * 8192 == 32 * 1024**2
 
 
 def step_grad(x, y, w, k, B):
@@ -68,4 +75,11 @@ path = Path("public/figures/experiment/worksheet.svg")
 if "--figures" in sys.argv:
     path.write_text(svg)
 assert path.read_text() == svg, f"rerun with --figures: {path}"
+# Autocast runs the product in lower precision and leaves the parameter and its gradient in FP32.
+layer = torch.nn.Linear(4, 4)
+with torch.autocast("cpu", dtype=torch.bfloat16):
+    out = layer(torch.randn(2, 4))
+out.float().sum().backward()
+assert out.dtype == torch.bfloat16
+assert layer.weight.dtype == layer.weight.grad.dtype == torch.float32
 print("experiment ok")

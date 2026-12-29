@@ -87,4 +87,13 @@ for i, n in enumerate(names):
 body += '<text x="8" y="342" fill="#555">v1, v2 are image patches. q is the prompt.</text>'
 figure("masks.svg", 352, body)
 torch.set_default_dtype(torch.float32)  # later scripts share this process
+# The drop in optimal loss from seeing v is I(a; v | q), here on a random joint p(a, v, q).
+p = torch.rand(3, 4, 2)
+p /= p.sum()
+pq, pvq, paq = p.sum((0, 1)), p.sum(0), p.sum(1)
+h_q = -(paq * (paq / pq).log()).sum()
+h_vq = -(p * (p / pvq).log()).sum()
+info = (p * (p * pq / (paq[:, None] * pvq)).log()).sum()
+torch.testing.assert_close(h_q - h_vq, info)
+torch.testing.assert_close((Z @ W)[1], sum(Z[1, j] * W[j] for j in range(d_v)))
 print("vlm ok")

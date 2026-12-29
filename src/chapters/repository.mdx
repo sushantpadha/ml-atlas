@@ -1,8 +1,8 @@
 <Section id="question" title="Which loss is the student getting?">
 
-The repository holds an ordinary CLIP loss and a distillation loss, and it defines flags that weight either one. Reading the class of the distillation loss does not tell you whether the launch script uses it, at what weight, against which candidates or with which gradients. Those answers sit in the argument defaults and the training loop, so we trace one run from the shell script to the optimiser step. All lines refer to <a href="https://github.com/wkcn/TinyCLIP/tree/ad981bf308f007c4a47c1b34786cc90bbfd2c43c">commit ad981bf</a>. This is a reading of the code, and nothing here was run on a GPU.
+The repository holds an ordinary CLIP loss and a distillation loss, and it defines flags that weight either one. Reading the class of the distillation loss does not tell you whether the launch script uses it, at what weight, against which candidates or with which gradients. Those answers sit in the argument defaults and the training loop, so we trace one run from the shell script to the optimiser step. All lines refer to <a href="https://github.com/wkcn/TinyCLIP/tree/ad981bf308f007c4a47c1b34786cc90bbfd2c43c">commit ad981bf</a>. Nothing here was run on a GPU, so statements about behaviour come from reading.
 
-The script is <code>script/auto_weight_inherit_100to75.sh</code>, the first stage of automatic inheritance, which learns what to remove from OpenCLIP ViT-B/32. The first question is whether the matching pair gets a separate hard-label loss.
+The script is <code>script/auto_weight_inherit_100to75.sh</code>, the first stage of automatic inheritance, which learns what to remove from OpenCLIP ViT-B/32. The student and the teacher load the same checkpoint (lines 23 to 25). With every unit kept and equal logit scales, their softmaxes would coincide, and the soft loss would sit at its minimum with zero gradient on the logits. Once masks remove units the two differ, so the soft loss charges for whatever the masking changes. What remains is to find out what else is charged, and at what weight.
 
 </Section>
 
@@ -41,9 +41,9 @@ $$
 \mathcal L=\frac{w\alpha}{2}\bigl(H_{I\to T}+H_{T\to I}\bigr)+w(1-\alpha)\,\mathcal L_{\text{hard}}+\mathcal L_{\text{sparse}},
 $$
 
-where $w=\alpha=1$, so the middle term is absent. Equation 1 of the paper sums the two directions without the one half ([section 3.1](https://arxiv.org/pdf/2309.12314)), so its distillation term is twice the code's. That factor would matter here, because it changes the balance against $\mathcal L_{\text{sparse}}$.
+where $w=\alpha=1$, so the middle term is absent. Equation 1 of the paper sums the two directions without the one half ([section 3.1](https://arxiv.org/pdf/2309.12314)), so its distillation term is twice the code's. The factor matters here because it sets the balance against $\mathcal L_{\text{sparse}}$.
 
-No $T^2$ factor appears. <Link id="t-squared">Hinton's factor</Link> keeps a softened term comparable with a hard-label term as the temperature changes, and this run holds the temperature fixed and has no hard-label term.
+No $T^2$ factor appears. Hinton's factor (<Link id="t-squared" />) keeps a softened term comparable with a hard-label term as the temperature changes, and this run holds the temperature fixed and has no hard-label term.
 
 <MathOnly>
 
@@ -75,7 +75,7 @@ This sample assumes unit embeddings already gathered and detached teacher target
 
 <Section id="update" title="One update, before and after pruning">
 
-The penalty $\mathcal L_{\text{sparse}}$ compares the parameters the masks are expected to keep, pooled over both towers, with a target sparsity that rises from 0 to 0.25 over the first 1000 steps. It is one-sided: it charges only while the model has removed less than the target.
+The penalty $\mathcal L_{\text{sparse}}$ estimates what fraction of the prunable attention and feed-forward parameters the masks are expected to remove, pooled over both towers, and compares it with a target that rises from 0 to 0.25 over the first 1000 steps. Embeddings, normalisation layers and the projections into the shared space lie outside this budget. The penalty is one-sided, since it charges only while the estimate is below the target (train.py 260-287).
 
 ~~~text
 step < 3000:
@@ -94,7 +94,7 @@ step >= 3000:
   same steps with smaller towers, loss = soft, no masks
 ~~~
 
-Two details are easy to miss. The optimisers built at step 3000 start with empty first and second moments, so for gradient $g$ the first bias-corrected Adam update before weight decay is $-\eta g/(|g|+\epsilon)$ at learning rate $\eta$. Its magnitude is close to $\eta$ only when $|g|$ is large compared with $\epsilon$. The student's scale is written only after its optimiser step, so the very first forward pass uses the value the model was built with. The script loads only encoder weights into the student, which leaves that value at $1/0.07\approx14.3$, while the teacher is already at 50.
+The restart and the scale reset each affect one step. The optimisers built at step 3000 start with empty first and second moments, so for gradient $g$ the first bias-corrected Adam update before weight decay is $-\eta g/(|g|+\epsilon)$ at learning rate $\eta$. Its magnitude is close to $\eta$ only when $|g|$ is large compared with $\epsilon$. The student's scale is written only after its optimiser step, so the very first forward pass uses the value the model was built with. The script loads only encoder weights into the student, which leaves that value at $1/0.07\approx14.3$, while the teacher is already at 50.
 
 The smaller stage that follows is a separate launch with a larger target, and <Link id="learned-masks" /> explains how the masks choose what goes.
 
@@ -106,7 +106,7 @@ The script's data is synthetic. Every example is the same black image with the s
 
 The candidate count also differs from the paper. The launch gives $8\times1024=8192$, while the LAION-400M settings in the <a href="https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf">supplement</a> (Appendix B, Table 8) use a batch of 32,768.
 
-The target for this run is matching the teacher's softmax, which is what <Link id="affinity" /> studies.
+The run therefore trains on the teacher's softmax alone, plus the sparsity penalty until step 3000. <Link id="affinity" /> studies that target.
 
 <details>
 <summary>Set alpha to 0.5 on the command line. What changes?</summary>

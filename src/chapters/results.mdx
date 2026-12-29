@@ -1,12 +1,12 @@
 <Section id="question" title="What would make it worth it?">
 
-A student that is smaller than its teacher can gain on one task and lose on another, and it may have cost hours of training that using the teacher as it is would not. [TinyCLIP's Table 1](https://arxiv.org/pdf/2309.12314) shows the first half of this. Against OpenCLIP ViT-B/32 trained on LAION-400M, the 61M student runs 3,191 pairs per second against 2,452, loses 0.8 points of ImageNet top-1, loses 0.7 points of Flickr30k image-to-text recall at 1 and gains 1.3 points of text-to-image recall at 1. "Better" therefore needs a named task and a price.
+A student that is smaller than its teacher can gain on one task and lose on another, and it may have cost hours of training that using the teacher as it is would not. [TinyCLIP's Table 1](https://arxiv.org/pdf/2309.12314) shows the first half of this. Against OpenCLIP ViT-B/32 trained on LAION-400M, the 61M student processes 3,191 pairs per second against 2,452 on a V100 at batch size 1,024, loses 0.8 points of ImageNet top-1, loses 0.7 points of Flickr30k image-to-text recall at 1 and gains 1.3 points of text-to-image recall at 1. "Better" therefore needs a named task and a price. The task decides which quality column counts, and the price asks how much use it takes for a faster model to repay its training.
 
 </Section>
 
 <Section id="record" title="Fill one column per run">
 
-Fix the split, gallery and prompts before the first run, and write them beside the numbers, since <Link id="metrics">recall at K</Link> changes with the gallery and top-1 with the prompts. In the <Link id="experiment" />, call the hard-label arm A and the affinity arm B. Give each run an ID made of arm and seed, such as B-s2.
+Fix the split, gallery and prompts before the first run, and write them beside the numbers, since recall at K changes with the gallery and top-1 with the prompts (<Link id="metrics" />). For the two arms of <Link id="experiment" />, call the hard-label arm A and the affinity arm B. Give each run an ID made of arm and seed, such as B-s2.
 
 <table>
 <thead><tr><th>Quantity</th><th>A-s1</th><th>B-s1</th></tr></thead>
@@ -28,7 +28,16 @@ Measure latency after warm-up on the same machine, with the same dtype and batch
 
 <Section id="paired" title="Pair by seed">
 
-The two arms of a seed share crops and order, so the difference within a seed removes whatever that seed did to both. For $n$ paired runs let $d_i = x^B_i - x^A_i$. Report every $d_i$, their mean $\bar d$ and, for $n>1$, the sample standard deviation
+One seed may give an easy split of examples and another a hard one, and this variation can be larger than the effect of the loss. The two arms of a seed share weights, crops and order, so an amount that the seed adds to both scores cancels in their difference. In general
+
+$$
+\begin{aligned}
+\operatorname{Var}(x^B-x^A)={}&\operatorname{Var}(x^A)+\operatorname{Var}(x^B)\\
+&-2\operatorname{Cov}(x^A,x^B),
+\end{aligned}
+$$
+
+so pairing reduces the noise to the extent that the arms rise and fall together. For $n$ paired runs let $d_i = x^B_i - x^A_i$. Report every $d_i$, their mean $\bar d$ and, for $n>1$, the sample standard deviation
 
 $$
 s=\sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(d_i-\bar d)^2}.
@@ -45,7 +54,9 @@ The following numbers are synthetic and only show the arithmetic.
 </tbody>
 </table>
 
-In this invented case B retrieves better and classifies worse on all three seeds, and takes about 21 minutes longer. Whether that trade is worth it depends on which task the student is for. Three seeds give a rough spread and no firm confidence interval. One seed gives no estimate of how much the difference would vary.
+Behind the first row are top-1 scores of 40.0, 41.2 and 39.1 for A and 39.4, 40.9 and 38.2 for B. Treated as unrelated runs, their standard deviations of 1.05 and 1.35 would give a difference an SD of $\sqrt{1.05^2+1.35^2}\approx1.71$. Pairing gives 0.30.
+
+In this invented case B retrieves better and classifies worse on all three seeds, and takes about 21 minutes longer. Three seeds still say little. If the differences are independent and normal, a 95% interval for the mean is $\bar d\pm4.30\,s/\sqrt3$, where 4.30 is the Student $t$ quantile for two degrees of freedom. For top-1 it is $-0.60\pm0.75$, which contains zero although every seed was negative. For recall it is $+1.13\pm0.76$. One seed gives no estimate of the spread at all.
 
 <figure>
 <img src="figures/results/tradeoff.svg" alt="Empty plot of quality against latency with the upper left marked as the preferred corner" />
@@ -56,9 +67,17 @@ In this invented case B retrieves better and classifies worse on all three seeds
 
 <Section id="read" title="Keep three kinds of number apart">
 
-Paper values come from another data set, batch and machine, illustrative values come from no run at all, and your values are measurements. Label each column with its kind. [CLIP-KD's Table 3](https://arxiv.org/pdf/2307.12732), for example, gives a Swin-T student distilled from ViT-B/16 an MSCOCO image-to-text recall at 1 of 28.5 against 24.7 without distillation, after training on CC3M and CC12M. That is evidence that its recipe helped that student, with no measurement yet for this laptop.
+Paper values come from another data set, batch and machine, illustrative values come from no run at all, and your values are measurements. Label each column with its kind. For example, [CLIP-KD's Table 3](https://arxiv.org/pdf/2307.12732) gives a Swin-T student distilled from ViT-B/16 an MSCOCO image-to-text recall at 1 of 28.5 against 24.7 without distillation, after training on CC3M and CC12M. That is evidence that its recipe helped that student, and it predicts nothing definite for a run on this laptop.
 
-Training cost counts too. TinyCLIP's Figure 6 puts training ViT-B/32 from scratch on LAION-400M at about 287 GPU-days and reports its staged students as cheaper to train than scratch ([TinyCLIP](https://arxiv.org/pdf/2309.12314)). If you already have the teacher, the comparison that concerns you is the distillation time against using the teacher unchanged.
+Training cost is the price in the opening question. Let $C$ be the time to train the student, and let one query take $t_T$ with the teacher and $t_S<t_T$ with the student. When queries run one after another, and an hour of training costs the same as an hour of serving, the student has repaid its training after
+
+$$
+n^\star=\frac{C}{t_T-t_S}
+$$
+
+queries. With different hardware or batching, replace the times by costs at the intended load. At the Table 1 throughputs a pair takes $1/2452-1/3191$ s, or 0.094 ms, less with the 61M student, so each day of training on that same V100 is repaid after about $9.1\times10^8$ pairs. A faster student is worth training for heavy use, and rarely for a few thousand queries.
+
+TinyCLIP's Figure 6 puts training ViT-B/32 from scratch on LAION-400M at about 287 GPU-days and reports its staged students as cheaper to train than scratch ([TinyCLIP](https://arxiv.org/pdf/2309.12314)). If you already have the teacher, the comparison that concerns you is the distillation time against using the teacher unchanged.
 
 <details>
 <summary>The mean R@1 gain is 1.1 points and one seed shows -0.4. What do you report?</summary>
@@ -72,7 +91,7 @@ The pairing. The difference then contains the variation between seeds as well as
 
 <details>
 <summary>A distilled student is 30% faster than the teacher and took 2 hours to train. Is that worth it?</summary>
-It depends on how often it is used. Divide the extra training time by the time saved per query to get the number of queries at which the faster student breaks even, and compare that with your expected use.
+It depends on how often it is used. If the teacher takes 10 ms per query and the student handles 1.3 times as many per second, each query saves $10-10/1.3\approx2.3$ ms. Two hours are repaid after about 3.1 million serial queries on the same machine, provided the student's quality is acceptable for the task.
 </details>
 
 </Section>

@@ -39,4 +39,17 @@ path = Path("public/figures/results/tradeoff.svg")
 if "--figures" in sys.argv:
     path.write_text(svg)
 assert path.read_text() == svg, f"rerun with --figures: {path}"
+# Pairing: the variance identity, the unpaired SD and the t interval with two degrees of freedom.
+a, b = runs["top1"][0], runs["top1"][1]
+cov = sum((x - mean(a)) * (y - mean(b)) for x, y in zip(a, b)) / 2
+assert abs(stdev(a) ** 2 + stdev(b) ** 2 - 2 * cov - paired(a, b)[2] ** 2) < 1e-9
+assert (round(stdev(a), 2), round(stdev(b), 2)) == (1.05, 1.35)
+assert round((stdev(a) ** 2 + stdev(b) ** 2) ** 0.5, 2) == 1.71
+t2 = 0.95 * (2 / (1 - 0.95**2)) ** 0.5  # exact 97.5% quantile for two degrees of freedom
+assert round(t2, 2) == 4.30
+assert [round(t2 * paired(*runs[k])[2] / 3**0.5, 2) for k in ("top1", "r1_i2t")] == [0.75, 0.76]
+# Break-even query counts.
+saved = 1 / 2452 - 1 / 3191
+assert round(saved * 1000, 3) == 0.094 and round(86400 / saved / 1e8, 1) == 9.1
+assert round(7200 / (0.010 - 0.010 / 1.3) / 1e6, 1) == 3.1
 print("results ok")

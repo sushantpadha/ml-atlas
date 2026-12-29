@@ -1,6 +1,6 @@
 <Section id="problem" title="The teacher can cost more than the student">
 
-Distillation runs a large teacher on every training batch, and across epochs and experiments it computes much the same embeddings again. If the views of each image and the captions are fixed in advance, their teacher embeddings can be computed once and stored with the data. [MobileCLIP](https://arxiv.org/pdf/2311.17049) calls this a reinforced dataset.
+We want the accuracy that a strong teacher gives a small CLIP without paying for the teacher at every step. Distillation runs the teacher on each training batch, and across epochs and experiments it embeds the same images and captions again. A teacher's embedding depends only on its own input and not on the rest of the batch. If the views of each image and the captions are fixed in advance, their teacher embeddings can therefore be computed once and stored with the data. [MobileCLIP](https://arxiv.org/pdf/2311.17049) calls this a reinforced dataset.
 
 In its timing for one epoch of 12.8 million samples on eight A100 GPUs, training that generates captions and runs teachers online takes 21.1 hours, training with stored captions and online teachers takes 4.1, and training with both stored takes 1.3 ([Table 4d](https://arxiv.org/pdf/2311.17049)). Here the captioner is the larger saving, and teacher inference still triples the epoch.
 
@@ -19,16 +19,20 @@ The pipeline runs once from left to right, and training later reads only what re
 
 ~~~text
 offline, once per image:
-  for each view j:  draw a_j; store a_j and emb_k(A(image, a_j))   # [K, d] per view
-  for each caption: store caption and its emb_k                   # [K, d] per caption
+  for each view j:
+    draw a_j; store a_j and emb_k(A(image, a_j))   # [K, d]
+  for each caption:
+    store the caption and its emb_k                # [K, d]
 online, per sample:
-  pick a stored a_j and a caption c
-  image = A(image, a_j)                  # same pixels the teacher saw
-  load emb_k for view j and caption c    # [K, d] each
-build the batch, then form the B x B teacher scores per teacher k
+  pick one stored a_j and one generated caption
+  image = A(image, a_j)            # same crop the teacher saw
+  load emb_k for view j, the generated caption
+    and the real caption           # [K, d] each
+build one batch per caption type
+for each batch, form the B x B teacher scores per teacher k
 ~~~
 
-The view must be replayed from the stored parameters. A new random crop would be matched against the embedding of a different picture, which <Link id="patient">consistent teaching</Link> identifies as a source of target noise.
+The view must be replayed from the stored parameters. An unrelated new crop can remove content that the stored embedding describes, and <Link id="patient">consistent teaching</Link> identifies such mismatches as a source of target noise. The replay need not match pixel for pixel. The paper's students also receive a change of brightness, contrast and noise that the teacher never saw, and most of them take 256-pixel inputs where the teachers take 224 ([Appendix C and Table 12](https://arxiv.org/pdf/2311.17049)).
 
 Teacher probabilities for a pair depend on the other candidates in the batch, which change with every shuffle. Embeddings do not, so the $B\times B$ scores are formed after sampling.
 
@@ -37,13 +41,13 @@ Teacher probabilities for a pair depend on the other candidates in the batch, wh
 <figcaption>Ours, computed by <code>checks/mobileclip.py</code>, illustrating the replay in Vasu et al., <a href="https://arxiv.org/pdf/2311.17049">MobileCLIP</a>, section 3.1. Both batches contain the same view. Only the other captions differ.</figcaption>
 </figure>
 
-The loss mixes the ordinary CLIP loss with a KL term from teacher to student distributions, averaged over both directions and the $K$ teachers (Eqs. 1-2):
+The loss mixes the ordinary CLIP loss with a KL term from teacher to student distributions, averaged over both directions and the $K$ teachers (Eq. 2):
 
 $$
 L=(1-\lambda)\,L_{\text{CLIP}}+\lambda\,L_{\text{distill}}.
 $$
 
-As in <Link id="affinity" />, only the embeddings are needed. In the paper's small-scale sweep, $\lambda=1$ gave the best ImageNet score (61.7%) and $\lambda=0.7$ the best Flickr30k retrieval (Table 3b). The paper trains on real and synthetic captions as separate batches and adds their losses (Eq. 3).
+As in <Link id="affinity" />, only the embeddings are needed, and $\lambda=1$ drops the hard labels. In the paper's small-scale sweep, $\lambda=1$ gave the best ImageNet score (61.7%) and $\lambda=0.7$ the best Flickr30k retrieval (Table 3b). The loss is computed separately on the batch with real captions and the batch with generated ones, and the two values are added (Eq. 3).
 
 </Section>
 
@@ -57,9 +61,9 @@ $$
 
 With the epoch times above and a partial cache, $A-R=4.1-1.3=2.8$ hours per epoch. If preprocessing took 100 hours, an assumed figure, the cache would pay for itself after 36 epochs summed over all runs, so it rewards repeated experiments.
 
-Storage is the other side. BFloat16 takes 2 bytes per value. Assume width 768 for each of $K=2$ teachers. With 30 views and 6 captions per image, one sample needs $2\times(30+6)\times768\times2=110{,}592$ bytes of embeddings, about 1.42 TB for 12.8 million samples before compression. The paper reports a stored size of 1.9 TB against 0.9 TB for the raw data (Table 4c). The surrounding text reverses the view counts for the two dataset sizes, so the calculation uses the 12.8 million sample row of the table.
+Storage is the other side. BFloat16 takes 2 bytes per value, and each of the $K=2$ teachers has embeddings of width 768. With 30 views and 6 captions per image, one sample needs $2\times(30+6)\times768\times2=110{,}592$ bytes of embeddings, about 1.42 TB for 12.8 million samples before compression. The paper reports that the stored set grows from 0.9 TB to 1.9 TB after compression (Table 4c), so the reinforcement roughly doubles it.
 
-The cache is finite. Once a run takes more epochs than there are stored views, views repeat, and new augmentations or a new teacher mean recomputing it. The paper finds ImageNet accuracy close to saturation near 5 views per image at about 30 epochs (Table 4a), for its setup.
+The cache is finite. Once a run takes more epochs than there are stored views, views repeat, and new augmentations or a new teacher mean recomputing it. In the paper's runs of about 30 epochs, accuracy nearly saturates at 5 views and 2 generated captions per image (Tables 4a and 4b), so each stored view could be reused several times without a measurable loss there.
 
 </Section>
 
@@ -72,7 +76,7 @@ Its entries refer to the other captions of one batch. With a new shuffle the can
 
 <details>
 <summary>What breaks if the loader applies a fresh crop to a cached view?</summary>
-The student sees pixels the teacher did not, so the stored embedding is a target for a different input.
+The crop may cut out what the teacher saw, so the stored embedding is a target for different content.
 </details>
 
 <details>

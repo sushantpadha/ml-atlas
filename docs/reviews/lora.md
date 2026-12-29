@@ -2,7 +2,7 @@ DRAFTED (needs review): Tier full (heavy form).
 
 Sources opened: Hu et al., LoRA (arXiv 2106.09685) pp. 4-5, sections 4.1 and 4.2. Read from the PDF text.
 
-Figure: `parallel-path.svg` is our own, computed by `checks/lora.py`, after Figure 1 of the paper (idea only, no artwork copied). No third-party licence.
+Figure: `parallel.webp`, Hu et al., Figure 1, https://arxiv.org/abs/2106.09685. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).
 
 Final edit: unslop and technical-writing passes done.
 

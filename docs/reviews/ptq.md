@@ -12,3 +12,7 @@ Double-check:
 
 - Held-out layer is synthetic (seed 0); the reversal between the two rows depends on the chosen 5x weight.
 - Table 1 is weight-only and Table 2 activation-only quantisation, averaged over 5 runs.
+
+Source figures:
+
+- `grids.webp`: Nagel et al., Figure 3, https://arxiv.org/abs/2106.08295. CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/), panels rearranged.

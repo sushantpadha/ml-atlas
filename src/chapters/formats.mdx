@@ -37,6 +37,13 @@ The same step downward, $1-2^{-12}$, lands exactly halfway between $1-2^{-11}$ a
 
 Now apply $2^{-12}$ four times. In FP16 each sum rounds back before the next step arrives, so the result is 1. FP32 has $f=23$ and holds every partial sum exactly, so it reaches $1+2^{-10}$, which FP16 can also represent. Rounding once at the end keeps what rounding after every step destroys. Micikevicius et al. use this in two places, an FP32 master copy of the weights and FP32 accumulation of FP16 products ([Mixed Precision Training, sections 3.1 to 3.3](https://arxiv.org/pdf/1710.03740)).
 
+Their training step keeps the passes through a layer in FP16 and applies the update to the master copy, so a step too small for the FP16 grid can still accumulate.
+
+<figure>
+<img src="figures/formats/mixed.webp" alt="Mixed precision iteration. Master weights in FP32 are converted to FP16 for the forward and backward passes, and the update returns to FP32" />
+<figcaption>Follow the F32 arrows along the bottom. Only the master weights and their update stay in FP32; the F16 arrows carry what the layer reads and writes. From Micikevicius et al., <a href="https://arxiv.org/pdf/1710.03740">Mixed Precision Training, Figure 1</a>.</figcaption>
+</figure>
+
 The same paper measures the range problem. About 5% of the weight gradient values in one of their networks have exponents below $-24$, so their magnitudes fall below the smallest positive FP16 value (section 3.1). With gradual underflow and ties-to-even, magnitudes up to $2^{-25}$ round to zero. Those strictly between $2^{-25}$ and $2^{-24}$ round to the smallest subnormal in magnitude. <Link id="loss-scaling" /> moves them back into range.
 
 </Section>

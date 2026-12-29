@@ -10,11 +10,25 @@ $$
 
 All vectors have unit length. Gradients flow into the query encoder $f_q$ only. At embedding width $d$, the stored keys cost $Kd$ numbers and no activations, so $K$ is set independently of the batch size ([He et al., sections 3.1 and 3.2](https://arxiv.org/pdf/1911.05722)).
 
+The two panels below set this against the end-to-end arrangement that SimCLR uses, where both sides receive gradients and every key comes from the current batch.
+
+<figure>
+<img src="figures/moco/moco-fig2-mechanisms.webp" alt="End-to-end training with gradients into both encoders, above MoCo with a gradient into the query encoder only and a momentum encoder for keys" />
+<figcaption>Compare where the grey gradient arrows go. The paper's encoder and momentum encoder are our $f_q$ and $f_k$. These are panels (a) and (c), stacked; panel (b), a memory bank, is omitted. From He et al., <a href="https://arxiv.org/pdf/1911.05722">Momentum Contrast for Unsupervised Visual Representation Learning, Figure 2</a>.</figcaption>
+</figure>
+
 </Section>
 
 <Section id="queue" title="A queue of past keys">
 
 The store is a first-in, first-out queue. After each step the $B$ new keys across all devices enter and the $B$ oldest leave. When $K$ is a multiple of $B$ it holds exactly $K/B$ batches, and a batch is read during $K/B$ steps before it leaves. With $K=65536$ and $B=256$ that is 256 steps. At width $d=128$ the queue is about 8.4 million numbers, or 32 MiB in single precision.
+
+The whole model then has one trained path for the query and a second path that fills the queue.
+
+<figure>
+<img src="figures/moco/moco-fig1-dictionary.webp" alt="A query passes through an encoder and many keys through a momentum encoder into a queue, and their similarity feeds a contrastive loss" />
+<figcaption>The right half is the store of keys, which the paper calls a dictionary. The query encoder is our $f_q$ and the momentum encoder our $f_k$, explained in the next section. From He et al., <a href="https://arxiv.org/pdf/1911.05722">Momentum Contrast for Unsupervised Visual Representation Learning, Figure 1</a>.</figcaption>
+</figure>
 
 <figure>
 <img src="figures/moco/queue.svg" alt="An eight-slot queue with two keys per step, shown over two updates with batch labels and ages" />

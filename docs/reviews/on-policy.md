@@ -13,3 +13,5 @@ Double-check:
 - The 2.1, 1.7 and 1.9 times figures are relative to baseline distillation's gains, averaged over student sizes.
 - The explanation of what the dropped term would reward is our derivation, not a claim of the paper.
 - Algorithm 1 flips the coin once per batch. The objective is its expectation.
+
+Source figure: `minillm-fig3.webp`, Gu et al., MiniLLM, Figure 3, panels stacked, from https://arxiv.org/abs/2306.08543. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).

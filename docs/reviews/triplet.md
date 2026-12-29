@@ -13,3 +13,6 @@ Checks: `checks/triplet.py` and `npm run check` pass.
 Double-check:
 
 - Overlaps with `metric-learning`, which also introduces the hinge and FaceNet.
+
+Source figures added:
+- `facenet-fig3.webp`: Figure 3, Schroff et al., https://arxiv.org/pdf/1503.03832. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit.

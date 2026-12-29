@@ -2,6 +2,13 @@
 
 A classification image comes with one class index, so "the model is right" has one meaning. A dataset such as Flickr30K gives each image five captions, any of which answers the query "describe this image". Scoring only the first listed caption as correct would mark a model wrong for returning the second. We need a count that accepts any valid item, and its value depends on what was searched and in which direction.
 
+In the retrieval example below, four of the five highest ranked captions are marked correct. A count that accepted a single caption would ignore three of them.
+
+<figure>
+<img src="figures/metrics/scan-fig5-captions.webp" alt="A photograph of a marathon runner above its five highest ranked captions, four ticked and the fourth crossed" />
+<figcaption>Read the ticks down the list: ranks 1, 2, 3 and 5 are among this image's own captions in Flickr30K, and rank 4 is not. From Lee et al., <a href="https://arxiv.org/pdf/1803.08024">Stacked Cross Attention for Image-Text Matching, Figure 5, column (c)</a>.</figcaption>
+</figure>
+
 </Section>
 
 <Section id="define" title="Count the queries that hit">

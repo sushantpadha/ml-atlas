@@ -13,3 +13,7 @@ Double-check:
 - Table 1 reports no spread across seeds.
 - The Table 5 TinyCLIP runs' inheritance configuration is not stated in the paper.
 - The reasons the two papers could disagree are labelled hypotheses.
+
+Source figures:
+
+- `crd-fd.webp`: Yang et al., Figure 1(a,b), https://arxiv.org/abs/2307.12732. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).

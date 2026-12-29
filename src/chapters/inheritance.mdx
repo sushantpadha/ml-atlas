@@ -2,6 +2,13 @@
 
 A student with half the parameters has to learn edge detectors, token interactions and a shared image-text space. The teacher has these already, trained on 400 million pairs for 32 epochs. If the student's architecture is the teacher's with some layers or channels removed, we can copy the weights that survive and let <Link id="affinity">affinity mimicking</Link> repair what the cut disturbed.
 
+The scheme below copies weights from a large model into a smaller one through binary masks, over layers or channels chosen by rule or learned.
+
+<figure>
+<img src="figures/inheritance/tinyclip-fig3.webp" alt="A large two-tower model with mask strips over embeddings, attention heads and FFN channels, and the smaller model that inherits the kept weights" />
+<figcaption>In each strip, dark entries are kept (mask 1) and light entries removed (mask 0). Compare a tower on the left with its copy on the right. From Wu et al., <a href="https://arxiv.org/pdf/2309.12314">TinyCLIP: CLIP Distillation via Affinity Mimicking and Weight Inheritance, Figure 3</a>.</figcaption>
+</figure>
+
 In TinyCLIP's ablation the effect is large at one epoch of training. A half-size student reaches 37.8% zero-shot ImageNet top-1 from random weights, 54.0% with manually inherited weights and 54.9% with automatic selection ([Table 3](https://arxiv.org/pdf/2309.12314)). Longer training could narrow these gaps, and the table does not test that.
 
 </Section>
@@ -9,6 +16,13 @@ In TinyCLIP's ablation the effect is large at one epoch of training. A half-size
 <Section id="manual" title="Choose layers and channels by rule">
 
 The paper observes that text encoders lose little when a layer is removed and image encoders are more redundant in width ([Fig. 4](https://arxiv.org/pdf/2309.12314)). Its manual rule therefore cuts depth in the text tower and width in the image tower.
+
+The evidence is in the plots below. Removing any one text layer except the first leaves top-1 near 0.6, while in the image tower it falls anywhere from near 0 to 0.5 depending on the layer removed.
+
+<figure>
+<img src="figures/inheritance/tinyclip-fig4.webp" alt="Per-layer cosine similarity and accuracy after removing that layer, uneven for the image encoder and nearly flat for the text encoder" />
+<figcaption>Compare the solid blue lines. The dashed line is the cosine similarity between a layer's input and output embeddings, and the solid line the zero-shot top-1, as a fraction, with that layer removed. The model is OpenCLIP ViT-B/32. From Wu et al., <a href="https://arxiv.org/pdf/2309.12314">TinyCLIP: CLIP Distillation via Affinity Mimicking and Weight Inheritance, Figure 4</a>.</figcaption>
+</figure>
 
 For teacher depth $D$ and student depth $L\le D$, the released code keeps layers
 

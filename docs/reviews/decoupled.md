@@ -11,3 +11,5 @@ Checks: `checks/decoupled.py` verifies the identity, the three-class numbers and
 Double-check:
 
 - Table 5 rows were read from extracted text layout: top half 74.23, bottom half 73.96. Please confirm against the page.
+
+Source figure: `fig1-dkd.webp`, Figure 1, from https://arxiv.org/abs/2203.08679. Licence: CC BY 4.0.

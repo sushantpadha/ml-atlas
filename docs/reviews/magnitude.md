@@ -14,3 +14,8 @@ Double-check:
 
 - The Taylor argument, the rescaling example and the refit are derived here, not from Han.
 - The claim that weight decay and normalisation affect the scale split between layers has no cited source.
+
+Source figures:
+
+- `synapses.webp`: Han et al., Figure 3, https://arxiv.org/abs/1506.02626. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).
+- `weights.webp`: Han et al., Figure 7, https://arxiv.org/abs/1506.02626. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).

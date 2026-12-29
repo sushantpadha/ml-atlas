@@ -18,6 +18,13 @@ $$
 
 This is a yes or no question asked of each pair separately. <Link id="infonce" /> asks a different one, which single candidate in a list is the match, and normalises over that list.
 
+The paper draws the two kinds of pair in a shared space, where the matched pair should lie close and the mismatched one far apart.
+
+<figure>
+<img src="figures/crd/fig1a-compression.webp" alt="A wide teacher and a narrow student map inputs into a shared circle, where the two features of one input are close and the feature of another input is far" />
+<figcaption>In the circle, $(f^T(x_i), f^S(x_i))$ is a matched pair drawn from $P$ and $(f^T(x_i), f^S(x_j))$ a mismatched pair drawn from $Q$. The paper's $f^T(x)$ and $f^S(x)$ are our $T$ and $S$. Cropped from Tian et al., <a href="https://arxiv.org/pdf/1910.10699">Contrastive Representation Distillation, Figure 1a</a>.</figcaption>
+</figure>
+
 </Section>
 
 <Section id="optimum" title="What the best critic reports">

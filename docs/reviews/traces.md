@@ -14,3 +14,5 @@ Double-check:
 - The Jesse's room problem is the paper's example on page 2. The wrong step 11+15=26 is invented.
 - The answer-and-steps audit is our proposal. The paper does not run it.
 - Table 2 does not say whether finetuning uses human labels. Section 3.2 allows either.
+
+Source figure: `fig2-two-tasks.webp`, Figure 2, lower half, rearranged, from https://arxiv.org/abs/2305.02301. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).

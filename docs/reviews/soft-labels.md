@@ -11,3 +11,5 @@ Checks: `checks/soft-labels.py` verifies the probabilities, the log-ratio identi
 Double-check:
 
 - The MNIST counts (67, 146, 74 errors, T = 20) come from section 3.
+
+Source figure: none added. Hinton et al. (https://arxiv.org/abs/1503.02531) has no figures, and ours plots computed values.

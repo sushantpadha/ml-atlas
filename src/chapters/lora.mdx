@@ -14,9 +14,11 @@ $$
 
 so the output is $Wx+c\,B(Ax)$. The change $cBA$ factors through $r$ numbers, so its rank is at most $r$, while $W$ keeps whatever rank it had. The constant $\alpha$ is a hyperparameter, and dividing by $r$ reduces the retuning needed when $r$ changes. Under Adam, tuning $\alpha$ acts much like tuning the learning rate (section 4.1).
 
+The authors draw the layer as two paths from the same input, the second narrowing to width $r$. With $m=n=512$ and $r=8$, that path holds 8 numbers per input.
+
 <figure>
-<img src="figures/lora/parallel-path.svg" alt="Input splits into a frozen 512 by 512 map and a parallel path through A of size 8 by 512 and B of size 512 by 8, and the two outputs are added" />
-<figcaption>Ours, computed by <code>checks/lora.py</code>, after <a href="https://arxiv.org/pdf/2106.09685">Hu et al., LoRA, Figure 1</a>. Follow the lower path: it narrows to 8 numbers per input.</figcaption>
+<img src="figures/lora/parallel.webp" alt="An input feeds a frozen square weight matrix and a parallel path through A down to width r and B back up, and the two outputs are added" />
+<figcaption>Follow the right path, which narrows to $r$. Their $d\times d$ is our $m\times n$ with $m=n=d$, $h$ is the output, and the labels on $A$ and $B$ give their values at the start of training. The scale $c$ is not drawn. From Hu et al., <a href="https://arxiv.org/pdf/2106.09685">LoRA, Figure 1</a>.</figcaption>
 </figure>
 
 </Section>

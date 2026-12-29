@@ -6,6 +6,13 @@ Two networks can give the same predictions while representing inputs in differen
 
 The three need different things to line up. Response matching needs the same input for both networks and classes in the same order. Feature and Gram matching need row $k$ of $H_S$ and row $k$ of $H_T$ to describe the same input. Gram matching needs nothing from the column widths, since both matrices are $B\times B$.
 
+The survey's figure places the three sources on one teacher. Its hint layers are our features $H_T$, and its relation-based knowledge is wider than our Gram matrix, since it also relates inputs and outputs.
+
+<figure>
+<img src="figures/families/survey-fig3.webp" alt="A teacher network whose output layer supplies response-based knowledge, whose hint layers supply feature-based knowledge, and whose input, hint and output layers together supply relation-based knowledge" />
+<figcaption>Follow the arrows out of the network: responses leave the output layer, features leave the hint layers, and relations draw on several layers. From Gou et al., <a href="https://arxiv.org/pdf/2006.05525">Knowledge Distillation: A Survey, Figure 3</a>.</figcaption>
+</figure>
+
 </Section>
 
 <Section id="rotate" title="Rotate the representation">

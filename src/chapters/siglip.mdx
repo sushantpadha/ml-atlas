@@ -99,6 +99,13 @@ The loop runs the devices in turn on one machine and was not run on several GPUs
 
 In the paper's study with a frozen image tower, the sigmoid loss clearly beat softmax below a batch of 16k, and softmax caught up as the batch grew ([section 4.1](https://arxiv.org/pdf/2303.15343)). The sigmoid loss does not remove the false negatives of <Link id="noise" />. Each still carries a target of zero, and its derivative $\sigma(a_{ij})/B$ still grows with its score.
 
+The curves from that study are below. Past a batch of about 32k both losses are nearly flat.
+
+<figure>
+<img src="figures/siglip/siglip-fig2-batch.webp" alt="ImageNet zero-shot accuracy against batch size, sigmoid above softmax at small batches and close to it at large ones" />
+<figcaption>The solid green line is the sigmoid loss and the dashed orange line softmax. Compare the gap at a batch of 2k with the gap at 262k, noting the logarithmic batch axis. Runs saw 18 billion examples with a frozen image tower. From Zhai et al., <a href="https://arxiv.org/pdf/2303.15343">Sigmoid Loss for Language Image Pre-Training, Figure 2, left panel</a>, CC BY 4.0.</figcaption>
+</figure>
+
 <details>
 <summary>Double B at fixed initial b. What happens to the best constant bias?</summary>
 It falls by about log 2, since the positive fraction halves. Whether a fixed initial value moves closer to the optimum depends on where it started.

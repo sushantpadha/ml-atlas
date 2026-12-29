@@ -22,6 +22,13 @@ $$
 
 The teacher is frozen, so $P_t$ and $R_t$ are constants. The paper's Eq. 1 adds the two directions without the factor $\tfrac12$. The released code averages them ([`clip_soft_loss.py` 70-88](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/clip_soft_loss.py), [`train.py` 173-195](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/training/train.py)). Multiplying a loss by 2 matters once another term, such as a pruning penalty, is added to it.
 
+The full arrangement is drawn below, with the same images and texts passing through both models.
+
+<figure>
+<img src="figures/affinity/tinyclip-fig2.webp" alt="Images and captions encoded by a large teacher and a smaller student, each giving an N by N score grid with one row and one column highlighted" />
+<figcaption>The upper pair of encoders is the teacher and the lower, smaller pair the student. A yellow row is one distribution of $P$ and a blue column one of $R$; the paper's $N$ is our $B$. From Wu et al., <a href="https://arxiv.org/pdf/2309.12314">TinyCLIP: CLIP Distillation via Affinity Mimicking and Weight Inheritance, Figure 2</a>.</figcaption>
+</figure>
+
 The default `--distillation-alpha` is 1, so the released code adds no hard-label CLIP loss. In a multi-GPU run with `--local-loss`, each GPU's anchors are compared with candidates gathered from all GPUs, so $B$ along a row is the global batch.
 
 </Section>

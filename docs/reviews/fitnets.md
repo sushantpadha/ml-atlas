@@ -2,7 +2,7 @@ DRAFTED (needs review): Tier full.
 
 Sources opened: Romero et al. (arXiv 1412.6550) pp. 3-7, sections 2.1-2.3, algorithm 1, table 4.
 
-Figure: `two-passes.svg` is our own, redrawn after figure 1 and algorithm 1 of the paper. No third-party artwork copied.
+Source figure: `fig1-stages.webp`, Figure 1, panels stacked, from https://arxiv.org/abs/1412.6550. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).
 
 Final edit: unslop and technical-writing passes done.
 

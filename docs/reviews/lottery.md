@@ -14,3 +14,7 @@ Double-check:
 
 - The 21% from 0.8^7 is our arithmetic. The paper's Lenet point is 21.1%.
 - The fixed-validation-target metric is the spine's. The paper uses the iteration of minimum validation loss.
+
+Source figures:
+
+- `tickets.webp`: Frankle and Carbin, Figure 4(a), legend and first two panels, https://arxiv.org/abs/1803.03635. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).

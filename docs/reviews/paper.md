@@ -15,3 +15,7 @@ Double-check:
 - The paper reports no seed spread in the tables we read.
 
 Checked the directional average against TinyCLIP commit ad981bf, src/open_clip/clip_soft_loss.py lines 75 to 82.
+
+Source figures added:
+- `tinyclip-fig1.webp`: Figure 1, Wu et al., https://arxiv.org/pdf/2309.12314. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit.
+- `tinyclip-supp-fig7.webp`: supplement Figure 7, Wu et al., https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf. Licence: none stated on the CVF open access file. Cropped, reproduced with credit.

@@ -13,3 +13,7 @@ Checks: `checks/moco.py` verifies the unrolled average, queue ages, memory size 
 Double-check:
 
 - The sample uses a linear layer and random inputs, so it has no batch normalisation and no shuffling.
+
+Source figures added:
+- `moco-fig1-dictionary.webp`: Figure 1, He et al., https://arxiv.org/pdf/1911.05722. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit.
+- `moco-fig2-mechanisms.webp`: Figure 2 panels (a) and (c), He et al., https://arxiv.org/pdf/1911.05722. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit. Stacked for phone width.

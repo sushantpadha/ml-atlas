@@ -16,6 +16,13 @@ $$
 
 The constraint is met once the anchor's similarity to the positive exceeds its similarity to the negative by $m/2$.
 
+The picture below shows one step on one triplet. The positive is drawn closer to the anchor and the negative farther from it.
+
+<figure>
+<img src="figures/triplet/facenet-fig3.webp" alt="An anchor, a nearer negative and a farther positive before learning, then the positive near and the negative far after it" />
+<figcaption>Compare the two arrows from the anchor before and after learning. The paper writes the margin as alpha where we write $m$. From Schroff et al., <a href="https://arxiv.org/pdf/1503.03832">FaceNet: A Unified Embedding for Face Recognition and Clustering, Figure 3</a>.</figcaption>
+</figure>
+
 </Section>
 
 <Section id="two" title="One active, one satisfied">

@@ -46,6 +46,13 @@ repeat
 
 The argument $y$ at position $t$ supplies only the prefix $y_{<t}$, as in ordinary decoder training. The student never has to copy the sampled token. It is scored on the whole next-token distribution.
 
+MiniLLM, a related method by Gu and coauthors, draws the change of data source as a loop.
+
+<figure>
+<img src="figures/on-policy/minillm-fig3.webp" alt="Top, the teacher generates the strings that train the student under forward KL. Bottom, the student generates its own strings and the teacher scores them under reverse KL" />
+<figcaption>Compare who produces $y$. Above, $y\sim p$ comes from the teacher, and below, $y\sim q_\theta$ comes from the student. MiniLLM also fixes the divergence to reverse KL and keeps a gradient term from the sampling, which GKD drops. Panels stacked from Gu et al., <a href="https://arxiv.org/pdf/2306.08543">MiniLLM: On-Policy Distillation of Large Language Models, Figure 3</a>.</figcaption>
+</figure>
+
 </Section>
 
 <Section id="branch" title="Follow one rollout">

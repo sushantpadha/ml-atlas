@@ -12,3 +12,6 @@ Double-check:
 
 - The "more than 10 points" and "3 points" figures are the paper's text for Figure 8, not read off the bars.
 - The distance identity assumes two independent augmentations from one distribution.
+
+Source figures added:
+- `simclr-fig8-heads.webp`: SimCLR Figure 8, Chen et al., https://arxiv.org/pdf/2002.05709. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit.

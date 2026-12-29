@@ -10,6 +10,13 @@ $$
 
 flatten $Q$ into a vector of length $HW$, and, for a nonzero map, divide by its Euclidean norm to get $q=Q/\lVert Q\rVert_2$. The loss between teacher and student is the distance $\lVert q_S-q_T\rVert_2$ on a common grid ([section 3.1 and equation 2](https://arxiv.org/pdf/1612.03928)). The paper adds a task loss, sums this term over several layer pairs, and interpolates maps whose sizes differ. These activation maps are unrelated to the attention weights of a transformer.
 
+<figure>
+<img src="figures/transfer/fig1-attention.webp" alt="A photograph of a wolf beside its spatial attention map, and a teacher and a shallower student whose attention maps are to be matched" />
+<figcaption>In (a) the map is high on the animal's face. In (b) the student is trained so that its map, our $q_S$, matches the teacher's $q_T$. Panels stacked from Zagoruyko and Komodakis, <a href="https://arxiv.org/pdf/1612.03928">Paying More Attention to Attention, Figure 1</a>.</figcaption>
+</figure>
+
+The two networks in panel (b) differ in depth and need not agree in channel count, because only the pooled maps meet.
+
 </Section>
 
 <Section id="invariance" title="What the map ignores">

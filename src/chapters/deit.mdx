@@ -22,11 +22,11 @@ $$
 L=\tfrac12\operatorname{CE}(z_c,y)+\tfrac12\operatorname{CE}(z_d,y_t),\qquad y_t=\arg\max_k z^{\text{teacher}}_k.
 $$
 
-The teacher is frozen, so it supplies $y_t$ and receives no gradient.
+The teacher is frozen, so it supplies $y_t$ and receives no gradient. The paper's figure shows where the two terms attach.
 
 <figure>
-<img src="figures/deit/two-paths.svg" alt="Class and distillation tokens pass through shared blocks to separate heads, one trained on the label cat and the other on the teacher's choice dog" />
-<figcaption>Ours, redrawn after <a href="https://arxiv.org/pdf/2012.12877">Touvron et al., Training data-efficient image transformers and distillation through attention, Figure 2</a>. The two targets disagree and reach the shared blocks through different heads. Label smoothing, which the paper applies to the label, is left out.</figcaption>
+<img src="figures/deit/fig2-token.webp" alt="A class token, patch tokens and a distillation token pass through shared self-attention and feed-forward blocks to two separate heads with separate losses" />
+<figcaption>Follow the outer two tokens. The class token on the left ends in $\mathcal L_{\rm CE}$, our $\operatorname{CE}(z_c,y)$, and the distillation token on the right ends in $\mathcal L_{\rm teacher}$, our $\operatorname{CE}(z_d,y_t)$. Our loss leaves out the label smoothing the paper applies to the label. From Touvron et al., <a href="https://arxiv.org/pdf/2012.12877">Training data-efficient image transformers and distillation through attention, Figure 2</a>.</figcaption>
 </figure>
 
 </Section>

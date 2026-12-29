@@ -13,3 +13,5 @@ Double-check:
 - The chapter's K is the paper's N, and its u/tau critic uses a score letter of ours.
 - The reading r = M exp(u/tau) and the idealised r = M case are our derivation.
 - The mutual information bound was cut as a tangent.
+
+Source figure: `fig1a-compression.webp`, Figure 1a, from https://arxiv.org/abs/1910.10699. Licence: CC BY-NC-SA 4.0.

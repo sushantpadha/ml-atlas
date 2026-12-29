@@ -42,6 +42,13 @@ At $\tau=1$ the two cases differ by 15%. At $\tau=0.1$ they differ by a factor o
 
 The curve for the correct target is not monotone. Lowering $\tau$ from 1 first raises its gradient, through the factor $1/\tau$, and then lowers it, once the runner-up has lost its share.
 
+Temperature also decides which wrong candidates receive the gradient. For target $i$ and a wrong candidate $j$, the ratio $r_j=p_j/(1-p_i)$ is its share of the total push away from the negatives, and Wang and Liu plot this share against the score $s_j$.
+
+<figure>
+<img src="figures/temperature/ratio.webp" alt="Share of the negative gradient against negative score from 1 down to minus 1 for four temperatures. Low temperature curves rise steeply at high scores" />
+<figcaption>Start at the left edge, where the hardest negatives are, and compare $\tau=0.07$ with $\tau=1$. The vertical axis is our $r_j$, their $r_{i,j}$, for scores drawn uniformly on $[-1,1]$, and the steepest curve leaves the top of the plot. The score axis decreases from left to right. From Wang and Liu, <a href="https://arxiv.org/pdf/2012.09740">Understanding the Behaviour of Contrastive Loss, Figure 3</a>.</figcaption>
+</figure>
+
 </Section>
 
 <Section id="choose" title="Where the value comes from">

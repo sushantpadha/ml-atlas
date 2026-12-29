@@ -52,9 +52,11 @@ for x, y in data:
 ~~~
 
 <figure>
-<img src="figures/fitnets/two-passes.svg" alt="Two passes: the student up to layer g and an adapter learn the teacher hint, then the whole student trains on task and distillation losses" />
-<figcaption>Ours, redrawn after Romero et al., <a href="https://arxiv.org/pdf/1412.6550">FitNets</a>, figure 1 and algorithm 1. The dashed adapter exists only in pass 1.</figcaption>
+<img src="figures/fitnets/fig1-stages.webp" alt="Three panels: nested teacher and student layers up to the hint and guided layers, hint training through a regressor, and distillation of the whole student" />
+<figcaption>Panel (a) marks the hint layer $h$ and the guided layer $g$, panel (b) is pass 1 and panel (c) is pass 2. The paper's $\mathbf W_r$ is our $A$, $\mathcal L_{HT}$ our hint loss $L$ and $\mathcal L_{DK}$ our pass 2 loss. Panels stacked from Romero et al., <a href="https://arxiv.org/pdf/1412.6550">FitNets: Hints for Thin Deep Nets, Figure 1</a>.</figcaption>
 </figure>
+
+Panel (b) fits only the regressor and the student layers up to the guided layer. Panel (c) starts the whole student from them.
 
 The second loss is the one from <Link id="soft-labels" />. The paper writes $\tau$ for our $T$, includes no $T^2$ factor, and decays $\lambda$ linearly during training ([section 2 and algorithm 1](https://arxiv.org/pdf/1412.6550)).
 

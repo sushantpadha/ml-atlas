@@ -13,3 +13,6 @@ Double-check:
 - The paper's Eq. 1 sums the directions, the code averages them.
 - The `--local-loss` sentence follows from the code by reading; nothing was run.
 - "Matching both directions fixes the logits up to a constant" is our derivation.
+
+Source figures added:
+- `tinyclip-fig2.webp`: Figure 2, Wu et al., https://arxiv.org/pdf/2309.12314. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit.

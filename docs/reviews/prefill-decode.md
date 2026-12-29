@@ -1,16 +1,13 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS: every remaining claim is supported by an opened source or `checks/prefill-decode.py`, or is listed below as minor.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Patel et al. on phase characteristics and traces, the H100 product page, Pope et al. abstract and section 2.
+Checked: all times, the batch table, the crossover 295, Splitwise sections II-III (PDF text), Pope section 2, the H100 page. Tier: satellite of `kv-cache`, about 1400 words.
 
-Checks run: python3 checks/prefill-decode.py passed, npm run check passed.
+Fixed: the authors were given as Microsoft researchers only; "a faster multiplier does nothing for decode" is now limited to the estimate; Splitwise section numbers.
 
-Checks not run: npm run browser, left to local testing. One static bar chart and one four column table. Check the tiny compute bar and the table at 390 px.
+Added claims: decode-step equivalent of a long prefill and the attention-arithmetic share (check script); Splitwise's factor of 2 at batch 64 and its 6-step figure.
 
-Double-check:
+Unverified, minor: dense rate taken as half the listed rate "with sparsity"; when disaggregation pays and the diagnosis advice are reasoning, not measurements.
 
-- All times are upper bounds on speed, computed from the rated 989.5 teraFLOPS (half of the listed figure with sparsity) and 3.35 terabytes per second.
-- The model has 7.24 billion weights and 128 KiB of cache per token, like Mistral 7B.
-- The estimate leaves out attention scores against the cache, which matter for long contexts.
-- The text says that writing a thousand tokens takes more than four seconds, from 4.4 milliseconds each.
-- The power result in Splitwise compares caps of 700 and 350 watts.
-- The section numbers for Splitwise need a check against the PDF.
+Not run: npm run check, npm run browser.
+
+Where to look: the figure's short compute bar at 390 px.

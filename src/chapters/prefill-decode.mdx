@@ -1,18 +1,28 @@
-<Section id="two" title="A pause, then a trickle">
+The same network is run in two ways during generation. Prefill passes all prompt tokens through it at once, and decode passes one new token per sequence. We estimate both with one formula, the longer of the arithmetic time and the memory time, and find that on an H100 the two balance near $295$ tokens per pass at two-byte precision, whatever the size of the model. A long prefill is therefore limited by arithmetic and a small decode batch by memory bandwidth. The estimate uses rated speeds, so it bounds real programs without predicting them.
 
-Send a long document to a model. Nothing happens for a moment. Then words appear one after another at a steady pace. You have just seen two different programs run on the same hardware.
+<Section id="two" title="The two phases of generation">
 
-The pause is the prefill. The model reads the whole prompt in one pass and fills the cache. All tokens are known, so all rows can be computed side by side. The trickle is the decode. Each token depends on the one before it, so they come one at a time.
+A request consists of a prompt of $N$ tokens, known in advance, and an answer of $M$ tokens, produced one by one. **Prefill** evaluates the model on all $N$ positions in one pass, which fills the [KV cache](#/kv-cache) and yields the first token. **Decode** then takes $M-1$ further passes, each on the last token and the cache. The user experiences these as the time to the first token and the time between tokens.
 
-Both do the same arithmetic per token. So why would a chip that can read a thousand tokens in fifteen milliseconds need more than four seconds to write a thousand?
+[Pope et al. (2022, section 2)](https://arxiv.org/pdf/2211.05102) analysed the two phases separately, because prefill can run in parallel over the prompt and decode must run in sequence. [Patel et al. (2023)](https://arxiv.org/pdf/2311.18677), at the University of Washington and Microsoft, then measured them for request lengths traced from production services.
+
+> **Two phases, one network.** Each token costs about the same weight arithmetic in both phases, but a prefill pass shares one read of the weights among all prompt tokens, while a decode pass shares it only among the sequences in the batch.
+
+Both phases do the same weight multiplications per token. Why, then, would a chip that can read a thousand-token prompt in fifteen milliseconds need more than four seconds to write a thousand tokens? And what follows for serving?
 
 </Section>
 
-<Section id="limits" title="Two limits, one chip">
+<Section id="limits" title="Arithmetic time and memory time">
 
-A chip has two speeds. It can multiply at some rate, and it can fetch numbers from its memory at some rate. The slower of the two jobs sets the time.
+A chip multiplies at some rate $F$, in floating-point operations per second, and moves data from its memory at some rate $\beta$, in bytes per second. Let the model have $P$ weights of $s$ bytes each, too many to stay on the chip. A pass over $n$ tokens needs about $2Pn$ operations, one multiplication and one addition per weight and token ([Pope et al., section 2](https://arxiv.org/pdf/2211.05102)). It must also move the $Ps$ bytes of weights, and whatever cache it reads, which we call $D$ bytes. If the two activities overlap perfectly, the pass takes
 
-Take a model of $7.2$ billion weights at two bytes each and an H100 at its rated speeds. In both phases the weights have to come from memory, $14.5$ gigabytes, which takes $4.3$ milliseconds.
+$$
+t(n)\approx\max\!\left(\frac{2Pn}{F},\ \frac{Ps+D}{\beta}\right).
+$$
+
+This is the [roofline](#/roofline) bound applied to a whole pass. It omits the arithmetic of the attention scores, any waiting between steps and communication between chips.
+
+Take $P=7.24\times10^9$, the size of Mistral 7B, at $s=2$. For an [H100](https://www.nvidia.com/en-us/data-center/h100/) we use $\beta=3.35$ TB/s and $F=989.5$ teraFLOPS, half the listed figure "with sparsity". The weights are $14.5$ GB and take $4.3$ ms to read.
 
 <figure>
 <svg viewBox="0 0 380 190" role="img" aria-label="Prefill of 1000 tokens: 14.6 ms of arithmetic and 4.3 ms of reading. Decode of one token: 0.015 ms of arithmetic and 4.4 ms of reading.">
@@ -22,77 +32,86 @@ Take a model of $7.2$ billion weights at two bytes each and an H100 at its rated
 <text x="8" y="20">Prefill, 1000 tokens</text><text x="8" y="104">Decode, 1 token</text>
 <text x="180" y="72">4.3 ms</text><text x="108" y="132">0.015 ms</text><text x="182" y="156">4.4 ms</text><text x="296" y="28">14.6 ms</text>
 </svg>
-<figcaption>Our estimate for one request on one H100 at rated speed. Real chips reach a part of these speeds.</figcaption>
+<figcaption>Estimated time of each resource for one request on one H100 at rated speeds. The longer bar in each phase sets its duration. A real program reaches only part of these speeds.</figcaption>
 </figure>
 
-In the prefill the weights are fetched once and used for a thousand tokens. The arithmetic takes longer than the reading, so the chip is busy. In the decode the same weights are fetched to process a single token. The arithmetic is done in a blink, and in this estimate the chip waits for memory more than $99\%$ of the time.
+In the prefill of $1000$ tokens the weights are read once and used a thousand times. Arithmetic takes $14.6$ ms and dominates. In the decode of one token for one sequence, the same $14.5$ GB are read to perform $0.015$ ms of arithmetic. A cache of $1000$ tokens adds another $131$ MB, and in this estimate the chip waits for memory more than $99\%$ of the time. A thousand such steps take about $4.4$ seconds, which answers the question above.
 
-With $P$ weights of $s$ bytes, compute speed $F$ and memory bandwidth $\beta$, processing $n$ tokens in one pass takes about
-
-$$
-t=\max\!\left(\frac{2Pn}{F},\ \frac{Ps+\text{cache read}}{\beta}\right).
-$$
-
-The two are equal at
+When the cache term is small, the two times are equal at
 
 $$
 n^*=\frac{s}{2}\cdot\frac{F}{\beta}\approx\frac{9.9\times10^{14}}{3.35\times10^{12}}\approx295
 $$
 
-for two-byte weights, when the cache is small. Below about $300$ tokens per pass memory sets the pace, above it arithmetic does. The size of the model cancels. This is the roofline argument, applied to a language model.
+tokens for $s=2$. The parameter count $P$ cancels, because arithmetic and weight traffic are both proportional to it. Below $n^*$ tokens per pass memory sets the duration, above it arithmetic does. It also follows that a prefill of $n>n^*$ tokens lasts as long as about $n/n^*$ small decode steps. For a $1500$-token prompt that is about $5$ steps. Patel et al. (section III) report $6$ for BLOOM-176B on eight H100s, a different model and system, so we read this only as agreement in order of magnitude.
+
+The omitted attention arithmetic grows with the square of the prompt length. For Mistral's $32$ layers, $32$ query heads and width $128$, and with attention over the whole prefix, it is about $2\%$ of the weight arithmetic at $1000$ tokens and exceeds it at $100000$.
+
+<CodeOnly>
 
 ~~~text
 prefill:
-    out, cache = model(prompt)               # [N,d], all rows at once
+    out, cache = model(prompt)           # N positions in one pass
     token = pick(out[last])
 decode:
-    repeat:
-        out, cache = model(token, cache)     # [1,d], one row
-        token = pick(out)
-measure: time to first token, then time per token
+    repeat until the answer ends:
+        out, cache = model(token, cache) # one position
+        token = pick(out[last])
+report: time to first token, time between tokens, load
 ~~~
+
+</CodeOnly>
 
 </Section>
 
-<Section id="share" title="Share the trip">
+<Section id="share" title="Consequences for serving">
 
-The estimate also tells you the cure. If the weights have to be fetched anyway, use them for several users at once. Put one token of each user into the same pass.
+The estimate shows what to change. The weights must be read at every decode step, so read them once for several sequences: put one token of each of $b$ sequences into the same pass. Arithmetic is now $2Pb$, and the traffic is the weights plus $b$ caches.
 
 <figure>
 <table>
-<thead><tr><th>Users in the pass</th><th>Time per step</th><th>Tokens per second, all</th><th>Per user</th></tr></thead>
+<thead><tr><th>Sequences in the step</th><th>Time per step</th><th>Tokens per second, total</th><th>Per sequence</th></tr></thead>
 <tbody>
 <tr><td>1</td><td>4.4 ms</td><td>229</td><td>229</td></tr>
 <tr><td>8</td><td>4.6 ms</td><td>1726</td><td>216</td></tr>
 <tr><td>64</td><td>6.8 ms</td><td>9375</td><td>146</td></tr>
 </tbody>
 </table>
-<figcaption>Decode with 1000 cached tokens per user. The step gets slower only because more caches have to be read.</figcaption>
+<figcaption>Estimated decode with 1000 cached tokens per sequence. The step lengthens only because more caches are read.</figcaption>
 </figure>
 
-Sixty-four users get forty times more tokens in total, and each of them notices little. So a server wants large decode batches. What stops it is the memory for the caches.
+Sixty-four sequences receive about forty times the total rate of one, while each sequence slows by about a third. The gain does not continue for ever, since each cache adds traffic and occupies memory. The [KV cache chapter](#/kv-cache/bandwidth) derives the resulting bound. [Continuous batching](#/continuous-batching) keeps the batch full when answers end at different times.
 
-Patel et al., at the University of Washington and Microsoft, measured both phases in 2023 with prompt and answer lengths traced from production services. In their coding service the median prompt had $1500$ tokens and the median answer $13$. In conversations it was $1020$ and $129$. They found that decode latency hardly changes when the chip's power is cut in half, which fits a chip that mostly waits. They proposed to run the phases on different machines and send the cache across.
+Measurements show the same pattern. Patel et al. (section III) find that for BLOOM-176B and Llama-2 70B on eight H100s, forcing decode requests into batches of up to $64$ changes the time between tokens by at most about a factor of $2$. When they cap the power of a GPU at $350$ W in place of $700$ W, prompt latency rises substantially and decode latency hardly changes, as one expects of a phase that waits for memory.
 
-This changes how you read a speed claim. "Two hundred tokens per second" may mean one user or a hundred users together. It may leave out the pause. Ask for two numbers, the time to the first token and the time between tokens, both at a stated load.
+The request lengths decide which phase matters to a service. In their coding trace the median prompt has $1500$ tokens and the median answer $13$. In the conversation trace the medians are $1020$ and $129$. Since the two phases also prefer different hardware settings, they propose **disaggregation**: run them on different machines and send the cache from one to the other. This pays only if the transfer is cheap compared with what is gained, which depends on the network and on the lengths.
 
-It also tells you where to push. In this estimate a faster multiplier shortens the pause and does nothing for the trickle. Fewer bytes per weight, fewer key heads and more bandwidth speed up the trickle. If your decode is slower than bandwidth divided by model size suggests, look for overhead between the steps. If your prefill is slow, look at the achieved arithmetic rate.
+The distinction also governs how to read a speed claim. "Two hundred tokens per second" may describe one sequence or a hundred together, and may leave out the prefill. A useful report gives the time to the first token and the time between tokens, both at a stated load.
+
+For a given program, compare each phase with its own limit. In this estimate, a higher arithmetic rate shortens a long prefill and leaves a small decode batch unchanged. Fewer bytes per weight, a smaller cache and more bandwidth shorten the decode step. A decode far slower than $(Ps+D)/\beta$ points to overhead between steps. A slow prefill points to a low achieved arithmetic rate.
+
+</Section>
+
+<Section id="questions" title="Check yourself">
 
 <details>
 <summary>What happens to decode speed if you store the weights in one byte instead of two?</summary>
-It nearly doubles for a single user, because half as many bytes have to be read. The arithmetic was never the limit.
+It nearly doubles for a single sequence with a small cache, because about half as many bytes have to be read. Arithmetic was not the limit. Whether the outputs stay good enough is a separate question.
 </details>
 
 <details>
 <summary>Why does the first token of a 100000 token prompt take so long although decode is fast?</summary>
-The prefill has to push all prompt tokens through the model, and its time grows with the prompt. Its attention scores grow even faster.
+The prefill has to push all prompt tokens through the model. The weight arithmetic alone takes about 1.5 seconds on the chip above, and with full attention the scores, which grow quadratically, add more than that again.
 </details>
 
 <details>
 <summary>Would a chip with ten times the compute and the same memory make chat faster?</summary>
-The pause would shrink. The words would appear at the same pace, since reading limits the decode.
+The prefill would shorten until memory became its limit. In this estimate the time between tokens of a small batch would not change.
 </details>
 
-Pope et al. analyse both phases. [Patel et al.](https://arxiv.org/pdf/2311.18677) measure them on traced request lengths in section III.
+<details>
+<summary>You keep the H100 and store the weights in one byte, while arithmetic still runs at the two-byte rate. Where do the two times of a pass become equal?</summary>
+The time to read the weights halves and the arithmetic time does not change, so n* = sF / (2 beta) halves, to about 148 tokens.
+</details>
 
 </Section>

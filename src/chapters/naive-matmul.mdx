@@ -1,0 +1,131 @@
+The simplest GPU kernel for a matrix product gives each thread one entry of the result. The threads are independent, so it needs no shared memory and no synchronisation. Each thread fetches its own row and column, so together they request $2n^3$ words of $n\times n$ inputs, although the inputs hold only $2n^2$. The hardware merges some of these requests, and caches may serve others, but the program itself arranges no reuse.
+
+<Section id="kernel" title="One thread for each output">
+
+The [matrix product](#/matmul) $C=AB$ has $n^2$ entries,
+
+$$
+C_{ij}=\sum_{k=1}^{n}A_{ik}B_{kj},
+$$
+
+and none depends on another. This suggests launching one thread per entry, with thread blocks of $32\times32$ covering a $32\times32$ patch of $C$. Each thread keeps its sum in a register and writes once.
+
+<CodeOnly>
+
+~~~cpp
+// UNTESTED GPU CODE. Row-major storage. Grid of ceil(n/32) by ceil(n/32) blocks.
+__global__ void matmul(const float* A, const float* B, float* C, int n) {
+  int row = blockIdx.y * 32 + threadIdx.y;
+  int col = blockIdx.x * 32 + threadIdx.x;
+  if (row >= n || col >= n) return;   // the last blocks overhang
+  float sum = 0;
+  for (int k = 0; k < n; ++k) sum += A[row * n + k] * B[k * n + col];
+  C[row * n + col] = sum;
+}
+~~~
+
+</CodeOnly>
+
+The code is correct and easy to check. The bounds test handles a side that is not a multiple of $32$. What it costs is set by the two loads inside the loop. How many words do they request, how many bytes does the hardware fetch for them, and what is the first way to fetch fewer?
+
+</Section>
+
+<Section id="requests" title="Count the words requested">
+
+Each thread reads $n$ words of $A$ and $n$ words of $B$. With $n^2$ threads that is $2n^3$ words, or $8n^3$ bytes in float32. The inputs hold $2n^2$ words, so each word is requested $n$ times. $A_{ik}$ is read by every thread that computes row $i$ of $C$, and $B_{kj}$ by every thread that computes column $j$.
+
+> **The cost of one thread per output.** With no reuse arranged between threads, each multiply-add requests two fresh input words, so requests grow as $2n^3$ while the data grow as $2n^2$.
+
+For $n=4096$ this is about $550$ GB of requests against $134$ MB of inputs.
+
+</Section>
+
+<Section id="warps" title="What each warp fetches">
+
+A request is not yet a transfer. A block's threads are grouped into warps of $32$ consecutive thread IDs ([CUDA programming guide](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html)), and in a two-dimensional block the ID is $x+32y$ ([section 3.2 of the 12.9 guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html)). So one warp is one row $y$ of the block. For a load by a warp, the hardware fetches each distinct aligned $32$-byte segment once. This is [coalescing](#/coalescing).
+
+At a fixed step $k$, all $32$ threads ask for the same word $A_{ik}$, which is one segment. They ask for $B_{kj}$ at $32$ neighbouring $j$, which is four full segments. A warp step therefore fetches $160$ bytes for $32$ multiply-adds, assuming $n$ is a multiple of $32$ and aligned arrays. Over the whole product that is $5n^3$ bytes, about $344$ GB.
+
+Now let $x$ pick the row and $y$ the column. The mathematics is unchanged. The $32$ threads of a warp now read $A$ at $32$ different rows, $n$ words apart, which is $32$ segments, and one common word of $B$. A warp step fetches $1056$ bytes, $6.6$ times as much, or $33n^3$ in all, about $2.3$ TB.
+
+<CodeOnly>
+
+The script counts the segments of every warp at $n=64$ under both mappings and prints bytes divided by $n^3$.
+
+~~~python
+import torch
+
+def warp_bytes(n, row_lane):
+    """32-byte packets fetched by every warp of the threadwise kernel.
+
+    A block is 32 x 32 and a warp is one y with x = 0..31. row_lane=False
+    maps x to the column of C, row_lane=True maps x to the row."""
+    packets = 0
+    for first in range(0, n * n, 32):
+        run, across = divmod(first, n)
+        cells = [(across + x, run) if row_lane else (run, across + x)
+                 for x in range(32)]
+        for k in range(n):
+            packets += len({(row * n + k) * 4 // 32 for row, col in cells})
+            packets += len({(n * n + k * n + col) * 4 // 32 for row, col in cells})
+    return 32 * packets
+
+n = 64
+for row_lane in (False, True):
+    print(row_lane, warp_bytes(n, row_lane) / n**3)
+~~~
+
+</CodeOnly>
+
+These counts are what the warps ask of the memory system. Caches sit in between. The segment of $A$ that a warp fetches at step $k$ also holds the next words, up to eight in all, and the warps beside it want the same entries of $A$. How much of that is served from cache depends on timing and on what has been evicted, which the index expressions do not tell you. To know the traffic that reaches device memory, measure it with a [profiler](#/profiling).
+
+</Section>
+
+<Section id="time" title="The time the traffic takes">
+
+Take an A100 with $19.5$ TFLOPS on its ordinary cores and $1555$ GB/s of device memory, the figures used in the [roofline chapter](#/roofline). The arithmetic, $2n^3$ operations, needs at least $7$ ms at $n=4096$. Suppose no cache helped. Moving $5n^3$ bytes would then take $221$ ms, or $354$ ms if not even the warp merged its requests. The [intensity](#/arithmetic-intensity) is $2n^3/5n^3=0.4$ operations per byte, which would bound the kernel at $0.62$ TFLOPS, far below the machine's balance of $12.5$.
+
+This is a model of the kernel without cache reuse, not a measured time. A real run can be faster by whatever the caches recover. The point is that the kernel leaves that recovery to chance, although you know in advance which words will be needed again.
+
+</Section>
+
+<Section id="reuse" title="Reuse inside one thread">
+
+The first reuse you can arrange needs no cooperation. Let a thread own an $r\times r$ tile of $C$. At step $k$ it loads $r$ entries of $A$ and $r$ entries of $B$, and uses them in $r^2$ multiply-adds.
+
+~~~text
+for k in 0 .. n-1:
+    load a[0..r-1] = A[rows, k]      # r words
+    load b[0..r-1] = B[k, cols]      # r words
+    for p, q: sum[p, q] += a[p] * b[q]
+~~~
+
+There are $(n/r)^2$ threads and each requests $2rn$ words, so the total is $2n^3/r$ words. At $r=4$ that is $137$ GB of requests, a quarter of the first kernel's $550$. The index pattern has changed too, so the warp's segments must be counted afresh.
+
+The limit is room. The thread holds $r^2$ partial sums, and on an A100 with every warp slot filled a thread has $32$ four-byte [registers](#/memory). Four by four already uses $16$ for sums. But the tile of inputs that one thread loads is wanted by many others. Loading it once into memory that a whole block can read lets many threads use each entry, at the price of coordination. That is the [tiled GPU product](#/gpu-tiled-matmul). The same idea on a CPU, where a cache holds the tile, is [matmul tiled for caches](#/cache-tiled-matmul).
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
+<details>
+<summary>You double $n$. What happens to the requests per input word?</summary>
+It doubles. Requests grow eight times and the inputs four times.
+</details>
+
+<details>
+<summary>The threads never interact. Why is that not enough for speed?</summary>
+Independence removes waiting on each other, but each thread then fetches for itself what its neighbours also fetch. The traffic, not the parallelism, limits the count above.
+</details>
+
+<details>
+<summary>$B$ is stored column by column, and $x$ still picks the column of $C$. What does a warp fetch per step?</summary>
+$B_{kj}$ is now at address $jn+k$, so the 32 lanes are $n$ words apart and touch 32 segments. With one for $A$ that is 1056 bytes, as bad as the swapped mapping.
+</details>
+
+<details>
+<summary>A kernel computes all pairwise distances between $n$ vectors of width $d$, one thread per pair. How many words does it request?</summary>
+Each thread reads two vectors, $2d$ words, for $n^2$ pairs, so $2dn^2$ words on data of $nd$ words. Each word is requested $2n$ times, and tiles of vectors would reuse them.
+</details>
+
+</Section>

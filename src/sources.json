@@ -2293,5 +2293,188 @@
     "url": "https://arxiv.org/pdf/2202.14037",
     "bestFor": "Lemma 4.1, equal loss with chance linear accuracy",
     "opened": "2026-12-29"
+  },
+  "mercer09": {
+    "title": "Functions of Positive and Negative Type, and their Connection with the Theory of Integral Equations",
+    "authors": "Mercer",
+    "year": 1909,
+    "url": "https://dornsife.usc.edu/sergey-lototsky/wp-content/uploads/sites/211/2023/11/Mercer-original-compressed_compressed.pdf",
+    "bestFor": "The definition of positive type and the eigenfunction series",
+    "opened": "2026-12-29"
+  },
+  "aronszajn50": {
+    "title": "Theory of Reproducing Kernels",
+    "authors": "Aronszajn",
+    "year": 1950,
+    "url": "https://doi.org/10.1090/S0002-9947-1950-0051437-7",
+    "bestFor": "The general theory of reproducing kernels"
+  },
+  "hofmann08": {
+    "title": "Kernel Methods in Machine Learning",
+    "authors": "Hofmann, Schölkopf and Smola",
+    "year": 2008,
+    "url": "https://arxiv.org/pdf/math/0701907",
+    "bestFor": "Section 2.2, reproducing kernel Hilbert spaces",
+    "opened": "2026-12-29"
+  },
+  "aizerman64": {
+    "title": "Theoretical Foundations of the Potential Function Method in Pattern Recognition Learning",
+    "authors": "Aizerman, Braverman and Rozonoer",
+    "year": 1964,
+    "url": "https://cs.uwaterloo.ca/~y328yu/classics/kernel.pdf",
+    "bestFor": "The first learning algorithm built on kernels",
+    "opened": "2026-12-29"
+  },
+  "kimeldorf71": {
+    "title": "Some Results on Tchebycheffian Spline Functions",
+    "authors": "Kimeldorf and Wahba",
+    "year": 1971,
+    "url": "https://pages.stat.wisc.edu/~wahba/ftp1/oldie/kw71.pdf",
+    "bestFor": "The finite expansion for penalised spline fits",
+    "opened": "2026-12-29"
+  },
+  "kpca": {
+    "title": "Nonlinear Component Analysis as a Kernel Eigenvalue Problem",
+    "authors": "Schölkopf, Smola and Müller",
+    "year": 1998,
+    "url": "https://www.mlpack.org/papers/kpca.pdf",
+    "bestFor": "Running a dot-product method without labels through a kernel",
+    "opened": "2026-12-29"
+  },
+  "shs01": {
+    "title": "A Generalized Representer Theorem",
+    "authors": "Schölkopf, Herbrich and Smola",
+    "year": 2001,
+    "url": "https://alex.smola.org/papers/2001/SchHerSmo01.pdf",
+    "bestFor": "Theorem 1, the representer theorem for any loss",
+    "opened": "2026-12-29"
+  },
+  "ssbd": {
+    "title": "Understanding Machine Learning: From Theory to Algorithms",
+    "authors": "Shalev-Shwartz and Ben-David",
+    "year": 2014,
+    "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning",
+    "bestFor": "Chapter 16, which functions are kernels",
+    "opened": "2026-12-29"
+  },
+  "murphy": {
+    "title": "Probabilistic Machine Learning: An Introduction",
+    "authors": "Murphy",
+    "year": 2022,
+    "url": "https://probml.github.io/pml-book/book1.html",
+    "bestFor": "Section 17.1.1, Mercer features",
+    "opened": "2026-12-29"
+  },
+  "belkin18": {
+    "title": "To Understand Deep Learning We Need to Understand Kernel Learning",
+    "authors": "Belkin, Ma and Mandal",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1802.01396",
+    "bestFor": "Kernel fits with zero training error that still test well",
+    "opened": "2026-12-29"
+  },
+  "williams-seeger": {
+    "title": "Using the Nyström Method to Speed Up Kernel Machines",
+    "authors": "Williams and Seeger",
+    "year": 2001,
+    "url": "https://proceedings.neurips.cc/paper/2000/file/19de10adbaa1b2ee13f77f679fa1483a-Paper.pdf",
+    "bestFor": "The landmark approximation of a Gram matrix",
+    "opened": "2026-12-29"
+  },
+  "rudi-rosasco": {
+    "title": "Generalization Properties of Learning with Random Features",
+    "authors": "Rudi and Rosasco",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1602.04474",
+    "bestFor": "How many random features keep the exact method's rate",
+    "opened": "2026-12-29"
+  },
+  "yang-nystrom": {
+    "title": "Nyström Method vs Random Fourier Features: A Theoretical and Empirical Comparison",
+    "authors": "Yang et al.",
+    "year": 2012,
+    "url": "https://proceedings.neurips.cc/paper/2012/file/621bf66ddb7c962aa0d22ac97d69b793-Paper.pdf",
+    "bestFor": "Generalisation bounds for the two approximations",
+    "opened": "2026-12-29"
+  },
+  "bengio-curse": {
+    "title": "The Curse of Highly Variable Functions for Local Kernel Machines",
+    "authors": "Bengio, Delalleau and Le Roux",
+    "year": 2005,
+    "url": "https://proceedings.neurips.cc/paper/2005/file/663772ea088360f95bac3dc7ffb841be-Paper.pdf",
+    "bestFor": "What a local kernel cannot learn cheaply",
+    "opened": "2026-12-29"
+  },
+  "ntk": {
+    "title": "Neural Tangent Kernel: Convergence and Generalization in Neural Networks",
+    "authors": "Jacot, Gabriel and Hongler",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1806.07572",
+    "bestFor": "The infinite-width limit with a fixed kernel",
+    "opened": "2026-12-29"
+  },
+  "chizat-lazy": {
+    "title": "On Lazy Training in Differentiable Programming",
+    "authors": "Chizat, Oyallon and Bach",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1812.07956",
+    "bestFor": "Why output scale alone can freeze the features",
+    "opened": "2026-12-29"
+  },
+  "arora-cntk": {
+    "title": "On Exact Computation with an Infinitely Wide Neural Net",
+    "authors": "Arora et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1904.11955",
+    "bestFor": "Convolutional tangent kernels compared with finite networks",
+    "opened": "2026-12-29"
+  },
+  "lee-finite": {
+    "title": "Finite Versus Infinite Neural Networks: an Empirical Study",
+    "authors": "Lee et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2007.15801",
+    "bestFor": "When infinite-width kernels beat finite networks",
+    "opened": "2026-12-29"
+  },
+  "shankar-kernels": {
+    "title": "Neural Kernels Without Tangents",
+    "authors": "Shankar et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2003.02237",
+    "bestFor": "A kernel composed by hand for images",
+    "opened": "2026-12-29"
+  },
+  "fort-kernel": {
+    "title": "Deep learning versus kernel learning: an empirical study of loss landscape geometry and the time evolution of the Neural Tangent Kernel",
+    "authors": "Fort et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2010.15110",
+    "bestFor": "How fast the tangent kernel changes early in training",
+    "opened": "2026-12-29"
+  },
+  "ghorbani-outperform": {
+    "title": "When Do Neural Networks Outperform Kernel Methods?",
+    "authors": "Ghorbani et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2006.13409",
+    "bestFor": "Isotropic inputs and the gap between kernels and networks",
+    "opened": "2026-12-29"
+  },
+  "allenzhu-li": {
+    "title": "What Can ResNet Learn Efficiently, Going Beyond Kernels?",
+    "authors": "Allen-Zhu and Li",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1905.10337",
+    "bestFor": "Classes that a residual network learns and kernels do not",
+    "opened": "2026-12-29"
+  },
+  "yang-hu": {
+    "title": "Feature Learning in Infinite-Width Neural Networks",
+    "authors": "Yang and Hu",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2011.14522",
+    "bestFor": "Which infinite-width limits learn features",
+    "opened": "2026-12-29"
   }
 }

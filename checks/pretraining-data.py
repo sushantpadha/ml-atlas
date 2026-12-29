@@ -1,3 +1,4 @@
+import math
 import random
 
 both = lambda s, r=8, b=14: 1 - (1 - s**r) ** b
@@ -21,11 +22,24 @@ for _ in range(trials):
 print("simulated", hits / trials)
 assert abs(hits / trials - jaccard) < 0.015
 
-# FineWeb totals in trillions of tokens, and the share left by the last two filters.
-left = 20 * (1 - 0.07) * (1 - 0.22)
-print("estimate after filters", left)
-assert round(left, 1) == 14.5 and round(15 / 36, 2) == 0.42
-assert round(320 / 15) == 21 and round(1.3 / 15, 2) == 0.09
+# Where the rule rises, and what the simpler rules do.
+half = lambda r, b: (1 - 0.5 ** (1 / b)) ** (1 / r)
+print("half points", half(8, 14), half(20, 450))
+assert round(half(8, 14), 3) == 0.685 and round((1 / 14) ** (1 / 8), 3) == 0.719
+assert round(half(20, 450), 2) == 0.72
+assert round(both(0.3), 3) == 0.001
+assert [round(both(s), 3) for s in (0.7, 0.85)] == [0.565, 0.988]
+assert 0.9**112 < 1e-5 and both(0.1, r=1, b=112) > 0.9999
+assert [round(both(s, r=20, b=450), 3) for s in (0.6, 0.8)] == [0.016, 0.995]
+assert round(math.sqrt(0.6 * 0.4 / 112), 3) == 0.046 and round(9000 / 112) == 80
+pages_ = 10**9
+assert round(pages_ * (pages_ - 1) / 2 / 1e17) == 5
+
+# FineWeb totals in trillions of tokens.
+assert round(15 / 36, 2) == 0.42 and round(1.3 / 15, 3) == 0.087
+
+# Villalobos et al.: indexed web, after quality filtering, after repeating epochs.
+assert round(100 / 510, 1) == 0.2 and round(320 / 100, 1) == 3.2 and round(100 / 15) == 7
 
 X = lambda s: 44 + 316 * s
 Y = lambda p: 164 - 140 * p

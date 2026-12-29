@@ -70,13 +70,13 @@ keep one page per cluster of candidates
 
 <Section id="taste" title="Every filter has an opinion">
 
-Here is a surprise. If removing copies is good, removing them across all $96$ crawls should be better than removing them inside each crawl. The FineWeb team tried it. The global version kept only $4$ trillion tokens and the models trained on it were worse. A page that survives on the web for years gets crawled many times, so global removal throws away the lasting pages and keeps the strange ones. Counting copies and judging quality are two different jobs.
+Here is a surprise. If removing copies is good, removing them across all $96$ crawls should be better than removing them inside each crawl. The FineWeb team tried it. The global version kept only $4$ trillion tokens and the models trained on it were worse. On one crawl from 2013 the pages that global removal kept were worse than the ones it dropped. The authors' hypothesis is that the gain comes from removing very large clusters of copies, and that removing small clusters can do harm. Counting copies and judging quality are two different jobs.
 
-The strongest filter asks for quality directly. A large model scored $460000$ pages for educational value, a small classifier learned the scores, and the classifier read everything. A model trained on the selected pages reached $37\%$ on the MMLU exam against $33\%$ for the unselected ones, with the same number of tokens. Part of that gain is taste. MMLU is an exam, and the filter prefers pages that look like textbooks. Nobody measured what the model lost about recipes and football forums.
+The strongest filter asks for quality directly. A large model scored $460000$ pages for educational value, a small classifier learned the scores, and the classifier read everything. A model trained on the selected pages reached $37\%$ on the MMLU exam against $33\%$ for the unselected ones, with the same number of tokens. Part of that gain is taste. MMLU is an exam, and the filter prefers pages that look like textbooks. The paper also reports the loss on the other side: on broad web text the unfiltered model has the lower perplexity.
 
 So a token count tells you little. Ask four things of a corpus. What does it cover? How much of it is repeated? Who judged its quality and by what rule? Does it contain the test you plan to report? Then ask whether the owners of the text allow this use. No quality score can answer that.
 
-There is also an end to the supply. Villalobos and colleagues estimated in 2024 that public human text comes to about $320$ trillion tokens after adjusting for quality and repetition, with a very wide interval from $65$ to $1700$ trillion. That is about twenty FineWebs.
+There is also an end to the supply. Villalobos and colleagues estimated in 2024 that the indexed web holds about $100$ trillion tokens of usable text, and $320$ trillion if each may be repeated up to five times, with a very wide interval from $65$ to $1700$ trillion for the second figure.
 
 When a new model scores oddly well on one benchmark, look at the data before the architecture. When it repeats itself or recites, look for copies.
 

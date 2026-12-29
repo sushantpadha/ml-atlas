@@ -1,0 +1,129 @@
+A processor that takes longer over each example can still finish many more examples per second. The two quantities involved, the latency of one item and the throughput of the machine, are tied by a third, the number of items in flight. Little's law states the tie exactly, and from it follow the amount of concurrency needed to keep a memory bus or an arithmetic unit busy and the point past which more concurrency only adds waiting. The law concerns long-run averages and says nothing about how the waiting is spread over items.
+
+<Section id="two-times" title="Latency and throughput">
+
+A training step on a batch of $b$ examples produces nothing until the whole step ends. Suppose one processor shows the step times below. The numbers are invented to make the point.
+
+<figure>
+<table>
+<thead><tr><th>Batch $b$</th><th>Step time</th><th>Latency of one example</th><th>Examples per second</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>2 ms</td><td>2 ms</td><td>500</td></tr>
+<tr><td>32</td><td>3 ms</td><td>3 ms</td><td>10667</td></tr>
+<tr><td>256</td><td>8 ms</td><td>8 ms</td><td>32000</td></tr>
+</tbody>
+</table>
+<figcaption>Invented step times. The throughput is the batch size divided by the step time.</figcaption>
+</figure>
+
+**Latency** is the time from the start of one item to its completion. **Throughput** is the number of items completed per unit time. From $b=1$ to $b=256$ the latency of each example grows fourfold, while the throughput grows $64$ times. A person waiting for one answer cares about the first number. A training run that must pass over a billion examples cares about the second.
+
+The natural guess is that throughput is the reciprocal of latency, so that a slower item means a slower machine. It holds in the first row, where $1/(2\ \text{ms})=500$ per second, and fails in the last, where $1/(8\ \text{ms})=125$ per second is $256$ times too small. The missing factor is the number of examples being worked on at once.
+
+> **Little's law.** In a system in equilibrium that neither creates nor destroys tasks, the mean number of tasks inside it is their rate of completion times the mean time each spends inside, $n=XL$.
+
+Here $n$ is the number **in flight**, $X$ is the throughput and $L$ is the latency, counted from the moment a task enters, so that any queueing is included. The rest of the chapter asks why the law holds, how much must be in flight to keep a GPU busy, and what happens when that much is not enough, or more than enough.
+
+</Section>
+
+<Section id="little" title="Why the law holds">
+
+Watch a system for a time $T$ that begins and ends with it empty, and let $N$ tasks pass through, task $j$ staying for a time $L_j$. Add up $A=\sum_j L_j$, the total task-time spent inside. The same total can be counted moment by moment, since at each instant $t$ the system accumulates task-time at a rate equal to the number $n(t)$ then inside, so $A=\int_0^T n(t)\,dt$. Therefore
+
+$$
+\underbrace{\frac{A}{T}}_{\text{mean number inside}}=\underbrace{\frac NT}_{\text{throughput}}\times\underbrace{\frac AN}_{\text{mean latency}}.
+$$
+
+The identity needs no assumption about the order of service or the distribution of arrivals. When the system is not empty at both ends, the tasks cut off by the window make the two counts differ, and the law becomes a statement about long-run averages in equilibrium. Hennessy and Patterson give this derivation (*Computer Architecture*, 6th edition, appendix D). Because only averages appear, the law cannot tell you whether every task waits about $L$ or most finish at once while a few wait far longer.
+
+In the batch table the law reads $256=32000\times0.008$. More generally a step of $b$ examples that all enter and leave together has $n=b$.
+
+</Section>
+
+<Section id="ceiling" title="How much to keep in flight">
+
+Read the law as $X=n/L$. Let $L_0$ be the latency of a task that never has to queue, and $C$ the largest rate at which the hardware can complete tasks. Since $L\ge L_0$ and $X\le C$,
+
+$$
+X\le\min\Big(\frac{n}{L_0},\;C\Big).
+$$
+
+This has the shape of the bound in <Link id="roofline" />, with concurrency on the horizontal axis. Below $n^\star=CL_0$ there are too few tasks to occupy the hardware, and each new one adds throughput. Above $n^\star$ the rate cannot exceed $C$, so by Little's law $L=n/X\ge n/C$ and extra tasks only lengthen the wait. Reaching the bound at $n^\star$ requires that tasks overlap perfectly, which a real machine need not do.
+
+Memory makes the number concrete. A transfer of $s$ bytes, with nothing else outstanding, takes $L_0+s/B$, where $B$ is the bandwidth of the link, so it achieves
+
+$$
+\frac{s}{L_0+s/B}\ \text{bytes per second},
+$$
+
+which is half of $B$ when $s=L_0B$. That product is also $n^\star$ counted in bytes. On a V100, [Jia and colleagues](https://arxiv.org/pdf/1804.06826) measured $375$ clock cycles for a load that misses the L2 cache (Figure 3.2, chasing pointers, with the address translation cached), which at $1.38$ GHz is about $272$ ns. The peak device bandwidth is $898$ GB/s. The product is $244$ KB, or about $61{,}000$ loads of four bytes each, all in flight together. One warp of $32$ threads that issues a single load of $128$ bytes and waits for it moves only $0.47$ GB/s, about one part in $1900$ of the peak.
+
+Since $375$ cycles is the latency of an idle memory system, a loaded one needs at least this much in flight. You now have the reason a GPU runs thousands of threads: most of them exist to have a request outstanding while others compute.
+
+Arithmetic obeys the same law on a shorter time scale. On a V100 a dependent fused multiply-add takes $4$ cycles ([Jia and colleagues](https://arxiv.org/pdf/1804.06826), section 4), and one streaming multiprocessor completes $64$ of them per cycle in float32 ([CUDA C++ Programming Guide 12.9](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#arithmetic-instructions), Table 7). A warp performs $32$ at once, so that is $2$ warp instructions per cycle, and $n=2\times4=8$ warp instructions must be in progress. A single warp whose every instruction waits for the previous one reaches an eighth of the peak.
+
+<CodeOnly>
+
+~~~python
+def bytes_in_flight(bandwidth, latency):
+    return bandwidth * latency
+
+def one_at_a_time(size, bandwidth, latency):
+    return size / (latency + size / bandwidth)
+
+B = 877e6 * 2 * 4096 / 8          # V100 peak, bytes per second
+L = 375 / 1.38e9                  # L2 miss, seconds
+print(bytes_in_flight(B, L) / 1e3, "KB")
+for size in (4, 128, 4096):
+    print(size, one_at_a_time(size, B, L) / 1e9, "GB/s")
+~~~
+
+</CodeOnly>
+
+</Section>
+
+<Section id="trend" title="Why the gap keeps widening">
+
+If latency fell as fast as bandwidth rose, $n^\star=CL_0$ would stay put. It has grown instead. Across milestones in processors, memory, networks and disks collected by Hennessy and Patterson, latency improved by factors of about $8$ to $90$ and bandwidth by about $400$ to $40{,}000$. Their rule of thumb is that bandwidth grows at least as the square of the improvement in latency.
+
+<figure>
+<img src="figures/throughput/caqa-latency-lags-bandwidth.webp" alt="Log-log plot of bandwidth improvement against latency improvement for processors, memory, networks and disks, with every curve lying above the diagonal." />
+<figcaption>Every curve lies above the line of equal improvement, so bandwidth has grown much faster than latency has fallen. From Hennessy and Patterson, <em>Computer Architecture</em>, 6th edition, Figure 1.9, after Patterson (2004).</figcaption>
+</figure>
+
+A design that wants to use a faster part without a matching fall in latency must therefore keep more in flight. It can do so only if the work contains that many independent pieces, which is a property of the program. A chain in which each load supplies the address of the next has $n=1$ however many threads the chip could hold.
+
+</Section>
+
+<Section id="limits" title="What the law does not say">
+
+The law relates three averages of a running system. It does not say what any of them will be. A larger batch raises throughput only while some unit is idle, and it costs memory. In training it also changes the optimisation, so examples per second is not the same as progress towards a given loss. That trade belongs to <Link id="effective-batch" />. When answering requests, the gain in throughput is paid for by the person waiting, which is the problem of <Link id="continuous-batching" />.
+
+Which value $C$ takes, arithmetic or memory, is decided by the work done per byte, as <Link id="roofline" /> shows. How one GPU comes to hold so many threads is the subject of <Link id="cpu-gpu" />.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
+<details>
+<summary>A new memory has the same bandwidth and twice the latency. How much must now be in flight to sustain it?</summary>
+
+Twice as much, since $n^\star=BL_0$. If the program cannot supply more independent requests, its throughput from memory halves.
+
+</details>
+
+<details>
+<summary>A server completes 50 requests per second and on average holds 200. What is the mean time a request spends in it, and what do you learn about the slowest?</summary>
+
+By Little's law $L=n/X=4$ s, including any time in a queue. You learn nothing about the slowest request, since the law involves only means.
+
+</details>
+
+<details>
+<summary>A data loader needs 20 ms to read one image from remote storage, and training consumes 2000 images per second. How many reads must be outstanding?</summary>
+
+At least $n=XL=2000\times0.02=40$, and more if the latency rises under load. This holds if the storage can deliver $2000$ images per second at all. No number of outstanding reads raises that ceiling.
+
+</details>
+
+</Section>

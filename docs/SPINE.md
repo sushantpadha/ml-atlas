@@ -21,7 +21,7 @@ Status: **written**, **packed** (framed, content collected), **framed**, or blan
 | | `sgd` | `momentum`, `decay` | packed |
 | | `adam` | `adamw`, `warmup` | packed |
 | | `backprop` | `chain`, `checkpointing` | packed |
-| | `initialisation` | `activations`, `residual` | framed |
+| | `initialisation` | `activations`, `residual` | packed |
 | | `batchnorm` | `layernorm` | framed |
 | Classical learning | `linear` | `projections`, `least-squares`, `ridge`, `lasso` | packed |
 | | `logistic` | `discriminative-generative`, `gda` | packed |
@@ -286,11 +286,11 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 
 ### initialisation
 
-**Essence.** A deep network multiplies signals and gradients by one random factor per layer, so any mean factor other than one compounds exponentially with depth. Initialisation chooses the weight variance that makes the factor one. Residual connections and normalisation reduce the dependence on that choice.
+**Essence.** At initialisation, the weight scale sets how activation and Jacobian second moments change through successive layers. Critical scaling keeps the mean squared Jacobian singular value near one, while dynamical isometry requires the singular values themselves to concentrate near one.
 
 **Question.** The student can compute every gradient, but cannot predict why a 30-layer network receives none of useful size before its first update.
 
-**Main result.** For layers h^l = W^l phi(h^(l-1)) + b^l with independent Gaussian weights of variance sigma_w^2/n and biases of variance sigma_b^2, as width grows the mean squared preactivation obeys q^l = sigma_w^2 E[phi(sqrt(q^(l-1)) z)^2] + sigma_b^2, with z standard normal. Squared gradients scale per layer by chi = sigma_w^2 E[phi'(sqrt(q) z)^2]. Depth is harmless only near chi = 1. For ReLU without bias both factors are sigma_w^2/2, giving variance 2/n. Proof: condition on the previous layer, whose outputs make h^l Gaussian, then apply the law of large numbers.
+**Main result.** For layers h^l = W^l phi(h^(l-1)) + b^l with independent Gaussian weights of variance sigma_w^2/n and biases of variance sigma_b^2, as width grows the mean squared preactivation obeys q^l = sigma_w^2 E[phi(sqrt(q^(l-1)) z)^2] + sigma_b^2, with z standard normal. Squared gradients scale per layer by chi = sigma_w^2 E[phi'(sqrt(q) z)^2]. At a fixed point, chi = 1 preserves the mean squared Jacobian singular value in the mean-field calculation. This condition alone gives no control over the spread of singular values. For ReLU without bias both factors are sigma_w^2/2, giving variance 2/n. Proof: condition on the previous layer, whose outputs make h^l Gaussian, then apply the law of large numbers.
 
 **Sections.**
 1. *Introduction and history.* Hochreiter, Bengio, pretraining, Glorot and Bengio, He.
@@ -299,8 +299,8 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 4. *Activation functions.* Nonlinearity changes the factor: saturation for sigmoid and tanh, one half for ReLU.
 5. *The mean-field recursion and criticality.* Main result, and correlation between two inputs.
 6. *Finite width.* The mean can be right while single networks fluctuate, with log variance near 5L/n for ReLU.
-7. *Residual connections.* Changes the factor to 1 + alpha^2, so alpha^2 of order 1/L suffices.
-8. *Normalisation.* Resets scale at every step, where initialisation acts only at step zero.
+7. *Residual connections.* For a conditionally zero-mean residual branch that preserves second moments, the factor becomes 1 + alpha^2. Scaling alpha^2 as 1/L keeps the product bounded.
+8. *Normalisation.* Compare activation scaling with gradient propagation. In the wide, large-batch limit of a plain batch-normalised ReLU network, the predicted squared-gradient growth factor is about 1.467 per layer.
 9. *Evidence.* Depth experiments, and the degradation that good scaling did not remove.
 10. *Limits.* Training leaves the random regime. Width scaling of learning rates.
 
@@ -318,8 +318,8 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 - `santurkar18`, pp. 1-3: challenge to covariate shift.
 
 **Open points.**
-- The gradient recursion assumes backward weights independent of forward ones (`schoenholz17` p. 6). Find the later justification and state the condition.
-- 5L/n is ours, for i.i.d. Gaussian ReLU layers. Simulation gave 2.6 at n = 100, L = 50 against 2.5, and 0.63 at n = 400 against 0.625. Find the published form (Hanin, not opened).
+- For symmetric ReLU weights, the pack derives the tangent second moment at finite width using sign symmetry. Its backward-norm calculation uses an independent isotropic output vector. For general activations, use Yang's infinite-width result with its independently sampled, zero-mean output layer condition.
+- Attribute the log-variance term 5L/n for equal-width Gaussian ReLU networks to Hanin and Nica, Theorem 1. Keep the simulations as checks.
 - `resnet` p. 5 argues plain networks did not suffer vanishing gradients, so do not credit residuals to that alone.
 - He et al. (pp. 5-6) show Glorot scaling converging at 22 layers and stalling at 30. Report both.
 

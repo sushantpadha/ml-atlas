@@ -21,29 +21,29 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Random variables (`random-variables`) | Pending | - |
 | Expectation (`expectation`) | Pending | - |
 | Sampling (`sampling`) | Pending | - |
-| Gradient descent and SGD (`sgd`) | Pending | Pilot style pass complete, Source pack ready |
-| Entropy (`entropy`) | Pending | - |
-| Cross-entropy (`cross-entropy`) | Pending | Pilot in finishing, Source pack ready |
+| Gradient descent and SGD (`sgd`) | Pending | Pilot in finishing, Source pack ready |
+| Entropy (`entropy`) | Pending | Covered in the `cross-entropy` frame |
+| Cross-entropy (`cross-entropy`) | Pending | Pilot build passed, Source pack ready |
 | Maximum likelihood (`mle`) | Pending | Framed |
 | Variance (`variance`) | Pending | - |
 | MLPs as learned features (`mlp`) | Pending | - |
-| Activations and saturation (`activations`) | Pending | - |
-| Initialisation and variance (`initialisation`) | Pending | Pack in review |
-| Chain rule and Jacobian-vector products (`chain`) | Pending | - |
+| Activations and saturation (`activations`) | Pending | Covered in the `initialisation` frame |
+| Initialisation and variance (`initialisation`) | Pending | Source pack ready |
+| Chain rule and Jacobian-vector products (`chain`) | Pending | Covered in the `backprop` frame |
 | Backprop and autodiff (`backprop`) | Pending | Source pack ready |
-| Residual connections (`residual`) | Pending | - |
-| Layer norm (`layernorm`) | Pending | - |
+| Residual connections (`residual`) | Pending | Covered in the `initialisation` frame |
+| Layer norm (`layernorm`) | Pending | Covered in the `batchnorm` frame |
 | Monte Carlo estimates (`monte-carlo`) | Pending | - |
-| KL divergence (`kl`) | Pending | - |
-| Throughput and latency (`throughput`) | Pending | - |
-| CPU and GPU (`cpu-gpu`) | Pending | - |
-| SIMT execution (`simt`) | Pending | - |
-| Warps and SMs (`warps`) | Pending | - |
-| Momentum (`momentum`) | Pending | - |
+| KL divergence (`kl`) | Pending | Covered in the `cross-entropy` frame |
+| Throughput and latency (`throughput`) | Pending | Covered in the `roofline` frame |
+| CPU and GPU (`cpu-gpu`) | Pending | Covered in the `roofline` frame |
+| SIMT execution (`simt`) | Pending | Covered in the `roofline` frame |
+| Warps and SMs (`warps`) | Pending | Covered in the `roofline` frame |
+| Momentum (`momentum`) | Pending | Covered in the `sgd` frame |
 | Adam (`adam`) | Pending | Source pack ready |
-| AdamW (`adamw`) | Pending | - |
-| Learning rate warmup (`warmup`) | Pending | - |
-| Learning rate decay (`decay`) | Pending | - |
+| AdamW (`adamw`) | Pending | Covered in the `adam` frame |
+| Learning rate warmup (`warmup`) | Pending | Covered in the `adam` frame |
+| Learning rate decay (`decay`) | Pending | Covered in the `sgd` frame |
 
 ### Chapters with drafts
 
@@ -153,15 +153,15 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 
 | Chapter | Status | Preparation |
 | --- | --- | --- |
-| Projections (`projections`) | Pending | - |
-| Least squares (`least-squares`) | Pending | - |
+| Projections (`projections`) | Pending | Covered in the `linear` frame |
+| Least squares (`least-squares`) | Pending | Covered in the `linear` frame |
 | Eigenvectors (`eigenvectors`) | Pending | - |
-| Singular value decomposition (`svd`) | Pending | - |
-| Low-rank approximation (`low-rank`) | Pending | - |
-| Curvature and conditioning (`curvature`) | Pending | - |
+| Singular value decomposition (`svd`) | Pending | Covered in the `lora` frame |
+| Low-rank approximation (`low-rank`) | Pending | Covered in the `lora` frame |
+| Curvature and conditioning (`curvature`) | Pending | Covered in the `gradients` frame |
 | Gaussians (`gaussians`) | Pending | - |
 | Bayes' rule (`bayes`) | Pending | - |
-| Priors and MAP (`priors-map`) | Pending | - |
+| Priors and MAP (`priors-map`) | Pending | Covered in the `cross-entropy` frame |
 | Statistical bias and variance (`statistical-bias-variance`) | Pending | - |
 
 ### Classical ML
@@ -196,13 +196,13 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | VGG (`vgg`) | Pending | - |
 | Inception (`inception`) | Pending | - |
 | Batch norm (`batchnorm`) | Pending | Framed |
-| Regularisation (`regularisation`) | Pending | - |
-| Data augmentation (`augmentation`) | Pending | - |
-| Word2vec (`word2vec`) | Pending | - |
+| Regularisation (`regularisation`) | Pending | Covered in the `generalisation` frame |
+| Data augmentation (`augmentation`) | Pending | Covered in the `representation` frame |
+| Word2vec (`word2vec`) | Pending | Covered in the `embeddings` frame |
 | RNNs (`rnn`) | Pending | - |
 | LSTMs (`lstm`) | Pending | - |
 | Sequence to sequence models (`seq2seq`) | Pending | - |
-| Bahdanau attention (`bahdanau-attention`) | Pending | - |
+| Bahdanau attention (`bahdanau-attention`) | Pending | Covered in the `attention` frame |
 | Autoencoders (`autoencoders`) | Pending | - |
 | VAEs (`vae`) | Pending | - |
 | GANs (`gan`) | Pending | - |
@@ -256,14 +256,14 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 
 | Chapter | Status | Preparation |
 | --- | --- | --- |
-| CUDA kernels (`cuda-kernel`) | Pending | - |
-| CUDA blocks and grids (`cuda-blocks`) | Pending | - |
-| Shared memory (`shared-memory`) | Pending | - |
-| GPU synchronisation (`synchronisation`) | Pending | - |
+| CUDA kernels (`cuda-kernel`) | Pending | Covered in the `gpu-tiled-matmul` frame |
+| CUDA blocks and grids (`cuda-blocks`) | Pending | Covered in the `gpu-tiled-matmul` frame |
+| Shared memory (`shared-memory`) | Pending | Covered in the `gpu-tiled-matmul` frame |
+| GPU synchronisation (`synchronisation`) | Pending | Covered in the `gpu-tiled-matmul` frame |
 | Occupancy (`occupancy`) | Drafted | - |
 | Coalesced access (`coalescing`) | Drafted | - |
-| Naive matmul (`naive-matmul`) | Pending | - |
-| Matmul tiled for caches (`cache-tiled-matmul`) | Pending | - |
+| Naive matmul (`naive-matmul`) | Pending | Covered in the `gpu-tiled-matmul` frame |
+| Matmul tiled for caches (`cache-tiled-matmul`) | Pending | Covered in the `gpu-tiled-matmul` frame |
 | Matmul tiled for GPUs (`gpu-tiled-matmul`) | Drafted | Framed |
 | Tensor cores (`tensor-cores`) | Drafted | - |
 | Loss scaling (`loss-scaling`) | Drafted | - |

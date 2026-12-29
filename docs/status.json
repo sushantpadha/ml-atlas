@@ -8,15 +8,15 @@
     "commit": "c71ff2b"
   },
   "memory": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Divide the A100 memory by thread and reorder passes to save traffic"
   },
   "bandwidth": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Turn bandwidth into a floor under run time and time a copy"
   },
   "arithmetic-intensity": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Count operations per byte and let the tile size set the ratio"
   },
   "roofline": {

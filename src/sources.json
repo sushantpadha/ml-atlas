@@ -3299,5 +3299,13 @@
     "url": "https://www.cs.utexas.edu/~flame/pubs/GotoTOMS_revision.pdf",
     "bestFor": "Section 4.2 for packing, the TLB and block sizes on a CPU",
     "opened": "2026-12-30"
+  },
+  "torchcuda": {
+    "title": "PyTorch 2.9, CUDA semantics",
+    "authors": "PyTorch contributors",
+    "year": 2025,
+    "url": "https://docs.pytorch.org/docs/2.9/notes/cuda.html",
+    "bestFor": "Asynchronous execution and synchronising before timing",
+    "opened": "2026-12-30"
   }
 }

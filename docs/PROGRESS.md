@@ -193,9 +193,9 @@ Throughput and latency | 63 | drafted | :/Tie latency to throughput by the numbe
 CPU and GPU | 64 | drafted | :/Bound the GPU to CPU ratio by peaks and bandwidths
 SIMT execution | 65 | drafted | :/Count the lanes a divergent warp leaves idle
 Warps and SMs | 66 | drafted | :/Draft warps, CUDA kernels and CUDA blocks
-The GPU memory hierarchy | 67 | drafted | :/Divide the A100 memory by thread and reorder passes to save traffic
-Bandwidth in numbers | 71 | drafted | :/Turn bandwidth into a floor under run time and time a copy
-Arithmetic intensity | 72 | drafted | :/Count operations per byte and let the tile size set the ratio
+The GPU memory hierarchy | 67 | reviewed | :/Divide the A100 memory by thread and reorder passes to save traffic
+Bandwidth in numbers | 71 | reviewed | :/Turn bandwidth into a floor under run time and time a copy
+Arithmetic intensity | 72 | reviewed | :/Count operations per byte and let the tile size set the ratio
 The roofline model | 73 | drafted | :/Bound a kernel by two limits and predict a measured knee
 CUDA kernels |  | drafted | :/Draft warps, CUDA kernels and CUDA blocks
 CUDA blocks and grids |  | drafted | :/Draft warps, CUDA kernels and CUDA blocks

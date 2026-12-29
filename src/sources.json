@@ -1910,5 +1910,13 @@
     "url": "https://arxiv.org/abs/2012.09740",
     "bestFor": "How temperature spreads the gradient across negatives",
     "opened": "2026-12-29"
+  },
+  "crd-code": {
+    "title": "RepDistiller memory bank",
+    "authors": "Tian et al.",
+    "year": 2020,
+    "url": "https://github.com/HobbitLong/RepDistiller/blob/master/crd/memory.py",
+    "bestFor": "How the authors sample negatives and update the stored features",
+    "opened": "2026-12-29"
   }
 }

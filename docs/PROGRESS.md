@@ -178,23 +178,23 @@ CLIP and its two towers | 41 | done | :/Draft Batch 2 of Part 4
 Zero-shot classification | 42 | done | :/Draft Batch 2 of Part 4
 Top-1 and recall at K | 44 | done | :/Draft Batch 2 of Part 4
 Web pairs and false negatives | 46 | done | :/Draft Batch 2 of Part 4
-SigLIP |  | done | :/Draft Batch 2 of Part 4
-Vision-language models |  | done | :/Draft Batch 2 of Part 4
+SigLIP |  | done | :/Show that SigLIP's bias helps only when it starts near the prior odds
+Vision-language models |  | done | :/Explain why LLaVA fits the projection first and when the image goes unused
 
 ## 5. Model compression
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-Where the parameters go | 49 | drafted | :/Draft Batch 4: repository
-Soft labels | 52 | drafted | :/Draft Batch 5 of Part 5
+Where the parameters go | 49 | done | :/Explain why weights and MACs separate before counting a block
+Soft labels | 52 | done | :/Motivate temperature by the probability it frees for the wrong classes
 The squared temperature factor | 55 | done | :/Draft Batch 5 of Part 5
-Distillation families | 53 | drafted | :/Draft Batch 5 of Part 5
-FitNets and feature matching | 59 | drafted | :/Draft Batch 5 of Part 5
-Attention transfer |  | drafted | :/Draft Batch 5 of Part 5
-Relational distillation |  | drafted | :/Draft Batch 6: relations, targets and views
-Contrastive representation distillation |  | drafted | :/Draft Batch 6: relations, targets and views
-Decoupled distillation |  | drafted | :/Draft Batch 6: relations, targets and views
-The DeiT distillation token |  | drafted | :/Draft Batch 6: relations, targets and views
+Distillation families | 53 | done | :/Give the reason each distillation loss does or does not see a rotation
+FitNets and feature matching | 59 | done | :/Open FitNets with the depth limit that output losses hit
+Attention transfer |  | done | :/Say why attention transfer drops the channel index before defining the map
+Relational distillation |  | done | :/Explain what the angle loss adds when distances already fix every angle
+Contrastive representation distillation |  | done | :/Derive the information bound that lets the CRD critic train the student
+Decoupled distillation |  | done | :/Explain the wrong-class weight as the second of two decisions
+The DeiT distillation token |  | done | :/Motivate the distillation token by the compromise one output forces
 Patient and consistent teachers |  | done | :/Explain why a shared view makes every crop a valid comparison
 Self-distillation and DINO |  | done | :/Explain why DINO's averaged teacher helps and when its settings collapse
 Sequence distillation |  | done | :/Derive why one teacher string is a biased target for sequence distillation
@@ -313,10 +313,10 @@ The frontier today |  | drafted | :/Date the frontier and mark what nobody has p
 Chapter | Tour | Status | Commit
 ---|---|---|---
 A tour of TinyCLIP | 1 | done | 64d21f0
-Read the TinyCLIP paper | 61 | drafted | :/Draft Batch 3: TinyCLIP paper reading
-Trace the official code | 62 | drafted | :/Draft Batch 4: repository
-A0. Attention and a ViT block | 37 | drafted | :/Draft Batch 3: TinyCLIP paper reading
-A1. Zero-shot CIFAR | 45 | drafted | :/Draft Batch 3: TinyCLIP paper reading
-Data. COCO and Flickr30k | 47 | drafted | :/Draft Batch 3: TinyCLIP paper reading
-Plan a small experiment | 80 | drafted | :/Draft Batch 4: repository
-Read the results | 81 | drafted | :/Draft Batch 4: repository
+Read the TinyCLIP paper | 61 | done | :/State what TinyCLIP's tables hold fixed and where its weights come from
+Trace the official code | 62 | done | :/Explain what the soft loss charges for when teacher and student share a checkpoint
+A0. Attention and a ViT block | 37 | done | :/Show a wrong axis order that keeps the A0 output shape
+A1. Zero-shot CIFAR | 45 | done | :/Bound how little one exchanged class name moves accuracy in A1
+Data. COCO and Flickr30k | 47 | done | :/Quantify the split leak and the gallery effect in the Data task
+Plan a small experiment | 80 | done | :/Correct the memory ledger and name the shared scale as a confound
+Read the results | 81 | done | :/Derive paired noise and the break-even query count for a distilled student

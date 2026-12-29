@@ -553,79 +553,79 @@
   },
   "siglip": {
     "status": "done",
-    "commit": ":/Draft Batch 2 of Part 4"
+    "commit": ":/Show that SigLIP's bias helps only when it starts near the prior odds"
   },
   "vlm": {
     "status": "done",
-    "commit": ":/Draft Batch 2 of Part 4"
+    "commit": ":/Explain why LLaVA fits the projection first and when the image goes unused"
   },
   "paper": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 3: TinyCLIP paper reading"
+    "status": "done",
+    "commit": ":/State what TinyCLIP's tables hold fixed and where its weights come from"
   },
   "a0": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 3: TinyCLIP paper reading"
+    "status": "done",
+    "commit": ":/Show a wrong axis order that keeps the A0 output shape"
   },
   "a1": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 3: TinyCLIP paper reading"
+    "status": "done",
+    "commit": ":/Bound how little one exchanged class name moves accuracy in A1"
   },
   "data": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 3: TinyCLIP paper reading"
+    "status": "done",
+    "commit": ":/Quantify the split leak and the gallery effect in the Data task"
   },
   "repository": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 4: repository"
+    "status": "done",
+    "commit": ":/Explain what the soft loss charges for when teacher and student share a checkpoint"
   },
   "experiment": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 4: repository"
+    "status": "done",
+    "commit": ":/Correct the memory ledger and name the shared scale as a confound"
   },
   "results": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 4: repository"
+    "status": "done",
+    "commit": ":/Derive paired noise and the break-even query count for a distilled student"
   },
   "redundancy": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 4: repository"
+    "status": "done",
+    "commit": ":/Explain why weights and MACs separate before counting a block"
   },
   "soft-labels": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 5 of Part 5"
+    "status": "done",
+    "commit": ":/Motivate temperature by the probability it frees for the wrong classes"
   },
   "t-squared": {
     "status": "done",
     "commit": ":/Draft Batch 5 of Part 5"
   },
   "families": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 5 of Part 5"
+    "status": "done",
+    "commit": ":/Give the reason each distillation loss does or does not see a rotation"
   },
   "fitnets": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 5 of Part 5"
+    "status": "done",
+    "commit": ":/Open FitNets with the depth limit that output losses hit"
   },
   "transfer": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 5 of Part 5"
+    "status": "done",
+    "commit": ":/Say why attention transfer drops the channel index before defining the map"
   },
   "relational": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 6: relations, targets and views"
+    "status": "done",
+    "commit": ":/Explain what the angle loss adds when distances already fix every angle"
   },
   "crd": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 6: relations, targets and views"
+    "status": "done",
+    "commit": ":/Derive the information bound that lets the CRD critic train the student"
   },
   "decoupled": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 6: relations, targets and views"
+    "status": "done",
+    "commit": ":/Explain the wrong-class weight as the second of two decisions"
   },
   "deit": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 6: relations, targets and views"
+    "status": "done",
+    "commit": ":/Motivate the distillation token by the compromise one output forces"
   },
   "patient": {
     "status": "done",

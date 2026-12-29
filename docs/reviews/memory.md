@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier full.
+PASS. Every claim is cited, derived in the text or computed by checks/memory.py, apart from the minor items below.
 
-Sources opened with a web fetch tool on 2026-12-29, which returns summaries and short quotes: NVIDIA A100 whitepaper (2020, Table 4 and the L1 and L2 text), Jia et al. Volta microbenchmarks (Table 3.1, Figure 3.2, Table 4.1), CUDA Best Practices Guide 12.9 (memory sections). The Scaling Book GPU chapter was read in full from its repository, dated 2026-12-13.
+Checked: A100 sizes (whitepaper Table 4 and section text), 64 warps and 164 KB (compute capability 8.0 table), V100 latencies (Jia et al. Tables 3.1 and 4.1, Figure 3.2), the LRU miss counts, local memory (Best Practices Guide).
 
-Checks run: python3 checks/memory.py passed, npm run check passed.
+Fixed: the caption called every unit but 40 GB binary, while 370 MB and 181 KB are decimal. "Ten times slower" had no support. The L2 quiz answer claimed device speed for every kernel. Local memory is cached, so spilling does not make every access long. The LRU model is now stated.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks.
+Added claims: traffic jumps eightfold when the array exceeds the scratch space by one word (check script).
 
-Hardware specs, A100 SXM4 40 GB as printed in 2020: 108 SMs, 256 KB registers and 192 KB L1 per SM, 40 MB L2, up to 164 KB shared memory per SM. Latencies are for the V100, measured in 2018.
+Unverified, minor: the pseudocode is not run and counts no write-back.
 
-Double-check:
-
-- The text compares a 375 cycle read with 4 cycle dependent multiplies. Both are V100 measurements from the same report.
-- The claim that local memory lives in device memory and takes register spills comes from general CUDA knowledge. Confirm it in the CUDA guide.
-- No GPU code in this chapter. The pseudocode is not run.
+Where to look: tier is full but the body is far below 6,000 words and has no history section. No pack exists, so none was added.

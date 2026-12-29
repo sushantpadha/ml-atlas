@@ -136,3 +136,12 @@ export function IconInfo(props: IconProps) {
     </Svg>
   );
 }
+
+export function IconExternal(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M6.5 3.5H3.75a1 1 0 0 0-1 1v7.75a1 1 0 0 0 1 1h7.75a1 1 0 0 0 1-1V9.5" />
+      <path d="M9.5 2.75h3.75V6.5M13.25 2.75 7.5 8.5" />
+    </Svg>
+  );
+}

@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { byId } from "./graph";
+import { IconExternal } from "./icons";
 import type { SetProgress } from "./shared";
 import "./notes.css";
 
@@ -383,17 +384,51 @@ export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
     >
       <h2>Notes</h2>
       {anchor && editing === null && (
-        <button
-          ref={lastTrigger}
-          type="button"
-          className="atlas-note-selection"
-          onClick={(e) => {
-            lastTrigger.current = e.currentTarget;
-            setEditing("new");
-          }}
-        >
-          Note on selection
-        </button>
+        <>
+          <button
+            ref={lastTrigger}
+            type="button"
+            className="atlas-note-selection"
+            onClick={(e) => {
+              lastTrigger.current = e.currentTarget;
+              setEditing("new");
+            }}
+          >
+            Note on selection
+          </button>
+          {(() => {
+            const term = anchor.quote.replace(/\s+/g, " ").trim().slice(0, 160);
+            const q = encodeURIComponent(term);
+            return (
+              <div className="atlas-selection-lookup" role="group" aria-label="Look up selection">
+                <a
+                  href={`https://www.google.com/search?q=${q}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Search Google for ${term}`}
+                >
+                  Google <IconExternal width={11} height={11} />
+                </a>
+                <a
+                  href={`https://en.wikipedia.org/w/index.php?search=${q}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Search Wikipedia for ${term}`}
+                >
+                  Wikipedia <IconExternal width={11} height={11} />
+                </a>
+                <a
+                  href={`https://www.youtube.com/results?search_query=${q}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Search YouTube for ${term}`}
+                >
+                  YouTube <IconExternal width={11} height={11} />
+                </a>
+              </div>
+            );
+          })()}
+        </>
       )}
       {editing === null && (
         <button

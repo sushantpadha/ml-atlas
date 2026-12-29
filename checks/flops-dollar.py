@@ -21,3 +21,5 @@ assert [round(v, 1) for v in three] == [125, 3.3, 37.8]
 per = lambda rate, price: rate * 3600 / price
 assert per(343e12, 2) == 2 * per(171.5e12, 2) and round(per(343e12, 2) / 1e17, 1) == 6.2
 assert 44 + 29 + 17 + 9 == 99
+# Cottier et al.: GPT-4 hardware acquisition against amortised hardware and energy.
+assert 800e6 / 40e6 == 20

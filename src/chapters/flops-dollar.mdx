@@ -1,6 +1,6 @@
 <Section id="price" title="What does a dollar compute?">
 
-DeepSeek trained its V3 model with $2.788$ million GPU hours. The report assumes a rental price of two dollars per hour and arrives at $5.576$ million dollars. What does that tell you about anyone else's bill?
+DeepSeek trained its V3 model with $2.788$ million H800 GPU hours ([DeepSeek-AI, table 1](https://arxiv.org/pdf/2412.19437#page=5)). The report assumes a rental price of two dollars per hour and arrives at $5.576$ million dollars. What does that tell you about anyone else's bill?
 
 To find out, turn it into a rate. Counting six operations for each of the $37$ billion weights used per token and $14.8$ trillion tokens gives $3.3\times10^{24}$ operations for pretraining. That stage cost $5.3$ million dollars. So one dollar bought about $6\times10^{17}$ operations. That is slightly more than the whole training of AlexNet.
 
@@ -52,11 +52,11 @@ This is why software people matter in a story about hardware. An improvement in 
 
 <Section id="which" title="Which cost, and which FLOP?">
 
-Two people can quote honest costs for one model that differ by ten times. They are answering different questions.
+Two costs of one run can differ by a factor of twenty. [Cottier and colleagues (2024)](https://arxiv.org/pdf/2405.21015) estimate $800$ million dollars to buy the hardware that trained GPT-4 and $40$ million for its depreciation and energy during the run.
 
 - Renting. GPU hours times a market price. DeepSeek's number is of this kind. The report says that it leaves out earlier research and experiments.
-- Wear and power. The value that the hardware loses during the run, plus energy. Cottier and colleagues at Epoch estimated about $40$ million dollars for GPT-4 this way, in 2024. OpenAI has not published a cost.
-- Development. Add salaries and all the experiments. The same study put staff at $29$ to $49\%$ of the total for four models it could examine.
+- Wear and power. The value that the hardware loses during the run, plus energy. Cottier and colleagues at Epoch estimated about $40$ million dollars for GPT-4 this way, in 2024. The GPT-4 technical report gives none.
+- Development. Add salaries and all the experiments. The same study put staff, equity included, at $29$ to $49\%$ of the total for four models it could examine.
 
 In the second kind, chips are only about $44\%$ of the bill. The other server parts take $29\%$, the network $17\%$ and energy $9\%$. Buying a cheaper chip does not cut the total in proportion.
 
@@ -76,7 +76,7 @@ It achieves a higher share of the peak speed, or it uses a lower precision, or i
 
 <details>
 <summary>Why is the rental figure usually higher than the wear and power figure?</summary>
-The rental price includes the owner's profit, idle time and building. Cottier et al. found cloud estimates about twice as high on average.
+Our explanation is that a rental price has to recover the provider's building, operation, idle machines and margin as well as the hardware. Cottier et al. found cloud estimates about twice as high on average.
 </details>
 
 Table 1 of the DeepSeek-V3 report shows its assumptions. Cottier et al. compare the cost definitions. Epoch AI's trends page has the growth rates and their dates.

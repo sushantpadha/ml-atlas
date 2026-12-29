@@ -6,7 +6,7 @@
 
 Structure a chapter as a survey paper, from the top down. The usual order is:
 
-- **Abstract.** One paragraph before the first section: the problem, the main result and its most important limit.
+- **Abstract.** One or two paragraphs before the first section: the problem, the main result and its most important limit.
 - **Introduction and history.** The technical problem, how people came to it, and what this chapter establishes. This always fills the first one or two sections. Let it run long enough to give the full context: what the student can already do, the exact point where that fails, the idea that removes the difficulty, and the questions the later sections answer.
 - **Core statement.** In the introduction, set the one or two sentences that carry the whole idea in a blockquote that starts with a bold label (`> **The kernel idea.** ...`). Write them as exact statements that a student could quote.
 - **Setup.** Definitions, notation and assumptions.

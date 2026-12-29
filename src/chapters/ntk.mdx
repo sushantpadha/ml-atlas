@@ -28,13 +28,13 @@ $$
 
 This holds for every differentiable network, without approximation. It says that a training example $x_i$ changes the prediction at $x$ in proportion to the kernel between them. The equation does not yet determine the predictions, because the kernel $\Theta_t$ is computed from the current parameters and changes as they move. If $\Theta_t$ were constant, (2) would be a closed equation for the predictions, and the network would behave exactly as its linearisation (1).
 
-> **The tangent-kernel idea.** During training, every network follows gradient descent in function space with the kernel $\Theta_t$. If the network is made infinitely wide under the scaling of <Ref id="limit" />, $\Theta_t$ remains equal to its initial value, and training with squared error is regression with a fixed kernel.
+> **The tangent-kernel idea.** During training, every network follows gradient descent in function space with the kernel $\Theta_t$. If the network is made infinitely wide under the scaling of <Ref id="limit" />, and its activation is smooth, $\Theta_t$ keeps its initial value over any finite training time. Training with squared error is then regression with a fixed kernel, up to a term that comes from the random initial function.
 
 ### Historical development
 
-The study of infinitely wide networks began with networks that are not trained. Neal showed in 1996, as [Bishop (2006)](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf) recounts in section 6.4.7, that the output of a network with one hidden layer and random weights becomes a Gaussian process as the width grows, by the central limit theorem, and later work extended this to deeper networks. This describes a prior over functions, and leaves open what gradient descent does with it.
+The study of infinitely wide networks began with networks that are not trained. Neal showed in 1996, as [Bishop (2006)](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf) recounts in section 6.4.7, that the output of a network with one hidden layer and random weights becomes a Gaussian process as the width grows. The output is a sum of many independent contributions, one from each hidden unit, so this is a form of the central limit theorem. Later work extended the result to networks with several layers ([Arora and coauthors, 2019](https://arxiv.org/pdf/1904.11955), p. 2). This describes a prior over functions, and leaves open what gradient descent does with it.
 
-[Jacot, Gabriel and Hongler (2018)](https://arxiv.org/pdf/1806.07572) answered that question. They introduced the name neural tangent kernel, proved that the kernel converges at initialisation and stays constant during training in the limit, and derived the regression formula that we obtain in <Ref id="solution" />. The result was closely related to other work of the time. [Arora and coauthors (2019)](https://arxiv.org/pdf/1904.11955) note that the same object was implicit in other recent papers, and several groups had proved that heavily overparameterised networks reach zero training loss while their weights hardly move. [Chizat, Oyallon and Bach (2019)](https://arxiv.org/pdf/1812.07956) then argued that the phenomenon is a consequence of scaling and not of width as such, and doubted that it explains the success of networks in practice. Their name for the regime, *lazy training*, reflects this doubt.
+[Jacot, Gabriel and Hongler (2018)](https://arxiv.org/pdf/1806.07572) answered that question. They introduced the name neural tangent kernel, proved that the kernel converges at initialisation and stays constant during training in the limit, and derived the regression formula that we obtain in <Ref id="solution" />. The result was closely related to other work of the time. Arora and coauthors note that the same object was implicit in other recent papers, and several groups had proved that heavily overparameterised networks reach zero training loss while their weights hardly move. [Chizat, Oyallon and Bach (2019)](https://arxiv.org/pdf/1812.07956) then argued that the phenomenon is a consequence of scaling and not of width as such, and doubted that it explains the success of networks in practice. Their name for the regime, *lazy training*, reflects this doubt.
 
 </Section>
 
@@ -42,7 +42,7 @@ The study of infinitely wide networks began with networks that are not trained. 
 
 ### A two-layer linear network
 
-The mechanism that freezes the kernel is visible in the smallest network that has two layers. [Lewkowycz and coauthors (2020)](https://arxiv.org/pdf/2003.02218) use this model, in their section 2.1, to study large learning rates. We use it with gradient flow, for which it can be solved in closed form. Let
+The mechanism that freezes the kernel is visible in the smallest network that has two layers. [Lewkowycz and coauthors (2020)](https://arxiv.org/pdf/2003.02218) use this model in their section 2.1 to study gradient descent with large learning rates, with the label zero. We take a general label and gradient flow, for which the final kernel has a closed form. Let
 
 $$
 f(x)=\frac1{\sqrt m}\sum_{j=1}^m b_ja_j\,x,
@@ -90,7 +90,7 @@ $$
 \end{gathered}
 $$
 
-The kernel $\Sigma$ is the covariance of the untrained network's output, which becomes a Gaussian process at infinite width. This is Neal's result, extended to more layers. Bishop remarks on what the limit loses: the outputs become independent, so they no longer share hidden units. Training only the last layer would use $\Sigma$, and the extra terms in $\Theta$ account for the lower layers.
+The recursion involves two kernels with different meanings. The first, $\Sigma$, is the covariance of the output of the untrained network, which is a Gaussian process in the limit. It is also the kernel one would obtain by training only the last layer. The second, $\Theta$, contains in addition the terms contributed by the gradients of the lower layers. In both cases the limit loses something, as Bishop remarks of Neal's result. The outputs of a network with several outputs become independent, so they no longer benefit from sharing hidden units.
 
 </Section>
 
@@ -131,7 +131,7 @@ Test accuracy falls from about $89\%$ to a plateau near $55\%$, both read from t
 
 ### Parameterisations of the infinite-width limit
 
-"Wide networks are kernel machines" is a statement about a parameterisation, that is, about how the initial weights and the learning rate scale with width. [Yang and Hu (2021)](https://arxiv.org/pdf/2011.14522) study a family of such scalings, for tanh or a smoothed ReLU, and keep those whose training neither blows up nor stands still. Within that family the infinite-width limit either learns features or performs kernel gradient descent, never both. The NTK parameterisation gives the second, so its last-layer features remain essentially those of initialisation. Others, including the authors' maximal-update parameterisation, keep learning features at infinite width.
+The two-layer example showed that the kernel freezes because of the factor $1/\sqrt m$, so a different scaling may behave differently. It is therefore inaccurate to say that wide networks are kernel machines without specifying a parameterisation, that is, how the initial weights and the learning rate depend on the width. [Yang and Hu (2021)](https://arxiv.org/pdf/2011.14522) study a family of parameterisations, for tanh or a smoothed ReLU, and keep those for which training neither diverges nor leaves the function unchanged as the width grows. Within that family they prove a dichotomy: the infinite-width limit either learns features or performs kernel gradient descent, never both. The NTK parameterisation belongs to the second kind, so the features of its last layer remain essentially those of initialisation. Others, including the maximal-update parameterisation that the authors propose, continue to learn features at infinite width.
 
 </Section>
 
@@ -167,7 +167,7 @@ The network and the two kernel ridge fits start near $91$ to $92\%$. At noise st
 
 <Section id="limits" title="Limits and open questions">
 
-The theory is exact in a limit that practical networks do not reach, and the experiments above show that this matters. A trained network of ordinary width changes its kernel substantially in the first few epochs, and much of its advantage over the initial kernel comes from that change. The tangent kernel is therefore best regarded as a reference model. It shows what the architecture and the initialisation contribute before any feature is learned.
+The theory is exact in a limit that practical networks do not reach, and the experiments of <Ref id="evidence" /> show that the difference matters. The tangent kernel is therefore best regarded as a reference model. It shows what the architecture and the initialisation contribute before any feature is learned.
 
 Its results also carry conditions that are easy to forget. They concern gradient flow or small steps, a particular scaling with width, and, for training, a smooth activation. The positive definiteness that guarantees a perfect fit is proved for inputs on a sphere.
 
@@ -178,9 +178,9 @@ The main question that remains open is what replaces the theory outside this lim
 <Section id="questions" title="Check yourself">
 
 <details>
-<summary>In the two-layer linear network, remove the factor of one over the square root of m and draw the weights with variance 1/m instead of 1. The initial function has the same form. Is the kernel still constant in the limit under the same learning rate?</summary>
+<summary>In the two-layer linear network, remove the factor of one over the square root of m and draw the weights with variance 1/m instead of 1. Is the kernel still constant in the limit under the same learning rate?</summary>
 
-The output at initialisation is now a sum of $m$ products of variance $1/m^2$, so it tends to zero. The kernel $\sum_j(a_j^2+b_j^2)$ again starts near $2$. Repeating the derivation without the factor gives $\dot\Theta=-4(u-y)u$, with no $1/m$. The conserved quantity is $\Theta^2-4u^2$, and with $u_0\approx0$ and $y=2$ the kernel grows from $2$ to about $4.47$ at every width. This scaling learns features however wide the network is. The frozen kernel is thus a property of the parameterisation, which is also the message of Yang and Hu.
+No. Written with weights of variance one, the new network is $f(x)=\frac1m\sum_jb_ja_jx$, so the change has reduced the scale of the output by a factor $\sqrt m$. The output at initialisation tends to zero, and the weights must grow further to fit the label. The kernel $\sum_j(a_j^2+b_j^2)$ again starts near $2$. Repeating the derivation without the factor gives $\dot\Theta=-4(u-y)u$, with no $1/m$. The conserved quantity is $\Theta^2-4u^2$, and with $u_0\approx0$ and $y=2$ the kernel grows from $2$ to about $4.47$ at every width. This scaling learns features however wide the network is. The frozen kernel is thus a consequence of the scaling and not of width alone.
 
 </details>
 

@@ -1,4 +1,4 @@
-DRAFTED: Tier standard. Split from `kernels`, whose section on tangent kernels Opus had checked. The introduction, the history, the solved two-layer example and one exercise are new and need an independent check.
+PASS: Tier standard. Split from `kernels`, whose section on tangent kernels Opus had checked. The introduction, the history, the solved two-layer example and one exercise are new. Opus checked them, rederived the new mathematics, and its findings on overstated claims, missing conditions and terse passages were addressed.
 
 The two-layer linear network is the warmup model of Lewkowycz et al. (2020), section 2.1. The gradient-flow solution (4) follows from their update equations; we have not found it stated in this form and do not claim it as new.
 

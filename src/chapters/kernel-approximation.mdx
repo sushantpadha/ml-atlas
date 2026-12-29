@@ -1,4 +1,4 @@
-Kernel methods work in feature spaces of very high dimension at a cost that depends only on the number $n$ of training examples. For exact kernel ridge regression that cost is $O(n^2)$ memory and $O(n^3)$ time, which excludes large training sets. The methods of this chapter replace the $n\times n$ Gram matrix by one of much lower rank, or equivalently replace the implicit feature map by an explicit one with few coordinates. We derive the two standard constructions. The Nyström method projects on the features of $m$ training points, and we show that its error is governed by the eigenvalues of the Gram matrix. Random Fourier features estimate a stationary kernel by Monte Carlo, with an error of order $1/\sqrt D$ for $D$ features that does not depend on the data. We then ask how accurate the approximation has to be. For ridge regression the answer is less accurate than one would expect.
+Kernel methods work in feature spaces of very high dimension at a cost that depends only on the number $n$ of training examples. For exact kernel ridge regression that cost is $O(n^2)$ memory and $O(n^3)$ time, which excludes large training sets. The methods of this chapter replace the $n\times n$ Gram matrix by one of much lower rank, or equivalently replace the implicit feature map by an explicit one with few coordinates. We derive the two standard constructions. The Nyström method projects on the features of $m$ training points, and we show that the eigenvalues of the Gram matrix set a lower limit on its error, while the remainder depends on which points are chosen. Random Fourier features estimate a stationary kernel by Monte Carlo, with an error of order $1/\sqrt D$ for $D$ features that does not depend on the data. We then ask how accurate the approximation has to be. For ridge regression the answer is less accurate than one would expect.
 
 <Section id="problem" title="Low-rank approximation of the Gram matrix">
 
@@ -126,7 +126,13 @@ $$
 \tag{4}
 $$
 
-because both inverses have norm at most $1/\lambda$. The bound shows that an accurate Gram matrix gives an accurate solution, and that regularisation makes the solution less sensitive. It also suggests that when $\lambda$ is small the approximation must be very good. This last suggestion is misleading, because (4) compares the approximate predictor with the exact one, and the exact one is itself only an estimate. What matters is how well each predicts new data.
+because both inverses have norm at most $1/\lambda$. The bound concerns the coefficients. A prediction $k_x^\top\alpha$ also involves the vector $k_x$ of kernel values between $x$ and the training points. Writing $\hat k_x$ for its approximation, we have
+
+$$
+k_x^\top\alpha-\hat k_x^\top\hat\alpha=k_x^\top(\alpha-\hat\alpha)+(k_x-\hat k_x)^\top\hat\alpha,
+$$
+
+so the prediction is accurate when both $K$ and $k_x$ are, and more regularisation makes it less sensitive to either error. The bound (4) also suggests that when $\lambda$ is small the approximation must be very good. This last suggestion is misleading, because (4) compares the approximate predictor with the exact one, and the exact one is itself only an estimate. What matters is how well each predicts new data.
 
 ### The number of features needed for the optimal rate
 
@@ -140,7 +146,7 @@ Rahimi and Recht's own experiments compare ridge regression on random features w
 | Kernels | any positive semidefinite | stationary |
 | Work per input | $m$ kernel values, then an $m\times m$ map | $D$ projections and cosines |
 
-Which should one use? [Yang and coauthors (2012)](https://proceedings.neurips.cc/paper/2012/file/621bf66ddb7c962aa0d22ac97d69b793-Paper.pdf) prove a Nyström bound that improves from order $m^{-1/2}$ to order $1/m$ when the Gram spectrum has a large gap, and set it against the $D^{-1/2}$ that Rahimi and Recht had proved for random features. In that case a few directions carry most of the kernel, and landmarks taken from the data can find them. Rudi and Rosasco, comparing the methods for ridge regression, conclude that they are essentially the same in the worst case and that Nyström can do better on benign problems.
+The choice between the two methods depends on the spectrum. [Yang and coauthors (2012)](https://proceedings.neurips.cc/paper/2012/file/621bf66ddb7c962aa0d22ac97d69b793-Paper.pdf) start from the bound of order $D^{-1/2}$ that Rahimi and Recht had proved for random features. For the Nyström method they obtain order $m^{-1/2}$ in general, and the better order $1/m$ when the spectrum of the Gram matrix has a large gap. A gap means that a few directions carry most of the kernel. Landmarks are taken from the data and can find these directions, whereas random frequencies are drawn without reference to them. Rudi and Rosasco compare the methods for ridge regression and reach a similar conclusion: they are essentially the same in the worst case, and Nyström can do better on benign problems.
 
 </Section>
 
@@ -148,11 +154,15 @@ Which should one use? [Yang and coauthors (2012)](https://proceedings.neurips.cc
 
 The two constructions have been refined in several directions, which [Murphy](https://probml.github.io/pml-book/book1.html) surveys (section 17.2.9, pp. 582-584). Each addresses a particular weakness.
 
-The first weakness of random features is their variance. If the rows of the frequency matrix are drawn to be random but orthogonal to one another, each frequency still has the correct distribution, and the errors of different features partly cancel. The result is an estimate of lower variance for the same $D$, called *orthogonal random features*. The second weakness is the projection itself, which multiplies the input by a $D\times d$ matrix. The *Fastfood* method replaces this matrix by a product of structured ones that includes a fast Hadamard transform. This reduces the time for one input from $O(Dd)$ to $O(D\log d)$ and the storage from $O(Dd)$ to $O(D)$. A third variant replaces the cosines by exponentials, which are positive. It estimates the same Gaussian kernel, and is preferred when the features have to produce positive weights, as in attention. <Link id="linear-attention" /> follows that use.
+The first weakness of random features is their variance. In the basic method the rows of the $D\times d$ frequency matrix are independent. One can instead draw them to be random but orthogonal to one another, which lowers the variance for the same $D$. Since at most $d$ vectors in $\mathbb R^d$ are mutually orthogonal, for $D>d$ this is done in blocks of $d$ rows. The method is called *orthogonal random features*, and its price is the orthogonalisation of the matrix, which is done once.
+
+The second weakness is the cost of the projection, since multiplying an input by a $D\times d$ matrix takes $O(Dd)$ time and the matrix takes as much storage. The *Fastfood* method replaces the matrix by a product of structured ones that includes a fast Hadamard transform. The time falls to $O(D\log d)$ and the storage to $O(D)$.
+
+A third variant concerns the sign of the features. Cosines take both signs, so an estimated kernel value can be negative although the Gaussian kernel is positive. Replacing the cosines by suitably scaled exponentials gives positive features for the same kernel. This matters when the values serve as weights, as in attention, and <Link id="linear-attention" /> follows that use.
 
 The Nyström method fixes its landmarks before fitting. In Gaussian process regression one can instead treat their locations as parameters and optimise them. They are then called *inducing points*, they need not be training inputs, and the resulting model is a sparse Gaussian process.
 
-It is also possible to keep the exact kernel. Conjugate gradients and related Krylov methods solve $(K+\lambda I)\alpha=y$ using only products of $K$ with vectors. Each product costs $O(n^2)$ and parallelises well, so these methods avoid the cubic cost without approximating the kernel. The quadratic cost of touching every pair remains.
+It is also possible to keep the exact kernel. Conjugate gradients and related Krylov methods solve $(K+\lambda I)\alpha=y$ using only products of $K$ with vectors. Each product costs $O(n^2)$ and parallelises well, so $t$ steps cost $O(tn^2)$. This improves on the direct solve only when $t\ll n$ steps suffice. The number of steps grows with the condition number of $K+\lambda I$, and hence as $\lambda$ becomes small. The quadratic cost of using every pair remains in any case.
 
 | Method | Approximation | Main cost of fitting | Prediction |
 | --- | --- | --- | --- |

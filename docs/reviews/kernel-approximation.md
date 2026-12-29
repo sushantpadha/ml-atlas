@@ -1,4 +1,4 @@
-DRAFTED: Tier standard. Split from `kernels`, whose section on approximation Opus had checked. The introduction, the error bounds (2) and (4), the variants and the exercises are new and need an independent check.
+PASS: Tier standard. Split from `kernels`, whose section on approximation Opus had checked. The introduction, the error bounds (2) and (4), the variants and the exercises are new. Opus checked them, rederived the new mathematics, and its findings on overstated claims, missing conditions and terse passages were addressed.
 
 `checks/kernel-approximation.py` checks the random-feature error and its variance, formula (3), the Nystrom projection, its trace bound and the change in the ridge coefficients.
 

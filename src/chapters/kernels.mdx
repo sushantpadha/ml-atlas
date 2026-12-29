@@ -35,7 +35,7 @@ $$
 
 is called a **kernel**. Replacing every dot product in an algorithm by a kernel is often called the *kernel trick*.
 
-> **The kernel idea.** An algorithm that uses its inputs only through dot products can be run in any feature space whose dot products we can compute, without computing the features. If its objective also penalises the norm of the fitted function in that space, every solution has the form $f(x)=\sum_{i=1}^n\alpha_i\,k(x_i,x)$, with one coefficient for each of the $n$ training examples, however many dimensions the space has.
+> **The kernel idea.** An algorithm that uses its inputs only through dot products can be run in any feature space whose dot products we can compute, without computing the features. If its objective also contains a strictly increasing penalty on the norm of the fitted function in that space, every solution has the form $f(x)=\sum_{i=1}^n\alpha_i\,k(x_i,x)$, with one coefficient for each of the $n$ training examples, however many dimensions the space has.
 
 The first sentence is an observation, and the second is the representer theorem, which has to be proved. Together they raise four questions, and these organise the chapter. Which functions $k$ are dot products in some feature space? <Ref id="valid" /> gives a complete answer. What does an algorithm compute when it works in such a space? That is the subject of <Ref id="representer" /> and <Ref id="solve" />. How can the computation be made affordable when $n$ is large? <Ref id="bill" /> describes the difficulty, and <Link id="kernel-approximation" /> two solutions to it. Finally, which functions remain difficult to learn when the feature space is fixed in advance? <Ref id="local" /> gives a lower bound, and <Link id="ntk" /> takes up the comparison with neural networks.
 
@@ -84,7 +84,7 @@ Between degree $1$ and degree $4$ the feature dimension rises from $256$ to more
 
 ### The Gaussian kernel
 
-The features of a polynomial kernel are too many to compute, but one could in principle list them. This is no longer true of the **Gaussian kernel**
+The features of a polynomial kernel are too many to compute, but they form a finite list, which one could compute in principle. This is no longer true of the **Gaussian kernel**
 
 $$
 k(x,z)=\exp\!\Big(-\frac{\lVert x-z\rVert^2}{2\sigma^2}\Big),
@@ -163,7 +163,15 @@ A function with a small norm changes little between inputs that the kernel regar
 
 ### Closure properties
 
-Checking every finite matrix by hand is impossible, so valid kernels are usually assembled from others. A sum $k_1+k_2$ is valid because concatenating the two feature vectors gives it. A product $k_1k_2$ is valid because it is the dot product of all pairwise products of one feature from each. A positive multiple rescales the features, and a nonnegative constant is one constant feature. It follows that a polynomial in a kernel with nonnegative coefficients is valid. So is $e^{k_1}$, a limit of such polynomials, since a limit of positive semidefinite matrices is positive semidefinite. Multiplying by $f(x)f(x')$, for any real function $f$, rescales each feature vector. Applying a kernel to transformed inputs $\psi(x)$ keeps it valid, and $x^\top Ax'$ is valid when $A$ is positive semidefinite ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 6.2).
+The definition of positive semidefiniteness refers to every finite set of points, so it cannot be verified case by case. In practice one builds kernels from simpler ones by operations that preserve the property ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 6.2). Let $k_1$ and $k_2$ be kernels.
+
+- The sum $k_1+k_2$ is a kernel. Its feature vector is the concatenation of the two feature vectors.
+- The product $k_1k_2$ is a kernel. Its features are all products of one feature of $k_1$ with one of $k_2$.
+- A nonnegative multiple of $k_1$ is a kernel, with rescaled features, and a nonnegative constant is a kernel with one constant feature.
+- For any real function $f$, the function $f(x)\,k_1(x,x')\,f(x')$ is a kernel, since it multiplies the feature vector of $x$ by $f(x)$.
+- For any map $\psi$ of the inputs, $k_1(\psi(x),\psi(x'))$ is a kernel. In particular $x^\top Ax'$ is one when $A$ is positive semidefinite.
+
+The first three rules show that a polynomial in $k_1$ with nonnegative coefficients is a kernel. A limit of positive semidefinite matrices is positive semidefinite, so the property survives pointwise limits, and therefore $e^{k_1}$ is a kernel as well.
 
 These rules prove that the Gaussian kernel is valid in every dimension. Expand $\lVert x-z\rVert^2$ to get
 
@@ -261,7 +269,7 @@ When the features are finite, stack them as rows of a matrix $\Phi$, so that $K=
 
 ### Example: the exclusive-or problem
 
-The first example shows a kernel fitting a feature that we never supply. Take the four points $(\pm1,\pm1)$ with labels $y=x_1x_2$, the exclusive-or pattern. No linear function $w^\top x+b$ has a smaller squared error here than zero, because $y$ is orthogonal to the constant, to $x_1$ and to $x_2$. Use $k(x,x')=(1+x^\top x')^2$ whose feature space contains the product $x_1x_2$ among other monomials. The Gram matrix has $9$ on the diagonal and $1$ everywhere else, so $K=8I+\mathbf 1\mathbf 1^\top$, where $\mathbf 1$ is the vector of ones. The labels sum to zero, hence $Ky=8y$ and $\alpha=y/(8+\lambda)$. In the sum $\sum_iy_i(1+x_i^\top x)^2$ every term of the expanded square cancels over the four points except the cross term, leaving $8x_1x_2$. Therefore
+The first example shows a kernel fitting a feature that we never supply. Take the four points $(\pm1,\pm1)$ with labels $y=x_1x_2$, the exclusive-or pattern. No linear function $w^\top x+b$ has a smaller squared error here than zero, because $y$ is orthogonal to the constant, to $x_1$ and to $x_2$. Use $k(x,x')=(1+x^\top x')^2$, whose feature space contains the product $x_1x_2$ among other monomials. The Gram matrix has $9$ on the diagonal and $1$ everywhere else, so $K=8I+\mathbf 1\mathbf 1^\top$, where $\mathbf 1$ is the vector of ones. The labels sum to zero, hence $Ky=8y$ and $\alpha=y/(8+\lambda)$. In the sum $\sum_iy_i(1+x_i^\top x)^2$ every term of the expanded square cancels over the four points except the cross term, leaving $8x_1x_2$. Therefore
 
 $$
 f(x)=\frac{8}{8+\lambda}\,x_1x_2\quad\text{for every }x.
@@ -342,7 +350,7 @@ An error bar is only as good as the prior behind it. In the five-point problem w
 
 ### Kernel principal component analysis
 
-The representer argument does not depend on having labels. We illustrate this with principal component analysis, which seeks directions of large variance. Principal component analysis in feature space asks for the eigenvectors of the covariance $C=\frac1n\sum_i\tilde\phi(x_i)\tilde\phi(x_i)^\top$, where $\tilde\phi(x_i)$ is the feature vector minus the sample mean. If $Cv=\nu v$ with $\nu\ne0$, then $v=Cv/\nu$ is visibly a combination of the $\tilde\phi(x_i)$. Write $v=\sum_i\alpha_i\tilde\phi(x_i)$ and substitute. It suffices to solve
+The representer argument does not depend on having labels. We illustrate this with principal component analysis, which seeks directions of large variance. In feature space these are the eigenvectors of the covariance $C=\frac1n\sum_i\tilde\phi(x_i)\tilde\phi(x_i)^\top$, where $\tilde\phi(x_i)$ is the feature vector minus the sample mean. If $Cv=\nu v$ with $\nu\ne0$, then $v=Cv/\nu$ is visibly a combination of the $\tilde\phi(x_i)$. Write $v=\sum_i\alpha_i\tilde\phi(x_i)$ and substitute. It suffices to solve
 
 $$
 \tilde K\alpha=n\nu\,\alpha,
@@ -369,7 +377,7 @@ Every method in this section stores the $n\times n$ Gram matrix and solves a lin
 
 The kernel makes the cost independent of the dimension of the feature space, but makes it depend on the number of examples instead. Exact kernel ridge regression takes $O(n^2)$ memory for the Gram matrix and $O(n^3)$ time for the solve, and each prediction needs $n$ kernel evaluations. For a million examples the Gram matrix has $10^{12}$ entries, which is $4$ terabytes in single precision. A support vector machine at least predicts with its support vectors only, whereas kernel ridge regression and Gaussian processes use every training point. Iterative solvers avoid the cubic solve and still have to multiply by $K$.
 
-Since the difficulty is caused by avoiding explicit features, the remedy is to return to explicit features, but to far fewer of them than the kernel implies. Suppose that some map $z(x)$ with $D\ll n$ coordinates satisfies $z(x)^\top z(x')\approx k(x,x')$. Ridge regression on $z$ then costs $O(nD^2+D^3)$, and the cost of a prediction no longer depends on $n$. In matrix terms, the Gram matrix has been replaced by one of rank at most $D$. The two main methods differ in how they construct $z$.
+The remedy is to return to explicit features, but to far fewer of them than the kernel implies. One looks for a map $z(x)$ with $D\ll n$ coordinates such that $z(x)^\top z(x')\approx k(x,x')$, and fits a linear model on $z$. The cost of fitting is then linear in $n$. The two main methods differ in how they construct $z$.
 
 The Nyström method chooses $m$ training points and projects every feature vector on the span of theirs. It costs $O(nm^2)$ time and applies to any positive semidefinite kernel. Random Fourier features exist for stationary kernels. They use the fact that such a kernel is an average of cosines, and estimate the average with $D$ random frequencies. A single kernel value is then in error by about $1/\sqrt D$, but for ridge regression, under suitable assumptions, about $\sqrt n\log n$ features already attain the convergence rate of the exact method. <Link id="kernel-approximation" /> derives both methods and states these results precisely.
 
@@ -401,7 +409,7 @@ Nor does the result condemn every kernel on every such task. With $d=2$, parity 
 
 Attention also starts from a matrix of pairwise scores, $\exp(q_i^\top k_j)$ before normalisation, where $q_i$ is a query and $k_j$ a key. If queries and keys were produced by the same map, this would be a kernel by the closure properties of <Ref id="valid" />, since it is the exponential of a linear one. In <Link id="attention" /> they come from two different maps, so the matrix is not symmetric and is not the Gram matrix of any set of feature vectors. This causes no difficulty, because attention does not solve for coefficients in a feature space. It needs positive numbers with which to average, as in <Link id="kernel-regression" />. When the score is replaced by a finite dot product of features, the sum over keys can be computed once, before any query arrives, and <Link id="linear-attention" /> is built on this exchange.
 
-The more important difference is that the maps in attention are trained, as are all the features of a <Link id="mlp">multilayer network</Link>. One would therefore expect networks to escape the limitations of the last section, and some do. There is, however, a precise limit in which they do not. When the hidden layers of a network become infinitely wide under a certain scaling of its weights, the features it uses stay as they were at initialisation, and training it with squared error is kernel ridge regression with $\lambda=0$. The kernel that describes this limit is the subject of <Link id="ntk" />, which also compares it with networks that do learn features.
+The more important difference is that the maps in attention are trained, as are all the features of a <Link id="mlp">multilayer network</Link>. One would therefore expect networks to escape the limitations of the last section, and some do. There is, however, a precise limit in which they do not. When the hidden layers of a network become infinitely wide under a certain scaling of its weights, the features it uses stay as they were at initialisation, and training it with squared error gives the kernel ridge predictor with $\lambda=0$, apart from a term that comes from the random initial function. The kernel that describes this limit is the subject of <Link id="ntk" />, which also compares it with networks that do learn features.
 
 </Section>
 

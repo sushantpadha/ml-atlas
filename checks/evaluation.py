@@ -8,6 +8,12 @@ print("30 questions", se(0.8, 30), "1000", se(0.8, 1000), "95% half width", 1.96
 assert round(100 * se(0.8, 30), 1) == 7.3 and round(196 * se(0.8, 30)) == 14
 assert round(100 * se(0.8, 1000), 1) == 1.3 and round(196 * se(0.8, 1000), 1) == 2.5
 
+assert round(100 * se(0.8, 120), 1) == 3.7
+# 24 against 22 of 30 with no question that only the weaker model solves.
+d = [1] * 2 + [0] * 28
+z = (2 / 30) / math.sqrt(sum((x - 2 / 30) ** 2 for x in d) / 30 / 30)
+assert round(z, 1) == 1.5
+
 # Two models on the same 1000 questions. They disagree on 60 of them, 40 to 20.
 n, only_a, only_b, both = 1000, 40, 20, 770
 a, b = (both + only_a) / n, (both + only_b) / n

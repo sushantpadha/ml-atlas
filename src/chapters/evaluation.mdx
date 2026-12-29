@@ -2,7 +2,7 @@
 
 In 2023 the same model, LLaMA 65B, scored $64\%$ on MMLU in one report and $49\%$ in another. Nobody had cheated and nobody had changed the weights. Each question has four options and one of them is right. How can two people grade such a test and disagree by fifteen points?
 
-A language model does not tick a box. It gives probabilities for text, and somebody has to turn these into an answer. Three popular programs did it in three ways. Here are three questions scored by all of them.
+A language model does not tick a box. It gives probabilities for text, and somebody has to turn these into an answer. Three popular programs did it in three ways. Here are three invented questions scored in all three ways.
 
 <figure>
 <table>
@@ -48,7 +48,7 @@ compare(A, B, questions):
     # questions about one shared text: sum d within each text first
 ~~~
 
-A score of $80\%$ on $30$ problems is uncertain by about $14$ points in either direction. Two problems more mean nothing.
+A score of $80\%$ on $30$ problems is uncertain by about $14$ points in either direction. Even paired, a lead of two problems that the other model never reverses is only about $1.5$ standard errors.
 
 Pairing helps a lot. Take $1000$ questions and scores of $81\%$ and $79\%$. Treated as separate exams, the gap of two points is $1.1$ standard errors, which you would shrug off. Now look closer. Both models agree on $940$ questions. On the other $60$ the first wins $40$ and the second $20$. That gap is $2.6$ standard errors, and you should take it seriously. The answers are the same. You only stopped throwing away what you knew.
 
@@ -58,17 +58,17 @@ One more trap. Try ten versions of a model that are all equally good, with a tru
 
 <Section id="judge" title="When no answer key exists">
 
-Which of two emails is better? There is no key. You can ask people, which is slow, or ask another model, which is cheap. In a study from 2023 GPT-4 agreed with human votes about as often as people agreed with each other, in more than $80\%$ of the cases.
+Which of two emails is better? There is no key. You can ask people, which is slow, or ask another model, which is cheap. In a study from 2023 GPT-4 agreed with human votes about as often as people agreed with each other, in more than $80\%$ of the votes that were not ties.
 
-It also had habits. When the two answers traded places, its verdict stayed the same only $65\%$ of the time. Other judges of that time fell for answers that repeated themselves at greater length. They may also favour their own style. So ask twice with the order swapped, and call it a tie if the verdicts differ. Compare the judge with people on a sample of your own task before you trust it.
+It also had habits. On pairs of very similar answers, its verdict stayed the same under an exchange of places only $65\%$ of the time. Other judges of that time fell for answers that repeated themselves at greater length. They may also favour their own style. So ask twice with the order swapped, and call it a tie if the verdicts differ. Compare the judge with people on a sample of your own task before you trust it.
 
 A benchmark is only a sample of what you care about. A model that leads on exam questions can be worse at your job, because your job has no four options. The most useful test is often a hundred of your own cases with your own rule for what counts as right.
 
-If two reports disagree about one model, do not average them. Take one question and compare the exact prompt and the exact scoring. The difference nearly always sits there.
+If two reports disagree about one model, do not average them. Take one question and compare the exact prompt and the exact scoring. The difference often sits there.
 
 <details>
 <summary>What happens to the uncertainty if you use four times as many questions?</summary>
-It halves. Going from 30 to 1000 questions brings it from 7.3 to 1.3 points at a score of 80 percent.
+It halves. At a score of 80 percent, going from 30 to 120 questions brings the standard error from 7.3 to 3.7 points.
 </details>
 
 <details>

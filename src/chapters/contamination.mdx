@@ -4,7 +4,7 @@ You keep a test set apart and never train on it. That is the first rule of machi
 
 Is the test still held out?
 
-Nobody needs to cheat for this to happen. The crawler takes what it finds. OpenAI stated openly that it mixed some of the training problems of the math benchmark GSM8K into the data for GPT-4. That is a fair use of a training set, and you know about it. Most overlaps are never written down.
+Nobody needs to cheat for this to happen. The crawler takes what it finds. OpenAI stated openly that it mixed some of the training problems of the math benchmark GSM8K into the data for GPT-4. That is a fair use of a training set, and you know about it.
 
 </Section>
 
@@ -36,7 +36,7 @@ So people look for overlap. Cut the test question into all pieces of ten words a
 <figcaption>A made-up word problem about 17 sheep. Only the literal copy is found, and the paraphrase gives away the answer just as well.</figcaption>
 </figure>
 
-The filter finds the copy and misses the paraphrase. How much does that matter? Yang and colleagues trained Llama 2 on reworded MMLU questions. Its score went up to about $86\%$, close to GPT-4 at the time, and the usual overlap check found nothing.
+The filter finds the copy and misses the paraphrase. How much does that matter? Yang and colleagues trained a 13B Llama 2 model on rephrasings of the MMLU test questions. Its score went up to about $86\%$, close to GPT-4 at the time, and the usual overlap check found nothing.
 
 What about the goats? They are a harder question. Learning the template is partly what you wanted. The line between memory and skill is not sharp, and that is why a single number for contamination does not exist.
 
@@ -54,15 +54,15 @@ audit(test, training data, model):
 
 The strongest check needs no access to the training data. Write new questions and compare.
 
-Zhang and colleagues did this for GSM8K. They had people write about a thousand new problems and matched them to the old ones in difficulty. Some model families lost up to eight points on the new set. The leading models of that time lost almost nothing. So contamination was real, and it did not explain the progress.
+Zhang and colleagues did this for GSM8K. They had people write about a thousand new problems and matched them to the old ones in difficulty. Some model families lost up to eight points on the new set. The leading models of that time lost almost nothing. That is evidence of partial memorisation in some families, and every model still solved many problems that it could not have seen.
 
-Time can do the same work. Programming contests publish new problems every week with a date. LiveCodeBench sorts results by that date. If a model solves the problems from before its data ends and stumbles on the later ones, you have your answer. One model fell sharply on problems published after the month of its release.
+Time can do the same work. Programming contests publish new problems every week with a date. LiveCodeBench sorts results by that date. If a model solves the problems from before its data ends and stumbles on the later ones, you have your answer. DeepSeek-Instruct 33B, released in September 2023, fell sharply on LeetCode problems published after August 2023, while results on AtCoder problems were relatively stable across months.
 
-Do not read every drop as cheating. The new questions may be harder, or the contest may have changed its style. That is why you compare several models. If all drop by the same amount, the exam got harder. If one drops much more than its peers, look at its data.
+Do not read every drop as cheating. The new questions may be harder, or the contest may have changed its style. That is why you compare several models. If all drop by the same amount, a harder exam is the likely reason. If one drops much more than its peers, look at its data.
 
 A private test avoids the leak and costs you trust, since nobody else can check it. Even a private test wears out. Each time you pick the better of two models by its score, a little of the test flows into your choice.
 
-If your own model does surprisingly well, give it the first half of a test question and let it continue. If it writes the second half word for word, it has read the question before.
+If your own model does surprisingly well, give it the first half of a test question and let it continue. If it writes the second half word for word, that is strong evidence that it has read the question before.
 
 <details>
 <summary>What happens if you remove every test question from the training data but leave the forum discussions about them?</summary>

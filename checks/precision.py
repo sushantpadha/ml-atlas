@@ -39,4 +39,7 @@ assert math.isclose(w * 16, 1.6)
 assert math.exp(12) > 65504 > math.exp(11)
 # figure: 12 px per bit
 assert 12 + 8 * 12 == 108 and 12 + 5 * 12 == 72 and 32 * 12 == 384 and 16 * 12 == 192
+# a step toward zero from a power of two has half the threshold
+one = torch.tensor(1., dtype=torch.float64)
+assert (one - .99 * 2**-12).to(torch.float16) == 1 and (one - 1.01 * 2**-12).to(torch.float16) < 1
 print("ok")

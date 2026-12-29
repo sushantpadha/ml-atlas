@@ -28,15 +28,15 @@ Take a weight equal to $1$ and a learning step of $0.0001$. In float16 the next 
 
 The gradient was fine. The step was fine. Only their sum was lost. So store the weights in float32, add the small steps there, and make a short copy for the forward and backward passes. Micikevicius and colleagues call the long version the master copy.
 
-A format with $f$ fraction bits has a gap of $2^{e-f}$ around a number with exponent $e$. Rounding to the nearest number loses a step $\Delta$ on a weight $w$ when
+A format with $f$ fraction bits has a gap of $2^{e-f}$ around a number with exponent $e$. Rounding to the nearest number loses a step $\Delta$ that increases the magnitude of a weight $w$ when
 
 $$
 |\Delta|<\tfrac12\,2^{e-f},\qquad 2^e\le|w|<2^{e+1}.
 $$
 
-At $w=1$ the threshold is $2^{-11}$ in float16, about $0.00049$, and $2^{-8}$ in bfloat16, about $0.0039$. A training step is often smaller than one part in a thousand of its weight, so both formats would freeze many weights.
+At $w=1$ the threshold is $2^{-11}$ in float16, about $0.00049$, and $2^{-8}$ in bfloat16, about $0.0039$. A step toward zero from an exact power of two meets a finer gap, half as wide. [Micikevicius and colleagues](https://arxiv.org/pdf/1710.03740) (2018, section 3.1) saw an $80\%$ relative loss of accuracy on a Mandarin speech model when they updated float16 weights directly.
 
-Sums have the same trouble. A long sum in float16 stops growing once each new term is below half a gap. So a matrix unit takes 16-bit inputs and adds up in 32 bits.
+Sums have the same trouble. A long sum in float16 stops growing once each new term is below half a gap. So a matrix unit can take 16-bit inputs and add up in 32 bits.
 
 ~~~text
 master = float32 weights
@@ -67,7 +67,7 @@ Go back to the model with 100 million weights and suppose the forward pass keeps
 <tr><td>Total</td><td>5.6 GB</td><td>3.8 GB</td></tr>
 </tbody>
 </table>
-<figcaption>Counts for 100 million weights and one billion saved activations, both chosen for the example. PyTorch keeps gradients in the type of the stored weights, so they stay in float32 here.</figcaption>
+<figcaption>Counts for 100 million weights and one billion saved activations, both chosen for the example, with every saved activation in 16 bits. PyTorch keeps gradients in the type of the stored weights, so they stay in float32 here.</figcaption>
 </figure>
 
 The weights cost slightly more than before. All of the saving comes from activations. That is why people say mixed precision halves memory when the batch is large, and why it hardly helps a big model with a tiny batch.
@@ -78,7 +78,7 @@ Time improves for two reasons. A kernel limited by memory moves half the bytes. 
 
 <Section id="use" title="Which one on your machines?">
 
-Use bfloat16 where the hardware supports it. Its range matches float32, so gradients neither overflow nor vanish. NVIDIA added it to the tensor cores with the A100 generation in 2020. A Kaggle T4 dates from 2018 and offers float16, so there you also need loss scaling, which is the next chapter.
+Use bfloat16 where the hardware supports it. Its range matches float32, so gradients neither overflow nor vanish. NVIDIA added it to the tensor cores with the A100 generation in 2020. A Kaggle T4 is an older Turing card whose [datasheet](https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf) lists float16 tensor cores and no bfloat16, so there you use float16 and also need loss scaling, which is the next chapter.
 
 <CodeOnly>
 
@@ -109,7 +109,7 @@ Keep the backward call outside the autocast region. Each backward operation pick
 
 <details>
 <summary>What breaks if you call model.half() and train with plain SGD?</summary>
-The stored weights are float16. Steps below about one part in 2048 of a weight round away. The loss falls at first and then stalls.
+The stored weights are float16. A step smaller than about one part in 4096 to 2048 of its weight, depending on where the weight lies between powers of two, rounds away, so training can stall although the gradients are fine.
 </details>
 
 <details>

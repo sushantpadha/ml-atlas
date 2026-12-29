@@ -4,7 +4,7 @@ Make each listed chapter one a reader can trust and follow. Read `docs/STYLE.md`
 
 Finish and commit each chapter before the next:
 
-1. **Facts.** Rederive equations, recompute numbers and check each cited claim and threshold (search sources with `tools/sources.py` and read matching pages only). Fix what is wrong. Remove or weaken what you cannot support, and record it. Run the check script. Commit `Check <id>`.
+1. **Facts.** Rederive equations, recompute numbers and check each cited claim and threshold (extracted source texts exist only in the main checkout, so search them with `python3 /home/dietcoke/.t3/projects/ml2/tools/sources.py find <regex> <name>` and read matching pages only). Fix what is wrong. Remove or weaken what you cannot support, and record it. Run the check script. Commit `Check <id>`.
 2. **Voice.** Rewrite to `docs/STYLE.md`, including figures, captions, labels and questions. A chapter that already meets it stays as it is. Commit `Rewrite <id>`.
 3. **Meaning.** Read the rewrite's diff and restore any dropped claim, condition or citation. A new claim needs a source or a line in the check script.
 

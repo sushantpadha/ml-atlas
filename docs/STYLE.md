@@ -57,7 +57,28 @@ Add length only through content. When a body runs long, move material to an appe
 
 ## MDX
 
-Copy the markup of the two model chapters. `npm run check` tests links, math, code samples and the number of hidden answers. It misses these:
+The blocks look like this, with blank lines inside them:
+
+```mdx
+<CodeOnly>
+
+~~~text
+w = w - eta * g        # [d]
+~~~
+
+</CodeOnly>
+
+<details>
+<summary>The question?</summary>
+
+The answer.
+
+</details>
+
+<figure><img src="figures/<id>/<name>.webp" alt="..." /><figcaption>...</figcaption></figure>
+```
+
+`npm run check` tests links, math, code samples and the number of hidden answers. It misses these:
 
 - Keep existing section ids, because the reader's notes depend on them. The app numbers the sections.
 - Follow the symbols in [notation](../src/notation.md). Use ASCII prose, straight quotes and sentence case.

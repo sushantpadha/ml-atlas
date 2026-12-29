@@ -1,6 +1,6 @@
 # Coordinate review and writing
 
-Do no reviewing or writing yourself. Give one `reviewer` agent 3 chapters that share an argument, in graph order unless the owner says otherwise.
+Read `docs/WORK.md`. Do no reviewing or writing yourself. Give one `reviewer` agent 3 chapters that share an argument, in graph order unless the owner says otherwise.
 
 For each agent, create a worktree from the current `main` with `rtk git worktree add -b <branch> ~/.t3/worktrees/ml2/<branch> main`. Do not use the Agent tool's `isolation`, which may branch from the old `origin`. The whole prompt is:
 

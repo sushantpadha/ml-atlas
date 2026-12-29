@@ -122,7 +122,7 @@ export default function GlossaryView() {
                   <summary>
                     Occurrences ({hits.length}{" "}
                     {hits.length === 1 ? "section" : "sections"}
-                    {otherHits.length !== hits.length
+                    {otherHits.length > 0
                       ? ` · ${otherHits.length} outside key chapters`
                       : ""}
                     )

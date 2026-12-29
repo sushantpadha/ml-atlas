@@ -406,7 +406,6 @@ sup {
   border-radius: 2px;
   transition:
     border-color 140ms ease,
-    background-color 140ms ease,
     opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .node:hover {
@@ -1000,8 +999,7 @@ td {
   padding-right: 24px;
 }
 /* CSS numbers the sections, so copied text, notes and search leave them out. */
-.reader > article,
-.chapter-outline {
+.reader > article {
   counter-reset: section;
 }
 .reader article section[id] {
@@ -1022,18 +1020,6 @@ td {
 .reader article section h3::before {
   content: counter(section) "." counter(subsection) "\2002";
   color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.chapter-outline .toc {
-  counter-increment: section;
-  padding-left: 1.6em;
-  text-indent: -1.6em;
-}
-.chapter-outline .toc::before {
-  content: counter(section);
-  display: inline-block;
-  width: 1.6em;
-  text-indent: 0;
   font-variant-numeric: tabular-nums;
 }
 .section-title h2 {
@@ -1071,11 +1057,9 @@ section:hover .permalink,
   .reader > aside:first-child p {
     display: none;
   }
-  .chapter-outline {
-    width: 100%;
-  }
   .reader article section {
     margin: 1.6em 0;
+    scroll-margin-top: 58px;
   }
   .reader > article h2 {
     font-size: 22px;
@@ -1424,10 +1408,6 @@ figure label {
   }
   .toc {
     padding: 4px 0;
-  }
-  .chapter-outline .toc[aria-current="location"] {
-    box-shadow: inset 2px 0 var(--ink);
-    padding-left: 1.9em;
   }
   .reader > aside summary {
     font-size: 13px;
@@ -1851,6 +1831,7 @@ figure label {
     font-size: 13px;
   }
   .mega-canvas-wrap,
+  .mega-zoom-controls,
   .mega-mode {
     display: none;
   }

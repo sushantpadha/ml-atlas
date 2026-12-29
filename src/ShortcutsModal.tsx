@@ -1,10 +1,13 @@
 import { useEffect, useRef } from "react";
 
-const groups: { heading: string; items: { keys: string[]; action: string }[] }[] = [
+const groups: {
+  heading: string;
+  items: { keys: string[]; sep?: string; action: string }[];
+}[] = [
   {
     heading: "Global",
     items: [
-      { keys: ["Cmd / Ctrl", "K"], action: "Open command & notation palette" },
+      { keys: ["Cmd / Ctrl", "K"], sep: " + ", action: "Open command & notation palette" },
       { keys: ["/"], action: "Focus search" },
       { keys: ["?"], action: "Toggle keyboard shortcuts" },
       { keys: ["Esc"], action: "Close palette, modal, or phone minimap" },
@@ -40,15 +43,20 @@ export function ShortcutsModal({
 
   useEffect(() => {
     if (!open) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
+        e.stopPropagation();
         onClose();
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      prevFocus?.focus?.();
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -86,7 +94,11 @@ export function ShortcutsModal({
                     <dt>
                       {item.keys.map((k, i) => (
                         <span key={k}>
-                          {i > 0 && <span className="shortcuts-sep"> / </span>}
+                          {i > 0 && (
+                            <span className="shortcuts-sep">
+                              {item.sep ?? " / "}
+                            </span>
+                          )}
                           <kbd>{k}</kbd>
                         </span>
                       ))}

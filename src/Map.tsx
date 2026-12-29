@@ -389,7 +389,7 @@ export function Atlas({
         " " +
         y +
         " Q" +
-        (Math.min(p.x, q.x) - 55) +
+        Math.max(8, Math.min(p.x, q.x) - 55) +
         " " +
         (y + end) / 2 +
         " " +

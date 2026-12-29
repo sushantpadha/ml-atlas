@@ -711,7 +711,12 @@ export default function WelcomeView({
           if (labelY < 56 || labelY > height - 102) continue;
           // Keep left hero zone clear of floating canvas labels.
           if (cx < 0.44 * width) continue;
-          ctx!.fillText(parts[p] ?? "", cx, labelY);
+          const label = parts[p] ?? "";
+          ctx!.lineWidth = 4;
+          ctx!.lineJoin = "round";
+          ctx!.strokeStyle = palette.paper;
+          ctx!.strokeText(label, cx, labelY);
+          ctx!.fillText(label, cx, labelY);
         }
         ctx!.restore();
       }

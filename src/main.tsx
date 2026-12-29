@@ -167,23 +167,22 @@ function App() {
         return;
       }
       if (e.key === "Escape") {
-        closePalette(true);
+        if (paletteOpen || query) closePalette(true);
         setShortcutsOpen(false);
       }
-      if (
-        e.key === "?" &&
-        !/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)
-      ) {
+      const target = e.target as HTMLElement | null;
+      const typing =
+        !!target &&
+        (/INPUT|TEXTAREA|SELECT/.test(target.tagName) ||
+          target.isContentEditable);
+      if (e.key === "?" && !typing) {
         e.preventDefault();
         setShortcutsOpen((v) => !v);
         return;
       }
-      if (
-        e.key === "/" &&
-        !/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)
-      ) {
+      if (e.key === "/" && !typing) {
         e.preventDefault();
-        document.querySelector("input")?.focus();
+        searchInput.current?.focus();
       }
     };
     window.addEventListener("hashchange", change);
@@ -664,8 +663,9 @@ function ChapterMinimap({
         .filter((item): item is { sec: string; el: HTMLElement } => !!item.el);
       if (!els.length) return;
       const atBottom =
+        window.scrollY > 0 &&
         window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 24;
+          document.documentElement.scrollHeight - 24;
       if (atBottom) {
         setActive(els[els.length - 1].sec);
         return;
@@ -694,6 +694,29 @@ function ChapterMinimap({
       article?.removeEventListener("toggle", onToggle, true);
     };
   }, [id, sections]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+        barRef.current?.focus();
+      }
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (target && !barRef.current?.closest("nav")?.contains(target)) {
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open]);
 
   const activeIdx = Math.max(
     0,
@@ -894,7 +917,8 @@ function Section({
                           }
                         }}
                       >
-                        Review {byId.get(needId)?.title ?? needId} →
+                        Review {byId.get(needId)?.title ?? needId}{" "}
+                        <IconArrowRight />
                       </a>
                     ))}
                 </div>
@@ -1023,7 +1047,7 @@ const Reader = memo(function Reader({
               href={"#/" + detour.chapter + "/" + detour.section}
               onClick={popDetour}
             >
-              ← Return to {detour.title}
+              <IconArrowLeft /> Return to {detour.title}
               {detourStack.length > 1 ? ` (${detourStack.length} deep)` : ""}
             </a>
             <button

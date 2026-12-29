@@ -4,6 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>ML Atlas</title>
+    <script>
+      (function () {
+        try {
+          var s = localStorage.getItem("dark");
+          var d = s !== null ? JSON.parse(s) : matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.dataset.theme = d ? "dark" : "light";
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

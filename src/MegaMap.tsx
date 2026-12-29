@@ -206,6 +206,9 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
     () => new Set(relationKinds),
   );
   const [focusChapter, setFocusChapter] = useState<string>(selectedId);
+  useEffect(() => {
+    setFocusChapter(selectedId);
+  }, [selectedId]);
   const [hoverChapter, setHoverChapter] = useState<string>("");
   const [selectedRel, setSelectedRel] = useState<Relation | null>(null);
   const [expandedPhone, setExpandedPhone] = useState<string | null>(selectedId);
@@ -747,7 +750,8 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
                             return (
                               <div className="mega-outline-rel" key={relKey(r, ri)}>
                                 <span className={`mega-rel-kind kind-${r.kind}`}>
-                                  {outgoing ? "→" : "←"} {relationLabels[r.kind]}
+                                  {outgoing ? <IconArrowRight /> : <IconArrowLeft />}{" "}
+                                  {relationLabels[r.kind]}
                                 </span>{" "}
                                 <button
                                   type="button"

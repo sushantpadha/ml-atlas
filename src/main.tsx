@@ -308,11 +308,19 @@ function Section({
     </section>
   );
 }
+// Prints "Section 2" for a section of the same chapter. The numbers beside the
+// headings come from CSS counters, which follow the same order.
+function Ref({ id }: { id: string }) {
+  const chapter = useContext(Reading).id;
+  const at = written(chapter).findIndex(([section]) => section === id);
+  return <a href={"#/" + chapter + "/" + id}>Section {at + 1}</a>;
+}
 // Keep these at module level. A component created inside Reader is a new type on
 // every render, so each tick would rebuild the chapter and reset its figures.
 const components = {
   Section,
   Link,
+  Ref,
   MathOnly: ({ children }: { children: ReactNode }) =>
     useContext(Reading).depth > 0 ? children : null,
   CodeOnly: ({ children }: { children: ReactNode }) =>

@@ -56,6 +56,11 @@ for (const file of readdirSync("src/chapters").filter((name) =>
         anchor,
       );
   }
+  for (const [, key] of text.matchAll(/<Ref id="([^"]+)"/g))
+    assert(
+      sections.some((m) => m[1] === key),
+      id + " unknown section " + key,
+    );
   for (const m of text.matchAll(/<Link id="([^"]+)"/g))
     assert(byId.has(m[1]), m[1]);
   for (const m of text.matchAll(/<Cite id="([^"]+)"/g))

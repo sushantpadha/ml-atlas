@@ -197,23 +197,7 @@ My starter tasks are A0 (multi-head attention and a pre-LN ViT block, checked ag
 
 ## What a chapter contains
 
-Write like a professor at a whiteboard who likes the subject and respects the student. Talk to me directly. Ask me to predict something before you show it.
-
-These are the ingredients of a full chapter. Vary the order when the idea calls for it, so that 40 chapters do not read like one filled-in form.
-
-1. **The problem.** What people had, where it failed, and one number or picture that shows the failure.
-2. **The picture.** One mental model and one diagram that I could redraw on paper.
-3. **A tiny example.** Three tokens, two dimensions, real numbers, worked by hand.
-4. **The math.** Every step with its reason beside it. Annotate shapes. Never write "it can be shown".
-5. **Pseudocode.** Under 20 lines, with a shape comment on each line that changes a shape.
-6. **Code.** Runnable, short and collapsed by default.
-7. **How an expert holds it.** The one-line compression, the invariants, the quick estimate, and what they check first when it breaks.
-8. **Connections.** Links back and forward, each with the reason. Classical ML, GPU cost and the timeline should appear here often.
-9. **What goes wrong.** The usual misconception and why it is tempting.
-10. **Check yourself.** Three to five questions with hidden answers. At least one asks what happens if we remove a piece.
-11. **Sources.** What each is best for, and which section to read.
-
-A standard chapter needs items 1, 2, 4, 5, 7, 8, 10 and 11. A short one is a page: problem, picture, idea, key equation, links and sources.
+Each chapter is a survey paper with numbered sections. `docs/STYLE.md` sets its form, depth, length, voice, figures and sources.
 
 Each part opens with a two-page overview that gives the whole story of the part before any detail.
 
@@ -226,7 +210,7 @@ Use one notation everywhere and keep it on a reference page: B batch, N tokens, 
 - Draw figures as SVG or components in one shared style. Label parts on the figure and keep each to one idea.
 - Plot computed data for every chart. Never sketch a curve and present it as a result.
 - Make a figure interactive only when moving something teaches the idea. Good candidates are softmax against temperature, attention weights for editable 2D queries and keys, the CLIP B by B similarity grid, bias-variance against model size, tiling a matmul against a small cache, online softmax one block at a time, a roofline with movable workloads, and a memory calculator for training on 6 GB.
-- Do not copy figures from papers or blogs. Redraw the idea and credit the source.
+- `docs/STYLE.md` covers figures taken from sources.
 
 ## Sources and accuracy
 
@@ -249,11 +233,7 @@ These rules apply to every chapter:
 
 ## Writing style
 
-Chapters follow `docs/STYLE.md` alone. For UI strings, use my installed skills `$unslop` and `$big-human-docs` (in `~/.agents/skills`). If either is missing, raise it in the interview. Copy their rules into `docs/STYLE.md` so that they survive compaction. This book needs three exceptions:
-
-- Motivate from the technical problem. `docs/STYLE.md` says when an analogy may stay.
-- Math symbols are allowed in equations and figures. The plain-ASCII rule covers prose only.
-- Technical words those skills discourage, such as "vector", are fine in their technical sense.
+Chapters follow `docs/STYLE.md` alone. For UI strings, use `$unslop` and `$big-human-docs` (in `~/.agents/skills`).
 
 Do not use puns, hype or cute asides. The wonder should come from the ideas connecting.
 

@@ -530,6 +530,37 @@ td {
 .section-title {
   padding-right: 24px;
 }
+/* CSS numbers the sections, so copied text, notes and search leave them out. */
+.reader > article,
+.chapter-outline {
+  counter-reset: section;
+}
+.reader article section[id] {
+  counter-increment: section;
+  counter-reset: subsection;
+}
+.section-title h2::before {
+  content: counter(section) "\2002";
+}
+.reader article section h3 {
+  counter-increment: subsection;
+  font-size: 19px;
+  margin: 1.8em 0 0.4em;
+}
+.reader article section h3::before {
+  content: counter(section) "." counter(subsection) "\2002";
+}
+.chapter-outline .toc {
+  counter-increment: section;
+  padding-left: 1.6em;
+  text-indent: -1.6em;
+}
+.chapter-outline .toc::before {
+  content: counter(section);
+  display: inline-block;
+  width: 1.6em;
+  text-indent: 0;
+}
 .section-title h2 {
   display: inline;
   color: var(--ink);

@@ -299,8 +299,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "introduction",
+    "title": "Introduction and history"
+   }
+  ]
  },
  {
   "id": "1.2.168",
@@ -775,8 +781,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "introduction",
+    "title": "Introduction and history"
+   }
+  ]
  },
  {
   "id": "1.2.208",
@@ -839,8 +851,19 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "appendix-orthogonal",
+    "title": "Appendix: Orthogonal weights"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "introduction",
+    "title": "Introduction and history"
+   }
+  ]
  },
  {
   "id": "1.2.240",
@@ -1208,9 +1231,9 @@
   ]
  },
  {
-  "id": "1.2.221",
+  "id": "1.1.115",
   "url": "https://arxiv.org/abs/1502.01852",
-  "title": "Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification",
+  "title": "Delving Deep into Rectifiers",
   "authors": "He et al.",
   "year": 2015,
   "tag": "paper",
@@ -1218,9 +1241,33 @@
   "topics": [
    "initialisation"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "activations",
+    "title": "Activation functions"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "evidence",
+    "title": "Evidence"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "introduction",
+    "title": "Introduction and history"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "linear",
+    "title": "Variance propagation in linear layers"
+   }
+  ],
+  "retired": [
+   "1.2.221"
+  ]
  },
  {
   "id": "1.2.145",
@@ -1235,8 +1282,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "normalisation",
+    "title": "Normalisation"
+   }
+  ]
  },
  {
   "id": "1.2.682",
@@ -1650,8 +1703,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "appendix-orthogonal",
+    "title": "Appendix: Orthogonal weights"
+   }
+  ]
  },
  {
   "id": "1.2.638",
@@ -1703,7 +1762,7 @@
   ]
  },
  {
-  "id": "1.2.212",
+  "id": "1.1.114",
   "url": "https://arxiv.org/abs/1512.03385",
   "title": "Deep Residual Learning for Image Recognition",
   "authors": "He et al.",
@@ -1713,9 +1772,23 @@
   "topics": [
    "initialisation"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "evidence",
+    "title": "Evidence"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "introduction",
+    "title": "Introduction and history"
+   }
+  ],
+  "retired": [
+   "1.2.212"
+  ]
  },
  {
   "id": "1.2.432",
@@ -1864,8 +1937,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "residual",
+    "title": "Residual connections"
+   }
+  ]
  },
  {
   "id": "1.2.725",
@@ -1902,8 +1981,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "evidence",
+    "title": "Evidence"
+   }
+  ]
  },
  {
   "id": "1.2.79",
@@ -2060,8 +2145,19 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "introduction",
+    "title": "Introduction and history"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "mean-field",
+    "title": "The mean-field recursion and criticality"
+   }
+  ]
  },
  {
   "id": "1.1.68",
@@ -2109,6 +2205,11 @@
   "tier": "supporting",
   "cited": true,
   "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "activations",
+    "title": "Activation functions"
+   },
    {
     "chapter": "transformer-mlp",
     "section": "",
@@ -2338,7 +2439,7 @@
   ]
  },
  {
-  "id": "1.2.205",
+  "id": "1.1.113",
   "url": "https://arxiv.org/abs/1611.01232",
   "title": "Deep Information Propagation",
   "authors": "Schoenholz et al.",
@@ -2348,9 +2449,23 @@
   "topics": [
    "initialisation"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "introduction",
+    "title": "Introduction and history"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "mean-field",
+    "title": "The mean-field recursion and criticality"
+   }
+  ],
+  "retired": [
+   "1.2.205"
+  ]
  },
  {
   "id": "1.2.746",
@@ -2453,8 +2568,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "evidence",
+    "title": "Evidence"
+   }
+  ]
  },
  {
   "id": "1.2.98",
@@ -2509,8 +2630,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "evidence",
+    "title": "Evidence"
+   }
+  ]
  },
  {
   "id": "1.2.95",
@@ -2700,8 +2827,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "activations",
+    "title": "Activation functions"
+   }
+  ]
  },
  {
   "id": "1.1.14",
@@ -3090,9 +3223,9 @@
   ]
  },
  {
-  "id": "1.2.595",
+  "id": "1.1.117",
   "url": "https://arxiv.org/abs/1711.04735",
-  "title": "Resurrecting the sigmoid in deep learning through dynamical isometry: theory and practice",
+  "title": "Resurrecting the sigmoid in deep learning through dynamical isometry",
   "authors": "Pennington et al.",
   "year": 2017,
   "tag": "paper",
@@ -3100,9 +3233,28 @@
   "topics": [
    "initialisation"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "appendix-orthogonal",
+    "title": "Appendix: Orthogonal weights"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "finite-width",
+    "title": "Finite width and the spectrum of the Jacobian"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "introduction",
+    "title": "Introduction and history"
+   }
+  ],
+  "retired": [
+   "1.2.595"
+  ]
  },
  {
   "id": "1.1.109",
@@ -3291,8 +3443,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "residual",
+    "title": "Residual connections"
+   }
+  ]
  },
  {
   "id": "1.2.774",
@@ -3306,8 +3464,19 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "appendix-fluctuation",
+    "title": "Appendix: The general fluctuation theorem"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "introduction",
+    "title": "Introduction and history"
+   }
+  ]
  },
  {
   "id": "1.2.455",
@@ -3395,7 +3564,7 @@
   ]
  },
  {
-  "id": "1.2.360",
+  "id": "1.1.116",
   "url": "https://arxiv.org/abs/1803.01719",
   "title": "How to Start Training: The Effect of Initialization and Architecture",
   "authors": "Hanin & Rolnick",
@@ -3405,9 +3574,28 @@
   "topics": [
    "initialisation"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "finite-width",
+    "title": "Finite width and the spectrum of the Jacobian"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "introduction",
+    "title": "Introduction and history"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "residual",
+    "title": "Residual connections"
+   }
+  ],
+  "retired": [
+   "1.2.360"
+  ]
  },
  {
   "id": "1.2.494",
@@ -3827,8 +4015,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "normalisation",
+    "title": "Normalisation"
+   }
+  ]
  },
  {
   "id": "1.2.743",
@@ -3857,8 +4051,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "finite-width",
+    "title": "Finite width and the spectrum of the Jacobian"
+   }
+  ]
  },
  {
   "id": "1.2.483",
@@ -4265,8 +4465,19 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "finite-width",
+    "title": "Finite width and the spectrum of the Jacobian"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "introduction",
+    "title": "Introduction and history"
+   }
+  ]
  },
  {
   "id": "1.1.16",
@@ -4382,8 +4593,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "residual",
+    "title": "Residual connections"
+   }
+  ]
  },
  {
   "id": "1.2.150",
@@ -4446,8 +4663,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "mean-field",
+    "title": "The mean-field recursion and criticality"
+   }
+  ]
  },
  {
   "id": "1.2.87",
@@ -4462,8 +4685,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "normalisation",
+    "title": "Normalisation"
+   }
+  ]
  },
  {
   "id": "1.2.96",
@@ -4556,8 +4785,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "activations",
+    "title": "Activation functions"
+   }
+  ]
  },
  {
   "id": "1.2.664",
@@ -5931,8 +6166,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "appendix-orthogonal",
+    "title": "Appendix: Orthogonal weights"
+   }
+  ]
  },
  {
   "id": "1.1.67",
@@ -6143,7 +6384,7 @@
   ]
  },
  {
-  "id": "1.2.143",
+  "id": "1.1.112",
   "url": "https://arxiv.org/abs/2002.10444",
   "title": "Batch Normalization Biases Residual Blocks Towards the Identity Function in Deep Networks",
   "authors": "De & Smith",
@@ -6154,9 +6395,23 @@
    "batchnorm",
    "initialisation"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "evidence",
+    "title": "Evidence"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "residual",
+    "title": "Residual connections"
+   }
+  ],
+  "retired": [
+   "1.2.143"
+  ]
  },
  {
   "id": "1.2.599",
@@ -6290,8 +6545,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "residual",
+    "title": "Residual connections"
+   }
+  ]
  },
  {
   "id": "1.2.75",
@@ -6791,8 +7052,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "mean-field",
+    "title": "The mean-field recursion and criticality"
+   }
+  ]
  },
  {
   "id": "1.2.731",
@@ -8368,8 +8635,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "limits",
+    "title": "Limits and open questions"
+   }
+  ]
  },
  {
   "id": "1.2.86",
@@ -8876,8 +9149,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "appendix-scaling",
+    "title": "Appendix: Learning rates and width"
+   }
+  ]
  },
  {
   "id": "1.2.438",
@@ -13189,6 +13468,11 @@
     "chapter": "gpt",
     "section": "size",
     "title": "The GPT architecture and its size"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "residual",
+    "title": "Residual connections"
    },
    {
     "chapter": "recipe",
@@ -17675,8 +17959,14 @@
    "initialisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "activations",
+    "title": "Activation functions"
+   }
+  ]
  },
  {
   "id": "1.2.517",
@@ -17700,18 +17990,44 @@
   ]
  },
  {
-  "id": "1.2.751",
+  "id": "1.1.118",
   "url": "https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf",
   "title": "Understanding the difficulty of training deep feedforward neural networks",
+  "authors": "Glorot & Bengio",
+  "year": 2010,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
    "gradients",
    "initialisation"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "activations",
+    "title": "Activation functions"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "evidence",
+    "title": "Evidence"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "introduction",
+    "title": "Introduction and history"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "linear",
+    "title": "Variance propagation in linear layers"
+   }
+  ],
+  "retired": [
+   "1.2.751"
+  ]
  },
  {
   "id": "1.2.491",
@@ -20153,6 +20469,25 @@
     "chapter": "kernels",
     "section": "solve",
     "title": "Kernel ridge regression and related methods"
+   }
+  ]
+ },
+ {
+  "id": "1.2.882",
+  "url": "https://www.nature.com/articles/323533a0",
+  "title": "323533a0 (www.nature.com)",
+  "tag": "blog",
+  "fetched": "2026-12-30",
+  "topics": [
+   "initialisation"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "initialisation",
+    "section": "introduction",
+    "title": "Introduction and history"
    }
   ]
  },

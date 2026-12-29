@@ -1,28 +1,28 @@
-<Section id="seen" title="The exam was on the web">
+A held-out test estimates performance on unseen questions only if the model was not trained on them, and a public benchmark can easily enter a large web corpus. If a fraction $c$ of the questions leaked, with score $m$ on those and $s$ on the rest, the reported score is $cm+(1-c)s$, which by itself determines none of the three. Searching the training data for overlap finds literal copies and can miss paraphrases. Newly written or later-dated questions test the model without access to its data, provided they match the old ones in difficulty.
 
-You keep a test set apart and never train on it. That is the first rule of machine learning. Now your training set is a large part of the internet, and the test set was published on the internet in 2021. Along with the answers, three blog posts that explain them, and a homework site that copied both.
+<Section id="seen" title="Public benchmarks in training data">
 
-Is the test still held out?
+The first rule of evaluation is that test examples are not used for training. It was easy to keep when a researcher assembled both sets. A language model is instead pretrained on a large crawl of the web, and benchmarks such as MMLU and GSM8K, published in 2020 and 2021, are on the web together with discussions and solutions. Nobody need intend the leak for a test question to reach the corpus, so the question is whether a benchmark is still held out for a given model.
 
-Nobody needs to cheat for this to happen. The crawler takes what it finds. OpenAI stated openly that it mixed some of the training problems of the math benchmark GSM8K into the data for GPT-4. That is a fair use of a training set, and you know about it.
+Leaks can be checked and disclosed. The [GPT-4 report](https://arxiv.org/pdf/2303.08774) (OpenAI, 2023) states that data from the GSM8K training set was mixed into pretraining to improve mathematical reasoning, and that the test set was checked for absence (Appendix E). The same report found that parts of BIG-bench, another benchmark, had been mixed in inadvertently. Models of this kind are judged against data that their users usually cannot inspect.
+
+> **Contamination.** A benchmark is contaminated for a model when test questions, or text close enough to reveal their answers, were part of its training. The score then mixes memory of those questions with performance on new ones, and cannot be separated into the two without further information.
+
+The idea of testing this by writing a new test set is older than language models. Zhang and colleagues cite as a major inspiration the study by Recht et al. (2019), which built new versions of ImageNet test sets to measure overfitting. We ask what a mixed score means, what a search of the training data can find, and what can be learned from fresh questions.
 
 </Section>
 
-<Section id="mix" title="What does the score mean now?">
+<Section id="mix" title="Mixed scores and overlap filters">
 
-Suppose $30\%$ of the questions leaked. On those the model scores $95\%$. On the others it scores $60\%$. What will the leaderboard say?
-
-With a leaked share $c$, a score $m$ on leaked questions and $s$ on unseen ones,
+Let $c$ be the fraction of test questions that leaked, $m$ the model's score on them and $s$ its score on the unseen ones. The reported score is the mixture
 
 $$
-\text{reported}=c\,m+(1-c)\,s=0.3\cdot0.95+0.7\cdot0.6=0.705.
+\text{reported}=c\,m+(1-c)\,s,\qquad \text{reported}-s=c\,(m-s).
 $$
 
-You see one number and there are three unknowns. A leak of $50\%$ with scores of $91\%$ and $50\%$ gives the same $0.705$.
+With $c=0.3$, $m=0.95$ and $s=0.6$ the report reads $0.705$, more than ten points above performance on new questions. A leak of $50\%$ with scores of $91\%$ and $50\%$ gives the same $0.705$, so the report cannot identify the mixture.
 
-It says $70.5\%$. The gap of ten points looks like skill and is memory. And you cannot undo the mixture from the score alone.
-
-So people look for overlap. Cut the test question into all pieces of ten words and search the training data for each.
+If each leaked question could be found, one would score the two parts separately. The natural search cuts every test question into all its pieces of ten consecutive words and looks for each in the training data.
 
 <figure>
 <table>
@@ -33,12 +33,14 @@ So people look for overlap. Cut the test question into all pieces of ten words a
 <tr><td>The same template with goats and new numbers</td><td>0 of 15</td></tr>
 </tbody>
 </table>
-<figcaption>A made-up word problem about 17 sheep. Only the literal copy is found, and the paraphrase gives away the answer just as well.</figcaption>
+<figcaption>An invented word problem about 17 sheep, cut into its 15 pieces of ten words. Only the literal copy is found, although the paraphrase gives away the same answer.</figcaption>
 </figure>
 
-The filter finds the copy and misses the paraphrase. How much does that matter? Yang and colleagues trained a 13B Llama 2 model on rephrasings of the MMLU test questions. Its score went up to about $86\%$, close to GPT-4 at the time, and the usual overlap check found nothing.
+The search finds the copy and misses the paraphrase. Real filters match strings in a similar way. The GPT-4 report searched for three sampled substrings of $50$ characters of each question and noted that this can give false negatives (Appendix C). [Yang and colleagues](https://arxiv.org/pdf/2311.04850) (2023) measured how much a miss can matter. A 13B Llama 2 model trained on rephrasings of the MMLU test questions reached $85.9\%$, close to GPT-4's reported $86.4\%$, while n-gram overlap did not flag the rephrased data. The experiment shows what such a leak can do, and not how often it happens.
 
-What about the goats? They are a harder question. Learning the template is partly what you wanted. The line between memory and skill is not sharp, and that is why a single number for contamination does not exist.
+A part that passes the filter may therefore still contain leaked questions, and its score is then not $s$. The two parts may also differ in difficulty, since the questions most copied on the web need not be typical ones. Nor is every overlap a leak in the same sense. A training problem with the same template, about goats in place of sheep and with new numbers, teaches the method that the test is meant to measure. Where memory ends and skill begins is partly a matter of what the evaluation is for.
+
+<CodeOnly>
 
 ~~~text
 audit(test, training data, model):
@@ -48,37 +50,50 @@ audit(test, training data, model):
     4. report the score on the new ones beside the old
 ~~~
 
+</CodeOnly>
+
 </Section>
 
-<Section id="fresh" title="Write a new exam">
+<Section id="fresh" title="Fresh test questions">
 
-The strongest check needs no access to the training data. Write new questions and compare.
+A check that needs no access to the training data is to write new questions and compare. [Zhang and colleagues](https://arxiv.org/pdf/2405.00332) (2024) commissioned GSM1k, $1205$ grade school problems from human writers, matched to GSM8K in estimated number of solution steps and in the distribution of answer magnitudes, with human solve rates as a further check. Some model families scored up to eight points lower on the new set, while many models, especially the leading ones, showed little gap. In addition, models more likely to generate GSM8K examples tended to have larger gaps, which suggests partial memorisation. The models still solved many of the new problems.
 
-Zhang and colleagues did this for GSM8K. They had people write about a thousand new problems and matched them to the old ones in difficulty. Some model families lost up to eight points on the new set. The leading models of that time lost almost nothing. That is evidence of partial memorisation in some families, and every model still solved many problems that it could not have seen.
+Publication dates provide the same control without writing anything. [LiveCodeBench](https://arxiv.org/pdf/2403.07974) (Jain et al., 2024) collects problems from programming contests with their release dates, so that scores can be compared before and after a model's training data ends. DeepSeek-Instruct 33B, released in September 2023, fell sharply on LeetCode problems published after August 2023, which suggests that earlier ones were in its training. On AtCoder problems results were relatively stable across months.
 
-Time can do the same work. Programming contests publish new problems every week with a date. LiveCodeBench sorts results by that date. If a model solves the problems from before its data ends and stumbles on the later ones, you have your answer. DeepSeek-Instruct 33B, released in September 2023, fell sharply on LeetCode problems published after August 2023, while results on AtCoder problems were relatively stable across months.
+A drop on fresh questions is not by itself proof of a leak. The new questions may be harder, or written in a different style. Comparing several models on both sets helps. If all drop by the same amount, a harder exam is the likely reason, and if one drops much more than its peers, its training data deserves examination.
 
-Do not read every drop as cheating. The new questions may be harder, or the contest may have changed its style. That is why you compare several models. If all drop by the same amount, a harder exam is the likely reason. If one drops much more than its peers, look at its data.
+Keeping the test private prevents the leak but removes the possibility of outside verification. A private test also loses independence with use, because each choice between two models by their scores fits the selection to its questions (<Link id="evaluation" />). For a single question, one can give the model the first half and ask it to continue. A verbatim completion of a distinctive second half is strong evidence that it has seen the text.
 
-A private test avoids the leak and costs you trust, since nobody else can check it. Even a private test wears out. Each time you pick the better of two models by its score, a little of the test flows into your choice.
+</Section>
 
-If your own model does surprisingly well, give it the first half of a test question and let it continue. If it writes the second half word for word, that is strong evidence that it has read the question before.
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove every test question from the training data but leave the forum discussions about them?</summary>
-The model can still learn the answers. The discussion often contains the solution without repeating the question.
+
+The model can still learn the answers. A discussion often contains the solution without repeating the question, and an n-gram filter on the question will not find it.
+
 </details>
 
 <details>
 <summary>A model cannot recite the test. Is it clean?</summary>
-Not necessarily. A question read once can shift the probabilities without leaving a text that the model can reproduce.
+
+Not necessarily. Training on a question can shift probabilities without leaving a text that the model reproduces.
+
 </details>
 
 <details>
 <summary>Why did the authors match the difficulty of the new problems so carefully?</summary>
-Otherwise a lower score could mean harder questions. The comparison only works if the leak is the one thing that differs.
+
+Otherwise a lower score could mean harder questions. The comparison isolates the leak only if the two sets differ in nothing else that affects the score.
+
 </details>
 
-Read Zhang et al. for the new math test, Yang et al. for rewording, and LiveCodeBench for the use of dates.
+<details>
+<summary>A model scores 70.5 percent on 1000 public questions and 60 percent on 1000 matched new ones. Is the gap noise?</summary>
+
+No. The two question sets are different, so the errors combine as for independent samples, $\sqrt{0.705\cdot0.295/1000+0.6\cdot0.4/1000}\approx0.021$, and the gap of $0.105$ is five standard errors. That rules out sampling noise. Attributing it to a leak still needs the match in difficulty.
+
+</details>
 
 </Section>

@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every claim has a source, a line in the check script, or is listed below as minor and unverified.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Zhang et al. on GSM1k, Yang et al. on rephrased samples, Jain et al. on dates. The GPT-4 report was opened for compute-milestones.
+Checked: GPT-4 report section on contamination and Appendices C to E; Zhang et al. sections 1 to 4; Yang et al. abstract and the MMLU table; Jain et al. section 5.1; all numbers by script.
 
-Checks run: python3 checks/contamination.py passed, npm run check passed.
+Fixed: the LiveCodeBench drop was on LeetCode only, after August 2023, for a model released in September, not after its release month; AtCoder was stable. GSM1k does not show that contamination "did not explain the progress". Yang trained on rephrased test questions with the 13B model. Removed "most overlaps are never written down" and the invented blog posts and homework site.
 
-Checks not run: npm run browser, left to local testing. The figure is a table with two columns. Check the header Ten-word pieces found at 390 px.
+Added claims: BIG-bench mix-in and the 50-character filter (GPT-4 report), Recht et al. as cited by Zhang, publication years of MMLU and GSM8K, the difficulty-matching method.
 
-Double-check:
+Unverified, minor: MMLU 2020 and GSM8K 2021 dates and their presence on the web with solutions; the half-completion test and the private-test remarks are standard reasoning; the claim that unreproduced text can still shift probabilities.
 
-- The GPT-4 report says that part of the GSM8K training set was mixed into training. The chapter calls this fair and uses it only as an example of disclosure.
-- The date the first paragraph gives for the test, 2021, fits GSM8K and MMLU.
-- The model with the sharp drop is DeepSeek Instruct 33B on LeetCode problems after August 2023. The chapter leaves the name out.
-- The words close to GPT-4 at the time rest on 86.4 percent in the GPT-4 report.
-- The claim that a private test wears out is standard reasoning and has no citation.
+Where to look: body is below the 1800-word guide; nothing was padded. The table header needs a check at 390 px.

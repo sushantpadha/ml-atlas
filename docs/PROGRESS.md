@@ -137,7 +137,7 @@ Chapter | Tour | Status | Commit
 ---|---|---|---
 Tokens | 19 | drafted | :/Draft tokens as the rows a transformer compares
 Embeddings | 20 | drafted | :/Turn token ids into learned rows and trace their gradients
-Attention as a soft lookup | 25 | drafted | :/Draft the attention and InfoNCE survey chapters
+Attention as a soft lookup | 25 | done | :/Complete the attention survey chapter
 Why we divide by the square root of d_h | 26 | done | e754ce5
 Multi-head attention | 27 | drafted | :/Show what a second attention head can reach that one cannot
 Causal and padding masks | 28 | drafted | :/Hide future and padded tokens before the softmax

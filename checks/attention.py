@@ -117,3 +117,33 @@ other = weights + 0.5 * (weights / null.abs()).min() * null
 assert (other > 0).all() and not torch.allclose(weights, other)
 torch.testing.assert_close(other @ values, weights @ values)
 torch.testing.assert_close(other.sum(), weights.sum())
+
+# Gaps of at least delta, scores scaled by kappa log N: R <= (N-1) N^(-kappa delta).
+torch.manual_seed(0)
+delta, kappa = 0.5, 3.0
+for n in (10, 1000):
+    logits = -delta - torch.rand(n, dtype=torch.double)
+    logits[0] = 0
+    scaled = kappa * math.log(n) * logits
+    R = (scaled[1:] - scaled[0]).exp().sum().item()
+    assert R <= (n - 1) * n ** (-kappa * delta)
+
+# Scores in [-c, c] keep every weight within a constant factor of 1/N.
+c = 2.0
+for n in (10, 1000, 100_000):
+    logits = c * (2 * torch.rand(n, dtype=torch.double) - 1)
+    scaled = n * logits.softmax(0)
+    assert math.exp(-2 * c) <= scaled.min() and scaled.max() <= math.exp(2 * c)
+
+# One unmasked head on rows within eps of a common row: output differences go as eps^3.
+base, noise = torch.randn(4, dtype=torch.double), 2 * torch.rand(6, 4, dtype=torch.double) - 1
+WQ, WK, WV = (torch.randn(4, 3, dtype=torch.double) for _ in range(3))
+
+
+def spread(eps):
+    X = base + eps * noise
+    Y = ((X @ WQ) @ (X @ WK).T / math.sqrt(3)).softmax(1) @ (X @ WV)
+    return (Y - Y[0]).norm().item()
+
+
+assert math.isclose(spread(1e-2) / spread(1e-3), 1000, rel_tol=0.05)

@@ -2037,5 +2037,125 @@
     "url": "https://arxiv.org/pdf/1908.04626",
     "bestFor": "Which alternatives to learned attention should count as counterexamples",
     "opened": "2026-12-29"
+  },
+  "koehn-knowles": {
+    "title": "Six Challenges for Neural Machine Translation",
+    "authors": "Koehn and Knowles",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1706.03872",
+    "bestFor": "Attention weights compared with word alignments",
+    "opened": "2026-12-29"
+  },
+  "lstmn": {
+    "title": "Long Short-Term Memory-Networks for Machine Reading",
+    "authors": "Cheng, Dong and Lapata",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1601.06733",
+    "bestFor": "Attention over a recurrent reader's own states",
+    "opened": "2026-12-29"
+  },
+  "velickovic-softmax": {
+    "title": "Softmax is not Enough (for Sharp Size Generalisation)",
+    "authors": "Veličković et al.",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2410.01104",
+    "bestFor": "Dispersion of attention weights on long inputs",
+    "opened": "2026-12-29"
+  },
+  "hahn": {
+    "title": "Theoretical Limitations of Self-Attention in Neural Sequence Models",
+    "authors": "Hahn",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/1906.06755",
+    "bestFor": "How little one symbol can change the output at length",
+    "opened": "2026-12-29"
+  },
+  "chiang-cholak": {
+    "title": "Overcoming a Theoretical Limitation of Self-Attention",
+    "authors": "Chiang and Cholak",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2202.12172",
+    "bestFor": "Exact transformers for parity at any length",
+    "opened": "2026-12-29"
+  },
+  "ntm": {
+    "title": "Neural Turing Machines",
+    "authors": "Graves, Wayne and Danihelka",
+    "year": 2014,
+    "url": "https://arxiv.org/pdf/1410.5401",
+    "bestFor": "Content addressing with a learned key strength",
+    "opened": "2026-12-29"
+  },
+  "ssmax": {
+    "title": "Scalable-Softmax Is Superior for Attention",
+    "authors": "Nakanishi",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2501.19399",
+    "bestFor": "A softmax temperature that grows with length",
+    "opened": "2026-12-29"
+  },
+  "softmax-bottleneck": {
+    "title": "Breaking the Softmax Bottleneck: A High-Rank RNN Language Model",
+    "authors": "Yang et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1711.03953",
+    "bestFor": "The rank limit on softmax log odds",
+    "opened": "2026-12-29"
+  },
+  "bhardwaj": {
+    "title": "More Identifiable yet Equally Performant Transformers for Text Classification",
+    "authors": "Bhardwaj et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2106.01269",
+    "bestFor": "Identifiability of attention weights under the key width",
+    "opened": "2026-12-29"
+  },
+  "bhojanapalli": {
+    "title": "Low-Rank Bottleneck in Multi-head Attention Models",
+    "authors": "Bhojanapalli et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2002.07028",
+    "bestFor": "Which attention matrices a head of given width can realise",
+    "opened": "2026-12-29"
+  },
+  "brunner": {
+    "title": "On Identifiability in Transformers",
+    "authors": "Brunner et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/1908.04211",
+    "bestFor": "Different attention weights with the same output",
+    "opened": "2026-12-29"
+  },
+  "dong-rank": {
+    "title": "Attention is not all you need: pure attention loses rank doubly exponentially with depth",
+    "authors": "Dong, Cordonnier and Loukas",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2103.03404",
+    "bestFor": "Rank collapse without skip connections",
+    "opened": "2026-12-29"
+  },
+  "attn-sinks": {
+    "title": "Efficient Streaming Language Models with Attention Sinks",
+    "authors": "Xiao et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2309.17453",
+    "bestFor": "Weight on the first tokens of trained models",
+    "opened": "2026-12-29"
+  },
+  "lipschitz-attn": {
+    "title": "The Lipschitz Constant of Self-Attention",
+    "authors": "Kim, Papamakarios and Mnih",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2006.04710",
+    "bestFor": "Why dot-product attention is not Lipschitz",
+    "opened": "2026-12-29"
+  },
+  "britz": {
+    "title": "Massive Exploration of Neural Machine Translation Architectures",
+    "authors": "Britz et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1703.03906",
+    "bestFor": "Dot-product and additive scores compared",
+    "opened": "2026-12-29"
   }
 }

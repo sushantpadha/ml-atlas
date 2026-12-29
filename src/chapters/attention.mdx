@@ -1,4 +1,4 @@
-Attention lets each output position choose a different weighted average of the available inputs. We derive the softmax weights as the unique compromise between a high match score and high entropy, then ask when this average can retrieve a particular value accurately. The answer depends on the scores of all the other keys. If the scores stay within fixed bounds, even a query that always ranks the right key first loses almost all its weight on that key as the sequence grows. This distinction helps explain the effects of score scaling, masking and multiple heads, and limits what we can infer from a plot of the weights.
+Attention lets each output position choose a different weighted average of the available inputs. We derive the softmax weights as the unique compromise between a high match score and high entropy, then ask when this average can retrieve a particular value accurately. The answer depends on the scores of all the other keys. If the scores stay within fixed bounds, even a query that always ranks the right key first loses almost all its weight on that key as the sequence grows. This distinction helps explain the effects of score scaling, masking and multiple heads, and limits what we can infer from a plot of the weights. Sharpening the scores as the length grows can escape the dilution under a condition on the score gaps. Other limits concern stacked layers without skip connections, the weight that trained models park on their first tokens, and large inputs.
 
 <Section id="pronoun" title="A different source for each output word">
 
@@ -98,6 +98,31 @@ Suppose there are $N-1$ rivals and all trail by at least $\gamma$. Then $R\le(N-
 
 This calculation also explains how a head can fail on a longer sequence without ever ranking a single key incorrectly. If every score lies in $[-c,c]$ for fixed $c$, each rival contributes at least $e^{-2c}$ to $R$. Even the largest weight tends to zero as the number of visible positions grows. Unit-normalising queries and keys and using plain dot products gives $c=1$. A learned multiplier can change the useful range, and a mask changes how many positions compete.
 
+### Does dilution happen?
+
+The argument assumes that the range $[-c,c]$ stays put while the sequence grows. A trained network could conceivably widen it for long inputs. [Veličković et al. (2025), theorem 2.2](https://arxiv.org/pdf/2410.01104#page=4) show that for a broad class it cannot: with a finite input vocabulary and continuous layers, every head that attends over the whole input disperses its weights, each falling as $\Theta(1/N)$. In outline, finitely many tokens supply a bounded set of inputs, continuous layers keep bounded sets bounded, and an average never leaves the convex hull of its values. The constant $c$ may be large, but the trained parameters fix it and the length does not enter.
+
+The same averaging limits how much one token can matter. [Hahn (2020), lemma 5](https://arxiv.org/pdf/1906.06755#page=9) shows that in a soft-attention transformer with fixed parameters, exchanging one input symbol changes the final activation by $O(1/N)$. Take parity, where flipping any one bit flips the correct label. A network that classifies both strings correctly must put them on opposite sides of its decision threshold, although they are only $O(1/N)$ apart. If it reads probabilities from that activation through a linear map and a sigmoid, both probabilities are then within $O(1/N)$ of one half, and the cross-entropy approaches one bit, the loss of a coin toss. Accuracy need not suffer, because it asks only which side of the threshold an input falls on. [Chiang and Cholak (2022)](https://arxiv.org/pdf/2202.12172#page=1) gave explicit transformers that recognise parity, and the language of bit strings beginning with 1, perfectly at every length. They also showed that layer normalisation, which divides by the spread of an activation and so can magnify a small difference, can drive the cross-entropy towards zero at any length. These are constructions with chosen weights. They show what the architecture can express, which leaves open what training finds.
+
+Trained models can fail badly. Veličković et al. trained a model to retrieve the item with the largest key, using at most 16 items, and then tested it on longer inputs. In their table 1 (p. 7), accuracy is 98.6% at 16 items, 81.3% at 256, 53.8% at 1,024 and 12.4% at 16,384. In the figure each frame shows, for several inputs, the weights on the 16 largest of the $N$ keys. The weight on the correct key, our $a_r$, is in the rightmost column. Watch that column as $N$ doubles.
+
+<figure>
+<img src="figures/attention/dispersion.webp" alt="Eleven heatmaps; a sharp dark column fades to uniform pale as the item count doubles." />
+<figcaption>Each frame doubles the number of items, from 16. Rows are inputs, columns the 16 largest keys; the correct one is rightmost. Veličković et al., [Softmax is not Enough](https://arxiv.org/pdf/2410.01104#page=3), fig. 2, p. 3, CC BY 4.0.</figcaption>
+</figure>
+
+The column fades as (3) predicts for bounded scores. An adaptive temperature raises the accuracy at 16,384 items only to 14.0%, so sharpening of this kind barely rescues this model.
+
+Still, (3) also says what would be enough. Multiply all the scores by $\kappa\log N$ with $\kappa\gt0$. A rival that trailed by $\delta$ now trails by $\kappa\delta\log N$, so if every rival trailed by at least $\delta$,
+
+$$
+R\le(N-1)N^{-\kappa\delta}.
+$$
+
+When $\delta\gt1/\kappa$ the bound tends to zero and the winner takes all the weight in the limit. When every rival trails by exactly $\delta\lt1/\kappa$, $R$ still grows without bound. This argument therefore keeps the winner's weight only if the gaps before scaling stay above $1/\kappa$ as keys are added. A learned sharpness is older than the Transformer: [Graves, Wayne and Danihelka (2014), equations 5 and 6](https://arxiv.org/pdf/1410.5401#page=8) took the softmax of a "key strength" times the cosine similarity between a query and each memory row. Making it grow with length is the newer step. Chiang and Cholak found that multiplying the logits by $\log N$ helps a model generalise to longer strings. [Nakanishi (2025)](https://arxiv.org/pdf/2501.19399#page=3) learns $\kappa$ as well. In that preprint's experiments (pp. 6-7), 162M-parameter models were trained at length 1,024 and run with the base of the <Link id="rope">rotary position encoding</Link> raised 50-fold. With the learned multiplier they still retrieve a planted fact at about ten times the training length, where the ordinary softmax fails.
+
+So dilution is a theorem about networks whose logits stay in a range fixed independently of length, and a measured failure in at least one trained model. A temperature that depends on length, or a logit range that grows with it, escapes the premise.
+
 ### Weight error and value error
 
 A small weight on a particular key matters only if we wanted something distinctive from it. Subtract $v_r$ from both sides of (1), use $\sum_j a_j=1$ and apply the triangle inequality. With $D_r=\max_j\lVert v_j-v_r\rVert$,
@@ -135,6 +160,8 @@ There are two ways for a useful training signal to disappear. With a nearly cert
 <Section id="roles" title="The projections a transformer learns">
 
 ### From one row to a matrix
+
+So far the query, keys and values have been handed to us. Consider where a transformer starts with "it". Just after the embedding lookup, before position information and context are added, its row is the vector stored for that token. It is the same in "The ferry left the pier because it was late" and in "The soup was cold because it had been left out." Nothing in the row says what "it" stands for, and a layer that processes each row by itself cannot find out, since equal inputs give equal outputs. The row must collect information from other rows before it can mean anything in its sentence, and what it should collect depends on what those rows contain. Self-attention meets this need by letting every token query the others.
 
 In self-attention the same input $X\in\mathbb R^{N\times d}$ supplies all three roles. Each row describes one token. Multiplication by learned matrices $W_Q,W_K$ of shape $d\times d_h$ and $W_V$ of shape $d\times d_v$ gives $Q=XW_Q$, $K=XW_K$ and $V=XW_V$. Write $q_i^\top,k_j^\top,v_j^\top$ for their rows. Then entry $(i,j)$ of $QK^\top$ compares the query of token $i$ with the key of token $j$.
 
@@ -276,6 +303,57 @@ The coordinate example in <Ref id="row" /> predicts a possible advantage for ind
 A plot like the alignment in <Ref id="pronoun" /> reports one computation accurately. Could we have inferred those weights from its result? Even observing the entire vector $y$ before the next layer may be insufficient. Stack the values as rows of $V$. Two probability vectors separated by $\delta$ return the same output precisely when $V^\top\delta=0$ and $\mathbf1^\top\delta=0$. For $N>d_v+1$ these homogeneous equations have a nonzero solution. Starting at a strictly positive softmax row we can move a short distance in either direction along $\delta$ without producing a negative weight.
 
 [Brunner et al. (2020), section 3](https://arxiv.org/pdf/1908.04211#page=3) gave this argument for fixed values and freely variable weights. [Bhardwaj et al. (2021)](https://arxiv.org/pdf/2106.01269#page=5) replied that the new weights must also come from queries and keys of width $d_h$, which may rule many of them out. It remains open whether the same learned projections could realise such a change on many inputs at once. [Jain and Wallace (2019)](https://arxiv.org/pdf/1902.10186) found substantially different attention distributions that preserved predictions in recurrent NLP models. [Wiegreffe and Pinter (2019)](https://arxiv.org/pdf/1908.04626) questioned how much freedom such a test should allow and compared alternatives including models trained end to end. A useful test of a claim about a particular head should say what is held fixed. Replacing its weights tests sensitivity to the mixture. Removing an input token also changes the keys, values and possibly every contextual representation that preceded the head.
+
+</Section>
+
+<Section id="limits" title="Limits and open questions">
+
+We have already met three limits. Bounded scores let a winner's weight vanish among enough rivals (<Ref id="choice" />), the log odds of a head have rank at most $d_h$ (<Ref id="roles" />), and a head's output need not identify its weights (<Ref id="interpret" />). Others appear when layers are stacked, when trained models are inspected and when inputs grow large.
+
+### Averaging layer after layer
+
+Each output row of a head is an average of values. What happens if we keep averaging? [Dong, Cordonnier and Loukas (2021), theorem 2.2](https://arxiv.org/pdf/2103.03404#page=4) study $L$ layers of single-head self-attention with no skip connections or feed-forward layers. Let $\operatorname{res}(X)$ be the difference between $X$ and the closest matrix whose rows are all identical, so that it measures how much the rows still differ. Suppose every layer satisfies $\lVert W_QW_K^\top\rVert_1\lVert W_V\rVert_{1,\infty}\le\beta$, where $\lVert\cdot\rVert_{1,\infty}$ is the geometric mean of the $\ell_1$ and $\ell_\infty$ operator norms. Then the output $\operatorname{SAN}(X)$ obeys
+
+$$
+\lVert\operatorname{res}(\operatorname{SAN}(X))\rVert_{1,\infty}
+\le\left(\frac{4\gamma\beta}{\sqrt{d_h}}\right)^{(3^L-1)/2}
+\lVert\operatorname{res}(X)\rVert_{1,\infty}^{3^L},
+$$
+
+where $\gamma$ is a constant that depends on the entries of the attention matrices. If $4\gamma\beta\lt\sqrt{d_h}$ and the initial differences are small, the rows become identical doubly exponentially fast in depth. Their theorem 2.3 (p. 5) extends the bound to several heads. This is collapse towards rank one.
+
+The surprising part is the power of three, and (1) shows where it comes from. Suppose all rows of $X$ lie within $\varepsilon$ of a common row and every query sees the same keys. Since each row of weights sums to one, the difference between output rows $i$ and $i'$ is
+
+$$
+y_i-y_{i'}=\sum_j(a_{ij}-a_{i'j})(v_j-\bar v),
+$$
+
+where $\bar v$ is the mean value. Likewise, subtracting the mean key from every key changes no weight. The scores of the two rows then differ by $(q_i-q_{i'})^\top(k_j-\bar k)/\sqrt{d_h}$, a product of two differences of order $\varepsilon$, so their weights differ by order $\varepsilon^2$. The third factor, $v_j-\bar v$, is again of order $\varepsilon$. One layer therefore turns differences of order $\varepsilon$ into differences of order $\varepsilon^3$.
+
+A transformer adds each layer's input to its output. The difference between two rows then contains their old difference as well as $y_i-y_{i'}$, and the argument no longer forces it to shrink. The authors show that skip connections stop the collapse (claim 3.1, p. 6). The theorem therefore describes what attention does unaided, and says nothing about how fast rows converge in a complete <Link id="block">transformer block</Link>.
+
+### A row must sum to one
+
+Softmax cannot give every key zero weight, even when none matches, as the second question below shows. Trained language models appear to work around this. [Xiao et al. (2024)](https://arxiv.org/pdf/2309.17453#page=2) found that they put much weight on the first few tokens whatever those tokens say. Their figure 2 (p. 3) shows this in Llama-2-7B from layer 2 upwards, averaged over 256 sentences of 16 tokens. The effect has practical force. When a model generating a long stream attends to a sliding window of recent tokens, keeping 4 initial tokens alongside the window keeps generation stable. The authors call such tokens attention sinks and propose that a head with nothing to select parks its spare weight on them, their position mattering more than their content (pp. 2 and 4). That explanation is a hypothesis. It does give a concrete reason to be careful with plots: a bright column over the first token need not mean that the token's content was wanted.
+
+### Large inputs
+
+A function is Lipschitz if the change in its output is at most a fixed multiple of the change in its input, everywhere on its domain. [Kim, Papamakarios and Mnih (2021), theorem 3.1](https://arxiv.org/pdf/2006.04710#page=3) prove that dot-product multi-head self-attention with nonzero weights is not Lipschitz, in any $p$-norm, on unbounded inputs. It is Lipschitz on every compact set, so the difficulty is that no one constant serves all scales. The scores are quadratic in $X$, and their sensitivity to a nudge therefore grows with the size of $X$. Scoring by squared distance, with tied $W_Q=W_K$, does give a Lipschitz layer (theorem 3.2, p. 4). This is the Gaussian weighting of <Ref id="kernel" />, and it matters when a method needs a guaranteed bound on how far a layer can move its output.
+
+### Which score
+
+Equation (2) turns any scores into weights and leaves open how to compute the scores. The dot product is cheap, but is it as good as the additive network of <Ref id="use" />? [Britz et al. (2017), table 5](https://arxiv.org/pdf/1703.03906#page=6) varied the width of the attention layer in one recurrent translation model with GRU units, and reported BLEU on the newstest2013 set over four runs.
+
+| Attention width | 128 | 256 | 512 | 1024 |
+| --- | --- | --- | --- | --- |
+| Dot product | 22.03 | 22.33 | 21.78 | 18.22 |
+| Additive | 22.23 | 22.33 | 22.47 | 22.10 |
+
+The authors judge additive attention slightly but consistently better, though the two tie at width 256. The fall of the dot product at width 1024 is what the variance argument of <Ref id="roles" /> would lead us to expect of unscaled scores, but this comparison does not isolate that cause. Either score is far ahead of no attention, which gave 9.98 or 11.57 depending on how the fixed encoder state was fed to the decoder. One encoder-decoder family on one test set cannot rank the two scores in general.
+
+### What remains open
+
+Three questions raised in this chapter lack settled answers. The first is the one from <Ref id="interpret" />: how far the learned projections can realise other weights with the same output on real inputs. The second concerns length. A fixed network with bounded inputs and continuous layers cannot widen its score gaps for ever, but the theorem does not say how large they can be at the lengths in use, or whether in trained models they grow like $\log N$ over that range. The third is why attention sinks form, and whether a model should be designed to prevent them.
 
 </Section>
 

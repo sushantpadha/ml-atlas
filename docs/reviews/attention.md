@@ -1,16 +1,13 @@
-DRAFTED (needs Astra verification): Tier full.
+PASS: Tier full. Astra drafted the chapter, Opus checked it and Sonnet extended it.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Vaswani et al. section 3.2, Bahdanau et al. abstract and section 3.1, Dive into Deep Learning attention pooling page.
+Findings are in `.sources/findings/pilot-attention.md`, their settlement in `pilot-attention-fixes-applied.md`. They added credit for the null-space and rank arguments, the training-length qualification, the alignment evidence and a section on limits.
 
-Checks run: python3 checks/attention.py passed, npm run check passed.
+`checks/attention.py` covers the examples, identities, length scaling, dilution and the cubic contraction.
 
-Partly checked: a script opened the page in headless Chromium at 390 px (dark) and 1440 px (light) and found no page overflow, equation error or clipped figure label.
+Source figures:
 
-Checks not run: npm run browser, left to local testing. It needs Chrome, which this machine lacks. The figure is static and needs a look at 390 px and 1440 px in both themes.
+- `alignment.webp` and `length.webp`: https://arxiv.org/abs/1409.0473, licence unknown (arXiv non-exclusive distribution only).
+- `head.webp`: https://arxiv.org/abs/1706.03762, no open licence; the PDF lets Google's figures be reproduced in journalistic or scholarly works with attribution.
+- `dispersion.webp`: https://arxiv.org/abs/2410.01104, CC BY 4.0.
 
-Double-check:
-
-- The date "1960s" for Nadaraya-Watson is general knowledge (both papers are from 1964). No source was opened for it.
-- The chapter uses unscaled scores on purpose because the scaling chapter depends on this one.
-- The Gaussian kernel identity needs keys of equal length. The text says so.
-- The prediction answer (1.65, 0.64) is asserted in the script.
+Browser tests and screenshots were not run.

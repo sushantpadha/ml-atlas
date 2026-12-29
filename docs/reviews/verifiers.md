@@ -1,14 +1,17 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Cobbe et al. dataset, method and results on the number of completions, Brown et al. on coverage.
+Checked against the extracted text of Cobbe et al. (abstract, sections 4.2, 5.1, 6), Brown et al. (sections 1, 4) and Huang et al. (tables 2, 3). Coverage, Bayes values, the trap model and figure paths are recomputed by checks/verifiers.py.
 
-Checks run: python3 checks/verifiers.py passed, npm run check passed.
+Fixed:
 
-Checks not run: npm run browser, left to local testing. The figure has two computed curves and a label close to the top edge. Check it at 390 px.
+- A 10% success rate does not by itself defeat a vote. It does when a wrong answer is more likely.
+- The 6B verifier slightly outperforms 175B finetuning, on the full training set. The decline after 400 completions is for the 6B verifier.
+- A proof checker certifies the formal statement only.
+- The uncited claim about shared blind spots is replaced by Huang et al.
+- Cobbe et al. section numbers are 4.2 and 5.1.
 
-Double-check:
+Added claims: none without a source.
 
-- The trap model is ours. In it a trap outranks every right answer, and the judge otherwise picks a right answer whenever one exists. The best number of samples there is 44.
-- The paper's 400 is for its 6 billion verifier on GSM8K.
-- The statement that the model shares blind spots with itself as a judge has no citation.
-- The section numbers for Cobbe et al. need a check against the PDF.
+Unverified (minor): browser layout of the figure.
+
+Where to look: the trap model is ours.

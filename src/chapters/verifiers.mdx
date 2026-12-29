@@ -2,7 +2,7 @@
 
 Solving a sudoku takes an hour. Checking a finished one takes a minute. Many useful problems have this gap, and it changes what you need from a model. It no longer has to be right most of the time. It has to be right once, if something can pick that one out.
 
-Say a model solves a problem on one try in ten. A vote will probably fail, because $10\%$ rarely wins an election. But draw ten samples and the chance that at least one is right is already $65\%$. With fifty it is $99\%$. What remains is to find it.
+Say a model solves a problem on one try in ten. A vote fails whenever some single wrong answer is more likely than that. But draw ten samples and the chance that at least one is right is already $65\%$. With fifty it is $99\%$. What remains is to find it.
 
 The thing that finds it is a verifier. There are two kinds. An exact checker runs the code against tests or substitutes the number back into the equation. A learned one is a model that reads a problem with a proposed solution and says how likely it is to be right.
 
@@ -10,9 +10,9 @@ The thing that finds it is a verifier. There are two kinds. An exact checker run
 
 <Section id="trap" title="More candidates, more traps">
 
-Cobbe and colleagues trained a learned verifier for school maths in 2021. A $6$ billion generator wrote $100$ solutions per problem, and the verifier picked the one it liked best. This beat a fine-tuned model of $175$ billion weights that answered directly. It was worth about as much as making the model thirty times bigger.
+Cobbe and colleagues trained a learned verifier for school maths in 2021. A $6$ billion generator wrote $100$ solutions per problem, and the verifier picked the one it liked best. On the full training set this slightly outperformed a fine-tuned model of $175$ billion weights that answered directly, a gain comparable to making the model thirty times bigger.
 
-So why not draw ten thousand? They tried larger numbers, and beyond about $400$ the results got worse. Can you see how more choice can hurt?
+So why not draw ten thousand? They tried larger numbers, and with the $6$ billion verifier the results got worse beyond about $400$. Can you see how more choice can hurt?
 
 The verifier is wrong now and then. Among a few samples you will hardly meet a solution that fools it. Among thousands you will, and since you pick the highest score, that is exactly the one you pick.
 
@@ -60,9 +60,9 @@ use:
 
 A learned verifier is a reward model whose label is "right" or "wrong" instead of "preferred". It needs no human judge if the answers are known. It copies a weakness too. Labelled by the final answer, it calls a solution right when two mistakes cancel. The next chapter looks inside the steps to fix that.
 
-An exact checker is only exact about what it checks. Tests can be too few. A program can pass every test and still be wrong on the case you forgot. A proof checker for formal mathematics is at the strong end, since it accepts only valid proofs. Most tasks people care about, such as a good summary, have no exact checker at all.
+An exact checker is only exact about what it checks. Tests can be too few. A program can pass every test and still be wrong on the case you forgot. A proof checker for formal mathematics is at the strong end, since it accepts only valid proofs of the formal statement it is given. Most tasks people care about, such as a good summary, have no exact checker at all.
 
-A tempting shortcut is to ask the same model whether its answer is right. Sometimes that helps. Be careful, since the model that made the mistake shares its blind spots with the judge. Test any verifier on solutions from the generator you will use, and look at the wrong ones with the highest scores.
+A tempting shortcut is to ask the same model whether its answer is right. [Huang et al. (2024)](https://arxiv.org/pdf/2310.01798) found that without external feedback, asking a model to review and revise its own reasoning did not improve accuracy and sometimes lowered it. Test any verifier on solutions from the generator you will use, and look at the wrong ones with the highest scores.
 
 When adding samples stops helping, find out which half is to blame. Check by hand whether the right answer is among the candidates. If it is, improve the verifier. If it is not, improve the generator.
 
@@ -81,6 +81,6 @@ More samples also bring more solutions that fool the judge, and one such solutio
 You selected for passing the tests. With many tries, some program passes them for the wrong reason. Hold back some tests that the selection never sees.
 </details>
 
-Sections 4 and 5 of Cobbe et al. describe training verifiers and the effect of the number of samples. Brown et al. study coverage across tasks.
+Sections 4.2 and 5.1 of Cobbe et al. describe training verifiers and the effect of the number of samples. Brown et al. study coverage across tasks.
 
 </Section>

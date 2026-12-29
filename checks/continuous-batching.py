@@ -43,3 +43,28 @@ P, band, cache = 7.24e9, 3.35e12, 131072
 step = lambda chunk: max((64 + chunk) * per_token, (2 * P + (64 * 1000 + chunk) * cache) / band)
 print("step ms without and with chunk", step(0) * 1e3, step(512) * 1e3)
 assert round(step(0) * 1e3, 1) == 6.8 and round(step(512) * 1e3, 1) == 8.4
+
+# Schedule bounds on random queues, in the model with unit steps and no prefill.
+import random
+rng = random.Random(0)
+for _ in range(3000):
+    b, n = rng.randint(1, 5), rng.randint(1, 14)
+    q = [(i, rng.randint(1, 12)) for i in range(n)]
+    ends, late = continuous(q, b)[1], fixed(q, b)[1]
+    assert all(ends[i] <= late[i] for i, _ in q)
+    total, longest = sum(l for _, l in q), max(l for _, l in q)
+    assert continuous(q, b)[0] <= total / b + (1 - 1 / b) * longest + 1e-9
+
+# The two extreme queues.
+for b in (2, 4, 7):
+    short = [(i, 1) for i in range(b * (b - 1))]
+    assert continuous(short + [("long", b)], b)[0] == 2 * b - 1
+    assert continuous([("long", b)] + short, b)[0] == b
+    l = 1000
+    mixed = [((g, i), l if i == 0 else 1) for g in range(b) for i in range(b)]
+    assert fixed(mixed, b)[0] == b * l
+    best = sorted(mixed, key=lambda job: -job[1])
+    assert continuous(best, b)[0] <= l + b - 1
+
+# Reserving the maximum length, against what a 500-token request uses.
+assert 8192 * 131072 == 2**30 and round(500 / 8192, 2) == 0.06

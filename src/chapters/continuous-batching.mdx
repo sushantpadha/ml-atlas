@@ -1,14 +1,26 @@
-<Section id="bus" title="Waiting for the longest answer">
+A batch of generation requests finishes unevenly, because answers differ in length and nobody knows the lengths in advance. If the batch is fixed until its longest answer ends, slots stand idle and finished answers wait. Continuous batching instead chooses the batch anew before every decoding step. In a simplified model we prove that it finishes every request no later than fixed batches taken in the same order, and completes the whole set within a factor of $2$ of the shortest possible time. The model ignores prompt processing, which in a real server can stall the running requests and calls for a second technique, chunked prefill.
 
-You run a server and group requests into batches, since batches are cheap. Four people ask something at the same moment and you have room for two at a time. Their answers will need $2$, $6$, $3$ and $1$ tokens. You do not know that in advance.
+<Section id="bus" title="Batching whole requests">
 
-The classic way fills both seats, runs until everybody in the batch is done, and then loads the next two. The first person's answer is ready after two steps. It waits four more steps for its neighbour, and an empty seat travels along. How many steps do you need for all four?
+Running several requests in one pass shares each read of the weights among them ([prefill and decode](#/prefill-decode)). The obvious way to batch is the one used for other neural networks: collect $b$ requests, run the model on them, return the results and collect the next $b$. A generative model, however, runs once per output token, and the requests of a batch need different numbers of runs. [Yu et al. (2022)](https://www.usenix.org/system/files/osdi22-yu.pdf) pointed out the two consequences for the serving systems of the time. A request that finishes early stays in the batch and its answer is not returned until the last one ends, and a request that arrives during a batch waits for all of it. Their system, Orca, introduced **iteration-level scheduling**, which is now usually called continuous batching.
+
+> **Continuous batching.** Between two decoding steps a request consists only of its tokens and its cache, so the set of requests in the batch can be chosen anew before every step. A finished request leaves at once and a waiting one takes its slot.
+
+Take two slots and four requests that arrive together. Their answers will need $2$, $6$, $3$ and $1$ tokens, which the server does not know. How many steps does each method need for all four?
+
+To measure the waste of fixed batches, count one token per occupied slot and step. With answer lengths $\ell_1,\dots,\ell_b$, the group runs for the longest, and the share of slot steps that do work is
+
+$$
+u=\frac{\sum_i\ell_i}{b\,\max_i\ell_i}=\frac{\text{mean length}}{\text{longest length}}.
+$$
+
+One answer of $1000$ tokens among thirty-one of $50$ gives $u=0.08$. Such spreads are realistic: in the service traces of [Patel et al.](https://arxiv.org/pdf/2311.18677) (section III), answer lengths range from a few tokens to more than a thousand.
 
 </Section>
 
-<Section id="step" title="Change passengers at every step">
+<Section id="step" title="Scheduling at every iteration">
 
-Nine, with the classic way. Look at the seats in the upper half of the figure.
+Fixed batches take the pairs in order: the first runs for $6$ steps and the second for $3$, so all four need $9$ steps. Continuous batching gives the first slot to the third request after two steps, and to the fourth after five. It needs $6$ steps, which no schedule can beat, since one answer alone needs six.
 
 <figure>
 <svg viewBox="0 0 380 236" role="img" aria-label="Two schedules on two slots. Fixed batches: A for 2 steps then idle, beside B for 6, then C for 3 beside D for 1. It ends after 9 steps. Continuous: A, C and D follow each other in one slot beside B, and all end after 6 steps.">
@@ -20,63 +32,98 @@ Nine, with the classic way. Look at the seats in the upper half of the figure.
 <g textAnchor="middle"><text x="168" y="51">idle</text><text x="312" y="83">idle</text></g>
 <text x="24" y="20">Fixed batches, 9 steps</text><text x="24" y="136">Continuous, 6 steps</text><text x="24" y="228">Time in decoding steps</text>
 </svg>
-<figcaption>Two slots and four requests that arrive together. Every filled box is a token slot in use.</figcaption>
+<figcaption>Two slots and four requests that arrive together. Filled boxes are steps in which a slot produces tokens, and dashed boxes are idle steps.</figcaption>
 </figure>
 
-Now use what you know about decoding. Between two steps nothing is in flight. Each request is a cache and its last token. So you may change the group between any two steps. When A finishes, send it home and give its seat to C at once. This is continuous batching. The same four answers now take six steps, no seat is empty, and the average answer arrives after $4.75$ steps where it took $7.5$.
+The average answer is complete after $4.75$ steps, against $7.5$ when each is returned at the end of its batch.
 
-The Orca paper introduced this in 2022 as iteration-level scheduling. On a GPT-3 model of 175 billion parameters and a synthetic request trace, its authors measured $36.9$ times the throughput of NVIDIA's FasterTransformer at the same latency per generated token.
-
-With fixed batches of $b$ requests and answer lengths $\ell_1,\dots,\ell_b$, the group runs for the longest one. The share of slots in use is
-
-$$
-u=\frac{\sum_i\ell_i}{b\,\max_i\ell_i}=\frac{\text{mean length}}{\text{longest length}}.
-$$
-
-One answer of $1000$ tokens among thirty-one of $50$ gives $u=0.08$. The spread of lengths decides the loss, and answer lengths spread widely in the traces of [Patel et al.](https://arxiv.org/pdf/2311.18677) (section III). Continuous batching keeps $u$ close to one as long as requests are waiting.
+<CodeOnly>
 
 ~~~text
 running, waiting = [], queue
 loop:
-    while waiting and memory allows:
-        r = waiting.pop(); prefill(r); running.append(r)
+    while waiting and can_admit(waiting.first):
+        r = waiting.pop_first(); prefill(r); running.append(r)
     logits = decode_step(last token of each r in running)   # [m,V]
     for r in running:
         append pick(logits[r]) to r
         if r is finished: send r; free its cache; remove r
 ~~~
 
-The sequences in such a batch have different lengths and different positions. For the MLP and the projections that does not matter, since they treat each token alone. For attention each sequence must read its own cache. Orca runs the first kind together and handles attention per sequence.
+</CodeOnly>
+
+The requests in such a batch have different lengths and are at different positions, so their data do not form one rectangular tensor. For the MLP and the projections this does not matter, because they act on each token separately: stack all tokens of all requests into one matrix. Attention must keep the requests apart, since a token may read only its own cache. Orca's **selective batching** (section 3) batches the first kind of operation and runs attention request by request.
 
 </Section>
 
-<Section id="stall" title="The newcomer with the long letter">
+<Section id="bound" title="How good is the schedule?">
 
-A new problem walks in with the open door. A request arrives with a prompt of $30000$ tokens. Its prefill is one large pass, and with the estimate from the last chapter it takes at least $0.4$ seconds. In that time nobody else gets a word. Users see their text freeze.
+Simplify as in the example. There are $b$ slots and all requests are present at the start. Request $i$ needs $\ell_i$ steps, a step takes unit time however many slots are filled, prefill is free and memory is unlimited. Requests are admitted in queue order.
 
-The remedy is to cut the long prefill into chunks. Each step then carries one token for every running answer plus one chunk of the new prompt. With chunks of $512$ tokens and $64$ running answers, the same estimate gives a step of about $8.4$ milliseconds in place of $6.8$, and nobody freezes. Sarathi-Serve, from 2024, works like this and reports up to $2.6$ times more load than vLLM for Mistral 7B on one A100 under the same latency target.
+**No worse than fixed batches.** Cut the queue into consecutive groups of $b$, and let fixed batching start group $g$ at time $S_g$. By induction, continuous batching has finished all earlier groups by $S_g$. If a member of group $g$ were still waiting then, only other members of its group could occupy slots, because admission follows the queue. That is at most $b-1$ requests, so a slot would be free, which is impossible. So each member starts by $S_g$ and ends by $S_g+\ell_i\le S_{g+1}$, the time at which fixed batching returns it. $\qquad\square$
 
-You are now balancing two wishes. Large steps use the hardware well. Small steps keep everybody's text flowing. The chunk size is the dial, and the right setting depends on what you promised your users.
+**Near the optimum.** Let $T^\star$ be the fewest steps in which any schedule, even one that knows all lengths, can finish. Then continuous batching finishes after $T$ steps with
 
-People often confuse throughput with speed. Continuous batching makes the server serve more. A single user on an empty server gains nothing, and on a full one each step carries more passengers and takes a little longer.
+$$
+T\le\frac1b\sum_i\ell_i+\Big(1-\frac1b\Big)\max_i\ell_i\le\Big(2-\frac1b\Big)T^\star .
+$$
 
-If throughput is low, plot how many requests take part in each step. If the number falls while requests are waiting, memory or the configured batch limit is the obstacle, and for memory the next chapter is for you. If text comes in bursts, look for long prefills.
+*Proof.* Let request $j$ be the last to finish and $s$ its start, so $T=s+\ell_j$. All slots were busy with other requests during the first $s$ steps, or $j$ would have started earlier. Hence $bs\le\sum_i\ell_i-\ell_j$, and substituting gives the first inequality after replacing $\ell_j$ by the largest length. The second follows because $T^\star$ is at least both $\sum_i\ell_i/b$ and $\max_i\ell_i$. $\qquad\square$
+
+This is the list-scheduling argument of [Graham (1969, Theorem 1)](https://mathweb.ucsd.edu/~ronspubs/69_02_multiprocessing.pdf) for identical processors. The factor is attained: queue $b(b-1)$ answers of one token and then one of $b$ tokens. Continuous batching clears the short ones in $b-1$ steps and then runs the long one, $2b-1$ steps in all, while the best order takes $b$. Fixed batches have no such guarantee. With $b$ groups, each holding one answer of length $\ell$ and $b-1$ of length $1$, they take $b\ell$ steps, although $\ell+b-1$ suffice, a ratio that approaches $b$ as $\ell$ grows.
+
+The assumption of a constant step time is the weakest. A step with more requests reads more caches and lasts longer, so a gain in steps overstates a gain in seconds.
+
+</Section>
+
+<Section id="memory" title="Admission and memory">
+
+The pseudocode leaves `can_admit` open. A batch limit caps the step time, and memory caps it too: each running request holds a [KV cache](#/kv-cache) that grows by one entry per step and cannot be freed before the request ends. If memory fills while every request still needs one more entry, none can proceed. Orca therefore reserves, when it first schedules a request, room for the request's maximum number of tokens (section 4.2). This rules out the deadlock but holds memory that is mostly empty. With $128$ KiB per token, a limit of $8192$ tokens reserves $1$ GiB, and a request that stops at $500$ tokens has used about $6\%$ of it.
+
+[Kwon et al. (2023)](https://arxiv.org/pdf/2309.06180) instead allocate the cache in small blocks as it grows, which is [paged attention](#/paged-attention). Reserving less means that memory can run out mid-answer, so their system vLLM preempts requests (section 4.5): it moves their cache to host memory or discards it and recomputes it later.
+
+</Section>
+
+<Section id="stall" title="Prefill stalls and chunked prefill">
+
+The bound assumed that prefill is free. Suppose a request arrives with a prompt of $30000$ tokens. Admitting it runs one large pass, which for the model and H100 of the [previous chapter](#/prefill-decode/limits) takes at least $0.4$ seconds of weight arithmetic. If the running requests wait for it, their text stops for that long. [Agrawal et al. (2024)](https://arxiv.org/pdf/2403.02310) call this a generation stall and show stalls of several seconds in vLLM.
+
+Their system, Sarathi-Serve, splits the prefill into chunks. Each step takes one token from every running request and then fills a fixed **token budget** with a piece of a waiting or partly processed prompt. This also uses idle arithmetic. In the estimate, a step of $64$ decoding tokens takes $6.8$ milliseconds and is limited by memory. Adding a chunk of $512$ prompt tokens makes it limited by arithmetic at $8.4$ milliseconds. The running requests see a gap $1.6$ milliseconds longer, and the weights read for them serve the chunk as well.
+
+Chunking is not free. Each chunk must attend to all earlier chunks of its prompt, so their keys and values are read from memory again (section 4.3 of the paper), and the newcomer's first token arrives after many steps. A small budget gives short gaps between tokens and pays more of this overhead. A large budget does the reverse. The authors report up to $2.6$ times more load than vLLM for Mistral 7B on one A100 under the same latency target.
+
+</Section>
+
+<Section id="evidence" title="Measured gains and their limits">
+
+Yu et al. (section 6.2) compare Orca with NVIDIA's FasterTransformer, for which they wrote a batching scheduler, on a GPT-3 model of 175 billion parameters. Prompt lengths are drawn uniformly from $32$ to $512$ and answer lengths from $1$ to $128$. At a median latency of $190$ milliseconds per generated token, they report $36.9$ times the throughput. The number belongs to that workload and baseline. It combines the scheduler with their engine, and for a smaller model of 101 billion parameters at low load, where there is little to batch, they find no advantage.
+
+The gain needs a queue. Replaying their traces at $2$ requests per second on eight H100s, Patel et al. (section III) find that most of the time only few tokens share a step. Continuous batching lets a server carry more requests; it does not make a lone request faster, and each step of a full batch is slower than a step of one.
+
+To diagnose a server, record the number of requests in each step. If it falls while requests wait, look at memory and the batch limit. If tokens arrive in bursts, look for long prefills.
+
+</Section>
+
+<Section id="questions" title="Check yourself">
 
 <details>
 <summary>What happens to the gain if all answers have the same length?</summary>
-It disappears for requests that arrive together. Nobody finishes early, so no seat becomes free before the end. Requests that arrive later still benefit, because they can join.
+In the simplified model it disappears for requests that arrive together and fill whole batches. Nobody finishes early, so no slot becomes free before the end. Requests that arrive later still benefit, because they can join.
 </details>
 
 <details>
 <summary>Why can you swap requests between steps but not inside a step?</summary>
-Inside a step all layers are being computed for the current group. Between steps the whole state of a request is its cache and its last token.
+Inside a step all layers are being computed for the current group. Between steps the whole state of a request is its tokens and its cache.
 </details>
 
 <details>
 <summary>In the figure, would it help to run D before B?</summary>
-The total stays at six steps or more, since B alone needs six. Serving short requests first lowers the average waiting time, but you rarely know the lengths in advance.
+It cannot go below six steps, since B alone needs six. Serving short requests first can lower the average completion time, but the lengths are rarely known in advance, and starting B late can lengthen the whole schedule.
 </details>
 
-Sections 3 and 4 of the Orca paper explain both ideas. The Sarathi-Serve paper covers the stall.
+<details>
+<summary>Four slots, twelve answers of 1 token queued ahead of one of 4 tokens. How many steps does continuous batching take, and how many could a scheduler that knew the lengths take?</summary>
+The short ones occupy all four slots for 3 steps and the long one then runs for 4, so 7 steps. Starting the long one first and running the short ones on the other three slots takes 4 steps. The ratio 7/4 equals 2 - 1/4.
+</details>
 
 </Section>

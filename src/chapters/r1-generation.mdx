@@ -1,6 +1,6 @@
 <Section id="open" title="A recipe you can read">
 
-In January 2025, four months after o1, DeepSeek published a reasoning model called R1. Its scores were close to those of o1, $79.8\%$ against $79.2\%$ on AIME 2024 by DeepSeek's own test. The difference was that you could download the weights and read how they were made.
+In January 2025, four months after o1, DeepSeek published a reasoning model called R1. It reported $79.8\%$ on AIME 2024, close to the $79.2\%$ it quoted for o1 from OpenAI's official reports. The difference was that you could download the weights and read how they were made.
 
 The surprise was how little was in the recipe. The first experiment, R1-Zero, took a pretrained model and applied nothing except reinforcement learning. It had no demonstrations, no process rewards and no search. The reward came from rules that checked two things, whether the final answer was right and whether the reasoning stood between the requested tags. The update was GRPO with sixteen samples per problem.
 
@@ -10,9 +10,9 @@ The model started at $15.6\%$ on AIME 2024. Before you read on, guess where it e
 
 <Section id="grow" title="Long thought grew by itself">
 
-It reached $77.9\%$. Along the way its answers became longer, though nobody asked for length. It learned to stop, write "wait", and look at an earlier step again. The authors point to a moment in training when that habit suddenly became common.
+It reached $77.9\%$. Along the way its answers became longer, though nobody asked for length. It learned to stop, write "wait", and look at an earlier step again. The authors report that "wait" spiked after about step $8000$ of $10400$. At step $8200$ they also doubled the length limit, from $32768$ to $65536$ tokens, and length and accuracy jumped there.
 
-Why would this happen? The reward only sees the answer. On hard problems, attempts that check themselves are right a little more often. Each time they win, everything in them gets more likely, including the word "wait". Repeat over many problems and a useful habit spreads. Remember from the GRPO chapter that the length normalisation may also favour longer answers. Both effects can be at work.
+Why would this happen? One hypothesis is that the reward only sees the answer, and if attempts that check themselves are right a little more often, everything in them gets more likely, including the word "wait". The GRPO chapter adds that length normalisation may favour longer wrong answers. The evidence for the first effect is weak. [Liu and colleagues](https://arxiv.org/pdf/2503.20783) found self-reflection more frequent in R1-Zero but not positively correlated with accuracy on MATH questions.
 
 R1-Zero was hard to live with. It mixed English and Chinese in the middle of a thought and was difficult to read. The final R1 therefore has more stages.
 
@@ -35,7 +35,7 @@ $$
 R(x,y)=\mathbf 1[\text{answer in }y\text{ is right}]+\mathbf 1[y\text{ has the requested format}].
 $$
 
-The bill is part of the news. The paper reports $147000$ GPU hours on H800 chips for the reinforcement learning work. At an assumed two dollars per hour that is $294000$ dollars. Compare with the $2.79$ million hours reported for training the base model, DeepSeek-V3. The reasoning stage took about $5\%$ of that.
+The bill is part of the news. The paper reports $147000$ GPU hours on H800 chips, of which $142000$ are the two reinforcement learning runs and $5000$ went to creating fine-tuning data. At an assumed two dollars per hour that is $294000$ dollars. Compare with the $2.79$ million hours [reported](https://arxiv.org/pdf/2412.19437) for the full training of DeepSeek-V3, built on the same base model. The R1 figure is about $5\%$ of that.
 
 ~~~text
 start from a strong pretrained model
@@ -54,13 +54,13 @@ Be careful with the cost. It covers the final runs on top of a base model that a
 
 Three things followed, because the material was open.
 
-**Small models learned from the outputs.** DeepSeek generated about $800000$ examples with R1 and fine-tuned open models of several sizes on them. This is sequence distillation, with reasoning included. The small models beat their ordinary versions on reasoning tasks.
+**Small models learned from the outputs.** DeepSeek fine-tuned open models of several sizes on about $800000$ examples, about $600000$ reasoning traces sampled from the first reinforcement learning stage of R1 and $200000$ other examples. This is sequence distillation, with reasoning included. A distilled $32$ billion model reached $72.6\%$ on AIME 2024, against $47.0\%$ for one trained from the same size of Qwen base by reinforcement learning alone.
 
-**The minimum turned out to be small.** The s1 project fine-tuned a $32$ billion model on only $1000$ solved problems with reasoning written by a stronger model. That took $7$ GPU hours, and AIME 2024 rose from $26.7\%$ to $50.0\%$. The authors then found a crude dial. When the model tries to stop thinking, delete the stop and append "Wait". That brought $56.7\%$, and further rounds soon stopped helping.
+**Little data could go a long way.** The [s1 project](https://arxiv.org/pdf/2501.19393) fine-tuned a $32$ billion model on only $1000$ solved problems with reasoning traces from Google's Gemini thinking model. That took $7$ GPU hours, and AIME 2024 rose from $26.7\%$ to $50.0\%$. The authors then found a crude dial. When the model tries to stop thinking, delete the stop and append "Wait". That brought $56.7\%$, and further rounds soon stopped helping.
 
-**Claims could be tested.** Other groups repeated the training and took it apart. Some found that signs of self-checking already appear in base models before any reinforcement learning. The length bias in GRPO was found this way as well.
+**Claims could be tested.** Other groups repeated the training and took it apart. Liu and colleagues found that nearly all the base models they examined, DeepSeek-V3-Base included, already show self-reflection before any reinforcement learning. The same study analysed the length bias in GRPO.
 
-What does the open record not show? DeepSeek published weights and a description. The training data and the full code did not come with them. "Open weights" is the accurate name. And the success of plain outcome rewards here does not prove that process rewards or search are useless. It shows that they were not necessary for this result, with this base model.
+What does the open record not show? The paper's list of releases names weights and inference code, with a description of training, and neither the training data nor the training code. "Open weights" is the accurate name. And the success of plain outcome rewards here does not prove that process rewards or search are useless. It shows that they were not necessary for this result, with this base model.
 
 If you want to reproduce a small version, check the starting success rate first. A base model that never solves your problems gives reward zero everywhere, and nothing will grow by itself.
 

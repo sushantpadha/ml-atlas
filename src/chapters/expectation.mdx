@@ -1,0 +1,329 @@
+A training loss, an error rate and an average reward are each a single number that summarises a random quantity, with every value weighted by its probability. That number is the expectation, the integral of a function against the law of a random variable. It is linear however strongly the terms depend on one another, and it does not in general commute with a nonlinear function. The definition says which number we want. It does not say how closely an average over a sample approximates it, which is the subject of <Link id="monte-carlo">Monte Carlo estimation</Link>, or what happens after parameters have been fitted to that sample, which is the subject of <Link id="generalisation">generalisation</Link>.
+
+<Section id="history" title="From the mean of a list to the risk of a model">
+
+The mean of a list $x_1,\dots,x_n$ is $\frac1n\sum_i x_i$. When values repeat we can group them. The list $1,1,1,1,1,3,3,5$ has mean
+
+$$
+\tfrac58\cdot1+\tfrac28\cdot3+\tfrac18\cdot5=2,
+$$
+
+which weights each distinct value by the fraction of the list equal to it (Blitzstein and Hwang, *Introduction to Probability*, PDF pp. 169-170). Replacing fractions by probabilities gives $\sum_x x\,P(X=x)$ for a discrete <Link id="random-variables">random variable</Link> $X$. This formula has nothing to say when $X$ has a density or a mixed law, and it does not yet say how to average a function $f(Z)$ of a complicated object, such as the loss on a random image and caption pair. One definition should cover all of these.
+
+> **Expectation.** $\mathbb{E}f(Z)=\int f(z)\,P_Z(dz)$ weights each value of $f$ by how much probability sits where $f$ takes it. Sums pass through this integral whether or not the terms are independent; nonlinear functions, in general, do not.
+
+The idea grew from gambling. In 1654 Pascal and Fermat corresponded about how to divide the stakes of an unfinished game. Pascal valued a position by averaging the values of the two positions that could follow it: with a stake of 64, a player one game up in a certain race was owed $(64+32)/2=48$ ([Grinstead and Snell](https://math.dartmouth.edu/~prob/prob/prob.pdf), PDF pp. 250-251). We read this as an early form of conditioning on the next step. Huygens then wrote what Grinstead and Snell call the first systematic study of expected value, *Calculating in Games of Chance*. Its first proposition states that equal chances of receiving $a$ or $b$ are worth $(a+b)/2$, and argues this from a fair game (PDF pp. 251-252).
+
+In machine learning the central instance is the **risk** of a model, its expected loss on the distribution that generates the data. [Vapnik's 1991 paper](https://proceedings.neurips.cc/paper/1991/file/ff4d5fbbafdf976cfdc032e3bde78de5-Paper.pdf) states learning as the minimisation of $R(w)=\int L(y,f(x,w))\,dP(x,y)$ with $P$ unknown, and replaces it by the average over the training set. Statistical decision theory had used expected loss before.
+
+The questions are these. What is the integral, and when does it exist? Which operations may pass through it? How does one average in stages? And what exactly is a batch loss an average of?
+
+</Section>
+
+<Section id="integral" title="Expectation as an integral against the law">
+
+Let $Z$ take values in a space $S$ and have law $P_Z$, so that $P_Z(A)=P(Z\in A)$, and let $f:S\to\mathbb{R}$. We first define the expectation of a real random variable $X$ ([Durrett, *Probability: Theory and Examples*](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf), PDF p. 36). For $X\ge0$, $\mathbb{E}X=\int X\,dP$, which may be $\infty$. In general, split $X=X^+-X^-$ into its positive and negative parts and set $\mathbb{E}X=\mathbb{E}X^+-\mathbb{E}X^-$, provided at least one of the two is finite. We call $X$ **integrable** when $\mathbb{E}\lvert X\rvert\lt\infty$.
+
+The integral is defined over outcomes, but it can be computed over values. If $f\ge0$ or $\mathbb{E}\lvert f(Z)\rvert\lt\infty$, then (Durrett, PDF pp. 40-41)
+
+$$
+\mathbb{E}f(Z)=\int_S f(z)\,P_Z(dz).
+$$
+
+The formula specialises to the cases we know.
+
+- When $Z$ is discrete with mass function $p$, it is $\sum_z f(z)\,p(z)$.
+- When $Z$ has a density $p$ on $\mathbb{R}^d$, it is $\int f(z)\,p(z)\,dz$.
+- When the law puts mass $1/n$ on each of the points $z_1,\dots,z_n$, it is $\frac1n\sum_i f(z_i)$.
+
+The third case shows that a dataset average is itself an expectation, under the **empirical law** of the dataset and not under the law that generated it ([Shalev-Shwartz and Ben-David](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf), PDF p. 46). Probabilities are also expectations: the **indicator** $1[Z\in A]$, which is 1 when $Z\in A$ and 0 otherwise, has $\mathbb{E}\,1[Z\in A]=P(Z\in A)$. A test error rate is the expectation of an indicator.
+
+It helps to keep four objects apart. The law is a measure, the random variable is a function, its expectation is one number, and a sample average is again a random variable.
+
+A single number cannot describe a whole law. Different laws share a mean, and the mean need not be a value that $X$ takes. <Link id="variance">Variance</Link> records a second number about the spread.
+
+### When the expectation does not exist
+
+Toss a fair coin until the first head, at toss $N$, and pay $2^N$. Then $\mathbb{E}N=2$, but
+
+$$
+\mathbb{E}\,2^N=\sum_{n\ge1}2^{-n}\,2^n=\infty.
+$$
+
+This is the St. Petersburg game. Capping the payment at $2^{40}$, about $1.1\times10^{12}$, reduces the expectation to 41, since each of the first 40 terms contributes one and all later outcomes together contribute one more (Blitzstein and Hwang, PDF p. 180). Now attach a fair random sign, independent of $N$, to the payment. The law is symmetric about zero, but both $\mathbb{E}X^+$ and $\mathbb{E}X^-$ are infinite, so $\mathbb{E}X$ is undefined. Symmetry does not give a mean of zero. The Cauchy distribution is the standard example with a density.
+
+Every statement below therefore carries a condition: the variables are **integrable**, or they are **nonnegative** and infinite values are allowed. A bounded loss is automatically integrable. The log loss is unbounded and can have infinite mean, which happens in <Link id="cross-entropy">cross-entropy</Link> when a model assigns probability zero to something that occurs.
+
+</Section>
+
+<Section id="linearity" title="Linearity and what it ignores">
+
+**Theorem 1.** Let $X$ and $Y$ be integrable, or both nonnegative with $a,b\ge0$. Then
+
+$$
+\mathbb{E}[aX+bY]=a\,\mathbb{E}X+b\,\mathbb{E}Y,
+$$
+
+and $X\ge Y$ implies $\mathbb{E}X\ge\mathbb{E}Y$ (Durrett, PDF p. 37).
+
+*Proof on a finite sample space.* Write each expectation as a sum over outcomes $\omega$, with weights $P(\omega)$ that are the same for every random variable on $\Omega$:
+
+$$
+a\,\mathbb{E}X+b\,\mathbb{E}Y=\sum_\omega\big(aX(\omega)+bY(\omega)\big)P(\omega)=\mathbb{E}[aX+bY].
+$$
+
+Monotonicity follows because each term of the sum for $X$ is at least the corresponding term for $Y$. $\square$
+
+The proof works because it goes down to outcomes. Grouping outcomes by the value of $X$ and grouping them by the value of $Y$ give two different partitions of $\Omega$, and only at the level of single outcomes do the two sums have terms in common.
+
+<figure><img src="figures/expectation/grouping.webp" alt="Left, nine outcomes each labelled with a value 0, 1 or 2. Right, the same outcomes boxed into three groups by value." /><figcaption>Left: outcomes, each with a value of X. Right: the outcomes grouped by value; the law of X keeps only the weight of each group. Blitzstein and Hwang, <a href="http://probabilitybook.net">Introduction to Probability</a>, Figure 4.3.</figcaption></figure>
+
+The theorem assumes nothing about the joint law of $X$ and $Y$. In terms of a joint mass function,
+
+$$
+\sum_{x,y}(x+y)\,p(x,y)=\sum_x x\,p_X(x)+\sum_y y\,p_Y(y),
+$$
+
+and only the marginals survive on the right. A table of repeated draws shows the same thing: permuting the $Y$ column changes which values are paired but changes neither column total. In the extreme case $Y=X$ we get $\mathbb{E}[2X]=2\,\mathbb{E}X$.
+
+<figure><img src="figures/expectation/linearity-table.webp" alt="A table of paired draws of X and Y with their sum, above the identity that the average of the x column plus the average of the y column equals the average of the sum column." /><figcaption>Column means add whatever the pairing of the rows. The figure writes E(X) for our expectation and illustrates it through long-run averages; the proof is the sum over outcomes above. Blitzstein and Hwang, <a href="http://probabilitybook.net">Introduction to Probability</a>, Figure 4.4.</figcaption></figure>
+
+Products are different. If $X$ and $Y$ are <Link id="random-variables">independent</Link> and integrable, then $\mathbb{E}[XY]=\mathbb{E}X\,\mathbb{E}Y$ ([Grinstead and Snell](https://math.dartmouth.edu/~prob/prob/prob.pdf), PDF pp. 241-242). Without independence this can fail: take $X=\pm1$ with equal probability and $Y=X$, so that $\mathbb{E}[XY]=1$ while $\mathbb{E}X\,\mathbb{E}Y=0$.
+
+### Counting with indicators
+
+Linearity and indicators together count things without finding their distribution. Let a permutation of $n$ items be chosen uniformly at random. Item $i$ stays in place with probability $1/n$, so the expected number of fixed points is $n\cdot(1/n)=1$ for every $n$, although the $n$ indicators are dependent ([Grinstead and Snell](https://math.dartmouth.edu/~prob/prob/prob.pdf), PDF p. 240).
+
+The same argument answers a question about training batches. Suppose each of $B$ examples independently shows concept $k$ with probability $\pi_k$, and let $M$ count the ordered pairs $(i,j)$, $i\ne j$, that share a concept. Each such pair does so with probability $c=\sum_k\pi_k^2$, and linearity gives $\mathbb{E}M=B(B-1)\,c$, although pairs with a common index are dependent. With $\pi=(3/4,1/4)$ we have $c=5/8$, so a batch of four has $\mathbb{E}M=7.5$. A contrastive loss treats the other examples in the batch as negatives, so this counts, on average, the negatives that are in fact matches in concept.
+
+### Where linearity stops
+
+First, $\infty-\infty$ is not a number. If $X=2^N$ and $Y=-2^N$ from the St. Petersburg game, then $X+Y=0$ but $\mathbb{E}X+\mathbb{E}Y$ is undefined.
+
+Second, infinitely many terms need a condition. Let $U$ be uniform on $(0,1)$ and $X_n=n\,1[U\le1/n]$. Then $X_n\to0$ for every value of $U$, yet $\mathbb{E}X_n=1$ for all $n$ (Durrett, PDF p. 35). The limit may be taken inside the expectation if $0\le X_n$ increases to $X$ (monotone convergence), or if $\lvert X_n\rvert\le Y$ with $\mathbb{E}Y\lt\infty$ (dominated convergence) (PDF p. 38). In particular $\mathbb{E}\sum_n X_n=\sum_n\mathbb{E}X_n$ whenever all $X_n\ge0$.
+
+Third, a random number of terms needs care. If $N$ is independent of the identically distributed integrable $X_i$ and $\mathbb{E}N\lt\infty$, then $\mathbb{E}\sum_{i\le N}X_i=\mathbb{E}N\,\mathbb{E}X_1$. If $N$ depends on the terms, this can fail. Let $X_1=\pm1$ with equal probability, and let $N=1$ if $X_1=1$ and $N=0$ otherwise. The sum has expectation $1/2$, while $\mathbb{E}N\,\mathbb{E}X_1=0$.
+
+Fourth, a random coefficient is not a constant. In general $\mathbb{E}[WX]\ne\mathbb{E}W\,\mathbb{E}X$ unless $W$ and $X$ are uncorrelated, and importance weights and attention weights are random coefficients of this kind.
+
+</Section>
+
+<Section id="transforms" title="Functions of random variables and Jensen's inequality">
+
+To compute $\mathbb{E}g(X)$ we do not need the law of $g(X)$. The integral formula already gives $\sum_x g(x)\,P(X=x)$ in the discrete case and $\int g(x)\,p(x)\,dx$ with a density (Blitzstein and Hwang, PDF pp. 187-188 and 237).
+
+What we may not do is move $g$ outside. In general $\mathbb{E}g(X)\ne g(\mathbb{E}X)$, and affine functions are exactly those for which linearity gives equality for every law. For convex functions the direction of the difference is known.
+
+**Theorem 2 (Jensen).** If $\varphi$ is convex and both $X$ and $\varphi(X)$ are integrable, then $\varphi(\mathbb{E}X)\le\mathbb{E}\varphi(X)$. For concave $\varphi$ the inequality reverses (Durrett, PDF p. 37).
+
+*Proof.* A convex function lies above a supporting line at every point. Let $m=\mathbb{E}X$ and let $\ell(x)=\varphi(m)+s(x-m)$ be such a line at $m$, so $\varphi(x)\ge\ell(x)$ everywhere. Monotonicity and linearity give $\mathbb{E}\varphi(X)\ge\mathbb{E}\ell(X)=\varphi(m)$. $\square$
+
+Jensen's inequality is therefore linearity plus one inequality. It is named for Jensen's 1906 paper, which treated the midpoint form ([Boyd and Vandenberghe](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf), PDF p. 92). For a numerical case take $g(x)=x^2-3x+3$ and $X\in\{1,3\}$ with equal probability. Then $\mathbb{E}X=2$ and $g(2)=1$, while $\mathbb{E}g(X)=(1+3)/2=2$.
+
+<figure><img src="figures/expectation/jensen.webp" alt="A convex parabola with the chord between its points at 1 and 3; the chord's midpoint at height 2 lies above the curve's value of 1 at x equal to 2." /><figcaption>The midpoint of the chord is E g(X) = 2 and sits above g(EX) = 1. Durrett, <a href="https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf">Probability: Theory and Examples</a>, Figure 1.6.</figcaption></figure>
+
+Two special cases recur: $\lvert\mathbb{E}X\rvert\le\mathbb{E}\lvert X\rvert$ and $(\mathbb{E}X)^2\le\mathbb{E}X^2$. The gap in the second is the <Link id="variance">variance</Link>.
+
+In machine learning three orders of averaging are easily confused: the mean of the losses of several predictions, the loss of the mean prediction, and the loss at the mean of several parameter vectors. When the loss is convex in the prediction, Jensen's inequality says that the second is at most the first, so averaging predictions does not increase the loss beyond the average. It says nothing about the third for a neural network, whose loss is not convex in its weights.
+
+</Section>
+
+<Section id="conditional" title="Conditional expectation and the tower property">
+
+Often $Y$ is easier to average after some information $X$ is fixed. For discrete variables, define the function
+
+$$
+g(x)=\mathbb{E}[Y\mid X=x]=\sum_y y\,P(Y=y\mid X=x)
+$$
+
+at every $x$ of positive probability. The **conditional expectation** $\mathbb{E}[Y\mid X]$ is the random variable $g(X)$ (Blitzstein and Hwang, PDF pp. 433 and 442). Note the difference: $\mathbb{E}[Y\mid X=x]$ is a number, while $\mathbb{E}[Y\mid X]$ is a function of $X$.
+
+**Theorem 3 (tower property).** If $Y$ is integrable or nonnegative, then $\mathbb{E}\big[\mathbb{E}[Y\mid X]\big]=\mathbb{E}Y$.
+
+*Proof in the discrete case.*
+
+$$
+\sum_x g(x)\,p(x)=\sum_x\sum_y y\,p(y\mid x)\,p(x)=\sum_y y\sum_x p(x,y)=\mathbb{E}Y.
+$$
+
+The exchange of the sums is justified by the condition on $Y$. $\square$
+
+Averaging within each value of $X$ and then averaging over $X$ gives the overall average. Four further rules are used throughout (Durrett, PDF pp. 216-220; they hold in general).
+
+- Conditional expectation is linear in $Y$. It is not linear in the conditioning variable.
+- What is known can be taken out: $\mathbb{E}[h(X)\,Y\mid X]=h(X)\,\mathbb{E}[Y\mid X]$ for integrable products.
+- Independent information does nothing: if $Y$ is independent of $X$, then $\mathbb{E}[Y\mid X]=\mathbb{E}Y$.
+- Substitution: if $X$ and $Y$ are independent and $\varphi(X,Y)$ is integrable, then $\mathbb{E}[\varphi(X,Y)\mid X]=g(X)$ where $g(x)=\mathbb{E}\varphi(x,Y)$. We may freeze one variable and average over the other.
+
+A symmetry argument shows the rules at work. If $X_1,\dots,X_n$ are independent with a common integrable law and $S=\sum_iX_i$, then by symmetry every $\mathbb{E}[X_i\mid S]$ is the same, and by linearity they sum to $\mathbb{E}[S\mid S]=S$. Hence $\mathbb{E}[X_1\mid S]=S/n$ (Blitzstein and Hwang, PDF p. 444).
+
+Conditional expectation is also the answer to a prediction problem.
+
+**Theorem 4.** If $\mathbb{E}Y^2\lt\infty$, then $m(X)=\mathbb{E}[Y\mid X]$ minimises $\mathbb{E}(Y-h(X))^2$ over all functions $h$ with $\mathbb{E}h(X)^2\lt\infty$.
+
+*Proof.* Expand $Y-h=(Y-m)+(m-h)$. The cross term is $2\,\mathbb{E}[(Y-m)(m-h)]$. Conditioning on $X$, the factor $m-h$ is known and $\mathbb{E}[Y-m\mid X]=0$, so by the tower property the cross term vanishes. Therefore
+
+$$
+\mathbb{E}(Y-h)^2=\mathbb{E}(Y-m)^2+\mathbb{E}(m-h)^2,
+$$
+
+and the second term is smallest, namely zero, when $h=m$. $\square$
+
+The discrete formula does not define conditioning on an event of probability zero, such as a continuous variable taking one exact value. The general definition, which covers that case, is given in the appendix.
+
+</Section>
+
+<Section id="risk" title="Population risk">
+
+Let $Z=(X,Y)\sim D$ be an example, $\theta$ the parameters and $\ell(\theta,z)\ge0$ the loss. The **population risk** and the **empirical risk** on a sample $S=(z_1,\dots,z_n)$ are
+
+$$
+R(\theta)=\mathbb{E}_{Z\sim D}\,\ell(\theta,Z),\qquad\hat R_S(\theta)=\frac1n\sum_{i=1}^n\ell(\theta,z_i)
+$$
+
+([Shalev-Shwartz and Ben-David](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf), PDF p. 48). For each $\theta$, $R(\theta)$ is a number that we cannot compute, because $D$ is unknown. $\hat R_S(\theta)$ is computable and depends on the sample drawn, so it is random.
+
+If $\theta$ is fixed before $S$ is seen and every $z_i$ has law $D$, then linearity gives $\mathbb{E}\hat R_S(\theta)=R(\theta)$: the empirical risk is **unbiased**. Independence is not needed for this statement. It matters for how quickly the average concentrates around its mean, a question for <Link id="monte-carlo">Monte Carlo estimation</Link>.
+
+The argument fails when $\theta$ is chosen using $S$. Linearity still holds, but the term $\ell(\hat\theta(S),z_i)$ no longer has the law of $\ell(\hat\theta,Z)$ on a fresh example. Take two classifiers, each with risk $1/2$, whose errors on a single example are independent, and choose whichever errs less on that one example. The chosen classifier errs on it only if both do, so the expected empirical error is $1/4$, while each true risk is $1/2$. In general $\mathbb{E}\min_\theta\hat R_S(\theta)\le\min_\theta\mathbb{E}\hat R_S(\theta)=\min_\theta R(\theta)$. The size of this gap is the subject of <Link id="generalisation">generalisation</Link>.
+
+The risk also depends on $D$. A filtered dataset or a class-balanced sampler defines a different law and therefore a different number. An expectation written without its law is a common source of confusion.
+
+The tower property tells us what the best predictor is. Since $R(h)=\mathbb{E}\big[\mathbb{E}[\ell(h(X),Y)\mid X]\big]$, a predictor free to take any value at each input can be chosen separately for each $x$. For squared loss this gives $h(x)=\mathbb{E}[Y\mid X=x]$ by Theorem 4. For 0-1 loss it gives the most probable label, the Bayes predictor (Shalev-Shwartz and Ben-David, PDF p. 46).
+
+Training needs $\nabla R$, and writing it as $\mathbb{E}\nabla_\theta\ell$ is an exchange of limit and integral that requires a condition, stated in the appendix. If the law itself depends on $\theta$, as when a policy generates its own data, differentiation produces a further term, treated in <Link id="policy-gradients">policy gradients</Link>.
+
+</Section>
+
+<Section id="batch" title="The expected loss of a batch">
+
+[TinyCLIP](https://arxiv.org/pdf/2309.12314) trains a small image and text encoder pair to imitate a large one. In a batch $\mathcal{B}$, with image embeddings $I_i$, text embeddings $T_j$ and temperature $\tau$, both models produce for each image the softmax
+
+$$
+A(i,j)=\frac{\exp(I_i\cdot T_j/\tau)}{\sum_{k\in\mathcal{B}}\exp(I_i\cdot T_k/\tau)},
+$$
+
+and the **affinity loss** is the cross-entropy of the student's row against the teacher's, plus the same with images and texts exchanged (Wu et al. 2023, eqs. 1-3; see <Link id="affinity">affinity mimicking</Link>). The sum in the denominator runs over the batch. The loss of image $i$ is therefore a function of all $B$ pairs and not of pair $i$ alone, so it is not of the form $\ell(\theta,z_i)$.
+
+<figure><img src="figures/expectation/tinyclip-batch.webp" alt="Two batches of images and captions pass through teacher and student encoders, each producing a B by B similarity matrix whose rows and columns are normalised over the whole batch." /><figcaption>Each highlighted row and column is normalised over the whole batch, so a row's loss depends on every pair drawn. Their N is our B. Wu et al., <a href="https://arxiv.org/pdf/2309.12314">TinyCLIP</a>, Figure 2.</figcaption></figure>
+
+The matching population quantity is an expectation over whole batches. If the pairs are drawn independently from $D$, it is
+
+$$
+R_B(\theta)=\mathbb{E}_{(Z_1,\dots,Z_B)\sim D^B}\Big[\frac1B\sum_{i=1}^B\ell_i(\theta;Z_1,\dots,Z_B)\Big].
+$$
+
+This formula is ours; the paper does not write it. CLIP's loss has the same form with the identity matrix as target ([Radford et al. 2021](https://arxiv.org/pdf/2103.00020), Figure 3).
+
+### A toy batch
+
+Everything below is a toy that we constructed, not TinyCLIP's data or scores. There are two concepts, $a$ with probability $3/4$ and $b$ with probability $1/4$, and a pair consists of an image and a caption of one concept. A batch has $B=2$ independent pairs. The student's logit is $\ln3$ when image and caption share a concept and 0 otherwise, and the teacher's is $\ln9$ or 0. We compute the image-to-text direction only; by symmetry the other direction is equal, so TinyCLIP's sum is twice these numbers. The **hard loss** is the CLIP loss, which uses the pair's own caption as the only target. Each row below lists the own caption first.
+
+| batch | probability | teacher row | student row | affinity loss | hard loss |
+| --- | --- | --- | --- | --- | --- |
+| same concept (aa or bb) | 5/8 | (1/2, 1/2) | (1/2, 1/2) | $\ln 2=0.6931$ | $\ln2=0.6931$ |
+| different (ab or ba) | 3/8 | (0.9, 0.1) | (3/4, 1/4) | 0.3975 | $\ln(4/3)=0.2877$ |
+
+Averaging over batches, the expected affinity loss is $\tfrac58(0.6931)+\tfrac38(0.3975)=0.5823$, and the expected hard loss is $\tfrac58\ln2+\tfrac38\ln\tfrac43=0.5411$.
+
+**Linearity under total dependence.** In this toy the two rows of a batch always have equal losses, so they are as dependent as two variables can be. Still $\mathbb{E}[(\ell_1+\ell_2)/2]=\mathbb{E}\,\ell_1$, by linearity and symmetry. The dependence changes the spread of the batch mean, not its expectation; <Link id="variance">variance</Link> computes the spread.
+
+**Conditioning.** Fix the concept of the first image and average over the other pair, using the substitution rule. For the affinity loss, an anchor of concept $a$ gives $\tfrac34(0.6931)+\tfrac14(0.3975)=0.6192$ and one of concept $b$ gives $\tfrac14(0.6931)+\tfrac34(0.3975)=0.4714$. The tower property recovers $\tfrac34(0.6192)+\tfrac14(0.4714)=0.5823$. The hard loss has conditional means 0.5918 and 0.3890, which average to 0.5411. The rare concept has the lower expected loss here because its batch partner usually differs from it.
+
+**The order of the logarithm.** Let $q$ be the student's probability for the own caption in the hard loss. It is $1/2$ with probability $5/8$ and $3/4$ with probability $3/8$, so $\mathbb{E}q=19/32$. Then
+
+$$
+\mathbb{E}[-\ln q]=0.5411\quad\text{but}\quad-\ln\mathbb{E}q=0.5213.
+$$
+
+This is Jensen's inequality for the convex function $-\ln$. Averaging probabilities over batches and then taking the logarithm defines a different objective, smaller here by 0.0198. In the same way the softmax denominator is random, and the expectation of its reciprocal is not the reciprocal of its expectation. A loss on a small batch is therefore not merely a noisy version of the loss against the whole dataset.
+
+**Dependence on the batch size.** Exact enumeration of the same toy gives the following.
+
+| $B$ | expected affinity loss | expected hard loss | $\ln B$ |
+| --- | --- | --- | --- |
+| 1 | 0 | 0 | 0 |
+| 2 | 0.5823 | 0.5411 | 0.6931 |
+| 3 | 0.9533 | 0.8942 | 1.0986 |
+| 4 | 1.2246 | 1.1554 | 1.3863 |
+
+A mean over batches of size $B$ is an unbiased estimate of $R_B$. It does not estimate $R_{B'}$ for another size, nor a loss with a softmax over the whole dataset. If the batch is drawn without replacement from a finite dataset, each pair keeps the same marginal law by symmetry, but the joint law is no longer a product $D^B$, so the number changes again.
+
+</Section>
+
+<Section id="limits" title="What a mean conceals">
+
+The mean is one of several summaries of a law, each the solution of a different minimisation.
+
+| Summary | Minimises | Exists when | Typical use |
+| --- | --- | --- | --- |
+| mean | $\mathbb{E}(Y-c)^2$, if $\mathbb{E}Y^2\lt\infty$ | $\mathbb{E}\lvert Y\rvert\lt\infty$ | totals, squared loss, gradients |
+| median | $\mathbb{E}\lvert Y-c\rvert$, if $\mathbb{E}\lvert Y\rvert\lt\infty$ | always | heavy tails and outliers |
+| mode | $P(Y\ne c)$, for discrete $Y$ | a largest mass exists | 0-1 loss |
+
+Only the mean is linear: the median of a sum need not be the sum of the medians. One might instead summarise a random loss by its most likely value. In the toy batch that value is $\ln2$, and it stays $\ln2$ under any student scores that give equal logits on batches with a shared concept, however the student treats different concepts. It therefore gives no signal about the thing being learned.
+
+The mean has limits of its own. It can hide subgroups: by the tower property the overall risk is $\sum_g P(g)\,R_g$ over groups $g$, so a group holding 1% of the probability with error 0.5 adds only 0.005. It can be dominated by rare large values, as in the St. Petersburg game. It needs a law, and for web-collected image and caption data the distribution $D$ is a modelling assumption, since the collection is not a clean independent sample from a stated population. Finally, nothing in this chapter bounds $\lvert\hat R_S-R\rvert$.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
+<details>
+<summary>In the toy batch, make the two concepts equally likely. What is the expected hard loss for B = 2?</summary>
+
+The two pairs share a concept with probability $1/2$, so the expectation is $\tfrac12(\ln2+\ln\tfrac43)\approx0.4904$.
+
+</details>
+
+<details>
+<summary>With B = 4 and concept probabilities (3/4, 1/4), how many anchors are expected to have at least one other pair of their concept?</summary>
+
+An anchor of concept $a$ has such a partner with probability $1-(1/4)^3$, and one of concept $b$ with probability $1-(3/4)^3$. Averaging over the anchor's concept gives 0.8828, and by linearity over four dependent indicators the expected count is about 3.53.
+
+</details>
+
+<details>
+<summary>Two models' predicted probabilities are averaged. Show that the log loss of the average is at most the average of the two log losses.</summary>
+
+Let $q_1$ and $q_2$ be the probabilities the two models give the observed label. Apply Jensen's inequality to the convex function $-\ln$ and a variable that equals $q_1$ or $q_2$ with probability $1/2$: $-\ln\frac{q_1+q_2}{2}\le\frac{-\ln q_1-\ln q_2}{2}$.
+
+</details>
+
+<details>
+<summary>Let theta-hat minimise the empirical risk and theta-star the population risk. Why is E of the empirical risk at theta-hat at most R(theta-star)?</summary>
+
+On every sample $\hat R_S(\hat\theta)\le\hat R_S(\theta^*)$. Take expectations; $\theta^*$ does not depend on $S$, so the right side has expectation $R(\theta^*)$.
+
+</details>
+
+<details>
+<summary>What is wrong with "E[cross-entropy loss] equals the loss at E[logits]"?</summary>
+
+Cross-entropy with a fixed target is convex in the logits, not affine, so only $\mathbb{E}\,\mathrm{loss}(u)\ge\mathrm{loss}(\mathbb{E}u)$ holds. Equality holds for constant logits, or when the randomness only moves the logits in directions where the loss is affine, such as adding the same number to all of them.
+
+</details>
+
+</Section>
+
+<Section id="appendix-integral" title="Appendix: the construction of the integral">
+
+The integral formula over values is proved in four steps, which recur throughout measure theory (Durrett, PDF pp. 40-41). For an indicator $f=1_A$ both sides equal $P(Z\in A)$. Linearity then gives the formula for finite sums of multiples of indicators. A nonnegative $f$ is an increasing limit of such sums, and monotone convergence passes the formula to the limit on both sides. Finally a general integrable $f$ is split as $f^+-f^-$.
+
+The general conditional expectation is defined by the property the tower rule expresses. For integrable $Y$ and a collection $\mathcal{F}$ of events, $\mathbb{E}[Y\mid\mathcal{F}]$ is the variable $W$, measurable with respect to $\mathcal{F}$, with $\int_AW\,dP=\int_AY\,dP$ for every $A\in\mathcal{F}$. It exists by the Radon-Nikodym theorem and is unique up to events of probability zero (Durrett, PDF pp. 213-215). Conditioning on $X$ means taking $\mathcal{F}$ to be the events determined by $X$.
+
+</Section>
+
+<Section id="appendix-exchange" title="Appendix: differentiating under the expectation">
+
+Let $\theta$ be a scalar near $\theta_0$. Suppose that $\ell(\theta,Z)$ is integrable, that $\ell(\cdot,z)$ is differentiable on an interval around $\theta_0$ for each $z$, and that there is an integrable $M(Z)$ with $\lvert\partial_\theta\ell(\theta,Z)\rvert\le M(Z)$ on that interval. Then
+
+$$
+\frac{d}{d\theta}\mathbb{E}\,\ell(\theta,Z)\Big|_{\theta_0}=\mathbb{E}\,\partial_\theta\ell(\theta_0,Z).
+$$
+
+*Proof.* By the mean value theorem each difference quotient $(\ell(\theta_0+t,z)-\ell(\theta_0,z))/t$ equals a derivative at an intermediate point, so it is bounded by $M(z)$. It converges to $\partial_\theta\ell(\theta_0,z)$ as $t\to0$, and dominated convergence moves the limit inside the expectation. $\square$
+
+Durrett states a theorem of this kind (PDF p. 480). The hypothesis of differentiability for each $z$ excludes a loss with a kink at $\theta_0$, such as one built from a ReLU, so the statement above does not cover that case.
+
+</Section>

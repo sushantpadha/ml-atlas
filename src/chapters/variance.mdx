@@ -1,0 +1,326 @@
+Two random quantities can have the same mean and differ greatly in how far they stray from it. The variance is the expected squared distance of a variable from its mean. The variance of a sum is the sum of all pairwise covariances, so an average of $B$ terms with common variance $\sigma^2$ has variance near $\sigma^2/B$ only when the covariances between different terms are negligible. Variance is a single number about spread. It bounds tail probabilities without determining them, its companion covariance misses nonlinear dependence, and it need not be finite when the mean is.
+
+<Section id="history" title="Two laws with one mean">
+
+Let $X$ be $+1$ or $-1$ with equal probability, and let $Y$ be $-5$, $0$ or $5$ with probabilities $0.02$, $0.96$ and $0.02$. Both have <Link id="expectation">expectation</Link> 0, so the mean cannot tell "always 1 away" from "usually exact, rarely 5 away". A measure of spread should. The obvious candidate, the average signed deviation $\mathbb{E}(X-\mathbb{E}X)$, is always zero, because deviations of the two signs cancel. We can prevent the cancellation by taking absolute values or squares. The square is differentiable and, as we will see, adds over uncorrelated terms in the way that squared lengths add over perpendicular vectors (Blitzstein and Hwang, *Introduction to Probability*, PDF p. 189). Its expectation is the variance.
+
+The example also shows what one number cannot do. Here $X$ and $Y$ both have variance 1, although $P(\lvert X\rvert\ge3)=0$ and $P(\lvert Y\rvert\ge3)=0.04$. Variance measures the scale of the deviations and says little about their shape.
+
+The interesting questions concern sums. A training step averages a loss over a batch and a benchmark averages correctness over questions, in the hope that averaging reduces spread.
+
+> **Variance of an average.** $\operatorname{Var}\big(\frac1B\sum_iX_i\big)=\frac1{B^2}\sum_i\sum_j\operatorname{Cov}(X_i,X_j)$. For a common variance $\sigma^2$ and pairwise correlation $\rho$ this is $\rho\sigma^2+(1-\rho)\sigma^2/B$, which for $\rho\gt0$ decreases to $\rho\sigma^2$ and not to zero.
+
+The sum has $B$ diagonal terms and $B(B-1)$ others. Most wrong error bars, over repeated runs that share a data split or over batch losses that share negatives, come from leaving out the others.
+
+Parts of this theory are old. Jacob Bernoulli proved a law of large numbers in *Ars Conjectandi* (1713) by much more laborious means than are now needed. The inequality that bounds tail probabilities by variance appeared in work of Bienayme before Chebyshev used it, and was long known by both names ([Grinstead and Snell](https://math.dartmouth.edu/~prob/prob/prob.pdf), PDF p. 318). The word "variance" for the mean squared deviation was introduced by Fisher in 1918, in a paper on inheritance that divided the variability of a trait among its causes ([Charlesworth and Edwards 2018](https://1siecledefisher.sciencesconf.org/data/pages/Charlesworth_et_Edwards_2018_Significance_A_century_of_variance.pdf), PDF p. 2). The standard deviation is an older notion. The division of variability among causes returns below as total variance.
+
+We ask how spread is computed, how the spreads of sums combine, when averaging $B$ draws divides the variance by $B$, what dependence does to that, and how much of a spread is explained by a grouping.
+
+</Section>
+
+<Section id="second-moment" title="The second central moment">
+
+For a random variable with $\mathbb{E}X^2\lt\infty$ and mean $\mu=\mathbb{E}X$, the **variance** and **standard deviation** are
+
+$$
+\operatorname{Var}X=\mathbb{E}(X-\mu)^2,\qquad\operatorname{sd}X=\sqrt{\operatorname{Var}X}.
+$$
+
+The variance has the squared units of $X$, so spreads are usually reported as standard deviations. The squaring also gives large deviations a heavy weight.
+
+The condition is stronger than integrability. Suppose $P(X\gt x)=x^{-a}$ for $x\ge1$ with $1\lt a\le2$. The mean is $a/(a-1)$, but $\mathbb{E}X^2=\int_1^\infty a\,x^{1-a}\,dx$ diverges.
+
+Five identities follow from <Link id="expectation">linearity</Link>.
+
+1. $\operatorname{Var}X=\mathbb{E}X^2-\mu^2$, by expanding the square.
+2. $\operatorname{Var}(aX+c)=a^2\operatorname{Var}X$. A shift moves the mean with the variable and leaves the deviations unchanged.
+3. $\operatorname{Var}X\ge0$, with equality exactly when $X=\mu$ with probability one, since a nonnegative variable with mean zero is zero with probability one.
+4. **The mean is the best constant.** Writing $X-c=(X-\mu)+(\mu-c)$, the cross term has mean zero, so
+
+   $$
+   \mathbb{E}(X-c)^2=\operatorname{Var}X+(\mu-c)^2.
+   $$
+
+   The left side is smallest at $c=\mu$, where it equals the variance.
+5. If $X'$ is an independent copy of $X$, then $\operatorname{Var}X=\tfrac12\mathbb{E}(X-X')^2$. The variance is half the mean squared distance between two draws.
+
+A fair die has $\mathbb{E}X=7/2$ and $\mathbb{E}X^2=91/6$, hence variance $35/12$ and standard deviation about 1.71. A Bernoulli variable, equal to 1 with probability $p$ and 0 otherwise, has $X^2=X$, so its variance is $p-p^2=p(1-p)$, which is at most $1/4$.
+
+</Section>
+
+<Section id="covariance" title="Covariance and correlation">
+
+The variance of a sum will involve products of deviations of two different variables. Their expectation is the **covariance**,
+
+$$
+\operatorname{Cov}(X,Y)=\mathbb{E}[(X-\mathbb{E}X)(Y-\mathbb{E}Y)]=\mathbb{E}XY-\mathbb{E}X\,\mathbb{E}Y,
+$$
+
+defined when both second moments are finite. It is symmetric, linear in each argument, zero when either argument is constant, and $\operatorname{Cov}(X,X)=\operatorname{Var}X$. When both standard deviations are positive, the **correlation** is $\operatorname{Corr}(X,Y)=\operatorname{Cov}(X,Y)/(\operatorname{sd}X\,\operatorname{sd}Y)$.
+
+Correlation lies in $[-1,1]$. After rescaling $X$ and $Y$ to unit variance, with correlation $\rho$, the expansion of the square gives $0\le\operatorname{Var}(X\pm Y)=2\pm2\rho$ (Blitzstein and Hwang, PDF p. 347).
+
+Independent variables with finite second moments have zero covariance, because $\mathbb{E}XY=\mathbb{E}X\,\mathbb{E}Y$. The converse fails. Let $X$ be uniform on $\{-1,0,1\}$ and $Y=X^2$. Then $\mathbb{E}X=0$ and $\mathbb{E}XY=\mathbb{E}X^3=0$, so $\operatorname{Cov}(X,Y)=0$, although $Y$ is a function of $X$. Covariance measures only linear association. Three conditions should therefore be kept apart: **independent** (the joint law factors), **uncorrelated** (the covariance is zero) and **orthogonal** ($\mathbb{E}XY=0$, which agrees with uncorrelated when one of the means is zero).
+
+<figure><img src="figures/variance/blitzstein-correlation.webp" alt="Four scatter plots: positively correlated, negatively correlated, independent, and points on a parabola that are dependent but uncorrelated." /><figcaption>Draws with positive, negative and zero correlation. In the last panel Y is the square of X: it is determined by X and uncorrelated with it. Blitzstein and Hwang, <a href="http://probabilitybook.net">Introduction to Probability</a>, Figure 7.9.</figcaption></figure>
+
+For a vector $X\in\mathbb{R}^d$ with mean $\mu$, the **covariance matrix** is $\Sigma=\mathbb{E}[(X-\mu)(X-\mu)^\top]$, with entries $\Sigma_{ij}=\operatorname{Cov}(X_i,X_j)$. Linearity in each argument gives, for any fixed vector $a$,
+
+$$
+\operatorname{Var}(a^\top X)=a^\top\Sigma a.
+$$
+
+Hence $\Sigma$ is symmetric positive semidefinite, and it is singular exactly when some nonzero linear combination of the coordinates is constant with probability one. The total squared deviation is $\mathbb{E}\lVert X-\mu\rVert^2=\operatorname{tr}\Sigma$. The eigenvectors of $\Sigma$ are the subject of <Link id="pca">principal component analysis</Link>.
+
+</Section>
+
+<Section id="sums" title="Variance of sums and averages">
+
+**Theorem 1.** For variables with finite second moments and constants $a_i$,
+
+$$
+\operatorname{Var}\Big(\sum_ia_iX_i\Big)=\sum_ia_i^2\operatorname{Var}X_i+2\sum_{i\lt j}a_ia_j\operatorname{Cov}(X_i,X_j).
+$$
+
+*Proof.* Let $Y_i=X_i-\mathbb{E}X_i$. The square $(\sum_ia_iY_i)^2$ equals $\sum_i\sum_ja_ia_jY_iY_j$. Each product is integrable by the Cauchy-Schwarz inequality, so we may take the expectation term by term. The diagonal terms are variances and the others come in equal pairs. $\square$
+
+**Corollary 1.** If the $X_i$ are pairwise uncorrelated, their variances add (Durrett, [*Probability: Theory and Examples*](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf), PDF p. 64). Independence is sufficient and more than is needed.
+
+**Corollary 2.** If in addition every $X_i$ has variance $\sigma^2$, then their mean $\bar X=\frac1B\sum_iX_i$ has
+
+$$
+\operatorname{Var}\bar X=\frac{\sigma^2}{B},\qquad\operatorname{sd}\bar X=\frac{\sigma}{\sqrt B}.
+$$
+
+The assumptions are finite second moments, zero covariance between different terms, and equal variances. Equal means are needed only to conclude $\mathbb{E}\bar X=\mu$. Halving the standard deviation takes four times as many draws.
+
+Uncorrelatedness cannot be dropped. With $Y=-X$ the sum is identically zero, while $\operatorname{Var}X+\operatorname{Var}Y=2\operatorname{Var}X$. With $Y=X$ we get $\operatorname{Var}(2X)=4\operatorname{Var}X$, twice the sum.
+
+For averages of $n$ die rolls the standard deviation is $\sqrt{35/(12n)}$, which is 0.540 at $n=10$ and 0.171 at $n=100$.
+
+<figure><img src="figures/variance/grinstead-die-averages.webp" alt="Two histograms of the average of n die rolls; with n equal to 100 the histogram is much narrower than with n equal to 10." /><figcaption>The average of n die rolls, n = 10 above and 100 below. The two panels have different horizontal ranges; the standard deviation falls from 0.54 to 0.17. Grinstead and Snell, <a href="https://math.dartmouth.edu/~prob/prob/prob.pdf">Introduction to Probability</a>, Figure 6.7 (panels restacked), GNU Free Documentation License.</figcaption></figure>
+
+This is the source of the factor $1/B$ in <Link id="sgd">stochastic gradient descent</Link>. Fix the weights $w$, and let $X_b$ be the gradient of the loss on the $b$th of $B$ independent examples, with mean $\nabla f(w)$ and covariance matrix $\Sigma(w)$. Applying Corollary 2 to each coordinate, the batch gradient $g=\frac1B\sum_bX_b$ satisfies
+
+$$
+\mathbb{E}\lVert g-\nabla f(w)\rVert^2=\frac{\operatorname{tr}\Sigma(w)}{B}.
+$$
+
+The conditions are that $w$ is fixed, or conditioned on, and that the examples are independent given $w$. The numerator depends on $w$. What this noise does to descent is left to <Link id="sgd">that chapter</Link>.
+
+</Section>
+
+<Section id="correlated" title="Correlated and finite-population averages">
+
+**Theorem 2.** If each $X_i$ has variance $\sigma^2$ and each pair has correlation $\rho$, then
+
+$$
+\operatorname{Var}\bar X=\rho\sigma^2+\frac{(1-\rho)\sigma^2}{B}.
+$$
+
+*Proof.* Theorem 1 gives $B$ diagonal terms $\sigma^2$ and $B(B-1)$ others equal to $\rho\sigma^2$. Divide their sum by $B^2$. $\square$
+
+[Hastie, Tibshirani and Friedman](https://hastie.su.domains/ElemStatLearn/) state this as equation 15.1, for positive $\rho$. Since the left side cannot be negative, a correlation shared by all pairs must satisfy $\rho\ge-1/(B-1)$, so an arbitrarily long sequence of this kind cannot be negatively correlated.
+
+Define the **effective sample size** $B_{\text{eff}}=\sigma^2/\operatorname{Var}\bar X$, the number of uncorrelated draws that would give the same variance. Here $B_{\text{eff}}=B/(1+(B-1)\rho)$. With $\sigma^2=1$, the variance of the mean is as follows.
+
+| $\rho$ | $B=1$ | $B=2$ | $B=4$ | $B=16$ | $B=256$ |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 1 | 0.5 | 0.25 | 0.0625 | 0.0039 |
+| 0.1 | 1 | 0.55 | 0.325 | 0.1563 | 0.1035 |
+| 0.5 | 1 | 0.75 | 0.625 | 0.5313 | 0.502 |
+| 1 | 1 | 1 | 1 | 1 | 1 |
+
+Small correlations matter at large $B$. At $B=32{,}768$, a correlation of $0.001$ leaves $B_{\text{eff}}\approx970$, and $0.01$ leaves about 99.7. These two correlations are hypothetical values, not measurements.
+
+One simple source of equal correlation is a **shared effect**. Let $X_i=S+e_i$, where $S$ is common to all terms, the $e_i$ are uncorrelated with each other and with $S$, $\operatorname{Var}S=s^2$ and $\operatorname{Var}e_i=t^2$. Then $\operatorname{Var}\bar X=s^2+t^2/B$, and $\rho=s^2/(s^2+t^2)$. Adding terms removes $t^2$ and leaves $s^2$. In a benchmark, $S$ might be the effect of one data split shared by all runs that use it.
+
+The floor $\rho\sigma^2$ belongs to this model. In general the limit of $\operatorname{Var}\bar X$ is that of $B^{-2}\sum_{ij}\operatorname{Cov}(X_i,X_j)$, and correlations that decay fast enough with the distance $\lvert i-j\rvert$ still give a variance of order $1/B$.
+
+### Sampling without replacement
+
+Negative correlation arises when a batch is drawn without replacement. Take a population of $N$ values with variance $\sigma^2$, computed with divisor $N$, and draw $B$ distinct members uniformly at random. By symmetry every pair of draws has the same covariance $c$. If we drew all $N$, their sum would be constant, so $0=N\sigma^2+N(N-1)c$, which gives $c=-\sigma^2/(N-1)$. Theorem 1 then yields
+
+$$
+\operatorname{Var}\bar X=\frac{\sigma^2}{B}\cdot\frac{N-B}{N-1}.
+$$
+
+The last factor is the **finite population correction** (Blitzstein and Hwang, PDF pp. 347-348, derive it for indicators). For the population $\{1,3,5,11\}$, with mean 5 and variance 14, and $B=2$: the 16 ordered samples with replacement give $\operatorname{Var}\bar X=7$, and the 12 without replacement give $14/3$, which is $7\cdot2/3$. Both sample means are unbiased.
+
+| Sampling | Covariance between terms | Variance of the mean | Applies to |
+| --- | --- | --- | --- |
+| independent | 0 | $\sigma^2/B$ | fresh data or sampling with replacement |
+| without replacement | $-\sigma^2/(N-1)$ | $\dfrac{\sigma^2}{B}\cdot\dfrac{N-B}{N-1}$ | one batch from a finite list |
+| shared effect | $\rho\sigma^2$ | $\rho\sigma^2+(1-\rho)\sigma^2/B$ | runs sharing a split or a set of choices |
+
+This comparison concerns a single batch mean. It does not by itself say anything about training with reshuffled epochs, where the weights depend on earlier batches.
+
+</Section>
+
+<Section id="chebyshev" title="Chebyshev's inequality and error bars">
+
+A variance limits how often a variable can be far from its mean.
+
+**Theorem 3 (Chebyshev).** If $X$ has mean $\mu$ and finite variance, then for every $\varepsilon\gt0$,
+
+$$
+P(\lvert X-\mu\rvert\ge\varepsilon)\le\frac{\operatorname{Var}X}{\varepsilon^2}.
+$$
+
+*Proof.* Keep only the part of the variance that comes from large deviations:
+
+$$
+\operatorname{Var}X\ge\mathbb{E}\big[(X-\mu)^2\,1[\lvert X-\mu\rvert\ge\varepsilon]\big]\ge\varepsilon^2\,P(\lvert X-\mu\rvert\ge\varepsilon).\qquad\square
+$$
+
+The bound cannot be improved without more information: the variable equal to $\pm\varepsilon$ with probability $1/2$ each attains it ([Grinstead and Snell](https://math.dartmouth.edu/~prob/prob/prob.pdf), PDF p. 314). Applied to a mean of uncorrelated terms it gives $P(\lvert\bar X-\mu\rvert\ge\varepsilon)\le\sigma^2/(B\varepsilon^2)$, which tends to zero. This is a weak law of large numbers (Durrett, PDF p. 65).
+
+The bound is often loose. For 100 Bernoulli trials with $p=0.3$ and $\varepsilon=0.1$ it gives $0.21$, while the exact probability that the fraction of successes differs from $0.3$ by at least $0.1$ is about $0.037$.
+
+A benchmark score is a sample mean. If correctness on $n$ questions is independent with probability $p$ each, the score has standard deviation $\sqrt{p(1-p)/n}$, which is 0.0126 at $p=0.8$ and $n=1000$. This is the variation over the draw of questions for a fixed model. Questions that share a passage or a template add positive covariance, and variation between training runs is a separate source altogether. Turning a standard deviation into an interval is the subject of <Link id="monte-carlo">Monte Carlo estimation</Link>.
+
+</Section>
+
+<Section id="total" title="Total variance">
+
+Suppose the draws fall into groups, indexed by a variable $X$, and we want the spread of $Y$. The **conditional variance** is the variance within one group,
+
+$$
+\operatorname{Var}(Y\mid X)=\mathbb{E}\big[(Y-\mathbb{E}[Y\mid X])^2\,\big|\,X\big]=\mathbb{E}[Y^2\mid X]-\mathbb{E}[Y\mid X]^2,
+$$
+
+and like the <Link id="expectation">conditional expectation</Link> it is a function of $X$.
+
+**Theorem 4.** If $\mathbb{E}Y^2\lt\infty$, then
+
+$$
+\operatorname{Var}Y=\mathbb{E}\operatorname{Var}(Y\mid X)+\operatorname{Var}\mathbb{E}[Y\mid X].
+$$
+
+*Proof.* Let $g(X)=\mathbb{E}[Y\mid X]$. The tower property gives $\mathbb{E}\operatorname{Var}(Y\mid X)=\mathbb{E}Y^2-\mathbb{E}g(X)^2$, and since $\mathbb{E}g(X)=\mathbb{E}Y$ we have $\operatorname{Var}g(X)=\mathbb{E}g(X)^2-(\mathbb{E}Y)^2$. Adding the two gives $\mathbb{E}Y^2-(\mathbb{E}Y)^2$. $\square$
+
+The first term is the average spread within groups and the second is the spread of the group means (Blitzstein and Hwang, PDF pp. 449-452). Averaging only the within-group variances drops the second term. If $Y$ is Bernoulli with $p=1/2$ and we condition on $Y$ itself, every within-group variance is zero, yet $\operatorname{Var}Y=1/4$.
+
+<figure><img src="figures/variance/blitzstein-within-between.webp" alt="Three separate clusters of points labelled by the value one, two or three of a grouping variable." /><figcaption>Total variance adds the spread inside each group to the spread of the group means. The grouping variable is their X. The drawing names the two sources and does not show their sizes. Blitzstein and Hwang, <a href="http://probabilitybook.net">Introduction to Probability</a>, Figure 9.7.</figcaption></figure>
+
+Theorem 2 with a shared effect is an instance. Let the $e_i$ have mean zero, be uncorrelated with each other and be independent of $S$, and condition on $S$. The within-group variance of $\bar X$ is $t^2/B$ and the conditional mean $S$ has variance $s^2$. The terms are uncorrelated once $S$ is fixed and correlated when it is not.
+
+</Section>
+
+<Section id="batch" title="Batch losses with shared negatives">
+
+A contrastive loss is an average over a batch whose terms share data. In <Link id="clip">CLIP</Link>-style training each row of the loss is normalised over every caption in the batch, and TinyCLIP's affinity loss is the cross-entropy of the student's row softmax against the teacher's ([Wu et al. 2023](https://arxiv.org/pdf/2309.12314), eqs. 1-3). The pairs may be drawn independently, but the row losses are not independent, since each depends on all the pairs. Expectation is still linear, but Corollary 2 does not apply.
+
+We reuse the toy batch of the <Link id="expectation">expectation</Link> chapter; it is our construction and not TinyCLIP's data or scores. Concepts $a$ and $b$ have probabilities $3/4$ and $1/4$, a batch holds $B$ independent pairs, the student logit is $\ln3$ for matching concepts and 0 otherwise, the teacher's is $\ln9$ or 0, and $\ell_i$ is the image-to-text loss of row $i$.
+
+With $B=2$ both rows match or both differ, so $\ell_1=\ell_2$ and their correlation is 1. The affinity loss is $\ln2=0.693147$ with probability $5/8$ and $0.397502$ with probability $3/8$. Its mean is 0.582296 and its variance is
+
+$$
+\tfrac58\cdot\tfrac38\cdot(0.693147-0.397502)^2=0.020480.
+$$
+
+The batch mean has the same variance, twice the value 0.010240 that $\operatorname{Var}\ell_1/B$ would predict. Averaging the two rows accomplishes nothing. For the hard loss, which targets the pair's own caption, the corresponding numbers are 0.038532 and 0.019266.
+
+For larger batches, exact enumeration gives the following for the affinity loss.
+
+| $B$ | $\operatorname{Var}\ell_1$ | $\operatorname{Corr}(\ell_1,\ell_2)$ | Variance of batch mean | $\operatorname{Var}\ell_1/B$ | Ratio |
+| --- | --- | --- | --- | --- | --- |
+| 2 | 0.020480 | 1.000 | 0.020480 | 0.010240 | 2.00 |
+| 3 | 0.021155 | 0.665 | 0.016424 | 0.007052 | 2.33 |
+| 4 | 0.020007 | 0.556 | 0.013340 | 0.005002 | 2.67 |
+| 8 | 0.016815 | 0.404 | 0.008053 | 0.002102 | 3.83 |
+
+For the hard loss the ratios at these four sizes are 2.00, 2.09, 2.14 and 2.22. The rows are exchangeable, so Theorem 2 holds exactly at each $B$, but both $\rho$ and $\operatorname{Var}\ell_1$ change with $B$. The behaviour for large batches cannot be read from one batch size. The correlation falls with $B$ in this toy; we have established no rate, and nothing here says that TinyCLIP behaves the same way.
+
+Total variance shows where the spread at $B=2$ comes from. Conditioning on the concept of the first image, the mean affinity loss is 0.619246 for $a$ and 0.471444 for $b$, and both conditional variances are 0.016384. The within term is therefore 0.016384, the between term is 0.004096, and they sum to 0.020480. Four fifths of the variance comes from which pair the anchor happened to share its batch with, and one fifth from which concept the anchor had.
+
+The independent unit in this calculation is the batch of fresh pairs, not the row. An error bar for a mean batch loss should therefore be computed across independent batches. The same concern applies to the gradient, although we have computed no gradient variance, and the $\sigma^2/B$ law of SGD assumes a loss that is a sum of terms each depending on one example. For scale, TinyCLIP reports batches of 32,768 on LAION-400M and 4,096 on YFCC-15M ([supplement](https://arxiv.org/pdf/2309.12314), Table 8). We know of no measurement of the correlation between its row losses.
+
+</Section>
+
+<Section id="evidence" title="Correlated repetitions in benchmarks">
+
+[Bouthillier et al. 2021](https://arxiv.org/pdf/2103.03098) studied the variation of benchmark results in five deep learning case studies. An **ideal estimator** of a method's performance reruns hyperparameter optimisation for each of $k$ measurements, and its variance is $\sigma^2/k$ (eq. 6, PDF p. 6). This is expensive. A cheaper design chooses hyperparameters once and redraws only other sources of randomness. Conditionally on that choice, its variance is
+
+$$
+\frac Vk+\frac{k-1}{k}\,\rho V,
+$$
+
+where $V$ is the variance of one measurement given the choice and $\rho$ is the average correlation (eq. 7). This is Theorem 2 with their $k$ as our $B$. The cheaper estimator is also biased for the unconditional mean, so variance, bias and mean squared error have to be considered separately, as in <Link id="statistical-bias-variance">statistical bias and variance</Link>.
+
+<figure><img src="figures/variance/bouthillier-standard-error.webp" alt="Two panels of standard deviation against the number of samples k: curves for estimators with fixed hyperparameters flatten at a floor, while the ideal estimator keeps falling." /><figcaption>The standard deviation of a mean of k accuracy measurements on two tasks. Curves that flatten are correlated repetitions, and the ideal estimator keeps falling; the bands show the uncertainty of the standard deviation. Bouthillier et al., <a href="https://arxiv.org/pdf/2103.03098">Accounting for variance in machine learning benchmarks</a>, Figure 5, CC BY 4.0.</figcaption></figure>
+
+They report that redrawing only the weight initialisation gives only a small improvement beyond one measurement: in its best task it is worth about two ideal samples, however large $k$ is, up to the 100 they checked. Redrawing only the data splits is worth two to ten ideal samples, and redrawing all sources except hyperparameters is worth two to a hundred, depending on the task (PDF p. 7). Against that, an ideal estimator with $k=100$ cost 1,070 hours, compared with 21 for the fixed-hyperparameter version. The study shows that more repetitions of one kind of randomness can reach a floor. It does not supply a universal $\rho$, and it does not show that every benchmark behaves this way.
+
+The same identity motivates random forests. Adding trees cannot reduce the variance of their average below $\rho\sigma^2$, so the construction also tries to lower the correlation between trees ([Hastie et al.](https://hastie.su.domains/ElemStatLearn/), PDF p. 607).
+
+</Section>
+
+<Section id="limits" title="What variance does not measure">
+
+Variance may be infinite when the mean exists, and then the results above do not apply. It says little about skewness or about the frequency of extreme values beyond the Chebyshev bound, and the standard deviation can be moved arbitrarily far by one outlier. Zero covariance is not independence. The equicorrelated model describes exchangeable terms only. Finally, variances add under uncorrelatedness, which is a definite property to be checked; the word "random" does not supply it.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
+<details>
+<summary>X has mean 2 and variance 9. What are Var(3 - 2X) and E(X - 1)^2?</summary>
+
+$\operatorname{Var}(3-2X)=4\cdot9=36$. By identity 4, $\mathbb{E}(X-1)^2=9+(2-1)^2=10$.
+
+</details>
+
+<details>
+<summary>Give dependent X and Y with Var(X + Y) = Var X + Var Y.</summary>
+
+Take $X$ uniform on $\{-1,0,1\}$ and $Y=X^2$. They are dependent and have zero covariance, which is all that Theorem 1 needs.
+
+</details>
+
+<details>
+<summary>Runs on one data split share its effect, and over splits and seeds any two runs have correlation 0.5. What can 1,000 seeds on one split not remove?</summary>
+
+The shared part $\rho\sigma^2$, half of the variance of a single run. The variance of the mean over splits and seeds is $0.5\sigma^2+0.5\sigma^2/1000$.
+
+</details>
+
+<details>
+<summary>A benchmark has 100 passages with 10 questions each. Outcomes have p = 0.5, correlation 0.3 within a passage and are independent across passages. What is the standard deviation of the score?</summary>
+
+The mean over one passage has variance $0.25\,(0.3+0.7/10)=0.0925$. Averaging 100 independent passages gives $0.000925$, a standard deviation of about 0.0304. Treating all 1,000 questions as independent would give 0.0158.
+
+</details>
+
+<details>
+<summary>Why does duplicating every example in a batch not halve the variance of the gradient?</summary>
+
+The two copies have correlation 1. A batch of $B$ rows holding each of $B/2$ independent examples twice has the mean of those $B/2$ examples, so its variance is $\sigma^2/(B/2)$.
+
+</details>
+
+</Section>
+
+<Section id="appendix-sample" title="Appendix: the sample variance">
+
+To estimate $\sigma^2$ from data one uses $s^2=\frac1{n-1}\sum_i(X_i-\bar X)^2$, where $n\ge2$. Suppose the $X_i$ share a mean $\mu$ and variance $\sigma^2$. Then
+
+$$
+\sum_i(X_i-\bar X)^2=\sum_i(X_i-\mu)^2-n(\bar X-\mu)^2,
+$$
+
+and its expectation is $n\sigma^2-n\operatorname{Var}\bar X$. For uncorrelated terms this equals $(n-1)\sigma^2$, so $s^2$ is unbiased; the divisor $n-1$ accounts for the deviations being measured from the sample's own mean. With a common correlation $\rho$, the expectation of $s^2$ is instead $(1-\rho)\sigma^2$. Correlated runs can therefore show a small spread among themselves while their mean has a large error. Even for independent draws, $s$ is not an unbiased estimate of $\sigma$, by <Link id="expectation">Jensen's inequality</Link>.
+
+</Section>
+
+<Section id="appendix-numerics" title="Appendix: computing a variance in floating point">
+
+The identity $\mathbb{E}X^2-\mu^2$ subtracts two nearly equal numbers when the spread is small relative to the mean. For the data 10000, 10001, 10002, with variance $2/3$ (divisor $n$), this formula evaluated in single precision returns 0. A running update avoids the cancellation. With $m_k$ the mean of the first $k$ values and $M_k=\sum_{i\le k}(x_i-m_k)^2$,
+
+$$
+m_k=m_{k-1}+\frac{x_k-m_{k-1}}{k},\qquad M_k=M_{k-1}+(x_k-m_{k-1})(x_k-m_k),
+$$
+
+and the variance is $M_n/n$. On the same data it returns 0.6666667. To verify the recursion, let $\delta=x_k-m_{k-1}$. Moving the centre from $m_{k-1}$ to $m_k=m_{k-1}+\delta/k$ changes the sum over the first $k-1$ values from $M_{k-1}$ to $M_{k-1}+(k-1)\delta^2/k^2$, and the new value adds $(k-1)^2\delta^2/k^2$. The two additions total $(k-1)\delta^2/k$, which is $(x_k-m_{k-1})(x_k-m_k)$.
+
+</Section>

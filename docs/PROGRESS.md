@@ -1,41 +1,11 @@
 # Progress
 
-Phases, in order:
+1. **Draft.** Prioritise the missing pages on the TinyCLIP tour. The [chapter tracker](CHAPTER-TRACKER.md) has the queue and survey batches. Use the [writing brief](briefs/write.md).
+2. **Gather.** Prepare packs for upcoming chapters using the [spine](SPINE.md) and [gathering brief](briefs/gather.md).
+3. **Review.** Read each integrated batch, then schedule deep technical review. Use the [chapter review notes](reviews/) for the checks already run and the claims to revisit.
+4. **Practice.** Add prediction prompts, connections and exercises on request using the [practice brief](briefs/practice.md).
 
-1. **Spine, build, review.** Complete for Parts 4, 5 and 8 in their first, shorter form.
-2. **Pilot of the survey form.** Complete: `svm` (approved), `attention`, `infonce`, `kernels`, `kernel-approximation` and `ntk`.
-3. **Gather.** Running. Frame the anchor chapters in `docs/SPINE.md`, then collect a pack for each (`docs/briefs/gather.md`, issue #4).
-4. **Write.** Waits for the owner (`docs/briefs/write.md`).
-5. **Deep review**, then **practice**: prediction prompts, connections and exercises (`docs/briefs/practice.md`). On request.
-6. **Later issues.** Mega map #3, own figures #5, minimap #6, glossary #7.
-
-The Opus UI cleanup is finished on `ui-cleanup`. Chapters load one at a time, and the service worker still caches all of them at install. The main bundle went from 6,417 kB to 903 kB (gzip 1,005 kB to 274 kB). New readers start in the Attention → Modern LLMs view (`src/views.ts`). Ticks no longer write back old progress or rebuild the chapter. A second pass set chapter text to 17px on desktop and 16px on phones, shrank the desktop header and side panels, and gave phones larger touch targets, a map outline that scrolls with the page and passage notes by touch. `checks/reader.mjs` covers these changes and is part of `npm run browser`.
-
-Gradients passed autograd, central differences, the tangent-step check and visual review. The six-chapter revision commit also passed the full browser and build checks in a fresh clone.
-
-The first revision pass added a prediction and two linked review bullets to each finished chapter. Browser tests cover hidden answers, the reveal and the tour handoff. Keep future revision passes separate.
-
-Matrix multiplication passed the independent math review after clarifying the retrieval directions. PyTorch verified each cell and the effect of moving along each input axis.
-
-Dot products passed angle, distance and ranking checks. The adjustable projection works across all four browser configurations.
-
-The shapes chapter passed numerical, browser and reviewer checks. A clean clone at 64d21f0 also passed npm ci and npm run check with AIML_VENV_PATH set.
-
-The tour introduction uses invented unit vectors. Verified both retrieval directions, the rotation invariant, the soft loss reduction and the first tour handoff. The starter tasks remain unsolved.
-
-Map and reader built. Chrome passed offline reload, chapter note and backup restoration at both widths and in both themes. Passage notes and section progress passed the same round trip with the scaling chapter. Its PyTorch, autograd and reviewer checks passed after aligning the slider with the text.
-
-Phase 1 complete. Validated the graph, tour closure, source IDs and generated table. Added notation, initial readings and design notes. Chapter evidence, timeline dates and browser checks follow in their respective units.
-
-Phase 2 complete. Two full chapters passed technical and teaching reviews with corrections. Verified the map at both zoom densities, read and annotated offline, and restored progress in both themes at 390 and 1440 px. Checked examples and gradients on CPU. No GPU benchmarks ran. Next, write the optional tour in order.
-
-Part 3 draft report. All 27 remaining Part 3 chapters are drafted on branch duet/part3-attention, one commit each, with a final commit for corrections. Every chapter script and the full check pass on CPU. Reviews in docs/reviews list the sources opened and the claims to double-check. Not done: npm run browser, visual inspection and the fresh reviewer passes. Give single-chapter reviews to rope, mla and linear-attention. The heads, block and vit chapters stop short of a runnable A0 solution.
-
-Part 7 draft report. All 39 Part 7 chapters are drafted on branch duet/part7-frontier, one commit each, plus a few small commits for figure labels and this note. Every chapter script and the full check pass on CPU. Figures were rendered at 390 and 1440 pixels and checked for overlapping labels. Sources were read through a web fetch tool and not as PDFs, so check quoted table values against the papers. Not done: npm run browser and the fresh reviewer passes. Give single-chapter reviews to policy-gradients, grpo and dpo. Reopen every source of frontier-today, because its claims stop at 29 December 2026.
-
-Part 1 draft report. All 22 Part 1 chapters are drafted on branch duet/part1-classical, one commit each, plus a commit for corrections. Every chapter script and the full check pass on CPU. Figures were rendered at 390 pixels in the dark theme and 1440 pixels in the light theme and checked for overlapping or clipped labels. Bishop was read as a PDF and Dive into Deep Learning as markdown. Other papers and the CS229 notes were read through a web fetch tool, so check their quoted values. Not done: npm run browser and the fresh reviewer passes. The figures of discriminative-generative, boosting, bias-variance-tradeoff and double-descent come from seeded simulations. Their scripts compare the page with recomputed curves, so a PyTorch version with other random numbers will fail them on purpose.
-
-Part 6 draft report. All 33 requested Part 6 chapters are drafted on branch duet/part6-gpus, one commit each, plus commits for corrections and a merge of main. The ten bare-basics nodes stay planned. The files of accumulation first appear in the commit for effective-batch, and its metadata follows in its own commit. Every chapter script and the full check pass on CPU. Static figures were rendered once outside the site to look for overlaps. Papers and vendor pages were read through a web fetch tool, so check quoted values against the originals. Not done: npm run browser, any run on a GPU, and the fresh reviewer passes. Untested GPU samples are labelled in the chapters. Give single-chapter reviews to flashattention and flashattention-backward.
+The table below comes from [the chapter ledger](status.json). Run `npm run progress` after changing the ledger.
 
 <!-- generated -->
 

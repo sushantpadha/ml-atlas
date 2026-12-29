@@ -33,7 +33,7 @@ Status: **written**, **packed** (framed, content collected), **framed**, or blan
 | | `embeddings` | `tokens`, `tokenisers`, `bpe`, `word2vec` | framed |
 | | `positions` | `rope` | framed |
 | | `block` | `heads`, `transformer-mlp`, `rmsnorm`, `swiglu` | framed |
-| | `gpt` | `bert`, `masks` | framed |
+| | `gpt` | `bert`, `masks` | packed |
 | | `decoding` | `decoder-sampling` | framed |
 | | `vit` | `deit` | framed |
 | | `kv-cache` | `mqa`, `gqa`, `mla`, `prefill-decode`, `sliding-window` in part | framed |
@@ -601,7 +601,7 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 
 **Question.** How can a transformer define a probability for a whole text, learn it without labels and then produce text?
 
-**Main result.** If output $t$ depends only on $x_{\le t}$, the softmax outputs $p_\theta(x_{t+1}\mid x_{\le t})$ multiply to a normalised distribution over sequences of fixed length, for every $\theta$. Normalisation follows by summing from the last token backwards. One pass on shifted input gives the exact log-likelihood, and its expected negative is $H(p)+\mathrm{KL}(p\Vert p_\theta)$. The minimum is the true conditional. Causality follows by induction over layers, since masked attention, per-token MLPs and per-token norms each preserve it. Sampling token by token then draws exactly from $p_\theta$.
+**Main result.** If output $t$ depends only on $x_{\le t}$, the softmax outputs $p_\theta(x_{t+1}\mid x_{\le t})$ multiply to a normalised distribution over sequences of fixed length, for every $\theta$, once the first token is fixed. Normalisation follows by summing from the last token backwards. One pass on shifted input gives the exact log-likelihood, and its expected negative is $H(p)+\mathrm{KL}(p\Vert p_\theta)$. For the population loss and a large enough model, the minimum is the true conditional on every prefix that can occur. Causality follows by induction over layers, since masked attention, per-token MLPs and per-token norms each preserve it. Sampling token by token then draws exactly from $p_\theta$.
 
 **Sections.**
 1. Introduction and history: Shannon, n-grams, neural and recurrent models, GPT-1 to GPT-3.
@@ -625,12 +625,12 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 - `bert` pp. 4 and 12: objective and corruption.
 - `catemptytongue` p. 3, table 1: exact search returns the empty translation for 51.8% of sentences. `nucleus` pp. 5-7, sec. 4.3.
 
-**Open points.**
-- The result needs fixed length or an end token reached with probability one. Find a source for the second case.
-- "Teacher forcing causes exposure bias" is disputed. The maximum-likelihood objective is still consistent.
-- BERT's conditionals need not come from one joint distribution. Check Wang and Cho (2019) and their correction before citing.
-- The empty-translation result concerns one translation model. Do not extend it to all language models.
-- Shannon's papers were not opened.
+**Packed.** `.sources/packs/gpt.md` settles the open points.
+- The product is a distribution over finite strings exactly when the model stops with probability one (Du et al. 2023). A softmax model with a finite window always does.
+- Section 3 uses the pack's two-token model. Its eight text probabilities sum to 1, and to 1.269 when the mask is removed.
+- Cho withdrew the claim that BERT is a Markov random field. BERT's conditionals need not come from one joint distribution.
+- The measured cost of exposure bias was small in one careful study, and its usual remedy, scheduled sampling, is inconsistent.
+- The old `bert` page overstates why some chosen tokens stay unchanged. The measured effect is small.
 
 ### vit
 

@@ -14,7 +14,7 @@
 ## 2026-12-29 — Draft-first workflow and tight context limits
 
 - **Applied (2026-12-29):** Updated `docs/WORK.md` and `docs/DECISIONS.md`.
-- Write clean, accurate **drafts first** and deepen later. Strictly respect chapter tiers (`short` stays one page).
+- Write clean, accurate **drafts first** and deepen later.
 - **Do not touch unrelated app code, CSS, or finished chapters** during chapter units — keep diffs and context small. Reuse existing figure helpers.
 - **Batch verification to save quota:** One fresh reviewer per **5 chapters** (single-chapter review only for hard derivations like `rope`, `mla`, `policy-gradients`, `dpo`, `grpo`, `linear-attention`). Run `npm run browser` once per batch of 5–10 chapters unless adding a new complex widget.
 - Start a fresh thread every **4–6 chapters**; rely on repo state for recovery.
@@ -24,39 +24,8 @@
 - **Applied (2026-12-29):** Updated `docs/PROGRESS.md`, `docs/DECISIONS.md`, and `docs/WORK.md`.
 - Work in planned phases (see `docs/PROGRESS.md`): merge `duet/part6-gpus`, draft first-principles Part 1 (Classical ML) via Duet, run one Opus UI cleanup session (using ideas from `big-report-*` skills), run Astra batch verification + whole-book spine/planner, then Parts 4/5/8, then on-demand deepening.
 - Keep Part 0 (remaining basic math) and Part 2 (older deep nets) deferred until explicitly requested.
-- Deepening targets `full` chapters plus any explicitly requested here; keep `short` and `standard` drafts tight.
+- Deepening targets `full` chapters plus any explicitly requested here.
 
-## 2026-12-29 — Formal voice, real diagrams and official sources
+## 2026-12-29 - Writing feedback
 
-- **Applied to the rules (2026-12-29):** `docs/STYLE.md`, `docs/DECISIONS.md` and `docs/WORK.md`. New chapters follow them now. Existing chapters wait for the tone pass in issue #4.
-- Most chapters read as bland, too constrained and too distilled. Use more formal and mathematical text, with basic abstractions and technical terms.
-- Use more proper diagrams, extracted from papers, videos and blogs.
-- The spine must name every resource to use, download what it can and check the books folder. Use and cite official sources, important chapters first.
-
-## 2026-12-29 — Intuition first, and let the idea decide the form
-
-- **Applied to the rules (2026-12-29):** `docs/STYLE.md` and `docs/briefs/`.
-- Give rich top-down intuition with emphasis on motivation, then exact math and pseudocode to drive it in. Precise, technical and readable.
-- Chapters omit parts they do not need. A simple idea can be an observation, its derivation, the result and its limits.
-
-## 2026-12-29 - Pilot chapter `kernels`
-
-- **Applied to the rules (2026-12-29):** `docs/STYLE.md`. Applied to `kernels`, whose last part became the chapter `ntk`.
-- The content is great and the writing is good, but poor in some places. The introduction packs sentences so tightly that they lose continuity, flow and readability.
-- Use technical titles, as "The price of comparing every pair" and "The spectrum decides" are written for laymen. Go deeper into the tone of a mathematics professor.
-- A long introduction is fine if it gives proper context. Highlight the one or two core lines that hold the whole idea.
-- About 30 minutes is the right length for a large chapter.
-- Use the books more often, and use efficient tools for OCR. This became `tools/sources.py` and the Sources rules.
-
-## 2026-12-29 - Gather content first
-
-- **Applied (2026-12-29):** `docs/STYLE.md` trimmed to what a writer needs, `docs/briefs/gather.md` and `docs/briefs/write.md`.
-- Analyse the spine, then gather high quality content for the important chapters from papers and books. For each: the essence in one or two lines, the sections, and what goes in an appendix, all in `docs/SPINE.md`. Use Opus and Astra judiciously for this.
-- Length matters less for now, since chapters can be shortened with appendices later.
-- Writers need only the chapter context and slim style rules. Cheap subagents write, and separate ones check the style. The owner reviews by hand for the next few rounds, and a deep review follows later.
-
-## 2026-12-29 - Rules from the owner's own notes
-
-- **Applied (2026-12-29):** `docs/STYLE.md`, `docs/briefs/gather.md`, and the `logistic` and `em` entries in `docs/SPINE.md`.
-- The owner approved three habits found in their notes: build a model from its assumptions, separate notions that are easily confused, and say when to use each method.
-- Their playful headings, shorthand and "I believe" stay in the notes.
+All feedback on voice, chapter form, length, figures and sources is merged into `docs/STYLE.md`. Change the matching rule there when new feedback arrives.

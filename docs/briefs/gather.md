@@ -36,5 +36,5 @@ Give every fact a link and page. Mark material for the appendix. Return a five-l
 
 - Read PDFs as text with `python3 tools/sources.py`. `add <pdf>` extracts one with page numbers and runs OCR only on garbled pages. `find <regex> [name]` searches everything added. `page <name> <first> [last]` prints pages. Search first, then read only the pages that match. View a page image only for a figure, or for an equation on a page marked `[OCR]`.
 - Books are in `/mnt/data/vault/books/`, read-only. Already added: `bishop`, `pml-book` (Murphy), `islp_website`, `understanding-machine-learning-theory-algorithms`, `bv_cvxbook` and `caqa-6e` (Hennessy and Patterson). Use them for standard names, the usual derivation, alternatives and history.
-- Prefer the original paper, the authors' code, vendor documentation or a lab's report, then textbooks, then respected explainers. Save downloads as `/home/dietcoke/.t3/projects/ml2/.sources/<source-id>/paper.pdf`.
+- `docs/STYLE.md` ranks the sources. Save downloads as `/home/dietcoke/.t3/projects/ml2/.sources/<source-id>/paper.pdf`.
 - Take equations and numbers from the PDF, since web fetch summaries misquote them.

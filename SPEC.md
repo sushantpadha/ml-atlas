@@ -197,7 +197,7 @@ My starter tasks are A0 (multi-head attention and a pre-LN ViT block, checked ag
 
 ## What a chapter contains
 
-Each chapter is a survey paper with numbered sections. `docs/STYLE.md` sets its form, depth, length, voice, figures and sources.
+`docs/STYLE.md` sets the form, depth, voice, examples, figures, sources and accuracy of a chapter.
 
 Each part opens with a two-page overview that gives the whole story of the part before any detail.
 
@@ -205,16 +205,13 @@ Math and code are always visible. Each chapter shows its word count and reading 
 
 Use one notation everywhere and keep it on a reference page: B batch, N tokens, d model width, h heads, d_h head size, tau for CLIP's temperature with logit scale = 1/tau, T for distillation temperature.
 
-## Diagrams and interactive figures
+## Interactive figures
 
-- Draw figures as SVG or components in one shared style. Label parts on the figure and keep each to one idea.
-- Plot computed data for every chart. Never sketch a curve and present it as a result.
-- Make a figure interactive only when moving something teaches the idea. Good candidates are softmax against temperature, attention weights for editable 2D queries and keys, the CLIP B by B similarity grid, bias-variance against model size, tiling a matmul against a small cache, online softmax one block at a time, a roofline with movable workloads, and a memory calculator for training on 6 GB.
-- `docs/STYLE.md` covers figures taken from sources.
+Good candidates are softmax against temperature, attention weights for editable 2D queries and keys, the CLIP B by B similarity grid, bias-variance against model size, tiling a matmul against a small cache, online softmax one block at a time, a roofline with movable workloads, and a memory calculator for training on 6 GB.
 
-## Sources and accuracy
+## Sources
 
-Open a source before you cite it. Keep `sources.json` with title, authors, year, URL, what it is best for, and the date you opened it. Prefer original papers and explainers with a strong reputation. Start from these:
+Keep `sources.json` with title, authors, year, URL, what it is best for, and the date you opened it. Start from these:
 
 - Math and classical ML: Mathematics for Machine Learning, Stanford CS229 notes, Bishop, Murphy, Dive into Deep Learning
 - Intuition: 3Blue1Brown, colah's blog, Distill, Karpathy's Zero to Hero, Stanford CS231n
@@ -223,19 +220,9 @@ Open a source before you cite it. Keep `sources.json` with title, authors, year,
 - Distillation: Hinton 2015, the Gou survey (arXiv 2006.05525), CLIP-KD, MobileCLIP
 - Frontier: Stanford CS336, the RLHF Book, Raschka on reasoning model training, Epoch AI for compute data, and the labs' own technical reports
 
-These rules apply to every chapter:
+## UI writing
 
-- Every number, date and benchmark has a citation or a script in the repo that produces it.
-- Worked examples are computed by a script in `checks/`, and the text uses its output.
-- Code runs. Test it on a CPU with tiny inputs. If GPU code was not run, say so on the page.
-- Where experts disagree, or you are unsure, say so in the text.
-- Paraphrase. Do not paste passages from sources.
-
-## Writing style
-
-Chapters follow `docs/STYLE.md` alone. For UI strings, use `$unslop` and `$big-human-docs` (in `~/.agents/skills`).
-
-Do not use puns, hype or cute asides. The wonder should come from the ideas connecting.
+For UI strings, use `$unslop` and `$big-human-docs` (in `~/.agents/skills`).
 
 ## The app
 

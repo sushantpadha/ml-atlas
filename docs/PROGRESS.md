@@ -90,7 +90,7 @@ Discriminative and generative models |  | drafted | :/Guess a late ferry by two 
 Naive Bayes |  | drafted | :/Add up the evidence of single words and see it counted twice
 Gaussian discriminant analysis |  | drafted | :/Draw a bell for each class and find a straight border
 SVMs and margins |  | done | :/Derive the SVM margin from the distance between class hulls
-Kernels | 23 | drafted | :/Rewrite the kernels chapter as a survey
+Kernels | 23 | done | :/Complete the kernels survey chapter
 Kernel regression, Nadaraya-Watson | 24 | drafted | :/Average the neighbours by distance and recognise attention
 Nearest neighbours |  | drafted | :/Classify by asking the closest examples and count what one vote costs
 Metric learning |  | drafted | :/Squeeze the brightness axis until the right photo is closest

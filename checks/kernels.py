@@ -87,7 +87,6 @@ for lam in (0.1, 2.0):
 x5, y5 = wind.double(), sailed.double()
 K5 = kernel(x5, x5)
 a5 = torch.linalg.solve(K5 + 0.1 * torch.eye(5, dtype=D2), y5)
-# The chapter prints 2.762; the value is 2.7615, which rounds to 2.761.
 near(a5, [-0.759, 2.761, -2.732, 2.761, -0.759], 5e-4)
 near(K5 @ a5, [-0.924, 0.724, 1.273, 0.724, -0.924], 5e-4)
 near(a5, (y5 - K5 @ a5) / 0.1, 1e-10)

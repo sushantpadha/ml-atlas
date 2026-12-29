@@ -33,7 +33,7 @@ The same year Nadaraya and Watson proposed kernel regression, which predicts by 
 
 The central theorem of this chapter arrived by way of splines. [Kimeldorf and Wahba (1971)](https://pages.stat.wisc.edu/~wahba/ftp1/oldie/kw71.pdf) showed that the function minimising a quadratic data misfit plus a smoothness penalty is a finite combination, with one term per observation, plus a part of fixed finite dimension that goes unpenalised. They remark that special cases had been announced by Schoenberg in 1964 and by Greville and Schoenberg in 1965. They also showed that spline smoothing agrees with minimum-variance prediction of a Gaussian random process.
 
-[Boser, Guyon and Vapnik (1992)](https://web.archive.org/web/20240615035910id_/https://www.svms.org/training/BOGV92.pdf) combined the maximum margin with the kernel expansion, citing Aizerman and coauthors, and so built the nonlinear classifier of <Link id="svm" />. In 1998 [Schölkopf, Smola and Müller](https://www.mlpack.org/papers/kpca.pdf) pointed out that *any* algorithm using only dot products can be run with a kernel. They wrote that this was known but little used outside support vector machines, and demonstrated it on principal component analysis, which has no labels. [Schölkopf, Herbrich and Smola (2001)](https://alex.smola.org/papers/2001/SchHerSmo01.pdf) then stated the Kimeldorf-Wahba form for arbitrary losses, noting that Cox and O'Sullivan had given generalisations to other cost functions in 1990. Their statement is the theorem of <Ref id="representer" />.
+[Boser, Guyon and Vapnik (1992)](https://web.archive.org/web/20240615035910id_/https://www.svms.org/training/BOGV92.pdf) combined the maximum margin with the kernel expansion, citing Aizerman and coauthors, and so built the nonlinear classifier of <Link id="svm" />. In 1998 [Schölkopf, Smola and Müller](https://www.mlpack.org/papers/kpca.pdf) pointed out that *any* algorithm using only dot products can be run with a kernel. They wrote that this was known but little used outside support vector machines, and demonstrated it on principal component analysis, which has no labels. [Schölkopf, Herbrich and Smola (2001)](https://alex.smola.org/papers/2001/SchHerSmo01.pdf) then stated the Kimeldorf-Wahba form for arbitrary losses, crediting the squared-loss case to Kimeldorf and Wahba and other cost functions to Cox and O'Sullivan in 1990. What they claim as new is the penalty, which may be any increasing function of the norm, and they remark that the 1990 version did not allow a loss that couples different points. Their statement is the theorem of <Ref id="representer" />.
 
 </Section>
 
@@ -60,7 +60,7 @@ Do the implicit features help, or merely exist? Boser, Guyon and Vapnik tested p
 | Test error | 10.5% | 5.8% | 5.2% | 4.9% | 5.2% |
 | Mean support patterns per classifier | 97 | 89 | 79 | 72 | 69 |
 
-The feature dimension rises from $256$ to about $10^{12}$, the error roughly halves, and the number of training images that each classifier retains goes down. A five-layer network in the same comparison reached $5.1\%$. The experiment shows that a very large implicit space can be used and can pay. It does not show that a higher degree is always better, and degree $5$ was already slightly worse than degree $4$.
+The feature dimension rises from $256$ to about $10^{10}$ distinct monomials, the error roughly halves, and the number of training images that each classifier retains goes down. These rates were measured after the authors had removed patterns they judged meaningless or ambiguous, which by itself took the linear classifier from $15.2\%$ to $10.5\%$. A five-layer network in the same comparison reached $5.1\%$. The experiment shows that a very large implicit space can be used and can pay. It does not show that a higher degree is always better, and degree $5$ was already slightly worse than degree $4$.
 
 ### Infinitely many features
 
@@ -210,32 +210,11 @@ The conditions deserve as much attention as the conclusion. The theorem does not
 
 ### Why the norm cannot be swapped
 
-One might expect any sensible penalty to give the same form. Take a single training point with $\phi(x_1)=(2,1)$, and require $w^\top\phi(x_1)=1$. The shortest $w$ in the Euclidean norm is $(2/5,\,1/5)$, a multiple of $\phi(x_1)$ as promised. Minimising $\lvert w_1\rvert+\lvert w_2\rvert$ instead gives $(1/2,\,0)$, which is not a multiple of it. The one-norm prefers to put all the weight on the largest feature, which leaves $w$ with a component orthogonal to the data. The proof used Pythagoras, and the one-norm does not obey it. An $\ell_1$ penalty on the weights, or an arbitrary norm, comes with no representer guarantee.
+One might expect any sensible penalty to give the same form. Take a single training point with $\phi(x_1)=(2,1)$, and require $w^\top\phi(x_1)=1$. The shortest $w$ in the Euclidean norm is $(2/5,\,1/5)$, a multiple of $\phi(x_1)$ as promised. Minimising $\lvert w_1\rvert+\lvert w_2\rvert$ instead gives $(1/2,\,0)$, which is not a multiple of it. The one-norm prefers to put all the weight on the largest feature, which leaves $w$ with a component orthogonal to the data. The proof used Pythagoras, and the one-norm does not obey it. An $\ell_1$ penalty on the weights, or an arbitrary norm, comes with no representer guarantee. [Argyriou, Micchelli and Pontil (2009)](https://arxiv.org/pdf/0809.1590) study the converse question, of which penalties force this form.
 
 ### Gradient descent stays in the same span
 
 There is a second route to the same form, through optimisation. Suppose $c$ is differentiable in the predictions and we run gradient descent on $w$ from $w=0$. By the chain rule the gradient of the loss is $\sum_i(\partial c/\partial f_i)\,\phi(x_i)$, a combination of training features. A squared-norm penalty adds a multiple of $w$. So every iterate is a combination of the $\phi(x_i)$. This says something that the theorem does not: with no penalty at all, and at any stopping time, the fit still has the form (7). Aizerman's perceptron is a relative of this that looks at one point at a time and moves only on a mistake.
-
-### The same argument without labels
-
-Principal component analysis in feature space asks for the eigenvectors of the covariance $C=\frac1n\sum_i\tilde\phi(x_i)\tilde\phi(x_i)^\top$, where $\tilde\phi(x_i)$ is the feature vector minus the sample mean. If $Cv=\nu v$ with $\nu\ne0$, then $v=Cv/\nu$ is visibly a combination of the $\tilde\phi(x_i)$. Write $v=\sum_i\alpha_i\tilde\phi(x_i)$ and substitute. It suffices to solve
-
-$$
-\tilde K\alpha=n\nu\,\alpha,
-$$
-
-where $\tilde K_{ij}=\tilde\phi(x_i)^\top\tilde\phi(x_j)$, and $\lVert v\rVert=1$ becomes $n\nu\,\alpha^\top\alpha=1$. The centred features are never formed. With $1_n$ the $n\times n$ matrix whose entries are all $1/n$, expanding the two subtractions of the mean gives $\tilde K=K-1_nK-K1_n+1_nK1_n$. A new input is projected on $v$ by a weighted sum of its comparisons with the training points, centred in the same way. The number of components is limited by the sample size and not by the input dimension.
-
-The first component is also a case of (6), as Schölkopf, Herbrich and Smola note: among functions whose values on the sample have unit variance, find the one of smallest norm. Here $c$ is zero when the variance is one and $+\infty$ otherwise, which is why the theorem allows a loss that couples the examples.
-
-The figure shows what a nonlinear component can do that a linear one cannot. Read the panels in order, and watch which clusters each one tells apart. Shade and contour lines give the value of one component across the plane, with kernel $\exp(-\lVert x-x'\rVert^2/0.1)$.
-
-<figure>
-<img src="figures/kernels/kernel-pca.webp" alt="Eight contour panels over three point clusters. The first two panels separate the clusters and the later ones divide individual clusters." />
-<figcaption>The first eight kernel principal components of three point clouds, in reading order. The first two tell the clusters apart and later ones split each cluster. A plane has only two linear components. Schölkopf, Smola and Müller, [Nonlinear component analysis as a kernel eigenvalue problem](https://www.mlpack.org/papers/kpca.pdf), fig. 4, p. 1311, panels rearranged.</figcaption>
-</figure>
-
-As a test of the features, the same authors trained a linear classifier on polynomial kernel principal components of US Postal Service digits and obtained $4.0\%$ test error, matching a support vector machine. A linear support vector machine on the raw pixels had $8.9\%$.
 
 The theorem tells us the shape of the answer and leaves the $n$ coefficients open. For one loss they can be found in closed form, and the solution shows which labellings a kernel finds easy.
 
@@ -273,7 +252,7 @@ The fit is the product feature, shrunk by $8/(8+\lambda)$. It was never written 
 Fit the data of <Ref id="fold" /> with $k(a,b)=(1+ab)^2$ and $\lambda=0.1$. The coefficients are
 
 $$
-\alpha\approx(-0.759,\ 2.762,\ -2.732,\ 2.762,\ -0.759).
+\alpha\approx(-0.759,\ 2.761,\ -2.732,\ 2.761,\ -0.759).
 $$
 
 Look at the middle one. The point $x=0$ has label $+1$ and a large *negative* coefficient. A kernel ridge coefficient is not the point's vote for its class. Rearranging $(K+\lambda I)\alpha=y$ gives $\alpha_i=(y_i-f(x_i))/\lambda$, the residual divided by $\lambda$. The fitted values are about $(-0.924,\ 0.724,\ 1.273,\ 0.724,\ -0.924)$. The fit overshoots the label at zero, so the residual there is negative.
@@ -339,7 +318,28 @@ The two terms that depend on the kernel pull against each other. In the eigenbas
 
 An error bar is only as good as the prior behind it. In the five-point problem with $\sigma_\varepsilon^2=0.1$, the standard deviation of $f(x)$ is about $0.21$ at $x=0$ and $0.67$ at $x=3$. It grows away from the data, as one would hope. Yet at $x=3$ the model states $-3.67\pm0.67$, though every label it saw was $\pm1$. The prior says that $f$ is a quadratic, and the posterior cannot doubt it. A Gaussian kernel behaves differently: far from all the data $k_x\to0$, so the mean returns to zero and the variance to $k(x,x)$.
 
-All of this was bought with an $n\times n$ table and a linear solve of the same size.
+### The same argument without labels
+
+The labels were never essential to the representer argument. Principal component analysis in feature space asks for the eigenvectors of the covariance $C=\frac1n\sum_i\tilde\phi(x_i)\tilde\phi(x_i)^\top$, where $\tilde\phi(x_i)$ is the feature vector minus the sample mean. If $Cv=\nu v$ with $\nu\ne0$, then $v=Cv/\nu$ is visibly a combination of the $\tilde\phi(x_i)$. Write $v=\sum_i\alpha_i\tilde\phi(x_i)$ and substitute. It suffices to solve
+
+$$
+\tilde K\alpha=n\nu\,\alpha,
+$$
+
+where $\tilde K_{ij}=\tilde\phi(x_i)^\top\tilde\phi(x_j)$, and $\lVert v\rVert=1$ becomes $n\nu\,\alpha^\top\alpha=1$. The centred features are never formed. With $1_n$ the $n\times n$ matrix whose entries are all $1/n$, expanding the two subtractions of the mean gives $\tilde K=K-1_nK-K1_n+1_nK1_n$. A new input is projected on $v$ by a weighted sum of its comparisons with the training points, centred in the same way. The number of components is limited by the sample size and not by the input dimension.
+
+The first component is also a case of (6), as Schölkopf, Herbrich and Smola note: among functions whose values on the sample have unit variance, find the one of smallest norm. Here $c$ is zero when the variance is one and $+\infty$ otherwise, which is why the theorem allows a loss that couples the examples.
+
+The figure shows what a nonlinear component can do that a linear one cannot. Read the panels in order, and watch which clusters each one tells apart. Shade and contour lines give the value of one component across the plane, with kernel $\exp(-\lVert x-x'\rVert^2/0.1)$.
+
+<figure>
+<img src="figures/kernels/kernel-pca.webp" alt="Eight contour panels over three point clusters. The first two panels separate the clusters and the later ones divide individual clusters." />
+<figcaption>The first eight kernel principal components of three point clouds, in reading order. The first two tell the clusters apart and later ones split each cluster. A plane has only two linear components. Schölkopf, Smola and Müller, [Nonlinear component analysis as a kernel eigenvalue problem](https://www.mlpack.org/papers/kpca.pdf), fig. 4, p. 1311, panels rearranged.</figcaption>
+</figure>
+
+As a test of the features, the same authors trained a linear classifier on polynomial kernel principal components of US Postal Service digits and obtained $4.0\%$ test error, matching a support vector machine. A linear support vector machine on the raw pixels had $8.9\%$.
+
+All of this was bought with an $n\times n$ table, and with a linear solve or an eigenproblem of the same size.
 
 </Section>
 
@@ -411,19 +411,19 @@ $$
 \Pr\big[\lvert z(x)^\top z(x')-k(x,x')\rvert\ge\epsilon\big]\le2\exp(-D\epsilon^2/8).
 $$
 
-(Section 3 of the paper prints a $4$ in place of the $8$. Its appendix has the $8$, which is what Hoeffding gives.) The variance can be computed exactly. Square (13), average over $b$ and then over $\omega$, and subtract $k(\Delta)^2$, to get
+(Section 3 of the paper prints a $4$ in place of the $8$; the $8$ is what Hoeffding gives for terms in $[-2,2]$.) The variance can be computed exactly, as [Sutherland and Schneider (2015)](https://arxiv.org/pdf/1506.02785) do. Square (13), average over $b$ and then over $\omega$, and subtract $k(\Delta)^2$, to get
 
 $$
 \operatorname{Var}\big[z_\omega(x)z_\omega(x')\big]=1+\tfrac12k(2\Delta)-k(\Delta)^2 .
 $$
 
-The root-mean-square error of the average is the square root of this divided by $D$, so it falls as $1/\sqrt D$. For two points so far apart that the kernel is nearly zero the variance is nearly one, and $D=500$ leaves an error of about $0.045$. A bound that holds for all pairs in a compact set $M$ at once is also available. The paper states that $D$ of order $(d/\epsilon^2)\log\big(\sigma_p\,\mathrm{diam}(M)/\epsilon\big)$ keeps the largest error below $\epsilon$ with any constant probability, where $\sigma_p^2=\mathbb E\lVert\omega\rVert^2$.
+The root-mean-square error of the average is the square root of this divided by $D$, so it falls as $1/\sqrt D$. For two points so far apart that the kernel is nearly zero the variance is nearly one, and $D=500$ leaves an error of about $0.045$. A bound that holds for all pairs in a compact set $M$ at once is also available. The paper states that $D$ of order $(d/\epsilon^2)\log\big(\sigma_p\,\mathrm{diam}(M)/\epsilon\big)$ keeps the largest error below $\epsilon$ with any constant probability, where $\sigma_p^2=\mathbb E\lVert\omega\rVert^2$ and $M$ is assumed not to be small, with $\mathrm{diam}(M)\ge1$ and $\sigma_p\,\mathrm{diam}(M)\ge\epsilon$.
 
 ### Kernel error is not prediction error
 
-These bounds ask $z(x)^\top z(x')$ to approximate every comparison, which is more than a predictor needs. [Rudi and Rosasco (2017)](https://arxiv.org/pdf/1602.04474) analyse the prediction risk of ridge regression on random features directly. Assume bounded features and labels, a best predictor that lies in $\mathcal H_k$, a penalty $\lambda=n^{-1/2}$ in the mean-loss convention and $n$ large enough. Then on the order of $\sqrt n\log n$ features give an excess risk, the amount by which the expected loss exceeds that of the best predictor, of order $n^{-1/2}$. That is the rate of exact kernel ridge regression. Earlier bounds had asked for order $n$ features, which would save nothing, since the solve then costs $O(n^3)$ again. With about $\sqrt n$ features a single comparison is still wrong by roughly $n^{-1/4}$, by the variance above, and the predictor attains the exact method's rate all the same.
+These bounds ask $z(x)^\top z(x')$ to approximate every comparison, which is more than a predictor needs. [Rudi and Rosasco (2017)](https://arxiv.org/pdf/1602.04474) analyse the prediction risk of ridge regression on random features directly. Assume bounded features and labels, that the smallest risk over $\mathcal H_k$ is attained by some function in it, a penalty $\lambda=n^{-1/2}$ in the mean-loss convention and $n$ large enough. Then on the order of $\sqrt n\log n$ features give, with high probability, an excess risk of order $n^{-1/2}$. The excess is measured against that best function in $\mathcal H_k$. That is the rate of exact kernel ridge regression. Earlier bounds had asked for order $n$ features, which would save nothing, since the solve then costs $O(n^3)$ again. With about $\sqrt n$ features a single comparison is still wrong by roughly $n^{-1/4}$, by the variance above, and the predictor attains the exact method's rate all the same.
 
-Rahimi and Recht's own experiments compare ridge regression on random features with support vector machines. On the Adult data, with $32{,}000$ examples, $D=500$ Fourier features reached $14.9\%$ error in $9$ seconds, against $15.1\%$ in $7$ minutes for an exact SVM solver. Forest Cover, with $522{,}000$ examples, cuts the other way. There $D=5000$ Fourier features stopped at $11.6\%$ error, while their second method, which partitions space into random bins, reached $2.2\%$ in $25$ minutes and an exact SVM reached $2.2\%$ in $44$ hours. Smooth Fourier features fail where the decision boundary is very rough. The timings come from different programs on 2007 hardware and should be read as rough.
+Rahimi and Recht's own experiments compare ridge regression on random features with support vector machines. On the Adult data, with $32{,}000$ examples, $D=500$ Fourier features reached $14.9\%$ error, against $15.1\%$ for an exact SVM solver, in seconds where the solver took minutes. Forest Cover, with $522{,}000$ examples, cuts the other way. There $D=5000$ Fourier features stopped at $11.6\%$ error, while their second method, which partitions space into random bins, matched the exact SVM at $2.2\%$. Smooth Fourier features fail where the decision boundary is very rough.
 
 | | Nyström | Random Fourier features |
 | --- | --- | --- |
@@ -431,7 +431,7 @@ Rahimi and Recht's own experiments compare ridge regression on random features w
 | Kernels | any positive semidefinite | stationary |
 | Work per input | $m$ kernel values, then an $m\times m$ map | $D$ projections and cosines |
 
-For both, [Yang and coauthors (2012)](https://proceedings.neurips.cc/paper/2012/file/621bf66ddb7c962aa0d22ac97d69b793-Paper.pdf) give generalisation bounds of order $m^{-1/2}$ or $D^{-1/2}$ in general, and improve the Nyström rate to order $1/m$ when the Gram spectrum has a large gap, a case in which data-chosen directions have something to find. These are upper bounds from a different analysis, so they do not contradict the $\sqrt n\log n$ count, which holds for ridge regression under the assumptions listed above.
+Which should one use? [Yang and coauthors (2012)](https://proceedings.neurips.cc/paper/2012/file/621bf66ddb7c962aa0d22ac97d69b793-Paper.pdf) prove a Nyström bound that improves from order $m^{-1/2}$ to order $1/m$ when the Gram spectrum has a large gap, and set it against the $D^{-1/2}$ that Rahimi and Recht had proved for random features. Data-chosen directions then have something to find. Rudi and Rosasco, comparing the methods for ridge regression, conclude that they are essentially the same in the worst case and that Nyström can do better on benign problems.
 
 Both methods set out to reproduce what a given kernel would learn. Suppose computation were free. Is there still something that the exact kernel cannot do?
 
@@ -477,7 +477,7 @@ $$
 
 This holds for any differentiable network. The difficulty is that $\Theta_t$ changes as the parameters move.
 
-[Jacot, Gabriel and Hongler (2018)](https://arxiv.org/pdf/1806.07572) found a limit in which it does not. Take a fully connected network in which each layer computes $Wa/\sqrt{n_\ell}+\beta b$ from the previous activations $a$, with $n_\ell$ their number, $\beta$ a constant scaling the biases and all entries of $W$ and $b$ drawn from $\mathcal N(0,1)$. This is called the *NTK parameterisation*. Let the activation $\rho$ be Lipschitz and twice differentiable with bounded second derivative. As the hidden widths tend to infinity, $\Theta$ converges in probability to a fixed kernel at initialisation and stays constant during training, over any finite time for which the integrated training direction is bounded. The limit is computed layer by layer. Start with $\Sigma^{(1)}(x,x')=x^\top x'/n_0+\beta^2$ and $\Theta^{(1)}=\Sigma^{(1)}$, where $n_0$ is the input dimension. Then, with expectations over a Gaussian process $h$ of covariance $\Sigma^{(L)}$,
+[Jacot, Gabriel and Hongler (2018)](https://arxiv.org/pdf/1806.07572) found a limit in which it does not. Take a fully connected network in which each layer computes $Wa/\sqrt{n_\ell}+\beta b$ from the previous activations $a$, with $n_\ell$ their number, $\beta$ a constant scaling the biases and all entries of $W$ and $b$ drawn from $\mathcal N(0,1)$. This is called the *NTK parameterisation*. Let the activation $\rho$ be Lipschitz, and send the hidden widths to infinity one layer after another. Then $\Theta$ at initialisation converges in probability to a fixed kernel. If $\rho$ is also twice differentiable with bounded second derivative, $\Theta$ stays constant during training, over any finite time for which the integrated training direction is bounded. The limit is computed layer by layer. Start with $\Sigma^{(1)}(x,x')=x^\top x'/n_0+\beta^2$ and $\Theta^{(1)}=\Sigma^{(1)}$, where $n_0$ is the input dimension. Then, with expectations over a Gaussian process $h$ of covariance $\Sigma^{(L)}$,
 
 $$
 \begin{gathered}
@@ -487,7 +487,7 @@ $$
 \end{gathered}
 $$
 
-The kernel $\Sigma$ is the covariance of the untrained network's output, which becomes a Gaussian process at infinite width. Neal had shown this for one hidden layer in 1996, and [Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf) (section 6.4.7) remarks on what the limit loses: the outputs become independent, so they no longer share hidden units. Training only the last layer would use $\Sigma$, and the extra terms in $\Theta$ account for the lower layers. The paper's experiments use ReLU, which does not meet the smoothness condition of the theorem.
+The kernel $\Sigma$ is the covariance of the untrained network's output, which becomes a Gaussian process at infinite width. Neal had shown this for one hidden layer in 1996, and [Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf) (section 6.4.7) remarks on what the limit loses: the outputs become independent, so they no longer share hidden units. Training only the last layer would use $\Sigma$, and the extra terms in $\Theta$ account for the lower layers. The paper's experiments use ReLU, which is covered by the result at initialisation and not by the one for training.
 
 With a constant kernel, training can be solved. Write $K$ for the Gram matrix of the limit $\Theta$ on the training set, $k_x$ for its vector of comparisons at $x$, $f_t$ for the vector of training predictions and $f_0(x)$ for the initial output. For the loss $\tfrac12\lVert f_t-y\rVert^2$ we get $\dot f_t=-K(f_t-y)$, so $f_t=y+e^{-tK}(f_0-y)$. At any other input $df_t(x)/dt=-k_x^\top e^{-tK}(f_0-y)$. If $K$ is positive definite, integrating to $t=\infty$ gives
 
@@ -518,6 +518,8 @@ The experiment turns the dial. Follow the solid line as $\alpha$ grows, and the 
 
 Test accuracy falls from about $89\%$ to a plateau near $55\%$, both read from the plot. In a separate test, widened and fully linearised networks reached $61.7\%$ (VGG-11) and $56.7\%$ (ResNet-18) on the test set, against $89.7\%$ and $91.0\%$ for standard training. The authors add cautions. The linearised models were poorly conditioned, with low *training* accuracy ($61.0\%$ and $55.0\%$), the first experiment used no batch normalisation, and they do not claim that wide networks under standard initialisation are never lazy.
 
+A last qualification concerns the limit itself. "Wide networks are kernel machines" is a statement about a parameterisation, that is, about how the initial weights and the learning rate scale with width. [Yang and Hu (2021)](https://arxiv.org/pdf/2011.14522) study a family of such scalings, for tanh or a smoothed ReLU, and keep those whose training neither blows up nor stands still. Within that family the infinite-width limit either learns features or performs kernel gradient descent, never both. The NTK parameterisation gives the second, so its last-layer features remain essentially those of initialisation. Others, including the authors' maximal-update parameterisation, keep learning features at infinite width.
+
 ### How good are these kernels
 
 Poor results from linearising one particular network do not settle what a well-designed kernel can do. [Arora and coauthors (2019)](https://arxiv.org/pdf/1904.11955) computed the tangent kernel of infinitely wide convolutional networks exactly and compared it with the finite networks on CIFAR-10, without augmentation or batch normalisation.
@@ -529,30 +531,28 @@ Poor results from linearising one particular network do not settle what a well-d
 | Depth 21, plain | 75.57% | 64.09% |
 | Depth 21, global average pooling | 83.30% | 77.08% |
 
-With pooling the kernel trails the network by about six points at these depths. At depth $3$ the order reverses, with $70.47\%$ for the kernel against $63.81\%$ for the network. Later work gives the same mixed picture. [Lee and coauthors (2020)](https://arxiv.org/pdf/2007.15801) report that infinite-width kernels beat finite fully connected networks and lose to finite convolutional ones, and that the kernel $\Sigma$ of the untrained network often beats the tangent kernel. [Shankar and coauthors (2020)](https://arxiv.org/pdf/2003.02237) composed a kernel by hand that reaches $90\%$ on CIFAR-10, against $96\%$ for the corresponding network. On small datasets their kernels beat tangent kernels, and networks beat both.
+With pooling the kernel trails the network by about six points at these depths. At depth $3$ the order reverses, with $70.47\%$ for the kernel against $63.81\%$ for the network. Later comparisons are just as mixed. [Lee and coauthors (2020)](https://arxiv.org/pdf/2007.15801) find infinite-width kernels ahead of finite fully connected networks and behind convolutional ones, and [Shankar and coauthors (2020)](https://arxiv.org/pdf/2003.02237) reach $90\%$ on CIFAR-10 with a kernel composed by hand, against $96\%$ for the corresponding network.
 
 One experiment suggests where part of the gap comes from. [Fort and coauthors (2020)](https://arxiv.org/pdf/2010.15110) report that in standard training the tangent kernel changes rapidly during the first two or three epochs, and that the kernel taken after three or four epochs performs about three times better than the initial one. On this evidence, much of what separates a trained network from its initial kernel is acquired early.
 
 ### What a fixed kernel cannot do
 
-When should a learned comparison matter? [Ghorbani and coauthors (2020)](https://arxiv.org/pdf/2006.13409) show that if inputs are spread nearly equally in all directions and the target depends on only a few of them, methods in a fixed RKHS suffer the curse of dimensionality, while networks can find those directions. If the inputs themselves concentrate on the directions that matter, as image energy concentrates at low frequencies, the gap closes. Their test removes this favourable structure gradually by adding high-frequency noise to Fashion-MNIST. Watch the black curve pull away from the square and round markers.
+When should a learned comparison matter? [Ghorbani and coauthors (2020)](https://arxiv.org/pdf/2006.13409) show that if inputs are spread nearly equally in all directions and the target depends on only a few of them, methods in a fixed RKHS suffer the curse of dimensionality, while networks can find those directions. If the inputs themselves concentrate on the directions that matter, as image energy concentrates at low frequencies, the gap narrows. Their test removes this favourable structure gradually by adding high-frequency noise to Fashion-MNIST. Watch the black curve pull away from the square and round markers.
 
 <figure>
 <img src="figures/kernels/noise-kernel-network.webp" alt="Test accuracy against noise strength. All nonlinear methods start together, and the neural network declines more slowly than the kernel methods." />
-<figcaption>Kernel methods match the network on clean images and fall behind it as noise makes the inputs more isotropic. NN is the network. RF and NT are random-feature and tangent-kernel models, fitted by kernel ridge regression (KRR) or trained by SGD. The figure's $\tau$ is the noise strength. Ghorbani et al., [When do neural networks outperform kernel methods?](https://arxiv.org/pdf/2006.13409), fig. 1 (left), p. 5.</figcaption>
+<figcaption>Kernel methods match the network on clean images and fall behind it as noise makes the inputs more isotropic. NN is the network. RF and NT are random-feature and tangent-kernel models, trained with Adam at finite width or solved at infinite width by kernel ridge regression (KRR). The figure's $\tau$ is the noise strength. Ghorbani et al., [When do neural networks outperform kernel methods?](https://arxiv.org/pdf/2006.13409), fig. 1 (left), p. 5.</figcaption>
 </figure>
 
-The network and the two kernel ridge fits start near $91$ to $92\%$. At noise strength $3$ the network is at about $85\%$ and tangent kernel ridge regression at about $82\%$, both read from the plot. A theorem of a different kind, by [Allen-Zhu and Li (2019)](https://arxiv.org/pdf/1905.10337), constructs classes of functions that a three-layer residual network learns efficiently and on which every kernel method, tangent kernels included, has much larger test error at the same sample size. It concerns those constructed classes and not natural data.
-
-Finally, "wide networks are kernel machines" is a statement about a parameterisation. [Yang and Hu (2021)](https://arxiv.org/pdf/2011.14522) show that in the family of parameterisations they study, the infinite-width limit either learns features or performs kernel gradient descent, never both. The NTK parameterisation gives the second, so the last-layer features after pretraining are essentially those of initialisation. Other parameterisations, including their maximal-update one, keep learning features at infinite width.
+The network and the two kernel ridge fits start near $91$ to $92\%$. At noise strength $3$ the network is at about $85\%$ and tangent kernel ridge regression at about $82\%$, both read from the plot. By then a plain quadratic model does as well as either kernel fit, so the kernels have kept little beyond second-degree structure. A theorem of a different kind, by [Allen-Zhu and Li (2019)](https://arxiv.org/pdf/1905.10337), constructs a class of functions, with simple input distributions, that a three-layer residual network learns efficiently. For any fixed kernel, tangent kernels included, at least $99\%$ of the functions in the class leave a much larger test error at the same sample size. The theorem concerns that constructed class and not natural data.
 
 </Section>
 
 <Section id="limits" title="Limits and open questions">
 
-We can now answer the opening question. A learner that only compares can do all that a linear model does in the feature space of its comparison, including an infinite-dimensional one, provided the comparison is positive semidefinite and the penalty grows with the norm. It then needs $n$ coefficients and the comparisons among $n$ points. The limits follow from the same sentence.
+We can now answer the opening question. A learner that only compares can do all that a linear model does in the feature space of its comparison, including an infinite-dimensional one, provided the comparison is positive semidefinite and the penalty grows with the norm. The limits follow from the same sentence.
 
-The comparison is fixed before the labels are used. A few of its settings, such as a width, can be chosen from data by validation or marginal likelihood, and there are methods that learn combinations of kernels, which this chapter does not cover. Neither lets the features respond to labels as freely as a network's hidden layers can. Validity is also a low bar. It guarantees that the penalty is a squared length and says nothing about whether the kernel suits the task: the narrow Gaussian that only memorises is perfectly valid. A kernel value is a dot product and not a probability, and an error bar from a Gaussian process is conditional on the kernel being a reasonable prior, as the confident $-3.67$ showed.
+The comparison is fixed before the labels are used. A few of its settings, such as a width, can be chosen from data by validation or marginal likelihood, and there are methods that learn combinations of kernels, which this chapter does not cover. Neither lets the features respond to labels as freely as a network's hidden layers can. Validity is also a low bar. It guarantees that the penalty is a squared length and says nothing about whether the kernel suits the task: the narrow Gaussian that only memorises is perfectly valid. An error bar from a Gaussian process inherits the same condition, as the confident $-3.67$ showed.
 
 The cost in $n$ remains. Landmarks and random features trade it for the choice of $m$ or $D$, with guarantees that rest on assumptions about the target and the spectrum.
 

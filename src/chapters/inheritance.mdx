@@ -1,6 +1,6 @@
 <Section id="problem" title="Why start from nothing?">
 
-A student with half the parameters has to learn edge detectors, token interactions and a shared image-text space. The teacher has these already, trained on 400 million pairs for 32 epochs. If the student's architecture is the teacher's with some layers or channels removed, we can copy the weights that survive and let <Link id="affinity">affinity mimicking</Link> repair what the cut disturbed.
+We want a student with half the teacher's parameters. Trained from random weights, it has to learn edge detectors, token interactions and a shared image-text space. The teacher has these already, and learning them was expensive. TinyCLIP's teacher, an OpenCLIP ViT-B/32, was trained on LAION-2B, about two billion pairs ([section 4.1](https://arxiv.org/pdf/2309.12314)). If the student's architecture is the teacher's with some layers or channels removed, we can copy the weights that survive and let <Link id="affinity">affinity mimicking</Link> repair what the cut disturbed.
 
 The scheme below copies weights from a large model into a smaller one through binary masks, over layers or channels chosen by rule or learned.
 
@@ -15,14 +15,14 @@ In TinyCLIP's ablation the effect is large at one epoch of training. A half-size
 
 <Section id="manual" title="Choose layers and channels by rule">
 
-The paper observes that text encoders lose little when a layer is removed and image encoders are more redundant in width ([Fig. 4](https://arxiv.org/pdf/2309.12314)). Its manual rule therefore cuts depth in the text tower and width in the image tower.
-
-The evidence is in the plots below. Removing any one text layer except the first leaves top-1 near 0.6, while in the image tower it falls anywhere from near 0 to 0.5 depending on the layer removed.
+To copy weights we must first decide which layers or channels to keep, and the two towers tolerate different cuts. The plots below remove one layer at a time. Without any one text layer except the first, top-1 stays near 0.6. Without one image layer it falls to between 0 and 0.5, depending on the layer.
 
 <figure>
 <img src="figures/inheritance/tinyclip-fig4.webp" alt="Per-layer cosine similarity and accuracy after removing that layer, uneven for the image encoder and nearly flat for the text encoder" />
 <figcaption>Compare the solid blue lines. The dashed line is the cosine similarity between a layer's input and output embeddings, and the solid line the zero-shot top-1, as a fraction, with that layer removed. The model is OpenCLIP ViT-B/32. From Wu et al., <a href="https://arxiv.org/pdf/2309.12314">TinyCLIP: CLIP Distillation via Affinity Mimicking and Weight Inheritance, Figure 4</a>.</figcaption>
 </figure>
+
+This covers depth only. The supplement tests both kinds of cut, without distillation ([Table 11](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf)). Keeping 8 of 12 text layers leaves 24.0% top-1 before any training, while keeping 8 of 12 image layers leaves 0.0%. With about 60 million weights left in the image tower, one epoch of training reaches 58.2% if the cut was in width and 51.3% if it was in depth. The manual rule therefore cuts depth in the text tower and width in the image tower.
 
 For teacher depth $D$ and student depth $L\le D$, the released code keeps layers
 
@@ -30,7 +30,7 @@ $$
 j\left\lfloor D/L\right\rfloor,\qquad 0\le j<L,
 $$
 
-([`weight_inherit.py` 81-86](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/weight_inherit.py)). From 12 to 6 the step is 2, giving layers 0, 2, 4, 6, 8, 10. From 12 to 9 the step is $\lfloor 12/9\rfloor=1$, giving layers 0 to 8: **the first nine**, with the last three dropped. The paper describes the choice as uniform, which matches the code when $L$ divides $D$.
+([`weight_inherit.py` 81-86](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/weight_inherit.py)). From 12 to 6 the step is 2, giving layers 0, 2, 4, 6, 8, 10. From 12 to 9 the step is $\lfloor 12/9\rfloor=1$, giving layers 0 to 8: **the first nine**, with the last three dropped. The paper describes the choice as uniform, which matches the code when $L$ divides $D$. Its supplement describes the cut from 12 to 8 as removing the last 4 layers, and there the code also has step 1.
 
 Within a layer the code keeps the leading slice of each tensor. Attention needs care, because one matrix stacks $Q$, $K$ and $V$. For a cut from 12 to 8 heads, taking the first 24 head blocks would keep all 12 query and 12 key blocks and no values. The code splits it into the three blocks first, then keeps the first $h_s$ heads of each and the first $d_s$ input columns (lines 101-117). Going from width 768 to 512 with $d_h=64$ keeps 8 of 12 heads.
 
@@ -49,15 +49,15 @@ Widths also enter the count quadratically. A block with FFN width $4d$ has about
 
 A fixed rule assumes we know which channels matter. Automatic inheritance instead <Link id="learned-masks">learns gates</Link> for three things: attention heads, FFN hidden neurons, and embedding coordinates of the residual stream ([section 3.2, Eqs. 4-5](https://arxiv.org/pdf/2309.12314)). The embedding mask is shared by all layers of a tower for the reason above, and each tower learns its own. A penalty that pushes the removed fraction toward a target is added to the affinity loss, and after training the gates the closed units are physically removed ([`model.py` 139-206 and 648-649](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/model.py)).
 
-The result need not look like a standard model. Heads keep width 64, so the number of heads times 64 need not equal the retained embedding width. At 50% sparsity the paper's image width falls from 768 to 526, while the text width goes from 512 to 511 (section 4.3).
+The result need not look like a standard model. Heads keep width 64, so the number of heads times 64 need not equal the retained embedding width. At 50% sparsity the learned masks cut the image width from 768 to 526 and the text width only from 512 to 511, while many text heads and FFN channels close (section 4.3 and Figure 5). The gates thus arrive at the split that the manual rule assumes.
 
 </Section>
 
 <Section id="limits" title="A sliced model is a starting point">
 
-Copying preserves weights, not outputs. LayerNorm computes its mean and variance over the channels it receives. Ignoring the stabilising epsilon and learned affine transform, for $x=(3,1,-1,-3)$, normalising and then keeping two channels gives $(1.34,0.45)$, but keeping two channels first gives $(1,-1)$. Later layers see inputs they were not trained on, and distillation has to recover from that.
+Copying preserves weights, not outputs, which is why the 8-layer image tower above scored 0.0% before training. A width cut changes outputs too. LayerNorm computes its mean and variance over the channels it receives. Ignoring the stabilising epsilon and learned affine transform, for $x=(3,1,-1,-3)$, normalising and then keeping two channels gives $(1.34,0.45)$, but keeping two channels first gives $(1,-1)$. Later layers see inputs they were not trained on, and distillation has to recover from that.
 
-The choice of teacher also matters. With inheritance alone and no distillation, a ViT-40M/32 reaches 36.2% from random weights, 53.5% when copied from OpenCLIP ViT-B/32 and 41.1% when copied from ViT-H/14, although ViT-H/14 is the most accurate teacher in the table ([Table 4](https://arxiv.org/pdf/2309.12314)). The authors attribute this to architectural similarity, and the table does not isolate that factor.
+The choice of teacher also matters. With inheritance alone and no distillation, a ViT-40M/32 reaches 36.2% from random weights, 53.5% when copied from OpenCLIP ViT-B/32 and 41.1% when copied from ViT-H/14, although ViT-H/14 is the most accurate teacher in the table ([Table 4](https://arxiv.org/pdf/2309.12314)). The authors attribute this to architectural similarity. The inherited share also differs, 59 of 126 million weights against 59 of 935 million, so the table does not isolate either cause.
 
 </Section>
 
@@ -75,7 +75,7 @@ The FFN hidden channels exist only between two matrices inside one block. The em
 
 <details>
 <summary>Why not slice the stacked QKV matrix with one front slice?</summary>
-Its rows are ordered Q, then K, then V. A front slice would fill the student's K and V rows from the teacher's Q and K rows.
+Its rows are ordered Q, then K, then V. From 12 heads to 8, a front slice keeps all 12 Q blocks and all 12 K blocks. The student would read the last 4 Q blocks and the first 4 K blocks as its K, and the last 8 K blocks as its V.
 </details>
 
 <details>

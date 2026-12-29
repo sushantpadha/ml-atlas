@@ -1,18 +1,35 @@
-<Section id="again" title="The same work five hundred times">
+In autoregressive generation a causal transformer is evaluated once for every new token, on a sequence that differs from the previous one only by its last entry. We prove that appending a token leaves every earlier key and value unchanged, so they can be stored and reused exactly. For a prompt of $1000$ tokens and an answer of $500$, this reduces the number of token positions passed through the layers from $624750$ to $1499$. The price is a store that grows linearly with the sequence, differs between sequences and must be read at every step. On current accelerators this memory traffic, more than the arithmetic, limits how fast and for how many users a model can generate.
 
-A model has read your prompt of $1000$ tokens and writes an answer of $500$. For every new token it needs attention over everything so far. The simplest program feeds the whole text through the model again at every step. How much work is that?
+<Section id="again" title="The cost of recomputing the prefix">
 
-The first step processes $1000$ tokens, the second $1001$, and so on. Together that is $624750$ tokens passed through all layers. The text has only $1500$ different ones. You have computed the first word of the prompt five hundred times and got the same result each time.
+A language model predicts token $t+1$ from tokens $1,\dots,t$. To generate, we choose a token from the predicted distribution, append it and evaluate the model again. The simplest program passes the whole sequence through all layers at every step. With a prompt of $N$ tokens and $M$ generated tokens, the passes have lengths $N, N+1,\dots,N+M-1$. For $N=1000$ and $M=500$ they add up to $624750$ token positions, although the sequence contains only $1499$ different positions that are ever fed in. The first prompt token is processed five hundred times. Is its result the same each time? The whole method depends on that question.
 
-Was it really the same result? Everything in this chapter hangs on that question.
+If it is, we can compute each position once and keep what later positions need from it. This is usually called incremental decoding, and the stored keys and values are the **KV cache**. [Shazeer (2019, section 2.4)](https://arxiv.org/pdf/1911.02150) writes the procedure out in code, counts its arithmetic and memory accesses, and concludes that memory bandwidth limits it. [Yu et al. (2022)](https://www.usenix.org/system/files/osdi22-yu.pdf) call it fairseq-style incremental decoding, after a toolkit that implemented it. [Pope et al. (2022)](https://arxiv.org/pdf/2211.05102) later analysed it for models with hundreds of billions of parameters.
+
+> **The KV cache.** In a causal model, the keys and values of a token depend only on that token and the ones before it. Appending text therefore leaves them unchanged, so generation can compute them once, store them and compute only the row of the new token.
+
+Why does this hold, what exactly must be stored, how large does the store become and what does reading it cost?
 
 </Section>
 
-<Section id="past" title="The past does not change">
+<Section id="past" title="Causal invariance and exact reuse">
 
-In a causal model a token only looks left. The word at position five was computed from positions one to five. Adding position six later cannot affect it. So all numbers that belong to old tokens stay valid, in every layer, for as long as the text only grows at the end.
+Write $h^{(l)}_i$ for the vector of position $i$ after layer $l$, with $h^{(0)}_i$ the embedding of token $i$ and its position. In a layer, attention at position $i$ reads positions $j\le i$ only, because the causal mask removes the others. The normalisation and the MLP act on one position at a time.
 
-What does a new token need from the old ones? It brings a query. It compares the query with the keys of the earlier tokens and collects their values. It never needs their queries, since those tokens have already asked their questions. So keep the keys and the values. That store is the KV cache.
+**Proposition.** Fix the weights, and suppose that the position assigned to an existing token does not change when tokens are appended. Then every $h^{(l)}_i$, and every key and value computed from it, is the same for all sequences that begin with the same $i$ tokens.
+
+*Proof.* By induction on $l$. The embedding $h^{(0)}_i$ depends on token $i$ and position $i$. Suppose the claim holds for layer $l$ at all positions. The output of layer $l+1$ at position $i$ is a function of $h^{(l)}_1,\dots,h^{(l)}_i$ and the weights. Each of these depends only on the first $i$ tokens, so the output does too. $\qquad\square$
+
+Each condition can fail. A mask that lets position $i$ read later positions, as in [BERT](#/bert), makes a new last token change every row. Batch normalisation over the positions of a sequence would mix them. A position scheme that rescales all positions when the sequence grows would change old rotated keys.
+
+It follows that a new token needs very little from the past. It forms its own query, compares it with the keys of all earlier tokens and itself, and averages their values. It never needs an earlier query, because the rows that used those queries are finished. At step $t$, one head with new input row $x_t\in\mathbb R^{1\times d}$ computes
+
+$$
+q_t=x_tW_Q,\qquad K_{1:t}=\begin{bmatrix}K_{1:t-1}\\x_tW_K\end{bmatrix},\qquad V_{1:t}=\begin{bmatrix}V_{1:t-1}\\x_tW_V\end{bmatrix},\qquad
+y_t=\operatorname{softmax}\!\Big(\frac{q_tK_{1:t}^\top}{\sqrt{d_h}}\Big)V_{1:t}.
+$$
+
+The scores have shape $1\times t$. They equal row $t$ of the full causal attention, whose later columns the mask had removed. Every layer keeps its own $K$ and $V$, since the layers have different inputs.
 
 <figure>
 <svg viewBox="0 0 380 212" role="img" aria-label="A lower triangle of attention scores for five tokens. The first four rows were computed earlier. The fifth row is new and uses four stored keys and one new key.">
@@ -23,65 +40,95 @@ What does a new token need from the old ones? It brings a query. It compares the
 <g textAnchor="end"><text x="102" y="59">query 1</text><text x="102" y="87">query 2</text><text x="102" y="115">query 3</text><text x="102" y="143">query 4</text><text x="102" y="171">query 5</text></g>
 <text x="262" y="171">new row</text><text x="236" y="102">finished rows</text>
 </svg>
-<figcaption>Attention scores in one head. When token 5 arrives, only the last row is computed. It reads the keys and values of tokens 1 to 4 from the cache.</figcaption>
+<figcaption>Causal attention scores of one head. When token 5 arrives, only row 5 is new. It uses the stored keys and values of tokens 1 to 4 and the new pair of token 5.</figcaption>
 </figure>
 
-With the cache each token passes through the model once. The $624750$ passes become $1499$, about four hundred times fewer.
-
-At step $t$ one head computes, with the new row $x_t$ of shape $[1,d]$,
-
-$$
-q_t=x_tW_Q,\qquad K_{1:t}=\begin{bmatrix}K_{1:t-1}\\x_tW_K\end{bmatrix},\qquad
-y_t=\operatorname{softmax}\!\Big(\frac{q_tK_{1:t}^\top}{\sqrt{d_h}}\Big)V_{1:t}.
-$$
-
-The scores have shape $[1,t]$. This equals row $t$ of the full causal attention, because the mask had removed the later columns of that row anyway.
-
-The store grows by a fixed amount per token,
-
-$$
-2\times\text{layers}\times\text{KV heads}\times d_h\times\text{bytes per number}.
-$$
-
-For a model shaped like Mistral 7B, with $32$ layers and $8$ key and value heads of width $128$ at two bytes, this is $2\cdot32\cdot8\cdot128\cdot2=131072$ bytes, or $128$ KiB per token. A context of $8192$ tokens fills $1$ GiB.
+<CodeOnly>
 
 ~~~text
-cache = run(prompt)                      # K,V per layer: [h,N,d_h]
-token = pick(last output)
+out, cache = run(prompt)                 # per layer K,V: [h_kv,N,d_h]
+token = pick(out[last])
 while token is not stop:
-    pos = length of cache                # the true position, needed by RoPE
-    q, k, v = project(embed(token))      # [h,1,d_h]
-    append k, v to the cache             # [h,N+1,d_h]
-    token = pick(output of attention and MLP with q against the cache)
+    pos = length of cache                # true position of this token
+    q, k, v = project(embed(token, pos)) # one row in every layer
+    append k, v to the cache             # length grows by 1
+    out = attention of q against cache, then the MLP
+    token = pick(out)
 ~~~
+
+</CodeOnly>
+
+The position counter and the mask are the two places where an implementation can silently break the proposition's equality. A new token given position $0$ is rotated wrongly, and a mask built for the input length of one can hide the cache. Comparing cached with uncached logits, token by token, tests both.
+
+The saving has two parts. The projections and the MLP now run on $1499$ positions in place of $624750$, a factor of about $417$. For attention, count the score entries of one head. Recomputing a causal triangle of side $t$ costs $t(t+1)/2$ entries, so over the $500$ passes of the example the total is about $3.96\times10^8$. With the cache every entry of a triangle of side $1499$ is computed once, about $1.12\times10^6$ entries. In general, generating up to length $T$ from a short prompt takes order $T^3$ score entries without the cache and order $T^2$ with it.
 
 </Section>
 
-<Section id="bill" title="Memory in place of arithmetic">
+<Section id="bill" title="Size and validity of the cache">
 
-The cache is a trade. You save arithmetic and pay with memory, and the payment grows with every token of every user. On a server this store, more than the weights, decides how many people you can serve at once. Much of the rest of this part is about living with it. Fewer key heads, windows and hybrids make it smaller. The next chapters deal with batching and allocation.
+The arithmetic saved is paid for in memory. With $L$ layers, $h_{kv}$ key and value heads of width $d_h$ and $s$ bytes per number, each token adds
 
-The cache is tied to the exact text before it. Change one word in the middle of the prompt and everything from there on is wrong, because later tokens looked at that word. Everything before it stays valid. This is why providers can reuse the cache of a long shared beginning, and why it pays to put the fixed part of a prompt first and the changing part last.
+$$
+c = 2\,L\,h_{kv}\,d_h\,s\quad\text{bytes},
+$$
 
-BERT-style models cannot do this. Their tokens look in both directions, so a new last word changes every row.
+the factor $2$ counting keys and values. [Mistral 7B](https://arxiv.org/pdf/2310.06825) (Table 1) has $L=32$, $h_{kv}=8$ and $d_h=128$, so at two bytes per number $c=131072$ bytes, or $128$ KiB per token. A sequence of $8192$ tokens then holds $1$ GiB. Mistral 7B itself keeps less, because its attention looks back at most $4096$ tokens and its cache is a rolling buffer of that length (section 2 of the same paper). The weights are shared by all requests, but the cache is not, so it grows with both the number of users and the length of their texts. [Pope et al.](https://arxiv.org/pdf/2211.05102) (section 2.1) give an example for a model of over $500$ billion parameters with separate keys and values for every head. At batch size $512$ and context length $2048$ its cache is $3$ TB, three times the size of the weights. Kwon et al. profile a $13$ billion parameter model served from a $40$ GB A100 ([2023, section 1](https://arxiv.org/pdf/2309.06180)): the weights take about $65\%$ of the memory and the caches close to $30\%$. The weights are a fixed cost, so the remaining share is what limits the number of concurrent sequences.
 
-A common misunderstanding is that the cache is an approximation that makes answers slightly worse. It is exact. If cached and uncached outputs differ by more than rounding, there is a bug. The usual ones are a position counter that restarts at zero for the new token, and a mask that has the wrong length. Compare the two outputs token by token. That test takes ten lines and finds both.
+The cache is not an approximation. In exact arithmetic the cached and uncached programs return the same numbers, by the proposition. In floating point they can differ by rounding, since the two programs may add in a different order. A larger difference indicates a bug. Storing the cache in fewer bits, or dropping old entries from a model trained with full attention, does change the function, and is a separate decision.
+
+The cache is also tied to the exact tokens before it. Edit the tenth token of a prompt and the entries from position $10$ on are invalid, while positions $1$ to $9$ remain correct. Two requests can therefore share the stored keys and values of a common beginning, for the same model, and nothing after their first difference. [Kwon et al. (2023, section 4.4)](https://arxiv.org/pdf/2309.06180) use this to map one copy of a system prompt into many requests. It is why fixed instructions belong at the start of a prompt and the varying part at the end.
+
+</Section>
+
+<Section id="bandwidth" title="The bandwidth bound on decoding">
+
+One decoding step produces one token for each of $b$ sequences. Suppose the model is too large to stay on the chip, so that at every step all $W$ bytes of weights and, for each sequence, all $C=ct$ bytes of its cache travel from memory to the arithmetic units. With memory bandwidth $\beta$, the step takes at least $(W+bC)/\beta$, and the total rate in tokens per second satisfies
+
+$$
+R(b)\le\frac{b\,\beta}{W+bC}<\frac{\beta}{C}.
+$$
+
+The middle expression increases with $b$, since the weights are read once for the whole batch. The last bound no longer contains $b$ or $W$: each sequence's cache is read for that sequence alone. A batch also has to fit, so with device memory $M$ we need $W+bC\le M$.
+
+Take $W=14.5$ GB, which is $7.24$ billion weights at two bytes, $t=8192$ and full attention, so $C\approx1.07$ GB. Take $\beta=3.35$ TB/s and $M=80$ GB, the figures for an [H100](https://www.nvidia.com/en-us/data-center/h100/). One sequence decodes at no more than $215$ tokens per second. The largest batch that fits is $61$, which reaches at most $2555$ tokens per second in total, against a limit of $\beta/C\approx3120$. The bound assumes one device, one token per sequence per pass and no overhead; it says nothing about the speed a particular program reaches. [Shazeer](https://arxiv.org/pdf/1911.02150) (section 2.4.1) obtains the same two terms as a ratio: with width $d$ and context length $n$, incremental decoding makes on the order of $n/d+1/b$ memory accesses per arithmetic operation. A larger batch removes the second term only. The [next chapter](#/prefill-decode) compares this with the processing of the prompt, where the arithmetic is usually the limit.
+
+</Section>
+
+<Section id="alternatives" title="Ways to make the cache smaller">
+
+Since $\beta/C$ caps the rate at large batches, the remaining levers are in $C=2Lh_{kv}d_h s\,t$, and in how the memory is allocated.
+
+- [Multi-query attention](#/mqa) sets $h_{kv}=1$, and [grouped-query attention](#/gqa) chooses a value between $1$ and the number of query heads. Both change the model, so they are chosen at training time or recovered by further training.
+- [Multi-head latent attention](#/mla) stores one short vector per token from which all heads' keys and values are formed.
+- [Sliding windows](#/sliding-window) bound $t$, at the price of direct access to distant tokens.
+- [Linear attention](#/linear-attention) and [hybrids](#/hybrids) replace some or all of the growing store with a state of fixed size.
+- Fewer bytes $s$ per cached number reduce $C$ without changing the architecture, and change the outputs.
+- [Paged attention](#/paged-attention) leaves $C$ unchanged and reduces the memory reserved but unused around it, which raises $b$.
+
+Keeping every head's cache at full precision is the reasonable default for short sequences in small batches, where the weights dominate the traffic. The other choices matter as $bC$ approaches $W$. Each needs its own evidence on output quality, which the linked chapters discuss.
+
+</Section>
+
+<Section id="questions" title="Check yourself">
 
 <details>
 <summary>What happens if you cache the queries as well?</summary>
-Nothing useful. An old query is never used again, so you only spend more memory.
+Nothing useful. The query of an old position is used only in that position's row, which is finished, so it only occupies memory.
 </details>
 
 <details>
 <summary>A user edits the tenth word of a 1000 token prompt. How much of the cache can you keep?</summary>
-The first nine tokens. All later ones depend on the edited word, directly or through other tokens.
+If the edit changes the tenth token and nothing before it, the first nine entries. Every later position depends on the edited token, directly or through other positions.
 </details>
 
 <details>
 <summary>Does the cache help during training?</summary>
-No. Training computes all rows of the triangle in parallel in one pass, so nothing is repeated.
+Not with teacher forcing. The whole target sequence is known, so all rows of the triangle are computed in parallel in one pass and nothing is repeated.
 </details>
 
-Pope et al. describe the cache and its cost on accelerators in section 2. The vLLM paper shows why its size matters on a server.
+<details>
+<summary>A model has 40 layers and 8 key and value heads of width 128 at two bytes, and 30 GB of weights. On a device with 80 GB and 3.35 TB/s, how many sequences of 32000 tokens fit, and what total decoding rate can they reach at most?</summary>
+Each token takes c = 163840 bytes, so C is about 5.24 GB. The free 50 GB hold 9 caches. The rate is at most 9 times 3.35e12 divided by (30e9 + 9C), about 391 tokens per second, or 43 per sequence.
+</details>
 
 </Section>

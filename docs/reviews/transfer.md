@@ -1,4 +1,4 @@
-DRAFTED (needs review): Tier standard.
+PASS. Checked both invariances, the per-site rotation argument, the zero case and Table 1 against the PDF. Table 2 confirms that the 7.93% result uses the sum of squares defined here, and the paper's experiments use p = 2 for the distance. The chapter now gives the reason to drop the channel index and to square before it defines the map, says that a zero student map gets no gradient under either guard, and limits the matched quantity to squared norms up to one factor.
 
 Sources opened: Zagoruyko and Komodakis (arXiv 1612.03928) pp. 3-7, section 3.1, equations 1-2, table 1.
 
@@ -7,9 +7,5 @@ Figure: `channel-swap.svg` is our own, computed by `checks/transfer.py`. No thir
 Final edit: unslop and technical-writing passes done.
 
 Checks: `checks/transfer.py` verifies permutation, scale, per-site rotation invariance, the channel-scaling counterexample and the zero-gradient case.
-
-Double-check:
-
-- The paper's sum of squares is its `F_sum^2`; we use only that variant and p = 2.
 
 Source figure: `fig1-attention.webp`, Figure 1, panels stacked, from https://arxiv.org/abs/1612.03928. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).

@@ -1,27 +1,27 @@
 <Section id="where" title="Where do the two networks respond?">
 
-A teacher and a student with different channel counts cannot be compared channel by channel without an adapter, as in <Link id="fitnets" />. They can still agree about **where** in the image they respond. Zagoruyko and Komodakis collapse the channels and compare the resulting spatial maps, with no new weights.
+We want a student to use what a teacher's hidden layer has learned without the adapter of <Link id="fitnets" />. The channels stand in the way. The two networks may have different numbers of them, and even at equal widths channel 5 of one need not correspond to channel 5 of the other. A location does correspond. When the two layers divide the image into the same grid, site $(x,y)$ covers approximately the same part of the image in both, so we can ask **where** each network responds strongly.
 
-For activations $A\in\mathbb R^{C\times H\times W}$, sum the squares over channels at each site,
+To answer that, remove the channel index and keep one number per site for the strength of the response. Activations of opposite sign should not cancel, so Zagoruyko and Komodakis square them before summing. The student is then trained to match the teacher's spatial map, with no new weights.
+
+For activations $A\in\mathbb R^{C\times H\times W}$, the map is
 
 $$
-Q_{xy}=\sum_{c=1}^{C}A_{cxy}^2,
+Q_{xy}=\sum_{c=1}^{C}A_{cxy}^2 .
 $$
 
-flatten $Q$ into a vector of length $HW$, and, for a nonzero map, divide by its Euclidean norm to get $q=Q/\lVert Q\rVert_2$. The loss between teacher and student is the distance $\lVert q_S-q_T\rVert_2$ on a common grid ([section 3.1 and equation 2](https://arxiv.org/pdf/1612.03928)). The paper adds a task loss, sums this term over several layer pairs, and interpolates maps whose sizes differ. These activation maps are unrelated to the attention weights of a transformer.
+The overall size of the activations still differs between networks, so flatten $Q$ into a vector of length $HW$ and, for a nonzero map, divide by its Euclidean norm to get $q=Q/\lVert Q\rVert_2$. The loss between teacher and student is the distance $\lVert q_S-q_T\rVert_2$ on a common grid ([section 3.1 and equation 2](https://arxiv.org/pdf/1612.03928)). The paper adds a task loss, sums this term over several layer pairs, and interpolates maps whose sizes differ. These activation maps are unrelated to the attention weights of a transformer.
 
 <figure>
 <img src="figures/transfer/fig1-attention.webp" alt="A photograph of a wolf beside its spatial attention map, and a teacher and a shallower student whose attention maps are to be matched" />
 <figcaption>In (a) the map is high on the animal's face. In (b) the student is trained so that its map, our $q_S$, matches the teacher's $q_T$. Panels stacked from Zagoruyko and Komodakis, <a href="https://arxiv.org/pdf/1612.03928">Paying More Attention to Attention, Figure 1</a>.</figcaption>
 </figure>
 
-The two networks in panel (b) differ in depth and need not agree in channel count, because only the pooled maps meet.
-
 </Section>
 
 <Section id="invariance" title="What the map ignores">
 
-Since addition does not depend on order, **permuting channels** leaves $Q$ unchanged. Scaling all of $A$ by $\alpha\ne0$ multiplies $Q$ and $\lVert Q\rVert_2$ by $\alpha^2$, so $q$ is unchanged. Both networks' channel counts disappear, because $q$ has length $HW$ whatever $C$ is.
+Since addition does not depend on order, **permuting channels** leaves $Q$ unchanged. Scaling all of $A$ by $\alpha\ne0$ multiplies $Q$ and $\lVert Q\rVert_2$ by $\alpha^2$, so $q$ is unchanged. The channel count drops out, because $q$ has length $HW$ whatever $C$ is.
 
 <figure>
 <img src="figures/transfer/channel-swap.svg" alt="Two 2 by 2 channels and their sum of squares, before and after swapping the channels; the pooled map is identical" />
@@ -30,15 +30,15 @@ Since addition does not depend on order, **permuting channels** leaves $Q$ uncha
 
 Here $Q$ has entries $4,1,1,0$, so $q\approx(0.943,0.236,0.236,0)$ in row order.
 
-A map with $\lVert Q\rVert_2=0$ has no direction. Skip the pair and count how often this happens, or divide by $\max(\lVert Q\rVert_2,\epsilon)$ and accept that a zero map is then the zero vector, at distance 1 from any unit vector. In the second choice a student whose activations are exactly zero gets no gradient, since $\partial Q_{xy}/\partial A_{cxy}=2A_{cxy}$.
+A map with $\lVert Q\rVert_2=0$ has no direction. Either skip the pair and count how often this happens, or divide by $\max(\lVert Q\rVert_2,\epsilon)$, which leaves a zero map at the zero vector, at distance 1 from any unit vector. A student whose activations at this layer are all exactly zero gets no gradient from either choice, since $\partial Q_{xy}/\partial A_{cxy}=2A_{cxy}$ is zero there.
 
 </Section>
 
 <Section id="fails" title="Same energy, different content">
 
-The map keeps only the length of each site's channel vector. Any rotation of that vector, chosen separately at every site, leaves $Q$ unchanged, as does flipping the sign of any single activation. A student can therefore match a teacher perfectly while encoding different features at each location, and this term gives no penalty. In the terms of <Link id="families" />, it matches the squared norm of every site and discards directions. Reweighting one channel generally changes $Q$ unevenly across sites, so the normalised map changes too.
+The map keeps only the length of each site's channel vector. Any rotation of that vector, chosen separately at every site, leaves $Q$ unchanged, as does flipping the sign of any single activation. A student can therefore match a teacher perfectly while encoding different features at each location, and this term gives no penalty. In the terms of <Link id="families" />, it matches the squared norms of the sites up to one common factor and discards directions. Reweighting one channel generally changes $Q$ unevenly across sites, so the normalised map changes too.
 
-Whether that is enough depends on the task loss and the data. On CIFAR-10, a WRN-16-1 student of a WRN-16-2 teacher had 8.77% test error, the median of 5 runs. Adding this map loss gave 7.93%, matching full activations through $1\times1$ convolutions gave 8.51%, and soft targets alone gave 7.41% ([table 1](https://arxiv.org/pdf/1612.03928)). The teacher had 6.31%. The map helped here and did not beat soft targets.
+The student has to learn from the task loss which features to place at those sites. On CIFAR-10, a WRN-16-1 student of a WRN-16-2 teacher had 8.77% test error, the median of 5 runs. Adding this map loss gave 7.93%, matching full activations through $1\times1$ convolutions gave 8.51%, and soft targets alone gave 7.41% ([table 1](https://arxiv.org/pdf/1612.03928)). The teacher had 6.31%. So matching only the map helped more here than matching every channel, and less than soft targets.
 
 <details>
 <summary>Can a student with 64 channels be compared with a teacher with 256?</summary>

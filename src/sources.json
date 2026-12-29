@@ -3203,5 +3203,69 @@
     "url": "https://arxiv.org/pdf/2211.09110",
     "bestFor": "Many models evaluated under standardised conditions",
     "opened": "2026-12-30"
+  },
+  "linearprobes": {
+    "title": "Understanding intermediate layers using linear classifier probes",
+    "authors": "Alain and Bengio",
+    "year": 2016,
+    "url": "https://arxiv.org/abs/1610.01644",
+    "bestFor": "Linear probes at every layer of an image network",
+    "opened": "2026-12-30"
+  },
+  "causalmediation": {
+    "title": "Causal Mediation Analysis for Interpreting Neural NLP: The Case of Gender Bias",
+    "authors": "Vig et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/abs/2004.12265",
+    "bestFor": "Interventions on neurons and heads as causal mediation",
+    "opened": "2026-12-30"
+  },
+  "amnesic": {
+    "title": "Amnesic Probing: Behavioral Explanation with Amnesic Counterfactuals",
+    "authors": "Elazar et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2006.00995",
+    "bestFor": "Erasing a property and comparing with random directions",
+    "opened": "2026-12-30"
+  },
+  "patchillusion": {
+    "title": "Is This the Subspace You Are Looking For? An Interpretability Illusion for Subspace Activation Patching",
+    "authors": "Makelov, Lange and Nanda",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2311.17030",
+    "bestFor": "Dormant pathways in patching along a direction",
+    "opened": "2026-12-30"
+  },
+  "toymodels": {
+    "title": "Toy Models of Superposition",
+    "authors": "Elhage et al.",
+    "year": 2022,
+    "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+    "bestFor": "Superposition and polysemantic neurons in small ReLU networks",
+    "opened": "2026-12-30"
+  },
+  "saefeatures": {
+    "title": "Sparse Autoencoders Find Highly Interpretable Features in Language Models",
+    "authors": "Cunningham et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2309.08600",
+    "bestFor": "Sparse autoencoders on language model activations",
+    "opened": "2026-12-30"
+  },
+  "astracard": {
+    "title": "GPT-6.3 Astra System Card",
+    "authors": "OpenAI",
+    "year": 2026,
+    "url": "https://deploymentsafety.openai.com/gpt-6-3-astra",
+    "bestFor": "Publication date of 11 December 2026 and disclosures",
+    "opened": "2026-12-30"
+  },
+  "argoncard": {
+    "title": "Gemini 4 Argon Model Card",
+    "authors": "Google DeepMind",
+    "year": 2026,
+    "url": "https://deepmind.google/models/model-cards/gemini-4-argon/",
+    "bestFor": "Architecture and data that the Carbon card defers to",
+    "opened": "2026-12-30"
   }
 }

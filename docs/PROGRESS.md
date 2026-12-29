@@ -275,8 +275,8 @@ Long context |  | reviewed | :/Pay for long prompts in memory, squared work and 
 Agents and tool use |  | reviewed | :/Put a model in a loop that acts, and count what each step risks
 Model evaluation |  | reviewed | :/Ask how a score was computed and how much of it is luck
 Benchmark contamination |  | reviewed | :/Ask whether the model has seen the exam
-Interpretability |  | drafted | :/Separate what a network contains from what it uses
-The frontier today |  | drafted | :/Date the frontier and mark what nobody has published
+Interpretability |  | reviewed | :/Separate what a network contains from what it uses
+The frontier today |  | reviewed | :/Date the frontier and mark what nobody has published
 
 ## 8. TinyCLIP
 

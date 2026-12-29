@@ -2141,7 +2141,7 @@ export const revision: Record<string, Review> = {
       ],
       [
         "features",
-        "Networks pack more features than dimensions. Sparse autoencoders look for a longer list with few active entries.",
+        "A network can pack more sparse features than it has dimensions. Sparse autoencoders look for a long dictionary with few active entries.",
       ],
     ],
   },

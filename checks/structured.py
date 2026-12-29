@@ -46,6 +46,20 @@ assert 4 * 512 * 64 == 131072 and 131072 / (4 * 512 ** 2) == .125
 assert 2 * 512 + 1 == 1025
 
 
+# Gate derivatives from one backward pass, against finite differences.
+gates = torch.ones(heads, requires_grad=True)
+score = lambda g: (attention(x, q, k, v, o, heads, g) ** 2).mean()
+grad, = torch.autograd.grad(score(gates), gates)
+for i in range(heads):
+    step = torch.zeros(heads)
+    step[i] = 1e-6
+    ones = torch.ones(heads)
+    torch.testing.assert_close(grad[i], (score(ones + step) - score(ones - step)) / 2e-6, rtol=1e-5, atol=1e-8)
+# Table 4 of Michel et al., examples per second before and after cutting half the heads.
+for before, after, gain in ((17., 17.3, 1.9), (67.3, 69.1, 2.7), (114., 134., 17.5), (124.7, 146.6, 17.5)):
+    assert abs(100 * (after / before - 1) - gain) < .2
+
+
 def block(x0, y0, wide, tall, cut, vertical, name, dims):
     s = f'<rect x="{x0}" y="{y0}" width="{wide}" height="{tall}" fill="#e8e8e8" stroke="#1a1a1a"/>'
     if vertical:

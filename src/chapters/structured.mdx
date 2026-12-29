@@ -1,6 +1,6 @@
 <Section id="why" title="Delete what the multiply sees">
 
-<Link id="magnitude">Magnitude pruning</Link> can zero $90\%$ of a matrix and leave a dense multiply exactly as large, because the kernel does not know which entries are zero. To make the arithmetic shrink, the zeros must fill whole rows or columns that can be cut from the matrix.
+<Link id="magnitude">Magnitude pruning</Link> can zero $90\%$ of a matrix and leave a dense multiply exactly as large, because the kernel multiplies every entry, zero or not. To make the arithmetic shrink, the zeros must fill whole rows or columns that can be cut from the matrix.
 
 A row or column belongs to a unit, and a unit appears in two matrices. It is computed by one map and read by the next. Deleting it means deleting both slices together. Then the smaller matrices compute exactly what the original computes with that unit switched off.
 
@@ -69,19 +69,19 @@ The hidden width $d$ is harder to cut. Every block adds its output to the same r
 
 <Section id="choose" title="Which unit goes?">
 
-Masking a head measures its effect on validation data without retraining, but one trial per head costs an evaluation each. Michel and colleagues also score heads by a derivative,
+Masking a head measures its effect on validation data without retraining, but it takes one evaluation of the model per head. The gate $\xi_m$ offers something cheaper, since one backward pass gives the derivative of the loss with respect to every gate at once. Michel and colleagues score each head by the size of that derivative,
 
 $$
-I_h=\mathbb{E}_{x}\left|\frac{\partial\mathcal{L}(x)}{\partial\xi_h}\right|,
+I_m=\mathbb{E}_{x}\left|\frac{\partial\mathcal{L}(x)}{\partial\xi_m}\right|,
 $$
 
-averaged over data and evaluated with the head present ([section 4.1, equation 2](https://arxiv.org/pdf/1905.10650)). One forward and backward pass per example gives a contribution to every head score. Take absolute values before averaging so opposite signs cannot cancel. The score is a first-order estimate at $\xi_h=1$, while removal is a finite step to $\xi_h=0$, so the two can disagree. It also ranks heads one at a time, although heads can back each other up.
+averaged over the training data or a subset of it, with every head present ([section 4.1, equation 2](https://arxiv.org/pdf/1905.10650)). The absolute value is taken before averaging so that examples with opposite signs do not cancel. Before ranking heads across the model, they divide the scores of each layer by their Euclidean norm. The score is a first-order estimate at $\xi_m=1$, while removal is a finite step to $\xi_m=0$, so the two can disagree. It also ranks heads one at a time, although heads can back each other up.
 
-Removing heads in order of $I_h$, without retraining, they could drop up to $20\%$ of the heads in their translation model and $40\%$ in BERT without noticeable loss. Quality fell sharply beyond that ([section 4.2](https://arxiv.org/pdf/1905.10650)). They also report up to $17.5\%$ faster inference for a BERT-based model. That is a smaller gain than the head count might suggest, which is expected since attention is only part of the computation. <Link id="learned-masks">Learnable masks</Link> instead let training choose the units while the weights adapt.
+Removing heads in increasing order of $I_m$, without retraining, they could drop up to $20\%$ of the heads in their translation model and $40\%$ in BERT without noticeable loss. Quality fell sharply beyond that ([section 4.2](https://arxiv.org/pdf/1905.10650)). In a separate timing test on GTX 1080 Ti GPUs, cutting $50\%$ of BERT's heads out of the matrices raised throughput by $17.5\%$ at batch sizes 16 and 64, and by $1.9\%$ and $2.7\%$ at batch sizes 1 and 4 (section 4.3, Table 4). Half the heads are gone, but the feed-forward layers keep their full cost. <Link id="learned-masks">Learnable masks</Link> instead let training choose the units while the weights adapt.
 
 <figure>
 <img src="figures/structured/heads.webp" alt="Two plots of quality against percentage of heads pruned. The solid importance-score curve stays flat longer than the dashed curve, then both fall" />
-<figcaption>Follow the solid blue curves, which prune in order of $I_h$, and find where each leaves its plateau. Dashed green orders heads by the measured effect of masking each one alone. Translation BLEU is above and BERT accuracy below. From Michel, Levy and Neubig, <a href="https://arxiv.org/pdf/1905.10650">Are Sixteen Heads Really Better than One?, Figure 3</a>, panels stacked.</figcaption>
+<figcaption>Follow the solid blue curves, which prune in order of our $I_m$, their $I_h$, and find where each leaves its plateau. Dashed green orders heads by the measured effect of masking each one alone. Translation BLEU is above and BERT accuracy below. From Michel, Levy and Neubig, <a href="https://arxiv.org/pdf/1905.10650">Are Sixteen Heads Really Better than One?, Figure 3</a>, panels stacked.</figcaption>
 </figure>
 
 The dashed curves fall earlier than the solid ones in both models, so measuring each head's effect one at a time did not give a better removal order here than the cheaper derivative.

@@ -1,4 +1,4 @@
-DRAFTED (needs review): Tier full.
+PASS. Recomputed both slicing identities and the parameter counts, and compared sections 2.3 and 4.1 to 4.3, Figure 3 and Table 4 of Michel et al. with the rendered pages. Equation 2 does carry absolute-value bars. The 17.5% throughput gain belongs to a test with 50% of the heads removed, separate from the 40% quality result, and the chapter now says so and gives the small-batch gains. Added the per-layer normalisation of the scores and the reason to score by a gate derivative. The TinyCLIP slicing matches `model.py` at ad981bf.
 
 Sources opened:
 
@@ -8,14 +8,7 @@ Sources opened:
 
 Figure: `cuts.svg` is our own schematic, drawn by `checks/structured.py`. No third-party artwork or licence.
 
-Final edit: unslop and technical-writing passes done.
-
 Checks: `checks/structured.py` and `npm run check` (with temporary shared entries, then reverted) pass. `npm run browser` not run. GPU code: none.
-
-Double-check:
-
-- Equation 2 of Michel et al. lost its absolute-value bars in text extraction. The bars follow their sentence that the absolute value is crucial. Check against the PDF page.
-- The remark that the 17.5% speedup is small because attention is only part of the computation is our inference.
 
 Source figures:
 

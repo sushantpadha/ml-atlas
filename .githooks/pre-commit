@@ -1,3 +1,6 @@
 #!/bin/sh
 # Enabled by `npm ci` through the prepare script.
-exec npm run --silent bib:check
+# Only main updates the list. Parallel branches would all rewrite the same JSON,
+# so the coordinator runs `npm run bib` after merging them.
+[ "$(git branch --show-current)" = main ] || exit 0
+npm run --silent bib && git add src/bibliography.json && exec npm run --silent bib:check

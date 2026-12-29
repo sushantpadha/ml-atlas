@@ -30,6 +30,8 @@ Each stage has a brief or a file that owns its rules.
 
 `src/bibliography.json` lists every source the book's tracked files mention, cited or not. The app shows it at `#/bibliography`.
 
-- Run `npm run bib` after adding a link, and commit the JSON with it. It dates new links and sets topics and tiers. It sees only tracked or staged files, so `git add` a new chapter or pack first.
+- On `main`, the pre-commit hook runs `npm run bib` and stages the JSON. It dates new links and sets topics and tiers. `npm ci` enables the hook.
+- Other branches leave the JSON alone. Run `npm run bib` and commit it after merging them, since merge commits skip the hook.
+- The script sees only tracked or staged files.
 - Run `python3 tools/bibliography-titles.py` to fill titles (needs the network), and read the titles it prints.
-- The pre-commit hook and `npm run check` fail on a stale list, a removed source or a malformed entry. `npm ci` enables the hook.
+- The hook and `npm run check` fail on a removed source or a malformed entry. `npm run check` also fails on a stale list.

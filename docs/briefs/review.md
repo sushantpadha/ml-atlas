@@ -8,6 +8,8 @@ Finish and commit each chapter before the next:
 2. **Voice.** Rewrite to `docs/STYLE.md`, including figures, captions, labels and questions. A chapter that already meets it stays as it is. Commit `Rewrite <id>`.
 3. **Meaning.** Read the rewrite's diff and restore any dropped claim, condition or citation. A new claim needs a source or a line in the check script.
 
+Leave `src/bibliography.json` to the coordinator.
+
 Keep section and chapter ids, correct equations, values, citations and code, figures, prediction prompts, hidden answers, unsolved A0, A1 and Data exercises, and the tier's scope.
 
 Replace `docs/reviews/<id>.md`. The first line starts with `PASS` if every remaining claim is supported or listed as minor and unverified, else `FAIL` and why. Then, briefly: checked, fixed, added claims, unverified, where to look.

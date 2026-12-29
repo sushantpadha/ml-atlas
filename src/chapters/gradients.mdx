@@ -36,8 +36,6 @@ Write your proposed change as a short arrow. Its first coordinate tells you how 
 
 A move along the gradient gives a positive prediction. A move against it gives a negative one. A perpendicular move gives zero to first order. That last qualification matters. Try moving half a unit right and half a unit down. The predicted changes cancel. The actual loss rises by $0.75$, because a straight step tangent to the ellipse carries you outside it.
 
-<MathOnly>
-
 Write the move as $\Delta=(u,v)$. Expand the actual change before making any approximation.
 
 $$
@@ -64,15 +62,11 @@ $$
 
 Only the angle can change. Its cosine is smallest at $-1$, so choose the unit direction $-g/\lVert g\rVert$ and multiply by $s$. That is the steepest first-order decrease for this distance measure. If $g=0$, every first-order prediction is zero. Higher-order terms decide what happens.
 
-</MathOnly>
-
 </Section>
 
 <Section id="probe" title="Test the direction before trusting it">
 
 Pick a move and compare the loss on either side of your starting point. Subtract the two readings and divide by the distance parameter between them. A symmetric measurement cancels the even terms in the expansion. For this quadratic that leaves the directional derivative exactly in real arithmetic.
-
-<MathOnly>
 
 For a unit direction $a$, take $w+\epsilon a$ and $w-\epsilon a$. The two linear changes have opposite signs. Subtracting doubles the forward linear change, so divide by $2\epsilon$.
 
@@ -90,8 +84,6 @@ g = differentiate(value, w)            # [d]
 moves = stack(candidate_steps)         # [N,d]
 predicted_changes = moves @ g          # [N]
 ~~~
-
-</MathOnly>
 
 <CodeOnly>
 

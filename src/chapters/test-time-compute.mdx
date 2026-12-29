@@ -28,8 +28,6 @@ The average climbs in a gentle line on this log axis and looks as if it obeyed o
 
 This tells you how to spend a budget. With twenty samples for one easy and one hard question, an even split solves $70\%$ of such pairs on average. Four for the easy one and sixteen for the hard one solve $77\%$. Snell and colleagues did this on real maths problems. They estimated the difficulty first and chose the method for it, and needed about a quarter of the compute for the same result.
 
-<MathOnly>
-
 If question $q$ has success rate $p_q$ per sample, the expected coverage is
 
 $$
@@ -48,8 +46,6 @@ for each question:
     if nothing ever passes:   stop and hand over
 ~~~
 
-</MathOnly>
-
 </Section>
 
 <Section id="trade" title="Think longer or build bigger?">
@@ -60,8 +56,6 @@ Snell and colleagues ran this comparison with real models and the same factor of
 
 The answer also depends on traffic. Training is paid once and thinking is paid on every request.
 
-<MathOnly>
-
 Let the small model have $P$ weights and draw $k$ samples per answer. The large one has $mP$ weights and answers once. Both trained on $D$ tokens and both must produce $D_s$ answer tokens over their life.
 
 $$
@@ -69,8 +63,6 @@ $$
 $$
 
 The large one becomes cheaper once $D_s>3D\,(m-1)/(k-m)$. With $m=14$ and $k=64$ that happens at $0.78$ times the number of training tokens. For rare hard questions you think. For a service with heavy traffic you train.
-
-</MathOnly>
 
 So the two kinds of compute can replace each other only in part. A good way to hold it is that training decides what is possible and thinking decides how reliably you get it.
 

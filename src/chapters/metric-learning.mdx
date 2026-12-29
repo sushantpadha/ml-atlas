@@ -27,8 +27,6 @@ They tie when $9s^2+1=s^2+4$, at $s=0.61$. A tie is fragile, so ask for a margin
 
 You have two forces here. One pulls matching pairs together. The other pushes strangers out until they are a margin further away than the match. Why not use the pull alone? Try it in your head before you go on. The pull is happiest at $s=0$, and if you may scale both axes it moves every photo to the same point. All distances are then zero, and the space is useless. The push prevents that collapse.
 
-<MathOnly>
-
 A linear map $L$ of shape $[k,d]$ gives the squared distance
 
 $$
@@ -54,8 +52,6 @@ for each step:
     loss = mean(maximum(0, dp - dn + m))
     step on the gradient of loss in f
 ~~~
-
-</MathOnly>
 
 Weinberger and Saul trained such a linear map in their large margin nearest neighbour method. They pull each example towards a few chosen neighbours with the same label and push away strangers that come within a margin of one.
 

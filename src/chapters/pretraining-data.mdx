@@ -47,8 +47,6 @@ The smallest number in the combined set belongs to a random group. The pages agr
 
 A single hash flags too many unrelated pages. FineWeb groups the hashes to make the rule sharper. The two ferry sentences, at $0.6$, get flagged about one time in five. Two pages with an overlap of $0.9$ almost always do.
 
-<MathOnly>
-
 Let $s$ be the overlap, the size of the intersection divided by the size of the union. One hash agrees with probability $s$. All $r$ hashes in a group agree with probability $s^r$, since the hashes are independent. A group fails with probability $1-s^r$, and all $b$ groups fail with probability $(1-s^r)^b$. Two pages become a candidate pair if at least one group agrees.
 
 $$
@@ -67,8 +65,6 @@ for j in 1..14:
 pages that share a bucket are candidates # no all-pairs loop
 keep one page per cluster of candidates
 ~~~
-
-</MathOnly>
 
 </Section>
 

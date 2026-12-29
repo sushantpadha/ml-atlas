@@ -34,8 +34,6 @@ The second attempt is worse than it looks. The future value never enters the sum
 
 The third attempt removes the token from the numerator and the denominator together. The exponential of minus infinity is zero.
 
-<MathOnly>
-
 Let $\mathcal A_i$ be the set of keys that query $i$ may read. Add a mask $M_{ij}$ equal to $0$ for allowed pairs and $-\infty$ otherwise.
 
 $$
@@ -44,8 +42,6 @@ a_{ij}=\frac{e^{s_{ij}+M_{ij}}}{\sum_m e^{s_{im}+M_{im}}}
 $$
 
 Forbidden terms vanish from the sum, so the result is exactly a softmax over the allowed keys. For the gradient, use the softmax derivative from the scaling chapter. For $j\neq m$ it is $-a_{ij}a_{im}$, and for $j=m$ it is $a_{im}(1-a_{im})$. Both are zero when $a_{im}=0$. A masked score neither affects the output nor receives a gradient.
-
-</MathOnly>
 
 </Section>
 
@@ -68,8 +64,6 @@ Padding cuts the square the other way. If the last key of a sentence is padding,
 
 A pair is allowed only if both rules allow it. The triangle is the same for every sentence. The padding rule belongs to one sentence and says nothing about the query. You saw in the shapes chapter how a singleton axis states exactly that.
 
-<MathOnly>
-
 The causal mask has shape $[N,N]$. The padding mask has shape $[B,1,1,N]$. Combining them by broadcasting gives $[B,1,N,N]$, which every head shares. The triangle keeps
 
 $$
@@ -85,8 +79,6 @@ allowed = causal & real[:, None, None]   # [B,1,N,N]
 scores = where(allowed, scores, -inf)    # [B,h,N,N]
 weights = softmax(scores, axis=keys)     # [B,h,N,N]
 ~~~
-
-</MathOnly>
 
 </Section>
 

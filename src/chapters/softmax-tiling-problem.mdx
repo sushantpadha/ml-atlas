@@ -25,8 +25,6 @@ Within a tile, the ratios are right. The scores $3$ and $1$ have the same ratio 
 
 So the damage is smaller than it looked. Each tile needs one number it does not have, the total for the row.
 
-<MathOnly>
-
 Let tile $t$ hold the scores $s_j$ for $j\in t$, and let $Z_t=\sum_{j\in t}e^{s_j}$ be its own total. The full total is $Z=\sum_tZ_t$. For a key in tile $t$,
 
 $$
@@ -44,8 +42,6 @@ for each tile t of the row:
 # needed: out += (Z[t] / Z) * local @ values[t]
 # Z is known only after the last tile
 ~~~
-
-</MathOnly>
 
 The factor depends on tiles you have not seen. By the time you know it, you have already multiplied by the values and thrown the patch away.
 

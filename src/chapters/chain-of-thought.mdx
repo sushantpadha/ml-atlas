@@ -29,8 +29,6 @@ Everything the model writes becomes input for the next token. So the text works 
 
 A small model writes working too, and it is often wrong. A wrong line on the scratch paper is worse than none, because everything after it builds on it. The steps must be easy enough for the model to get right most of the time. That explains the first row of the table.
 
-<MathOnly>
-
 Let $x$ be the question, $z$ the written working and $a$ the answer. The probability of an answer sums over everything the model might write first.
 
 $$
@@ -47,8 +45,6 @@ z = sample tokens until "The answer is"
 a = continue from prompt + z
 return a                                 # keep z to read it later
 ~~~
-
-</MathOnly>
 
 </Section>
 

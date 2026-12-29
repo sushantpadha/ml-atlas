@@ -31,8 +31,6 @@ Because a waiting warp keeps its registers. The hardware does not save them anyw
 
 At $64$ registers you lose half the warps and nothing else, since $32$ still exceeds $24$. At $128$ you starve the memory. This is why occupancy has a knee. NVIDIA's guide says that low occupancy always interferes with hiding latency, and that raising it past a certain point stops helping.
 
-<MathOnly>
-
 Let $L$ be the latency, $B$ the bandwidth and $q$ the bytes one warp keeps in flight. In a steady state, the bytes in flight equal the rate times the time each one spends in flight. This is Little's law. With $m$ SMs, each needs
 
 $$
@@ -54,8 +52,6 @@ resident = min(64, by_registers, by_shared)
 needed = bandwidth * latency / (SMs * bytes_per_warp)
 share = min(1, resident / needed)
 ~~~
-
-</MathOnly>
 
 Shared memory can be the scarce resource as well. A block of $256$ threads holds $8$ warps. Let it reserve $32$ KB out of the $96$ KB available. Three blocks fit, so $24$ warps. One more kilobyte per block and only two blocks fit, with $16$ warps.
 

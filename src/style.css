@@ -63,7 +63,6 @@ button[aria-pressed="true"] {
 nav,
 .tools,
 .zoom,
-.depth,
 .branch {
   display: flex;
   align-items: center;
@@ -316,12 +315,6 @@ sup {
   overflow: auto;
   font-size: 14px;
 }
-.depth {
-  margin: 22px 0;
-}
-.depth button {
-  padding: 6px;
-}
 .toc {
   display: block;
   padding: 6px 0;
@@ -351,6 +344,14 @@ h1 {
 }
 .reader h1 {
   font-size: clamp(28px, 3.2vw, 44px);
+}
+.reader h1:has(+ .reading-time) {
+  margin-bottom: 0.3em;
+}
+.reading-time {
+  font: 14px "IBM Plex Sans";
+  color: var(--muted);
+  margin: 0 0 2em;
 }
 article h2 {
   font-size: 30px;
@@ -585,9 +586,6 @@ td {
   .chapter-outline {
     width: 100%;
   }
-  .depth {
-    margin: 0 0 0 auto;
-  }
   .reader article section {
     margin: 1.6em 0;
   }
@@ -794,7 +792,6 @@ figure label {
   #root > header button,
   .tools button,
   .tools select,
-  .depth button,
   .stages button,
   .preview > button {
     min-height: 44px;
@@ -926,12 +923,6 @@ figure label {
   .atlas-inline-notes h2 {
     font-size: 18px;
     margin-bottom: 8px;
-  }
-  .depth {
-    margin: 12px 0;
-  }
-  .depth button {
-    padding: 4px 6px;
   }
   .toc {
     padding: 4px 0;

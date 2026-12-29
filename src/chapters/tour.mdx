@@ -42,8 +42,6 @@ Now rotate the paper with all six arrows on it. Every coordinate can change whil
 
 This is one reason to teach a smaller model using relationships. Its internal coordinates can differ while the choices it makes agree. A matching square on one batch still tells you nothing certain about a photograph outside it.
 
-<MathOnly>
-
 Stack the unit image vectors as rows of $I$ and the unit text vectors as rows of $C$. Both have shape $[B,d]$. The transpose makes the shared feature axis the one we sum over.
 
 $$
@@ -73,8 +71,6 @@ first_row = softmax(2 * scores[0,:])    # [B]
 first_col = softmax(2 * scores[:,0])    # [B]
 ~~~
 
-</MathOnly>
-
 <CodeOnly>
 
 ~~~python
@@ -102,8 +98,6 @@ TinyCLIP uses the teacher's preferences across the batch as targets for the stud
 
 Imagine asking the teacher to draw a caption at random according to its row of probabilities. Charge the student the negative log of the probability it gave that caption. A candidate the teacher often picks will cost the student dearly if it dismisses it. You can average over all possible draws with a pencil.
 
-<MathOnly>
-
 Call the teacher's row probabilities $p_{ij}$ and the student's $r_{ij}$. Both come from the row softmax above, each on its own scores. For fixed image $i$, the teacher picks caption $j$ with probability $p_{ij}$. Its expected charge is the cross-entropy
 
 $$
@@ -123,8 +117,6 @@ $$
 $$
 
 If the teacher chose the paired caption with certainty, only the paired term would survive in each row. Keeping the other terms is how the teacher passes on its preferences.
-
-</MathOnly>
 
 There is a second decision. What weights does the student start with? Weight inheritance takes compatible pieces of a trained network to initialise a smaller one. In the manual version, the authors keep evenly spaced layers in the text tower and the first channels in the image tower. The automatic version learns masks to decide which parts stay.
 

@@ -32,8 +32,6 @@ The big matrices never move and neither do the hidden features. Only one row of 
 
 Attention has a natural seam already. Give each GPU some of the heads. The matrices for queries, keys and values are cut by outputs, the output matrix by inputs, and again one all-reduce closes the block. So a transformer layer needs two all-reduces going forward and two going backward.
 
-<MathOnly>
-
 Let $X$ be $[n,d]$ and write $W_1=[A_1\;A_2]$ with columns split and $W_2=\begin{bmatrix}B_1\\B_2\end{bmatrix}$ with rows split. Then
 
 $$
@@ -58,8 +56,6 @@ h = gelu(x @ A[y])          # [n, F/Y], complete features
 part = h @ B[y]             # [n, d], incomplete sums
 out = all_reduce(part)      # [n, d], same on every GPU
 ~~~
-
-</MathOnly>
 
 </Section>
 

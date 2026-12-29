@@ -27,8 +27,6 @@ Take sixteen tokens with a local window of four and a stride of four. Token $13$
 
 Token $5$ works. It lies eight places before $13$, so a long link reaches it. It also lies three places after $2$, so a local link reaches that. In the first layer $5$ reads $2$. In the second, $13$ reads $5$. This always works, whichever pair you pick.
 
-<MathOnly>
-
 Let the local set of token $i$ be $\{i-l+1,\dots,i\}$ and the long set be all $j\le i$ with $(i-j)\bmod l=0$. The paper's local set has one more token. Take any $j\le i$. Among the $l$ consecutive positions $j,j+1,\dots,j+l-1$ exactly one, call it $m$, has the same remainder as $i$. It satisfies $m\le i$, because $i$ is the first such position if $i<j+l$, and otherwise all $l$ positions lie before $i$. So $i$ reads $m$ by a long link. And $m-j\le l-1$, so $m$ reads $j$ by a local link.
 
 What does a row cost? At most $l$ local links and about $N/l$ long ones. Choose $l$ to make the total small.
@@ -45,8 +43,6 @@ long[i, j]  = i >= j and (i - j) mod l == 0
 layer A: attention with mask local       # or half of the heads
 layer B: attention with mask long        # or the other half
 ~~~
-
-</MathOnly>
 
 </Section>
 

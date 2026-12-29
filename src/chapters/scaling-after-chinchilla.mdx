@@ -27,8 +27,6 @@ So the best model to train depends on how much you expect to use it. A model for
 
 Meta says this openly about Llama 3. The largest model was sized to be close to compute-optimal. The smaller ones trained for much longer than that, because they perform better at the same running cost. An $8$ billion model on about $15$ trillion tokens sees around $1900$ tokens per weight, close to a hundred times the famous twenty.
 
-<MathOnly>
-
 A served token needs only a forward pass, about $2P$ operations. For a target loss $\ell$ and $D_s$ served tokens, solve
 
 $$
@@ -51,8 +49,6 @@ for P in candidate sizes:
 choose the P with the lowest total
 ~~~
 
-</MathOnly>
-
 You cannot shrink forever. The size penalty $A/P^a$ stays whatever you read, so below some size no amount of text reaches the target. The predictions also get shaky far from the valley. Sardana and colleagues trained $47$ models with up to ten thousand tokens per weight. The loss kept falling, and the earlier fits promised more improvement than the runs delivered.
 
 </Section>
@@ -63,8 +59,6 @@ Longer training needs more text, and good text is limited. Can you read the same
 
 Muennighoff and colleagues measured this. Up to four passes, repeated text was almost as good as new text. After that the value fades, and around sixteen passes there is little left to gain.
 
-<MathOnly>
-
 They model each repeat as worth a constant fraction of the one before. With $U$ unique tokens and $R$ repeats after the first pass, the effective amount is
 
 $$
@@ -72,8 +66,6 @@ D'=U+U\,R^*\left(1-e^{-R/R^*}\right),\qquad R^*\approx15.4.
 $$
 
 Four passes mean $R=3$ and give $3.7U$, or $93\%$ of the value of fresh text. Sixteen passes give $10.6U$, or $66\%$. No number of passes gets beyond $16.4U$.
-
-</MathOnly>
 
 Now the question "how big should the model be" has several answers. It depends on the training budget, on the expected use, on the text you have and on the hardware that must hold the model. When you read that a model is over-trained or not compute-optimal, ask which of these its builders were paying for. The phrase is a description and carries no blame.
 

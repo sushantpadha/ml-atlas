@@ -33,8 +33,6 @@ Let the class token score the gull patch $2$ and each sky patch $0$. The gull no
 
 Every step below is one you have met. Only the class token is new.
 
-<MathOnly>
-
 Let $x_p$ hold the $N$ flattened patches, with $E$ of shape $[P^2C,d]$. Stack the class row on top and add the position table, which has $N+1$ rows.
 
 $$
@@ -57,8 +55,6 @@ x = x + pos                         # [B,N+1,d]
 x = blocks(x)                       # [B,N+1,d]
 scores = norm(x[:, 0]) @ W_head     # [B,c]
 ~~~
-
-</MathOnly>
 
 Now size it. The estimate from the last chapter is twelve times the width squared per block. For twelve blocks of width $768$ that gives $84.9$ million. An exact count with biases, norms, embeddings and a head for $1000$ classes gives $86567656$. The paper's table says $86$ million for ViT-Base.
 

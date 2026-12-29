@@ -29,8 +29,6 @@ The reading $(2,1)$ has the shadow $(1.5,\ 1.5)$ and misses by $(0.5,\ -0.5)$. T
 
 This differs from linear regression, although both draw a line through points. Regression measures the miss in the direction of the target only, straight up. Here no variable is the target, and the miss is measured at a right angle to the line.
 
-<MathOnly>
-
 Centre the data, so that every column of $X$, shape $[B,d]$, has mean zero. For a direction $v$ of length one the shadows are $Xv$, shape $[B]$, and their squares add up to $v^\top X^\top Xv$. Maximise that with $\lVert v\rVert=1$. With a multiplier $\lambda$ for the constraint,
 
 $$
@@ -63,8 +61,6 @@ V = transpose(Vt[:r])                # [d,r]
 Z = (X - mu) @ V                     # [B,r]
 rebuilt = Z @ transpose(V) + mu      # [B,d]
 ~~~
-
-</MathOnly>
 
 </Section>
 

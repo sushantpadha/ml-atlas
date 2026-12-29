@@ -6,8 +6,6 @@ FlashAttention is what you get when one GPU kernel does all of this at once. Dao
 
 Follow a single SM. It owns $128$ queries of a head with width $64$. Before you read the loop, list what it has to remember when it moves from one tile of keys to the next.
 
-<MathOnly>
-
 ~~~text
 load q                                    # [b, d], b queries
 m = [-inf] * b;  z = [0] * b              # one max and one mass per query
@@ -27,8 +25,6 @@ store u / z                               # [b, d]
 Each row of the patch belongs to one query and runs its own online softmax. The state is $d_h+2$ numbers per query. For $128$ queries of width $64$ in float32 that is about $34$ KB, whatever the length of the text.
 
 Algorithm 1 of FlashAttention loops over key tiles first and stores normalised partial outputs. Here we loop over query tiles first and keep the unnormalised sum until the final division, as in [FlashAttention-2, Algorithm 1](https://arxiv.org/pdf/2307.08691).
-
-</MathOnly>
 
 It remembers one maximum, one mass and one partial output row per query. The patch, its exponentials and the keys are gone.
 
@@ -74,8 +70,6 @@ The figure reports $13\%$ more operations, a $5.7$-fold speedup and about one ni
 
 What about memory? The kernel needs its inputs, its output and two numbers per query. The square is gone, so memory grows in step with the length. This is what made long contexts trainable on ordinary cards.
 
-<MathOnly>
-
 Let $M$ be the words of fast memory. For $d_h\le M\le Nd_h$ and key tiles of order $M/d_h$ tokens, the paper's Theorem 2 gives
 
 $$
@@ -84,8 +78,6 @@ $$
 $$
 
 words of traffic. The second is smaller when $d_h^2$ is well below $M$. A head width of $64$ gives $4096$, and an SM holds tens of thousands of words. The arithmetic stays at order $N^2d_h$. FlashAttention removes the quadratic memory. It leaves the quadratic work.
-
-</MathOnly>
 
 </Section>
 

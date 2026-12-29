@@ -6,8 +6,6 @@ Memory grows first. With $128$ KiB of cache per token, a million tokens need $12
 
 Then comes the reading. Every token passes through the weights once, and that cost is the same for each. But every token also looks back at all earlier ones. For a short prompt this second cost is small change. When does it take over?
 
-<MathOnly>
-
 Token number $n$ compares its query with $n$ keys and adds up $n$ values. That is about $4nd$ operations in each of $L$ layers. The weights cost $2P$ operations per token. The two are equal at
 
 $$
@@ -22,8 +20,6 @@ prefill_cost(N):
     attention = 2 * d * L * N * N        # quadratic
     memory    = N * 2 * L * kv_width * bytes
 ~~~
-
-</MathOnly>
 
 For $10000$ tokens attention is $14\%$ of the work. For $100000$ it is $62\%$, and for a million it is $94\%$. From there a doubled prompt costs almost four times as much. This is why models that sell long windows change the attention itself. DeepSeek reports that its V4 Pro at a million tokens needs about a tenth of the cache of its predecessor and about a quarter of the operations per token.
 

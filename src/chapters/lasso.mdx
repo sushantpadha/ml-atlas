@@ -30,8 +30,6 @@ The disc is round, so the touching point leans in both directions. The diamond h
 
 The picture also shows a cost. The first weight fell from $2$ to $1$ although the data were sure about it. The lasso shrinks what it keeps.
 
-<MathOnly>
-
 Suppose the columns of $X$ are orthonormal, so $X^\top X=I$. Then half the squared misses equal a constant plus $\frac12\lVert w-\hat w\rVert^2$, where $\hat w=X^\top y$ is the least squares fit. Each weight has its own small problem.
 
 $$
@@ -55,8 +53,6 @@ repeat:
     z = w - eta * g                            # [d]
     w = sign(z) * maximum(abs(z) - eta*lam, 0) # [d]
 ~~~
-
-</MathOnly>
 
 </Section>
 

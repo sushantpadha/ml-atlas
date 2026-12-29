@@ -32,8 +32,6 @@ This rule is known as the Bradley-Terry model. If you have met logistic regressi
 
 The model itself is a language model with its last layer replaced. It reads the prompt and one answer and prints a single number. Run it twice, once per answer, and compare.
 
-<MathOnly>
-
 Let $r_w$ be the score of the winner and $r_l$ that of the loser. With $\sigma(z)=1/(1+e^{-z})$,
 
 $$
@@ -54,8 +52,6 @@ r_l = head(model(prompt + loser)[last])      # same weights
 loss = softplus(-(r_w - r_l))                # -log sigmoid
 a ranking of K answers gives K*(K-1)/2 pairs
 ~~~
-
-</MathOnly>
 
 </Section>
 

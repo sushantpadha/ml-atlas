@@ -26,8 +26,6 @@ The top two rows are the ones that decide the traffic, and those stay with you. 
 
 Start with a kernel small enough to hold in your head. Take a matrix of $M$ rows and $N$ columns and compute a softmax over each row. With separate PyTorch operations you take the maximum, subtract it, exponentiate, sum and divide. Each operation reads its inputs from device memory and writes its result back. How many trips does each entry make?
 
-<MathOnly>
-
 Count words read and written.
 
 $$
@@ -42,8 +40,6 @@ program for one row:
     e = exp(s - max(s))           # registers only
     store(e / sum(e))             # one trip back
 ~~~
-
-</MathOnly>
 
 Eight trips per entry become two. No operation was removed. In Triton the kernel looks like the sketch.
 

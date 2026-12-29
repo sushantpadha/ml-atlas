@@ -31,8 +31,6 @@ Now use the warehouse. Multiply each key by its value and add, which gives $S=(3
 
 It is $27/8$, the same number. When a fourth token arrives you add its contribution and forget it. The store never grows.
 
-<MathOnly>
-
 Let $\phi$ map to $C$ nonnegative features and values have width $M$. Start from the weighted average and pull the query out of both sums. It does not depend on $j$.
 
 $$
@@ -59,8 +57,6 @@ for each token i:
     y_i = phi(q) @ S / (phi(q) @ Z)  # [M]
 ~~~
 
-</MathOnly>
-
 </Section>
 
 <Section id="price" title="What the shortcut gives up">
@@ -75,11 +71,7 @@ This rank argument does not apply to the causal recurrence. Each query reads a d
 
 If results look wrong, check that all features are positive. A negative feature can push the denominator near zero, and the output explodes. Then test the reordering itself. Compute both forms on ten random tokens and compare.
 
-<MathOnly>
-
 For unmasked attention the rank bound survives the division. The unnormalised weights are $\Phi_Q\Phi_K^\top$ with inner size $C$. Dividing each row by its sum multiplies from the left by a diagonal matrix, which cannot raise the rank.
-
-</MathOnly>
 
 <details>
 <summary>What happens if you remove the denominator?</summary>

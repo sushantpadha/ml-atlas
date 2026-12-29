@@ -32,8 +32,6 @@ Read it as a story about surprise. When success is rare, a success is precious a
 
 Within a group the advantages always add up to zero. The method never says that an answer is good. It says that an answer was better than its siblings.
 
-<MathOnly>
-
 For a prompt $x$ draw $y_1,\dots,y_G$ independently from the policy before the update, with rewards $r_i$. Let $\bar r$ and $\operatorname{std}(r)$ be the mean and the population standard deviation in the group. For nonzero spread,
 
 $$
@@ -54,8 +52,6 @@ $$
 
 The first sum is one and cancels the last term. This expectation assumes a fixed prefix, common positive support and a token drawn from the current policy. Reused samples drawn under an older policy need not give that expectation.
 
-</MathOnly>
-
 </Section>
 
 <Section id="honest" title="Is the group average a legal baseline?">
@@ -63,8 +59,6 @@ The first sum is one and cancels the last term. This expectation assumes a fixed
 The rule from the policy gradient chapter was strict. A baseline may depend on the prompt and must not depend on the answer it is applied to. The group average contains that very answer. Is the gradient still right?
 
 Isolate the effect of subtracting the mean. Use the on-policy reward gradient, sum over tokens and omit the spread divisor and the reference penalty. For three possible answers and three independent draws, averaging over all 27 groups gives exactly two thirds of the true gradient. This factor alone does not describe the full GRPO update.
-
-<MathOnly>
 
 Write the average with and without answer $i$. Let $b_{-i}$ be the mean reward of the other $G-1$ answers.
 
@@ -88,8 +82,6 @@ for one or a few passes:
     u     = exp(log_prob(ref, ys) - lp)            # [G,n]
     loss  = -mean over answers of mean over tokens of (gain - beta * (u - log(u) - 1))
 ~~~
-
-</MathOnly>
 
 <CodeOnly>
 

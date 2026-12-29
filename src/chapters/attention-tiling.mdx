@@ -26,8 +26,6 @@ What stays in fast memory? The tile of queries, one tile of keys and values, one
 
 The patch never leaves the chip, so its traffic is gone. In exchange, you load the keys and values again for each tile of queries. Is that a good trade? Guess the answer for $128$ queries per tile and a head width of $64$.
 
-<MathOnly>
-
 Use square tiles of $b$ queries by $b$ keys. There are $(N/b)^2$ patches, and each loads $b$ keys and $b$ values of width $d_h$. The queries come in once and the output goes out once.
 
 $$
@@ -50,8 +48,6 @@ parallel for each tile of b queries:        # one SM each
         y += s @ v                          # [b, d]
     store y
 ~~~
-
-</MathOnly>
 
 The L2 cache makes it better still. All keys and values of this head take $1$ MB, and the L2 holds $40$. The first SM that asks for a tile brings it in from device memory and the others find it there. The repeated loads then run at L2 speed, which is over four times faster on an A100.
 

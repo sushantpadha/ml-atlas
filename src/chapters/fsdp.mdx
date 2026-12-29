@@ -64,8 +64,6 @@ Suppose each GPU processes $4096$ tokens. At peak speed an H100 needs $1.8$ ms f
 
 For all $32$ layers the wait shrinks from $27$ ms to $0.85$ ms. Now cut the batch to $1024$ tokens per GPU. What happens to the lower timeline? The layer takes $0.45$ ms to compute and the next one still takes $0.85$ ms to arrive. The GPU waits at every layer, however early you ask.
 
-<MathOnly>
-
 A layer with $P_\ell$ weights and $n$ tokens per GPU takes about $2P_\ell n/C$ seconds forward. Its gather takes about $2P_\ell/W$. The gather hides when
 
 $$
@@ -84,8 +82,6 @@ for layer in reversed(layers):            # backward
     start layer.grad = reduce_scatter(g) / N;  free(g)
 optimiser step on slices
 ~~~
-
-</MathOnly>
 
 </Section>
 

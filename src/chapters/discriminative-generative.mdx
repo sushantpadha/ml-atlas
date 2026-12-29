@@ -32,8 +32,6 @@ The second model can also run forwards. Draw late or punctual, then draw the wea
 
 The price is that you must describe the inputs, and inputs are complicated. With one weather flag this was easy. With $20$ yes or no measurements there are $2^{20}$ combinations, about a million, and a full table needs a count for each of them in each class. A discriminative model with one weight per measurement needs $21$ numbers. Bishop makes the same point. The inputs may have a great deal of structure that has no effect on the answer.
 
-<MathOnly>
-
 Bayes' rule joins the two roads.
 
 $$
@@ -59,8 +57,6 @@ generative:                         discriminative:
   answer: prior[k] * p(x | k),        answer: p
           divided by the sum over k
 ~~~
-
-</MathOnly>
 
 </Section>
 

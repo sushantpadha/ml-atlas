@@ -27,8 +27,6 @@ Take a model of $7.2$ billion weights at two bytes each and an H100 at its rated
 
 In the prefill the weights are fetched once and used for a thousand tokens. The arithmetic takes longer than the reading, so the chip is busy. In the decode the same weights are fetched to process a single token. The arithmetic is done in a blink, and the chip waits for memory more than $99\%$ of the time.
 
-<MathOnly>
-
 With $P$ weights of $s$ bytes, compute speed $F$ and memory bandwidth $\beta$, processing $n$ tokens in one pass takes about
 
 $$
@@ -53,8 +51,6 @@ decode:
         token = pick(out)
 measure: time to first token, then time per token
 ~~~
-
-</MathOnly>
 
 </Section>
 

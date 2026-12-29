@@ -39,8 +39,6 @@ Count the learned numbers. The matrices that produce queries, keys and values ar
 
 Now count the multiplications for the scores. Eight times as many tables, each with one eighth of the products per entry. That cancels too. What does grow is the number of weights you hold. Eight heads keep eight tables of size $N\times N$.
 
-<MathOnly>
-
 Let $d=h\,d_h$. Head $m$ has its own matrices $W_Q^m,W_K^m,W_V^m$ of shape $[d,d_h]$ and produces
 
 $$
@@ -65,8 +63,6 @@ H = scaled attention in every head     # [B,h,N,d_h]
 undo the move, join the groups         # [B,N,d]
 Y = joined @ W_O                       # [B,N,d]
 ~~~
-
-</MathOnly>
 
 There is a trap in the split. You have a table of $N$ tokens by $d$ features and you want $h$ tables of $N$ tokens by $d_h$ features. Ask for the final shape directly and the numbers get dealt out in memory order. Head zero then receives all the features of the first few tokens, and some tokens never reach it.
 
@@ -95,8 +91,6 @@ After the heads are placed side by side, head one always occupies the first slot
 
 You can also read it head by head. Split the output matrix into horizontal strips, one per head. The final answer is the sum of each head's output times its own strip. So a layer with eight heads adds eight separate contributions to each token. This is how people who study trained models usually take a layer apart.
 
-<MathOnly>
-
 Write $W_O$ as strips $W_O^1,\dots,W_O^h$, each $[d_h,d]$, stacked from top to bottom. Block multiplication gives
 
 $$
@@ -104,8 +98,6 @@ $$
 $$
 
 Each term passes through a space of width $d_h$, so its rank is at most $d_h$. A single head can only write into a thin slice of the model's features, and the strip decides which slice.
-
-</MathOnly>
 
 </Section>
 

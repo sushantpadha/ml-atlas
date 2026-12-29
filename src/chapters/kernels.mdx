@@ -31,8 +31,6 @@ Take $x=(1,2)$ and $z=(3,1)$. Their dot product is $5$. Square it and you get $2
 
 The square of a dot product is a dot product of pair features. You pay for the small space and get the answer of the large one. A function that returns the dot product of some features is called a kernel.
 
-<MathOnly>
-
 Expand the square for two inputs to see the features appear.
 
 $$
@@ -65,8 +63,6 @@ k = kernel of new points with training     # [M,B]
 prediction = k @ a                         # [M]
 ~~~
 
-</MathOnly>
-
 <CodeOnly>
 
 ~~~python
@@ -94,8 +90,6 @@ It cannot. Arrows of length one with a dot product of $0.9$ stand $26$ degrees a
 
 A valid kernel is a table of likeness that some set of arrows could produce. If the table is impossible, a method that assumes arrows may break. It can find a squared length that is negative, or a loss that has no lowest point.
 
-<MathOnly>
-
 Take any weights $c$ and form the arrow $\sum_b c_b\phi(x_b)$. Its squared length cannot be negative.
 
 $$
@@ -103,8 +97,6 @@ $$
 $$
 
 So $K$ must be symmetric with no negative eigenvalue, for every set of points. The reverse holds too. The table above has the eigenvalues $-0.27$, $1$ and $2.27$, so no arrows can produce it. Sums and products of valid kernels are valid again, which gives you a way to build new ones.
-
-</MathOnly>
 
 </Section>
 

@@ -31,8 +31,6 @@ Now weigh the evidence. "Refund" is $6$ times as common in complaints and "late"
 
 The odds are $3\times6\times\frac13=6$ to one for a complaint, a chance of $0.86$.
 
-<MathOnly>
-
 Let $x_j$ be $1$ if word $j$ appears and $0$ otherwise. Write $\theta_{jk}$ for its smoothed chance in class $k$.
 
 $$
@@ -59,8 +57,6 @@ score[k] = log prior[k] + sum over j of
            x[j] * log theta[j,k] + (1 - x[j]) * log(1 - theta[j,k])
 answer = softmax(score)                                             # [K]
 ~~~
-
-</MathOnly>
 
 </Section>
 

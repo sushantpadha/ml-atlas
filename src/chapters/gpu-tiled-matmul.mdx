@@ -28,8 +28,6 @@ Let the block fetch both tiles into shared memory. Each thread copies one entry 
 
 The traffic drops from $550$ GB to $17$ GB, or $11$ ms. That is still longer than the $7$ ms of arithmetic. The roofline chapter told you why. Tiles of $32$ give $8$ operations per byte and this machine wants $12.5$.
 
-<MathOnly>
-
 Use tiles of $b$ by $b$. The block makes $n/b$ steps and each step loads $2b^2$ words. There are $(n/b)^2$ blocks.
 
 $$
@@ -49,8 +47,6 @@ for each block step k:                      # n / b steps
     barrier                                 # before overwriting tiles
 each thread: write its sum to C
 ~~~
-
-</MathOnly>
 
 </Section>
 

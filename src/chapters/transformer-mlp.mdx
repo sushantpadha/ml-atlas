@@ -33,8 +33,6 @@ The second unit stays silent until both flags are on. Then it wakes up and cance
 
 A transformer uses the same recipe with many more units. Widen each token's row, bend, and come back to the original width. The first paper went from $512$ features to $2048$ and back.
 
-<MathOnly>
-
 For one token $x$ of shape $[1,d]$ the paper writes
 
 $$
@@ -49,8 +47,6 @@ $$
 
 Remove the maximum and the two matrices multiply into one. $W_1W_2$ becomes $(-1,-1)^\top$ and you are back to a straight line.
 
-</MathOnly>
-
 </Section>
 
 <Section id="alone" title="One token at a time">
@@ -59,8 +55,6 @@ The same two matrices serve every token, and no token sees another. Put five tok
 
 The paper mentions another name for the same computation. It is a pair of convolutions with kernel size one. If you have used a one by one convolution to mix image channels, you have already used this layer.
 
-<MathOnly>
-
 ~~~text
 X                               # [B,N,d]
 H = bend(X @ W_1 + b_1)         # [B,N,d_ff]
@@ -68,8 +62,6 @@ Y = H @ W_2 + b_2               # [B,N,d]
 ~~~
 
 The matrix products touch only the last axis. Changing $X$ at token $j$ leaves $Y$ at every other token fixed.
-
-</MathOnly>
 
 <CodeOnly>
 
@@ -100,8 +92,6 @@ Geva and colleagues studied trained language models from this angle. They found 
 
 The comparison with attention tells you what differs. In attention the keys and values come from the other tokens in this sentence. Here they are weights, the same for every sentence. And the match strengths here are not forced to add up to one, so many units can fire together or none at all.
 
-<MathOnly>
-
 Let $k_u$ be column $u$ of $W_1$ and $v_u$ row $u$ of $W_2$, and write $f$ for the bend. Leaving out the biases,
 
 $$
@@ -109,8 +99,6 @@ $$
 $$
 
 Attention has the same form with $x$ replaced by a query, a softmax in place of $f$, and a sum over tokens in place of units.
-
-</MathOnly>
 
 </Section>
 

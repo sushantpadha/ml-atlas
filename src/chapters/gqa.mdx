@@ -28,8 +28,6 @@ Why is further training necessary? Think of a group with two heads whose keys fo
 
 This should remind you of weight inheritance in TinyCLIP. A smaller model starts from pieces of a trained larger one and recovers through a short extra run.
 
-<MathOnly>
-
 Let $h$ query heads form $G$ groups of $h/G$. Query head $m$ reads group $g(m)=\lfloor mG/h\rfloor$.
 
 $$
@@ -51,8 +49,6 @@ k = repeat each group h / G times        # [B,h,N,d_h]
 v = repeat each group h / G times        # [B,h,N,d_h]
 out = attention(q, k, v), join, @ W_O    # [B,N,d]
 ~~~
-
-</MathOnly>
 
 </Section>
 

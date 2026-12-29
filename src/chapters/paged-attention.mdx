@@ -28,8 +28,6 @@ PagedAttention does the same with the cache. Memory is cut into blocks that hold
 
 A conversation of $300$ tokens needs $19$ blocks, which hold $304$. Four places are wasted where it used to be $1748$. In $8$ GiB of cache you could reserve space for $32$ full-length requests. In blocks, $215$ conversations of $300$ tokens fit.
 
-<MathOnly>
-
 A sequence of $N$ tokens in blocks of $S$ needs $\lceil N/S\rceil$ blocks. Token $i$ lives at
 
 $$
@@ -48,8 +46,6 @@ append(seq, k, v):
 free(seq):
     for b in seq.table: users[b] -= 1; return b to the pool at zero
 ~~~
-
-</MathOnly>
 
 </Section>
 

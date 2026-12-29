@@ -28,8 +28,6 @@ Now take a second question. The model is right $30\%$ of the time and has one fa
 
 The first curve climbs to $0.94$. The second one falls to $0.13$. The vote does not find the truth. It finds what the model says most often. With enough samples it becomes certain of that, right or wrong.
 
-<MathOnly>
-
 Let $p_a$ be the chance that one sample ends in answer $a$. This already sums over all the ways to get there, as in the last chapter, $p_a=\sum_z p(z\mid x)p(a\mid x,z)$. Each sample is one draw of $a$. After $n$ draws the vote returns
 
 $$
@@ -45,8 +43,6 @@ for i in 1..n:
     answers.append(normalise(a))         # "18" and "18.0" must match
 return most_common(answers), share of votes
 ~~~
-
-</MathOnly>
 
 This is a Monte Carlo estimate. The sum over all possible solutions is too long to compute, so you sample it. Greedy decoding is a poor substitute. It returns the ending of one likely path, and the likeliest path need not lead to the likeliest answer.
 

@@ -16,8 +16,6 @@ Using unrounded probabilities, for each answer take the log of new over old and 
 
 Now use the loss of the reward model chapter, with this built-in score in place of a separate network. That is direct preference optimization.
 
-<MathOnly>
-
 For a fixed prompt, a positive price $\beta$ and a reference with positive probabilities, start from $\pi^*(y)=\frac1Z\pi_{ref}(y)e^{r(y)/\beta}$. Take logs and solve for the reward.
 
 $$
@@ -45,8 +43,6 @@ rw, rl = sum log_prob(ref, x, winner), same for loser       # [m], no gradient
 z = beta * ((lw - rw) - (ll - rl))                          # [m]
 loss = mean(softplus(-z))
 ~~~
-
-</MathOnly>
 
 There is no sampling, no critic and no reward model. The reference is frozen, so you can compute its log probabilities once and store them. On TL;DR, GPT-4 preferred DPO summaries to the human references about $61\%$ of the time and PPO summaries about $57\%$ of the time. Both peaked at sampling temperature zero. The authors report little tuning of $\beta$ ([Rafailov et al., section 6.2](https://arxiv.org/pdf/2305.18290)).
 

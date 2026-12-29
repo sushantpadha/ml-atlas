@@ -27,8 +27,6 @@ The recording is only valid if the next call would do the same thing. So the com
 <figcaption>The thick line is device memory. Each arrow moves the whole tensor once.</figcaption>
 </figure>
 
-<MathOnly>
-
 A chain of $k$ element-wise operations on $n$ words moves $2kn$ words when each runs alone and $2n$ when fused. If memory sets the pace, the speedup is
 
 $$
@@ -45,8 +43,6 @@ call f(x):
     fuse neighbouring operations, generate kernels
     store them with the guards, run them
 ~~~
-
-</MathOnly>
 
 </Section>
 

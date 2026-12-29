@@ -25,8 +25,6 @@ You need two patches in progress. Split the warps of a block into two teams, eac
 
 The product unit is now busy all the time, apart from the end. Four tiles take $9$ units instead of $12$. The softmax did not get faster. It moved to a place where it hurts nobody.
 
-<MathOnly>
-
 Let the products of a tile take $g$ and its softmax $e$. One team needs $g+e$ per tile. Two teams share one product unit. As long as $e\le g$, a tile is finished every $g$, and $n$ tiles take
 
 $$
@@ -42,8 +40,6 @@ softmax of patch 1             start products of patch 2
 start products of patch 3      softmax of patch 2
 softmax of patch 3             start products of patch 4
 ~~~
-
-</MathOnly>
 
 The paper calls this ping-pong scheduling. In its forward test it lifted throughput from $570$ to between $620$ and $640$ TFLOPS. Within a single team there is room for overlap too, since the second product of one patch can run during the softmax of the next. The best configuration in the ablation reached $661$ with everything on, $582$ without the overlap inside a team, and $570$ without specialised warps.
 
@@ -63,8 +59,6 @@ The H100 multiplies 8-bit numbers twice as fast as 16-bit ones. Queries and keys
 
 Mix the features before rounding. Multiply queries and keys by the same random rotation $M$. A rotation spreads the large feature over all coordinates, and the scores do not notice.
 
-<MathOnly>
-
 For an orthogonal matrix, $MM^\top=I$. So
 
 $$
@@ -79,8 +73,6 @@ for each tile: scale = max|tile|    # one scale per tile
     store round(tile / scale) in 8 bits
 products in 8 bits, sums in higher precision
 ~~~
-
-</MathOnly>
 
 The authors tested this on synthetic data with outliers. The error fell from $0.024$ to $0.0091$, a factor of $2.6$. Nearly all of that came from the rotation. Speed reached about $1.2$ PFLOPS. The result is no longer exact in the sense of the earlier versions, so treat 8-bit attention as a separate choice and check it on your model.
 

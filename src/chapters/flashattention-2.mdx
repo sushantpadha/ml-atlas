@@ -10,8 +10,6 @@ Tri Dao's second paper lists three causes. Some operations run on the slow cores
 
 Tensor cores run matrix products at $16$ times the rate of the ordinary cores. So an operation outside the products costs as much time as $16$ inside. Weigh one tile of $128$ queries by $128$ keys with width $64$. For each query, the two products take $4\times128\times64=32768$ operations. The softmax subtracts, exponentiates, sums and compares $128$ scores. How do they compare in time?
 
-<MathOnly>
-
 Count each of those four as one operation per score, which is generous to the exponential. That is $4\times128=512$ slow operations. Converting and adding to the partial output takes two more per coordinate, $128$ in all. In units of tensor core time,
 
 $$
@@ -32,8 +30,6 @@ share       = products / (products + 16 * (softmax + accumulate))
 ~~~
 
 This is our own estimate. The paper gives no such formula.
-
-</MathOnly>
 
 So a tile's $2\%$ of odd jobs can cost a quarter of the time. The first version did more of them than it had to. After every tile it divided the partial output by the new total, then multiplied it back at the next one. The second version carries the plain sum and divides once at the end, as we did.
 

@@ -23,8 +23,6 @@ A few hundred tokens fit in one SM. A few thousand would use up every SM for a s
 
 Look at the other line. The inputs grow in step with the text. At $1024$ tokens the matrix is already about five times as large as the three inputs together. At $65536$ it is $341$ times as large.
 
-<MathOnly>
-
 With $N$ tokens and head width $d_h$, compare the matrix with its inputs.
 
 $$
@@ -44,8 +42,6 @@ strips  = 3 * N * d * bytes          # Q, K, V
 square  = N * N * bytes              # S or P
 largest N on chip = sqrt(fast_memory / bytes)
 ~~~
-
-</MathOnly>
 
 So the square fails twice. It costs time because it crosses the wire. It costs capacity because it has to sit in device memory. For long texts the second failure ends the run before the first one gets annoying.
 

@@ -39,8 +39,6 @@ You can see this as a shadow. Put the three waits into one arrow $(1,2,6)$ in a 
 
 The picture is exact. It stops being drawable with more than three crossings, and the right angle survives in any number of dimensions.
 
-<MathOnly>
-
 Give every example a row and every feature a column. Add a column of ones for the offset. With $B$ examples and $d$ columns, $X$ is $[B,d]$, the weights $w$ are $[d]$ and the targets $y$ are $[B]$. The loss and its gradient are
 
 $$
@@ -76,8 +74,6 @@ misses = y - X @ w            # [B]
 check transpose(X) @ misses   # [d], all zero
 ~~~
 
-</MathOnly>
-
 </Section>
 
 <Section id="meaning" title="What a weight means">
@@ -89,8 +85,6 @@ Fit the time with distance alone. Do you expect to recover two minutes per kilom
 You get $3.8$. Longer routes have more stops, and the model never hears about stops. So it charges their time to the distance. Add the stops as a second feature and the weights become $2$ and $3$.
 
 A weight says how the prediction changes when this feature moves and all the other features in the model stay fixed. Change the list of features and the meaning changes. The prediction can still be good either way. The $3.8$ is a fine number for guessing the time of a similar route, and a poor one for deciding whether to straighten the route.
-
-<MathOnly>
 
 How far should you trust a weight? Suppose the targets are $y=Xw^*+\varepsilon$, with independent noise of variance $\sigma^2$. Substitute into the solution.
 
@@ -107,8 +101,6 @@ $$
 $$
 
 for a line with one feature. Measurements far apart pin the slope down. Measurements bunched together leave it loose. When two columns are nearly copies, $X^\top X$ is nearly singular and the variance of both weights becomes huge, even though their sum may be well determined. That is the problem <Link id="ridge" /> repairs.
-
-</MathOnly>
 
 </Section>
 

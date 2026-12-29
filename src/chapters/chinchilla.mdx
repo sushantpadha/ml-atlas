@@ -30,8 +30,6 @@ Notice how flat the bottom is. Being off by a factor of two in size barely chang
 
 The team trained over $400$ models to map this valley and fitted it in three ways. All three said that weights and tokens should grow at about the same rate. With four times the compute, double both.
 
-<MathOnly>
-
 Model the loss as a floor plus one penalty for finite size and one for finite data. For $P$ weights and $D$ tokens,
 
 $$
@@ -62,8 +60,6 @@ for a set of budgets C:
     best[C] = the P with the lowest loss
 fit log(best) against log(C)             # slope near one half
 ~~~
-
-</MathOnly>
 
 </Section>
 

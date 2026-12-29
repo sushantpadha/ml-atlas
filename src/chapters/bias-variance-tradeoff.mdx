@@ -29,8 +29,6 @@ Think of darts. One player's darts land in a tight group, a hand's width left of
 
 In the picture, a dart is the prediction of one crew at one place and the centre is the true depth. The analogy ends in one respect. A player can throw many darts, and you have a single training set. You see one dart and no board.
 
-<MathOnly>
-
 Fix a place $x$. Let $f$ be the true value there, $\hat f$ the prediction of a random crew and $m=\mathbb E[\hat f]$ the average over crews. A new sounding is $y=f+\varepsilon$ with noise variance $\sigma^2$. Add and subtract $m$.
 
 $$
@@ -53,8 +51,6 @@ m = mean(curve, crews)              # [G]
 bias2 = mean((m - f(grid))^2)
 variance = mean((curve - m)^2)
 ~~~
-
-</MathOnly>
 
 </Section>
 

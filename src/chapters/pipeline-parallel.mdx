@@ -28,8 +28,6 @@ A car factory has the same layout, and it does not build one car at a time. Cut 
 
 The line needs time to fill and time to drain. Those empty slots are called the bubble. The factory picture fails in one respect. Cars leave for good, but in training each microbatch has to travel back through the line for its gradients. That gives a second bubble of the same kind in the other direction.
 
-<MathOnly>
-
 Let there be $S$ stages and $M$ microbatches, each taking one time unit per stage. The last microbatch enters after $M-1$ units and needs $S$ more.
 
 $$
@@ -49,8 +47,6 @@ for each microbatch m:
 # then the same in reverse with gradients, adding them up
 # one optimiser step after the last microbatch
 ~~~
-
-</MathOnly>
 
 More microbatches make the bubble smaller. They also make each one smaller, and small matrix products use the GPU less well. For a fixed batch you cannot have both.
 

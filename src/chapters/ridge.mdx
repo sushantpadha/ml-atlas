@@ -35,8 +35,6 @@ Guess what fraction of each direction survives before you read the curves.
 
 Read the crossing points. A direction loses half its weight when $\lambda$ equals its squared strength. For the difference that is $0.04$ and for the sum it is $4$. Any $\lambda$ between them removes noise and leaves the signal nearly alone.
 
-<MathOnly>
-
 Write the objective with $X$ of shape $[B,d]$ and set the gradient to zero.
 
 $$
@@ -66,8 +64,6 @@ for lam in a grid of penalties:
     score[lam] = error on held-out rows
 refit with the best lam
 ~~~
-
-</MathOnly>
 
 </Section>
 

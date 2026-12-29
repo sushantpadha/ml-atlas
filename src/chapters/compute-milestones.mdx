@@ -25,8 +25,6 @@ GPT-3 used about $670000$ times more operations than AlexNet. Guess how much of 
 
 A run is chips times days times achieved speed. AlexNet had $2$ cards for five to six days. GPT-3 had $10000$ for $14.8$ days. Dividing out the rest, each chip did about $50$ times more per second.
 
-<MathOnly>
-
 $$
 \frac{C_2}{C_1}=\frac{n_2}{n_1}\cdot\frac{t_2}{t_1}\cdot\frac{F_2u_2}{F_1u_1}
 \approx5000\times2.7\times50=6.7\times10^{5}.
@@ -41,8 +39,6 @@ for two runs:
     ratio[speed] = (C2 / (n2 * t2)) / (C1 / (n1 * t1))
     share[k]     = log(ratio[k]) / log(C2 / C1)
 ~~~
-
-</MathOnly>
 
 Most of the jump came from somebody deciding to use ten thousand chips instead of two. That required money, a method for splitting a model across machines, and the belief that it would pay off. The scaling laws supplied the belief.
 

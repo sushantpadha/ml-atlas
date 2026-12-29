@@ -26,8 +26,6 @@ Must all $32$ examples then go through the network together? Look at what the lo
 
 So the two parts can be separated. First compute all embeddings without saving any activations. Then compute the full $32$ by $32$ loss on them. Its gradient tells you how each embedding should move. Finally run the encoder again, one microbatch at a time, with saved activations, and push each embedding's gradient back through it.
 
-<MathOnly>
-
 Let $z_i=f_\theta(x_i)$ be the embedding of example $i$, and let the loss $L(z_1,\dots,z_B)$ mix all of them. The chain rule gives
 
 $$
@@ -45,8 +43,6 @@ for each microbatch m:
     backward(sum(g[m] * z))           # adds into the gradient
 optimiser step
 ~~~
-
-</MathOnly>
 
 Gao and colleagues published this as GradCache. OpenCLIP does something equivalent when you set its accum-freq option. Its README says that each example takes two forward passes, the first without gradients.
 

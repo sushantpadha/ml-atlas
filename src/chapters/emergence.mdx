@@ -28,8 +28,6 @@ The dashed curve is boring. Every step of compute helps a little. The solid curv
 
 Schaeffer and colleagues tested this explanation in 2023. They took the published GPT-3 arithmetic outputs and scored them by how many characters had to be fixed. The jump turned into a steady climb. In a large collection of tasks, more than $92\%$ of the claimed emergent abilities appeared under two all-or-nothing grades. They could even produce emergence on demand in small vision models by choosing a harsh grade.
 
-<MathOnly>
-
 If the tokens are independent and equally hard, an answer of length $\ell$ is right with probability $A=p^{\ell}$. Take logs and differentiate.
 
 $$
@@ -45,8 +43,6 @@ partial = mean(1 - edit_distance(answer, target) / length)
 score   = mean(log p(target | question))   # smooth in the weights
 plot all three against log(training compute)
 ~~~
-
-</MathOnly>
 
 </Section>
 

@@ -21,6 +21,22 @@ function unwrapSummary() {
   };
 }
 
+// Prose words of one chapter. Code blocks, drawings, tags and link addresses
+// are left out, and each math expression counts as one word.
+function countWords(text: string) {
+  const prose = text
+    .replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1/gm, " ")
+    .replace(/<svg\b[\s\S]*?<\/svg>/g, " ")
+    // Inline code may hold "$" or "<", which must not read as math or a tag.
+    .replace(/`([^`\n]*)`/g, (_, code) => code.replace(/[$<>{}]/g, ""))
+    .replace(/\$\$[\s\S]*?\$\$/g, " x ")
+    .replace(/(?<!\\)\$(?:\\[\s\S]|[^$\\])+\$/g, "x")
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, " ")
+    .replace(/<\/?[A-Za-z](?:"[^"]*"|'[^']*'|\{[^{}]*\}|[^<>"'{}])*>/g, " ")
+    .replace(/\]\([^()\s]*(?:\([^()\s]*\)[^()\s]*)*\)/g, "]");
+  return prose.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+}
+
 export default defineConfig({
   base: "./",
   plugins: [
@@ -28,12 +44,11 @@ export default defineConfig({
     {
       name: "atlas-prose",
       resolveId(id) {
-        if (id === "virtual:outlines" || id === "virtual:prose")
-          return "\0" + id;
+        if (/^virtual:(outlines|words|prose)$/.test(id)) return "\0" + id;
       },
       load(id) {
-        const outlines = id === "\0virtual:outlines";
-        if (!outlines && id !== "\0virtual:prose") return;
+        const kind = /^\0virtual:(outlines|words|prose)$/.exec(id)?.[1];
+        if (!kind) return;
         const files = readdirSync("src/chapters").filter((file) =>
           file.endsWith(".mdx"),
         );
@@ -43,12 +58,14 @@ export default defineConfig({
           const text = readFileSync(path, "utf8");
           return [
             file.slice(0, -4),
-            outlines
+            kind === "outlines"
               ? Array.from(
                   text.matchAll(/<Section id="([^"]+)" title="([^"]+)"/g),
                   (m) => [m[1], m[2]],
                 )
-              : text,
+              : kind === "words"
+                ? countWords(text)
+                : text,
           ];
         });
         return "export default " + JSON.stringify(Object.fromEntries(chapters));

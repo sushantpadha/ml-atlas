@@ -84,8 +84,15 @@ try {
         .locator("figure")
         .getByText("99.97%", { exact: true })
         .waitFor();
-      await page.getByText("+ Code", { exact: true }).click();
-      await page.getByText("Run the code").click();
+      // Code starts visible in a block that the reader can fold.
+      const code = page
+        .locator('article details:has(> summary:text-is("Code"))')
+        .first();
+      assert(await code.locator("pre").isVisible());
+      await code.locator(":scope > summary").click();
+      assert(await code.locator("pre").isHidden());
+      await code.locator(":scope > summary").click();
+      assert(await code.locator("pre").isVisible());
       await page.evaluate(() => {
         window.scrollTo(0, 0);
         document
@@ -146,7 +153,6 @@ try {
       assert.equal(await rows.count(), 4);
       assert.equal(await rows.last().locator("td").last().innerText(), "0.803");
       await page.goto(base + "#/online-softmax");
-      await page.getByText("+ Code", { exact: true }).click();
       await page.getByText("Add score 4").click();
       await page
         .locator("figure")
@@ -204,7 +210,6 @@ try {
         "#/shapes",
       );
       await page.getByText("Continue", { exact: true }).click();
-      await page.getByText("+ Code", { exact: true }).click();
       await page
         .locator(".axes output")
         .getByText(/36, 47/)

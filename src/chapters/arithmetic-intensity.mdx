@@ -27,8 +27,6 @@ The table assumed each input crosses once. That is a best case. To know a kernel
 
 Take the matrix product with no reuse at all. Each multiply-add fetches one entry of $A$ and one of $B$ from device memory. That is $2$ operations for $8$ bytes, or $0.25$. The arithmetic is identical to the ideal version. Only the traffic changed.
 
-<MathOnly>
-
 Now cut the matrices into tiles of $b$ by $b$ and keep one tile of the output $C$ on chip while you add up its products. There are $(n/b)^3$ tile products. Each loads one tile of $A$ and one of $B$, which is $2b^2$ words. Writing $C$ once adds $n^2$ words.
 
 $$
@@ -51,8 +49,6 @@ for each tile product (i, j, k):       # (n/b)^3 of them
 bytes += size(C)
 return flops / bytes
 ~~~
-
-</MathOnly>
 
 <CodeOnly>
 

@@ -29,8 +29,6 @@ What does that buy in a real model? Mixtral has the shape of Mistral 7B with $8$
 
 Notice where the weights are. The experts hold almost all of them, as you would expect from the share of the MLP in an ordinary block.
 
-<MathOnly>
-
 For a token row $x$ of shape $[1,d]$ and $E$ experts with router matrix $W_r$ of shape $[d,E]$,
 
 $$
@@ -50,8 +48,6 @@ for each expert e:
     y[rows] += share[rows, e] * expert_e(x[rows])
 ~~~
 
-</MathOnly>
-
 </Section>
 
 <Section id="balance" title="The popular expert problem">
@@ -62,8 +58,6 @@ Switch Transformer uses a compact version. Measure the share of tokens each expe
 
 Balance matters for the hardware too. Experts often live on different chips, and each chip reserves room for a fixed number of tokens. Suppose eight tokens arrive for four experts and each has room for three. If six of them want the same expert, three are turned away. In Switch Transformer those tokens skip the expert and continue on the residual path.
 
-<MathOnly>
-
 With $T$ tokens in a batch, let $f_e$ be the fraction sent to expert $e$ and $P_e$ the mean router probability for it. The Switch loss is
 
 $$
@@ -71,8 +65,6 @@ L_{bal}=\alpha\,E\sum_{e=1}^{E}f_eP_e.
 $$
 
 The counts $f_e$ come from picking a maximum, so they have no useful gradient. The gradient flows through $P_e$ and is proportional to $f_e$. Experts that already receive many tokens get the strongest push down. The paper uses $\alpha=0.01$ and leaves room for more tokens than an even spread would need, by a capacity factor.
-
-</MathOnly>
 
 </Section>
 

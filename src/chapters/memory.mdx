@@ -37,8 +37,6 @@ Suppose a computation makes 8 passes over an array of 4096 floats. The array tak
 
 If the passes work on each element independently, reorder them. Bring in the first 4 KB, do all 8 passes on it, then move on. You fetch 16 KB once. The multiplies are the same and the traffic fell by a factor of 8.
 
-<MathOnly>
-
 Let the array hold $n$ words, let the scratch space hold $S<n$ words and make $p$ passes. A cache that evicts the least recently used word misses on every access in the first order. The blocked order misses once per word.
 
 $$
@@ -54,8 +52,6 @@ for each block of S words:        # n / S blocks
     repeat p times:
         work on the copy          # no device traffic
 ~~~
-
-</MathOnly>
 
 <CodeOnly>
 

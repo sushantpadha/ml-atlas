@@ -40,8 +40,6 @@ Exponentiate that average and you get about $2.15$. This number is called perple
 
 What should an untrained model score? It has no preference, so each of $50257$ tokens gets the same chance. The loss is the logarithm of $50257$, about $10.8$. If your first loss is far above that, something is wrong before training begins.
 
-<MathOnly>
-
 Write a sequence as $x_1,\dots,x_N$. The chain rule of probability gives
 
 $$
@@ -64,8 +62,6 @@ h = causal_blocks(h)                 # [B,N,d]
 scores = norm(h) @ transpose(E)      # [B,N,V]
 loss = mean(cross_entropy(scores, y))
 ~~~
-
-</MathOnly>
 
 <CodeOnly>
 

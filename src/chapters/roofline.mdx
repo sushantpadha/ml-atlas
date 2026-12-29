@@ -36,8 +36,6 @@ A multiply without an addition uses half of the peak, so $P$ is $9.75$ TFLOPS. E
 
 He reports that memory limits the kernel below $32$ multiplications and arithmetic limits it above $64$. Between those two powers of two sits our estimate. The first fifty multiplications are almost free, because the chip was going to wait for the bytes anyway.
 
-<MathOnly>
-
 The bound assumes perfect overlap between moving and computing. With no overlap the time is the sum. The true time of a kernel that hits both peaks lies between them.
 
 $$
@@ -55,8 +53,6 @@ elif work / peak > bytes / bandwidth:
 else:
     move fewer bytes
 ~~~
-
-</MathOnly>
 
 </Section>
 

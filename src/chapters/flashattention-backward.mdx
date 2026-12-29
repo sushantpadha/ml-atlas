@@ -16,8 +16,6 @@ Saving little is not enough. Every step of the backward pass has to work on one 
 
 The softmax couples a whole row. Raise one score and all other weights in the row fall. So the gradient of a score contains a sum over the row. Does that force a separate pass over all keys before we can compute the first score gradient?
 
-<MathOnly>
-
 Write $\bar X$ for the gradient of the loss with respect to $X$. The forward pass is $S=QK^\top$, $P=\operatorname{softmax}(S)$ by rows, and $Y=PV$. We omit scaling and dropout for this derivation. For $S=QK^\top/\sqrt{d_h}$ use the scaled scores to rebuild $P$ and divide the final query and key gradients below by $\sqrt{d_h}$. The last product gives
 
 $$
@@ -52,8 +50,6 @@ for each patch (i, j):
     dQ[i] += dS @ K[j]                      # [b, d]
     dK[j] += dS.T @ Q[i]                    # [b, d]
 ~~~
-
-</MathOnly>
 
 It does not. The coupling term collapses to the output row dotted with its own gradient. Both are inputs of the backward pass. So each patch can be rebuilt and discarded after its gradient contributions are accumulated.
 

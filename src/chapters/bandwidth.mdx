@@ -29,8 +29,6 @@ The H100 has about twice the memory rate of the A100, and the A100 has about fiv
 
 A memory bus is a bundle of wires, and each wire carries a fixed number of bits each second. Multiply the two.
 
-<MathOnly>
-
 Let the interface be $w$ bits wide and let each wire carry $r$ bits per second. The peak in bytes per second is
 
 $$
@@ -47,8 +45,6 @@ floor = bytes / peak_bandwidth       # seconds
 used  = bytes / measured_time        # bytes per second
 print(used / peak_bandwidth)         # below 1
 ~~~
-
-</MathOnly>
 
 Try your own laptop. NVIDIA lists the RTX 4050 Laptop GPU with a $96$ bit interface and gives no data rate on that page. If each wire carries $16$ Gbit/s, the peak is $192$ GB/s. Check the memory clock with nvidia-smi before you trust the assumption.
 

@@ -26,8 +26,6 @@ The horizontal component of B has two ingredients. Start with its length. Multip
 
 A scores one by direction alone. B needs a length greater than $1/0.6$, about $1.67$, to beat A on raw score. The slider lets you cross that threshold in either direction.
 
-<MathOnly>
-
 **What if the query points somewhere else?** Start with a triangle whose two sides are $q$ and $k$ drawn from a common origin. The segment between the tips has length $\lVert q-k\rVert$. Measure its square two ways. First expand the coordinate differences.
 
 $$
@@ -54,8 +52,6 @@ $$
 
 For a unit query this reduces to the signed length we drew. For a general query the dot product multiplies that signed length by the query norm. The triangle lives in at most two dimensions even if the vectors have thousands of coordinates.
 
-</MathOnly>
-
 </Section>
 
 <Section id="circle" title="Put every tip on the circle">
@@ -67,8 +63,6 @@ Why bother normalising the image too? For one fixed, nonzero image its length mu
 CLIP normalises both outputs before computing similarities. It can then adjust the sharpness of the comparison with a shared scale. If you see both operations in the same model, ask which differences each preserves.
 
 If both vectors lie on the circle, a larger dot product also means their tips are closer in straight-line distance. Stand at A and look at B and C. You can decide which is closer without computing either angle.
-
-<MathOnly>
 
 Substitute unit norms into the first expansion.
 
@@ -88,8 +82,6 @@ check all lengths and norm(q) positive
 scores = sum(K * q, along=features)     # [N]
 return scores / (lengths * norm(q))     # [N]
 ~~~
-
-</MathOnly>
 
 <CodeOnly>
 

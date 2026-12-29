@@ -16,8 +16,6 @@ Count the traffic. Reduce-scatter plus all-gather is what an all-reduce is made 
 
 Nothing more. The first half carries gradients as before, and the second carries weights in place of averaged gradients. The memory for the optimiser fell by a factor of eight for free.
 
-<MathOnly>
-
 Let the model have $P$ weights and let $N$ GPUs share the work. The paper calls sharding the optimiser state stage 1. Stage 2 also frees each part of the gradient once it has been sent to its owner. Stage 3 shards the 16-bit weights as well.
 
 $$
@@ -37,8 +35,6 @@ mine = reduce_scatter(g) / N                 # my piece, averaged
 master[mine], m, v = adam(master[mine], m, v, mine)
 weights = all_gather(half(master[mine]))     # full 16-bit copy
 ~~~
-
-</MathOnly>
 
 </Section>
 

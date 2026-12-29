@@ -27,8 +27,6 @@ Would shared keys make all heads alike? Take two tokens with shared keys $(1,0)$
 
 The cache shrinks by the number of heads. What you lose is variety. With separate keys, one head can label tokens by grammar and another by topic. Now one label has to serve both, and one value has to hold whatever any head might need.
 
-<MathOnly>
-
 Count memory traffic when a batch of $b$ sequences generates $n$ tokens, with $d=h\,d_h$. At step $t$ standard attention reads about $2td$ cached numbers per sequence. Summing over the steps gives order $bn^2d$. Reading the weight matrices adds $nd^2$. The arithmetic is order $bnd^2$. Divide traffic by arithmetic.
 
 $$
@@ -55,8 +53,6 @@ out = join(weights @ cached_v) @ W_O
 ~~~
 
 Broadcasting lets all $h$ queries read the same cached table.
-
-</MathOnly>
 
 </Section>
 

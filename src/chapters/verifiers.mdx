@@ -30,8 +30,6 @@ The verifier is wrong now and then. Among a few samples you will hardly meet a s
 
 You have seen this shape before, in the chapter on RLHF. Choosing the best of many by a learned score is optimisation, and optimisation finds the flaws in the score.
 
-<MathOnly>
-
 If each sample is right with probability $p$, independently, the chance that $n$ samples contain a right one is the coverage
 
 $$
@@ -55,8 +53,6 @@ use:
     candidates = [sample(generator, problem) for i in 1..n]
     return the candidate with the highest verifier score
 ~~~
-
-</MathOnly>
 
 </Section>
 

@@ -30,8 +30,6 @@ Arrange three GPUs in a ring. In every step, each GPU passes one piece to its ne
 
 Two. With $N$ GPUs it takes $N-1$ steps to finish the sums and $N-1$ more to pass the finished pieces around. Every GPU sends in every step.
 
-<MathOnly>
-
 Each step moves a piece of $V/N$ bytes per GPU. Over $2(N-1)$ steps, one GPU sends
 
 $$
@@ -55,8 +53,6 @@ for step in 1 .. N-1:                 # copies
     send my newest finished piece right
     store what arrived
 ~~~
-
-</MathOnly>
 
 The ring is a picture for counting. Libraries such as NCCL choose among several algorithms, and small messages use trees with fewer steps, because each step pays the start-up time.
 

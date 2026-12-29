@@ -15,6 +15,7 @@ import Markdown from "react-markdown";
 import math from "remark-math";
 import katex from "rehype-katex";
 import notation from "./notation.md?raw";
+import words from "virtual:words";
 import { Atlas } from "./Map";
 import { graph, parts, byId, type Chapter } from "./graph";
 import {
@@ -57,7 +58,6 @@ async function load(url: string) {
     }
   }
 }
-const depths = ["Intuition", "+ Math", "+ Code"];
 const address = () => location.hash.slice(2) || "map";
 if (!location.hash)
   history.replaceState(null, "", localStorage.getItem("last") || "#/map");
@@ -79,13 +79,12 @@ function App() {
   };
   const [notes, setNotes] = useStored<Note[]>("notes", []);
   const [progress, setProgress] = useStored<Progress>("progress", {});
-  const [depth, setDepth] = useStored("depth", 0);
   const [view, setView] = useStored<View>("view", firstView);
   const [dark, theme] = useStored(
     "dark",
     matchMedia("(prefers-color-scheme: dark)").matches,
   );
-  const props = { chapter: id, notes, setNotes, progress, setProgress, depth };
+  const props = { chapter: id, notes, setNotes, progress, setProgress };
   useEffect(() => {
     const change = async () => {
       find("");
@@ -199,17 +198,6 @@ function App() {
             <p>{parts[n.part]}</p>
             {written(id) && (
               <>
-                <div className="depth">
-                  {depths.map((d, i) => (
-                    <button
-                      key={d}
-                      aria-pressed={i === depth}
-                      onClick={() => setDepth(i)}
-                    >
-                      {d}
-                    </button>
-                  ))}
-                </div>
                 <details
                   className="chapter-outline"
                   open={!matchMedia("(max-width:760px)").matches}
@@ -231,7 +219,6 @@ function App() {
           <Reader
             key={id}
             n={n}
-            depth={depth}
             view={view}
             progress={progress}
             setProgress={setProgress}
@@ -251,7 +238,6 @@ function App() {
 }
 const Reading = createContext({
   id: "",
-  depth: 0,
   ticks: [] as string[],
   toggle: (_: string) => {},
 });
@@ -321,25 +307,20 @@ const components = {
   Section,
   Link,
   Ref,
-  MathOnly: ({ children }: { children: ReactNode }) =>
-    useContext(Reading).depth > 0 ? children : null,
-  CodeOnly: ({ children }: { children: ReactNode }) =>
-    useContext(Reading).depth > 1 ? (
-      <details>
-        <summary>Run the code</summary>
-        {children}
-      </details>
-    ) : null,
+  CodeOnly: ({ children }: { children: ReactNode }) => (
+    <details open>
+      <summary>Code</summary>
+      {children}
+    </details>
+  ),
 };
 const Reader = memo(function Reader({
   n,
-  depth,
   view,
   progress,
   setProgress,
 }: {
   n: Chapter;
-  depth: number;
   view: View;
   progress: Progress;
   setProgress: SetProgress;
@@ -362,7 +343,7 @@ const Reader = memo(function Reader({
   const stop = path.stops.indexOf(n);
   const next = stop >= 0 && path.stops[stop + 1];
   return (
-    <Reading value={{ id: n.id, depth, ticks, toggle }}>
+    <Reading value={{ id: n.id, ticks, toggle }}>
       <article>
         <div className="kicker">
           Part 0{n.part}
@@ -380,6 +361,12 @@ const Reader = memo(function Reader({
             n.title
           )}
         </h1>
+        {written(n.id) && (
+          <p className="reading-time">
+            {words[n.id].toLocaleString("en-US")} words ·{" "}
+            {Math.ceil(words[n.id] / 200)} min read
+          </p>
+        )}
         {Content ? (
           <Content components={components} />
         ) : written(n.id) ? (

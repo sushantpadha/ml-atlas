@@ -25,8 +25,6 @@ The last pattern moves $1024$ bytes to deliver $128$. On an A100 the useful shar
 
 You can predict the waste from the index expression in your kernel. Write the address as a function of the thread number and see how many segments a warp touches.
 
-<MathOnly>
-
 Let thread $k$ read the byte address $a_k$ and let each read take $4$ bytes. With aligned addresses the warp needs
 
 $$
@@ -47,8 +45,6 @@ for thread in warp:
     segments.add(address(thread) // 32)
 useful = 128 / (32 * len(segments))
 ~~~
-
-</MathOnly>
 
 The order of threads inside the warp does not matter. If the threads read the same four segments in shuffled order, the hardware still makes four requests.
 

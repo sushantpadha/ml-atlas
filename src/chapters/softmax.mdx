@@ -37,8 +37,6 @@ They will, through the denominator. Raising the pier's share means lowering the 
 
 One surprise is hiding in the last row. The gull's score went down and its share went up a little. The ferry lost so much that the total shrank. Shares are relative, so watch the scores when you debug a single class.
 
-<MathOnly>
-
 Let the target $t$ be a one-hot row of length $K$, or any row of shares. The loss is the cross-entropy.
 
 $$
@@ -68,8 +66,6 @@ W = W - eta * G                      # [K,d]
 ~~~
 
 Subtracting the largest score before the exponential keeps $e^{s}$ from overflowing. The shares do not notice, because only gaps count.
-
-</MathOnly>
 
 <CodeOnly>
 

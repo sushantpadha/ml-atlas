@@ -34,8 +34,6 @@ A person clicks on A or B. A model gives you more, namely a probability. If it a
 
 Then they let the judge reason in writing before it answers, and a new problem appeared. After a page of argument the judge was sure of everything, and the labels went to nearly zero or one. The fix was blunt. They clamped the probabilities to lie between $0.4$ and $0.6$. Why would you throw away confidence?
 
-<MathOnly>
-
 Let $q$ be the label for "A wins" and $z=r_A-r_B$ the score gap of the preference model.
 
 $$
@@ -59,8 +57,6 @@ pA, pB = prob of "(A)", prob of "(B)"
 q = clamp(pA / (pA + pB), 0.4, 0.6)
 train the preference model on (A, B, q)
 ~~~
-
-</MathOnly>
 
 This is the soft label idea from distillation. The student learns more from a teacher's doubts than from its final answers, as long as the doubts are honest.
 

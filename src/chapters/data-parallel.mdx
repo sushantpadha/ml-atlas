@@ -16,8 +16,6 @@ None of them grows, more or less. That is the appeal. But the all-reduce takes t
 
 Take $7$ billion weights in bfloat16 on eight H100s. The all-reduce moves $28$ GB out of each GPU, or $62$ ms at $450$ GB/s before the small discount for eight GPUs. Gradients become ready layer by layer during the backward pass, so sending can overlap with computing. If the backward pass takes longer than $62$ ms, you may not notice the communication at all.
 
-<MathOnly>
-
 Let a model have $P$ weights and let each GPU process $n$ tokens. A matrix product uses each weight once per token for a multiply and an add, so the forward pass takes about $2Pn$ operations. The backward pass takes twice that. With a peak of $C$ operations per second and a link of $W$ bytes per second,
 
 $$
@@ -41,8 +39,6 @@ on every GPU, with its own batch:
     wait for the last buffer, divide by the number of GPUs
     optimiser step        # same input, same result everywhere
 ~~~
-
-</MathOnly>
 
 The size of the model has dropped out. A larger model has more to send and more to compute, in proportion. What counts is the number of tokens on each GPU. This is the rule from the matrix product again. Each weight that crosses a slow wire has to be used often enough to pay for the trip.
 

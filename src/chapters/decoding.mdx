@@ -27,8 +27,6 @@ Greedy decoding commits to A and can reach at most $0.30$. The best pair starts 
 
 Trying everything is impossible, since the tree multiplies by the vocabulary size at each step. Beam search keeps a few partial sentences alive. With two beams you keep both A and B, extend each and keep the best two of the results. You find B C. With one beam you are back to greedy decoding.
 
-<MathOnly>
-
 For a prefix $c$ and continuation $y_1,\dots,y_m$, score a candidate by
 
 $$
@@ -45,8 +43,6 @@ repeat until every beam has ended:
     keep the b best candidates
 return the beam with the best length-adjusted score
 ~~~
-
-</MathOnly>
 
 </Section>
 

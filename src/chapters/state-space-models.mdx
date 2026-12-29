@@ -29,8 +29,6 @@ A real layer has many such tanks with different leaks. Some remember the last wo
 
 The same answer comes from a direct sum. The level at step three is $1\times2+0.5\times0+0.25\times0+0.125\times4$. The factors $1,0.5,0.25,0.125$ depend only on how long ago an input arrived. A sum with weights that depend on distance is a convolution, and you can compute it for all steps at once.
 
-<MathOnly>
-
 The discrete model has a state $x_n$ of size $s$ and matrices $\bar A,\bar B,C$.
 
 $$
@@ -47,8 +45,6 @@ The numbers $C\bar A^j\bar B$ form a kernel that you slide over the input. Train
 
 The rule usually comes from a continuous one, $x'(t)=Ax(t)+Bu(t)$, sampled with a step $\Delta$. For one variable with $A=-1$ and the input held constant during the step, $\bar A=e^{-\Delta}$ and $\bar B=1-e^{-\Delta}$. A large $\Delta$ forgets quickly and a small one holds on. S4 showed how to choose and compute $A$ so that this works over very long inputs.
 
-</MathOnly>
-
 </Section>
 
 <Section id="select" title="Let the token choose the leak">
@@ -60,8 +56,6 @@ Mamba lets each token set its own step size and its own input and output weights
 Now the leak changes from step to step, and the kernel no longer exists. The convolution is gone. Does that force you back to one step at a time?
 
 It does not, because linear updates can be merged before you know the state. Keep a share $a_1$ and add $b_1$, then keep $a_2$ and add $b_2$. Together that is one update that keeps $a_1a_2$ and adds $a_2b_1+b_2$. Merge neighbours, then merge the merged ones. A thousand steps take about ten rounds. You did this in the online softmax chapter, where two tiles were combined without their individual scores.
-
-<MathOnly>
 
 Write a step as the map $f(x)=ax+b$. Composition gives
 
@@ -79,8 +73,6 @@ for each token n (or as a scan over all tokens):
     x = a * x + b * u_n                # state, fixed size
     y_n = C @ x
 ~~~
-
-</MathOnly>
 
 </Section>
 

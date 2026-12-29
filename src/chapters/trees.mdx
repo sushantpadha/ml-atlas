@@ -42,8 +42,6 @@ Sometimes the greedy choice is blind. Suppose the ferry is late when exactly one
 
 Ask about fog first and each side still holds one late and one punctual evening. The error does not drop at all, so a tree that stops when a question brings no gain never gets started. The usual cure is to grow the tree too large first and then cut back the branches that do not pay for themselves.
 
-<MathOnly>
-
 For a group $G$ with average $\bar y_G$, the error is $E(G)=\sum_{b\in G}(y_b-\bar y_G)^2$. A question splits $G$ into a left part and a right part, and its gain is
 
 $$
@@ -68,8 +66,6 @@ grow(rows):
     return node(j, t, grow(rows with x[j] <= t),
                       grow(rows with x[j] > t))
 ~~~
-
-</MathOnly>
 
 </Section>
 

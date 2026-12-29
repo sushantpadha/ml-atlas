@@ -29,8 +29,6 @@ R1-Zero was hard to live with. It mixed English and Chinese in the middle of a t
 <figcaption>The stages of DeepSeek-R1 in our words, from the paper. Only the reasoning rewards in stage 2 are pure checks. Stage 4 uses learned rewards too.</figcaption>
 </figure>
 
-<MathOnly>
-
 The reward for reasoning in R1-Zero is a sum of two checks with equal weight.
 
 $$
@@ -47,8 +45,6 @@ repeat:
     GRPO step
 watch accuracy, length and language
 ~~~
-
-</MathOnly>
 
 Be careful with the cost. It covers the final runs on top of a base model that already existed. It leaves out the base model, failed experiments and people.
 

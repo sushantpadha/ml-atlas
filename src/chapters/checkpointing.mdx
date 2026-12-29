@@ -29,8 +29,6 @@ Keep the input of every fourth layer. When the backward pass reaches the last gr
 
 You hold at most $7$ inputs instead of $16$ and you repeat each layer once. This is called activation checkpointing. The name has nothing to do with saving a model to disk.
 
-<MathOnly>
-
 Cut $n$ equal layers into $k$ groups. You keep $k$ group inputs. While replaying one group you hold its other $n/k-1$ inputs as well.
 
 $$
@@ -52,8 +50,6 @@ for each group in reverse:      # backward
     grad = backward through h with grad
     free h and the saved x
 ~~~
-
-</MathOnly>
 
 </Section>
 

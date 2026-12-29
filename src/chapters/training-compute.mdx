@@ -27,8 +27,6 @@ The left route is for people who know the model. The right route is for people w
 
 See how far off it can be. Meta publishes everything we need for Llama 3.1 405B. It has $405$ billion weights and read $15.6$ trillion tokens, which gives $3.8\times10^{25}$ and matches the number in their paper. The model card lists $30.84$ million GPU hours on the H100. At the peak speed of that chip those hours could have produced $1.1\times10^{26}$ operations. So the run got about a third of the peak. The rest went to waiting for memory and network, to restarts, and to training steps that our count leaves out.
 
-<MathOnly>
-
 $$
 C_{\text{model}}=6PD,\qquad C_{\text{hardware}}=n\cdot t\cdot F\cdot u.
 $$
@@ -50,8 +48,6 @@ else:
     compare benchmark scores with known models  # very rough
 write down the method and the error next to the number
 ~~~
-
-</MathOnly>
 
 </Section>
 

@@ -28,8 +28,6 @@ You learn two things that an outcome score hides. The solution is doubtful, and 
 
 To rank whole solutions you need a single number again. Multiply the scores. The product is $0.32$, the chance that all steps are right if they are judged independently.
 
-<MathOnly>
-
 For steps $s_1,\dots,s_k$ with probabilities $q_i=P(s_i\text{ correct}\mid x,s_{\lt i})$,
 
 $$
@@ -45,8 +43,6 @@ for each solution:
     score = product(q)                    # or min(q)
 return the solution with the highest score
 ~~~
-
-</MathOnly>
 
 Lightman and colleagues at OpenAI compared the two kinds of reward on hard competition problems. They chose the best of $1860$ sampled solutions for each problem. The outcome model reached $72.4\%$, the process model $78.2\%$ and a simple vote $69.6\%$.
 

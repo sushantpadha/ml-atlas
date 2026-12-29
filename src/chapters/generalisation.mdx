@@ -16,8 +16,6 @@ Your model gets $90$ of $100$ held-out questions right. Is its true accuracy $90
 
 With $10000$ questions the wobble shrinks to $0.3$. Four times as many questions halve it. Keep that in mind when somebody presents a gain of half a point on a test with a few hundred questions.
 
-<MathOnly>
-
 Let $R(f)$ be the expected loss of a fixed model $f$ on a fresh example. On $n$ held-out examples you see the average $\hat R=\frac1n\sum_i\ell_i$. If $f$ was fixed before the examples were drawn, each $\ell_i$ has mean $R(f)$, so
 
 $$
@@ -44,8 +42,6 @@ for each recipe:                     # model, penalty, step size, ...
 pick the best recipe
 report loss(f_best, test)            # one time only
 ~~~
-
-</MathOnly>
 
 </Section>
 

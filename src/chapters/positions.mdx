@@ -18,8 +18,6 @@ The feature-by-feature network that follows attention works on one token at a ti
 
 A causal mask breaks this symmetry a little. The second token can read one earlier token and the tenth can read nine, so a causal model gets some hint of order from the size of each prefix. The two sentences above do give different rows for "dog" once you add the triangle. An encoder without a mask gets no hint at all.
 
-<MathOnly>
-
 Let $\Pi$ be a permutation matrix of shape $[N,N]$. Shuffling the rows of $X$ gives $\Pi X$, so $Q$, $K$ and $V$ are shuffled in the same way. Follow the shuffle through the layer.
 
 $$
@@ -29,8 +27,6 @@ $$
 $$
 
 The first step holds because the softmax runs along each row. Moving rows moves the results, and reordering the entries of a row leaves its denominator alone. The second step uses $\Pi^\top\Pi=\mathrm{Id}$. This property is called permutation equivariance.
-
-</MathOnly>
 
 </Section>
 
@@ -68,8 +64,6 @@ The figure compares two fixed positions, $10$ and $30$, with all positions up to
 
 The curves have the same shape around their peaks. The second is the first moved twenty places to the right.
 
-<MathOnly>
-
 For hand $i=0,\dots,d/2-1$ use the rate $\omega_i=10000^{-2i/d}$ and set
 
 $$
@@ -91,8 +85,6 @@ angle = outer(p, rate)              # [N,d/2]
 P = interleave(sin(angle), cos(angle))  # [N,d]
 X = X + P                           # [B,N,d], P is shared
 ~~~
-
-</MathOnly>
 
 <CodeOnly>
 

@@ -105,6 +105,10 @@ async function read(width, colorScheme) {
   await search.fill("the ferry left the pier");
   await page.locator(".matches a").filter({ hasText: "Tokens" }).click();
   await page.locator("section#rows").waitFor();
+  assert.match(
+    await page.locator("article h1 + .reading-time").innerText(),
+    /^[\d,]+ words · \d+ min read$/,
+  );
   await page.getByText("Modern LLMs 1", { exact: false }).waitFor();
   await page
     .locator("article > p")
@@ -288,7 +292,7 @@ async function phone(width) {
   const small = await page.evaluate(() => {
     document.querySelector(".chapter-outline").open = true;
     const targets =
-      "header a, header button, header input, .depth button, .toc, .reader aside > a, article label, article section > details > summary";
+      "header a, header button, header input, .toc, .reader aside > a, article label, article section > details > summary";
     return [...document.querySelectorAll(targets)]
       .map((e) => [e.textContent, e.getBoundingClientRect().height])
       .filter(([, height]) => height < 40);

@@ -52,8 +52,6 @@ The loop avoids the hard function by working with a lower one that touches it. T
 
 The shares hold the board. The refit walks along it. Like k-means, the walk can end on a small hill, so the start matters.
 
-<MathOnly>
-
 Let $z$ be the hidden species of one bird and $q(z)$ any set of shares. For parameters $\theta$, multiply and divide inside the logarithm and split it.
 
 $$
@@ -78,8 +76,6 @@ repeat:
     q = softmax(S, axis=species)          # [B,K]
     mu = sum(q * x[:, None], birds) / sum(q, birds)   # [K]
 ~~~
-
-</MathOnly>
 
 </Section>
 

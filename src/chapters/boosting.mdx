@@ -16,8 +16,6 @@ So boosting is gradient descent on predictions. Each round computes the step tha
 
 Now the squared loss is only one choice. Take any loss with a slope. For a yes or no target with the log loss, the wanted step is $y-p$, the answer minus the predicted chance. Fit a tree to that and you have a classifier.
 
-<MathOnly>
-
 Let $F_m(x)$ be the sum after $m$ rounds and $\ell$ the loss.
 
 $$
@@ -47,8 +45,6 @@ for m in 1 .. M:
     F = F + eta * tree(X)                  # [B]
     stop when the held-out loss stops falling
 ~~~
-
-</MathOnly>
 
 </Section>
 

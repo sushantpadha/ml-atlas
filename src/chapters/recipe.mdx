@@ -37,8 +37,6 @@ Now let the model look at an input. New crossings of $1$, $2$ and $3$ kilometres
 
 At $w=0$ every prediction is zero and the loss is $59/3$, about $19.67$. At $w=2$ the predictions are $2$, $4$ and $6$. Each misses by one minute and the loss is $1$. No other $w$ does better. The loss is not zero because the three points do not lie on one line through the origin. That leftover belongs to the model, and more training will not remove it.
 
-<MathOnly>
-
 Where do losses come from? Often from a guess about the noise. Suppose a crossing takes $wx$ minutes plus a Gaussian error with spread $\sigma$. The probability density of one observed time is
 
 $$
@@ -61,8 +59,6 @@ $$
 $$
 
 For the absolute loss each point pulls with slope $+1$ or $-1$. The pulls cancel when as many points lie above $c$ as below, which is the median.
-
-</MathOnly>
 
 </Section>
 
@@ -88,8 +84,6 @@ Each step multiplies the distance to $2$ by $1-\frac{28}{3}\eta$, where $\eta$ i
 
 The loop is the same for one weight and for a hundred billion.
 
-<MathOnly>
-
 ~~~text
 theta = initial values                 # all parameters
 repeat:
@@ -101,8 +95,6 @@ repeat:
 ~~~
 
 The batch average matters. It keeps the size of the gradient independent of $B$, so a learning rate that works for $32$ examples is a sensible first guess for $64$.
-
-</MathOnly>
 
 <CodeOnly>
 

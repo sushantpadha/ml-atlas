@@ -56,8 +56,6 @@ Try it with three possible answers. The reference gives them probabilities $0.6$
 
 A low price gives a model that says one thing. Even at a high score you may not want that, because the single answer is the one where the reward model is most likely to be wrong.
 
-<MathOnly>
-
 For one prompt, maximise over all distributions $\pi$
 
 $$
@@ -81,8 +79,6 @@ drift = log_prob(policy, x, y) - log_prob(ref, x, y)   # [m,n]
 score = r - beta * sum(drift over tokens)      # [m]
 update the policy with PPO on score
 ~~~
-
-</MathOnly>
 
 The penalty has the policy on the left side of the KL, so it punishes the policy for giving answers that the reference finds unlikely. It hardly punishes it for dropping answers that the reference would give. That is one reason why tuned models sound less varied than the models they come from.
 

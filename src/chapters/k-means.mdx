@@ -30,8 +30,6 @@ It comes to rest somewhere, and not always at the best place. Put four boats on 
 
 So the start decides the end. Two remedies are common. Run it several times and keep the cheapest result. Or choose starting points that are spread out. The k-means++ rule picks the first buoy at a random boat and each further one at a boat drawn with probability proportional to its squared distance from the buoys so far.
 
-<MathOnly>
-
 With points $x_b$ of shape $[d]$, centres $\mu_k$ and $c(b)$ the centre chosen by point $b$, the cost is
 
 $$
@@ -55,8 +53,6 @@ repeat until no choice changes:
     c = argmin(D, axis=centres)               # [B]
     centres[k] = mean of X where c == k       # [K,d]
 ~~~
-
-</MathOnly>
 
 </Section>
 

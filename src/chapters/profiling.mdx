@@ -27,8 +27,6 @@ A timeline answers this at a glance. It has a row for the CPU and a row for the 
 
 You can also test it without any tool. Double the batch. If the GPU was the limit, the step takes nearly twice as long. Horace He's rule of thumb is that a rise of only $10\%$ points to overhead.
 
-<MathOnly>
-
 Two timings are enough for an estimate. Suppose a step costs a fixed time $a$ plus $b$ per example.
 
 $$
@@ -54,8 +52,6 @@ if fixed > t1 / 2:
 else:
     list the kernels by total time
 ~~~
-
-</MathOnly>
 
 If the GPU has holes, look for the usual causes. The data loader may be slow. The model may launch thousands of tiny kernels, which compiling can merge. Something may force a wait, such as printing the loss at every step.
 

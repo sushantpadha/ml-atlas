@@ -25,8 +25,6 @@ NVIDIA calls the matrix unit a tensor core. On the A100 it does the $8\times4\ti
 
 The memory did not get $16$ times faster. So the balance point moved from $12.5$ to $201$ operations per byte, and far fewer kernels reach the flat roof.
 
-<MathOnly>
-
 The peak follows from the tile and the clock.
 
 $$
@@ -45,8 +43,6 @@ for each large tile in device memory:      # fits in L2
 ~~~
 
 A linear layer gives a simpler rule. Multiply $N$ tokens by a weight matrix that is much larger than $N$ in both directions. Reading the weights dominates the traffic, and each weight is used once per token. The intensity is about $N$ for two-byte numbers. An A100 needs roughly $201$ tokens per read of the weights, and an H100 roughly $295$.
-
-</MathOnly>
 
 This explains a pattern you can see in language models. Processing a long prompt keeps the matrix units busy. Producing one token at a time reads all the weights for a single token and spends nearly all its time on memory.
 

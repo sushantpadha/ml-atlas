@@ -28,8 +28,6 @@ What does a new token need from the old ones? It brings a query. It compares the
 
 With the cache each token passes through the model once. The $624750$ passes become $1499$, about four hundred times fewer.
 
-<MathOnly>
-
 At step $t$ one head computes, with the new row $x_t$ of shape $[1,d]$,
 
 $$
@@ -56,8 +54,6 @@ while token is not stop:
     append k, v to the cache             # [h,N+1,d_h]
     token = pick(output of attention and MLP with q against the cache)
 ~~~
-
-</MathOnly>
 
 </Section>
 

@@ -28,8 +28,6 @@ Take a weight equal to $1$ and a learning step of $0.0001$. In float16 the next 
 
 The gradient was fine. The step was fine. Only their sum was lost. So store the weights in float32, add the small steps there, and make a short copy for the forward and backward passes. Micikevicius and colleagues call the long version the master copy.
 
-<MathOnly>
-
 A format with $f$ fraction bits has a gap of $2^{e-f}$ around a number with exponent $e$. Rounding to the nearest number loses a step $\Delta$ on a weight $w$ when
 
 $$
@@ -48,8 +46,6 @@ repeat:
     g = backward(loss)                 # gradients of the short copy
     master = optimizer(master, g)      # small steps in float32
 ~~~
-
-</MathOnly>
 
 This is what "mixed" means in mixed precision. Large matrix products run in 16 bits. Weight updates, long sums and softmax keep 32.
 

@@ -29,8 +29,6 @@ Put this on the roofline. The two matrix products need $4N^2d_h$ operations, abo
 
 Would a longer sequence help? A larger matrix product usually has more work per byte.
 
-<MathOnly>
-
 Count words. The scores and the weights are each written once and read once, and $Q$, $K$, $V$ and $Y$ each cross once.
 
 $$
@@ -50,8 +48,6 @@ S = Q @ transpose(K)     # read 2*N*d,      write N*N
 P = softmax(S)           # read N*N,        write N*N
 Y = P @ V                # read N*N + N*d,  write N*d
 ~~~
-
-</MathOnly>
 
 No. The work grows with $N^2$, and so does the traffic, because the intermediate matrix is as big as the work is wide. The ratio depends on the width of the head and not on the length of the text. More heads do not change it either.
 

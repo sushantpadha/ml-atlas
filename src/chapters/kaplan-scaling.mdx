@@ -42,8 +42,6 @@ You can scale three things: the weights, the training tokens and the total arith
 
 To halve the loss through size alone you need about nine thousand times more weights. These are small returns, and they arrive with remarkable reliability. A small drop in loss can also matter a lot, because one average hides thousands of separate skills.
 
-<MathOnly>
-
 For parameters $P$, with the constants of the paper,
 
 $$
@@ -68,8 +66,6 @@ slope, offset = least_squares(log P, log loss)
 predict: loss(P_big) = exp(offset + slope * log(P_big))
 report the largest P that was measured
 ~~~
-
-</MathOnly>
 
 </Section>
 

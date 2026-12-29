@@ -60,8 +60,6 @@ Replace each id with a row of zeros and put a one in the column with that number
 
 This view tells you how the table learns. In a matrix product, a weight that got multiplied by zero receives no gradient. So a step of training only moves the rows whose tokens appeared in the batch. "The" appears twice in our sentence and collects two gradients. A word that never shows up never moves.
 
-<MathOnly>
-
 Let $O$ be the one-hot table of shape $[N,V]$, with $O_{nv}=1$ when token $n$ has id $v$ and zero otherwise. Let $E$ have shape $[V,d]$. Then
 
 $$
@@ -83,8 +81,6 @@ ids                      # [B,N], integers below V
 E                        # [V,d], learned
 X = E[ids]               # [B,N,d]
 ~~~
-
-</MathOnly>
 
 <CodeOnly>
 
@@ -114,13 +110,9 @@ The Vision Transformer flattens each patch and passes it through one learned mat
 
 Both routes end in the same place. Text and images arrive as a table with one row per token and $d$ numbers per row. From here on the transformer does not care which one it was.
 
-<MathOnly>
-
 For patches of $P^2C$ numbers the projection has shape $[P^2C,d]$. ViT-Base uses patches of $16\times16\times3=768$ numbers and width $d=768$, so its weight matrix has $768\times768=589824$ entries, plus $768$ biases.
 
 A one-hot row and a flattened patch both multiply a learned matrix from the left. The one-hot row picks a single row of the matrix. The patch mixes all of them.
-
-</MathOnly>
 
 </Section>
 

@@ -32,8 +32,6 @@ The query now turns by $210$ degrees and the key by $150$. They are still $60$ d
 
 One pair of features gives one hand of a clock. A head has many pairs, and each pair turns at its own speed. The fast ones notice a shift of one token. The slow ones barely move across a paragraph.
 
-<MathOnly>
-
 Treat vectors as columns. Turning by angle $\alpha$ multiplies by
 
 $$
@@ -64,8 +62,6 @@ b2 = b * cos(angle) + a * sin(angle)
 x = interleave(a2, b2)                  # [B,h,N,d_h]
 apply to Q and K, leave V alone
 ~~~
-
-</MathOnly>
 
 Look at the starting angles for a moment. If training points the query and key in different directions, the best match is no longer at distance zero. With a step of $30$ degrees, let the key start $30$ degrees ahead of the query. The score then peaks when the query stands one place after the key. This pair has the same peak every twelve positions. Other pairs and the token content determine which key scores highest.
 

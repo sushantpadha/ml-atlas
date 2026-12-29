@@ -38,8 +38,6 @@ Now rebuild the middle result without any columns. Start at zero. Add three copi
 
 This is why a learned layer can use the same weights on every token. The rows describe how features change. They say nothing about how many tokens arrived.
 
-<MathOnly>
-
 Use $X$ of shape $[N,d]$ and $W$ of shape $[d,p]$, where $p$ is the number of output features. Freeze token $i$ and output $j$. Each input feature $r$ contributes its value times the coefficient for that output.
 
 $$
@@ -57,8 +55,6 @@ $$
 
 Each term on the right is a scalar times a row of width $p$. For a batch $[B,N,d]$, add the example index to $X$ and $Y$. The shared $W$ has no batch index, so the same map applies independently to every example.
 
-</MathOnly>
-
 </Section>
 
 <Section id="pairs" title="Turn a feature map into a comparison">
@@ -66,8 +62,6 @@ Each term on the right is a scalar times a row of width $p$. For a batch $[B,N,d
 Back at the harbour, stack the image vectors in one table and the caption vectors in another. Both tables store one example per row. For every image to meet every caption, the caption rows must become columns. Transpose the caption table before multiplying.
 
 The output axes now stand for images and captions. Their sizes match when each image comes with one caption. The axis that disappeared was the shared feature width. You can change that width without changing the size of the score grid.
-
-<MathOnly>
 
 For two tables $I,C$ of shape $[B,d]$, use $W=C^\top$ in the formula above. The transpose sends $W_{rj}$ to $C_{jr}$.
 
@@ -84,8 +78,6 @@ Y = X @ W                             # [N,p]
 columns = transpose(X)                # [d,N]
 scores = X @ columns                  # [N,N]
 ~~~
-
-</MathOnly>
 
 <CodeOnly>
 

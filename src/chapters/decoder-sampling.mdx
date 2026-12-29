@@ -30,8 +30,6 @@ Take five tokens with probabilities $0.5$, $0.25$, $0.125$ and twice $0.0625$. P
 
 At $T=0.5$ every probability is squared and the row is divided by its new sum. Squaring punishes small numbers more, so the favourite rises to $0.744$. At $T=2$ you take square roots. In the limit of very small $T$ only the favourite is left, and you are back to greedy decoding.
 
-<MathOnly>
-
 Let $s_i$ be the scores and $p_i$ their softmax. Then
 
 $$
@@ -41,8 +39,6 @@ p_i(T)=\frac{e^{s_i/T}}{\sum_j e^{s_j/T}}=\frac{p_i^{1/T}}{\sum_j p_j^{1/T}},
 $$
 
 The second form follows because $p_i$ is $e^{s_i}$ times a constant, and the constant cancels between numerator and denominator. Each ratio is raised to the power $1/T$. A ratio of $2$ becomes $4$ at $T=0.5$ and about $1.41$ at $T=2$.
-
-</MathOnly>
 
 </Section>
 
@@ -55,8 +51,6 @@ Top-k keeps a fixed number. Fan and colleagues used the ten most likely tokens f
 Nucleus sampling, or top-p, fixes the probability and lets the count vary. Sort the tokens and keep the shortest list that holds at least a share $p$. In the table, A and B reach only $0.75$, so C joins to pass $0.8$. On a confident step the list may hold one token.
 
 Min-p uses a different yardstick. It keeps every token whose probability is at least some fraction of the favourite's. With a fraction of $0.2$ the bar in our example is $0.1$, which again keeps A, B and C.
-
-<MathOnly>
 
 Sort the tokens so that $p_1\ge p_2\ge\cdots$. The nucleus is the first $m$ tokens with the smallest $m$ such that $\sum_{i\le m}p_i\ge p$. Sample from $p_i/\sum_{j\le m}p_j$ on that set.
 
@@ -71,8 +65,6 @@ next = draw(probs)
 ~~~
 
 The order of the two controls matters. At $T=2$ the first three tokens hold only $0.757$, so top-p at $0.8$ now keeps four. If you cut first and heat afterwards, the set stays at three.
-
-</MathOnly>
 
 </Section>
 

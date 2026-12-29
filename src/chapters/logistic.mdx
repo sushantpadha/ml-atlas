@@ -64,8 +64,6 @@ Compare this with the squared miss $(1-p)^2$ for an evening that was cancelled. 
 
 The square almost goes silent in the first row. The model is badly wrong and receives a push of $0.005$. The log loss pushes with nearly full force. It never pushes harder than $1$, so a single odd evening cannot shake the whole fit as it could with least squares.
 
-<MathOnly>
-
 Let $y$ be $0$ or $1$. The loss for one example covers both cases at once.
 
 $$
@@ -96,8 +94,6 @@ repeat:
     g = transpose(X) @ (p - y) / B  # [d]
     w = w - eta * g                 # [d]
 ~~~
-
-</MathOnly>
 
 <CodeOnly>
 

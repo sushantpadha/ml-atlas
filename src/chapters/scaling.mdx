@@ -42,8 +42,6 @@ Divide by $\sqrt 2$. The scores become $\sqrt 2,0,-\sqrt 2$. Exponentiate and di
 
 Now attach scalar values $2,1,0$. The scaled lookup returns about $1.723$. The second key contributes even though its dot product is zero. A zero score has exponential weight one before normalisation. A mask would have to remove that contribution altogether.
 
-<MathOnly>
-
 **Why the square root survives beyond coin flips.** Let $q,k\in\mathbb R^{d_h}$ have mutually independent coordinates with mean zero and variance one. Write $X_i=q_i k_i$.
 
 $$
@@ -66,15 +64,11 @@ $$
 
 For two independent keys, also independent of the query, the difference $k_i-k_i'$ has mean zero and variance $1+1=2$. Multiplying by the independent $q_i$ preserves that second moment. Summing across coordinates gives gap variance $2d_h$ before scaling and $2$ afterwards. The two scores share a query. The argument never assumes independent scores. Identical keys, for example, would always tie.
 
-</MathOnly>
-
 </Section>
 
 <Section id="gradient" title="What the losing keys lose">
 
 Imagine training needs a little more of the second value. When the first weight is already near one, a small change in either score barely changes the mixture. The query and keys get a weak signal through that path.
-
-<MathOnly>
 
 Let $z$ be a row of scaled scores, $S=\sum_j e^{z_j}$ and $p_i=e^{z_i}/S$. Changing $z_i$ changes both the numerator and denominator by $e^{z_i}$ per unit change. The quotient rule gives
 
@@ -85,11 +79,7 @@ $$
 
 For $j\ne i$ only the denominator changes, giving $-p_i p_j$. Both expressions approach zero when the row approaches a single winner. In the slider at width $64$, the winning probability's derivative with respect to its own logit moves from about $0.000335$ to $0.223$ with scaling. For the derivative with respect to the raw dot product, multiply the scaled derivative by $1/\sqrt{d_h}$.
 
-</MathOnly>
-
 The winning value still receives a gradient through the weighted sum. Separate the question of which value to read from the question of what that value should contain.
-
-<MathOnly>
 
 For self-attention take $Q,K,V$ of shape $[B,h,N,d_h]$. Each row needs one score per key. The transpose exchanges just the final two axes.
 
@@ -99,8 +89,6 @@ scores = scores / sqrt(width_of_Q)
 weights = softmax(scores, axis=keys)
 output = weights @ V                  # [B,h,N,d_h]
 ~~~
-
-</MathOnly>
 
 <CodeOnly>
 

@@ -27,8 +27,6 @@ Now use what you know about decoding. Between two steps nothing is in flight. Ea
 
 The Orca paper introduced this in 2022 as iteration-level scheduling. On a model of the size of GPT-3 its authors measured $36.9$ times the throughput of an earlier system at the same delay.
 
-<MathOnly>
-
 With fixed batches of $b$ requests and answer lengths $\ell_1,\dots,\ell_b$, the group runs for the longest one. The share of slots in use is
 
 $$
@@ -47,8 +45,6 @@ loop:
         append pick(logits[r]) to r
         if r is finished: send r; free its cache; remove r
 ~~~
-
-</MathOnly>
 
 The sequences in such a batch have different lengths and different positions. For the MLP and the projections that does not matter, since they treat each token alone. For attention each sequence must read its own cache. Orca runs the first kind together and handles attention per sequence.
 

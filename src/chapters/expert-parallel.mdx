@@ -26,8 +26,6 @@ This is the all-to-all from the chapter on collectives, once going out and once 
 <figcaption>Two GPUs, four tokens and one expert per token. With random routing, a share of (Z - 1) / Z of the tokens has to cross between Z GPUs.</figcaption>
 </figure>
 
-<MathOnly>
-
 Let each of $Z$ GPUs start with $n$ tokens of width $d$, let each token visit $k$ experts, and let an expert have hidden width $F$. If routing is even, each GPU also receives about $nk$ rows. Its experts do $4nkdF$ operations. Going out and coming back, it sends up to $2\cdot2nkd$ bytes in bfloat16.
 
 $$
@@ -48,8 +46,6 @@ answers = run my experts on arrived, grouped by expert
 home = all_to_all(answers)            # same routes, reversed
 y = weighted sum of home over the k experts of each token
 ~~~
-
-</MathOnly>
 
 On NVLink the hidden width of an expert has to exceed about $1900$ for eight GPUs. Many recent mixtures use a large number of narrow experts. So this condition is often tight, and across servers it fails unless the experts are wide. The Scaling Book points out that DeepSeek-V3, with small experts, needs care here.
 

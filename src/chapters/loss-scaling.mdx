@@ -27,8 +27,6 @@ The loss. Backprop is a chain of products that starts there. If you multiply the
 
 Then divide before you use them. Copy the gradients to float32, divide by $1024$, and hand them to the optimiser. The division has to happen in float32. In float16 the small ones would vanish again.
 
-<MathOnly>
-
 Let $S$ be the scale and $\theta$ the weights. The derivative is linear in the loss.
 
 $$
@@ -56,8 +54,6 @@ else:
     if 2000 good steps in a row:
         S = 2 * S
 ~~~
-
-</MathOnly>
 
 </Section>
 

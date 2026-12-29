@@ -25,8 +25,6 @@ Take half of each and add. In code you divide each loss by the number of microba
 
 Nothing here is an approximation. For a loss that averages over examples, the sum of the pieces is the full gradient. Only rounding differs.
 
-<MathOnly>
-
 Let the batch hold $B$ examples with losses $\ell_i(\theta)$. Split it into $k$ microbatches $M_1,\dots,M_k$ of size $B/k$. The gradient is linear, so
 
 $$
@@ -45,8 +43,6 @@ for each of k microbatches:
 clip gradients if needed
 optimiser step              # one step for all k
 ~~~
-
-</MathOnly>
 
 The unequal case catches people at the end of an epoch. Split the four examples as three and one. The averages are $4$ and $8$. Half of each gives $6$, which is wrong. Weights of three quarters and one quarter give $5$ again. The same trap appears in language models when microbatches contain different numbers of real tokens and the loss averages over tokens.
 

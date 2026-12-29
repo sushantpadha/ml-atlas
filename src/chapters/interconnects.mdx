@@ -25,8 +25,6 @@ Read the last column as a price. While one byte crosses NVLink, the GPU could ha
 
 Bandwidth is only half of the cost. Before the first byte arrives, a message has to be set up and find its way. That takes the same time for one byte as for a million.
 
-<MathOnly>
-
 Let $L$ be the start-up time and $W$ the bandwidth. A message of $V$ bytes takes
 
 $$
@@ -47,8 +45,6 @@ for each tensor to send:
 # many small tensors pay the first term again and again
 # one large buffer pays it once
 ~~~
-
-</MathOnly>
 
 It is the warp argument again, on a larger scale. There, too, latency times bandwidth told you how many bytes must be under way to fill the pipe. The remedy is also the same. Send more at once. Frameworks pack many small gradients into one buffer before sending it.
 

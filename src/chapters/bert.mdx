@@ -37,8 +37,6 @@ Suppose two positions were chosen. The model gives the correct words probabiliti
 
 Divide by the wrong count and the number still looks reasonable. Averaging over all five tokens of a short sentence gives $0.379$. The loss then depends on how many words you happened to hide.
 
-<MathOnly>
-
 Let $M$ be the set of chosen positions, $\tilde x$ the corrupted sequence and $x_n$ the original token. With final rows $z_n$ of shape $[d]$ and a score matrix over the vocabulary,
 
 $$
@@ -54,8 +52,6 @@ X = token[shown] + segment + position    # [B,N,d]
 Z = encoder(X, padding_mask)             # [B,N,d], no causal mask
 loss = mean(cross_entropy(Z[chosen], ids[chosen]))
 ~~~
-
-</MathOnly>
 
 This is the plan of an autoencoder that receives a damaged input and has to repair it. The damage is what makes the task worth solving.
 

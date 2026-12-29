@@ -17,7 +17,6 @@ export type Note = {
 };
 
 type Props = {
-  depth: number;
   chapter: string;
   notes: Note[];
   setNotes: (notes: Note[]) => void;
@@ -239,13 +238,7 @@ function NoteCard({
   );
 }
 
-export function InlineNotes({
-  chapter,
-  notes,
-  setNotes,
-  depth,
-  progress,
-}: Props) {
+export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
   const [anchor, setAnchor] = useState<SelectionAnchor | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [lost, setLost] = useState<string[]>([]);
@@ -292,7 +285,7 @@ export function InlineNotes({
     return () => {
       highlights.delete(highlightName);
     };
-  }, [chapter, notes, depth, progress]);
+  }, [chapter, notes, progress]);
 
   function saveNew(text: string) {
     setNotes([

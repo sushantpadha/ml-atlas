@@ -30,8 +30,6 @@ The third stage is where methods differ. Given a list of pieces, a word can ofte
 
 A greedy rule that always takes the longest matching piece starts with "ferri" and ends up with the worst cut in the table. The unigram method multiplies the piece probabilities and picks the cut with the highest product. Byte pair encoding, in the next chapter, replays a recorded list of merges instead.
 
-<MathOnly>
-
 Let a cut of a string be the pieces $u_1,\dots,u_m$. The unigram model treats pieces as independent, so
 
 $$
@@ -54,8 +52,6 @@ for t in 1..length(word):
     remember the s that won
 walk back from the end to read off the pieces
 ~~~
-
-</MathOnly>
 
 </Section>
 

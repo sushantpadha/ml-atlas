@@ -24,8 +24,6 @@ The formula was not pulled from a hat. Go back to the first chapter. If you must
 
 So this method solves a tiny regression at every point where you ask. Its model is a single constant, and the weights say which examples matter here.
 
-<MathOnly>
-
 Let $K_h(u)=e^{-u^2/(2h^2)}$ be the bell with bandwidth $h$. At a query $x$, choose the constant $c$ that minimises the weighted squared miss.
 
 $$
@@ -51,8 +49,6 @@ D = squared distances, queries to examples   # [M,B]
 A = softmax(-D / (2 h^2), axis=examples)     # [M,B]
 prediction = A @ y                           # [M]
 ~~~
-
-</MathOnly>
 
 </Section>
 

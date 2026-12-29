@@ -20,8 +20,6 @@ If B was drawn, the reward is $0$ and nothing moves. The model learns nothing fr
 
 Average the three cases, each with its probability, and you get $(0.22,-0.11,-0.11)$. Now compute the true slope of the average reward with ordinary calculus. It is the same vector. Single samples point in rough directions, and their average points exactly uphill.
 
-<MathOnly>
-
 Let $\pi_\theta(y)$ be the probability of response $y$ and $R(y)$ its reward. We want the gradient of $J(\theta)=\sum_y\pi_\theta(y)R(y)$. Fix the prompt and assume a finite set of responses with positive probabilities, as with a softmax and a length cap. The reward does not depend on $\theta$, so
 
 $$
@@ -45,8 +43,6 @@ $$
 $$
 
 Every token of the response is pushed by the same reward.
-
-</MathOnly>
 
 </Section>
 
@@ -74,8 +70,6 @@ The right column first subtracts the average reward. Now only surprise counts. A
 
 The amount subtracted is called a baseline. Reward minus baseline is called the advantage. Much of what separates one method from another in the next chapters is how they pick the baseline.
 
-<MathOnly>
-
 Why may you subtract a number $b$ without spoiling the average? Its contribution is
 
 $$
@@ -97,8 +91,6 @@ loss = -mean(A * sum(logp over tokens))   # minus, to go uphill
 loss.backward(); step
 throw the samples away                    # they came from the old model
 ~~~
-
-</MathOnly>
 
 <CodeOnly>
 

@@ -44,11 +44,7 @@ Look at that list as arithmetic for a moment. Is "left" really halfway between "
 
 This is why no layer ever multiplies an id. The next chapter uses it to fetch a row of learned features instead.
 
-<MathOnly>
-
 Let $V$ be the number of entries in the list. A batch of text is an integer table of shape $[B,N]$ whose entries lie between $0$ and $V-1$. The table has no feature axis yet. Shorter sentences in the batch need padding so that all rows reach length $N$, and the attention mask later hides that padding.
-
-</MathOnly>
 
 </Section>
 
@@ -96,8 +92,6 @@ Here is a version you can do on paper. Number the pixels of a $4\times4$ image i
 
 The first token holds pixels $0,1,4,5$. They touch in the image, but pixels $1$ and $4$ are three apart in memory. Reading the first four numbers straight from memory gives $0,1,2,3$, which is a thin strip and not a tile. Both tables have the same shape. Only the contents tell them apart.
 
-<MathOnly>
-
 Take an image with height $H$, width $W$, $C$ colour channels and square patches of side $P$, where $P$ divides both $H$ and $W$. One tile holds $P^2C$ numbers. The number of tiles is
 
 $$
@@ -120,8 +114,6 @@ split H into (H/P, P), W into (W/P, P) # [B,C,H/P,P,W/P,P]
 move both tile counts to the front     # [B,H/P,W/P,C,P,P]
 flatten tile counts, then contents     # [B,N,C*P*P]
 ~~~
-
-</MathOnly>
 
 <CodeOnly>
 

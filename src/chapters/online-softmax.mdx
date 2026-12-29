@@ -38,8 +38,6 @@ The figure keeps the old bars so you can see the change. The algorithm needs onl
 
 After any prefix, you should be able to say which score was largest and how much mass the prefix would have if you recomputed it using that largest score. That promise is enough to process the next tile.
 
-<MathOnly>
-
 For a nonempty prefix $A$ of finite scores $s_i$, keep two scalars per row.
 
 $$
@@ -68,8 +66,6 @@ The sign gives a quick test. The maximum can only rise, so the factor lies betwe
 
 Start with $m=-\infty$ and $z=0$. A finite first maximum gives a correction of zero. Skip all-masked tiles before subtracting infinities. A fully masked row needs an explicit convention because it has no probability distribution over valid keys.
 
-</MathOnly>
-
 You now know the denominator after one pass. If the caller wants every probability, you still need the individual scores. Read them again or keep them somewhere. Two scalars cannot tell you which key came first.
 
 </Section>
@@ -85,8 +81,6 @@ Give each value a second coordinate equal to one. Now the values are $(3,1),(0,1
 Why exactly one in the second slot? The numerator there is the sum of the masses themselves. You have built a check into the example.
 
 That is the way out of the storage problem. Before you discard a tile, use its masses to collect its contribution to the answer. Carry the partial answer forward in the same units as the denominator.
-
-<MathOnly>
 
 Let $v_i$ be a vector of width $d_v$. Keep $u=\sum_{i\in A}e^{s_i-m}v_i$. The common multiplier is a scalar, so it distributes over every coordinate.
 
@@ -110,8 +104,6 @@ for scores, values in tiles:           # [L], [L,d_v]
     m = new
 return u / z                           # [d_v]
 ~~~
-
-</MathOnly>
 
 <CodeOnly>
 

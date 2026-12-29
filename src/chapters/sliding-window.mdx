@@ -29,8 +29,6 @@ Each layer adds two more tokens to the reach. A stack of $32$ layers with a wind
 
 On paper is the right phrase. A fact from far away has to be picked up and passed on by a chain of tokens, and at every link it is blended with other things. Direct attention fetches the original row in one step. Reach tells you what is possible. It does not tell you what the model will manage.
 
-<MathOnly>
-
 Token $i$ reads positions $\max(0,i-W+1)$ to $i$. The first $W-1$ rows are shorter, so for $N\ge W$ the number of scored pairs is
 
 $$
@@ -52,8 +50,6 @@ for each new token at position i:
     scores = q_i @ keys[valid slots]         # at most W
     y = softmax(scores / sqrt(d_h)) @ values[valid slots]
 ~~~
-
-</MathOnly>
 
 </Section>
 

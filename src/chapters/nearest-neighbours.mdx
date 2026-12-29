@@ -29,8 +29,6 @@ The closest photo is a random draw from the same mixture. You are wrong if the n
 
 The error is less than twice the best possible one. Cover and Hart proved in 1967 that this always holds in the limit of unlimited data. They summed it up by saying that half of the classification information in an infinite sample is contained in the nearest neighbour.
 
-<MathOnly>
-
 Let $p$ be the chance of the rarer class at the query, so the best possible error is $p\le\frac12$. With one neighbour from the same mixture,
 
 $$
@@ -53,8 +51,6 @@ top = indices of the k largest per row  # [M,k]
 votes = labels[top]                   # [M,k]
 answer = most common label per row    # [M]
 ~~~
-
-</MathOnly>
 
 </Section>
 

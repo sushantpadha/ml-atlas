@@ -36,8 +36,6 @@ To give each example its own offset, write $[3,1,2]$. That middle one says there
 
 The rule for one aligned pair is short. Equal sizes fit. A size of one can take the other size. If neither condition holds, the operation fails. This rule compares positions. It cannot see the names you gave the axes.
 
-<MathOnly>
-
 Let the original table $A$ have shape $[B,d]$. Insert a singleton in the middle to get $U$ of shape $[B,1,d]$. By construction $U[b,0,r]=A[b,r]$. The token index can take any valid value in the output, but the only legal index on the middle axis of $U$ is zero.
 
 $$
@@ -53,8 +51,6 @@ $$
 
 Subtract the expressions. The common input cancels. The difference is $A[b,r]-A[n,r]$, independent of $X$. This explains why changing the input features alone cannot expose the bug on the diagonal.
 
-</MathOnly>
-
 </Section>
 
 <Section id="test" title="Choose a batch that can fail">
@@ -63,8 +59,6 @@ Keep the three examples but shorten each sentence to two tokens. Now the incorre
 
 For a second test, change a single example's offset. Only that example's output should move. You can run this test even when the shapes have to stay equal.
 
-<MathOnly>
-
 ~~~text
 X = stack(sentences)                    # [B,N,d]
 A = stack(offsets)                      # [B,d]
@@ -72,8 +66,6 @@ U = insert_axis(A, position=1)          # [B,1,d]
 Y = X + U                               # [B,N,d]
 check Y[b,n,:] equals X[b,n,:] + A[b,:] # [d]
 ~~~
-
-</MathOnly>
 
 <CodeOnly>
 

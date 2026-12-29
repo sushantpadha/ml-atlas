@@ -29,8 +29,6 @@ The draft likes A too much. It proposes A $70\%$ of the time, and the target wan
 
 Add it up. A appears with $0.7\cdot\frac57=0.5$. B appears with $0.2$ from the draft plus half of the $0.2$ that gets rejected, which is $0.3$. C ends at $0.2$. That is the target.
 
-<MathOnly>
-
 Let $q$ be the draft and $p$ the target distribution at some position. Draw $x\sim q$ and accept it with probability $\min(1,p(x)/q(x))$. Otherwise draw from
 
 $$
@@ -61,8 +59,6 @@ repeat:
     if all kept: append a draw from p[k+1]
     trim both caches to the kept text
 ~~~
-
-</MathOnly>
 
 </Section>
 

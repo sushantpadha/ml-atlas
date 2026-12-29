@@ -27,13 +27,9 @@ The projections grow linearly in $N$ and the products grow as $N^2$, so a long e
 <figcaption>Ours, computed by <code>checks/redundancy.py</code> for one sequence. Both axes are logarithmic, so the quadratic term is the steeper line. The three dots are where it passes each linear cost.</figcaption>
 </figure>
 
-<MathOnly>
-
 Set $f=4d$, the ratio used by the original Transformer ([Vaswani et al., sections 3.2.2 and 3.3](https://arxiv.org/pdf/1706.03762)). All projections cost $12BNd^2$. The dense products equal them when $2BN^2d=12BNd^2$, that is at $N=6d$, or 3072 tokens at $d=512$.
 
 Attention as a whole, projections plus products, costs $4BNd^2+2BN^2d$ against $8BNd^2$ for the MLP, so the two costs are equal at $N=2d=1024$ and attention costs more above that length.
-
-</MathOnly>
 
 So at $f=4d$ a text encoder reading 77 tokens spends most of its MACs in the projections, and a model reading more than $6d$ tokens spends most of them in the score and value products, while two thirds of the weights of its blocks sit in MLPs at any length. A MAC count is not a time, since memory traffic and kernel shapes also set speed, as <Link id="roofline" /> explains.
 

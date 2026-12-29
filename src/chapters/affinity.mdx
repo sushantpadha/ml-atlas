@@ -69,8 +69,6 @@ These signs treat the nine logits as free variables. All of them come from the s
 
 With $B=1$ every softmax equals 1 and the gradient vanishes, because a single candidate carries no preference.
 
-<MathOnly>
-
 **What do both directions pin down?** Suppose $P_s=P_t$. Equal row softmaxes mean $S_{s,ij}-S_{t,ij}=a_i$, one constant per row. If also $R_s=R_t$, the same difference equals $b_j$, one constant per column. Then $a_i=b_j$ for all $i,j$, which forces a single constant $c$:
 
 $$
@@ -78,8 +76,6 @@ S_s=S_t+c.
 $$
 
 So a perfect match on both directions reproduces every teacher logit up to one shared shift, which is $c/50$ in cosine units. One direction alone leaves $B$ free shifts. The embeddings themselves stay free: rotating $U_s$ and $V_s$ by the same orthogonal matrix leaves $S_s$ unchanged.
-
-</MathOnly>
 
 </Section>
 

@@ -1,28 +1,28 @@
 <Section id="sharpness" title="Same ranking, different gradient">
 
-Cosine similarities lie in $[-1,1]$, which limits the probability a softmax can assign to the best match. Two candidates at opposite ends of that range have odds of only $e^2\approx7.4$. Dividing the scores by a positive temperature $\tau$ before the softmax removes the ceiling. With $i$ the target index and $y$ its one-hot vector,
+Cosine similarities lie in $[-1,1]$, which limits the probability a softmax can assign to the best match. Even if the partner scores 1 and all 255 negatives score $-1$, its probability is only $1/(1+255e^{-2})\approx0.028$, so the loss is at least 3.57. We can increase the odds without changing the order by multiplying every score difference by the same factor. Dividing all scores by a temperature $0<\tau<1$ does this. With $i$ the target index and $y$ its one-hot vector,
 
 $$
 p=\operatorname{softmax}(s/\tau),\qquad \ell=\log\sum_j e^{s_j/\tau}-\frac{s_i}{\tau}.
 $$
 
-The order of the scores is unchanged, so the winner stays the winner. Differentiating the log-sum-exp by the chain rule gives
+The formula also holds for $\tau\ge1$. Differentiating the log-sum-exp by the chain rule gives
 
 $$
 \frac{\partial\ell}{\partial s}=\frac{p-y}{\tau}.
 $$
 
-Temperature enters twice, once in how sharply $p$ concentrates and once as the factor $1/\tau$. Whether a smaller $\tau$ gives a larger or a smaller gradient depends on who is winning.
+Temperature enters twice, once in how sharply $p$ concentrates and once as the factor $1/\tau$. Whether a smaller $\tau$ gives a larger or a smaller gradient depends on whether the target has the highest score.
 
 </Section>
 
 <Section id="limits" title="Follow both limits">
 
-Among $K$ candidates, suppose the highest score is unique and let $\Delta>0$ be its lead over the runner-up. As $\tau\to0$ the winner's probability approaches one, and every other probability is at most $e^{-\Delta/\tau}$.
+Among $K$ candidates, suppose the highest score is unique and let $\Delta>0$ be its lead over the runner-up. As $\tau\to0$ the largest probability approaches one, and every other probability is at most $e^{-\Delta/\tau}$.
 
-If the target is the winner, the sum of all losing probabilities bounds every component of $p-y$ in magnitude by $(K-1)$ times $e^{-\Delta/\tau}$. The exponential decays faster than $1/\tau$ grows, so the gradient vanishes. A clear win then gives no training signal.
+If the target ranks first, the total probability of the negatives bounds every component of $p-y$ in magnitude by $(K-1)$ times $e^{-\Delta/\tau}$. The exponential decays faster than $1/\tau$ grows, so the gradient vanishes.
 
-If the target is not the winner, $p-y$ approaches $+1$ on the winner and $-1$ on the target, so the gradient norm approaches $\sqrt2/\tau$ and grows without bound. The sharper the softmax, the larger the correction for a clear loss.
+If the target ranks below first, $p-y$ approaches $+1$ on the highest score and $-1$ on the target, so the gradient norm approaches $\sqrt2/\tau$ and grows without bound.
 
 As $\tau\to\infty$, $p$ approaches the uniform distribution $u$ and the gradient approaches $(u-y)/\tau$. It shrinks as $1/\tau$ and barely depends on which candidate is ahead.
 
@@ -36,13 +36,15 @@ Take $s=(0.8,0.6,0.1)$ and compare the first two targets.
 At $\tau=1$ the two cases differ by 15%. At $\tau=0.1$ they differ by a factor of 7.
 
 <figure>
-<img src="figures/temperature/gradient-norm.svg" alt="Gradient norm against temperature on a log scale. The wrong-winner curve rises toward 70 at 0.02 while the correct curve falls toward zero" />
+<img src="figures/temperature/gradient-norm.svg" alt="Gradient norm against temperature on a log scale. The curve for a misranked target rises toward 70 at 0.02 while the correct curve falls toward zero" />
 <figcaption>Ours, computed by <code>checks/temperature.py</code> for the scores above. The two curves start together at high temperature and separate as $\tau$ falls.</figcaption>
 </figure>
 
-The curve for the correct target is not monotone. Lowering $\tau$ from 1 first raises its gradient, through the factor $1/\tau$, and then lowers it, once the runner-up has lost its share.
+The curve for the correct target is not monotone. Lowering $\tau$ from 1 first raises its gradient, through the factor $1/\tau$, and then lowers it, once the probability of the second candidate decays exponentially.
 
-Temperature also decides which wrong candidates receive the gradient. For target $i$ and a wrong candidate $j$, the ratio $r_j=p_j/(1-p_i)$ is its share of the total push away from the negatives, and Wang and Liu plot this share against the score $s_j$.
+Temperature also changes how the gradient is distributed among negatives. Each negative score has derivative $p_j/\tau$, so the ratio of two such derivatives is $e^{(s_j-s_k)/\tau}$. With target score 0.8, the derivative at 0.6 is 1.65 times the derivative at 0.1 when $\tau=1$, and 148 times as large when $\tau=0.1$. At low temperature even a valid match labelled as a negative can account for most of the gradient on negatives.
+
+Summing the negative derivatives gives $(1-p_i)/\tau$. Wang and Liu plot each negative's fraction $r_j=p_j/(1-p_i)$ of this sum.
 
 <figure>
 <img src="figures/temperature/ratio.webp" alt="Share of the negative gradient against negative score from 1 down to minus 1 for four temperatures. Low temperature curves rise steeply at high scores" />
@@ -55,7 +57,7 @@ Temperature also decides which wrong candidates receive the gradient. For target
 
 The softmax in <Link id="infonce" /> sees only the ratio $s/\tau$, so scaling every score by a positive number is the same as changing $\tau$. A positive scale cannot change the ranking. It does change the reported probabilities, so a good ranking says nothing about calibration.
 
-The value matters for what gets learned. In SimCLR, with normalised outputs, linear probe accuracy on ImageNet was 59.7%, 64.4%, 60.7% and 58.0% at $\tau$ of 0.05, 0.1, 0.5 and 1 ([Chen et al., Table 5](https://arxiv.org/pdf/2002.05709), after 100 epochs). The pairing accuracy moved differently, falling from 90.5% to 59.1% over the same range, so the temperature that solves the pairing task best did not give the best features.
+The difference in gradient allocation can affect the features learned during training. In SimCLR, with normalised outputs, linear probe accuracy on ImageNet was 59.7%, 64.4%, 60.7% and 58.0% at $\tau$ of 0.05, 0.1, 0.5 and 1 ([Chen et al., Table 5](https://arxiv.org/pdf/2002.05709), after 100 epochs). The pairing accuracy moved differently, falling from 90.5% to 59.1% over the same range, so the temperature that solves the pairing task best did not give the highest probe accuracy. The sweep does not isolate the effect of gradient allocation.
 
 CLIP does not tune $\tau$ by hand. It learns $t=\log(1/\tau)$ as a parameter, starting from $\tau=0.07$, and clips the scale $1/\tau$ at 100 because larger values made training unstable ([Radford et al., section 2.5](https://arxiv.org/pdf/2103.00020)). Distillation uses a temperature $T$ to soften two distributions at once, with its own consequences for gradient scale, treated in <Link id="t-squared" />.
 
@@ -71,7 +73,7 @@ The ranking is identical. The new probabilities give lower cross-entropy on thes
 
 <details>
 <summary>Which negatives get most of the gradient at small tau?</summary>
-Those with the highest scores, since their share of p grows exponentially with their score divided by tau. Easy negatives get almost none.
+As $\tau$ tends to zero, the highest-scoring negatives divide the negative share equally. The total can still tend to zero if the target ranks first.
 </details>
 
 </Section>

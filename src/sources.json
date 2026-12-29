@@ -1894,5 +1894,21 @@
     "url": "https://arxiv.org/pdf/2106.08295",
     "bestFor": "Range setting in section 3.1 and the straight-through estimator in section 4.1",
     "opened": "2026-12-29"
+  },
+  "minillm": {
+    "title": "MiniLLM: On-Policy Distillation of Large Language Models",
+    "authors": "Gu et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2306.08543",
+    "bestFor": "Forward against reverse KL, and on-policy distillation",
+    "opened": "2026-12-29"
+  },
+  "wang-liu": {
+    "title": "Understanding the Behaviour of Contrastive Loss",
+    "authors": "Wang and Liu",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2012.09740",
+    "bestFor": "How temperature spreads the gradient across negatives",
+    "opened": "2026-12-29"
   }
 }

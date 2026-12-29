@@ -171,7 +171,7 @@ Chapter | Tour | Status | Commit
 Representation learning | 38 | drafted | :/Draft Batch 1 of Part 4
 Triplet loss |  | drafted | :/Draft Batch 1 of Part 4
 InfoNCE | 39 | done | :/Draft Batch 1 of Part 4
-Temperature | 40 | drafted | :/Draft Batch 1 of Part 4
+Temperature | 40 | done | :/Draft Batch 1 of Part 4
 SimCLR |  | drafted | :/Draft Batch 1 of Part 4
 MoCo |  | drafted | :/Draft Batch 1 of Part 4
 CLIP and its two towers | 41 | drafted | :/Draft Batch 2 of Part 4

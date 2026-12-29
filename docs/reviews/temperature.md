@@ -1,4 +1,4 @@
-DRAFTED (needs review): Tier full.
+PASS. Verified SimCLR Table 5 against the four normalised rows and the 100-epoch default, CLIP section 2.5 and Wang and Liu Figure 3. Checked the probability ceiling, both gradient limits and the ratio of two negative derivatives. The two plots distinguish total magnitude from allocation.
 
 Sources opened: SimCLR pp. 2 and 7 (equation 1, Table 5). CLIP (arXiv 2103.00020) p. 5, section 2.5. Read from the PDF.
 
@@ -9,10 +9,6 @@ The original SVG uses no third-party artwork or licence.
 Final edit: unslop and technical-writing passes done.
 
 Checks: `checks/temperature.py` compares the gradient formula with autograd and tests both limits. `npm run check` passes.
-
-Double-check:
-
-- SimCLR Table 5 uses 100 epochs and normalised features. It also has unnormalised rows that we omit.
 
 Source figures:
 

@@ -36,6 +36,13 @@ cross = lambda d, e: -sum(v * math.log(e[k]) for k, v in d.items())
 grouped = cross(first, q_first) + sum(first[a] * cross(second[a], q_second[a]) for a in first)
 assert math.isclose(full, grouped)
 
+# A sampled string estimates the full objective without bias. The mode does not.
+nll = {(a, b): -math.log(q_first[a] * q_second[a][b]) for a, b in p}
+assert math.isclose(sum(p[s] * nll[s] for s in p), full)
+assert not math.isclose(nll[beam(2)], full, rel_tol=.05)
+# Exchanging sum and expectation relies on nonnegative terms.
+assert all(-math.log(v) >= 0 for d in (q_first, *q_second.values()) for v in d.values())
+
 
 def figure():
     body = '<path d="M28 130L130 70M28 130L130 190M130 70L250 40M130 70L250 100M130 190L250 160M130 190L250 220" stroke="#888" fill="none"/>'

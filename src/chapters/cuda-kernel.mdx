@@ -1,0 +1,128 @@
+Launching a CUDA kernel creates a grid of thread blocks, and every thread in it runs the same function. The function decides which data each thread handles by computing an index from its block and thread coordinates. For an array of $n$ elements and blocks of $T$ threads, a grid of $\lceil n/T\rceil$ blocks with the guard $i<n$ visits each element exactly once. The guarantee concerns indices only. It says nothing about the order in which threads run, so a kernel whose threads depend on one another needs more than this mapping.
+
+<Section id="launch" title="One function, many threads">
+
+A sequential program computes $y\leftarrow ax+y$ with a loop over $i$. The body of each iteration reads $x_i$ and $y_i$ and writes $y_i$, so no iteration needs the result of another. A GPU can run them all as separate threads. In CUDA the body becomes a function marked `__global__`, called a kernel, and the call names how many threads to create with the syntax `<<<blocks, threads per block>>>` ([CUDA Programming Guide, section 3.1](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#kernels)). The kernel runs on the GPU, which has its own memory, so the pointers passed here refer to device memory that the host program allocated and filled ([section 3.4](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#heterogeneous-programming)).
+
+> **The kernel launch.** A launch creates a grid of $G$ blocks of $T$ threads each, all running one function; thread $t$ of block $b$ learns $b$ and $t$ from built-in variables and must compute from them what it is to do.
+
+The first design that suggests itself is one block of $n$ threads, with thread $t$ handling element $t$. It fails as soon as $n>1024$, because a block is limited to $1024$ threads ([section 3.2](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#thread-hierarchy)). The limit comes from the need to hold a whole block on one processor, as <Link id="cuda-blocks" /> explains. Larger problems use more blocks. This leaves two questions. How should a thread compute its element? What happens when $n$ is not a multiple of $T$?
+
+</Section>
+
+<Section id="index" title="From coordinates to an element">
+
+Give block $b\in\{0,\dots,G-1\}$ the $T$ consecutive elements starting at $bT$. Thread $t$ of that block then handles
+
+$$
+i=bT+t,\qquad 0\le t<T.
+$$
+
+In CUDA, $b$ is `blockIdx.x`, $T$ is `blockDim.x` and $t$ is `threadIdx.x`. To cover $n\ge1$ elements the grid needs $G=\lceil n/T\rceil$ blocks.
+
+**Claim.** With $G=\lceil n/T\rceil$ and the guard $i<n$, every $i\in\{0,\dots,n-1\}$ is handled by exactly one thread, and fewer than $T$ threads have nothing to do.
+
+*Proof.* Division with remainder writes each $i\ge0$ as $bT+t$ with $0\le t<T$ in one way only, namely $b=\lfloor i/T\rfloor$ and $t=i\bmod T$. If $i<n$ then $b\le\lfloor(n-1)/T\rfloor=G-1$, so that thread exists. The threads carry the indices $0,\dots,GT-1$, and $GT<n+T$, so fewer than $T$ of them fail the guard.
+
+Take $n=1000$ and $T=256$. Then $G=4$, the launch creates $1024$ threads and $24$ of them do nothing. The idle threads are the last lanes of the last <Link id="warps">warp</Link> of block 3: elements $992$ to $999$ use eight of its $32$ lanes.
+
+Both parts of the recipe are needed. With $G=\lfloor n/T\rfloor=3$ only $768$ elements are updated and nothing reports an error, so the tail is silently wrong. With $G=4$ and no guard, threads $1000$ to $1023$ read and write past the end of both arrays.
+
+~~~text
+G = n / T + (n % T != 0)          # integer division
+every thread:
+    i = block * T + thread
+    if i < n:  y[i] = a * x[i] + y[i]
+~~~
+
+The usual shorthand `(n + T - 1) / T` gives the same $G$, but the sum can overflow a 32 bit integer when $n$ is within $T$ of $2^{31}$. So can `i` itself in that range, and very large arrays need 64 bit indices.
+
+</Section>
+
+<Section id="code" title="The kernel and its launch">
+
+The listing has not been compiled or run on a GPU.
+
+<CodeOnly>
+
+~~~cpp
+// UNTESTED GPU CODE. x and y are device pointers, n >= 1.
+__global__ void saxpy(int n, float a, const float* x, float* y) {
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i < n) y[i] = a * x[i] + y[i];
+}
+
+void run(int n, float a, const float* x, float* y) {
+  const int T = 256;
+  int G = n / T + (n % T != 0);
+  saxpy<<<G, T>>>(n, a, x, y);
+  cudaError_t launched = cudaGetLastError();     // was the launch accepted?
+  cudaError_t finished = cudaDeviceSynchronize(); // wait, then check the run
+}
+~~~
+
+</CodeOnly>
+
+$T=256$ is a choice, not a requirement. The guide advises a multiple of $32$, so that warps are not left partly empty in every block.
+
+A launch is asynchronous: the host continues while the GPU is still working, and the launch itself returns no error code. `cudaGetLastError` reports a launch that was rejected, for instance because a block is too large. Errors that arise during execution appear only after the host has synchronised ([section on error checking](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#error-checking)). A timer stopped before the synchronisation measures the launch and not the computation.
+
+</Section>
+
+<Section id="order" title="No order between blocks">
+
+The claim above counts visits. It does not say when they happen. Blocks must be able to run in any order, in parallel or one after another, which is what lets the same program use a GPU with more SMs ([section 3.2](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#thread-hierarchy)). The update of $y$ is correct under every order because each thread touches only its own element. The script for this chapter runs the index arithmetic on a CPU with the blocks shuffled.
+
+<CodeOnly>
+
+~~~python
+import random
+
+def launch(n, T, G):
+    visits = [0] * max(n, G * T)
+    blocks = list(range(G))
+    random.shuffle(blocks)
+    for b in blocks:
+        for t in range(T):
+            i = b * T + t
+            if i < n:
+                visits[i] += 1
+    return visits[:n]
+
+print(set(launch(1000, 256, 4)), sum(launch(1000, 256, 3)))
+~~~
+
+</CodeOnly>
+
+Now let every thread add $x_i$ to a single location `*s`. The index mapping is still a bijection, yet the result is wrong: two threads can read the same old value of `*s`, and one addition is lost. An atomic addition repairs the result but makes all threads queue for one address. Cooperation that is both correct and fast needs threads that can exchange partial results, which CUDA provides within a block.
+
+A variant of the mapping decouples $G$ from $n$. Let $P=GT$ and let the thread with index $i_0=bT+t$ handle $i_0,i_0+P,i_0+2P,\dots$ while below $n$. Division by $P$ again shows that each element has one owner. This grid-stride loop suits a grid sized to the hardware rather than to the data.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
+The mapping settles which thread computes each output. It does not make a kernel fast. That depends on how many bytes move and how neighbouring threads address them (<Link id="coalescing" />).
+
+<details>
+<summary>n = 1,000,000 and T = 256. How many blocks, and how many idle threads?</summary>
+
+$G=3907$, giving $1{,}000{,}192$ threads, so $192$ are idle.
+
+</details>
+
+<details>
+<summary>You must fill a W by H image with one thread per pixel, in blocks of 16 by 16. What are the grid, the indices and the guard?</summary>
+
+Apply the claim to each axis. The grid is $\lceil W/16\rceil$ by $\lceil H/16\rceil$. The column is `blockIdx.x * 16 + threadIdx.x`, the row is `blockIdx.y * 16 + threadIdx.y`, and a thread writes only if column $<W$ and row $<H$. A pair of coordinates has one owner because each coordinate does.
+
+</details>
+
+<details>
+<summary>In the grid-stride loop, G = 2, T = 256 and n = 1000. Which elements does thread 0 of block 0 handle, and how many does it handle compared with the last thread?</summary>
+
+$P=512$, so thread 0 handles $0$ and $512$. The last thread, $511$, handles only $511$, since $1023\ge1000$.
+
+</details>
+
+</Section>

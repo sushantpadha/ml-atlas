@@ -1,0 +1,488 @@
+Maximum likelihood chooses the parameter under which the observed data have the largest probability or density. The estimate is a function of a random sample, so it is itself random, and this chapter determines where it converges, how widely it scatters and whether another estimator could scatter less. In a regular model with independent observations it converges to the member of the family closest to the data distribution in KL divergence, and its error behaves like that of a sample mean. When the model is correct, the asymptotic covariance is the inverse Fisher information, which no regular estimator improves on. These statements concern a fixed number of parameters and a growing sample, and each of them can fail when its conditions do.
+
+<Section id="introduction" title="Introduction and history">
+
+A model assigns to each observation $x$ a probability, or a density, $q_\theta(x)$ that depends on a parameter $\theta$. Once the data are in hand, the same expression can be read as a function of $\theta$, and in that reading it is called the **likelihood**. It is natural to prefer the values of $\theta$ that make it large. Taking the logarithm turns a product over independent observations into a sum, so maximising the likelihood is the same as minimising the average log loss, which <Link id="cross-entropy" /> studies as a measure of forecasts.
+
+That chapter shows that the *population* log loss is minimised by the member of the model family closest in KL divergence to the data distribution $p$ ([maximum likelihood as KL projection](#/cross-entropy/likelihood)). What we can compute is the *sample* loss, and its minimiser $\hat\theta_n$ depends on which $n$ observations we happened to draw. A second sample would give a second estimate. The pointwise law of large numbers says that the sample loss approaches the population loss at each fixed $\theta$, but it does not say that the minimisers follow, and even if they do it gives no rate. A number such as $\hat\theta = 0.65$ computed from ten observations is therefore not yet informative, since we cannot say whether to expect the next sample to give $0.66$ or $0.9$.
+
+> **Maximum likelihood.** The maximum likelihood estimate solves an average score equation, so in a regular model with independent draws it fluctuates around the KL-closest parameter $\theta^*$ like a sample mean, with approximate covariance $H^{-1}JH^{-1}/n$. When the model is correct, $H$ and $J$ both equal the Fisher information $I$, and the covariance $I^{-1}/n$ is the large-sample limit that no regular estimator improves on.
+
+Here the *score* is the gradient $\nabla_\theta\log q_\theta(x)$, $J$ is its second-moment matrix under the data distribution, $H$ is the curvature of the population loss at $\theta^*$, and *regular* is a stability condition on estimators stated with the information bound. All four are defined where they are first used.
+
+The method and its theory arrived in pieces, and the history is instructive because several of the early proofs were wrong. In work of 1769, published in 1776, Lagrange observed that for multinomial errors the probability of the observations is largest when the cell probabilities equal the observed relative frequencies, and only afterwards assumed that the probabilities followed a symmetric curve, which led him to moment estimates ([Stigler 2007, pp. 2-3](https://arxiv.org/pdf/0804.2996#page=2)). Daniel Bernoulli in 1778 multiplied the density values of a curve over the observations and maximised the product. Gauss in 1809 took the mode of a posterior distribution under a uniform prior, which with normal errors gave least squares; this is a Bayesian argument, although it maximises the same function ([p. 3](https://arxiv.org/pdf/0804.2996#page=3)). Pearson and Filon in 1898 obtained standard errors by a Taylor expansion of a likelihood ratio and applied them to any estimator, which gave wrong answers for moment estimates ([pp. 3-5](https://arxiv.org/pdf/0804.2996#page=3)).
+
+R. A. Fisher proposed an "absolute" criterion in 1912 that still leaned tacitly on inverse probability, the older name for Bayesian reasoning. His paper of [1922](https://lies.mat.uc.cl/wp-content/uploads/2020/12/Fisher1922.pdf#page=19) defined the method as we use it, separated likelihood from probability and withdrew the earlier appeal to inverse probability. He also wrote that he was "not satisfied as to the mathematical rigour" of any proof he could offer ([p. 16](https://lies.mat.uc.cl/wp-content/uploads/2020/12/Fisher1922.pdf#page=16)). He believed that the method always yields a sufficient statistic, one that retains all the information in the sample about $\theta$, and this was wrong ([Stigler, pp. 5-6 and 17](https://arxiv.org/pdf/0804.2996#page=5)). In 1925 he gave a heuristic analysis-of-variance argument that the large-sample variance of a well-behaved estimator cannot fall below the reciprocal of the information ([pp. 6-7](https://arxiv.org/pdf/0804.2996#page=6)). Hotelling's 1930 proof of consistency and asymptotic normality does not work as claimed ([pp. 8-9](https://arxiv.org/pdf/0804.2996#page=8)). Proofs by Doob, Wald and Cramer followed between 1934 and 1949 ([p. 13](https://arxiv.org/pdf/0804.2996#page=13)).
+
+The next two decades showed why the conditions in those proofs are needed. Neyman and Scott published in 1948 a family of problems in which maximum likelihood converges to the wrong value, after Wald had raised the difficulty in correspondence in 1938, and Le Cam published in 1953 Hodges' estimator, which beats the information bound at a point ([pp. 15-16](https://arxiv.org/pdf/0804.2996#page=15)). The behaviour of the estimator under a wrong model was worked out by Huber (1967) and White (1982) ([Freedman, p. 6](https://www.stat.berkeley.edu/~census/mlesan.pdf#page=6); [Buja et al., p. 4](https://arxiv.org/pdf/1404.1578#page=4)).
+
+The questions that remain to be answered are these. What does $\hat\theta_n$ converge to? At what rate, and with what spread? Can any other estimator do better? What changes when no member of the family generated the data, and how can the spread be estimated from one sample?
+
+</Section>
+
+<Section id="likelihood" title="The likelihood function and the estimator">
+
+Two assumptions are in force throughout, unless stated otherwise.
+
+- **A1, sampling.** $X_1,\dots,X_n$ are independent draws from a distribution $p$.
+- **A2, model.** $\{q_\theta:\theta\in\Theta\subset\mathbb R^k\}$ is a family of probability mass functions or densities, all taken with respect to one reference measure, counting or Lebesgue, that does not depend on $\theta$.
+
+For observed values $x_1,\dots,x_n$ the **likelihood** and the **log likelihood** are
+
+$$
+\mathcal L(\theta)=\prod_{i=1}^n q_\theta(x_i),\qquad \ell_n(\theta)=\sum_{i=1}^n\log q_\theta(x_i),
+$$
+
+and a **maximum likelihood estimate** $\hat\theta_n$ is any maximiser. The likelihood is defined only up to a positive factor that does not involve $\theta$. Writing $R_n(\theta)=-\ell_n(\theta)/n$ for the average log loss, $\hat\theta_n$ is a minimiser of $R_n$. For a conditional model, with inputs $x_i$ and responses $y_i$, one replaces $q_\theta(x_i)$ by $q_\theta(y_i\mid x_i)$, and independence is what turns the joint probability into a product. Dependent data, such as the tokens of a sentence, require the chain rule first, as in <Link id="gpt" />.
+
+### Likelihood and probability
+
+As a function of $x$, $q_\theta(x)$ sums or integrates to one. As a function of $\theta$, $\mathcal L(\theta)$ need not, and it is not a distribution over $\theta$. Fisher put it that likelihood "is not a differential element, and is incapable of being integrated" ([p. 20](https://lies.mat.uc.cl/wp-content/uploads/2020/12/Fisher1922.pdf#page=20)). Only ratios $\mathcal L(\theta_1)/\mathcal L(\theta_2)$ carry meaning, and a probability statement about $\theta$ requires a prior, which is the subject of <Link id="priors-map" />.
+
+Ten ordered coin tosses with seven heads make the difference concrete. With $\theta$ the probability of heads, $\mathcal L(\theta)=\theta^7(1-\theta)^3$. Summed over all $2^{10}$ sequences at a fixed $\theta$, the probabilities give $1$. Integrated over $\theta\in[0,1]$ at the observed sequence, the same expression gives $7!\,3!/11!=1/1320$. The ratio $\mathcal L(0.7)/\mathcal L(0.5)=2.277$ says that the data are a little over twice as probable under $0.7$ as under a fair coin. Setting $\ell'(\theta)=7/\theta-3/(1-\theta)$ to zero gives $\hat\theta=0.7$, and $\ell''<0$, so this is the maximum. Had we recorded only the number of heads, the likelihood would be multiplied by $\binom{10}{7}=120$, which changes neither the maximiser nor any ratio.
+
+### Invariance under reparametrisation
+
+Let $\varphi=g(\theta)$ with $g$ one-to-one. The likelihood written in $\varphi$ is $\mathcal L(g^{-1}(\varphi))$, so the two functions take the same values at corresponding points, and therefore $\hat\varphi=g(\hat\theta)$. The estimate of the log odds of heads is thus $\log(0.7/0.3)$, with nothing to recompute. A posterior mode does not have this property, because a density over the parameter picks up a Jacobian factor under the change of variables, a contrast that Fisher already drew ([pp. 18-20](https://lies.mat.uc.cl/wp-content/uploads/2020/12/Fisher1922.pdf#page=18)).
+
+### Continuous data
+
+For a continuous variable $P(X=x)=0$ at every point, so what we multiply are densities. The objection that a density is not a probability was raised as early as 1916 ([Stigler, p. 4](https://arxiv.org/pdf/0804.2996#page=4)), and three facts answer it. First, if $q_\theta$ is continuous at $x_i$, then $P_\theta(\lvert X-x_i\rvert\le\delta/2)=q_\theta(x_i)\,\delta+o(\delta)$. The probability of the cells of width $\delta$ around the data is therefore $\delta^n\prod_i q_\theta(x_i)\,(1+o(1))$, and the factor $\delta^n$ does not depend on $\theta$. Second, a smooth invertible change of variables $y=h(x)$ that is free of $\theta$ divides each density by $\lvert h'(x_i)\rvert$. The value of $\ell_n$ changes and $\hat\theta$ does not. A log likelihood can accordingly be positive, and its value alone means nothing. Third, the approximation in the first fact holds for a fixed $\theta$ and is not uniform in $\theta$. A density that can be made arbitrarily narrow has an unbounded product of heights, whereas the probability of rounded data, $\prod_i P_\theta(\text{cell}_i)$, never exceeds one. That gap is one of the [failures of regularity](#/mle/failures) below.
+
+<figure><img src="figures/mle/bishop-likelihood-heights.webp" alt="A bell-shaped density over a horizontal axis. Seven black data points on the axis are joined by vertical lines to the curve." /><figcaption>Likelihood of a Gaussian as a product of density heights. Black points are data, the red curve is the density at one parameter value, and the likelihood is the product of the heights at the blue points. Bishop (2006), <a href="https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=47">figure 1.14</a>.</figcaption></figure>
+
+In the figure, Bishop's $\mathcal N(x_n\mid\mu,\sigma^2)$ is our $q_\theta(x_i)$ with $\theta=(\mu,\sigma^2)$. Sliding the curve sideways or changing its width changes all the heights at once, and the estimate is the position and width at which their product is largest.
+
+The sample loss $R_n$ is the empirical version of the population loss $R(\theta)=\mathbb E_p[-\log q_\theta(X)]$. When $p$ has a density and the integrals are finite, $R(\theta)$ is a constant free of $\theta$ plus $\mathrm{KL}(p\,\Vert\,q_\theta)$, by the [decomposition of cross-entropy](#/cross-entropy/decomposition). For discrete data the sample version of this statement holds too, with the observed frequencies in place of $p$. For densities it does not, since the empirical distribution has no density and its divergence from $q_\theta$ is infinite.
+
+### A biased estimate
+
+For the Gaussian, setting the derivatives of $\ell_n$ to zero gives ([Shalev-Shwartz and Ben-David, p. 344](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf#page=344))
+
+$$
+\hat\mu=\bar x,\qquad\hat\sigma^2=\frac1n\sum_i(x_i-\bar x)^2.
+$$
+
+The identity $\sum_i(x_i-\bar x)^2=\sum_i(x_i-\mu)^2-n(\bar x-\mu)^2$ has expectation $n\sigma^2-\sigma^2$, so $\mathbb E\,\hat\sigma^2=(n-1)\sigma^2/n$. The spread is measured about the fitted centre, which is closer to the data than the true centre is. At $n=2$ the expected estimate is half the true variance. A maximum likelihood estimate can thus be **biased** at every finite $n$ and still converge to the truth. Invariance, which carries estimates through nonlinear maps, does not carry unbiasedness, since $\mathbb E\,g(T)$ differs in general from $g(\mathbb E\,T)$.
+
+</Section>
+
+<Section id="consistency" title="Consistency of the estimator">
+
+The estimator is **consistent** if it converges to the right target as $n$ grows. To say what the target is we need the population loss $R$ to have one minimiser.
+
+- **A3, identification.** $R$ is finite on $\Theta$ and has a unique minimiser $\theta^*$.
+
+If the data come from the model, $p=q_{\theta_0}$, then Gibbs' inequality gives $\theta^*=\theta_0$, provided the model is **identifiable**, meaning that $q_\theta$ and $q_{\theta_0}$ differ as distributions whenever $\theta\ne\theta_0$. If $p$ lies outside the family, $\theta^*$ is the KL-closest parameter. The plain law of large numbers gives $R_n(\theta)\to R(\theta)$ at each $\theta$, and one might hope this is enough. It is not, because $\hat\theta_n$ is chosen *after* seeing the data, so it can sit at a point where the sample loss is still far from its limit. We need the convergence to be uniform over $\theta$.
+
+- **A4, compactness and envelope.** $\Theta$ is compact, $\theta\mapsto\log q_\theta(x)$ is continuous for $p$-almost every $x$, and $\mathbb E_p\sup_{\theta\in\Theta}\lvert\log q_\theta(X)\rvert<\infty$.
+
+**Theorem 1.** Under A1-A4, every sequence of maximisers satisfies $\hat\theta_n\to\theta^*$ almost surely.
+
+**Proof.** The three conditions of A4 are those of the uniform strong law of large numbers, which gives $\sup_\theta\lvert R_n(\theta)-R(\theta)\rvert\to0$ almost surely ([Geyer, p. 22](https://arxiv.org/pdf/1206.4762#page=22), quoting Ferguson's theorem). By dominated convergence $R$ is continuous. Fix $\varepsilon>0$. The set $\{\theta\in\Theta:\Vert\theta-\theta^*\Vert\ge\varepsilon\}$ is compact and excludes the unique minimiser, so the minimum $\gamma$ of $R(\theta)-R(\theta^*)$ over it is positive (if the set is empty there is nothing to prove). For all large $n$ we have $\sup\lvert R_n-R\rvert<\gamma/2$, and then
+
+$$
+R(\hat\theta_n)<R_n(\hat\theta_n)+\tfrac\gamma2\le R_n(\theta^*)+\tfrac\gamma2<R(\theta^*)+\gamma.
+$$
+
+The middle inequality is where we use that $\hat\theta_n$ minimises $R_n$. It follows that $\Vert\hat\theta_n-\theta^*\Vert<\varepsilon$. $\blacksquare$
+
+This closes the question left open by the chapter on cross-entropy. The conditions are sufficient and not necessary. For coin tosses with $\Theta=[0,1]$, the function $\log\theta$ is unbounded near zero and no integrable envelope exists, yet $\hat\theta=\bar x\to\theta$ by the law of large numbers directly. An open or unbounded $\Theta$ needs an argument that the estimator does not escape, and when the log loss is convex in $\theta$ there is a short one in the [appendix](#/mle/convex). Note also that the theorem concerns global maximisers. A gradient method that stops at another stationary point is not covered.
+
+<details>
+<summary>Which step of the proof would fail if we only knew that the sample loss converges at each fixed parameter?</summary>
+
+The first inequality, $R(\hat\theta_n)<R_n(\hat\theta_n)+\gamma/2$. It compares the two losses at a point that depends on the sample, and pointwise convergence says nothing about such a point.
+
+</details>
+
+</Section>
+
+<Section id="score" title="The score and the Fisher information">
+
+Consistency gives no rate. To obtain one, we use the fact that a maximiser in the interior of $\Theta$, where the log likelihood is differentiable, is a root of its gradient. The **score** of one observation is $s_\theta(x)=\nabla_\theta\log q_\theta(x)$, and the **score equation** is
+
+$$
+\sum_{i=1}^n s_{\hat\theta}(x_i)=0.
+$$
+
+At a fixed $\theta$ the left side is a sum of independent random vectors, about which probability theory says a great deal, and the estimate is the point where this sum vanishes. The size of its fluctuations at the target will determine the fluctuations of the root. That size, computed when the data come from $q_\theta$ itself, is the **Fisher information** of one observation,
+
+$$
+I(\theta)=\mathbb E_\theta\big[s_\theta(X)\,s_\theta(X)^\top\big],
+$$
+
+where $\mathbb E_\theta$ denotes expectation under $q_\theta$ ([Duchi, p. 379](https://web.stanford.edu/class/stats311/lecture-notes.pdf#page=379)).
+
+**Proposition 1 (information identity).** If $\int q_\theta=1$ may be differentiated twice under the integral sign, then $\mathbb E_\theta s_\theta=0$ and
+
+$$
+I(\theta)=\mathrm{Var}_\theta(s_\theta)=-\,\mathbb E_\theta\big[\nabla^2_\theta\log q_\theta(X)\big].
+$$
+
+**Proof.** First, $\mathbb E_\theta s_\theta=\int(\nabla q_\theta/q_\theta)\,q_\theta=\nabla\int q_\theta=0$, so the second moment is the variance. Second, the quotient rule gives $\nabla^2\log q_\theta=\nabla^2q_\theta/q_\theta-s_\theta s_\theta^\top$. Taking $\mathbb E_\theta$, the first term becomes $\int\nabla^2q_\theta=0$. $\blacksquare$
+
+The identity says that the variability of the score equals the average curvature of the log loss, and it needs the expectation to be taken under the *same* $\theta$ that appears in the score. When the data come from some other distribution, neither statement need hold, and the consequences are the subject of misspecification below. The zero mean of the score is also what allows a baseline to be subtracted in <Link id="policy-gradients" />.
+
+For $n$ independent observations the scores add, have mean zero and are independent, so the information is $I_n(\theta)=nI(\theta)$. Information belongs to a parametrisation and not to a distribution alone. For a scalar reparametrisation $\theta=\theta(\varphi)$ the chain rule multiplies the score by $d\theta/d\varphi$, hence $I_\varphi=I_\theta\,(d\theta/d\varphi)^2$. A Bernoulli variable has information $1/(\theta(1-\theta))$ about its probability and $\theta(1-\theta)$ about its log odds. Four examples recur below. The third is the Hardy-Weinberg model of population genetics, in which the number $K$ of copies of an allele A carried by one individual is Binomial$(2,\theta)$.
+
+| model | score | information per observation |
+| --- | --- | --- |
+| Bernoulli$(\theta)$ | $(x-\theta)/(\theta(1-\theta))$ | $1/(\theta(1-\theta))$ |
+| $N(\mu,v)$, parameters $(\mu,v)$ | $\big((x-\mu)/v,\;-1/(2v)+(x-\mu)^2/(2v^2)\big)$ | $\mathrm{diag}\big(1/v,\;1/(2v^2)\big)$ |
+| Hardy-Weinberg, allele count $K$ | $(K-2\theta)/(\theta(1-\theta))$ | $2/(\theta(1-\theta))$ |
+| Cauchy with centre $\theta$ | $2(x-\theta)/(1+(x-\theta)^2)$ | $1/2$ |
+
+Fisher drew the last row beside a normal distribution of variance $2$, which also has information $1/2$ about its centre; the two densities have, in his phrase, equal intrinsic accuracy ([p. 15](https://lies.mat.uc.cl/wp-content/uploads/2020/12/Fisher1922.pdf#page=15)).
+
+<figure><img src="figures/mle/fisher-equal-information.webp" alt="Two symmetric bell-shaped densities centred at zero. Curve A has a sharper peak and heavier tails than curve B." /><figcaption>Two densities with the same Fisher information about their centre: A, Cauchy; B, normal with variance 2. Fisher (1922), <a href="https://lies.mat.uc.cl/wp-content/uploads/2020/12/Fisher1922.pdf#page=15">figure 1</a>.</figcaption></figure>
+
+Equal information does not mean that the same method of estimation works for both. For the normal, the sample mean has variance exactly $2/n$. For the Cauchy, the mean of $n$ observations has the same distribution as a single observation, so averaging never improves it (same page). Maximum likelihood, with the centre restricted to a bounded interval containing the truth so that Theorem 1 applies, still attains variance $2/n$ asymptotically, by the result of the next section. The sample median has asymptotic variance $1/(4n\,q(\theta)^2)=\pi^2/(4n)$, where $q(\theta)=1/\pi$ is the density at the centre, so relative to maximum likelihood its efficiency is $8/\pi^2\approx0.811$.
+
+The information also measures how fast the model changes with its parameter, which explains why it should govern how well the parameter can be estimated.
+
+**Proposition 2 (curvature of KL).** Under the regularity conditions A5 and A6 of the next section,
+
+$$
+\mathrm{KL}(q_\theta\,\Vert\,q_{\theta+h})=\tfrac12h^\top I(\theta)\,h+o(\Vert h\Vert^2).
+$$
+
+**Proof.** Put $g(h)=\mathbb E_\theta[\log q_\theta(X)-\log q_{\theta+h}(X)]$, so that $g(0)=0$. The integrable bound on the Hessian lets us differentiate under $\mathbb E_\theta$, which gives $\nabla g(0)=-\mathbb E_\theta s_\theta=0$ and $\nabla^2g(0)=I(\theta)$, with $\nabla^2g$ continuous. Taylor's theorem finishes the proof. $\blacksquare$
+
+The statement is in [Duchi, p. 382](https://web.stanford.edu/class/stats311/lecture-notes.pdf#page=382). Where the information is large, a small change of parameter produces a distinguishably different distribution, and data can tell the two apart. Where it is zero in some direction, moving that way does not change the distribution to second order.
+
+</Section>
+
+<Section id="asymptotics" title="Asymptotic distribution of the estimator">
+
+The main result requires smoothness near the target, together with a curvature that does not degenerate.
+
+- **A5, local regularity.** $\theta^*$ minimises $R$ and lies in the interior of $\Theta$. In a neighbourhood $N$ of $\theta^*$, $\log q_\theta(x)$ is twice continuously differentiable and $\mathbb E_p\sup_N\Vert\nabla^2\log q_\theta(X)\Vert<\infty$. Also $\mathbb E_p\Vert s_{\theta^*}(X)\Vert^2<\infty$, and $H=-\mathbb E_p\nabla^2\log q_{\theta^*}(X)$ is positive definite.
+
+Define $J=\mathbb E_p[s_{\theta^*}s_{\theta^*}^\top]$, the second moment of the score under the *data* distribution. On a convex neighbourhood, $\Vert s_\theta(x)\Vert$ is at most $\Vert s_{\theta^*}(x)\Vert$ plus the radius times the Hessian envelope, which justifies differentiating $R$ under the expectation. Since $\theta^*$ is an interior minimum, $\mathbb E_p s_{\theta^*}=-\nabla R(\theta^*)=0$, so $J$ is the covariance of the score.
+
+**Theorem 2.** Under A1, A2 and A5, if $\hat\theta_n\to\theta^*$ in probability, then
+
+$$
+\sqrt n\,(\hat\theta_n-\theta^*)\ \to\ N\big(0,\;H^{-1}JH^{-1}\big)\quad\text{in distribution.}
+\tag{1}
+$$
+
+Nothing here assumes that $p$ belongs to the model.
+
+**Proof.** Take a closed ball $B\subset N$ about $\theta^*$, and write $S_n(\theta)=\frac1n\sum_is_\theta(X_i)$. With probability tending to one, $\hat\theta_n$ lies in the interior of $B$, and then $S_n(\hat\theta_n)=0$. Taylor's theorem with integral remainder gives
+
+$$
+0=S_n(\theta^*)-\tilde H_n\,(\hat\theta_n-\theta^*),\qquad
+\tilde H_n=-\int_0^1\frac1n\sum_{i=1}^n\nabla^2\log q_{\theta^*+t(\hat\theta_n-\theta^*)}(X_i)\,dt.
+$$
+
+(The integral form matters. A mean value theorem with a single intermediate point does not hold for a vector-valued function such as the score.) The uniform law of large numbers on $B$, the continuity of $\theta\mapsto-\mathbb E_p\nabla^2\log q_\theta$ and $\hat\theta_n\to\theta^*$ together give $\tilde H_n\to H$ in probability. Hence $\tilde H_n$ is invertible with probability tending to one, and
+
+$$
+\sqrt n\,(\hat\theta_n-\theta^*)=\tilde H_n^{-1}\,\sqrt n\,S_n(\theta^*).
+$$
+
+The central limit theorem gives $\sqrt nS_n(\theta^*)\to N(0,J)$, and Slutsky's theorem then gives (1). $\blacksquare$
+
+The proof shows that, to first order, the error is an average of independent terms,
+
+$$
+\hat\theta_n-\theta^*\approx\frac1n\sum_{i=1}^nH^{-1}s_{\theta^*}(X_i).
+$$
+
+Each observation pushes the estimate by $H^{-1}s_{\theta^*}(X_i)$. The matrix $J$ records how much these pushes vary, and $H$ how sharply the loss curves, so that a sharp minimum is moved less by the same noise in its gradient. The $1/\sqrt n$ rate is the rate of a sample mean. A version of this argument for a correct model, with its own list of conditions, is given by [Geyer, pp. 20-22](https://arxiv.org/pdf/1206.4762#page=20), and Huber's theorem for independent, identically distributed data, as paraphrased by [Freedman, p. 6](https://www.stat.berkeley.edu/~census/mlesan.pdf#page=6), has the same covariance as (1).
+
+### The correct model
+
+- **A6, correct specification.** $p=q_{\theta_0}$ with $\theta_0$ interior, the model is identifiable, and $\int q_\theta$ may be differentiated twice under the integral near $\theta_0$.
+
+**Corollary.** Under A1, A2, A5, A6 and consistency, $\theta^*=\theta_0$ and, by Proposition 1, $H=J=I(\theta_0)$. Therefore $\sqrt n(\hat\theta_n-\theta_0)\to N(0,I(\theta_0)^{-1})$.
+
+For coin tosses $\hat\theta=\bar x$ has variance exactly $\theta(1-\theta)/n=1/(nI)$ at every $n$. With seven heads in ten, the estimated **standard error**, the estimated standard deviation of $\hat\theta$, is $\sqrt{0.21/10}=0.145$, and the approximate $95\%$ interval $0.7\pm1.96\times0.145$ is $[0.416,\,0.984]$. Ten tosses leave the coin's bias very uncertain. For the Gaussian variance, $n\hat\sigma^2/\sigma^2$ has a chi-square distribution with $n-1$ degrees of freedom, so $\mathrm{Var}(\hat\sigma^2)=2(n-1)\sigma^4/n^2$, and $n$ times this tends to $2\sigma^4$, the reciprocal of the information $1/(2\sigma^4)$ in the table.
+
+For a smooth function $g$ of the parameter, a first-order expansion turns (1) into $\sqrt n\,(g(\hat\theta)-g(\theta^*))\to N(0,\nabla g^\top V\nabla g)$, where $V=H^{-1}JH^{-1}$ and the gradient is taken at $\theta^*$. This is the **delta method**.
+
+<details>
+<summary>What is the asymptotic variance of the estimated log odds of a correctly specified coin?</summary>
+
+With $g(\theta)=\log(\theta/(1-\theta))$ we have $g'(\theta)=1/(\theta(1-\theta))$, so the variance is $g'(\theta)^2\,\theta(1-\theta)=1/(\theta(1-\theta))$. This is the reciprocal of the information about the log odds, as it must be.
+
+</details>
+
+</Section>
+
+<Section id="misspecification" title="Estimation under a misspecified model">
+
+A model is **misspecified** if $p\ne q_\theta$ for every $\theta$. Theorem 2 still applies, but now $\theta^*$ is only the KL-closest parameter, and $H$, the curvature of the loss, and $J$, the variance of the score, generally differ. The covariance $H^{-1}JH^{-1}$ is called the **sandwich** covariance ([Freedman, p. 2](https://www.stat.berkeley.edu/~census/mlesan.pdf#page=2); [Buja et al., p. 15](https://arxiv.org/pdf/1404.1578#page=15)).
+
+The genotype example of [cross-entropy](#/cross-entropy/likelihood) shows how large the difference can be. Ten individuals carry $K=2,1,0$ copies of the allele in numbers $6,1,3$, and the fitted parameter is half the mean count, $\hat\theta=13/20=0.65$. From the table, $J=\mathrm{Var}(K)/(\theta(1-\theta))^2$ and $H=2/(\theta(1-\theta))$, so that
+
+$$
+H^{-1}JH^{-1}=\frac{\mathrm{Var}(K)}{4}.
+$$
+
+This can be checked directly, since $\hat\theta$ is half a sample mean. A model that is believed would report $I^{-1}=\theta(1-\theta)/2$, which equals $\mathrm{Var}(K)/4$ only if $K$ really has the binomial variance $2\theta(1-\theta)$. The observed counts have far fewer heterozygotes ($K=1$) than Hardy-Weinberg predicts, so their variance is larger. With the observed frequencies, $\mathrm{Var}(K)=0.81$, the sandwich variance per observation is $0.2025$, the model's is $0.11375$, and their ratio is $1.780$. At $n=10$ the two standard errors are $0.142$ and $0.107$.
+
+A continuous case is sharper still. Fit the exponential model $\lambda e^{-\lambda x}$ to data that are in fact Gamma with shape $1/2$ and scale $2$, which have mean $1$ and variance $2$. The estimate is $\hat\lambda=1/\bar x$ and the target is $\lambda^*=1$. The score is $1/\lambda-x$, so $H=1/\lambda^{*2}=1$ and $J=\mathrm{Var}(X)=2$. The model claims asymptotic variance $1$, and the truth is $2$.
+
+The converse of the corollary is false. A correct model implies $H=J$, but $H=J$ does not imply a correct model. In the Hardy-Weinberg example, any distribution of $K$ with the binomial mean and variance gives $H=J$, whatever its individual probabilities are.
+
+### The meaning of the target
+
+The sandwich gives the spread of $\hat\theta$ about $\theta^*$. It does not make $\theta^*$ the quantity you wanted. In an example of [Freedman, p. 6](https://www.stat.berkeley.edu/~census/mlesan.pdf#page=6), the true log odds of a binary response are $-3x+0.5x^2$ with $x$ spread over $[0,10]$, and a logistic model linear in $x$ is fitted. For $x$ uniform on that interval, the population projection has intercept $-5.37$ and slope $0.95$. The fit asserts that the log odds rise by about one per unit of $x$ everywhere, while the true slope $-3+x$ runs from $-3$ to $7$. A robust standard error changes only how confident we are in a slope that describes nothing.
+
+With inputs there is a further effect, since $\theta^*$ depends on where the inputs fall ([Buja et al., pp. 9-10](https://arxiv.org/pdf/1404.1578#page=9)). A change in the input distribution then changes the best fit although the conditional distribution of the response is untouched.
+
+<figure><img src="figures/mle/buja-regressor-distribution.webp" alt="Two panels. In the top one a curved mean function is approximated by two different straight lines under two input densities. In the bottom one the mean is straight and both densities give the same line." /><figcaption>Best linear fit under two input distributions. Top: a curved mean function gives two different slopes. Bottom: a linear one gives the same line. Buja et al., <a href="https://arxiv.org/pdf/1404.1578#page=10">figure 2</a>, panels stacked.</figcaption></figure>
+
+Their $\mu(X)$ is the conditional mean of the response, and the lines are fits by least squares, which is maximum likelihood under Gaussian noise of fixed variance. Theorem 2 needs independent identically distributed pairs. The sandwich formula is often applied beyond that setting, and [Freedman](https://www.stat.berkeley.edu/~census/mlesan.pdf#page=6) points out that with responses that are not identically distributed a common $\theta^*$ exists only by assumption.
+
+</Section>
+
+<Section id="bounds" title="Information bounds and efficiency">
+
+We now ask whether some other estimator could have a smaller spread than $I^{-1}/n$. There are two different answers, one for unbiased estimators at a finite $n$ and one for limit distributions.
+
+**Theorem 3 (Cramer-Rao).** Let $T$ be an unbiased estimator of a differentiable scalar $\varphi(\theta)$, computed from one observation, which may be a whole sample. Suppose $T$ has finite variance, $I(\theta)$ is invertible, and $\int Tq_\theta$ and $\int q_\theta$ may be differentiated under the integral. Then
+
+$$
+\mathrm{Var}_\theta(T)\ge\nabla\varphi^\top I(\theta)^{-1}\nabla\varphi.
+$$
+
+**Proof.** Because the score has mean zero, $\mathrm{Cov}(T,s_\theta)=\int T\,\nabla q_\theta=\nabla\int Tq_\theta=\nabla\varphi$. For every vector $a$,
+
+$$
+0\le\mathrm{Var}(T-a^\top s_\theta)=\mathrm{Var}(T)-2a^\top\nabla\varphi+a^\top Ia.
+$$
+
+Choosing $a=I^{-1}\nabla\varphi$ gives the claim. $\blacksquare$
+
+For $n$ independent observations, $I$ is replaced by $nI$ ([Duchi, pp. 381-382](https://web.stanford.edu/class/stats311/lecture-notes.pdf#page=381)). Equality holds exactly when $T-\varphi$ is a linear function of the score, as for the sample mean of coin tosses or of Gaussian data. The bound is about unbiased estimators, and maximum likelihood estimates are generally biased, so it does not show that they are optimal. For an estimator of a scalar $\theta$ with bias $b(\theta)$, apply the theorem with $\varphi=\theta+b$ to get $\mathrm{Var}(T)\ge(1+b'(\theta))^2/(nI)$. A biased estimator can therefore have a smaller mean squared error than $1/(nI)$, since mean squared error is variance plus squared bias.
+
+### Superefficiency
+
+One might still hope that in the limit, where bias vanishes, no estimator can have variance below $I^{-1}$. This is false. Let the data be $N(\theta,1)$, so that $I=1$, fix $\alpha$ with $\lvert\alpha\rvert<1$, and define **Hodges' estimator** as $T=\bar x$ if $\lvert\bar x\rvert\ge n^{-1/4}$ and $T=\alpha\bar x$ otherwise.
+
+**Theorem 4.** $\sqrt n(T-\theta)$ tends in distribution to $N(0,1)$ if $\theta\ne0$, and to $N(0,\alpha^2)$ if $\theta=0$.
+
+**Proof.** If $\theta\ne0$, then $\bar x\to\theta$, so the probability that $\lvert\bar x\rvert<n^{-1/4}$ tends to zero and $T=\bar x$. If $\theta=0$, the event $\lvert\bar x\rvert<n^{-1/4}$ is $\lvert\sqrt n\,\bar x\rvert<n^{1/4}$, whose probability tends to one, and then $T=\alpha\bar x$. $\blacksquare$
+
+The gain at zero is paid for nearby. A true $\theta$ of order $n^{-1/4}$ is often mistaken for zero, and the error so incurred is large on the scale $1/\sqrt n$. For $\alpha=0$, computing $n$ times the mean squared error, which equals one for $\bar x$ at every $\theta$, gives
+
+| $n$ | at $\theta=0$ | largest value over $\theta$ |
+| --- | --- | --- |
+| $10^2$ | $0.019$ | $5.6$ |
+| $10^4$ | about $10^{-21}$ | $68.9$ |
+| $10^6$ | below $10^{-100}$ | $858$ |
+
+The worst case grows without bound although the limit at every fixed $\theta$ is as good as or better than that of the mean. Le Cam proved that the set of parameters at which such an improvement can occur has Lebesgue measure zero ([Stigler, p. 16](https://arxiv.org/pdf/0804.2996#page=16)).
+
+### Regular estimators
+
+The way to exclude Hodges' construction is to demand stability under small changes of the truth. Consider a **locally asymptotically normal** model, one in which the log likelihood ratio between $\theta+h/\sqrt n$ and $\theta$ behaves as $h^\top\Delta_n-\frac12h^\top Ih$ with $\Delta_n\to N(0,I)$ and $I$ nonsingular. An estimator $T_n$ is **regular** if $\sqrt n\,(T_n-\theta-h/\sqrt n)$, computed under the parameter $\theta+h/\sqrt n$, has the same limit law for every fixed $h$. Hodges' estimator fails this at zero. The **convolution theorem** of [Hajek (1970), pp. 324-325](https://link.springer.com/content/pdf/10.1007/BF00533669.pdf) states that the limit law of every regular estimator is that of $N(0,I^{-1})$ plus an independent noise. When the limit has finite covariance, the noise can only add a positive semidefinite matrix. A maximum likelihood estimator that is regular and has the limit $N(0,I^{-1})$ is therefore **asymptotically efficient** in this sense. The theorem concerns limit laws and gives no finite-sample bound for biased estimators.
+
+</Section>
+
+<Section id="intervals" title="Standard errors and confidence intervals">
+
+The covariance in (1) involves the unknown $\theta^*$ and $p$, and has to be estimated from the sample. Write $\hat H=-\frac1n\sum_i\nabla^2\log q_{\hat\theta}(x_i)$ and $\hat J=\frac1n\sum_is_{\hat\theta}(x_i)\,s_{\hat\theta}(x_i)^\top$.
+
+| estimate of the covariance of $\hat\theta$ | valid when | cost |
+| --- | --- | --- |
+| expected information, $I(\hat\theta)^{-1}/n$ | the model is correct | an expectation under the model |
+| observed information, $\hat H^{-1}/n$ | the model is correct | one Hessian |
+| outer product of scores, $\hat J^{-1}/n$ | the model is correct | gradients only |
+| sandwich, $\hat H^{-1}\hat J\hat H^{-1}/n$ | the data are independent and identically distributed | a Hessian and gradients |
+| bootstrap, refits on resampled data | the data are independent and identically distributed | many refits |
+
+All five also assume the conditions of Theorem 2. Under a wrong model the first three generally estimate the wrong quantity. Consistency of $\hat H$ follows from A5 and the uniform law; for $\hat J$ a square-integrable Hessian envelope suffices. The sandwich pays for its robustness, since it can be less efficient than the model-based estimate when the model is right and is sensitive to heavy tails ([Buja et al., p. 4](https://arxiv.org/pdf/1404.1578#page=4)). Freedman argues against leaning on it: if the model is nearly correct, the usual standard errors are nearly right too, and if it is badly wrong, the parameter being measured is of doubtful meaning ([p. 1](https://www.stat.berkeley.edu/~census/mlesan.pdf#page=1)).
+
+For the Hardy-Weinberg counts, automatic differentiation reproduces the two standard errors found above.
+
+<CodeOnly>
+
+~~~python
+import torch
+
+k = torch.tensor([2.0] * 6 + [1.0] + [0.0] * 3, dtype=torch.float64)  # [10]
+theta = k.mean() / 2  # 0.65
+
+def log_q(t):  # one log probability per individual, [10]
+    ways = 1 + (k == 1).double()
+    return ways.log() + k * t.log() + (2 - k) * (1 - t).log()
+
+scores = torch.autograd.functional.jacobian(log_q, theta)  # [10]
+H = -torch.autograd.functional.hessian(lambda t: log_q(t).mean(), theta)
+J = (scores**2).mean()
+model_se = (1 / (len(k) * H)).sqrt()      # 0.107
+sandwich_se = (J / H**2 / len(k)).sqrt()  # 0.142
+~~~
+
+</CodeOnly>
+
+The interval $\hat\theta_j\pm1.96\,\mathrm{se}_j$ is approximate. It needs $\theta^*$ in the interior and $n$ large enough for the log likelihood to be close to quadratic over the region that matters. Its $95\%$ refers to the procedure, which covers the target in about $95\%$ of repeated samples. It is not a probability statement about $\theta$ given the sample in hand ([Murphy, p. 188](https://probml.github.io/pml-book/book1.html#page=188)).
+
+</Section>
+
+<Section id="failures" title="Failures of the regularity conditions">
+
+Each assumption can be broken by an ordinary model, and it is useful to know what happens then.
+
+**Maximum on the boundary.** If all tosses come up heads, $\hat\theta=1$, the derivative of $\ell_n$ is not zero there, the plug-in standard error is $0$, and the interval collapses to the single point $\{1\}$. In terms of the log odds no finite maximiser exists. The same phenomenon for logistic regression, called separation, is treated in <Link id="logistic" />.
+
+**Support that depends on the parameter.** For data uniform on $(0,\theta)$, $\mathcal L(\theta)=\theta^{-n}$ when $\theta\ge\max_ix_i$ and zero otherwise, so $\hat\theta=\max_ix_i$. It is never a root of the score, and $\int q_\theta$ cannot be differentiated by moving the derivative inside. Since
+
+$$
+P\Big(\frac{n(\theta-\hat\theta)}{\theta}>t\Big)=\Big(1-\frac tn\Big)^n\to e^{-t},
+$$
+
+the error is of order $1/n$ and not $1/\sqrt n$, and its limit is exponential and not normal.
+
+**Unbounded likelihood.** In a mixture of two Gaussians, place one component's mean on a data point $x_i$ and let its standard deviation $\sigma$ go to zero. The density at $x_i$ grows like $1/\sigma$, while the other component keeps the density at every other point positive, so $\mathcal L\to\infty$ ([Bishop, eq. 9.15, p. 454](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=454)). No maximiser exists, and A4 fails. A single Gaussian fitted to two or more distinct points does not do this, because the factors of the other points vanish exponentially fast. In practice one takes an interior local maximum, bounds $\sigma$ from below or adds a prior (same page; [Stigler, p. 16](https://arxiv.org/pdf/0804.2996#page=16)). <Link id="em" /> returns to the point.
+
+<figure><img src="figures/mle/bishop-mixture-singularity.webp" alt="A broad bell curve over several data points and a tall narrow spike on one further point." /><figcaption>A mixture likelihood without a maximum: one component narrows onto a single point and its density grows without bound. Bishop (2006), <a href="https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=454">figure 9.7</a>.</figcaption></figure>
+
+**Parameters that grow with the sample.** In the Neyman-Scott problem we observe pairs $X_{1j},X_{2j}\sim N(\mu_j,\sigma^2)$ for $j=1,\dots,n$, with a separate mean for each pair and a common variance. Maximisation gives $\hat\mu_j=(X_{1j}+X_{2j})/2$ and $\hat\sigma^2=\frac1{4n}\sum_j(X_{1j}-X_{2j})^2$. Since $\mathbb E(X_{1j}-X_{2j})^2=2\sigma^2$, the estimate tends to $\sigma^2/2$. It is the factor $(n-1)/n$ of the Gaussian variance at sample size two, repeated forever. More data do not help, since each new pair brings a new parameter, and the dimension $k$ is no longer fixed.
+
+**Non-identifiable and singular models.** If two parameter values give the same distribution, A3 fails when both are optimal, and $H$ or $I$ can be singular. The components of a $K$-component mixture can be relabelled in $K!$ ways ([Bishop, p. 454](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=454)). A ReLU network computes the same function when the incoming weights and bias of a hidden unit are multiplied by $c>0$ and its outgoing weights divided by $c$. Theorem 2 then says nothing about the parameters, although the fitted distribution may still behave well.
+
+<details>
+<summary>For pairs with separate means, how would you obtain a consistent estimate of the variance?</summary>
+
+The differences $X_{1j}-X_{2j}$ are independent $N(0,2\sigma^2)$ variables, free of the means. Maximum likelihood applied to the differences gives $\frac1{2n}\sum_j(X_{1j}-X_{2j})^2$, which converges to $\sigma^2$. The likelihood of a function of the data that eliminates the extra parameters is not the likelihood of the data.
+
+</details>
+
+</Section>
+
+<Section id="evidence" title="Coverage and standard errors in practice">
+
+The theory makes a testable prediction. Intervals built from the correct covariance reach their nominal coverage as $n$ grows, and model-based intervals under misspecification do not. The coverage figures below, in percent for a nominal $95\%$, come from our computations in the chapter's script. For the Hardy-Weinberg model fitted to a population with $P(K=0,1,2)=(0.3,0.1,0.6)$, so that $\theta^*=0.65$, all samples can be enumerated exactly.
+
+| $n$ | model-based interval | sandwich interval |
+| --- | --- | --- |
+| $10$ | $83.3$ | $86.6$ |
+| $100$ | $85.1$ | $94.6$ |
+| $400$ | $85.1$ | $94.9$ |
+
+The model-based coverage has the limit $2\Phi(1.96/\sqrt{1.780})-1=85.8\%$, where $\Phi$ is the standard normal distribution function and $1.780$ is the variance ratio found earlier. More data do not repair it. At $n=10$ both intervals fall short. For the exponential model fitted to the Gamma data, the model column is exact and the sandwich column is simulated with $200{,}000$ samples.
+
+| $n$ | model-based interval | sandwich interval |
+| --- | --- | --- |
+| $25$ | $84.5$ | $92.2$ |
+| $100$ | $83.7$ | $94.1$ |
+| $400$ | $83.5$ | $94.7$ |
+
+Here the limit of the model-based coverage is $2\Phi(1.96/\sqrt2)-1=83.4\%$.
+
+A correct model does not guarantee coverage at a given $n$ either. For a binomial proportion with the interval $\hat\theta\pm1.96\sqrt{\hat\theta(1-\hat\theta)/n}$, exact coverage is as follows.
+
+| $n$ | $\theta$ | coverage |
+| --- | --- | --- |
+| $10$ | $0.5$ | $89.1$ |
+| $20$ | $0.1$ | $87.6$ |
+| $100$ | $0.05$ | $87.7$ |
+| $100$ | $0.5$ | $94.3$ |
+| $1000$ | $0.01$ | $92.7$ |
+
+The words "asymptotically correct" name no sample size, and simulation from the fitted model is a practical check ([Geyer, p. 1](https://arxiv.org/pdf/1206.4762#page=1)).
+
+On real data the two kinds of standard error can differ in either direction. [Buja et al., table 1](https://arxiv.org/pdf/1404.1578#page=5), regress counts of homeless people on the characteristics of $505$ Los Angeles census tracts.
+
+| term | linear model | bootstrap of pairs | sandwich |
+| --- | --- | --- | --- |
+| MedianIncome | $0.187$ | $0.114$ | $0.108$ |
+| PercVacant | $0.901$ | $1.385$ | $1.363$ |
+| PercIndustrial | $0.321$ | $0.577$ | $0.592$ |
+
+The two estimates that do not rely on the model agree with each other and differ from the model's, and for PercIndustrial the $t$ ratio falls from $2.82$ to $1.53$. This shows disagreement, not coverage, because the truth is unknown.
+
+Finally, a calculation shows what using a correct model is worth. Take two Gaussian classes with equal covariance and equal priors, at Mahalanobis distance $\Delta$ between their means. Logistic regression maximises only the conditional likelihood of the label given the input, whereas fitting the joint Gaussian model uses the inputs as well. [Efron (1975), pp. 2-3](https://www.jstor.org/stable/2285453), computed the asymptotic relative efficiency of the former, measured by the excess classification error, as $0.899$, $0.641$ and $0.343$ for $\Delta=2,3,4$. The advantage of the joint fit depends on the Gaussian model being true, and Efron notes that logistic regression is in theory the more robust of the two. <Link id="discriminative-generative" /> gives the comparison in full.
+
+We know of no experiment among this chapter's sources that tests these asymptotic statements on neural networks.
+
+</Section>
+
+<Section id="limits" title="Limits and open questions">
+
+The theorems above hold for a fixed number of parameters $k$ as $n$ grows. When $k$ grows in proportion to $n$ the estimator can be biased and more variable than $I^{-1}/n$ predicts even in logistic regression, a regime described in <Link id="logistic" />, and heavily overparametrised models lie outside every theorem here. Consistency was proved for global maximisers, while gradient training returns an approximate stationary point. Independence was assumed, and time series or clustered observations need other limit theorems ([Freedman, p. 5](https://www.stat.berkeley.edu/~census/mlesan.pdf#page=5), discusses clusters). Finally, $\theta^*$ is closest to the truth in KL divergence, which need not make it the best choice for the decision the model will serve.
+
+</Section>
+
+<Section id="questions" title="Check yourself">
+
+<details>
+<summary>Counts are modelled as Poisson. Find the estimate, the information and an interval. If the data are overdispersed, with variance three times the mean, how wrong is the model's standard error?</summary>
+
+The log probability is $x\log\lambda-\lambda-\log x!$, with score $x/\lambda-1$, so $\hat\lambda=\bar x$ and $I=1/\lambda$. The model-based interval is $\bar x\pm1.96\sqrt{\bar x/n}$. In general $H=\mathbb E X/\lambda^{*2}=1/\lambda^*$ and $J=\mathrm{Var}(X)/\lambda^{*2}$, so the sandwich is $\mathrm{Var}(X)=3\lambda^*$. The true standard error is $\sqrt3$ times the claimed one.
+
+</details>
+
+<details>
+<summary>Regression noise has the Laplace density, proportional to exp(-|y - mu|/b). What is the estimate of the location, and which assumption of Theorem 2 fails?</summary>
+
+The log likelihood is maximised by minimising $\sum_i\lvert y_i-\mu\rvert$, so $\hat\mu$ is a sample median. The log density is not twice differentiable in $\mu$ at $\mu=y$, so A5 fails. The median is nevertheless asymptotically normal, with variance $b^2/n$, by a different argument that is not given here.
+
+</details>
+
+<details>
+<summary>For uniform data on (0, theta), twice the sample mean is an unbiased estimator. Compare its mean squared error with that of the maximum.</summary>
+
+Twice the mean has mean squared error $\theta^2/(3n)$. The maximum has $2\theta^2/((n+1)(n+2))$. The two agree at $n=1$ and $n=2$, and the biased maximum is better for every larger $n$, by a factor that grows like $n$.
+
+</details>
+
+<details>
+<summary>A straight line is fitted by least squares to data whose conditional mean is the square of x. What is the target when x is uniform on [0, 1], and when it is uniform on [1, 2]?</summary>
+
+The target is the best linear approximation to $x^2$ under the input distribution, with slope $\mathrm{Cov}(X,X^2)/\mathrm{Var}(X)$. On $[0,1]$ the slope is $1$ and the intercept $-1/6$. On $[1,2]$ they are $3$ and $-13/6$. The model is misspecified, so the parameter being estimated depends on where the data were collected.
+
+</details>
+
+<details>
+<summary>A classifier's scale parameter is fitted by maximum likelihood on independent held-out examples, and the logits are held fixed. The logit model may well be wrong. How would you report the uncertainty of the fitted scale?</summary>
+
+This is a model with one parameter and independent observations, so Theorem 2 applies if the minimiser of the population loss is interior and unique and the estimate converges to it. Compute the score of each held-out example at the fitted scale, then $\hat J$ and $\hat H$, and report $\sqrt{\hat J/(n\hat H^2)}$. The resulting interval describes the scale that is best for this population of inputs and these fixed logits. It says nothing about the uncertainty from training the logits, or about another input population.
+
+</details>
+
+</Section>
+
+<Section id="metric" title="Appendix: Fisher information as a metric">
+
+By Proposition 2 a small parameter step $h$ changes the model by a KL divergence of about $\frac12h^\top Ih$. Suppose we want the step that most reduces a loss with gradient $g$, among steps of a given size measured in this way. Minimising $g^\top h$ subject to $\frac12h^\top Ih\le\epsilon$, with $I$ invertible, a Lagrange multiplier gives $h\propto-I^{-1}g$. This direction is the **natural gradient**, credited to Amari by [Kunstner, Balles and Hennig, p. 4](https://arxiv.org/pdf/1905.12558#page=4). Since it is defined through the distribution and not the coordinates, it treats a reparametrised model consistently to first order. <Link id="gradients" /> treats steepest descent under a general norm.
+
+Three different matrices go by similar names (their [table 1](https://arxiv.org/pdf/1905.12558#page=4)). The **Fisher** takes, for each input, the expectation over responses drawn *from the model*. The **observed information** is the Hessian of the loss at the observed data. The **empirical Fisher** of machine-learning usage is $\sum_ns(y_n\mid x_n)\,s(y_n\mid x_n)^\top$ at the training labels, which is not a Monte Carlo estimate of the Fisher, since the labels are not drawn from the model ([p. 2](https://arxiv.org/pdf/1905.12558#page=2)). The empirical Fisher approaches the Fisher near a minimum only if the model is correct and the data are plentiful ([p. 7](https://arxiv.org/pdf/1905.12558#page=7)). Elsewhere it can distort the descent direction, even in least squares.
+
+<figure><img src="figures/mle/kunstner-empirical-fisher.webp" alt="Four panels: a regression data set, then paths of three optimisers on the same quadratic loss. Gradient descent curves, natural gradient goes straight to the optimum and the empirical Fisher takes long detours." /><figcaption>Linear least squares. Top: data, and the vector field and paths of gradient descent (GD). Bottom: natural gradient (NGD) and preconditioning by the empirical Fisher (EF); the star is the optimum. Kunstner, Balles and Hennig, <a href="https://arxiv.org/pdf/1905.12558#page=2">figure 1</a>, four panels rearranged two by two.</figcaption></figure>
+
+The evidence is from full-batch experiments on the paper's simple problems. The authors suggest, as an open explanation, that methods using the empirical Fisher may work by adapting to gradient noise, not to curvature ([pp. 8-9](https://arxiv.org/pdf/1905.12558#page=8)). They also show that for output layers from an exponential family the Fisher coincides with the generalised Gauss-Newton matrix ([p. 5](https://arxiv.org/pdf/1905.12558#page=5)).
+
+</Section>
+
+<Section id="convex" title="Appendix: Consistency for convex losses">
+
+Suppose $\Theta\subset\mathbb R^k$ is open and convex, $\theta\mapsto-\log q_\theta(x)$ is convex for $p$-almost every $x$, $R$ is finite on $\Theta$ and $\theta^*$ is its unique minimiser. Then, with probability tending to one, $R_n$ has a minimiser, and every minimiser tends to $\theta^*$. No compactness of $\Theta$ and no envelope is needed.
+
+**Proof.** Take a small closed ball $B\subset\Theta$ about $\theta^*$. Since $R$ is convex, hence continuous, and $\theta^*$ is its only minimiser, $R(\theta)-R(\theta^*)$ is bounded below by a positive number on the sphere $\partial B$. For convex functions, pointwise convergence implies uniform convergence on compact sets (a standard lemma of convex analysis, used here without proof). So for large $n$, $R_n(\theta)>R_n(\theta^*)$ on all of $\partial B$. A convex function that has risen between the centre and the sphere keeps exceeding its central value farther out, so no minimiser lies outside $B$, while the continuous function $R_n$ attains its minimum on $B$. $\blacksquare$
+
+The result covers canonical exponential families, whose log loss $A(\theta)-\theta^\top T(x)$ is convex.
+
+</Section>
+
+<Section id="matrix" title="Appendix: The matrix information bound">
+
+Let $T$ be an unbiased estimator of $\theta\in\mathbb R^k$ satisfying the conditions of Theorem 3 in each coordinate. Then $\mathrm{Cov}(T)-I(\theta)^{-1}$ is positive semidefinite ([Duchi, p. 381](https://web.stanford.edu/class/stats311/lecture-notes.pdf#page=381)). For the proof, apply Theorem 3 to the scalar $a^\top T$, which is unbiased for $a^\top\theta$. It gives $a^\top\mathrm{Cov}(T)\,a\ge a^\top I^{-1}a$ for every $a$.
+
+</Section>
+
+<Section id="quadratic" title="Appendix: Quadratic log likelihoods">
+
+Normality of the estimator can also be read from the shape of the log likelihood ([Geyer, pp. 1-2](https://arxiv.org/pdf/1206.4762#page=1)). Suppose that, for all $\theta\in\mathbb R^k$, the log density of the whole data set has the form $U+Z^\top\theta-\frac12\theta^\top K\theta$, where $U$ and $Z$ depend on the data and $K$ is a constant positive definite matrix. Then $\hat\theta=K^{-1}Z$, and $\hat\theta\sim N(\theta,K^{-1})$ **exactly**.
+
+**Proof.** The densities at $\theta+t$ and $\theta$ differ by the factor $\exp\big(t^\top(Z-K\theta)-\frac12t^\top Kt\big)$. Integrating the density at $\theta+t$ gives one, so $\mathbb E_\theta\exp\big(t^\top(Z-K\theta)\big)=\exp\big(\frac12t^\top Kt\big)$ for every $t$. This is the moment generating function of $N(0,K)$. $\blacksquare$
+
+The argument uses neither independence nor a limit. A log likelihood that is nearly quadratic over the region where it is appreciable therefore gives a nearly normal estimator, which is what the Taylor expansion in Theorem 2 establishes for large independent samples.
+
+</Section>

@@ -3519,7 +3519,7 @@
   "cites": []
  },
  {
-  "id": "1.2.230",
+  "id": "1.1.103",
   "url": "https://arxiv.org/abs/1804.06826",
   "title": "Dissecting the NVIDIA Volta GPU Architecture via Microbenchmarking",
   "authors": "Jia et al.",
@@ -3528,11 +3528,15 @@
   "fetched": "2026-12-29",
   "topics": [
    "bandwidth",
+   "cuda-blocks",
    "memory",
    "occupancy",
-   "roofline"
+   "roofline",
+   "shared-memory",
+   "throughput",
+   "warps"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -3541,15 +3545,38 @@
     "title": "Sources"
    },
    {
+    "chapter": "cuda-blocks",
+    "section": "why",
+    "title": "Why not one large group?"
+   },
+   {
     "chapter": "occupancy",
     "section": "",
     "title": "Sources"
    },
    {
+    "chapter": "shared-memory",
+    "section": "reread",
+    "title": "Neighbouring threads read the same words"
+   },
+   {
     "chapter": "memory",
     "section": "",
     "title": "Sources"
+   },
+   {
+    "chapter": "throughput",
+    "section": "ceiling",
+    "title": "How much to keep in flight"
+   },
+   {
+    "chapter": "warps",
+    "section": "hide",
+    "title": "How many warps hide a wait"
    }
+  ],
+  "retired": [
+   "1.2.230"
   ]
  },
  {
@@ -3999,6 +4026,27 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.861",
+  "url": "https://arxiv.org/abs/1811.03115",
+  "title": "Blockwise Parallel Decoding for Deep Autoregressive Models",
+  "authors": "Stern et al.",
+  "year": 2018,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "speculative-decoding"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "speculative-decoding",
+    "section": "guess",
+    "title": "One token per pass"
+   }
+  ]
  },
  {
   "id": "1.1.45",
@@ -5482,11 +5530,22 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "kv-cache",
    "mqa"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
+   {
+    "chapter": "kv-cache",
+    "section": "again",
+    "title": "The cost of recomputing the prefix"
+   },
+   {
+    "chapter": "kv-cache",
+    "section": "bandwidth",
+    "title": "The bandwidth bound on decoding"
+   },
    {
     "chapter": "mqa",
     "section": "",
@@ -9246,13 +9305,23 @@
   "cites": [
    {
     "chapter": "kv-cache",
-    "section": "",
-    "title": "Sources"
+    "section": "again",
+    "title": "The cost of recomputing the prefix"
+   },
+   {
+    "chapter": "kv-cache",
+    "section": "bill",
+    "title": "Size and validity of the cache"
    },
    {
     "chapter": "prefill-decode",
-    "section": "",
-    "title": "Sources"
+    "section": "limits",
+    "title": "Arithmetic time and memory time"
+   },
+   {
+    "chapter": "prefill-decode",
+    "section": "two",
+    "title": "The two phases of generation"
    }
   ]
  },
@@ -9293,8 +9362,13 @@
   "cites": [
    {
     "chapter": "speculative-decoding",
-    "section": "",
-    "title": "Sources"
+    "section": "drafts",
+    "title": "Choosing the draft"
+   },
+   {
+    "chapter": "speculative-decoding",
+    "section": "guess",
+    "title": "One token per pass"
    }
   ]
  },
@@ -9404,6 +9478,27 @@
     "chapter": "gpt",
     "section": "masked-lm",
     "title": "Masked language modelling"
+   }
+  ]
+ },
+ {
+  "id": "1.2.860",
+  "url": "https://arxiv.org/abs/2302.01318",
+  "title": "Accelerating Large Language Model Decoding with Speculative Sampling",
+  "authors": "Chen et al.",
+  "year": 2023,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "speculative-decoding"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "speculative-decoding",
+    "section": "guess",
+    "title": "One token per pass"
    }
   ]
  },
@@ -10081,8 +10176,13 @@
   "cites": [
    {
     "chapter": "long-context",
-    "section": "",
-    "title": "Sources"
+    "section": "positions",
+    "title": "Positions beyond the training length"
+   },
+   {
+    "chapter": "long-context",
+    "section": "use",
+    "title": "Long context or retrieval"
    }
   ]
  },
@@ -10102,8 +10202,13 @@
   "cites": [
    {
     "chapter": "long-context",
-    "section": "",
-    "title": "Sources"
+    "section": "recall",
+    "title": "Using what was read"
+   },
+   {
+    "chapter": "long-context",
+    "section": "use",
+    "title": "Long context or retrieval"
    }
   ]
  },
@@ -10222,7 +10327,7 @@
   "cites": []
  },
  {
-  "id": "1.2.263",
+  "id": "1.1.104",
   "url": "https://arxiv.org/abs/2309.06180",
   "title": "Efficient Memory Management for LLM Serving with PagedAttention",
   "authors": "Kwon et al.",
@@ -10230,22 +10335,42 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "continuous-batching",
    "kv-cache",
+   "long-context",
    "paged-attention"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
+    "chapter": "continuous-batching",
+    "section": "memory",
+    "title": "Admission and memory"
+   },
+   {
     "chapter": "kv-cache",
-    "section": "",
-    "title": "Sources"
+    "section": "bill",
+    "title": "Size and validity of the cache"
+   },
+   {
+    "chapter": "long-context",
+    "section": "cost",
+    "title": "Memory and arithmetic"
    },
    {
     "chapter": "paged-attention",
-    "section": "",
-    "title": "Sources"
+    "section": "limits",
+    "title": "What paging does not change"
+   },
+   {
+    "chapter": "paged-attention",
+    "section": "reserve",
+    "title": "The memory cost of contiguous caches"
    }
+  ],
+  "retired": [
+   "1.2.263"
   ]
  },
  {
@@ -10601,8 +10726,8 @@
    },
    {
     "chapter": "kv-cache",
-    "section": "",
-    "title": "Sources"
+    "section": "bill",
+    "title": "Size and validity of the cache"
    },
    {
     "chapter": "sliding-window",
@@ -10730,15 +10855,21 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "continuous-batching",
    "prefill-decode"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
    {
+    "chapter": "continuous-batching",
+    "section": "bus",
+    "title": "Batching whole requests"
+   },
+   {
     "chapter": "prefill-decode",
-    "section": "",
-    "title": "Sources"
+    "section": "two",
+    "title": "The two phases of generation"
    }
   ]
  },
@@ -10949,6 +11080,27 @@
   ]
  },
  {
+  "id": "1.2.866",
+  "url": "https://arxiv.org/abs/2401.10774",
+  "title": "Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads",
+  "authors": "Cai et al.",
+  "year": 2024,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "speculative-decoding"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "speculative-decoding",
+    "section": "drafts",
+    "title": "Choosing the draft"
+   }
+  ]
+ },
+ {
   "id": "1.2.589",
   "url": "https://arxiv.org/abs/2402.01032",
   "title": "Repeat After Me: Transformers are Better than State Space Models at Copying",
@@ -11078,8 +11230,8 @@
   "cites": [
    {
     "chapter": "continuous-batching",
-    "section": "",
-    "title": "Sources"
+    "section": "stall",
+    "title": "Prefill stalls and chunked prefill"
    }
   ]
  },
@@ -11251,8 +11403,13 @@
   "cites": [
    {
     "chapter": "long-context",
-    "section": "",
-    "title": "Sources"
+    "section": "recall",
+    "title": "Using what was read"
+   },
+   {
+    "chapter": "long-context",
+    "section": "use",
+    "title": "Long context or retrieval"
    }
   ]
  },
@@ -12413,8 +12570,8 @@
   "cites": [
    {
     "chapter": "long-context",
-    "section": "",
-    "title": "Sources"
+    "section": "reduce",
+    "title": "Which term a method reduces"
    },
    {
     "chapter": "frontier-today",
@@ -13247,7 +13404,7 @@
   "cites": []
  },
  {
-  "id": "1.2.193",
+  "id": "1.1.101",
   "url": "https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html",
   "title": "CUDA C++ Best Practices Guide 12.9",
   "authors": "NVIDIA",
@@ -13257,13 +13414,16 @@
   "topics": [
    "bandwidth",
    "coalescing",
+   "cpu-gpu",
    "gpu-tiled-matmul",
    "interconnects",
    "memory",
    "occupancy",
-   "roofline"
+   "roofline",
+   "shared-memory",
+   "synchronisation"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -13277,9 +13437,19 @@
     "title": "Sources"
    },
    {
+    "chapter": "cpu-gpu",
+    "section": "designs",
+    "title": "Two ways to deal with a wait"
+   },
+   {
     "chapter": "interconnects",
     "section": "",
     "title": "Sources"
+   },
+   {
+    "chapter": "synchronisation",
+    "section": "warp",
+    "title": "Lockstep is not a barrier"
    },
    {
     "chapter": "gpu-tiled-matmul",
@@ -13292,10 +13462,18 @@
     "title": "Sources"
    },
    {
+    "chapter": "shared-memory",
+    "section": "banks",
+    "title": "Thirty-two banks"
+   },
+   {
     "chapter": "memory",
     "section": "",
     "title": "Sources"
    }
+  ],
+  "retired": [
+   "1.2.193"
   ]
  },
  {
@@ -13310,17 +13488,208 @@
   "cites": []
  },
  {
-  "id": "1.2.37",
+  "id": "1.1.102",
   "url": "https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html",
-  "title": "1. Revision History — CUDA C++ Programming Guide",
+  "title": "CUDA C++ Programming Guide 12.9",
+  "authors": "NVIDIA",
+  "year": 2025,
   "tag": "docs",
   "fetched": "2026-12-29",
   "topics": [
-   "roofline"
+   "cpu-gpu",
+   "cuda-blocks",
+   "cuda-kernel",
+   "roofline",
+   "simt",
+   "throughput",
+   "warps"
+  ],
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "cpu-gpu",
+    "section": "designs",
+    "title": "Two ways to deal with a wait"
+   },
+   {
+    "chapter": "cuda-blocks",
+    "section": "check",
+    "title": "Check yourself"
+   },
+   {
+    "chapter": "cuda-blocks",
+    "section": "cooperate",
+    "title": "What a block can share"
+   },
+   {
+    "chapter": "cuda-blocks",
+    "section": "coords",
+    "title": "Two sets of coordinates"
+   },
+   {
+    "chapter": "cuda-blocks",
+    "section": "scope",
+    "title": "The block is the scope of reuse"
+   },
+   {
+    "chapter": "cuda-blocks",
+    "section": "why",
+    "title": "Why not one large group?"
+   },
+   {
+    "chapter": "cuda-kernel",
+    "section": "code",
+    "title": "The kernel and its launch"
+   },
+   {
+    "chapter": "cuda-kernel",
+    "section": "launch",
+    "title": "One function, many threads"
+   },
+   {
+    "chapter": "cuda-kernel",
+    "section": "order",
+    "title": "No order between blocks"
+   },
+   {
+    "chapter": "simt",
+    "section": "avoid",
+    "title": "Writing for the warp"
+   },
+   {
+    "chapter": "simt",
+    "section": "mapping",
+    "title": "Threads, warps and lanes"
+   },
+   {
+    "chapter": "throughput",
+    "section": "ceiling",
+    "title": "How much to keep in flight"
+   },
+   {
+    "chapter": "warps",
+    "section": "branch",
+    "title": "One warp, two paths"
+   },
+   {
+    "chapter": "warps",
+    "section": "hide",
+    "title": "How many warps hide a wait"
+   },
+   {
+    "chapter": "warps",
+    "section": "place",
+    "title": "Where the threads of a block live"
+   },
+   {
+    "chapter": "warps",
+    "section": "rejoin",
+    "title": "Reconvergence before and after Volta"
+   }
+  ],
+  "retired": [
+   "1.2.37"
+  ]
+ },
+ {
+  "id": "1.2.865",
+  "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html",
+  "title": "CUDA Programming Guide, Writing CUDA Kernels",
+  "authors": "NVIDIA",
+  "year": 2026,
+  "tag": "docs",
+  "fetched": "2026-12-30",
+  "topics": [
+   "shared-memory"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "shared-memory",
+    "section": "capacity",
+    "title": "The copy has to fit"
+   }
+  ]
+ },
+ {
+  "id": "1.2.863",
+  "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html",
+  "title": "CUDA Programming Guide, Advanced Kernel Programming",
+  "authors": "NVIDIA",
+  "year": 2026,
+  "tag": "docs",
+  "fetched": "2026-12-30",
+  "topics": [
+   "synchronisation"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "synchronisation",
+    "section": "limits",
+    "title": "What a barrier does not cover"
+   },
+   {
+    "chapter": "synchronisation",
+    "section": "warp",
+    "title": "Lockstep is not a barrier"
+   }
+  ]
+ },
+ {
+  "id": "1.2.864",
+  "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html",
+  "title": "CUDA Programming Guide, Compute Capabilities",
+  "authors": "NVIDIA",
+  "year": 2026,
+  "tag": "docs",
+  "fetched": "2026-12-30",
+  "topics": [
+   "shared-memory"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "shared-memory",
+    "section": "capacity",
+    "title": "The copy has to fit"
+   }
+  ]
+ },
+ {
+  "id": "1.1.106",
+  "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html",
+  "title": "CUDA Programming Guide, C++ Language Extensions",
+  "authors": "NVIDIA",
+  "year": 2026,
+  "tag": "docs",
+  "fetched": "2026-12-30",
+  "topics": [
+   "synchronisation"
+  ],
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "synchronisation",
+    "section": "barrier",
+    "title": "What the block barrier promises"
+   },
+   {
+    "chapter": "synchronisation",
+    "section": "everyone",
+    "title": "Every thread has to arrive"
+   },
+   {
+    "chapter": "synchronisation",
+    "section": "warp",
+    "title": "Lockstep is not a barrier"
+   }
+  ]
  },
  {
   "id": "1.2.496",
@@ -13818,15 +14187,29 @@
  {
   "id": "1.2.824",
   "url": "https://doi.org/10.1109/MM.2008.31",
-  "title": "MM.2008.31 (doi.org)",
+  "title": "NVIDIA Tesla: A Unified Graphics and Computing Architecture",
+  "authors": "Lindholm et al.",
+  "year": 2008,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
-   "roofline"
+   "roofline",
+   "simt"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "simt",
+    "section": "mapping",
+    "title": "Threads, warps and lanes"
+   },
+   {
+    "chapter": "simt",
+    "section": "one-instruction",
+    "title": "One program, many threads"
+   }
+  ]
  },
  {
   "id": "1.2.834",
@@ -13844,15 +14227,29 @@
  {
   "id": "1.2.796",
   "url": "https://doi.org/10.1145/1815961.1816021",
-  "title": "1815961.1816021 (doi.org)",
+  "title": "Debunking the 100X GPU vs. CPU Myth",
+  "authors": "Lee et al.",
+  "year": 2010,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
+   "cpu-gpu",
    "roofline"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "cpu-gpu",
+    "section": "bound",
+    "title": "What the peaks allow"
+   },
+   {
+    "chapter": "cpu-gpu",
+    "section": "evidence",
+    "title": "What tuned code did"
+   }
+  ]
  },
  {
   "id": "1.2.851",
@@ -15272,15 +15669,24 @@
  {
   "id": "1.2.763",
   "url": "https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf",
-  "title": "volta-architecture-whitepaper.pdf (images.nvidia.com)",
+  "title": "NVIDIA Tesla V100 GPU Architecture",
+  "authors": "NVIDIA",
+  "year": 2017,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "roofline"
+   "roofline",
+   "warps"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "warps",
+    "section": "rejoin",
+    "title": "Reconvergence before and after Volta"
+   }
+  ]
  },
  {
   "id": "1.2.672",
@@ -15857,6 +16263,27 @@
   "cites": []
  },
  {
+  "id": "1.2.862",
+  "url": "https://mathweb.ucsd.edu/~ronspubs/69_02_multiprocessing.pdf",
+  "title": "Bounds on Multiprocessing Timing Anomalies",
+  "authors": "Graham",
+  "year": 1969,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "continuous-batching"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "continuous-batching",
+    "section": "bound",
+    "title": "How good is the schedule?"
+   }
+  ]
+ },
+ {
   "id": "1.2.591",
   "url": "https://mcnp.lanl.gov/pdf_files/InBook_Computing_1961_Neumann_JohnVonNeumannCollectedWorks_VariousTechniquesUsedinConnectionwithRandomDigits_Neumann.pdf",
   "title": "Request Rejected",
@@ -16325,15 +16752,30 @@
  {
   "id": "1.2.784",
   "url": "https://people.ece.ubc.ca/~aamodt/publications/papers/wwlfung.micro2007.pdf",
-  "title": "wwlfung.micro2007.pdf (people.ece.ubc.ca)",
+  "title": "Dynamic Warp Formation and Scheduling for Efficient GPU Control Flow",
+  "authors": "Fung et al.",
+  "year": 2007,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "roofline"
+   "roofline",
+   "simt",
+   "warps"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "simt",
+    "section": "limits",
+    "title": "How much it matters"
+   },
+   {
+    "chapter": "warps",
+    "section": "rejoin",
+    "title": "Reconvergence before and after Volta"
+   }
+  ]
  },
  {
   "id": "1.1.62",
@@ -19170,7 +19612,7 @@
   ]
  },
  {
-  "id": "1.2.500",
+  "id": "1.1.105",
   "url": "https://www.nvidia.com/en-us/data-center/h100/",
   "title": "NVIDIA H100 GPU",
   "authors": "NVIDIA",
@@ -19182,11 +19624,12 @@
    "bandwidth",
    "flashattention-3",
    "interconnects",
+   "kv-cache",
    "prefill-decode",
    "tensor-cores",
    "training-compute"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -19210,9 +19653,14 @@
     "title": "Sources"
    },
    {
+    "chapter": "kv-cache",
+    "section": "bandwidth",
+    "title": "The bandwidth bound on decoding"
+   },
+   {
     "chapter": "prefill-decode",
-    "section": "",
-    "title": "Sources"
+    "section": "limits",
+    "title": "Arithmetic time and memory time"
    },
    {
     "chapter": "tensor-cores",
@@ -19224,6 +19672,9 @@
     "section": "two",
     "title": "Two estimates of one number"
    }
+  ],
+  "retired": [
+   "1.2.500"
   ]
  },
  {
@@ -19426,15 +19877,21 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "continuous-batching"
+   "continuous-batching",
+   "kv-cache"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
    {
     "chapter": "continuous-batching",
-    "section": "",
-    "title": "Sources"
+    "section": "bus",
+    "title": "Batching whole requests"
+   },
+   {
+    "chapter": "kv-cache",
+    "section": "again",
+    "title": "The cost of recomputing the prefix"
    }
   ]
  },

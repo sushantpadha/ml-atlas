@@ -6,4 +6,4 @@ Figure: `macs.svg` is our own, computed by `checks/redundancy.py`. No third-part
 
 Final edit: unslop and technical-writing passes done.
 
-Checks: `checks/redundancy.py` verifies the ledger, crossovers and the ViT-B/32 totals (151.3M weights, 7.4 GMACs). No browser pass.
+Checks: `checks/redundancy.py` verifies the ledger, crossovers and the ViT-B/32 totals (151.3M weights, 7.4 GMACs). The browser checks passed at 390 and 1440 px in both themes.

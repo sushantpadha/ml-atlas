@@ -4,6 +4,6 @@ Sources opened: Kim and Rush, https://arxiv.org/pdf/1606.07947, pp. 3-4 (section
 
 Figure: `tree.svg` is ours, computed by `checks/sequence-kd.py`. Original artwork, no third-party licence.
 
-Checks: `checks/sequence-kd.py` verifies the tree, beam widths 1 and 2, the entropy split and the prefix regrouping of the expected NLL. `npm run check` passes. No browser pass.
+Checks: `checks/sequence-kd.py` verifies the tree, beam widths 1 and 2, the entropy split and the prefix regrouping of the expected NLL. `npm run check` passes. The browser checks passed at 390 and 1440 px in both themes.
 
 Source figure: `fig1-levels.webp`, Figure 1, first two panels, stacked, from https://arxiv.org/abs/1606.07947. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).

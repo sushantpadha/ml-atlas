@@ -59,7 +59,7 @@ A smaller student also fits, but then the question is about another model. On a 
 
 <Section id="accumulate" title="Accumulation keeps the pool small">
 
-<Link id="accumulation" /> runs $k$ microbatches of $B$ and steps once. If each microbatch loss is a mean over its $B$ rows and we divide by $k$, the gradient is the average over $kB$ examples. Each row still has only $B$ candidates, of which the hard loss treats $B-1$ as wrong, and the gradient differs from that of one batch of $kB$, as <Link id="effective-batch" /> discusses. 
+<Link id="accumulation" /> runs $k$ microbatches of $B$ and steps once. If each microbatch loss is a mean over its $B$ rows and we divide by $k$, the gradient is the average over $kB$ examples. Each row still has only $B$ candidates, of which the hard loss treats $B-1$ as wrong, and the gradient differs from that of one batch of $kB$, as <Link id="effective-batch" /> discusses.
 
 Use the same $k$ and $B$ in both arms and report the pair as such, for example "8 microbatches of 64, one update". Count updates and examples separately.
 

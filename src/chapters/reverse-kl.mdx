@@ -25,7 +25,7 @@ Both divergences are zero exactly when $q=p$. A student that can represent $p$ t
 
 Suppose the student can reach only two distributions, a spread one $(0.33,0.34,0.33)$ and a narrow one $(0.97,0.02,0.01)$. Each entry below is one outcome's term in nats, rounded separately from the total.
 
-| Divergence | Student | Token 1 | Token 2 | Token 3 | Total |
+| KL | Student | Token 1 | Token 2 | Token 3 | Total |
 | --- | --- | --- | --- | --- | --- |
 | Forward | spread | 0.194 | -0.057 | 0.194 | 0.331 |
 | Forward | narrow | -0.335 | 0.000 | 1.907 | 1.572 |
@@ -53,7 +53,7 @@ $$
 
 The first term alone is smallest when all of $q$ sits on a most probable teacher token. Subtracting the entropy rewards the student for spreading, and the balance of the two is at $q=p$ when the family allows it. In the example the narrow student has the lower divergence although its entropy is far lower, since its first term is much smaller. At a fixed prefix both terms are sums over the vocabulary and can be computed exactly, so reverse KL needs no sampled tokens there.
 
-The entropy term resists collapse, but it acts weakly on a token the student has already given up. To see this, let $q=\operatorname{softmax}(z)$ and differentiate each divergence with respect to one logit,
+The entropy term resists collapse, but it acts weakly on a token the student has already given up. For a fixed teacher with positive probabilities, let $q=\operatorname{softmax}(z)$ and differentiate each divergence with respect to one logit,
 
 $$
 \begin{aligned}
@@ -62,7 +62,7 @@ $$
 \end{aligned}
 $$
 
-As $q_i\to0$ the forward gradient tends to $-p_i$, which keeps raising the logit of a missed token. The reverse gradient carries the factor $q_i$ and tends to zero. For the third token of the narrow student the two are $-0.48$ and $-0.045$, so gradient descent on reverse KL recovers a missed mode about ten times more slowly at first, even where the student could represent both.
+As $q_i\to0$ the forward gradient tends to $-p_i$, which keeps raising the logit of a missed token. The reverse gradient carries the factor $q_i$ and tends to zero. For the third token of the narrow student the two are $-0.48$ and $-0.045$, so a gradient step on the logits at the same learning rate raises the third logit about ten times as much under forward KL. This comparison concerns the first step only.
 
 </Section>
 

@@ -6,7 +6,7 @@ Figure: `comparisons.svg` is ours, computed by `checks/paper.py` from TinyCLIP T
 
 Final edit: unslop and technical-writing passes done.
 
-Checks: `checks/paper.py` checks the differences, the batch-size example and the sweep peak. 
+Checks: `checks/paper.py` checks the differences, the batch-size example and the sweep peak.
 
 Checked the directional average against TinyCLIP commit ad981bf, src/open_clip/clip_soft_loss.py lines 75 to 82.
 

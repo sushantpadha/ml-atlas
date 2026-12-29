@@ -8,7 +8,7 @@ Sources opened:
 
 Figure: `cuts.svg` is our own schematic, drawn by `checks/structured.py`. No third-party artwork or licence.
 
-Checks: `checks/structured.py` and `npm run check` (with temporary shared entries, then reverted) pass. `npm run browser` not run. GPU code: none.
+Checks: `checks/structured.py`, `npm run check` and `npm run browser` passed on the merged chapters.
 
 Source figures:
 

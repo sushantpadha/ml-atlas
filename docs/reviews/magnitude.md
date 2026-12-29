@@ -6,7 +6,7 @@ Sources opened:
 
 Figure: `paths.svg` is our own, computed by `checks/magnitude.py`. No third-party artwork or licence. Han Figure 2 is cited, not reproduced.
 
-Checks: `checks/magnitude.py` and `npm run check` (with temporary shared entries, then reverted) pass. `npm run browser` not run. GPU code: none.
+Checks: `checks/magnitude.py`, `npm run check` and `npm run browser` passed on the merged chapters.
 
 Source figures:
 

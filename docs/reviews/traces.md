@@ -4,6 +4,6 @@ Sources opened: Hsieh et al., https://arxiv.org/pdf/2305.02301, pp. 3-5 (section
 
 Figure: `graphs.svg` is ours, computed by `checks/traces.py`. Original artwork, no third-party licence.
 
-Checks: `checks/traces.py` verifies the worked arithmetic, the token counts and the Table 2 differences. `npm run check` passes. No browser pass.
+Checks: `checks/traces.py` verifies the worked arithmetic, the token counts and the Table 2 differences. `npm run check` passes. The browser checks passed at 390 and 1440 px in both themes.
 
 Source figure: `fig2-two-tasks.webp`, Figure 2, lower half, rearranged, from https://arxiv.org/abs/2305.02301. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).

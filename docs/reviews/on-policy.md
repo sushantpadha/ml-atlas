@@ -4,6 +4,6 @@ Sources opened: Agarwal et al., https://arxiv.org/pdf/2306.13649, pp. 2-4 (contr
 
 Figure: `visited.svg` is ours, computed by `checks/on-policy.py`. Original artwork, no third-party licence.
 
-Checks: `checks/on-policy.py` verifies the three KL terms, the logit gradients and the split of the exact derivative into kept and omitted terms. `npm run check` passes. No browser pass.
+Checks: `checks/on-policy.py` verifies the three KL terms, the logit gradients and the split of the exact derivative into kept and omitted terms. `npm run check` passes. The browser checks passed at 390 and 1440 px in both themes.
 
 Source figure: `minillm-fig3.webp`, Gu et al., MiniLLM, Figure 3, panels stacked, from https://arxiv.org/abs/2306.08543. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).

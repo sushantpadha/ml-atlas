@@ -8,7 +8,7 @@ Sources opened:
 
 Figure: `gate.svg` is our own, computed by `checks/learned-masks.py`. No third-party artwork or licence.
 
-Checks: `checks/learned-masks.py` and `npm run check` (with temporary shared entries, then reverted) pass. `npm run browser` not run. GPU code: none.
+Checks: `checks/learned-masks.py`, `npm run check` and `npm run browser` passed on the merged chapters.
 
 Source figures:
 

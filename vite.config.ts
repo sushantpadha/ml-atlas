@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { offline } from "./offline.ts";
 import { defineConfig } from "vite";
 import mdx from "@mdx-js/rollup";
@@ -49,11 +50,12 @@ export default defineConfig({
       load(id) {
         const kind = /^\0virtual:(outlines|words|prose)$/.exec(id)?.[1];
         if (!kind) return;
-        const files = readdirSync("src/chapters").filter((file) =>
+        const chaptersDir = resolve("src/chapters");
+        const files = readdirSync(chaptersDir).filter((file) =>
           file.endsWith(".mdx"),
         );
         const chapters = files.map((file) => {
-          const path = "src/chapters/" + file;
+          const path = resolve(chaptersDir, file);
           this.addWatchFile(path);
           const text = readFileSync(path, "utf8");
           return [

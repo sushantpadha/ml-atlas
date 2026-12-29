@@ -20,3 +20,7 @@ declare module "virtual:glossary" {
   const glossary: Record<string, GlossaryHit[]>;
   export default glossary;
 }
+declare module "virtual:status" {
+  const status: Record<string, "drafted" | "reviewed" | "done">;
+  export default status;
+}

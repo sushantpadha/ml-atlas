@@ -129,12 +129,26 @@ export default defineConfig({
     {
       name: "atlas-prose",
       resolveId(id) {
-        if (/^virtual:(outlines|words|prose|glossary)$/.test(id))
+        if (/^virtual:(outlines|words|prose|glossary|status)$/.test(id))
           return "\0" + id;
       },
       load(id) {
-        const kind = /^\0virtual:(outlines|words|prose|glossary)$/.exec(id)?.[1];
+        const kind = /^\0virtual:(outlines|words|prose|glossary|status)$/.exec(
+          id,
+        )?.[1];
         if (!kind) return;
+        if (kind === "status") {
+          const statusPath = resolve("docs/status.json");
+          this.addWatchFile(statusPath);
+          const raw = JSON.parse(readFileSync(statusPath, "utf8")) as Record<
+            string,
+            { status: "drafted" | "reviewed" | "done" }
+          >;
+          const statuses = Object.fromEntries(
+            Object.entries(raw).map(([k, v]) => [k, v.status]),
+          );
+          return "export default " + JSON.stringify(statuses);
+        }
         const chaptersDir = resolve("src/chapters");
         const files = readdirSync(chaptersDir).filter((file) =>
           file.endsWith(".mdx"),

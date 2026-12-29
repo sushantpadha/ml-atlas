@@ -22,6 +22,8 @@ import { graph, parts, byId, type Chapter } from "./graph";
 import {
   Link,
   Readings,
+  StatusBadge,
+  chapterStatus,
   written,
   useStored,
   type Progress,
@@ -529,7 +531,8 @@ function App() {
                   </p>
                   {shownMatches.map((c) => (
                     <p key={c.id}>
-                      <Link id={c.id} /> · {parts[c.part]}
+                      <Link id={c.id} /> · {parts[c.part]}{" "}
+                      <StatusBadge status={chapterStatus(c.id)} compact />
                       <br />
                       {c.question}
                     </p>
@@ -1100,9 +1103,12 @@ const Reader = memo(function Reader({
             </div>
           </nav>
         )}
-        <div className="kicker">
-          Part 0{n.part}
-          {stop >= 0 ? "　/　" + path.short + " " + (stop + 1) : ""}
+        <div className="chapter-meta-row">
+          <div className="kicker">
+            Part 0{n.part}
+            {stop >= 0 ? "　/　" + path.short + " " + (stop + 1) : ""}
+          </div>
+          <StatusBadge status={chapterStatus(n.id)} />
         </div>
         <h1>
           {n.id === "scaling" ? (
@@ -1130,11 +1136,13 @@ const Reader = memo(function Reader({
         ) : written(n.id) ? (
           <p role="alert">This chapter did not load. Reload the page.</p>
         ) : (
-          <>
-            <strong>Not written yet</strong>
-            <p>{n.question}</p>
+          <div className="planned-callout">
+            <StatusBadge status="planned" />
+            <p>
+              <strong>Not written yet.</strong> {n.question}
+            </p>
             <p>{n.idea}</p>
-          </>
+          </div>
         )}
         {review && (
           <div className="recall">

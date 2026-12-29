@@ -24,8 +24,68 @@ export function useStored<T>(key: string, initial: T | (() => T)) {
   return [value, set] as const;
 }
 import outlines from "virtual:outlines";
+import statusMap from "virtual:status";
 // The section list of a written chapter, or undefined for a planned one.
 export const written = (id: string) => outlines[id];
+export type ChapterStatus = "planned" | "drafted" | "reviewed" | "done";
+export const statusOrder: ChapterStatus[] = [
+  "planned",
+  "drafted",
+  "reviewed",
+  "done",
+];
+export const statusInfo: Record<
+  ChapterStatus,
+  { label: string; summary: string }
+> = {
+  planned: {
+    label: "Planned",
+    summary: "Not written yet — outline, question, and starting sources only",
+  },
+  drafted: {
+    label: "Drafted",
+    summary: "Written chapter awaiting verification and technical review",
+  },
+  reviewed: {
+    label: "Reviewed",
+    summary: "Checks passed in docs/reviews/; awaiting final sign-off",
+  },
+  done: {
+    label: "Done",
+    summary: "Reviewed, verified, and signed off",
+  },
+};
+export const chapterStatus = (id: string): ChapterStatus =>
+  statusMap[id] ?? "planned";
+export function StatusBadge({
+  status,
+  compact = false,
+}: {
+  status: ChapterStatus;
+  compact?: boolean;
+}) {
+  const info = statusInfo[status];
+  return (
+    <span
+      className={`status-badge status-${status}${compact ? " is-compact" : ""}`}
+      title={info.summary}
+      aria-label={`Status: ${info.label}. ${info.summary}`}
+    >
+      <span className="status-dot" aria-hidden="true" />
+      {info.label}
+    </span>
+  );
+}
+export function StatusDot({ status }: { status: ChapterStatus }) {
+  const info = statusInfo[status];
+  return (
+    <span
+      className={`status-dot status-dot-${status}`}
+      title={`${info.label} — ${info.summary}`}
+      aria-label={`Status: ${info.label}`}
+    />
+  );
+}
 export function Link({ id, children }: { id: string; children?: ReactNode }) {
   const n = byId.get(id)!;
   const hint = useId();

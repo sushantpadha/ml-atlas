@@ -11,7 +11,7 @@ import {
   type RelationKind,
 } from "./graph";
 import sources from "./sources.json";
-import { written } from "./shared";
+import { StatusBadge, StatusDot, chapterStatus, written } from "./shared";
 import {
   IconArrowLeft,
   IconArrowRight,
@@ -656,7 +656,8 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
                 aria-hidden="true"
               />{" "}
               <strong>{focusedChapter.title}</strong> · 0{focusedChapter.part}{" "}
-              {parts[focusedChapter.part]}
+              {parts[focusedChapter.part]}{" "}
+              <StatusBadge status={chapterStatus(focusedChapter.id)} compact />
             </span>
             <a className="mega-open-link" href={"#/" + focusedChapter.id}>
               {written(focusedChapter.id) ? "Read chapter" : "View plan"}
@@ -736,11 +737,14 @@ export function MegaMap({ selectedId, onSelect, onOpenPart, done }: Props) {
                           pickChapter(ch);
                         }}
                       >
-                        <span>{ch.title}</span>
+                        <span>
+                          <StatusDot status={chapterStatus(ch.id)} /> {ch.title}
+                        </span>
                         <small>{rels.length}</small>
                       </button>
                       {isOpen && (
                         <div className="mega-outline-rels">
+                          <StatusBadge status={chapterStatus(ch.id)} compact />{" "}
                           <a href={"#/" + ch.id}>
                             {written(ch.id) ? "Read chapter" : "View plan"}
                           </a>

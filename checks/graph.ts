@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import {
   graph,
   byId,
@@ -85,6 +85,14 @@ for (const [id, entry] of Object.entries(state)) {
       /^PASS\b/.test(readFileSync("docs/reviews/" + id + ".md", "utf8")),
       id,
     );
+}
+for (const file of readdirSync("src/chapters")) {
+  if (!file.endsWith(".mdx")) continue;
+  const id = file.slice(0, -4);
+  assert(
+    Object.hasOwn(state, id),
+    `chapter file src/chapters/${file} is missing from docs/status.json`,
+  );
 }
 const table = parts
   .map(

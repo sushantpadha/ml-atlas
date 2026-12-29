@@ -144,7 +144,7 @@ InfoNCE | 39 | done | :/Complete the InfoNCE survey chapter
 Temperature | 40 | done | :/Draft Batch 1 of Part 4
 SimCLR |  | done | :/Draft Batch 1 of Part 4
 MoCo |  | done | :/Draft Batch 1 of Part 4
-CLIP and its two towers | 41 | drafted | :/Integrate the first survey batch for TinyCLIP and GPT
+CLIP and its two towers | 41 | reviewed | :/Integrate the first survey batch for TinyCLIP and GPT
 Zero-shot classification | 42 | done | :/Draft Batch 2 of Part 4
 Top-1 and recall at K | 44 | done | :/Draft Batch 2 of Part 4
 Web pairs and false negatives | 46 | done | :/Draft Batch 2 of Part 4
@@ -172,10 +172,10 @@ Forward and reverse KL |  | done | :/Show with logit gradients why reverse KL is
 On-policy distillation |  | done | :/Separate the gradient on-policy distillation follows from the coupled one
 Reasoning traces |  | done | :/Motivate rationales as a second target that is absent at test time
 Magnitude pruning |  | done | :/Derive when magnitude tracks a unit's contribution and what sparse storage saves
-Structured pruning | 50 | drafted | :/Integrate the second TinyCLIP survey batch
+Structured pruning | 50 | reviewed | :/Integrate the second TinyCLIP survey batch
 Learnable masks | 51 | done | :/Explain why stretching and clipping gives a gate exact zeros and a gradient
 Lottery tickets |  | done | :/State how the lottery ticket mask, metric and training cost are defined
-Affinity mimicking | 56 | drafted | :/Integrate the second TinyCLIP survey batch
+Affinity mimicking | 56 | reviewed | :/Integrate the second TinyCLIP survey batch
 Weight inheritance | 57 | done | :/Show why text loses depth and image loses width before stating the rule
 Progressive compression | 58 | done | :/Cost staged compression with the paper's batch and a forward-only teacher
 Comparing CLIP distillation methods | 60 | done | :/Explain why the two CLIP distillation rankings need not conflict

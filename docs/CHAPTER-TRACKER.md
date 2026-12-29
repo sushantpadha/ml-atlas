@@ -4,7 +4,7 @@ Use the [progress table](PROGRESS.md#0-mathematics) for page status, the [spine]
 
 ## TinyCLIP
 
-Start with the core chapters and companion walkthroughs. Use the [TinyCLIP handoff](HANDOFF-TINYCLIP.md) for the next pass. After survey batch 2, 57 of 81 stops have a page. The ledger marks 29 done and 28 drafted.
+Start with the core chapters and companion walkthroughs. Use the [TinyCLIP handoff](HANDOFF-TINYCLIP.md) for the next pass. After survey batch 2, 57 of 81 stops have a page. The ledger marks 29 `done`, 3 `reviewed` (`clip`, `structured`, `affinity`), 25 `drafted`, and 24 `planned`. Across all 237 chapters: 65 `done`, 3 `reviewed`, 112 `drafted`, and 57 `planned`.
 
 ### Core chapters
 
@@ -13,7 +13,7 @@ Start with the core chapters and companion walkthroughs. Use the [TinyCLIP hando
 3. [Affinity mimicking](../src/chapters/affinity.mdx) applies soft targets to both directions of the batch score matrix.
 4. [Structured pruning](../src/chapters/structured.mdx) explains how removing heads and channels shrinks the two towers.
 
-The four surveys are drafted. The method has shorter companion pages on [learnable masks](../src/chapters/learned-masks.mdx), [weight inheritance](../src/chapters/inheritance.mdx) and [progressive compression](../src/chapters/stages.mdx). [The paper walkthrough](../src/chapters/paper.mdx) and [the repository walkthrough](../src/chapters/repository.mdx) connect those chapters to TinyCLIP's reported experiments and code.
+The four surveys are drafted or reviewed (`clip`, `structured`, and `affinity` passed initial checks and await deep technical review). The method has shorter companion pages on [learnable masks](../src/chapters/learned-masks.mdx), [weight inheritance](../src/chapters/inheritance.mdx) and [progressive compression](../src/chapters/stages.mdx). [The paper walkthrough](../src/chapters/paper.mdx) and [the repository walkthrough](../src/chapters/repository.mdx) connect those chapters to TinyCLIP's reported experiments and code.
 
 ### Missing pages
 

@@ -1,6 +1,17 @@
 import { useMemo, useState, useRef, useEffect } from "react";
 import { graph, parts, byId, pathTo, type Chapter } from "./graph";
-import { Link, Readings, written, useStored, type Progress } from "./shared";
+import {
+  Link,
+  Readings,
+  StatusBadge,
+  StatusDot,
+  chapterStatus,
+  statusInfo,
+  statusOrder,
+  written,
+  useStored,
+  type Progress,
+} from "./shared";
 import { paths, type View } from "./views";
 import { MegaMap } from "./MegaMap";
 import {
@@ -42,6 +53,13 @@ const tourStops = paths.tour.stops;
 const tourStopsSet = new Set(tourStops);
 const partTourCounts = parts.map(
   (_, i) => graph.filter((n) => n.part === i && tourStopsSet.has(n)).length,
+);
+const statusCounts = statusOrder.reduce(
+  (acc, s) => {
+    acc[s] = graph.filter((n) => chapterStatus(n.id) === s).length;
+    return acc;
+  },
+  {} as Record<(typeof statusOrder)[number], number>,
 );
 const views: [View, string][] = [
   ["llm", paths.llm.title],
@@ -262,6 +280,7 @@ export function Atlas({
           onClick={() => select(n)}
           onDoubleClick={() => (location.hash = "/" + n.id)}
           aria-current={n === selected}
+          data-status={chapterStatus(n.id)}
           title={n.question + " " + n.idea}
         >
           {(isStart || isEnd || isNext) && (
@@ -365,6 +384,7 @@ export function Atlas({
         {branch(n, true)}
         {n === selected && (
           <div className="node-detail">
+            <StatusBadge status={chapterStatus(n.id)} compact />
             <p>{n.question}</p>
             <a href={"#/" + n.id}>
               {written(n.id) ? "Read chapter" : "View plan"}
@@ -474,6 +494,18 @@ export function Atlas({
               <em>01 TinyCLIP tour</em>
             </>
           )}
+        </div>
+        <div className="legend status-legend" aria-label="Chapter status legend">
+          {statusOrder.map((s) => (
+            <span
+              className="legend-row"
+              key={s}
+              title={statusInfo[s].summary}
+            >
+              <StatusDot status={s} /> {statusInfo[s].label}{" "}
+              <small>{statusCounts[s]}</small>
+            </span>
+          ))}
         </div>
       </aside>
       <div className="map">
@@ -830,7 +862,8 @@ export function Atlas({
                                 aria-current={n === selected}
                                 onClick={() => select(n)}
                               >
-                                {state(n)} {n.title}
+                                {state(n)} <StatusDot status={chapterStatus(n.id)} />{" "}
+                                {n.title}
                                 {isStart && (
                                   <span className="tour-badge start">Start</span>
                                 )}
@@ -858,8 +891,11 @@ export function Atlas({
       </div>
       <aside className="preview" aria-label="Selected chapter">
         <div className="preview-detail" key={selected.id}>
-          <div className="kicker">
-            Part 0{part} / {selected.tier}
+          <div className="chapter-meta-row">
+            <div className="kicker">
+              Part 0{part} / {selected.tier}
+            </div>
+            <StatusBadge status={chapterStatus(selected.id)} compact />
           </div>
           <h2 aria-live="polite">{selected.title}</h2>
           <p>

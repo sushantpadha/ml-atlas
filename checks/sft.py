@@ -35,3 +35,10 @@ for _ in range(3000):
     opt.zero_grad(); F.cross_entropy(theta.expand(4, 3), data).backward(); opt.step()
 print(theta.softmax(0))
 assert abs(theta.softmax(0)[0].item() - 0.75) < 0.01
+
+# Three copies of answer "a stop" and one of "stop". Summing token costs gives P(a) = 0.75.
+# Averaging within each conversation weights the two-token answer by one half, giving 0.6.
+def best_first(weight_long, weight_short):
+    return weight_long / (weight_long + weight_short)
+assert best_first(3, 1) == 0.75 and best_first(3 / 2, 1) == 0.6
+assert 11295 + 1430 == 12725

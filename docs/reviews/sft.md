@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every remaining claim is supported or listed below as minor and unverified.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: InstructGPT sections 3 and 5 and the table of compute, LIMA abstract, ablations and discussion, Gekhman et al. abstract and results.
+Checked: InstructGPT pages 6-9, 17 and table 6 (data, 16 epochs, validation loss, compute), LIMA abstract, data table and section 5, Gekhman et al. sections 4 and 5 (PDF). Script checks the masked loss, gradients and the frequency claim.
 
-Checks run: python3 checks/sft.py passed, npm run check passed.
+Fixed: demonstrations were written by labelers, not "taken from earlier models"; the frequency property holds for one division over all tokens, not per-conversation averaging; the quantity ablation is on 7B graded by ChatGPT; removed "one of the most common bugs"; sampled versus greedy decoding of mixed styles; "sampled outputs" in distillation.
 
-Checks not run: npm run browser, left to local testing. The figure is a row of boxes. Check the text sizes at 390 px.
+Added claims: the 3:1 answers example under per-conversation averaging (script).
 
-Double-check:
+Unverified, minor: the pretrained model's reply to the egg question is illustrative.
 
-- The reply of the pretrained model to the egg question is invented.
-- The statement that a missing stop token is one of the most common bugs is experience and has no source.
-- The explanation that unknown facts teach a habit of confident guessing is offered as one explanation. Gekhman et al. measure falling accuracy on known facts.
-- LIMA's 43 percent counts answers that were equal or strictly preferred.
-- The section numbers for InstructGPT need a check against the PDF.
+Where to look: the SVG text at 390 px (npm run browser not run).

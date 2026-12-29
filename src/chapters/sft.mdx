@@ -23,7 +23,7 @@ Take one short conversation. The prompt is "Boil egg?" and the answer is "Eight 
 
 Why leave out the prompt? At run time the user writes the prompt. The model should learn to answer questions and has no need to get better at asking them. The prompt still shapes everything, because the answer tokens attend to it.
 
-Now look at the last box. If you forget to grade the stop token, the model never learns to finish. It answers well and then goes on to invent your next question. This is one of the most common bugs in a first fine-tuning run.
+Now look at the last box. If you forget to grade the stop token, the model never learns to finish. It answers well and then goes on to invent your next question. The bug is easy to write, since a template can drop the token or mask it silently.
 
 For a conversation with tokens $x_1,\dots,x_N$ and a mask $m_i$ that is one on assistant tokens,
 
@@ -31,7 +31,7 @@ $$
 L=-\frac{\sum_i m_i\log p_\theta(x_i\mid x_{\lt i})}{\sum_i m_i}.
 $$
 
-This is maximum likelihood again. If one prompt appears with several answers, the best fit gives each answer its frequency in the data. Three copies of one answer and one of another lead to probabilities $0.75$ and $0.25$. The model imitates the mix of its teachers, including the weak ones.
+This is maximum likelihood again. If one prompt appears with several answers and the masked costs are summed over all of them before the one division, the best fit gives each answer its frequency in the data. Averaging within each conversation first weights an answer of fewer tokens more per token and changes these probabilities. Three copies of one answer and one of another lead to probabilities $0.75$ and $0.25$. The model imitates the mix of its teachers, including the weak ones.
 
 ~~~text
 ids  = template(user, assistant)         # [N], with role markers
@@ -45,11 +45,11 @@ loss = sum(cost * mask[1:]) / sum(mask[1:])
 
 <Section id="little" title="A small push goes far">
 
-How many examples does it take? The InstructGPT team used about $13000$ prompts with answers written by people or taken from earlier models. The training needed $4.9$ petaflop/s-days against $3640$ for pretraining GPT-3, which is about an eighth of one percent. LIMA later used only $1000$ carefully chosen examples on a $65$ billion model. People rated its answers equal to or better than GPT-4's in $43\%$ of cases.
+How many examples does it take? The InstructGPT team used about $13000$ training prompts with demonstrations written by their labelers. The training needed $4.9$ petaflop/s-days against $3640$ for pretraining GPT-3, which is about an eighth of one percent. LIMA later used only $1000$ carefully chosen examples on a $65$ billion model. People rated its answers equal to or better than GPT-4's in $43\%$ of cases.
 
-The LIMA authors explain this with a hypothesis. Nearly all knowledge comes from pretraining, and fine-tuning mostly teaches the model which of its many voices to use. Take it as a useful picture with limited evidence. It does explain why variety and quality of examples helped them more than quantity.
+The LIMA authors explain this with a hypothesis. Nearly all knowledge comes from pretraining, and fine-tuning mostly teaches the model which of its many voices to use. Take it as a useful picture with limited evidence. In their ablations, on a 7 billion model graded by ChatGPT, variety of prompts and quality of responses helped, while doubling the number of examples did not.
 
-The picture also warns you. SFT is a poor way to add facts. Gekhman and colleagues fine-tuned a model on facts it did not know. It learned them slowly, and as it did, it became more likely to answer wrongly about things it had known before. One explanation is that the examples teach a habit, which is to state things confidently that you do not know.
+The picture also warns you. SFT can be a risky way to add facts. Gekhman and colleagues fine-tuned a model on facts it did not know. It learned them slowly, and as it did, it became more likely to answer wrongly about things it had known before. One explanation is that the examples teach a habit, which is to state things confidently that you do not know.
 
 There is a deeper limit. SFT only ever sees good answers. It cannot tell the model that an answer is bad, or that one answer is slightly better than another. And writing excellent answers by hand is slow, while judging two answers is quick. The next chapter builds on that difference.
 
@@ -57,17 +57,17 @@ If a fine-tuned model behaves strangely, print one training example as token ids
 
 <details>
 <summary>What happens if you grade the prompt tokens too?</summary>
-The model also learns to write user messages. With long prompts and short answers, most of the gradient then goes into imitating users.
+The model also learns to write user messages. With long prompts and short answers, most graded tokens are then the user's.
 </details>
 
 <details>
 <summary>Your data holds two conflicting styles for the same kind of question. What will the model do?</summary>
-It learns the mixture and picks one style at random for each reply. Maximum likelihood reproduces frequencies.
+The best fit is the mixture, so sampled replies take each style about as often as the data does. Greedy decoding would instead pick the likelier token at each step.
 </details>
 
 <details>
 <summary>The demonstrations were written by a larger model. What is this called?</summary>
-Sequence distillation. The loss is the same. The student copies sampled outputs of the teacher and never sees its probabilities.
+Sequence distillation. The loss is the same. The student is trained on outputs of the teacher and never sees its probabilities.
 </details>
 
 Section 3 of the InstructGPT paper describes the data and the training. LIMA discusses how little data can be enough. Gekhman et al. study new facts.

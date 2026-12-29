@@ -3,6 +3,11 @@ from pathlib import Path
 assert round(.8 ** 7, 4) == .2097
 assert round(.8 ** 3, 3) == .512
 
+# LeNet-300-100 without biases: 20% per round in hidden layers, 10% at the output.
+hidden, output = 784 * 300 + 300 * 100, 100 * 10
+assert hidden + output == 266_200 and round(.9 ** 7, 3) == .478
+assert round((hidden * .8 ** 7 + output * .9 ** 7) / (hidden + output), 3) == .211
+
 # Rounding: keep the integer count after each round.
 count = 1000
 for _ in range(7):

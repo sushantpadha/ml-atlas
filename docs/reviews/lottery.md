@@ -1,4 +1,4 @@
-DRAFTED (needs review): Tier short.
+PASS. Compared sections 1 and 2, Figure 2 and Figures 3 and 4 of Frankle and Carbin with the PDF. Recomputed the 21.1% from the two per-layer rates, 20% in the hidden layers and 10% at the output. The metric is now the paper's, the iteration of minimum validation loss, and the repeats are its five trials with three reinitialisations each. The cost is stated as seven training runs on successively sparser networks before the final one. The opening now names what we want, to skip the large network, and separates the surviving positions from their starting values.
 
 Sources opened:
 
@@ -6,14 +6,7 @@ Sources opened:
 
 Figure: `fork.svg` is our own schematic, drawn by `checks/lottery.py`. No third-party artwork or licence.
 
-Final edit: unslop and technical-writing passes done.
-
 Checks: `checks/lottery.py` and `npm run check` (with temporary shared entries, then reverted) pass. `npm run browser` not run. GPU code: none.
-
-Double-check:
-
-- The 21% from 0.8^7 is our arithmetic. The paper's Lenet point is 21.1%.
-- The fixed-validation-target metric is the spine's. The paper uses the iteration of minimum validation loss.
 
 Source figures:
 

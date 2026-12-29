@@ -226,6 +226,7 @@ function NoteEditor({
       <div className="atlas-note-actions">
         <button
           type="button"
+          className="atlas-note-primary"
           onClick={() => onSave(text.trim())}
           disabled={!text.trim()}
         >

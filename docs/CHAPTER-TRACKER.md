@@ -68,7 +68,7 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Causal and padding masks (`masks`) | Drafted | - | - |
 | Position information (`positions`) | Drafted | - | Source pack ready |
 | The transformer MLP (`transformer-mlp`) | Drafted | - | - |
-| The pre-LN transformer block (`block`) | Drafted | - | Survey draft saved in worktree, checks pending, source pack ready |
+| The pre-LN transformer block (`block`) | Drafted | - | Survey draft committed in worktree, chapter check passed, batch checks pending |
 | Vision Transformer (`vit`) | Drafted | - | Source pack ready |
 | A0. Attention and a ViT block (`a0`) | Done | - | - |
 | Representation learning (`representation`) | Done | - | Framed |

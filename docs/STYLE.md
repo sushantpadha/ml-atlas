@@ -47,7 +47,7 @@ Be honest about credit. Separate what a famous paper introduced from what it bor
 
 Take each claim about history from the original work, or from a source that cites it, and open that source. Papers disagree about dates and priority. When they do, give the range or say who claims what. Write "first" only when a source supports it.
 
-An example for `svm`, checked against Cortes and Vapnik's paper:
+An example for `svm`, checked against Cortes and Vapnik's paper and Royal Holloway's SVM history page (sources there date the margin between 1962 and 1965):
 
 > The margin is older than the machine that made it famous. Vapnik and Chervonenkis developed the maximum-margin hyperplane in the 1960s, for training data that a hyperplane separates without error. In 1992 Boser, Guyon and Vapnik observed that the method uses the data only through dot products, so a nonlinear function of the dot product can take its place, and the boundary becomes nonlinear without anyone computing the high-dimensional features. That substitution was not new either, since Aizerman, Braverman and Rozonoer had used it in 1964 under the name of potential functions. The paper that everyone cites, by Cortes and Vapnik in 1995, thus introduced neither the margin nor the kernel. It added the soft margin, which allows training errors at a price, and this is what made the method usable on real data, where classes overlap.
 

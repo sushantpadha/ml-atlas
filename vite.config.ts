@@ -3,6 +3,7 @@ import { offline } from "./offline.ts";
 import { defineConfig } from "vite";
 import mdx from "@mdx-js/rollup";
 import math from "remark-math";
+import gfm from "remark-gfm";
 import katex from "rehype-katex";
 import highlight from "rehype-highlight";
 // MDX puts "<summary>question</summary> answer" in one paragraph, and a browser
@@ -56,7 +57,7 @@ export default defineConfig({
     mdx({
       // Leave .md files alone, because notation.md is imported as raw text.
       mdExtensions: [],
-      remarkPlugins: [math],
+      remarkPlugins: [math, gfm],
       rehypePlugins: [unwrapSummary, [katex, { strict: "error" }], highlight],
     }),
   ],

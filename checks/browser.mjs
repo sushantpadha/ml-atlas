@@ -140,6 +140,11 @@ try {
       await page.waitForFunction(
         () => CSS.highlights.get("atlas-note-quotes")?.size === 1,
       );
+      await page.goto(base + "#/t-squared");
+      const rows = page.locator("article table tbody tr");
+      await rows.first().waitFor();
+      assert.equal(await rows.count(), 4);
+      assert.equal(await rows.last().locator("td").last().innerText(), "0.803");
       await page.goto(base + "#/online-softmax");
       await page.getByText("+ Code", { exact: true }).click();
       await page.getByText("Add score 4").click();

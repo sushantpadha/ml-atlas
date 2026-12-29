@@ -804,6 +804,15 @@ figure label {
   article.page {
     font-size: 16px;
   }
+  article details > table {
+    display: block;
+    overflow-x: auto;
+    font: 15px/1.5 "IBM Plex Sans";
+  }
+  article details > table :is(th, td) {
+    padding: 6px 4px;
+    overflow-wrap: normal;
+  }
   article th {
     overflow-wrap: normal;
   }

@@ -2,7 +2,7 @@
 
 Distillation usually has two losses, one against the teacher at temperature $T$ and one against the true label at temperature 1. We would like their relative weight to mean the same thing as we try different $T$. It does not, because at high $T$ the soft gradient shrinks even when the logits stay fixed.
 
-With the teacher fixed, $p=\operatorname{softmax}(v/T)$ and $q=\operatorname{softmax}(z/T)$ for $C$ classes, the soft cross-entropy is
+Raising $T$ reduces the effect of a unit change in a student logit, and it brings both distributions closer to uniform. To measure the two effects separately, fix the teacher and let $p=\operatorname{softmax}(v/T)$ and $q=\operatorname{softmax}(z/T)$ for $C$ classes. The soft cross-entropy is
 
 $$
 L=-\sum_i p_i\log q_i=-\frac1T\sum_i p_iz_i+\log\sum_j e^{z_j/T},
@@ -14,7 +14,7 @@ $$
 \frac{\partial L}{\partial z_i}=\frac{q_i-p_i}{T}.
 $$
 
-Two things shrink as $T$ grows. The prefactor $1/T$ comes from the chain rule, and the gap $q-p$ closes because both distributions approach uniform.
+The chain rule accounts for one factor of $1/T$. The other depends on how quickly $q-p$ approaches zero.
 
 </Section>
 
@@ -32,13 +32,13 @@ $$
 \frac{\partial L}{\partial z_i}=\frac{z_i-v_i}{CT^2}+O(T^{-3}).
 $$
 
-The gradient falls as $1/T^2$. Multiplying the soft loss by $T^2$ therefore gives a leading gradient $(z_i-v_i)/C$ that no longer depends on $T$. Integrating it over $z$ shows what the loss has become,
+The gradient falls as $1/T^2$. Multiplying the soft loss by $T^2$ therefore gives a leading gradient $(z_i-v_i)/C$ that no longer depends on $T$. For separately centred logits, $\sum_i z_i=\sum_i v_i=0$, integrate along the line from $v$ to $z$. At the starting point the loss is the teacher entropy $H(p)$, so
 
 $$
-T^2L=\frac{1}{2C}\sum_i(z_i-v_i)^2+\text{const}+O(1/T),
+T^2(L-H(p))=T^2\operatorname{KL}(p\Vert q)=\frac{1}{2C}\sum_i(z_i-v_i)^2+O(1/T).
 $$
 
-where the constant can depend on $T$ and the teacher, but is independent of $z$. Subtracting $T^2H(p)$ removes it exactly if we integrate starting at $z=v$. In this limit distillation is **matching centred logits** by squared error ([Hinton et al., sections 2 and 2.1](https://arxiv.org/pdf/1503.02531)).
+In this limit distillation is **matching centred logits** by squared error ([Hinton et al., sections 2 and 2.1](https://arxiv.org/pdf/1503.02531)).
 
 </Section>
 
@@ -53,11 +53,11 @@ Take $v=(2,0,-2)$ and $z=(1,-1,0)$, both already centred. The limit of the scale
 | 8 | 0.0119 | 0.760 |
 | 32 | 0.00078 | 0.803 |
 
-The unscaled norm falls by a factor of about 390 from $T=1$ to $T=32$. The scaled norm changes by a factor of 2.6, mostly below $T=8$, where $T$ is not yet much larger than the logits, and then settles. The compensation is **asymptotic**: it removes the trend at high temperature, and it does not make the soft gradient equal in size to the hard gradient $\operatorname{softmax}(z)-y$ for a one-hot label $y$. The loss weights still set that balance.
+The unscaled norm falls by a factor of about 390 from $T=1$ to $T=32$. The scaled norm changes by a factor of 2.6, mostly below $T=8$, where $T$ is not yet much larger than the logits, and then settles. The compensation removes the leading dependence on $T$ at high temperature. It does not make the soft gradient equal in size to the hard gradient $\operatorname{softmax}(z)-y$ for a one-hot label $y$. The loss weights still set that balance.
 
-At low temperature the limit does not apply. Very negative logits then receive almost no probability and are barely matched. Hinton and coauthors note that this may help or hurt, depending on whether those logits are noise or information, and leave it to experiment.
+At low temperature the limit does not apply. A class far below the maximum in both distributions then contributes little to the gradient. Hinton and coauthors note that this may help or hurt, depending on whether those logits are noise or information, and leave it to experiment.
 
-When the temperature is held fixed, $T^2$ is a constant that the soft loss weight can absorb. TinyCLIP fixes the inverse temperature at 50 in <Link id="affinity" />.
+When the temperature is held fixed, $T^2$ is a constant that the soft loss weight can absorb. For example, TinyCLIP uses a fixed inverse temperature of 50 in <Link id="affinity" />, so there is no change of temperature to compensate for.
 
 <details>
 <summary>Why may we centre the two logit vectors separately?</summary>

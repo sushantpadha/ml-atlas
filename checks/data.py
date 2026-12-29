@@ -28,4 +28,15 @@ path = Path("public/figures/data/relevance.svg")
 if "--figures" in sys.argv:
     path.write_text(svg)
 assert path.read_text() == svg, f"rerun with --figures: {path}"
+# A held-out pair whose image has four other captions, 10% held out independently.
+assert round(1 - 0.1**4, 4) == 0.9999
+# Recall at K averaged over folds is never below recall on the full gallery.
+import torch
+
+torch.manual_seed(0)
+sims = torch.randn(50, 50) + 2 * torch.eye(50)
+recall = lambda s, k: (s.topk(k, 1).indices == torch.arange(len(s))[:, None]).any(1).double().mean()
+for k in (1, 5):
+    folds = torch.stack([recall(sims[i:i + 10, i:i + 10], k) for i in range(0, 50, 10)]).mean()
+    assert folds >= recall(sims, k)
 print("data ok")

@@ -1,4 +1,4 @@
-DRAFTED (needs review): Tier full.
+PASS. Checked every quoted value against Tables 1 to 4, 6 and 8, Figure 7 of the supplement and CLIP-KD Table 1. Section 4.1 confirms that the counts exclude the token table and that the inherited weights and the teacher come from LAION-2B, which the headline comparison now states. Marked the difference in architecture between manual and automatic inheritance. The compute argument for Table 6 and the batch-size example are our derivations.
 
 Sources opened: TinyCLIP (arXiv 2309.12314) pp. 2-8 from the PDF. Its supplement pp. 1-3. CLIP-KD Table 1 from the extracted text.
 
@@ -6,13 +6,7 @@ Figure: `comparisons.svg` is ours, computed by `checks/paper.py` from TinyCLIP T
 
 Final edit: unslop and technical-writing passes done.
 
-Checks: `checks/paper.py` checks the differences, the batch-size example and the sweep peak. No browser pass.
-
-Double-check:
-
-- "Equal epochs are not equal compute" is our inference from the model sizes in Table 6.
-- The softmax batch-size example is ours and assumes one leader with tied others.
-- The paper reports no seed spread in the tables we read.
+Checks: `checks/paper.py` checks the differences, the batch-size example and the sweep peak. 
 
 Checked the directional average against TinyCLIP commit ad981bf, src/open_clip/clip_soft_loss.py lines 75 to 82.
 

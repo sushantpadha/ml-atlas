@@ -58,6 +58,14 @@ assert -(e * e.clamp_min(1e-12).log()).sum().item() == 0
 assert round(math.log(65536), 2) == 11.09
 assert 2 * (2 + 1) == 6 and 2 * (6 + 1) == 14
 
+# Matching distributions needs student gaps T_s / T_t times the centred teacher gaps.
+gaps = v[0] - c
+torch.testing.assert_close(soft(gaps * .1 / .04, .1), soft(gaps, .04))
+small = torch.tensor([.1, 0., -.1], dtype=torch.double)
+assert soft(small, .04).max() > soft(small, .1).max() and round(.1 / .04, 1) == 2.5
+# A centre that follows a constant output at m = 0.999 still retains most of the gap after 100 steps.
+assert .999 ** 100 > .9 and .9 ** 100 < 1e-4
+
 sample = """import torch
 
 def loss_fn(student_logits, teacher_logits, center, t_s=0.1, t_t=0.04):

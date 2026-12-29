@@ -2,7 +2,9 @@
 
 Distillation needs a teacher, and a teacher is usually a larger network trained on labels. Suppose we have neither. We can still ask that two crops of one image produce the same output, but someone has to say what that output is.
 
-DINO builds the teacher from the student's own past. It has the same architecture, and its weights are an exponential moving average of the student's ([Caron et al., section 3](https://arxiv.org/pdf/2104.14294)), the device <Link id="moco" /> uses for its key encoder. DINO has no queue of negatives and no contrastive list. That raises an obvious problem, since a network that returns the same constant for every image satisfies "both crops agree" perfectly.
+DINO builds the teacher from the student's own past. It has the same architecture, and its weights are an exponential moving average of the student's ([Caron et al., section 3](https://arxiv.org/pdf/2104.14294)), the device <Link id="moco" /> uses for its key encoder. This can teach something only if the averaged network gives better targets than the current student would. Averaging over past weights smooths out the noise of individual updates, and in the paper's run the averaged network scored above the student throughout training (Figure 6). The student is trained toward a slightly better version of itself, which improves in turn as the student does.
+
+DINO has no queue of negatives and no contrastive list. Its objective therefore has a trivial solution, since a network that returns the same constant for every image satisfies "both crops agree" perfectly. Most of the design below exists to keep training away from that solution.
 
 What the method can learn without labels shows in the attention of a Vision Transformer trained this way.
 
@@ -26,6 +28,8 @@ Each image yields two global views, large crops at 224 pixels, and $L$ local vie
 
 <Section id="targets" title="Centre, sharpen, compare">
 
+A constant output can take two forms. One output dimension can win for every image, or all dimensions can be equal for every image. Subtracting from each score its average over images removes a dimension's standing advantage, which prevents the first form. A low temperature enlarges whatever differences remain, which works against the second. DINO applies both operations to the teacher.
+
 The network maps a view to $K$ scores, one for each of $K$ output dimensions that have no preassigned meaning. Write $u$ for student scores and $v$ for teacher scores. The teacher subtracts a running centre $c$ and applies a low temperature $T_t$,
 
 $$
@@ -39,6 +43,8 @@ $$
 $$
 
 Each of the 2 teacher views pairs with $2+L-1$ student views, which gives $2(L+1)$ terms, so 6 at $L=2$ and 14 at $L=6$. $P_t$ is treated as a constant. The paper writes the loss as a sum ([Eqs. 1 to 3](https://arxiv.org/pdf/2104.14294)), and averaging rescales it. It uses $T_s=0.1$ and raises $T_t$ from 0.04 to 0.07 over the first 30 epochs.
+
+The teacher's temperature is lower than the student's, so equal scores do not give equal distributions. For $P_s=P_t$, the differences between the student's scores must be $T_s/T_t$ times the differences between the centred teacher scores, which is 2.5 times at $T_t=0.04$. A student that merely reproduces the teacher's scores is told to separate them further.
 
 The paper's diagram shows one teacher and student pair of views.
 
@@ -121,13 +127,13 @@ $$
 
 If a student copies a constant teacher, the KL term is zero in both cases. The entropy is 0 for a single class and $\log K$ for a uniform output, about 11.1 at $K=65536$. The paper reports these two limits when centring or sharpening is removed ([section 5.3, Eq. 5](https://arxiv.org/pdf/2104.14294)).
 
-The diagnostic needs one more check. Zero entropy with zero KL also describes a healthy batch in which each image gets a confident and different dimension, so look as well at how the mean of $P_t$ over a batch spreads across dimensions. A single-class collapse puts that mean on one dimension.
+The diagnostic needs one more check. Zero entropy with zero KL also describes a healthy batch in which each image gets a confident and different dimension, so the mean of $P_t$ over a batch is also needed. A single-class collapse puts that mean on one dimension, while a healthy batch spreads it over many.
 
 </Section>
 
 <Section id="limits" title="What is not guaranteed">
 
-Centring and sharpening balance two tendencies, and the momentum teacher changes slowly. These measures worked in the paper's experiments. They are no proof that collapse cannot happen for another dataset, width or schedule, so monitor the entropy, the KL and the batch mean during training.
+Centring and sharpening balance two tendencies, and the balance has to be tuned. In the paper's ablations a constant $T_t$ of 0.04 gave 69.6% k-NN top-1, while 0.08 gave 0.1% and a loss that converged to $\log K$, the uniform collapse, even though 0.08 is still below $T_s$. The centre has a similar limit. Rates $m$ of 0, 0.9 and 0.99 gave between 69.1% and 69.7%, and 0.999, for which the centre lags the scores by about 1000 steps, gave 0.1% ([Appendix D](https://arxiv.org/pdf/2104.14294)). Nothing here proves that the published settings avoid collapse for another dataset, width or schedule, which is why the entropy, the KL and the batch mean are worth monitoring during training.
 
 The crops also carry an assumption, that two views of one image should get one answer. A local crop of sky and a global crop containing a plane may not deserve it, which is the problem <Link id="patient" /> raises for a supervised teacher.
 

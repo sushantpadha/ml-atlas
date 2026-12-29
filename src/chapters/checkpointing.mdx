@@ -4,7 +4,7 @@ Your batch of 64 images fits during evaluation and runs out of memory during tra
 
 Evaluation can throw away a layer's input as soon as the next layer has used it. Training cannot. To get the gradient of a weight matrix you need the input it was multiplied with. So the forward pass keeps nearly everything, and the backward pass uses it up in reverse order.
 
-Estimate it for a small ViT. Take $64$ images of $197$ tokens, width $768$ and $12$ blocks in float16. One copy of the token table takes $64\times197\times768\times2$ bytes, about $19$ MB. The Scaling Book counts roughly $20$ such tables per block, since each intermediate step saves its own. That makes $4.6$ GB. The weights of such a model take well under one.
+Estimate it for a small ViT. Take $64$ images of $197$ tokens, width $768$ and $12$ blocks in float16. One copy of the token table takes $64\times197\times768\times2$ bytes, about $19$ MB. The Scaling Book counts roughly $20$ such tables per block, since each intermediate step saves its own. That makes $4.6$ GB ([Scaling Book](https://jax-ml.github.io/scaling-book/transformers/)), before counting attention weights if the kernel stores them. The weights of such a model take well under one.
 
 You could save nothing and recompute whatever the backward pass asks for. Then the last layer needs the whole forward pass again, and the one before it nearly the whole, and so on. How much extra work is that for $16$ layers?
 
@@ -35,9 +35,9 @@ $$
 m(k)=k+\frac nk-1.
 $$
 
-Set the derivative $1-n/k^2$ to zero. The best number of groups is $k=\sqrt n$, and the memory is $2\sqrt n-1$. Chen and colleagues give this result. With $16$ layers you get $7$. With $100$ layers you get $19$.
+Set the derivative $1-n/k^2$ to zero. The best number of groups is $k=\sqrt n$, and the memory is $2\sqrt n-1$. [Chen and colleagues](https://arxiv.org/pdf/1604.06174) (2016) give this scaling, $O(\sqrt n)$ memory for one extra forward pass. With $16$ layers you get $7$. With $100$ layers you get $19$.
 
-Now the time. For matrix products, the backward pass needs about twice the work of the forward pass, once for the input gradient and once for the weight gradient. Call the forward pass one unit. Training costs three. Replaying every layer adds one, so four units, or $33\%$ more. It does not depend on $k$, because each layer is replayed once whatever the grouping.
+Now the time. For matrix products, the backward pass needs about twice the work of the forward pass, once for the input gradient and once for the weight gradient. Call the forward pass one unit. Training costs three. Replaying every layer adds one, so four units, or $33\%$ more. Chen and colleagues measured roughly $30\%$. It does not depend on $k$, because each layer is replayed once whatever the grouping.
 
 ~~~text
 x = input
@@ -103,7 +103,7 @@ The gradients match and the number of block evaluations doubles from 6 to 12. Th
 
 The replay must produce the same numbers as the first run. Dropout is the usual trap. If the second run drops other units, the gradient belongs to a different network. PyTorch saves and restores the random state for this reason, by default.
 
-Checkpointing does nothing for weights, gradients or optimiser averages. It shrinks activations. If a large model with batch size one does not fit, look elsewhere.
+Checkpointing does nothing for weights, gradients or optimiser averages. It shrinks activations. If the weights and optimiser state alone exceed the card, look elsewhere.
 
 <details>
 <summary>You checkpoint 12 blocks as one big group. What happens to the peak?</summary>

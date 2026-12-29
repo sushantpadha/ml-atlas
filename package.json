@@ -3,10 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
     "dev": "vite",
     "build": "vite build",
     "progress": "tsx checks/graph.ts --write",
-    "check": "tsc --noEmit && tsx checks/graph.ts && tsx checks/chapters.ts && vite build",
+    "bib": "tsx checks/bibliography.ts --write",
+    "bib:check": "tsx checks/bibliography.ts",
+    "check": "tsc --noEmit && tsx checks/graph.ts && tsx checks/bibliography.ts && tsx checks/chapters.ts && vite build",
     "browser": "node checks/layout.mjs && node checks/browser.mjs && node checks/reader.mjs"
   },
   "dependencies": {

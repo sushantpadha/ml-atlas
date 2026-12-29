@@ -8,4 +8,4 @@ For each agent, create a worktree from the current `main` with `rtk git worktree
 
 For new pages the first sentence is `Follow steps 1 and 3 of docs/briefs/write.md for: <ids>. Commit.`
 
-After each batch: spot-check one reported fix against its source, merge, apply the shared entries with targeted edits, set `reviewed` for each `PASS` (`drafted` for new pages), run `npm run progress`, `npm run check` and `npm run browser`, commit and `rtk git push atlas main`. Leave other people's untracked files alone.
+After each batch: spot-check one reported fix against its source, merge, apply the shared entries with targeted edits, set `reviewed` for each `PASS` (`drafted` for new pages), run `npm run progress`, `npm run bib`, `npm run check` and `npm run browser`, commit and `rtk git push atlas main`. Leave other people's untracked files alone.

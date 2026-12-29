@@ -11,3 +11,25 @@
 - **Worktrees.** Run `npm ci` and set `AIML_VENV_PATH=/mnt/linuxdata/projects/00-courses/aiml/.venv`, since git carries neither.
 - **Remotes.** The book lives on `atlas`. `origin` is the original T3 project, kept as it is. Commit on `main` and push normally. Force pushes and deployment need the owner.
 - **Records.** Put a lasting decision in `docs/DECISIONS.md`. Put missing access, or a problem that survived three attempts, in `docs/BLOCKED.md`, then move on.
+
+## Chapter pipeline
+
+Each stage has a brief or a file that owns its rules.
+
+1. **Topic.** Pick a node in `src/graph.ts`, following `docs/PROGRESS.md` unless the owner says otherwise.
+2. **Spine.** Frame the chapter's cluster into `docs/SPINE.md`: `docs/briefs/gather.md`, step 1.
+3. **Research.** Find the most respected sources on the topic: standard textbooks, the original paper, a theory source and a later paper that tests or replaces it.
+4. **Pack and draft.** Build the chapter's details in `.sources/packs/<id>.md`: `docs/briefs/gather.md`, step 2.
+5. **Write.** `docs/briefs/write.md`.
+6. **Review**, once per chapter. `docs/briefs/review.md`. A pass moves the chapter to `reviewed`.
+7. **Deep technical review**, occasional, on a batch of related chapters with a strong model. Judge the high-level goal first: does the chapter answer its question and serve the book's path? Then the quality of the text and its structure, then the quality of the questions and exercises. Record findings in `docs/reviews/<id>.md`. The owner's sign-off moves a chapter to `done`.
+
+`docs/briefs/practice.md` adds prompts and exercises when the owner asks.
+
+## Bibliography
+
+`src/bibliography.json` lists every source the book's tracked files mention, cited or not. The app shows it at `#/bibliography`.
+
+- Run `npm run bib` after adding a link, and commit the JSON with it. It dates new links and sets topics and tiers. It sees only tracked or staged files, so `git add` a new chapter or pack first.
+- Run `python3 tools/bibliography-titles.py` to fill titles (needs the network), and read the titles it prints.
+- The pre-commit hook and `npm run check` fail on a stale list, a removed source or a malformed entry. `npm ci` enables the hook.

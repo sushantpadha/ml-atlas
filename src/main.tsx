@@ -55,6 +55,7 @@ import "./style.css";
 
 const NotationView = lazy(() => import("./NotationView"));
 const GlossaryView = lazy(() => import("./GlossaryView"));
+const BibliographyView = lazy(() => import("./BibliographyView"));
 const WelcomeView = lazy(() => import("./WelcomeView"));
 
 class NotationBoundary extends Component<
@@ -432,7 +433,12 @@ function App() {
           <a
             href="#/map"
             aria-current={
-              !n && id !== "welcome" && id !== "notation" && id !== "glossary" && id !== "notes"
+              !n &&
+              id !== "welcome" &&
+              id !== "notation" &&
+              id !== "glossary" &&
+              id !== "bibliography" &&
+              id !== "notes"
                 ? "page"
                 : undefined
             }
@@ -444,6 +450,12 @@ function App() {
           </a>
           <a href="#/glossary" aria-current={id === "glossary" ? "page" : undefined}>
             Glossary
+          </a>
+          <a
+            href="#/bibliography"
+            aria-current={id === "bibliography" ? "page" : undefined}
+          >
+            Bibliography
           </a>
           <a href="#/notes" aria-current={id === "notes" ? "page" : undefined}>
             Notes
@@ -591,6 +603,14 @@ function App() {
           <NotationBoundary>
             <Suspense fallback={<p>Loading glossary…</p>}>
               <GlossaryView />
+            </Suspense>
+          </NotationBoundary>
+        </article>
+      ) : id === "bibliography" ? (
+        <article className="page">
+          <NotationBoundary>
+            <Suspense fallback={<p>Loading bibliography…</p>}>
+              <BibliographyView />
             </Suspense>
           </NotationBoundary>
         </article>

@@ -1,15 +1,13 @@
 # Progress
 
-`main` has 176 chapters, 64 done and 112 drafted, covering Parts 1 and 3 to 8 and the first tour stops. Phases, in order:
+Phases, in order:
 
-1. **Spine.** Complete. `docs/SPINE.md` plans all 48 unwritten chapters of Parts 4, 8 and 5 in ten batches and maps the other 187 chapters (`docs/briefs/spine.md`).
-2. **Build.** Complete. Astra edited and Claude Sonnet drafted those chapters (`docs/briefs/build.md`).
-3. **Review.** Complete. Opus, Sol and Gemini reviewed the new chapters and nine hard older ones. Astra made the final edit of 20 and Opus of 37 (`docs/briefs/review.md`).
-4. **Rewrite.** Every chapter becomes a survey paper with numbered sections, most important first. The pilot of `svm`, `attention` and `infonce` is running, and the owner approves it before wave 1 (`docs/briefs/rewrite.md`, issue #4).
-5. **Practice.** Prediction prompts, connections and exercises (`docs/briefs/practice.md`). Lower priority, on request.
-6. **Mega map.** See issue #3.
-
-Phases 1 to 3 ran on their own under `docs/briefs/coordinator.md`. The rest of Parts 0 and 2 stays deferred until requested.
+1. **Spine, build, review.** Complete for Parts 4, 5 and 8 in their first, shorter form.
+2. **Pilot of the survey form.** Complete: `svm` (approved), `attention`, `infonce`, `kernels`, `kernel-approximation` and `ntk`.
+3. **Gather.** Running. Frame the anchor chapters in `docs/SPINE.md`, then collect a pack for each (`docs/briefs/gather.md`, issue #4).
+4. **Write.** Waits for the owner (`docs/briefs/write.md`).
+5. **Deep review**, then **practice**: prediction prompts, connections and exercises (`docs/briefs/practice.md`). On request.
+6. **Later issues.** Mega map #3, own figures #5, minimap #6, glossary #7.
 
 The Opus UI cleanup is finished on `ui-cleanup`. Chapters load one at a time, and the service worker still caches all of them at install. The main bundle went from 6,417 kB to 903 kB (gzip 1,005 kB to 274 kB). New readers start in the Attention → Modern LLMs view (`src/views.ts`). Ticks no longer write back old progress or rebuild the chapter. A second pass set chapter text to 17px on desktop and 16px on phones, shrank the desktop header and side panels, and gave phones larger touch targets, a map outline that scrolls with the page and passage notes by touch. `checks/reader.mjs` covers these changes and is part of `npm run browser`.
 

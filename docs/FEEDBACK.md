@@ -47,3 +47,10 @@
 - A long introduction is fine if it gives proper context. Highlight the one or two core lines that hold the whole idea.
 - About 30 minutes is the right length for a large chapter.
 - Use the books more often, and use efficient tools for OCR. This became `tools/sources.py` and the Sources rules.
+
+## 2026-12-29 - Gather content first
+
+- **Applied (2026-12-29):** `docs/STYLE.md` trimmed to what a writer needs, `docs/briefs/gather.md` and `docs/briefs/write.md`.
+- Analyse the spine, then gather high quality content for the important chapters from papers and books. For each: the essence in one or two lines, the sections, and what goes in an appendix, all in `docs/SPINE.md`. Use Opus and Astra judiciously for this.
+- Length matters less for now, since chapters can be shortened with appendices later.
+- Writers need only the chapter context and slim style rules. Cheap subagents write, and separate ones check the style. The owner reviews by hand for the next few rounds, and a deep review follows later.

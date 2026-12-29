@@ -1,10 +1,71 @@
 # Chapter spine
 
-Read batches in order. Part 8 uses short previews of Part 5 so the project can start before the general theory. In particular, paper previews stages and clip-kd. The graph still sets the student's reading order. Keep the three starter tasks unsolved, including in hints, checks and figures.
+The plan for what each chapter contains. `docs/briefs/gather.md` says how entries are made.
 
-Page numbers count PDF sheets starting at 1. Each lowercased paper ID below names an opened copy at `.sources/<id>/paper.pdf` in the main checkout. The links identify the versions to recover in a fresh checkout. Use ledger IDs `kd` for hinton and `transformer` for attention. All drawings below are original, computed or schematic. Cited paper figures supply evidence or notation only.
+## How the book is organised
 
-## Part 4. Contrastive learning
+The graph splits subjects finely, and a survey paper covers what several graph chapters share. So the plan has two kinds of chapter:
+
+- An **anchor** is a full survey paper. It holds the shared argument, the main proof and the history.
+- A **satellite** keeps its page, and its anchor covers the core of it. It is written later, as a short paper on what is specific to it, and links back for the rest.
+
+Each fact has one home. When two anchors need the same result, the one listed first in the table proves it, and the other states it and links.
+
+Status: **written**, **packed** (framed, content collected), **framed**, or blank.
+
+| Cluster | Anchor | Covers the core of | Status |
+| --- | --- | --- | --- |
+| Optimisation and information | `gradients` | `chain`, `curvature` | packed |
+| | `cross-entropy` | `entropy`, `kl`, `mle`, `priors-map` | |
+| | `sgd` | `momentum`, `adam`, `adamw`, `warmup`, `decay` | |
+| | `backprop` | `chain`, `checkpointing` | |
+| | `initialisation` | `activations`, `batchnorm`, `layernorm`, `residual` | |
+| Classical learning | `linear` | `projections`, `least-squares`, `ridge`, `lasso` | packed |
+| | `logistic` | `discriminative-generative`, `gda` | packed |
+| | `softmax` | | packed |
+| | `svm` | | written |
+| | `kernels`, `kernel-approximation`, `ntk` | | written |
+| | `generalisation` | `recipe`, `bias-variance-tradeoff`, `double-descent`, `regularisation` | |
+| Transformers | `attention` | `scaling`, `bahdanau-attention`, `kernel-regression` | written |
+| | `embeddings` | `tokens`, `tokenisers`, `bpe`, `word2vec` | |
+| | `positions` | `rope` | |
+| | `block` | `heads`, `masks`, `transformer-mlp`, `rmsnorm`, `swiglu` | |
+| | `gpt` | `bert`, `decoding`, `decoder-sampling` | |
+| | `vit` | `deit` | |
+| | `kv-cache` | `mqa`, `gqa`, `mla`, `prefill-decode`, `sliding-window` | |
+| | `linear-attention` | `state-space-models`, `hybrids`, `sparse-attention` | |
+| | `moe` | `expert-parallel` | |
+| Scale and reinforcement | `chinchilla` | `kaplan-scaling`, `scaling-after-chinchilla`, `training-compute`, `emergence` | |
+| | `policy-gradients` | `ppo`, `grpo`, `rlvr` | |
+| | `rlhf` | `sft`, `reward-models`, `dpo`, `constitutional` | |
+| | `test-time-compute` | `chain-of-thought`, `self-consistency`, `verifiers`, `process-rewards`, `search` | |
+| Contrastive learning | `infonce` | `noise` in part | written |
+| | `representation` | `triplet`, `metric-learning`, `simclr`, `moco`, `augmentation`, `dino` | |
+| | `temperature` | | |
+| | `clip` | `zero-shot`, `metrics`, `siglip`, `noise` | packed |
+| Compression | `soft-labels` | `t-squared`, `families`, `decoupled` | |
+| | `fitnets` | `transfer`, `relational`, `crd`, `patient` | |
+| | `affinity` | `clip-kd`, `inheritance`, `stages`, `mobileclip` | |
+| | `structured` | `redundancy`, `magnitude`, `lottery`, `learned-masks` | |
+| | `ptq` | `formats`, `qat`, `precision` | |
+| | `lora` | `low-rank`, `svd` | |
+| | `on-policy` | `sequence-kd`, `reverse-kl`, `traces` | |
+| GPUs | `roofline` | `throughput`, `memory`, `bandwidth`, `arithmetic-intensity`, `simt`, `coalescing` | |
+| | `gpu-tiled-matmul` | `naive-matmul`, `cache-tiled-matmul`, `shared-memory`, `tensor-cores` | |
+| | `flashattention` | the attention tiling chapters, `online-softmax` and the later versions | |
+| | `zero` | `collectives`, `data-parallel`, `tensor-parallel`, `pipeline-parallel`, `fsdp` | |
+
+Part 8, the TinyCLIP project, follows the starter tasks and keeps its own plan below.
+
+## Anchor entries
+
+<!-- anchors -->
+
+## Older entries
+
+These plans for Parts 4, 8 and 5 were made for shorter chapters. Their math, page references and boundaries still help, and an anchor entry above replaces the older one. Page numbers count PDF sheets from 1. Each lowercased paper id names a copy at `.sources/<id>/paper.pdf`. Use ledger ids `kd` for hinton and `transformer` for attention.
+
+### Part 4. Contrastive learning
 
 Use [SimCLR](https://arxiv.org/pdf/2002.05709), [FaceNet](https://arxiv.org/pdf/1503.03832), [CPC](https://arxiv.org/pdf/1807.03748), [MoCo](https://arxiv.org/pdf/1911.05722), [CLIP](https://arxiv.org/pdf/2103.00020), [SCAN](https://arxiv.org/pdf/1803.08024), [debiased](https://arxiv.org/pdf/2007.00224), [SigLIP](https://arxiv.org/pdf/2303.15343) and [LLaVA](https://arxiv.org/pdf/2304.08485).
 
@@ -180,7 +241,7 @@ Use [SimCLR](https://arxiv.org/pdf/2002.05709), [FaceNet](https://arxiv.org/pdf/
 
 **Boundaries.** Recall GPT shifting. CLIP supplies the vision backbone. A pooled similarity scalar cannot substitute for the patch sequence.
 
-## Part 8. TinyCLIP
+### Part 8. TinyCLIP
 
 Use [tiny](https://arxiv.org/pdf/2309.12314), [clipkd](https://arxiv.org/pdf/2307.12732), [vit](https://arxiv.org/pdf/2010.11929) and [mixed](https://arxiv.org/pdf/1710.03740). Code paths start at [repo ad981bf](https://github.com/wkcn/TinyCLIP/tree/ad981bf308f007c4a47c1b34786cc90bbfd2c43c), cached in `.sources/repo/TinyCLIP`. These are source readings. No training results have been measured here.
 
@@ -288,7 +349,7 @@ Finish this batch with redundancy at the start of Part 5.
 
 **Boundaries.** Use metrics and experiment. One seed gives no estimate of seed variation. Keep paper values, illustrative numbers and local measurements separate.
 
-## Part 5. Model compression
+### Part 5. Model compression
 
 **Batch 4 concludes with this chapter.**
 
@@ -712,7 +773,7 @@ Finish this batch with redundancy at the start of Part 5.
 
 ## Other chapters
 
-These scope notes use only `docs/CHAPTERS.md` and `src/graph.ts`. The 128 existing plans include the Part 8 tour. The remaining 59 graph-only topics are gaps, all in Parts 0, 2 and 6. Treat their lines as proposed scope.
+One line of scope for each chapter that has no entry.
 
 ## Part 0. Mathematics
 

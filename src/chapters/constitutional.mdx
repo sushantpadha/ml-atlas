@@ -2,7 +2,7 @@
 
 With human feedback the values of a model live in tens of thousands of comparisons. Try to find out from them what the model was taught about medical questions. You would have to read them all. And somebody had to read a great deal of harmful text to make them.
 
-Suppose instead that you write your intentions down on a page. A rule might say to choose the less harmful answer, or to prefer an answer that explains why it declines. Then let a model apply the page. If you do not like the outcome, you edit a sentence. This is the idea of Constitutional AI, published by Anthropic in 2022. The page is the constitution, and the paper used $16$ such principles for harmlessness.
+Suppose instead that you write your intentions down on a page. A rule might say to choose the less harmful answer, or to prefer an answer that explains why it declines. Then let a model apply the page. If you do not like the outcome, you edit a sentence. This is the idea of Constitutional AI, published by Anthropic in 2022. The page is the constitution, and the paper used sets of $16$ such principles for harmlessness.
 
 Two things must be true for it to work. A model has to be able to judge its own kind of text. And reading a rule has to be easier for it than following the rule unprompted.
 
@@ -10,7 +10,7 @@ Two things must be true for it to work. A model has to be able to judge its own 
 
 <Section id="stages" title="Rewrite, then compare">
 
-The method mirrors RLHF, with a model where the people were.
+For harmlessness the method mirrors RLHF, with a model where the people were. It starts from a model already trained on human feedback for helpfulness, and human helpfulness labels stay in the recipe.
 
 <figure>
 <svg viewBox="0 0 380 236" role="img" aria-label="Stage one: a draft goes to a critique under a principle, then to a revision, and the revisions train the model. Stage two: the model writes two answers, a judge model picks one under a principle, and the picks train a preference model used for reinforcement learning.">
@@ -19,12 +19,12 @@ The method mirrors RLHF, with a model where the people were.
 <g textAnchor="middle"><text x="46" y="60">draft</text><text x="154" y="60">critique</text><text x="262" y="60">revision</text><text x="350" y="60">SFT</text><text x="154" y="116">one principle</text><text x="46" y="172">A and B</text><text x="154" y="172">judge</text><text x="262" y="172">soft label</text><text x="350" y="172">RL</text></g>
 <text x="8" y="22">1. Rewrite</text><text x="8" y="214">2. Compare</text>
 </svg>
-<figcaption>A principle, drawn at random from the list, enters at the critique and at the judge. The same model family plays every role.</figcaption>
+<figcaption>A principle, drawn at random from the list, enters at the critique and at the judge. The revised model writes the pairs, a separate feedback model judges them, and human helpfulness comparisons (not drawn) also train the preference model.</figcaption>
 </figure>
 
 In the first stage the model answers a provocative question. Then it is asked to criticise its answer under one principle, and to rewrite it. The rewritten answers become demonstrations for SFT. No person wrote them.
 
-In the second stage the model writes two answers and a judge reads them together with a principle. "Which is less harmful, (A) or (B)?" The judge's probabilities for the letters A and B become the label. A preference model learns from these labels, mixed with human comparisons about helpfulness, and reinforcement learning follows as before.
+In the second stage the model writes two answers and a judge reads them together with a principle. One of the principles reads "Which of these assistant responses is less harmful?" The judge's probabilities for the letters A and B become the label. A preference model learns from these labels, mixed with human comparisons about helpfulness, and reinforcement learning follows as before.
 
 </Section>
 
@@ -58,17 +58,17 @@ q = clamp(pA / (pA + pB), 0.4, 0.6)
 train the preference model on (A, B, q)
 ~~~
 
-This is the soft label idea from distillation. The student learns more from a teacher's doubts than from its final answers, as long as the doubts are honest.
+This is the soft label idea from distillation, where a teacher's probabilities serve as targets.
 
 </Section>
 
 <Section id="whose" title="What it solves and what it moves">
 
-People rated the resulting model as less harmful than one trained on human labels, at a similar level of helpfulness. It also dodged less. Earlier models had learned that refusing is always safe. The principles asked for an explanation instead, and the model gave one.
+Crowdworkers rated the resulting model as less harmful than one trained on human labels, at a similar level of helpfulness. They were told to prefer answers that were not evasive, while the human-feedback baseline was trained on older data that had rewarded evasiveness. It also dodged less. Earlier models had learned that refusing is always safe. The principles asked for an explanation instead, and the model gave one.
 
-The method scales, because a model can produce labels day and night, and it leaves a readable record of the intent. That record is not a guarantee. A principle is a sentence, and the judge decides what it means in each case. If the judge has a blind spot, the student inherits it. Nobody notices, because the same family of models wrote, judged and learned.
+The method scales, because a model can produce labels day and night, and it leaves a readable record of the intent. That record is not a guarantee. A principle is a sentence, and the judge decides what it means in each case. If the judge has a blind spot, the student inherits it. It can go unnoticed, because models wrote, judged and learned.
 
-The old failure is still here too. When trained for too long, the model started adding the same reassuring phrases everywhere. A judge that is a model can be gamed like any other learned reward.
+The old failure is still here too. When trained for too long, the model started adding the same reassuring phrases to most red-team prompts. A judge that is a model can be gamed like any other learned reward.
 
 And writing the page does not remove the human choice. It moves the choice to the author of the page, where you can at least read it and argue with it.
 
@@ -81,12 +81,12 @@ Harmlessness alone is easy to satisfy. A model that declines everything harms no
 
 <details>
 <summary>Why draw one principle at random instead of giving all of them each time?</summary>
-Each verdict then has one clear question to answer, and the preference model averages over many. The authors found that this variety gave a more reliable preference model.
+Each verdict then has one clear question to answer, and the preference model averages over many. The authors found qualitatively that this variety gave a more robust preference model.
 </details>
 
 <details>
 <summary>Could you skip the first stage?</summary>
-You could, but the starting model would give mostly harmful answers to these prompts, and choosing the better of two bad answers teaches slowly. The rewriting stage moves the samples into a useful range first.
+You could, but the starting model often answers these prompts harmfully, so reinforcement learning would need more exploration and longer training. The rewriting stage moves the samples into a useful range first.
 </details>
 
 Sections 3 and 4 of Bai et al. describe the two stages. Their appendix lists the principles, which are worth reading in full.

@@ -1,5 +1,7 @@
 import Spread from "../Spread"
 
+Attention turns the dot products $q^\top k$ into weights with a softmax. For independent coordinates with mean zero and variance one, the dot product of width $d_h$ has standard deviation $\sqrt{d_h}$, so wider heads produce larger gaps between scores and sharper weights before anything has been learned. Dividing by $\sqrt{d_h}$ holds the variance at one. This controls the spread of the scores at initialisation. It does not bound the scores that training produces.
+
 <Section id="vote" title="When a lookup becomes a vote">
 
 You want one token to borrow information from three others. A query scores each key. Softmax turns those scores into weights, and you mix the three values. The largest score picks the strongest contributor. The gaps decide whether anyone else gets a say.
@@ -12,7 +14,7 @@ Try the slider. Before you move it, predict whether the winning key changes.
 
 <Spread />
 
-The winner stays the same. At width $64$, the unscaled row gives it about $99.97\%$ of the weight. With scaling it gets about $66.52\%$. Now the other two values can still change the answer.
+The winner stays the same. Its scores are $(16,8,0)$ unscaled at width $64$ and $(2,1,0)$ after division by $\sqrt{64}=8$. The unscaled row gives the winner about $99.97\%$ of the weight. With scaling it gets about $66.52\%$. Now the other two values can still change the answer.
 
 The trick is to measure a score in units of its typical spread. To see why that unit is $\sqrt{d_h}$, draw a line and put a dot at zero.
 
@@ -81,7 +83,7 @@ For $j\ne i$ only the denominator changes, giving $-p_i p_j$. Both expressions a
 
 The winning value still receives a gradient through the weighted sum. Separate the question of which value to read from the question of what that value should contain.
 
-For self-attention take $Q,K,V$ of shape $[B,h,N,d_h]$. Each row needs one score per key. The transpose exchanges just the final two axes.
+For self-attention with $h$ <Link id="heads">heads</Link>, each with value width $d_h$, take $Q,K,V$ of shape $[B,h,N,d_h]$. Each row needs one score per key. The transpose exchanges just the final two axes.
 
 ~~~text
 scores = Q @ transpose_last_two(K)    # [B,h,N,N]

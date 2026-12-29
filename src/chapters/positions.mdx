@@ -1,10 +1,12 @@
+Attention without a mask is permutation equivariant: shuffling the input rows shuffles the output rows and changes nothing else, so a sentence and its reordering look alike to each token. The repair is to make position part of the input, by adding to each row a learned or computed vector that depends on its index. With sinusoids, the dot product of two position vectors depends only on their offset. That property is lost once content is added and both pass through learned projections.
+
 <Section id="bites" title="Dog bites man">
 
 "Dog bites man" is a dull story. "Man bites dog" makes the front page. The two sentences contain the same three words.
 
 Run both through the attention you built earlier. Give "dog", "bites" and "man" the embeddings $(1,0)$, $(1,1)$ and $(0,1)$, and use each embedding as its own query, key and value. What does the row for "dog" become in each sentence?
 
-It becomes about $(0.84,0.58)$ in both. The dog cannot tell whether it is biting or bitten. Attention sums over the other tokens, and a sum does not care about the order of its terms.
+Leave out the $1/\sqrt d$ scaling, here and in the rest of this chapter, to keep the arithmetic short. The row becomes about $(0.84,0.58)$ in both. The dog cannot tell whether it is biting or bitten. Attention sums over the other tokens, and a sum does not care about the order of its terms.
 
 A recurrent network never had this problem. It read words one after another, so the order was built into the computation. Attention gave that up to read everything at once. The order now has to come in as data.
 
@@ -114,7 +116,7 @@ Both printed numbers belong to an offset of three, so they agree.
 
 The neat offset property belongs to the position rows alone. In a real layer the query and key see content plus position, passed through two learned matrices. The score then contains four products. Content meets content, position meets position, and each meets the other. The two mixed terms depend on where a token stands and what it says.
 
-If you want a score that depends on relative offset by construction, you have to put position into the comparison itself. RoPE does that by rotating queries and keys, with the same clock hands.
+If you want a score that depends on relative offset by construction, you have to put position into the comparison itself. Rotary position embedding (<Link id="rope">RoPE</Link>) does that by rotating queries and keys, with the same clock hands.
 
 Keep one test ready for any position scheme. Swap two tokens and see whether the third changes its output. If it never does, the position signal is missing or arrives after the last attention layer.
 

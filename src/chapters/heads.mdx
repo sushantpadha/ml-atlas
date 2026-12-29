@@ -1,6 +1,8 @@
+One row of attention weights mixes every value feature in the same proportions, so a single head can only return a point in the convex hull of the values it sees. Multi-head attention runs $h$ heads of width $d_h=d/h$ side by side, each with its own weights, and mixes their outputs with a matrix $W_O$. The learned parameters number $4d^2$ whatever $h$ is, while the stored attention weights grow as $hN^2$. A trained model need not use all of its heads.
+
 <Section id="corner" title="One row of weights for every feature">
 
-Attention gave "it" a blend of the other tokens. Suppose you now want two different things for two different reasons. From "ferry" you want the kind of object. From "late" you want its state. One softmax row has to serve both.
+<Link id="attention">Attention</Link> gave "it" a blend of the visible tokens, itself included. Suppose you now want two different things for two different reasons. From "ferry" you want the kind of object. From "late" you want its state. One softmax row has to serve both.
 
 Give each token a value with two features. The first token holds $(3,1)$ and the second holds $(5,7)$. You would like the first feature of the first token and the second feature of the second token. That is $(3,7)$. Can any choice of weights produce it?
 
@@ -39,7 +41,7 @@ Count the learned numbers. The matrices that produce queries, keys and values ar
 
 Now count the multiplications for the scores. Eight times as many tables, each with one eighth of the products per entry. That cancels too. What does grow is the number of weights you hold. Eight heads keep eight tables of size $N\times N$.
 
-Let $d=h\,d_h$. Head $m$ has its own matrices $W_Q^m,W_K^m,W_V^m$ of shape $[d,d_h]$ and produces
+Let $d=h\,d_h$. Head $m$ has its own matrices $W_Q^m,W_K^m,W_V^m$ of shape $[d,d_h]$, so its values also have width $d_h$, and produces
 
 $$
 H_m=\operatorname{softmax}\!\left(\frac{Q_mK_m^\top}{\sqrt{d_h}}\right)V_m,\qquad [N,d_h].
@@ -51,7 +53,7 @@ $$
 3h\cdot d\,d_h=3d^2,
 $$
 
-because $h\,d_h=d$. The score products cost $h\cdot N^2d_h=N^2d$ multiplications by the same substitution. The stored weights take $hN^2$ entries, which does depend on $h$.
+because $h\,d_h=d$. The score products cost $h\cdot N^2d_h=N^2d$ multiplications by the same substitution, and blending the values costs the same again. The stored weights take $hN^2$ entries, which does depend on $h$.
 
 With an output matrix of shape $[d,d]$ the total is $4d^2$. For $d=512$ that is $1048576$ parameters, for one head or for sixteen.
 

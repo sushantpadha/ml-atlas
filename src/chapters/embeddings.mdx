@@ -1,3 +1,5 @@
+A token id is a name, and arithmetic on it imposes relations that the numbering invented. An embedding table $E$ of shape $[V,d]$ instead gives each of the $V$ tokens its own learned row. Fetching a row is the product of a one-hot vector with $E$, which shows that the gradient of a row is the sum of the gradients at every position where its token appears. An image patch already consists of meaningful numbers and passes through a learned matrix without a lookup. The row of a token is the same in every sentence, so later layers must supply order and context.
+
 <Section id="number" title="Why the id itself will not do">
 
 You have a sentence as a list of ids. "The ferry left the pier" became $[0,1,2,0,3]$. A network multiplies and adds, so why not feed it those numbers and move on?
@@ -46,7 +48,7 @@ To embed the sentence, walk along the ids and copy the matching rows. Cover the 
 <figcaption>Both copies of "the" read row zero. The table values are invented.</figcaption>
 </figure>
 
-The output has five rows and two columns. Both copies of "the" received exactly the same row. Nothing here knows that one of them came first or stood next to a pier. Attention and position signals add that later.
+The output has five rows and two columns. Both copies of "the" received exactly the same row. Nothing here knows that one of them came first or stood next to a pier. <Link id="positions">Position signals</Link> and <Link id="attention">attention</Link> add that later.
 
 Now distances can mean something. The rows for "ferry" and "pier" point in similar directions, with cosine about $0.95$. A model can learn that because the rows are free to move. The ids never were.
 

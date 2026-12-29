@@ -54,7 +54,7 @@ Take just "ferry", "pier" and "it" as visible positions. Our illustrative query 
 
 The exponentials of $2,1,0$ are approximately $7.389,2.718,1$, with sum $11.107$. The second key therefore takes about a quarter of the weight. With the values in the diagram the two output coordinates are $4a_1+a_3$ and $4a_2+a_3$, giving $(2.75,1.07)$ in place of the hard choice $(4,0)$. These numbers describe our constructed example. We have no evidence that a trained head solves pronoun resolution this way.
 
-Every coordinate uses the same weights. In particular the head cannot take the first coordinate of the first value and the second coordinate of the second value to produce $(4,4)$. The coordinates of every available value sum to at most four, hence so do those of every average. In general a head before dropout or output projection returns a point in the convex hull of its visible values. Two heads with separate weights can make two different selections, after which a linear map can combine their coordinates.
+Every coordinate uses the same weights. In particular the head cannot take the first coordinate of the first value and the second coordinate of the second value to produce $(4,4)$. The coordinates of every available value sum to at most four, hence so do those of every average. In general a head before dropout or output projection returns a point in the convex hull of its visible values. Two <Link id="heads">heads</Link> with separate weights can make two different selections, after which a linear map can combine their coordinates.
 
 </Section>
 
@@ -175,7 +175,7 @@ A=\operatorname{softmax}_{\rm rows}(S),\quad Y=AV .
 \tag{6}
 $$
 
-Here $M_{ij}$ is zero for a visible key and $-\infty$ for an excluded one. Each row needs at least one visible key. With independent, centred, unit-variance query and key coordinates the dot product has variance $d_h$. The divisor holds this variance at one, reducing the risk of the saturation in <Ref id="learning" />. This calculation concerns score spread as width changes. It makes no promise to keep the winning weight constant as sequence length changes. See <Link id="scaling" /> for the assumptions behind it.
+Here $M_{ij}$ is zero for a visible key and $-\infty$ for an excluded one. Each row needs at least one visible key. With independent, centred, unit-variance query and key coordinates the dot product has variance $d_h$. The divisor holds this variance at one, reducing the risk of the saturation in <Ref id="learning" />. This calculation concerns score spread as width changes. It makes no promise to keep the winning weight constant as sequence length changes. See <Link id="scaling" /> for the assumptions behind it, <Link id="masks" /> for the mask and <Link id="heads" /> for the split into several heads.
 
 <figure>
 <img src="figures/attention/head.webp" alt="Queries and keys enter the lower matrix product. Scale, mask and softmax precede the upper product with values." />

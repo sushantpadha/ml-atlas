@@ -1,3 +1,5 @@
+A transformer reads a table with one row per unit of input, and attention scores every pair of rows. Choosing the unit therefore trades the number of rows against the size of the list of units. For text, subword pieces with a fallback to single characters or bytes spell any string without a long table of characters. For images, square patches of side $P$ turn an $H\times W$ image into $HW/P^2$ rows, so halving $P$ gives four times as many rows and sixteen times as many scores. A poor cut raises no error, since every later layer accepts any table of the right shape.
+
 <Section id="rows" title="What should one row mean?">
 
 A transformer takes a table. Each row describes one thing, and attention compares every row with every other row. The model never sees a sentence or a photograph. It sees whatever rows you chose to make.

@@ -1,3 +1,5 @@
+A model trained to predict the next token must not read it, and no sentence in a batch should read the padding of another length. Adding $-\infty$ to the score of a forbidden key before the softmax makes the weights exactly a softmax over the allowed keys, with no gradient to the hidden score. Zeroing a score, or zeroing a weight after the softmax, does neither. A mask removes connections but does not by itself save computation.
+
 <Section id="leak" title="The answer is on the page">
 
 You train a model to guess the next word. The training sentence is "the ferry left the pier". At the second word the model should predict "left". But you feed the whole sentence in at once, and attention lets every token read every other token. The token "ferry" can simply look one place to its right and copy.
@@ -41,7 +43,7 @@ a_{ij}=\frac{e^{s_{ij}+M_{ij}}}{\sum_m e^{s_{im}+M_{im}}}
 =\begin{cases}\dfrac{e^{s_{ij}}}{\sum_{m\in\mathcal A_i}e^{s_{im}}}&j\in\mathcal A_i\\[2ex]0&\text{otherwise.}\end{cases}
 $$
 
-Forbidden terms vanish from the sum, so the result is exactly a softmax over the allowed keys. For the gradient, use the softmax derivative from the scaling chapter. For $j\neq m$ it is $-a_{ij}a_{im}$, and for $j=m$ it is $a_{im}(1-a_{im})$. Both are zero when $a_{im}=0$. A masked score neither affects the output nor receives a gradient.
+Forbidden terms vanish from the sum, so the result is exactly a softmax over the allowed keys. For the gradient, use the softmax derivative from <Link id="scaling" />. For $j\neq m$ it is $-a_{ij}a_{im}$, and for $j=m$ it is $a_{im}(1-a_{im})$. Both are zero when $a_{im}=0$. A masked score neither affects the output nor receives a gradient.
 
 </Section>
 
@@ -62,7 +64,7 @@ Padding cuts the square the other way. If the last key of a sentence is padding,
 <figcaption>Filled cells are allowed. The triangle hides the future and the last column hides padding. The padding row still computes something, and the loss skips it.</figcaption>
 </figure>
 
-A pair is allowed only if both rules allow it. The triangle is the same for every sentence. The padding rule belongs to one sentence and says nothing about the query. You saw in the shapes chapter how a singleton axis states exactly that.
+A pair is allowed only if both rules allow it. The triangle is the same for every sentence. The padding rule belongs to one sentence and says nothing about the query. A singleton axis states exactly that, as in <Link id="shapes">broadcasting</Link>.
 
 The causal mask has shape $[N,N]$. The padding mask has shape $[B,1,1,N]$. Combining them by broadcasting gives $[B,1,N,N]$, which every head shares. The triangle keeps
 

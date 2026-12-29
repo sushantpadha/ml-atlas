@@ -6,6 +6,8 @@ Fixed: the table paired one network's compute with the seven-network 15.3% entry
 
 Added claims: Ho et al. halving time; AlexNet ensemble detail.
 
-Unverified, minor: convolutional networks' age (owned by lenet); the scaling laws "supplied the belief" is our reading; AlexNet days taken as 5.5.
+Unverified, minor: the scaling laws "supplied the belief" is our reading; AlexNet days taken as 5.5.
 
-Where to look: the table at 390 px (npm run browser not run).
+Rewrite added: the split of a score gain into compute and setup terms (an identity) and a new exercise (in the check script).
+
+Where to look: the figcaption links, the table at 390 px (npm run browser not run).

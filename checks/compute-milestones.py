@@ -24,3 +24,5 @@ print("GPT-3 13B and 175B", small, 6 * 175e9 * 300e9 / small)
 assert round(small / 1e22, 1) == 2.3 and round(175 / 13, 1) == 13.5
 assert round(6 * 70e9 * 1.4e12 / 1e23, 1) == 5.9 and round(6 * 280e9 * 300e9 / 1e23, 1) == 5.0
 assert round(2e25 / gpt3) == 64 and round(67.6 - 60.0, 1) == 7.6
+assert 4 * 1 * 2 == 8 and round(math.log(4, 8), 3) == 0.667
+assert round(math.log(2) / math.log(gpt3 / alexnet), 2) == 0.05

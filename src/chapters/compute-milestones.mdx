@@ -1,10 +1,12 @@
-<Section id="claim" title="What did all that compute buy?">
+A famous system usually arrives with far more compute than its predecessor, and it is natural to credit the new result to the increase. Two systems released years apart also differ in their data, architecture, training recipe and evaluation. We decompose a ratio of training compute into chips, time and achieved speed, and then ask which published comparisons isolate the effect of compute on a score. Few do, and those that do show what one family of models gained under one recipe, which is weaker than showing that a result needs a given scale.
 
-It is tempting to draw one arrow. More compute, then a surprising result. AlexNet's competition entry cut the image recognition error by two fifths, using networks trained on gaming cards. GPT-3 learned from web text and could follow examples in its prompt. The arrow feels right, but a dated table shows what is mixed into it.
+<Section id="claim" title="Confounded comparisons between milestones">
+
+Suppose that a system uses $C_2$ operations for its final training run, far more than the $C_1$ of an earlier system, and scores much higher. The quickest reading draws one arrow from compute to the result. AlexNet's competition entry cut the image recognition error by two fifths, using networks trained on gaming cards. GPT-3 learned from web text and could follow examples in its prompt. A dated table shows what else is inside each arrow.
 
 <figure>
 <table>
-<thead><tr><th>System</th><th>Compute</th><th>Result at release</th></tr></thead>
+<thead><tr><th>System</th><th>Compute (operations)</th><th>Result at release</th></tr></thead>
 <tbody>
 <tr><td>AlexNet 2012</td><td>4.7e17, one network, ours</td><td>18.2% top-5 validation error</td></tr>
 <tr><td>GPT-3 2020</td><td>3.1e23, published</td><td>Adds two-digit numbers</td></tr>
@@ -12,25 +14,42 @@ It is tempting to draw one arrow. More compute, then a surprising result. AlexNe
 <tr><td>GPT-4 2023</td><td>2e25, Epoch AI</td><td>86.4% on MMLU</td></tr>
 </tbody>
 </table>
-<figcaption>Compute of the final run and one headline result. Two rows are our own counts. AlexNet's winning entry, with 15.3% test error against the runner-up's 26.2%, averaged seven networks, two of them pretrained on more images. OpenAI's report on GPT-4 says that it withholds model size, hardware and training compute, so that row is an outside estimate from 2024.</figcaption>
+<figcaption>Compute of the final training run and one headline result. AlexNet's count is derived in the training compute chapter and Chinchilla's is six times its weights times its tokens. OpenAI's <a href="https://arxiv.org/pdf/2303.08774">GPT-4 report</a> withholds model size, hardware and training compute, so that row is an outside estimate by <a href="https://epoch.ai/blog/training-compute-of-frontier-ai-models-grows-by-4-5x-per-year">Epoch AI (2024)</a>. AlexNet's winning entry, with 15.3% test error against the runner-up's 26.2%, <a href="https://proceedings.neurips.cc/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf">averaged seven networks</a>, two of them pretrained on more images.</figcaption>
 </figure>
 
-Between any two rows the compute changed. So did the data, the architecture, the training recipe and the test. What can you conclude about compute?
+The count for one network follows <Link id="training-compute" />. Between any two rows the compute changed, and so did the data, the architecture, the training recipe and often the test. To state the difficulty exactly, let $S(C,z)$ be the score on a fixed test of a system trained with compute $C$ and everything else $z$. The observed gain from an old system to a new one splits as
+
+$$
+S(C_2,z_2)-S(C_1,z_1)=\underbrace{S(C_2,z_1)-S(C_1,z_1)}_{\text{more compute, old setup}}+\underbrace{S(C_2,z_2)-S(C_2,z_1)}_{\text{new setup, new compute}}.
+$$
+
+The identity holds for any $S$, but a pair of releases measures only its left side. To measure the first term we need a third run, the old setup at the new compute. We could also have inserted $S(C_1,z_2)$ instead, and if compute and setup interact the two orders give different shares.
+
+> **Attributing a result to compute.** A difference between two milestones measures the effect of compute only if nothing else that affects the score changed between them, and it then measures that effect for one setup.
+
+Two questions remain. Where did the extra compute come from, and which published pairs hold the rest fixed?
 
 </Section>
 
-<Section id="parts" title="First ask where the compute came from">
+<Section id="parts" title="Decomposing a compute ratio">
 
-GPT-3 used about $670000$ times more operations than AlexNet. Guess how much of that is due to faster chips.
+GPT-3 used about $670000$ times more operations than one AlexNet network. Guess how much of that is due to faster chips.
 
-A run is chips times days times achieved speed. AlexNet had $2$ cards for five to six days. GPT-3 had $10000$ for $14.8$ days. Dividing out the rest, each chip did about $50$ times more per second.
+A run on $n$ chips for time $t$, at an achieved speed of $v$ operations per second per chip, performs $C=nvt$ operations. The ratio of two runs therefore factorises,
 
 $$
-\frac{C_2}{C_1}=\frac{n_2}{n_1}\cdot\frac{t_2}{t_1}\cdot\frac{F_2u_2}{F_1u_1}
-\approx5000\times2.7\times50=6.7\times10^{5}.
+\frac{C_2}{C_1}=\frac{n_2}{n_1}\cdot\frac{t_2}{t_1}\cdot\frac{v_2}{v_1}.
 $$
 
-Logs turn the product into a sum, so each factor gets a share. More chips account for $63\%$ of the growth, longer training for $7\%$ and faster chips for $29\%$. The shares are rounded.
+AlexNet trained on [$2$ GTX 580 cards for five to six days](https://proceedings.neurips.cc/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf), which we take as $5.5$. [Patterson et al. (2021), table 4](https://arxiv.org/pdf/2104.10350#page=6) give $10000$ V100 chips, $14.8$ days and $24.6$ teraFLOP/s achieved for GPT-3. Dividing our AlexNet count by its chip seconds gives about $0.49$ teraFLOP/s, so
+
+$$
+\frac{C_2}{C_1}\approx5000\times2.7\times50\approx6.7\times10^{5}.
+$$
+
+Taking logarithms turns the product into a sum, so each factor has a share $\log r_k/\log(C_2/C_1)$ of the growth, where $r_k$ is its ratio. The shares add to one and do not depend on the base of the logarithm. More chips account for $63\%$, longer training for $7\%$ and higher speed per chip for $29\%$, up to rounding. Speed here is what each program achieved, so it includes changes in software as well as in silicon.
+
+<CodeOnly>
 
 ~~~text
 for two runs:
@@ -40,39 +59,56 @@ for two runs:
     share[k]     = log(ratio[k]) / log(C2 / C1)
 ~~~
 
-Most of the jump came from somebody deciding to use ten thousand chips instead of two. That required money, a method for splitting a model across machines, and the belief that it would pay off. The scaling laws supplied the belief.
+</CodeOnly>
+
+The largest share therefore comes from using $10000$ chips where AlexNet used two. That took money, a way of splitting a model across machines and a reason to expect a return. Our reading is that <Link id="kaplan-scaling">scaling laws</Link>, published shortly before GPT-3, supplied much of the reason.
 
 </Section>
 
-<Section id="clean" title="Then look for a clean comparison">
+<Section id="clean" title="Controlled comparisons">
 
-You learn about compute only when little else changes. Three pairs in this part come close.
+The split of the score gain shows what to look for, namely a pair of runs in which one of $C$ and $z$ stayed fixed. Three pairs from large language models show how close published work comes.
 
-- Compute alone. The GPT-3 paper trained eight sizes on the same $300$ billion tokens. From $13$ to $175$ billion weights the compute grows $13$ times. The smaller one solved two-digit addition and subtraction about half the time. The larger one reached 100% on addition and 98.9% on subtraction.
-- Everything except compute. Gopher and Chinchilla were trained with the same number of operations, and the second is better by more than seven points on MMLU. The main change was the split between weights and tokens, but the optimiser, tokenizer and data mix also changed.
-- Neither. GPT-3 and GPT-4 differ in compute by about sixty times, and also in data, training after pretraining and probably architecture. This pair says that the package improved. It cannot say why.
+- **Compute changed through model size.** The [GPT-3 paper](https://arxiv.org/pdf/2005.14165#page=22) trained eight sizes on the same $300$ billion tokens. From $13$ to $175$ billion weights the compute grows about $13$ times. The smaller model solved two-digit addition and subtraction about half the time. The larger one reached $100\%$ on addition and $98.9\%$ on subtraction.
+- **Compute held fixed.** Gopher and Chinchilla were [trained with the same number of operations](https://arxiv.org/pdf/2203.15556#page=9), and Chinchilla scores more than seven points higher on MMLU. The main change was the split between weights and tokens (<Link id="chinchilla" />), but the optimiser, tokenizer and data mix also changed.
+- **Neither held fixed.** GPT-3 and GPT-4 differ in estimated compute by about sixty times, and also in data, training after pretraining and probably architecture. The pair shows that the whole system improved and does not say how much compute contributed.
 
-AlexNet deserves a second look with these eyes. Convolutional networks had existed for decades. What arrived around 2012 was a labelled set of $1.2$ million images and cards fast enough to go through it $90$ times. The authors wrote that they expected better results simply from faster GPUs and bigger datasets. Compute was necessary, and it would have been useless without the images.
+The first pair isolates size for one setup and one task. It does not show that $175$ billion weights are needed for two-digit arithmetic under another recipe. So distinguish two sentences. "This result was first reported at this scale" describes the record. "This scale is needed for this result" is a claim about every setup $z$, and later work can refute it. On language modelling benchmarks from 2012 to 2023, [Ho et al.](https://arxiv.org/pdf/2403.05812#page=1) estimate that the compute needed for a fixed score halved about every eight months, with a $95\%$ interval of five to fourteen (<Link id="algorithmic-progress" />).
 
-So use a careful sentence. "This result was first shown at this scale" is a fact. "This scale is needed for it" is a claim, and later work often breaks it. On language modelling benchmarks from 2012 to 2023, [Ho et al.](https://arxiv.org/pdf/2403.05812#page=1) estimate that the compute for a fixed score halved about every eight months, with a 95% interval of five to fourteen.
+AlexNet shows the same confounding in an older case. Convolutional networks were already known, as the [AlexNet introduction](https://proceedings.neurips.cc/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf) records with its citations. Its training combined them with $1.2$ million labelled images and cards fast enough to pass through those images about $90$ times. The authors wrote that [their results could be improved simply by waiting](https://proceedings.neurips.cc/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf) for faster GPUs and bigger datasets, which names two inputs together. They also note that only datasets of ImageNet's size held enough labelled examples to train such a network without severe overfitting, so compute was one necessary input among others.
 
-When you read about the next jump, ask three questions. Who computed the number, the lab or an outsider? What else changed? And is there a smaller model from the same family to compare with?
+When you read about the next jump, ask who computed the number, the developer or an outsider, what else changed, and whether a smaller model from the same family was tested the same way. Remember too that a table of milestones keeps the runs that worked and became known. A large run that brought nothing may never be published, so the table cannot say how often scale fails to pay.
+
+**Check yourself**
 
 <details>
-<summary>What happens to the shares if GPT-3 had been trained on half the chips for twice as long?</summary>
-The total stays the same. The share of chips falls and the share of time rises by the same amount.
+<summary>What happens to the shares if GPT-3 had been trained on half the chips for twice as long, at the same speed per chip?</summary>
+
+The compute stays the same. The ratio of chips halves and the ratio of time doubles, so the share of chips falls by $\log 2/\log(C_2/C_1)$, about five points, and the share of time rises by the same amount.
+
 </details>
 
 <details>
 <summary>A lab shows one large model and says that scale gave it a new skill. What single extra result would you ask for?</summary>
-A smaller model from the same family, trained on the same data with the same recipe and tested in the same way.
+
+A smaller model from the same family, trained on the same data with the same recipe and tested in the same way. This measures the effect of size for that setup.
+
+</details>
+
+<details>
+<summary>A new run uses four times the chips of an old one for the same time, and each chip achieves twice the speed. What are the compute ratio and the shares?</summary>
+
+The ratio is $4\times1\times2=8$. In base two the logarithms are $2$, $0$ and $1$ out of $3$, so chips have two thirds, speed one third and time none.
+
 </details>
 
 <details>
 <summary>Why is a table of milestones biased?</summary>
-It lists the runs that worked and became famous. A large run that brought nothing may never be published.
+
+Its rows are selected by success and fame. Runs that used much compute and showed nothing new are missing.
+
 </details>
 
-Section 7 of the AlexNet paper is still worth reading. The GPT-3 paper shows many tasks across eight sizes in one place, which makes it the best source for clean comparisons.
+Section 7 of the <a href="https://proceedings.neurips.cc/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf">AlexNet paper</a> is still worth reading. The <a href="https://arxiv.org/pdf/2005.14165">GPT-3 paper</a> reports many tasks across eight sizes, which makes it a good source of comparisons within one family.
 
 </Section>

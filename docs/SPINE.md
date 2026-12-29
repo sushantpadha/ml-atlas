@@ -16,7 +16,7 @@ Status: **written**, **packed** (framed, content collected), **framed**, or blan
 | Cluster | Anchor | Covers the core of | Status |
 | --- | --- | --- | --- |
 | Optimisation and information | `gradients` | `curvature` | packed |
-| | `cross-entropy` | `entropy`, `kl`, `priors-map` | framed |
+| | `cross-entropy` | `entropy`, `kl`, `priors-map` | packed |
 | | `mle` | | framed |
 | | `sgd` | `momentum`, `decay` | packed |
 | | `adam` | `adamw`, `warmup` | framed |
@@ -173,11 +173,11 @@ Page numbers in the entries below are PDF pages as printed by `tools/sources.py 
 
 ### cross-entropy
 
-**Essence.** The log loss charges a forecast q the amount -log q(x) when x occurs. Its mean under p equals H(p) + KL(p||q), so minimising it over a model family finds the member closest to p in KL, and no choice of q can go below H(p).
+**Essence.** The log loss charges a forecast q the amount -log q(x) when x occurs. Its mean under p equals H(p) + KL(p||q), so minimising it over a model family finds the member closest to p in KL when a minimiser exists, and no choice of q can go below H(p).
 
 **Question.** The student can fit a line by squared error, but cannot say what loss a predicted distribution deserves, or what a fitted model estimates when the family is wrong.
 
-**Main result.** For p, q on a countable set with H(p) finite, E_p[-log q(X)] = H(p) + KL(p||q) >= H(p), with equality iff q = p. It is infinite if q(x) = 0 where p(x) > 0. Proof: add and subtract log p, then use log u <= u - 1. Corollary: with p the empirical distribution, maximum likelihood is KL projection onto the family.
+**Main result.** For p, q on a countable set with H(p) finite, E_p[-log q(X)] = H(p) + KL(p||q) >= H(p), with equality iff q = p. It is infinite if q(x) = 0 where p(x) > 0. Proof: add and subtract log p, then use log u <= u - 1. Corollary for discrete outcomes: with p the empirical distribution, maximum likelihood is KL projection onto the family. For densities, state it through the expected loss.
 
 **Sections.**
 1. *Introduction and history.* Fisher's likelihood, Shannon's entropy, Good's log score, Kullback and Leibler.
@@ -204,11 +204,10 @@ Page numbers in the entries below are PDF pages as printed by `tools/sources.py 
 - `deletang23`, pp. 1-3: later test through compression.
 - `hui-belkin`, pp. 1-2: squared loss is competitive (22 of 28 tasks).
 
-**Open points.**
-- Locality theorem: check Bernardo's conditions. It is empty for two outcomes, where every score is local, so state it for three or more.
-- Kullback and Leibler (1951), Good (1952) and White (1982) were not opened. Credit for "cross-entropy" as a name is unverified.
-- Hui and Belkin rescale the squared loss for many classes. Report that with the count.
-- Likely mistakes: calling KL a distance, calling training loss an estimate of H(p), mixing bits with nats.
+**Packed.** `.sources/packs/cross-entropy.md` settles the open points.
+- With three or more outcomes and positive forecasts, a finite local score is proper exactly when it is a_x - lambda log q(x) with lambda >= 0, and strictly proper when lambda > 0. The pack's proof assumes no smoothness, and the coordinator checked it. For countably many outcomes p and q differ in two places only, so the same proof applies when the expected losses are finite.
+- Cite Table 1 of `deletang23`, whose abstract gives different numbers.
+- "22 of 28" in `hui-belkin` means better or equal, with the loss rescaled at 42 or more classes.
 
 ### sgd
 

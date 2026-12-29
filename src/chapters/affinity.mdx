@@ -282,7 +282,9 @@ For nominal $25\%$ retention and two total epochs, a direct cut achieves $47.0\%
 
 In the full LAION-400M runs the automatic $94$M student reaches $63.9\%$, the $63$M student $61.4\%$ and the $32$M student $53.7\%$. The OpenCLIP ViT-B/32 baseline trained on LAION-400M reaches $62.9\%$. The $94$M student starts with inherited weights and receives targets from the LAION-2B teacher. The comparison measures that full recipe with access to the larger-data checkpoint. [Wu et al. (2023, Table 1)](https://arxiv.org/pdf/2309.12314#page=6).
 
-### Generalisation beyond the batch
+</Section>
+
+<Section id="limits" title="Limits and open questions">
 
 A low excess in (6) certifies agreement with the teacher's distributions on the candidates used to compute it. If the teacher assigns high mass to a spurious match, the objective rewards reproducing it. With a different candidate pool the normalising denominators can change, so how often two inputs compete affects how often the training objective constrains their relative scores. Neither the equality condition nor the ablations give a bound on held-out retrieval accuracy.
 

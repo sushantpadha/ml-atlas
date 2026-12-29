@@ -4,7 +4,7 @@
 
 Give each chapter its own session. Chapters follow `docs/STYLE.md` only. Do not use big-human-docs or unslop.
 
-1. **Write** (Sonnet, or Sol). Read `docs/STYLE.md`, `.sources/packs/<id>.md` and the approved examples `src/chapters/cross-entropy.mdx` and `src/chapters/svm.mdx`. Write `src/chapters/<id>.mdx`. Return the numbers and derivations to check, and any fact the pack lacked.
+1. **Write** (Sonnet, or Sol). Read `docs/STYLE.md`, `.sources/packs/<id>.md`, the chapter's entry in `docs/SPINE.md` and the approved examples: `src/chapters/svm.mdx` whole and `src/chapters/cross-entropy.mdx` up to its third section. Write `src/chapters/<id>.mdx`. Return the numbers and derivations to check, and any fact the pack lacked.
 2. **Light style review** (Helium, low effort, in a fresh session). Read `docs/STYLE.md`, `src/chapters/svm.mdx` and the draft. Check the titles, introduction and core statement. Flag prose that obscures a condition or skips a step in the argument. Return up to five actionable findings in 150 words, with file and line references, ranked by effect on the reader's understanding. The review is read-only. The coordinator applies the prose fixes and preserves facts, equations, citations and structure.
 3. **Finish** (Sol or Sonnet). Read the entire style diff against the draft and restore any changed claim, condition or citation. Verify the listed derivations and numbers, write `checks/<id>.py` and `docs/reviews/<id>.md`, and return the exact proposed entries for the shared files.
 4. **Integrate** (coordinator). Apply all changes to `src/sources.json`, `src/graph.ts`, `src/revision.ts` and `docs/status.json` in one place. Set new chapters to `drafted`, regenerate progress and run `npm run check`.

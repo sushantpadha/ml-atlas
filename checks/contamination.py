@@ -11,6 +11,8 @@ assert round(seen, 3) == 0.705
 other = 0.5 * 0.91 + 0.5 * 0.5
 assert round(other, 3) == round(seen, 3)
 
+assert round(seen - s, 3) == round(c * (m - s), 3) == 0.105
+
 # Overlap of ten-word pieces finds copies and misses a paraphrase.
 test = "a farmer has 17 sheep and buys 5 more sheep at the market before he sells 8 of them how many sheep are left"
 copy = "homework 12 " + test + " answer 14"

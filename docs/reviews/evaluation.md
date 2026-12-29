@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every claim has a source, a line in the check script, or is listed below as minor and unverified.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Hugging Face on MMLU scoring, Miller on error bars, Zheng et al. on model judges.
+Checked: the Hugging Face MMLU note; Miller sections 2 to 4; Zheng et al. sections 3 and 4; the HELM abstract; all numbers by script.
 
-Checks run: python3 checks/evaluation.py passed, npm run check passed.
+Fixed: invented table questions read as real ones; the 80 percent judge agreement needed "votes that were not ties"; the 65 percent consistency needed "very similar answers"; "two problems more mean nothing" was unsupported; the four-times-questions answer mixed in a 33-times example.
 
-Checks not run: npm run browser, left to local testing. The figure is a table with four columns. The first one holds words and the others are short. Check the wrapping at 390 px.
+Added claims: HELM's standardised conditions, the K-resampling variance split (Miller section 3), one applied question computed in the script.
 
-Double-check:
+Unverified, minor: advice on testing one's own cases and on where report disagreements arise; a model that leads on examinations can be worse elsewhere.
 
-- The invented scores imitate the original MMLU code, HELM and the harness of EleutherAI in this order. Please check the mapping against the note.
-- For the standard error the questions are treated as a random sample. This is Miller's view and some people dispute it.
-- The half width of 14 points uses the normal approximation, which is rough for 30 questions.
-- The value of 65 percent is GPT-4 with the default prompt when answers swap places. Better prompts raised it.
-- In the revision question the standard deviation of the differences is the root of 0.4 minus 0.0004, about 0.63.
+Where to look: src/sources.json needs a HELM entry. Body is below the 1800-word guide; nothing was padded. The table needs a check at 390 px.

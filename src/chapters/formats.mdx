@@ -1,6 +1,8 @@
 <Section id="budget" title="A step that vanishes">
 
-A format with $b$ bits names at most $2^b$ values, and those values must cover both the largest magnitude we store and the smallest change we want to keep. Under <Link id="precision" /> a float16 weight equal to 1 ignored a step of $10^{-4}$. The reason is where the format puts its values, and we can derive it from the bit layout.
+We want to store weights, gradients and updates in 16 bits instead of 32, which halves the memory they occupy and the traffic they cause. A format with $b$ bits names at most $2^b$ values, and those values must cover both the largest magnitude we store and the smallest change we want to keep. We cannot have both everywhere. Under <Link id="precision" /> a float16 weight equal to 1 ignored a step of $10^{-4}$, although float16 can store $10^{-4}$ itself.
+
+Floating point resolves the conflict by spacing its values in proportion to their size. A small number has near neighbours and a large one has distant neighbours, so whether a step survives depends on the weight it is added to. The bit layout gives the exact spacing.
 
 </Section>
 
@@ -50,7 +52,7 @@ The same paper measures the range problem. About 5% of the weight gradient value
 
 <Section id="integer" title="A grid with one gap">
 
-Integer quantisation stores an integer $q$ and reconstructs $r=S(q-Z)$ with a shared scale $S>0$ and zero point $Z$ ([Jacob et al., equation 1](https://arxiv.org/pdf/1712.05877)). Its gap is $S$ everywhere. A change smaller than $S/2$ to a value already on the grid rounds away whether that value is near zero or near the largest magnitude, and an 8-bit grid spanning a range $R$ has $S=R/255$.
+Integer quantisation stores an integer $q$ and reconstructs $r=S(q-Z)$ with a shared scale $S>0$ and zero point $Z$ ([Jacob et al., equation 1](https://arxiv.org/pdf/1712.05877)). Its gap is $S$ everywhere. A change smaller than $S/2$ to a value already on the grid rounds away whether that value is near zero or near the largest magnitude, and an 8-bit grid that spreads all 256 codes over a range $R$ has $S=R/255$.
 
 Floating point suits values whose magnitudes span many powers of two. A uniform grid suits values with a known range, and <Link id="ptq" /> asks how to choose that range.
 

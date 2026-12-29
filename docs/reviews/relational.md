@@ -12,3 +12,5 @@ Double-check:
 
 - The paper defines the mean over X^2 and sums Huber terms. The chapter takes distinct pairs as the spine asks, and sums unordered pairs in the worked example.
 - The invariance proof for tall R is ours.
+
+Source figure: `fig1-relational.webp`, Figure 1, from https://arxiv.org/abs/1904.05068. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).

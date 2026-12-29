@@ -1,35 +1,6 @@
 import math
-import sys
-from pathlib import Path
 import torch
 import torch.nn.functional as F
-
-
-def figure(name, height, body):
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 {height}" font-family="sans-serif" '
-           f'font-size="13" fill="#1a1a1a"><rect width="360" height="{height}" fill="#fff"/>{body}</svg>\n')
-    path = Path("public/figures/deit") / name
-    if "--figures" in sys.argv:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(svg)
-    assert path.read_text() == svg, f"rerun with --figures: {path}"
-
-
-def text(x, y, s, anchor="middle", extra=""):
-    return f'<text x="{x}" y="{y}" text-anchor="{anchor}" {extra}>{s}</text>'
-
-
-def arrow(x1, y1, x2, y2, color="#1a1a1a", dash=""):
-    a = math.atan2(y2 - y1, x2 - x1)
-    head = " ".join(f"{x2 - 8 * math.cos(a + d):.1f},{y2 - 8 * math.sin(a + d):.1f}" for d in (0.4, -0.4))
-    extra = f' stroke-dasharray="{dash}"' if dash else ""
-    return (f'<path d="M{x1} {y1}L{x2} {y2}" stroke="{color}" stroke-width="1.5" fill="none"{extra}/>'
-            f'<polygon points="{x2},{y2} {head}" fill="{color}"/>')
-
-
-def box(x, y, w, h, label, fill="#f2f2f2"):
-    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="{fill}" stroke="#666"/>'
-            + text(x + w / 2, y + h / 2 + 5, label))
 
 
 def ce(logits, c):
@@ -94,18 +65,5 @@ x = torch.cat([class_token.expand(B, -1, -1), dist_token.expand(B, -1, -1), patc
 x = block(x)
 assert grads(F.cross_entropy(class_head(x[:, 0]), y)) == [True, True, True, False]
 assert grads(F.cross_entropy(dist_head(x[:, 1]), y_teacher)) == [True, True, False, True]
-
-body = ""
-for x0, label in [(30, "class"), (130, "distil"), (230, "patches (N)")]:
-    body += box(x0, 8, 92, 28, label) + arrow(x0 + 46, 36, x0 + 46, 56)
-body += box(30, 58, 292, 34, "shared transformer blocks", "#e3ecf7")
-body += arrow(76, 92, 76, 116) + arrow(176, 92, 176, 116)
-body += box(30, 118, 92, 28, "class head") + box(130, 118, 92, 28, "distil head")
-body += arrow(76, 146, 76, 168) + arrow(176, 146, 176, 168)
-body += text(76, 185, "CE with label") + text(176, 185, "CE with teacher")
-body += text(76, 204, "y = cat", extra='fill="#2563b0"') + text(176, 204, "argmax = dog", extra='fill="#c2571a"')
-body += box(244, 130, 108, 40, "frozen teacher") + arrow(244, 166, 224, 190, dash="4 3")
-body += text(298, 190, "same image") + text(298, 207, "no gradient")
-figure("two-paths.svg", 218, body)
 
 print("deit ok")

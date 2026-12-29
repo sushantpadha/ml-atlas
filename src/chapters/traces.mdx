@@ -25,6 +25,13 @@ $$
 
 Here the answer is predicted after reading the rationale, which the student must generate itself at test time. In the multi-task form the answer is predicted from $x$ alone and the rationale only trains the shared weights.
 
+The paper's example shows the two tasks on one input.
+
+<figure>
+<img src="figures/traces/fig2-two-tasks.webp" alt="One premise and hypothesis is given twice to a smaller model, with a label prefix yielding the word neutral and a rationale prefix yielding an explanation" />
+<figcaption>The input text is identical and only the prefix differs, so [label] asks for $y$ and [rationale] asks for $r$. The lower half of Figure 2, rearranged, from Hsieh et al., <a href="https://arxiv.org/pdf/2305.02301">Distilling Step-by-Step!</a>.</figcaption>
+</figure>
+
 <figure>
 <img src="figures/traces/graphs.svg" alt="Two dependency graphs. In the auxiliary form the input predicts answer and rationale separately. In the concatenated form the rationale lies between input and answer" />
 <figcaption>Ours, computed by <code>checks/traces.py</code>. In the auxiliary graph the rationale is dashed because it is not decoded at test time. The two objectives are from Hsieh and coauthors, <a href="https://arxiv.org/pdf/2305.02301">Distilling Step-by-Step!</a>, sections 3.2 and 4.4.</figcaption>

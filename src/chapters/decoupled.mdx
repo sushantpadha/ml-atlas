@@ -30,6 +30,13 @@ $$
 
 The paper calls the two parts target class and non-target class distillation ([Eqs. 1 to 6](https://arxiv.org/pdf/2203.08679)). The factor $1-p_t$ is the teacher's probability that the class is wrong.
 
+<figure>
+<img src="figures/decoupled/fig1-dkd.webp" alt="Classical distillation applies one KL loss to all classes, while decoupled distillation splits it into a target-class loss and a non-target-class loss with separate weights" />
+<figcaption>Compare the equations under panel (b): the fixed coupling $1-p_t^{\mathcal T}$, our $1-p_t$, becomes a free weight $\beta$. From Zhao et al., <a href="https://arxiv.org/pdf/2203.08679">Decoupled Knowledge Distillation, Figure 1</a>.</figcaption>
+</figure>
+
+Panel (b) separates the blue target entry from the green non-target entries before either loss is computed, which lets each term take its own weight.
+
 </Section>
 
 <Section id="three" title="Three classes">

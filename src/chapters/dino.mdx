@@ -4,6 +4,13 @@ Distillation needs a teacher, and a teacher is usually a larger network trained 
 
 DINO builds the teacher from the student's own past. It has the same architecture, and its weights are an exponential moving average of the student's ([Caron et al., section 3](https://arxiv.org/pdf/2104.14294)), the device <Link id="moco" /> uses for its key encoder. DINO has no queue of negatives and no contrastive list. That raises an obvious problem, since a network that returns the same constant for every image satisfies "both crops agree" perfectly.
 
+What the method can learn without labels shows in the attention of a Vision Transformer trained this way.
+
+<figure>
+<img src="figures/dino/fig1-attention.webp" alt="Pairs of photographs and self-attention maps, with attention concentrated on the bird, boat, bicycle, giraffes and plane" />
+<figcaption>In each pair, compare the photograph with the attention its class token pays to the patches. Rearranged from Caron et al., <a href="https://arxiv.org/pdf/2104.14294">Emerging Properties in Self-Supervised Vision Transformers, Figure 1</a>.</figcaption>
+</figure>
+
 </Section>
 
 <Section id="views" title="Ask a part to predict the whole">
@@ -32,6 +39,13 @@ $$
 $$
 
 Each of the 2 teacher views pairs with $2+L-1$ student views, which gives $2(L+1)$ terms, so 6 at $L=2$ and 14 at $L=6$. $P_t$ is treated as a constant. The paper writes the loss as a sum ([Eqs. 1 to 3](https://arxiv.org/pdf/2104.14294)), and averaging rescales it. It uses $T_s=0.1$ and raises $T_t$ from 0.04 to 0.07 over the first 30 epochs.
+
+The paper's diagram shows one teacher and student pair of views.
+
+<figure>
+<img src="figures/dino/fig2-self-distillation.webp" alt="Two views of one image pass through a student and an exponential-moving-average teacher, whose output is centred and then softmaxed with no gradient" />
+<figcaption>Read the two columns upward. The paper's $p_1$ and $p_2$ are our $P_s$ and $P_t$, the mark sg says that $P_t$ is treated as a constant, and ema is the slow teacher update. From Caron et al., <a href="https://arxiv.org/pdf/2104.14294">Emerging Properties in Self-Supervised Vision Transformers, Figure 2</a>.</figcaption>
+</figure>
 
 </Section>
 

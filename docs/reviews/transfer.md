@@ -11,3 +11,5 @@ Checks: `checks/transfer.py` verifies permutation, scale, per-site rotation inva
 Double-check:
 
 - The paper's sum of squares is its `F_sum^2`; we use only that variant and p = 2.
+
+Source figure: `fig1-attention.webp`, Figure 1, panels stacked, from https://arxiv.org/abs/1612.03928. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).

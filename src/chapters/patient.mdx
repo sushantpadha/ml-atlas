@@ -24,10 +24,14 @@ $$
 
 The student is now asked for the teacher's mean answer over views, whichever view it sees. In the photograph, if the two crops are equally likely and the teacher says $(0.9,0.1)$ on the dog crop and $(0.1,0.9)$ on the ball crop, the target on each is $(0.5,0.5)$. At this optimum the two output distributions coincide, even if the internal features distinguish the crops. A fixed target computed once from a central crop fails for the same reason, with one stored view in place of the average.
 
+The paper compares four ways of pairing views.
+
 <figure>
-<img src="figures/patient/crops.svg" alt="One image with disjoint crops around a dog and a ball, each crop labelled with the teacher's probabilities for it" />
-<figcaption>Ours. A schematic scene with made-up probabilities for the three view designs of <a href="https://arxiv.org/pdf/2106.05237">Beyer et al., Knowledge distillation: a good teacher is patient and consistent, section 3.1.1</a>.</figcaption>
+<img src="figures/patient/fig2-designs.webp" alt="Four designs, each showing how points in student logit space are matched to points in teacher logit space and which crops of a cat image each network receives" />
+<figcaption>Each line joins a student output to its target. A fixed teacher sends many student views to one point, independent noise crosses the lines, and consistent teaching and function matching pair each input with itself. Panels stacked from Beyer et al., <a href="https://arxiv.org/pdf/2106.05237">Knowledge distillation: A good teacher is patient and consistent, Figure 2</a>.</figcaption>
 </figure>
+
+Independent noise is our case of two views $a$ and $b$, and consistent teaching is the loss $L$. Function matching adds the blended inputs of the next section.
 
 </Section>
 

@@ -69,6 +69,13 @@ With the reference "the boat", the student learns that "ship" is a plausible alt
 | Sequence-level KD | Those of $\hat y$ | The token of $\hat y$ |
 | Word-level KD | Those of $y^\ast$ | Teacher distribution |
 
+Kim and Rush draw the last two rows side by side.
+
+<figure>
+<img src="figures/sequence-kd/fig1-levels.webp" alt="Top, a student matches the teacher distribution at each word of the reference sentence. Bottom, the student trains on the best sequence from the teacher beam search" />
+<figcaption>Top, the targets are the teacher's distributions along the reference E C D, our $y^\ast$. Bottom, the beam search returns A C F, our $\hat y$, and each student target is one token of it. Two panels, stacked, from Kim and Rush, <a href="https://arxiv.org/pdf/1606.07947">Sequence-Level Knowledge Distillation, Figure 1</a>.</figcaption>
+</figure>
+
 </Section>
 
 <Section id="evidence" title="What one string achieved">

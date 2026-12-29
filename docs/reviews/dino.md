@@ -12,3 +12,5 @@ Double-check:
 
 - The paper says a zero KL indicates a constant output. The chapter qualifies this: a confident, image-specific match also has zero KL, so it adds the batch-mean check (ours).
 - m = 0.9 appears only in the code sample, as an example value.
+
+Source figures: `fig1-attention.webp` (Figure 1, rearranged) and `fig2-self-distillation.webp` (Figure 2), from https://arxiv.org/abs/2104.14294. Licence: CC BY 4.0.

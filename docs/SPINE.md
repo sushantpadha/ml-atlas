@@ -19,7 +19,7 @@ Status: **written**, **packed** (framed, content collected), **framed**, or blan
 | | `cross-entropy` | `entropy`, `kl`, `priors-map` | packed |
 | | `mle` | | framed |
 | | `sgd` | `momentum`, `decay` | packed |
-| | `adam` | `adamw`, `warmup` | framed |
+| | `adam` | `adamw`, `warmup` | packed |
 | | `backprop` | `chain`, `checkpointing` | packed |
 | | `initialisation` | `activations`, `residual` | framed |
 | | `batchnorm` | `layernorm` | framed |
@@ -360,11 +360,11 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 
 ### adam
 
-**Essence.** Adam divides an average of recent gradients by their recent root mean square, coordinate by coordinate. The gradient's units cancel, so the learning rate alpha sets how far a weight moves, and the consistency of the gradient's sign sets how much of that distance is used.
+**Essence.** Adam divides an average of recent gradients by their recent root mean square, coordinate by coordinate. The gradient's units cancel, so the learning rate alpha sets how far a weight moves, and the ratio of average gradient to root mean square sets how much of that distance is used.
 
 **Question.** The student can choose one step size for all weights, but cannot handle gradient scales that differ by orders of magnitude, or say what normalising them loses.
 
-**Main result.** Let m_t and v_t be exponential averages of g and g^2 from zero, with beta1^2 < beta2, eps = 0 and v_t > 0. Multiplying a coordinate's whole gradient sequence by c > 0 leaves its updates unchanged. For large t each update is at most alpha (1 - beta1)/sqrt((1 - beta2)(1 - beta1^2/beta2)), which is 7.27 alpha at the defaults. A constant gradient gives exactly alpha, and zero-mean independent noise about 0.23 alpha in root mean square (ours). Proof: homogeneity, then Cauchy-Schwarz on the two weighted sums.
+**Main result.** Let m_t and v_t be exponential averages of g and g^2 from zero, with beta1^2 < beta2, eps = 0 and v_t > 0. Multiplying a coordinate's whole gradient sequence by c > 0 leaves its updates unchanged. Each update is at most alpha (1 - beta1)/sqrt((1 - beta2)(1 - beta1^2/beta2)), which is 7.27 alpha at the defaults. A constant gradient gives exactly alpha, and zero-mean independent noise about 0.23 alpha in root mean square (ours). Proof: homogeneity, then Cauchy-Schwarz on the two weighted sums.
 
 **Sections.**
 1. *Introduction and history.* AdaGrad for sparse features, RMSProp in lecture notes, Adam.
@@ -374,7 +374,7 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 5. *Signal, noise and curvature.* Noise shortens steps. v is a second moment, not a Hessian.
 6. *Failure of convergence.* The ratio is not an unbiased gradient. With beta2 = 0 it is the sign: a gradient of C with probability 1/3 and -1 otherwise has positive mean for C > 2, yet the average step goes uphill. AMSGrad, and convergence for large beta2.
 7. *Decoupled weight decay.* An L2 term is normalised too, so weights with large gradients decay less. AdamW decays outside the ratio.
-8. *Warmup.* At t = 1 every coordinate moves by alpha on one sample. Rival accounts: post-norm gradients, large batches.
+8. *Warmup.* At t = 1 every coordinate moves by alpha on the evidence of one batch. Rival accounts: post-norm gradients, large batches.
 9. *Evidence.* Language models and rare classes.
 10. *Variants.* RAdam, Adafactor, Shampoo, with memory costs.
 11. *Limits.* Noise steps do not vanish, so decay is still needed.
@@ -392,13 +392,10 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 - `radam`, pp. 3-4, against `prenorm`, pp. 4-6: rival accounts of warmup.
 - `kunstner24`, pp. 1, 4, Theorem 3 p. 8: later explanation.
 
-**Open points.**
-- `adam` pp. 2-3 states a bound of 3.16 alpha, reached by a single spike. Gradients growing by beta2/beta1 = 1.11 per step approach 7.27 alpha (ours, simulated). The paper also says "approximately bounded", so recheck before calling it wrong.
-- Order of quantifiers: Reddi et al. choose the problem after the betas. Zhang et al. fix the problem, need large beta2, and in general reach only a neighbourhood.
-- Invariance is to gradient scale, not to reparametrisation of w, and eps breaks it.
-- `adamw` does not multiply decay by alpha. Check PyTorch.
-- `prenorm` finds that SGD needs warmup too, against RAdam.
-- AdaGrad, RMSProp, Adafactor and Shampoo not opened.
+**Packed.** `.sources/packs/adam.md` settles the open points, and `adam-check.py` beside it reproduces the numbers.
+- The paper writes 3.16 alpha as a bound at the defaults. Two equal gradients after a long silence already give 4.25 alpha. 7.27 alpha holds at every step and cannot be improved.
+- PyTorch's `AdamW` multiplies the decay by the learning rate, and the AdamW paper does not.
+- Reddi et al. choose the problem after the betas. Zhang et al. fix the problem first. Keep that order of quantifiers.
 
 ### batchnorm
 

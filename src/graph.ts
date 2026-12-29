@@ -302,6 +302,18 @@ const specific: Record<string, Source[]> = {
   "naive-bayes": ["cs229", "bishop", "ngjordan"],
   gda: ["bishop", "cs229"],
   svm: ["svm", "boser92", "rhul", "bishop", "soudry"],
+  "cross-entropy": [
+    "gneiting07",
+    "dawid-local",
+    "parry12",
+    "shannon48",
+    "bishop",
+    "murphy",
+    "ssbd",
+    "stats311",
+    "deletang23",
+    "hui-belkin",
+  ],
   kernels: [
     "mercer09",
     "aronszajn50",

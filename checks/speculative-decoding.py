@@ -33,3 +33,11 @@ for _ in range(20000):
     while n < 4 and rng.random() < 0.8: n += 1
     total += n + 1
 assert abs(total / 20000 - tokens(0.8, 4)) < 0.03
+
+# Testing against a distribution other than the one sampled breaks the identity.
+used = [F(1, 3)] * 3
+kept = [q[i] * min(1, p[i] / used[i]) for i in range(3)]
+rest = [max(0, a - b) for a, b in zip(p, used)]
+wrong = [kept[i] + (1 - sum(kept)) * rest[i] / sum(rest) for i in range(3)]
+print("output with a mismatched q", list(map(float, wrong)))
+assert sum(wrong) == 1 and wrong != p

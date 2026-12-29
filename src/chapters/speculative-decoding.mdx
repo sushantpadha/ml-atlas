@@ -1,6 +1,6 @@
 <Section id="guess" title="An assistant who finishes your sentences">
 
-Decoding is slow because the large model spends each pass on a single token, and that pass is mostly waiting for memory. A pass over five tokens costs almost the same. If only you knew the next five tokens in advance, you could check them all in one pass.
+Decoding is slow because the large model spends each pass on a single token, and that pass is mostly waiting for memory. When memory sets the pace, a pass over five tokens costs almost the same. If only you knew the next five tokens in advance, you could check them all in one pass.
 
 You can guess them. Much of a text is easy. After "the United States of" even a tiny model knows what comes next. So let a small, fast model write a few tokens ahead. Then let the large one read them all at once and say how far it agrees.
 
@@ -68,11 +68,11 @@ Say four of five guesses are right, so $\alpha=0.8$, and you draft four tokens. 
 
 Longer drafts help only up to a point. Guess number eight counts only if the first seven were right. With $\alpha=0.8$ and this cost, six guesses are best.
 
-Leviathan and colleagues reported speedups of two to three times on a translation and a summarisation model, with acceptance rates such as $0.75$ and $0.82$ for two of the draft models. You need no retraining, and the draft can be any model with the same tokens. Later systems let the large model draft for itself through small extra heads.
+[Leviathan et al. 2022](https://arxiv.org/pdf/2211.17192) reported speedups of up to $3.4$ times for one large model, T5-XXL, on translation and summarisation. On greedy translation a small draft with acceptance rate $0.75$ gained $3.4$ times, and a larger one with $0.82$ only $1.7$ times. You need no retraining, and the draft can be any model with the same tokens. [Medusa](https://arxiv.org/pdf/2401.10774) lets the large model draft for itself through small extra heads, which are trained.
 
-Remember where the gain comes from. The target does more arithmetic in total, because rejected guesses are thrown away. You win only because its arithmetic units were idle. On a busy server with large batches they are not idle, and the gain shrinks or disappears. This is a tool for making one user's text appear faster.
+Remember where the gain comes from. The target does more arithmetic in total, because rejected guesses are thrown away. You win only because its arithmetic units were idle. Where a large batch already keeps them busy, the gain shrinks or disappears. This is a tool for making one user's text appear faster.
 
-The proof assumes that $p$ and $q$ are the real distributions used for sampling. If you apply a temperature or cut the tail, do it to both before comparing. A mismatch here is the classic bug. The output still looks fluent, and it is no longer the target's.
+The proof assumes that $p$ is the target distribution you want, after any temperature or truncation, and that $q$ is the distribution the guess was actually drawn from. The draft may use other settings than the target. If the $q$ in the test is not the one that was sampled, the output still looks fluent, and it is no longer the target's.
 
 To check an implementation, use a tiny vocabulary, sample many times and compare the frequencies with the target alone. To check the speed, log the acceptance rate. It falls when the topic moves away from what the draft model knows.
 

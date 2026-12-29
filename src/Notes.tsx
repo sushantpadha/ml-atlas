@@ -1,10 +1,35 @@
-import { useEffect, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
+import {
+  Component,
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { byId } from "./graph";
+import { IconExternal } from "./icons";
 import type { SetProgress } from "./shared";
 import "./notes.css";
+
+const MarkdownView = lazy(() => import("./MarkdownView"));
+
+class RenderBoundary extends Component<
+  { fallback: ReactNode; children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidUpdate(prev: { children: ReactNode }) {
+    if (this.state.failed && prev.children !== this.props.children)
+      this.setState({ failed: false });
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
 
 export type Note = {
   id: string;
@@ -154,27 +179,42 @@ function selectionAnchor(article: HTMLElement): SelectionAnchor | null {
 }
 
 function NoteBody({ text }: { text: string }) {
+  const plain = (
+    <>
+      <p>{text}</p>
+      <small className="atlas-note-fallback">
+        Math formatting unavailable right now.
+      </small>
+    </>
+  );
   return (
     <div className="atlas-note-body">
-      <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
-        {text}
-      </ReactMarkdown>
+      <RenderBoundary fallback={plain}>
+        <Suspense fallback={<p>{text}</p>}>
+          <MarkdownView text={text} />
+        </Suspense>
+      </RenderBoundary>
     </div>
   );
 }
 
 function NoteEditor({
   initial = "",
+  quote,
   onSave,
   onCancel,
 }: {
   initial?: string;
+  quote?: string;
   onSave: (text: string) => void;
   onCancel: () => void;
 }) {
   const [text, setText] = useState(initial);
   return (
     <div className="atlas-note-editor">
+      {quote && (
+        <blockquote className="atlas-editor-quote">{quote}</blockquote>
+      )}
       <label>
         Note in Markdown and LaTeX
         <textarea
@@ -187,6 +227,7 @@ function NoteEditor({
       <div className="atlas-note-actions">
         <button
           type="button"
+          className="atlas-note-primary"
           onClick={() => onSave(text.trim())}
           disabled={!text.trim()}
         >
@@ -210,11 +251,13 @@ function NoteCard({
   note,
   onEdit,
   onDelete,
+  onJump,
   recovered,
 }: {
   note: Note;
   onEdit: () => void;
   onDelete: () => void;
+  onJump?: () => void;
   recovered?: boolean;
 }) {
   return (
@@ -227,6 +270,11 @@ function NoteCard({
       )}
       <NoteBody text={note.text} />
       <div className="atlas-note-actions">
+        {note.block && onJump && (
+          <button type="button" onClick={onJump}>
+            Jump to passage
+          </button>
+        )}
         <button type="button" onClick={onEdit}>
           Edit
         </button>
@@ -240,13 +288,47 @@ function NoteCard({
 
 export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
   const [anchor, setAnchor] = useState<SelectionAnchor | null>(null);
-  const [editing, setEditing] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(() => {
+    try {
+      const target = sessionStorage.getItem("atlas-open-note");
+      if (target === chapter) {
+        sessionStorage.removeItem("atlas-open-note");
+        return "new";
+      }
+    } catch {
+      /* ignore */
+    }
+    return null;
+  });
   const [lost, setLost] = useState<string[]>([]);
   const root = useRef<HTMLElement>(null);
+  const lastTrigger = useRef<HTMLButtonElement | null>(null);
   const ownNotes = notes.filter((note) => note.chapter === chapter);
+  const isSheet = editing === "new" && !!anchor;
+
+  function closeEditor(restoreFocus = false) {
+    setEditing(null);
+    if (restoreFocus) {
+      requestAnimationFrame(() =>
+        lastTrigger.current?.focus({ preventScroll: true }),
+      );
+    }
+  }
 
   useEffect(() => {
-    const article = root.current?.parentElement?.querySelector("article");
+    if (!isSheet) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeEditor(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isSheet]);
+
+  useEffect(() => {
+    const article = root.current?.closest(".reader")?.querySelector("article");
     if (!article) return;
     const capture = () => setAnchor(selectionAnchor(article));
     article.addEventListener("mouseup", capture);
@@ -266,7 +348,7 @@ export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
   }, [chapter]);
 
   useEffect(() => {
-    const article = root.current?.parentElement?.querySelector("article");
+    const article = root.current?.closest(".reader")?.querySelector("article");
     const highlights = CSS.highlights;
     if (!article || !highlights || typeof Highlight === "undefined") return;
     const ranges: Range[] = [];
@@ -313,18 +395,57 @@ export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
     >
       <h2>Notes</h2>
       {anchor && editing === null && (
-        <button
-          type="button"
-          className="atlas-note-selection"
-          onClick={() => setEditing("new")}
-        >
-          Note on selection
-        </button>
+        <>
+          <button
+            ref={lastTrigger}
+            type="button"
+            className="atlas-note-selection"
+            onClick={(e) => {
+              lastTrigger.current = e.currentTarget;
+              setEditing("new");
+            }}
+          >
+            Note on selection
+          </button>
+          {(() => {
+            const term = anchor.quote.replace(/\s+/g, " ").trim().slice(0, 160);
+            const q = encodeURIComponent(term);
+            return (
+              <div className="atlas-selection-lookup" role="group" aria-label="Look up selection">
+                <a
+                  href={`https://www.google.com/search?q=${q}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Search Google for ${term}`}
+                >
+                  Google <IconExternal width={11} height={11} />
+                </a>
+                <a
+                  href={`https://en.wikipedia.org/w/index.php?search=${q}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Search Wikipedia for ${term}`}
+                >
+                  Wikipedia <IconExternal width={11} height={11} />
+                </a>
+                <a
+                  href={`https://www.youtube.com/results?search_query=${q}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Search YouTube for ${term}`}
+                >
+                  YouTube <IconExternal width={11} height={11} />
+                </a>
+              </div>
+            );
+          })()}
+        </>
       )}
       {editing === null && (
         <button
           type="button"
-          onClick={() => {
+          onClick={(e) => {
+            lastTrigger.current = e.currentTarget;
             setAnchor(null);
             setEditing("new");
           }}
@@ -333,9 +454,22 @@ export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
         </button>
       )}
       {editing === "new" && (
-        <div className={anchor ? "atlas-note-sheet" : ""}>
-          <NoteEditor onSave={saveNew} onCancel={() => setEditing(null)} />
-        </div>
+        <>
+          {anchor && (
+            <div
+              className="atlas-note-backdrop"
+              aria-hidden="true"
+              onClick={() => closeEditor(true)}
+            />
+          )}
+          <div className={anchor ? "atlas-note-sheet" : ""}>
+            <NoteEditor
+              quote={anchor?.quote}
+              onSave={saveNew}
+              onCancel={() => closeEditor(true)}
+            />
+          </div>
+        </>
       )}
       {lost.length > 0 && (
         <p role="status" className="atlas-note-lost">
@@ -354,6 +488,7 @@ export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
             <li key={note.id}>
               <NoteEditor
                 initial={note.text}
+                quote={note.quote}
                 onSave={(text) => {
                   setNotes(
                     notes.map((item) =>
@@ -370,6 +505,20 @@ export function InlineNotes({ chapter, notes, setNotes, progress }: Props) {
               key={note.id}
               note={note}
               recovered={lost.includes(note.id) ? false : undefined}
+              onJump={() => {
+                const section = document.getElementById(note.block);
+                if (!section) return;
+                const details = section.querySelector("details");
+                if (details) details.open = true;
+                section.scrollIntoView({ behavior: "smooth", block: "start" });
+                section.classList.remove("atlas-passage-flash");
+                void section.offsetWidth;
+                section.classList.add("atlas-passage-flash");
+                window.setTimeout(
+                  () => section.classList.remove("atlas-passage-flash"),
+                  1400,
+                );
+              }}
               onEdit={() => setEditing(note.id)}
               onDelete={() =>
                 setNotes(notes.filter((item) => item.id !== note.id))

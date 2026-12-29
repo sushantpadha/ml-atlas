@@ -7,6 +7,7 @@ import {
   type SetStateAction,
 } from "react";
 import { byId, type Chapter } from "./graph";
+import { IconInfo } from "./icons";
 import sources from "./sources.json";
 export type Progress = Record<string, string[]>;
 export type SetProgress = Dispatch<SetStateAction<Progress>>;
@@ -36,7 +37,9 @@ export function Link({ id, children }: { id: string; children?: ReactNode }) {
         // A tap also enters. Opening here would let its click close the hint.
         if (e.pointerType === "mouse") setOpen(true);
       }}
-      onMouseLeave={() => setOpen(false)}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") setOpen(false);
+      }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
@@ -57,7 +60,7 @@ export function Link({ id, children }: { id: string; children?: ReactNode }) {
           setOpen(!open);
         }}
       >
-        ?
+        <IconInfo width={13} height={13} />
       </button>
       <span id={hint} className="hint" hidden={!open} role="tooltip">
         <strong>{n.question}</strong> {n.idea}

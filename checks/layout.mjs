@@ -16,8 +16,11 @@ try {
   await current.press("ArrowRight");
   assert.equal(await current.getAttribute("data-node"), "scaling");
   await page.getByText("Follow TinyCLIP tour").click();
-  await page.locator(".tour-list summary").click();
-  assert.equal(await page.locator(".tour-list li").count(), 81);
+  assert(
+    await page.locator(".tour-list").evaluate((d) => d.open),
+    "TinyCLIP tour itinerary should open by default",
+  );
+  assert.equal(await page.locator(".tour-list li:visible").count(), 81);
   await page.getByText("Show all chapters").click();
   await page.locator(".preview .xref a").first().focus();
   assert(await page.locator(".preview .hint").first().isVisible());

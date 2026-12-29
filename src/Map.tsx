@@ -1,14 +1,48 @@
-import { useState, useRef, useEffect } from "react";
+import { useMemo, useState, useRef, useEffect } from "react";
 import { graph, parts, byId, pathTo, type Chapter } from "./graph";
 import { Link, Readings, written, useStored, type Progress } from "./shared";
 import { paths, type View } from "./views";
+import { MegaMap } from "./MegaMap";
+import {
+  IconUnread,
+  IconReading,
+  IconDone,
+  IconNote,
+  IconPlus,
+  IconMinus,
+  IconArrowLeft,
+  IconArrowRight,
+  IconBook,
+} from "./icons";
+
+const childrenById = new Map<string, Chapter[]>();
+for (const n of graph) {
+  if (!n.parent) continue;
+  const list = childrenById.get(n.parent);
+  if (list) list.push(n);
+  else childrenById.set(n.parent, [n]);
+}
+const descendantsById = new Map<string, Chapter[]>();
+function buildDescendants(n: Chapter): Chapter[] {
+  const cached = descendantsById.get(n.id);
+  if (cached) return cached;
+  const list = [n, ...(childrenById.get(n.id) ?? []).flatMap(buildDescendants)];
+  descendantsById.set(n.id, list);
+  return list;
+}
+for (const n of graph) buildDescendants(n);
 
 function children(n: Chapter) {
-  return graph.filter((x) => x.parent === n.id);
+  return childrenById.get(n.id) ?? [];
 }
 function descendants(n: Chapter): Chapter[] {
-  return [n, ...children(n).flatMap(descendants)];
+  return descendantsById.get(n.id) ?? [n];
 }
+const tourStops = paths.tour.stops;
+const tourStopsSet = new Set(tourStops);
+const partTourCounts = parts.map(
+  (_, i) => graph.filter((n) => n.part === i && tourStopsSet.has(n)).length,
+);
 const views: [View, string][] = [
   ["llm", paths.llm.title],
   ["tour", "Follow TinyCLIP tour"],
@@ -30,32 +64,91 @@ export function Atlas({
   const [part, setPart] = useState(selected.part);
   const { title, stages, stops } = paths[view];
   const guided = view !== "all";
-  const [zoom, setZoom] = useStored("zoom", 1);
+  const [storedZoom, setZoom] = useStored("zoom", 1);
+  const zoom = storedZoom === 2 ? 2 : 1; // Parts view removed; default to Chapters (1).
+  const [mapScale, setMapScale] = useState(1);
+  const [mega, setMega] = useState(false);
   const [closed, fold] = useStored<string[]>("closed", []);
   const [hover, point] = useState("");
   const [trace, tracePath] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
+  const stagesRef = useRef<HTMLDivElement>(null);
   const drag = useRef<number[]>([]);
-  const done = new Set(
-    Object.keys(progress).filter((k) => progress[k].includes("done")),
+  const zoomMapBy = (factor: number) =>
+    setMapScale((s) => Math.max(0.45, Math.min(2.2, Number((s * factor).toFixed(3)))));
+  // Native non-passive wheel & Safari gesture listeners prevent browser page zoom.
+  useEffect(() => {
+    const el = viewport.current;
+    if (!el || mega) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        e.stopPropagation();
+        zoomMapBy(Math.exp(-e.deltaY * 0.008));
+      }
+    };
+    const stopGesture = (e: Event) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("gesturestart", stopGesture, { passive: false });
+    el.addEventListener("gesturechange", stopGesture, { passive: false });
+    el.addEventListener("gestureend", stopGesture, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("gesturestart", stopGesture);
+      el.removeEventListener("gesturechange", stopGesture);
+      el.removeEventListener("gestureend", stopGesture);
+    };
+  }, [mega]);
+  const [tourOpen, setTourOpen] = useState(view === "tour");
+  useEffect(() => {
+    setTourOpen(view === "tour");
+  }, [view]);
+  useEffect(() => {
+    if (!tourOpen) return;
+    const container = stagesRef.current;
+    const activeRow = container?.querySelector<HTMLElement>(
+      'button[aria-current="true"]',
+    );
+    if (!container || !activeRow) return;
+    const cRect = container.getBoundingClientRect();
+    const rRect = activeRow.getBoundingClientRect();
+    if (rRect.top < cRect.top) {
+      container.scrollTop -= cRect.top - rRect.top + 8;
+    } else if (rRect.bottom > cRect.bottom) {
+      container.scrollTop += rRect.bottom - cRect.bottom + 8;
+    }
+  }, [selected.id, tourOpen]);
+  const done = useMemo(
+    () =>
+      new Set(
+        Object.keys(progress).filter((k) => progress[k].includes("done")),
+      ),
+    [progress],
   );
-  const path = pathTo(selected.id, done);
+  const path = useMemo(() => pathTo(selected.id, done), [selected.id, done]);
   const active = byId.get(hover) ?? selected;
-  const roots = graph.filter((n) => n.part === part && !n.parent);
-  const local = graph.filter((n) => n.part === part);
-  const width = zoom === 2 ? 340 : 234,
-    height = zoom === 2 ? 244 : 86;
-  const positions = new Map<Chapter, { x: number; y: number }>();
-  let row = 0,
-    columns = 0;
-  function layout(n: Chapter, col: number): number {
-    const ys = children(n).map((k) => layout(k, col + 1));
-    const y = ys.length ? (ys[0] + ys.at(-1)!) / 2 : row++ * height + 52;
-    positions.set(n, { x: col * width + 30, y });
-    columns = Math.max(columns, col + 1);
-    return y;
-  }
-  roots.forEach((n) => layout(n, 0));
+  const { roots, local, width, height, positions, columns, row } =
+    useMemo(() => {
+      const roots = graph.filter((n) => n.part === part && !n.parent);
+      const local = graph.filter((n) => n.part === part);
+      const width = zoom === 2 ? 340 : 234;
+      const height = zoom === 2 ? 244 : 86;
+      const positions = new Map<Chapter, { x: number; y: number }>();
+      let row = 0,
+        columns = 0;
+      function layout(n: Chapter, col: number): number {
+        const ys = children(n).map((k) => layout(k, col + 1));
+        const y = ys.length ? (ys[0] + ys.at(-1)!) / 2 : row++ * height + 52;
+        positions.set(n, { x: col * width + 30, y });
+        columns = Math.max(columns, col + 1);
+        return y;
+      }
+      roots.forEach((n) => layout(n, 0));
+      return { roots, local, width, height, positions, columns, row };
+    }, [part, zoom]);
   function visible(n: Chapter): boolean {
     return (
       !n.parent || (!closed.includes(n.parent) && visible(byId.get(n.parent)!))
@@ -73,14 +166,18 @@ export function Atlas({
       v = viewport.current;
     if (v && p)
       v.scrollTo(
-        Math.max(0, p.x - v.clientWidth / 2 + width / 2),
-        Math.max(0, p.y - v.clientHeight / 2 + height / 2),
+        Math.max(0, (p.x + width / 2) * mapScale - v.clientWidth / 2),
+        Math.max(0, (p.y + height / 2) * mapScale - v.clientHeight / 2),
       );
   }, [focus, zoom, part]);
   function state(n: Chapter) {
+    const isDone = done.has(n.id);
+    const isReading = !isDone && !!progress[n.id]?.length;
     return (
-      (done.has(n.id) ? "✓" : progress[n.id]?.length ? "◐" : "○") +
-      (noted.has(n.id) ? " ✎" : "")
+      <span className="node-state" aria-hidden="true">
+        {isDone ? <IconDone width={13} height={13} /> : isReading ? <IconReading width={13} height={13} /> : <IconUnread width={13} height={13} />}
+        {noted.has(n.id) && <IconNote width={12} height={12} className="note-mark" />}
+      </span>
     );
   }
   function count(list: Chapter[]) {
@@ -96,7 +193,6 @@ export function Atlas({
     );
   }
   const isTour = view === "tour";
-  const tourStops = paths.tour.stops;
   const tourStart = tourStops[0];
   const tourEnd = tourStops[tourStops.length - 1];
   const doneInStops = stops.filter((n) => done.has(n.id)).length;
@@ -104,7 +200,7 @@ export function Atlas({
     ? Math.round((doneInStops / stops.length) * 100)
     : 0;
   function stopMeta(n: Chapter) {
-    const idx = stops.indexOf(n);
+    const idx = isTour ? stops.indexOf(n) : -1;
     const isStart = isTour && n === tourStart;
     const isEnd = isTour && n === tourEnd;
     const isNext = isTour && n === next;
@@ -126,7 +222,14 @@ export function Atlas({
               return;
             }
             if (
-              !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(key)
+              ![
+                "ArrowUp",
+                "ArrowDown",
+                "ArrowLeft",
+                "ArrowRight",
+                "Home",
+                "End",
+              ].includes(key)
             )
               return;
             event.preventDefault();
@@ -136,7 +239,12 @@ export function Atlas({
                 .querySelectorAll<HTMLButtonElement>(".label"),
             );
             const index = labels.indexOf(event.currentTarget);
-            let target = labels[index + (key === "ArrowUp" ? -1 : 1)];
+            let target =
+              key === "Home"
+                ? labels[0]
+                : key === "End"
+                  ? labels[labels.length - 1]
+                  : labels[index + (key === "ArrowUp" ? -1 : 1)];
             if (key === "ArrowLeft" || key === "ArrowRight") {
               const goBack = key === "ArrowLeft";
               if (!goBack && closed.includes(n.id)) {
@@ -167,11 +275,11 @@ export function Atlas({
           )}
           <span
             aria-label={
-              done.has(n.id)
+              (done.has(n.id)
                 ? "Done"
                 : progress[n.id]?.length
                   ? "Reading"
-                  : "Unread"
+                  : "Unread") + (noted.has(n.id) ? ", has notes" : "")
             }
           >
             {state(n)}
@@ -195,8 +303,46 @@ export function Atlas({
             aria-expanded={!closed.includes(n.id)}
             onClick={() => toggle(n)}
           >
-            {closed.includes(n.id) ? "+ " + count(nested) : "−"}
+            {closed.includes(n.id) ? (
+              <span className="fold-inner">
+                <IconPlus width={12} height={12} /> {count(nested)}
+              </span>
+            ) : (
+              <IconMinus width={12} height={12} />
+            )}
           </button>
+        )}
+        {!outline && (
+          <div className="node-actions" aria-label={`Actions for ${n.title}`}>
+            <a
+              href={"#/" + n.id}
+              className="node-action-btn"
+              title={written(n.id) ? "Read chapter" : "View plan"}
+              aria-label={(written(n.id) ? "Read " : "View plan for ") + n.title}
+            >
+              <IconBook width={12} height={12} />
+            </a>
+            <button
+              type="button"
+              className="node-action-btn"
+              title={noted.has(n.id) ? "Read or write notes" : "Write a note"}
+              aria-label={
+                (noted.has(n.id) ? "Read or write notes for " : "Write note for ") +
+                n.title
+              }
+              onClick={(e) => {
+                e.stopPropagation();
+                try {
+                  sessionStorage.setItem("atlas-open-note", n.id);
+                } catch {
+                  /* ignore */
+                }
+                location.hash = "/" + n.id;
+              }}
+            >
+              <IconNote width={12} height={12} />
+            </button>
+          </div>
         )}
       </div>
     );
@@ -209,6 +355,7 @@ export function Atlas({
         className={[
           n.onRoute ? "route" : "",
           stops.includes(n) ? "stop" : "",
+          done.has(n.id) ? "is-done" : "",
           isStart ? "tour-start" : "",
           isEnd ? "tour-end" : "",
           isNext ? "tour-next" : "",
@@ -235,45 +382,51 @@ export function Atlas({
     const x = p.x + width - 44,
       y = p.y + 24,
       end = q.y + 24;
+    const dx = Math.max(28, (q.x - x) * 0.48);
+    const d = cross
+      ? "M" +
+        p.x +
+        " " +
+        y +
+        " Q" +
+        (Math.min(p.x, q.x) - 55) +
+        " " +
+        (y + end) / 2 +
+        " " +
+        q.x +
+        " " +
+        end
+      : "M" +
+        x +
+        " " +
+        y +
+        " C" +
+        (x + dx) +
+        " " +
+        y +
+        " " +
+        (q.x - dx) +
+        " " +
+        end +
+        " " +
+        q.x +
+        " " +
+        end;
     return (
       <path
         key={a.id + b.id + cross}
-        className={cross ? "cross" : a.onRoute && b.onRoute ? "route" : ""}
-        d={
-          cross
-            ? "M" +
-              p.x +
-              " " +
-              y +
-              " Q" +
-              (Math.min(p.x, q.x) - 55) +
-              " " +
-              (y + end) / 2 +
-              " " +
-              q.x +
-              " " +
-              end
-            : "M" +
-              x +
-              " " +
-              y +
-              " C" +
-              (x + 24) +
-              " " +
-              y +
-              " " +
-              (q.x - 24) +
-              " " +
-              end +
-              " " +
-              q.x +
-              " " +
-              end
-        }
+        className={cross ? "cross" : isTour && a.onRoute && b.onRoute ? "route" : ""}
+        d={d}
       />
     );
   }
   const next = stops.find((n) => !done.has(n.id));
+  const selectedStopIdx = isTour ? tourStops.indexOf(selected) : -1;
+  const prevStop = selectedStopIdx > 0 ? tourStops[selectedStopIdx - 1] : undefined;
+  const nextStop =
+    selectedStopIdx >= 0 && selectedStopIdx < tourStops.length - 1
+      ? tourStops[selectedStopIdx + 1]
+      : undefined;
   return (
     <main className={"atlas " + view + (guided ? " dim" : "")}>
       <aside className="parts">
@@ -302,16 +455,24 @@ export function Atlas({
           );
         })}
         <div className="legend">
-          ○ Unread　◐ Reading　✓ Done
-          <br />✎ Notes{"　"}
-          {view === "llm" ? (
+          <span className="legend-row">
+            <IconUnread width={12} height={12} /> Unread
+          </span>{" "}
+          <span className="legend-row">
+            <IconReading width={12} height={12} /> Reading
+          </span>{" "}
+          <span className="legend-row">
+            <IconDone width={12} height={12} /> Done
+          </span>
+          <br />
+          <span className="legend-row">
+            <IconNote width={12} height={12} /> Notes
+          </span>
+          {view === "tour" && (
             <>
-              01 Modern LLMs
-              <br />
-              <em>TinyCLIP tour</em>
+              {"　"}
+              <em>01 TinyCLIP tour</em>
             </>
-          ) : (
-            <em>01 TinyCLIP tour</em>
           )}
         </div>
       </aside>
@@ -327,6 +488,9 @@ export function Atlas({
             {parts.map((p, i) => (
               <option key={p} value={i}>
                 {i}. {p}
+                {isTour && partTourCounts[i] > 0
+                  ? ` (${partTourCounts[i]} tour)`
+                  : ""}
               </option>
             ))}
           </select>
@@ -349,12 +513,32 @@ export function Atlas({
               </a>
             )}
           </div>
+          <button
+            type="button"
+            className="mega-mobile-btn"
+            aria-pressed={mega}
+            onClick={() => setMega((v) => !v)}
+          >
+            Mega map
+          </button>
           <div className="zoom">
-            {["Parts", "Chapters", "Ideas"].map((s, i) => (
+            <button
+              aria-pressed={mega}
+              onClick={() => setMega((v) => !v)}
+            >
+              Mega
+            </button>
+            {[
+              [1, "Chapters"],
+              [2, "Ideas"],
+            ].map(([val, s]) => (
               <button
                 key={s}
-                aria-pressed={i === zoom}
-                onClick={() => setZoom(i)}
+                aria-pressed={!mega && val === zoom}
+                onClick={() => {
+                  setMega(false);
+                  setZoom(val as number);
+                }}
               >
                 {s}
               </button>
@@ -365,6 +549,7 @@ export function Atlas({
           <div className="tour-banner" role="region" aria-label="TinyCLIP tour route">
             <button
               className="tour-endpoint"
+              aria-current={selected === tourStart ? "true" : undefined}
               onClick={() => select(tourStart)}
               title={"Jump to start: " + tourStart.title}
             >
@@ -380,15 +565,51 @@ export function Atlas({
                 </strong>
                 <span>{progressPct}% complete</span>
               </div>
-              <div className="tour-progress-track">
+              <div
+                className="tour-progress-track"
+                role="progressbar"
+                aria-valuenow={doneInStops}
+                aria-valuemin={0}
+                aria-valuemax={stops.length}
+                aria-label="TinyCLIP tour completion"
+              >
                 <div
                   className="tour-progress-fill"
                   style={{ width: progressPct + "%" }}
                 />
               </div>
             </div>
+            <div className="tour-banner-controls">
+              <button
+                type="button"
+                disabled={!prevStop}
+                onClick={() => prevStop && select(prevStop)}
+                title={prevStop ? "Previous stop: " + prevStop.title : "No previous stop"}
+              >
+                <IconArrowLeft width={12} height={12} /> Prev
+              </button>
+              <button
+                type="button"
+                disabled={!nextStop}
+                onClick={() => nextStop && select(nextStop)}
+                title={nextStop ? "Next stop: " + nextStop.title : "No next stop"}
+              >
+                Next <IconArrowRight width={12} height={12} />
+              </button>
+              {next && (
+                <button
+                  type="button"
+                  className="tour-locate"
+                  onClick={() => select(next)}
+                  title={"Locate next incomplete: " + next.title}
+                >
+                  Locate next incomplete
+                </button>
+              )}
+            </div>
             <button
               className="tour-endpoint"
+              aria-current={selected === tourEnd ? "true" : undefined}
               onClick={() => select(tourEnd)}
               title={"Jump to finish: " + tourEnd.title}
             >
@@ -399,56 +620,60 @@ export function Atlas({
             </button>
           </div>
         )}
-        <div
-          className="canvas"
-          ref={viewport}
-          onPointerDown={(e) => {
-            if ((e.target as Element).closest("button")) return;
-            const v = e.currentTarget;
-            v.setPointerCapture(e.pointerId);
-            drag.current = [e.clientX + v.scrollLeft, e.clientY + v.scrollTop];
-          }}
-          onPointerMove={(e) => {
-            if (drag.current.length)
-              e.currentTarget.scrollTo(
-                drag.current[0] - e.clientX,
-                drag.current[1] - e.clientY,
-              );
-          }}
-          onLostPointerCapture={() => (drag.current = [])}
-        >
-          {!zoom ? (
-            <div className="overview">
-              {parts.map((p, i) => (
-                <button
-                  key={p}
-                  onClick={() => select(graph.find((n) => n.part === i)!)}
-                >
-                  0{i}　{p}　
-                  <small>{count(graph.filter((n) => n.part === i))}</small>
-                </button>
-              ))}
-            </div>
-          ) : (
+        {mega ? (
+          <MegaMap
+            selectedId={selected.id}
+            onSelect={(ch) => {
+              setFocus(ch.id);
+              setPart(ch.part);
+            }}
+            onOpenPart={(p) => {
+              setMega(false);
+              setPart(p as Chapter["part"]);
+              const first = graph.find((n) => n.part === p);
+              if (first) setFocus(first.id);
+              setZoom(1);
+            }}
+            done={done}
+          />
+        ) : (
+        <>
+          <div className="map-stage">
+          <div
+            className="canvas"
+            ref={viewport}
+            onPointerDown={(e) => {
+              if ((e.target as Element).closest("button, a")) return;
+              const v = e.currentTarget;
+              v.setPointerCapture(e.pointerId);
+              drag.current = [e.clientX + v.scrollLeft, e.clientY + v.scrollTop];
+            }}
+            onPointerMove={(e) => {
+              if (drag.current.length)
+                e.currentTarget.scrollTo(
+                  drag.current[0] - e.clientX,
+                  drag.current[1] - e.clientY,
+                );
+            }}
+            onLostPointerCapture={() => (drag.current = [])}
+          >
+            <div
+              style={{
+                width: Math.ceil((columns * width + 60) * mapScale),
+                height: Math.ceil((row * height + 110) * mapScale),
+                position: "relative",
+              }}
+            >
             <div
               style={{
                 width: columns * width + 60,
                 height: row * height + 110,
                 position: "relative",
+                transform: `scale(${mapScale})`,
+                transformOrigin: "0 0",
               }}
             >
               <svg aria-hidden width="100%" height="100%">
-                {isTour && (
-                  <defs>
-                    <filter id="tour-glow" x="-20%" y="-20%" width="140%" height="140%">
-                      <feGaussianBlur stdDeviation="2.5" result="blur" />
-                      <feMerge>
-                        <feMergeNode in="blur" />
-                        <feMergeNode in="SourceGraphic" />
-                      </feMerge>
-                    </filter>
-                  </defs>
-                )}
                 {nodes.map((n) => n.parent && line(byId.get(n.parent)!, n))}
                 {[
                   ...new Set([
@@ -483,106 +708,190 @@ export function Atlas({
                 );
               })}
             </div>
-          )}
-        </div>
-        <ul className="outline">{roots.map(outline)}</ul>
-      </div>
-      <aside
-        className="preview"
-        key={selected.id}
-        aria-label="Selected chapter"
-      >
-        {guided && (
-          <details className="tour-list" open={isTour}>
-            <summary>
-              {title} · {count(stops)}
-            </summary>
-            {isTour && (
-              <div className="tour-progress-track tour-list-bar">
-                <div
-                  className="tour-progress-fill"
-                  style={{ width: progressPct + "%" }}
-                />
-              </div>
-            )}
-            <div className="stages">
-              {stages.map(([stage, chapters]) => (
-                <section key={stage}>
-                  {stage && (
-                    <h3>
-                      {stage} <small>{count(chapters)}</small>
-                    </h3>
-                  )}
-                  <ol start={stops.indexOf(chapters[0]) + 1}>
-                    {chapters.map((n) => {
-                      const isStart = isTour && n === tourStart;
-                      const isEnd = isTour && n === tourEnd;
-                      const isNext = isTour && n === next;
-                      return (
-                        <li
-                          key={n.id}
-                          className={
-                            isNext
-                              ? "is-next"
-                              : done.has(n.id)
-                                ? "is-done"
-                                : ""
-                          }
-                        >
-                          <button
-                            aria-current={n === selected}
-                            onClick={() => select(n)}
-                          >
-                            {state(n)} {n.title}
-                            {isStart && (
-                              <span className="tour-badge start">Start</span>
-                            )}
-                            {isEnd && (
-                              <span className="tour-badge end">Finish</span>
-                            )}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </section>
-              ))}
             </div>
-          </details>
+          </div>
+          <div className="map-zoom-dock mega-zoom-controls" role="group" aria-label="Chapter map zoom">
+            <button
+              type="button"
+              onClick={() => zoomMapBy(1 / 1.2)}
+              aria-label="Zoom out chapter map"
+              title="Zoom out"
+            >
+              <IconMinus width={13} height={13} />
+            </button>
+            <input
+              type="range"
+              className="map-zoom-slider"
+              min="0.45"
+              max="2.2"
+              step="0.05"
+              value={mapScale}
+              aria-label="Chapter map zoom level"
+              onChange={(e) => setMapScale(Number(e.target.value))}
+            />
+            <span className="mega-zoom-readout">{Math.round(mapScale * 100)}%</span>
+            <button
+              type="button"
+              onClick={() => zoomMapBy(1.2)}
+              aria-label="Zoom in chapter map"
+              title="Zoom in"
+            >
+              <IconPlus width={13} height={13} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setMapScale(1)}
+              className="mega-fit-btn"
+            >
+              Reset
+            </button>
+          </div>
+          {guided && (
+            <div className="map-tour-dock">
+              <details
+                className="tour-list"
+                open={tourOpen}
+                onToggle={(e) => setTourOpen(e.currentTarget.open)}
+              >
+                <summary>
+                  {title} · {count(stops)}
+                </summary>
+                {isTour && (
+                  <>
+                    <div className="tour-progress-track tour-list-bar">
+                      <div
+                        className="tour-progress-fill"
+                        style={{ width: progressPct + "%" }}
+                      />
+                    </div>
+                    <div className="ms-grid" aria-label="TinyCLIP milestone stops">
+                      {stages.map(([stage, chapters]) => (
+                        <div className="ms-group" key={stage}>
+                          <span className="ms-label">{stage}</span>
+                          <div className="ms-squares">
+                            {chapters.map((n) => {
+                              const idx = stops.indexOf(n) + 1;
+                              return (
+                                <button
+                                  key={n.id}
+                                  type="button"
+                                  className={[
+                                    "ms-sq",
+                                    done.has(n.id) ? "done" : "",
+                                    n === next ? "cur" : "",
+                                    n === selected ? "sel" : "",
+                                  ].join(" ")}
+                                  aria-current={n === selected ? "true" : undefined}
+                                  aria-label={
+                                    `Stop ${idx}: ${n.title}` +
+                                    (done.has(n.id)
+                                      ? ", done"
+                                      : n === next
+                                        ? ", next"
+                                        : ", unread") +
+                                    (n === selected ? ", selected" : "")
+                                  }
+                                  title={`Stop ${idx} · ${n.title}\n${n.question}`}
+                                  onClick={() => select(n)}
+                                />
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+                <div className="stages" ref={stagesRef}>
+                  {stages.map(([stage, chapters]) => (
+                    <section key={stage}>
+                      {stage && (
+                        <h3>
+                          {stage} <small>{count(chapters)}</small>
+                        </h3>
+                      )}
+                      <ol start={stops.indexOf(chapters[0]) + 1}>
+                        {chapters.map((n) => {
+                          const isStart = isTour && n === tourStart;
+                          const isEnd = isTour && n === tourEnd;
+                          const isNext = isTour && n === next;
+                          return (
+                            <li
+                              key={n.id}
+                              className={
+                                isNext
+                                  ? "is-next"
+                                  : done.has(n.id)
+                                    ? "is-done"
+                                    : ""
+                              }
+                            >
+                              <button
+                                aria-current={n === selected}
+                                onClick={() => select(n)}
+                              >
+                                {state(n)} {n.title}
+                                {isStart && (
+                                  <span className="tour-badge start">Start</span>
+                                )}
+                                {isEnd && (
+                                  <span className="tour-badge end">Finish</span>
+                                )}
+                                {isNext && (
+                                  <span className="tour-badge next">Next</span>
+                                )}
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    </section>
+                  ))}
+                </div>
+              </details>
+            </div>
+          )}
+          </div>
+          <ul className="outline">{roots.map(outline)}</ul>
+        </>
         )}
-        <div className="kicker">
-          Part 0{part} / {selected.tier}
-        </div>
-        <h2 aria-live="polite">{selected.title}</h2>
-        <p>
-          <strong>{selected.question}</strong>
-        </p>
-        <p>{selected.idea}</p>
-        <a className="primary" href={"#/" + selected.id}>
-          {written(selected.id)
-            ? "Read chapter"
-            : "Not written yet · View plan"}
-        </a>
-        <button onClick={() => tracePath(!trace)} aria-expanded={trace}>
-          How do I get there? ({path.length})
-        </button>
-        {trace && (
-          <ol>
-            {path.map((n) => (
-              <li key={n.id}>
-                <button onClick={() => select(n)}>{n.title}</button>
-              </li>
-            ))}
-          </ol>
-        )}
-        {selected.sameIdeaAs.map((l) => (
-          <p key={l.id}>
-            <Link id={l.id} />
-            <br />
-            {l.why}
+      </div>
+      <aside className="preview" aria-label="Selected chapter">
+        <div className="preview-detail" key={selected.id}>
+          <div className="kicker">
+            Part 0{part} / {selected.tier}
+          </div>
+          <h2 aria-live="polite">{selected.title}</h2>
+          <p>
+            <strong>{selected.question}</strong>
           </p>
-        ))}
-        <Readings node={selected} />
+          <p>{selected.idea}</p>
+          <a className="primary" href={"#/" + selected.id}>
+            {written(selected.id)
+              ? "Read chapter"
+              : "Not written yet · View plan"}
+          </a>
+          <button onClick={() => tracePath(!trace)} aria-expanded={trace}>
+            How do I get there? ({path.length})
+          </button>
+          {trace && (
+            <ol>
+              {path.map((n) => (
+                <li key={n.id}>
+                  <button onClick={() => select(n)}>{n.title}</button>
+                </li>
+              ))}
+            </ol>
+          )}
+          {selected.sameIdeaAs.map((l) => (
+            <p key={l.id}>
+              <Link id={l.id} />
+              <br />
+              {l.why}
+            </p>
+          ))}
+          <Readings node={selected} />
+        </div>
       </aside>
     </main>
   );

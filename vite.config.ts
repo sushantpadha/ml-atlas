@@ -38,6 +38,90 @@ function countWords(text: string) {
   return prose.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
 }
 
+// Add lazy loading and async decoding to both HTML and MDX JSX chapter images.
+function lazyImages() {
+  return function visit(node: any) {
+    if (node.tagName === "img") {
+      node.properties ??= {};
+      node.properties.loading ??= "lazy";
+      node.properties.decoding ??= "async";
+    } else if (
+      (node.type === "mdxJsxFlowElement" ||
+        node.type === "mdxJsxTextElement") &&
+      node.name === "img"
+    ) {
+      node.attributes ??= [];
+      const has = (name: string) =>
+        node.attributes.some((a: any) => a?.name === name);
+      if (!has("loading"))
+        node.attributes.push({
+          type: "mdxJsxAttribute",
+          name: "loading",
+          value: "lazy",
+        });
+      if (!has("decoding"))
+        node.attributes.push({
+          type: "mdxJsxAttribute",
+          name: "decoding",
+          value: "async",
+        });
+    }
+    node.children?.forEach(visit);
+  };
+}
+
+// Collect build-time section occurrences for every glossary entry and alias.
+function escapeRegex(s: string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+function collectGlossary(
+  files: string[],
+  chaptersDir: string,
+  addWatchFile: (p: string) => void,
+) {
+  const glossaryPath = resolve("src/glossary.json");
+  addWatchFile(glossaryPath);
+  const entries = JSON.parse(readFileSync(glossaryPath, "utf8")) as {
+    id: string;
+    term: string;
+    aliases: string[];
+  }[];
+  const matchers = entries.map((e) => {
+    const terms = [e.term, ...e.aliases]
+      .filter(Boolean)
+      .sort((a, b) => b.length - a.length)
+      .map(escapeRegex);
+    return {
+      id: e.id,
+      re: new RegExp(`\\b(?:${terms.join("|")})\\b`, "gi"),
+    };
+  });
+  const result: Record<
+    string,
+    { chapter: string; section: string; title: string; count: number }[]
+  > = Object.fromEntries(entries.map((e) => [e.id, []]));
+  for (const file of files) {
+    const chapter = file.slice(0, -4);
+    const raw = readFileSync(resolve(chaptersDir, file), "utf8");
+    const sections = Array.from(
+      raw.matchAll(/<Section id="([^"]+)" title="([^"]+)"[^>]*>([\s\S]*?)<\/Section>/g),
+    );
+    for (const [, section, title, body] of sections) {
+      const cleaned = body
+        .replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1/gm, " ")
+        .replace(/<svg\b[\s\S]*?<\/svg>/g, " ")
+        .replace(/<\/?[A-Za-z][^>]*>/g, " ");
+      for (const m of matchers) {
+        const hits = cleaned.match(m.re);
+        if (hits && hits.length > 0) {
+          result[m.id].push({ chapter, section, title, count: hits.length });
+        }
+      }
+    }
+  }
+  return result;
+}
+
 export default defineConfig({
   base: "./",
   plugins: [
@@ -45,15 +129,25 @@ export default defineConfig({
     {
       name: "atlas-prose",
       resolveId(id) {
-        if (/^virtual:(outlines|words|prose)$/.test(id)) return "\0" + id;
+        if (/^virtual:(outlines|words|prose|glossary)$/.test(id))
+          return "\0" + id;
       },
       load(id) {
-        const kind = /^\0virtual:(outlines|words|prose)$/.exec(id)?.[1];
+        const kind = /^\0virtual:(outlines|words|prose|glossary)$/.exec(id)?.[1];
         if (!kind) return;
         const chaptersDir = resolve("src/chapters");
         const files = readdirSync(chaptersDir).filter((file) =>
           file.endsWith(".mdx"),
         );
+        if (kind === "glossary") {
+          for (const file of files) this.addWatchFile(resolve(chaptersDir, file));
+          return (
+            "export default " +
+            JSON.stringify(
+              collectGlossary(files, chaptersDir, (p) => this.addWatchFile(p)),
+            )
+          );
+        }
         const chapters = files.map((file) => {
           const path = resolve(chaptersDir, file);
           this.addWatchFile(path);
@@ -77,7 +171,12 @@ export default defineConfig({
       // Leave .md files alone, because notation.md is imported as raw text.
       mdExtensions: [],
       remarkPlugins: [math, gfm],
-      rehypePlugins: [unwrapSummary, [katex, { strict: "error" }], highlight],
+      rehypePlugins: [
+        unwrapSummary,
+        lazyImages,
+        [katex, { strict: "error" }],
+        highlight,
+      ],
     }),
   ],
 });

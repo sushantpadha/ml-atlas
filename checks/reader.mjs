@@ -59,7 +59,10 @@ async function read(width, colorScheme) {
   await page.locator(".tour-list summary").click();
   assert.equal(await page.locator(".stages h3").count(), 7);
   const colours = await page.evaluate(() => {
-    const colour = (s) => getComputedStyle(document.querySelector(s)).color;
+    const colour = (s) => {
+      const el = document.querySelector(s);
+      return el ? getComputedStyle(el).color : null;
+    };
     const probe = document.createElement("i");
     probe.style.color = "var(--accent)";
     document.body.append(probe);
@@ -67,10 +70,44 @@ async function read(width, colorScheme) {
     probe.remove();
     return [teal, colour(".tour-list summary"), colour(".outline sup")];
   });
-  assert(!colours.slice(1).includes(colours[0]), "teal outside the tour");
+  assert(
+    !colours.slice(1).filter(Boolean).includes(colours[0]),
+    "teal outside the tour",
+  );
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: ".test-output/view-" + name + ".png" });
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+
+  // Mega map (#3): organic 9-part subgraph network, relation filters, phone outline.
+  if (width === 1440) {
+    await page.locator(".zoom button", { hasText: "Mega" }).click();
+    await page.locator(".mega-network").waitFor();
+    assert.equal(await page.locator(".mega-cluster-title").count(), 9);
+    assert.equal(await page.locator(".mega-node").count(), 237);
+    await page.screenshot({ path: ".test-output/mega-" + name + ".png" });
+    await page.locator(".mega-zoom-controls button[aria-label='Zoom in mega map']").click();
+    await page.locator(".mega-zoom-controls .mega-fit-btn").click();
+    assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+    await page.locator(".zoom button", { hasText: "Chapters" }).click();
+    // Welcome page interactive canvas & Keybindings modal
+    await page.getByRole("link", { name: "ML Atlas" }).click();
+    await page.locator("canvas").first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: ".test-output/welcome-" + name + ".png" });
+    assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+    await page.keyboard.press("?");
+    await page.getByRole("dialog", { name: "Keyboard shortcuts" }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByRole("link", { name: "Map", exact: true }).click();
+    await page.locator(".preview h2").waitFor();
+  } else {
+    await page.locator(".mega-mobile-btn").click();
+    await page.locator(".mega-outline").waitFor();
+    assert.equal(await page.locator(".mega-part-details").count(), 9);
+    await page.screenshot({ path: ".test-output/mega-" + name + ".png" });
+    assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+    await page.locator(".mega-mobile-btn").click();
+  }
 
   if (width === 1440) {
     const size = (selector, side) =>
@@ -138,6 +175,94 @@ async function read(width, colorScheme) {
   await page.waitForFunction(
     () => JSON.parse(localStorage.progress).heads?.join() === "reading,corner",
   );
+  // Chapter minimap (#6): right-side numbered list, no left outline, progress & overlap checks.
+  const sections = outline("heads");
+  assert.equal(await page.locator(".reader > aside .chapter-outline").count(), 0);
+  assert.equal(await page.locator(".reader-rail .chapter-minimap").count(), 1);
+  if (width === 1440) {
+    const nums = await page.locator(".minimap-list .minimap-num").allInnerTexts();
+    assert.deepEqual(
+      nums,
+      sections.map((_, i) => String(i + 1).padStart(2, "0")),
+    );
+    assert.equal(
+      await page.locator('.minimap-list .minimap-link[title], .minimap-mark[title="Completed"]').count(),
+      1,
+    );
+    const bounds = await page.evaluate(() => {
+      const m = document.querySelector(".chapter-minimap").getBoundingClientRect();
+      const n = document.querySelector(".atlas-inline-notes").getBoundingClientRect();
+      return { mBottom: m.bottom, nTop: n.top };
+    });
+    assert(bounds.mBottom <= bounds.nTop + 1, "minimap overlaps notes");
+    // Clicking an entry updates hash and aria-current.
+    await page.locator(".minimap-link").nth(1).click();
+    assert.equal(
+      await page.evaluate(() => location.hash),
+      "#/heads/" + sections[1],
+    );
+    await page
+      .locator('.minimap-link[aria-current="location"]')
+      .filter({ hasText: "02" })
+      .waitFor();
+    // Scrolling to the end highlights the last section.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await settle(page);
+    await page
+      .locator('.minimap-link[aria-current="location"]')
+      .filter({ hasText: String(sections.length).padStart(2, "0") })
+      .waitFor();
+    // Collapsing all sections still updates aria-current cleanly.
+    await page.evaluate(() => {
+      document.querySelectorAll("article section > details").forEach((d) => (d.open = false));
+      window.scrollTo(0, 0);
+    });
+    await settle(page);
+    await page
+      .locator('.minimap-link[aria-current="location"]')
+      .filter({ hasText: "01" })
+      .waitFor();
+    await page.evaluate(() => {
+      document.querySelectorAll("article section > details").forEach((d) => (d.open = true));
+    });
+    // Long list of notes still does not overlap minimap at 1440 px.
+    await page.evaluate(() => {
+      const existing = JSON.parse(localStorage.notes ?? "[]");
+      const extra = Array.from({ length: 18 }, (_, i) => ({
+        id: "minimap-test-" + i,
+        chapter: "heads",
+        block: "corner",
+        quote: "",
+        text: "Synthetic long note #" + (i + 1) + " to check minimap/notes overlap.",
+      }));
+      localStorage.setItem("notes", JSON.stringify([...existing, ...extra]));
+    });
+    await page.reload();
+    await page.locator(".minimap-mark[title='Has notes']").first().waitFor();
+    const boundsAfter = await page.evaluate(() => {
+      const m = document.querySelector(".chapter-minimap").getBoundingClientRect();
+      const n = document.querySelector(".atlas-inline-notes").getBoundingClientRect();
+      return { mBottom: m.bottom, nTop: n.top, overflow: document.body.scrollWidth > innerWidth };
+    });
+    assert(boundsAfter.mBottom <= boundsAfter.nTop + 1, "minimap overlaps long notes");
+    assert(!boundsAfter.overflow, "overflow with long notes");
+    // Clean up synthetic notes so subsequent checks see clean state.
+    await page.evaluate(() => {
+      const kept = JSON.parse(localStorage.notes ?? "[]").filter(
+        (n) => !String(n.id).startsWith("minimap-test-"),
+      );
+      localStorage.setItem("notes", JSON.stringify(kept));
+    });
+    await page.reload();
+    await page.locator("article section#corner").waitFor();
+  } else {
+    assert(await page.locator(".minimap-bar").isVisible());
+    assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+    await page.locator(".minimap-bar").click();
+    assert.equal(await page.locator(".minimap-bar").getAttribute("aria-expanded"), "true");
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator(".minimap-bar").getAttribute("aria-expanded"), "false");
+  }
   await page.getByLabel("Section complete").first().uncheck();
 
   // Ticks in quick succession are all kept, and a tick leaves the page alone.
@@ -176,7 +301,8 @@ async function read(width, colorScheme) {
   const top = () =>
     page.locator("section#" + target).evaluate((s) => {
       const end = document.documentElement.scrollHeight - innerHeight;
-      return Math.min(Math.abs(s.getBoundingClientRect().top), end - scrollY);
+      const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      return Math.min(Math.abs(s.getBoundingClientRect().top - pad), end - scrollY);
     });
   await go(page, "rope/" + target);
   await settle(page);
@@ -289,16 +415,20 @@ async function phone(width) {
   await page.locator('.outline [data-node="heads"]').tap();
   await page.locator(".node-detail a").tap();
   await page.locator("section#corner").waitFor();
+  await page.locator(".minimap-bar").click();
+  await page.locator(".minimap-list").waitFor({ state: "visible" });
   const small = await page.evaluate(() => {
-    document.querySelector(".chapter-outline").open = true;
     const targets =
-      "header a, header button, header input, .toc, .reader aside > a, article label, article section > details > summary";
+      "header a, header button, header input, .minimap-bar, .minimap-link, .reader aside > a, article label, article section > details > summary";
     return [...document.querySelectorAll(targets)]
       .map((e) => [e.textContent, e.getBoundingClientRect().height])
       .filter(([, height]) => height < 40);
   });
   assert.deepEqual(small, []);
+  await page.locator(".minimap-bar").click();
+  await page.locator(".minimap-list").waitFor({ state: "hidden" });
   const reference = page.locator("article .xref").first();
+  await reference.locator("button").scrollIntoViewIfNeeded();
   await reference.locator("button").tap();
   await settle(page);
   assert(await reference.locator(".hint").isVisible(), "hint after a tap");
@@ -329,6 +459,10 @@ async function phone(width) {
   await page.evaluate(() => (location.hash = "/notation"));
   await page.locator("article.page td .katex").first().waitFor();
   assert.equal(await page.locator(".katex-error").count(), 0);
+  assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+  await page.evaluate(() => (location.hash = "/glossary"));
+  await page.locator(".glossary-card").first().waitFor();
+  assert((await page.locator(".glossary-card").count()) >= 10);
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   await page.context().close();
   console.log(width, "phone passed");

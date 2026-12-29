@@ -1,10 +1,12 @@
-<Section id="count" title="How do you weigh a training run?">
+Training compute is the number of arithmetic operations used to train a model. It lets us compare runs made years apart on different hardware. Developers often do not publish it, so it must be estimated, either from the model as $6PD$ for $P$ parameters and $D$ training tokens in a dense transformer, or from the hardware as chips times seconds times peak speed times the fraction of the peak achieved. The second estimate is only as good as that fraction, and neither says what the resulting model can do.
 
-AlexNet trained on two graphics cards for under a week. GPT-3 used a data centre. You feel that these are on different scales, but by how much? You need one number per model that does not depend on the year or the type of chip.
+<Section id="count" title="Definition and history">
 
-Count the arithmetic. Every multiplication and every addition during the final training run counts as one operation. The total is the training compute, in FLOPs. It says how much work was done and nothing about how fast.
+AlexNet was trained in 2012 on two graphics cards in five to six days ([Krizhevsky et al.](https://proceedings.neurips.cc/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf)), and GPT-3 in 2020 on a cluster of thousands. Comparing the two by chip count or by days fails, because the chips differ in speed by orders of magnitude. We want one number per model that does not depend on the hardware.
 
-Few labs print the number. You can often work it out in two independent ways, and that is the skill to take from this chapter. Try GPT-3 by hand.
+> **Training compute.** The total number of floating-point additions and multiplications performed by a training run, measured in FLOPs. It counts work done, not the rate of doing it.
+
+In 2018 Amodei and Hernandez estimated this number for notable systems, using one method based on the model and one based on the hardware, and reported a doubling every $3.4$ months from 2012 to 2018 ([summarised by Sevilla et al., section 2](https://arxiv.org/pdf/2202.05924#page=2)). [Sevilla and colleagues](https://arxiv.org/pdf/2202.05924) enlarged the dataset to $123$ systems in 2022 and found slower growth. We will ask how to make each estimate, how far to trust it, and what the trend is.
 
 <figure>
 <table>
@@ -16,34 +18,38 @@ Few labs print the number. You can often work it out in two independent ways, an
 <tr><td>3.15e23</td><td>3.15e23</td></tr>
 </tbody>
 </table>
-<figcaption>Two estimates for GPT-3. Sizes are from the GPT-3 paper, hardware figures from Patterson et al., who list a total of 3.14e23. The speed equals that total divided by chips and time, so the agreement is not an independent check.</figcaption>
+<figcaption>The two calculations for GPT-3, with the same result. Sizes are from the GPT-3 paper, hardware figures from Patterson et al., who list a total of 3.14e23. The speed equals that total divided by chips and time, so the agreement is not an independent check.</figcaption>
 </figure>
+
+The table tries both routes on GPT-3. The weights and tokens come from the [GPT-3 paper](https://arxiv.org/pdf/2005.14165#page=46), which itself reports $3.14\times10^{23}$. The hardware figures come from [Patterson et al. (2021), table 4](https://arxiv.org/pdf/2104.10350#page=6). Their achieved speed equals the total divided by the chips and the time, so the agreement shows that the units are consistent and is not an independent check.
 
 </Section>
 
-<Section id="two" title="Two routes to one number">
+<Section id="two" title="Two estimates of one number">
 
-The left route is for people who know the model. The right route is for people who only know the cluster, perhaps from a press release. The weak point on the right is the speed. A chip rarely sustains the speed on its box.
-
-See how far off it can be. Meta publishes everything we need for Llama 3.1 405B. It has $405$ billion weights and read $15.6$ trillion tokens, which gives $3.8\times10^{25}$ and matches the number in their paper. The model card lists $30.84$ million GPU hours on the H100. At the peak speed of that chip those hours could have produced $1.1\times10^{26}$ operations. So the run got about a third of the dense 16-bit peak. Meta's paper reports $38$ to $43\%$ model utilisation during pretraining and more than $90\%$ effective training time.
+A training token passes forward through the network and the gradient passes back. In a dense transformer each parameter takes part in one multiplication and one addition per token going forward, and the backward pass costs about twice the forward one, which gives $6$ operations per parameter per token. With $n$ chips running for $t$ seconds at peak speed $F$, a fraction $u$ of which is achieved, we have two expressions,
 
 $$
-C_{\text{model}}=6PD,\qquad C_{\text{hardware}}=n\cdot t\cdot F\cdot u.
+C_{\text{model}}=6PD,\qquad C_{\text{hardware}}=n\,t\,F\,u.
 $$
 
-Here $P$ is weights, $D$ tokens, $n$ chips, $t$ seconds, $F$ the peak speed and $u$ the share of the peak that is achieved. If you know both sides, solve for $u$. If the answer is above one, some input is wrong. For Llama 3.1 405B,
+The first ignores attention, which [the GPT-3 authors put at typically under $10\%$](https://arxiv.org/pdf/2005.14165#page=46) for the models they analysed, though its share grows with context length (<Link id="chinchilla" />). The second is usually the weaker one, since $u$ is rarely published.
+
+If both sides are known we can solve for $u$. A value above one means that an input is wrong. Llama 3.1 405B has $405$ billion parameters and was pretrained on $15.6$ trillion tokens, so $6PD\approx3.8\times10^{25}$, the figure in [Meta's paper](https://arxiv.org/pdf/2407.21783#page=1). The [model card](https://huggingface.co/meta-llama/Llama-3.1-405B) reports $30.84$ million H100 GPU hours of training, and the dense 16-bit [peak of an H100](https://www.nvidia.com/en-us/data-center/h100/) is $989.5$ teraFLOP/s. Hence
 
 $$
 u=\frac{3.8\times10^{25}}{30.84\times10^{6}\cdot3600\cdot9.9\times10^{14}}\approx0.35.
 $$
 
-The factor of six comes from counting two operations per weight for the forward pass and four for the backward pass. A mixture of experts needs the weights used per token in place of the weights stored. A vision network needs a count per layer, because convolutions reuse each weight at many positions. Adding up AlexNet layer by layer gives $724$ million multiply-adds per image. Two operations each, three for forward and backward, $1.2$ million images and $90$ passes give $4.7\times10^{17}$.
+This agrees roughly with the paper's own measurement of [$38$ to $43\%$ model utilisation](https://arxiv.org/pdf/2407.21783#page=10) in pretraining. The two need not be equal, since measured throughput leaves out [interrupted time](https://arxiv.org/pdf/2407.21783#page=13) and the card's hours may include later training stages whose operations $6PD$ omits. Had we taken the peak at another number format, $u$ would have changed by the ratio of the peaks, so an estimate from hardware must state its format.
+
+The factor $P$ means the parameters that do arithmetic for a token. A mixture of experts sends each token through only some experts, so its active parameters replace the stored ones. A convolution reuses each weight at many positions, so a vision network needs a count per layer. For AlexNet the layers sum to $724$ million multiply-adds per image. Two operations each, a factor of three for forward and backward, $1.2$ million images and $90$ passes give $4.7\times10^{17}$.
 
 <CodeOnly>
 
 ~~~text
 if weights and tokens are published:
-    compute = 6 * used_weights * tokens
+    compute = 6 * active_weights * tokens
 elif chips and days are published:
     compute = chips * seconds * peak * share    # share is a guess
 else:
@@ -55,7 +61,7 @@ write down the method and the error next to the number
 
 </Section>
 
-<Section id="time" title="Put the models on a calendar">
+<Section id="time" title="Growth over time">
 
 <figure>
 <svg viewBox="0 0 380 206" role="img" aria-label="Training compute by year on a log scale. AlexNet 2012 at 5e17, T5 2019 at 4e22, GPT-3 2020 at 3e23, GPT-4 2023 at 2e25, Llama 3.1 405B 2024 at 4e25.">
@@ -67,32 +73,33 @@ write down the method and the error next to the number
 <g textAnchor="middle"><text x="64" y="184">2012</text><text x="144" y="182">2016</text><text x="240" y="182">2020</text><text x="336" y="182">2024</text><text x="204" y="201">Year of release</text><text x="338" y="58">Llama 3.1</text></g>
 <text x="76" y="150">AlexNet</text><text x="245" y="94">T5</text>
 </svg>
-<figcaption>Operations in the final training run. Filled dots use numbers that authors published. The T5 value is from Patterson et al. Hollow dots are estimates, ours for AlexNet and Epoch AI's for GPT-4.</figcaption>
+<figcaption>Operations in the final training run of five models, on a log scale. Filled dots are totals reported by the developers or by Patterson et al. (T5). Hollow dots are estimates, ours for AlexNet and Epoch AI's for GPT-4. Our figure.</figcaption>
 </figure>
 
-Each step up the axis is a factor of a thousand. From AlexNet to Llama 3.1 405B, twelve years apart, the count grew about eighty million times.
+Each grid line is a factor of a thousand above the one below. From AlexNet to Llama 3.1 405B the count grew about eighty million times. These five are chosen examples, so a growth rate needs a larger sample and a regression of $\log C$ on release date.
 
-Epoch AI keeps a database of such estimates. In May 2024 it reported growth of about four to five times per year since 2010. Its page of November 2026 puts the largest language models at five times per year since 2020, with a $90\%$ interval of four to six. Five times a year means doubling about every five months.
+[Sevilla et al., table 2](https://arxiv.org/pdf/2202.05924#page=3) found compute doubling about every $21$ months from 1952 to 2010 and every $6$ months for most systems from 2010 to 2022, with a separate group of very large models, from late 2015, doubling every $10$ months. [Epoch AI reported in May 2024](https://epoch.ai/blog/training-compute-of-frontier-ai-models-grows-by-4-5x-per-year) growth of four to five times per year for frontier models since 2010. Its [trends page updated in November 2026](https://epoch.ai/trends/compute) puts frontier language models at five times per year since 2020, with a $90\%$ interval of about four to six, which is a doubling about every five months. The rates answer to different samples and periods, so quote one with both.
 
-Before you quote a dot, ask how it was made. Epoch labels its estimates by confidence. For a confident one it gives a $90\%$ interval of a factor of three either way, and for a speculative one a factor of thirty. That sounds hopeless, and on this axis a factor of three is only a sixth of the way between two grid lines. The trend survives errors that would ruin a comparison between two rivals.
+Individual points are much less certain than the slope. Sevilla et al. expect most of their estimates to be [accurate within a factor of about two](https://arxiv.org/pdf/2202.05924#page=24). Epoch labels each estimate by confidence, with [$90\%$ intervals](https://ourworldindata.org/grapher/artificial-intelligence-training-computation) of a factor of about $3$, $10$ or $30$ either way for confident, likely and speculative ones. A factor of three moves a dot only a sixth of the way between grid lines, which barely affects a trend over many orders of magnitude but can reverse the ranking of two rival models.
 
-Know what the number leaves out. It covers the final run. It does not cover failed runs, small experiments, the work of a teacher model or any tokens generated for training. For recent models trained heavily after pretraining, "the training run" is itself hard to define. And more compute is an input. Two models with the same total can differ a lot, as Gopher and Chinchilla did.
+The count also has a scope. It usually covers the final run only, leaving out failed runs, small experiments, the compute of any teacher model and tokens generated to serve as training data. For models trained heavily after pretraining one must say which stages are included. Finally, compute is an input to capability, and equal compute does not give equal models, since the split between size and data and the quality of the data matter too, as the comparison of Gopher with Chinchilla showed (<Link id="chinchilla" />).
 
 <details>
-<summary>A press release says 20000 chips for 90 days. What else do you need for an estimate?</summary>
-The type of chip, its peak speed at the number format used, and the share of the peak achieved. You also need to know whether one run used all chips all the time.
+<summary>A press release says 20000 H100 chips for 90 days. What can you estimate, and what else do you need?</summary>
+
+At peak, $20000\times90\times86400\times9.9\times10^{14}\approx1.5\times10^{26}$ operations. With $u$ between $0.2$ and $0.4$ the run did roughly $3$ to $6\times10^{25}$. You need the number format, the achieved fraction and whether one run had all the chips all the time.
 </details>
 
 <details>
 <summary>What happens if you use the stored weights of a mixture of experts in the count?</summary>
-You overestimate. A token only passes through a few experts, so only those weights do arithmetic for it.
+
+You overestimate. A token passes through only a few experts, so only those weights do arithmetic for it.
 </details>
 
 <details>
 <summary>Your two routes differ by a factor of two. Is something wrong?</summary>
-Not necessarily. Sevilla et al. consider such estimates accurate to about a factor of two. Check the achieved share first, then the token count.
-</details>
 
-Sevilla et al. describe the method and the history. Patterson et al. table 4 has the GPT-3 inputs. Epoch AI's trends page has the current growth rates.
+Not necessarily. A factor of two is within the usual accuracy of such estimates. Check the assumed achieved fraction and number format first, then the token count.
+</details>
 
 </Section>

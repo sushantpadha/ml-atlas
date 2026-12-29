@@ -11,6 +11,12 @@ peak = 30.84e6 * 3600 * 989.5e12
 print("Llama 3.1 405B", llama, "peak of its GPU hours", peak, "used", llama / peak)
 assert round(llama / 1e25, 1) == 3.8 and round(peak / 1e26, 1) == 1.1 and round(llama / peak, 2) == 0.35
 
+# Patterson's GPT-3 speed is the total divided by chips and time, so it is not independent.
+assert round(3.14e23 / (10000 * 14.8 * day) / 1e12, 1) == 24.6
+exercise = 20000 * 90 * day * 989.5e12
+print("20000 H100 for 90 days", exercise, 0.2 * exercise, 0.4 * exercise)
+assert round(exercise / 1e26, 1) == 1.5 and [round(u * exercise / 1e25) for u in (0.2, 0.4)] == [3, 6]
+
 # AlexNet from its layer sizes. Half of some input maps are visible because of the two GPUs.
 conv = lambda side, kernels, size, depth: side * side * kernels * size * size * depth
 macs = (conv(55, 96, 11, 3) + conv(27, 256, 5, 48) + conv(13, 384, 3, 256) + conv(13, 384, 3, 192)

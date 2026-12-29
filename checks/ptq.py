@@ -29,6 +29,16 @@ for A, want in ((8, (0.121, 0)), (best, (0.066, 0.022)), (1, (0.0017, 0.485))):
     got = parts(A)
     assert all(abs(g - w) < 0.0006 for g, w in zip(got, want)), (A, got)
 
+# At A = 8 the bulk uses three levels.
+assert len(torch.unique(quant(x[:100], 8))) == 3
+
+# Even-error model for n0 in-range values and one outlier, against the sweep.
+star = lambda n0, m, q: m / (1 + n0 / (12 * q * q))
+assert round(star(100, 8, 7), 1) == 6.8 and round(star(100, 8, 127), 3) == 7.996
+fine = torch.linspace(7, 8, 1001, dtype=torch.double).tolist()
+mse8 = [((x - a / 127 * torch.clamp(torch.round(x * 127 / a), -127, 127)) ** 2).mean().item() for a in fine]
+assert min(mse8) > 0.99 * mse8[-1]  # clipping gains under one percent at 8 bits
+
 # Held-out activations through two linear layers.
 n = 2000
 held = torch.rand(n, 101, dtype=torch.double) * 2 - 1

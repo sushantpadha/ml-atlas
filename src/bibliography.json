@@ -2279,6 +2279,27 @@
   ]
  },
  {
+  "id": "1.2.879",
+  "url": "https://arxiv.org/abs/1610.01644",
+  "title": "Understanding intermediate layers using linear classifier probes",
+  "authors": "Alain & Bengio",
+  "year": 2016,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "interpretability"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "interpretability",
+    "section": "inside",
+    "title": "What an explanation must establish"
+   }
+  ]
+ },
+ {
   "id": "1.2.833",
   "url": "https://arxiv.org/abs/1611.00712",
   "title": "The Concrete Distribution: A Continuous Relaxation of Discrete Random Variables",
@@ -5152,8 +5173,8 @@
   "cites": [
    {
     "chapter": "interpretability",
-    "section": "",
-    "title": "Sources"
+    "section": "probe",
+    "title": "Linear probes and control tasks"
    }
   ]
  },
@@ -6214,6 +6235,27 @@
   ]
  },
  {
+  "id": "1.2.873",
+  "url": "https://arxiv.org/abs/2004.12265",
+  "title": "Causal Mediation Analysis for Interpreting Neural NLP: The Case of Gender Bias",
+  "authors": "Vig et al.",
+  "year": 2020,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "interpretability"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "interpretability",
+    "section": "inside",
+    "title": "What an explanation must establish"
+   }
+  ]
+ },
+ {
   "id": "1.2.447",
   "url": "https://arxiv.org/abs/2005.04305",
   "title": "Measuring the Algorithmic Efficiency of Neural Networks",
@@ -6386,6 +6428,27 @@
     "chapter": "compute-milestones",
     "section": "clean",
     "title": "Controlled comparisons"
+   }
+  ]
+ },
+ {
+  "id": "1.2.872",
+  "url": "https://arxiv.org/abs/2006.00995",
+  "title": "Amnesic Probing: Behavioral Explanation with Amnesic Counterfactuals",
+  "authors": "Elazar et al.",
+  "year": 2021,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "interpretability"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "interpretability",
+    "section": "cause",
+    "title": "Interventions and activation patching"
    }
   ]
  },
@@ -8451,8 +8514,8 @@
   "cites": [
    {
     "chapter": "interpretability",
-    "section": "",
-    "title": "Sources"
+    "section": "cause",
+    "title": "Interventions and activation patching"
    }
   ]
  },
@@ -10426,6 +10489,27 @@
   ]
  },
  {
+  "id": "1.2.877",
+  "url": "https://arxiv.org/abs/2309.08600",
+  "title": "Sparse Autoencoders Find Highly Interpretable Features in Language Models",
+  "authors": "Cunningham et al.",
+  "year": 2023,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "interpretability"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "interpretability",
+    "section": "features",
+    "title": "Superposition and sparse autoencoders"
+   }
+  ]
+ },
+ {
   "id": "1.1.39",
   "url": "https://arxiv.org/abs/2309.10668",
   "title": "Language Modeling Is Compression",
@@ -10858,6 +10942,27 @@
     "chapter": "contamination",
     "section": "mix",
     "title": "Mixed scores and overlap filters"
+   }
+  ]
+ },
+ {
+  "id": "1.2.876",
+  "url": "https://arxiv.org/abs/2311.17030",
+  "title": "Is This the Subspace You Are Looking For? An Interpretability Illusion for Subspace Activation Patching",
+  "authors": "Makelov et al.",
+  "year": 2023,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "interpretability"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "interpretability",
+    "section": "cause",
+    "title": "Interventions and activation patching"
    }
   ]
  },
@@ -12668,8 +12773,8 @@
    },
    {
     "chapter": "frontier-today",
-    "section": "",
-    "title": "Sources"
+    "section": "snapshot",
+    "title": "What developers publish"
    }
   ]
  },
@@ -12695,8 +12800,8 @@
    },
    {
     "chapter": "frontier-today",
-    "section": "",
-    "title": "Sources"
+    "section": "snapshot",
+    "title": "What developers publish"
    }
   ]
  },
@@ -12722,8 +12827,8 @@
    },
    {
     "chapter": "frontier-today",
-    "section": "",
-    "title": "Sources"
+    "section": "snapshot",
+    "title": "What developers publish"
    }
   ]
  },
@@ -12824,8 +12929,13 @@
   "cites": [
    {
     "chapter": "frontier-today",
-    "section": "",
-    "title": "Sources"
+    "section": "ranking",
+    "title": "Reading a ranking"
+   },
+   {
+    "chapter": "frontier-today",
+    "section": "snapshot",
+    "title": "What developers publish"
    }
   ]
  },
@@ -13385,6 +13495,27 @@
   "cites": []
  },
  {
+  "id": "1.2.874",
+  "url": "https://deepmind.google/models/model-cards/gemini-4-argon/",
+  "title": "Gemini 4 Argon Model Card",
+  "authors": "Google DeepMind",
+  "year": 2026,
+  "tag": "blog",
+  "fetched": "2026-12-30",
+  "topics": [
+   "frontier-today"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "frontier-today",
+    "section": "snapshot",
+    "title": "What developers publish"
+   }
+  ]
+ },
+ {
   "id": "1.2.316",
   "url": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
   "title": "Gemini 4 Carbon Model Card",
@@ -13400,8 +13531,29 @@
   "cites": [
    {
     "chapter": "frontier-today",
-    "section": "",
-    "title": "Sources"
+    "section": "snapshot",
+    "title": "What developers publish"
+   }
+  ]
+ },
+ {
+  "id": "1.2.875",
+  "url": "https://deploymentsafety.openai.com/gpt-6-3-astra",
+  "title": "GPT-6.3 Astra System Card",
+  "authors": "OpenAI",
+  "year": 2026,
+  "tag": "web",
+  "fetched": "2026-12-30",
+  "topics": [
+   "frontier-today"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "frontier-today",
+    "section": "snapshot",
+    "title": "What developers publish"
    }
   ]
  },
@@ -14551,8 +14703,8 @@
   "cites": [
    {
     "chapter": "frontier-today",
-    "section": "",
-    "title": "Sources"
+    "section": "ranking",
+    "title": "Reading a ranking"
    }
   ]
  },
@@ -16615,8 +16767,8 @@
   "cites": [
    {
     "chapter": "frontier-today",
-    "section": "",
-    "title": "Sources"
+    "section": "ranking",
+    "title": "Reading a ranking"
    }
   ]
  },
@@ -17075,6 +17227,7 @@
    "kernels",
    "linear",
    "mle",
+   "mlp",
    "positions",
    "sampling",
    "sgd",
@@ -17169,6 +17322,16 @@
     "chapter": "kernels",
     "section": "",
     "title": "Sources"
+   },
+   {
+    "chapter": "mlp",
+    "section": "affine",
+    "title": "Composition of affine maps"
+   },
+   {
+    "chapter": "mlp",
+    "section": "limits",
+    "title": "What width and depth guarantee"
    },
    {
     "chapter": "softmax",
@@ -18379,6 +18542,27 @@
   ]
  },
  {
+  "id": "1.2.878",
+  "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+  "title": "Toy Models of Superposition",
+  "authors": "Elhage et al.",
+  "year": 2022,
+  "tag": "notes",
+  "fetched": "2026-12-30",
+  "topics": [
+   "interpretability"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "interpretability",
+    "section": "features",
+    "title": "Superposition and sparse autoencoders"
+   }
+  ]
+ },
+ {
   "id": "1.2.629",
   "url": "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html",
   "title": "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet",
@@ -18395,8 +18579,8 @@
   "cites": [
    {
     "chapter": "interpretability",
-    "section": "",
-    "title": "Sources"
+    "section": "features",
+    "title": "Superposition and sparse autoencoders"
    },
    {
     "chapter": "lasso",
@@ -19060,18 +19244,33 @@
   "cites": []
  },
  {
-  "id": "1.2.461",
+  "id": "1.1.107",
   "url": "https://www.deeplearningbook.org/contents/mlp.html",
-  "title": "mlp.html (www.deeplearningbook.org)",
+  "title": "Deep Learning",
+  "authors": "Goodfellow et al.",
+  "year": 2016,
   "tag": "book",
   "fetched": "2026-12-29",
   "topics": [
-   "block",
-   "transformer-mlp"
+   "mlp"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "mlp",
+    "section": "affine",
+    "title": "Composition of affine maps"
+   },
+   {
+    "chapter": "mlp",
+    "section": "hidden",
+    "title": "XOR with two hidden features"
+   }
+  ],
+  "retired": [
+   "1.2.461"
+  ]
  },
  {
   "id": "1.2.176",
@@ -19389,6 +19588,7 @@
    "lasso",
    "linear",
    "logistic",
+   "mlp",
    "naive-bayes",
    "nearest-neighbours",
    "ntk",
@@ -19489,6 +19689,16 @@
     "chapter": "logistic",
     "section": "",
     "title": "Sources"
+   },
+   {
+    "chapter": "mlp",
+    "section": "features",
+    "title": "From fixed features to learned features"
+   },
+   {
+    "chapter": "mlp",
+    "section": "limits",
+    "title": "What width and depth guarantee"
    },
    {
     "chapter": "naive-bayes",

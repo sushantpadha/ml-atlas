@@ -259,10 +259,10 @@ Chain of thought |  | drafted | :/Give a model scratch paper and count the layer
 Self-consistency |  | reviewed | :/Let forty samples vote and see when the crowd is wrong
 Verifiers |  | reviewed | :/Pick one right answer out of many and meet the traps
 Process rewards |  | reviewed | :/Mark every line of a solution and find the weak step
-Search over reasoning |  | drafted | :/Explore partial solutions and cut the branches that cannot win
-RL on verifiable rewards |  | drafted | :/Reward answers with a program and find the problems that teach
+Search over reasoning |  | reviewed | :/Explore partial solutions and cut the branches that cannot win
+RL on verifiable rewards |  | reviewed | :/Reward answers with a program and find the problems that teach
 GRPO |  | done | :/Grade each answer against its siblings and drop the critic
-Test-time compute |  | drafted | :/Spend compute on the answer and ask when a bigger model is cheaper
+Test-time compute |  | reviewed | :/Spend compute on the answer and ask when a bigger model is cheaper
 The o1 generation |  | reviewed | :/Separate what was published about o1 from what was guessed
 The R1 generation |  | reviewed | :/Read an open reasoning recipe and price it
 Reasoning after R1 |  | reviewed | :/Compare later reasoning models by score, effort and tools

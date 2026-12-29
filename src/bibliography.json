@@ -3917,6 +3917,7 @@
   "topics": [
    "process-rewards",
    "self-consistency",
+   "test-time-compute",
    "verifiers"
   ],
   "tier": "core",
@@ -4138,7 +4139,8 @@
   "title": "Self-Consistency Improves Chain of Thought Reasoning",
   "fetched": "2026-12-29",
   "topics": [
-   "self-consistency"
+   "self-consistency",
+   "test-time-compute"
   ],
   "tier": "supporting",
   "cited": true
@@ -4575,7 +4577,7 @@
   "topics": [
    "search"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true
  },
  {
@@ -5358,7 +5360,7 @@
    "test-time-compute",
    "verifiers"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true
  },
  {
@@ -5369,7 +5371,7 @@
    "search",
    "test-time-compute"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true
  },
  {
@@ -5450,7 +5452,8 @@
    "o1-generation",
    "process-rewards",
    "r1-generation",
-   "rlvr"
+   "rlvr",
+   "search"
   ],
   "tier": "core",
   "cited": true
@@ -5509,9 +5512,11 @@
   "url": "https://arxiv.org/abs/2502.17578",
   "title": "How Do Large Language Monkeys Get Their Power (Laws)?",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "test-time-compute"
+  ],
   "tier": "supporting",
-  "cited": false
+  "cited": true
  },
  {
   "url": "https://arxiv.org/abs/2503.06639",
@@ -5538,16 +5543,18 @@
   "topics": [
    "rlvr"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true
  },
  {
   "url": "https://arxiv.org/abs/2503.14476",
   "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "rlvr"
+  ],
   "tier": "supporting",
-  "cited": false
+  "cited": true
  },
  {
   "url": "https://arxiv.org/abs/2503.14499",
@@ -5602,9 +5609,11 @@
   "url": "https://arxiv.org/abs/2504.13837",
   "title": "Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "rlvr"
+  ],
   "tier": "supporting",
-  "cited": false
+  "cited": true
  },
  {
   "url": "https://arxiv.org/abs/2505.06708",

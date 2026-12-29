@@ -4,11 +4,11 @@ Snapshot from the current chapter ledger and source packs. Pending chapters have
 
 | Scope | Pending | Drafted | Reviewed | Done |
 | --- | ---: | ---: | ---: | ---: |
-| TinyCLIP and Attention to Modern LLMs | 26 | 58 | 0 | 39 |
+| TinyCLIP and Attention to Modern LLMs | 24 | 60 | 0 | 39 |
 | Other chapters | 33 | 51 | 0 | 30 |
-| Whole atlas | 59 | 109 | 0 | 69 |
+| Whole atlas | 57 | 111 | 0 | 69 |
 
-The two priority paths share 9 chapters. Each chapter appears once. The two survey pilots are in separate worktrees while they are checked. Wider drafting waits for pilot feedback.
+The two priority paths share 9 chapters. Each chapter appears once. The cross-entropy and SGD survey pilots are on main. The next survey drafts use cross-entropy and SVM as voice examples.
 
 ## TinyCLIP and Attention to Modern LLMs
 
@@ -21,9 +21,7 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Random variables (`random-variables`) | Pending | - | Source pack ready |
 | Expectation (`expectation`) | Pending | - | Source pack ready |
 | Sampling (`sampling`) | Pending | - | Source pack ready |
-| Gradient descent and SGD (`sgd`) | Pending | Pilot | Pilot build passed, Source pack ready |
 | Entropy (`entropy`) | Pending | - | Source pack ready |
-| Cross-entropy (`cross-entropy`) | Pending | Pilot | Pilot build passed, Source pack ready |
 | Maximum likelihood (`mle`) | Pending | - | Source pack ready |
 | Variance (`variance`) | Pending | - | - |
 | MLPs as learned features (`mlp`) | Pending | - | - |
@@ -49,6 +47,8 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 
 | Chapter | Status | Survey form | Preparation |
 | --- | --- | --- | --- |
+| Gradient descent and SGD (`sgd`) | Drafted | Yes | Source pack ready |
+| Cross-entropy (`cross-entropy`) | Drafted | Yes | Source pack ready |
 | A tour of TinyCLIP (`tour`) | Done | - | - |
 | Shapes, batching and broadcasting (`shapes`) | Done | - | - |
 | Vectors and dot products as similarity (`dot`) | Done | - | - |

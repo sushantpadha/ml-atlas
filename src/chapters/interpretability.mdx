@@ -10,7 +10,7 @@ Because a list of numbers is no explanation. You want sentences such as "this di
 
 Take the activations of one layer for many inputs. Train a small linear classifier to predict some property from them, for example whether a word is a noun. This is a probe. If it succeeds, the property can be read from the layer.
 
-How impressed should you be by $97\%$? Hewitt and Liang asked it in a clever way. They gave every word a random made-up label and trained the same probe on that. A probe with a hidden layer reached $93\%$ on the nonsense. It had simply memorised words. A linear probe reached $97\%$ on the real task and $71\%$ on the nonsense. The gap between the two is what you may credit to the network.
+How impressed should you be by $97\%$? Hewitt and Liang asked it in a clever way. They gave every word type a random tag and trained the same probes to predict it. A probe with a hidden layer reached $93\%$ on the nonsense. It had simply memorised words. A linear probe reached $97\%$ on the real task and $71\%$ on the nonsense. The gap between the two, which they call selectivity, shows how little of the real score this probe could have obtained by memorising word types alone.
 
 </Section>
 
@@ -51,17 +51,17 @@ patch(model, clean, broken, place):
     return p1 - p0
 ~~~
 
-Meng and colleagues did this with facts such as the city where a landmark stands. They added noise to the name and then restored single activations. Restoring middle layers at the last word of the name helped most, and there the MLPs mattered far more than attention.
+Meng and colleagues did this with facts such as the city where a landmark stands. They added noise to the name and then restored single activations. Besides the expected late layers at the last word of the prompt, they found a second important site, in middle layers at the last token of the name. At that site restoring MLP outputs raised the average probability by up to $6.6$ points and restoring attention outputs by $1.6$.
 
 </Section>
 
 <Section id="features" title="Why not read one neuron at a time?">
 
-You might hope that each neuron stands for one thing. Many respond to several unrelated ones. A layer has a few thousand neurons, and the world has more concepts than that. So the network packs more directions into the space than it has axes. With only two dimensions you can place three features at $120$ degrees. If one is active, you read $1$ for it and $-0.5$ for the others, so a threshold finds the right one. If two are active, both fade to $0.5$. This works as long as few features are active at a time.
+You might hope that each neuron stands for one thing. Many respond to several unrelated ones. A layer has a few thousand neurons, and the world has more concepts than that. The superposition hypothesis says that the network therefore packs more directions into the space than it has axes. With only two dimensions you can place three features at $120$ degrees. If one is active, you read $1$ for it and $-0.5$ for the others, so a threshold finds the right one. If two are active, both fade to $0.5$. This works as long as few features are active at a time.
 
 Sparse autoencoders try to undo the packing. They rewrite an activation as a sum of a few entries from a very long list. In May 2024 Anthropic did it with up to $34$ million entries for a production model. Fewer than $300$ were active per token. One entry responded to the Golden Gate Bridge, in several languages and in pictures. When the authors turned it up to ten times its highest value, the model began to describe itself as the bridge. That is the second half of our sentence, tested on a large model.
 
-The same authors list what is missing. The rewritten activations explained about $65\%$ of the variance in the original. Many of the entries never fire. Nobody knows how many concepts were not found. And the label on an entry is a human guess from examples.
+The same authors list what is missing. The rewritten activations explained at least $65\%$ of the variance in the original. Many of the entries never fire. Nobody knows how many concepts were not found. And the label on an entry is an interpretation drawn from the inputs that activate it.
 
 Be careful with stories. A direction that looks like "honesty" is a hypothesis. Test it on inputs you did not use to find it, compare it with a random direction of the same size, and check what else changes. Large interventions push the network into states it never visits by itself, and then anything can happen.
 

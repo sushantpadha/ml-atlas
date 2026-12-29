@@ -50,6 +50,10 @@ assert round((vision_macs + text_macs) / 1e9, 1) == 7.4
 share = 2 * 50**2 * 768 / macs(50, 768, 3072)
 assert round(100 * share, 1) == 1.1
 
+# Halve the heads at fixed head width: projections and products both halve, and the projections supply nearly all of the saving.
+_, a, _, p = block_counts(50, 768, 3072)
+assert a / (a + p) > 0.96
+
 # Figure: MACs per block for one sequence against its length.
 X = lambda n: 50 + 290 * (log10(n) - log10(64)) / (log10(16384) - log10(64))
 Y = lambda v: 250 - 210 * (log10(v) - 6) / 6

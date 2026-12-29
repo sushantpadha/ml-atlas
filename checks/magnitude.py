@@ -43,8 +43,21 @@ opt_w = torch.tensor([.5, 1.])
 delta = .5 * h * opt_w ** 2
 torch.testing.assert_close(delta, torch.tensor([1.25, .5]))
 
-# Two layers of 1000 weights each at 10% density still multiply dense shapes.
-assert 1000 * 10 // 100 == 100
+# Weight decay balances a unit at fixed product, and the ranking then follows the product.
+c = torch.linspace(.2, 5, 4801, dtype=torch.double)
+for product, size in ((.8, .894), (.5, .707)):
+    best = c[(c ** 2 + (product / c) ** 2).argmin()].item()
+    assert abs(best - product ** .5) < 1e-3 and round(product ** .5, 3) == size
+
+# Equal curvature at a minimum, but finite deletions with unequal costs.
+quartic = lambda v: .5 * ((v[0] - 1) ** 2 + (v[1] - 2) ** 2) + 10 * (v[0] - 1) ** 4
+at = torch.tensor([1., 2.], dtype=torch.double)
+torch.testing.assert_close(torch.autograd.functional.hessian(quartic, at), torch.eye(2, dtype=torch.double))
+assert quartic([0., 2.]) == 10.5 and quartic([1., 0.]) == 2
+
+# Values, column indices and row offsets of a 1000 by 1000 matrix at 10% density.
+stored = 2 * 100_000 + 1001
+assert stored == 201_001 and round(1_000_000 / stored) == 5
 
 
 def path(values, colour, dash=""):

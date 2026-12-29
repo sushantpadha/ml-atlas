@@ -18,10 +18,10 @@ Do the same copy between the CPU and the GPU over a PCIe slot. Which level do yo
 <tr><td>PCIe gen 3, 16 lanes</td><td>16</td><td>250 ms</td></tr>
 </tbody>
 </table>
-<figcaption>Peak rates from NVIDIA documents and, for on-chip SRAM, Figure 1 of the FlashAttention paper. The times are the bytes divided by the rate. The first two rows cannot hold 4 GB. Their times only compare speeds.</figcaption>
+<figcaption>Peak rates from NVIDIA's <a href="https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf">A100 whitepaper</a>, <a href="https://www.nvidia.com/en-us/data-center/h100/">H100 page</a> (SXM), <a href="https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet.pdf">T4 datasheet</a> and <a href="https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html">Best Practices Guide</a> (PCIe), and, for on-chip SRAM, Figure 1 of <a href="https://arxiv.org/pdf/2205.14135">Dao et al. (2022)</a>. The L2 rate is computed below. The times are the bytes divided by the rate. The first two rows cannot hold 4 GB. Their times only compare speeds.</figcaption>
 </figure>
 
-The H100 has about twice the memory rate of the A100, and the A100 has about five times that of a T4. The drop to PCIe is a factor of nineteen even for the T4. That is why you load the training set in the background and keep the weights on the card.
+The H100 has about twice the memory rate of the A100, and the A100 has about five times that of a T4. The drop to PCIe is a factor of nineteen even for the T4. NVIDIA's [Best Practices Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html) accordingly gives high priority to minimising transfers between host and device.
 
 </Section>
 
@@ -35,7 +35,7 @@ $$
 B=\frac{w}{8}\,r.
 $$
 
-The A100 has a $5120$ bit interface with a memory clock of $1215$ MHz and transfers data twice per clock. So $r=2.43\times10^9$ and $B=640\times2.43\times10^9$, about $1555$ GB/s.
+The [A100](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf) has a $5120$ bit interface with a memory clock of $1215$ MHz and transfers data twice per clock. So $r=2.43\times10^9$ and $B=640\times2.43\times10^9$, about $1555$ GB/s.
 
 Its L2 cache returns $5120$ bytes per clock at a boost clock of $1410$ MHz, which gives the $7219$ in the table.
 
@@ -46,15 +46,15 @@ used  = bytes / measured_time        # bytes per second
 print(used / peak_bandwidth)         # below 1
 ~~~
 
-Try your own laptop. NVIDIA lists the RTX 4050 Laptop GPU with a $96$ bit interface and gives no data rate on that page. If each wire carries $16$ Gbit/s, the peak is $192$ GB/s. Check the memory clock with nvidia-smi before you trust the assumption.
+Try your own laptop. [NVIDIA lists](https://nvidia.com/en-us/geforce/laptops/compare/) the RTX 4050 Laptop GPU with a $96$ bit interface and gives no data rate on that page. If each wire carries $16$ Gbit/s, the peak is $192$ GB/s. Check the memory clock with nvidia-smi before you trust the assumption.
 
 </Section>
 
 <Section id="measured" title="Believe the clock, not the box">
 
-A peak is a rate you are guaranteed not to exceed. Jia and colleagues measured 750 on a V100 whose peak they list as 900 in the same units, so $83\%$ was as good as it got. Expect something similar and be suspicious of a measurement above the peak.
+A peak is a rate the memory cannot exceed. [Jia and colleagues](https://arxiv.org/pdf/1804.06826) measured 750 on a V100 whose peak they list as 900 in the same units (Table 3.1), so their microbenchmark reached $83\%$ of it. Be suspicious of a measurement above the peak.
 
-Measurements go wrong in three common ways. PyTorch returns before the GPU has finished, so you must call torch.cuda.synchronize before reading the clock. A copy moves each byte twice, once in and once out, and you have to count both. A tensor that fits in the L2 cache measures the cache.
+Measurements go wrong in three common ways. PyTorch can return before the GPU has finished, so you must call torch.cuda.synchronize before reading the clock ([PyTorch CUDA semantics](https://docs.pytorch.org/docs/2.9/notes/cuda.html)). A copy moves each byte twice, once in and once out, and you have to count both. A tensor that fits in the L2 cache measures the cache.
 
 <CodeOnly>
 
@@ -86,9 +86,9 @@ The CPU run was tested. Pass "cuda" and a tensor much larger than your L2 cache 
 
 <Section id="feed" title="Can the memory feed the arithmetic?">
 
-The A100 can do $19.5\times10^{12}$ float operations per second on its ordinary cores. Its memory delivers $1555/4$, or about $389$ billion floats per second. Divide. Each float you load has to take part in about $50$ operations, or some of the cores will wait.
+The [A100](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf) has a peak of $19.5\times10^{12}$ float32 operations per second on its ordinary cores. Its memory delivers $1555/4$, or about $389$ billion floats per second. Divide. Each float you load has to take part in about $50$ operations, or the memory limits the rate.
 
-The matrix units reach $312\times10^{12}$ with half precision numbers of two bytes. Now each loaded number has to work about $400$ times. Squaring a tensor uses each number once. The next chapter turns this comparison into a ratio you can compute for any kernel.
+The matrix units peak at $312\times10^{12}$ with half precision numbers of two bytes. Now each loaded number has to work about $400$ times. Squaring a tensor uses each number once. The next chapter turns this comparison into a ratio you can compute for any kernel.
 
 <details>
 <summary>A new card doubles the arithmetic rate and keeps the memory. Does a tensor copy get faster?</summary>

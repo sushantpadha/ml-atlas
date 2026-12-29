@@ -1,0 +1,240 @@
+The loss on a randomly drawn example and the output of a unit on a random input are numbers that are not yet known. A random variable describes such a number as a fixed function of an uncertain outcome. The function carries the probability of outcomes over to a probability on numbers, called its distribution, and every question about the number alone can be answered from that distribution. The distribution can always be written as a cumulative distribution function, and sometimes as a table of masses or as a density. It does not record how the number depends on any other quantity.
+
+<Section id="history" title="From events to numbers">
+
+Probability is first met as a number $P(A)$ attached to an event $A$, such as "the sum of two dice is 7" or "the next token is a comma". A computation on an uncertain input asks for more. A network maps an input to an activation and then to a loss, and before the input is known we want to speak of "the loss" as one object, ask for the chance that it exceeds a threshold, and compose it with further functions.
+
+The phrase "a variable with a random value" suggests such an object but does not say what is fixed and what is random. The answer used throughout probability theory is to fix a set $\Omega$ of **outcomes**, to put the probability there, and to treat the quantity of interest as an ordinary function on that set.
+
+> **Random variables.** A random variable is a fixed function $X$ on a set of outcomes, and only the outcome $\omega$ it is applied to is random. Its distribution is the probability that $X$ carries onto its values, $P_X(B)=P(\{\omega:X(\omega)\in B\})$, so every question about $X$ alone is answered by $P_X$.
+
+The mathematics behind this view was assembled over several decades. Borel is usually considered the founder of measure theory, in work from 1894 to 1898, and Lebesgue built a theory of integration on it from 1901. Radon in 1913 and Frechet in 1915 made measure and integration abstract, so that they apply to any set carrying a countably additive set function ([Shafer and Vovk 2006](https://arxiv.org/abs/1802.06071), pp. 20-21). Before any general axioms were accepted, Steinhaus in 1923 modelled infinite sequences of coin tosses by length on the interval $[0,1]$, where independent random variables appear as particular functions on the interval, and Khinchin in 1925 likewise represented random variables as functions on $[0,1]$ (p. 30).
+
+Kolmogorov's *Foundations of the Theory of Probability* (1933) stated the general form. Random variables are functions that are measurable with respect to the probability, a condition explained below, and expectations are Lebesgue integrals. Kolmogorov wrote that Frechet's work had first made this analogy between measure and probability fully clear ([translation](https://www.york.ac.uk/depts/maths/histstat/kolmogorov_foundations.pdf), PDF p. 9). [Shafer and Vovk](https://arxiv.org/abs/1802.06071) assess the book's contribution to the framework as more rhetorical and philosophical than mathematical, since much of its machinery was due to others, such as Daniell and Nikodym (p. 45). That is their interpretation. In either case Kolmogorov did not introduce the notion of a random quantity, which was already in use: [Miller's survey of early uses](https://mathshistory.st-andrews.ac.uk/Miller/mathword/r/) records the English phrase "random variables" in *Biometrika* in 1914 and Cantelli's *variabile casuale* in 1916, and credits Cramér's 1937 book *Random Variables and Probability Distributions* with making the term visible.
+
+Four questions organise what follows. What exactly is a random variable? What is its distribution, and why is that a probability? How can a distribution be written down? And what does the description leave out?
+
+</Section>
+
+<Section id="definition" title="Outcomes, events and random variables">
+
+A **probability space** has three parts. The first is a set $\Omega$ of outcomes $\omega$. The second is a collection of subsets of $\Omega$, called **events**, which is closed under complement and countable union. The third is a function $P$ on events with $P(A)\ge0$, $P(\Omega)=1$ and countable additivity, meaning that $P(A_1\cup A_2\cup\cdots)=\sum_i P(A_i)$ whenever the events $A_i$ are pairwise disjoint.
+
+When $\Omega$ is finite or countable we can take every subset to be an event. In that case the technical condition in the next definition holds automatically, and nothing is lost by ignoring it on a first reading.
+
+A **random variable** is a function $X:\Omega\to\mathbb{R}$ such that $\{\omega:X(\omega)\le x\}$ is an event for every real $x$. The condition says only that the question "is $X$ at most $x$?" has a probability. We write $\{X\le x\}$ for that set, and $P(X\le x)$ for its probability. More generally $X$ may take values in another set, such as a set of labels, tokens or vectors, provided that the sets of values we ask about have preimages that are events.
+
+When the outcome $\omega$ occurs, the number $x=X(\omega)$ is the **realised value**. The capital letter is the function and the lower-case letter is a number. This distinction is the point of the definition, and an example shows why (Ross, *A First Course in Probability*, PDF p. 132). Toss three fair coins. The outcomes are the eight ordered strings from HHH to TTT, each with probability $1/8$. Let $Y$ be the number of heads. Then
+
+| value $y$ | outcomes with $Y=y$ | $P(Y=y)$ |
+| --- | --- | --- |
+| 0 | TTT | 1/8 |
+| 1 | HTT, THT, TTH | 3/8 |
+| 2 | HHT, HTH, THH | 3/8 |
+| 3 | HHH | 1/8 |
+
+A value does not identify an outcome, since three different outcomes give $Y=1$. The same $\Omega$ also carries other random variables, such as the indicator of a head on the first toss, and because both are functions of one $\omega$ we can ask how they are related.
+
+The choice of $\Omega$ is a modelling decision and is not unique. For two tosses one may record ordered results or only the number of heads. Some textbooks take $\Omega$ to be the set of values itself and $X$ to be the identity map, and then call the set of values the sample space (for example [Murphy 2022](https://probml.github.io/pml-book/book1.html), PDF p. 65). That is a legitimate special choice. We keep the outcomes and the values distinct, because one set of outcomes usually carries many quantities.
+
+</Section>
+
+<Section id="law" title="The distribution as a pushforward measure">
+
+Once $X$ is fixed, a question about its value is a set $B$ of values, and the answer is the probability of all outcomes that $X$ sends into $B$. That set of outcomes is the **preimage** $X^{-1}(B)=\{\omega:X(\omega)\in B\}$. The **law**, or **distribution**, of $X$ is
+
+$$
+P_X(B)=P(X\in B)=P\big(X^{-1}(B)\big).
+$$
+
+It is also called the **pushforward** of $P$ by $X$, since it moves probability from outcomes to values.
+
+**Theorem 1.** $P_X$ is a probability on the set of values.
+
+*Proof.* Preimages respect set operations: $X^{-1}(B_1\cup B_2\cup\cdots)=X^{-1}(B_1)\cup X^{-1}(B_2)\cup\cdots$, and if the sets $B_i$ are disjoint then so are their preimages, because a single $\omega$ has only one value. Countable additivity of $P$ therefore gives
+
+$$
+P_X\Big(\bigcup_i B_i\Big)=\sum_i P\big(X^{-1}(B_i)\big)=\sum_i P_X(B_i).
+$$
+
+Nonnegativity is inherited from $P$, and $P_X$ of the whole value set is $P(\Omega)=1$. $\square$
+
+Theorem 1 means that the values of $X$ form a probability space of their own. The second theorem says that this smaller space is all that is needed for anything computed from $X$.
+
+**Theorem 2.** If $Y=g(X)$, then $P_Y(B)=P_X\big(g^{-1}(B)\big)$.
+
+*Proof.* $Y(\omega)\in B$ exactly when $X(\omega)\in g^{-1}(B)$, so the two sides are the probability of one set of outcomes. $\square$
+
+The function $g$ must be such that the sets $g^{-1}(B)$ are sets we can ask about, which holds for the continuous and piecewise continuous functions used here. The consequence is practical. To find the law of a loss computed from a token, we need the law of the token and the loss function, and we never have to describe the experiment that produced the token. Both theorems appear in [Kolmogorov](https://www.york.ac.uk/depts/maths/histstat/kolmogorov_foundations.pdf) (PDF pp. 15-16).
+
+</Section>
+
+<Section id="descriptions" title="Mass, density and cumulative distribution functions">
+
+A law assigns a number to every set of values, which is too much to write down directly. We want a function of a single real argument that determines it.
+
+### Probability mass functions
+
+If $X$ takes finitely or countably many values, it is **discrete**, and its **probability mass function** (pmf) is $p_X(x)=P(X=x)$. The masses are nonnegative and sum to one, and additivity gives
+
+$$
+P(X\in B)=\sum_{x\in B}p_X(x).
+$$
+
+A softmax output over a vocabulary is such a table: it is the pmf that the model assigns to the next token, which is a claim about the law and may differ from the law of the data.
+
+### Densities
+
+For a number chosen from an interval, the table approach fails, because each individual value may have probability zero. A function $f\ge0$ is a **density** of $X$ if
+
+$$
+P(X\in B)=\int_B f(x)\,dx
+$$
+
+for the sets $B$ of interest, such as intervals and countable unions of them. It then integrates to one, and $P(X=a)=0$ for every single $a$. The value $f(x)$ is not a probability. It is probability per unit length, so that $P(x\le X\le x+dx)\approx f(x)\,dx$ where $f$ is continuous, and it can exceed one. Suppose a point is chosen uniformly from the unit disc and $R$ is its distance from the centre. Since area grows as $r^2$, we have $P(a\le R\le b)=b^2-a^2$ for $0\le a\le b\le1$, so $f(r)=2r$ on $(0,1)$ and $f(3/4)=3/2$ ([Grinstead and Snell](https://math.dartmouth.edu/~prob/prob/prob.pdf), PDF p. 68).
+
+Two further cautions follow from the definition. A density is determined only up to sets of length zero, since changing $f$ at one point changes no integral. An event of probability zero is also not thereby impossible: every run of a continuous spinner stops at some angle that had probability zero.
+
+A law with a density is often called a continuous random variable, but the phrase is used in more than one sense ([Grinstead and Snell](https://math.dartmouth.edu/~prob/prob/prob.pdf), PDF p. 67, notes that not every continuous random variable has a density). We say "has a density".
+
+### The cumulative distribution function
+
+Neither the pmf nor the density exists for every law. A description that always exists is the **cumulative distribution function** (CDF),
+
+$$
+F_X(x)=P(X\le x).
+$$
+
+**Theorem 3.** $F_X$ is nondecreasing and right continuous, tends to 0 as $x\to-\infty$ and to 1 as $x\to\infty$, satisfies $P(a\lt X\le b)=F_X(b)-F_X(a)$ for $a\lt b$, and has jumps $P(X=a)=F_X(a)-F_X(a^-)$, where $F_X(a^-)$ is the limit from the left.
+
+*Proof.* For $a\lt b$ the event $\{X\le b\}$ is the disjoint union of $\{X\le a\}$ and $\{a\lt X\le b\}$, which gives the interval formula and hence monotonicity. The remaining claims use the continuity of probability: along a decreasing or increasing sequence of events, $P$ converges to the probability of the limit event, as countable additivity implies. The events $\{X\le x+1/n\}$ decrease to $\{X\le x\}$, giving right continuity. The events $\{X\le -n\}$ decrease to the empty set and $\{X\le n\}$ increase to $\Omega$, giving the two limits. Finally $\{a-1/n\lt X\le a\}$ decreases to $\{X=a\}$, giving the jump. $\square$
+
+The CDF loses nothing: $F_X$ determines $P_X$ on all the sets obtained from intervals by countable operations, and every function with the properties above is the CDF of some law. The idea is that $F_X$ fixes the probability of each half-open interval, and an extension theorem extends this assignment in only one way ([Kolmogorov](https://www.york.ac.uk/depts/maths/histstat/kolmogorov_foundations.pdf), PDF p. 14). We do not prove it here. Kolmogorov himself used $P(X\lt x)$, which is continuous from the left; we follow the modern convention with $\le$.
+
+When there is a density, $F_X(x)=\int_{-\infty}^x f$, and $F_X'(x)=f(x)$ at every point where $f$ is continuous. When $X$ is discrete with isolated values, $F_X$ is a step function whose jump sizes are the masses.
+
+| Description | Exists for | Gives a probability by | Its value at $x$ is |
+| --- | --- | --- | --- |
+| pmf | discrete $X$ | summing | a probability |
+| density | laws with a density | integrating | probability per unit length |
+| CDF | every real $X$ | taking differences | $P(X\le x)$ |
+
+</Section>
+
+<Section id="functions" title="Functions of a random variable">
+
+Theorem 2 gives the law of $Y=g(X)$ in principle, and each description has its own rule for computing it. In the discrete case we collect the masses of all inputs with the same output,
+
+$$
+p_Y(y)=\sum_{x:\,g(x)=y}p_X(x).
+$$
+
+In general we can always write $F_Y(y)=P(g(X)\le y)$ and solve the inequality for $X$. When $g$ is monotone this produces a formula for densities.
+
+**Theorem 4 (change of variables).** Let $X$ have density $f_X$, and let $g$ be strictly monotone with a continuously differentiable inverse $h$. Then on the range of $g$,
+
+$$
+f_Y(y)=f_X(h(y))\,\lvert h'(y)\rvert,
+$$
+
+and $f_Y=0$ outside it.
+
+*Proof.* For a set $B$ in the range of $g$, Theorem 2 gives $P(Y\in B)=\int_{h(B)}f_X(x)\,dx$. Substituting $x=h(y)$, with $dx=\lvert h'(y)\rvert\,dy$ for either direction of monotonicity, turns this into $\int_B f_X(h(y))\lvert h'(y)\rvert\,dy$. $\square$
+
+The factor $\lvert h'\rvert$ is what conservation of probability requires: the mass $f_X\,dx$ in a small input interval lands in an output interval of length $dy$, and it is spread more thinly when $g$ stretches that interval. For vectors and an invertible differentiable map, $\lvert h'\rvert$ is replaced by the absolute determinant of the <Link id="chain">Jacobian</Link> of $h$.
+
+As an illustration, let $U$ be uniform on $[0,1]$ and $X=U^2$. For $x\in[0,1]$ we have $F_X(x)=P(U\le\sqrt x)=\sqrt x$, so $f_X(x)=1/(2\sqrt x)$ on $(0,1]$. The density is unbounded near zero and still integrates to one.
+
+<figure><img src="figures/random-variables/grinstead-square-uniform.webp" alt="The density of the square of a uniform number falls steeply from large values near zero to one half at one, while the CDF rises continuously as a square root from zero to one." /><figcaption>The density is unbounded near zero while the CDF stays continuous. The thick segments on the axis show the zero density outside the unit interval. Grinstead and Snell, <a href="https://math.dartmouth.edu/~prob/prob/prob.pdf">Introduction to Probability</a>, Figure 2.13, GNU Free Documentation License.</figcaption></figure>
+
+If $g$ is not monotone, the inequality has more than one piece. For $Y=X^2$ with $X$ having a density and $y\gt0$, $F_Y(y)=F_X(\sqrt y)-F_X(-\sqrt y)$, and differentiating where allowed gives $f_Y(y)=[f_X(\sqrt y)+f_X(-\sqrt y)]/(2\sqrt y)$: the two inputs that reach $y$ each contribute.
+
+</Section>
+
+<Section id="relu" title="A rectified unit with a uniform input">
+
+A standard network unit computes $\max(0,a)$, the rectified linear unit (ReLU). Applying it to an input with a density produces an output with neither a pmf nor a density. Let $X$ be uniform on $[-1,1]$, so that $f_X=1/2$ there, and let $Y=\max(0,X)$. We may take $\omega$ to be the input itself: $\omega=-0.4$ gives $y=0$, and $\omega=0.6$ gives $y=0.6$.
+
+The event $\{Y=0\}$ is the event $\{X\le0\}$, so $P(Y=0)=1/2$. For $0\le y\le1$ the event $\{Y\le y\}$ is $\{X\le y\}$, hence
+
+$$
+F_Y(y)=\begin{cases}0,&y\lt 0,\\(1+y)/2,&0\le y\le1,\\1,&y\gt1.\end{cases}
+$$
+
+The CDF jumps by $1/2$ at zero and then rises linearly. From it we read, for example, $P(Y\le1/2)=3/4$ and $P(0\lt Y\le1/2)=1/4$.
+
+<figure><img src="figures/random-variables/relu-pushforward.webp" alt="Three panels: the ReLU map on the interval from minus one to one, the CDF of the output with a jump of one half at zero, and the law of the output as a mass of one half at zero with a density of one half up to one." /><figcaption>A uniform input on [-1, 1] passed through max(0, x). The CDF jumps by 1/2 at zero. The bottom panel shows a probability mass (the stem) and a density (the dashed line) on one axis, although the two have different units.</figcaption></figure>
+
+The law of $Y$ cannot have a density, because a density would force $P(Y=0)=0$. It also cannot be given by a pmf, because the only value with positive probability is 0 and its mass is $1/2$, not one. It is instead a **mixed** law,
+
+$$
+P_Y(B)=\tfrac12\,1[0\in B]+\int_{B\cap(0,1]}\tfrac12\,dy,
+$$
+
+where $1[\cdot]$ is 1 when its condition holds and 0 otherwise. Half of the probability sits at the single point 0 and the other half is spread uniformly over $(0,1]$. Theorem 4 does not apply, because ReLU is not strictly monotone: it sends the whole interval $[-1,0]$ to one point, and that collapse is exactly what creates the point mass. The same happens for a standard normal input, which gives mass $1/2$ at zero and the normal density on the positive half-line.
+
+The indicator $Z=1[Y\gt0]$, which records whether the unit is active, is a second random variable on the same outcomes. It is discrete with $P(Z=1)=1/2$.
+
+</Section>
+
+<Section id="joint" title="Equality in distribution and joint distributions">
+
+There are three different senses in which two random variables can be the same. They can be equal as functions; they can be equal with probability one, $P(X=Y)=1$; or they can be **equal in distribution**, $P_X=P_Y$. The last is much weaker than the other two. Let $U$ be uniform on $[0,1]$ and $V=1-U$. Both have the uniform law, yet $U=V$ only when $U=1/2$, so $P(U=V)=0$.
+
+To say how two variables are related we need them as one object. The pair $(X,Y)$ is a single map from outcomes to pairs of values, and its law is the **joint distribution**. In the discrete case it is a table $p(x,y)=P(X=x,Y=y)$, and summing out one argument gives the **marginal** law of the other,
+
+$$
+p_X(x)=\sum_y p(x,y).
+$$
+
+The marginals do not determine the table. Consider two tables for a pair of binary variables ([Murphy](https://probml.github.io/pml-book/book1.html), PDF p. 68, gives the first).
+
+| table | $p(0,0)$ | $p(0,1)$ | $p(1,0)$ | $p(1,1)$ |
+| --- | --- | --- | --- | --- |
+| first | 0.2 | 0.3 | 0.3 | 0.2 |
+| second | 0.25 | 0.25 | 0.25 | 0.25 |
+
+In both, each variable is 0 or 1 with probability $1/2$, but only the second satisfies $p(x,y)=p_X(x)\,p_Y(y)$ for all $x$ and $y$, which is the definition of **independence**. <Link id="variance">Variance</Link> and <Link id="bayes">Bayes' rule</Link> use it, and <Link id="discriminative-generative">discriminative and generative models</Link> are distinguished by which part of a joint law they model.
+
+</Section>
+
+<Section id="limits" title="What a distribution does not record">
+
+The law of $X$ is complete for questions about $X$ alone and silent about everything else. It does not say how $X$ depends on another quantity, as the two tables above show.
+
+It also inherits whatever was arbitrary in the choice of values. Class labels and token ids can be coded as integers, but the order and differences of the codes carry no meaning, so a statement such as $F_X(17)=0.4$ about token ids depends on an arbitrary numbering.
+
+A law does not supply a method for drawing from it, which is the subject of <Link id="sampling">sampling</Link>. Nor does it single out one number as typical, which is where <Link id="expectation">expectation</Link> begins. <Link id="entropy">Entropy</Link> asks a different question of a law, namely how uncertain it is.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
+<details>
+<summary>Let X be uniform on [-1, 1] and Y = max(0, X - 1/2). Describe the law of Y.</summary>
+
+$Y=0$ exactly when $X\le1/2$, so there is a point mass of $3/4$ at zero. For $0\lt y\le1/2$, $P(0\lt Y\le y)=P(1/2\lt X\le 1/2+y)=y/2$, so the rest is a density of $1/2$ on $(0,1/2]$.
+
+</details>
+
+<details>
+<summary>A gradient is clipped: G = min(1, max(-1, 2X)) with X uniform on [-1, 1]. What is the law of G?</summary>
+
+By Theorem 2 we work with the law of $X$. $G=1$ when $X\ge1/2$ and $G=-1$ when $X\le-1/2$, so each endpoint carries mass $1/4$. In between, $G=2X$, and Theorem 4 gives density $\tfrac12\cdot\tfrac12=1/4$ on $(-1,1)$. The total is $1/4+1/4+1/2=1$.
+
+</details>
+
+<details>
+<summary>Give two random variables with the same law that are never equal.</summary>
+
+Let $X$ be $-1$ or $1$ with probability $1/2$ each, and let $Y=-X$. Both have the same pmf, and $X\ne Y$ for every outcome.
+
+</details>
+
+</Section>
+
+<Section id="appendix-measure" title="Appendix: measurability">
+
+The condition that $\{X\le x\}$ be an event is what makes $P(X\le x)$ defined at all. It is vacuous when every subset of $\Omega$ is an event. On uncountable sets such as an interval, one usually cannot take every subset to be an event while keeping the probability one wants, such as length, and so the collection of events is restricted to those built from intervals by countably many complements and unions, together with their completions. Every set that arises in the computations of this atlas is of this kind. Sums and products of random variables are again random variables, as are continuous functions of them, so ordinary network computations never leave the class.
+
+</Section>

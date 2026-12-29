@@ -1,8 +1,10 @@
 <Section id="crop" title="The dog the teacher saw">
 
-A photograph holds a dog on the left and a ball on the right. The teacher classified a crop around the dog and reported "dog" with probability 0.9. The student is shown a crop around the ball and told to match. Its target describes an object that is not in its input.
+We want a student to copy its teacher closely, and a training set supplies only finitely many images on which to compare them. Random crops supply more inputs, but they raise the question of what the teacher should look at. Running it once per image, or on a crop of its own, seems harmless since the photograph is the same.
 
-The two crops share a source file, which is not enough. Distillation with soft targets asks the student to copy the teacher as a function, and a function is compared with another at the same argument. Beyer and co-authors build their recipe on this point. Feed both networks the identical transformed input, and train for a very long time ([Beyer et al., section 3.1](https://arxiv.org/pdf/2106.05237)).
+Suppose the photograph holds a dog on the left and a ball on the right. The teacher classified a crop around the dog and reported "dog" with probability 0.9. The student is shown a crop around the ball and trained to match. Its target describes an object that is not in its input.
+
+Sharing a source file is therefore not enough. Distillation with soft targets asks the student to copy the teacher as a function, and two functions are compared at the same argument. If both networks receive the identical transformed input, every crop is a valid comparison, however distorted it is, because the target is whatever the teacher says about that crop. Beyer and co-authors build their recipe on this point and then train for thousands of epochs, so that the student sees many such inputs ([Beyer et al., section 3.1](https://arxiv.org/pdf/2106.05237)).
 
 </Section>
 
@@ -37,15 +39,15 @@ Independent noise is our case of two views $a$ and $b$, and consistent teaching 
 
 <Section id="mixup" title="More inputs, same rule">
 
-Matching a function well needs samples spread across its inputs. Mixup makes new ones by blending two images, $\tilde x=\lambda x_i+(1-\lambda)x_j$, and the paper draws $\lambda$ uniformly from $[0,1]$. Both networks receive the same $\tilde x$, so the indices $i,j$ and the coefficient $\lambda$ are shared, and the target is $p_T(\tilde x)$, the teacher run on the blend. Blending the teacher's two outputs on $x_i$ and $x_j$ would be a different target. The paper calls crops plus mixup "function matching" ([section 3.1.1](https://arxiv.org/pdf/2106.05237)).
+Matching a function well needs samples spread across its inputs. Mixup makes new ones by blending two images, $\tilde x=\lambda x_i+(1-\lambda)x_j$, and the paper draws $\lambda$ uniformly from $[0,1]$. Both networks receive the same $\tilde x$, so the indices $i,j$ and the coefficient $\lambda$ are shared, and the target is $p_T(\tilde x)$, the teacher run on the blend. Blending the teacher's two outputs on $x_i$ and $x_j$ would give a different target, because $p_T$ is not linear in its input. The paper calls crops plus mixup "function matching" ([section 3.1.1](https://arxiv.org/pdf/2106.05237)).
 
 </Section>
 
 <Section id="patience" title="Patience is a separate variable">
 
-Consistency fixes what the target says about an input. Duration fixes how many inputs the student visits, and each epoch draws new views. Varying one at a time separates the two effects.
+Consistency fixes what the target says about an input. Duration fixes how many inputs the student visits, since each epoch draws new views. A longer run helps only if those visits bring new information. With one stored target per image, the student can fit the stored targets without coming closer to the teacher elsewhere. With consistent views, each new crop brings the teacher's output at a new input.
 
-On ImageNet, the fixed-teacher student begins to overfit after 600 epochs, while consistent teaching keeps improving as training lengthens. Function matching trails consistent teaching on short schedules and overtakes it on long ones, matching its 4800 epoch accuracy in 1200 ([section 3.2](https://arxiv.org/pdf/2106.05237)).
+The experiments vary one factor at a time. On Flowers102, a set of 1020 training images, fixed teachers reached a much lower distillation loss on the training set than consistent teaching did, and their students classified validation images less accurately ([Figure 3](https://arxiv.org/pdf/2106.05237)). On ImageNet, the fixed-teacher student begins to overfit after 600 epochs, while consistent teaching keeps improving as training lengthens. Function matching trails consistent teaching on short schedules and overtakes it on long ones, matching its 4800 epoch accuracy in 1200 ([section 3.2](https://arxiv.org/pdf/2106.05237)).
 
 The function-matching student is a ResNet-50 taught by a BiT-M-ResNet-152x2. The table gives its ImageNet top-1 accuracy, with teacher and student input widths in pixels ([Table 1](https://arxiv.org/pdf/2106.05237)).
 
@@ -57,7 +59,7 @@ The function-matching student is a ResNet-50 taught by a BiT-M-ResNet-152x2. The
 
 Different resolutions remain consistent if one crop is taken from the high resolution original and then resized for each network ([section 3.3](https://arxiv.org/pdf/2106.05237)). The view is shared and only its sampling differs.
 
-The cost is a teacher forward pass on each training view of a schedule of thousands of epochs, unless the same views recur and their targets have been cached. <Link id="dino" /> also crops images, but shows teacher and student different crops on purpose. There the goal is agreement across views. Here it is imitation at the same input.
+The cost is a teacher forward pass on each training view. Storing the targets avoids it only when a second student replays the same sequence of views, and the store is large. For 1.28 million images, 9600 epochs and 1000 classes it holds $1.2\times10^{13}$ probabilities, about 25 TB at two bytes each. <Link id="dino" /> also crops images, but shows teacher and student different crops on purpose. There the goal is agreement across views. Here it is imitation at the same input.
 
 <details>
 <summary>Teacher and student get the same random seed but the teacher pipeline resizes before cropping. Are the views consistent?</summary>

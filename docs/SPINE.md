@@ -20,7 +20,7 @@ Status: **written**, **packed** (framed, content collected), **framed**, or blan
 | | `mle` | | framed |
 | | `sgd` | `momentum`, `decay` | framed |
 | | `adam` | `adamw`, `warmup` | framed |
-| | `backprop` | `chain`, `checkpointing` | framed |
+| | `backprop` | `chain`, `checkpointing` | packed |
 | | `initialisation` | `activations`, `residual` | framed |
 | | `batchnorm` | `layernorm` | framed |
 | Classical learning | `linear` | `projections`, `least-squares`, `ridge`, `lasso` | packed |
@@ -257,7 +257,7 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 
 **Question.** The student can apply the chain rule to a chain of layers, but not to shared values, and cannot bound the cost or say what must be stored.
 
-**Main result.** Let a program compute v_1,...,v_m in topological order from differentiable elementary operations, with scalar output v_m. Set vbar_m = 1 and vbar_i = sum over consumers j of vbar_j dv_j/dv_i. Then vbar_i = dv_m/dv_i for all i, and the sweep visits each edge once, so its cost is at most omega times the forward cost, with omega fixed by the operation set. Proof: reverse induction, perturbing v_i and holding other earlier values fixed. The sum over paths gives a second view.
+**Main result.** Let a program compute v_1,...,v_m in topological order from differentiable elementary operations, with scalar output v_m. Set vbar_m = 1 and vbar_i = sum over consumers j of vbar_j dv_j/dv_i. Then vbar_i = dv_m/dv_i for all i, and if every operation has a backward rule costing at most omega - 1 times the operation, value and gradient together cost at most omega times the forward pass. For arithmetic, omega is 3 counting multiplications and divisions, and 5 counting all operations. Proof: reverse induction, perturbing v_i and holding other earlier values fixed. The sum over paths gives a second view.
 
 **Sections.**
 1. *Introduction and history.* Control theory, Linnainmaa, Werbos, Speelpenning, Rumelhart, Hinton and Williams.
@@ -283,12 +283,7 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 - `baydin-ad`: survey of systems.
 - `chen-sublinear`, pp. 4-6, 8: checkpointing.
 
-**Open points.**
-- Credit is disputed. Separate reverse accumulation (Linnainmaa), its use in networks (Werbos) and the demonstration of learned features (1986). `linnainmaa76`, `werbos-roots` and `baur-strassen83` hold HTML error pages, so fetch real copies.
-- `rhw86` has no text layer beyond the footer. OCR it.
-- Fix omega with its operation set before quoting a number, since 3, 4 and 5 all circulate.
-- sqrt(n) assumes equal layers in a chain.
-- Likely mistakes: overwriting where a shared node must add, equating backprop with gradient descent.
+**Packed.** `.sources/packs/backprop.md` settles the open points. Linnainmaa's reverse sweep (1976) served rounding-error analysis, Werbos's thesis (1974) served statistical models, and his application to networks dates from 1981. The normalisation VJP in the pack's appendix goes to `batchnorm`.
 
 ### initialisation
 

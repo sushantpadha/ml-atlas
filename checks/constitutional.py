@@ -18,6 +18,7 @@ for p in (0.6, 0.9): assert abs(fit(p) - gap(p)) < 1e-3
 
 clamp = lambda p: min(max(p, 0.4), 0.6)
 assert clamp(0.9) == 0.6 and clamp(0.5) == 0.5
+assert round(gap(0.8), 2) == 1.39 == round(math.log(4), 2)
 # Averaging over principles: three votes on one pair.
 votes = [0.9, 0.7, 0.2]
 print("mean of principles", sum(votes) / 3)

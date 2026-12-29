@@ -19,3 +19,15 @@ for b in bits:
 print(trace)
 assert state == sum(bits) % 2 == 0
 assert round(56.9 - 17.9) == 39 and 46.9 - 15.6 > 31 and 4.1 < 4.9
+
+assert round(0.95**5, 2) == 0.77
+
+# Longest chain of layers from the question to the answer. A layer reads the layer below at the same
+# or an earlier position; only a token the model chooses links the top of one position to the bottom of the next.
+def depth(L, n, chosen):
+    top = 0
+    for _ in range(n + 1):                  # the question's last position, then n written positions
+        start = top if chosen else 0        # longest path carried by the input token
+        top = max(start + L, top if not chosen else 0)
+    return top
+assert depth(32, 50, True) == 32 * 51 == 32 + 1600 and depth(32, 50, False) == 32

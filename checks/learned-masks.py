@@ -50,6 +50,27 @@ for value, expected in ((.4, 10 * .1 + 10 * .01), (.6, 0.)):
     short = max(.5 - value, 0)
     assert abs(10 * short + 10 * short ** 2 - expected) < 1e-12
 
+# Pooled estimate of the released code (l0module.py, train.py) with every gate open, ViT-B/32 widths.
+def tower(d, layers=12):
+    attention, ffn = 4 * d * d + 4 * d, 2 * d * 4 * d + d + 4 * d
+    return layers * (attention + ffn), layers * (attention + 2 * d * 4 * d)
+
+
+sizes = [tower(768), tower(512)]
+apparent = 1 - sum(s[1] for s in sizes) / sum(s[0] for s in sizes)
+assert abs(apparent - .000625) < 1e-6
+
+# At p = q the multiplier cancels a rising task loss, so it is negative.
+q_ = torch.tensor(.5, requires_grad=True)
+slope, = torch.autograd.grad(q_ ** 2, q_)
+lam = -slope.item()
+at_target = torch.tensor(.5, requires_grad=True)
+(at_target ** 2 + lam * (at_target - .5) + (at_target - .5) ** 2).backward()
+assert lam < 0 and abs(at_target.grad.item()) < 1e-12
+
+# Endpoint masses in the figure of Louizos et al., at b = 0.5 and a = 0.
+assert round(1 / (1 + math.exp(.5 * math.log(hi / -lo))), 2) == .23
+
 # Four gates, each open with probability .6: the expected count is 2.4, the code keeps 2.
 assert abs(4 * .6 - 2.4) < 1e-12 and 4 - round(4 - 4 * .6) == 2
 

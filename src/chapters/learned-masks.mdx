@@ -1,6 +1,6 @@
 <Section id="together" title="Usefulness depends on the other units">
 
-Two identical units each add $0.5$ to an output whose target is $1$. Delete one and keep the weights, and the output is $0.5$ with squared error $0.25$. Delete one and let the other's weight double, and the error is zero. Delete both and no weight can help. Scoring each unit with everything else frozen, as in <Link id="structured">structured pruning</Link>, cannot tell these cases apart.
+We want to shrink a network to a given size by removing the units whose removal raises the loss least. That cost is not a property of one unit. Two identical units each add $0.5$ to an output whose target is $1$. Delete one and keep the weights, and the output is $0.5$ with squared error $0.25$. Delete one and let the other's weight double, and the error is zero. Delete both and no weight can help. Scoring each unit with everything else frozen, as in <Link id="structured">structured pruning</Link>, measures only the first case. It predicts neither the recovery after training nor the effect of removing both.
 
 So let the choice of units train together with the weights, under a limit on size. Give each removable unit a gate $z\in[0,1]$ that multiplies its output, train the gates to satisfy a size target, then cut the units whose gates are closed. The difficulty is that a choice between kept and removed is discrete and has no useful gradient.
 
@@ -8,7 +8,9 @@ So let the choice of units train together with the weights, under a limit on siz
 
 <Section id="gate" title="A gate with a gradient">
 
-Louizos, Welling and Kingma clip a continuous random variable to produce a gate with positive probability at both $0$ and $1$ ([section 2.2, equations 10 and 11](https://arxiv.org/pdf/1712.01312)). Draw $u$ uniformly on $(0,1)$, shift its logit by a trained parameter $a$, divide by a temperature $b\gt 0$, stretch to $[l,r]$ with $l\lt 0$ and $r\gt 1$, and clip,
+We need a gate that is exactly $0$ often enough to remove a unit, and that still responds smoothly to a parameter. A random variable strictly between $0$ and $1$ is smooth in its parameter but never reaches either end. Suppose we stretch its range a little past both ends and clip the result back to $[0,1]$. Every value that landed below $0$ becomes exactly $0$, every value above $1$ becomes exactly $1$, and the values in between are untouched and keep their gradient.
+
+Louizos, Welling and Kingma build the gate this way ([section 2.2, equations 10 and 11](https://arxiv.org/pdf/1712.01312)). Draw $u$ uniformly on $(0,1)$, shift its logit by a trained parameter $a$, divide by a temperature $b\gt 0$, stretch to $[l,r]$ with $l\lt 0$ and $r\gt 1$, and clip,
 
 $$
 s=\sigma\!\left(\frac{\mathrm{logit}(u)+a}{b}\right),\qquad z=\min\bigl(1,\max(0,\;s\,(r-l)+l)\bigr).
@@ -46,7 +48,7 @@ $$
 \mathbb{E}\Bigl[2\sum_{j=1}^{f}\sum_{k=1}^{d}\mathbf{1}[m_j\gt 0]\,\mathbf{1}[e_k\gt 0]\Bigr]=2\Bigl(\sum_j P(m_j\gt 0)\Bigr)\Bigl(\sum_k P(e_k\gt 0)\Bigr).
 $$
 
-The product of probabilities is valid because these two gates are independent. A gate shared by many weights counts once per weight but is one random variable. Heads are priced the same way with $4d_h$ in place of $2$, and a gate on a whole layer multiplies the terms inside it. Biases add a few more terms. The paper's version of this sum, with one gate per group, is equation 16 ([section 2.4](https://arxiv.org/pdf/1712.01312)).
+The product of probabilities is valid because these two gates are independent. A gate shared by many weights counts once per weight but is one random variable. Heads are priced the same way with $4d_h$ in place of $2$, and a gate on a whole layer multiplies the terms inside it. Biases add a few more terms. The version of this sum in Louizos et al., with one gate per group, is equation 16 ([section 2.4](https://arxiv.org/pdf/1712.01312)).
 
 </Section>
 
@@ -58,7 +60,7 @@ $$
 \mathcal{L}_{\text{sparsity}}=\lambda\,(p-q)+\beta\,(p-q)^2 ,
 $$
 
-with trained multipliers $\lambda,\beta$. The paper says they ensure $p=q$. With fixed positive $\lambda$ the linear term would push $p$ below $q$, since near $p=q$ the slope is $+\lambda$. At an interior optimum with $p=q$, the multiplier must cancel the slope of the task loss with respect to $p$. The penalty formula alone does not guarantee equality.
+with trained multipliers $\lambda,\beta$. The paper says they ensure $p=q$. With fixed positive $\lambda$ the linear term would push $p$ below $q$, since near $p=q$ the slope is $+\lambda$. At an interior optimum with $p=q$, the multiplier must cancel the slope of the task loss with respect to $p$, so $\lambda$ is negative whenever pruning more raises the task loss. The penalty formula alone does not guarantee equality.
 
 The released code does something else. It penalises only the shortfall ([train.py](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/training/train.py)),
 
@@ -66,7 +68,7 @@ $$
 \mathcal{L}=\lambda_1\max(q-p,0)+\lambda_2\max(q-p,0)^2 ,
 $$
 
-so pruning more than $q$ costs nothing. Its multipliers start at $10$ and are trained with a negative learning rate, so gradient descent on them ascends and they grow while the shortfall persists. The paper states an initial multiplier of $0.01$. The [optimiser](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/training/optimizer.py#L72-L96) also uses a gate learning rate of $0.02$, twice the paper's $0.01$. In the pooled setting the code computes $p$ from the image and text encoders' combined size, so one tower may be cut harder than the other. The target can also rise linearly from a start value during a warm-up.
+so pruning more than $q$ costs nothing. Its multipliers start at $10$ and are trained with a negative learning rate, so gradient descent on them ascends and they grow while the shortfall persists. The paper states an initial multiplier of $0.01$. The [optimiser](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/training/optimizer.py#L72-L96) also uses a gate learning rate of $0.02$, twice the paper's $0.01$. When both encoders are pruned, the code computes one $p$ against their combined attention and feed-forward parameters, so one encoder may be cut harder than the other. With embedding gates its count of surviving weights leaves out the feed-forward biases, which shifts $p$ by about $0.06\%$ for ViT-B/32. The target can also rise linearly from a start value during a warm-up.
 
 ~~~text
 for each step:

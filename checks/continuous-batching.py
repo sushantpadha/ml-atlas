@@ -37,3 +37,9 @@ assert round(use, 2) == 0.08
 per_token = 0.0146e-3
 print("stall for 30000 prompt tokens, s", 30000 * per_token, "chunks of 512", 30000 / 512, "each ms", 512 * per_token * 1e3)
 assert round(30000 * per_token, 2) == 0.44 and round(512 * per_token * 1e3, 1) == 7.5
+
+# A step holds 64 decoding tokens, with and without a 512-token chunk of a new prompt.
+P, band, cache = 7.24e9, 3.35e12, 131072
+step = lambda chunk: max((64 + chunk) * per_token, (2 * P + (64 * 1000 + chunk) * cache) / band)
+print("step ms without and with chunk", step(0) * 1e3, step(512) * 1e3)
+assert round(step(0) * 1e3, 1) == 6.8 and round(step(512) * 1e3, 1) == 8.4

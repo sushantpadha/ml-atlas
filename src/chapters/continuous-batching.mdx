@@ -25,7 +25,7 @@ Nine, with the classic way. Look at the seats in the upper half of the figure.
 
 Now use what you know about decoding. Between two steps nothing is in flight. Each request is a cache and its last token. So you may change the group between any two steps. When A finishes, send it home and give its seat to C at once. This is continuous batching. The same four answers now take six steps, no seat is empty, and the average answer arrives after $4.75$ steps where it took $7.5$.
 
-The Orca paper introduced this in 2022 as iteration-level scheduling. On a model of the size of GPT-3 its authors measured $36.9$ times the throughput of an earlier system at the same delay.
+The Orca paper introduced this in 2022 as iteration-level scheduling. On a GPT-3 model of 175 billion parameters and a synthetic request trace, its authors measured $36.9$ times the throughput of NVIDIA's FasterTransformer at the same latency per generated token.
 
 With fixed batches of $b$ requests and answer lengths $\ell_1,\dots,\ell_b$, the group runs for the longest one. The share of slots in use is
 
@@ -33,7 +33,7 @@ $$
 u=\frac{\sum_i\ell_i}{b\,\max_i\ell_i}=\frac{\text{mean length}}{\text{longest length}}.
 $$
 
-One answer of $1000$ tokens among thirty-one of $50$ gives $u=0.08$. The spread of lengths decides the loss, and answer lengths spread widely. Continuous batching keeps $u$ close to one as long as requests are waiting.
+One answer of $1000$ tokens among thirty-one of $50$ gives $u=0.08$. The spread of lengths decides the loss, and answer lengths spread widely in the traces of [Patel et al.](https://arxiv.org/pdf/2311.18677) (section III). Continuous batching keeps $u$ close to one as long as requests are waiting.
 
 ~~~text
 running, waiting = [], queue
@@ -52,15 +52,15 @@ The sequences in such a batch have different lengths and different positions. Fo
 
 <Section id="stall" title="The newcomer with the long letter">
 
-A new problem walks in with the open door. A request arrives with a prompt of $30000$ tokens. Its prefill is one large pass, and with the estimate from the last chapter it takes about $0.4$ seconds. In that time nobody else gets a word. Users see their text freeze.
+A new problem walks in with the open door. A request arrives with a prompt of $30000$ tokens. Its prefill is one large pass, and with the estimate from the last chapter it takes at least $0.4$ seconds. In that time nobody else gets a word. Users see their text freeze.
 
-The remedy is to cut the long prefill into chunks. Each step then carries one token for every running answer plus one chunk of the new prompt. With chunks of $512$ tokens a step takes about $7.5$ milliseconds longer, and nobody freezes. Sarathi-Serve, from 2024, works like this and reports up to $2.6$ times more load for Mistral 7B on one GPU at the same promised delay.
+The remedy is to cut the long prefill into chunks. Each step then carries one token for every running answer plus one chunk of the new prompt. With chunks of $512$ tokens and $64$ running answers, the same estimate gives a step of about $8.4$ milliseconds in place of $6.8$, and nobody freezes. Sarathi-Serve, from 2024, works like this and reports up to $2.6$ times more load than vLLM for Mistral 7B on one A100 under the same latency target.
 
 You are now balancing two wishes. Large steps use the hardware well. Small steps keep everybody's text flowing. The chunk size is the dial, and the right setting depends on what you promised your users.
 
 People often confuse throughput with speed. Continuous batching makes the server serve more. A single user on an empty server gains nothing, and on a full one each step carries more passengers and takes a little longer.
 
-If throughput is low, plot how many requests take part in each step. If the number falls while requests are waiting, memory is the obstacle, and the next chapter is for you. If text comes in bursts, look for long prefills.
+If throughput is low, plot how many requests take part in each step. If the number falls while requests are waiting, memory or the configured batch limit is the obstacle, and for memory the next chapter is for you. If text comes in bursts, look for long prefills.
 
 <details>
 <summary>What happens to the gain if all answers have the same length?</summary>

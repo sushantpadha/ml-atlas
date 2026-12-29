@@ -17,7 +17,7 @@ Status: **written**, **packed** (framed, content collected), **framed**, or blan
 | --- | --- | --- | --- |
 | Optimisation and information | `gradients` | `curvature` | packed |
 | | `cross-entropy` | `entropy`, `kl`, `priors-map` | packed |
-| | `mle` | | framed |
+| | `mle` | | packed |
 | | `sgd` | `momentum`, `decay` | packed |
 | | `adam` | `adamw`, `warmup` | packed |
 | | `backprop` | `chain`, `checkpointing` | packed |
@@ -439,7 +439,7 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 
 ### mle
 
-**Essence.** The maximum likelihood estimate is the root of an average score. Near its limit it therefore errs like a sample mean, with a variance set by the score's variance and the log likelihood's curvature. These two are the same matrix, the Fisher information, when the model is correct, and then no regular estimator does better in large samples.
+**Essence.** At an interior maximum, the sample average score is zero, so the estimator's first-order error is the fluctuation of that average scaled by the inverse expected curvature. When the model is correct and the information identity holds, score covariance and expected curvature coincide, reducing the sandwich variance to inverse Fisher information.
 
 **Question.** The student can minimise log loss, but cannot say whether the parameters approach anything, how far off they are at n examples, or whether another method would do better.
 
@@ -448,7 +448,7 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 **Sections.**
 1. *Introduction and history.* Lagrange to Gauss, Fisher 1912-1925, Hotelling's failed proof, Wald, Cramer and Rao, Hodges.
 2. *Identifiability and consistency.* The population target comes from `cross-entropy`. Uniform convergence carries its minimiser to the sample.
-3. *The score and Fisher information.* Consistency gives no rate. The score's variance equals expected curvature and the local curvature of KL.
+3. *The score and Fisher information.* Consistency gives no rate. For a correctly specified model under regularity conditions, the score covariance equals expected curvature and the local curvature of KL. Equality alone does not establish correct specification.
 4. *Asymptotic normality.* Main result, with Bernoulli and Gaussian examples.
 5. *The information bound and efficiency.* Cauchy-Schwarz bounds unbiased estimators. Hodges' estimator shows why the asymptotic claim needs regularity.
 6. *Misspecification.* H and J separate. An exponential model fitted to Gamma(1/2, 2) data has true variance 2 and claims 1.
@@ -476,7 +476,9 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 **Open points.**
 - No opened source proves the misspecified theorem in general. White (1982), Huber (1967) and Fisher (1922) were not opened.
 - Murphy p. 190 joins the finite-sample bound for unbiased estimators to the asymptotic optimality of a possibly biased one. Keep them apart. His "empirical" Fisher (p. 185) is the observed Hessian, not squared gradients.
-- Ours, 20,000 simulations at n = 400 for section 6: nominal 95% intervals covered 83.6% from the model and 95.2% from the sandwich. The target is theta*, not a true parameter.
+- Ours, 20,000 simulations at n = 400 for section 6: nominal 95% intervals covered 83.5% from the model and 94.7% from the sandwich. The target is theta*, not a true parameter.
+
+**Pack notes.** For continuous observations, maximise the product of densities at the observed values. Reserve claims of asymptotic efficiency for the regular parametric setting and verify the precise bound before using it. The coverage comparison at sample size 400 gives 83.5% by exact calculation and 94.7% by simulation for the two interval constructions in the pack.
 
 ### embeddings
 

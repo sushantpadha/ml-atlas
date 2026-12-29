@@ -24,7 +24,7 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Gradient descent and SGD (`sgd`) | Pending | Pilot build passed, Source pack ready |
 | Entropy (`entropy`) | Pending | Covered in the `cross-entropy` frame |
 | Cross-entropy (`cross-entropy`) | Pending | Pilot build passed, Source pack ready |
-| Maximum likelihood (`mle`) | Pending | Framed |
+| Maximum likelihood (`mle`) | Pending | Source pack ready |
 | Variance (`variance`) | Pending | - |
 | MLPs as learned features (`mlp`) | Pending | - |
 | Activations and saturation (`activations`) | Pending | Covered in the `initialisation` frame |

@@ -1,8 +1,10 @@
-<Section id="crawl" title="The web is mostly not worth reading">
+A language model learns the distribution of the text it is trained on, so the choice of that text is a choice of what the model learns. Web crawls supply tens of trillions of tokens, but much of the raw material is boilerplate, repeated pages or text that no user wants a model to imitate. This chapter derives MinHash, the standard method for finding near copies without comparing every pair of pages, and then examines quality filtering through the published ablations of the FineWeb pipeline. The main limit is that the evidence for any filter comes from a particular model size and a particular set of benchmarks, so it does not rank corpora for every use.
 
-Suppose you have a GPU cluster and want text to feed it. Common Crawl gives you copies of billions of web pages for free. Open a few at random. You find menus, cookie notices, product codes, the same press release on forty sites and an occasional good paragraph. A model trained on this learns menus.
+<Section id="crawl" title="Web text and the filtering problem">
 
-So before the first gradient step somebody decides what counts as text. That decision is made by a pipeline of filters. Many labs say little about theirs. The FineWeb team published every step.
+[Common Crawl](https://commoncrawl.org/) is a public archive of web snapshots, collected since 2007, and many pretraining corpora are built from it. Its pages contain menus, cookie notices, templated listings and mirrored articles alongside useful prose. Since a language model is trained to assign high probability to whatever it reads, every such page that survives into the corpus moves probability towards text of that kind. Someone therefore has to decide what counts as training text before the first gradient step.
+
+The difficulty of comparing documents at this scale predates language models. A search engine faces it when the same page is served from many addresses, and in 1997 [Broder](https://www.cs.princeton.edu/courses/archive/spring13/cos598C/broder97resemblance.pdf) described sketches that estimate the resemblance of two documents from a small sample of each, tested on 30 million pages collected by AltaVista. Filtering for language modelling came with its own tradition of hand-written rules. The C4 corpus, built from a 2019 crawl, dropped lines without terminal punctuation and pages containing strings such as "lorem ipsum", GPT-3 ranked crawl pages with a classifier, and Gopher's authors added rules on document length and repetition ([background in FineWeb, sections 2 and 3.5](https://arxiv.org/abs/2406.17557)). In 2021 [Lee and colleagues](https://arxiv.org/abs/2107.06499) measured how much duplication remained in such corpora and what it did to the trained models. In 2024 the FineWeb team published a whole pipeline together with ablations of its stages, that is, models identical except for one data processing step.
 
 <figure>
 <table>
@@ -14,22 +16,48 @@ So before the first gradient step somebody decides what counts as text. That dec
 <tr><td>Pages a classifier calls educational</td><td>1.3 trillion</td></tr>
 </tbody>
 </table>
-<figcaption>The FineWeb pipeline over 96 crawls. The last row is a separate dataset called FineWeb-Edu. Numbers are from the paper.</figcaption>
+<figcaption>Stages of the FineWeb pipeline over 96 crawls, in GPT-2 tokens. The last row is a separate dataset, FineWeb-Edu. Counts from [Penedo et al. (2024)](https://arxiv.org/abs/2406.17557, sections 3 and 4).</figcaption>
 </figure>
 
-More than half of the text that passed the first filters is gone by the third row. Which of these steps would you guess matters most to the model?
+Of the 36 trillion tokens that pass the first filters, 15 trillion remain after deduplication and the line rules, and the educational subset keeps under a tenth of those. A token count alone therefore says little about a corpus, since two corpora of equal size may have been cut from the same crawl by very different decisions. Which of these steps would you guess matters most to the model?
+
+> **The data question.** A pretraining corpus is the output of a selection rule, and a claim about its quality is a claim about how a stated model, trained on a stated number of tokens from it, performs on stated tasks.
+
+The rest of the chapter asks three questions. How can near copies be found among billions of pages? How is a quality rule chosen and tested? And what can such a test not tell us?
 
 </Section>
 
-<Section id="copies" title="Find copies without comparing pages">
+<Section id="copies" title="Near-duplicate detection with MinHash">
 
-Copies are a real problem. One sentence of $61$ words appears more than sixty thousand times in C4, an older web corpus. Lee and colleagues found that models trained on such data often recite it. More than $1\%$ of the text their model wrote without a prompt was copied word for word from training. Removing near copies cut that by about ten times and did not hurt the validation loss.
+Duplication is severe even in curated corpora. [Lee and colleagues](https://arxiv.org/abs/2107.06499) found one English sentence of 61 words repeated 61,036 times in the training split of C4. When they trained a 1.5 billion parameter model on the original corpus and sampled from it without a prompt, more than 1% of the generated tokens lay in a 50-token string copied exactly from the training data (section 6.2). Removing duplicates reduced this about tenfold, and did not raise perplexity on held-out text. Duplication also crosses the split between training and validation. In C4, 4.6% of validation examples had a near copy in the training set, which makes validation perplexity reward recall (section 5.3).
 
-Exact copies are easy to find. Near copies are hard, because comparing every pair of a billion pages is hopeless. You need a short summary of each page such that similar pages get equal summaries.
+Exact copies are found by hashing each page and grouping equal hashes. Near copies, such as one article under two different headers, escape this because a single changed character changes the hash. Comparing every pair directly is not possible, since $M=10^9$ pages form about $5\times10^{17}$ pairs. We want a short summary, computed from each page alone, such that similar pages are likely to receive equal summaries.
 
-Cut each page into overlapping word groups and treat them as a set. "The red ferry left late" and "the red ferry left early" have three word pairs in common out of five in total. Their overlap is $0.6$. Now give every word group a random number and keep only the smallest number on each page. When do two pages keep the same one?
+First we need a measure of similarity. A **shingle** is a run of $w$ consecutive words, and each page becomes the set of its shingles. The overlap of two pages with shingle sets $A$ and $B$, called their **Jaccard similarity** or resemblance, is
 
-The smallest number in the combined set belongs to a random group. The pages agree if that group is on both. So they agree with probability $0.6$, which is the overlap itself. This trick is called MinHash. Repeat it with $112$ different sets of random numbers and you have a short fingerprint for a page of any length.
+$$
+s=\frac{|A\cap B|}{|A\cup B|}.
+$$
+
+With $w=2$, "the red ferry left late" and "the red ferry left early" each have four shingles. They share three of the five distinct ones, so $s=0.6$. FineWeb uses $w=5$.
+
+Now draw a random function $h$ that orders all possible shingles, and keep for each page only its smallest value, $\min_{x\in A}h(x)$, its **MinHash**. Consider the shingle of $A\cup B$ that receives the smallest value. Every member of the union is equally likely to be that shingle. If it lies in both sets, the two pages have the same minimum, and if it lies in only one, that page has a strictly smaller minimum than the other. Hence
+
+$$
+P\big(\min h(A)=\min h(B)\big)=s,
+$$
+
+assuming that $h$ orders the union uniformly at random without ties. A comparison of two whole sets has become a comparison of two numbers that agrees with probability equal to the overlap.
+
+One number gives only a yes or no answer, so we draw $k$ independent functions and keep $k$ minima per page. The fraction of positions that agree estimates $s$ without bias, with standard deviation $\sqrt{s(1-s)/k}$, which is $0.046$ for $k=112$ and $s=0.6$. This estimate still requires visiting every pair. To avoid that we need pages to meet through equality of a key, which can be found by sorting. Requiring all 112 minima to agree would give such a key, but two pages with $s=0.9$ would pass with probability $0.9^{112}<10^{-5}$. Flagging a pair when any one minimum agrees goes wrong in the other direction, because two pages with $s=0.1$ would be flagged with probability above $0.9999$.
+
+The remedy, called **banding**, is to combine both rules. Split the minima into $b$ groups of $r$, and call two pages a candidate pair if all $r$ minima agree in at least one group. A given group agrees with probability $s^r$, since its functions are independent. All $b$ groups fail with probability $(1-s^r)^b$, so
+
+$$
+P(\text{flagged})=1-(1-s^r)^b .
+$$
+
+FineWeb takes $r=8$ and $b=14$, aiming at pages with $s\ge0.75$ ([appendix E.1](https://arxiv.org/abs/2406.17557)).
 
 <figure>
 <svg viewBox="0 0 380 206" role="img" aria-label="Chance of being flagged against the overlap of two pages. The rule stays near zero up to about 0.5, reaches 0.77 at an overlap of 0.75 and is nearly one at 0.9.">
@@ -45,56 +73,84 @@ The smallest number in the combined set belongs to a random group. The pages agr
 <figcaption>Chance that two pages are flagged as copies, computed for the FineWeb setting of 14 groups of 8 hashes. A single hash gives the dashed line.</figcaption>
 </figure>
 
-A single hash flags too many unrelated pages. FineWeb groups the hashes to make the rule sharper. The two ferry sentences, at $0.6$, get flagged about one time in five. Two pages with an overlap of $0.9$ almost always do.
+The curve reaches one half near $s=0.685$. It gives $0.21$ for the two ferry sentences, $0.77$ at $s=0.75$ and $0.988$ at $s=0.85$, while pages with $s=0.3$ are flagged about once in a thousand pairs. Raising $r$ moves the rise to the right, because each group becomes harder to match, and raising $b$ moves it to the left. The product $rb$ sets the cost in hashes and stored numbers. [RefinedWeb](https://arxiv.org/abs/2306.01116), an earlier corpus, used $b=450$ and $r=20$, which is a much sharper step near $s=0.72$ at about 80 times as many hashes. The FineWeb authors accept more errors near the threshold in exchange for that saving.
 
-Let $s$ be the overlap, the size of the intersection divided by the size of the union. One hash agrees with probability $s$. All $r$ hashes in a group agree with probability $s^r$, since the hashes are independent. A group fails with probability $1-s^r$, and all $b$ groups fail with probability $(1-s^r)^b$. Two pages become a candidate pair if at least one group agrees.
-
-$$
-P(\text{flagged})=1-(1-s^r)^b,\qquad r=8,\quad b=14.
-$$
-
-At $s=0.75$ this is $0.77$ and at $s=0.6$ it is $0.21$. A larger $r$ moves the rise to the right. A larger $b$ moves it to the left. You store $rb=112$ numbers per page.
+<CodeOnly>
 
 ~~~text
-groups = set of 5-word groups in page
+groups = set of 5-word shingles of a page
 for i in 1..112:
     f[i] = min(hash_i(g) for g in groups)
 for j in 1..14:
     key = f[8j-7 .. 8j]                  # 8 numbers
     put page in bucket (j, key)
 pages that share a bucket are candidates # no all-pairs loop
-keep one page per cluster of candidates
+merge candidates into clusters, keep one page of each
 ~~~
+
+</CodeOnly>
+
+The work is linear in the total number of shingles for hashing, followed by grouping $14M$ keys. The last line hides a choice. FineWeb closes the candidate relation transitively, so that if $A$ matches $B$ and $B$ matches $C$, all three form one cluster from which one page is kept at random. Resemblance is not transitive, as Broder noted, so $A$ and $C$ may have little in common, and a long chain of small edits can collapse into a single survivor.
 
 </Section>
 
-<Section id="taste" title="Every filter has an opinion">
+<Section id="alternatives" title="Exact substrings and other definitions of a copy">
 
-Here is a surprise. If removing copies is good, removing them across all $96$ crawls should be better than removing them inside each crawl. The FineWeb team tried it. The global version kept only $4$ trillion tokens and the models trained on it were worse. On one crawl from 2013 the pages that global removal kept were worse than the ones it dropped. The authors' hypothesis is that the gain comes from removing very large clusters of copies, and that removing small clusters can do harm. Counting copies and judging quality are two different jobs.
+MinHash compares whole pages. It therefore misses a long quotation or licence text embedded in two otherwise different pages, because the shared part is a small fraction of the union. [Lee and colleagues](https://arxiv.org/abs/2107.06499) pair it with a second method that removes any repeated string of at least 50 tokens. They concatenate the corpus and build a **suffix array**, the sorted list of all positions ordered by the text that starts there. Equal substrings become neighbours in this order, so one linear scan finds them (section 4.1). On C4 this removed 7.18% of tokens, while their near-duplicate method removed 3.04% of training examples (section 5). These two percentages count different units and do not rank the methods.
 
-The strongest filter asks for quality directly. A large model scored $460000$ pages for educational value, a small classifier learned the scores, and the classifier read everything. A model trained on the selected pages reached $37\%$ on the MMLU exam against $33\%$ for the unselected ones, with the same number of tokens. Part of that gain is taste. MMLU is an exam, and the filter prefers pages that look like textbooks. The paper also reports the loss on the other side: on broad web text the unfiltered model has the lower perplexity.
+The choice follows from the harm one wants to prevent. Page-level matching suits mirrors and templated pages, is cheap to distribute and keeps documents whole. Substring matching targets the recitation of long passages, at the cost of a global index and of cutting pieces out of documents. Neither detects a paraphrase or a translation.
 
-So a token count tells you little. Ask four things of a corpus. What does it cover? How much of it is repeated? Who judged its quality and by what rule? Does it contain the test you plan to report? Then ask whether the owners of the text allow this use. No quality score can answer that.
+</Section>
 
-There is also an end to the supply. Villalobos and colleagues estimated in 2024 that the indexed web holds about $100$ trillion tokens of usable text, and $320$ trillion if each may be repeated up to five times, with a very wide interval from $65$ to $1700$ trillion for the second figure.
+<Section id="taste" title="Quality filters">
 
-When a new model scores oddly well on one benchmark, look at the data before the architecture. When it repeats itself or recites, look for copies.
+A quality filter replaces the question of whether a page is repeated with the question of whether it is worth learning from. The plainest form is a rule on a statistic of the page. FineWeb compared over fifty such statistics between a cleaner and a dirtier sample of one crawl, chose thresholds where the two distributions differed, and kept the rules that helped in small training runs. The three it adopted remove pages in which at most 12% of lines end in punctuation, at least 10% of characters lie in duplicated lines, or at least 67% of lines are shorter than 30 characters. Together they removed about 22% of tokens and raised the average benchmark score by about one point in 28 billion token runs ([Penedo et al. (2024)](https://arxiv.org/abs/2406.17557, section 3.6). The same team rejected C4's strictest punctuation rule, which helped one benchmark but discarded around 30% of tokens (section 3.5).
+
+One might expect that if removing copies helps, removing them across all 96 crawls at once should help more than removing them inside each crawl. The team tried this first. Global deduplication left 4 trillion tokens, and a model trained on them scored little better than one trained without deduplication, whereas deduplication within each crawl left 20 trillion tokens and a clear gain. To see why, they examined one old crawl, from 2013, from which the global pass had removed about 90%. The surviving 10% was worse than what had been removed, with more advertisements, keyword lists and broken formatting (section 3.4). The authors' hypothesis is that the benefit comes from removing very large clusters, while removing pages repeated fewer than about a hundred times can do harm. Repetition and low quality are thus different properties, and a filter for one is not a filter for the other.
+
+The most selective filter asks for quality directly. A 70 billion parameter Llama 3 model scored 460,000 pages from 0 to 5 for educational value. A linear head on a frozen text encoder was trained to reproduce these scores, reaching an F1 score of 82% against them on held-out pages, and then classified all 15 trillion tokens at a cost of 6,000 H100 GPU hours. Pages scoring at least 3 form FineWeb-Edu. With 1.71 billion parameters and 350 billion training tokens in both cases, the move from FineWeb to FineWeb-Edu raised the score on the MMLU exam from 33% to 37% and on the ARC science questions from 46% to 57% (section 4).
+
+This result does not show that the filtered corpus is better for every purpose. MMLU and ARC are made of school and university questions, and the filter prefers pages that teach such material, so part of the gain is a match between filter and test. The pipeline's choices were also selected by their scores on eight academic benchmarks that include these two. The authors measured what is given up. The classifier down-weights business, entertainment and travel pages, and on broad web text the model trained on unfiltered FineWeb has the lower perplexity, while FineWeb-Edu has the lower perplexity on sources such as Wikipedia and code (sections 4.1 and 4.2).
+
+</Section>
+
+<Section id="supply" title="Supply of text and limits of the evidence">
+
+Filtering reduces a corpus, and the source is finite. [Villalobos and colleagues](https://arxiv.org/abs/2211.04325) (2024) estimated that the indexed web holds about 510 trillion tokens after deduplication, and that about 100 trillion survive a quality adjustment which assumes that 10% to 40% is usable. They then multiply by up to five for repeated passes over the data, which gives their headline "effective stock" of 320 trillion, with a 95% interval from 65 to 1,700 trillion (section 2, figure 3). The headline figure therefore counts some text several times. The figure of 100 trillion is about seven times the size of FineWeb, although their tokenizer differs from the one FineWeb counts with. On the growth of dataset sizes they projected that the stock would be fully used in a median year of 2028. These are outside forecasts built on uncertain growth rates, and the width of the interval is part of the result.
+
+So four questions belong to any corpus. What does it cover? How much of it is repeated, and by which definition of a copy? Who judged its quality, by what rule and against which tasks? And does it contain the test that will be reported, which is the subject of <Link id="contamination">benchmark contamination</Link>? A fifth question, whether the owners of the text permit this use, is legal and ethical, and no ablation answers it.
+
+The FineWeb ablations were run mostly at 1.71 billion parameters and at most a few hundred billion tokens, on English web text, without instruction tuning (section 6). They do not establish that the same thresholds are best for a model a hundred times larger that must exhaust its corpus. The rules also inherit the blind spots of their judge. When a model scores unexpectedly well or badly on one task, or recites passages, the data is a sensible first place to look.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
-<summary>What happens if you skip the removal of copies?</summary>
-The most copied pages dominate the gradient. The model memorises them and wastes compute on text it already knows. Copies can also sit in both the training and the validation set, which makes the validation loss look better than it is.
+<summary>Two pages have s = 0.5. With r = 8 and b = 14, how likely are they to be flagged, and what if r is halved with b fixed?</summary>
+With $s^8=1/256$ the probability is $1-(255/256)^{14}\approx0.053$. With $r=4$ it is $1-(15/16)^{14}\approx0.59$. Shorter groups are far easier to match, so the curve moves left.
 </details>
 
 <details>
 <summary>You raise the number of groups b and keep r. What changes?</summary>
-Each pair gets more chances to match, so the curve moves left. You catch more true copies and flag more pages that only resemble each other. The fingerprint grows too.
+Each pair gets more chances to match, so the curve moves left. More true near copies are caught, more pages that only resemble each other are flagged, and the sketch of $rb$ numbers grows.
+</details>
+
+<details>
+<summary>What happens if you skip the removal of copies?</summary>
+Heavily copied text is sampled many times, so it receives a share of the updates out of proportion to its information, and the model is more likely to recite it. Copies that cross the split between training and validation also lower validation loss without any gain in generalisation.
+</details>
+
+<details>
+<summary>A code corpus contains many files that differ only in a licence header. Which method removes the header, and which removes the extra files?</summary>
+Exact substring removal cuts the repeated header if it is at least the minimum length, and leaves the bodies. Page-level MinHash removes a whole file only when its shingle set nearly matches another file's, which happens when the bodies also agree or when the header is most of the file.
 </details>
 
 <details>
 <summary>Why does a page need no comparison with every other page?</summary>
-Pages with the same eight numbers in a group land in the same bucket. You only look inside buckets.
+Candidate pairs are exactly the pages that share the key of some group, and sorting or hashing by key brings them together. Pages in different buckets are never compared.
 </details>
 
-Sections 3 and 4 of the FineWeb paper describe each filter with its ablation. Lee et al. measure the damage done by copies. Villalobos et al. estimate the stock of text.
+For further reading, sections 3 and 4 of [FineWeb](https://arxiv.org/abs/2406.17557) describe each filter with its ablation, [Lee et al.](https://arxiv.org/abs/2107.06499) measure the effects of duplication, and [Villalobos et al.](https://arxiv.org/abs/2211.04325) estimate the stock of text.
 
 </Section>

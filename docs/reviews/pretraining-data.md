@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every remaining claim is supported by an opened source or computed in the check script.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: FineWeb sections 3 and 4 and appendix E.1, Lee et al. abstract and result tables, Villalobos et al. version 2.
+Checked: FineWeb sections 2 to 4, 6 and appendix E.1, Lee et al. sections 1, 4 to 6 and table 4, Villalobos et al. v2 section 2 and figure 3, Broder 1997 sections 1 to 3 (read as PDF text), MinHash and banding algebra, figure paths.
 
-Checks run: python3 checks/pretraining-data.py passed, npm run check passed.
+Fixed: the explanation of why global deduplication failed (the old "lasting pages" account was unsupported); the 320 trillion figure includes up to five epochs, so "twenty FineWebs" was wrong; the claim that nobody measured what the educational filter loses (sections 4.1 and 4.2 do).
 
-Checks not run: npm run browser, left to local testing. The figure is a static computed curve. Look at the label beside the dot at 390 px.
+Added claims: Broder's AltaVista test, history of C4, GPT-3 and Gopher filters (from FineWeb's background), heuristic thresholds, classifier cost, banding comparisons, exact-substring method, suffix arrays. Judgements of ours: MMLU and ARC belong to the benchmarks that selected the pipeline; when to prefer page or substring matching.
 
-Double-check:
+Unverified, minor: RefinedWeb's 450 by 20 setting is taken from FineWeb appendix E.1, not from the RefinedWeb paper. Common Crawl's 2007 start is from FineWeb section 2.
 
-- Token counts per stage (36, 20 and 15 trillion) are the paper's rounded figures. The removal rates of 7 and 22 percent give 14.5 trillion for the last one.
-- The explanation that global removal keeps strange pages follows the authors' finding on one crawl (2013-48) and their hypothesis about small clusters. The sentence about lasting pages being crawled many times is our reading. Soften it if you disagree.
-- The MMLU numbers 33 and 37 are for a 1.71 billion parameter model trained on 350 billion tokens.
-- The remark that the filter's taste matches the exam is ours.
-- The stock figure of 320 trillion tokens is an outside estimate with a 95 percent interval of 65 to 1700 trillion.
+Where to look: section "taste" for the selection caveat; the figure label beside the dot at 390 px (npm run browser not run).

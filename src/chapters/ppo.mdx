@@ -2,7 +2,7 @@
 
 Generating a thousand responses with a large model is slow. Computing one gradient step from them is quick. Policy gradients as you know them use each response once and throw it away, because it came from a model that no longer exists after the update. That is a painful waste. Can you take several steps on the same batch?
 
-Try it. Take three possible answers with equal probability. You drew A once and it was good. Now repeat the update on this single sample, four hundred small steps in a row. The probability of A climbs from $0.33$ to $0.99$. The model has bet everything on one observation.
+Try it. Take three possible answers with equal probability. You drew A once and it was good. Give A advantage one and take 400 gradient ascent steps of size 0.1 on the three logits. Maximise the ratio of its current probability to its original probability. The probability of A climbs from $0.33$ to $0.99$. The model has bet everything on one observation.
 
 The gradient was right at the start. It describes the slope where you stand. After you have moved, the same number keeps shouting "more A" with no new evidence. You need a way to reuse a batch and notice when it is used up.
 
@@ -22,10 +22,10 @@ PPO, for proximal policy optimization, sets a band around one, usually from $0.8
 <g textAnchor="middle"><text x="101" y="20">Good sample, A = 1</text><text x="291" y="20">Bad sample, A = -1</text><text x="101" y="172">1</text><text x="136" y="172">1.2</text><text x="256" y="172">0.8</text><text x="291" y="172">1</text><text x="101" y="191">Ratio</text><text x="291" y="191">Ratio</text></g>
 <g textAnchor="end"><text x="30" y="98">0</text><text x="30" y="58">1</text><text x="220" y="98">0</text><text x="220" y="138">-1</text></g>
 </svg>
-<figcaption>The clipped objective for one sample with a band of 0.2. You start at the dot and move uphill. The flat part has no gradient.</figcaption>
+<figcaption>Our plot of the clipped objective for one response with a band of 0.2. You start at the dot and move uphill. The flat part has no gradient.</figcaption>
 </figure>
 
-With the band, the four hundred steps from above stop at $0.41$, just past the edge of the band at $0.40$. The model took what the sample could teach and then waited for a fresh one.
+With the band, the four hundred steps from above stop at $0.41$, just past the edge of the band at $0.40$. The final step crossed the threshold. Clipping removes the incentive for another step on this term.
 
 Look at the sloped parts. If a bad response has become more likely by accident, the right-hand curve still pulls it back with full force. The clip only removes the reward for going too far in the good direction. It never hides a mistake.
 
@@ -44,9 +44,9 @@ $$
 \mathbb E_{y\sim\pi_\theta}[A]=\sum_y\pi_{old}(y)\frac{\pi_\theta(y)}{\pi_{old}(y)}A(y)=\mathbb E_{y\sim\pi_{old}}[\rho A].
 $$
 
-At $\theta=\theta_{old}$ the ratio is one and $\nabla\rho=\nabla\log\pi_\theta$, so the first step equals the plain policy gradient. The minimum picks the more pessimistic of the two values, which makes the objective a lower bound on $\rho A$.
+At $\theta=\theta_{old}$ the ratio is one and $\nabla\rho=\nabla\log\pi_\theta$, so the first step equals the plain policy gradient. The minimum picks the more pessimistic of the two values, which makes each term a lower bound on $\rho A$. This reweighting assumes that the old policy covers the support of the new one and that the sampled advantages stay fixed.
 
-PPO also needs a baseline. It trains a second network, the critic $V$, that predicts the reward still to come at each token. With $\delta_t=r_t+\gamma V_{t+1}-V_t$, the advantage is a decaying sum of these surprises,
+For token-level PPO the action is a single token and the state is its prefix. The ratio now compares probabilities of that token given the same prefix. It does not reweight the distribution of prefixes. A critic $V$, which can share policy parameters, estimates the remaining discounted return. Write $r_t$ for the token reward, $\gamma$ for the discount and $\lambda$ for the decay parameter. With $\delta_t=r_t+\gamma V_{t+1}-V_t$, the advantage is a decaying sum of these surprises,
 
 $$
 A_t=\delta_t+\gamma\lambda\,\delta_{t+1}+(\gamma\lambda)^2\delta_{t+2}+\dots
@@ -70,15 +70,15 @@ repeat:
 
 <Section id="use" title="A seat belt, and how much it does">
 
-In the original experiments, simulated robots with small networks, the band mattered enormously. Averaged over seven tasks and scaled so that a random policy scores about zero, the unclipped version ended at $-0.39$ and the band of $0.2$ at $0.82$.
+In the original experiments, simulated robots with small networks, the band mattered enormously. For each task the authors assigned zero to the random policy and one to the best result. Averaging over seven tasks and three seeds each, the version without clipping or a penalty scored $-0.39$ and the band of $0.2$ scored $0.82$. The negative average came largely from one task, HalfCheetah.
 
-For language models the picture is calmer. Ahmadian and colleagues found that fewer than $5\%$ of the terms were ever clipped in their runs, and removing the clip did not hurt. A pretrained model with a small learning rate barely moves per batch. They argue that simpler estimators, which use several samples per prompt as each other's baseline, do as well or better. GRPO goes that way.
+For language models the picture is calmer. Ahmadian and colleagues found that fewer than $5\%$ of terms were clipped per batch on average in their runs, and removing the clip did not hurt. A pretrained model with a small learning rate barely moves per batch. They argue that simpler estimators, which use several samples per prompt as each other's baseline, do as well or better. GRPO goes that way.
 
 The band is not a guarantee. A ratio can jump past $1.2$ in one large step, because the clip only removes the gradient afterwards. The band also speaks about the sampled responses and says nothing about others. So people watch the measured distance between the old and new model during the inner loop and stop early if it grows.
 
-PPO is expensive in memory. In its full form for language models you hold the policy, a frozen copy for reference, a reward model and a critic. The critic is often about as large as the policy.
+PPO is expensive in memory. An RLHF setup can hold the policy, a frozen reference for a separate KL penalty, a reward model and a critic comparable in size to the policy ([DeepSeekMath, section 4.1](https://arxiv.org/pdf/2402.03300)). The old probabilities used for clipping come from the sampling policy, which can differ from that reference.
 
-If training blows up, log three numbers per batch: the share of clipped terms, the mean distance from the old model and the error of the critic. A clipped share that keeps rising means the steps are too big. A critic that predicts nothing gives you noisy advantages, and then you are back to policy gradients without a baseline.
+To diagnose an unstable run, compare the clipped fraction with the estimated KL divergence from the sampling policy and the critic error. A rising clipped fraction alone does not establish that the learning rate is too high.
 
 <details>
 <summary>What happens if you remove the clip and take only one step per batch?</summary>

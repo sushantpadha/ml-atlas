@@ -433,7 +433,7 @@ const specific: Record<string, Source[]> = {
   constitutional: ["cai"],
   dpo: ["dpo", "displacement"],
   rlhf: ["instructgpt", "overopt", "dpo"],
-  ppo: ["ppo", "backtobasics"],
+  ppo: ["ppo", "backtobasics", "deepseekmath"],
   "policy-gradients": ["backtobasics", "ppo"],
   "reward-models": ["instructgpt", "lengthbias"],
   sft: ["instructgpt", "lima", "newfacts"],

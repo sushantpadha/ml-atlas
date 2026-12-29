@@ -95,8 +95,24 @@ export function Atlas({
         : [...closed, n.id],
     );
   }
+  const isTour = view === "tour";
+  const tourStops = paths.tour.stops;
+  const tourStart = tourStops[0];
+  const tourEnd = tourStops[tourStops.length - 1];
+  const doneInStops = stops.filter((n) => done.has(n.id)).length;
+  const progressPct = stops.length
+    ? Math.round((doneInStops / stops.length) * 100)
+    : 0;
+  function stopMeta(n: Chapter) {
+    const idx = stops.indexOf(n);
+    const isStart = isTour && n === tourStart;
+    const isEnd = isTour && n === tourEnd;
+    const isNext = isTour && n === next;
+    return { idx, isStart, isEnd, isNext };
+  }
   function branch(n: Chapter, outline = false) {
     const nested = descendants(n).slice(1);
+    const { idx, isStart, isEnd, isNext } = stopMeta(n);
     return (
       <div className="branch">
         <button
@@ -140,6 +156,15 @@ export function Atlas({
           aria-current={n === selected}
           title={n.question + " " + n.idea}
         >
+          {(isStart || isEnd || isNext) && (
+            <span className="tour-badges">
+              {isStart && <span className="tour-badge start">Start</span>}
+              {isEnd && <span className="tour-badge end">Finish</span>}
+              {isNext && !isStart && !isEnd && (
+                <span className="tour-badge next">Next</span>
+              )}
+            </span>
+          )}
           <span
             aria-label={
               done.has(n.id)
@@ -152,7 +177,9 @@ export function Atlas({
             {state(n)}
           </span>{" "}
           {n.title}
-          {stops.includes(n) && <sup>{stops.indexOf(n) + 1}</sup>}
+          {idx >= 0 && (
+            <sup className={done.has(n.id) ? "stop-done" : ""}>{idx + 1}</sup>
+          )}
           {zoom === 2 && !outline && (
             <small>
               {n.question}
@@ -175,12 +202,16 @@ export function Atlas({
     );
   }
   function outline(n: Chapter): React.ReactNode {
+    const { isStart, isEnd, isNext } = stopMeta(n);
     return (
       <li
         key={n.id}
         className={[
           n.onRoute ? "route" : "",
           stops.includes(n) ? "stop" : "",
+          isStart ? "tour-start" : "",
+          isEnd ? "tour-end" : "",
+          isNext ? "tour-next" : "",
           trace && path.includes(n) ? "lit" : "",
         ].join(" ")}
       >
@@ -249,15 +280,24 @@ export function Atlas({
         <h2>Contents</h2>
         {parts.map((title, i) => {
           const list = graph.filter((n) => n.part === i);
+          const partStops = isTour
+            ? list.filter((n) => tourStops.includes(n)).length
+            : 0;
           return (
             <button
               key={title}
               aria-pressed={part === i}
+              className={partStops ? "has-tour" : ""}
               onClick={() => select(list[0])}
             >
               <span>0{i}</span>
               {title}
-              <small>{count(list)}</small>
+              <small>
+                {count(list)}
+                {partStops > 0 && (
+                  <em className="part-tour-count">{partStops} tour</em>
+                )}
+              </small>
             </button>
           );
         })}
@@ -300,7 +340,14 @@ export function Atlas({
                 {label}
               </button>
             ))}
-            {guided && next && <a href={"#/" + next.id}>Continue</a>}
+            {guided && next && (
+              <a
+                className={isTour ? "continue-cta" : ""}
+                href={"#/" + next.id}
+              >
+                Continue
+              </a>
+            )}
           </div>
           <div className="zoom">
             {["Parts", "Chapters", "Ideas"].map((s, i) => (
@@ -314,6 +361,44 @@ export function Atlas({
             ))}
           </div>
         </div>
+        {isTour && (
+          <div className="tour-banner" role="region" aria-label="TinyCLIP tour route">
+            <button
+              className="tour-endpoint"
+              onClick={() => select(tourStart)}
+              title={"Jump to start: " + tourStart.title}
+            >
+              <span className="tour-badge start">Start</span>
+              <span className="tour-endpoint-title">
+                1 · {tourStart.title}
+              </span>
+            </button>
+            <div className="tour-banner-progress">
+              <div className="tour-banner-stats">
+                <strong>
+                  {doneInStops} / {stops.length} stops
+                </strong>
+                <span>{progressPct}% complete</span>
+              </div>
+              <div className="tour-progress-track">
+                <div
+                  className="tour-progress-fill"
+                  style={{ width: progressPct + "%" }}
+                />
+              </div>
+            </div>
+            <button
+              className="tour-endpoint"
+              onClick={() => select(tourEnd)}
+              title={"Jump to finish: " + tourEnd.title}
+            >
+              <span className="tour-endpoint-title">
+                {stops.length} · {tourEnd.title}
+              </span>
+              <span className="tour-badge end">Finish</span>
+            </button>
+          </div>
+        )}
         <div
           className="canvas"
           ref={viewport}
@@ -353,6 +438,17 @@ export function Atlas({
               }}
             >
               <svg aria-hidden width="100%" height="100%">
+                {isTour && (
+                  <defs>
+                    <filter id="tour-glow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feGaussianBlur stdDeviation="2.5" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                )}
                 {nodes.map((n) => n.parent && line(byId.get(n.parent)!, n))}
                 {[
                   ...new Set([
@@ -363,6 +459,7 @@ export function Atlas({
               </svg>
               {nodes.map((n) => {
                 const p = positions.get(n)!;
+                const { isStart, isEnd, isNext } = stopMeta(n);
                 return (
                   <div
                     key={n.id}
@@ -371,6 +468,10 @@ export function Atlas({
                       "node",
                       n.onRoute ? "route" : "",
                       stops.includes(n) ? "stop" : "",
+                      done.has(n.id) ? "is-done" : "",
+                      isStart ? "tour-start" : "",
+                      isEnd ? "tour-end" : "",
+                      isNext ? "tour-next" : "",
                       trace && path.includes(n) ? "lit" : "",
                       n === selected ? "selected" : "",
                     ].join(" ")}
@@ -392,10 +493,18 @@ export function Atlas({
         aria-label="Selected chapter"
       >
         {guided && (
-          <details className="tour-list">
+          <details className="tour-list" open={isTour}>
             <summary>
               {title} · {count(stops)}
             </summary>
+            {isTour && (
+              <div className="tour-progress-track tour-list-bar">
+                <div
+                  className="tour-progress-fill"
+                  style={{ width: progressPct + "%" }}
+                />
+              </div>
+            )}
             <div className="stages">
               {stages.map(([stage, chapters]) => (
                 <section key={stage}>
@@ -405,16 +514,36 @@ export function Atlas({
                     </h3>
                   )}
                   <ol start={stops.indexOf(chapters[0]) + 1}>
-                    {chapters.map((n) => (
-                      <li key={n.id}>
-                        <button
-                          aria-current={n === selected}
-                          onClick={() => select(n)}
+                    {chapters.map((n) => {
+                      const isStart = isTour && n === tourStart;
+                      const isEnd = isTour && n === tourEnd;
+                      const isNext = isTour && n === next;
+                      return (
+                        <li
+                          key={n.id}
+                          className={
+                            isNext
+                              ? "is-next"
+                              : done.has(n.id)
+                                ? "is-done"
+                                : ""
+                          }
                         >
-                          {state(n)} {n.title}
-                        </button>
-                      </li>
-                    ))}
+                          <button
+                            aria-current={n === selected}
+                            onClick={() => select(n)}
+                          >
+                            {state(n)} {n.title}
+                            {isStart && (
+                              <span className="tour-badge start">Start</span>
+                            )}
+                            {isEnd && (
+                              <span className="tour-badge end">Finish</span>
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
                   </ol>
                 </section>
               ))}

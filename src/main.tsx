@@ -340,11 +340,61 @@ const Reader = memo(function Reader({
     });
   // In the Modern LLMs view, a chapter off that path still shows its tour stop.
   const path = paths[view].stops.includes(n) ? paths[view] : paths.tour;
+  const onTour = path === paths.tour && path.stops.includes(n);
   const stop = path.stops.indexOf(n);
+  const prev = stop > 0 ? path.stops[stop - 1] : undefined;
   const next = stop >= 0 && path.stops[stop + 1];
+  const tourPct = onTour
+    ? Math.round(((stop + 1) / path.stops.length) * 100)
+    : 0;
+  const isTourStart = onTour && stop === 0;
+  const isTourEnd = onTour && stop === path.stops.length - 1;
   return (
     <Reading value={{ id: n.id, ticks, toggle }}>
-      <article>
+      {onTour && (
+        <div className="tour-rail-top" aria-hidden="true">
+          <div style={{ width: tourPct + "%" }} />
+        </div>
+      )}
+      <article className={onTour ? "on-tour" : ""}>
+        {onTour && (
+          <nav className="tour-strip" aria-label="TinyCLIP tour progress">
+            <div className="tour-strip-head">
+              <span className="tour-strip-label">
+                {isTourStart && (
+                  <span className="tour-badge start">Start</span>
+                )}
+                {isTourEnd && <span className="tour-badge end">Finish</span>}
+                TinyCLIP tour · Stop {stop + 1} of {path.stops.length}
+              </span>
+              <span className="tour-strip-nav">
+                {prev && (
+                  <a href={"#/" + prev.id} aria-label={"Previous: " + prev.title}>
+                    ← Prev
+                  </a>
+                )}
+                {next && (
+                  <a href={"#/" + next.id} aria-label={"Next: " + next.title}>
+                    Next →
+                  </a>
+                )}
+              </span>
+            </div>
+            <div
+              className="tour-progress-track"
+              role="progressbar"
+              aria-valuenow={stop + 1}
+              aria-valuemin={1}
+              aria-valuemax={path.stops.length}
+              aria-label="Tour stop progress"
+            >
+              <div
+                className="tour-progress-fill"
+                style={{ width: tourPct + "%" }}
+              />
+            </div>
+          </nav>
+        )}
         <div className="kicker">
           Part 0{n.part}
           {stop >= 0 ? "　/　" + path.short + " " + (stop + 1) : ""}
@@ -409,11 +459,54 @@ const Reader = memo(function Reader({
         ))}
         <Readings node={n} />
         {written(n.id) && <Tick id="done" label="Chapter complete" />}
-        {next && (
-          <p>
-            {path === paths.llm ? "Next in this view" : "Next on the tour"} ·{" "}
-            <Link id={next.id} />
-          </p>
+        {onTour ? (
+          <div className="tour-stepper" role="navigation" aria-label="Tour navigation">
+            {isTourEnd && (
+              <div className="tour-finish-banner">
+                <span className="tour-badge end">Finish</span>
+                <strong>End of the TinyCLIP tour.</strong>{" "}
+                <a href="#/map">Return to the map</a>
+              </div>
+            )}
+            <div className="tour-stepper-grid">
+              {prev ? (
+                <a className="tour-step-card prev" href={"#/" + prev.id}>
+                  <small>
+                    <span className="arrow">←</span> Previous · Stop {stop}
+                  </small>
+                  <strong>{prev.title}</strong>
+                </a>
+              ) : (
+                <div className="tour-step-card edge">
+                  <span className="tour-badge start">Start</span>
+                  <small>Beginning of the tour</small>
+                </div>
+              )}
+              {next ? (
+                <a className="tour-step-card next" href={"#/" + next.id}>
+                  <small>
+                    Next on the tour · Stop {stop + 2}{" "}
+                    <span className="arrow">→</span>
+                  </small>
+                  <strong>{next.title}</strong>
+                </a>
+              ) : (
+                <a className="tour-step-card next" href="#/map">
+                  <small>
+                    Tour complete <span className="arrow">→</span>
+                  </small>
+                  <strong>Back to the atlas map</strong>
+                </a>
+              )}
+            </div>
+          </div>
+        ) : (
+          next && (
+            <p>
+              {path === paths.llm ? "Next in this view" : "Next on the tour"} ·{" "}
+              <Link id={next.id} />
+            </p>
+          )
         )}
       </article>
     </Reading>

@@ -1,15 +1,13 @@
 <Section id="widths" title="Nothing to subtract">
 
-A teacher maps each example to 768 numbers and a student maps it to 512. A loss on coordinates needs $t_i-s_i$, which is undefined, and even at equal widths coordinate 5 of one network has no reason to mean what coordinate 5 of the other means. <Link id="fitnets" /> answers by learning a map between the two spaces.
+We want a student to organise examples as its teacher does, so that inputs the teacher places close together stay close. The teacher maps each example to 768 numbers and the student maps it to 512. A loss on coordinates needs the difference of the two vectors, which is undefined, and even at equal widths coordinate 5 of one network has no reason to mean what coordinate 5 of the other means. <Link id="fitnets" /> answers by learning a map between the two spaces.
 
-A batch offers another answer. Both networks process the same examples $x_1,\dots,x_B$, so we have outputs $t_i$ and $s_i$ for each. The distance between $t_1$ and $t_2$ is one number, and so is the distance between $s_1$ and $s_2$, whatever the widths. We can ask the student to reproduce how the examples sit relative to each other, and leave open where each one sits. This is relational knowledge distillation, one of the <Link id="families">families</Link> of signals a student can copy ([Park et al., section 3.2](https://arxiv.org/pdf/1904.05068)).
+No map is needed if every comparison stays inside one network. Both networks process the same examples $x_1,\dots,x_B$, so we have outputs $t_i$ and $s_i$ for each. The distance between $t_1$ and $t_2$ is one number, and so is the distance between $s_1$ and $s_2$, whatever the widths. We can ask the student to reproduce how the examples sit relative to each other, and leave open where each one sits. This is relational knowledge distillation, one of the <Link id="families">families</Link> of signals a student can copy ([Park et al., section 3.2](https://arxiv.org/pdf/1904.05068)).
 
 <figure>
 <img src="figures/relational/fig1-relational.webp" alt="Teacher and student outputs for three bird images, matched point to point in conventional distillation and triangle to triangle in relational distillation" />
-<figcaption>Compare the two lower boxes. The left one pulls each $s_i$ to its own $t_i$, and the right one matches the shape of the triangle $s_1s_2s_3$ to that of $t_1t_2t_3$. The paper's $f_T(x_i)$ and $f_S(x_i)$ are our $t_i$ and $s_i$. From Park et al., <a href="https://arxiv.org/pdf/1904.05068">Relational Knowledge Distillation, Figure 1</a>.</figcaption>
+<figcaption>Compare the two lower boxes. The left one pulls each $s_i$ to its own $t_i$, and the right one matches the shape of the triangle $s_1s_2s_3$ to that of $t_1t_2t_3$. Both triangles are drawn in one plane for comparison, although the loss never measures from a teacher point to a student point. The paper's $f_T(x_i)$ and $f_S(x_i)$ are our $t_i$ and $s_i$. From Park et al., <a href="https://arxiv.org/pdf/1904.05068">Relational Knowledge Distillation, Figure 1</a>.</figcaption>
 </figure>
-
-The right-hand box draws both sets of points in one plane for comparison. The loss only ever measures within one network's set.
 
 </Section>
 
@@ -23,7 +21,7 @@ $$
 
 and the student has $\mu_s$ and $\psi^s_{ij}$, computed from its outputs alone. Dividing student distances by $\mu_t$ instead would charge the student for its choice of units.
 
-The loss compares the two values pair by pair with the Huber function $\ell_\delta$ at $\delta=1$, which for a residual $r=\psi^s-\psi^t$ is $r^2/2$ when $\lvert r\rvert\le1$ and $\lvert r\rvert-1/2$ beyond. It behaves like squared error near zero and grows linearly for large mismatches. The paper sums it over the pairs ([Eqs. 5 to 8](https://arxiv.org/pdf/1904.05068)),
+The loss compares the two values pair by pair with the Huber function $\ell_\delta$ at $\delta=1$, which for a residual $r=\psi^s-\psi^t$ is $r^2/2$ when $\lvert r\rvert\le1$ and $\lvert r\rvert-1/2$ beyond. It behaves like squared error near zero, and since it grows linearly beyond 1, its derivative in $r$ never exceeds 1 in magnitude, however bad the pair. The paper sums it over the pairs ([Eqs. 5 to 8](https://arxiv.org/pdf/1904.05068)),
 
 $$
 L_D=\sum_{i<j}\ell_\delta\big(\psi^s_{ij}-\psi^t_{ij}\big).
@@ -33,13 +31,13 @@ $$
 
 <Section id="angles" title="Three examples make an angle">
 
-Three examples also define an angle, a single number that ties two displacements together. Stand at example $j$ and look toward $i$ and $k$. With unit displacements
+Distances already fix the triangle formed by any three examples, up to its position and orientation, so matching every distance ratio also matches every angle. A student that cannot match them all still has to divide its errors somehow, and a loss on angles divides them differently, since a displacement counts by its direction and not by its length. Stand at example $j$ and look toward $i$ and $k$. With unit displacements
 
 $$
 e_{ij}=\frac{t_i-t_j}{\lVert t_i-t_j\rVert},\qquad a^t_{ijk}=e_{ij}^\top e_{kj},
 $$
 
-the number $a^t_{ijk}$ is the cosine of the angle at $j$. It is undefined when an edge has length zero, so each endpoint must differ from the middle point in both networks. The angle loss $L_A$ applies the same Huber function to $a^s_{ijk}-a^t_{ijk}$ over triples ([Eqs. 9 and 10](https://arxiv.org/pdf/1904.05068)). No mean is needed, since normalising each edge has already removed its length.
+the number $a^t_{ijk}$ is the cosine of the angle at $j$. It is undefined when an edge has length zero, so each endpoint must differ from the middle point in both networks. The angle loss $L_A$ applies the same Huber function to $a^s_{ijk}-a^t_{ijk}$ over triples ([Eqs. 9 and 10](https://arxiv.org/pdf/1904.05068)). No mean is needed, since normalising each edge has already removed its length. The authors report that the angle loss often converged faster and performed better ([section 3.2.2](https://arxiv.org/pdf/1904.05068)).
 
 Take teacher points $(0,0)$, $(4,0)$ and $(0,3)$. The sides are 4, 3 and 5, the mean is 4, and the normalised distances are 1, 0.75 and 1.25. Rotate this triangle by a right angle, double it and move it elsewhere. All three ratios and all three cosines are unchanged, so both losses are zero.
 
@@ -58,7 +56,7 @@ Suppose the student's outputs are a transformed copy of the teacher's, $s_i=\alp
 
 The translation cancels in every difference, $s_i-s_j=\alpha R(t_i-t_j)$. Because $R$ preserves lengths, $\lVert s_i-s_j\rVert=\alpha\lVert t_i-t_j\rVert$. The mean $\mu_s$ picks up the same factor $\alpha$, so $\psi^s_{ij}=\psi^t_{ij}$. For angles, each unit displacement becomes $Re_{ij}$, and $(Re_{ij})^\top(Re_{kj})=e_{ij}^\top e_{kj}$. Both losses vanish.
 
-So translation, rotation, reflection and uniform scale are free to the student. Stretching one axis more than another is not, as the shear showed. The same freedom means these losses cannot tell a classifier which coordinates to produce. The authors accordingly combine them with a task loss when individual output values matter, as in classification ([section 3.2.3](https://arxiv.org/pdf/1904.05068)).
+So translation, rotation, reflection and uniform scale are free to the student. Stretching one axis more than another is not, as the shear showed. These are the only freedoms that the distance loss allows, because the distances within a finite set of points determine it up to translation, rotation and reflection. The same freedom means these losses cannot tell a classifier which coordinates to produce. The authors accordingly combine them with a task loss when individual output values matter, as in classification ([section 3.2.4](https://arxiv.org/pdf/1904.05068)).
 
 </Section>
 
@@ -92,7 +90,7 @@ The code averages over ordered pairs and triples, which rescales the sums above 
 
 </CodeOnly>
 
-If every student output in a batch is the same point, $\mu_s=0$ and no angle exists. A small constant in a denominator keeps the program running, but the value it returns is a property of the constant. Detect such batches by monitoring $\mu_s$.
+If every student output in a batch is the same point, $\mu_s=0$ and no angle exists. Two coincident outputs are enough to leave some angles undefined, even when $\mu_s>0$. A small constant in a denominator keeps the program running, but the value it returns then depends on the constant. Monitoring $\mu_s$ and the smallest pair distance detects both cases.
 
 <details>
 <summary>The student equals the teacher with its second coordinate doubled. Which invariance fails?</summary>

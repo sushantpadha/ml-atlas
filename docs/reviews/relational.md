@@ -1,4 +1,4 @@
-DRAFTED (needs review): Tier standard, heavy form.
+PASS. Redid the invariance proof, including a tall R, the worked triangle, both Huber sums and the counts, and compared Eqs. 5 to 10 with the PDF. The paper averages over X^2 and sums over it. The chapter takes distinct unordered pairs, which rescales each normalised distance by the same factor in both networks and halves the sum. The opening now says what the student should keep. Added that distances determine angles, checked by the law of cosines, so the angle loss changes how errors are weighed and adds no constraint at zero distance loss. Corrected the citation for the need of a task loss to section 3.2.4. Added the case of two coincident outputs.
 
 Sources opened: Park et al. (arXiv 1904.05068) pp. 3-4, sections 3.2.1-3.2.4, Eqs. 5-11.
 
@@ -7,10 +7,5 @@ Figure: `triangles.svg`, similar and sheared triangles with computed cosines. Ou
 Final edit: unslop and technical-writing passes done.
 
 Checks: `checks/relational.py` verifies similarity invariance, the worked triangle, both Huber sums, pair and triple counts and the sample.
-
-Double-check:
-
-- The paper defines the mean over X^2 and sums Huber terms. The chapter takes distinct pairs as the spine asks, and sums unordered pairs in the worked example.
-- The invariance proof for tall R is ours.
 
 Source figure: `fig1-relational.webp`, Figure 1, from https://arxiv.org/abs/1904.05068. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).

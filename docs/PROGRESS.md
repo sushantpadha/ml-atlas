@@ -195,16 +195,16 @@ Relational distillation |  | drafted | :/Draft Batch 6: relations, targets and v
 Contrastive representation distillation |  | drafted | :/Draft Batch 6: relations, targets and views
 Decoupled distillation |  | drafted | :/Draft Batch 6: relations, targets and views
 The DeiT distillation token |  | drafted | :/Draft Batch 6: relations, targets and views
-Patient and consistent teachers |  | drafted | :/Draft Batch 6: relations, targets and views
-Self-distillation and DINO |  | drafted | :/Draft Batch 6: relations, targets and views
-Sequence distillation |  | drafted | :/Draft Batch 7: sequence distillation
-Forward and reverse KL |  | drafted | :/Draft Batch 7: sequence distillation
-On-policy distillation |  | drafted | :/Draft Batch 7: sequence distillation
-Reasoning traces |  | drafted | :/Draft Batch 7: sequence distillation
-Magnitude pruning |  | drafted | :/Draft Batch 8
-Structured pruning | 50 | drafted | :/Draft Batch 8
-Learnable masks | 51 | drafted | :/Draft Batch 8
-Lottery tickets |  | drafted | :/Draft Batch 8
+Patient and consistent teachers |  | done | :/Explain why a shared view makes every crop a valid comparison
+Self-distillation and DINO |  | done | :/Explain why DINO's averaged teacher helps and when its settings collapse
+Sequence distillation |  | done | :/Derive why one teacher string is a biased target for sequence distillation
+Forward and reverse KL |  | done | :/Show with logit gradients why reverse KL is slow to recover a missed mode
+On-policy distillation |  | done | :/Separate the gradient on-policy distillation follows from the coupled one
+Reasoning traces |  | done | :/Motivate rationales as a second target that is absent at test time
+Magnitude pruning |  | done | :/Derive when magnitude tracks a unit's contribution and what sparse storage saves
+Structured pruning | 50 | done | :/Separate the quality and speed results for pruned heads and derive the gate score
+Learnable masks | 51 | done | :/Explain why stretching and clipping gives a gate exact zeros and a gradient
+Lottery tickets |  | done | :/State how the lottery ticket mask, metric and training cost are defined
 Affinity mimicking | 56 | drafted | :/Draft Batch 9 of Part 5
 Weight inheritance | 57 | drafted | :/Draft Batch 9 of Part 5
 Progressive compression | 58 | drafted | :/Draft Batch 9 of Part 5

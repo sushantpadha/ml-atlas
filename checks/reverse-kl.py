@@ -5,14 +5,14 @@ p = torch.tensor([.49, .02, .49], dtype=torch.double)
 candidates = {"spread": [.33, .34, .33], "narrow": [.97, .02, .01]}
 expected = {  # forward terms and total, reverse terms and total
     "spread": ((.194, -.057, .194, .331), (-.130, .963, -.130, .702)),
-    "narrow": ((-.335, 0, 1.907, 1.572), (.662, 0, -.039, .624)),
+    "narrow": ((-.335, 0, 1.907, 1.572), (.662, 0, -.039, .623)),
 }
 for name, values in candidates.items():
     q = torch.tensor(values, dtype=torch.double)
     for terms, want in zip((p * (p / q).log(), q * (q / p).log()), expected[name]):
         got = terms.tolist() + [terms.sum().item()]
         print(name, [round(v, 4) for v in got])
-        assert all(abs(a - b) < 6e-4 for a, b in zip(got, want)), (name, got)
+        assert all(abs(a - b) <= 5e-4 for a, b in zip(got, want)), (name, got)
     entropy = -(q * q.log()).sum()
     torch.testing.assert_close((q * (q / p).log()).sum(), -entropy - (q * p.log()).sum())
     print(name, "entropy", entropy.item(), "teacher cost", -(q * p.log()).sum().item())
@@ -26,7 +26,7 @@ reverse, = torch.autograd.grad(reverse_kl, z, retain_graph=True)
 torch.testing.assert_close(forward, (q - p).detach())
 torch.testing.assert_close(reverse, (q * ((q / p).log() - reverse_kl)).detach())
 assert round(forward[2].item(), 2) == -.48 and round(reverse[2].item(), 3) == -.045
-# Unrounded total for the narrow student. The chapter prints .624, see docs/reviews/reverse-kl.md.
+# Unrounded total for the narrow student.
 assert round(reverse_kl.item(), 6) == .623486
 
 kl = lambda a, b: sum(x * (math.log(x / y) if y else math.inf) for x, y in zip(a, b) if x)

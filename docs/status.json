@@ -628,44 +628,44 @@
     "commit": ":/Draft Batch 6: relations, targets and views"
   },
   "patient": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 6: relations, targets and views"
+    "status": "done",
+    "commit": ":/Explain why a shared view makes every crop a valid comparison"
   },
   "dino": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 6: relations, targets and views"
+    "status": "done",
+    "commit": ":/Explain why DINO's averaged teacher helps and when its settings collapse"
   },
   "sequence-kd": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 7: sequence distillation"
+    "status": "done",
+    "commit": ":/Derive why one teacher string is a biased target for sequence distillation"
   },
   "reverse-kl": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 7: sequence distillation"
+    "status": "done",
+    "commit": ":/Show with logit gradients why reverse KL is slow to recover a missed mode"
   },
   "on-policy": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 7: sequence distillation"
+    "status": "done",
+    "commit": ":/Separate the gradient on-policy distillation follows from the coupled one"
   },
   "traces": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 7: sequence distillation"
+    "status": "done",
+    "commit": ":/Motivate rationales as a second target that is absent at test time"
   },
   "magnitude": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 8"
+    "status": "done",
+    "commit": ":/Derive when magnitude tracks a unit's contribution and what sparse storage saves"
   },
   "structured": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 8"
+    "status": "done",
+    "commit": ":/Separate the quality and speed results for pruned heads and derive the gate score"
   },
   "learned-masks": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 8"
+    "status": "done",
+    "commit": ":/Explain why stretching and clipping gives a gate exact zeros and a gradient"
   },
   "lottery": {
-    "status": "drafted",
-    "commit": ":/Draft Batch 8"
+    "status": "done",
+    "commit": ":/State how the lottery ticket mask, metric and training cost are defined"
   },
   "affinity": {
     "status": "drafted",

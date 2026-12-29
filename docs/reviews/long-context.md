@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS: every remaining claim is supported by a PDF read for this review, the check script or a short argument on the page.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Chen et al., Liu et al. table for 20 documents, RULER table on effective length, DeepSeek-V4 report on attention, cache and operations.
+Checked: cache sizes and operation counts, Chen et al. s.2.2 and tables 3, 4, Liu et al. table 6 and closed-book and oracle values, RULER table 3 and threshold, DeepSeek-V4 abstract and s.1, Kwon et al. s.3 for the 80 GB.
 
-Checks run: python3 checks/long-context.py passed, npm run check passed.
+Fixed: "about a quarter" of operations is 27%. "Models have improved a great deal since" removed. The closing diagnostic no longer rules out length. "Ten novels" removed. 80 GB and the breakdown beyond the window now have citations.
 
-Checks not run: npm run browser, left to local testing. The figure is a line chart with a dashed reference line. The axis starts at 50 percent. Check labels at 390 px.
+Added claims: decode traffic crossover near 122,000 tokens, which method reduces which term, unfinished rotary pairs, perplexity before and after fine-tuning, direct fine-tuning result, degradation at the old length, RULER rows, long context against retrieval.
 
-Double-check:
+Unverified (minor): the operation count omits softmax and normalisation and counts P as matrix weights applied to every token. The DeepSeek figures are the lab's estimates. The retrieval comparison is our argument.
 
-- Please check the operation count. We count 2nd for the scores and 2nd for the weighted values in each layer, and 2P for the weights, with P of 8 billion including the embedding table.
-- The savings of DeepSeek-V4 are DeepSeek's own claims against V3.2 at a million tokens. We read about 10 percent of the cache and 27 percent of the operations.
-- RULER names Llama 3.1 70B for 128 to 64 thousand and Yi 34B for 200 to 32 thousand. The chapter leaves the names out.
-- The sentence that models have improved a great deal since 2023 has no citation.
-- The claim that ten novels fit in a million tokens assumes about 75 thousand words per novel.
+Where to look: the line chart labels and the RULER table at 390 px. Browser check not run.

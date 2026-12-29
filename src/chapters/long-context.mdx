@@ -1,49 +1,81 @@
-<Section id="cost" title="Can you paste in the whole library?">
+A language model with a long window accepts hundreds of thousands of tokens in one prompt, and a KV cache saves it from recomputing the keys and values of earlier tokens at every step. Long prompts remain costly. The cache grows linearly with the length, and the arithmetic of reading the prompt grows with its square, so beyond some tens of thousands of tokens attention, and not the weights, is most of the work. Two further problems are separate from cost. A model with rotary position embeddings fails on lengths far beyond its training unless it is adapted, and a model that accepts a long prompt does not necessarily use all of it. The advertised window therefore says neither what a prompt costs nor how well the model will answer from it.
 
-A model with a window of a million tokens can take several books in one prompt. The KV cache already saves you from recomputing old keys and values. So what still grows?
+<Section id="cost" title="Memory and arithmetic">
 
-Memory grows first. With $128$ KiB of cache per token, a million tokens need $122$ GiB. An H100 has at most $80$ GB ([Kwon et al. 2023](https://arxiv.org/pdf/2309.06180), section 3), and you have not loaded the weights yet.
+Three quantities are easy to confuse: the memory that a prompt occupies, the work needed to process it, and the accuracy of the answers. This section takes the first two. The <Link id="kv-cache" /> shows that for a model shaped like Mistral 7B, with $L=32$ layers and $8$ key and value heads of width $128$ at two bytes, each token adds $2\cdot32\cdot8\cdot128\cdot2$ bytes, or $128$ KiB. A prompt of $8192$ tokens needs $1$ GiB, one of $128{,}000$ tokens about $16$ GiB, and one of a million tokens $122$ GiB. An H100 has at most $80$ GB ([Kwon et al. 2023](https://arxiv.org/pdf/2309.06180), section 3), and it must also hold the weights.
 
-Then comes the reading. Every token passes through the weights once, and that cost is the same for each. But every token also looks back at all earlier ones. For a short prompt this second cost is small change. When does it take over?
+The cache is also read. A decoding step fetches every weight and every cached key and value, here $16$ GB of weights at two bytes for $8\cdot10^9$ of them. The cache reaches the same size near $122{,}000$ tokens. Beyond that length most of the memory traffic of a single request goes to its own past, and the time per generated token grows linearly with the length, as the bandwidth estimate of <Link id="prefill-decode" /> implies.
 
-Token number $n$ compares its query with $n$ keys and adds up $n$ values. That is about $4nd$ operations in each of $L$ layers. The weights cost $2P$ operations per token. The two are equal at
+Now count arithmetic. Let $P$ be the number of weights, $d=4096$ the total width of the query heads and $n$ the position of a token. Passing one token through the weights costs about $2P$ operations, the same at every position. In each layer its query also takes $n$ inner products with the earlier keys and forms a weighted sum of $n$ values, which costs about $4nd$ operations. The two costs of this token are equal when $4ndL=2P$, that is at
 
 $$
-n=\frac{P}{2dL}=\frac{8\times10^{9}}{2\cdot4096\cdot32}\approx30500.
+n=\frac{P}{2dL}=\frac{8\cdot10^{9}}{2\cdot4096\cdot32}\approx30{,}500.
 $$
 
-Over a whole prompt of $N$ tokens the average token looks back only half as far. Prefill therefore costs about $2PN+2N^2dL$, and the halves are equal near $61000$ tokens.
+A prompt of $N$ tokens is charged the sum over its positions,
+
+$$
+\sum_{n=1}^{N}\big(2P+4ndL\big)\approx 2PN+2dLN^2 .
+$$
+
+<CodeOnly>
 
 ~~~text
 prefill_cost(N):
-    weights   = 2 * P * N                # linear
-    attention = 2 * d * L * N * N        # quadratic
-    memory    = N * 2 * L * kv_width * bytes
+    weights   = 2 * P * N                  # operations, linear
+    attention = 2 * d * L * N * N          # operations, quadratic
+    cache     = N * 2 * L * kv_heads * head_width * bytes
 ~~~
 
-For $10000$ tokens attention is $14\%$ of the work. For $100000$ it is $62\%$, and for a million it is $94\%$. From there a doubled prompt costs almost four times as much. One response is to change attention itself. [DeepSeek-AI 2026](https://arxiv.org/pdf/2606.19348) estimates that at a million tokens its V4 Pro needs $10\%$ of the KV cache of V3.2 and $27\%$ of the operations per token.
+</CodeOnly>
+
+The first term is linear and the second quadratic. Since the average token looks back over half the prompt, the two are equal at twice the length above, near $N=61{,}000$. Attention is $14\%$ of the work for a prompt of $10{,}000$ tokens, $62\%$ for $100{,}000$ and $94\%$ for a million. At that end, doubling the prompt costs almost four times as much.
+
+> **The cost of length.** For a full causal attention, the KV cache grows as $N$, the time of one decoding step grows linearly in $N$ through the cache it reads, and the attention arithmetic of the prefill grows as $N^2$.
+
+This count assumes that every token attends to all earlier ones. It leaves out softmax and normalisation, and it says nothing about elapsed time, which also depends on whether arithmetic or memory limits the kernel. A naive implementation would in addition store $N^2$ scores per head. <Link id="flashattention" /> avoids that storage and its memory traffic, but it still computes every score.
 
 </Section>
 
-<Section id="positions" title="Places it has never seen">
+<Section id="reduce" title="Which term a method reduces">
 
-Suppose you have the memory. Take a model trained on texts of $2048$ tokens and hand it $32768$. [Chen et al. 2023](https://arxiv.org/pdf/2306.15595) saw the perplexity of LLaMA models pass $10^3$, as for an untrained model. Why? The weights are the same and attention accepts any length.
+A proposal for long context should be asked which of these quantities it changes, because most change only some.
 
-The positions are new. Rotary embeddings turn queries and keys by an angle that grows with the position. At token $20000$ some of these angles have values that never occurred in training.
+Sharing keys and values across query heads, as in <Link id="gqa" />, shrinks the cache and the bytes read per step in proportion to the number of key heads. The number of query and key inner products is unchanged, so the quadratic arithmetic stays. <Link id="mla" /> stores a compressed form of each key and value and likewise attacks the cache first.
 
-Chen and colleagues found a disarmingly simple repair. Divide every position by $16$. Token $32768$ then sits at place $2048$ and all angles are familiar.
+A <Link id="sliding-window" /> lets each token read only the previous $W$ tokens in a layer. Both the cache of that layer and the work per token then stop growing at $W$, so prefill is linear in $N$. A stack of layers passes information further than $W$, but no single layer can compare a token with a distant one. <Link id="sparse-attention" /> adds chosen long links to such a window, and <Link id="linear-attention" /> replaces the softmax by a form that can be summarised in a fixed state. Each gives up part of what full attention can express.
 
-$$
-\theta'(m)=\theta\!\left(m\cdot\frac{2048}{32768}\right)
-$$
+A server that keeps the cache of a common prefix, using the blocks of <Link id="paged-attention" />, pays its prefill once for many requests. The new tokens of each request still read the whole prefix.
 
-Neighbours are now only a sixteenth of a step apart. The model has to learn to see that finely, and $1000$ steps of further training or fewer were enough. Reading between known values is easier for a network than reading beyond them.
+Models built for long context combine such changes. [DeepSeek-AI 2026](https://arxiv.org/pdf/2606.19348) estimates that at a million tokens its V4 Pro needs $10\%$ of the KV cache of V3.2 and $27\%$ of the arithmetic per token, using a hybrid of compressed attention designs. These are the lab's own estimates for its two architectures, published in April 2026, and they say nothing about the accuracy of answers that depend on distant text.
 
 </Section>
 
-<Section id="recall" title="Room for a million, attention for how many?">
+<Section id="positions" title="Positions beyond the training length">
 
-Now the text fits and the model does not break. Will it find what you need? [Liu et al. 2023](https://arxiv.org/pdf/2307.03172) gave GPT-3.5-Turbo twenty documents, one of which held the answer. They changed only where that document stood. Guess the shape of the curve.
+Suppose memory and time suffice. Take a model trained on texts of at most $2048$ tokens and give it $32{,}768$. Attention accepts any length, and the weights do not depend on it. What goes wrong?
+
+<Link id="rope">Rotary position embeddings</Link> turn pair $j$ of each query and key by the angle $m\theta_j$, where $m$ is the position. The score between positions $m$ and $n$ then depends on the offset $m-n$. During training no offset exceeded $2047$. For heads of width $128$ with base $10{,}000$ the frequencies are $\theta_j=10000^{-j/64}$, and for $j\ge41$, which is $23$ of the $64$ pairs, even the largest training offset does not complete one turn. At longer offsets those pairs show angles that training never produced.
+
+[Chen et al. 2023](https://arxiv.org/pdf/2306.15595) found that applying a LLaMA model directly beyond its window sends its perplexity above $10^3$, which is comparable to an untrained model (section 2.2). The failure is not confined to using distant text: a question placed beyond the window could not be answered even when the evidence lay just before it. Unfamiliar angles in the attention scores corrupt the whole computation.
+
+Their repair, **position interpolation**, rescales positions so that the longest new one equals the longest old one. With training length $L_0$ and new length $L'$, the angle at position $m$ becomes
+
+$$
+\theta_j\cdot m\,\frac{L_0}{L'} .
+$$
+
+For $L_0=2048$ and $L'=32768$, position $32768$ receives the angle that position $2048$ had, and two neighbours are now a sixteenth of a step apart. The model is asked to read between angles it knows instead of beyond them. An idea of the same kind was posted independently by a developer under the name kaiokendev, which the paper acknowledges.
+
+Rescaling alone is not enough. On the PG19 corpus of books, a LLaMA 7B model with interpolated positions had perplexity $16$ at a window of $8192$ and $112$ at $16{,}384$ before any further training. After $200$ steps of training it was near $7$ in both cases (table 3). Within $1000$ steps the authors reached windows of $32{,}768$. Training the unmodified model on long texts had moved its usable window only from $2048$ to $2560$ after more than $10{,}000$ steps, by their test of retrieving a hidden number.
+
+The repair has a price. Positions within the original window are now packed into a narrower range of angles, and benchmark scores at the old length fell by up to $2\%$ for models extended to $8192$, and by more for longer windows (section 3.4).
+
+</Section>
+
+<Section id="recall" title="Using what was read">
+
+Now the text fits and the model does not break. Will it use a fact wherever that fact stands? [Liu et al. 2023](https://arxiv.org/pdf/2307.03172) gave GPT-3.5-Turbo a question from search logs together with $20$ passages from Wikipedia, about $4000$ tokens in all, of which one contained the answer. They changed only the position of that passage. Before looking at the figure, guess the shape of accuracy against position.
 
 <figure>
 <svg viewBox="0 0 380 214" role="img" aria-label="Accuracy by position of the answer among 20 documents. 75.8 percent at the first place, 57.2 at the fifth, 53.8 at the tenth, 55.4 at the fifteenth and 63.2 at the twentieth. Without documents 56.1 percent.">
@@ -54,34 +86,67 @@ Now the text fits and the model does not break. Will it find what you need? [Liu
 <g textAnchor="end"><text x="44" y="154">50%</text><text x="44" y="114">60%</text><text x="44" y="74">70%</text></g>
 <text x="66" y="46">75.8%</text><text x="346" y="86" textAnchor="end">63.2%</text><text x="150" y="114">no documents 56.1%</text>
 </svg>
-<figcaption>Correct answers of GPT-3.5-Turbo in 2023, by the place of the one useful document. In the middle the model does worse than with no documents at all.</figcaption>
+<figcaption>Accuracy of GPT-3.5-Turbo, version 0613, by the position of the one useful passage among twenty, from Liu et al., table 6. The dashed line is accuracy with no passages.</figcaption>
 </figure>
 
-It remembered the start best and the end second best. In the middle the documents were worse than useless.
+Accuracy was $75.8\%$ with the passage first, $63.2\%$ with it last and $53.8\%$ with it tenth. In the middle the model did worse than the $56.1\%$ it reached with no passages at all, although given the right passage alone it reached $88.3\%$. The authors call the shape a U and saw it across several models. A version of GPT-3.5-Turbo with a window four times longer behaved almost identically on the same inputs, so a longer window had not by itself improved the use of context. These are models of 2023 on short prompts by today's standards. What carries over is the method: hold the content fixed, move the needed fact and measure.
 
-The curve describes one model of 2023, on prompts of about $4000$ tokens. The lesson about measuring is wider. The advertised window is the length a model accepts. The useful window is the length at which it still does your task. The RULER benchmark ([Hsieh et al. 2024](https://arxiv.org/pdf/2404.06654)) mixes finding several facts, following chains of variables and counting words. By its standard in 2024, a model sold with $128$ thousand tokens held up to $64$ thousand, and one sold with $200$ thousand held up to $32$ thousand.
+A common test for long windows hides one unusual sentence in a long text and asks for it back, the **needle in a haystack**. It asks little, since the sentence stands out and only one is needed. The RULER benchmark ([Hsieh et al. 2024](https://arxiv.org/pdf/2404.06654)) makes it harder in three directions: several needles and distractors, chains of variable assignments scattered through the text, and counting the most frequent words. The authors call a length effective when the average score over $13$ such tasks exceeds $85.6\%$, the score of Llama 2 7B at $4000$ tokens.
 
-Finding one odd sentence in a long text is the easiest of these tests. The strange sentence stands out. A model can pass it and still fail to combine ten facts from ten places.
+<figure>
+<table>
+<thead><tr><th>Model</th><th>Claimed window</th><th>Effective by RULER</th></tr></thead>
+<tbody>
+<tr><td>Gemini 1.5 Pro</td><td>1M</td><td>more than 128K</td></tr>
+<tr><td>GPT-4</td><td>128K</td><td>64K</td></tr>
+<tr><td>Llama 3.1 70B</td><td>128K</td><td>64K</td></tr>
+<tr><td>Qwen2 72B</td><td>128K</td><td>32K</td></tr>
+<tr><td>Yi 34B</td><td>200K</td><td>32K</td></tr>
+</tbody>
+</table>
+<figcaption>Selected rows of Hsieh et al., table 3, from 2024. Lengths were tested up to 128K.</figcaption>
+</figure>
 
-So does a long window replace search? It makes some searches unnecessary. For a book you ask about once, paste it. For a library you ask about all day, retrieval sends far fewer tokens through all of this machinery.
+Models that retrieved a single needle almost perfectly still lost accuracy on these tasks as the input grew. The threshold is a choice, and a different one would give different effective lengths. The tasks are synthetic, which lets length be controlled and removes what the model may already know, at the cost of resemblance to real documents.
 
-If a long prompt gives poor answers, move the key passage to the start or the end and ask again. If the answer improves, the model had trouble with recall. If it stays wrong, position may still not be the only cause, so test a shorter prompt too.
+</Section>
+
+<Section id="use" title="Long context or retrieval">
+
+Does a long window replace search? For one book that is asked about once, putting all of it in the prompt is simple and no passage can be missed by a retriever. For a large collection that is queried all day, a retriever that sends a few relevant passages processes far fewer tokens, so it pays much less of both the linear and the quadratic cost. Between these cases, a cached prefix lets many questions about one document share its prefill. The choice depends on how often the text is reused, how reliably the passages can be found and whether the answer needs many parts of the text together.
+
+When a long prompt gives poor answers, move the key passage to the start or the end and ask again. An improvement shows that position within the prompt mattered. No change leaves other causes open, such as an answer that must combine many places, so also try a shorter prompt that contains what is needed. Measure the task you care about, at several lengths and with the needed facts at several depths. A vendor's window is the length that the system accepts.
+
+**Check yourself.**
 
 <details>
-<summary>What happens to the cost if you ask ten questions about the same book in a row?</summary>
-If the server keeps the cache of the book, you pay for its prefill once. Each question then costs its own tokens, though each of those still looks back at the whole book.
+<summary>You ask ten questions about the same book, one after another. What does the server pay?</summary>
+
+If it keeps the cache of the book, the prefill of the book is paid once. Each question and answer then adds only its own tokens to the arithmetic, but every one of them still computes attention against the whole book, and each decoding step reads its whole cache.
+
 </details>
 
 <details>
-<summary>Why does squeezing the positions beat simply continuing the count?</summary>
-Squeezed angles lie between angles the model has seen. Continued ones lie outside, where nothing in training said what to do.
+<summary>Why does rescaling the positions work better than continuing to count?</summary>
+
+Rescaled offsets give angles inside the range seen in training, only more finely spaced. Continued counting gives the slow pairs angles outside that range. The finer spacing still has to be learned, which is why some further training is needed.
+
 </details>
 
 <details>
-<summary>A model finds a hidden sentence at every depth of a 1 million token text. What do you still not know?</summary>
-Whether it can use many places at once. Test the task you care about at several lengths.
+<summary>A model finds a hidden sentence at every depth of a one million token text. What do you still not know?</summary>
+
+Whether it can combine many distant facts, ignore similar but wrong ones or aggregate over the whole text. A single distinctive needle tests none of these.
+
 </details>
 
-The three papers to open are Chen et al. on positions, Liu et al. on the middle, and Hsieh et al. for RULER.
+<details>
+<summary>You halve the number of key and value heads and keep the query heads. What happens to the cost of a 100,000 token prompt?</summary>
+
+The cache and the cache bytes read per decoding step halve, from about $12$ GiB to $6$ GiB here. The attention arithmetic is about the same, because every query head still takes an inner product with a key at every earlier position.
+
+</details>
+
+The papers to open next are [Chen et al.](https://arxiv.org/pdf/2306.15595) on positions, [Liu et al.](https://arxiv.org/pdf/2307.03172) on position in the prompt and [Hsieh et al.](https://arxiv.org/pdf/2404.06654) on effective length.
 
 </Section>

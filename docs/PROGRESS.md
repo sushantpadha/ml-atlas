@@ -203,8 +203,8 @@ Shared memory |  | drafted | :/Stage a shared tile and count the reuse
 GPU synchronisation |  | drafted | :/Stage a shared tile and count the reuse
 Occupancy |  | drafted | :/Count the warps that hide a trip to device memory
 Coalesced access |  | drafted | :/Count the packets a warp fetches for each index pattern
-Naive matmul |  | planned | -
-Matmul tiled for caches |  | planned | -
+Naive matmul |  | drafted | :/Write the threadwise and cache-tiled matrix products
+Matmul tiled for caches |  | drafted | :/Write the threadwise and cache-tiled matrix products
 Matmul tiled for GPUs |  | drafted | :/Share matrix tiles inside a thread block and choose the tile width
 Tensor cores |  | drafted | :/Explain matrix units by the inputs they reuse
 Mixed precision | 68 | drafted | :/Freeze a float16 weight and keep a master copy

@@ -754,5 +754,13 @@
   "mlp": {
     "status": "drafted",
     "commit": ":/Leave out the MLP figure until its file is committed"
+  },
+  "naive-matmul": {
+    "status": "drafted",
+    "commit": ":/Write the threadwise and cache-tiled matrix products"
+  },
+  "cache-tiled-matmul": {
+    "status": "drafted",
+    "commit": ":/Write the threadwise and cache-tiled matrix products"
   }
 }

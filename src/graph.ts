@@ -619,6 +619,8 @@ const specific: Record<string, Source[]> = {
   "shared-memory": ["cuda-writing", "cuda-capabilities", "cudabest", "volta-latency"],
   synchronisation: ["cuda-extensions", "cuda-advanced", "cudabest"],
   mlp: ["bishop", "murphy", "dlbook"],
+  "naive-matmul": ["cudaguide", "cudabest", "ampere"],
+  "cache-tiled-matmul": ["smith-lb", "goto"],
 };
 export const graph: Chapter[] = rows.map(
   ([id, part, tier, route, parent, needs, title, question, idea]) => ({

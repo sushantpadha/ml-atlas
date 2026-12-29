@@ -2335,4 +2335,38 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  "naive-matmul": {
+    after: "warps",
+    question:
+      "Thread x now picks the row instead of the column. What happens to the bytes each warp fetches?",
+    answer:
+      "The 32 lanes read A a full row apart, so a warp step fetches 33 segments instead of 5.",
+    recall: [
+      [
+        "requests",
+        "One thread per output requests 2n^3 words from inputs of 2n^2 words.",
+      ],
+      [
+        "warps",
+        "A warp fetches each distinct 32-byte segment once, so the thread mapping changes the traffic.",
+      ],
+    ],
+  },
+  "cache-tiled-matmul": {
+    after: "tiles",
+    question:
+      "You double the tile side and the tiles still stay cached. What happens to the traffic?",
+    answer:
+      "The leading term 2n^3/b halves, while the space the tiles need grows four times.",
+    recall: [
+      [
+        "lines",
+        "Loop interchange uses whole lines but still fetches B once per row of A.",
+      ],
+      [
+        "limits",
+        "Rows a power of two apart can compete for a few sets. Packing the tile avoids this.",
+      ],
+    ],
+  },
 };

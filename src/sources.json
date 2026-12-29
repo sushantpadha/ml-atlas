@@ -3275,5 +3275,29 @@
     "url": "https://www.deeplearningbook.org/contents/mlp.html",
     "bestFor": "Section 6.1, XOR with two ReLU units",
     "opened": "2026-12-30"
+  },
+  "cudaguide": {
+    "title": "CUDA C++ Programming Guide",
+    "authors": "NVIDIA",
+    "year": 2026,
+    "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html",
+    "bestFor": "Warps as consecutive thread IDs",
+    "opened": "2026-12-30"
+  },
+  "smith-lb": {
+    "title": "A Tight I/O Lower Bound for Matrix Multiplication",
+    "authors": "Smith et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/abs/1702.02017",
+    "bestFor": "Section 3 for the traffic lower bound, section 4 for schedules that attain it",
+    "opened": "2026-12-30"
+  },
+  "goto": {
+    "title": "Anatomy of High-Performance Matrix Multiplication",
+    "authors": "Goto and van de Geijn",
+    "year": 2008,
+    "url": "https://www.cs.utexas.edu/~flame/pubs/GotoTOMS_revision.pdf",
+    "bestFor": "Section 4.2 for packing, the TLB and block sizes on a CPU",
+    "opened": "2026-12-30"
   }
 }

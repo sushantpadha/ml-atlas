@@ -34,17 +34,17 @@ Status: **written**, **packed** (framed, content collected), **framed**, or blan
 | | `positions` | `rope` | framed |
 | | `block` | `heads`, `transformer-mlp`, `rmsnorm`, `swiglu` | framed |
 | | `gpt` | `bert`, `masks` | framed |
-| | `decoding` | `decoder-sampling` | |
+| | `decoding` | `decoder-sampling` | framed |
 | | `vit` | `deit` | framed |
 | | `kv-cache` | `mqa`, `gqa`, `mla`, `prefill-decode`, `sliding-window` in part | framed |
 | | `linear-attention` | `state-space-models`, `hybrids`, `sparse-attention`, `sliding-window` in part | framed |
 | | `moe` | `expert-parallel` | framed |
 | Scale and reinforcement | `chinchilla` | `kaplan-scaling`, `scaling-after-chinchilla`, `emergence` | framed |
-| | `training-compute` | `algorithmic-progress`, `compute-milestones`, `flops-dollar`, `power` | |
+| | `training-compute` | `algorithmic-progress`, `compute-milestones`, `flops-dollar`, `power` | framed |
 | | `policy-gradients` | `ppo` | framed |
 | | `rlhf` | `sft`, `reward-models`, `constitutional`, `dpo` in part | framed |
 | | `test-time-compute` | `chain-of-thought`, `self-consistency`, `verifiers`, `process-rewards`, `search`, `o1-generation` in part | framed |
-| | `grpo` | `rlvr`, `r1-generation` in part | |
+| | `grpo` | `rlvr`, `r1-generation` in part | framed |
 | Contrastive learning | `infonce` | `noise` in part | written |
 | | `representation` | `triplet`, `metric-learning`, `simclr`, `moco`, `augmentation`, `dino` | framed |
 | | `temperature` | | framed |
@@ -56,10 +56,10 @@ Status: **written**, **packed** (framed, content collected), **framed**, or blan
 | | `ptq` | `formats`, `qat`, `precision` | |
 | | `lora` | `low-rank`, `svd` | |
 | | `on-policy` | `sequence-kd`, `reverse-kl`, `traces` | |
-| GPUs | `roofline` | `throughput`, `memory`, `bandwidth`, `arithmetic-intensity`, `simt`, `coalescing` | |
-| | `gpu-tiled-matmul` | `naive-matmul`, `cache-tiled-matmul`, `shared-memory`, `tensor-cores` | |
-| | `flashattention` | the attention tiling chapters, `online-softmax` and the later versions | |
-| | `zero` | `collectives`, `data-parallel`, `tensor-parallel`, `pipeline-parallel`, `fsdp` | |
+| GPUs | `roofline` | `throughput`, `memory`, `bandwidth`, `arithmetic-intensity`, `simt`, `coalescing`, `cpu-gpu`, `warps`, `occupancy`, `profiling` | framed |
+| | `gpu-tiled-matmul` | `naive-matmul`, `cache-tiled-matmul`, `shared-memory`, `tensor-cores`, `cuda-kernel`, `cuda-blocks`, `synchronisation` | framed |
+| | `flashattention` | the attention tiling chapters, `online-softmax` and the later versions | framed |
+| | `zero` | `collectives`, `data-parallel`, `tensor-parallel`, `pipeline-parallel`, `fsdp`, `interconnects` | framed |
 
 Part 8, the TinyCLIP project, follows the starter tasks and keeps its own plan below.
 
@@ -1057,6 +1057,284 @@ as a sum over hidden units. The surviving terms give exactly $\phi(XW_1[:,J]+b[J
 **Sections.** Hint training for deep students. Spatial alignment and regression. Stage-wise optimisation. Activation maps and relational geometry. Contrastive representation distillation. Matched augmentations and training duration.
 
 **Boundary.** Use FitNets, pp. 3-4, Equation 3 and Algorithm 1. Compare `transfer`, pp. 3-5, `rkd`, pp. 3-4, `crd`, pp. 3-4, and `patient`, pp. 4-7. The binary critic in `crd` differs from CLIP-KD's distribution loss. `affinity` matches cross-modal probabilities without an adapter.
+
+### decoding
+
+**Essence.** A model gives a distribution over texts, and returning one text needs a utility. The best output maximises expected utility under the model, which is the most probable text only when nothing but an exact match counts. If the goal is varied text, the output is a draw, and temperature and truncation change the distribution drawn from.
+
+**Question.** The student can evaluate and sample p(y|x), but cannot say which text to return, or why the most probable one may be empty or repetitive.
+
+**Main result.** For a bounded utility u, the best output is argmax_h E_{Y~p}[u(Y,h)]. With u = 1[Y=h] this is the mode, and its expected utility is only p(mode). Proof: the expectation of an indicator is a probability. Example (ours): the empty string has probability 0.10 and ten paraphrases 0.09 each, with utility 0.8 between paraphrases and 0 against the empty string. The mode is empty and scores 0.10. A paraphrase scores 0.74.
+
+**Sections.**
+1. *Introduction and history.* Viterbi, beam search, Bayes risk, nucleus sampling.
+2. *Decoding as a decision.* Main result. Separates model error from search error.
+3. *Searching for the mode.* The oldest utility. Viterbi needs a small state, but here the state is the whole prefix. Greedy and beam search on the two-step tree.
+4. *Inadequacy of the mode.* Exact search tests the utility itself: empty translations, length bias and normalisation.
+5. *Typical sequences.* Why this is no accident. For independent tokens with probabilities 0.6 and 0.4, the mode costs 0.51 nats per token and a typical draw 0.67 (ours).
+6. *Minimum Bayes risk decoding.* Samples replace the mode, as candidates and pseudo-references. Self-consistency is exact match on the final answer.
+7. *Temperature.* When a draw is the goal. Tempering tokens is not tempering the sequence, because local normalisers depend on the prefix. On the tree at T = 0.5, A has probability 0.69 by token and 0.58 by sequence (ours). As T falls to 0 these become greedy search and the mode.
+8. *Truncation.* Temperature keeps the tail, and a tail of mass e is entered within n steps with probability 1-(1-e)^n. Top-k, nucleus and min-p adapt the cut differently.
+9. *Evidence and choice of method.* Holtzman's table, translation, table of tasks and rules.
+10. *Limits.* Repetition, metric bias, tuning.
+
+**Appendix.** Hardness of the best string, sampling error of Bayes risk, exact depth-first search, sequence-level tempering by rejection.
+
+**Neighbours.** Covers `decoder-sampling`. `gpt` owns ancestral sampling and only states the empty-translation result explained here. `softmax` owns the maximum-entropy view of temperature, `test-time-compute` voting accuracy and verifiers, `rlhf` best-of-n, `kv-cache` the cost of the loop.
+
+**Sources.**
+- `pml-book`, 5.1 pp. 197-199: decision theory. `bishop`, 13.2.5 pp. 649-651: Viterbi. `cs229`, pp. 206-207: sampling rules.
+- `kumar-mbr`, pp. 1-3, and `nucleus`, 3 pp. 4-6: originals.
+- `chen-rnnrec`, Theorems 8-11 pp. 6-8: hardness. `finlayson-degeneration`, Theorem 1 and Corollary 1 pp. 4-5: truncation.
+- `catemptytongue`, pp. 2-5. `eikema-mode`, 4 p. 4, 7 pp. 6-9. `freitag-mbr`, pp. 6-10. `zhang-tradeoff`, 3 pp. 3-4: local against global temperature. `minp-critique`, pp. 1-2: tests.
+
+**Open points.**
+- Nucleus sampling only narrowly beats a tuned top-k (HUSE 0.97 against 0.94, p. 7), on GPT-2 Large.
+- Eikema's Bayes risk loses to beam search on English-German news (31.5 against 34.9 METEOR, p. 7) and wins mainly with little data.
+- Finlayson assumes a bound on the model's underestimation. This does not justify p = 0.9.
+- Hardness is proved for ReLU recurrent networks, not transformers.
+- Section 5 assumes independent tokens. Language needs an ergodic theorem.
+- Not opened: MacKay 4.4 (typicality), Lowerre 1976 (beam search), Goel and Byrne 2000, the min-p paper.
+
+### grpo
+
+**Essence.** A checked answer gives one bit, so for each prompt the gradient of the success rate p is p(1-p) times the difference between the mean scores of right and wrong samples. Everything finer comes from the starting model and its parametrisation.
+
+**Question.** The student can estimate a policy gradient, but cannot say what a reward of 0 or 1 teaches, which prompts teach it, or whether it can add an ability.
+
+**Main result.** Let s = grad log pi(y|x), 0 < p < 1, and D = E[s|right] - E[s|wrong]. Then grad p = p(1-p) D. For G independent answers with a fraction q right, the group update is q(1-q) D^, or sqrt(q(1-q)) D^ after division by the spread, where D^ is the difference of group means. A uniform group gives zero. In expectation the first is (G-1)/G grad p. The second keeps the direction but reweights prompts, and tends to 2 grad arcsin sqrt(p) as G grows. Conditions: evaluated at the sampling policy, summed token scores, no KL term. Proof: E[s] = 0 splits grad p, and given q both groups are independent conditional draws (ours, checked by enumeration at G = 4).
+
+**Sections.**
+1. *Introduction and history.* STaR, DeepSeekMath, Tulu 3's name RLVR, R1.
+2. *The gradient of a success rate.* Main result, first half.
+3. *The ideal update.* Without a parametrisation, the `rlhf` tilt adds 1/beta to the log-odds of p and preserves proportions among right answers. Its limit is the starting model conditioned on success. Zero stays zero, and coverage cannot fall.
+4. *Group estimation.* At p = 0.001 and G = 16, 1.6% of groups are mixed.
+5. *Normalisation by the spread.* Changes the objective across prompts. At G = 16 it multiplies the weight p(1-p) by 3.7 at p = 0.01 and 1.9 at p = 0.5 (ours).
+6. *Normalisation by length.* The effective reward (r-p)/length changes the direction and favours short right and long wrong answers.
+7. *The full algorithm.* Clipping, KL term, Dr. GRPO, RLOO, DAPO.
+8. *Checker errors.* The limit conditions on acceptance, not truth. Exploits of probability e reach a share e/(e+p): for e = 0.01, 2% at p = 0.5 and half at p = 0.01 (ours).
+9. *Evidence.* R1-Zero, 15.6% to 77.9% on AIME 2024.
+10. *Sharpening or new ability.* Section 3 against Yue and ProRL.
+11. *Limits.* Uncheckable tasks, credit within an answer.
+
+**Appendix.** Finite-group weights, Mroueh's recursions, the KL estimator.
+
+**Neighbours.** Covers `rlvr` and the core of `r1-generation`, which keeps the stages, distillation and cost. `policy-gradients` owns the score identity, group-mean factor and PPO, `rlhf` the tilt and overoptimisation, `test-time-compute` coverage and step rewards.
+
+**Sources.**
+- `rlhf-book`, 6.2.8 pp. 72-74, 7.1 pp. 101-103, and `murphy-rl`, 6.2.4 pp. 151-153: textbooks.
+- `deepseekmath`, 4.1 pp. 13-15. `tulu3`, 6 pp. 30-34. `r1`, 2 pp. 3-5: originals.
+- `mroueh-grpo`, 2-5 pp. 2-9: theory.
+- `drgrpo`, 3.1-3.2 pp. 5-8. `dapo`, pp. 3-7. `yue-rlvr`, 3.1 p. 6, 4.1 pp. 8-9. `prorl`, 4 pp. 6-8. `monitoring`, 2-3 pp. 4-9: tests.
+
+**Open points.**
+- A limited search found no published finite-group identity. Mroueh's weights use exact p and diverge near 0. Ours never exceed sqrt(G-1).
+- Yue trained base models on GSM8K and MATH. ProRL started from an R1-distilled model with varied tasks, and lost coverage on some mathematics. Falling coverage contradicts the ideal update, so its cause must lie elsewhere.
+- DeepSeekMath used GRPO with learned reward models, Tulu 3 used PPO, and R1-Zero added a format reward.
+- Dr. GRPO also lengthens answers, only less. The base model already uses self-checking words (`drgrpo` p. 4).
+- STaR and Kool et al. were not opened.
+
+### roofline
+
+**Essence.** A processor does arithmetic at one rate and moves data at another, so a program takes at least the longer of the two times. Which limit applies depends on one ratio of the program, operations per byte moved, compared with the same ratio of the machine. A GPU raises both rates by keeping thousands of threads waiting at once, which helps only programs with that much independent work.
+
+**Question.** The student can count operations. Why does that count fail to predict run time, and what does?
+
+**Main result.** Let a kernel do $W$ operations and move $D_i$ bytes across level $i$. With peak $P$ and bandwidths $\beta_i$, $T\ge\max(W/P,\max_i D_i/\beta_i)$. For one level, speed is at most $\min(P,\beta I)$ with $I=W/D$. If each resource can reach its peak alone, running them in turn takes the sum, so overlap gains at most a factor of 2 (with $k$ resources, $k$). Second result: by Little's law, sustaining $\beta$ at latency $\ell$ needs $\beta\ell$ bytes in flight. This is why GPUs hold many threads.
+
+**Sections.**
+1. Introduction and history: the memory wall, balance (Kung, Callahan), roofline (2008).
+2. Throughput, latency and concurrency: Little's law gives the parallelism a fast memory requires.
+3. SIMT execution: how a GPU supplies it. Warps, SMs, divergence, occupancy.
+4. The memory hierarchy: capacity and bandwidth at each level, since the bound needs a named boundary.
+5. Arithmetic intensity: counting $W$ and $D$, first for an elementwise kernel.
+6. The roofline bound: main result, with the ridge point $P/\beta$.
+7. Ceilings below the roof: too few warps, uncoalesced access, missing matrix units. Each lowers one named rate.
+8. Several levels and several peaks: vector against matrix units, L2 against device memory.
+9. Prediction and measurement: He's repeated multiplication on an A100, then profiling.
+10. Limits: a bound, not a forecast. Intensity depends on the algorithm and the cache, which leads to `gpu-tiled-matmul`.
+
+**Appendix.** Coalescing counts, occupancy arithmetic, energy per operation and access.
+
+**Neighbours.** Covers `throughput`, `memory`, `bandwidth`, `arithmetic-intensity`, `simt`, `coalescing`. Add `cpu-gpu`, `warps`, `occupancy` and `profiling`, which have no anchor. `gpu-tiled-matmul` owns minimal traffic, `kv-cache` the decode ceiling, and `zero` links between GPUs.
+
+**Sources.**
+- `caqa-6e` pp. 339-342: roofline. Pp. 343-361: SIMT and GPU memory. Pp. 380-382: a CPU against a GPU. P. 877: Little's law. P. 61: energy.
+- `roofline-paper` pp. 3-5: model and ceilings. Pp. 9-10: fallacies.
+- `kung85` pp. 2-3: balance, the theory source.
+- `ampere` pp. 15-16, 35-37: rates and sizes. `volta-latency`: latencies. `brrr`: the experiment. `cudabest`: coalescing.
+- Second textbook: none on hand.
+
+**Open points.**
+- H&P call SIMD threads what NVIDIA calls warps. Give one mapping table, then use NVIDIA's terms.
+- Williams et al. say "operational intensity", for traffic between cache and DRAM. H&P say "arithmetic intensity". State ours.
+- The factor of 2 assumes that peaks are attainable and that no launch or latency cost exists. A slow kernel does not refute the bound.
+- A100 needs 622 KB in flight at an assumed 400 ns. Find a measured A100 latency.
+- Section 3 carries nearly all the new hardware vocabulary. If it exceeds a quarter of the chapter, move divergence out.
+
+### gpu-tiled-matmul
+
+**Essence.** Multiplying matrices uses each input entry many times, and traffic is saved only if those uses happen while the entry is in fast memory. The geometry of the product limits how much $M$ words can do, so $n^3$ multiply-adds need about $2n^3/\sqrt M$ transfers. A square tile of the output, held in place, attains this.
+
+**Question.** Tiling clearly helps, but how large should a tile be, and could another ordering do better?
+
+**Main result.** Any order of the $n^3$ multiply-adds of the ordinary algorithm, on a machine with $M$ words of fast memory, reads at least $2n^3/\sqrt M-2M$ words (Smith et al., theorem 3.7, for $C\leftarrow C+AB$).
+- *Proof.* Cut the run into segments of $R$ reads. A segment sees at most $M+R$ entries of $A$, $B$ and $C$. By Loomis-Whitney, $N_A,N_B,N_C$ entries allow at most $\sqrt{N_AN_BN_C}\le((M+R)/3)^{3/2}$ products. Count segments, then choose $R=2M$.
+- *Attained* to leading order: hold a $b\times b$ tile of $C$ with $b\approx\sqrt M$, and stream one column of $A$ and one row of $B$ at a time.
+- *Corollary.* If compute grows by $\alpha$ against bandwidth, balance needs $\alpha^2$ more memory (Kung).
+
+**Sections.**
+1. Introduction and history: blocked algorithms, Hong and Kung (1981), Irony et al. (2004), the sharp constant (2017).
+2. Traffic of the naive product: up to $2n^3$ reads, so 550 GB for $n=4096$ in float32.
+3. Loop order and blocking: a tile of side $b$ gives $2n^3/b$. Is that the best form?
+4. The communication lower bound.
+5. An optimal schedule: which matrix stays, and the $\sqrt3$ lost by holding three full tiles.
+6. Balance and tile size: join the bound to the roofline.
+7. The GPU kernel: blocks, shared memory, two barriers, sums in registers.
+8. Several levels: when one SM's tile is too small, tile again for L2.
+9. Tensor cores: faster arithmetic raises $\alpha$, so tiles must grow.
+10. Evidence: NVIDIA's staged kernels, and Goto's algorithm against the bound.
+11. Limits: Strassen, sparse inputs, small matrices.
+
+**Appendix.** Loomis-Whitney proof, reduction to fused multiply-adds, pebble game, CUDA listing.
+
+**Neighbours.** Covers `naive-matmul`, `cache-tiled-matmul`, `shared-memory`, `tensor-cores`. Add `cuda-kernel`, `cuda-blocks`, `synchronisation`. `triton` stays a satellite. `flashattention` reuses the segment argument. `ptq` owns formats.
+
+**Sources.**
+- `caqa-6e` pp. 139-141: blocking, with $2N^3/B+N^2$. Pp. 592-594: systolic arrays, the tensor core's relative.
+- `hongkung` pp. 2-3, 6: pebble game and the $n^3/\sqrt M$ order.
+- `smith-lb` pp. 3-8: proof and schedules. `ballard11` pp. 1-5: generalisation. `kung85` pp. 1-4: balance.
+- `cudabest`: staged kernel timings. `ampere` pp. 15-24, 35-37.
+
+**Open points.**
+- With $p$ SMs, sum the bound over them, with $M$ per SM. We derived this. Loads may be served by L2, so it bounds traffic into SMs, not device memory.
+- On an A100 in float16, balance against device memory needs $b\approx401$, or 315 KB, above the 192 KB of shared memory. Against L2 it needs about 87. The L2 rate of 5120 bytes per cycle needs a page.
+- The bound excludes Strassen and recomputation. "Optimal" always needs "for the ordinary algorithm".
+- Irony et al. was not opened. Their credit comes from `smith-lb` p. 5.
+
+### flashattention
+
+**Essence.** Attention has small inputs and a small output but a quadratic intermediate, and the intermediate need never leave the chip. Softmax seems to forbid this, because each weight needs its whole row. A running maximum and sum per query remove the obstacle exactly, so traffic falls while arithmetic stays quadratic.
+
+**Question.** Can exact attention run without storing its $N\times N$ matrix, and how little data can it move?
+
+**Main result.** For one head of width $d$ and $M$ words of fast memory.
+- *Exactness.* After any set of keys, keep $m=\max_j s_j$, $\ell=\sum_j e^{s_j-m}$ and $u=\sum_j e^{s_j-m}v_j$. Two such states merge by rescaling to the larger maximum. The merge is associative, so $u/\ell$ is the softmax output for every tiling (induction).
+- *Traffic.* Holding $b$ queries and their outputs while all keys and values stream past reads about $2N^2d/b$ words. With $b\approx M/2d$ this is $\Theta(N^2d^2/M)$.
+- *Optimality.* For $M\ge d^2$, no schedule using ordinary matrix products does better by more than a constant (Saha and Ye). A segment with $O(M)$ words sees $O(M/d)$ whole rows, so it completes $O(M^2/d^2)$ scores. Partial scores add only $O(M)$.
+
+**Sections.**
+1. Introduction and history: approximate attention cut arithmetic but often not time.
+2. Traffic of materialised attention: about $4N^2$ words forward.
+3. Tiling two chained products: possible at once without softmax.
+4. Online softmax: the first result removes the obstacle.
+5. The algorithm and its traffic: second result.
+6. The lower bound: third result. Attention beats the matrix-product bound $N^2d/\sqrt M$ by $\sqrt M/d$, because the scores are never output.
+7. The backward pass: rebuild scores from $m$ and $\ell$. More arithmetic, less time.
+8. Measured gains.
+9. After traffic: versions 2 and 3 attack non-matrix work, warp partition and idle units. The bottleneck moved, as the roofline predicts.
+10. Limits: quadratic arithmetic, short sequences, no returned weights.
+
+**Appendix.** Backward derivation, block-sparse variant, fast-multiplication bound, FlashAttention-4.
+
+**Neighbours.** Covers `attention-io`, `attention-matrix`, `attention-tiling`, `softmax-tiling-problem`, `online-softmax`, `flashattention-backward`, `-2`, `-3`, `-later`. `linear-attention` changes the function. `checkpointing` owns recomputation. A0 is multi-head attention, so stay with one head and give no module, head reshaping or mask plumbing.
+
+**Sources.**
+- No textbook on hand covers it. `caqa-6e` pp. 139-141 gives blocking.
+- `flash` pp. 5-6, 23-24: algorithm, theorem 2, figure 2. `online` pp. 3-4: the merge.
+- `attention-io-lb` pp. 3, 8-10: optimality.
+- `flash2` pp. 1-5, `flash3` pp. 1-6 and 9: later bottlenecks. `flash4`.
+
+**Open points.**
+- The original's proposition 3 only excludes improvement for *all* $M$ at once, from the size of the input and output. Credit optimality to Saha and Ye.
+- Theorem 2 gives materialised attention $\Theta(Nd+N^2)$ for all $M\ge d$. For $M<d^2$ this conflicts with the matrix-product bound. State $M\ge d^2$.
+- Figure 2's 66.6 GFLOPs is below one dense $QK^\top$ for the stated batch (137). Quote traffic and time, and flag the count.
+- "Exact" means in real arithmetic.
+- Our loop holds queries, as in version 2. Algorithm 1 holds keys. Traffic has the same order.
+
+### zero
+
+**Essence.** A training step can be split across GPUs by examples, by the width of each layer or by depth, and each cut sends a different tensor. Splitting by examples sends the least when batches are large but copies the whole training state. ZeRO removes the copies by giving each parameter's update one owner, and its first two stages add no traffic.
+
+**Question.** A model's training state does not fit on one GPU. What should be divided, and what does each choice cost?
+
+**Main result.** Let $N$ GPUs train $\Psi$ parameters.
+- *All-reduce.* Without compression, some GPU must communicate at least $2\frac{N-1}N\Psi$ numbers. For each number, $N-1$ messages are needed to form the sum and $N-1$ more to spread it. A ring attains this as a reduce-scatter followed by an all-gather.
+- *ZeRO.* If the update acts on each coordinate separately, it can run between the halves on $\Psi/N$ coordinates per GPU. The iterates are unchanged, traffic stays $2\Psi$, and state falls from $16\Psi$ bytes to $2\Psi+14\Psi/N$. Sharding the parameters too gives $16\Psi/N$ for $3\Psi$ traffic.
+
+**Sections.**
+1. Introduction and history: data parallel SGD, model parallelism, ZeRO (2019).
+2. Memory of a training step: the 16 bytes, and activations separately.
+3. Links and the cost model: time $a+V/\beta$ per message.
+4. Collectives and the all-reduce bound: first result.
+5. Data parallelism: identical iterates, and the tokens needed per GPU.
+6. Sharding the state: second result, in three stages.
+7. Tensor parallelism: cut the width when one layer or batch is too large.
+8. Pipeline parallelism: cut the depth. Idle share $(K-1)/(M+K-1)$ for $K$ stages and $M$ microbatches.
+9. Choosing the cut: one table of operations per byte sent.
+10. Evidence: ZeRO's memory table, FSDP, Megatron's combinations.
+11. Limits: latency, stragglers, failures, activations.
+
+**Appendix.** Ring trace, tree algorithms, FSDP prefetching, interleaved schedules, activation partitioning.
+
+**Neighbours.** Covers `collectives`, `data-parallel`, `tensor-parallel`, `pipeline-parallel`, `fsdp`. Add `interconnects`. Title it "Distributed training and ZeRO", keeping the id. `moe` owns `expert-parallel`, `sgd` batch size, `checkpointing` activations, `ptq` precision.
+
+**Sources.**
+- `caqa-6e` pp. 987-988: bisection bandwidth. P. 649: all-reduce exercise. No book on hand covers ZeRO.
+- `ring` pp. 4-10: bound and algorithm.
+- `zero-paper` pp. 7-14: state, stages, traffic.
+- `megatron` pp. 4-5, `gpipe` pp. 4-5, `megatron2` pp. 2-4: the other cuts.
+- `fsdp-paper` pp. 3-10: practice. `scaling-gpus`: parallelism rooflines.
+
+**Open points.**
+- Table in section 9, derived by us for float16, an MLP width of $4d$, $T$ tokens per GPU group and full overlap: data $1.5T$, tensor $4.5d/N$, pipeline $18dL/N$ operations per byte sent. H100 balance on NVLink is about 2,200, so width 4,096 supports about 8 GPUs. Check against `scaling-gpus`.
+- The old chapter needs 2,200 tokens, since it overlaps only the backward pass. Full overlap gives 1,466. Choose one.
+- The bound covers all-reduce, not training. We found no proof that $3\Psi$ is minimal for stage 3.
+- "Unchanged" fails for optimisers that couple coordinates, and for rounding.
+- Ring counts leave out latency, which grows with $N$.
+
+### training-compute
+
+**Essence.** Training compute counts the operations of a training run, which makes runs on different hardware comparable. The count is usually an estimate, from the model or from the hardware. Its growth splits into spending, hardware and duration, while better algorithms change how much the same count achieves.
+
+**Question.** How can the size of an unpublished training run be estimated, and what share of progress does compute explain?
+
+**Main result.**
+- *Two estimators.* $C=6P_{\text{active}}D$ from the model, and $C=ntFu$ from $n$ chips, time $t$, peak $F$ and utilisation $u$. Knowing both determines $u$. In logarithms, errors and growth rates add.
+- *When algorithmic progress is one number.* Let $C_i(\ell)$ be the compute that method $i$ needs for loss $\ell$, with strictly decreasing loss curves. The saving $C_0(\ell)/C_1(\ell)$ equals a constant $A$ at every $\ell$ exactly when $L_1(C)=L_0(AC)$, a pure shift in $\log C$. For $L_i=E+k_iC^{-\gamma_i}$ the saving varies as $(\ell-E)^{1/\gamma_1-1/\gamma_0}$, so different exponents make it depend on scale. Proof: invert the curves.
+
+**Sections.**
+1. Introduction and history: Amodei and Hernandez (2018), then Sevilla et al. (2022).
+2. Definition and scope: final run, operation type, precision, omissions.
+3. Estimation from the model: uses `chinchilla`'s count, corrected for sparse and convolutional layers.
+4. Estimation from the hardware: utilisation, bounded by the roofline.
+5. Agreement: GPT-3, and Llama 3.1 405B with $u\approx0.35$.
+6. Growth over time: log-linear regression, and why threefold errors barely move a slope over a decade.
+7. Decomposing growth: spending, operations per dollar, duration, utilisation.
+8. Power and energy: $E=\bar p\,t\cdot\mathrm{PUE}$, the physical constraint on the same product.
+9. Algorithmic progress: second result, then the measurements.
+10. Compute and capability: milestones, and why a correlation of dated systems is not a causal effect.
+11. Limits: post-training, synthetic data, disclosure.
+
+**Appendix.** AlexNet by layer, regression standard error, cost model, carbon.
+
+**Neighbours.** Covers `algorithmic-progress`, `compute-milestones`, `flops-dollar`, `power`. `chinchilla` owns $6PD$ and allocation, `emergence` thresholds, `test-time-compute` inference.
+
+**Sources.**
+- `caqa-6e` pp. 36-37, 90: the end of Dennard scaling. Pp. 515-516: PUE. P. 61: energy per operation. No second textbook.
+- `computetrends` pp. 1-6, 16, 24: original dataset, regressions and weaknesses.
+- `patterson` pp. 5-6, 18: GPT-3 inputs. `llama3`, `llamacard`.
+- `trainingcost` pp. 1-5: cost grows 2.4 times a year (90% interval 2.0 to 2.9).
+- `algoprogress` pp. 1-8: compute for fixed performance halves about every 8 months (95% interval 5 to 14).
+- `gundlach25` pp. 1-5: tests that figure and finds scale dependence. `epochgrowth`, `epochtrends`: current rates.
+
+**Open points.**
+- The two GPT-3 estimates are not independent if OpenAI's 24.6 TFLOP/s was computed from the operation count. Find out. Patterson et al. p. 18 only reports it.
+- Regression averages out independent errors, but not a shared bias in $u$ or selection of record runs.
+- Halving in 8 months assumes the pure shift. `algoprogress` p. 8 already warns of scale dependence.
+- Dividing Epoch's compute growth by cost growth mixes different samples. Treat it as a check only.
+- The equivalence is elementary. We did not search for its first statement.
+- Dated rates expire, so give the date in the text.
 
 ## Older entries
 

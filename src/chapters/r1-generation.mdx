@@ -1,20 +1,43 @@
-<Section id="open" title="A recipe you can read">
+DeepSeek-R1, published in January 2025, is a reasoning model released with its weights and a description of how it was trained. The central experiment, R1-Zero, applied reinforcement learning with rule-checked rewards directly to a pretrained model and greatly raised its accuracy on AIME 2024, while its answers grew long and came to revisit earlier steps. The release does not include the training data or code, and one success from one very large base model does not show that other ingredients are useless.
 
-In January 2025, four months after o1, DeepSeek published a reasoning model called R1. It reported $79.8\%$ on AIME 2024, close to the $79.2\%$ it quoted for o1 from OpenAI's official reports. The difference was that you could download the weights and read how they were made.
+<Section id="open" title="The published recipe">
 
-The surprise was how little was in the recipe. The first experiment, R1-Zero, took a pretrained model and applied nothing except reinforcement learning. It had no demonstrations, no process rewards and no search. The reward came from rules that checked two things, whether the final answer was right and whether the reasoning stood between the requested tags. The update was GRPO with sixteen samples per problem.
+OpenAI's [o1](#o1-generation) showed that a model could be trained to reason at length, but its method was not disclosed. Four months later [DeepSeek published R1](https://arxiv.org/pdf/2501.12948). It reported $79.8\%$ on AIME 2024, close to the $79.2\%$ it quoted for o1 from OpenAI's official reports, and unlike o1 its weights could be downloaded and its recipe read.
 
-The model started at $15.6\%$ on AIME 2024. Before you read on, guess where it ended.
+> **The R1-Zero result.** Reinforcement learning from rewards that only check the final answer and the output format, starting from a strong pretrained model, can produce long reasoning and large gains on mathematics without demonstrations, process rewards or search.
+
+R1-Zero started from DeepSeek-V3-Base. Each prompt asked for reasoning between think tags and then an answer between answer tags. For a completion $y$ to a question $x$, the reward is a sum of two checks with equal weight,
+
+$$
+R(x,y)=\mathbf 1[\text{answer in }y\text{ is right}]+\mathbf 1[y\text{ has the requested format}].
+$$
+
+The update is [GRPO](#grpo). For each question it samples a group of $16$ completions and uses as advantage of each its reward minus the group mean, divided by the group standard deviation. No reward model or value model is needed, and a group in which every reward is equal gives no signal.
+
+<CodeOnly>
+
+~~~text
+start from a strong pretrained model
+repeat:
+    for each problem: sample 16 answers with <think> ... </think>
+    reward = right answer + right format
+    GRPO step
+watch accuracy, length and language
+~~~
+
+</CodeOnly>
+
+The model started at $15.6\%$ on AIME 2024. Before reading on, guess where it ended.
 
 </Section>
 
-<Section id="grow" title="Long thought grew by itself">
+<Section id="grow" title="Length and self-checking during training">
 
-It reached $77.9\%$. Along the way its answers became longer, though nobody asked for length. It learned to stop, write "wait", and look at an earlier step again. The authors report that "wait" spiked after about step $8000$ of $10400$. At step $8200$ they also doubled the length limit, from $32768$ to $65536$ tokens, and length and accuracy jumped there.
+It reached $77.9\%$ with one attempt per problem. Over the $10400$ training steps its answers became longer, although the reward never mentions length, and it learned to stop, write "wait" and look at an earlier step again. The authors report that "wait" spiked after about step $8000$. One condition also changed nearby. At step $8200$ they doubled the length limit, from $32768$ to $65536$ tokens, and both length and accuracy jumped there, so the curves after that point do not isolate what reinforcement learning did alone.
 
-Why would this happen? One hypothesis is that the reward only sees the answer, and if attempts that check themselves are right a little more often, everything in them gets more likely, including the word "wait". The GRPO chapter adds that length normalisation may favour longer wrong answers. The evidence for the first effect is weak. [Liu and colleagues](https://arxiv.org/pdf/2503.20783) found self-reflection more frequent in R1-Zero but not positively correlated with accuracy on MATH questions.
+Why would checking habits spread? A natural hypothesis starts from the fact that the reward sees only the answer and the format. If attempts that check themselves are right a little more often, they receive positive advantages more often, and everything in them becomes more likely, including the word "wait". The [GRPO chapter](#grpo) adds a second possible force, since dividing each answer's loss by its length weakens the penalty per token on long wrong answers. The evidence for the first is weak. [Liu and colleagues](https://arxiv.org/pdf/2503.20783) found self-reflection more frequent in R1-Zero than in its base model but not positively correlated with accuracy on MATH questions.
 
-R1-Zero was hard to live with. It mixed English and Chinese in the middle of a thought and was difficult to read. The final R1 therefore has more stages.
+R1-Zero also mixed English and Chinese within a chain of thought and was hard to read. The final R1 therefore has more stages.
 
 <figure>
 <table>
@@ -26,57 +49,42 @@ R1-Zero was hard to live with. It mixed English and Chinese in the middle of a t
 <tr><td>4. Reinforcement learning</td><td>Helpfulness and harmlessness</td></tr>
 </tbody>
 </table>
-<figcaption>The stages of DeepSeek-R1 in our words, from the paper. Only the reasoning rewards in stage 2 are pure checks. Stage 4 uses learned rewards too.</figcaption>
+<figcaption>The stages of DeepSeek-R1 in our words, after section 3 of [the paper](https://arxiv.org/pdf/2501.12948) by DeepSeek-AI. Stage 2 scores by rules, including a language-consistency rule. Stage 4 uses learned reward models too.</figcaption>
 </figure>
 
-The reward for reasoning in R1-Zero is a sum of two checks with equal weight.
-
-$$
-R(x,y)=\mathbf 1[\text{answer in }y\text{ is right}]+\mathbf 1[y\text{ has the requested format}].
-$$
-
-The bill is part of the news. The paper reports $147000$ GPU hours on H800 chips, of which $142000$ are the two reinforcement learning runs and $5000$ went to creating fine-tuning data. At an assumed two dollars per hour that is $294000$ dollars. Compare with the $2.79$ million hours [reported](https://arxiv.org/pdf/2412.19437) for the full training of DeepSeek-V3, built on the same base model. The R1 figure is about $5\%$ of that.
-
-~~~text
-start from a strong pretrained model
-repeat:
-    for each problem: sample 16 answers with <think> ... </think>
-    reward = right answer + right format
-    GRPO step
-watch accuracy, length and language
-~~~
-
-Be careful with the cost. It covers the final runs on top of a base model that already existed. It leaves out the base model, failed experiments and people.
+The compute is also reported, under an assumed price. The paper gives $147000$ GPU hours on H800 chips, of which about $142000$ are the two reinforcement learning runs on $512$ GPUs and $5000$ went to creating fine-tuning data, and at two dollars per hour this is $294000$ dollars. It is about $5\%$ of the $2.79$ million GPU hours [reported for the full training of DeepSeek-V3](https://arxiv.org/pdf/2412.19437), which was built on the same base model. The smaller figure covers the final runs on top of a base model that already existed, and leaves out that model, failed experiments and salaries.
 
 </Section>
 
-<Section id="spread" title="What others could now do">
+<Section id="spread" title="Distillation and independent tests">
 
-Three things followed, because the material was open.
+Once a teacher and a description are public, others can test how much of the recipe a result needs. The first shortcut is to skip reinforcement learning and imitate. DeepSeek fine-tuned open models of several sizes on about $800000$ examples, about $600000$ reasoning traces sampled from the first reinforcement learning stage of R1 and $200000$ other examples. This is distillation from sampled sequences, with the reasoning included. A distilled $32$ billion model reached $72.6\%$ on AIME 2024, against $47.0\%$ for one trained from the same size of Qwen base by reinforcement learning alone.
 
-**Small models learned from the outputs.** DeepSeek fine-tuned open models of several sizes on about $800000$ examples, about $600000$ reasoning traces sampled from the first reinforcement learning stage of R1 and $200000$ other examples. This is sequence distillation, with reasoning included. A distilled $32$ billion model reached $72.6\%$ on AIME 2024, against $47.0\%$ for one trained from the same size of Qwen base by reinforcement learning alone.
+Far less data can already move a strong instruction-tuned model. The [s1 project](https://arxiv.org/pdf/2501.19393) fine-tuned Qwen2.5-32B-Instruct on only $1000$ problems with reasoning traces from Google's Gemini thinking model. This took about $7$ GPU hours, and AIME 2024 rose from $26.7\%$ to $50.0\%$. The authors then found a crude control of thinking time, which they call budget forcing. When the model tries to stop thinking, delete the stop and append "Wait". This brought the score to $56.7\%$, and the gain flattened after a few repetitions.
 
-**Little data could go a long way.** The [s1 project](https://arxiv.org/pdf/2501.19393) fine-tuned a $32$ billion model on only $1000$ solved problems with reasoning traces from Google's Gemini thinking model. That took $7$ GPU hours, and AIME 2024 rose from $26.7\%$ to $50.0\%$. The authors then found a crude dial. When the model tries to stop thinking, delete the stop and append "Wait". That brought $56.7\%$, and further rounds soon stopped helping.
+Open weights also let other groups take claims apart. Liu and colleagues found that nearly all the base models they examined, DeepSeek-V3-Base included, already show self-reflection before any reinforcement learning, so the behaviour was strengthened and not created from nothing. The same study analysed the length bias in GRPO.
 
-**Claims could be tested.** Other groups repeated the training and took it apart. Liu and colleagues found that nearly all the base models they examined, DeepSeek-V3-Base included, already show self-reflection before any reinforcement learning. The same study analysed the length bias in GRPO.
-
-What does the open record not show? The paper's list of releases names weights and inference code, with a description of training, and neither the training data nor the training code. "Open weights" is the accurate name. And the success of plain outcome rewards here does not prove that process rewards or search are useless. It shows that they were not necessary for this result, with this base model.
-
-If you want to reproduce a small version, check the starting success rate first. A base model that never solves your problems gives reward zero everywhere, and nothing will grow by itself.
+The open record still has gaps. The paper's list of releases names weights and inference code, with a description of training, and neither the training data nor the training code, so "open weights" is the accurate name. Nor does the success of outcome rewards prove that [process rewards](#process-rewards) or search are useless. It shows that they were not necessary for this result, with this base model. To reproduce a small version, check the starting success rate first, because a base model that never solves your problems gives the accuracy reward nothing to separate.
 
 <details>
-<summary>What happens if you apply the R1-Zero recipe to a weak base model?</summary>
-Most groups of samples are all wrong, so most updates are empty. The recipe amplifies what the base model can already do sometimes.
+<summary>What happens if you apply the R1-Zero recipe to a weak base model that already writes the right format?</summary>
+
+Most groups are all wrong, all rewards in them are equal and they give no update. If each sample is right with probability $1\%$ independently, a group of $16$ has at least one right answer with probability $1-0.99^{16}\approx 15\%$. The recipe amplifies what the base model can already do sometimes.
+
 </details>
 
 <details>
 <summary>Why does distillation from R1 work with far fewer GPU hours than reinforcement learning?</summary>
+
 The search for good reasoning has already been paid for. The student only imitates finished examples and needs no sampling, checking or repeated trials.
+
 </details>
 
 <details>
 <summary>The paper gives 77.9 percent for R1-Zero from single attempts. What would a vote of many samples do?</summary>
+
 Raise it. The authors report 86.7 percent with self-consistency.
+
 </details>
 
 Read the DeepSeek-R1 paper for the recipe and its appendix for settings. The version of January 2026 is longer than the first one. The s1 paper is short and easy to repeat.

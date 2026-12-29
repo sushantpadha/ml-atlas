@@ -22,4 +22,7 @@ assert abs(intensity(10**7, 64) - 32) < .01 and round(312e12 / 1.555e12) == 201
 assert .49 < (total - 2 * square) / total < .51
 # FlashAttention, Figure 2, GPT-2 medium setting
 assert 75.2 > 66.6 and round(40.3 / 4.4, 1) == 9.2 and round(41.7 / 7.3, 1) == 5.7
+assert round(intensity(N, 2 * d)) == 62
+assert round(work / 19.5e12 * 1e6) == 220
+assert round(2 * memory_time * 1e6) == 175
 print("ok")

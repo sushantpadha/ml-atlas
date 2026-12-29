@@ -1,8 +1,8 @@
 <Section id="ledger" title="Follow the bytes through one head">
 
-Attention is built from matrix products, and GPUs love matrix products. So it should run close to the peak rate. For years it did not. To see why, write down every trip to device memory.
+Attention is built from matrix products, and GPUs love matrix products. So it should run close to the peak rate. Separate kernels also move their intermediate results through device memory.
 
-Take one head with $N=4096$ tokens and width $d_h=64$ in float16. The textbook code runs three kernels. The first computes the scores, the second takes the softmax and the third mixes the values. Each kernel reads its inputs from device memory and writes its result back.
+Take one head with $N=4096$ tokens and width $d_h=64$ in float16. The textbook code runs three kernels. The first computes the scores, the second takes the softmax and the third mixes the values. Assume each kernel reads its inputs from high-bandwidth memory (HBM) once and writes its result back, with no cache reuse or extra passes.
 
 The queries fill $4096\times64\times2$ bytes, about $0.5$ MB. The scores are $4096$ by $4096$. How much larger is that than the queries?
 
@@ -16,7 +16,7 @@ The queries fill $4096\times64\times2$ bytes, about $0.5$ MB. The scores are $40
 <tr><td>Total</td><td>68.7 MB</td><td>67.6 MB</td></tr>
 </tbody>
 </table>
-<figcaption>Traffic for one head with 4096 tokens, width 64 and two bytes per number, counted from the shapes. A mask or dropout as a separate kernel would add another 67 MB.</figcaption>
+<figcaption>Traffic for one head with 4096 tokens, width 64 and two bytes per number, counted from the shapes. A separate mask or dropout kernel would add about 67 MB for one read and one write of the dense matrix, before counting any auxiliary data.</figcaption>
 </figure>
 
 It is $64$ times larger. The matrix crosses the wire four times and makes up $98\%$ of the traffic. You asked for an output of half a megabyte and moved $136$.
@@ -25,7 +25,7 @@ It is $64$ times larger. The matrix crosses the wire four times and makes up $98
 
 <Section id="limit" title="Who is waiting for whom?">
 
-Put this on the roofline. The two matrix products need $4N^2d_h$ operations, about $4.3$ billion here. On an A100 the matrix units could do that in $14$ microseconds. Moving $136$ MB at $1555$ GB/s takes $88$. Memory sets the pace by a factor of six.
+Apply the [Roofline model (Williams et al., 2009, Section 3)](https://doi.org/10.1145/1498765.1498785). The two matrix products need $4N^2d_h$ operations, about $4.3$ billion here. The [40 GB A100 (NVIDIA, 2020, Table 1 and p. 16)](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf) peaks at $312$ TFLOP/s for dense FP16 Tensor Core operations and $1555$ GB/s for HBM. At those peaks, the products alone take $14$ microseconds and moving $136$ MB takes $88$ microseconds. The memory-time bound is about six times the matrix-compute bound.
 
 Would a longer sequence help? A larger matrix product usually has more work per byte.
 
@@ -49,7 +49,7 @@ P = softmax(S)           # read N*N,        write N*N
 Y = P @ V                # read N*N + N*d,  write N*d
 ~~~
 
-No. The work grows with $N^2$, and so does the traffic, because the intermediate matrix is as big as the work is wide. The ratio depends on the width of the head and not on the length of the text. More heads do not change it either.
+Increasing $N$ raises the intensity toward $d_h/2$, since the intermediate traffic and the work both grow as $N^2$. More heads at the same width multiply the traffic and the work by the same factor.
 
 This is an odd kind of product. In an ordinary one, the inputs are large squares and each entry gets used many times. Here the inputs are thin strips and the middle result is huge. Nobody asked for that middle result.
 
@@ -57,9 +57,9 @@ This is an odd kind of product. In an ordinary one, the inputs are large squares
 
 <Section id="flops" title="Fewer operations, same wait">
 
-Many papers tried to speed up attention by doing fewer operations. They dropped scores or approximated the matrix with thin factors. Dao and colleagues noticed that many of these methods cut the operation count and still did not run faster. If the kernel waits for bytes, saving arithmetic saves nothing.
+Many papers tried to speed up attention by doing fewer operations. They dropped scores or approximated the matrix with thin factors. [Dao et al. (2022, Section 1)](https://arxiv.org/abs/2205.14135) noted that many of these methods cut the operation count and still did not run faster. Saving arithmetic alone leaves the bandwidth bound unchanged.
 
-They measured the other direction. On a GPT-2 medium setting, FlashAttention does more arithmetic than the ordinary version, $75.2$ against $66.6$ billion operations. It moves $4.4$ GB instead of $40.3$. It runs in $7.3$ ms instead of $41.7$. Before you learn how, notice which of the three numbers predicted the run time.
+In [Figure 2 (left)](https://arxiv.org/pdf/2205.14135#page=6), they measured the attention forward and backward passes on an A100 for GPT-2 medium dimensions ($N=1024$, 16 heads of width 64, batch size 64). In that setting, FlashAttention does more arithmetic than the ordinary version, $75.2$ against $66.6$ billion operations. It moves $4.4$ GB instead of $40.3$. It runs in $7.3$ ms instead of $41.7$. Before you learn how, notice which of the three numbers predicted the run time.
 
 The road there has a few steps. Can the matrix stay on the chip? If it does not fit, can we work on it in tiles? Tiles turn out to be easy for the two products and awkward for the softmax. Fixing the softmax is the central trick.
 
@@ -70,12 +70,12 @@ The scores no longer cross, so two of the four crossings vanish. About half of t
 
 <details>
 <summary>You use float32 instead of float16. What happens to the two times?</summary>
-The traffic doubles. The arithmetic also gets slower, because the fastest matrix units want short inputs. Memory still dominates.
+With the same ledger, the traffic and its peak-bandwidth time double. The operation count is unchanged. At the A100 whitepaper's full-precision FP32 peak of $19.5$ TFLOP/s, the products take at least $220$ microseconds, compared with $175$ microseconds for HBM traffic. The larger bound now comes from arithmetic.
 </details>
 
 <details>
 <summary>Does the head count change the ratio for a fixed model width?</summary>
-Yes, through the head width. Twice as many heads means half the width each, so half as many operations per byte and twice as many matrices.
+Yes, through the head width. Twice as many heads means half the width each, so there are twice as many intermediate matrices. The operations per byte approach half their former value when $N$ is much larger than the head width.
 </details>
 
 </Section>

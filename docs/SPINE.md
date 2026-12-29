@@ -32,7 +32,7 @@ Status: **written**, **packed** (framed, content collected), **framed**, or blan
 | Transformers | `attention` | `scaling`, `bahdanau-attention`, `kernel-regression` | written |
 | | `embeddings` | `tokens`, `tokenisers`, `bpe`, `word2vec` | framed |
 | | `positions` | `rope` | framed |
-| | `block` | `heads`, `transformer-mlp`, `rmsnorm`, `swiglu` | framed |
+| | `block` | `heads`, `transformer-mlp`, `rmsnorm`, `swiglu` | packed |
 | | `gpt` | `bert`, `masks` | packed |
 | | `decoding` | `decoder-sampling` | framed |
 | | `vit` | `deit` | framed |
@@ -563,21 +563,21 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 
 **Question.** Why these parts, in this arrangement, and what fails when one is removed?
 
-**Main result.** With its attention weights held fixed, a head maps $X$ to $A_mXW_V^mW_O^m$, a Kronecker product of a token map and a feature map. A layer of $h$ heads is therefore a linear map of Kronecker rank at most $h$, and the MLP acts as the same function on every row. Proof: split $W_O$ into strips and vectorise. This fixes the role of each part. One head uses the same weights for every feature, several heads relax this, and the nonlinearity lies in the MLP, the norms and the computation of the weights. Yun et al. (theorem 2) show the combination is enough: such stacks approximate any continuous permutation-equivariant map on a compact set in $L^p$, $p<\infty$.
+**Main result.** With its attention weights held fixed, a head maps $X$ to $A_mXW_V^mW_O^m$, a Kronecker product of a token map and a feature map. A layer of $h$ heads is therefore a linear map of Kronecker rank at most $h$, and the MLP acts as the same function on every row. Proof: split $W_O$ into strips and vectorise. This fixes the role of each part. One head uses the same weights for every feature, several heads relax this, and the nonlinearity lies in the MLP, the norms and the computation of the weights. Yun et al. (theorem 2) show the combination is enough: such stacks, without normalisation, approximate any continuous permutation-equivariant map on a compact set in $L^p$, $p<\infty$.
 
 **Sections.**
 1. Introduction and history: the 2017 encoder layer, then what changed.
 2. Token mixing and feature mixing: the two axes and notation.
 3. Multi-head attention as a sum of Kronecker products: main result, parameter and operation counts.
 4. The position-wise MLP: why averages of values are not enough, with an example. Width and gating.
-5. Residual updates: unrolling gives a sum of all updates, which prevents the collapse proved in `attention`.
+5. Residual updates: unrolling gives a sum of all updates. The collapse theorem in `attention` no longer applies, though nothing proves that rows stay distinct.
 6. Placement of normalisation: pre-LN keeps an identity path, post-LN rescales it. Xiong et al. give the gradient orders.
 7. Expressive power: Yun's theorem and the roles in its proof.
 8. Parameters, operations and activation memory: $12d^2$ per standard block.
 9. Variants: RMSNorm, SwiGLU with the $2/3$ width rule, parallel sublayers.
 10. Evidence: ablations, head pruning, norm placement. Limits.
 
-**Appendix.** Sketch of Yun's construction, MLPs as key-value memories, head reshape test.
+**Appendix.** Sketch of Yun's construction, MLPs as key-value memories.
 
 **Neighbours.** Covers `heads`, `transformer-mlp`, `rmsnorm`, `swiglu`. Move the core of `masks` to `gpt`, with a paragraph on padding here. `heads` needs no survey: `attention` has the rank limit and head-count experiment, this chapter has the algebra, `vit` the convolution theorem and `structured` the pruning. Its page keeps the reshape and what trained heads do, including induction heads. `initialisation` owns residual gradients and layer norm.
 
@@ -588,12 +588,12 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 - `prenorm` p. 5, theorem 1. `glu` pp. 2-3. `rmsnorm` pp. 3-4. `ffnmemory` pp. 2-6.
 - `prunedheads` pp. 3-7: heads after training.
 
-**Open points.**
-- The Kronecker form appears in Elhage et al. (2021), not opened. Credit it. We checked the identity numerically.
-- Kronecker rank concerns fixed weights. The whole layer is not linear.
-- Check which normalisation and depth Yun's construction assumes. It proves existence at impractical depth and says nothing about training.
-- Theorem 1 of Xiong et al. is at initialisation, for the last layer, under strong assumptions.
-- GPT-2 did not invent pre-LN. Xiong et al. (p. 5) list earlier systems.
+**Packed.** `.sources/packs/block.md` settles the open points.
+- The Kronecker form is credited to Elhage et al. (2021). The rank is exactly h when the token maps and the feature maps are each linearly independent.
+- Section 4 proves that attention with residuals is linear on identical tokens, so it cannot compute XOR there. Keep the condition, since one different token removes the limit.
+- Yun's construction has no normalisation, unbounded weights and exponential depth.
+- Xiong's theorem gives upper bounds at initialisation. Some translation studies prefer post-LN at 6 layers or fewer.
+- `attention.mdx` says that skip connections stop the collapse (claim 3.1). The claim only shows that some weights avoid it. Correct that sentence.
 
 ### gpt
 

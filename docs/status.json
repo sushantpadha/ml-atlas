@@ -718,5 +718,37 @@
   "sgd": {
     "status": "drafted",
     "commit": ":/Draft the stochastic gradient descent chapter"
+  },
+  "throughput": {
+    "status": "drafted",
+    "commit": ":/Tie latency to throughput by the number in flight"
+  },
+  "cpu-gpu": {
+    "status": "drafted",
+    "commit": ":/Bound the GPU to CPU ratio by peaks and bandwidths"
+  },
+  "simt": {
+    "status": "drafted",
+    "commit": ":/Count the lanes a divergent warp leaves idle"
+  },
+  "warps": {
+    "status": "drafted",
+    "commit": ":/Draft warps, CUDA kernels and CUDA blocks"
+  },
+  "cuda-kernel": {
+    "status": "drafted",
+    "commit": ":/Draft warps, CUDA kernels and CUDA blocks"
+  },
+  "cuda-blocks": {
+    "status": "drafted",
+    "commit": ":/Draft warps, CUDA kernels and CUDA blocks"
+  },
+  "shared-memory": {
+    "status": "drafted",
+    "commit": ":/Stage a shared tile and count the reuse"
+  },
+  "synchronisation": {
+    "status": "drafted",
+    "commit": ":/Stage a shared tile and count the reuse"
   }
 }

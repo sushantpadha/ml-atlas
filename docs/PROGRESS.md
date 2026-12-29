@@ -189,18 +189,18 @@ LoRA |  | done | :/Show what the rank limit does to the first LoRA step
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-Throughput and latency | 63 | planned | -
-CPU and GPU | 64 | planned | -
-SIMT execution | 65 | planned | -
-Warps and SMs | 66 | planned | -
+Throughput and latency | 63 | drafted | :/Tie latency to throughput by the number in flight
+CPU and GPU | 64 | drafted | :/Bound the GPU to CPU ratio by peaks and bandwidths
+SIMT execution | 65 | drafted | :/Count the lanes a divergent warp leaves idle
+Warps and SMs | 66 | drafted | :/Draft warps, CUDA kernels and CUDA blocks
 The GPU memory hierarchy | 67 | drafted | :/Divide the A100 memory by thread and reorder passes to save traffic
 Bandwidth in numbers | 71 | drafted | :/Turn bandwidth into a floor under run time and time a copy
 Arithmetic intensity | 72 | drafted | :/Count operations per byte and let the tile size set the ratio
 The roofline model | 73 | drafted | :/Bound a kernel by two limits and predict a measured knee
-CUDA kernels |  | planned | -
-CUDA blocks and grids |  | planned | -
-Shared memory |  | planned | -
-GPU synchronisation |  | planned | -
+CUDA kernels |  | drafted | :/Draft warps, CUDA kernels and CUDA blocks
+CUDA blocks and grids |  | drafted | :/Draft warps, CUDA kernels and CUDA blocks
+Shared memory |  | drafted | :/Stage a shared tile and count the reuse
+GPU synchronisation |  | drafted | :/Stage a shared tile and count the reuse
 Occupancy |  | drafted | :/Count the warps that hide a trip to device memory
 Coalesced access |  | drafted | :/Count the packets a warp fetches for each index pattern
 Naive matmul |  | planned | -

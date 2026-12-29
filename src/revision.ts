@@ -2183,4 +2183,139 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  throughput: {
+    after: "ceiling",
+    question:
+      "A link has the same bandwidth as before and twice the latency. What must change for it to stay full?",
+    answer:
+      "Twice as many bytes must be in flight, since the amount needed is bandwidth times latency.",
+    recall: [
+      [
+        "little",
+        "Count the total task-time in a window in two ways and divide by its length.",
+      ],
+      [
+        "ceiling",
+        "Throughput is at most the smaller of the number in flight over the unloaded latency and the capacity.",
+      ],
+    ],
+  },
+  "cpu-gpu": {
+    after: "bound",
+    question:
+      "One chip has 3 times the arithmetic peak and 4 times the bandwidth of another. How large can the ratio of their roofline bounds be?",
+    answer:
+      "It lies between 3 and 4 at every arithmetic intensity. A measured ratio can fall outside if one program sits far below its bound.",
+    recall: [
+      [
+        "designs",
+        "One design shortens a thread's wait. The other fills the wait with other threads.",
+      ],
+      [
+        "offload",
+        "Count the bytes that cross the link, and ask how often each is reused on the device.",
+      ],
+    ],
+  },
+  simt: {
+    after: "divergence",
+    question:
+      "One lane of a warp takes one side of a branch and 31 take the other. Both sides have the same length. What is the lane efficiency?",
+    answer:
+      "One half. Both paths are issued, and each lane is active in one of them.",
+    recall: [
+      [
+        "mapping",
+        "In a one-dimensional block, divide the thread number by 32 for the warp and take the remainder for the lane.",
+      ],
+      [
+        "divergence",
+        "Divide active lane-instructions by 32 times the instructions issued.",
+      ],
+    ],
+  },
+  warps: {
+    after: "hide",
+    question:
+      "A scheduler's warps issue 15 instructions between waits of 375 cycles. How many warps keep it busy?",
+    answer:
+      "26, from 1 + 375/15. Four schedulers would then need 104, more than the 64 an SM of a V100 holds.",
+    recall: [
+      [
+        "hide",
+        "Each warp issues at most m instructions in every m + L cycles, so full use needs n of at least 1 + L/m.",
+      ],
+      [
+        "branch",
+        "Lanes of one warp that take different paths share the issue slots. Different warps do not.",
+      ],
+    ],
+  },
+  "cuda-kernel": {
+    after: "index",
+    question:
+      "You have 5000 elements and blocks of 128 threads. How many blocks, and how many threads stay idle?",
+    answer: "40 blocks, which is 5120 threads, so 120 are idle.",
+    recall: [
+      [
+        "index",
+        "Element i = block times block size plus thread. Round the grid up and guard the tail.",
+      ],
+      [
+        "order",
+        "Blocks run in any order, so no block may rely on another having run.",
+      ],
+    ],
+  },
+  "cuda-blocks": {
+    after: "why",
+    question:
+      "Could a barrier across a whole grid be safe if every block were resident at once?",
+    answer:
+      "Yes on that chip for that launch size, but the same program would hang once the grid no longer fitted. CUDA therefore makes blocks independent.",
+    recall: [
+      [
+        "why",
+        "A block is resident on one SM, so it can wait for itself. A grid need not be resident at once.",
+      ],
+      [
+        "cooperate",
+        "Every thread of the block must reach the same barrier.",
+      ],
+    ],
+  },
+  "shared-memory": {
+    after: "stage",
+    question:
+      "A block of g threads computes g moving sums of radius r. You halve g. What happens to the reuse per loaded word?",
+    answer:
+      "It falls. The reuse is (2r+1)g/(g+2r), and the border of 2r words becomes a larger share of each load.",
+    recall: [
+      [
+        "stage",
+        "Staging pays when a block reads each loaded word more than once.",
+      ],
+      [
+        "banks",
+        "A warp reading with stride s words needs gcd(s, 32) passes over the banks.",
+      ],
+    ],
+  },
+  synchronisation: {
+    after: "barrier",
+    question:
+      "A tiled loop keeps the barrier after the writes and drops the one after the reads. What can go wrong?",
+    answer:
+      "A fast thread can overwrite the tile for the next step while a slow thread is still reading the current one.",
+    recall: [
+      [
+        "barrier",
+        "One barrier separates writes from reads, the other separates reads from the next writes.",
+      ],
+      [
+        "everyone",
+        "A block barrier must be reached uniformly, so keep it outside conditions on the thread.",
+      ],
+    ],
+  },
 };

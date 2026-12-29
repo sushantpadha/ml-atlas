@@ -618,6 +618,14 @@ const specific: Record<string, Source[]> = {
   attention: ["bahdanau", "brown93", "koehn-knowles", "luong", "memn2n", "kvmemnet", "lstmn", "decomposable", "transformer", "convexbook", "velickovic-softmax", "hahn", "chiang-cholak", "ntm", "ssmax", "hopfield-all", "softmax-bottleneck", "bhardwaj", "bhojanapalli", "bishop", "pooling", "tsai-kernel", "sparsemax", "linear", "flash", "seqvec", "brunner", "jain-wallace", "wiegreffe", "dong-rank", "attn-sinks", "lipschitz-attn", "britz"],
   embeddings: ["torchembedding", "tying", "vit", "gpt2", "gpt1"],
   tokens: ["vit", "gpt2"],
+  throughput: ["volta-latency", "cudapg"],
+  "cpu-gpu": ["lee10", "cudapg", "cudabest"],
+  simt: ["cudapg", "lindholm08", "fung07"],
+  warps: ["cudapg", "voltawp", "volta-latency", "fung07"],
+  "cuda-kernel": ["cudapg"],
+  "cuda-blocks": ["cudapg", "volta-latency"],
+  "shared-memory": ["cuda-writing", "cuda-capabilities", "cudabest", "volta-latency"],
+  synchronisation: ["cuda-extensions", "cuda-advanced", "cudabest"],
 };
 export const graph: Chapter[] = rows.map(
   ([id, part, tier, route, parent, needs, title, question, idea]) => ({

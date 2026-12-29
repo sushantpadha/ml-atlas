@@ -3091,5 +3091,77 @@
     "url": "https://arxiv.org/pdf/2401.10774",
     "bestFor": "Drafting with extra heads on the target model",
     "opened": "2026-12-30"
+  },
+  "cudapg": {
+    "title": "CUDA C++ Programming Guide 12.9",
+    "authors": "NVIDIA",
+    "year": 2025,
+    "url": "https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html",
+    "bestFor": "Warps, SIMT execution, hardware multithreading and instruction throughputs",
+    "opened": "2026-12-30"
+  },
+  "lindholm08": {
+    "title": "NVIDIA Tesla: A Unified Graphics and Computing Architecture",
+    "authors": "Lindholm et al.",
+    "year": 2008,
+    "url": "https://doi.org/10.1109/MM.2008.31",
+    "bestFor": "The introduction of SIMT and warp scheduling",
+    "opened": "2026-12-30"
+  },
+  "lee10": {
+    "title": "Debunking the 100X GPU vs. CPU Myth",
+    "authors": "Lee et al.",
+    "year": 2010,
+    "url": "https://doi.org/10.1145/1815961.1816021",
+    "bestFor": "Fourteen kernels tuned on both a CPU and a GPU",
+    "opened": "2026-12-30"
+  },
+  "fung07": {
+    "title": "Dynamic Warp Formation and Scheduling for Efficient GPU Control Flow",
+    "authors": "Fung et al.",
+    "year": 2007,
+    "url": "https://people.ece.ubc.ca/~aamodt/publications/papers/wwlfung.micro2007.pdf",
+    "bestFor": "The cost of branch divergence and regrouping threads, in simulation",
+    "opened": "2026-12-30"
+  },
+  "voltawp": {
+    "title": "NVIDIA Tesla V100 GPU Architecture",
+    "authors": "NVIDIA",
+    "year": 2017,
+    "url": "https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf",
+    "bestFor": "PDF pages 31-34 on warp execution before and after independent thread scheduling",
+    "opened": "2026-12-30"
+  },
+  "cuda-writing": {
+    "title": "CUDA Programming Guide, Writing CUDA Kernels",
+    "authors": "NVIDIA",
+    "year": 2026,
+    "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html",
+    "bestFor": "Shared variables and dynamic shared memory",
+    "opened": "2026-12-30"
+  },
+  "cuda-capabilities": {
+    "title": "CUDA Programming Guide, Compute Capabilities",
+    "authors": "NVIDIA",
+    "year": 2026,
+    "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html",
+    "bestFor": "Shared memory limits and bank counts by architecture",
+    "opened": "2026-12-30"
+  },
+  "cuda-extensions": {
+    "title": "CUDA Programming Guide, C++ Language Extensions",
+    "authors": "NVIDIA",
+    "year": 2026,
+    "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html",
+    "bestFor": "Block and warp barriers and their conditions",
+    "opened": "2026-12-30"
+  },
+  "cuda-advanced": {
+    "title": "CUDA Programming Guide, Advanced Kernel Programming",
+    "authors": "NVIDIA",
+    "year": 2026,
+    "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html",
+    "bestFor": "Warp divergence and split arrive and wait barriers",
+    "opened": "2026-12-30"
   }
 }

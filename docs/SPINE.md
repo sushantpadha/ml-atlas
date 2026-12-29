@@ -51,7 +51,7 @@ Status: **written**, **packed** (framed, content collected), **framed**, or blan
 | | `clip` | `zero-shot`, `metrics`, `siglip`, `noise` | packed |
 | Compression | `soft-labels` | `t-squared`, `families`, `decoupled` | packed |
 | | `fitnets` | `transfer`, `relational`, `crd`, `patient` | framed |
-| | `affinity` | `clip-kd`, `inheritance`, `stages`, `mobileclip` | framed |
+| | `affinity` | `clip-kd`, `inheritance`, `stages`, `mobileclip` | packed |
 | | `structured` | `redundancy`, `magnitude`, `lottery`, `learned-masks` | framed |
 | | `ptq` | `formats`, `qat`, `precision` | |
 | | `lora` | `low-rank`, `svd` | |
@@ -986,7 +986,7 @@ Each excess loss is a nonnegative KL. For finite scores, zero excess requires an
 
 **Sections.**
 
-1. **Introduction and history of image-text distillation.** Return to CLIP's off-diagonal cell. A second plausible caption gets zero target mass under the diagonal loss. Wu et al. use the teacher's conditional probabilities for both retrieval directions.
+1. **Introduction and history of image-text distillation.** Return to CLIP's off-diagonal cell. A second plausible caption gets zero target mass under the diagonal loss. DIME-FM uses a fixed teacher's conditional probabilities in both retrieval directions (v1, pp. 3-4). TinyCLIP combines this objective with weight inheritance and shrinks both towers.
 2. **Bidirectional cross-entropy and identifiability.** Work the cell under both models, differentiate and prove the result. Add a different constant to each row to show what one direction misses.
 3. **Feature regression and cached teacher embeddings.** With hard CLIP supervision on CC3M+12M, CLIP-KD's ViT-T/16 reaches 34.2% ImageNet top-1 with feature regression versus 31.9% with distribution matching. MobileCLIP stores teacher embeddings and crop parameters. Recompute the probabilities after shuffling because the denominators change.
 4. **Manual and automatic weight inheritance.** Trace a compatible checkpoint through leading image channels and selected text layers. For automatic selection use the coupled masks derived in `structured`. Distinguish the source of weights from the teacher supplying targets.
@@ -999,7 +999,7 @@ Each excess loss is a nonnegative KL. For finite scores, zero excess requires an
 
 **Sources.** `tiny`, pp. 3-5 and 7-8, gives the method and Tables 2-4 and 6. `tiny-supp`, pp. 1-2, Figure 7 and Table 10, gives the scale sweep and mixtures. `clipkd`, pp. 3-5, and `mobileclip`, pp. 3 and 6, test alternatives. Derive the finite-batch result here using Bishop, pp. 229-230, and Murphy, pp. 84-85.
 
-**Open points.** Read the decreasing percentages under Algorithm 1 as fractions retained. Section 4.1 specifies the epoch counts. Equation 1 sums directions. Averaging halves the loss relative to a fixed mask penalty. Table 2's single-modality contrast differs from feature regression. The released integer stride keeps layers 0 through 8 when reducing 12 to 9 (`weight_inherit.py`, lines 81-86).
+**Open points.** Use the retained fractions and epoch counts in Section 4.1. Algorithm 1 switches between retained and removed fractions. TinyCLIP Equation 1 and CLIP-KD Equation 10 sum the directions. Both released implementations average them, which halves the affinity term relative to a fixed mask penalty. Table 2's single-modality contrast differs from feature regression. Tables 2 and 3 give different ImageNet accuracies for apparently similar manual-inheritance runs (55.5% and 54.0%). Keep comparisons within each table. With the released integer stride, successive cuts from 12 to 9 and then 6 layers retain original layers 0 through 5, while a direct cut to 6 retains the even-indexed layers (`weight_inherit.py`, lines 81-86).
 
 ### structured
 

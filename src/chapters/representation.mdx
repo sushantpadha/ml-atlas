@@ -56,6 +56,13 @@ The probe answers a narrow question. Code four items by colour and shape again, 
 
 Which layer should we probe? SimCLR trains its loss on $z$ and discards $g$ afterwards. With a nonlinear head, a probe on $h$ scored more than 10 percentage points above a probe on $z$ on ImageNet, and a nonlinear head beat a linear one by 3 points ([Chen et al., Figure 8 and section 4.2](https://arxiv.org/pdf/2002.05709)). The authors conjecture that the loss rewards $z$ for ignoring what the augmentations change, so $g$ discards it while $h$ keeps some. In support, a second classifier recovered the applied rotation from $h$ with 67.6% accuracy and from $z$ with 25.6%, where guessing gives 25% ([Table 3](https://arxiv.org/pdf/2002.05709)). That test used $h$ and $z$ of equal width, 2048, in runs that added rotation to the augmentations.
 
+The next figure changes only the head used in training and always probes $h$. A nonlinear head stays above a linear one at every width of $z$ from 32 to 2048, and at 2048 both are about 10 points or more above training with no head, which is the case $z=h$.
+
+<figure>
+<img src="figures/representation/simclr-fig8-heads.webp" alt="Bar chart of ImageNet top-1 by projection output width: nonlinear heads above linear heads, and no head far below at width 2048" />
+<figcaption>Compare colours at width 2048, the only width that has all three bars. The height is the accuracy of a linear probe on $h$, and the horizontal axis is the width of $z$. From Chen et al., <a href="https://arxiv.org/pdf/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations, Figure 8</a>.</figcaption>
+</figure>
+
 <details>
 <summary>Your pairs are two crops of one photograph. Which shortcut survives?</summary>
 Anything both crops share. Two crops usually have similar colour histograms, so colour statistics alone can identify the pair. <Link id="simclr" /> tests this.

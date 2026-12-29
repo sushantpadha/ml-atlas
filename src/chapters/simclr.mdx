@@ -4,13 +4,34 @@ Take two random crops of one photograph and ask a model to recognise them as a p
 
 The repair is to change what the two views share. Distort the colours of each view independently, and histograms become less reliable, so the model has to look for something that survives both distortions. SimCLR's policy is a random crop with resize and flip, then colour distortion, then Gaussian blur ([Chen et al., section 2.1](https://arxiv.org/pdf/2002.05709)). The choice of transforms decides what counts as the same image, so it supplies the supervision that labels would.
 
+The panels below show what one view can look like after these operations.
+
+<figure>
+<img src="figures/simclr/simclr-fig4-augmentations.webp" alt="One photograph of a dog, then cropped, flipped, turned grey, colour shifted and blurred" />
+<figcaption>Ask what each panel shares with the original. These are six of the ten panels, rearranged, and each shows one operator alone. From Chen et al., <a href="https://arxiv.org/pdf/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations, Figure 4</a>; original photograph by Von.grzanka, CC BY.</figcaption>
+</figure>
+
 The paper tested this on ImageNet with the linear probe of <Link id="representation" />. In a setup that crops both views and applies the tested transforms to one branch only, crop alone scored 33.1% and colour distortion alone 18.8%, while crop followed by colour scored 56.3% ([Figure 5](https://arxiv.org/pdf/2002.05709)). The authors' histogram plot shows why they suspect the shortcut ([Figure 6](https://arxiv.org/pdf/2002.05709)). Stronger colour distortion raised the probe from 59.6% to 63.2% for SimCLR and lowered it from 77.0% to 75.7% for the supervised ResNet-50 ([Table 1](https://arxiv.org/pdf/2002.05709)).
+
+In the histograms below, crops of one image look alike until colour distortion is applied, after which a histogram says much less about which image a crop came from.
+
+<figure>
+<img src="figures/simclr/simclr-fig6-histograms.webp" alt="Two rows of pixel intensity histograms, similar within a row without colour distortion and varied with it" />
+<figcaption>Read along a row, which holds crops of one image, first on the left and then on the right. The two rows are two images, and all axes share one range. From Chen et al., <a href="https://arxiv.org/pdf/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations, Figure 6</a>.</figcaption>
+</figure>
 
 </Section>
 
 <Section id="batch" title="A batch is its own candidate list">
 
 Draw $B$ distinct images and two augmented views of each, so $2B$ views in all. Encode each as $h=f(x)$, project to $z=g(h)$ and scale $z$ to unit length. Each view is an anchor in turn. Its partner is the other view of the same image, and the remaining $2B-2$ views are negatives. The anchor itself is removed from the list, since its similarity to itself is one which is the largest value a cosine can take.
+
+The path of one image through this pipeline is drawn below, with two augmentations $t$ and $t'$ sampled from one family $\mathcal T$.
+
+<figure>
+<img src="figures/simclr/simclr-fig2-framework.webp" alt="One image x gives two augmented views, each mapped by f to h and by g to z, with agreement maximised between the two z" />
+<figcaption>Follow one branch upwards. The paper's two views are our siblings $i$ and $j$, and the loss compares $z$ while $h$ is kept for later tasks. From Chen et al., <a href="https://arxiv.org/pdf/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations, Figure 2</a>.</figcaption>
+</figure>
 
 This is <Link id="infonce" /> with $2B-1$ candidates, a temperature $\tau$ and the sibling as the target. For anchor $i$ with sibling $j$,
 

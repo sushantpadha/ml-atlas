@@ -13,3 +13,8 @@ Checks: `checks/simclr.py` verifies the worked batch and B=1. `npm run check` pa
 Double-check:
 
 - Figure 5 is an asymmetric ablation. The 33.1, 18.8 and 56.3 values must not be read as the default policy's accuracy.
+
+Source figures added:
+- `simclr-fig2-framework.webp`: Figure 2, Chen et al., https://arxiv.org/pdf/2002.05709. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit.
+- `simclr-fig4-augmentations.webp`: Figure 4, Chen et al., https://arxiv.org/pdf/2002.05709. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit. Six of ten panels, rearranged. The paper credits the original photograph to Von.grzanka, CC BY.
+- `simclr-fig6-histograms.webp`: Figure 6, Chen et al., https://arxiv.org/pdf/2002.05709. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit.

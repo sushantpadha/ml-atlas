@@ -55,6 +55,11 @@ Table 2 also has a single-modality row at 19.2%. It compares student and teacher
 
 The supplement ([Appendix A, Figure 7](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf)) sweeps $1/\tau$ on an inherited ViT-40M/32 after one LAION epoch. It reports 55.0, 55.4, 55.5 and 55.2% at 30, 40, 50 and 60, then between 54.0 and 54.2% at 80 to 140. The authors say that below 30 the distribution is nearly uniform and training does not converge, and that above 100 it approaches a hard label.
 
+<figure>
+<img src="figures/paper/tinyclip-supp-fig7.webp" alt="Top-1 accuracy against inverse temperature, peaking at 55.5 near 50 and about 54 from 80 to 140" />
+<figcaption>The horizontal axis is $1/\tau$. Look at how flat the curve is from 30 to 60, where the four values lie within 0.5 points of each other. From Wu et al., <a href="https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf">TinyCLIP supplementary material, Figure 7</a>.</figcaption>
+</figure>
+
 The best scale need not carry to another batch size. Suppose one candidate has a similarity higher by $\Delta$ than each of the other $B-1$, which are tied. Its probability is
 
 $$
@@ -68,6 +73,13 @@ At $\Delta=0.1$ and $1/\tau=50$ this is 0.127 for $B=1024$ and 0.0045 for $B=327
 <Section id="judge" title="Read the headline last">
 
 [Table 1](https://arxiv.org/pdf/2309.12314#page=6) gives the finished models. On LAION-400M, manual ViT-61M/32 reaches 62.1% and automatic ViT-63M/32 63.9%, against 62.9% for OpenCLIP ViT-B/32 trained on the same data. The manual ViT-40M/32 reaches 59.7% there, against 55.5% after the single epoch of Table 2. These rows show what the whole recipe delivers with its full schedule. They do not isolate any one ingredient.
+
+The paper's opening figure makes the same kind of claim, accuracy against total size for the whole recipe.
+
+<figure>
+<img src="figures/paper/tinyclip-fig1.webp" alt="Bars of total parameters at 100, 75 and 50 percent size for two CLIP models, with ImageNet top-1 as a line above" />
+<figcaption>Read the line for accuracy and the bars for size. Bar labels count both towers, so 94.5 M is ViT-63M/32 and 63 M is ViT-45M/32. The pink models are distilled on LAION-400M. From Wu et al., <a href="https://arxiv.org/pdf/2309.12314">TinyCLIP: CLIP Distillation via Affinity Mimicking and Weight Inheritance, Figure 1</a>.</figcaption>
+</figure>
 
 <details>
 <summary>Why not say the recipe gains about 20 points by adding the three differences?</summary>

@@ -13,3 +13,6 @@ Double-check:
 - The cost model (teacher cost t, student cost proportional to retained size) is an assumption stated in the text.
 - Algorithm 1's footnote labels q = 1 - i*25% as a compression rate; we describe retained size instead.
 - The steps-per-epoch figure uses the scripts' batch, which the paper does not state for its own runs.
+
+Source figures added:
+- `tinyclip-fig6.webp`: Figure 6, Wu et al., https://arxiv.org/pdf/2309.12314. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit.

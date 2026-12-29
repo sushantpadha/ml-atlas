@@ -12,3 +12,6 @@ Checks: `checks/siglip.py` verifies the gradient, the best constant bias and the
 
 Double-check:
 - The best-bias calculation is ours and assumes zero cosines.
+
+Source figures added:
+- `siglip-fig2-batch.webp`: Figure 2 left panel, Zhai et al., https://arxiv.org/pdf/2303.15343. Licence: CC BY 4.0. Cropped.

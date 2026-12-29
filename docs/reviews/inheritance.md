@@ -12,3 +12,7 @@ Double-check:
 
 - The paper says "uniformly selecting"; the code keeps the first L layers when L does not divide D in the needed way. The chapter states the code's behaviour.
 - The 37.8 / 54.0 / 54.9 and Table 4 numbers are one-epoch ablations.
+
+Source figures added:
+- `tinyclip-fig3.webp`: Figure 3, Wu et al., https://arxiv.org/pdf/2309.12314. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit.
+- `tinyclip-fig4.webp`: Figure 4, Wu et al., https://arxiv.org/pdf/2309.12314. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit. Panels stacked for phone width.

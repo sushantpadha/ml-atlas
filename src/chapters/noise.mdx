@@ -51,6 +51,13 @@ $$
 
 and the expected number is $(B-1)\tau^+$. For $n=1000$ and $B=256$ the probability is 0.225. At $B=32{,}768$ it is essentially 1, with 32.8 such negatives expected per row. These are numbers about the assumed model. They give no rate for web captions, where "fits" is a matter of degree.
 
+In the figure below, a draw from the whole data distribution $p$ returns a dog for a dog anchor, and the loss treats it as a negative.
+
+<figure>
+<img src="figures/noise/debiased-fig1.webp" alt="A dog anchor with a positive dog, and three sampled negatives: a cat, a plane and another dog boxed as a false negative" />
+<figcaption>Find the boxed dog among the negatives. The paper's $p$ is the data distribution and $p_x^+$ the distribution of positives for $x$, with its anchor $x$ in the role of our image. From Chuang et al., <a href="https://arxiv.org/pdf/2007.00224">Debiased Contrastive Learning, Figure 1</a>.</figcaption>
+</figure>
+
 Relevance for evaluation is a separate choice. <Link id="metrics" /> counts the items a dataset lists as relevant, so a fitting item that is not listed scores as a miss.
 
 <details>

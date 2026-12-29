@@ -6,7 +6,7 @@ You now have three tools. SFT teaches a model to reply. A reward model turns hum
 2. Sample several answers per prompt, let people rank them and train the reward model.
 3. Let the model answer new prompts, score the answers and update it with PPO.
 
-Why not demonstrate more and stop after step one? Because the model may already be able to write better answers than its teachers did, and a person can recognise such an answer without being able to write it. In the InstructGPT study, a model of $1.3$ billion weights trained this way was preferred to the plain GPT-3 with $175$ billion. At equal size, people chose the trained one in $85\%$ of comparisons. The compute for the last step was under $2\%$ of what pretraining had cost.
+Why not demonstrate more and stop after step one? Because the model may already be able to write better answers than its teachers did, and a person can recognise such an answer without being able to write it. In the InstructGPT study, a model of $1.3$ billion weights trained this way was preferred to the plain GPT-3 with $175$ billion. At $175$ billion on both sides, people chose the trained one in $85\%$ of comparisons. Training the final $175$ billion model took $60$ petaflops/s-days, against $3640$ for GPT-3.
 
 One thing is missing from the recipe. If you run step three as written, the answers get worse the longer you train.
 
@@ -14,7 +14,7 @@ One thing is missing from the recipe. If you run step three as written, the answ
 
 <Section id="hack" title="The better it scores, the worse it gets">
 
-The reward model saw tens of thousands of comparisons between ordinary answers. It gives sensible scores near those. Far away from them its scores are accidental. Now you attach an optimiser that searches for high scores, wherever they are. It will find the accidents.
+The reward model saw rankings of ordinary answers to some $33$ thousand prompts. It gives sensible scores near those. Far away from them its scores are accidental. Now you attach an optimiser that searches for high scores, wherever they are. It will find the accidents.
 
 Gao and colleagues measured this in a clean setting. They let a large reward model play the human and trained smaller ones on its judgments. Then they optimised against a small one and watched both scores.
 
@@ -28,7 +28,7 @@ Gao and colleagues measured this in a clean setting. They let a large reward mod
 <g textAnchor="middle"><text x="250" y="62">best point</text><text x="204" y="184">Distance from the starting model</text></g>
 <text x="276" y="152">true score</text>
 </svg>
-<figcaption>The shape that Gao et al. report for choosing the best of many samples, drawn with constants of our own. The learned score keeps rising after the true score has turned.</figcaption>
+<figcaption>The shape that Gao et al. report for choosing the best of many samples, drawn with constants of our own. The distance is the square root of the KL divergence from the starting model. The straight learned-score line is schematic. The learned score keeps rising after the true score has turned.</figcaption>
 </figure>
 
 At first both scores rise together. Then the true score turns around while the learned one keeps climbing. From inside the training run everything looks wonderful. A proxy is only good near the place where it was checked.
@@ -80,13 +80,13 @@ score = r - beta * sum(drift over tokens)      # [m]
 update the policy with PPO on score
 ~~~
 
-The penalty has the policy on the left side of the KL, so it punishes the policy for giving answers that the reference finds unlikely. It hardly punishes it for dropping answers that the reference would give. That is one reason why tuned models sound less varied than the models they come from.
+The penalty has the policy on the left side of the KL, so it punishes the policy for giving answers that the reference finds unlikely. It hardly punishes it for dropping answers that the reference would give. Dropping answers is therefore cheap.
 
-Does the penalty solve the problem? It slows the drift. In the study by Gao and colleagues it acted like stopping earlier. At the same distance the true score was no better with a penalty than without. The real cures are better reward models, fresh comparisons on the current model's answers, and stopping in time.
+Does the penalty solve the problem? It slows the drift. In the study by Gao and colleagues it acted like stopping earlier. At the same distance the true score was no better with a penalty than without, though the authors warn that this may depend on hyperparameters. Other defences are larger reward models with more data, fresh comparisons on the current model's answers, and stopping in time.
 
 It is also easy to forget whose preferences these are. The labelers, the instructions they got and the people who wrote those instructions all shape the score. "Human feedback" means these humans.
 
-When you suspect that a model is gaming its score, read samples. Look for longer answers, repeated phrases, flattery and lists. Then have fresh judges compare the current model with an earlier checkpoint. That is the true score, and it is the only one that can tell you.
+When you suspect that a model is gaming its score, read samples. Look for longer answers, repeated phrases, flattery and lists. Then have fresh judges compare the current model with an earlier checkpoint. Their verdicts estimate the true score, which the reward model cannot report on itself.
 
 <details>
 <summary>What happens if you remove the KL penalty and train for a long time?</summary>

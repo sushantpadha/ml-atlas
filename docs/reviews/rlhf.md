@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every remaining claim is supported or listed below as minor and unverified.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: InstructGPT abstract, section 3 and compute table, Gao et al. abstract and main results, Rafailov et al. on the optimal policy.
+Checked: InstructGPT pp. 2-3, 7-9, 17, 33; Gao et al. pp. 1-5, 7; Rafailov et al. section 4 and A.1; Stiennon et al. section 3; Christiano et al. section 3.3; the table and derivation by check script.
 
-Checks run: python3 checks/rlhf.py passed, npm run check passed.
+Fixed: the reward model saw rankings on 33k prompts, not "tens of thousands of comparisons"; the 85% holds at 175B; compute is stated as 60 against 3640 petaflops/s-days; the learned-score line in the chart is marked schematic (Gao et al. could not fit the proxy) and the axis defined as sqrt(KL); the hyperparameter caveat on the KL penalty; the uncited cause of less varied output removed.
 
-Checks not run: npm run browser, left to local testing. One static chart and one four column table. Check the table at 390 px.
+Added claims: the identity E[r] - beta KL = beta log Z - beta KL(pi||pi*) (check script).
 
-Double-check:
+Unverified, minor: the list of symptoms of reward hacking (length is in Gao et al. p. 9; flattery, repetition and lists are uncited).
 
-- The chart uses the best-of-n form d(alpha - beta d) with invented constants 1 and 0.1. The paper reports a different form, with a logarithm, for RL. The learned score as a straight line is our simplification.
-- The horizontal axis is the square root of the KL in the paper. The chart says distance.
-- The derivation treats the policy as a free table of probabilities. A network can only approximate the result.
-- Gao et al. warn that the finding on the penalty may depend on hyperparameters. The chapter does not repeat this.
-- The sentence on less varied tuned models gives one reason and has no citation.
+Where to look: the chart and table at 390 px; npm run check and browser were not run.

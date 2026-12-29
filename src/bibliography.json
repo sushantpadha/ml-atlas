@@ -3116,6 +3116,7 @@
    "emergence",
    "gpt",
    "kaplan-scaling",
+   "power",
    "training-compute"
   ],
   "tier": "core",
@@ -3914,9 +3915,11 @@
   "title": "Training Verifiers to Solve Math Word Problems",
   "fetched": "2026-12-29",
   "topics": [
+   "process-rewards",
+   "self-consistency",
    "verifiers"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true
  },
  {
@@ -4362,9 +4365,11 @@
   "url": "https://arxiv.org/abs/2211.14275",
   "title": "Solving math word problems with process- and outcome-based feedback",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "process-rewards"
+  ],
   "tier": "supporting",
-  "cited": false
+  "cited": true
  },
  {
   "url": "https://arxiv.org/abs/2211.17192",
@@ -4485,7 +4490,8 @@
   "fetched": "2026-12-29",
   "topics": [
    "compute-milestones",
-   "contamination"
+   "contamination",
+   "flops-dollar"
   ],
   "tier": "supporting",
   "cited": true
@@ -4831,9 +4837,11 @@
   "url": "https://arxiv.org/abs/2310.01798",
   "title": "Large Language Models Cannot Self-Correct Reasoning Yet",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "verifiers"
+  ],
   "tier": "supporting",
-  "cited": false
+  "cited": true
  },
  {
   "url": "https://arxiv.org/abs/2310.03716",
@@ -5358,7 +5366,6 @@
   "title": "Scaling LLM Test-Time Compute Optimally",
   "fetched": "2026-12-29",
   "topics": [
-   "o1-generation",
    "search",
    "test-time-compute"
   ],
@@ -5440,11 +5447,12 @@
   "fetched": "2026-12-29",
   "topics": [
    "grpo",
+   "o1-generation",
    "process-rewards",
    "r1-generation",
    "rlvr"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true
  },
  {
@@ -6629,7 +6637,7 @@
    "power",
    "training-compute"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true
  },
  {

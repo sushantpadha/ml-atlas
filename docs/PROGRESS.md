@@ -244,9 +244,9 @@ Chinchilla compute allocation |  | reviewed | :/Slide along a fixed budget and f
 Scaling after Chinchilla |  | reviewed | :/Count the served tokens and train a smaller model for longer
 Emergent abilities debate |  | reviewed | :/Grade one smooth model twice and make a skill appear to jump
 Training compute by year |  | reviewed | :/Weigh a training run by its arithmetic in two independent ways
-FLOPs per dollar |  | drafted | :/Turn a training bill into work per dollar and follow the budgets
-Power and energy |  | drafted | :/Turn GPU hours into gigawatt hours and separate power from energy
-Algorithmic progress |  | drafted | :/Shift the loss curve left and call the distance algorithmic progress
+FLOPs per dollar |  | reviewed | :/Turn a training bill into work per dollar and follow the budgets
+Power and energy |  | reviewed | :/Turn GPU hours into gigawatt hours and separate power from energy
+Algorithmic progress |  | reviewed | :/Shift the loss curve left and call the distance algorithmic progress
 What compute jumps enabled |  | drafted | :/Split a compute jump into chips, time and speed before crediting it
 Supervised fine-tuning |  | drafted | :/Grade the answer tokens and teach a model to reply
 Reward models |  | drafted | :/Fit one score per answer from who beat whom
@@ -256,16 +256,16 @@ RLHF |  | drafted | :/Chase a learned score on a leash and watch the true score 
 DPO |  | done | :/Read the reward out of the policy and drop the reward model
 Constitutional methods |  | drafted | :/Let a model judge under written rules and cap its confidence
 Chain of thought |  | drafted | :/Give a model scratch paper and count the layers it buys
-Self-consistency |  | drafted | :/Let forty samples vote and see when the crowd is wrong
-Verifiers |  | drafted | :/Pick one right answer out of many and meet the traps
-Process rewards |  | drafted | :/Mark every line of a solution and find the weak step
+Self-consistency |  | reviewed | :/Let forty samples vote and see when the crowd is wrong
+Verifiers |  | reviewed | :/Pick one right answer out of many and meet the traps
+Process rewards |  | reviewed | :/Mark every line of a solution and find the weak step
 Search over reasoning |  | drafted | :/Explore partial solutions and cut the branches that cannot win
 RL on verifiable rewards |  | drafted | :/Reward answers with a program and find the problems that teach
 GRPO |  | done | :/Grade each answer against its siblings and drop the critic
 Test-time compute |  | drafted | :/Spend compute on the answer and ask when a bigger model is cheaper
-The o1 generation |  | drafted | :/Separate what was published about o1 from what was guessed
-The R1 generation |  | drafted | :/Read an open reasoning recipe and price it
-Reasoning after R1 |  | drafted | :/Compare later reasoning models by score, effort and tools
+The o1 generation |  | reviewed | :/Separate what was published about o1 from what was guessed
+The R1 generation |  | reviewed | :/Read an open reasoning recipe and price it
+Reasoning after R1 |  | reviewed | :/Compare later reasoning models by score, effort and tools
 KV cache |  | drafted | :/Keep old keys and values because the past does not change
 Prefill and decode |  | drafted | :/Time one pass against two limits and split serving into two phases
 Continuous batching |  | drafted | :/Swap requests between decoding steps and fill the idle slots

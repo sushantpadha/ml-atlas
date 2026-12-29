@@ -1105,7 +1105,7 @@ as a sum over hidden units. The surviving terms give exactly $\phi(XW_1[:,J]+b[J
 **Main result.** Let s = grad log pi(y|x), 0 < p < 1, and D = E[s|right] - E[s|wrong]. Then grad p = p(1-p) D. For G independent answers with a fraction q right, the group update is q(1-q) D^, or sqrt(q(1-q)) D^ after division by the spread, where D^ is the difference of group means. A uniform group gives zero. In expectation the first is (G-1)/G grad p. The second keeps the direction but reweights prompts, and tends to 2 grad arcsin sqrt(p) as G grows. Conditions: evaluated at the sampling policy, summed token scores, no KL term. Proof: E[s] = 0 splits grad p, and given q both groups are independent conditional draws (ours, checked by enumeration at G = 4).
 
 **Sections.**
-1. *Introduction and history.* STaR, DeepSeekMath, Tulu 3's name RLVR, R1.
+1. *Introduction and history.* STaR, DeepSeekMath, Tulu 3, R1.
 2. *The gradient of a success rate.* Main result, first half.
 3. *The ideal update.* Without a parametrisation, the `rlhf` tilt adds 1/beta to the log-odds of p and preserves proportions among right answers. Its limit is the starting model conditioned on success. Zero stays zero, and coverage cannot fall.
 4. *Group estimation.* At p = 0.001 and G = 16, 1.6% of groups are mixed.
@@ -1132,7 +1132,7 @@ as a sum over hidden units. The surviving terms give exactly $\phi(XW_1[:,J]+b[J
 - Yue trained base models on GSM8K and MATH. ProRL started from an R1-distilled model with varied tasks, and lost coverage on some mathematics. Falling coverage contradicts the ideal update, so its cause must lie elsewhere.
 - DeepSeekMath used GRPO with learned reward models, Tulu 3 used PPO, and R1-Zero added a format reward.
 - Dr. GRPO also lengthens answers, only less. The base model already uses self-checking words (`drgrpo` p. 4).
-- STaR and Kool et al. were not opened.
+- Not opened: STaR, Kool et al.
 
 ### roofline
 

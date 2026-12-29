@@ -45,7 +45,7 @@ Now check the plan against the hardware, one step of the loop at a time. A step 
 <rect x="0" y="24" width="193" height="16" fill="var(--link)" /><rect x="0" y="74" width="304" height="16" fill="var(--ink)" /><rect x="0" y="124" width="65" height="16" fill="var(--ink)" />
 <g fontSize="13" textAnchor="end"><text x="390" y="37">1.45 µs</text><text x="390" y="87">2.28 µs</text><text x="390" y="137">0.49 µs</text></g>
 </svg>
-<figcaption>Our ideal times for one tile of 128 queries by 128 keys with width 64 in float16. The equal shares are assumptions. Peak rates come from <a href="https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf">NVIDIA, Ampere Architecture, L2 cache and Table 3</a>.</figcaption>
+<figcaption>Our ideal times for one tile of 128 queries by 128 keys with width 64 in float16. The equal shares are assumptions. Peak rates come from <a href="https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf">NVIDIA, Ampere Architecture, L2 cache and Table 4</a>.</figcaption>
 </figure>
 
 At those rates the load takes longer than the arithmetic from device memory and about a third as long from L2. All SMs working on the same head read the same keys and values, and for $4096$ tokens those fill only $1$ MB. Other SMs can reuse those tiles in L2 if scheduling and competing traffic allow them to stay resident.

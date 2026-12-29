@@ -248,7 +248,7 @@ Tile attention |  | drafted | :/Tile the two products of attention and leave the
 The softmax obstacle |  | drafted | :/Reduce the softmax obstacle to one missing number per tile
 Online softmax |  | done | c71ff2b
 FlashAttention |  | done | :/Assemble FlashAttention and time one tile against the hardware
-FlashAttention backward |  | drafted | :/Rebuild attention patches in the backward pass from two numbers
+FlashAttention backward |  | done | :/Rebuild attention patches in the backward pass from two numbers
 FlashAttention-2 |  | drafted | :/Find the three gaps left after the traffic was gone
 FlashAttention-3 |  | drafted | :/Overlap softmax with products and rotate before rounding to 8 bits
 After FlashAttention-3 |  | drafted | :/Count cycles per unit to compare attention kernels after version 3

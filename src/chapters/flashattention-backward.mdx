@@ -6,7 +6,7 @@ For one head of $4096$ tokens that is $34$ MB in float16, and every head of ever
 
 You know the way out from activation checkpointing. Do not save it, compute it again. The scores of a patch come from two small tiles that are still in memory. But a weight is a score's exponential over the total of its row, and the total needed a whole pass. What is the least you could save so that any patch can be rebuilt alone?
 
-Two numbers per query. The final maximum $m$ and the final mass $z$. They are known at the end of the forward pass, and with them each weight in a patch is $e^{s-m}/z$. No running correction is needed this time, because the reference is already final. For $4096$ queries in float32 the two vectors take $33$ KB, a thousandth of the square.
+One number suffices, but start with the two numbers already in the loop, the final maximum $m$ and the final mass $z$. They are known at the end of the forward pass, and with them each weight in a patch is $e^{s-m}/z$. No running correction is needed this time, because the reference is already final. For $4096$ queries in float32 the two vectors take $33$ KB, about a thousandth of the square. [FlashAttention-2, Algorithm 1](https://arxiv.org/pdf/2307.08691) saves only $L=m+\log z$ per row and reconstructs each weight as $e^{s-L}$.
 
 </Section>
 
@@ -14,11 +14,11 @@ Two numbers per query. The final maximum $m$ and the final mass $z$. They are kn
 
 Saving little is not enough. Every step of the backward pass has to work on one patch at a time as well. One step looks as if it will not.
 
-The softmax couples a whole row. Raise one score and all other weights in the row fall. So the gradient of a score contains a sum over the row. Does that force a second pass over all keys, as it did in the forward direction?
+The softmax couples a whole row. Raise one score and all other weights in the row fall. So the gradient of a score contains a sum over the row. Does that force a separate pass over all keys before we can compute the first score gradient?
 
 <MathOnly>
 
-Write $\bar X$ for the gradient of the loss with respect to $X$. The forward pass is $S=QK^\top$, $P=\operatorname{softmax}(S)$ by rows, and $Y=PV$. We leave out the $\sqrt{d_h}$, which only scales $S$. The last product gives
+Write $\bar X$ for the gradient of the loss with respect to $X$. The forward pass is $S=QK^\top$, $P=\operatorname{softmax}(S)$ by rows, and $Y=PV$. We omit scaling and dropout for this derivation. For $S=QK^\top/\sqrt{d_h}$ use the scaled scores to rebuild $P$ and divide the final query and key gradients below by $\sqrt{d_h}$. The last product gives
 
 $$
 \bar V=P^\top\bar Y,\qquad \bar P=\bar Y V^\top.
@@ -44,6 +44,7 @@ $$
 
 ~~~text
 D = rowsum(dY * Y)                      # [N], no keys needed
+initialise dQ, dK, dV to zero
 for each patch (i, j):
     P  = exp(Q[i] @ K[j].T - m[i]) / z[i]   # [b, b], rebuilt
     dV[j] += P.T @ dY[i]                    # [b, d]
@@ -54,7 +55,7 @@ for each patch (i, j):
 
 </MathOnly>
 
-It does not. The coupling term collapses to the output row dotted with its own gradient. Both are inputs of the backward pass. So each patch can be rebuilt, used five times and thrown away.
+It does not. The coupling term collapses to the output row dotted with its own gradient. Both are inputs of the backward pass. So each patch can be rebuilt and discarded after its gradient contributions are accumulated.
 
 </Section>
 
@@ -62,7 +63,7 @@ It does not. The coupling term collapses to the output row dotted with its own g
 
 Recomputing costs something. How much?
 
-The backward pass has five matrix products per patch. One rebuilds the scores. The other four are needed in any version. Forward and backward together make seven instead of six, so about $17\%$ more matrix work. The paper's setting counts $75.2$ against $66.6$ billion operations, which is $13\%$ more.
+The backward pass has five matrix products per patch. One rebuilds the scores. The other four are needed in any version. Forward and backward together make seven instead of six, so about $17\%$ more matrix work. [Dao et al., FlashAttention, Figure 2](https://arxiv.org/pdf/2205.14135) reports $75.2$ against $66.6$ billion operations, which is $13\%$ more.
 
 <figure>
 <table>
@@ -73,10 +74,10 @@ The backward pass has five matrix products per patch. One rebuilds the scores. T
 <tr><td>Traffic for the square, backward</td><td>one full read or more</td><td>none</td></tr>
 </tbody>
 </table>
-<figcaption>Counted from the shapes, with the weights in float16 and the two saved vectors in float32. Q, K, V and Y are kept in both cases.</figcaption>
+<figcaption>Our counts from the shapes, with the weights in float16 and the two saved vectors in float32. Q, K, V and Y are kept in both cases.</figcaption>
 </figure>
 
-Checkpointing normally trades time for memory. Here you get both back. Reading the square from device memory takes longer than computing it from tiles that fit in cache. Dao and colleagues make this point themselves. On hardware where moving a number costs more than making it, storing is not free.
+Checkpointing normally trades time for memory. Here recomputing a tile can also save time if it costs less than reading the stored weights from device memory. Dao and colleagues make this point themselves. On hardware where moving a number costs more than making it, storing is not free.
 
 With dropout on the weights, the random mask has to be the same in both passes. Save the state of the random generator and draw the mask for each patch again.
 
@@ -86,13 +87,13 @@ With dropout on the weights, the random mask has to be the same in both passes. 
 
 One practical difficulty remains. In the forward pass, an SM owned its queries and wrote its own rows. Backward has two kinds of output. $\bar Q$ belongs to queries, while $\bar K$ and $\bar V$ belong to keys. If SMs own tiles of keys, several of them contribute to the same rows of $\bar Q$. If they own queries, they collide on the other two.
 
-The published kernels let an SM own keys. It adds up $\bar K$ and $\bar V$ on the chip and updates $\bar Q$ in device memory. Those updates have to be combined safely, so the backward pass moves more data than the forward pass. Benchmarks show it running at a lower share of the peak.
+In Algorithm 4 of FlashAttention and Algorithm 2 of FlashAttention-2, each thread block handles a tile of keys. It adds up $\bar K$ and $\bar V$ on the chip and updates $\bar Q$ in device memory. Those updates have to be combined safely, for example by atomic additions. This adds traffic that the forward output needs only once.
 
 The check for this chapter rebuilds each patch from $m$ and $z$ and compares all three gradients with autograd.
 
 <details>
 <summary>Could you save nothing at all, not even m and z?</summary>
-Yes, but then each query needs an extra pass over all keys to find its total. Two numbers per query are a small price to avoid that.
+Yes, but then each query needs an extra pass over all keys to find its total. Saving the row log normaliser avoids that extra pass.
 </details>
 
 <details>
@@ -102,7 +103,7 @@ Zero, and so is the whole row of score gradients. A query whose output does not 
 
 <details>
 <summary>All values in a row of keys are equal. What gradient do the scores get?</summary>
-Zero. The output does not depend on the weights then. In the formula, each entry of the gradient of P equals D, so the bracket vanishes.
+Zero without dropout. The output does not depend on the weights then. In the formula, each entry of the gradient of P equals D, so the bracket vanishes.
 </details>
 
 </Section>

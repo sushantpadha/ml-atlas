@@ -18,6 +18,7 @@ def backward(Q, K, V, Y, dY, m, z, b):
         for i in range(0, n, b):
             r, c = slice(i, i + b), slice(j, j + b)
             P = (Q[r] @ K[c].T - m[r]).exp() / z[r]
+            torch.testing.assert_close(P, (Q[r] @ K[c].T - (m[r] + z[r].log())).exp())
             dV[c] += P.T @ dY[r]
             dS = P * (dY[r] @ V[c].T - D[r])
             dQ[r] += dS @ K[c]

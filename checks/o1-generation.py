@@ -12,3 +12,4 @@ assert round(33.5e6 / 600, -3) == 56000 and round(5.7e9 / 102400, -3) == 56000
 errors = 24.3 / 12.5
 print("errors halved for each factor of", 2 ** (math.log2(tokens) / math.log2(errors)))
 assert round(errors, 1) == 1.9
+assert round(100 - 75.7, 1) == 24.3 and 100 - 87.5 == 12.5

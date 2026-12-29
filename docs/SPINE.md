@@ -18,7 +18,7 @@ Status: **written**, **packed** (framed, content collected), **framed**, or blan
 | Optimisation and information | `gradients` | `curvature` | packed |
 | | `cross-entropy` | `entropy`, `kl`, `priors-map` | framed |
 | | `mle` | | framed |
-| | `sgd` | `momentum`, `decay` | framed |
+| | `sgd` | `momentum`, `decay` | packed |
 | | `adam` | `adamw`, `warmup` | framed |
 | | `backprop` | `chain`, `checkpointing` | packed |
 | | `initialisation` | `activations`, `residual` | framed |
@@ -228,7 +228,7 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 5. *Step-size decay.* The floor is proportional to eta, so lowering eta is the remedy. Robbins-Monro conditions, step and cosine schedules, averaging.
 6. *Batch size.* The floor depends on eta/B, which suggests linear scaling. The cap eta <= 1/L ends it.
 7. *Total cost against full gradient descent.* n log(1/eps) against 1/eps.
-8. *Momentum.* With noise handled, the remaining cost is conditioning: kappa becomes sqrt(kappa) on quadratics.
+8. *Momentum.* Conditioning is a separate cost from noise. On noiseless quadratics kappa becomes sqrt(kappa), but momentum raises the noise floor about as a step of eta/(1 - beta) would.
 9. *Nonconvex objectives.* Only small average gradient norm is guaranteed.
 10. *Evidence.* Large-batch experiments.
 11. *Limits.* What the bound omits: generalisation, heavy tails, coordinate scales, which lead to `adam`.
@@ -245,11 +245,11 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 - `goyal17`, pp. 2-3: linear scaling and warmup.
 - `shallue19`, pp. 1, 15-16: test of scaling and its limits.
 
-**Open points.**
-- `bcn18` uses a more general second-moment assumption. Our form sets its mu = M_G = 1, M = sigma^2/B. Recheck the algebra.
-- The floor is an upper bound. On f = w^2/2 the exact value is eta sigma^2/(2(2 - eta)), about half of it (ours, simulated at eta = 0.1).
-- sqrt(kappa) for heavy ball holds for quadratics. Do not extend it to all strongly convex f or to noisy gradients.
-- Claims that small batches generalise better are disputed. `shallue19` finds no evidence that larger batches hurt.
+**Packed.** `.sources/packs/sgd.md` settles the open points, and `.sources/packs/sgd-check.py` reproduces its numbers.
+- The main bound matches `bcn18` Theorem 4.6, whose mu is an angle constant and whose c is our mu.
+- Bounded variance fails for least squares, so the more general assumption goes beside the theorem, with a smaller step cap.
+- On the quadratic the exact floor is 1/(2 - eta) of the bound: half for small steps, equal at eta = 1/L.
+- No batch-size scaling rule holds in general (`shallue19`), and 1/k steps need a constant above 1/mu.
 
 ### backprop
 

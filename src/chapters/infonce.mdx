@@ -1,81 +1,192 @@
-<Section id="index" title="Turn a pairing into a class">
+A paired observation supplies its own classification problem. Given the first member and a list of possible partners, which position contains the one that came with it? Under independent sampling of the alternatives, the optimal InfoNCE score is a log density ratio, determined as much by the distribution of the alternatives as by the true pairs. We derive the minimum loss and separate two reasons why the gain over guessing falls short of mutual information. Even a perfect score loses information on a finite list. A better score can also improve the bound without making a single new fact available to a downstream classifier.
 
-We want an encoder to assign a higher score to the observed pair than to alternative pairings, without a list of classes to predict. A pairing supplies a target anyway. Put the partner of the query into a list with other candidates, shuffle, and ask which position holds it. Since we chose the position, we already know the class label.
+<Section id="origins" title="Learning by recognising a possible future">
 
-Give a query $x$ a list $y_1,\dots,y_K$ with one partner and $K-1$ negatives, and a score $s_i=s(x,y_i)$ for each. Softmax turns the scores into a distribution over positions, and cross-entropy, the negative log probability of the true position $I$, gives the loss
+What should a speech model predict about the next tenth of a second? Predicting the waveform sample by sample rewards the model for getting details of the sound right that a recogniser may have little use for. Yet the speech so far does tell us something about which sounds are likely to follow. [Van den Oord, Li and Vinyals (2018)](https://arxiv.org/pdf/1807.03748v1) proposed to test that knowledge by asking the model to distinguish the observed continuation from alternatives. A successful model must have found some dependence between past and future. What kind of dependence it finds will concern us throughout this chapter.
+
+<figure>
+<img src="figures/infonce/prediction.webp" alt="An encoder maps successive speech segments to vectors. A recurrent model combines past vectors and scores future ones at several horizons." />
+<figcaption>Follow the dotted predictions out of the last red context. Each horizon gives a separate comparison. Van den Oord, Li and Vinyals, [Representation Learning with Contrastive Predictive Coding](https://arxiv.org/pdf/1807.03748#page=2), fig. 1, p. 2.</figcaption>
+</figure>
+
+In contrastive predictive coding, or CPC, an encoder maps the observation at time $t$ to $z_t$. An autoregressive model summarises the observations through $t$ in a context vector $c_t$. At horizon $k$ the score of a possible future vector $z$ is $z^\top W_k c_t$. The authors use a separate matrix $W_k$ for each horizon. This makes sense even if the encoder is excellent. A feature that helps predict the next sound may have little to say about speech a second later.
+
+### Two precedents for the loss
+
+One precedent came from fitting probability models whose normalising constants were expensive to compute. [Gutmann and Hyvarinen (2010)](https://proceedings.mlr.press/v9/gutmann10a.html) proposed noise-contrastive estimation, or NCE. Mix data with samples from a known noise distribution and fit a binary classifier to tell the sources apart. With equal prior odds, Bayes' rule gives posterior odds equal to the data density divided by the noise density. The log normaliser can be fitted as another parameter. A classification experiment thus estimates something we would otherwise have to calculate by integrating over all possible observations.
+
+The other precedent came from comparing examples. A triplet tells a model that one match should outrank one alternative. [Sohn (2016), equations 3 and 7](https://proceedings.neurips.cc/paper_files/paper/2016/file/6b180037abbebea991d8b1232f8a8ca9-Paper.pdf) compared the positive with several alternatives at once and reused examples across comparisons. In language modelling [Jozefowicz et al. (2016), section 3.1](https://arxiv.org/pdf/1602.02410#page=4) derived a multiclass decision about the position of a data word among noise words. They described it in the context of importance sampling.
+
+CPC brought this classification problem to prediction in a learned representation and related the improvement over guessing to mutual information. The [July 2018 preprint](https://arxiv.org/pdf/1807.03748v1#page=3) called its section on the objective "Noise Contrastive Estimation Loss". In the [January 2019 revision](https://arxiv.org/pdf/1807.03748v2#page=3) the authors called the loss InfoNCE. The distinction from binary NCE is consequential. A position classifier knows that exactly one draw came from the conditional distribution, so evidence for one position changes the probabilities of all the others.
+
+</Section>
+
+<Section id="index" title="The position as a class label">
+
+Let $x$ denote a query and $Y=(y_1,\ldots,y_K)$ a list containing its partner at position $J$. In CPC the query is the context, and the candidates are possible futures at a fixed horizon. Equally well the query could be an image and the candidates captions. The training procedure knows $J$ because it constructed the list. It needs no vocabulary of sound classes or image categories.
+
+Give each candidate the score $s_j=s(x,y_j)$ using the same function for every slot. Softmax converts the scores to probabilities $q_j$, and cross-entropy charges the negative log probability of the marked slot,
 
 $$
-\ell=-\log\frac{e^{s_I}}{\sum_{j=1}^{K}e^{s_j}}
-=\log\sum_{j}e^{s_j}-s_I .
+\begin{gathered}
+q_j=\frac{e^{s_j}}{\sum_l e^{s_l}},\\
+\ell=-\log q_J=\log\sum_l e^{s_l}-s_J .
+\end{gathered}
+\tag{1}
 $$
 
-This is called InfoNCE. With all scores equal every position gets probability $1/K$ and $\ell=\log K$, which is the value of a model that knows nothing.
+When every score is equal the loss is $\log K$. A single list can cost much more, since the model can put arbitrarily little probability on the partner. We will use $\log K$ as a baseline for the *mean* loss.
 
-Take three candidates with scores $\log 6,\log 2,0$, the partner first. The probabilities are $6/9,2/9,1/9$, the loss is $\log 1.5=0.405$, and an uninformed model would pay $\log 3=1.099$. The gradient with respect to the scores is the probability vector minus the one-hot target, $(-1/3,\,2/9,\,1/9)$. A gradient step on the scores themselves would raise the positive score and lower each negative score in proportion to its probability. With a shared encoder, a parameter change can affect several scores at once.
+### One update
+
+Take three candidates with scores $\log 6,\log 2,0$ and the partner first. The probabilities are $6/9,2/9,1/9$. The loss is $\log 1.5\approx0.405$ nats against $\log 3\approx1.099$ for uniform guessing. Watch which of the two wrong answers receives the larger correction.
 
 <figure>
 <img src="figures/infonce/posterior.svg" alt="Bar charts of position probabilities, uniform on the left and 0.667, 0.222, 0.111 on the right" />
 <figcaption>Ours, computed by <code>checks/infonce.py</code>. The posterior over positions when the three candidates have the density ratios 6, 2 and 1, beside the uninformed one.</figcaption>
 </figure>
 
-</Section>
+Differentiating the log sum in (1) gives $q_j$. The subtracted score contributes minus one only at $J$, so the score gradient is $(-1/3,2/9,1/9)$. An update on the scores themselves would reduce the second score twice as much as the third. Their combined derivative equals the magnitude of the derivative on the positive. An update to a shared encoder need not move the scores in those directions, since each parameter can affect many comparisons.
 
-<Section id="ratio" title="What should the best score be?">
-
-How much evidence does a candidate provide for a pairing? A frequent candidate can appear by chance, so we need to compare its frequency given the query with its frequency among negatives. The sampling rule determines both frequencies. Draw the position $I$ uniformly from $1,\dots,K$. Draw $y_I$ from the conditional $p(y\mid x)$ and the other $K-1$ entries independently from the marginal $p(y)$. Then the probability of seeing a particular list, given that position $i$ holds the partner, is
+Subtract $s_J$ inside the logarithm to obtain another useful form,
 
 $$
-p(y_i\mid x)\prod_{j\ne i}p(y_j)
-=\frac{p(y_i\mid x)}{p(y_i)}\prod_{j}p(y_j),
+\ell=\log\left(1+\sum_{j\ne J} e^{s_j-s_J}\right).
 $$
 
-where all marginals are positive on the values drawn. The product on the right is the same for every $i$. Bayes' rule with a uniform prior therefore gives
-
-$$
-p(I=i\mid x,y_1,\dots,y_K)=\frac{r_i}{\sum_j r_j},\qquad r_i=\frac{p(y_i\mid x)}{p(y_i)} .
-$$
-
-The ratio $r$ asks how much more likely this candidate is as a partner of $x$ than as a random draw. A candidate that turns up everywhere has a large $p(y)$ and is discounted for it.
-
-Expected cross-entropy over lists is smallest when the model's distribution equals this posterior, since any other distribution adds a KL divergence. A softmax of $s$ equals it when
-
-$$
-s(x,y)=\log\frac{p(y\mid x)}{p(y)}+c(x),
-$$
-
-for positive ratios, with any $c(x)$, which cancels in the softmax. A zero ratio requires a score tending to negative infinity. The best score is a log density ratio and contains no explicit $K$ ([van den Oord et al., section 2.3 and equation 5](https://arxiv.org/pdf/1807.03748)). So the three numbers in the example were ratios, and exponentiating the optimal scores recovers them up to a shared factor.
-
-The result has three limits. It describes the population optimum over all score functions, and a finite encoder with a particular form of $s$, fitted on finite data, need not reach it. It depends on the sampler, so negatives drawn from another distribution change the ratio. A negative drawn from the marginal can also be a valid match. The posterior allows for this ambiguity, but the loss on one list penalises a high score for any unmarked match, as <Link id="noise" /> explains.
+For two candidates this is logistic loss on a score difference. It approaches zero as the correct gap grows, whereas the hinge in <Link id="triplet" /> reaches zero at a finite gap. With several alternatives it is the sum of the exponentials that matters. Ten equally strong competitors contribute exactly as much as one scoring $\log 10$ higher. This is the same competition that controls retrieval in <Link id="attention" />.
 
 </Section>
 
-<Section id="length" title="Why use a longer list?">
+<Section id="ratio" title="What the optimal score measures">
 
-The optimal score has no $K$, yet a feature that separates two candidates can leave many ties in a longer list. If a fraction $a$ of marginal draws share the partner's feature, the probability that at least one negative shares it is $1-(1-a)^{K-1}$. A longer list gives the encoder more occasions to learn finer distinctions.
+### The sampling experiment
 
-We can quantify how much shared information a low loss establishes. Measure the gain over guessing uniformly, $\log K-\mathbb E\ell$. Even perfect predictions can establish at most $\log K$ nats by this measure, about 5.5 for 256 candidates and 11.1 for 65,536.
+A frequent caption can occur often with an image simply because it occurs often everywhere. To identify the marked position we need the evidence that its caption came from one sampling distribution over the other. We compare its frequency among partners of this image with its frequency among the alternatives. This is why we have to specify the sampler before we can say what the scores mean.
 
-To see why the gain is a lower bound on mutual information, write $Y$ for the list and $Q(Y)=\prod_j p(y_j)$ for the distribution of an all-negative list. Averaging the slot likelihoods above gives $p(Y\mid x)/Q(Y)=\sum_j r_j/K$. At the optimal scores the gain on one list is therefore
+Take a joint distribution of a query $X$ and its partner $Y_+$. Write $p(y\mid x)$ for the conditional density of the partner and $p(y)$ for its marginal. Given $X=x$, draw $J$ uniformly among $K\ge2$ slots. Draw $y_J$ from $p(y\mid x)$ and all remaining entries, the negatives, independently from $p(y)$ and independently of the partner. Sampling is with replacement. Two entries with the same content are still two positions.
 
-$$
-\log K-\ell_* = \log r_I - \log\frac{p(Y\mid x)}{Q(Y)}.
-$$
-
-The first term averages to the mutual information $\mathcal I(X;Y_+)$ between a random query $X$ and its partner $Y_+$, by definition. At each $x$ the second logarithm averages to a nonnegative KL divergence. Since no other scores reduce expected loss further,
+For the proof we first assume finite alphabets and positive probabilities on the product of the two marginal supports. Let $r(x,y)=p(y\mid x)/p(y)$. For this experiment the population optimum over all real pair scores is exactly
 
 $$
-\log K-\mathbb E\ell \le \mathcal I(X;Y_+).
+s_*(x,y)=\log r(x,y)+c(x),
+\tag{2}
 $$
 
-A longer list raises the ceiling on this bound ([van den Oord et al., section 2.3](https://arxiv.org/pdf/1807.03748)). It does not guarantee better downstream accuracy.
+where the function $c$ is arbitrary. The minimum expected loss is $H(J\mid X,Y)$, the remaining uncertainty about the slot after seeing the query and list. Neither claim presumes that a particular encoder can realise (2).
+
+### Proof by conditioning on the list
+
+Let $Q(Y)=\prod_l p(y_l)$ be the probability of the list if all its entries were negatives. With $r_i=r(x,y_i)$, the likelihood for slot $i$ is
+
+$$
+\begin{aligned}
+p(Y\mid x,J=i)&=p(y_i\mid x)\prod_{l\ne i}p(y_l)\\
+&=r_i Q(Y).
+\end{aligned}
+$$
+
+The shared product cancels in Bayes' rule. Since all slots had the same prior probability, their posterior probabilities are
+
+$$
+\pi_i=p(J=i\mid x,Y)=\frac{r_i}{\sum_l r_l}.
+\tag{3}
+$$
+
+This is [van den Oord et al., equation 5](https://arxiv.org/pdf/1807.03748#page=4). Their positive function $f$ corresponds to our $\exp s$, and their $N$ counts all $K$ positions. For the ratios $6,2,1$ it gives exactly the right-hand distribution in <Ref id="index" />.
+
+Once the list is fixed, averaging (1) over the possible identities of the partner gives
+
+$$
+-\sum_i\pi_i\log q_i
+=H(\pi)+D_{\rm KL}(\pi\Vert q).
+\tag{4}
+$$
+
+Here $H(\pi)=-\sum_i\pi_i\log\pi_i$ and the divergence is $\sum_i\pi_i\log(\pi_i/q_i)$. Its nonnegativity proves the lower bound on loss, and equality requires $q=\pi$ on every list of positive probability. Taking scores (2) attains it. Conversely the probability ratio for two slots fixes the difference of their scores. Since any two candidates can occur together, all score differences at a given $x$ are fixed. A common shift is the entire ambiguity.
+
+The same likelihood calculation works for densities when the conditional law is absolutely continuous with respect to the marginal for almost every query. Equalities then hold up to sets of probability zero. If a ratio is zero, an exact posterior zero requires a score of $-\infty$. On a finite alphabet the conditional entropy is still the infimum over finite scores, approached by sending those scores down without bound. A noiseless copy of a continuous query is a different case. Its conditional distribution is concentrated on a point of marginal probability zero, so the density-ratio assumption itself fails.
+
+### Likelihood and compatibility can disagree
+
+Suppose a caption occurs with probability $0.3$ given an image and $0.2$ in general. A second occurs with probability $0.06$ given the image and $0.01$ in general. A generator would favour the first by a factor of five. In a list containing just these two, the second has posterior odds $6/1.5=4$ to one of being the marked draw. Both decisions are correct for their respective experiments. To turn a perfect contrastive score back into a conditional distribution one must multiply its exponential by the marginal and normalise over the candidate universe.
 
 </Section>
 
-<Section id="scores" title="Score with dot products">
+<Section id="sampler" title="Changing the negative distribution">
 
-In a network, $q=f(x)$ embeds the query and $k_j=g(y_j)$ embeds each candidate, and the score is a dot product $q\cdot k_j$, divided by a positive temperature $\tau$ whose effect is the subject of <Link id="temperature" />. MoCo writes the loss in this form, with one positive key and $K$ negatives, so its list has length $K+1$ ([He et al., equation 1](https://arxiv.org/pdf/1911.05722)).
+If independent negatives are drawn instead from a density $n(y\mid x)$ with adequate support, the same cancellation replaces the denominator of (2) by $n(y\mid x)$. Suppose every caption in a batch describes a street scene. A word such as "pavement" might be strong evidence against random captions and weak evidence among street captions. The optimal ranking can change even with the very same positive distribution.
 
-A batch of $B$ pairs gives every query $B$ candidates for the price of $B$ embeddings on each side. The partner sits on the diagonal of the $B\times B$ score matrix.
+This substitution has conditions of its own. For a known topic, independent draws within that topic admit the calculation conditional on it. If a shared hidden topic influences the whole batch, averaging over topics generally leaves dependent entries. Choosing the nearest negatives after looking at the positive also changes their joint law. In either case return to $p(Y\mid x,J=i)$. It may no longer factor into a common term times a function of $x,y_i$ alone.
+
+Here is our extreme example. Let $X$ and $Y_+$ be independent fair bits and always set the one negative to $X$. If the two candidates differ, the partner must be the one unequal to $X$. If they agree, either slot is equally likely. The infimum loss is therefore $\tfrac12\log2$, achieved in the limit by scoring mismatches infinitely far above matches. The gain over guessing is positive even though the pair shares zero information. The negative sampler has supplied the evidence. Adding an arbitrarily small probability of flipping the negative restores full support and still leaves a detectable difference.
+
+A negative drawn correctly from the marginal can itself be an excellent match. If it is an exact duplicate of the partner, no pair score can tell the copies apart. On that draw the unmarked copy still receives a positive score derivative. At the population optimum such events are already accounted for by (3). The distinction matters when deciding whether to remove apparent false negatives. Excluding them changes the experiment whose optimum we just computed. <Link id="noise" /> examines the consequences for imperfect pairs.
+
+</Section>
+
+<Section id="length" title="How much a longer list can teach">
+
+The best score in (2) has no $K$. Why then go to the trouble of finding more negatives? Suppose a feature shared by the pair occurs in a fraction $a$ of marginal draws. The probability that at least one negative also has it is $1-(1-a)^{K-1}$. At $a=0.01$, a single negative poses this difficulty only once in a hundred draws. With 255 independent negatives the probability is about $0.923$. A feature sufficient to win almost every short comparison can leave many long ones undecided.
+
+### Two gaps in the information bound
+
+Return to the independent marginal sampler in <Ref id="ratio" />. Measure the gain over uniform guessing by $G_K(s)=\log K-\mathbb E\ell$. It cannot exceed $\log K$ because the loss is nonnegative. More surprisingly, it cannot exceed the mutual information of the original pair,
+
+$$
+G_K(s)\le\mathcal I(X;Y_+)
+=\mathbb E_{X,Y_+}\log r(X,Y_+).
+\tag{5}
+$$
+
+The [CPC appendix](https://arxiv.org/pdf/1807.03748#page=13) substitutes an average for a random sum inside a logarithm in equation 8. That approximation cannot establish an exact inequality. [Poole et al. (2019), equations 9 and 10](https://arxiv.org/pdf/1905.06922#page=4) prove the bound without the substitution. Here is our derivation, which also tells us exactly how much is missing. Assume the mutual information is finite.
+
+Write $P_x$ for the law of the whole list given $x$ but before learning which slot was marked. Averaging the $K$ likelihoods gives
+
+$$
+\frac{P_x(Y)}{Q(Y)}=\frac1K\sum_j r_j .
+$$
+
+At the optimal posterior the gain on a single list is $\log(K\pi_J)$. Substituting (3) gives
+
+$$
+\log(K\pi_J)=\log r_J-\log\frac{P_x(Y)}{Q(Y)}.
+$$
+
+The first term averages to mutual information because the marked pair has the original joint distribution. The second averages at fixed $x$ to the divergence of $P_x$ from $Q$. Finally (4) gives the additional loss incurred by arbitrary scores. Combining the three identities proves
+
+$$
+\begin{gathered}
+\mathcal I(X;Y_+)-G_K(s)\\
+=\mathbb E_X D_{\rm KL}(P_X\Vert Q)\\
++\mathbb E_{X,Y}D_{\rm KL}(\pi\Vert q).
+\end{gathered}
+\tag{6}
+$$
+
+The first term measures how well one could distinguish a list containing a partner from an entirely random list, even without locating the partner. The position loss gives no credit for that distinction. The second measures how poorly the model predicts the marked position relative to Bayes. At fixed data and list length only the second can be reduced by training. With 256 candidates even a perfect decision can certify at most about 5.5 nats. With 65,536 the ceiling is about 11.1 nats. Doubling the ceiling requires squaring the list length.
+
+### Does the best bound actually improve?
+
+Raising a ceiling need not raise what is attainable. In this experiment we can prove that the best gain is nondecreasing. The useful change of measure is to draw *every* candidate independently from the marginal. For fixed $x$ let $R_K$ be the sample mean of the $K$ ratios under this all-negative law. Its mean is one. By the likelihood identity above,
+
+$$
+D_{\rm KL}(P_x\Vert Q)=\mathbb E_Q[R_K\log R_K].
+$$
+
+Take $K+1$ such draws and omit each in turn. The average of the $K+1$ resulting means of size $K$ is exactly $R_{K+1}$, since each draw occurs in $K$ of the means. Apply convexity of $t\log t$ to this average and then take expectations. Every smaller mean has the same law as $R_K$. The first gap in (6) can therefore only decrease, and the second is zero for a Bayes predictor at every length.
+
+We can even bound the size of the remaining gap. Since $\log t\le t-1$, its value at fixed $x$ is at most $\mathbb E_Q[R_K(R_K-1)]$, the variance of $R_K$. For independent draws with finite ratio variance this is $\operatorname{Var}_{p(y)}[r(x,y)]/K$. Averaging gives a useful rate when the expected variance is finite. Rare partners with very large ratios can make this upper bound enormous. Our argument concerns the optimal gain under a specified sampler. It makes no claim that a fixed training budget is best spent on the longest list.
+
+</Section>
+
+<Section id="scores" title="What an encoder can represent">
+
+### In-batch comparisons
+
+Draw $B$ independent pairs. Embed each query once as $u_i=f(x_i)$ and each partner once as $v_i=g(y_i)$ in $\mathbb R^d$. The $B\times B$ matrix $S_{ij}=u_i^\top v_j/\tau$ supplies one classification problem per row, with the positive on the diagonal and temperature $\tau>0$. For any one query the other pairs' partners are independent marginal negatives. The losses of different rows are dependent because they reuse candidates. Linearity of expectation still gives the same expected mean loss. Treating the rows as independent for an uncertainty estimate would be a different matter.
+
+Leaving the positives on the diagonal appears to contradict our insistence on shuffling. The pair score receives no index. Permuting the candidates and their target labels permutes the probabilities and leaves the loss unchanged. If a network can read the two batch indices, it can instead solve the task by comparing them and ignore the examples. A near-zero training loss then says nothing about what the two inputs share.
 
 <CodeOnly>
 
@@ -92,21 +203,103 @@ print(loss)
 
 </CodeOnly>
 
-The negatives are the partners of the other queries. If the pairs are independent draws from the same joint distribution, these partners are independent draws from the marginal. Grouping pairs by topic changes the negative distribution given the query.
+### A finite width and a finite temperature
+
+Even on finite alphabets, representing the best score can require a wide encoder. Fix one reference candidate $y_0$. Subtract its score from every entry in the same row. The resulting matrix has entries $u_i^\top(v_j-v_0)/\tau$, hence rank at most $d$. At the optimum it must equal the matrix
+
+$$
+D_{ij}=\log r(x_i,y_j)-\log r(x_i,y_0).
+$$
+
+If $D$ has higher rank no dot-product model of width $d$ can be optimal. Conversely, with free unnormalised embedding tables a rank factorisation of $D$ suffices. Set the reference vector to zero and absorb $\tau$ in one factor. This is our exact width test for strictly positive tables. A network sharing parameters across inputs has further constraints. Even free factors are unidentified, since applying an invertible linear map to the query vectors and its inverse transpose to the candidates preserves every dot product.
+
+Normalising both vectors introduces a second obstruction. All score gaps are then at most $2/\tau$, so even the most favourable row has
+
+$$
+\ell\ge\log\left(1+(K-1)e^{-2/\tau}\right).
+$$
+
+This follows by setting each negative to its smallest possible score and the positive to its largest. One row can realise that configuration. A batch in which each negative is another row's positive generally cannot. For three pairs, equality everywhere would require each pair of unit query vectors to be antipodal, which is impossible. Reducing <Link id="temperature" /> relaxes the bound while concentrating the gradient on the largest competing scores.
+
+</Section>
+
+<Section id="variants" title="Which comparisons to make">
+
+There are two independent choices in designing a contrastive task. What do we regard as two observations of the same thing, and where do we get enough alternatives to make the distinction useful? They are easy to confuse when comparing reported batch sizes.
+
+| Method | Partner of one query | Candidates per decision |
+| --- | --- | --- |
+| CPC | A future observation at a chosen horizon | One positive and sampled alternatives |
+| SimCLR | Another view of the same image | $2B-1$ views for $B$ images |
+| MoCo | A second view encoded as a key | One positive plus a queue |
+| CLIP | The paired caption or image | $B$ candidates in each direction |
+
+[Chen et al. (2020)](https://arxiv.org/pdf/2002.05709#page=2) produce two augmented views of every image in <Link id="simclr" />. Each view is a query once. Excluding the query itself leaves one positive and $2B-2$ negatives. The two views of another image share a source, so they are generally dependent. Counting them as two competitors is correct for the loss. Counting them as two independent draws in the proof of (5) would require justification.
+
+[He et al. (2020), equation 1](https://arxiv.org/pdf/1911.05722#page=2) write $K$ for the number of negatives in <Link id="moco" />, giving $K+1$ positions in our convention. They store keys across updates and change the key encoder by a moving average. A stored vector is enough to differentiate its dot product with respect to the current query. It may nevertheless come from a different encoder than today's positive. A long queue trades more alternatives for older features.
+
+[Radford et al. (2021), figure 3](https://arxiv.org/pdf/2103.00020#page=5) train <Link id="clip" /> in both directions. Our image-to-caption optimum contains an arbitrary image-dependent shift. A caption-to-image comparison would notice that shift. For strictly positive joint tables the log ratio $\log[p(x,y)/(p(x)p(y))]$ works in both directions, since Bayes' rule makes the two ratios equal. Any other jointly optimal score must differ from it by a function of the image alone and also by a function of the caption alone. On a full product support only a global constant has both properties.
+
+For comparison, [Zhai et al. (2023)](https://arxiv.org/pdf/2303.15343) use a binary sigmoid loss for each pairing in <Link id="siglip" />. If the positive class supplies joint pairs and the negative class independent pairs with prior odds one to $m$, the optimal binary logit is $\log r-\log m$. The offset now matters. Adding ten to every logit changes every fitted probability, while the same addition cancels from (1).
+
+</Section>
+
+<Section id="evidence" title="What a better contrastive decision buys">
+
+### Predicting speech and recognising phones
+
+If early frames make the very next sound easy to identify, a model may win by exploiting local continuity. Predicting further ahead should put that strategy under greater pressure. The CPC authors measured two different quantities on LibriSpeech. The first is how often the model picks the observed future in the contrastive task. The second is how accurately a linear classifier on frozen features recognises a phone, a unit of speech sound.
+
+<figure>
+<img src="figures/infonce/horizon.webp" alt="The fraction of correctly identified futures falls steeply over the first few steps and more slowly out to step twenty." />
+<figcaption>The horizontal axis counts steps of 10 milliseconds. The vertical axis measures success on the position task. Van den Oord, Li and Vinyals, [Representation Learning with Contrastive Predictive Coding](https://arxiv.org/pdf/1807.03748#page=5), fig. 3, p. 5.</figcaption>
+</figure>
+
+Contrastive accuracy falls as the horizon increases. Yet in [table 2 of the same paper](https://arxiv.org/pdf/1807.03748#page=5), training to predict two future steps gave 28.5% phone accuracy, eight gave 63.6%, twelve gave 64.6% and sixteen gave 63.8%. Adding harder predictions helped over part of this range. The model trained on twelve steps also predicts the earlier ones, so these results do not isolate an effect of predicting just the twelfth step.
+
+Changing the negatives tests a different hypothesis. A speaker's identity is shared across a recording. If every candidate has the same speaker, identity alone cannot identify the partner. With twelve steps and the current sequence excluded from negative sampling, the paper reports 57.3% phone accuracy for mixed speakers and 64.6% for the same speaker. With the current sequence allowed, the corresponding scores were 64.6% and 65.5%. The size of the difference depends on how sequences enter the pool. These comparisons agree with a role for the sampler without telling us exactly which acoustic features changed.
+
+### Information and linear prediction
+
+A sharper test holds the true mutual information fixed. [Tschannen et al. (2020)](https://arxiv.org/pdf/1907.13625#page=4) split each MNIST digit into top and bottom halves and used invertible encoders on the two halves. An invertible transformation preserves the information in each input because the original can be recovered exactly. In particular the mutual information between the two encoded halves cannot change.
+
+<figure>
+<img src="figures/infonce/invertible.webp" alt="Two plots show increasing variational estimates and increasing accuracy of a linear digit classifier during invertible training." />
+<figcaption>Trace the InfoNCE curve in each panel. The left plots the information bound and the right plots linear classification accuracy using the top half. Tschannen et al., [On Mutual Information Maximization for Representation Learning](https://arxiv.org/pdf/1907.13625#page=4), fig. 1a and 1b, p. 4.</figcaption>
+</figure>
+
+Both curves rise. The first gap in (6) is unchanged too, since invertible recoding preserves the likelihood ratios. What can improve is the fit of the restricted scoring function to those ratios. A linear classifier can likewise recover a label more easily after a nonlinear change of coordinates even when it receives precisely the same information. This is why a claim about representation quality needs to name the downstream predictor, the target and the evaluation data. An information bound by itself specifies none of them.
+
+</Section>
+
+<Section id="questions" title="Check yourself">
+
+<details>
+<summary>Each query has exactly one possible partner, drawn from a uniform vocabulary of M words across queries. Is the best loss zero?</summary>
+
+Only if no negative repeats the partner on that draw. The number of repeats $D$ is binomial with $K-1$ trials and success probability $1/M$. The posterior is uniform over the $1+D$ copies, so the infimum expected loss is $\mathbb E\log(1+D)$. For two candidates this is $(\log2)/M$, despite perfect knowledge of the pairing rule.
+
+</details>
 
 <details>
 <summary>A model reports a loss of 4.6 with 100 candidates. What has it learned?</summary>
-The mean loss is close to $\log 100\approx4.605$, the uniform baseline. This alone cannot distinguish uniform guesses from confident wins offset by costly errors.
+
+The mean is close to $\log100\approx4.605$. It could reflect nearly uniform guesses or confident successes offset by costly errors. Examine the distribution of losses and check the sampler before interpreting the gain.
+
 </details>
 
 <details>
-<summary>Add 10 to every score in one row. What changes?</summary>
-Nothing. The sum of exponentials gains a factor that the numerator gains too. This is the $c(x)$ in the optimal score.
+<summary>Suppose position one is chosen as the positive twice as often as position two. How should their scores change?</summary>
+
+The posterior odds in (3) gain a factor of two. Add $\log2$ to the first score relative to the second. A shared pair function without a position input cannot express this correction for identical candidates.
+
 </details>
 
 <details>
-<summary>Why does a popular caption not win for every image at the optimum?</summary>
-The density ratio divides the conditional probability by the marginal probability. A caption that matches every image equally well has ratio one and score $c(x)$, below any caption with ratio greater than one.
+<summary>Why does a caption equally probable for every image fail to win by popularity alone?</summary>
+
+Its conditional probability equals its marginal probability, so the ratio is exactly one. It loses to any candidate with a ratio above one. Adding the same constant to both scores cannot change that ordering.
+
 </details>
 
 </Section>

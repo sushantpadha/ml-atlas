@@ -137,7 +137,7 @@ Chapter | Tour | Status | Commit
 ---|---|---|---
 Tokens | 19 | drafted | :/Draft tokens as the rows a transformer compares
 Embeddings | 20 | drafted | :/Turn token ids into learned rows and trace their gradients
-Attention as a soft lookup | 25 | drafted | :/Build attention as a soft lookup and tie it to kernel regression
+Attention as a soft lookup | 25 | drafted | :/Draft the attention and InfoNCE survey chapters
 Why we divide by the square root of d_h | 26 | done | e754ce5
 Multi-head attention | 27 | drafted | :/Show what a second attention head can reach that one cannot
 Causal and padding masks | 28 | drafted | :/Hide future and padded tokens before the softmax
@@ -170,7 +170,7 @@ Chapter | Tour | Status | Commit
 ---|---|---|---
 Representation learning | 38 | done | :/Draft Batch 1 of Part 4
 Triplet loss |  | done | :/Draft Batch 1 of Part 4
-InfoNCE | 39 | done | :/Draft Batch 1 of Part 4
+InfoNCE | 39 | drafted | :/Draft the attention and InfoNCE survey chapters
 Temperature | 40 | done | :/Draft Batch 1 of Part 4
 SimCLR |  | done | :/Draft Batch 1 of Part 4
 MoCo |  | done | :/Draft Batch 1 of Part 4

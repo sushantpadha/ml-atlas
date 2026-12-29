@@ -514,7 +514,7 @@ const specific: Record<string, Source[]> = {
   positions: ["transformer", "gpt1", "vit"],
   masks: ["transformer", "sdpa", "torchmha"],
   heads: ["transformer", "prunedheads"],
-  attention: ["transformer", "bahdanau", "pooling"],
+  attention: ["transformer", "bahdanau", "brown93", "seqvec", "luong", "memn2n", "kvmemnet", "decomposable", "convexbook", "hopfield-all", "bishop", "pooling", "tsai-kernel", "sparsemax", "linear", "flash", "jain-wallace", "wiegreffe"],
   embeddings: ["torchembedding", "tying", "vit", "gpt2", "gpt1"],
   tokens: ["vit", "gpt2"],
 };

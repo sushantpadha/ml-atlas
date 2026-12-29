@@ -1079,10 +1079,10 @@ export const revision: Record<string, Review> = {
     answer:
       'It still leans that way, but it shrinks. The new key takes the same large share as "ferry" and adds nothing to the blend. The output falls to about (1.65, 0.64).',
     recall: [
-      ["row", "Score the keys, turn scores into shares, blend the values."],
+      ["row", "The winning weight depends on the sum of all rival exponentials. A first-place key can still receive almost no weight."],
       [
         "kernel",
-        "Attention is a weighted average of examples with a learned measure of similarity.",
+        "Equal key norms make a unit-bandwidth Gaussian smoother identical to unscaled dot-product attention.",
       ],
     ],
   },

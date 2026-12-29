@@ -1,24 +1,43 @@
-<Section id="pronoun" title="What does it refer to?">
+Attention lets each output position choose a different weighted average of the available inputs. We derive the softmax weights as the unique compromise between a high match score and high entropy, then ask when this average can retrieve a particular value accurately. The answer depends on the scores of all the other keys. Even a query that always ranks the right key first can lose almost all its weight on that key as the sequence grows. This distinction helps explain the effects of score scaling, masking and multiple heads, and limits what we can infer from a plot of the weights.
 
-"The ferry left the pier because it was late." To make sense of "it", you glance back at the sentence and settle on the ferry. You did not reread every word with equal care. Something about "it" told you what to look for, and "ferry" matched.
+<Section id="pronoun" title="A different source for each output word">
 
-A model has the same problem. After the embedding step, the row for "it" is the same in every sentence. It has to collect information from other rows before it can mean anything.
+In the English phrase "European Economic Area", the word a French translator needs first is the last one. After generating "zone" the translator needs "Economic", then "European". A model that encodes the whole English sentence in a single vector must preserve enough information in that vector to make all three choices. If it keeps a vector at each source position instead, the decoder can ask a narrower question at each step. Which source positions would help predict the next word, given what I have already translated?
 
-Earlier translation models read a sentence one word at a time and squeezed it into a single vector of fixed size. Bahdanau, Cho and Bengio suspected that this one vector was the bottleneck. They kept a vector for every source word and let the decoder decide, at each step, which ones to read. That decision is attention.
+<figure>
+<img src="figures/attention/alignment.webp" alt="English words run across the columns and French words down the rows. Three bright cells reverse direction between European and Area." />
+<figcaption>Follow the bright cells across the three rows beginning with "zone". White denotes a large weight, black a weight near zero. Bahdanau, Cho and Bengio, [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/pdf/1409.0473#page=6), fig. 3a, p. 6.</figcaption>
+</figure>
 
-How should a row decide what to read? Think of a dictionary in a program. You hold a key and you get back the value stored under it. If the key is missing you get an error. The trouble is that a lookup like that has no slope. A slightly better match returns the same value, so gradient descent has nothing to improve.
+### Learning the alignment
 
-Soften the dictionary. Compare your question with every key, turn the match scores into shares that add up to one, and return a blend of the values.
+Word alignment was already a statistical problem. In the translation models of [Brown et al. (1993)](https://aclanthology.org/J93-2003.pdf), the alignment was a hidden variable. Several alignments could have produced the observed sentence pair, and their probabilities had to be added. [Bahdanau, Cho and Bengio (2014, published in 2015)](https://arxiv.org/pdf/1409.0473#page=3) made a different use of uncertainty. For each output word they formed a weighted average of the source representations and passed that vector to the decoder. Training on the translation itself adjusted the weights. Nobody had to mark which English word went with "zone".
+
+The distinction is mathematical. Suppose two source vectors $v_1,v_2$ have equal weight and $g$ maps a context to a distribution over the next word, with everything else held fixed. Averaging predictions gives $(g(v_1)+g(v_2))/2$. Passing the mean vector to the decoder gives $g((v_1+v_2)/2)$. These can differ as soon as $g$ is nonlinear. A bright cell in this plot tells us how the context was computed. Reading it as the posterior probability of a discrete linguistic alignment would require another argument.
+
+### What the Transformer inherited
+
+Several lines of work led to today's formula. [Luong, Pham and Manning (2015)](https://aclanthology.org/D15-1166.pdf#page=3) studied dot products alongside other scores for translation. In question answering, [Sukhbaatar et al. (2015)](https://arxiv.org/pdf/1503.08895#page=2) embedded the same fact twice, once for matching a question and once for computing the answer. [Miller et al. (2016)](https://arxiv.org/pdf/1606.03126#page=3) made the distinction explicit as keys and values. Even attention within a sentence had precedents. [Parikh et al. (2016)](https://arxiv.org/pdf/1606.01933#page=3) let a word attend to other words in its own sentence before comparing two sentences.
+
+[Vaswani et al. (2017)](https://arxiv.org/pdf/1706.03762#page=2) took the consequential step of using self-attention to communicate between positions throughout a translation model, dispensing with the recurrence and convolutions that had done this job. They scaled the dot products and ran several attention operations, called heads, in parallel. To see what these choices buy, it pays to understand exactly what one head can do with one query.
 
 </Section>
 
-<Section id="row" title="Work the lookup by hand">
+<Section id="row" title="One query and three keys">
 
-Each token offers three small vectors. The query says what this token is looking for. The key says what this token can be found by. The value says what it hands over when somebody reads it.
+Consider the sentence "The ferry left the pier because it was late." A representation of "it" could use information about the two nouns. Even if we knew that "ferry" was the likelier antecedent, that would tell us neither how much information to take from "pier" nor which features of either noun would help. Separate the decision about where to read from the information obtained there.
 
-Take "it" as the reader. Its query is $(1,0)$. The keys of "ferry", "pier" and "it" are $(2,0)$, $(1,1)$ and $(0,1)$. Their values are $(4,0)$, $(0,4)$ and $(1,1)$. Multiply the query by each key and the scores are $2$, $1$ and $0$.
+For one output position let $q\in\mathbb R^{d_h}$ be its query. At each of $N$ visible positions there is a key $k_j$ of the same dimension and a value $v_j\in\mathbb R^{d_v}$. Comparing the query with key $j$ gives a scalar score $s_j$. A hard lookup returns the value with the highest score. For fixed values this output is constant as we vary the scores until the winner changes. Its derivative with respect to the scores is zero wherever the winner is unique. How then is an ordinary gradient step to improve the match?
 
-Before looking at the bars, guess how much of the answer comes from "pier".
+Instead give each position a weight $a_j$ and return the weighted average $y$. Use the softmax to turn score differences into weight ratios,
+
+$$
+a_j=\frac{\exp s_j}{\sum_l\exp s_l},
+\qquad y=\sum_j a_jv_j .
+\tag{1}
+$$
+
+Take just "ferry", "pier" and "it" as visible positions. Our illustrative query for "it" is $(1,0)$ and the three keys are $(2,0),(1,1),(0,1)$. Use unscaled dot products for now. Watch how much the second key contributes even though it loses by a whole score unit.
 
 <figure>
 <svg viewBox="0 0 390 136" role="img" aria-label="Weights for the query of it. Ferry 66.52 percent, pier 24.47 percent, it 9.00 percent.">
@@ -30,71 +49,160 @@ Before looking at the bars, guess how much of the answer comes from "pier".
 <text x="258" y="51">66.5%</text><text x="258" y="85">24.5%</text><text x="258" y="119">9.0%</text>
 <text x="330" y="51">(4, 0)</text><text x="330" y="85">(0, 4)</text><text x="330" y="119">(1, 1)</text>
 </svg>
-<figcaption>One query reads three keys. The vectors are chosen for the example and the weights are computed from the scores.</figcaption>
+<figcaption>Our unscaled dot products and the weights computed from them. The highest score receives less than two thirds of the total.</figcaption>
 </figure>
 
-To get the weights, exponentiate the scores. That gives about $7.389$, $2.718$ and $1$, with a sum of $11.107$. Divide each by the sum. The ferry gets about two thirds of the vote, the pier about a quarter.
+The exponentials of $2,1,0$ are approximately $7.389,2.718,1$, with sum $11.107$. The second key therefore takes about a quarter of the weight. With the values in the diagram the two output coordinates are $4a_1+a_3$ and $4a_2+a_3$, giving $(2.75,1.07)$ in place of the hard choice $(4,0)$. These numbers describe our constructed example. We have no evidence that a trained head solves pronoun resolution this way.
 
-Now blend the values with those weights. The first coordinate is $0.665\times4+0.245\times0+0.090\times1$, about $2.75$. The second is about $1.07$. A strict dictionary would have returned $(4,0)$. The soft one leans the same way and keeps a trace of the others.
-
-Every weight is positive and they add up to one. So the output always lies between the values. If all three values were equal, you would get that value back whatever the scores said. That is a good test for any attention code you write.
+Every coordinate uses the same weights. In particular the head cannot take the first coordinate of the first value and the second coordinate of the second value to produce $(4,4)$. The coordinates of every available value sum to at most four, hence so do those of every average. In general a head before dropout or output projection returns a point in the convex hull of its visible values. Two heads with separate weights can make two different selections, after which a linear map can combine their coordinates.
 
 </Section>
 
-<Section id="roles" title="Why three vectors per token?">
+<Section id="choice" title="Why softmax averages the values">
 
-Why not compare the embeddings directly and skip the extra vectors? Then the score of "it" against "ferry" would equal the score of "ferry" against "it". The pronoun needs the noun far more than the noun needs the pronoun. Separate queries and keys let the two directions differ.
+### The entropy of a selection
 
-The value is separate for another reason. What makes a token easy to find may differ from what you want to know once you have found it. You find a book by the number on its spine. You read the pages.
+There is a continuum of choices between returning a single winner and averaging everything equally. To derive (1), fix a nonempty list of finite scores. Imagine selecting one position at random with probabilities $p_j$. The expected score is $\sum_j p_j s_j$. Maximising it alone puts all the mass on winners. To reward spreading the mass, add the entropy $H(p)=-\sum_j p_j\log p_j$, with $0\log0=0$. The unit of score now matters. A gain of one in expected score offsets a loss of one nat of entropy.
 
-All three come from the same row of features through three learned matrices. The library picture stops working in one place. You take one book from the shelf, and attention takes a weighted blend of every book in the building.
-
-<MathOnly>
-
-For self-attention start with $X$ of shape $[N,d]$. Three learned matrices $W_Q,W_K,W_V$, each $[d,d_h]$ here, give $Q=XW_Q$, $K=XW_K$ and $V=XW_V$. Token $i$ scores token $j$ with
+Write $\Delta_N$ for the probability simplex, the nonnegative vectors with sum one. The variational identity behind the lookup is
 
 $$
-s_{ij}=q_i^\top k_j,\qquad
-a_{ij}=\frac{e^{s_{ij}}}{\sum_{m=1}^{N}e^{s_{im}}},\qquad
-y_i=\sum_{j=1}^{N}a_{ij}v_j.
+\max_{p\in\Delta_N}\left\{p^\top s+H(p)\right\}
+=\log\sum_j e^{s_j}.
+\tag{2}
 $$
 
-The denominator sums over keys, so each row of weights adds up to one. Stack the rows. The scores are all the dot products between rows of $Q$ and rows of $K$, which is a matrix product with a transpose.
+The unique maximiser is $a$ in (1). Here is the proof. Put $Z=\sum_j e^{s_j}$ and substitute $\log a_j=s_j-\log Z$ in the difference between the claimed maximum and the objective. It becomes
 
 $$
-Y=\operatorname{softmax}(QK^\top)\,V.
+\log Z-p^\top s-H(p)
+=\sum_j p_j\log\frac{p_j}{a_j}.
 $$
 
-The shapes run $[N,d_h]\,[d_h,N]\,[N,d_h]\to[N,d_h]$. The transformer paper also divides the scores by $\sqrt{d_h}$ before the softmax. The next chapter explains that divisor.
+This is the Kullback-Leibler divergence $D_{\rm KL}(p\Vert a)$, nonnegative and zero only at $p=a$. In particular no boundary choice with a missing position can do as well. The result is the conjugacy of log-sum-exp and negative entropy in [Boyd and Vandenberghe (2004), example 3.25](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf). It describes the computation inside a head even when the training loss contains no entropy term.
+
+If entropy has coefficient $\lambda>0$, divide the objective by $\lambda$ and use (2) with $s/\lambda$. As $\lambda$ grows without bound the weights become uniform. As it tends to zero only maxima survive, sharing mass equally in a tie. Adding a constant to every score adds the same amount to every candidate objective and changes no weight. Conversely any strictly positive probability vector is obtained from its logarithms, and the ratios $a_i/a_j=e^{s_i-s_j}$ fix every score difference. The only freedom in an unrestricted row is that common offset.
+
+### When a winner loses most of the weight
+
+A hard lookup needs just the sign of each gap. For soft retrieval the decisive quantity is the sum of the competitors' relative weights. Designate position $r$ and put $R=\sum_{j\ne r}\exp(s_j-s_r)$. Dividing through by the exponential for position $r$ in (1) gives $a_r=1/(1+R)$. Thus for $0\lt\epsilon\lt1$,
+
+$$
+a_r\ge1-\epsilon
+\quad\Longleftrightarrow\quad
+R\le\frac{\epsilon}{1-\epsilon}.
+\tag{3}
+$$
+
+Suppose there are $N-1$ rivals and all trail by at least $g$. Then $R\le(N-1)e^{-g}$, with equality when they all trail by exactly $g$. The sharp worst-case requirement for weight at least $0.9$ is therefore $g\ge\log(9(N-1))$. With ten keys it takes a gap of about $4.39$. With a thousand it takes $9.10$. The required increase is logarithmic, although the number of comparisons has increased a hundredfold.
+
+This calculation also explains how a head can fail on a longer sequence without ever ranking a single key incorrectly. If every score lies in $[-c,c]$ for fixed $c$, each rival contributes at least $e^{-2c}$ to $R$. Even the largest weight tends to zero as the number of visible positions grows. Unit-normalising queries and keys and using plain dot products gives $c=1$. A learned multiplier can change the useful range, and a mask changes how many positions compete.
+
+### Weight error and value error
+
+A small weight on a particular key matters only if we wanted something distinctive from it. Subtract $v_r$ from both sides of (1), use $\sum_j a_j=1$ and apply the triangle inequality. With $D_r=\max_j\lVert v_j-v_r\rVert$,
+
+$$
+\lVert y-v_r\rVert\le (1-a_r)D_r .
+\tag{4}
+$$
+
+This is our one-step retrieval bound for arbitrary fixed values. It is sharp if the other values coincide. It can also be quite loose, since opposite deviations cancel. If the same information occurs in many positions, apply the argument to their total mass when their values coincide. Losing the weight of one occurrence need cause no loss of information.
+
+[Ramsauer et al. (2021), theorems 4 and 5](https://arxiv.org/pdf/2008.02217#page=4) study a related question for a modern Hopfield network. Stored patterns there supply both keys and returned vectors, so the answer can be used as the next query. They bound retrieval error in terms of pattern separation and proximity of the query. The independent values of a transformer need not even have the query dimension. Equations (3) and (4) separate what score gaps alone imply from what depends on those values.
+
+</Section>
+
+<Section id="learning" title="How a head learns to change its selection">
+
+If the third value is unhelpful, should training lower its score? It depends on what would replace it. Raising one score takes weight away from all the others in proportion to their current weights. The appropriate comparison is therefore with the current output. Differentiating (1) gives
+
+$$
+\frac{\partial a_l}{\partial s_j}=a_l(\mathbf1_{l=j}-a_j),
+\qquad
+\frac{\partial y}{\partial s_j}=a_j(v_j-y).
+\tag{5}
+$$
+
+For a scalar loss $L$ with upstream gradient $g=\nabla_y L$, the score derivative is $a_j g^\top(v_j-y)$ and the direct value gradient is $a_j g$. A gradient step on the score increases it when replacing a little of the current output by $v_j$ decreases the loss to first order. These are partial derivatives. Updating a projection shared across tokens can change every score and value at once.
+
+In <Ref id="row" /> suppose the loss locally decreases when the second coordinate rises, so $g=(0,-1)$. The second value has second coordinate four against a current mean of $1.07$. Its score derivative is about $-0.72$. The third value has second coordinate one, close enough to the mean that its derivative is only about $0.006$. The signs follow from what each position contributes relative to the current mixture. As a check, all the score derivatives sum to zero by invariance to a common shift.
+
+There are two ways for a useful training signal to disappear. With a nearly certain winner and bounded values, its own $v_j-y$ is nearly zero and the alternatives have tiny $a_j$. With identical values all the differences are exactly zero even for uniform attention. In the second case changing the scores is useless until the values change. A large gradient on the values alongside a zero gradient on the scores is quite consistent with correct code.
+
+</Section>
+
+<Section id="roles" title="The projections a transformer learns">
+
+### From one row to a matrix
+
+In self-attention the same input $X\in\mathbb R^{N\times d}$ supplies all three roles. Each row describes one token. Multiplication by learned matrices $W_Q,W_K$ of shape $d\times d_h$ and $W_V$ of shape $d\times d_v$ gives $Q=XW_Q$, $K=XW_K$ and $V=XW_V$. Write $q_i^\top,k_j^\top,v_j^\top$ for their rows. Then entry $(i,j)$ of $QK^\top$ compares the query of token $i$ with the key of token $j$.
+
+Stacking (1) gives $Y=\operatorname{softmax}(QK^\top)V$ for our unscaled example. The Transformer uses
+
+$$
+\begin{gathered}
+S=\frac{QK^\top}{\sqrt{d_h}}+M,\\
+A=\operatorname{softmax}_{\rm rows}(S),\quad Y=AV .
+\end{gathered}
+\tag{6}
+$$
+
+Here $M_{ij}$ is zero for a visible key and $-\infty$ for an excluded one. Each row needs at least one visible key. With independent, centred, unit-variance query and key coordinates the dot product has variance $d_h$. The divisor holds this variance at one, reducing the risk of the saturation in <Ref id="learning" />. This calculation concerns score spread as width changes. It makes no promise to keep the winning weight constant as sequence length changes. See <Link id="scaling" /> for the assumptions behind it.
+
+<figure>
+<img src="figures/attention/head.webp" alt="Queries and keys enter the lower matrix product. Scale, mask and softmax precede the upper product with values." />
+<figcaption>Read upwards. The lower MatMul forms the unscaled scores. Only the upper MatMul sees the values. The paper's key width is our head width $d_h$. Vaswani et al., [Attention Is All You Need](https://arxiv.org/pdf/1706.03762#page=4), fig. 2, left panel, p. 4.</figcaption>
+</figure>
+
+In cross-attention the queries come from one sequence and the keys and values from another. With $m$ queries and $N$ source positions the score matrix is $m\times N$, but $Y$ has $m$ rows. This explains why the alignment plot has a row for each French word even though the values describe English words. The older translation model used a small network to score each pair, so the analogy starts at the softmax.
+
+<CodeOnly>
 
 ~~~text
-Q, K, V = X @ W_Q, X @ W_K, X @ W_V    # [N,d_h] each
-scores = Q @ transpose(K)              # [N,N]
-weights = softmax(scores, axis=keys)   # [N,N]
-Y = weights @ V                        # [N,d_h]
+Q, K, V = X @ W_Q, X @ W_K, X @ W_V
+scores = Q @ transpose(K) / sqrt(d_h) + mask
+weights = softmax(scores, axis=keys)
+Y = weights @ V
 ~~~
 
-</MathOnly>
+A column softmax passes the same shape checks. Give every key the same nonzero value and verify that every query returns it, especially when the matrix is rectangular. With column normalisation the total mass is $N$ instead of $m$, so this test must fail when the lengths differ.
+
+</CodeOnly>
+
+### Why the three matrices differ
+
+Suppose we simply used $XX^\top$. Then the raw score of "it" against "ferry" would equal that of "ferry" against "it". The normalised weights could still differ because each row has its own denominator. The restriction is subtler than symmetry of the weights. Write $Z_i$ for row $i$'s exponential sum. With symmetric finite scores, $Z_i a_{ij}=Z_j a_{ji}$. Multiplying around a cycle cancels the denominators, forcing
+
+$$
+a_{12}a_{23}a_{31}=a_{13}a_{32}a_{21}.
+$$
+
+A strong preference for the next token around a three-token cycle, with weak preferences in reverse, violates this equation. Distinct projections allow $W_QW_K^\top$ to be asymmetric and remove that restriction. A separate value projection lets the features used to find a position differ from those sent onwards. In a translation task, number agreement may determine where to look while the output needs the identity of a noun.
+
+Removing symmetry still leaves a restriction on which rows can be realised together. For unmasked dot products, choose the last key as reference. Then
+
+$$
+\log\frac{a_{ij}}{a_{iN}}=
+\frac{q_i^\top(k_j-k_N)}{\sqrt{d_h}} .
+$$
+
+The matrix of these log odds has rank at most $d_h$. This is our test for an impossible attention pattern at a given width. It applies to the log odds even when softmax has made $A$ full rank. Conversely a factorisation of that matrix supplies free queries and key differences, but a head that must obtain both by projecting the same $X$ may still fail to realise them.
 
 </Section>
 
-<Section id="kernel" title="An old idea with learned distances">
+<Section id="kernel" title="Attention as local regression">
 
-Statisticians had this formula in the 1960s. Suppose you know the price of a few houses and want to guess the price of a new one. Average the known prices and give more weight to houses that resemble yours. This is Nadaraya-Watson kernel regression. The new house is the query, the known houses are the keys and their prices are the values.
+Suppose the values are measured responses at known inputs and we want to estimate a response at $q$. Give each observation a nonnegative similarity weight $w_j$, with positive total. Fit a single constant vector $z$ locally by minimising $\sum_j w_j\lVert v_j-z\rVert^2$. Differentiating gives $2\sum_j w_j(z-v_j)=0$, so the unique solution is the weighted mean with weights $w_j/\sum_l w_l$. Taking $w_j=\exp(s_j)$ gives (1) again. Equation (2) explains which distribution to use. Least squares explains what the readout estimates under that distribution.
 
-The classical method fixes the measure of similarity in advance, for example a bell curve in the distance. Attention keeps the weighted average and learns the features in which similarity is measured.
-
-<MathOnly>
-
-The match is exact in one common case. Use a Gaussian kernel of bandwidth one and expand the square.
+This is the form of kernel regression developed by Nadaraya and Watson in 1964, as described by [Bishop (2006), section 6.3.1](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf). [Zhang et al. (2023)](https://d2l.ai/chapter_attention-mechanisms-and-transformers/attention-pooling.html) work through the correspondence, and [Tsai et al. (2019)](https://arxiv.org/pdf/1908.11775) analyse transformer attention in these terms. For a Gaussian of bandwidth one, expand the log weight,
 
 $$
--\tfrac12\lVert q-k_j\rVert^2=q^\top k_j-\tfrac12\lVert q\rVert^2-\tfrac12\lVert k_j\rVert^2.
+-\tfrac12\lVert q-k_j\rVert^2
+=q^\top k_j-\tfrac12\lVert q\rVert^2-\tfrac12\lVert k_j\rVert^2 .
 $$
 
-The term $\lVert q\rVert^2$ is the same for every key, so it cancels in the ratio. If all keys have the same length, their term cancels too. What remains is $e^{q^\top k_j}$ over its sum, which is dot product attention. When key lengths differ, dot product attention favours the longer keys along the query, as you saw with unnormalised dot products.
-
-</MathOnly>
+The query term cancels on normalisation. If the keys have equal norm, their term cancels too and the weights are exactly the unscaled dot-product weights. With unequal norms the distinction can reverse a decision. For a scalar query of one and keys one and three, squared distance favours the exact match. The dot product favours three. To recover Gaussian weights for arbitrary keys, subtract half the squared key norm from each dot product. A bandwidth $\sigma$ then divides the corrected scores by $\sigma^2$.
 
 <CodeOnly>
 
@@ -112,42 +220,91 @@ gauss = (-0.5 * (q - K).square().sum(1)).softmax(0)
 print(torch.allclose(gauss, (K @ q).softmax(0)))
 ~~~
 
-The last line compares the two sets of weights after giving every key unit length.
+The last line tests the identity after giving every key unit length.
 
 </CodeOnly>
 
+Local regression makes another property immediate. Reordering the observations cannot affect a fixed query if we permute keys and values together. In self-attention the queries move too. For a permutation matrix $P$ and no position signal or mask, the new score matrix is $PSP^\top$. Row softmax permutes in the same way, so the output is $(PAP^\top)PV=PY$. The layer is permutation equivariant. In "Dog bites man" and "Man bites dog", ignoring capitalisation, the row for "bites" receives exactly the same update. A causal mask or <Link id="positions">position information</Link> changes the premises of this argument.
+
 </Section>
 
-<Section id="use" title="What it costs and what it ignores">
+<Section id="use" title="Alternatives and their costs">
 
-Every token scores every token. With $1024$ tokens that is just over a million scores for one head, and doubling the sequence multiplies it by four. The number of learned weights does not change at all. The same three matrices work for a sentence of five words and a page of a thousand.
+A dense self-attention head forms $N^2$ scores, already $1{,}048{,}576$ at $N=1024$. Computing both matrix products takes $N^2(d_h+d_v)$ multiply-accumulates before any saving from a mask. Doubling the length quadruples this work and adds no projection parameters. To reduce the cost we must specify which resource we mean. The following changes act at different places in (6).
 
-The lookup also ignores order. Shuffle the keys together with their values and the sums contain the same terms, so the answer stays the same. "Dog bites man" and "man bites dog" give the reader the same material. Position signals fix this later in the part.
+| Method | What changes | Consequence |
+| --- | --- | --- |
+| Additive attention | A network scores each pair | More freedom in the score, with a hidden activation per evaluated pair |
+| Local attention | Each query sees a window of width $w$ | $O(Nw)$ scores, with distant keys excluded |
+| Sparsemax | Project scores onto the simplex | Some visible weights can be exactly zero |
+| Linear attention | Factorise a similarity function | Accumulate a summary before reading each query |
+| FlashAttention | Tile the exact softmax calculation | Avoid storing the full matrix in device memory |
 
-People often read a weight as an explanation of what the model used. Take care. A weight says how much of a value entered the blend. If two values are nearly equal, moving weight between them changes nothing.
+In the additive model of [Bahdanau et al. (2014), appendix A](https://arxiv.org/pdf/1409.0473#page=14), the score has the form $u^\top\tanh(Uq+Wk_j)$ with learned parameters $u,U,W$. Each side can be projected once, but the nonlinearity acts on their sum for every pair. Dot products instead give the single matrix multiplication in (6). [Luong et al. (2015)](https://aclanthology.org/D15-1166.pdf#page=4) also let the decoder predict where to centre a local window. Missing a word outside the window is then possible even if that word would have won a global comparison.
 
-When attention looks wrong, check the axis of the softmax first. Each row should add up to one across the keys. If the columns add up to one instead, every key is handing out a fixed budget to the queries, and the shapes will not complain.
+[Martins and Astudillo (2016)](https://arxiv.org/pdf/1602.02068#page=2) give a useful alternative to the entropy in (2). Subtract $\lVert p\rVert^2/2$ in its place. Completing the square shows that the optimum is the nearest probability vector to $s$ in Euclidean distance. For scores $(2,1,0)$ this gives $(1,0,0)$, since subtracting one and clipping at zero already produces a unit sum. The support is learned from the scores, so sparsity of the answer alone saves none of the work of finding those scores.
+
+For a change that really does avoid pairwise scores, first omit softmax. Then $(QK^\top)V=Q(K^\top V)$, with an intermediate of shape $d_h\times d_v$. But negative weights are possible and duplicating the sequence doubles the answer for a fixed query. [Katharopoulos et al. (2020)](https://arxiv.org/pdf/2006.16236#page=4) use a nonnegative similarity of the form $\phi(q)^\top\phi(k)$. Accumulate $\sum_j\phi(k_j)v_j^\top$ for the numerator and $\sum_j\phi(k_j)$ for the denominator. Multiplying both by $\phi(q)^\top$ and dividing recovers a normalised average when the denominator is positive. With fixed feature widths this takes linear work in $N$, generally for a different kernel.
+
+If exact softmax matters, [Dao et al. (2022)](https://arxiv.org/pdf/2205.14135) instead compute blocks of scores and combine partial normalised sums with the correct rescaling. <Link id="flashattention" /> keeps the quadratic arithmetic but reduces transfers to and from high-bandwidth memory. A request to return every attention weight would itself require quadratic output space.
+
+</Section>
+
+<Section id="evidence" title="What the translation experiments establish">
+
+### Was the fixed vector too small?
+
+If the decoder struggles to recover details of long inputs from one vector, access to every source position should help especially on long sentences. [Bahdanau et al. (2014), figure 2 and table 1](https://arxiv.org/pdf/1409.0473#page=5) compared their attention model, RNNsearch, with the fixed-vector RNNencdec on English-to-French translation. The suffix gives the maximum training sentence length. BLEU measures agreement with reference translations through matching sequences of words and a penalty for excessive brevity. Higher is better.
+
+<figure>
+<img src="figures/attention/length.webp" alt="As sentence length increases, the solid RNNsearch-50 curve stays high while the two RNNencdec curves fall." />
+<figcaption>Compare the two models trained up to length 50 as the test sentences grow longer. Bahdanau, Cho and Bengio, [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/pdf/1409.0473#page=5), fig. 2, p. 5.</figcaption>
+</figure>
+
+On the full test set RNNsearch-50 scored 26.75 against 17.82 for RNNencdec-50. The length curves tell us more about the hypothesis than that aggregate difference does. Their separation widens as the fixed-vector model deteriorates. But the attention system also used a bidirectional encoder, so this comparison changes more than the readout. [Sutskever, Vinyals and Le (2014)](https://arxiv.org/pdf/1409.3215) reported good performance on long sentences with a deep fixed-vector LSTM and reversed source order. The evidence identifies a difficulty for a particular encoder and training procedure. Fixed dimension alone supplies no universal length threshold.
+
+### How many selections help?
+
+The coordinate example in <Ref id="row" /> predicts a possible advantage for independent heads. [Vaswani et al. (2017), table 3A](https://arxiv.org/pdf/1706.03762#page=9) held total projected width fixed and divided it among different numbers of heads. On English-to-German development data one head scored 24.9 BLEU, eight and sixteen scored 25.8, and thirty-two scored 25.4. Splitting the width gives more independent averages but fewer coordinates with which to decide each one. The log-odds restriction in <Ref id="roles" /> explains why that trade can matter. The scores alone cannot establish that a rank limit caused the decline.
+
+</Section>
+
+<Section id="interpret" title="Can the output identify the weights?">
+
+A plot like the alignment in <Ref id="pronoun" /> reports one computation accurately. Could we have inferred those weights from its result? Even observing the entire vector $y$ before the next layer may be insufficient. Stack the values as rows of $V$. Two probability vectors separated by $h$ return the same output precisely when $V^\top h=0$ and $\mathbf1^\top h=0$. For $N>d_v+1$ these homogeneous equations have a nonzero solution. Starting at a strictly positive softmax row we can move a short distance in either direction along $h$ without producing a negative weight.
+
+This is our argument for non-identifiability with fixed values and freely variable weights. It leaves open whether the same learned projections could realise such a change on many inputs at once. [Jain and Wallace (2019)](https://arxiv.org/pdf/1902.10186) found substantially different attention distributions that preserved predictions in recurrent NLP models. [Wiegreffe and Pinter (2019)](https://arxiv.org/pdf/1908.04626) questioned how much freedom such a test should allow and compared alternatives including models trained end to end. A useful test of a claim about a particular head should say what is held fixed. Replacing its weights tests sensitivity to the mixture. Removing an input token also changes the keys, values and possibly every contextual representation that preceded the head.
+
+</Section>
+
+<Section id="questions" title="Check yourself">
 
 <details>
-<summary>What happens if you remove the softmax and use the raw scores as weights?</summary>
-The weights can be negative and no longer add up to one, so the output grows with the number of tokens. Equal values no longer come back unchanged. You gain something too, since the sums can then be regrouped, which is the idea behind linear attention.
+<summary>How can one position compete fairly with ten identical copies of another?</summary>
+
+The copies have combined exponential weight $10e^s$ at common score $s$. Subtract $\log 10$ from each copy's score to restore the original total. If their values are identical too, every output coordinate is restored. Adding ten to every score would leave the duplication effect unchanged.
+
 </details>
 
 <details>
-<summary>All scores in a row rise by ten. What changes?</summary>
-Nothing. Every exponential gains the same factor and the ratio cancels it. Only the gaps between scores matter.
+<summary>Can a head report that no key matches?</summary>
+
+With all visible scores zero it returns the ordinary mean. Giving them all the same large negative score does exactly the same thing. To permit abstention one could include a separate key with value zero and a score that stays fixed as the real scores fall. Masking every key instead leaves a zero denominator.
+
 </details>
 
 <details>
-<summary>A query matches no key at all, so every score is zero. What comes back?</summary>
-The plain average of all values. A soft lookup cannot report a missing key. It always returns something.
+<summary>Can one scalar key per position realise every positive three-by-three attention matrix?</summary>
+
+No. Give each diagonal entry probability $1/2$ and each off-diagonal entry $1/4$. The first two rows of log odds against column three form a diagonal two-by-two matrix with entries $\log 2$. Its rank is two, exceeding the head width one allowed by <Ref id="roles" />.
+
 </details>
 
 <details>
-<summary>Why can one set of weights serve sentences of any length?</summary>
-The learned matrices act on features, one token at a time. The sequence length only decides how many dot products you take.
-</details>
+<summary>What happens to the output if we repeat every key and value twice?</summary>
 
-Read the first two pages of section 3.2 in the transformer paper for the definition. Section 3.1 of Bahdanau et al. shows the earlier form with a small network as the score. Dive into Deep Learning works through the kernel regression view.
+Each occurrence gets half its former weight, so each pair of copies contributes exactly what the single original contributed. The projection parameters work unchanged at either length. Raw dot-product weighting without normalisation would double the result.
+
+</details>
 
 </Section>

@@ -74,4 +74,59 @@ for left, title, values in ((0, "Uniform, no information", [1 / 3] * 3), (180, "
         body += f'<text x="{bx + 15}" y="{162 - h:.1f}" text-anchor="middle">{v:.3f}</text>'
         body += f'<text x="{bx + 15}" y="188" text-anchor="middle">slot {i + 1}</text>'
 figure("posterior.svg", 200, body)
+
+
+# The two divergences exactly account for the loss of information with an imperfect score.
+misfit = (mixture[:, None] * posterior * (posterior.log() - other)).sum()
+gain = math.log(3) + (joint * other).sum()
+torch.testing.assert_close(mi_x - gain, kl + misfit)
+assert math.isclose((.06 / .01) / (.3 / .2), 4)
+assert round(1 - .99**255, 3) == .923 and round(math.log(100), 3) == 4.605
+assert math.isclose(math.log(65536), 2 * math.log(256))
+
+# Under the all-negative law, the gap decreases under averaging.
+variance = py @ (r - 1).square()
+previous = mi_x
+for count in range(2, 7):
+    lists = torch.cartesian_prod(*([torch.arange(4)] * count))
+    Q = py[lists].prod(1)
+    R = r[lists].mean(1)
+    gap = Q @ (R * R.log())
+    assert 0 <= gap <= previous + 1e-12 and gap <= variance / count
+    torch.testing.assert_close(Q @ (R - 1).square(), variance / count)
+    omitted = (r[lists].sum(1, keepdim=True) - r[lists]) / (count - 1)
+    torch.testing.assert_close(omitted.mean(1), R)
+    assert (R * R.log() <= (omitted * omitted.log()).mean(1) + 1e-12).all()
+    if count == 3:
+        torch.testing.assert_close(gap, kl)
+    previous = gap
+
+# An independent partner with a query-dependent negative.
+for flip in (0., .01, .5):
+    # Fix X = 0 by symmetry and average over the two possible slots.
+    neg = torch.tensor([1 - flip, flip], dtype=torch.double)
+    law = torch.stack((neg.expand(2, 2), neg[:, None].expand(2, 2)), 2) / 4
+    rows = law.flatten(0, 1)
+    rows = rows[rows.sum(1) > 0]
+    probs = rows / rows.sum(1, keepdim=True)
+    risk = -torch.xlogy(rows, probs).sum().item()
+    assert math.isclose(risk, .5 * math.log(2) - .5 * torch.special.xlogy(neg, neg).sum().item())
+    assert (risk < math.log(2) - 1e-10) == (flip != .5)
+
+# Free dot products can represent the row differences at the required rank.
+joint_xy = torch.tensor([[.31, .04, .05], [.09, .21, .3]], dtype=torch.double)
+ratio = joint_xy / (joint_xy.sum(1, keepdim=True) * joint_xy.sum(0))
+D = ratio.log() - ratio[:, :1].log()
+U, sigma, Vh = torch.linalg.svd(D, full_matrices=False)
+torch.testing.assert_close(((U * sigma) @ Vh).softmax(1), ratio.log().softmax(1))
+torch.testing.assert_close(ratio, joint_xy.T.div(joint_xy.sum(0)[:, None]).div(joint_xy.sum(1)).T)
+torch.testing.assert_close((ratio.log() - math.log(4)).sigmoid(), ratio / (ratio + 4))
+torch.testing.assert_close(F.cross_entropy(scores.flip(1), target.flip(0)), loss)
+for tau in (.1, .5, 1.):
+    row = torch.tensor([1., -1., -1.], dtype=torch.double) / tau
+    assert math.isclose(-row.log_softmax(0)[0].item(), math.log1p(2 * math.exp(-2/tau)), abs_tol=1e-15)
+for size in (2, 10, 100):
+    particles = torch.arange(size)
+    risks = torch.log1p((particles == 0).double())
+    assert math.isclose(risks.mean().item(), math.log(2) / size)
 print("infonce ok")

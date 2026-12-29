@@ -1941,5 +1941,101 @@
     "url": "https://web.archive.org/web/20240615035910id_/https://www.svms.org/training/BOGV92.pdf",
     "bestFor": "Nonlinear optimal margin classifiers and the role of outliers",
     "opened": "2026-12-29"
+  },
+  "brown93": {
+    "title": "The Mathematics of Statistical Machine Translation: Parameter Estimation",
+    "authors": "Brown et al.",
+    "year": 1993,
+    "url": "https://aclanthology.org/J93-2003.pdf",
+    "bestFor": "Word alignments as hidden variables in translation",
+    "opened": "2026-12-29"
+  },
+  "seqvec": {
+    "title": "Sequence to Sequence Learning with Neural Networks",
+    "authors": "Sutskever, Vinyals and Le",
+    "year": 2014,
+    "url": "https://arxiv.org/pdf/1409.3215",
+    "bestFor": "A fixed-vector LSTM that handled long sentences",
+    "opened": "2026-12-29"
+  },
+  "luong": {
+    "title": "Effective Approaches to Attention-based Neural Machine Translation",
+    "authors": "Luong, Pham and Manning",
+    "year": 2015,
+    "url": "https://aclanthology.org/D15-1166.pdf",
+    "bestFor": "Dot-product scores and local windows",
+    "opened": "2026-12-29"
+  },
+  "memn2n": {
+    "title": "End-To-End Memory Networks",
+    "authors": "Sukhbaatar et al.",
+    "year": 2015,
+    "url": "https://arxiv.org/pdf/1503.08895",
+    "bestFor": "Separate input and output representations in equations 1 and 2",
+    "opened": "2026-12-29"
+  },
+  "kvmemnet": {
+    "title": "Key-Value Memory Networks for Directly Reading Documents",
+    "authors": "Miller et al.",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1606.03126",
+    "bestFor": "Matching keys and reading values",
+    "opened": "2026-12-29"
+  },
+  "decomposable": {
+    "title": "A Decomposable Attention Model for Natural Language Inference",
+    "authors": "Parikh et al.",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1606.01933",
+    "bestFor": "Intra-sentence attention in section 3.4",
+    "opened": "2026-12-29"
+  },
+  "convexbook": {
+    "title": "Convex Optimization",
+    "authors": "Boyd and Vandenberghe",
+    "year": 2004,
+    "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+    "bestFor": "Example 3.25 on negative entropy and log-sum-exp",
+    "opened": "2026-12-29"
+  },
+  "hopfield-all": {
+    "title": "Hopfield Networks is All You Need",
+    "authors": "Ramsauer et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2008.02217",
+    "bestFor": "Retrieval error for separated patterns",
+    "opened": "2026-12-29"
+  },
+  "tsai-kernel": {
+    "title": "Transformer Dissection: A Unified Understanding of Transformer's Attention via the Lens of Kernel",
+    "authors": "Tsai et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1908.11775",
+    "bestFor": "Attention as a kernel smoother",
+    "opened": "2026-12-29"
+  },
+  "sparsemax": {
+    "title": "From Softmax to Sparsemax: A Sparse Model of Attention and Multi-Label Classification",
+    "authors": "Martins and Astudillo",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1602.02068",
+    "bestFor": "Euclidean projection onto the probability simplex",
+    "opened": "2026-12-29"
+  },
+  "jain-wallace": {
+    "title": "Attention is not Explanation",
+    "authors": "Jain and Wallace",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1902.10186",
+    "bestFor": "Changing attention distributions while preserving predictions",
+    "opened": "2026-12-29"
+  },
+  "wiegreffe": {
+    "title": "Attention is not not Explanation",
+    "authors": "Wiegreffe and Pinter",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1908.04626",
+    "bestFor": "Which alternatives to learned attention should count as counterexamples",
+    "opened": "2026-12-29"
   }
 }

@@ -44,3 +44,66 @@ assert 1024**2 == 1_048_576
 # Prediction prompt: a fourth token shares the first key and carries a zero value.
 K4, V4 = torch.cat([K, K[:1]]), torch.cat([V, torch.zeros(1, 2)])
 assert [round(x, 2) for x in ((K4 @ q).softmax(0) @ V4).tolist()] == [1.65, 0.64]
+
+import math
+
+# The entropy identity and score derivatives use fixed values.
+scores = s.double().requires_grad_()
+values = V.double()
+a = scores.softmax(0)
+answer = a @ values
+p = torch.tensor([.1, .3, .6], dtype=torch.double)
+kl = p @ (p.log() - a.log())
+torch.testing.assert_close(scores.logsumexp(0) - p @ scores + p @ p.log(), kl)
+jac = torch.autograd.functional.jacobian(lambda x: x.softmax(0) @ values, scores)
+torch.testing.assert_close(jac.T, a[:, None] * (values - answer))
+(-answer[1]).backward()
+assert round(scores.grad[1].item(), 2) == -.72 and round(scores.grad[2].item(), 3) == .006
+assert scores.grad.sum().abs() < 1e-12
+assert math.isclose(weights.sum().item(), 1.0, rel_tol=1e-6)
+torch.testing.assert_close((s - 1).clamp(min=0), torch.tensor([1., 0., 0.]))
+for n, rounded in ((10, 4.39), (1000, 9.10)):
+    gap = math.log(9 * (n - 1))
+    assert round(gap, 2) == rounded
+    logits = torch.zeros(n, dtype=torch.double)
+    logits[0] = gap
+    assert math.isclose(logits.softmax(0)[0].item(), .9)
+    logits[0] = 2
+    assert math.isclose(logits.softmax(0)[0].item(), 1 / (1 + (n-1) * math.exp(-2)))
+for j in range(3):
+    D = (values - values[j]).norm(dim=1).max()
+    assert (answer - values[j]).norm() <= D * (1 - a[j]) + 1e-12
+copies = torch.cat([scores[0:1].repeat(10) - math.log(10), scores[1:]])
+torch.testing.assert_close(copies.softmax(0)[:10].sum(), a[0])
+torch.testing.assert_close(s.repeat(2).softmax(0) @ V.repeat(2, 1), y)
+
+# Symmetry restricts cycles. Low key width restricts log odds.
+def odds(A):
+    return (A[:, :-1] / A[:, -1:]).log()
+
+
+sym = (X.double() @ X.double().T).softmax(1)
+torch.testing.assert_close(sym[0, 1] * sym[1, 2] * sym[2, 0], sym[0, 2] * sym[2, 1] * sym[1, 0])
+target = (torch.ones(3, 3) + torch.eye(3)) / 4
+assert torch.linalg.matrix_rank(odds(target)).item() == 2
+Q, keys = (X @ WQ).double(), (X @ WK).double()
+A = (Q @ keys.T / math.sqrt(3)).softmax(1)
+torch.testing.assert_close(odds(A), Q @ (keys[:-1] - keys[-1]).T / math.sqrt(3))
+assert torch.linalg.matrix_rank(odds(A)) <= 3
+idx = torch.tensor([4, 2, 3, 1, 0])
+torch.testing.assert_close(S[idx][:, idx].softmax(1) @ (X[idx] @ WV), Y[idx])
+rect = S[:2]
+same = torch.ones(5, 2)
+torch.testing.assert_close(rect.softmax(1) @ same, torch.ones(2, 2))
+assert not torch.allclose(rect.softmax(0) @ same, torch.ones(2, 2))
+
+# Correct the unequal key norms and check the local least squares solution.
+gaussian = (-0.5 * (q - K).square().sum(1)).softmax(0)
+torch.testing.assert_close((K @ q - K.square().sum(1)/2).softmax(0), gaussian)
+torch.testing.assert_close((a[:, None] * (answer - values)).sum(0), torch.zeros_like(answer))
+key = torch.tensor([1., 3.])
+assert key.argmax() == 1 and (1 - key).square().argmin() == 0
+left, right, val = Q.exp(), keys.exp(), (X @ WV).double()
+kernel = left @ right.T
+torch.testing.assert_close(kernel @ val / kernel.sum(1, keepdim=True),
+                           left @ (right.T @ val) / (left @ right.sum(0))[:, None])

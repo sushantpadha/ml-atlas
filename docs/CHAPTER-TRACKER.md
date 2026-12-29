@@ -30,7 +30,7 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Chain rule and Jacobian-vector products (`chain`) | Pending | - | Covered in the `backprop` frame |
 | Backprop and autodiff (`backprop`) | Pending | - | Source pack ready |
 | Residual connections (`residual`) | Pending | - | Covered in the `initialisation` frame |
-| Layer norm (`layernorm`) | Pending | - | Covered in the `batchnorm` frame |
+| Layer norm (`layernorm`) | Pending | - | Ready in the `batchnorm` source pack |
 | Monte Carlo estimates (`monte-carlo`) | Pending | - | Source pack ready |
 | KL divergence (`kl`) | Pending | - | Covered in the `cross-entropy` frame |
 | Throughput and latency (`throughput`) | Pending | - | Ready in the `roofline` source pack |
@@ -195,7 +195,7 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | AlexNet and the 2012 shift (`alexnet`) | Pending | - | - |
 | VGG (`vgg`) | Pending | - | - |
 | Inception (`inception`) | Pending | - | - |
-| Batch norm (`batchnorm`) | Pending | - | Framed |
+| Batch norm (`batchnorm`) | Pending | - | Source pack ready |
 | Regularisation (`regularisation`) | Pending | - | Covered in the `generalisation` frame |
 | Data augmentation (`augmentation`) | Pending | - | Covered in the `representation` frame |
 | Word2vec (`word2vec`) | Pending | - | Covered in the `embeddings` frame |

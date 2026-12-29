@@ -233,7 +233,7 @@ In pre-LN the stream is never rescaled (the identity path of section 5). In post
 Assumptions (p. 5): Xavier Gaussian initialisation; single-head attention; all of W_Q, W_K, W_V, W_1, W_2 are d×d; W_Q = W_K = 0 at initialisation, so attention is uniform; inputs Gaussian; derivatives of the loss bounded; hidden-state squared norms concentrate around their mean.
 
 - **Lemma 2** (p. 6): post-LN, E‖input to the last norm‖² = (3/2)d at every layer. Pre-LN, (1 + l/2)d ≤ E‖x_l‖² ≤ (1 + 3l/2)d: it grows linearly with depth.
-- **Lemma 3** (p. 6): ‖∂LN(x)/∂x‖₂ = O(√d/‖x‖₂).
+- **Lemma 3** (p. 6) prints an uncentred denominator. The proof (pp. 12-13) bounds the Jacobian of the bare normalisation by O(√d/‖x − mean(x)1‖₂). State the bound using the centred vector. See section 13 of the batch normalisation pack.
 - **Theorem 1** (p. 5, with probability at least 0.99 − δ − ε/(0.9+ε)): for the last MLP's output weights in an L-layer model,
   post-LN: ‖∂L̃/∂W^{2,L}‖_F ≤ O(d √(ln d)); pre-LN: ≤ O(d √(ln d / L)).
 

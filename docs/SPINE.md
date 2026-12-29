@@ -22,7 +22,7 @@ Status: **written**, **packed** (framed, content collected), **framed**, or blan
 | | `adam` | `adamw`, `warmup` | packed |
 | | `backprop` | `chain`, `checkpointing` | packed |
 | | `initialisation` | `activations`, `residual` | packed |
-| | `batchnorm` | `layernorm` | framed |
+| | `batchnorm` | `layernorm` | packed |
 | Classical learning | `linear` | `projections`, `least-squares`, `ridge`, `lasso` | packed |
 | | `logistic` | `discriminative-generative`, `gda` | packed |
 | | `softmax` | | packed |
@@ -424,7 +424,7 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 
 **Sources.**
 - Murphy `pml-book`, 14.2.4 pp. 507-509: standard account. Bishop predates it.
-- `batchnorm`, p. 2 (drifting bias), pp. 3-4 (algorithms), p. 5 (scale), p. 7 (14 times fewer steps): original.
+- `batchnorm`, p. 2 (drifting bias), pp. 3-4 (algorithms), p. 5 (scale), p. 7 (2.3 times fewer steps for batch normalisation alone and about 14 times fewer for the modified recipe): original.
 - `layernorm`, eq. 3 p. 2, table 1 and eq. 6 p. 4: original and invariances.
 - `arora-bn`, Lemma 2.2 p. 4, results pp. 2-3: theory for the main result.
 - `laarhoven17`, pp. 3-5, and `smd`, Theorem 1 p. 5: decay and equilibrium.
@@ -432,7 +432,7 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 - `nfnet`, pp. 1-4, and `zhu-nonorm`, pp. 1-5: replacements.
 
 **Open points.**
-- Invariance holds per neuron for batch norm, but only for the whole matrix for layer norm on its output. A pre-norm transformer normalises the input of a block, so its weights are not scale-invariant (`layernorm` p. 4) and sections 4-5 do not transfer.
+- Invariance holds per neuron for batch norm, but only for the whole matrix for layer norm on its output. Pre-norm does not give scale invariance for a single weight matrix. The pack derives a joint symmetry when scaling all residual-stream writers at zero epsilon with an untied output head. Keep the per-matrix results separate from this joint symmetry.
 - The equilibrium assumes plain SGD and constant G. Our simulation gave ||w||^2 = 7.03 against 7.07. Momentum and Adam change it.
 - Santurkar's Theorem 4.1 has a factor gamma^2/sigma^2 and concerns one layer's activations. Smoothness follows only if that factor is not large.
 - The noise experiment refutes stable moments as the cause, not every notion of covariate shift.

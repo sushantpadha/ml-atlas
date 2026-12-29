@@ -8,13 +8,15 @@ The pooled vector used for similarity is a poor input for this, since one vector
 
 <Section id="connector" title="A projection as the connector">
 
+A word enters the decoder as one row of its embedding table. A patch already has a vector of visual features. We can use those features as coefficients in a weighted sum of learned rows, one row per feature. This gives the decoder a vector of the same width as a word embedding.
+
 Let the vision tower give $Z\in\mathbb{R}^{N\times d_v}$, one row for each of $N$ patches, and let the decoder have width $d$. A trainable matrix $W\in\mathbb{R}^{d_v\times d}$ maps the rows into the decoder's input space,
 
 $$
 H=ZW\in\mathbb{R}^{N\times d}.
 $$
 
-The $N$ rows of $H$ are placed in the sequence beside the word embeddings and attended to like any token. LLaVA writes the same map as $H_v=W Z_v$ with vectors as columns. Its vision tower is CLIP's ViT-L/14, and the authors consider the patch features both before and after its last Transformer layer ([Liu et al., section 4.1, equation 1](https://arxiv.org/pdf/2304.08485)).
+The $N$ rows of $H$ are placed in the sequence beside the word embeddings and attended to like any token. LLaVA writes the same map as $H_v=W Z_v$ with vectors as columns. Its vision tower is CLIP's ViT-L/14, and its ScienceQA ablation scored 90.92% with features just before the last layer and 89.96% after it ([Liu et al., section 4.1, equation 1 and Table 8](https://arxiv.org/pdf/2304.08485)).
 
 <figure>
 <img src="figures/vlm/llava-fig1.webp" alt="An image passes through a vision encoder and projection into visual tokens, which join instruction tokens as input to a language model that emits the response" />
@@ -67,7 +69,7 @@ print(inputs.shape, loss)
 
 <Section id="stages" title="Train the connector, then the decoder">
 
-At the start $H$ is unrelated to anything the decoder has seen. LLaVA therefore trains in two stages, with the vision encoder frozen in both.
+A randomly initialised projection has no reason to produce vectors the decoder can interpret. Freezing the decoder first forces the projection to adapt to the existing language model. LLaVA keeps the vision encoder frozen through both stages.
 
 In stage 1 the decoder is frozen as well and only $W$ learns, from image and caption pairs filtered to 595,000, with the caption as the answer. The frozen decoder still passes gradient back to its inputs. Since $H=ZW$, the chain rule gives
 
@@ -77,7 +79,7 @@ $$
 
 In stage 2 the decoder's weights train along with $W$, on 158,000 instruction examples. The gradient for $W$ has the same form, and $\partial L/\partial H$ now comes through a decoder that is changing too. The paper trains stage 1 for one epoch at learning rate $2\times10^{-3}$ and stage 2 for three at $2\times10^{-5}$ ([section 5](https://arxiv.org/pdf/2304.08485)).
 
-The design has limits. The vision encoder never adapts, so detail that its features have lost is not available to the decoder. A fluent answer also need not rest on the image, because the decoder can fill in from language statistics alone.
+The projection can combine only the features it receives. The vision encoder never adapts, so detail that its features have lost is not available to the decoder. When the question alone nearly determines the answer, the decoder can achieve low loss with little visual evidence. Replacing the image while keeping the question fixed tests whether the prediction depends on it.
 
 <details>
 <summary>Is the decoder's gradient zero in stage 1 because it is frozen?</summary>

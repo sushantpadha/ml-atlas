@@ -97,3 +97,7 @@ body += '<text x="180" y="340" text-anchor="middle">loss = (scalar 1 + scalar 2)
 figure("chunks.svg", 350, body)
 torch.set_default_dtype(torch.float32)  # later scripts share this process
 print("siglip ok")
+
+ratio = torch.tensor([0.2, 1., 6.], dtype=torch.double)
+torch.testing.assert_close((ratio.log() - math.log(7)).sigmoid(), ratio / (ratio + 7))
+assert 2 * 32768**2 / 256 / (32768 / 256)**2 == 512

@@ -107,3 +107,8 @@ for k, (name, angles, colour) in enumerate((("Class 1, dog", dog, "#2563b0"), ("
 figure("prompt-mean.svg", 362, body)
 torch.set_default_dtype(torch.float32)  # later scripts share this process
 print("zero-shot ok")
+
+prompts = torch.tensor([[1., 0.], [0., 1.]])
+image = torch.tensor([0.8, 0.6])
+torch.testing.assert_close(prompts.mean(0) @ image, (prompts @ image).mean())
+torch.testing.assert_close(prompts.mean(0).square().sum(), (prompts @ prompts.T).mean())

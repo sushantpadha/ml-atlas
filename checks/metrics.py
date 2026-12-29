@@ -86,3 +86,5 @@ body += '<path d="M73 50V92M73 126V168" stroke="#1a1a1a" stroke-dasharray="4 3"/
 body += '<text x="80" y="226">No valid caption left of it, so R@1 = 0.</text>'
 figure("gallery.svg", 236, body)
 print("metrics ok")
+
+assert 5 / 5000 == 1 / 1000 and 5 / 25000 == 1 / 5000

@@ -6,7 +6,7 @@ In the retrieval example below, four of the five highest ranked captions are mar
 
 <figure>
 <img src="figures/metrics/scan-fig5-captions.webp" alt="A photograph of a marathon runner above its five highest ranked captions, four ticked and the fourth crossed" />
-<figcaption>Read the ticks down the list: ranks 1, 2, 3 and 5 are among this image's own captions in Flickr30K, and rank 4 is not. From Lee et al., <a href="https://arxiv.org/pdf/1803.08024">Stacked Cross Attention for Image-Text Matching, Figure 5, column (c)</a>.</figcaption>
+<figcaption>The ticks mark the correct captions. Ranks 1, 2, 3 and 5 are among this image's own captions in Flickr30K, and rank 4 is not. From Lee et al., <a href="https://arxiv.org/pdf/1803.08024">Stacked Cross Attention for Image-Text Matching, Figure 5, column (c)</a>.</figcaption>
 </figure>
 
 </Section>
@@ -25,7 +25,7 @@ $$
 \text{R@}K=\frac1{|Q|}\sum_{q\in Q}\mathbb{1}\Big[\min_{j\in R_q}\operatorname{rank}_q(j)\le K\Big].
 $$
 
-A query counts once if any relevant item is in the top $K$. This is the convention of [Lee et al., section 4](https://arxiv.org/pdf/1803.08024), who define R@K as the fraction of queries for which the correct item is among the $K$ closest. It differs from set recall, the fraction of $R_q$ retrieved. Fix the tie rule in advance, since a model that gives all items one score gets whatever the order hands it.
+A query counts once if any relevant item is in the top $K$. This is the convention of [Lee et al., section 4](https://arxiv.org/pdf/1803.08024), who define R@K as the fraction of queries for which the correct item is among the $K$ closest. It differs from set recall, the fraction of $R_q$ retrieved. Fix the tie rule in advance, since a model that gives all items one score is ranked entirely by that rule.
 
 </Section>
 
@@ -66,7 +66,9 @@ A trained model shows the same dependence. The SCAN variant i-t LSE scores, on M
 | 1,000, mean of 5 folds | 68.4 | 54.8 |
 | 5,000 | 46.4 | 34.4 |
 
-So report the direction, the split, the gallery size in items, the number of queries, how relevance is defined and how ties are broken. Choose settings on a validation split and report on held-out images. Classification numbers need the class list too. For example, CLIP's Table 1 gives 76.2 on ImageNet, which is a choice among 1,000 classes ([section 3.1.3](https://arxiv.org/pdf/2103.00020)).
+Chance is the same in both directions within each split. With 1,000 images, the probability of a random first-place hit is $5/5000=1/1000$ either way. The evaluation units differ. One well-ranked caption suffices for an image query, but each caption is a separate query in the reverse direction.
+
+Report the direction, the split, the gallery size in items, the number of queries, how relevance is defined and how ties are broken. Choose settings on a validation split and report on held-out images. Classification numbers need the class list too. For example, CLIP's Table 1 gives 76.2 on ImageNet, which is a choice among 1,000 classes ([section 3.1.3](https://arxiv.org/pdf/2103.00020)).
 
 <CodeOnly>
 
@@ -90,7 +92,7 @@ assert torch.isclose(recall_at_k(scores.T, relevant.T, 1), torch.tensor(.4))
 
 <details>
 <summary>An image has five valid captions and one ranks third. What does it contribute to R@5?</summary>
-One. The metric asks whether any valid caption is in the top five, so it does not reward the other four.
+One. The metric asks whether any valid caption is in the top five, so the ranks of the other four do not change the result.
 </details>
 
 <details>

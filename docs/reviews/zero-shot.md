@@ -1,4 +1,4 @@
-DRAFTED (needs review): Tier full.
+PASS. Checked CLIP sections 3.1.2 to 3.1.5 and Figures 1, 4 and 5. Distinguished caption format from sense disambiguation. The unit mean convention and scale ten are illustrative. Verified both identities for the prompt mean.
 
 Sources opened: CLIP (arXiv 2103.00020) p. 2 Figure 1, pp. 6-8 sections 3.1.2-3.1.5, Table 1, Figures 4-5.
 
@@ -8,8 +8,4 @@ Figures:
 
 Final edit: unslop and technical-writing passes done.
 
-Checks: `checks/zero-shot.py` verifies the worked example, the linear head equivalence and the class addition. `npm run check` passes. No browser pass. CIFAR is left to A1.
-
-Double-check:
-- The paper says it ensembles in embedding space; the normalise, average, normalise convention is our stated choice.
-- 2D example uses scale 10, not CLIP's learned scale.
+Checks: `checks/zero-shot.py` verifies the worked example, the linear head equivalence and the class addition. `npm run check` passes. CIFAR is left to A1.

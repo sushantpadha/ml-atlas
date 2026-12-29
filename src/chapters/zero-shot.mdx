@@ -21,21 +21,23 @@ with a softmax along each row and the prediction $\arg\max_c Z_{mc}$. The CLIP p
 <figcaption>Panel 2 builds the weights from class names and panel 3 scores one image. The paper's T rows are our W and its N is our C. From Radford et al., <a href="https://arxiv.org/pdf/2103.00020">CLIP, Figure 1</a>, panels 2 and 3.</figcaption>
 </figure>
 
-The logits have the form of a linear layer. Set the layer's weight matrix to $W/\tau$ and its bias to zero, and feed it $u$; its output is $uW^\top/\tau$, the same numbers. The layer is linear in the normalised feature $u$. If $f$ is the raw image feature and $u=f/\lVert f\rVert$, then $\arg\max_c w_c^\top f$ gives the same class, because dividing by a positive norm does not change the order, but the probabilities differ.
+The logits have the form of a linear layer. Set the layer's weight matrix to $W/\tau$ and its bias to zero, and feed it $u$. Its output is $uW^\top/\tau$, the same numbers. The layer is linear in the normalised feature $u$. If $f$ is the raw image feature and $u=f/\lVert f\rVert$, then $\arg\max_c w_c^\top f$ gives the same class, because dividing by a positive norm does not change the order, but the probabilities differ.
 
 </Section>
 
 <Section id="prompts" title="Choose the words">
 
-A class name alone can be ambiguous. "Crane" names a bird and a machine, and "boxer" a dog and an athlete, so the text encoder cannot tell which you mean. The paper reports that wrapping each name in `A photo of a {label}.` raised ImageNet accuracy by 1.3%, and that adding context such as "a type of pet" helped on a pet dataset ([section 3.1.4](https://arxiv.org/pdf/2103.00020)).
+A single word differs from the captions used in training. In the CLIP experiments, putting each class name in the sentence "A photo of a ..." raised ImageNet accuracy by 1.3 percentage points. A sentence alone need not resolve ambiguity. A crane can still be a bird or a machine. Adding the category, as in "a boxer, a type of pet", specifies which sense to use ([Radford et al., section 3.1.4](https://arxiv.org/pdf/2103.00020)).
 
-One sentence also carries accidents of its wording. The paper averages the embeddings from several templates, which it calls prompt ensembling. We fix the convention as follows: normalise each template embedding $v_{ck}$ for $k=1,\dots,K$, average, and normalise the mean,
+Averaging several descriptions reduces the influence of any one wording. The paper averages the embeddings from several templates, which it calls prompt ensembling. In our example we normalise each template embedding $v_{ck}$ for $k=1,\dots,K$, average, and normalise the mean,
 
 $$
 w_c=\frac{\bar v_c}{\lVert\bar v_c\rVert},\qquad \bar v_c=\frac1K\sum_{k=1}^{K}v_{ck},
 $$
 
-assuming $\bar v_c\ne0$. The average is taken over embeddings, not over output probabilities, so inference costs the same as with one template. Using 80 templates added 3.5% on ImageNet over the single template above, and together the two changes added almost 5%.
+assuming $\bar v_c\ne0$. Before the final normalisation, $u\cdot\bar v_c$ is the mean similarity to the prompts by linearity. But $\lVert\bar v_c\rVert^2=K^{-2}\sum_{j,k}v_{cj}\cdot v_{ck}$ is their mean pairwise cosine. When descriptions disagree, this shorter mean would shrink the magnitude of the class logit. Normalising puts all classes on the same scale.
+
+Once these weights are cached, scoring an image costs the same as with one template. On ImageNet, 80 templates added 3.5 percentage points over the single sentence, for a total gain of almost 5 points.
 
 <figure>
 <img src="figures/zero-shot/prompt-mean.svg" alt="For each of two classes, two prompt unit vectors, their mean lying inside the circle, and the mean rescaled to unit length" />
@@ -54,10 +56,10 @@ Now replace the 90 degree athlete template with one at 70. The athlete weight tu
 
 <Section id="add" title="Add a class">
 
-Adding a class appends one row to $W$, so the old logits do not change. The probabilities do, because the softmax denominator grows. With $Z_{\rm old}=\log\sum_c e^{z_c}$ and new logit $z_+$, each old class $c$ has
+Adding a class appends one row to $W$, so the old logits do not change. The probabilities do, because the softmax denominator grows. With $A=\log\sum_c e^{z_c}$ and new logit $z_+$, each old class $c$ has
 
 $$
-p'_c=\frac{e^{z_c}}{e^{Z_{\rm old}}+e^{z_+}}=p_c\,\frac{e^{Z_{\rm old}}}{e^{Z_{\rm old}}+e^{z_+}} .
+p'_c=\frac{e^{z_c}}{e^{A}+e^{z_+}}=p_c\,\frac{e^{A}}{e^{A}+e^{z_+}} .
 $$
 
 All old probabilities shrink by one common factor, so their ratios are kept. Returning to the original templates at 20, 60, 90 and 130 degrees, a third class with a weight at 75 degrees gets logit 9.93. The three probabilities are 0.236, 0.058 and 0.706, and the prediction moves to the new class. Zero-shot probabilities are therefore relative to the list you supplied. An image of something outside the list still receives probabilities that sum to one.
@@ -79,7 +81,7 @@ print(prediction)
 
 </CodeOnly>
 
-The method can only separate what the two encoders separate. The paper finds zero-shot CLIP ahead of a linear probe on ResNet-50 features on 16 of 27 datasets and behind it on the rest, with large gaps on fine-grained sets such as flowers and aircraft ([Figure 5](https://arxiv.org/pdf/2103.00020)).
+The method can only separate what the two encoders separate. The paper finds zero-shot CLIP ahead of a linear probe on ResNet-50 features on 16 of 27 datasets and behind it on the rest, with a lead of over 20 points on Stanford Cars and Food101 and a deficit of over 10 on Flowers102 and FGVC Aircraft ([Figure 5](https://arxiv.org/pdf/2103.00020)).
 
 <details>
 <summary>You double every logit by halving tau. Can the predicted class change?</summary>

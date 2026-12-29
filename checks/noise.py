@@ -78,3 +78,5 @@ body += '<text x="8" y="382" fill="#555">Above zero, descent lowers the logit.</
 figure("gradients.svg", 392, body)
 torch.set_default_dtype(torch.float32)  # later scripts share this process
 print("noise ok")
+
+assert (0.5 + (0.5 - 1)) / 2 == 0

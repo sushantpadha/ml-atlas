@@ -1,6 +1,6 @@
 <Section id="problem" title="A denominator that needs the whole row">
 
-<Link id="clip">CLIP</Link> normalises each row and column of a $B\times B$ score matrix. One image's loss therefore depends on all $B$ caption scores, so a distributed implementation must combine information across devices to finish each row. Gathering all embeddings is one way to do this. The matrix grows as $B^2$, so it can exhaust device memory long before the towers do.
+<Link id="clip">CLIP</Link> normalises each row and column of a $B\times B$ score matrix. One image's loss therefore depends on all $B$ caption scores, so a distributed implementation must combine information across devices to finish each row. Gathering all embeddings is one way to do this. A full float32 matrix at $B=32{,}768$ occupies 4.3 GB. CLIP reduces storage by keeping only local rows and columns. Even when computed in blocks, each softmax still needs a normaliser over all its candidates.
 
 Suppose instead that each pair answers its own yes or no question, "do this image and this caption belong together?" Then the loss is a sum of terms that each depend on one logit, one per cell, and a block of cells can be scored, added to a running total and discarded. This is the sigmoid loss of SigLIP.
 
@@ -20,11 +20,19 @@ $$
 \frac{\partial L}{\partial a_{ij}}=\frac{\sigma(a_{ij})-\mathbb{1}[i=j]}{B}.
 $$
 
-No score appears in another score's derivative. Gradients still meet in the towers, since each image embedding takes part in the $B$ pairs of its row and each text embedding in the $B$ of its column.
+No score appears in another score's derivative. The towers combine gradients across pairs, since each image embedding takes part in the $B$ pairs of its row and each text embedding in the $B$ of its column.
 
 </Section>
 
 <Section id="bias" title="Start near the answer">
+
+Why include a bias? Pick a cell uniformly from a batch of $B>1$ independent pairs. A diagonal cell follows the joint distribution $p(x,y)$, while an off-diagonal cell follows $p(x)p(y)$. There are $B-1$ off-diagonal cells per diagonal cell. Bayes' rule therefore gives the odds of a diagonal label as the density ratio divided by $B-1$. Binary cross-entropy is minimised by the conditional probability of that label, so the unrestricted optimal logit on positive support is
+
+$$
+a^*(x,y)=\log\frac{p(x,y)}{p(x)p(y)}-\log(B-1).
+$$
+
+The first term is the log ratio in <Link id="infonce" />. The prior odds cancel in a row softmax but matter for a sigmoid, which has to estimate an absolute probability.
 
 Each row holds one positive and $B-1$ negatives. Suppose at the start all cosines are zero, so every $a_{ij}=b$, and ask which constant $b$ is best. One row costs $\log(1+e^{-b})+(B-1)\log(1+e^{b})$, with derivative
 
@@ -38,7 +46,7 @@ $$
 b^\star=-\log(B-1).
 $$
 
-For $B=8192$, $b^\star=-9.01$, and the row costs about 10. At $b=0$ each cell costs $\log2$ and the row costs 5,678, so the first steps would mostly push all scores down. The paper initialises $b=-10$ and $\alpha=10$. That is a chosen constant. It equals $b^\star$ only near $B=22{,}000$.
+For $B=8192$, $b^\star=-9.01$, and the row costs about 10. At $b=0$ each cell costs $\log2$ and the row costs 5,678, with derivative $-0.5$ on the positive and $+0.5$ on each of 8,191 negatives before averaging. The gradient on the shared bias therefore strongly favours decreasing it. The paper initialises $b=-10$ and $\alpha=10$. That is a chosen constant. It equals $b^\star$ only near $B=22{,}000$.
 
 In an ablation at batch 8k, ImageNet zero-shot accuracy was 63.0 with $b=-10$ and $\alpha=10$, 61.7 with $b=0$ and $\alpha=10$, and 53.7 with $b=0$ and $\alpha=1$ ([Table 4](https://arxiv.org/pdf/2303.15343)).
 
@@ -55,10 +63,10 @@ Split $B$ pairs over $D$ devices, $b_{\rm loc}=B/D$ each. A device first scores 
 
 <figure>
 <img src="figures/siglip/siglip-fig1.webp" alt="Three devices score off-diagonal blocks after the first text exchange. The diagonal blocks are already complete." />
-<figcaption>After the first exchange, device 1 scores images 1 to 4 against texts 5 to 8. The ticks mark pairs already counted. The paper's image columns and text rows are the transpose of our layout. From Zhai et al., <a href="https://arxiv.org/pdf/2303.15343">Sigmoid Loss for Language Image Pre-Training, Figure 1(c)</a>, CC BY 4.0.</figcaption>
+<figcaption>After the first exchange, device 1 scores images 1 to 4 against texts 5 to 8. The ticks mark pairs already counted. Both diagrams put images in columns and texts in rows, transposing the matrix in the code. From Zhai et al., <a href="https://arxiv.org/pdf/2303.15343">Sigmoid Loss for Language Image Pre-Training, Figure 1(c)</a>, CC BY 4.0.</figcaption>
 </figure>
 
-A device holds $b_{\rm loc}^2$ scores at a time in place of $B^2$, a factor of $D^2$ fewer. The arithmetic does not shrink, because all $B^2$ scores are still computed. The figure covers the forward pass. Training also has to accumulate gradients for each embedding across the steps.
+A device holds $b_{\rm loc}^2$ scores at a time in place of $B^2$, a factor of $D^2$ fewer than full replication. Compared with materialising both local rows and columns, about $2B^2/D$ scores, the factor is about $2D$. The arithmetic does not shrink, because all $B^2$ scores are still computed. This count covers the forward pass. Training also has to accumulate gradients for each embedding across the steps.
 
 <CodeOnly>
 
@@ -97,7 +105,7 @@ The loop runs the devices in turn on one machine and was not run on several GPUs
 
 <Section id="evidence" title="When it helps">
 
-In the paper's study with a frozen image tower, the sigmoid loss clearly beat softmax below a batch of 16k, and softmax caught up as the batch grew ([section 4.1](https://arxiv.org/pdf/2303.15343)). The sigmoid loss does not remove the false negatives of <Link id="noise" />. Each still carries a target of zero, and its derivative $\sigma(a_{ij})/B$ still grows with its score.
+In the paper's study with a frozen image tower, the sigmoid loss clearly beat softmax below a batch of 16k, and softmax caught up as the batch grew ([section 4.1](https://arxiv.org/pdf/2303.15343)). The sigmoid loss does not remove the false negatives of <Link id="noise" />. Each still carries the label $z=-1$, and its derivative $\sigma(a_{ij})/B$ still grows with its score.
 
 The curves from that study are below. Past a batch of about 32k both losses are nearly flat.
 

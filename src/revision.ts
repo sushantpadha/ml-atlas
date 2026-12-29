@@ -1547,7 +1547,7 @@ export const revision: Record<string, Review> = {
       ],
       [
         "why",
-        "The first study cut short runs out of one long schedule, which made extra tokens look less useful.",
+        "Short runs read from a longer schedule look too weak. Later work also blames parameter counting, warmup and tuning.",
       ],
     ],
   },

@@ -2915,5 +2915,45 @@
     "url": "https://arxiv.org/pdf/2204.00408",
     "bestFor": "Joint gates on heads, channels, layers and residual width",
     "opened": "2026-12-29"
+  },
+  "broder": {
+    "title": "On the resemblance and containment of documents",
+    "authors": "Broder",
+    "year": 1997,
+    "url": "https://www.cs.princeton.edu/courses/archive/spring13/cos598C/broder97resemblance.pdf",
+    "bestFor": "Sections 1 to 3 for resemblance and min-wise sketches",
+    "opened": "2026-12-30"
+  },
+  "hestness": {
+    "title": "Deep Learning Scaling is Predictable, Empirically",
+    "authors": "Hestness et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1712.00409",
+    "bestFor": "Earlier power-law fits of error against data and model size",
+    "opened": "2026-12-30"
+  },
+  "henighan": {
+    "title": "Scaling Laws for Autoregressive Generative Modeling",
+    "authors": "Henighan et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2010.14701",
+    "bestFor": "Scaling laws across modalities and the irreducible loss term",
+    "opened": "2026-12-30"
+  },
+  "porian": {
+    "title": "Resolving Discrepancies in Compute-Optimal Scaling of Language Models",
+    "authors": "Porian et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2406.19146",
+    "bestFor": "Decomposing the gap between the Kaplan and Chinchilla exponents",
+    "opened": "2026-12-30"
+  },
+  "pearce": {
+    "title": "Reconciling Kaplan and Chinchilla Scaling Laws",
+    "authors": "Pearce and Song",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2406.12907",
+    "bestFor": "Effect of counting parameters and of the fitted scale range",
+    "opened": "2026-12-30"
   }
 }

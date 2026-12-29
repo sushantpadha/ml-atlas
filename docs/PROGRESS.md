@@ -238,9 +238,9 @@ Fully sharded data parallelism |  | drafted | :/Gather one layer at a time from 
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-Pretraining data |  | drafted | :/Follow web text through its filters and find near copies
-Kaplan scaling laws |  | drafted | :/Fit a straight line to loss and predict a model nobody trained
-Chinchilla compute allocation |  | drafted | :/Slide along a fixed budget and find the Chinchilla valley
+Pretraining data |  | reviewed | :/Follow web text through its filters and find near copies
+Kaplan scaling laws |  | reviewed | :/Fit a straight line to loss and predict a model nobody trained
+Chinchilla compute allocation |  | reviewed | :/Slide along a fixed budget and find the Chinchilla valley
 Scaling after Chinchilla |  | drafted | :/Count the served tokens and train a smaller model for longer
 Emergent abilities debate |  | drafted | :/Grade one smooth model twice and make a skill appear to jump
 Training compute by year |  | drafted | :/Weigh a training run by its arithmetic in two independent ways

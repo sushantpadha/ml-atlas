@@ -468,6 +468,7 @@ article.page a:hover {
   text-decoration-color: var(--link);
 }
 .tick-toggle {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -477,6 +478,15 @@ article.page a:hover {
   cursor: pointer;
   user-select: none;
   transition: color 140ms ease;
+}
+.tick-toggle .sr {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  clip-path: none;
+  cursor: pointer;
 }
 .tick-toggle:hover,
 .tick-toggle.is-checked {
@@ -988,6 +998,9 @@ figure label {
   }
   .fold {
     min-width: 44px;
+    min-height: 44px;
+  }
+  .tick-toggle {
     min-height: 44px;
   }
   .reader .toc {

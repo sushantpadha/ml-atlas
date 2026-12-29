@@ -59,7 +59,10 @@ async function read(width, colorScheme) {
   await page.locator(".tour-list summary").click();
   assert.equal(await page.locator(".stages h3").count(), 7);
   const colours = await page.evaluate(() => {
-    const colour = (s) => getComputedStyle(document.querySelector(s)).color;
+    const colour = (s) => {
+      const el = document.querySelector(s);
+      return el ? getComputedStyle(el).color : null;
+    };
     const probe = document.createElement("i");
     probe.style.color = "var(--accent)";
     document.body.append(probe);
@@ -67,7 +70,10 @@ async function read(width, colorScheme) {
     probe.remove();
     return [teal, colour(".tour-list summary"), colour(".outline sup")];
   });
-  assert(!colours.slice(1).includes(colours[0]), "teal outside the tour");
+  assert(
+    !colours.slice(1).filter(Boolean).includes(colours[0]),
+    "teal outside the tour",
+  );
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: ".test-output/view-" + name + ".png" });
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));

@@ -203,7 +203,10 @@ try {
       await page.locator(".pairs select").selectOption("0");
       await captureChapter("tour", ".pairs");
       await page.getByLabel("Chapter complete").check();
-      await page.getByRole("link", { name: "Map", exact: true }).click();
+      await page
+        .getByRole("navigation", { name: "Primary" })
+        .getByRole("link", { name: "Map", exact: true })
+        .click();
       await page.getByText("Follow TinyCLIP tour").click();
       assert.equal(
         await page.getByText("Continue", { exact: true }).getAttribute("href"),

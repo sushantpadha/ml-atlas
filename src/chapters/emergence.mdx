@@ -26,7 +26,7 @@ Suppose a model gets each token of an answer right with probability $p$, and the
 
 The dashed curve is boring. Every step of compute helps a little. The solid curve comes from the same numbers, raised to the power $20$, and it looks like a sudden awakening. At $10^{22}$ operations the model already gets $84\%$ of tokens right and the exam says it cannot do the task.
 
-Schaeffer and colleagues tested this explanation in 2023. They took the published GPT-3 arithmetic outputs and scored them by how many characters had to be fixed. The jump turned into a steady climb. In a large collection of tasks, more than $92\%$ of the claimed emergent abilities appeared under two all-or-nothing grades. They could even produce emergence on demand in small vision models by choosing a harsh grade.
+Schaeffer and colleagues tested this explanation in 2023. They collected arithmetic outputs from four InstructGPT and GPT-3 models, on two-digit multiplication and four-digit addition, and scored them by how many tokens had to be fixed. The jump turned into a steady climb. In a large collection of tasks, more than $92\%$ of the claimed emergent abilities appeared under two all-or-nothing grades. They could even produce emergence on demand in small vision models by choosing a harsh grade.
 
 If the tokens are independent and equally hard, an answer of length $\ell$ is right with probability $A=p^{\ell}$. Take logs and differentiate.
 
@@ -36,6 +36,8 @@ $$
 
 A $1\%$ relative gain per token becomes a gain of about $20\%$ on an answer of twenty tokens. Half of the answers are right when $p=0.5^{1/\ell}$, which is $0.87$ for five tokens and $0.97$ for twenty. So longer answers appear to emerge later, from the same underlying skill.
 
+<CodeOnly>
+
 ~~~text
 answers = model(questions)
 exact   = mean(answer == target)
@@ -43,6 +45,8 @@ partial = mean(1 - edit_distance(answer, target) / length)
 score   = mean(log p(target | question))   # smooth in the weights
 plot all three against log(training compute)
 ~~~
+
+</CodeOnly>
 
 </Section>
 
@@ -52,7 +56,7 @@ There is a second trap. Say the true accuracy is $1\%$ and the test has $100$ qu
 
 So is emergence an illusion? Be careful here, because two claims get mixed up. The first is that the ability inside the model jumps. For many published examples the smooth explanation is enough and nothing needs to jump. The second is that what you can do with the model changes quickly. That one can still be true. A sum with one wrong digit is a wrong sum, and nobody pays for $84\%$ of a working program. The harsh grade may be the honest one for the use you have in mind.
 
-A smooth curve also does not hand you a forecast. In the figure we knew the formula. For a real task you must find a quantity that moves early and check that it predicts the final grade. Wei and colleagues noted that loss improves before accuracy does. They also pointed out that some jumps show up in multiple choice tasks, where partial credit cannot be the whole story. The debate is about how much remains after the metric is fixed, and that differs per task.
+A smooth curve also does not hand you a forecast. In the figure we knew the formula. For a real task you must find a quantity that moves early and check that it predicts the final grade. Wei and colleagues noted that loss improves before accuracy does, and also that this does not predict the scale at which a jump occurs. They also pointed out that some jumps show up in multiple choice tasks, where partial credit cannot be the whole story. The debate is about how much remains after the metric is fixed, and that differs per task.
 
 When a benchmark suddenly jumps, ask for the same outputs under a softer grade, the number of questions, and the error bars. When a benchmark sits at zero, ask the same. The model may be nearly there.
 
@@ -71,6 +75,6 @@ The short one. Half the answers are right at 0.87 per token instead of 0.97.
 No. It shows that a jump in an all-or-nothing score is weak evidence of a jump in the model. Schaeffer et al. say so themselves.
 </details>
 
-Read section 2 of Schaeffer et al. for the argument and section 5 of Wei et al. for the case they make about metrics.
+Read section 2 of Schaeffer et al. for the argument and section 5.1 of Wei et al. for the case they make about metrics.
 
 </Section>

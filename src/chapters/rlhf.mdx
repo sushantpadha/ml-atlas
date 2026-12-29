@@ -106,7 +106,7 @@ The penalty does not by itself remove overoptimisation. In the PPO experiments o
 
 The mathematics also leaves open whose reward this is. The labelers, their instructions and the people who wrote the instructions all shape $r$. The InstructGPT authors say themselves that their model is aligned to the preferences of a specific group, mainly their labelers and researchers, and not to any broader notion of human values.
 
-When you suspect that a model is exploiting its reward, read samples and look for answers that have grown long or repetitive, or that flatter the reader. Then have fresh judges compare the model with an earlier checkpoint. Their verdicts estimate the true score, which the reward model cannot report on itself.
+When you suspect that a model is exploiting its reward, read samples and look for answers that have grown long or repetitive, that flatter the reader or that turn everything into lists. Then have fresh judges compare the model with an earlier checkpoint. Their verdicts estimate the true score, which the reward model cannot report on itself.
 
 <details>
 <summary>What happens if you remove the KL penalty and train for a long time?</summary>

@@ -7,17 +7,17 @@
 Structure a chapter as a survey paper, from the top down. The usual order is:
 
 - **Abstract.** One paragraph before the first section: the problem, the main result and its most important limit.
-- **Introduction.** The technical problem, how people came to it, and what this chapter establishes.
+- **Introduction and history.** The technical problem, how people came to it, and what this chapter establishes. This always fills the first one or two sections.
 - **Setup.** Definitions, notation and assumptions.
 - **The idea and its analysis.** Usually several sections. Give the intuition in words, then the exact math, pseudocode or worked example that makes it precise.
 - **Variants and alternatives.** What people changed, why, and what each change costs. Use a table when they share axes of comparison.
-- **Evidence.** The experiments that test the claims.
-- **Limits and open questions.**
+- **Evidence.** The experiments that test the claims, including results that cut against them.
+- **Limits and open questions.** Every `full` and `standard` chapter has this section.
 - **Check yourself.**
 
-Let the idea choose, merge and name the sections. A light idea may need one observation, its derivation, the result and its conditions. Title each section by its content, as a paper does: "The maximum-margin hyperplane".
+Let the idea choose, merge and name the other sections. A light idea may need one observation, its derivation, the result and its conditions. Title each section by its content, as a paper does: "The maximum-margin hyperplane".
 
-The app numbers everything, so write titles without numbers. Use `<Section id="margin" title="...">` for a section, `###` for a subsection and `<Ref id="margin" />` to print "Section 2" as a link. Keep subsection headings outside `<MathOnly>`, so that numbers stay the same at every reading depth. Tag an equation with `\tag{1}` when the text refers back to it.
+The app numbers everything, so write titles without numbers. Use `<Section id="margin" title="...">` for a section, `###` for a subsection and `<Ref id="margin" />` to print "Section 2" as a link. Math and code are always visible. Wrap a code block in `<CodeOnly>`, which lets the reader fold it. Tag an equation with `\tag{1}` when the text refers back to it.
 
 **Length.** Write at least 3,000 words of prose for a `full` chapter, 1,800 for `standard` and 800 for `short`, and go past these when the subject has more. Earlier drafts were far too thin. Add length through content: another derivation, variant, regime, experiment or piece of history. When a neighbouring chapter owns a topic, give the result needed here and link to it.
 
@@ -44,7 +44,7 @@ This passage shows the depth to aim for. It analyses the hint loss $\tfrac12\lVe
 
 ## History
 
-The student is curious about how ideas happen. Say who noticed what, when, what people did before, and what the work added. The problem its authors faced is often the best introduction, because it builds up the concepts that the chapter needs.
+The student is curious about how ideas happen. Say who noticed what, when, what people did before, and what the work added. Put this in the introduction, where the problem that the authors faced builds up the concepts the chapter needs. Later sections may add the history of a variant.
 
 Be honest about credit. Separate what a famous paper introduced from what it borrowed, combined, scaled or named. Say what its authors believed that later turned out wrong, and what is still disputed.
 
@@ -104,4 +104,4 @@ Cite as a survey does: name the authors and year in the text, with a link, at th
 
 ## Conventions
 
-Use the symbols in `src/notation.md`, plain ASCII prose, straight quotes and sentence case headings. Compute worked examples and check our own derivations in `checks/<id>.py`. Mark a derivation of ours as ours, and label GPU code that was not run. Keep existing section ids even when a title changes, because notes and links depend on them. Leave the A0, A1 and Data exercises unsolved everywhere.
+Use the symbols in `src/notation.md`, plain ASCII prose, straight quotes and sentence case headings. Compute worked examples and check our own derivations in `checks/<id>.py`. Mark a derivation as ours only after looking for a published one, which gets the credit, and label GPU code that was not run. Keep existing section ids even when a title changes, because notes and links depend on them. Leave the A0, A1 and Data exercises unsolved everywhere.

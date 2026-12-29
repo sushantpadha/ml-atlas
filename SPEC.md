@@ -201,7 +201,7 @@ Each chapter is a survey paper with numbered sections. `docs/STYLE.md` sets its 
 
 Each part opens with a two-page overview that gives the whole story of the part before any detail.
 
-A reading-depth switch (Intuition, + Math, + Code) applies to the whole book. The Intuition level must read as a complete book by itself.
+Math and code are always visible. Each chapter shows its word count and reading time.
 
 Use one notation everywhere and keep it on a reference page: B batch, N tokens, d model width, h heads, d_h head size, tau for CLIP's temperature with logit scale = 1/tau, T for distillation temperature.
 

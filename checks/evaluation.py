@@ -26,7 +26,11 @@ assert (a, b, round(mean, 2)) == (0.81, 0.79, 0.02)
 assert round(100 * paired, 2) == 0.77 and round(100 * unpaired, 2) == 1.79
 assert round(mean / paired, 1) == 2.6 and round(mean / unpaired, 1) == 1.1
 
-# The same answers under two rules. Scores are log probabilities of the options.
+assert round(0.06 - 0.02**2, 4) == 0.0596
+v = 45 / 500 - 0.03**2
+assert round(v, 3) == 0.089 and round(math.sqrt(v / 500), 3) == 0.013 and round(0.03 / math.sqrt(v / 500), 1) == 2.2
+
+# The same answers under three rules. Scores are log probabilities of the options.
 items = [  # (correct letter, letter scores, best other token score, whole answer scores)
     ("B", {"A": -2.0, "B": -1.5, "C": -3.0, "D": -3.2}, -0.9, {"A": -9.0, "B": -7.0, "C": -8.0, "D": -11.0}),
     ("C", {"A": -1.9, "B": -2.2, "C": -1.2, "D": -2.9}, -1.4, {"A": -6.0, "B": -9.0, "C": -7.5, "D": -9.5}),

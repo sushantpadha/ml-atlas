@@ -1,0 +1,109 @@
+A linear model predicts from a weighted sum of features that somebody chose before training. A multilayer perceptron (MLP) learns those features together with the weights. It does so by alternating affine maps with a fixed nonlinear function applied to each entry. We show that the nonlinearity is necessary, and solve with two hidden units a problem that no affine model can. Showing that good weights exist does not show that training will find them.
+
+<Section id="features" title="From fixed features to learned features">
+
+A <Link id="linear">linear model</Link> with a feature map computes $\phi(x)W+b$. It is linear in the parameters $W$ and $b$, and it can be nonlinear in the input $x$, but only in the ways that $\phi$ allows. <Link id="kernels">Kernel methods</Link> permit a very large $\phi$, which is still fixed before any label is seen. The alternative is to give $\phi$ parameters of its own and train them along with the output weights ([Bishop 2006](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 5.1). The simplest useful choice makes each feature an affine function of $x$ passed through a scalar function $\varphi$.
+
+> **The MLP.** An MLP alternates learned affine maps with a fixed elementwise nonlinearity, so that the final affine readout acts on features that were themselves learned.
+
+With one hidden layer of width $m$, an input row $x\in\mathbb{R}^{1\times d}$ and $k$ outputs, this reads
+
+$$
+z=\varphi(xW_1+b_1),\qquad y=zW_2+b_2,
+$$
+
+where $W_1\in\mathbb{R}^{d\times m}$, $b_1\in\mathbb{R}^{1\times m}$, $W_2\in\mathbb{R}^{m\times k}$ and $b_2\in\mathbb{R}^{1\times k}$. The row $z$ holds the **hidden features**, and the last affine map is the **readout**. The function $\varphi$ acts on each entry separately, so only the matrices mix coordinates. A deeper network repeats the first equation, feeding each $z$ into the next layer. A sigmoid or softmax placed after the readout turns its output into probabilities, and we count it as part of the loss.
+
+The layer has $(d+1)m+(m+1)k$ parameters. For a batch of $B$ rows, its two <Link id="matmul">matrix products</Link> take $Bm(d+k)$ multiplications. The name is historical. A perceptron thresholds its input with a step function, whereas an MLP trained by gradients uses a $\varphi$ that is differentiable, at least piecewise ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), pp. 226 and 229).
+
+Why must $\varphi$ be there at all, and what does it buy?
+
+</Section>
+
+<Section id="affine" title="Composition of affine maps">
+
+The first design one might try stacks two affine layers and omits $\varphi$. Expanding the product shows what this gives:
+
+$$
+(xW_1+b_1)W_2+b_2=x(W_1W_2)+(b_1W_2+b_2).
+$$
+
+The result is one affine map, and by induction the same holds at any depth. The hidden layer has therefore added no functions. It can remove some, because the rank of $W_1W_2$ is at most $\min(d,m,k)$. A linear hidden layer with $m<\min(d,k)$ cannot express every affine map from $d$ inputs to $k$ outputs.
+
+The standard example of what affine maps miss is exclusive or (XOR). Its inputs $(0,0),(1,0),(0,1),(1,1)$ have targets $0,1,1,0$. Define the mixed difference of a function $f$ on these points as
+
+$$
+\Delta f=f(1,1)-f(1,0)-f(0,1)+f(0,0).
+$$
+
+Every affine $f$ has $\Delta f=0$, while the targets have $\Delta=-2$. The residuals $r=f-\text{target}$ therefore satisfy $\Delta r=2$. Since $\Delta r$ is the dot product of the four residuals with a vector of four signs, the Cauchy-Schwarz inequality gives $4\le 4\sum r^2$. The mean squared error of any affine fit is thus at least $1/4$, and the constant prediction $1/2$ attains it ([Goodfellow, Bengio and Courville 2016](https://www.deeplearningbook.org/contents/mlp.html), section 6.1).
+
+Thresholding the output does not help. To predict class 1 exactly when $f(x)>0$, we need $f(1,0)+f(0,1)>0$ and $f(0,0)+f(1,1)\le 0$, but $\Delta f=0$ says that these two sums are equal. No line separates the classes. [Murphy 2022](https://probml.github.io/pml-book/book1.html), section 13.2, traces the example to Minsky and Papert's book *Perceptrons* (1969).
+
+</Section>
+
+<Section id="hidden" title="XOR with two hidden features">
+
+Now take $\varphi(a)=\mathrm{ReLU}(a)=\max(0,a)$ and two hidden units, with the weights of [Goodfellow et al.](https://www.deeplearningbook.org/contents/mlp.html), section 6.1:
+
+$$
+W_1=\begin{pmatrix}1&1\\1&1\end{pmatrix},\quad b_1=(0,-1),\quad W_2=\begin{pmatrix}1\\-2\end{pmatrix},\quad b_2=0.
+$$
+
+The hidden features are $z_1=\mathrm{ReLU}(x_1+x_2)$ and $z_2=\mathrm{ReLU}(x_1+x_2-1)$, and the output is $y=z_1-2z_2$.
+
+| $x$ | $xW_1+b_1$ | $z$ | $y$ | $y$ without ReLU |
+|---|---|---|---|---|
+| $(0,0)$ | $(0,-1)$ | $(0,0)$ | $0$ | $2$ |
+| $(1,0)$ | $(1,0)$ | $(1,0)$ | $1$ | $1$ |
+| $(0,1)$ | $(1,0)$ | $(1,0)$ | $1$ | $1$ |
+| $(1,1)$ | $(2,1)$ | $(2,1)$ | $0$ | $0$ |
+
+The network matches all four targets. ReLU changed only one number in the table, the $-1$ in the first row, which became $0$. Without that change the output is the affine function $2-x_1-x_2$, as the last section requires.
+
+<figure><img src="figures/mlp/xor-features.webp" alt="Left: the four XOR inputs, with the classes on opposite diagonals. Right: in hidden coordinates the two class-1 inputs coincide and a line separates them from class 0." /><figcaption>No line separates the classes in the input x. In the hidden features z the line z_1 - 2 z_2 = 1/2 does. Weights from Goodfellow, Bengio and Courville (2016), section 6.1; drawing ours.</figcaption></figure>
+
+In the coordinates $z$, the two inputs of class 1 coincide at $(1,0)$, and the line $z_1-2z_2=1/2$ separates them from the other two. The readout is still affine. What changed is the representation it reads.
+
+These weights were chosen by hand, so the example shows only that the network can represent XOR. Training has to find weights from data by following the gradient, which <Link id="backprop" /> computes. Gradient descent would usually not arrive at such tidy integers ([Goodfellow et al.](https://www.deeplearningbook.org/contents/mlp.html), section 6.1).
+
+</Section>
+
+<Section id="limits" title="What width and depth guarantee">
+
+XOR is one function on four points. The general statement is the **universal approximation** property. A network with one hidden layer and a linear readout can approximate any continuous function on a compact domain uniformly and to any accuracy, given enough hidden units, for a wide range of activations that excludes polynomials ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), p. 230). Classical forms are due to Cybenko (1989), Hornik, Stinchcombe and White (1989) and Hornik (1991), as surveyed by [Murphy](https://probml.github.io/pml-book/book1.html), section 13.2.5.
+
+The exclusion of polynomials follows from degrees. If $\varphi$ is a polynomial of degree $r$, a network with $L$ hidden layers outputs polynomials of degree at most $r^L$, whatever its widths. Uniform limits of such polynomials on $[0,1]^d$ keep that degree bound, so a function such as $e^{x_1}$ stays a positive distance away.
+
+The theorem is about existence. It does not say how many units a given accuracy needs, whether gradient descent finds the weights, or how the fitted network behaves on new data. Depth is a separate matter. Experiments and theoretical arguments favour deep networks, whose later layers reuse the features of earlier ones ([Murphy](https://probml.github.io/pml-book/book1.html), section 13.2.5), although this does not hold as a theorem for every target.
+
+Learning the features is what separates an MLP from a kernel method, but training need not move them much. In the limit of infinite width under one particular scaling, the features stay as they were at initialisation, and the network behaves as the <Link id="ntk">tangent kernel</Link> predicts.
+
+Later chapters take up the choices left open here: the <Link id="activations">activation</Link>, the <Link id="initialisation">scale of the initial weights</Link> and, inside a transformer, an <Link id="transformer-mlp">MLP shared across tokens</Link>.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
+<details>
+<summary>With the identity as activation, why can no choice of weights, widths or depth compute XOR?</summary>
+
+The whole network is then one affine map $f$. Every affine map has $\Delta f=0$, and XOR requires $\Delta f=-2$.
+
+</details>
+
+<details>
+<summary>Let the activation be the square. Can one hidden unit and an affine readout compute XOR? Does your answer contradict the exclusion of polynomials?</summary>
+
+Yes. Take $z=(x_1-x_2)^2$ and $y=z$, which gives $0,1,1,0$. There is no contradiction, because computing one particular function is different from approximating every continuous function. This activation yields only polynomials of degree at most 2 with one hidden layer.
+
+</details>
+
+<details>
+<summary>How many parameters does the XOR network have, and how does the count grow with the hidden width?</summary>
+
+With $d=2$, $m=2$ and $k=1$, the formula $(d+1)m+(m+1)k$ gives $9$. Each extra hidden unit adds $d+1+k$ parameters, here $4$, so the count is linear in $m$.
+
+</details>
+
+</Section>

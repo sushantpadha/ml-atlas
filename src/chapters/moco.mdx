@@ -121,7 +121,7 @@ for step in range(2):
 
 </CodeOnly>
 
-Batch normalisation needs one more precaution. Without shuffling, the two encoders on a device see views of the same images, while queued negatives came from other batches. Similar batch statistics can therefore identify the positive without good image features. It shuffles the key encoder's samples across GPUs and unshuffles the outputs afterwards, so a query and its positive key get statistics from different subsets ([section 3.3](https://arxiv.org/pdf/1911.05722)).
+Batch normalisation needs one more precaution. Without shuffling, the two encoders on a device see views of the same images, while queued negatives came from other batches. Similar batch statistics can therefore identify the positive without good image features. MoCo shuffles the key encoder's samples across GPUs and unshuffles the outputs afterwards, so a query and its positive key get statistics from different subsets ([section 3.3](https://arxiv.org/pdf/1911.05722)).
 
 The keys are up to $K/B$ steps old, and queued images that happen to show the same thing as the query still count as negatives.
 

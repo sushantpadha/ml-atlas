@@ -20,13 +20,7 @@ Each cited entry links to the chapter sections that cite it. A starting source t
 
 ## Numbers
 
-Each entry has a stable hierarchical number `month.tier.entry`:
-
-- `month`: 1 for the first month in the bibliography, then 2, 3, and so on.
-- `tier`: `1` for core (cited 3+ times in one chapter or by 3+ chapters), `2` for supporting.
-- `entry`: assigned sequentially within that month and tier.
-
-Initial order is by fetch date, then title. New sources append to their month and tier so existing numbers never shift. If an entry changes tier, it gets the next free number in the new tier; its old number is recorded in `retired` and never reused. Duplicate numbers fail `npm run check`.
+`checks/bibliography.ts` assigns each entry a number `month.tier.entry`. Tier `1` is core (cited 3+ times in one chapter or by 3+ chapters) and `2` is supporting. Numbers never shift. An entry that changes tier gets a new number, and the old one goes in `retired` and is never reused.
 
 ## Tags
 

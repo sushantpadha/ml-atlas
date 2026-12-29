@@ -11,55 +11,55 @@ The graph splits subjects finely, and a survey paper covers what several graph c
 
 Each fact has one home. When two anchors need the same result, the one listed first in the table proves it, and the other states it and links.
 
-Status: **written**, **packed** (framed, content collected), **framed**, or blank.
+A pack, when there is one, is `.sources/packs/<id>.md`. `docs/status.json` holds each chapter's status.
 
-| Cluster | Anchor | Covers the core of | Status |
-| --- | --- | --- | --- |
-| Optimisation and information | `gradients` | `curvature` | packed |
-| | `cross-entropy` | `entropy` in part, `kl`, `priors-map` | packed |
-| | `mle` | | packed |
-| | `sgd` | `momentum`, `decay` | packed |
-| | `adam` | `adamw`, `warmup` | packed |
-| | `backprop` | `chain`, `checkpointing` | packed |
-| | `initialisation` | `activations`, `residual` | packed |
-| | `batchnorm` | `layernorm` | packed |
-| Classical learning | `linear` | `projections`, `least-squares`, `ridge`, `lasso` | packed |
-| | `logistic` | `discriminative-generative`, `gda` | packed |
-| | `softmax` | | packed |
-| | `svm` | | written |
-| | `kernels`, `kernel-approximation`, `ntk` | | written |
-| | `generalisation` | `recipe`, `bias-variance-tradeoff`, `double-descent`, `regularisation` in part | packed |
-| Transformers | `attention` | `scaling`, `bahdanau-attention`, `kernel-regression` | written |
-| | `embeddings` | `tokens`, `tokenisers`, `bpe`, `word2vec` | framed |
-| | `positions` | `rope` | packed |
-| | `block` | `heads`, `transformer-mlp`, `rmsnorm`, `swiglu` | packed |
-| | `gpt` | `bert`, `masks` | packed |
-| | `decoding` | `decoder-sampling` | framed |
-| | `vit` | `deit` | packed |
-| | `kv-cache` | `mqa`, `gqa`, `mla`, `prefill-decode`, `sliding-window` in part | framed |
-| | `linear-attention` | `state-space-models`, `hybrids`, `sparse-attention`, `sliding-window` in part | framed |
-| | `moe` | `expert-parallel` | framed |
-| Scale and reinforcement | `chinchilla` | `kaplan-scaling`, `scaling-after-chinchilla`, `emergence` | framed |
-| | `training-compute` | `algorithmic-progress`, `compute-milestones`, `flops-dollar`, `power` | framed |
-| | `policy-gradients` | `ppo` | framed |
-| | `rlhf` | `sft`, `reward-models`, `constitutional`, `dpo` in part | framed |
-| | `test-time-compute` | `chain-of-thought`, `self-consistency`, `verifiers`, `process-rewards`, `search`, `o1-generation` in part | framed |
-| | `grpo` | `rlvr`, `r1-generation` in part | framed |
-| Contrastive learning | `infonce` | `noise` in part | written |
-| | `representation` | `triplet`, `metric-learning`, `simclr`, `moco`, `augmentation`, `dino` | framed |
-| | `temperature` | | framed |
-| | `clip` | `zero-shot`, `metrics`, `siglip`, `noise` | packed |
-| Compression | `soft-labels` | `t-squared`, `families`, `decoupled` | packed |
-| | `fitnets` | `transfer`, `relational`, `crd`, `patient` | framed |
-| | `affinity` | `clip-kd`, `inheritance`, `stages`, `mobileclip` | packed |
-| | `structured` | `redundancy`, `magnitude`, `lottery`, `learned-masks` | packed |
-| | `ptq` | `formats`, `qat`, `precision` | |
-| | `lora` | `low-rank`, `svd` | |
-| | `on-policy` | `sequence-kd`, `reverse-kl`, `traces` | |
-| GPUs | `roofline` | `throughput`, `memory`, `bandwidth`, `arithmetic-intensity`, `simt`, `coalescing`, `cpu-gpu`, `warps`, `occupancy`, `profiling` | framed |
-| | `gpu-tiled-matmul` | `naive-matmul`, `cache-tiled-matmul`, `shared-memory`, `tensor-cores`, `cuda-kernel`, `cuda-blocks`, `synchronisation` | framed |
-| | `flashattention` | the attention tiling chapters, `online-softmax` and the later versions | framed |
-| | `zero` | `collectives`, `data-parallel`, `tensor-parallel`, `pipeline-parallel`, `fsdp`, `interconnects` | framed |
+| Cluster | Anchor | Covers the core of |
+| --- | --- | --- |
+| Optimisation and information | `gradients` | `curvature` |
+| | `cross-entropy` | `entropy` in part, `kl`, `priors-map` |
+| | `mle` | |
+| | `sgd` | `momentum`, `decay` |
+| | `adam` | `adamw`, `warmup` |
+| | `backprop` | `chain`, `checkpointing` |
+| | `initialisation` | `activations`, `residual` |
+| | `batchnorm` | `layernorm` |
+| Classical learning | `linear` | `projections`, `least-squares`, `ridge`, `lasso` |
+| | `logistic` | `discriminative-generative`, `gda` |
+| | `softmax` | |
+| | `svm` | |
+| | `kernels`, `kernel-approximation`, `ntk` | |
+| | `generalisation` | `recipe`, `bias-variance-tradeoff`, `double-descent`, `regularisation` in part |
+| Transformers | `attention` | `scaling`, `bahdanau-attention`, `kernel-regression` |
+| | `embeddings` | `tokens`, `tokenisers`, `bpe`, `word2vec` |
+| | `positions` | `rope` |
+| | `block` | `heads`, `transformer-mlp`, `rmsnorm`, `swiglu` |
+| | `gpt` | `bert`, `masks` |
+| | `decoding` | `decoder-sampling` |
+| | `vit` | `deit` |
+| | `kv-cache` | `mqa`, `gqa`, `mla`, `prefill-decode`, `sliding-window` in part |
+| | `linear-attention` | `state-space-models`, `hybrids`, `sparse-attention`, `sliding-window` in part |
+| | `moe` | `expert-parallel` |
+| Scale and reinforcement | `chinchilla` | `kaplan-scaling`, `scaling-after-chinchilla`, `emergence` |
+| | `training-compute` | `algorithmic-progress`, `compute-milestones`, `flops-dollar`, `power` |
+| | `policy-gradients` | `ppo` |
+| | `rlhf` | `sft`, `reward-models`, `constitutional`, `dpo` in part |
+| | `test-time-compute` | `chain-of-thought`, `self-consistency`, `verifiers`, `process-rewards`, `search`, `o1-generation` in part |
+| | `grpo` | `rlvr`, `r1-generation` in part |
+| Contrastive learning | `infonce` | `noise` in part |
+| | `representation` | `triplet`, `metric-learning`, `simclr`, `moco`, `augmentation`, `dino` |
+| | `temperature` | |
+| | `clip` | `zero-shot`, `metrics`, `siglip`, `noise` |
+| Compression | `soft-labels` | `t-squared`, `families`, `decoupled` |
+| | `fitnets` | `transfer`, `relational`, `crd`, `patient` |
+| | `affinity` | `clip-kd`, `inheritance`, `stages`, `mobileclip` |
+| | `structured` | `redundancy`, `magnitude`, `lottery`, `learned-masks` |
+| | `ptq` | `formats`, `qat`, `precision` |
+| | `lora` | `low-rank`, `svd` |
+| | `on-policy` | `sequence-kd`, `reverse-kl`, `traces` |
+| GPUs | `roofline` | `throughput`, `memory`, `bandwidth`, `arithmetic-intensity`, `simt`, `coalescing`, `cpu-gpu`, `warps`, `occupancy`, `profiling` |
+| | `gpu-tiled-matmul` | `naive-matmul`, `cache-tiled-matmul`, `shared-memory`, `tensor-cores`, `cuda-kernel`, `cuda-blocks`, `synchronisation` |
+| | `flashattention` | the attention tiling chapters, `online-softmax` and the later versions |
+| | `zero` | `collectives`, `data-parallel`, `tensor-parallel`, `pipeline-parallel`, `fsdp`, `interconnects` |
 
 Part 8, the TinyCLIP project, follows the starter tasks and keeps its own plan below.
 
@@ -1333,27 +1333,13 @@ as a sum over hidden units. The surviving terms give exactly $\phi(XW_1[:,J]+b[J
 
 ## Older entries
 
-These plans for Parts 4, 8 and 5 were made for shorter chapters. Their math, page references and boundaries still help, and an anchor entry above replaces the older one. Page numbers count PDF sheets from 1. Each lowercased paper id names a copy at `.sources/<id>/paper.pdf`. Use ledger ids `kd` for hinton and `transformer` for attention.
+These plans for Parts 4, 8 and 5 were made for shorter chapters. Their math, page references and boundaries still help. Page numbers count PDF sheets from 1. Each lowercased paper id names a copy at `.sources/<id>/paper.pdf`. Use ledger ids `kd` for hinton and `transformer` for attention.
 
 ### Part 4. Contrastive learning
 
 Use [SimCLR](https://arxiv.org/pdf/2002.05709), [FaceNet](https://arxiv.org/pdf/1503.03832), [CPC](https://arxiv.org/pdf/1807.03748), [MoCo](https://arxiv.org/pdf/1911.05722), [CLIP](https://arxiv.org/pdf/2103.00020), [SCAN](https://arxiv.org/pdf/1803.08024), [debiased](https://arxiv.org/pdf/2007.00224), [SigLIP](https://arxiv.org/pdf/2303.15343) and [LLaVA](https://arxiv.org/pdf/2304.08485).
 
 ### Batch 1. What counts as a match?
-
-### representation
-
-**Core.** Two photos of one object differ in ways that need not matter for recognition. Pairing views rewards shared cues, but the easiest shared cue can be a watermark. Measure what survives with a frozen encoder.
-
-**Form.** Heavy. Compare two choices of views and a linear probe.
-
-**Math.** Define h=f(x), z=g(h). Under independent transforms given x, compare expected within-image squared distance with the independent-image value. A constant z gives zero for both. Fit only Wh+b on labelled training examples and evaluate on held-out images.
-
-**Resources.** SimCLR pp. 2-3 sec. 2.1 and linear evaluation protocol for h versus z, p. 6 sec. 4.2 Fig. 8 for the head ablation.
-
-**Figures.** Draw four points grouped by colour or shape under two pairing rules.
-
-**Boundaries.** Recall dot products and explain augmentation in one sentence. Leave the loss to infonce. A probe tests linear accessibility only.
 
 ### triplet
 
@@ -1382,20 +1368,6 @@ Use [SimCLR](https://arxiv.org/pdf/2002.05709), [FaceNet](https://arxiv.org/pdf/
 **Figures.** Draw the posterior for ratios 6, 2, 1 beside the uniform row.
 
 **Boundaries.** Use softmax. Leave false matches to noise. The density ratio argument depends on the sampler and does not make a finite encoder optimal.
-
-### temperature
-
-**Core.** The best match stays first as the temperature falls, yet an error becomes more expensive. The score gradient combines probability concentration with an explicit inverse temperature, so a clear win and a clear loss react differently.
-
-**Form.** Light. Derive both limits and tabulate two rows.
-
-**Math.** For fixed scores s and tau>0, p=softmax(s/tau). Differentiate logsumexp to get (p-y)/tau. For a unique winner the gradient for a correctly ranked target decays exponentially up to the inverse factor as tau approaches zero, while a wrong winner's component grows as 1/tau. At large tau, p tends to uniform.
-
-**Resources.** SimCLR p. 2 Eq. 1 and p. 7 Table 5 for scale and transfer. CLIP p. 5 sec. 2.5 for learned temperature.
-
-**Figures.** Plot gradient norms for scores (.8,.6,.1) with either of the first two targets, tau=.02 to 1.
-
-**Boundaries.** Recall infonce. Keep two softened distributions for t-squared. A positive scale preserves ranks, not calibration.
 
 ### simclr
 
@@ -1426,20 +1398,6 @@ Use [SimCLR](https://arxiv.org/pdf/2002.05709), [FaceNet](https://arxiv.org/pdf/
 **Boundaries.** Recall exponential averaging. Contrast SimCLR's live keys. Updating parameters never refreshes stored vectors.
 
 ### Batch 2. Language as supervision
-
-### clip
-
-**Core.** A caption can describe several attributes without a fixed class list. Two encoders can score every pairing after one pass per input, and training in both directions asks each modality to distinguish its alternatives.
-
-**Form.** Heavy. Trace the towers, work a non-symmetric matrix and cost the comparison.
-
-**Math.** Project pooled image and end-of-text features to common width d and normalise nonzero rows U,V. Form S=exp(t)UV^T in O(B^2 d). Average the two mean diagonal cross-entropies on S and its transpose. Derive dL/dS=(rowsoftmax(S)+colsoftmax(S)-2I)/(2B).
-
-**Resources.** CLIP pp. 4-5 secs. 2.3-2.5 and Fig. 3 for pooling, projections, learned scale and axes.
-
-**Figures.** Draw three pairs feeding one grid. Label one cell with its two different probabilities.
-
-**Boundaries.** Recall ViT and block pooling choices. Unlike SimCLR the diagonal is the target. Transpose before normalising.
 
 ### zero-shot
 
@@ -1639,20 +1597,6 @@ Finish this batch with redundancy at the start of Part 5.
 
 ### Batch 5. What can a teacher transmit?
 
-### soft-labels
-
-**Core.** A correct top class hides how the teacher ranks plausible alternatives. Raising the temperature makes those differences easier to inspect, and matching the whole distribution gives supervision on every class.
-
-**Form.** Light. Compare two teachers with the same winner.
-
-**Math.** Define teacher p=softmax(v/T) and student q=softmax(z/T) over aligned classes for T>0. Derive log(p_i/p_j)=(v_i-v_j)/T. Expand H(p,q) as H(p)+KL(p||q) with p fixed. Mix with hard CE at unit temperature and distinguish the limits of ties and a unique maximum.
-
-**Resources.** [hinton](https://arxiv.org/pdf/1503.02531) p. 2 sec. 2 Eq. 1 for temperature and pp. 2-3 for combined targets.
-
-**Figures.** Plot two wrong-class probabilities for logits (5,2,0) versus (5,0,2) at T=1 and 4.
-
-**Boundaries.** Recall entropy as mean surprise. Leave gradient size to t-squared. Confident wrong teachers also transfer errors.
-
 ### t-squared
 
 **Core.** Softening both distributions reduces their difference and also shrinks the derivative through the logits. A factor T squared keeps the leading soft gradient comparable to the hard gradient as T rises.
@@ -1680,20 +1624,6 @@ Finish this batch with redundancy at the start of Part 5.
 **Figures.** Draw the same triangle before and after a quarter turn with one corresponding coordinate highlighted.
 
 **Boundaries.** Recall soft-labels. Leave adapters to fitnets and geometry to relational. Teacher update schedules form a separate choice.
-
-### fitnets
-
-**Core.** A narrow hidden layer cannot subtract a wide teacher tensor directly. A learned regressor makes their shapes compatible and gives early student layers a training signal before end-to-end distillation.
-
-**Form.** Heavy. Trace two training phases and one adapter gradient.
-
-**Math.** For aligned spatial sites stack student features S of width s and fixed hints H of width t. For a linear adapter A of shape s by t derive dL/dS=(SA-H)A^T for half squared Frobenius loss. Fit the guided prefix and regressor first, then train the full student with task and teacher outputs. For differing resolutions specify receptive-field alignment.
-
-**Resources.** [fitnets](https://arxiv.org/pdf/1412.6550) pp. 3-4 secs. 2.2-2.3 Eqs. 2-3 and Algorithm 1 for hints and the handoff.
-
-**Figures.** Draw two training passes with the frozen suffix and disposable adapter labelled.
-
-**Boundaries.** Recall MLP composition. Transfer drops channel identities. Equal tensor sizes alone do not align spatial sites.
 
 ### transfer
 
@@ -1869,20 +1799,6 @@ Finish this batch with redundancy at the start of Part 5.
 
 **Boundaries.** Use redundancy and recall a second derivative as local curvature. Irregular zeros alone leave dense shapes unchanged.
 
-### structured
-
-**Core.** Removing a whole hidden unit deletes both the map into it and its contribution to the next layer. Coupled slices reduce dense arithmetic while preserving the residual width.
-
-**Form.** Heavy. Trace one head and one FFN channel through compact matrices.
-
-**Math.** For row inputs remove a column of W1, matching bias and row of W2 to save 2d weights plus bias. For a head of width d_h delete its Q,K,V output columns and output-projection input rows, saving 4d d_h weights. Hold d fixed. Verify equality to zeroing the corresponding branch before mixing with dropout off.
-
-**Resources.** [prunedheads](https://arxiv.org/pdf/1905.10650) pp. 2-3 Eq. 1 and sec. 2.3 for ablation, p. 6 sec. 4.1 Eq. 2 for sensitivity. Repo src/open_clip/model.py 139-206 for compact slices.
-
-**Figures.** Draw matched cut lines on four projections and label retained dimensions.
-
-**Boundaries.** Recall heads. Learned-masks chooses units. Changing the head count while repartitioning the same width saves no projection weights.
-
 ### learned-masks
 
 **Core.** A useful head depends on which other units survive. Train gates alongside weights under a size target, then convert the chosen structure into smaller dense matrices.
@@ -1912,20 +1828,6 @@ Finish this batch with redundancy at the start of Part 5.
 **Boundaries.** Recall initialisation as a random draw. Unlike magnitude's fine-tuning, both arms discard trained values. Include the cost of finding the mask.
 
 ### Batch 9. Compressing two towers together
-
-### affinity
-
-**Core.** A smaller CLIP has no permanent class list to imitate. The teacher can instead tell it how each image ranks this batch's texts and vice versa. This transfers relative scores without requiring identical embedding coordinates.
-
-**Form.** Heavy. Work a non-symmetric three-pair batch and differentiate one cell.
-
-**Math.** For model m form S_m=50 U_m V_m^T with unit rows and identical pair order across models. Let P_m and R_m normalise rows and columns separately. Average H(P_t,P_s) and H(R_t,R_s) over anchors and directions. Derive the student logit gradient (P_s-P_t+R_s-R_t)/(2B). Multiply by 50 for cosine scores. At B=1 it vanishes.
-
-**Resources.** Tiny p. 3 sec. 3.1 Eqs. 1-3 for the directional sum and p. 5 sec. 4.1 for tau. Repo src/open_clip/clip_soft_loss.py 70-88 and src/training/train.py 173-195 for averaging and the default soft-only branch.
-
-**Figures.** Draw the same cell under row and column normalisation in both models.
-
-**Boundaries.** Recall t-squared. At fixed tau=1/50 with no hard mixture there is no varying high-T balance to preserve. Adding a multiplier would still change the balance with mask penalties.
 
 ### inheritance
 
@@ -2055,7 +1957,6 @@ One line of scope for each chapter that has no entry.
 - `eigenvectors` Identify invariant directions of square maps. SVD handles rectangular maps.
 - `svd` Track input and output axes and stretch factors. Leave truncation to low-rank.
 - `low-rank` Trade discarded directions for storage. LoRA restricts an update instead of approximating the base.
-- `gradients` Connect directional slopes to steepest ascent. Chain composes derivatives.
 - `chain` Propagate a perturbation through Jacobians. Backprop accumulates sensitivities in reverse.
 - `curvature` Compare directional bending and conditioning. Momentum treats oscillating iterates.
 - `random-variables` (packed). Define a random variable as a map from outcomes to values and derive its law from preimages. Use mass, density and the cumulative distribution function to describe that law. A ReLU of a uniform input on [-1, 1] gives a worked example with both an atom and a density. Leave expectation and sampling to their own chapters.
@@ -2066,14 +1967,10 @@ One line of scope for each chapter that has no entry.
 - `sampling` (packed). Start with inverse transform sampling. Compare ordered index draws with and without replacement, then use an image-caption batch to show how identical per-position distributions can yield different batch laws. Distinguish the sampling rule from changes due to dataset construction. Leave sampled-gradient estimators to `sgd`.
 - `monte-carlo` (packed, short page). Estimate an expectation with a sample mean and explain when the standard error decays as the inverse square root of the number of draws. Use independent TinyCLIP toy batches to show why estimating uncertainty over dependent rows undercovers. Leave the gradient estimators to `policy-gradients` and `sgd`.
 - `entropy` (packed). Derive expected self-information, its uniform maximum, and conditional entropy. Use the TinyCLIP toy batch to distinguish an average reduction in entropy from a reduction in every condition. Leave forecast scoring and model projection to `cross-entropy`.
-- `cross-entropy` Score predictions under a target law. KL isolates the excess cost.
 - `kl` Derive the directed excess and support condition. Reverse-kl compares constrained fits.
-- `mle` Turn independent likelihood factors into summed log scores. Priors-map adds prior information.
 - `priors-map` Derive a posterior mode and link a Gaussian prior to ridge. Keep posterior uncertainty separate.
 - `statistical-bias-variance` Decompose estimator error across samples. Part 1 adds prediction noise.
-- `sgd` Compare full and sampled gradient steps. Accumulation combines microbatches.
 - `momentum` Track a running direction through a narrow valley. Adam adds coordinate scales.
-- `adam` Trace moment estimates and early bias correction. AdamW changes shrinkage.
 - `adamw` Separate decay from adaptive rescaling. Ridge supplies the ordinary gradient comparison.
 - `warmup` Describe the initial learning-rate ramp. Decay covers the later schedule.
 - `decay` Compare late step sizes after warmup. Keep learning-rate decay distinct from AdamW weight decay.
@@ -2081,11 +1978,8 @@ One line of scope for each chapter that has no entry.
 ## Part 1. Classical ML
 
 - `recipe` Connect a prediction rule to data and loss. Generalisation asks how to test it.
-- `linear` Fit a line and inspect residuals. Least-squares supplies the geometry.
 - `ridge` Stabilise correlated predictors with a quadratic penalty. Compare lasso at zero.
 - `lasso` Show when an absolute penalty removes a coefficient. Magnitude removes weights after fitting.
-- `logistic` Map a linear score to binary probability. SigLIP changes the example to a pair.
-- `softmax` Compare competing class rows and their gradients. InfoNCE supplies temporary classes.
 - `discriminative-generative` Contrast direct conditional prediction with joint modelling. GDA supplies a fitted example.
 - `naive-bayes` Add word evidence under conditional independence. Address unseen words before comparing logistic scores.
 - `gda` Derive class boundaries from Gaussian densities. Contrast shared and separate covariance assumptions.
@@ -2099,23 +1993,19 @@ One line of scope for each chapter that has no entry.
 - `pca` Maximise projected variance after centring. SVD supplies the computation.
 - `trees` Score local splits by error reduction. Boosting combines successive trees.
 - `boosting` Fit residual corrections. Connect squared loss to gradients beyond regression.
-- `generalisation` Quantify held-out uncertainty and leakage. Evaluation extends the protocol to language models.
 - `bias-variance-tradeoff` Explain test error across repeated training sets. Double-descent tests the usual curve.
 - `double-descent` Examine interpolation with growing feature count. Distinguish the simulation from a universal law.
 
 ## Part 2. Deep networks
 
 - `mlp` Compose affine maps and nonlinearities. Transformer-mlp shares one such map across positions.
-- `backprop` Accumulate gradients through shared paths. Chain supplies local derivatives.
 - `activations` Compare saturation and active regions. Initialisation controls starting input scales.
-- `initialisation` Track signal variance with depth. Lottery tests specific starting values after pruning.
 - `convolution` Derive local weight sharing and output shape. LeNet assembles layers.
 - `lenet` Trace early recognition through convolution and subsampling. AlexNet changes training scale.
 - `alexnet` Connect GPU training, nonlinearities and image classification. Algorithmic-progress holds accuracy fixed.
 - `vgg` Compare stacked small filters by receptive field and count. Inception uses parallel scales.
 - `inception` Follow parallel branches and bottlenecks. Contrast VGG's sequential stack.
 - `residual` Track identity and learned paths through addition. Block places normalisation around them.
-- `batchnorm` Separate batch statistics from running estimates. Layernorm changes the axes.
 - `layernorm` Normalise one example's feature row. RMSNorm drops centring.
 - `regularisation` Connect training constraints to held-out error. Augmentation changes the data distribution.
 - `augmentation` Name transformations that preserve a target and cases that break it. SimCLR uses them to define pairs.
@@ -2132,20 +2022,14 @@ One line of scope for each chapter that has no entry.
 ## Part 3. Attention and transformers
 
 - `tokens` Count the sequence under different splits. Tokenisers owns the round trip.
-- `embeddings` Turn token IDs into learned rows. Word2vec explains one training signal.
 - `attention` Derive a weighted value lookup. Scaling controls score spread.
 - `scaling` Derive variance under independence. Temperature concerns a different source of logit scale.
 - `heads` Show why parallel lookups can select different features. Structured removes whole paths.
 - `masks` Exclude forbidden keys before normalisation. GPT uses causal visibility.
-- `positions` Expose permutation symmetry and add order information. RoPE changes the dot product.
 - `transformer-mlp` Explain nonlinear feature mixing within a token. Attention mixes across tokens.
-- `block` Trace a pre-LN residual stream. A0 tests its implementation.
-- `vit` Turn patches into tokens and pool a class row. CLIP connects this tower to text.
 - `bert` Score selected masked positions with bidirectional context. Contrast GPT's shifted targets.
-- `gpt` Factor sequence probability into causal predictions. Decoding chooses a path.
 - `tokenisers` Check reversibility and vocabulary costs. BPE learns merges.
 - `bpe` Trace training counts and replay merge ranks. Keep normalisation in tokenisers.
-- `decoding` Compare greedy and sequence choices on a tree. Decoder-sampling introduces randomness.
 - `decoder-sampling` Track probability mass after truncation. Temperature also changes training gradients.
 - `rope` Derive relative phase from query and key rotations. Long-context tests extrapolation.
 - `rmsnorm` Test scale and shift behaviour against LayerNorm. Keep residual ordering in block.
@@ -2155,10 +2039,8 @@ One line of scope for each chapter that has no entry.
 - `mla` Factor the cached representation and reconstruct scores. Separate latent width from GQA groups.
 - `sliding-window` Trace reachable positions across layers. Sparse-attention adds distant links.
 - `sparse-attention` Compare local and strided routes. Distinguish permitted edges from FlashAttention tiling.
-- `linear-attention` Reorder feature-map sums. State when this changes the softmax kernel.
 - `state-space-models` Unroll a linear recurrence into a filter. Contrast input-dependent state updates.
 - `hybrids` Account for cache and state by layer type. Keep quality claims separate from byte counts.
-- `moe` Route tokens to selected feed-forward experts. Expert-parallel owns communication.
 
 ## Part 6. GPUs and memory
 
@@ -2169,7 +2051,6 @@ One line of scope for each chapter that has no entry.
 - `memory` Locate registers, shared storage, caches and device memory. Bandwidth prices transfers.
 - `bandwidth` Count reads and writes across a named boundary. Intensity adds useful work.
 - `arithmetic-intensity` Recount operations per byte after reuse. Roofline converts the ratio to a limit.
-- `roofline` Find the crossover of compute and bandwidth ceilings. Profiling tests realised performance. The source pack has dedicated material for `throughput`, `cpu-gpu`, `simt` and `warps`. Keep warp-count estimates tied to their scheduling assumptions.
 - `cuda-kernel` Map a launch index to an output and check tails. CUDA blocks group workers.
 - `cuda-blocks` Distinguish grid coordinates and local cooperation. Shared-memory sets the reuse scope.
 - `shared-memory` Stage a tile for cooperating threads. Synchronisation establishes safe reuse.
@@ -2178,7 +2059,6 @@ One line of scope for each chapter that has no entry.
 - `coalescing` Count memory transactions for lane addresses. Tiled matmul chooses a load layout.
 - `naive-matmul` Count repeated loads per output. Cache-tiled-matmul groups reuse.
 - `cache-tiled-matmul` Size working sets for cache locality. GPU tiling adds explicit cooperation.
-- `gpu-tiled-matmul` Derive traffic savings for shared tiles. Tensor-cores changes the inner operation.
 - `tensor-cores` Trace matrix fragments and register traffic. Precision separates operand and accumulator formats.
 - `precision` Compare short floating formats during training. Formats derives the representable grid.
 - `loss-scaling` Protect gradient range and undo the scale before updates. Distinguish t-squared.
@@ -2190,7 +2070,6 @@ One line of scope for each chapter that has no entry.
 - `attention-tiling` Tile both products before restoring normalisation. Softmax-tiling-problem explains the obstacle.
 - `softmax-tiling-problem` Exhibit inconsistent local denominators. Online-softmax reconciles them.
 - `online-softmax` Rescale accumulated mass when the maximum changes. Flashattention carries weighted values too.
-- `flashattention` Combine exact online normalisation and tiled products. Leave gradients to the backward chapter.
 - `flashattention-backward` Recover probabilities from saved row statistics. Relate recomputation to checkpointing.
 - `flashattention-2` Compare warp work partition and non-matrix cost. The next version overlaps operations.
 - `flashattention-3` Schedule overlapping products and softmax. Separate hardware capabilities from the algorithm.
@@ -2204,26 +2083,21 @@ One line of scope for each chapter that has no entry.
 - `tensor-parallel` Split paired matrix products and locate reductions. Pipeline-parallel splits depth.
 - `pipeline-parallel` Count idle slots under a microbatch schedule. Distinguish scheduling from accumulation.
 - `expert-parallel` Dispatch and return routed tokens. MoE owns the selection rule.
-- `zero` Partition optimiser state, gradients and parameters in stages. FSDP gives a concrete lifetime.
 - `fsdp` Trace a layer's gather, release and reduction. Account for transient memory beyond ZeRO's steady state.
 
 ## Part 7. Scale and frontier models
 
 - `pretraining-data` Track filtering, deduplication and usable tokens. Contamination targets evaluation overlap.
 - `kaplan-scaling` Fit loss against resources. Chinchilla revisits allocation at fixed compute.
-- `chinchilla` Trade parameters against tokens on an equal-compute curve. Keep deployment costs separate.
 - `scaling-after-chinchilla` Add inference demand and limited data. Compare equal-loss alternatives.
 - `emergence` Apply different graders to smooth improvement. Evaluation owns metric design.
-- `training-compute` Reconcile token and hardware estimates. Roofline bounds feasible utilisation.
 - `flops-dollar` Convert a specified bill into compute per dollar. Separate training cost from hardware price.
 - `power` Integrate power over runtime. Training-compute alone cannot supply energy.
 - `algorithmic-progress` Hold quality fixed while comparing resource needs. Distinguish hardware gains.
 - `compute-milestones` Label the provenance of historical estimates. Separate measured and inferred budgets.
 - `sft` Mask conversation targets for supervised updates. GPT supplies token likelihoods.
 - `reward-models` Convert preference gaps into pair probabilities. RLHF uses the resulting score.
-- `policy-gradients` Derive a reward-weighted score estimator. PPO constrains repeated updates.
 - `ppo` Compare clipped and unclipped probability ratios. Keep reference-policy penalties separate.
-- `rlhf` Connect demonstrations, preference fitting and policy updates. Inspect reward overoptimisation.
 - `dpo` Derive paired log odds relative to a reference. Contrast the explicit RLHF reward model.
 - `constitutional` Trace critique, revision and preference generation. SFT fits revised answers.
 - `chain-of-thought` Compare direct and worked answers. Traces covers training on generated steps.
@@ -2232,12 +2106,9 @@ One line of scope for each chapter that has no entry.
 - `process-rewards` Score intermediate steps and test aggregation. Search uses scores for expansion.
 - `search` Follow competing partial solutions under a node budget. Test-time-compute compares allocations.
 - `rlvr` Turn a checkable outcome into a reward. Distinguish verification from learned preferences.
-- `grpo` Compute group-relative advantages and inspect equal rewards. PPO supplies the ratio comparison.
-- `test-time-compute` Allocate extra samples or search by difficulty. Separate coverage from selected accuracy.
 - `o1-generation` Separate reported training, voting and selection gains. Flag undisclosed recipe details.
 - `r1-generation` Trace documented reinforcement and distillation stages. GRPO supplies the update rule.
 - `reasoning-after-r1` Compare dated recipes at stated budgets. Frontier-today broadens the model set.
-- `kv-cache` Count saved projections and persistent bytes. MQA and GQA change head counts.
 - `prefill-decode` Compare arithmetic and bandwidth per phase. Continuous-batching schedules requests.
 - `continuous-batching` Admit new sequences between steps. Paged-attention manages their storage.
 - `paged-attention` Map logical tokens to physical blocks and count waste. Leave scheduling separate.

@@ -1,9 +1,9 @@
 # Progress
 
-1. **TinyCLIP core.** Continue with the core chapters and companion walkthroughs. Start with the [handoff](HANDOFF-TINYCLIP.md) and use the [chapter tracker](CHAPTER-TRACKER.md) for the prerequisite queue and survey batches.
-2. **Gather.** Prepare packs for upcoming chapters using the [spine](SPINE.md) and [gathering brief](briefs/gather.md).
-3. **Review.** Read each integrated batch, then schedule deep technical review. Use the [chapter review notes](reviews/) for the checks already run and the claims to revisit.
-4. **Practice.** Add prediction prompts, connections and exercises on request using the [practice brief](briefs/practice.md).
+1. **Review.** Take the `drafted` chapters through the [review brief](briefs/review.md), from Part 7 down to Part 1.
+2. **Strict review.** Work through [issue #9](https://github.com/sushantpadha/ml-atlas/issues/9) in the same order.
+3. **TinyCLIP prerequisites, alongside.** Write the `planned` chapters that have a tour number, from their packs or the [spine](SPINE.md). Then expand the short pages for gradients, linear regression, logistic regression, generalisation and position information into the surveys their packs plan.
+4. **On request.** Other planned chapters, and the [practice brief](briefs/practice.md).
 
 The table below comes from [the chapter ledger](status.json). Run `npm run progress` after changing the ledger.
 

@@ -2,11 +2,10 @@
 
 Replaced decisions live in git history. When a choice changes, edit its line here.
 
-## Order of work
+## Workflow
 
-- Finish reviewing the drafted chapters. Then run the strict review in issue #9, from Part 7 down to Part 1. Write the missing TinyCLIP prerequisites alongside. Other planned chapters wait until the owner asks. (2026-12-30)
-- Unit of work: one full survey, or up to three short pages, per writing agent. A small unit keeps the context lean. (2026-12-30)
-- Models: Sonnet or Sol writes, reviews and makes simple structural changes. Astra does heavy research and deep review, because its limits run out. Helium does light style review. (2026-12-30)
+- `docs/PROGRESS.md` holds the order and `docs/WORK.md` the model roles. Astra is kept for heavy research and deep review because its limits run out. (2026-12-30)
+- A full survey gets its own writing session, and up to three short pages share one, to keep the context lean. (2026-12-30)
 - A chapter unit leaves unrelated app code, CSS and finished chapters alone.
 
 ## Content

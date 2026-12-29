@@ -1,10 +1,14 @@
+Every kernel must move its inputs and outputs through memory, and each link in a machine carries only so many bytes per second. Dividing the bytes by that rate, the bandwidth, gives a lower bound on the run time that no amount of arithmetic hardware can lower. This chapter computes the bound at several levels of a GPU system, derives the peak rate from the width and clock of a memory interface and compares it with the rate at which the arithmetic units consume numbers. The bound uses a peak, so a real kernel takes longer, and it applies only to bytes that actually cross the link in question.
+
 <Section id="sweep" title="Read the whole card once">
 
-Your A100 holds 40 GB. How long does it take to read every byte once? Device memory delivers $1555$ GB each second, so the answer is about $26$ milliseconds. No amount of arithmetic hardware can make a kernel that touches everything finish sooner.
+How long does it take to read every byte of a 40 GB A100 once? Its device memory delivers at most $1555$ GB each second, so the answer is at least about $26$ milliseconds. A kernel that has to fetch the whole memory cannot finish sooner, however fast its arithmetic.
 
-That is the way to use a bandwidth figure. Count the bytes, divide, and you have a floor under the run time. Now copy a tensor of one billion floats. You read $4$ GB and write $4$ GB, so the floor is $8/1555$ seconds, about $5.1$ ms.
+> **The bandwidth bound.** A kernel that moves $W$ bytes across a link of peak bandwidth $B$ bytes per second runs for at least $W/B$ seconds.
 
-Do the same copy between the CPU and the GPU over a PCIe slot. Which level do you expect to dominate a training step that sends a batch each time?
+For example, a copy of a tensor of one billion floats within device memory reads $4$ GB and writes $4$ GB. Both cross the same interface, so the bound is $8/1555$ seconds, about $5.1$ ms.
+
+A system has several such links, from the on-chip SRAM of a GPU out to the PCIe slot that connects it to the CPU, and their rates differ by orders of magnitude. Suppose that a training step sends a batch from the CPU to the GPU and then works on it. Before reading the table, guess how much longer it takes to move 4 GB over PCIe than within device memory.
 
 <figure>
 <table>
@@ -21,15 +25,13 @@ Do the same copy between the CPU and the GPU over a PCIe slot. Which level do yo
 <figcaption>Peak rates from NVIDIA's <a href="https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf">A100 whitepaper</a>, <a href="https://www.nvidia.com/en-us/data-center/h100/">H100 page</a> (SXM), <a href="https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet.pdf">T4 datasheet</a> and <a href="https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html">Best Practices Guide</a> (PCIe), and, for on-chip SRAM, Figure 1 of <a href="https://arxiv.org/pdf/2205.14135">Dao et al. (2022)</a>. The L2 rate is computed below. The times are the bytes divided by the rate. The first two rows cannot hold 4 GB. Their times only compare speeds.</figcaption>
 </figure>
 
-The H100 has about twice the memory rate of the A100, and the A100 has about five times that of a T4. The drop to PCIe is a factor of nineteen even for the T4. NVIDIA's [Best Practices Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html) accordingly gives high priority to minimising transfers between host and device.
+The H100 has about twice the device memory rate of the A100, and the A100 about five times that of the T4. The step down to PCIe generation 3 is a factor of nineteen even from the T4. The A100 also supports generation 4, which doubles the PCIe rate and still leaves it far below device memory. Data that is used repeatedly, such as the weights, should therefore stay on the GPU, and batches are best transferred while the GPU is busy with earlier work. NVIDIA's [Best Practices Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html) accordingly gives high priority to minimising transfers between host and device.
 
 </Section>
 
 <Section id="pins" title="Where the number comes from">
 
-A memory bus is a bundle of wires, and each wire carries a fixed number of bits each second. Multiply the two.
-
-Let the interface be $w$ bits wide and let each wire carry $r$ bits per second. The peak in bytes per second is
+The rates in the table follow from the hardware, so they can be checked and, for an unlisted device, estimated. A memory interface is a set of parallel data wires, each carrying a fixed number of bits per second. Let the interface be $w$ bits wide and let each wire carry $r$ bits per second. The peak in bytes per second is
 
 $$
 B=\frac{w}{8}\,r.
@@ -37,7 +39,9 @@ $$
 
 The [A100](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf) has a $5120$ bit interface with a memory clock of $1215$ MHz and transfers data twice per clock. So $r=2.43\times10^9$ and $B=640\times2.43\times10^9$, about $1555$ GB/s.
 
-Its L2 cache returns $5120$ bytes per clock at a boost clock of $1410$ MHz, which gives the $7219$ in the table.
+The same whitepaper states that the L2 cache returns up to $5120$ bytes per clock on reads. At the boost clock of $1410$ MHz this is the $7219$ GB/s in the table.
+
+With the bound $W/B$, a measured time becomes a measured rate, to be compared with the peak.
 
 ~~~text
 bytes = read_bytes + written_bytes
@@ -46,7 +50,7 @@ used  = bytes / measured_time        # bytes per second
 print(used / peak_bandwidth)         # below 1
 ~~~
 
-Try your own laptop. [NVIDIA lists](https://nvidia.com/en-us/geforce/laptops/compare/) the RTX 4050 Laptop GPU with a $96$ bit interface and gives no data rate on that page. If each wire carries $16$ Gbit/s, the peak is $192$ GB/s. Check the memory clock with nvidia-smi before you trust the assumption.
+The same formula applies to a laptop. [NVIDIA lists](https://nvidia.com/en-us/geforce/laptops/compare/) the RTX 4050 Laptop GPU with a $96$ bit interface and gives no data rate on that page. If each wire carries $16$ Gbit/s, the peak is $192$ GB/s. The figure of 16 Gbit/s is an assumption, so check the memory clock with nvidia-smi before relying on it.
 
 </Section>
 
@@ -54,7 +58,7 @@ Try your own laptop. [NVIDIA lists](https://nvidia.com/en-us/geforce/laptops/com
 
 A peak is a rate the memory cannot exceed. [Jia and colleagues](https://arxiv.org/pdf/1804.06826) measured 750 on a V100 whose peak they list as 900 in the same units (Table 3.1), so their microbenchmark reached $83\%$ of it. Be suspicious of a measurement above the peak.
 
-Measurements go wrong in three common ways. PyTorch can return before the GPU has finished, so you must call torch.cuda.synchronize before reading the clock ([PyTorch CUDA semantics](https://docs.pytorch.org/docs/2.9/notes/cuda.html)). A copy moves each byte twice, once in and once out, and you have to count both. A tensor that fits in the L2 cache measures the cache.
+The bound is computed from a peak, and how close a kernel comes to it has to be measured. Such a measurement can go wrong in three ways. First, PyTorch can return before the GPU has finished, so you must call torch.cuda.synchronize before reading the clock ([PyTorch CUDA semantics](https://docs.pytorch.org/docs/2.9/notes/cuda.html)). Second, a copy reads the source and writes the destination, and both sets of bytes must be counted. Third, a tensor that fits in the L2 cache may be served from the cache, and the result then says nothing about device memory.
 
 <CodeOnly>
 
@@ -86,9 +90,9 @@ The CPU run was tested. Pass "cuda" and a tensor much larger than your L2 cache 
 
 <Section id="feed" title="Can the memory feed the arithmetic?">
 
-The [A100](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf) has a peak of $19.5\times10^{12}$ float32 operations per second on its ordinary cores. Its memory delivers $1555/4$, or about $389$ billion floats per second. Divide. Each float you load has to take part in about $50$ operations, or the memory limits the rate.
+The [A100](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf) has a peak of $19.5\times10^{12}$ float32 operations per second on its ordinary cores, while its memory delivers at most $1555/4$, or about $389$ billion floats per second. The ratio of the two rates is about $50$. A kernel that performs fewer than about $50$ operations for each float it loads cannot reach the arithmetic peak, because the memory limits its rate first.
 
-The matrix units peak at $312\times10^{12}$ with half precision numbers of two bytes. Now each loaded number has to work about $400$ times. Squaring a tensor uses each number once. The next chapter turns this comparison into a ratio you can compute for any kernel.
+The matrix units peak at $312\times10^{12}$ with half precision numbers of two bytes. Each loaded number then has to take part in about $400$ operations. Squaring a tensor performs one operation per number loaded, far short of either figure. <Link id="arithmetic-intensity">Arithmetic intensity</Link> turns this comparison into a ratio that can be computed for any kernel.
 
 <details>
 <summary>A new card doubles the arithmetic rate and keeps the memory. Does a tensor copy get faster?</summary>

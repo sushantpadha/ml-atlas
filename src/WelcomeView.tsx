@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { graph, parts, relations, type Chapter } from "./graph";
-import { IconArrowRight, IconInfo, IconSearch } from "./icons";
+import { IconArrowRight } from "./icons";
 import "./welcome.css";
 
 type FieldMode = "attention" | "flow" | "geodesics";
@@ -244,11 +244,7 @@ const MODE_LABELS: ReadonlyArray<{ id: FieldMode; label: string }> = [
   { id: "geodesics", label: "Geodesics" },
 ];
 
-export default function WelcomeView({
-  onOpenShortcuts,
-}: {
-  onOpenShortcuts?: () => void;
-}) {
+export default function WelcomeView() {
   const [mode, setMode] = useState<FieldMode>("attention");
   const modeRef = useRef<FieldMode>(mode);
   modeRef.current = mode;
@@ -256,13 +252,10 @@ export default function WelcomeView({
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Direct DOM refs for the live floating readout pill (zero React re-renders at 60fps).
+  // Direct DOM refs for the active node chip (zero React re-renders at 60fps).
   const readoutLinkRef = useRef<HTMLAnchorElement>(null);
   const readoutDotRef = useRef<HTMLSpanElement>(null);
   const readoutTitleRef = useRef<HTMLSpanElement>(null);
-  const readoutPartRef = useRef<HTMLSpanElement>(null);
-  const weightTextRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const weightFillRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   const defaultChapter =
     graph.find((c) => c.id === "attention") ?? graph[0];
@@ -344,21 +337,6 @@ export default function WelcomeView({
       }
       if (readoutTitleRef.current) {
         readoutTitleRef.current.textContent = lead.chapter.title;
-      }
-      if (readoutPartRef.current) {
-        readoutPartRef.current.textContent = parts[lead.part] ?? "";
-      }
-      for (let k = 0; k < 3; k++) {
-        const idx = topIndices[k];
-        const w = idx !== undefined && k < topCount ? nodes[idx].weight : 0;
-        const c = idx !== undefined ? palette.parts[nodes[idx].part] : partColor;
-        const textEl = weightTextRefs.current[k];
-        const fillEl = weightFillRefs.current[k];
-        if (textEl) textEl.textContent = w.toFixed(2);
-        if (fillEl) {
-          fillEl.style.width = `${Math.max(4, Math.min(100, Math.round(w * 210)))}%`;
-          fillEl.style.background = c;
-        }
       }
     }
 
@@ -837,10 +815,6 @@ export default function WelcomeView({
     };
   }, []);
 
-  const isMac =
-    typeof navigator !== "undefined" &&
-    /mac/i.test(navigator.platform || navigator.userAgent);
-
   return (
     <div ref={rootRef} className="welcome-root">
       <canvas
@@ -850,61 +824,36 @@ export default function WelcomeView({
       />
       <div className="welcome-scrim" aria-hidden="true" />
 
-      <header className="welcome-topbar">
-        <a href="#/map" className="welcome-brand">
-          <span className="welcome-brand-mark" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-          </span>
-          ML Atlas
-        </a>
-
-        <div
-          className="welcome-mode-pill"
-          role="group"
-          aria-label="Canvas field mode"
-        >
-          {MODE_LABELS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="welcome-mode-btn"
-              aria-pressed={mode === item.id}
-              onClick={() => setMode(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </header>
+      <div
+        className="welcome-mode-pill"
+        role="group"
+        aria-label="Canvas field mode"
+      >
+        {MODE_LABELS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className="welcome-mode-btn"
+            aria-pressed={mode === item.id}
+            onClick={() => setMode(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
 
       <main className="welcome-main">
         <section className="welcome-hero" aria-labelledby="welcome-heading">
-          <p className="welcome-kicker">
-            ML Atlas · {graph.length} chapters · {parts.length} parts
-          </p>
           <h1 id="welcome-heading" className="welcome-title">
             From dot products to frontier models.
           </h1>
-          <p className="welcome-lede">
-            A calm, interactive map of machine learning ideas, prerequisites, and
-            working mental models—from linear algebra through modern transformers
-            and vision-language compression.
-          </p>
           <div className="welcome-actions">
             <a href="#/map" className="welcome-cta-primary">
               Explore the map
               <IconArrowRight width={14} height={14} />
             </a>
-            <a href="#/tokens" className="welcome-cta-secondary">
-              Continue LLM path
-            </a>
             <a href="#/tour" className="welcome-tour-link">
-              Open TinyCLIP tour
+              TinyCLIP tour
             </a>
           </div>
         </section>
@@ -916,78 +865,15 @@ export default function WelcomeView({
         className="welcome-readout"
         aria-live="polite"
       >
-        <div className="welcome-readout-row">
-          <span
-            ref={readoutDotRef}
-            className="welcome-readout-dot"
-            aria-hidden="true"
-          />
-          <span className="welcome-readout-meta">
-            <span ref={readoutTitleRef} className="welcome-readout-title">
-              {defaultChapter.title}
-            </span>
-            <span ref={readoutPartRef} className="welcome-readout-part">
-              {parts[defaultChapter.part]}
-            </span>
-          </span>
-        </div>
-
-        <span className="welcome-readout-weights" aria-label="Top softmax attention weights">
-          <span className="welcome-readout-label">Top-3 softmax</span>
-          <span className="welcome-readout-bars">
-            {[0, 1, 2].map((k) => (
-              <span key={k} className="welcome-weight-chip">
-                <span className="welcome-weight-bar" aria-hidden="true">
-                  <span
-                    ref={(el) => {
-                      weightFillRefs.current[k] = el;
-                    }}
-                    className="welcome-weight-fill"
-                  />
-                </span>
-                <span
-                  ref={(el) => {
-                    weightTextRefs.current[k] = el;
-                  }}
-                >
-                  {k === 0 ? "0.24" : k === 1 ? "0.17" : "0.14"}
-                </span>
-              </span>
-            ))}
-          </span>
+        <span
+          ref={readoutDotRef}
+          className="welcome-readout-dot"
+          aria-hidden="true"
+        />
+        <span ref={readoutTitleRef} className="welcome-readout-title">
+          {defaultChapter.title}
         </span>
       </a>
-
-      <footer className="welcome-footer">
-        <div className="welcome-hints">
-          <span className="welcome-hint">
-            <IconSearch width={13} height={13} />
-            <kbd>{isMac ? "Cmd" : "Ctrl"}</kbd>
-            <kbd>K</kbd>
-            <span>Palette</span>
-          </span>
-          {onOpenShortcuts ? (
-            <button
-              type="button"
-              className="welcome-kbd-btn"
-              onClick={onOpenShortcuts}
-            >
-              <IconInfo width={13} height={13} />
-              <kbd>?</kbd>
-              <span>Shortcuts</span>
-            </button>
-          ) : (
-            <span className="welcome-hint">
-              <IconInfo width={13} height={13} />
-              <kbd>?</kbd>
-              <span>Shortcuts</span>
-            </span>
-          )}
-        </div>
-        <span className="welcome-canvas-tip">
-          Move cursor to query attention · Click any node to open
-        </span>
-      </footer>
     </div>
   );
 }

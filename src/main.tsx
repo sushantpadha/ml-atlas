@@ -571,7 +571,7 @@ function App() {
       {id === "welcome" ? (
         <NotationBoundary>
           <Suspense fallback={<p className="page">Loading…</p>}>
-            <WelcomeView onOpenShortcuts={() => setShortcutsOpen(true)} />
+            <WelcomeView />
           </Suspense>
         </NotationBoundary>
       ) : id === "notes" ? (

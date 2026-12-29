@@ -2058,7 +2058,7 @@ One line of scope for each chapter that has no entry.
 - `gradients` Connect directional slopes to steepest ascent. Chain composes derivatives.
 - `chain` Propagate a perturbation through Jacobians. Backprop accumulates sensitivities in reverse.
 - `curvature` Compare directional bending and conditioning. Momentum treats oscillating iterates.
-- `random-variables` Map outcomes to values and distributions. Sampling produces realisations.
+- `random-variables` (packed). Define a random variable as a map from outcomes to values and derive its law from preimages. Use mass, density and the cumulative distribution function to describe that law. A ReLU of a uniform input on [-1, 1] gives a worked example with both an atom and a density. Leave expectation and sampling to their own chapters.
 - `expectation` Weight possible values by probability. Monte-carlo estimates the result.
 - `variance` Measure squared spread and when variances add. Scaling applies it to attention.
 - `gaussians` Describe normal laws by means and covariances. GDA fits them per class.

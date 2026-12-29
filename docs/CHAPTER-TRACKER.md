@@ -18,7 +18,7 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 
 | Chapter | Status | Preparation |
 | --- | --- | --- |
-| Random variables (`random-variables`) | Pending | - |
+| Random variables (`random-variables`) | Pending | Source pack ready |
 | Expectation (`expectation`) | Pending | - |
 | Sampling (`sampling`) | Pending | - |
 | Gradient descent and SGD (`sgd`) | Pending | Pilot build passed, Source pack ready |

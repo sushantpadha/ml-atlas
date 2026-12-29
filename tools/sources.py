@@ -60,6 +60,12 @@ def add(pdf):
         print(f"{out.stem}: ready")
         return
     pages = run("pdftotext", "-layout", pdf, "-").split("\f")[:-1]
+    count = int(re.search(r"^Pages:\s+(\d+)", run("pdfinfo", pdf), re.M).group(1))
+    if len(pages) != count:
+        # Some fonts map a glyph to a form feed, which would shift every later page number.
+        with ThreadPoolExecutor(6) as pool:
+            pages = [text.replace("\f", " ") for text in
+                     pool.map(lambda i: run("pdftotext", "-layout", "-f", i, "-l", i, pdf, "-"), range(1, count + 1))]
     # A short page is OCRed only if its text is not simply a heading or a table.
     broken = [i for i, page in enumerate(pages) if not readable(page)
               and (len(page.split()) > 150 or not re.search(r"[A-Za-z]{3}", page))]

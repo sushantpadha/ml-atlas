@@ -51,7 +51,7 @@ $$
 The second term vanishes quickly, while the first decays to zero, so the success probability has a maximum in $n$. With $p=0.1$ and $f=0.001$ it is at $n=44$.
 
 <figure>
-<svg viewBox="0 0 380 206" role="img" aria-label="Against the number of samples on a log scale. The chance that a right answer is among them rises to one. The chance that a fallible judge picks a right one rises to 0.95 near 44 samples and falls to 0.37 at 1000.">
+<svg viewBox="0 0 380 206" role="img" aria-label="Against the number of samples on a log scale. The chance that a right answer is among them rises to one. The chance that a fallible verifier picks a right one rises to 0.95 near 44 samples and falls to 0.37 at 1000.">
 <g stroke="var(--line)" fill="none"><path d="M48 94H360M48 24H360" /></g>
 <path d="M48 24V164H360" stroke="var(--ink)" fill="none" />
 <path d="M48.0 150.0L79.3 137.4L97.6 126.1L110.6 115.9L120.7 106.7L128.9 98.4L135.9 91.0L141.9 84.3L152.0 72.8L160.2 63.5L170.3 52.8L178.5 45.0L187.6 37.8L195.2 33.0L204.5 28.8L212.3 26.6L220.9 25.1L229.8 24.4L238.6 24.1L247.6 24.0L256.0 24.0L264.6 24.0L273.4 24.0L282.0 24.0L290.6 24.0L299.3 24.0L308.0 24.0L316.7 24.0L325.3 24.0L334.0 24.0L342.6 24.0L351.3 24.0L360.0 24.0" stroke="var(--ink)" strokeWidth="2.5" strokeDasharray="7 4" fill="none" />
@@ -59,7 +59,7 @@ The second term vanishes quickly, while the first decays to zero, so the success
 <g textAnchor="end"><text x="42" y="168">0</text><text x="42" y="98">0.5</text><text x="42" y="28">1</text><text x="354" y="18">a right one exists</text><text x="300" y="116">a right one is picked</text></g>
 <g textAnchor="middle"><text x="48" y="182">1</text><text x="152" y="182">10</text><text x="256" y="182">100</text><text x="352" y="182">1000</text><text x="204" y="201">Samples</text></g>
 </svg>
-<figcaption>Our model, computed. One sample in ten is right. One in a thousand is a wrong solution that the judge scores above everything else.</figcaption>
+<figcaption>Our model, computed. One sample in ten is right. One in a thousand is a wrong solution that the verifier scores above everything else.</figcaption>
 </figure>
 
 Choosing the best of $n$ candidates by a learned score is a form of optimisation against that score, and it finds the score's errors, as in <Link id="rlhf" />. Cobbe et al. also found that the top candidate need not be used alone. A majority vote among the few best-ranked solutions did better, over about the top $3$ to $5$ of $100$ samples and the top $30$ of $3200$ (section 5.1).
@@ -91,7 +91,7 @@ You are back to one sample. The chance of picking a right one is p, whatever n i
 
 <details>
 <summary>Why did the verifier in the figure get worse with more samples while the coverage kept growing?</summary>
-More samples also bring more solutions that fool the judge, and one such solution is enough to win.
+More samples also bring more solutions that fool the verifier, and one such solution is enough to win.
 </details>
 
 <details>

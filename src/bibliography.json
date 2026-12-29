@@ -645,8 +645,14 @@
    "adam"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "introduction",
+    "title": "One step size for unequal coordinates"
+   }
+  ]
  },
  {
   "id": "1.1.59",
@@ -1187,8 +1193,19 @@
    "adam"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "introduction",
+    "title": "One step size for unequal coordinates"
+   },
+   {
+    "chapter": "adam",
+    "section": "moments",
+    "title": "Moment estimates and bias correction"
+   }
+  ]
  },
  {
   "id": "1.2.221",
@@ -2447,10 +2464,23 @@
   "year": 2017,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "cache-tiled-matmul"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "cache-tiled-matmul",
+    "section": "tiles",
+    "title": "Three tiles in the cache"
+   },
+   {
+    "chapter": "cache-tiled-matmul",
+    "section": "which",
+    "title": "Which tile has to stay"
+   }
+  ]
  },
  {
   "id": "1.2.146",
@@ -2634,8 +2664,14 @@
    "adam"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "evidence",
+    "title": "Evidence on language tasks and generalisation"
+   }
+  ]
  },
  {
   "id": "1.2.722",
@@ -2682,6 +2718,11 @@
   "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "adam",
+    "section": "warmup",
+    "title": "Learning rate warmup"
+   },
    {
     "chapter": "sgd",
     "section": "batch-size",
@@ -2749,6 +2790,11 @@
   "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "adam",
+    "section": "warmup",
+    "title": "Learning rate warmup"
+   },
    {
     "chapter": "attention",
     "section": "evidence",
@@ -3059,7 +3105,7 @@
   "cites": []
  },
  {
-  "id": "1.2.203",
+  "id": "1.1.109",
   "url": "https://arxiv.org/abs/1711.05101",
   "title": "Decoupled Weight Decay Regularization",
   "authors": "Loshchilov & Hutter",
@@ -3069,9 +3115,18 @@
   "topics": [
    "adam"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "decoupled-decay",
+    "title": "Decoupled weight decay"
+   }
+  ],
+  "retired": [
+   "1.2.203"
+  ]
  },
  {
   "id": "1.2.582",
@@ -3330,8 +3385,14 @@
    "adam"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "variants",
+    "title": "Variants and their memory costs"
+   }
+  ]
  },
  {
   "id": "1.2.360",
@@ -3536,8 +3597,14 @@
    "adam"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "variants",
+    "title": "Variants and their memory costs"
+   }
+  ]
  },
  {
   "id": "1.1.103",
@@ -3562,8 +3629,8 @@
   "cites": [
    {
     "chapter": "bandwidth",
-    "section": "",
-    "title": "Sources"
+    "section": "measured",
+    "title": "Believe the clock, not the box"
    },
    {
     "chapter": "cuda-blocks",
@@ -3582,8 +3649,8 @@
    },
    {
     "chapter": "memory",
-    "section": "",
-    "title": "Sources"
+    "section": "distance",
+    "title": "What distance costs"
    },
    {
     "chapter": "throughput",
@@ -4527,8 +4594,14 @@
    "adam"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "convergence",
+    "title": "Failure of convergence and its repairs"
+   }
+  ]
  },
  {
   "id": "1.1.63",
@@ -4588,7 +4661,7 @@
   "cites": []
  },
  {
-  "id": "1.2.511",
+  "id": "1.1.111",
   "url": "https://arxiv.org/abs/1904.09237",
   "title": "On the Convergence of Adam and Beyond",
   "authors": "Reddi et al.",
@@ -4598,9 +4671,33 @@
   "topics": [
    "adam"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "convergence",
+    "title": "Failure of convergence and its repairs"
+   },
+   {
+    "chapter": "adam",
+    "section": "counterexample",
+    "title": "Appendix: A periodic problem on which Adam fails"
+   },
+   {
+    "chapter": "adam",
+    "section": "introduction",
+    "title": "One step size for unequal coordinates"
+   },
+   {
+    "chapter": "adam",
+    "section": "preconditioning",
+    "title": "Diagonal preconditioning and AdaGrad"
+   }
+  ],
+  "retired": [
+   "1.2.511"
+  ]
  },
  {
   "id": "1.2.673",
@@ -4879,8 +4976,14 @@
    "mle"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "signal-noise",
+    "title": "Signal, noise and curvature"
+   }
+  ]
  },
  {
   "id": "1.2.463",
@@ -5070,8 +5173,19 @@
    "adam"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "radam",
+    "title": "Appendix: The RAdam variance correction"
+   },
+   {
+    "chapter": "adam",
+    "section": "warmup",
+    "title": "Learning rate warmup"
+   }
+  ]
  },
  {
   "id": "1.2.507",
@@ -5343,8 +5457,19 @@
    "adam"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "variants",
+    "title": "Variants and their memory costs"
+   },
+   {
+    "chapter": "adam",
+    "section": "warmup",
+    "title": "Learning rate warmup"
+   }
+  ]
  },
  {
   "id": "1.2.505",
@@ -5358,8 +5483,14 @@
    "adam"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "evidence",
+    "title": "Evidence on language tasks and generalisation"
+   }
+  ]
  },
  {
   "id": "1.2.734",
@@ -5882,6 +6013,11 @@
   "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "adam",
+    "section": "warmup",
+    "title": "Learning rate warmup"
+   },
    {
     "chapter": "block",
     "section": "fade",
@@ -8247,8 +8383,14 @@
    "adam"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "warmup",
+    "title": "Learning rate warmup"
+   }
+  ]
  },
  {
   "id": "1.2.202",
@@ -9041,8 +9183,8 @@
    },
    {
     "chapter": "bandwidth",
-    "section": "",
-    "title": "Sources"
+    "section": "sweep",
+    "title": "Read the whole card once"
    },
    {
     "chapter": "flashattention",
@@ -9204,7 +9346,7 @@
  {
   "id": "1.2.107",
   "url": "https://arxiv.org/abs/2208.09632",
-  "title": "Adam Can Converge Without Any Modification On Update Rules",
+  "title": "Adam Can Converge Without Any Modification on Update Rules",
   "authors": "Zhang et al.",
   "year": 2022,
   "tag": "paper",
@@ -9213,8 +9355,14 @@
    "adam"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "convergence",
+    "title": "Failure of convergence and its repairs"
+   }
+  ]
  },
  {
   "id": "1.2.821",
@@ -11368,8 +11516,14 @@
    "adam"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "evidence",
+    "title": "Evidence on language tasks and generalisation"
+   }
+  ]
  },
  {
   "id": "1.2.667",
@@ -12123,7 +12277,7 @@
  {
   "id": "1.2.123",
   "url": "https://arxiv.org/abs/2410.23922",
-  "title": "Analyzing & Reducing the Need for Learning Rate Warmup in GPT Training",
+  "title": "Analyzing and Reducing the Need for Learning Rate Warmup in GPT Training",
   "authors": "Kosson et al.",
   "year": 2024,
   "tag": "paper",
@@ -12132,8 +12286,14 @@
    "adam"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "warmup",
+    "title": "Learning rate warmup"
+   }
+  ]
  },
  {
   "id": "1.2.112",
@@ -12367,7 +12527,7 @@
  {
   "id": "1.2.102",
   "url": "https://arxiv.org/abs/2502.15015",
-  "title": "Accelerating Neural Network Training: An Analysis of the AlgoPerf Competition",
+  "title": "Accelerating neural network training: An analysis of the AlgoPerf competition",
   "authors": "Kasimbeg et al.",
   "year": 2025,
   "tag": "paper",
@@ -12376,8 +12536,14 @@
    "adam"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "variants",
+    "title": "Variants and their memory costs"
+   }
+  ]
  },
  {
   "id": "1.2.354",
@@ -13690,6 +13856,7 @@
    "gpu-tiled-matmul",
    "interconnects",
    "memory",
+   "naive-matmul",
    "occupancy",
    "roofline",
    "shared-memory",
@@ -13700,8 +13867,8 @@
   "cites": [
    {
     "chapter": "bandwidth",
-    "section": "",
-    "title": "Sources"
+    "section": "sweep",
+    "title": "Read the whole card once"
    },
    {
     "chapter": "coalescing",
@@ -13729,6 +13896,11 @@
     "title": "Sources"
    },
    {
+    "chapter": "naive-matmul",
+    "section": "",
+    "title": "Sources"
+   },
+   {
     "chapter": "occupancy",
     "section": "",
     "title": "Sources"
@@ -13740,8 +13912,8 @@
    },
    {
     "chapter": "memory",
-    "section": "",
-    "title": "Sources"
+    "section": "check",
+    "title": "Who moves the data?"
    }
   ],
   "retired": [
@@ -13771,6 +13943,7 @@
    "cpu-gpu",
    "cuda-blocks",
    "cuda-kernel",
+   "naive-matmul",
    "roofline",
    "simt",
    "throughput",
@@ -13823,6 +13996,11 @@
     "chapter": "cuda-kernel",
     "section": "order",
     "title": "No order between blocks"
+   },
+   {
+    "chapter": "naive-matmul",
+    "section": "warps",
+    "title": "What each warp fetches"
    },
    {
     "chapter": "simt",
@@ -13888,12 +14066,13 @@
  {
   "id": "1.2.863",
   "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html",
-  "title": "CUDA Programming Guide, Advanced Kernel Programming",
+  "title": "CUDA C++ Programming Guide",
   "authors": "NVIDIA",
   "year": 2026,
   "tag": "docs",
   "fetched": "2026-12-30",
   "topics": [
+   "naive-matmul",
    "synchronisation"
   ],
   "tier": "supporting",
@@ -13908,6 +14087,11 @@
     "chapter": "synchronisation",
     "section": "warp",
     "title": "Lockstep is not a barrier"
+   },
+   {
+    "chapter": "naive-matmul",
+    "section": "warps",
+    "title": "What each warp fetches"
    }
   ]
  },
@@ -13920,6 +14104,7 @@
   "tag": "docs",
   "fetched": "2026-12-30",
   "topics": [
+   "memory",
    "shared-memory"
   ],
   "tier": "supporting",
@@ -13929,6 +14114,11 @@
     "chapter": "shared-memory",
     "section": "capacity",
     "title": "The copy has to fit"
+   },
+   {
+    "chapter": "memory",
+    "section": "budget",
+    "title": "How much room does a thread have?"
    }
   ]
  },
@@ -14230,17 +14420,46 @@
   ]
  },
  {
-  "id": "1.2.800",
-  "url": "https://docs.pytorch.org/docs/main/generated/torch.optim.AdamW.html",
-  "title": "AdamW — PyTorch main documentation",
+  "id": "1.2.881",
+  "url": "https://docs.pytorch.org/docs/2.9/notes/cuda.html",
+  "title": "PyTorch 2.9, CUDA semantics",
+  "authors": "PyTorch",
+  "year": 2025,
   "tag": "docs",
   "fetched": "2026-12-30",
+  "topics": [
+   "bandwidth"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "bandwidth",
+    "section": "measured",
+    "title": "Believe the clock, not the box"
+   }
+  ]
+ },
+ {
+  "id": "1.2.800",
+  "url": "https://docs.pytorch.org/docs/main/generated/torch.optim.AdamW.html",
+  "title": "torch.optim.AdamW",
+  "authors": "PyTorch",
+  "year": 2026,
+  "tag": "docs",
+  "fetched": "2026-12-29",
   "topics": [
    "adam"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "decoupled-decay",
+    "title": "Decoupled weight decay"
+   }
+  ]
  },
  {
   "id": "1.2.27",
@@ -15107,15 +15326,23 @@
  {
   "id": "1.2.830",
   "url": "https://github.com/pytorch/pytorch/blob/main/torch/optim/adam.py",
-  "title": "pytorch/torch/optim/adam.py at main · pytorch/pytorch · GitHub",
+  "title": "PyTorch, torch/optim/adam.py",
+  "authors": "PyTorch",
+  "year": 2026,
   "tag": "code",
-  "fetched": "2026-12-30",
+  "fetched": "2026-12-29",
   "topics": [
    "adam"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "decoupled-decay",
+    "title": "Decoupled weight decay"
+   }
+  ]
  },
  {
   "id": "1.2.711",
@@ -15840,7 +16067,7 @@
   ]
  },
  {
-  "id": "1.2.498",
+  "id": "1.1.110",
   "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf",
   "title": "NVIDIA A100 Tensor Core GPU Architecture",
   "authors": "NVIDIA",
@@ -15858,18 +16085,19 @@
    "flashattention-2",
    "gpu-tiled-matmul",
    "memory",
+   "naive-matmul",
    "precision",
    "roofline",
    "structured",
    "tensor-cores"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "arithmetic-intensity",
-    "section": "",
-    "title": "Sources"
+    "section": "balance",
+    "title": "Compare it with the machine"
    },
    {
     "chapter": "attention-io",
@@ -15878,8 +16106,18 @@
    },
    {
     "chapter": "bandwidth",
-    "section": "",
-    "title": "Sources"
+    "section": "feed",
+    "title": "Can the memory feed the arithmetic?"
+   },
+   {
+    "chapter": "bandwidth",
+    "section": "pins",
+    "title": "Where the number comes from"
+   },
+   {
+    "chapter": "bandwidth",
+    "section": "sweep",
+    "title": "Read the whole card once"
    },
    {
     "chapter": "coalescing",
@@ -15907,6 +16145,11 @@
     "title": "Sources"
    },
    {
+    "chapter": "naive-matmul",
+    "section": "",
+    "title": "Sources"
+   },
+   {
     "chapter": "structured",
     "section": "evidence",
     "title": "Learned dimensions and measured throughput"
@@ -15918,8 +16161,13 @@
    },
    {
     "chapter": "memory",
-    "section": "",
-    "title": "Sources"
+    "section": "budget",
+    "title": "How much room does a thread have?"
+   },
+   {
+    "chapter": "memory",
+    "section": "check",
+    "title": "Who moves the data?"
    },
    {
     "chapter": "attention-matrix",
@@ -15936,6 +16184,9 @@
     "section": "",
     "title": "Sources"
    }
+  ],
+  "retired": [
+   "1.2.498"
   ]
  },
  {
@@ -16104,8 +16355,8 @@
   "cites": [
    {
     "chapter": "arithmetic-intensity",
-    "section": "",
-    "title": "Sources"
+    "section": "ratio",
+    "title": "How hard does each byte work?"
    },
    {
     "chapter": "roofline",
@@ -16136,17 +16387,33 @@
   ]
  },
  {
-  "id": "1.2.249",
+  "id": "1.1.108",
   "url": "https://jmlr.org/papers/volume12/duchi11a/duchi11a.pdf",
-  "title": "duchi11a.pdf (jmlr.org)",
+  "title": "Adaptive Subgradient Methods for Online Learning and Stochastic Optimization",
+  "authors": "Duchi et al.",
+  "year": 2011,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
    "adam"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "introduction",
+    "title": "One step size for unequal coordinates"
+   },
+   {
+    "chapter": "adam",
+    "section": "preconditioning",
+    "title": "Diagonal preconditioning and AdaGrad"
+   }
+  ],
+  "retired": [
+   "1.2.249"
+  ]
  },
  {
   "id": "1.2.826",
@@ -16661,8 +16928,8 @@
   "cites": [
    {
     "chapter": "bandwidth",
-    "section": "",
-    "title": "Sources"
+    "section": "pins",
+    "title": "Where the number comes from"
    }
   ]
  },
@@ -17217,6 +17484,7 @@
   "tag": "web",
   "fetched": "2026-12-29",
   "topics": [
+   "adam",
    "backprop",
    "block",
    "cross-entropy",
@@ -17238,6 +17506,11 @@
   "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "adam",
+    "section": "warmup",
+    "title": "Learning rate warmup"
+   },
    {
     "chapter": "cross-entropy",
     "section": "alternatives",
@@ -19175,15 +19448,23 @@
  {
   "id": "1.2.413",
   "url": "https://www.cs.toronto.edu/~tijmen/csc321/slides/lecture_slides_lec6.pdf",
-  "title": "lecture_slides_lec6.pdf (www.cs.toronto.edu)",
+  "title": "Neural Networks for Machine Learning, Lecture 6",
+  "authors": "Hinton et al.",
+  "year": 2012,
   "tag": "notes",
   "fetched": "2026-12-29",
   "topics": [
    "adam"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "introduction",
+    "title": "One step size for unequal coordinates"
+   }
+  ]
  },
  {
   "id": "1.2.200",
@@ -19195,6 +19476,27 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.880",
+  "url": "https://www.cs.utexas.edu/~flame/pubs/GotoTOMS_revision.pdf",
+  "title": "Anatomy of High-Performance Matrix Multiplication",
+  "authors": "Goto & van de Geijn",
+  "year": 2008,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "cache-tiled-matmul"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "cache-tiled-matmul",
+    "section": "limits",
+    "title": "Associativity, pages and further levels"
+   }
+  ]
  },
  {
   "id": "1.2.719",
@@ -19931,8 +20233,8 @@
   "cites": [
    {
     "chapter": "bandwidth",
-    "section": "",
-    "title": "Sources"
+    "section": "sweep",
+    "title": "Read the whole card once"
    },
    {
     "chapter": "precision",
@@ -19964,13 +20266,13 @@
   "cites": [
    {
     "chapter": "arithmetic-intensity",
-    "section": "",
-    "title": "Sources"
+    "section": "balance",
+    "title": "Compare it with the machine"
    },
    {
     "chapter": "bandwidth",
-    "section": "",
-    "title": "Sources"
+    "section": "sweep",
+    "title": "Read the whole card once"
    },
    {
     "chapter": "flashattention-3",
@@ -20296,8 +20598,8 @@
   "cites": [
    {
     "chapter": "arithmetic-intensity",
-    "section": "",
-    "title": "Sources"
+    "section": "ratio",
+    "title": "How hard does each byte work?"
    },
    {
     "chapter": "attention-io",

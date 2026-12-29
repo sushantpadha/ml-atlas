@@ -1,0 +1,107 @@
+With a constant step, stochastic gradient descent approaches the minimum quickly and then fluctuates around it, at an error proportional to the step. Learning rate decay uses large steps while the error is large and small steps later. For a one-dimensional noisy quadratic we find the best sequence of steps exactly; it decays as $1/k$. Schedules used for neural networks, such as cosine decay, are chosen by experiment.
+
+<Section id="floor" title="The floor left by a constant step">
+
+Let $f$ be the objective and $g_k$ an unbiased gradient estimate at $w_k$ from a batch of $B$ examples, with variance $\sigma^2/B$. The update $w_{k+1}=w_k-\eta_kg_k$ uses step $\eta_k$. For a constant step, smooth strongly convex objectives have an error bound that falls geometrically to a floor proportional to $\eta\sigma^2/B$ (<a href="#/sgd/convergence">proof</a>). A small step gives a low floor and slow progress, and a large step the reverse.
+
+The test case for this chapter is mean estimation, $f(w)=(w^2+\sigma^2)/2$ with $g_k=w_k-\bar z_k$, where $\bar z_k$ is a batch mean of zero-mean data. Put $e_k=\mathbb E[f(w_k)-f^*]=\mathbb E w_k^2/2$, where $f^*$ is the minimum value, and $c=\sigma^2/(2B)$. Since the new batch is independent of $w_k$, squaring the update gives, for any steps fixed in advance,
+
+$$
+e_{k+1}=(1-\eta_k)^2e_k+\eta_k^2c.
+\tag{1}
+$$
+
+The first term is the remaining initial error and the second is the noise admitted by this step. We take $w_0=3$, $\sigma^2=B=1$, so $e_0=4.5$ and $c=0.5$. To reach the gap $0.00503$, a constant step of 0.01 takes 373 updates, while 0.1 followed by 0.01 takes 171 (<a href="#/sgd/decay">comparison</a>).
+
+> **Step decay.** Lowering the step after the error has fallen keeps the fast early contraction and reduces the noise admitted late in training.
+
+[Robbins and Monro (1951)](https://www.columbia.edu/~ww2040/8100F16/RM51.pdf) already let the steps of their stochastic root-finding iteration tend to zero. We ask how fast the steps may fall, which sequence is best when everything is known, and what is done when it is not.
+
+</Section>
+
+<Section id="too-fast" title="Why the steps must not fall too fast">
+
+If small steps admit little noise, a natural proposal is to shrink them quickly, for instance $\eta_k=0.1\times0.9^k$. Remove the noise to isolate what this costs. Then $w_k=w_0\prod_{j\lt k}(1-\eta_j)$. The steps add up to 1 over the whole run, and the product tends to about $0.358$. The iterate stops more than a third of the way from the minimum, with a gap of about $0.58$, however long we train.
+
+The sum of the steps bounds the total distance that the schedule can correct. Reaching a minimiser from an arbitrary start requires $\sum_k\eta_k=\infty$, and summable noise penalties require $\sum_k\eta_k^2\lt\infty$. These are the Robbins-Monro conditions. Under strong convexity, unbiasedness, bounded variance and $\eta_k\le1/L$, where $L$ is the smoothness constant of $f$, they imply $e_k\to0$ (<a href="#/sgd/diminishing">proof</a>). Steps proportional to $1/(k+1)$ satisfy both.
+
+<details>
+<summary>Do the steps proportional to one over the square root of k + 1 satisfy the Robbins-Monro conditions?</summary>
+
+The sum of the steps diverges, but the sum of their squares is the harmonic series, which also diverges. The conditions fail, so the result quoted here does not apply. They are sufficient conditions, and failing them does not by itself prove divergence.
+
+</details>
+
+</Section>
+
+<Section id="best-schedule" title="The best schedule for a noisy quadratic">
+
+The conditions leave many sequences open. In (1) we can choose the best one. For a given $e_k$, the right side is a quadratic in $\eta_k$ with minimum at
+
+$$
+\eta_k=\frac{e_k}{e_k+c},\qquad e_{k+1}=\frac{e_kc}{e_k+c}.
+\tag{2}
+$$
+
+The step is near 1 while the error dominates the noise, and near $e_k/c$ once the error is small. Choosing each step greedily is also optimal over the whole run. The minimum $e_kc/(e_k+c)$ increases with $e_k$, so a schedule that is behind after one step cannot have a lower best value later. Taking reciprocals in (2) gives $1/e_{k+1}=1/e_k+1/c$, hence
+
+$$
+e_k=\frac{e_0c}{c+ke_0},\qquad \eta_k=\frac{e_0}{c+(k+1)e_0}.
+$$
+
+Once $ke_0$ is much larger than $c$, the error is close to $c/k=\sigma^2/(2Bk)$, the error of a mean of $kB$ samples. In the example the steps are $0.9$, then about $0.47$, and in general $1/(k+1+1/9)$. After 100 updates the gap is $0.0050$. Thus $1/k$ decay follows from balancing the two terms of (1). The schedule depends on $e_0$ and on the noise, and (1) depends on curvature 1. With unknown curvature, a $1/k$ schedule with too small a constant converges more slowly (<a href="#/sgd/decay">the fragility of the constant</a>).
+
+<details>
+<summary>The variance of the gradient noise doubles. What happens to the best schedule and to its error after many steps?</summary>
+
+The constant $c$ doubles. The step $e_0/(c+(k+1)e_0)$ becomes smaller, mainly early in the run, and for large $k$ the error $e_0c/(c+ke_0)$ is approximately $c/k$, so it doubles. Reaching the old error takes about twice as many updates, or a batch twice as large.
+
+</details>
+
+</Section>
+
+<Section id="schedules" title="Schedules for a fixed horizon">
+
+In practice $e_0$, $\sigma^2$ and the curvature are unknown, but the number of updates $T$ is often fixed. A schedule then chooses an initial step $\eta_0$ and a shape that reaches a small step by the end. Cosine decay sets $\eta_k=\eta_0(1+\cos(\pi k/T))/2$ for a zero final step, and linear decay sets $\eta_k=\eta_0(1-k/T)$. (<a href="#/sgd/decay">The anchor</a> lists these with their sources.) Recursion (1) evaluates each exactly, here with $T=100$ and $\eta_0=0.5$.
+
+| Schedule | Gap after 100 updates |
+| --- | --- |
+| Constant 0.5 | 0.1667 |
+| Constant 0.01 | 0.6051 |
+| Divide by 10 at updates 50 and 75 | 0.0195 |
+| Linear to zero | 0.0161 |
+| Cosine to zero | 0.0146 |
+| Exponential, factor 0.97 per update | 0.0100 |
+| Optimal sequence of <Ref id="best-schedule" /> | 0.0050 |
+
+The large constant step ends at its floor, and the small one has not yet covered the distance. All the decaying schedules do much better, and each remains at least twice the optimum. Their order belongs to this problem and these settings, and says nothing about networks. Exponential decay ranks well here because its steps still add up to about 17, unlike the sequence in <Ref id="too-fast" />.
+
+In PyTorch a scheduler changes the learning rate after the optimiser step. The sample applies the cosine rates to recursion (1).
+
+<CodeOnly>
+
+~~~python
+w = torch.zeros(1, requires_grad=True)
+opt = torch.optim.SGD([w], lr=0.5)
+schedule = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=100)
+e = 4.5
+for k in range(100):
+    eta = opt.param_groups[0]["lr"]
+    e = (1 - eta) ** 2 * e + eta**2 * 0.5
+    w.grad = torch.zeros_like(w)
+    opt.step()
+    schedule.step()
+assert round(e, 4) == 0.0146
+~~~
+
+</CodeOnly>
+
+</Section>
+
+<Section id="practice" title="Scope and interactions">
+
+For neural networks the choice of shape is empirical. [Loshchilov and Hutter (2017)](https://arxiv.org/pdf/1608.03983#page=6) introduced cosine decay with restarts, and [Shallue et al. (2019), p. 15](https://arxiv.org/pdf/1811.03600#page=15) found linear decay at least as good as their other schedules on ResNet-50. The measured comparisons are in <a href="#/sgd/evidence">the anchor's evidence</a>.
+
+Three neighbouring choices change what a schedule does. Increasing $B$ also lowers the noise term, so part of a decay can be replaced by a growing batch (<a href="#/sgd/batch-size">batch size</a>). With <Link id="momentum" />, the small-step noise floor grows with $\eta/(1-\beta)$, and code that stores the past step in its buffer responds to a new $\eta$ only gradually. <Link id="warmup" /> raises the step at the start of training, before the decay discussed here. Learning rate decay is also distinct from weight decay, which shrinks the parameters themselves (<Link id="ridge" />, <Link id="adamw" />).
+
+</Section>

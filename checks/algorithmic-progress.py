@@ -10,6 +10,8 @@ print("effective compute per year", 5 * per_year[8], "share of log growth from h
 assert round(5 * per_year[8]) == 14 and round(math.log(5) / math.log(5 * per_year[8]), 2) == 0.61
 print("three years", per_year[8] ** 3, 1e25 / per_year[8] ** 3)
 assert round(per_year[8] ** 3) == 23
+# Ho et al. section 3.2: physical compute 1e6-fold and algorithms 22000-fold since 2014.
+assert 0.55 < math.log(1e6) / math.log(1e6 * 22000) < 2 / 3
 
 # Same power law, better recipe. A recipe r times better shifts the curve by log10(r).
 loss = lambda C, r=1: 1.0 + (1e22 / (C * r)) ** 0.15

@@ -25,7 +25,7 @@ Draw loss against compute for last year's best recipe. A new recipe reaches the 
 <figcaption>An invented loss law and the same law shifted by a factor of 23, which is three years at one doubling every eight months. Arrow 1 keeps the loss and saves compute. Arrow 2 keeps the compute and lowers the loss.</figcaption>
 </figure>
 
-You can spend the improvement in two ways. Move left and get last year's model for less. Or stay at the same budget and get a better model. Frontier labs do the second, so their bills never shrink.
+You can spend the improvement in two ways. Move left and get last year's model for less. Or stay at the same budget and get a better model. A cheaper recipe therefore need not shrink anyone's bill.
 
 How fast does the curve move for language models? Ho and colleagues collected results from 2012 to 2023 and estimated that the compute needed for a fixed score halves about every $8$ months. The uncertainty is large. Their $95\%$ interval runs from $5$ to $14$ months, which is anything between $1.8$ and $5.3$ times per year.
 
@@ -58,7 +58,7 @@ the slope is the rate of progress, for that score
 
 Try to use the definition and the trouble starts. Which score should stay fixed? A recipe can save ten times at a low score and nothing at a high one. The 2019 study found faster progress for translation than for image recognition, with $61$ times less compute after only three years. Every task and every threshold has its own rate.
 
-The two engines also feed each other. The shift from one recipe to the next is often only visible at large scale, and finding it takes thousands of experiments that run on the same chips. Ho and colleagues tried to separate the contributions of scale and recipes over time. They attribute $60$ to $95\%$ of the gains to scale and $5$ to $40\%$ to algorithms. Our split above, with $61\%$ for scale, sits at the edge of their range. That tells you how loose these figures are.
+The two engines also feed each other. The shift from one recipe to the next is often only visible at large scale, and finding it takes experiments that run on the same chips. Ho and colleagues tried to separate the two. A Shapley decomposition of the gain in perplexity attributes $60$ to $95\%$ of it to scaling compute and data, and $5$ to $40\%$ to algorithms. Those are shares of a score, so they cannot be compared with our $61\%$, which is a share of log compute. Their own stylised extrapolation since 2014 puts slightly under two thirds of the growth of effective compute in physical compute.
 
 And some ideas are missing from the count. A method that makes something possible for the first time has no earlier cost to compare with. A model that learns from the outputs of a larger one looks very efficient, because the larger one's compute is left out.
 
@@ -76,7 +76,7 @@ Only if the curve shifts by a constant on the log axis. Check at least two score
 
 <details>
 <summary>Why did cheaper training not reduce spending?</summary>
-Labs used the saving to train better models at the same or a higher budget. A lower price per unit of quality made more quality worth buying.
+The saving can be spent on a better model at the same or a higher budget. Our reading is that a lower price per unit of quality can make more quality worth buying.
 </details>
 
 Hernandez and Brown describe the measure and its limits in a few pages. Ho et al. give the estimate for language models and discuss its weaknesses in section 4.2.

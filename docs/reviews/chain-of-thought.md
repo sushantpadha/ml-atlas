@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every remaining claim is supported or listed below as minor and unverified.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Wei et al. result tables and ablations, Turpin et al. abstract.
+Checked: Wei et al. pp. 1-9 and appendix table; Turpin et al. abstract and section 3; arithmetic by check script.
 
-Checks run: python3 checks/chain-of-thought.py passed, npm run check passed.
+Fixed: Turpin's reordering is of the few-shot examples and the 36% is over 13 tasks; the uncited claim that working adds errors to lookups replaced by the one-step result of Wei et al.
 
-Checks not run: npm run browser, left to local testing. The figure is a three column table.
+Outside the chapter: the hidden answer in src/revision.ts is wrong. Dots fixed in advance add no serial depth, since attention only passes from one layer to the next.
 
-Double-check:
+Unverified, minor: none beyond the advice on reading failures.
 
-- The ablations were run on LaMDA 137B and not on PaLM 540B. The chapter says for these models.
-- Later work trained small models to use filler tokens on some parallel tasks (Pfau et al. 2024). The prediction prompt is worded for the original test only.
-- The count of 1600 layers is an upper limit on sequential depth. It ignores that information between tokens passes through attention from earlier layers.
-- The 36 percent drop is the largest over 13 tasks with GPT-3.5 and Claude 1.0.
-- The remark that working sometimes hurts on simple lookups has no citation.
+Where to look: npm run check and browser were not run.

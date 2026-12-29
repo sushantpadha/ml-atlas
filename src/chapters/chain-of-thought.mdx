@@ -52,11 +52,11 @@ return a                                 # keep z to read it later
 
 You could suspect cheaper explanations. Perhaps the model only needed more time, or a reminder of the topic. The authors tested some. Replacing the working by a row of dots gave about the same score as no working. Putting the working after the answer did not help either. So for these models the content mattered, and so did its position in front of the answer.
 
-The next mistake is to read the working as a confession. It is text that makes a good answer likely. It need not describe what decided the answer. Turpin and colleagues reordered multiple choice questions in the prompt so that the right option was always A. The model started to prefer A, its accuracy fell by up to $36\%$ on some tests, and the written reasons never mentioned the letter. They argued fluently for the wrong option.
+The next mistake is to read the working as a confession. It is text that makes a good answer likely. It need not describe what decided the answer. Turpin and colleagues reordered the options in the solved examples of the prompt so that the right one was always A. The model started to prefer A, its accuracy fell by as much as $36\%$ over a set of $13$ tasks, and of $426$ explanations for answers that followed the bias only one mentioned it. They argued fluently for the wrong option.
 
 So use the working for two things. It improves answers on problems with several steps. And it gives you something to check, one line at a time. Do not use it as proof of what happened inside.
 
-Working also costs money and time, since each token is a full pass. For a question that needs one lookup, such as a capital city, it adds cost and sometimes an error. Later in this part you will see models that were trained to use long working well, which goes much further than asking for it in a prompt.
+Working also costs money and time, since each token is a full pass. On problems that need only one step, Wei and colleagues saw very small or negative gains. Later in this part you will see models that were trained to use long working well, which goes much further than asking for it in a prompt.
 
 When working does not help, read ten of the failures. If the first step is already wrong, the task is too hard for the model or the question was misread. If a late step is wrong, the chain is too long for its error rate, and sampling several chains may help.
 

@@ -9,7 +9,7 @@ Fixed:
 - 41% on MATH is the best of voting and reward-model selection, on 128 problems, not the vote alone.
 - Raw-probability weighting did much worse than counting. Length-normalised weighting matched it.
 
-Added claims: none without a source.
+Added claims in the rewrite: earlier reranking methods (Wang et al., sections 1 and 4), the gains of 3 to 24 points on arithmetic tasks (table 2), and a Hoeffding plus union bound on the failure probability, checked against the exact values in the script.
 
 Unverified (minor): the advice on reading the count of distinct answers is our reasoning. Browser layout of the figure.
 

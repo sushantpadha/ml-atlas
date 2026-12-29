@@ -40,3 +40,11 @@ fig = {"good": curve(good), "bad": curve(bad)}
 print([round(X(n), 1) for n in (1, 5, 10, 40)])
 page = open("src/chapters/self-consistency.mdx").read()
 assert all(p in page for p in fig.values())
+
+# Hoeffding and union bound: exact failure stays below K exp(-n gap^2 / 2).
+from math import ceil, exp
+for n in (10, 40, 100):
+    assert 1 - plurality(good, n) <= 4 * exp(-n * 0.2 ** 2 / 2)
+assert ceil(2 * log(20) / 0.1 ** 2) == 600
+assert sum(comb(600, k) * 0.55 ** k * 0.45 ** (600 - k) for k in range(301)) < 0.05
+assert ceil(1 / (0.35 - 0.33) ** 2 - 1e-6) == 2500

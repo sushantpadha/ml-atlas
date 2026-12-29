@@ -23,7 +23,7 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Sampling (`sampling`) | Pending | - | Source pack ready |
 | Entropy (`entropy`) | Pending | - | Source pack ready |
 | Maximum likelihood (`mle`) | Pending | - | Source pack ready |
-| Variance (`variance`) | Pending | - | - |
+| Variance (`variance`) | Pending | - | Source pack ready |
 | MLPs as learned features (`mlp`) | Pending | - | - |
 | Activations and saturation (`activations`) | Pending | - | Covered in the `initialisation` frame |
 | Initialisation and variance (`initialisation`) | Pending | - | Source pack ready |

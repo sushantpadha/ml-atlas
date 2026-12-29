@@ -283,7 +283,7 @@ Reward models |  | drafted | :/Fit one score per answer from who beat whom
 Policy gradients |  | done | :/Push sampled answers by their advantage and climb the average reward
 PPO |  | done | :/Reuse a batch of samples and stop when it is used up
 RLHF |  | drafted | :/Chase a learned score on a leash and watch the true score turn
-DPO |  | drafted | :/Read the reward out of the policy and drop the reward model
+DPO |  | done | :/Read the reward out of the policy and drop the reward model
 Constitutional methods |  | drafted | :/Let a model judge under written rules and cap its confidence
 Chain of thought |  | drafted | :/Give a model scratch paper and count the layers it buys
 Self-consistency |  | drafted | :/Let forty samples vote and see when the crowd is wrong

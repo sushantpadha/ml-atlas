@@ -24,7 +24,7 @@ Codex usage is scarce, and Astra and Sol share it. The first pilot spent most of
    - variants, limits and open questions
    - four to six source figures, already cropped into `public/figures/<id>/`, each with a description of what it shows and a ready caption
 
-   Every fact carries a link and page, read in the PDF. It covers the original paper, the work it builds on, a theory source, a later paper that tests or replaces the idea, and the main variants. It lists what it could not open.
+   Every fact carries a link and page, read in the PDF through `tools/sources.py` (see Sources in `docs/STYLE.md`). It covers the textbooks' treatment, the original paper, the work it builds on, a theory source, a later paper that tests or replaces the idea, and the main variants. It lists what it could not open.
 2. **Write** (Sonnet or Sol, high effort). Astra takes over a chapter only when their draft falls short of `svm`. Reads `docs/STYLE.md`, the pack and `src/chapters/svm.mdx` as the model, and writes `src/chapters/<id>.mdx`. Returns the section outline, the main result, the numbers and derivations to check, and any fact it needed that the pack lacks.
 3. **Finish** (Claude Sonnet). Writes `checks/<id>.py` for the listed numbers and derivations. Updates `src/sources.json`, `src/graph.ts`, `src/revision.ts` and `docs/reviews/<id>.md`. Runs `npm run check`. Changes no prose.
 4. **Independent check** (Claude Opus). Rederives the main result, checks each historical claim and quoted number at the source, looks for contrary evidence and for published work presented as ours, and compares the new chapter with the old one. Returns findings with file:line, in at most 350 words.

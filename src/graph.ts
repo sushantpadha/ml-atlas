@@ -82,6 +82,8 @@ const rows:Row[]=[
 ["gda", 1, "short", 0, "discriminative-generative", ["discriminative-generative", "gaussians", "bayes"], "Gaussian discriminant analysis", "How can Gaussian class models produce a classifier?", "Fit a Gaussian density for each class and compare prior-weighted class likelihoods."],
 ["svm", 1, "standard", 0, "linear", ["linear"], "SVMs and margins", "Why prefer one separating hyperplane over another?", "An SVM seeks a wide margin while penalizing margin violations."],
 ["kernels", 1, "full", 1, "recipe", ["dot", "recipe"], "Kernels", "How can a learner compare examples through implicit features?", "A valid kernel computes an inner product in a feature space without explicitly constructing those features."],
+["kernel-approximation", 1, "standard", 0, "kernels", ["kernels"], "Kernel approximation", "How can a kernel method be used when there are too many examples for a Gram matrix?", "Replace the implicit feature map by an explicit one with few coordinates whose dot products approximate the kernel."],
+["ntk", 1, "standard", 0, "kernels", ["kernels", "gradients"], "Neural tangent kernels", "When does training a network amount to regression with a fixed kernel?", "The gradients of the output define a kernel that governs training. In a certain infinite-width limit it stops changing."],
 ["kernel-regression", 1, "full", 1, "kernels", ["kernels", "expectation"], "Kernel regression, Nadaraya-Watson", "How can nearby training targets predict a new target?", "Take a nonnegative kernel-weighted average of training targets, normalized by the total weight."],
 ["nearest-neighbours", 1, "standard", 0, "kernels", ["dot"], "Nearest neighbours", "How can we predict without fitting model parameters?", "Use the labels or targets of the closest stored examples under a chosen distance."],
 ["metric-learning", 1, "standard", 0, "nearest-neighbours", ["nearest-neighbours", "gradients"], "Metric learning", "How can a model learn which examples should count as close?", "Train an embedding so relevant pairs have smaller distances than irrelevant pairs."],
@@ -314,13 +316,19 @@ const specific: Record<string, Source[]> = {
     "bishop",
     "murphy",
     "belkin18",
+    "bengio-curse",
+  ],
+  "kernel-approximation": [
     "williams-seeger",
     "randomfeatures",
     "sutherland15",
     "rudi-rosasco",
     "yang-nystrom",
-    "bengio-curse",
+    "murphy",
+  ],
+  ntk: [
     "ntk",
+    "lewkowycz20",
     "chizat-lazy",
     "arora-cntk",
     "lee-finite",
@@ -329,6 +337,7 @@ const specific: Record<string, Source[]> = {
     "ghorbani-outperform",
     "allenzhu-li",
     "yang-hu",
+    "bishop",
   ],
   "kernel-regression": ["bishop", "pooling"],
   "nearest-neighbours": ["bishop", "coverhart", "knnlm"],
@@ -700,6 +709,21 @@ connect(
   "kernels",
   "svm",
   "The support vector score uses the examples only inside dot products, so a kernel can replace them.",
+);
+connect(
+  "kernel-approximation",
+  "linear-attention",
+  "Both replace a kernel by a finite dot product of features so that a sum is computed once.",
+);
+connect(
+  "kernel-approximation",
+  "low-rank",
+  "The best rank-m approximation of the Gram matrix bounds what m features can achieve.",
+);
+connect(
+  "ntk",
+  "mlp",
+  "A very wide network under one scaling trains like a kernel method and learns no features.",
 );
 connect(
   "kernels",

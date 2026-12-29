@@ -1,0 +1,7 @@
+DRAFTED: Tier standard. Split from `kernels`, whose section on approximation Opus had checked. The introduction, the error bounds (2) and (4), the variants and the exercises are new and need an independent check.
+
+`checks/kernel-approximation.py` checks the random-feature error and its variance, formula (3), the Nystrom projection, its trace bound and the change in the ridge coefficients.
+
+Bounds (2) and (4) are standard linear algebra and are not claimed as ours.
+
+Figure: `public/figures/kernels/random-fourier.webp`, https://people.eecs.berkeley.edu/~brecht/papers/07.rah.rec.nips.pdf, licence unknown.

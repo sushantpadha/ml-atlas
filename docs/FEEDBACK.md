@@ -38,3 +38,12 @@
 - **Applied to the rules (2026-12-29):** `docs/STYLE.md` and `docs/briefs/`.
 - Give rich top-down intuition with emphasis on motivation, then exact math and pseudocode to drive it in. Precise, technical and readable.
 - Chapters omit parts they do not need. A simple idea can be an observation, its derivation, the result and its limits.
+
+## 2026-12-29 - Pilot chapter `kernels`
+
+- **Applied to the rules (2026-12-29):** `docs/STYLE.md`. Applied to `kernels`, whose last part became the chapter `ntk`.
+- The content is great and the writing is good, but poor in some places. The introduction packs sentences so tightly that they lose continuity, flow and readability.
+- Use technical titles, as "The price of comparing every pair" and "The spectrum decides" are written for laymen. Go deeper into the tone of a mathematics professor.
+- A long introduction is fine if it gives proper context. Highlight the one or two core lines that hold the whole idea.
+- About 30 minutes is the right length for a large chapter.
+- Use the books more often, and use efficient tools for OCR. This became `tools/sources.py` and the Sources rules.

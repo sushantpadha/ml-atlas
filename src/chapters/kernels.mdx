@@ -1,10 +1,14 @@
-Many linear methods use their inputs only through dot products. Put a function $k(x,x')$ in place of the dot product and the same method fits a linear model on features that it never computes, possibly infinitely many of them. This chapter asks how far a learner can get when all it can do with two inputs is compare them. The functions that may serve as comparisons are exactly the symmetric positive semidefinite ones. The main result, the representer theorem, says that when a fit is penalised by a strictly increasing function of its norm in the feature space, every minimiser is a weighted sum of comparisons with the $n$ training points. A problem with infinitely many weights therefore has $n$ unknowns. The price is a table with $n^2$ entries. The deeper limit is that the comparison is chosen before the labels are seen, and a fit assembled from local bumps of one width, centred on the inputs, can need exponentially many of them for a function that takes one line to describe.
+Many learning algorithms, among them ridge regression, the support vector machine and principal component analysis, use their input vectors only through pairwise dot products. Such an algorithm can be moved to a different feature space by changing nothing except the function that computes those products. If $k(x,x')=\phi(x)^\top\phi(x')$ for some feature map $\phi$, then putting $k(x,x')$ in place of $x^\top x'$ fits a linear model on the features $\phi(x)$, although no feature is ever computed. The function $k$ is called a kernel, and the space it refers to may have infinitely many dimensions.
 
-<Section id="fold" title="Features that make a cut possible">
+This chapter develops the theory of these methods. We first characterise the functions that are kernels, which are exactly the symmetric positive semidefinite ones. We then prove the main result, the representer theorem, which reduces fitting in such a space to a problem with one unknown for each training example. The reduction has two costs. The algorithm must handle an $n\times n$ matrix for $n$ examples, which is expensive when $n$ is large. More fundamentally, the feature space is chosen before any label is seen, and we will exhibit a function with a one-line description for which this makes a Gaussian kernel need exponentially many terms.
 
-Some labellings cannot be separated by any threshold, wherever it is placed. Take five observations at $x=-2,-1,0,1,2$ with labels $-1,+1,+1,+1,-1$. A linear classifier on one number is the sign of $wx+b$, and it changes its answer at most once as $x$ increases. These labels change twice.
+<Section id="fold" title="Nonlinear classification with linear models">
 
-Now describe each observation by two numbers, $\phi(x)=(x,x^2)$.
+Linear models are attractive because they are understood. Training one is often a convex problem, and its solution can be analysed exactly, as we did for the maximum-margin hyperplane in <Link id="svm" />. The weakness of a linear model is that it represents only linear functions of its input, and there are simple labellings that no linear function produces.
+
+Consider classifying real numbers by the sign of $wx+b$. As $x$ increases, $wx+b$ changes sign at most once, so the predicted label also changes at most once. Now take five observations at $x=-2,-1,0,1,2$ with labels $-1,+1,+1,+1,-1$. Read from left to right, these labels change twice. No choice of $w$ and $b$ can therefore reproduce them, and neither a better optimiser nor more data of the same kind would help.
+
+The standard remedy keeps the linear model and changes the representation of the input. A **feature map** $\phi$ sends each input $x$ to a vector $\phi(x)$, and we fit $w^\top\phi(x)+b$ in place of $w^\top x+b$. This function is still linear in the parameters $w$ and $b$, so everything we know about fitting linear models continues to apply. As a function of $x$, however, it may be nonlinear. For the five observations the map $\phi(x)=(x,x^2)$ is already enough, as the figure shows.
 
 <figure>
 <svg viewBox="0 0 390 206" role="img" aria-label="Five points on a line cannot be split by one cut. Plotted against their squares they lie on a curve, and one horizontal cut at 2.5 separates the ends from the middle.">
@@ -17,31 +21,45 @@ Now describe each observation by two numbers, $\phi(x)=(x,x^2)$.
 <figcaption>Our five points. Filled circles have label $+1$ and open circles $-1$. On the left no single cut of the line separates them. On the right each point has its square as a second coordinate, and the straight line $x^2=2.5$ does.</figcaption>
 </figure>
 
-In the plane of $(x,x^2)$ the line $x^2=2.5$ separates the classes. Read back on the original axis it is two thresholds, at about $-1.58$ and $1.58$. The learning method did not change. The classifier is still linear in its features, and it is no longer linear in $x$.
+In the plane with coordinates $(x,x^2)$, the straight line $x^2=2.5$ separates the two classes. Expressed on the original axis, this one line is a pair of thresholds at $x\approx-1.58$ and $x\approx1.58$, which is exactly the kind of rule that was unavailable before.
 
-The obvious objection is cost. With $768$ inputs there are $295{,}296$ squares and pairwise products, and about $76$ million monomials of degree three. Many methods, however, never look at $\phi(x)$ by itself. The support vector machine of <Link id="svm" /> needed $\phi(x_i)^\top\phi(x_j)$ for pairs of training points, to fit, and $\phi(x_i)^\top\phi(x)$, to predict. If some formula returns these numbers directly, the number of features stops mattering to the cost. A function that returns the dot product of two feature vectors is called a **kernel**.
+### The cost of explicit features
 
-That observation turns a design problem about features into one about comparisons, and it raises the question that the rest of this chapter answers. How far can a learner get when all it can do with its inputs is compare them two at a time? We need to know which functions qualify as comparisons, what such a learner computes, what it pays and what it cannot learn.
+The example needed one extra feature, but in higher dimension the number of features grows quickly. An input with $768$ coordinates has $295{,}296$ squares and pairwise products, and about $76$ million monomials of degree three. Computing such vectors for every example soon becomes impractical, so the method seems to be confined to small feature maps.
 
-### Where the idea came from
+This conclusion rests on the assumption that the learning algorithm needs the vector $\phi(x)$ itself. Consider what the support vector machine actually used. To fit the classifier it needed the number $\phi(x_i)^\top\phi(x_j)$ for each pair of training points, and to classify a new input $x$ it needed the numbers $\phi(x_i)^\top\phi(x)$. The feature vectors appeared nowhere else. Suppose, then, that we have a formula that returns these numbers directly from the inputs. The feature vectors need never be computed, and their length no longer affects the cost. A function with this property,
 
-The word is older than machine learning. In the theory of integral equations, where Hilbert studied symmetric kernels in the first decade of the twentieth century, the kernel is the function $k$ inside the operator $(T_kf)(x)=\int k(x,x')f(x')\,dx'$. [Mercer (1909)](https://dornsife.usc.edu/sergey-lototsky/wp-content/uploads/sites/211/2023/11/Mercer-original-compressed_compressed.pdf) called a continuous symmetric kernel on a square *of positive type* when $\iint k(s,t)\,\theta(s)\theta(t)\,ds\,dt\ge0$ for every continuous $\theta$. He showed that this forces every finite matrix with entries $k(s_i,s_j)$ to be positive semidefinite, and that a series in the eigenfunctions of the operator then converges absolutely and uniformly to $k$. He was not doing learning. [Aronszajn (1950)](https://doi.org/10.1090/S0002-9947-1950-0051437-7) published a general theory of reproducing kernels, and the theorem that every positive semidefinite kernel on any set belongs to exactly one space of functions of a particular kind, and conversely, is now called the Moore-Aronszajn theorem ([Hofmann, Schölkopf and Smola, 2008](https://arxiv.org/pdf/math/0701907), section 2.2).
+$$
+k(x,x')=\phi(x)^\top\phi(x')\quad\text{for some feature map }\phi,
+$$
 
-In 1964 kernels appear in a learning algorithm, with much of the modern picture around them. [Aizerman, Braverman and Rozonoer](https://cs.uwaterloo.ca/~y328yu/classics/kernel.pdf) wanted a separating function between two classes and assumed that it could be expanded in basis functions $\phi_i$. They defined a *potential function* $K(x,y)=\sum_i\lambda_i^2\phi_i(x)\phi_i(y)$, a name taken from an analogy with electrostatics. Their algorithm keeps a running function. When the next training point is classified correctly, the function is left alone. When a point of the first class is misclassified, the potential centred on that point is added, and for the second class it is subtracted. This is what we now call the kernel perceptron. After training, the function is a signed sum of potentials centred on the points that caused errors. They also wrote the potential as a scalar product in a "linearization space" with coordinates $\lambda_i\phi_i(x)$. The expansion over data points, the implicit feature map and the geometry are all in the paper. So is the remark that one need not know the $\phi_i$ at all, provided the target is smooth enough to be expressed through them. How much that proviso asks is the subject of <Ref id="local" />.
+is called a **kernel**. Replacing every dot product in an algorithm by a kernel is often called the *kernel trick*.
 
-The same year Nadaraya and Watson proposed kernel regression, which predicts by a weighted average of training labels. That is a separate line: its kernel supplies weights, needs no feature space and need not be positive semidefinite. <Link id="kernel-regression" /> follows it.
+> **The kernel idea.** An algorithm that uses its inputs only through dot products can be run in any feature space whose dot products we can compute, without computing the features. If its objective also penalises the norm of the fitted function in that space, every solution has the form $f(x)=\sum_{i=1}^n\alpha_i\,k(x_i,x)$, with one coefficient for each of the $n$ training examples, however many dimensions the space has.
 
-The central theorem of this chapter arrived by way of splines. [Kimeldorf and Wahba (1971)](https://pages.stat.wisc.edu/~wahba/ftp1/oldie/kw71.pdf) showed that the function minimising a quadratic data misfit plus a smoothness penalty is a finite combination, with one term per observation, plus a part of fixed finite dimension that goes unpenalised. They remark that special cases had been announced by Schoenberg in 1964 and by Greville and Schoenberg in 1965. They also showed that spline smoothing agrees with minimum-variance prediction of a Gaussian random process.
+The first sentence is an observation, and the second is the representer theorem, which has to be proved. Together they raise four questions, and these organise the chapter. Which functions $k$ are dot products in some feature space? <Ref id="valid" /> gives a complete answer. What does an algorithm compute when it works in such a space? That is the subject of <Ref id="representer" /> and <Ref id="solve" />. How can the computation be made affordable when $n$ is large? <Ref id="bill" /> describes the difficulty, and <Link id="kernel-approximation" /> two solutions to it. Finally, which functions remain difficult to learn when the feature space is fixed in advance? <Ref id="local" /> gives a lower bound, and <Link id="ntk" /> takes up the comparison with neural networks.
 
-[Boser, Guyon and Vapnik (1992)](https://web.archive.org/web/20240615035910id_/https://www.svms.org/training/BOGV92.pdf) combined the maximum margin with the kernel expansion, citing Aizerman and coauthors, and so built the nonlinear classifier of <Link id="svm" />. In 1998 [Schölkopf, Smola and Müller](https://www.mlpack.org/papers/kpca.pdf) pointed out that *any* algorithm using only dot products can be run with a kernel. They wrote that this was known but little used outside support vector machines, and demonstrated it on principal component analysis, which has no labels. [Schölkopf, Herbrich and Smola (2001)](https://alex.smola.org/papers/2001/SchHerSmo01.pdf) then stated the Kimeldorf-Wahba form for arbitrary losses, crediting the squared-loss case to Kimeldorf and Wahba and other cost functions to Cox and O'Sullivan in 1990. What they claim as new is the penalty, which may be any increasing function of the norm, and they remark that the 1990 version did not allow a loss that couples different points. Their statement is the theorem of <Ref id="representer" />.
+### Historical development
+
+The mathematics is older than its use in learning, and it comes from the theory of integral equations. In the first decade of the twentieth century Hilbert studied operators of the form $(T_kf)(x)=\int k(x,x')f(x')\,dx'$, in which the function $k$ under the integral sign is called the kernel. The word has been kept ever since. [Mercer (1909)](https://dornsife.usc.edu/sergey-lototsky/wp-content/uploads/sites/211/2023/11/Mercer-original-compressed_compressed.pdf) singled out the continuous symmetric kernels for which $\iint k(s,t)\,\theta(s)\theta(t)\,ds\,dt\ge0$ for every continuous function $\theta$, and called them kernels *of positive type*. He showed that for such a kernel every finite matrix with entries $k(s_i,s_j)$ is positive semidefinite. He also showed that the expansion of $k$ in the eigenfunctions of its operator converges absolutely and uniformly. We will meet both facts again, the first as a definition and the second as a way to write down features.
+
+Mercer's results concern one kernel and its integral operator. [Aronszajn (1950)](https://doi.org/10.1090/S0002-9947-1950-0051437-7) published a general theory that attaches to a kernel a whole space of functions, called its reproducing kernel Hilbert space. The theorem that each positive semidefinite kernel belongs to exactly one such space, and each such space to one kernel, is now called the Moore-Aronszajn theorem ([Hofmann, Schölkopf and Smola, 2008](https://arxiv.org/pdf/math/0701907), section 2.2). This is the space in which the learning algorithms of this chapter search for their solution.
+
+Kernels appeared in a learning algorithm in 1964, and much of the modern picture was already present. [Aizerman, Braverman and Rozonoer](https://cs.uwaterloo.ca/~y328yu/classics/kernel.pdf) wanted a function that separates two classes, and assumed that it could be expanded in some family of basis functions $\phi_i$. From these they defined $K(x,y)=\sum_i\lambda_i^2\phi_i(x)\phi_i(y)$, which they called a *potential function* by analogy with electrostatics. Their algorithm visits the training points one at a time and maintains a function that is initially zero. If the current point is classified correctly, the function is unchanged. If the point is misclassified, the potential centred on that point is added when it belongs to the first class and subtracted when it belongs to the second. The function that results is a signed sum of potentials centred on the training points that caused errors, and the procedure is what we now call the kernel perceptron.
+
+The authors also gave the geometric interpretation. They wrote the potential as a scalar product in a "linearization space" with coordinates $\lambda_i\phi_i(x)$, which is our feature space, and remarked that one need not know the $\phi_i$ explicitly, provided that the target function is smooth enough to be expressed through them. How restrictive this proviso can be is the subject of <Ref id="local" />.
+
+The representer theorem has a separate origin, in the theory of smoothing splines. A smoothing spline is the function that minimises the squared error on the observations plus a penalty on its roughness. [Kimeldorf and Wahba (1971)](https://pages.stat.wisc.edu/~wahba/ftp1/oldie/kw71.pdf) proved that such a minimiser, although it is sought among infinitely many functions, is a combination of one fixed function per observation, together with a component of fixed finite dimension that the penalty ignores. They mention that special cases had been announced by Schoenberg in 1964 and by Greville and Schoenberg in 1965. They also showed that spline smoothing gives the same answer as minimum-variance prediction of a Gaussian random process, which is the correspondence we derive in <Ref id="solve" />.
+
+The potential functions of 1964 were then little used for many years, as [Bishop (2006)](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf) recalls (p. 292). They returned in the 1990s. [Boser, Guyon and Vapnik (1992)](https://web.archive.org/web/20240615035910id_/https://www.svms.org/training/BOGV92.pdf) combined the kernel expansion of Aizerman and coauthors, whom they cite, with the maximum-margin hyperplane, and obtained a nonlinear classifier that could be trained by convex optimisation. [Schölkopf, Smola and Müller (1998)](https://www.mlpack.org/papers/kpca.pdf) then stressed that nothing in the substitution is particular to classification, since *any* algorithm that uses only dot products admits it. They noted that this was known but had been little used outside support vector machines, and demonstrated it on principal component analysis, which has no labels at all. Finally, [Schölkopf, Herbrich and Smola (2001)](https://alex.smola.org/papers/2001/SchHerSmo01.pdf) stated the theorem of Kimeldorf and Wahba in the generality that learning requires. They credit the squared loss to Kimeldorf and Wahba and other cost functions to Cox and O'Sullivan (1990). What they claim as new is that the penalty may be any increasing function of the norm, and they remark that the 1990 version did not allow a loss that couples different examples. Theirs is the form proved in <Ref id="representer" />.
+
+One other method of the same period shares the word and should be kept apart. Nadaraya and Watson, both in 1964, proposed predicting by a weighted average of the training labels, with weights given by a function that is also called a kernel. That function only has to supply weights. It needs no feature space and need not be positive semidefinite. <Link id="kernel-regression" /> studies this method.
 
 </Section>
 
-<Section id="shortcut" title="Comparing without expanding">
+<Section id="shortcut" title="Kernel functions and feature maps">
 
-The claim that a short formula can stand in for a large feature space is easiest to accept after checking it once. Take $x=(1,2)$ and $z=(3,1)$, and watch that the two sides below are computed by quite different arithmetic. On the short side, $x^\top z=5$, and its square is $25$. On the long side, build three features $(x_1^2,\ \sqrt2\,x_1x_2,\ x_2^2)$ for each point. They are about $(1,\ 2.83,\ 4)$ and $(9,\ 4.24,\ 1)$, and their dot product is $9+12+4=25$.
-
-The agreement is an identity, since expanding the square gives
+We begin with a case in which the feature map can be written down, so that both sides of the identity $k(x,z)=\phi(x)^\top\phi(z)$ can be computed and compared. For $x,z\in\mathbb R^2$, consider the square of the dot product, $k(x,z)=(x^\top z)^2$. Expanding it gives
 
 $$
 (x^\top z)^2=x_1^2z_1^2+2\,x_1x_2\,z_1z_2+x_2^2z_2^2=\phi(x)^\top\phi(z),
@@ -49,28 +67,30 @@ $$
 \tag{1}
 $$
 
-The factor $\sqrt2$ divides the coefficient $2$ evenly between the two sides. Other feature maps give the same numbers. The four features $(x_1^2,x_2^2,x_1x_2,x_2x_1)$ reproduce (1), and so does any rotation of $\phi$. A kernel fixes all the dot products between feature vectors and leaves their coordinates open.
+The function $(x^\top z)^2$ is therefore a kernel, and its feature space consists of the monomials of degree two. As a check, take $x=(1,2)$ and $z=(3,1)$. The left side requires one dot product, $x^\top z=5$, whose square is $25$. The right side requires the two feature vectors, approximately $(1,\ 2.83,\ 4)$ and $(9,\ 4.24,\ 1)$, whose dot product is $9+12+4=25$.
 
-The saving grows with the degree. For inputs in $\mathbb R^d$, the features of $(x^\top z)^p$ are the monomials of degree $p$, of which there are $\binom{d+p-1}{p}$ distinct ones, while the kernel costs one dot product in $\mathbb R^d$ and a power. For $16\times16$ images and $p=5$ that is about $9.5\times10^9$ features against $256$ multiplications. The kernel $(1+x^\top z)^p$ includes all the lower degrees too. To see why, append a coordinate equal to $1$ to each input and apply the previous count in dimension $d+1$. Boser and coauthors cite Poggio (1975) for this polynomial identity.
+The factor $\sqrt2$ appears because the coefficient $2$ of the cross term has to be divided evenly between the two vectors. This is a choice, and others are possible. The four features $(x_1^2,\ x_2^2,\ x_1x_2,\ x_2x_1)$ also reproduce (1), and so does any rotation of $\phi$. A kernel thus determines all lengths and angles among the feature vectors, and leaves their coordinates undetermined. We will see in <Ref id="representer" /> that predictions depend only on what is determined.
 
-Do the implicit features help, or merely exist? Boser, Guyon and Vapnik tested polynomial degrees $q$ from $1$ to $5$ on $16\times16$ digits, with $7{,}300$ training and $2{,}000$ test images. Read the two rows of results together.
+The same expansion works for any degree $p$. For inputs in $\mathbb R^d$, the features of $(x^\top z)^p$ are the monomials of degree $p$, of which there are $\binom{d+p-1}{p}$ distinct ones, whereas the kernel costs one dot product in $\mathbb R^d$ and one power. For $16\times16$ images and $p=5$ this is a comparison between about $9.5\times10^9$ features and $256$ multiplications. If the lower degrees are wanted as well, one uses $(1+x^\top z)^p$. To see that this contains them, append a coordinate equal to $1$ to each input and apply the previous count in dimension $d+1$. Boser and coauthors cite Poggio (1975) for this polynomial identity.
+
+It remains to ask whether such a large feature space is useful, since a model with $10^{10}$ features might simply overfit. Boser, Guyon and Vapnik tested polynomial degrees $q$ from $1$ to $5$ on $16\times16$ images of digits, with $7{,}300$ training and $2{,}000$ test images.
 
 | Degree $q$ | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
 | Test error | 10.5% | 5.8% | 5.2% | 4.9% | 5.2% |
 | Mean support patterns per classifier | 97 | 89 | 79 | 72 | 69 |
 
-The feature dimension rises from $256$ to about $10^{10}$ distinct monomials, the error roughly halves, and the number of training images that each classifier retains goes down. These rates were measured after the authors had removed patterns they judged meaningless or ambiguous, which by itself took the linear classifier from $15.2\%$ to $10.5\%$. A five-layer network in the same comparison reached $5.1\%$. The experiment shows that a very large implicit space can be used and can pay. It does not show that a higher degree is always better, and degree $5$ was already slightly worse than degree $4$.
+Between degree $1$ and degree $4$ the feature dimension rises from $256$ to more than $10^8$, and the test error falls by about half. A five-layer network in the same comparison reached $5.1\%$. The number of training images that each classifier retains goes *down* over the same range, so the solution does not become more complicated as the space grows. The experiment therefore shows that a very large implicit space can be used without harm, and with benefit. It does not show that a higher degree is always better, since degree $5$ was already slightly worse than degree $4$. One should also know that these rates were measured after the authors had removed patterns they judged meaningless or ambiguous, which by itself took the linear classifier from $15.2\%$ to $10.5\%$.
 
-### Infinitely many features
+### The Gaussian kernel
 
-A polynomial kernel saves work on a feature vector that one could in principle write down. The **Gaussian kernel**
+The features of a polynomial kernel are too many to compute, but one could in principle list them. This is no longer true of the **Gaussian kernel**
 
 $$
 k(x,z)=\exp\!\Big(-\frac{\lVert x-z\rVert^2}{2\sigma^2}\Big),
 $$
 
-with width $\sigma>0$, has features that cannot all be written down. In one dimension with $\sigma=1$, expand the middle factor of $e^{-x^2/2}\,e^{xz}\,e^{-z^2/2}$ as a power series:
+with width $\sigma>0$, whose feature space is infinite-dimensional. To exhibit features in one dimension with $\sigma=1$, write $e^{-(x-z)^2/2}=e^{-x^2/2}\,e^{xz}\,e^{-z^2/2}$ and expand the middle factor as a power series:
 
 $$
 e^{-(x-z)^2/2}
@@ -80,32 +100,34 @@ e^{-(x-z)^2/2}
 \tag{2}
 $$
 
-This is a dot product with one feature for every $n=0,1,2,\dots$, and it costs one exponential. The geometry of these features is worth noting. Every input is mapped to a unit vector, since $k(x,x)=1$, and the squared distance between the features of two inputs is $\lVert\phi(x)-\phi(z)\rVert^2=2-2k(x,z)\le2$. Inputs that are arbitrarily far apart stay within $\sqrt2$ of each other in feature space. A kernel such as this one, which depends on $x$ and $z$ only through $x-z$, is called *stationary*.
+The right side is a dot product of two infinite vectors, with one feature for every $n=0,1,2,\dots$, and the left side computes it with one exponential.
 
-Both examples worked because we could produce $\phi$. In practice one would like to go the other way: write down a score of similarity that suits the problem, between two strings or two molecules say, and trust that some features stand behind it. The next question is when that trust is justified.
+The geometry of this feature space is unusual. Since $k(x,x)=1$, every input is mapped to a unit vector. The squared distance between the features of two inputs is $\lVert\phi(x)-\phi(z)\rVert^2=2-2k(x,z)$, which is less than $2$ however far apart the inputs are. Distances beyond a few widths are therefore not distinguished, and we return to the consequences of this in <Ref id="local" />. A kernel that depends on $x$ and $z$ only through $x-z$, as this one does, is called *stationary*.
+
+In both examples we knew that $k$ was a kernel because we could produce $\phi$. In applications one would like to proceed in the opposite direction. We would write down a similarity score that suits the problem, between two strings or two molecules for instance, and conclude that some feature map stands behind it. We now determine when this conclusion is justified.
 
 </Section>
 
-<Section id="valid" title="Which comparisons are dot products">
+<Section id="valid" title="Positive semidefinite kernels">
 
-The tempting answer is that any symmetric score of likeness will do. Three items show that it will not. Suppose each item scores $1$ with itself, A and B score $0.9$, B and C score $0.9$, and A and C score $0$:
+It is tempting to suppose that any symmetric score of similarity is a dot product in some space. A table of three items shows that this is false. Suppose that each item has score $1$ with itself, that A and B have score $0.9$, that B and C have score $0.9$, and that A and C have score $0$:
 
 $$
 S=\begin{pmatrix}1&0.9&0\\0.9&1&0.9\\0&0.9&1\end{pmatrix}.
 $$
 
-If these were dot products of feature vectors, the diagonal would make all three unit vectors. A dot product of $0.9$ puts two unit vectors about $26^\circ$ apart. A is then within $26^\circ$ of B and B within $26^\circ$ of C, so A and C are at most about $52^\circ$ apart and their dot product is at least about $0.62$. The table says $0$. No vectors in any space, of any dimension, produce it.
+Assume that these are dot products of feature vectors. The diagonal entries say that all three are unit vectors, so the dot product of two of them is the cosine of the angle between them. A score of $0.9$ corresponds to an angle of about $26^\circ$. The vector of A is then within $26^\circ$ of that of B, and that of B within $26^\circ$ of that of C, so the angle between A and C is at most about $52^\circ$ and their dot product at least about $0.62$. The table gives $0$. Hence no vectors, in a space of any dimension, produce it.
 
-The algebraic form of the obstruction generalises. For any feature map, points $x_1,\dots,x_n$ and real weights $c$, the vector $\sum_ic_i\phi(x_i)$ has a squared length, and expanding it gives
+This argument was geometric and particular to three items. Its algebraic form applies to any number of points. For a feature map $\phi$, points $x_1,\dots,x_n$ and real weights $c_1,\dots,c_n$, the vector $\sum_ic_i\phi(x_i)$ has a nonnegative squared length, and expanding this length gives
 
 $$
 0\le\Big\lVert\sum_ic_i\,\phi(x_i)\Big\rVert^2=\sum_{i,j}c_ic_j\,k(x_i,x_j)=c^\top Kc .
 \tag{3}
 $$
 
-Here $K$ is the $n\times n$ matrix with $K_{ij}=k(x_i,x_j)$, the **Gram matrix**. (It has nothing to do with the matrix of keys in attention.) For our three items, $c=(1,-\sqrt2,1)$ gives $c^\top Sc=4-3.6\sqrt2\approx-1.09$, a negative squared length. In other words $S$ has a negative eigenvalue. Its eigenvalues are about $-0.27$, $1$ and $2.27$.
+Here $K$ is the $n\times n$ matrix with entries $K_{ij}=k(x_i,x_j)$, called the **Gram matrix**. (It is unrelated to the matrix of keys in attention.) Condition (3) must hold for every choice of weights. For the three items, the choice $c=(1,-\sqrt2,1)$ gives $c^\top Sc=4-3.6\sqrt2\approx-1.09$, which would be a negative squared length. Equivalently, $S$ has a negative eigenvalue, since its eigenvalues are about $-0.27$, $1$ and $2.27$.
 
-Call a symmetric function $k$ on a set $\mathcal X$ **positive semidefinite** if $c^\top Kc\ge0$ for every finite set of points and every real $c$. Much of the literature calls this "positive definite". We have just shown that the property is necessary. The useful fact is that it is also sufficient.
+We call a symmetric function $k$ on a set $\mathcal X$ **positive semidefinite** if $c^\top Kc\ge0$ for every finite set of points in $\mathcal X$ and every real vector $c$. (Much of the literature says "positive definite" for the same condition.) We have just shown that every kernel has this property. The converse is the important fact, because it lets us recognise a kernel without exhibiting its features.
 
 **Theorem.** A symmetric $k:\mathcal X\times\mathcal X\to\mathbb R$ can be written as $k(x,x')=\langle\phi(x),\phi(x')\rangle$, for a map $\phi$ into some Hilbert space, exactly when it is positive semidefinite.
 
@@ -139,9 +161,9 @@ $$
 
 A function with a small norm changes little between inputs that the kernel regards as close. Penalising $\lVert f\rVert$ is therefore a way of asking for smoothness, measured in the kernel's own distance. The same formula settles a point left open in <Link id="svm" />, where a margin $\gamma$ in feature space did not yet say how far an input could move. For the Gaussian kernel, $1-e^{-t}\le t$ gives $\lVert\phi(x+\delta)-\phi(x)\rVert\le\lVert\delta\rVert/\sigma$. A correctly classified training point at feature-space distance $\gamma$ from the separating hyperplane therefore keeps its label under every input perturbation with $\lVert\delta\rVert\lt\sigma\gamma$.
 
-### Building kernels from kernels
+### Closure properties
 
-Checking every finite matrix by hand is impossible, so valid kernels are usually assembled from others. A sum $k_1+k_2$ is valid because concatenating the two feature vectors gives it. A product $k_1k_2$ is valid because it is the dot product of all pairwise products of one feature from each. A positive multiple rescales the features, and a nonnegative constant is one constant feature. It follows that a polynomial in a kernel with nonnegative coefficients is valid. So is $e^{k_1}$, a limit of such polynomials, since a limit of positive semidefinite matrices is positive semidefinite. Multiplying by $f(x)f(x')$, for any real function $f$, rescales each feature vector. Applying a kernel to transformed inputs $\psi(x)$ keeps it valid, and $x^\top Ax'$ is valid when $A$ is positive semidefinite ([Bishop, 2006](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 6.2).
+Checking every finite matrix by hand is impossible, so valid kernels are usually assembled from others. A sum $k_1+k_2$ is valid because concatenating the two feature vectors gives it. A product $k_1k_2$ is valid because it is the dot product of all pairwise products of one feature from each. A positive multiple rescales the features, and a nonnegative constant is one constant feature. It follows that a polynomial in a kernel with nonnegative coefficients is valid. So is $e^{k_1}$, a limit of such polynomials, since a limit of positive semidefinite matrices is positive semidefinite. Multiplying by $f(x)f(x')$, for any real function $f$, rescales each feature vector. Applying a kernel to transformed inputs $\psi(x)$ keeps it valid, and $x^\top Ax'$ is valid when $A$ is positive semidefinite ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 6.2).
 
 These rules prove that the Gaussian kernel is valid in every dimension. Expand $\lVert x-z\rVert^2$ to get
 
@@ -153,9 +175,9 @@ The middle factor is the exponential of a scaled linear kernel, and the outer tw
 
 The definition also rejects a function that was in real use. The sigmoid score $\tanh(a\,x^\top x'+b)$ is not positive semidefinite in general. With $b\lt0$ and the single point $x=0$, the Gram matrix is the negative number $\tanh b$.
 
-Since no vector structure was needed on $\mathcal X$, kernels exist for objects that are not vectors. On subsets of a finite set, $2^{\lvert A\cap B\rvert}$ is valid. Counts of shared substrings give kernels on strings, and Fisher kernels compare data points through a probabilistic model of them.
+The proof of the theorem used no vector structure on $\mathcal X$, so kernels exist for objects that are not vectors. On the subsets of a finite set, for example, $2^{\lvert A\cap B\rvert}$ is a kernel. Counts of shared substrings give kernels on strings, and Fisher kernels compare data points through a probabilistic model of them.
 
-### Features from the spectrum
+### The Mercer expansion
 
 The construction above uses functions as features. When a valid $k$ is continuous on a compact domain carrying a probability density $p$, Mercer's theory gives ordinary coordinates (Murphy, *Probabilistic Machine Learning: An Introduction*, section 17.1.1):
 
@@ -165,20 +187,20 @@ $$
 
 where the $e_m$ are orthonormal eigenfunctions of $f\mapsto\int k(\cdot,x')f(x')p(x')\,dx'$ and the $\eta_m$ their eigenvalues. So $\phi_m=\sqrt{\eta_m}\,e_m$ is an explicit feature map, and the rate at which $\eta_m$ decays says how many directions carry weight. Mercer's theorem is not needed to use a kernel. Positive semidefiniteness is enough.
 
-Every valid comparison thus comes with a linear model, often one in infinitely many dimensions. A training set has only $n$ points. What can $n$ points possibly say about infinitely many weights?
+To summarise, every positive semidefinite function comes with a feature space, often of infinite dimension, in which it is the dot product. A linear model in that space has one weight for each dimension, while a training set supplies only $n$ observations. It is not obvious that a problem with infinitely many unknowns and finitely many observations can be solved, or even stated in a finite form. The representer theorem shows that it can.
 
 </Section>
 
-<Section id="representer" title="The fit lives on the training points">
+<Section id="representer" title="The representer theorem">
 
-Consider any learner that chooses $f\in\mathcal H_k$ by minimising
+Consider the general problem of fitting a function $f\in\mathcal H_k$ to $n$ labelled examples by minimising an objective with two terms,
 
 $$
 c\big((x_1,y_1,f(x_1)),\dots,(x_n,y_n,f(x_n))\big)+g(\lVert f\rVert).
 \tag{6}
 $$
 
-The first term is any function of the training data and the predictions on it. It may be a sum of squared errors or of hinge losses. It need not be a sum at all, and it may take the value $+\infty$ to express a constraint. The second term is a penalty on size.
+The first term, $c$, is an arbitrary function of the training data and the predictions on them. It may be a sum of squared errors or of hinge losses, but it need not be a sum, and it may take the value $+\infty$ in order to express a constraint. The second term penalises the size of $f$. The essential feature of (6) is that $f$ enters the first term only through its values at the $n$ training inputs.
 
 **Representer theorem** ([Schölkopf, Herbrich and Smola, 2001](https://alex.smola.org/papers/2001/SchHerSmo01.pdf), theorem 1). Let $k$ be positive semidefinite on $\mathcal X$ and $g:[0,\infty)\to\mathbb R$ strictly increasing. Then every minimiser of (6) over $\mathcal H_k$ with a finite objective value has the form
 
@@ -208,19 +230,19 @@ The soft-margin machine of <Link id="svm" /> is one instance, with hinge losses 
 
 The conditions deserve as much attention as the conclusion. The theorem does not say that a minimiser exists, or that there is only one. It does not need convexity, but without convexity (8) may have several local minima. If $g$ is merely nondecreasing, the projection step no longer lowers the objective strictly, and all we can say is that *some* minimiser has the form (7), provided one exists. Nor does the theorem say that any $\alpha_i$ is zero. The support vector machine's sparsity came from the flat part of the hinge loss, which is a property of that $c$.
 
-### Why the norm cannot be swapped
+### Failure of the theorem for the one-norm
 
-One might expect any sensible penalty to give the same form. Take a single training point with $\phi(x_1)=(2,1)$, and require $w^\top\phi(x_1)=1$. The shortest $w$ in the Euclidean norm is $(2/5,\,1/5)$, a multiple of $\phi(x_1)$ as promised. Minimising $\lvert w_1\rvert+\lvert w_2\rvert$ instead gives $(1/2,\,0)$, which is not a multiple of it. The one-norm prefers to put all the weight on the largest feature, which leaves $w$ with a component orthogonal to the data. The proof used Pythagoras, and the one-norm does not obey it. An $\ell_1$ penalty on the weights, or an arbitrary norm, comes with no representer guarantee. [Argyriou, Micchelli and Pontil (2009)](https://arxiv.org/pdf/0809.1590) study the converse question, of which penalties force this form.
+The proof used Pythagoras' theorem, so it is natural to ask whether the Hilbert-space norm is essential or merely convenient. A single training point answers the question. Let $\phi(x_1)=(2,1)$ and require $w^\top\phi(x_1)=1$. The vector of least Euclidean norm that satisfies this is $w=(2/5,\,1/5)$, a multiple of $\phi(x_1)$, as the theorem promises. If we minimise $\lvert w_1\rvert+\lvert w_2\rvert$ instead, the solution is $w=(1/2,\,0)$, which is not a multiple of $\phi(x_1)$. The one-norm places all the weight on the larger feature, and this leaves $w$ with a component orthogonal to the data. An $\ell_1$ penalty on the weights therefore has no representer theorem of this kind, and neither does an arbitrary norm. [Argyriou, Micchelli and Pontil (2009)](https://arxiv.org/pdf/0809.1590) study the converse question of which penalties force the form (7).
 
-### Gradient descent stays in the same span
+### Gradient descent and the span of the data
 
-There is a second route to the same form, through optimisation. Suppose $c$ is differentiable in the predictions and we run gradient descent on $w$ from $w=0$. By the chain rule the gradient of the loss is $\sum_i(\partial c/\partial f_i)\,\phi(x_i)$, a combination of training features. A squared-norm penalty adds a multiple of $w$. So every iterate is a combination of the $\phi(x_i)$. This says something that the theorem does not: with no penalty at all, and at any stopping time, the fit still has the form (7). Aizerman's perceptron is a relative of this that looks at one point at a time and moves only on a mistake.
+The form (7) can also be reached from the algorithm instead of the objective. Suppose that $c$ is differentiable in the predictions and that we run gradient descent on $w$ from $w=0$. By the chain rule the gradient of $c$ with respect to $w$ is $\sum_i(\partial c/\partial f_i)\,\phi(x_i)$, which is a combination of the training features, and a squared-norm penalty adds a multiple of $w$. By induction every iterate is a combination of the $\phi(x_i)$. This conclusion is stronger than the theorem in one respect: it holds with no penalty at all, and at any stopping time. Aizerman's perceptron is a close relative that visits one point at a time and moves only on a mistake.
 
-The theorem tells us the shape of the answer and leaves the $n$ coefficients open. For one loss they can be found in closed form, and the solution shows which labellings a kernel finds easy.
+The theorem gives the form of the solution and leaves the $n$ coefficients to be determined. For the squared loss they can be found in closed form, and the formula also shows which labellings a given kernel fits easily.
 
 </Section>
 
-<Section id="solve" title="What a kernel learns from labels">
+<Section id="solve" title="Kernel ridge regression and related methods">
 
 Take squared error for $c$ and $g(t)=\lambda t^2/2$ with $\lambda>0$. This is **kernel ridge regression**, and (8) reads
 
@@ -235,19 +257,19 @@ f(x)=k_x^\top(K+\lambda I)^{-1}y,\qquad k_x=\big(k(x_1,x),\dots,k(x_n,x)\big)^\t
 \tag{9}
 $$
 
-When the features are finite, stack them as rows of a matrix $\Phi$, so that $K=\Phi\Phi^\top$. Ridge regression on the features gives $w=(\Phi^\top\Phi+\lambda I)^{-1}\Phi^\top y$. Since $(\Phi^\top\Phi+\lambda I)\Phi^\top=\Phi^\top(\Phi\Phi^\top+\lambda I)$, this equals $\Phi^\top(K+\lambda I)^{-1}y$, and the two predict identically. One solves a system of the size of the feature space, the other of the size of the data. Conventions for $\lambda$ differ between sources. If the loss is the *mean* squared error and the penalty $\lambda\lVert w\rVert^2$, the matrix to invert is $K+\lambda nI$.
+When the features are finite, stack them as rows of a matrix $\Phi$, so that $K=\Phi\Phi^\top$. Ridge regression on the features gives $w=(\Phi^\top\Phi+\lambda I)^{-1}\Phi^\top y$. Since $(\Phi^\top\Phi+\lambda I)\Phi^\top=\Phi^\top(\Phi\Phi^\top+\lambda I)$, this equals $\Phi^\top(K+\lambda I)^{-1}y$, and the two predict identically. The first solves a linear system of the size of the feature space, and the second one of the size of the data. The second formulation is called the *dual representation* ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 6.1). When the features are few it has no advantage, since usually there are more examples than features. Its value is that it refers to the features only through $K$, so it remains available when they are infinitely many. Conventions for $\lambda$ differ between sources. If the loss is the *mean* squared error and the penalty $\lambda\lVert w\rVert^2$, the matrix to invert is $K+\lambda nI$.
 
-### A product recovered without being written
+### Example: the exclusive-or problem
 
-Take the four points $(\pm1,\pm1)$ with labels $y=x_1x_2$, the exclusive-or pattern. No linear function $w^\top x+b$ has a smaller squared error here than zero, because $y$ is orthogonal to the constant, to $x_1$ and to $x_2$. Use $k(x,x')=(1+x^\top x')^2$ and watch where the product comes from. The Gram matrix has $9$ on the diagonal and $1$ everywhere else, so $K=8I+\mathbf 1\mathbf 1^\top$, where $\mathbf 1$ is the vector of ones. The labels sum to zero, hence $Ky=8y$ and $\alpha=y/(8+\lambda)$. In the sum $\sum_iy_i(1+x_i^\top x)^2$ every term of the expanded square cancels over the four points except the cross term, leaving $8x_1x_2$. Therefore
+The first example shows a kernel fitting a feature that we never supply. Take the four points $(\pm1,\pm1)$ with labels $y=x_1x_2$, the exclusive-or pattern. No linear function $w^\top x+b$ has a smaller squared error here than zero, because $y$ is orthogonal to the constant, to $x_1$ and to $x_2$. Use $k(x,x')=(1+x^\top x')^2$ whose feature space contains the product $x_1x_2$ among other monomials. The Gram matrix has $9$ on the diagonal and $1$ everywhere else, so $K=8I+\mathbf 1\mathbf 1^\top$, where $\mathbf 1$ is the vector of ones. The labels sum to zero, hence $Ky=8y$ and $\alpha=y/(8+\lambda)$. In the sum $\sum_iy_i(1+x_i^\top x)^2$ every term of the expanded square cancels over the four points except the cross term, leaving $8x_1x_2$. Therefore
 
 $$
 f(x)=\frac{8}{8+\lambda}\,x_1x_2\quad\text{for every }x.
 $$
 
-The fit is the product feature, shrunk by $8/(8+\lambda)$. It was never written down. It was available because the quadratic kernel contains it.
+The fitted function is exactly the product feature, shrunk by the factor $8/(8+\lambda)$. We did not tell the algorithm that this feature mattered. It was found because the quadratic kernel contains it and the labels are proportional to it.
 
-### The five points again
+### Example: five points on a line
 
 Fit the data of <Ref id="fold" /> with $k(a,b)=(1+ab)^2$ and $\lambda=0.1$. The coefficients are
 
@@ -255,7 +277,7 @@ $$
 \alpha\approx(-0.759,\ 2.761,\ -2.732,\ 2.761,\ -0.759).
 $$
 
-Look at the middle one. The point $x=0$ has label $+1$ and a large *negative* coefficient. A kernel ridge coefficient is not the point's vote for its class. Rearranging $(K+\lambda I)\alpha=y$ gives $\alpha_i=(y_i-f(x_i))/\lambda$, the residual divided by $\lambda$. The fitted values are about $(-0.924,\ 0.724,\ 1.273,\ 0.724,\ -0.924)$. The fit overshoots the label at zero, so the residual there is negative.
+The middle coefficient deserves attention, since the point $x=0$ has label $+1$ and yet a large *negative* coefficient. A kernel ridge coefficient is therefore not the point's vote for its class. To see what it is, rearrange $(K+\lambda I)\alpha=y$ into $\alpha_i=(y_i-f(x_i))/\lambda$, which says that each coefficient is the residual at that point divided by $\lambda$. The fitted values are about $(-0.924,\ 0.724,\ 1.273,\ 0.724,\ -0.924)$. The fit overshoots the label at zero, so the residual there is negative.
 
 The features of this kernel are $(1,\sqrt2x,x^2)$, and in them the same fit is $f(x)=1.273-0.549\,x^2$. It changes sign at $x\approx\pm1.52$, near the thresholds $\pm1.58$ of the figure but not on them, since squared error fits the values $\pm1$ and does not maximise a margin. At $x=-1.8$, $0.5$ and $3$ it predicts about $-0.507$, $1.136$ and $-3.671$. All five coefficients are nonzero, unlike in a support vector machine, and with three features against five points the explicit solve would have been the cheaper one.
 
@@ -270,16 +292,16 @@ prediction = K_new @ alpha          # [b]
 
 </CodeOnly>
 
-### The spectrum decides
+### Spectral analysis of the fit
 
-Both examples are special cases of one formula. Let $K=\sum_i\mu_iu_iu_i^\top$ be the eigendecomposition of the Gram matrix. Then the fitted values on the training set are
+The two examples behaved differently: in the first the labels were reproduced up to a factor, and in the second they were not. Both are explained by the eigenvalues of the Gram matrix. Let $K=\sum_i\mu_iu_iu_i^\top$ be the eigendecomposition of the Gram matrix. Then the fitted values on the training set are
 
 $$
 K\alpha=\sum_i\frac{\mu_i}{\mu_i+\lambda}\,(u_i^\top y)\,u_i .
 \tag{10}
 $$
 
-This is the shrinkage of <Link id="ridge" />, read in the basis of the kernel. A pattern of labels along an eigenvector with $\mu_i\gg\lambda$ is reproduced almost fully, and one with $\mu_i\ll\lambda$ is almost ignored. In XOR the labels were an eigenvector with $\mu=8$. The norm of the fit is
+The label vector is thus split into its components along the eigenvectors, and each component is shrunk by its own factor $\mu_i/(\mu_i+\lambda)$. This is the shrinkage of <Link id="ridge" /> in the basis given by the kernel. A component of the labels along an eigenvector with $\mu_i\gg\lambda$ is reproduced almost fully, and one with $\mu_i\ll\lambda$ is almost removed. In the exclusive-or problem the labels were an eigenvector with $\mu=8$. The norm of the fit is
 
 $$
 \lVert f\rVert^2=\alpha^\top K\alpha=\sum_i\frac{\mu_i\,(u_i^\top y)^2}{(\mu_i+\lambda)^2},
@@ -287,17 +309,17 @@ $$
 
 which for invertible $K$ tends to $\sum_i(u_i^\top y)^2/\mu_i=y^\top K^{-1}y$ as $\lambda\to0$. That limit is the squared norm of the smallest function through all the labels. Labels that lie along small eigenvalues need a large function, and by (5) a large function may vary sharply. The eigenvectors and eigenvalues of $K$ on the data are thus a statement, made before any label is seen, about which labellings are easy.
 
-The width of a Gaussian kernel moves these eigenvalues between two extremes. Hold $\lambda>0$ fixed and assume the inputs are distinct. As $\sigma\to0$, $K$ tends to $I$, so $f(x_i)$ tends to $y_i/(1+\lambda)$ while $f$ tends to zero away from the data. The model memorises and says nothing in between. As $\sigma\to\infty$, $K$ tends to $\mathbf 1\mathbf 1^\top$ and $f$ to the constant $\sum_iy_i/(n+\lambda)$. These are limits at fixed $\lambda$. At a large finite width with a tiny $\lambda$ the small higher-order terms of the kernel still matter.
+For a Gaussian kernel the width $\sigma$ controls these eigenvalues, and its two limits show the two ways in which a kernel can be badly chosen. Hold $\lambda>0$ fixed and assume the inputs are distinct. As $\sigma\to0$, $K$ tends to $I$, so $f(x_i)$ tends to $y_i/(1+\lambda)$ while $f$ tends to zero away from the data. The model memorises the labels and predicts nothing elsewhere. As $\sigma\to\infty$, $K$ tends to $\mathbf 1\mathbf 1^\top$ and $f$ to the constant $\sum_iy_i/(n+\lambda)$. These are limits at fixed $\lambda$. At a large finite width with a tiny $\lambda$ the small higher-order terms of the kernel still matter.
 
 Memorising at $\sigma\to0$ does not imply that every exact fit generalises badly. [Belkin, Ma and Mandal (2018)](https://arxiv.org/pdf/1802.01396) report that kernel classifiers trained to zero training error still test well, even with added label noise, and that Laplacian kernels can fit random labels. Fitting the training set exactly while generalising is therefore not special to deep networks.
 
-### What goes wrong without positivity
+### Indefinite similarity functions
 
-The rival proposal of <Ref id="valid" /> was to use whatever similarity $S$ seems sensible. Formula (9) can often still be evaluated, so what breaks? Take an eigenvector $u$ of $S$ with eigenvalue $\mu$, and evaluate the ridge objective at $\alpha=tu$. Up to a constant it is $\tfrac12(t\mu-u^\top y)^2+\tfrac\lambda2\mu t^2$, a quadratic in $t$ with curvature $\mu(\mu+\lambda)$. The curvature is negative exactly when $-\lambda\lt\mu\lt0$, and then the objective falls without bound. For the three items, with $\mu\approx-0.27$, any $\lambda$ above about $0.27$ leaves no minimum at all. With a smaller $\lambda$ there may be a stationary point to compute, but the "squared norm" $\alpha^\top S\alpha$ can be negative, so the penalty no longer measures a size.
+Suppose we ignore the condition of <Ref id="valid" /> and use a similarity $S$ that is symmetric but not positive semidefinite. Formula (9) can often still be evaluated, so one may ask what is lost. Take an eigenvector $u$ of $S$ with eigenvalue $\mu$, and evaluate the ridge objective at $\alpha=tu$. Up to a constant it is $\tfrac12(t\mu-u^\top y)^2+\tfrac\lambda2\mu t^2$, a quadratic in $t$ with curvature $\mu(\mu+\lambda)$. The curvature is negative exactly when $-\lambda\lt\mu\lt0$, and then the objective falls without bound. For the three items, with $\mu\approx-0.27$, any $\lambda$ above about $0.27$ leaves no minimum at all. With a smaller $\lambda$ there may be a stationary point to compute, but the "squared norm" $\alpha^\top S\alpha$ can be negative, so the penalty no longer measures a size.
 
-### The same predictor as a Gaussian process
+### Gaussian process regression
 
-A second theory arrives at (9) from probability. Put a prior on the unknown function under which its values at any finite set of inputs are jointly Gaussian with mean zero and covariance given by $k$. Observe $y_i=f(x_i)+\varepsilon_i$ with independent noise $\varepsilon_i\sim\mathcal N(0,\sigma_\varepsilon^2)$. Then $y$ and $f(x)$ are jointly Gaussian, and the usual conditioning formula gives a posterior for $f(x)$ with
+The predictor (9) was derived as the solution of an optimisation problem. It can also be derived as an estimate in a probabilistic model, and this second derivation supplies two things that the first does not. Put a prior on the unknown function under which its values at any finite set of inputs are jointly Gaussian with mean zero and covariance given by $k$. Observe $y_i=f(x_i)+\varepsilon_i$ with independent noise $\varepsilon_i\sim\mathcal N(0,\sigma_\varepsilon^2)$. Then $y$ and $f(x)$ are jointly Gaussian, and the usual conditioning formula gives a posterior for $f(x)$ with
 
 $$
 \text{mean }\ k_x^\top(K+\sigma_\varepsilon^2I)^{-1}y,
@@ -308,19 +330,19 @@ $$
 
 The posterior mean **is** kernel ridge regression with $\lambda=\sigma_\varepsilon^2$. Equivalently, the ridge objective, suitably scaled, is a negative log posterior, so its minimiser is the most probable function under this model.
 
-Reading it this way buys two things. The first is an error bar, $\sqrt{v(x)}$. For a fixed kernel and noise level it depends on where the training inputs are and not on their labels. For a new noisy observation one adds $\sigma_\varepsilon^2$ to it. The second is a way to choose the width and the noise level without a validation set: maximise the probability of the labels,
+The first addition is an error bar, $\sqrt{v(x)}$. For a fixed kernel and noise level it depends on where the training inputs are and not on their labels. For a new noisy observation one adds $\sigma_\varepsilon^2$ to it. The second addition is a way to choose the width and the noise level without a validation set: maximise the probability of the labels,
 
 $$
 \ln p(y)=-\tfrac12\ln\lvert K+\sigma_\varepsilon^2I\rvert-\tfrac12\,y^\top(K+\sigma_\varepsilon^2I)^{-1}y-\tfrac n2\ln2\pi .
 $$
 
-The two terms that depend on the kernel pull against each other. In the eigenbasis of $K$, the first is $-\tfrac12\sum_i\ln(\mu_i+\sigma_\varepsilon^2)$, which charges for every large eigenvalue, used or not. The second is $-\tfrac12\sum_i(u_i^\top y)^2/(\mu_i+\sigma_\varepsilon^2)$, which charges for labels that lie along small eigenvalues. The objective is not convex in the width and noise level.
+The first two terms depend on the kernel and act in opposite directions. In the eigenbasis of $K$, the first is $-\tfrac12\sum_i\ln(\mu_i+\sigma_\varepsilon^2)$, which charges for every large eigenvalue, used or not. The second is $-\tfrac12\sum_i(u_i^\top y)^2/(\mu_i+\sigma_\varepsilon^2)$, which charges for labels that lie along small eigenvalues. The objective is not convex in the width and noise level.
 
-An error bar is only as good as the prior behind it. In the five-point problem with $\sigma_\varepsilon^2=0.1$, the standard deviation of $f(x)$ is about $0.21$ at $x=0$ and $0.67$ at $x=3$. It grows away from the data, as one would hope. Yet at $x=3$ the model states $-3.67\pm0.67$, though every label it saw was $\pm1$. The prior says that $f$ is a quadratic, and the posterior cannot doubt it. A Gaussian kernel behaves differently: far from all the data $k_x\to0$, so the mean returns to zero and the variance to $k(x,x)$.
+An error bar is only as good as the prior behind it. In the five-point problem with $\sigma_\varepsilon^2=0.1$, the standard deviation of $f(x)$ is about $0.21$ at $x=0$ and $0.67$ at $x=3$. It grows away from the data, as one would hope. Yet at $x=3$ the model states $-3.67\pm0.67$, though every label it saw was $\pm1$. The prior says that $f$ is a quadratic, and no observation of this kind can make the posterior abandon it. A Gaussian kernel behaves differently: far from all the data $k_x\to0$, so the mean returns to zero and the variance to $k(x,x)$.
 
-### The same argument without labels
+### Kernel principal component analysis
 
-The labels were never essential to the representer argument. Principal component analysis in feature space asks for the eigenvectors of the covariance $C=\frac1n\sum_i\tilde\phi(x_i)\tilde\phi(x_i)^\top$, where $\tilde\phi(x_i)$ is the feature vector minus the sample mean. If $Cv=\nu v$ with $\nu\ne0$, then $v=Cv/\nu$ is visibly a combination of the $\tilde\phi(x_i)$. Write $v=\sum_i\alpha_i\tilde\phi(x_i)$ and substitute. It suffices to solve
+The representer argument does not depend on having labels. We illustrate this with principal component analysis, which seeks directions of large variance. Principal component analysis in feature space asks for the eigenvectors of the covariance $C=\frac1n\sum_i\tilde\phi(x_i)\tilde\phi(x_i)^\top$, where $\tilde\phi(x_i)$ is the feature vector minus the sample mean. If $Cv=\nu v$ with $\nu\ne0$, then $v=Cv/\nu$ is visibly a combination of the $\tilde\phi(x_i)$. Write $v=\sum_i\alpha_i\tilde\phi(x_i)$ and substitute. It suffices to solve
 
 $$
 \tilde K\alpha=n\nu\,\alpha,
@@ -330,7 +352,7 @@ where $\tilde K_{ij}=\tilde\phi(x_i)^\top\tilde\phi(x_j)$, and $\lVert v\rVert=1
 
 The first component is also a case of (6), as Schölkopf, Herbrich and Smola note: among functions whose values on the sample have unit variance, find the one of smallest norm. Here $c$ is zero when the variance is one and $+\infty$ otherwise, which is why the theorem allows a loss that couples the examples.
 
-The figure shows what a nonlinear component can do that a linear one cannot. Read the panels in order, and watch which clusters each one tells apart. Shade and contour lines give the value of one component across the plane, with kernel $\exp(-\lVert x-x'\rVert^2/0.1)$.
+The figure shows what nonlinear components can express. The data are three clusters in the plane, where linear principal component analysis has only two components. Shade and contour lines give the value of one component across the plane, with kernel $\exp(-\lVert x-x'\rVert^2/0.1)$.
 
 <figure>
 <img src="figures/kernels/kernel-pca.webp" alt="Eight contour panels over three point clusters. The first two panels separate the clusters and the later ones divide individual clusters." />
@@ -339,109 +361,27 @@ The figure shows what a nonlinear component can do that a linear one cannot. Rea
 
 As a test of the features, the same authors trained a linear classifier on polynomial kernel principal components of US Postal Service digits and obtained $4.0\%$ test error, matching a support vector machine. A linear support vector machine on the raw pixels had $8.9\%$.
 
-All of this was bought with an $n\times n$ table, and with a linear solve or an eigenproblem of the same size.
+Every method in this section stores the $n\times n$ Gram matrix and solves a linear system or an eigenproblem of that size. We now consider what to do when $n$ is too large for this.
 
 </Section>
 
-<Section id="bill" title="The price of comparing every pair">
+<Section id="bill" title="Computational cost">
 
-The kernel removed the dimension of the feature space from the cost and put the number of examples there instead. Exact kernel ridge regression takes $O(n^2)$ memory and $O(n^3)$ time, and each prediction needs $n$ kernel evaluations. With a million examples the Gram matrix has $10^{12}$ entries, which is $4$ terabytes in single precision. A support vector machine predicts with its support vectors only, but kernel ridge and Gaussian processes use every training point. Iterative solvers avoid the explicit inverse and still have to work with $K$.
+The kernel makes the cost independent of the dimension of the feature space, but makes it depend on the number of examples instead. Exact kernel ridge regression takes $O(n^2)$ memory for the Gram matrix and $O(n^3)$ time for the solve, and each prediction needs $n$ kernel evaluations. For a million examples the Gram matrix has $10^{12}$ entries, which is $4$ terabytes in single precision. A support vector machine at least predicts with its support vectors only, whereas kernel ridge regression and Gaussian processes use every training point. Iterative solvers avoid the cubic solve and still have to multiply by $K$.
 
-The escape is to go back to explicit features, only fewer of them. If some $z(x)$ with $D\ll n$ coordinates satisfies $z(x)^\top z(x')\approx k(x,x')$, ridge regression on $z$ costs $O(nD^2+D^3)$ and the cost of a prediction no longer depends on $n$. The two main methods differ in where $z$ comes from.
+Since the difficulty is caused by avoiding explicit features, the remedy is to return to explicit features, but to far fewer of them than the kernel implies. Suppose that some map $z(x)$ with $D\ll n$ coordinates satisfies $z(x)^\top z(x')\approx k(x,x')$. Ridge regression on $z$ then costs $O(nD^2+D^3)$, and the cost of a prediction no longer depends on $n$. In matrix terms, the Gram matrix has been replaced by one of rank at most $D$. The two main methods differ in how they construct $z$.
 
-### Nyström: use a few training points
+The Nyström method chooses $m$ training points and projects every feature vector on the span of theirs. It costs $O(nm^2)$ time and applies to any positive semidefinite kernel. Random Fourier features exist for stationary kernels. They use the fact that such a kernel is an average of cosines, and estimate the average with $D$ random frequencies. A single kernel value is then in error by about $1/\sqrt D$, but for ridge regression, under suitable assumptions, about $\sqrt n\log n$ features already attain the convergence rate of the exact method. <Link id="kernel-approximation" /> derives both methods and states these results precisely.
 
-Choose $m\ll n$ **landmarks** among the training inputs. Let $K_{mm}$ hold the comparisons among landmarks, assumed invertible, and $K_{nm}$ those of all $n$ points with the landmarks, with $K_{mn}$ its transpose. [Williams and Seeger (2001)](https://proceedings.neurips.cc/paper/2000/file/19de10adbaa1b2ee13f77f679fa1483a-Paper.pdf) replace the Gram matrix by
-
-$$
-\hat K=K_{nm}K_{mm}^{-1}K_{mn}.
-\tag{12}
-$$
-
-Geometrically, this projects every $\phi(x_i)$ on the span of the $m$ landmark features and takes dot products of the projections. The matching explicit features are $z(x)=K_{mm}^{-1/2}k_m(x)$, where $k_m(x)$ compares $x$ with the landmarks. The error $K-\hat K$ is the Gram matrix of what the projection discards. It is zero on the landmarks, and on the other points it is the Schur complement of $K_{mm}$. The approximation is exact if $K$ has rank $m$ and the landmark features are independent. By the Woodbury identity, Gaussian process regression then costs $O(m^2n)$.
-
-The geometry predicts that the method works when a few features span nearly all the others. The authors tested it on the task of telling the digit 4 from the rest, with $7{,}291$ training and $2{,}007$ test images and a Gaussian kernel. The full model made $36$ test errors. Below, each entry is a mean number of errors over ten random subsets, and the last column is what happens if the other $n-m$ examples are simply thrown away.
-
-| $m$ | Nyström | Trained on the $m$ points only |
-| --- | --- | --- |
-| 1024 | 35.9 | 54.1 |
-| 512 | 34.7 | 64.6 |
-| 256 | 34.5 | 77.2 |
-| 128 | 46.8 | 102.9 |
-| 64 | 101.3 | 127.4 |
-
-With $256$ landmarks, under $4\%$ of the data, the errors match the full model. At $64$ the span is too small and the method fails. At every $m$, keeping all the labels beats discarding them.
-
-### Random Fourier features: use random waves
-
-[Rahimi and Recht (2007)](https://people.eecs.berkeley.edu/~brecht/papers/07.rah.rec.nips.pdf) build $z$ without looking at the data. Their starting point is Bochner's theorem: a continuous stationary kernel $k(x-x')$ is positive semidefinite exactly when it is the Fourier transform of a nonnegative measure. When $k(0)=1$ that measure is a probability distribution $p(\omega)$, and, writing $\Delta=x-x'$,
-
-$$
-k(\Delta)=\mathbb E_{\omega\sim p}\big[\cos\omega^\top\Delta\big].
-$$
-
-To turn this expectation into a product of one function of $x$ and one of $x'$, draw also a phase $b$ uniform on $[0,2\pi]$ and set $z_\omega(x)=\sqrt2\cos(\omega^\top x+b)$. The product formula for cosines gives
-
-$$
-z_\omega(x)\,z_\omega(x')=\cos\omega^\top\Delta+\cos\big(\omega^\top(x+x')+2b\big).
-\tag{13}
-$$
-
-The second term averages to zero over the phase, so the expectation of the product is $k(x-x')$. Draw $D$ independent pairs $(\omega,b)$ and stack the values with a factor $1/\sqrt D$. Then $z(x)^\top z(x')$ is an average of $D$ unbiased estimates of the kernel. For the Gaussian kernel with $\sigma=1$ take $\omega\sim\mathcal N(0,I)$. For $e^{-\lVert\Delta\rVert_1}$ take independent Cauchy coordinates. The sinusoidal rows of <Link id="positions" /> share the underlying fact that a dot product of waves depends on the offset alone.
-
-<figure>
-<img src="figures/kernels/random-fourier.webp" alt="Points in a plane are projected on a line in a random direction, and the line is then wrapped onto a circle." />
-<figcaption>One random feature: project on a random direction, then wrap the line around a circle. The label $\mathcal R^D$ in the diagram is the input space, of our dimension $d$. It is not the number of features $D$. The circle stands for a cosine and a sine together, a variant of the single cosine with a random phase used here. Rahimi and Recht, [Random features for large-scale kernel machines](https://people.eecs.berkeley.edu/~brecht/papers/07.rah.rec.nips.pdf), fig. 1, p. 3 (diagram only).</figcaption>
-</figure>
-
-<CodeOnly>
-
-~~~text
-W = normal(D, d)                    # [D, d], frequencies for sigma = 1
-b = uniform(0, 2*pi, D)             # [D]
-Z = sqrt(2/D) * cos(X @ W.T + b)    # [n, D]
-w = solve(Z.T @ Z + lam * I, Z.T @ y)   # [D]
-~~~
-
-</CodeOnly>
-
-How large must $D$ be? Each product (13) lies in $[-2,2]$, so Hoeffding's inequality gives, for one pair of inputs,
-
-$$
-\Pr\big[\lvert z(x)^\top z(x')-k(x,x')\rvert\ge\epsilon\big]\le2\exp(-D\epsilon^2/8).
-$$
-
-(Section 3 of the paper prints a $4$ in place of the $8$; the $8$ is what Hoeffding gives for terms in $[-2,2]$.) The variance can be computed exactly, as [Sutherland and Schneider (2015)](https://arxiv.org/pdf/1506.02785) do. Square (13), average over $b$ and then over $\omega$, and subtract $k(\Delta)^2$, to get
-
-$$
-\operatorname{Var}\big[z_\omega(x)z_\omega(x')\big]=1+\tfrac12k(2\Delta)-k(\Delta)^2 .
-$$
-
-The root-mean-square error of the average is the square root of this divided by $D$, so it falls as $1/\sqrt D$. For two points so far apart that the kernel is nearly zero the variance is nearly one, and $D=500$ leaves an error of about $0.045$. A bound that holds for all pairs in a compact set $M$ at once is also available. The paper states that $D$ of order $(d/\epsilon^2)\log\big(\sigma_p\,\mathrm{diam}(M)/\epsilon\big)$ keeps the largest error below $\epsilon$ with any constant probability, where $\sigma_p^2=\mathbb E\lVert\omega\rVert^2$ and $M$ is assumed not to be small, with $\mathrm{diam}(M)\ge1$ and $\sigma_p\,\mathrm{diam}(M)\ge\epsilon$.
-
-### Kernel error is not prediction error
-
-These bounds ask $z(x)^\top z(x')$ to approximate every comparison, which is more than a predictor needs. [Rudi and Rosasco (2017)](https://arxiv.org/pdf/1602.04474) analyse the prediction risk of ridge regression on random features directly. Assume bounded features and labels, that the smallest risk over $\mathcal H_k$ is attained by some function in it, a penalty $\lambda=n^{-1/2}$ in the mean-loss convention and $n$ large enough. Then on the order of $\sqrt n\log n$ features give, with high probability, an excess risk of order $n^{-1/2}$. The excess is measured against that best function in $\mathcal H_k$. That is the rate of exact kernel ridge regression. Earlier bounds had asked for order $n$ features, which would save nothing, since the solve then costs $O(n^3)$ again. With about $\sqrt n$ features a single comparison is still wrong by roughly $n^{-1/4}$, by the variance above, and the predictor attains the exact method's rate all the same.
-
-Rahimi and Recht's own experiments compare ridge regression on random features with support vector machines. On the Adult data, with $32{,}000$ examples, $D=500$ Fourier features reached $14.9\%$ error, against $15.1\%$ for an exact SVM solver, in seconds where the solver took minutes. Forest Cover, with $522{,}000$ examples, cuts the other way. There $D=5000$ Fourier features stopped at $11.6\%$ error, while their second method, which partitions space into random bins, matched the exact SVM at $2.2\%$. Smooth Fourier features fail where the decision boundary is very rough.
-
-| | Nyström | Random Fourier features |
-| --- | --- | --- |
-| Basis | $m$ training points, chosen from the data | $D$ random waves, independent of the data |
-| Kernels | any positive semidefinite | stationary |
-| Work per input | $m$ kernel values, then an $m\times m$ map | $D$ projections and cosines |
-
-Which should one use? [Yang and coauthors (2012)](https://proceedings.neurips.cc/paper/2012/file/621bf66ddb7c962aa0d22ac97d69b793-Paper.pdf) prove a Nyström bound that improves from order $m^{-1/2}$ to order $1/m$ when the Gram spectrum has a large gap, and set it against the $D^{-1/2}$ that Rahimi and Recht had proved for random features. Data-chosen directions then have something to find. Rudi and Rosasco, comparing the methods for ridge regression, conclude that they are essentially the same in the worst case and that Nyström can do better on benign problems.
-
-Both methods set out to reproduce what a given kernel would learn. Suppose computation were free. Is there still something that the exact kernel cannot do?
+Both methods approximate the predictor that a given kernel would produce, so at best they inherit its limitations. We now set the cost of computation aside and ask what the exact kernel predictor cannot do.
 
 </Section>
 
-<Section id="local" title="What comparisons with training points miss">
+<Section id="local" title="Limitations of local kernels">
 
-The representer theorem is good news for computation and also a constraint. A fit of the form (7) is a weighted sum of copies of the kernel, each centred on a training input, and it has no other ingredients. With a Gaussian kernel of fixed width, the fit is a sum of bumps of one size. To bend somewhere, it needs a training point nearby.
+The representer theorem makes the computation finite, and for the same reason it restricts the solution. A fit of the form (7) is a weighted sum of copies of the kernel, each centred on a training input, and contains nothing else. When the kernel is a Gaussian of fixed width, each term is appreciable only near its centre. The fitted function can therefore vary only where there are training points, and we may ask how many it needs.
 
-The classical measure of what locality costs is a rate. It concerns the label-averaging estimator of <Link id="kernel-regression" /> and not the ridge fit (9). For such an estimator with a Gaussian-type kernel, the error behaves roughly as
+A classical answer concerns the dimension $d$ of the input. It is known for the label-averaging estimator of <Link id="kernel-regression" /> and not the ridge fit (9). For such an estimator with a Gaussian-type kernel, the error behaves roughly as
 
 $$
 \frac{C_1}{n\sigma^d}+C_2\sigma^4,
@@ -449,114 +389,31 @@ $$
 
 where the first term is the variance from having few points within a width and the second the squared bias from averaging over that width ([Bengio, Delalleau and Le Roux, 2005](https://proceedings.neurips.cc/paper/2005/file/663772ea088360f95bac3dc7ffb841be-Paper.pdf), section 1, quoting Härdle and coauthors). Balancing the two gives $\sigma\propto n^{-1/(4+d)}$ and an error of order $n^{-4/(4+d)}$. The number of examples needed for a given accuracy therefore grows exponentially in $d$. Taking constants as one for illustration, an error of $0.1$ needs $100$ examples at $d=4$ and $10^{10}$ at $d=36$. If the inputs lie near a manifold of lower dimension, that dimension is the one that counts.
 
-Bengio and coauthors argue that dimension is not the whole difficulty. What a local kernel pays for is *variation*. Along a line, a Gaussian kernel expansion with $r$ centres has at most $2r$ zeros, a bound they take from Schmitt (2002). A target that changes sign $2r$ times along a line therefore needs at least $r$ centres, however simple the rule that produces the changes. Parity makes the point sharply. Label each $x\in\{0,1\}^d$ by whether it has an odd number of ones, a rule of one line. For Gaussians of a single width, with a bias, **centred on points of** $\{0,1\}^d$, solving this needs at least $2^{d-1}$ nonzero coefficients. At $d=20$ that is over half a million.
+Bengio and coauthors argue that dimension is not the whole difficulty, and that the number of *variations* of the target matters as well. Along a line, a Gaussian kernel expansion with $r$ centres has at most $2r$ zeros, a bound they take from Schmitt (2002). A target that changes sign $2r$ times along a line therefore needs at least $r$ centres, however simple the rule that produces the changes. The parity function is the extreme case. Label each $x\in\{0,1\}^d$ by whether it has an odd number of ones, a rule of one line. For Gaussians of a single width, with a bias, **centred on points of** $\{0,1\}^d$, solving this needs at least $2^{d-1}$ nonzero coefficients. At $d=20$ that is over half a million.
 
-The condition in bold carries the result. If the centres may be placed freely, $d+1$ Gaussians suffice. The limit is on the data-centred expansion, which is what the representer theorem forces, and not on Gaussian functions as such. Their conclusion is that local smoothness is not enough to learn functions that have short descriptions and exponentially many variations.
+The result depends on the condition in bold. If the centres may be placed freely, $d+1$ Gaussians suffice. The limit is on the data-centred expansion, which is what the representer theorem forces, and not on Gaussian functions as such. Their conclusion is that local smoothness is not enough to learn functions that have short descriptions and exponentially many variations.
 
-Nor does the result condemn every kernel on every such task. Two-bit parity is, after recoding the bits as signs, the XOR problem of <Ref id="solve" />, and there the quadratic kernel fitted it with a single product feature. But that kernel's features already contained the answer, and we chose it before fitting anything. Can a learner find a suitable comparison from the labels instead?
+Nor does the result condemn every kernel on every such task. With $d=2$, parity is, after recoding the bits as signs, the XOR problem of <Ref id="solve" />, and there the quadratic kernel fitted it with a single product feature. The features of that kernel happened to contain the answer. This is the general situation: a kernel method succeeds when its feature space, fixed in advance, suits the target. The remaining question is whether suitable features can instead be learned from the labels.
 
 </Section>
 
-<Section id="attention" title="Fixed comparisons and learned ones">
+<Section id="attention" title="Relation to attention and neural networks">
 
-Attention also begins with a table of pairwise scores, $\exp(q_i^\top k_j)$ before normalisation, where $q_i$ is a query and $k_j$ a key. If one map produced both, this would be a valid kernel, the exponential of a linear one. <Link id="attention" /> uses two different maps. The table is then not symmetric and is not the Gram matrix of any one set of features. Nothing breaks, because attention does not solve for coefficients in a feature space. It needs positive numbers to average with, which is the use of kernels in <Link id="kernel-regression" />. When the score is instead a finite dot product of features, the sum over keys can be done once, before any query arrives, and <Link id="linear-attention" /> builds on that exchange of pairs for features. The larger difference from this chapter is that attention's maps are trained. So are all the features of a <Link id="mlp">multilayer network</Link>. Do trained networks escape the limits above? The surprising part of the answer is that in one regime they are kernel machines themselves.
+Attention also starts from a matrix of pairwise scores, $\exp(q_i^\top k_j)$ before normalisation, where $q_i$ is a query and $k_j$ a key. If queries and keys were produced by the same map, this would be a kernel by the closure properties of <Ref id="valid" />, since it is the exponential of a linear one. In <Link id="attention" /> they come from two different maps, so the matrix is not symmetric and is not the Gram matrix of any set of feature vectors. This causes no difficulty, because attention does not solve for coefficients in a feature space. It needs positive numbers with which to average, as in <Link id="kernel-regression" />. When the score is replaced by a finite dot product of features, the sum over keys can be computed once, before any query arrives, and <Link id="linear-attention" /> is built on this exchange.
 
-### A network as a kernel
-
-Let $f(x;\theta)$ be a network with a scalar output and initial parameters $\theta_0$. To first order,
-
-$$
-f(x;\theta)\approx f(x;\theta_0)+\nabla_\theta f(x;\theta_0)^\top(\theta-\theta_0).
-$$
-
-The right side is linear in the parameters, with features $\nabla_\theta f(x;\theta_0)$. Its kernel is the dot product of gradients, $\Theta(x,x')=\nabla_\theta f(x)^\top\nabla_\theta f(x')$, the **neural tangent kernel**. The link to training is exact before any approximation. Under gradient flow on a loss $\mathcal L$, $\dot\theta=-\sum_i(\partial\mathcal L/\partial f(x_i))\,\nabla_\theta f(x_i)$, and the chain rule gives
-
-$$
-\frac{df(x)}{dt}=-\sum_i\Theta_t(x,x_i)\,\frac{\partial\mathcal L}{\partial f(x_i)} .
-$$
-
-This holds for any differentiable network. The difficulty is that $\Theta_t$ changes as the parameters move.
-
-[Jacot, Gabriel and Hongler (2018)](https://arxiv.org/pdf/1806.07572) found a limit in which it does not. Take a fully connected network in which each layer computes $Wa/\sqrt{n_\ell}+\beta b$ from the previous activations $a$, with $n_\ell$ their number, $\beta$ a constant scaling the biases and all entries of $W$ and $b$ drawn from $\mathcal N(0,1)$. This is called the *NTK parameterisation*. Let the activation $\rho$ be Lipschitz, and send the hidden widths to infinity one layer after another. Then $\Theta$ at initialisation converges in probability to a fixed kernel. If $\rho$ is also twice differentiable with bounded second derivative, $\Theta$ stays constant during training, over any finite time for which the integrated training direction is bounded. The limit is computed layer by layer. Start with $\Sigma^{(1)}(x,x')=x^\top x'/n_0+\beta^2$ and $\Theta^{(1)}=\Sigma^{(1)}$, where $n_0$ is the input dimension. Then, with expectations over a Gaussian process $h$ of covariance $\Sigma^{(L)}$,
-
-$$
-\begin{gathered}
-\Sigma^{(L+1)}(x,x')=\mathbb E\big[\rho(h(x))\,\rho(h(x'))\big]+\beta^2,\quad
-\dot\Sigma^{(L+1)}(x,x')=\mathbb E\big[\rho'(h(x))\,\rho'(h(x'))\big],\\
-\Theta^{(L+1)}=\Theta^{(L)}\,\dot\Sigma^{(L+1)}+\Sigma^{(L+1)} .
-\end{gathered}
-$$
-
-The kernel $\Sigma$ is the covariance of the untrained network's output, which becomes a Gaussian process at infinite width. Neal had shown this for one hidden layer in 1996, and [Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf) (section 6.4.7) remarks on what the limit loses: the outputs become independent, so they no longer share hidden units. Training only the last layer would use $\Sigma$, and the extra terms in $\Theta$ account for the lower layers. The paper's experiments use ReLU, which is covered by the result at initialisation and not by the one for training.
-
-With a constant kernel, training can be solved. Write $K$ for the Gram matrix of the limit $\Theta$ on the training set, $k_x$ for its vector of comparisons at $x$, $f_t$ for the vector of training predictions and $f_0(x)$ for the initial output. For the loss $\tfrac12\lVert f_t-y\rVert^2$ we get $\dot f_t=-K(f_t-y)$, so $f_t=y+e^{-tK}(f_0-y)$. At any other input $df_t(x)/dt=-k_x^\top e^{-tK}(f_0-y)$. If $K$ is positive definite, integrating to $t=\infty$ gives
-
-$$
-f_\infty(x)=k_x^\top K^{-1}y+\big[f_0(x)-k_x^\top K^{-1}f_0\big].
-\tag{14}
-$$
-
-The first term is (9) with $\lambda=0$: kernel ridge regression with no ridge, passing through all the labels. The second depends only on the random initialisation and is zero at every training input. Positive definiteness of the limit is proved for inputs on a sphere, a non-polynomial activation and depth at least two. The formula for $f_t$ also explains early stopping. Along an eigenvector of $K$ with eigenvalue $\mu_i$, a fraction $1-e^{-t\mu_i}$ of the initial error has been removed by time $t$, so stopping early suppresses small eigenvalues much as $\lambda$ does in (10).
-
-Compare the dotted curves with the blue ones below. All pass through the four training points. Between them they spread, which is the second term of (14) at work.
-
-<figure>
-<img src="figures/kernels/ntk-functions.webp" alt="Outputs of trained networks of two widths as functions of an angle, plotted against percentiles of the infinite-width prediction." />
-<figcaption>Trained networks (dotted) scatter much as the infinite-width theory (blue) predicts. The legend's $n$ is the hidden width, and the blue lines are the 10th, 50th and 90th percentiles over initialisations. Depth 4, ReLU, inputs on the unit circle. Jacot, Gabriel and Hongler, [Neural tangent kernel](https://arxiv.org/pdf/1806.07572), fig. 2, p. 8.</figcaption>
-</figure>
-
-### Width is one route to a frozen kernel
-
-[Chizat, Oyallon and Bach (2019)](https://arxiv.org/pdf/1812.07956) show that the linear behaviour is at root a matter of scale. Take essentially any parametric model whose output is zero at initialisation, multiply the output by a large factor, which they call $\alpha$ (no relation to our coefficients), and divide the loss by $\alpha^2$. The model then behaves like its linearisation. The reason, in outline, is that an output of order one now needs parameter changes of order only $1/\alpha$, and over so short a distance the second-order term, of order $\alpha\cdot(1/\alpha)^2$, vanishes. They call this **lazy training**.
-
-The experiment turns the dial. Follow the solid line as $\alpha$ grows, and the dashed line, which measures how rarely the activations switch.
-
-<figure>
-<img src="figures/kernels/lazy-scale.webp" alt="Train and test accuracy fall and the stability of activations rises to one hundred per cent as the output scale grows." />
-<figcaption>As the output scale $\alpha$ pushes training into the linear regime, activations stop switching and accuracy falls. CIFAR-10, VGG-11. Chizat, Oyallon and Bach, [On lazy training in differentiable programming](https://arxiv.org/pdf/1812.07956), fig. 3a, p. 9.</figcaption>
-</figure>
-
-Test accuracy falls from about $89\%$ to a plateau near $55\%$, both read from the plot. In a separate test, widened and fully linearised networks reached $61.7\%$ (VGG-11) and $56.7\%$ (ResNet-18) on the test set, against $89.7\%$ and $91.0\%$ for standard training. The authors add cautions. The linearised models were poorly conditioned, with low *training* accuracy ($61.0\%$ and $55.0\%$), the first experiment used no batch normalisation, and they do not claim that wide networks under standard initialisation are never lazy.
-
-A last qualification concerns the limit itself. "Wide networks are kernel machines" is a statement about a parameterisation, that is, about how the initial weights and the learning rate scale with width. [Yang and Hu (2021)](https://arxiv.org/pdf/2011.14522) study a family of such scalings, for tanh or a smoothed ReLU, and keep those whose training neither blows up nor stands still. Within that family the infinite-width limit either learns features or performs kernel gradient descent, never both. The NTK parameterisation gives the second, so its last-layer features remain essentially those of initialisation. Others, including the authors' maximal-update parameterisation, keep learning features at infinite width.
-
-### How good are these kernels
-
-Poor results from linearising one particular network do not settle what a well-designed kernel can do. [Arora and coauthors (2019)](https://arxiv.org/pdf/1904.11955) computed the tangent kernel of infinitely wide convolutional networks exactly and compared it with the finite networks on CIFAR-10, without augmentation or batch normalisation.
-
-| Architecture | Finite network | Tangent kernel |
-| --- | --- | --- |
-| Depth 11, plain | 69.48% | 65.90% |
-| Depth 11, global average pooling | 82.92% | 77.43% |
-| Depth 21, plain | 75.57% | 64.09% |
-| Depth 21, global average pooling | 83.30% | 77.08% |
-
-With pooling the kernel trails the network by about six points at these depths. At depth $3$ the order reverses, with $70.47\%$ for the kernel against $63.81\%$ for the network. Later comparisons are just as mixed. [Lee and coauthors (2020)](https://arxiv.org/pdf/2007.15801) find infinite-width kernels ahead of finite fully connected networks and behind convolutional ones, and [Shankar and coauthors (2020)](https://arxiv.org/pdf/2003.02237) reach $90\%$ on CIFAR-10 with a kernel composed by hand, against $96\%$ for the corresponding network.
-
-One experiment suggests where part of the gap comes from. [Fort and coauthors (2020)](https://arxiv.org/pdf/2010.15110) report that in standard training the tangent kernel changes rapidly during the first two or three epochs, and that the kernel taken after three or four epochs performs about three times better than the initial one. On this evidence, much of what separates a trained network from its initial kernel is acquired early.
-
-### What a fixed kernel cannot do
-
-When should a learned comparison matter? [Ghorbani and coauthors (2020)](https://arxiv.org/pdf/2006.13409) show that if inputs are spread nearly equally in all directions and the target depends on only a few of them, methods in a fixed RKHS suffer the curse of dimensionality, while networks can find those directions. If the inputs themselves concentrate on the directions that matter, as image energy concentrates at low frequencies, the gap narrows. Their test removes this favourable structure gradually by adding high-frequency noise to Fashion-MNIST. Watch the black curve pull away from the square and round markers.
-
-<figure>
-<img src="figures/kernels/noise-kernel-network.webp" alt="Test accuracy against noise strength. All nonlinear methods start together, and the neural network declines more slowly than the kernel methods." />
-<figcaption>Kernel methods match the network on clean images and fall behind it as noise makes the inputs more isotropic. NN is the network. RF and NT are random-feature and tangent-kernel models, trained with Adam at finite width or solved at infinite width by kernel ridge regression (KRR). The figure's $\tau$ is the noise strength. Ghorbani et al., [When do neural networks outperform kernel methods?](https://arxiv.org/pdf/2006.13409), fig. 1 (left), p. 5.</figcaption>
-</figure>
-
-The network and the two kernel ridge fits start near $91$ to $92\%$. At noise strength $3$ the network is at about $85\%$ and tangent kernel ridge regression at about $82\%$, both read from the plot. By then a plain quadratic model does as well as either kernel fit, so the kernels have kept little beyond second-degree structure. A theorem of a different kind, by [Allen-Zhu and Li (2019)](https://arxiv.org/pdf/1905.10337), constructs a class of functions, with simple input distributions, that a three-layer residual network learns efficiently. For any fixed kernel, tangent kernels included, at least $99\%$ of the functions in the class leave a much larger test error at the same sample size. The theorem concerns that constructed class and not natural data.
+The more important difference is that the maps in attention are trained, as are all the features of a <Link id="mlp">multilayer network</Link>. One would therefore expect networks to escape the limitations of the last section, and some do. There is, however, a precise limit in which they do not. When the hidden layers of a network become infinitely wide under a certain scaling of its weights, the features it uses stay as they were at initialisation, and training it with squared error is kernel ridge regression with $\lambda=0$. The kernel that describes this limit is the subject of <Link id="ntk" />, which also compares it with networks that do learn features.
 
 </Section>
 
 <Section id="limits" title="Limits and open questions">
 
-We can now answer the opening question. A learner that only compares can do all that a linear model does in the feature space of its comparison, including an infinite-dimensional one, provided the comparison is positive semidefinite and the penalty grows with the norm. The limits follow from the same sentence.
+We have seen that an algorithm which uses its inputs only through a kernel can do whatever a linear model does in the corresponding feature space, provided that the kernel is positive semidefinite and the penalty is an increasing function of the norm. Its limitations follow from the same description.
 
-The comparison is fixed before the labels are used. A few of its settings, such as a width, can be chosen from data by validation or marginal likelihood, and there are methods that learn combinations of kernels, which this chapter does not cover. Neither lets the features respond to labels as freely as a network's hidden layers can. Validity is also a low bar. It guarantees that the penalty is a squared length and says nothing about whether the kernel suits the task: the narrow Gaussian that only memorises is perfectly valid. An error bar from a Gaussian process inherits the same condition, as the confident $-3.67$ showed.
+The first limitation is that the kernel is fixed before the labels are used. Some of its parameters, such as the width, can be chosen by validation or by marginal likelihood, and there are methods that learn combinations of kernels, which this chapter does not cover. None of these lets the features respond to the labels as freely as the hidden layers of a network can. Moreover, positive semidefiniteness is a weak requirement. It guarantees that the penalty is a squared length, and says nothing about whether the kernel suits the task. The very narrow Gaussian that only memorises is perfectly valid. The error bars of a Gaussian process are subject to the same reservation, as the prediction $-3.67\pm0.67$ showed.
 
-The cost in $n$ remains. Landmarks and random features trade it for the choice of $m$ or $D$, with guarantees that rest on assumptions about the target and the spectrum.
+The second limitation is the cost in $n$. Landmarks and random features replace it by a choice of $m$ or $D$, with guarantees that rest on assumptions about the target and the spectrum.
 
-Two questions stay open. We lack a theory that predicts which features a finite network will learn on a given task, which is what would tell us in advance when a fixed comparison is good enough. And it is not well understood why some engineered kernels do as well on images as they do.
+Two questions remain open. It is not well understood why some kernels designed by hand do as well on images as they do. Nor do we have a theory that says, for a given task, whether a fixed kernel will be good enough or features must be learned.
 
 </Section>
 
@@ -587,13 +444,6 @@ It must double. Duplication doubles the loss and leaves the penalty alone, so on
 <summary>If k is a valid kernel, is k minus 1 valid? Is min(x, x') valid on the positive integers?</summary>
 
 The first is not valid in general: if $k(x,x)\lt1$ for some $x$, the one-by-one Gram matrix is negative. The second is valid. Give $x$ the features that equal $1$ in positions $1$ to $x$ and $0$ afterwards. The dot product of two such vectors counts the positions they share, which is the smaller of the two integers.
-
-</details>
-
-<details>
-<summary>A wide network in the NTK parameterisation is pretrained on a large dataset. A linear probe on its last layer is compared with a probe on an untrained copy. What should happen as the width grows?</summary>
-
-The result of Yang and Hu says that the pretrained features are essentially those of initialisation, so the two probes should behave alike. At finite width, or in a parameterisation that keeps feature learning, pretraining can help. The prediction is about the limit and not about every wide network one can train.
 
 </details>
 

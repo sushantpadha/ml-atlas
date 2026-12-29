@@ -403,6 +403,11 @@ figure svg {
   width: 100%;
   fill: currentColor;
 }
+blockquote {
+  margin: 24px 0;
+  padding: 4px 0 4px 20px;
+  border-left: 3px solid var(--ink);
+}
 figure img {
   display: block;
   max-width: 100%;

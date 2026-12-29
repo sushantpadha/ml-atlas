@@ -91,6 +91,8 @@ Naive Bayes |  | drafted | :/Add up the evidence of single words and see it coun
 Gaussian discriminant analysis |  | drafted | :/Draw a bell for each class and find a straight border
 SVMs and margins |  | done | :/Derive the SVM margin from the distance between class hulls
 Kernels | 23 | done | :/Complete the kernels survey chapter
+Kernel approximation |  | drafted | :/Rewrite the kernels introduction and split two chapters off
+Neural tangent kernels |  | drafted | :/Rewrite the kernels introduction and split two chapters off
 Kernel regression, Nadaraya-Watson | 24 | drafted | :/Average the neighbours by distance and recognise attention
 Nearest neighbours |  | drafted | :/Classify by asking the closest examples and count what one vote costs
 Metric learning |  | drafted | :/Squeeze the brightness axis until the right photo is closest

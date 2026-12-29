@@ -7,7 +7,8 @@
 Structure a chapter as a survey paper, from the top down. The usual order is:
 
 - **Abstract.** One paragraph before the first section: the problem, the main result and its most important limit.
-- **Introduction and history.** The technical problem, how people came to it, and what this chapter establishes. This always fills the first one or two sections.
+- **Introduction and history.** The technical problem, how people came to it, and what this chapter establishes. This always fills the first one or two sections. Let it run long enough to give the full context: what the student can already do, the exact point where that fails, the idea that removes the difficulty, and the questions the later sections answer.
+- **Core statement.** In the introduction, set the one or two sentences that carry the whole idea in a blockquote that starts with a bold label (`> **The kernel idea.** ...`). Write them as exact statements that a student could quote.
 - **Setup.** Definitions, notation and assumptions.
 - **The idea and its analysis.** Usually several sections. Give the intuition in words, then the exact math, pseudocode or worked example that makes it precise.
 - **Variants and alternatives.** What people changed, why, and what each change costs. Use a table when they share axes of comparison.
@@ -15,11 +16,11 @@ Structure a chapter as a survey paper, from the top down. The usual order is:
 - **Limits and open questions.** Every `full` and `standard` chapter has this section.
 - **Check yourself.**
 
-Let the idea choose, merge and name the other sections. A light idea may need one observation, its derivation, the result and its conditions. Title each section by its content, as a paper does: "The maximum-margin hyperplane".
+Let the idea choose, merge and name the other sections. A light idea may need one observation, its derivation, the result and its conditions. Title each section and subsection with the technical name of its content, as a paper or textbook does: "The maximum-margin hyperplane", "Computational cost and low-rank approximation", "Spectral analysis of the fit". A reader who knows the field should be able to predict the content from the title, so keep images and aphorisms such as "The price of comparing every pair" out of titles.
 
 The app numbers everything, so write titles without numbers. Use `<Section id="margin" title="...">` for a section, `###` for a subsection and `<Ref id="margin" />` to print "Section 2" as a link. Math and code are always visible. Wrap a code block in `<CodeOnly>`, which lets the reader fold it. Tag an equation with `\tag{1}` when the text refers back to it.
 
-**Length.** Write at least 3,000 words of prose for a `full` chapter, 1,800 for `standard` and 800 for `short`, and go past these when the subject has more. Earlier drafts were far too thin. Add length through content: another derivation, variant, regime, experiment or piece of history. When a neighbouring chapter owns a topic, give the result needed here and link to it.
+**Length.** Write at least 3,000 words of prose for a `full` chapter, 1,800 for `standard` and 800 for `short`, and go past these when the subject has more. Aim for about 30 minutes on the page's own reading time (6,000 words) in a large `full` chapter. When one runs well past that, look for a part that answers a different question and propose it as its own chapter. Earlier drafts were far too thin. Add length through content: another derivation, variant, regime, experiment or piece of history. When a neighbouring chapter owns a topic, give the result needed here and link to it.
 
 ## Depth
 
@@ -60,6 +61,7 @@ The student knows linear algebra, probability, calculus, basic optimisation and 
 
 - **Motivate from the technical problem.** Robustness, ambiguity, cost, variance and identifiability are intuitive enough on their own. An analogy stays only when it explains something the direct statement cannot, and then takes one sentence. Small datasets, real inputs and measured systems are instances of the problem, so use them freely, with plain names such as "class 1".
 - **Argue in paragraphs.** Each paragraph is one step, and a sentence may carry a full inference. Vary the length: a long sentence reasons and a short one lands the result.
+- **Connect every sentence to the one before it.** Start from what the reader now holds, usually the thing the last sentence ended on, and end on what is new. State the relation in words: "since", "this limitation rests on", "it remains to show". Bring in one new idea per sentence, and give a reason its own sentence when it needs one. Depth comes from more steps of argument, so spend the words that let each step be followed at first reading. The introduction and the history need this most, because the reader has the least to hold on to there.
 - **Guide judgement.** Say which step matters most, what is tempting and wrong, and which result is surprising and why. Before a worked example say what to watch for, and after it what it showed.
 - **Be exact.** Give a quantity, an order of growth or a comparison in place of "small", "fast" or "a lot". Define each term and symbol before its first use, use one name per thing, and put each condition beside the claim it limits.
 - **Open in your own way each time.** Too many drafts begin with "We want".
@@ -74,11 +76,17 @@ An opening that motivates, for `svm`. The old one told a story about steering a 
 >
 > which is called the margin. A support vector machine chooses the hyperplane that maximises it. Only the points that attain the minimum at the optimum hold the solution in place, and removing any other point leaves it unchanged. These are the support vectors.
 
-The density to match, which the owner approved. The draft said "The arithmetic is small, since there is a single new row. The reading is large, since every cached number has to travel from memory to the chip."
+From the introduction of `kernels`. The first version put five facts in five sentences and left the reader to find the argument that joins them.
+
+> *Before.* The obvious objection is cost. With $768$ inputs there are $295{,}296$ squares and pairwise products, and about $76$ million monomials of degree three. Many methods, however, never look at $\phi(x)$ by itself.
+>
+> *After.* The example needed one extra feature, but in higher dimension the number of features grows quickly. An input with $768$ coordinates has $295{,}296$ squares and pairwise products, and about $76$ million monomials of degree three. Computing such vectors for every example soon becomes impractical, so the method seems to be confined to small feature maps. This conclusion rests on the assumption that the learning algorithm needs the vector $\phi(x)$ itself. Consider what the support vector machine actually used.
+
+How exact to be, in a passage the owner approved. The draft said "The arithmetic is small, since there is a single new row. The reading is large, since every cached number has to travel from memory to the chip."
 
 > At decoding step $t \le d$, a layer of width $d$ performs on the order of $bd^2$ multiplications for a batch of $b$ sequences. It reads on the order of $btd$ cached numbers and $d^2$ weights, so it reads about $t/d + 1/b$ numbers per multiplication. An accelerator completes many multiplications in the time it takes to read one number from memory. When $t$ approaches $d$, memory bandwidth therefore sets the duration of the step, and the arithmetic units wait for the cache.
 
-**Final edit.** Reread the whole chapter for technical precision. Check that every "so" and "therefore" follows from what precedes it, and that every new claim has a source or a derivation. Cut repetition, hype and filler, and keep the content and its conditions. This is heavy text, so the general `unslop` skill does not apply to it.
+**Final edit.** Reread the whole chapter for technical precision. Then read the introduction and each section's opening aloud as a lecture, and add the missing step wherever two neighbouring sentences are both true but unconnected. Check that every "so" and "therefore" follows from what precedes it, and that every new claim has a source or a derivation. Cut repetition, hype and filler, and keep the content and its conditions. This is heavy text, so the general `unslop` skill does not apply to it.
 
 ## Check yourself
 
@@ -98,8 +106,9 @@ Take figures from the sources: the paper, a book, an official blog, a talk or a 
 
 Cite as a survey does: name the authors and year in the text, with a link, at the claim they support. Prefer the original paper, the authors' code, vendor documentation or a lab's report, then textbooks, then respected explainers. Paraphrase. List each source in `src/sources.json` and on the chapter in `src/graph.ts`.
 
-- Books are in `/mnt/data/vault/books/`, read-only. Start with `bishop.pdf`, `pml-book.pdf` (Murphy), `ISLP_website.pdf`, `understanding-machine-learning-theory-algorithms.pdf`, `bv_cvxbook.pdf` and `CAQA-6e_hennessy-patterson-computer-architecture-2017.pdf`.
+- Consult at least two textbooks for every `full` and `standard` chapter in Parts 0 to 2, and one elsewhere when a book covers the topic. Use them for the standard name of each concept, the usual order of the derivation, the alternatives they survey and the history they recall. Books are in `/mnt/data/vault/books/`, read-only. Start with `bishop.pdf`, `pml-book.pdf` (Murphy), `ISLP_website.pdf`, `understanding-machine-learning-theory-algorithms.pdf`, `bv_cvxbook.pdf` and `CAQA-6e_hennessy-patterson-computer-architecture-2017.pdf`.
 - Downloads go in `/home/dietcoke/.t3/projects/ml2/.sources/<source-id>/`, which git ignores. Use this absolute path from every worktree.
+- Read PDFs as text with `python3 tools/sources.py`: `add <pdf>` extracts one with page numbers and runs OCR only on pages whose text is garbled, `find <regex> [name]` searches everything added, and `page <name> <first> [last]` prints pages. The books listed above are already added. Search first and read only the pages that match. View a page as an image only for a figure or for an equation on a page marked `[OCR]`.
 - Take equations, numbers and figures from the PDF itself, since a web fetch summary can misquote them.
 
 ## Conventions

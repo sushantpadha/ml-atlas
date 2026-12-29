@@ -45,15 +45,6 @@ Q, K = X @ torch.randn(4, 4, dtype=torch.double), X @ torch.randn(4, 4, dtype=to
 assert not torch.allclose((Q @ K.T).exp(), (Q @ K.T).exp().T)
 assert 1e12 * 4 == 4e12
 
-# Random features approach the kernel, with error falling like one over the root of their number.
-def rough(D):
-    W, b = torch.randn(D, 4, dtype=torch.double), 2 * math.pi * torch.rand(D, dtype=torch.double)
-    F = (2 / D) ** 0.5 * (X @ W.T + b).cos()
-    return (F @ F.T - G).square().mean().sqrt().item()
-e1, e2 = (sum(rough(D) for _ in range(30)) / 30 for D in (100, 1600))
-print("random feature error", e1, e2)
-assert 3.5 < e1 / e2 < 4.5
-
 # Prediction prompt: x is doubled.
 assert (2 * 5) ** 2 == 100
 
@@ -124,17 +115,6 @@ one_norm = ((1 - grid) / 2).abs() + grid.abs()
 assert one_norm.argmin() == 200 and sparse.abs().sum() < short.abs().sum()
 assert abs(sparse[0] * feature[1] - sparse[1] * feature[0]) > 0.4
 
-# Formula (13), and the variance of one random feature product.
-n = 2_000_000
-left, right = torch.tensor([0.3, -0.2], dtype=D2), torch.tensor([-0.5, 0.6], dtype=D2)
-gauss = lambda d: math.exp(-float(d @ d) / 2)
-W, b = torch.randn(n, 2, dtype=D2), 2 * math.pi * torch.rand(n, dtype=D2)
-za, zb = 2**0.5 * (W @ left + b).cos(), 2**0.5 * (W @ right + b).cos()
-near(za * zb, (W @ (left - right)).cos() + (W @ (left + right) + 2 * b).cos(), 1e-10)
-near((za * zb).mean(), gauss(left - right), 3e-3)
-near((za * zb).var(), 1 + gauss(2 * (left - right)) / 2 - gauss(left - right) ** 2, 5e-3)
-assert round(math.sqrt(1 / 500), 3) == 0.045
-
 # Kernel PCA: centring the table equals centring the features.
 F = torch.randn(7, 3, dtype=D2)
 ones = torch.full((7, 7), 1 / 7, dtype=D2)
@@ -149,15 +129,3 @@ for d, need in ((4, 100), (36, 1e10)):
 for sigma in (0.5, 2.0):
     for r in (1e-3, 0.3, 1.0, 5.0, 50.0):
         assert math.sqrt(2 - 2 * math.exp(-r * r / (2 * sigma**2))) <= r / sigma + 1e-12
-
-# Formula (14) against gradient flow, integrated by Runge-Kutta on a linear model.
-Phi, phi_new = torch.randn(4, 9, dtype=D2) / 3, torch.randn(3, 9, dtype=D2) / 3
-theta0, goal = torch.randn(9, dtype=D2), torch.randn(4, dtype=D2)
-Kt, kn = Phi @ Phi.T, phi_new @ Phi.T
-flow = lambda th: -Phi.T @ (Phi @ th - goal)
-th, h = theta0.clone(), 1 / torch.linalg.eigvalsh(Kt)[-1].item()
-for _ in range(int(30 / (h * torch.linalg.eigvalsh(Kt)[0].item())) + 1):
-    k1 = flow(th); k2 = flow(th + h / 2 * k1); k3 = flow(th + h / 2 * k2); k4 = flow(th + h * k3)
-    th = th + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
-formula = kn @ torch.linalg.solve(Kt, goal) + phi_new @ theta0 - kn @ torch.linalg.solve(Kt, Phi @ theta0)
-near(phi_new @ th, formula, 1e-8)

@@ -48,7 +48,7 @@ try {
             collisions.push([a.title, b.title]);
     }
     console.log(view, total, "chapters");
-    assert.equal(total, 235);
+    assert.equal(total, 237);
   }
   assert.deepEqual(collisions, []);
 } finally {

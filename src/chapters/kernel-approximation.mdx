@@ -1,0 +1,199 @@
+Kernel methods work in feature spaces of very high dimension at a cost that depends only on the number $n$ of training examples. For exact kernel ridge regression that cost is $O(n^2)$ memory and $O(n^3)$ time, which excludes large training sets. The methods of this chapter replace the $n\times n$ Gram matrix by one of much lower rank, or equivalently replace the implicit feature map by an explicit one with few coordinates. We derive the two standard constructions. The Nyström method projects on the features of $m$ training points, and we show that its error is governed by the eigenvalues of the Gram matrix. Random Fourier features estimate a stationary kernel by Monte Carlo, with an error of order $1/\sqrt D$ for $D$ features that does not depend on the data. We then ask how accurate the approximation has to be. For ridge regression the answer is less accurate than one would expect.
+
+<Section id="problem" title="Low-rank approximation of the Gram matrix">
+
+A kernel $k$ satisfies $k(x,x')=\phi(x)^\top\phi(x')$ for some feature map $\phi$, and <Link id="kernels" /> shows that a penalised fit in the feature space has the form $f(x)=\sum_i\alpha_ik(x_i,x)$. For the squared loss with penalty $\lambda$, the coefficients solve $(K+\lambda I)\alpha=y$, where $K$ is the Gram matrix with entries $k(x_i,x_j)$. This formulation is an advantage when the features are many and the examples few. When the examples are many it becomes the obstacle. For $n=10^6$ the matrix has $10^{12}$ entries, or $4$ terabytes in single precision, and each prediction requires a million kernel evaluations.
+
+If instead there were an explicit feature map $z(x)\in\mathbb R^D$ with $D\ll n$ and $z(x)^\top z(x')=k(x,x')$, we could fit a linear model on $z$. Stacking the vectors $z(x_i)^\top$ as the rows of an $n\times D$ matrix $Z$, ridge regression would cost $O(nD^2+D^3)$, and a prediction would cost one evaluation of $z$ and one dot product. An exact map of this kind exists only if $K=ZZ^\top$ has rank at most $D$. For the Gaussian kernel and distinct inputs $K$ has full rank, so we must accept an approximation $K\approx ZZ^\top$.
+
+> **The low-rank idea.** Replace the implicit feature map by an explicit map $z$ with few coordinates for which $z(x)^\top z(x')\approx k(x,x')$, and fit a linear model on $z$. The cost then grows linearly in the number of examples, and the quality of the fit depends on how much of the kernel a few features can carry.
+
+### What the spectrum allows
+
+Before constructing $z$ we determine how good it can be. Let $\mu_1\ge\mu_2\ge\dots\ge\mu_n\ge0$ be the eigenvalues of $K$. By the Eckart-Young theorem, every matrix $\hat K$ of rank at most $m$ satisfies
+
+$$
+\lVert K-\hat K\rVert_F^2\ \ge\ \sum_{i>m}\mu_i^2 ,
+$$
+
+with equality when $\hat K$ keeps the $m$ largest eigenvalues and their eigenvectors. A low-rank approximation can therefore succeed only if the eigenvalues of $K$ decay quickly. The bound is attained by the truncated eigendecomposition, but this is not a practical method here, since computing the eigenvectors requires the matrix $K$ that we wanted to avoid. The question is how close one can come without forming $K$.
+
+### Historical development
+
+The two methods come from different traditions. The first is a classical technique for integral equations. [Williams and Seeger (2001)](https://proceedings.neurips.cc/paper/2000/file/19de10adbaa1b2ee13f77f679fa1483a-Paper.pdf) considered the eigenfunctions of a kernel, defined by $\int k(y,x)\,\phi_i(x)\,p(x)\,dx=\lambda_i\phi_i(y)$ for an input density $p$. The Nyström method, which numerical analysts had long used for such eigenproblems, replaces the integral by an average over a sample. This gives a matrix eigenproblem on the sample, and extends its eigenvectors to a function of every $y$. Williams and Seeger applied it to a subset of the training set and obtained an approximation to the whole Gram matrix. They noted that the extension formula was already known in learning under another description, since up to scaling it is the projection on a component in kernel principal component analysis.
+
+The second method abandons the data. [Rahimi and Recht (2007)](https://people.eecs.berkeley.edu/~brecht/papers/07.rah.rec.nips.pdf) observed that linear machines were by then much faster to train than kernel machines on large data, and proposed to map the inputs to a randomised low-dimensional space where a linear machine would do the work of the kernel machine. Their inspiration, they say, was the earlier randomised algorithms for approximating kernel matrices. The difference is that their random features are drawn from a distribution that depends only on the kernel, so the map can be fixed before any data are seen.
+
+</Section>
+
+<Section id="nystrom" title="The Nyström approximation">
+
+The Nyström method approximates every feature vector by a combination of a few of them. Choose $m\ll n$ **landmarks** among the training inputs. Let $K_{mm}$ be the Gram matrix of the landmarks, assumed invertible, and $K_{nm}$ the matrix of kernel values between all $n$ points and the landmarks, with $K_{mn}$ its transpose. [Williams and Seeger (2001)](https://proceedings.neurips.cc/paper/2000/file/19de10adbaa1b2ee13f77f679fa1483a-Paper.pdf) replace the Gram matrix by
+
+$$
+\hat K=K_{nm}K_{mm}^{-1}K_{mn}.
+\tag{1}
+$$
+
+Geometrically, this projects every $\phi(x_i)$ on the span of the $m$ landmark features and takes dot products of the projections. The matching explicit features are $z(x)=K_{mm}^{-1/2}k_m(x)$, where $k_m(x)$ is the vector of kernel values between $x$ and the landmarks. The error $K-\hat K$ is the Gram matrix of what the projection discards, so it is positive semidefinite and vanishes on the landmarks. The approximation is exact if $K$ has rank $m$ and the landmark features are independent. By the Woodbury identity, Gaussian process regression then costs $O(m^2n)$.
+
+### Error of the approximation
+
+The description as a projection also gives the size of the error. Stack the feature vectors as the rows of $\Phi$, so that $K=\Phi\Phi^\top$, and let $P$ be the orthogonal projection on the span of the landmark features. Then $\hat K=\Phi P\Phi^\top$ and $K-\hat K=\Phi(I-P)\Phi^\top$. Taking the trace,
+
+$$
+\operatorname{tr}(K-\hat K)=\lVert\Phi(I-P)\rVert_F^2\ \ge\ \sum_{i>m}\mu_i .
+\tag{2}
+$$
+
+The equality says that the trace of the error is the total squared distance of the feature vectors from the span of the landmarks. The inequality is again the Eckart-Young theorem, applied to $\Phi$, whose squared singular values are the $\mu_i$. It holds for every choice of landmarks. Two separate things are thus required for a small error. The eigenvalues beyond the $m$-th must have a small sum, which is a property of the kernel and the data. In addition, the chosen landmarks must span nearly the best $m$-dimensional subspace, which is a property of the choice.
+
+### Evidence on handwritten digits
+
+By this description, the method should work when a few feature vectors nearly span all the others, and fail otherwise. The authors tested it on the task of telling the digit 4 from the rest, with $7{,}291$ training and $2{,}007$ test images and a Gaussian kernel. The full model made $36$ test errors. Below, each entry is a mean number of errors over ten random subsets, and the last column is what happens if the other $n-m$ examples are simply thrown away.
+
+| $m$ | Nyström | Trained on the $m$ points only |
+| --- | --- | --- |
+| 1024 | 35.9 | 54.1 |
+| 512 | 34.7 | 64.6 |
+| 256 | 34.5 | 77.2 |
+| 128 | 46.8 | 102.9 |
+| 64 | 101.3 | 127.4 |
+
+With $256$ landmarks, under $4\%$ of the data, the errors match the full model. At $64$ the span is too small and the method fails. At every $m$, keeping all the labels beats discarding them.
+
+</Section>
+
+<Section id="fourier" title="Random Fourier features">
+
+[Rahimi and Recht (2007)](https://people.eecs.berkeley.edu/~brecht/papers/07.rah.rec.nips.pdf) build $z$ without using the data at all. Their method applies to stationary kernels and starts from Bochner's theorem, which says that a continuous stationary kernel $k(x-x')$ is positive semidefinite exactly when it is the Fourier transform of a nonnegative measure. When $k(0)=1$ that measure is a probability distribution $p(\omega)$, and, writing $\Delta=x-x'$,
+
+$$
+k(\Delta)=\mathbb E_{\omega\sim p}\big[\cos\omega^\top\Delta\big].
+$$
+
+To turn this expectation into a product of one function of $x$ and one of $x'$, draw also a phase $b$ uniform on $[0,2\pi]$ and set $z_\omega(x)=\sqrt2\cos(\omega^\top x+b)$. The product formula for cosines gives
+
+$$
+z_\omega(x)\,z_\omega(x')=\cos\omega^\top\Delta+\cos\big(\omega^\top(x+x')+2b\big).
+\tag{3}
+$$
+
+The second term averages to zero over the random phase, so the expectation of the product is $k(x-x')$. Draw $D$ independent pairs $(\omega,b)$ and stack the values with a factor $1/\sqrt D$. Then $z(x)^\top z(x')$ is an average of $D$ unbiased estimates of the kernel. For the Gaussian kernel with $\sigma=1$ take $\omega\sim\mathcal N(0,I)$. For $e^{-\lVert\Delta\rVert_1}$ take independent Cauchy coordinates. The sinusoidal rows of <Link id="positions" /> share the underlying fact that a dot product of waves depends on the offset alone.
+
+<figure>
+<img src="figures/kernels/random-fourier.webp" alt="Points in a plane are projected on a line in a random direction, and the line is then wrapped onto a circle." />
+<figcaption>One random feature: project on a random direction, then wrap the line around a circle. The label $\mathcal R^D$ in the diagram is the input space, of our dimension $d$. It is not the number of features $D$. The circle stands for a cosine and a sine together, a variant of the single cosine with a random phase used here. Rahimi and Recht, [Random features for large-scale kernel machines](https://people.eecs.berkeley.edu/~brecht/papers/07.rah.rec.nips.pdf), fig. 1, p. 3 (diagram only).</figcaption>
+</figure>
+
+<CodeOnly>
+
+~~~text
+W = normal(D, d)                    # [D, d], frequencies for sigma = 1
+b = uniform(0, 2*pi, D)             # [D]
+Z = sqrt(2/D) * cos(X @ W.T + b)    # [n, D]
+w = solve(Z.T @ Z + lam * I, Z.T @ y)   # [D]
+~~~
+
+</CodeOnly>
+
+How large $D$ must be depends on how much one such estimate varies. Each product (3) lies in $[-2,2]$, so Hoeffding's inequality gives, for one pair of inputs,
+
+$$
+\Pr\big[\lvert z(x)^\top z(x')-k(x,x')\rvert\ge\epsilon\big]\le2\exp(-D\epsilon^2/8).
+$$
+
+(Section 3 of the paper prints a $4$ in place of the $8$; the $8$ is what Hoeffding gives for terms in $[-2,2]$.) The variance can be computed exactly, as [Sutherland and Schneider (2015)](https://arxiv.org/pdf/1506.02785) do. Square (3), average over $b$ and then over $\omega$, and subtract $k(\Delta)^2$, to get
+
+$$
+\operatorname{Var}\big[z_\omega(x)z_\omega(x')\big]=1+\tfrac12k(2\Delta)-k(\Delta)^2 .
+$$
+
+The root-mean-square error of the average is the square root of this divided by $D$, so it falls as $1/\sqrt D$. For two points so far apart that the kernel is nearly zero the variance is nearly one, and $D=500$ leaves an error of about $0.045$. A bound that holds for all pairs in a compact set $M$ at once is also available. The paper states that $D$ of order $(d/\epsilon^2)\log\big(\sigma_p\,\mathrm{diam}(M)/\epsilon\big)$ keeps the largest error below $\epsilon$ with any constant probability, where $\sigma_p^2=\mathbb E\lVert\omega\rVert^2$ and $M$ is assumed not to be small, with $\mathrm{diam}(M)\ge1$ and $\sigma_p\,\mathrm{diam}(M)\ge\epsilon$.
+
+</Section>
+
+<Section id="prediction" title="Prediction error under approximation">
+
+### A bound from the error of the Gram matrix
+
+How does an error in $K$ affect the fitted model? A direct answer follows from linear algebra. Let $\hat K$ be a positive semidefinite approximation and let $\alpha=(K+\lambda I)^{-1}y$ and $\hat\alpha=(\hat K+\lambda I)^{-1}y$. For invertible matrices $A^{-1}-B^{-1}=A^{-1}(B-A)B^{-1}$, so
+
+$$
+\alpha-\hat\alpha=(K+\lambda I)^{-1}(\hat K-K)(\hat K+\lambda I)^{-1}y,
+\qquad
+\lVert\alpha-\hat\alpha\rVert\le\frac{\lVert K-\hat K\rVert\,\lVert y\rVert}{\lambda^2},
+\tag{4}
+$$
+
+because both inverses have norm at most $1/\lambda$. The bound shows that an accurate Gram matrix gives an accurate solution, and that regularisation makes the solution less sensitive. It also suggests that when $\lambda$ is small the approximation must be very good. This last suggestion is misleading, because (4) compares the approximate predictor with the exact one, and the exact one is itself only an estimate. What matters is how well each predicts new data.
+
+### The number of features needed for the optimal rate
+
+[Rudi and Rosasco (2017)](https://arxiv.org/pdf/1602.04474) analyse the prediction risk of ridge regression on random features directly. Assume bounded features and labels, that among the functions of the kernel's Hilbert space $\mathcal H_k$ the smallest risk is attained by some function, a penalty $\lambda=n^{-1/2}$ in the mean-loss convention and $n$ large enough. Then on the order of $\sqrt n\log n$ features give, with high probability, an excess risk of order $n^{-1/2}$. The excess is measured against that best function in $\mathcal H_k$. This is also the rate of exact kernel ridge regression. Earlier bounds had asked for order $n$ features, which would save nothing, since the solve then costs $O(n^3)$ again. With about $\sqrt n$ features a single kernel value is still wrong by roughly $n^{-1/4}$, by the variance above, and yet the predictor attains the rate of the exact method.
+
+Rahimi and Recht's own experiments compare ridge regression on random features with support vector machines. On the Adult data, with $32{,}000$ examples, $D=500$ Fourier features reached $14.9\%$ error, against $15.1\%$ for an exact SVM solver, in seconds where the solver took minutes. The Forest Cover data, with $522{,}000$ examples, give the opposite result. There $D=5000$ Fourier features stopped at $11.6\%$ error, while their second method, which partitions space into random bins, matched the exact SVM at $2.2\%$. Smooth Fourier features fail where the decision boundary is very rough.
+
+| | Nyström | Random Fourier features |
+| --- | --- | --- |
+| Basis | $m$ training points, chosen from the data | $D$ random waves, independent of the data |
+| Kernels | any positive semidefinite | stationary |
+| Work per input | $m$ kernel values, then an $m\times m$ map | $D$ projections and cosines |
+
+Which should one use? [Yang and coauthors (2012)](https://proceedings.neurips.cc/paper/2012/file/621bf66ddb7c962aa0d22ac97d69b793-Paper.pdf) prove a Nyström bound that improves from order $m^{-1/2}$ to order $1/m$ when the Gram spectrum has a large gap, and set it against the $D^{-1/2}$ that Rahimi and Recht had proved for random features. In that case a few directions carry most of the kernel, and landmarks taken from the data can find them. Rudi and Rosasco, comparing the methods for ridge regression, conclude that they are essentially the same in the worst case and that Nyström can do better on benign problems.
+
+</Section>
+
+<Section id="variants" title="Variants and alternatives">
+
+The two constructions have been refined in several directions, which [Murphy](https://probml.github.io/pml-book/book1.html) surveys (section 17.2.9, pp. 582-584). Each addresses a particular weakness.
+
+The first weakness of random features is their variance. If the rows of the frequency matrix are drawn to be random but orthogonal to one another, each frequency still has the correct distribution, and the errors of different features partly cancel. The result is an estimate of lower variance for the same $D$, called *orthogonal random features*. The second weakness is the projection itself, which multiplies the input by a $D\times d$ matrix. The *Fastfood* method replaces this matrix by a product of structured ones that includes a fast Hadamard transform. This reduces the time for one input from $O(Dd)$ to $O(D\log d)$ and the storage from $O(Dd)$ to $O(D)$. A third variant replaces the cosines by exponentials, which are positive. It estimates the same Gaussian kernel, and is preferred when the features have to produce positive weights, as in attention. <Link id="linear-attention" /> follows that use.
+
+The Nyström method fixes its landmarks before fitting. In Gaussian process regression one can instead treat their locations as parameters and optimise them. They are then called *inducing points*, they need not be training inputs, and the resulting model is a sparse Gaussian process.
+
+It is also possible to keep the exact kernel. Conjugate gradients and related Krylov methods solve $(K+\lambda I)\alpha=y$ using only products of $K$ with vectors. Each product costs $O(n^2)$ and parallelises well, so these methods avoid the cubic cost without approximating the kernel. The quadratic cost of touching every pair remains.
+
+| Method | Approximation | Main cost of fitting | Prediction |
+| --- | --- | --- | --- |
+| Exact solve | none | $n^3$ | $n$ kernel values |
+| Krylov iteration, $t$ steps | early stopping only | $t\,n^2$ | $n$ kernel values |
+| Nyström, $m$ landmarks | projection on data | $n\,m^2$ | $m$ kernel values |
+| Random features, $D$ | Monte Carlo | $n\,D^2$ | $D$ projections |
+
+</Section>
+
+<Section id="limits" title="Limits and open questions">
+
+A low-rank method approximates the predictor of a given kernel, so at best it inherits the limitations of that kernel. If a Gaussian kernel of fixed width is unsuited to the target, no number of landmarks or frequencies helps.
+
+The theory also leaves the practical choice of $m$ or $D$ partly open. The count $\sqrt n\log n$ comes with unspecified constants, assumes that the best function lies in the space of the kernel, and concerns the squared loss. The spectrum of $K$, which decides through (2) whether a small rank can suffice, is not known in advance, since computing it is what we wanted to avoid. In practice one increases $m$ until the validation error stops improving.
+
+Finally, uniform sampling of landmarks and sampling of frequencies from $p(\omega)$ are only the simplest choices. One can sample landmarks in proportion to their influence on the fit, or choose frequencies that depend on the problem, and Rudi and Rosasco show that a problem-dependent choice can reduce the number of random features needed. How to make such choices cheaply for a given task is a question this chapter does not settle.
+
+</Section>
+
+<Section id="questions" title="Check yourself">
+
+<details>
+<summary>All eigenvalues of a Gram matrix equal one. How large is the trace of the Nyström error with m of n landmarks?</summary>
+
+It is exactly $n-m$. Then $K=I$, so the feature vectors are orthonormal, and the landmarks say nothing about the others. The bound (2) gives at least $n-m$, and the projection attains it. This is the limit of a very narrow Gaussian kernel, for which no low-rank method can work.
+
+</details>
+
+<details>
+<summary>You want the typical error of a single random-feature kernel value to fall by a factor of ten. How many more features are needed? Does ridge regression then predict ten times better?</summary>
+
+A hundred times as many, since the error falls as $1/\sqrt D$. The prediction need not improve at all. Once $D$ is of order $\sqrt n\log n$, under the assumptions of Rudi and Rosasco the rate is already that of the exact method, and what remains is the statistical error from having only $n$ examples.
+
+</details>
+
+<details>
+<summary>Can random Fourier features approximate the quadratic kernel (1 + x·z)²?</summary>
+
+Not by this construction. The kernel is not a function of $x-z$, so Bochner's theorem does not apply and there is no distribution of frequencies to sample. The Nyström method applies, since it needs only a positive semidefinite kernel. In low input dimension neither is needed, as the features can be written down.
+
+</details>
+
+</Section>

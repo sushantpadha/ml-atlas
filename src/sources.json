@@ -2362,7 +2362,7 @@
     "authors": "Murphy",
     "year": 2022,
     "url": "https://probml.github.io/pml-book/book1.html",
-    "bestFor": "Section 17.1.1, Mercer features",
+    "bestFor": "Sections 17.1.1 on Mercer features and 17.2.9 on large datasets",
     "opened": "2026-12-29"
   },
   "belkin18": {
@@ -2491,6 +2491,14 @@
     "year": 2009,
     "url": "https://arxiv.org/pdf/0809.1590",
     "bestFor": "Which penalties force the representer form",
+    "opened": "2026-12-29"
+  },
+  "lewkowycz20": {
+    "title": "The Large Learning Rate Phase of Deep Learning: the Catapult Mechanism",
+    "authors": "Lewkowycz et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2003.02218",
+    "bestFor": "Section 2.1, a two-layer linear network whose kernel can be followed exactly",
     "opened": "2026-12-29"
   }
 }

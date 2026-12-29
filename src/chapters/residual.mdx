@@ -1,0 +1,111 @@
+A deeper network can represent everything a shallower one can, yet plain stacks of layers have been observed to reach a higher training error when more layers are added. A residual block computes its input plus a learned correction, so that doing nothing is the case of a zero correction. The Jacobian of the block is the identity plus the Jacobian of the branch, which bounds the gradient from below when the branch is small. We derive this, follow one scalar example, and report what changing the shortcut does. The main limit is that the identity path does not by itself control the scale of the signal, which is the subject of [initialisation](#/initialisation/residual).
+
+<Section id="introduction" title="Introduction and history">
+
+Take a trained network and insert further layers that compute the identity. The deeper network makes the same predictions, so its best achievable training error is no higher. [He et al. (2015)](https://arxiv.org/pdf/1512.03385#page=1) observed that training did not find such a solution or one as good. On ImageNet their plain network of $34$ layers had higher training and validation error than the one of $18$. They called this **degradation**. It is not overfitting, since the training error itself is worse. A better weight scale or <Link id="batchnorm">batch normalisation</Link> is the natural first remedy, and their plain networks already used both, with gradient norms that looked healthy.
+
+Their change was to stop asking a group of layers to produce the desired output $H(x)$ from nothing, and to ask it for the difference $H(x)-x$.
+
+> **The residual block.** A block returns $x^l=x^{l-1}+F_l(x^{l-1})$, where the **branch** $F_l$ is a small network. If $F_l=0$ the block is the identity, and its Jacobian is in general $I+F_l'$.
+
+Connections that skip layers are older than this. The ResNet paper cites early multilayer perceptrons with a linear path from input to output. The <Link id="lstm">LSTM</Link> carries a cell state forward by addition, and it inspired the **highway networks** of [Srivastava, Greff and Schmidhuber (2015)](https://arxiv.org/pdf/1505.00387#page=2). A highway layer returns $H(x)\,T(x)+x\,(1-T(x))$ entrywise, where the learned **gate** $T=\sigma(W_Tx+b_T)$, with $\sigma$ the sigmoid, decides how much to transform. The residual block removes the gate and always carries all of $x$. Adding a correction to a running result is also the pattern of <Link id="boosting">boosting</Link>, although there each term is fitted in turn and here all are trained jointly.
+
+We ask what the added identity does to the forward and backward passes, what it does not guarantee, and whether the shortcut can be altered.
+
+</Section>
+
+<Section id="paths" title="The identity path">
+
+Unrolling the recursion over $L$ blocks of equal width gives
+
+$$
+x^L=x^0+\sum_{l=1}^LF_l(x^{l-1}).
+$$
+
+A plain stack is a composition, in which the input reaches the output only through every layer. Here $x^0$ reaches it unchanged, and each branch adds to the same running vector. <Link id="block">The transformer block</Link> reads the same sum as a stream that attention and the MLP write into.
+
+For the backward pass, let $g^l$ be the gradient of the loss with respect to $x^l$. <Link id="backprop">Backpropagation</Link> through one block gives
+
+$$
+g^{l-1}=g^l+(F_l')^\top g^l,
+\qquad\text{and hence}\qquad
+g^0=g^L+\sum_{l=1}^L(F_l')^\top g^l ,
+$$
+
+where $F_l'$ is the Jacobian of the branch at $x^{l-1}$. The first term, $g^L$, arrives without being multiplied by any weight matrix.
+
+It is tempting to conclude that the gradient cannot vanish. The sum can cancel its first term. If $F_l'=-I$ for one block, then $g^{l-1}=0$ and everything earlier receives nothing. [He et al. (2016)](https://arxiv.org/pdf/1603.05027#page=4) argue that such cancellation on every example of a batch is unlikely, which is a plausibility argument and no bound. A bound needs a condition on the branch. Suppose the largest singular value of each $F_l'$ is at most $\varepsilon<1$. The triangle inequality, applied block by block, gives
+
+$$
+(1-\varepsilon)^L\,\lVert g^L\rVert\le\lVert g^0\rVert\le(1+\varepsilon)^L\,\lVert g^L\rVert .
+$$
+
+For $L=100$ and $\varepsilon=0.01$ the ratio $\lVert g^0\rVert/\lVert g^L\rVert$ lies between $0.37$ and $2.7$. More generally, $\varepsilon=c/L$ keeps both bounds finite at every depth. A plain stack has no such guarantee from small layers. There small Jacobians are the cause of vanishing, since their norms multiply.
+
+### A scalar example
+
+Let every layer act on one number with slope $w$, so that a plain block is $x\mapsto wx$ and a residual block is $x\mapsto x+wx$. Over $20$ blocks the derivative is $w^{20}$ or $(1+w)^{20}$.
+
+| $w$ | Plain, $w^{20}$ | Residual, $(1+w)^{20}$ |
+| --- | --- | --- |
+| $0.1$ | $10^{-20}$ | $6.7$ |
+| $-0.1$ | $10^{-20}$ | $0.12$ |
+| $-1$ | $1$ | $0$ |
+| $1$ | $1$ | $1.0\times10^{6}$ |
+
+To represent the identity, the plain stack needs the product of its weights to be one, and the residual stack is the identity when every weight is zero. The first two rows show small weights, which a residual stack tolerates. The last two show what it does not tolerate, cancellation and growth. The last row is the forward problem too, since the signal doubles in every block. How small a branch must be to prevent this, and what normalisation changes, is treated in [the anchor](#/initialisation/residual).
+
+Expanding $\prod_l(1+w_l)$ gives one term for every subset of blocks, that is $2^L$ paths, and $\binom{L}{k}$ of them pass through $k$ branches. The same expansion holds for matrix Jacobians if the order of the factors is kept. [Veit, Wilber and Belongie (2016)](https://arxiv.org/pdf/1605.06431#page=6) measured such paths in a trained network of $54$ blocks and found that most of the gradient flowed through paths of $5$ to $17$ blocks. This describes where the gradient travels in that trained network. It does not establish why residual networks train well.
+
+</Section>
+
+<Section id="shortcut" title="Changing the shortcut">
+
+If the identity matters, altering it should hurt. Replace the shortcut by $\lambda x$. The direct term of the gradient becomes $\lambda^Lg^L$, which vanishes for $\lambda<1$ and grows for $\lambda>1$. He et al. (2016) tried such changes on a $110$-layer network for CIFAR-10 ([Table 1](https://arxiv.org/pdf/1603.05027#page=5)). They report "fail" when test error exceeds $20\%$.
+
+| Shortcut and branch | Test error |
+| --- | --- |
+| identity shortcut | $6.61\%$ |
+| no shortcut (plain) | fail |
+| shortcut times $0.5$, branch unchanged | fail |
+| shortcut and branch times $0.5$ | $12.35\%$ |
+| $1\times1$ convolution on every shortcut | $12.22\%$ |
+
+The last row is notable, since a $1\times1$ convolution is a learned linear map that could represent the identity. The extra freedom made optimisation worse in this experiment. Gated shortcuts in the same table ranged from failure to $6.91\%$, depending on the gate and on the bias it started from. These are results for one architecture and dataset. They do not show that no other shortcut can work.
+
+### Where the addition sits
+
+An identity shortcut needs $x$ and $F_l(x)$ to have the same shape. Where a network changes width or resolution, the shortcut must change too. The ResNet paper uses a linear projection, $F(x)+W_sx$, or pads with zeros, and keeps the plain identity elsewhere ([section 3.3](https://arxiv.org/pdf/1512.03385#page=4)).
+
+The original block also applied a ReLU after the addition, so the path from one block to the next was not quite the identity. The 2016 paper moved normalisation and activation to the start of the branch, a **pre-activation** block, which makes the unrolled sum above exact. The same placement in transformers is <Link id="block">pre-LN</Link>.
+
+</Section>
+
+<Section id="limits" title="Limits and open questions">
+
+The shortcut fixes what a zero branch does, and says nothing about the size of a nonzero one. With branches as large as their inputs, both the signal and the gradient can grow exponentially, so residual networks combine the shortcut with normalisation or with a small scale on each branch. The [anchor's residual section](#/initialisation/residual) derives the growth factor and the scale, and its [evidence](#/initialisation/evidence) collects competing explanations of why skips help, none established as the single cause. Skips are also not the only way to train deep networks.
+
+### Check yourself
+
+<details>
+<summary>Each of 100 blocks returns (x + F(x)) divided by the square root of 2, to keep the variance constant. What happens to the direct contribution of the input?</summary>
+
+It is multiplied by $2^{-1/2}$ in every block, so after $100$ blocks only $2^{-50}\approx8.9\times10^{-16}$ of it remains. A constant variance does not imply a preserved identity path.
+
+</details>
+
+<details>
+<summary>A branch ends in a ReLU. What can a stack of such blocks never do to a coordinate of the stream?</summary>
+
+It can never decrease it, since each branch adds a nonnegative amount. The stream is nondecreasing with depth in every coordinate. Ending the branch in a linear layer removes the restriction.
+
+</details>
+
+<details>
+<summary>A recurrent network updates its state by s = s + F(s, input). What carries over from the analysis, and what does not?</summary>
+
+The unrolled sum and the backward recurrence hold, with one term per time step, and the bound holds if each $\partial F/\partial s$ has norm at most $\varepsilon$. The shared weights mean that the Jacobians of different steps are not chosen independently, so a direction amplified at one step tends to be amplified at many.
+
+</details>
+
+</Section>

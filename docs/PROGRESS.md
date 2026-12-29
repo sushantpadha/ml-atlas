@@ -156,7 +156,7 @@ RMSNorm |  | drafted | :/Keep the scale and drop the mean with RMSNorm
 SwiGLU |  | drafted | :/Gate the MLP and keep its size fixed
 Multi-query attention |  | drafted | :/Shrink the decoding cache by sharing keys and values
 Grouped-query attention |  | drafted | :/Group query heads and convert a trained model by averaging
-Multi-head latent attention |  | drafted | :/Cache one latent vector and absorb the key rebuild
+Multi-head latent attention |  | done | :/Cache one latent vector and absorb the key rebuild
 Sliding-window attention |  | drafted | :/Limit attention to a window and follow its reach
 Sparse attention |  | drafted | :/Connect distant tokens in two hops with sparse links
 Linear attention |  | drafted | :/Regroup attention sums with a kernel that factors

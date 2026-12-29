@@ -33,3 +33,9 @@ absorbed = torch.einsum("hwr,hw->hr", up_k, turn(q, 5)) @ c.T
 assert not torch.allclose(rotated, absorbed)
 per_token = torch.stack([(torch.einsum("hwr,hw->hr", up_k, turn(turn(q, 5), -n)) @ c[n]) for n in range(6)], 1)
 torch.testing.assert_close(rotated, per_token)
+
+up_v = torch.randn_like(up_k)
+weights = (slow / q.size(-1)**0.5).softmax(-1)
+values = torch.einsum("hwr,nr->hnw", up_v, c)
+torch.testing.assert_close(torch.einsum("hn,hnw->hw", weights, values),
+                           torch.einsum("hwr,hr->hw", up_v, weights @ c))

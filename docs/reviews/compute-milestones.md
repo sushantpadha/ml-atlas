@@ -1,16 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every remaining claim is supported or listed below as minor and unverified.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: AlexNet paper abstract, sections 5 and 6, GPT-3 table 2.1 and section 3.9.1, Hoffmann et al. abstract, the GPT-4 report, Patterson et al. table 4 and Epoch AI's article of 28 May 2024.
+Checked: AlexNet paper (abstract, sections 1, 5, 6, 7, table 2), GPT-3 (section 3.9.1, table D.1), Chinchilla (pages 1, 9, 11), Patterson table 4, GPT-4 report (MMLU 86.4%, withheld details), Epoch AI 28 May 2024 (GPT-4 at 2e25), Ho et al. abstract. Script recounts AlexNet's operations and the shares.
 
-Checks run: python3 checks/compute-milestones.py passed, npm run check passed.
+Fixed: the table paired one network's compute with the seven-network 15.3% entry; "always" solved sums became 100% addition and 98.9% subtraction; Gopher to Chinchilla is not compute-only-fixed with one change (optimiser, tokenizer, data mix too); the unsourced rate of recipe progress now cites Ho et al.; section pointer 6 to 7.
 
-Checks not run: npm run browser, left to local testing. The figure is a three column table with long cells. Check it at 390 px.
+Added claims: Ho et al. halving time; AlexNet ensemble detail.
 
-Double-check:
+Unverified, minor: convolutional networks' age (owned by lenet); the scaling laws "supplied the belief" is our reading; AlexNet days taken as 5.5.
 
-- Lab versus estimate. GPT-4's compute is an outside estimate. OpenAI's report withholds it. Chinchilla's total is six times weights times tokens.
-- AlexNet's days are taken as 5.5, the middle of five to six. The speed factor of 50 comes from dividing our count by its chip time.
-- The GPT-3 paper says that the 13 billion model solves two-digit addition and subtraction only half the time, and gives 100 percent for addition at 175 billion.
-- The clause that convolutional networks had existed for decades has no citation here. The lenet chapter should carry it.
-- The sentence that the scaling laws supplied the belief is our reading of the order of events.
-- The section number for the AlexNet discussion needs a check against the PDF.
+Where to look: the table at 390 px (npm run browser not run).

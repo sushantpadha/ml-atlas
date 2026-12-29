@@ -1,18 +1,18 @@
 <Section id="claim" title="What did all that compute buy?">
 
-It is tempting to draw one arrow. More compute, then a surprising result. AlexNet cut the image recognition error by two fifths with two gaming cards. GPT-3 read the web and could suddenly follow examples in its prompt. The arrow feels right, but a dated table shows what is mixed into it.
+It is tempting to draw one arrow. More compute, then a surprising result. AlexNet's competition entry cut the image recognition error by two fifths, using networks trained on gaming cards. GPT-3 learned from web text and could follow examples in its prompt. The arrow feels right, but a dated table shows what is mixed into it.
 
 <figure>
 <table>
 <thead><tr><th>System</th><th>Compute</th><th>Result at release</th></tr></thead>
 <tbody>
-<tr><td>AlexNet 2012</td><td>4.7e17, ours</td><td>15.3% error, runner-up 26.2%</td></tr>
+<tr><td>AlexNet 2012</td><td>4.7e17, one network, ours</td><td>18.2% top-5 validation error</td></tr>
 <tr><td>GPT-3 2020</td><td>3.1e23, published</td><td>Adds two-digit numbers</td></tr>
 <tr><td>Chinchilla 2022</td><td>5.9e23, ours</td><td>67.6% on MMLU</td></tr>
 <tr><td>GPT-4 2023</td><td>2e25, Epoch AI</td><td>86.4% on MMLU</td></tr>
 </tbody>
 </table>
-<figcaption>Compute of the final run and one headline result. Two rows are our own counts. OpenAI's report on GPT-4 says that it withholds model size, hardware and training compute, so that row is an outside estimate from 2024.</figcaption>
+<figcaption>Compute of the final run and one headline result. Two rows are our own counts. AlexNet's winning entry, with 15.3% test error against the runner-up's 26.2%, averaged seven networks, two of them pretrained on more images. OpenAI's report on GPT-4 says that it withholds model size, hardware and training compute, so that row is an outside estimate from 2024.</figcaption>
 </figure>
 
 Between any two rows the compute changed. So did the data, the architecture, the training recipe and the test. What can you conclude about compute?
@@ -48,13 +48,13 @@ Most of the jump came from somebody deciding to use ten thousand chips instead o
 
 You learn about compute only when little else changes. Three pairs in this part come close.
 
-- Compute alone. The GPT-3 paper trained eight sizes on the same $300$ billion tokens. From $13$ to $175$ billion weights the compute grows $13$ times. The smaller one solved two-digit sums about half the time and the larger one always.
-- Everything except compute. Gopher and Chinchilla cost nearly the same, and the second is better by more than seven points on MMLU. The split between weights and tokens made the difference.
+- Compute alone. The GPT-3 paper trained eight sizes on the same $300$ billion tokens. From $13$ to $175$ billion weights the compute grows $13$ times. The smaller one solved two-digit addition and subtraction about half the time. The larger one reached 100% on addition and 98.9% on subtraction.
+- Everything except compute. Gopher and Chinchilla were trained with the same number of operations, and the second is better by more than seven points on MMLU. The main change was the split between weights and tokens, but the optimiser, tokenizer and data mix also changed.
 - Neither. GPT-3 and GPT-4 differ in compute by about sixty times, and also in data, training after pretraining and probably architecture. This pair says that the package improved. It cannot say why.
 
 AlexNet deserves a second look with these eyes. Convolutional networks had existed for decades. What arrived around 2012 was a labelled set of $1.2$ million images and cards fast enough to go through it $90$ times. The authors wrote that they expected better results simply from faster GPUs and bigger datasets. Compute was necessary, and it would have been useless without the images.
 
-So use a careful sentence. "This result was first shown at this scale" is a fact. "This scale is needed for it" is a claim, and later work often breaks it. Better recipes tend to bring the same score down to a fraction of the original compute within a few years.
+So use a careful sentence. "This result was first shown at this scale" is a fact. "This scale is needed for it" is a claim, and later work often breaks it. On language modelling benchmarks from 2012 to 2023, [Ho et al.](https://arxiv.org/pdf/2403.05812#page=1) estimate that the compute for a fixed score halved about every eight months, with a 95% interval of five to fourteen.
 
 When you read about the next jump, ask three questions. Who computed the number, the lab or an outsider? What else changed? And is there a smaller model from the same family to compare with?
 
@@ -70,9 +70,9 @@ A smaller model from the same family, trained on the same data with the same rec
 
 <details>
 <summary>Why is a table of milestones biased?</summary>
-It lists the runs that worked and became famous. Large runs that brought nothing are rarely published.
+It lists the runs that worked and became famous. A large run that brought nothing may never be published.
 </details>
 
-Section 6 of the AlexNet paper reads well today. The GPT-3 paper shows many tasks across eight sizes in one place, which makes it the best source for clean comparisons.
+Section 7 of the AlexNet paper is still worth reading. The GPT-3 paper shows many tasks across eight sizes in one place, which makes it the best source for clean comparisons.
 
 </Section>

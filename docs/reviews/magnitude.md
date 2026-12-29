@@ -1,4 +1,4 @@
-DRAFTED (needs review): Tier standard.
+PASS. Recomputed the Taylor example, the rescaling, the refit and all quoted values of Han et al. sections 3 to 4.2 and Table 1. The reported results are no longer credited to a global count, since the paper uses a threshold per layer. The effect of weight decay on the scale split is now derived for the example. Added a loss with equal curvatures whose smaller weight costs more to delete, the storage count of a sparse layer, and a corrected description of Figure 7, where some survivors return toward zero. The Taylor argument, the rescaling example and the refit are ours.
 
 Sources opened:
 
@@ -6,14 +6,7 @@ Sources opened:
 
 Figure: `paths.svg` is our own, computed by `checks/magnitude.py`. No third-party artwork or licence. Han Figure 2 is cited, not reproduced.
 
-Final edit: unslop and technical-writing passes done.
-
 Checks: `checks/magnitude.py` and `npm run check` (with temporary shared entries, then reverted) pass. `npm run browser` not run. GPU code: none.
-
-Double-check:
-
-- The Taylor argument, the rescaling example and the refit are derived here, not from Han.
-- The claim that weight decay and normalisation affect the scale split between layers has no cited source.
 
 Source figures:
 

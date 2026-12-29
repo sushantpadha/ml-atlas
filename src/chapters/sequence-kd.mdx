@@ -29,7 +29,7 @@ A beam of fixed width can still miss the mode, meaning the most probable string,
 
 <Section id="factor" title="Matching the whole distribution">
 
-Suppose we could afford the ideal objective, the expected negative log likelihood of strings drawn from the teacher. It is a cross-entropy over strings, and it is smallest when $q_\theta=p$ (<Link id="kl" />). Assume the teacher terminates almost surely. The log of a string probability is a sum over positions through EOS. Define each later contribution to be zero. With $h$ a prefix and $H(p,q)=-\sum_v p(v)\log q(v)$ the cross-entropy over next tokens $v$,
+Suppose we could afford the ideal objective, the expected negative log likelihood of strings drawn from the teacher. It is a cross-entropy over strings, and it is smallest when $q_\theta=p$ (<Link id="kl" />). Assume the teacher terminates almost surely. The log of a string probability is a sum over positions through EOS, and we let every later position contribute zero. Each summand $-\log q_\theta(y_t\mid x,y_{<t})$ is nonnegative, so the sum over positions and the expectation can be exchanged. With $h$ a prefix and $H(p,q)=-\sum_v p(v)\log q(v)$ the cross-entropy over next tokens $v$,
 
 $$
 \mathbb E_{y\sim p}\!\left[-\log q_\theta(y\mid x)\right]
@@ -45,7 +45,7 @@ In the tree, the teacher's own entropy splits this way. The first step contribut
 
 <Section id="collapse" title="Keep one string">
 
-The sum over prefixes has as many terms as the tree has nodes, which grows exponentially with $N$. Kim and Rush replace the teacher's distribution by a point mass on $\hat y$, the best string a beam search finds. Only the path through $\hat y$ then has nonzero weight, and each next-token target puts all its probability on one token,
+The sum over prefixes has one term for each internal node of the tree, and their number grows exponentially with $N$. The objective is an expectation, however, so it can be approximated from a few strings without visiting the rest. A string sampled from the teacher would give an unbiased estimate. Kim and Rush choose a biased one that makes the student's task simpler. They replace the teacher's distribution by a point mass on $\hat y$, the string of highest teacher probability that a beam search finds. Only the path through $\hat y$ then has nonzero weight, and each next-token target puts all its probability on one token,
 
 $$
 -\log q_\theta(\hat y\mid x)=\sum_{t=1}^{|\hat y|}-\log q_\theta(\hat y_t\mid x,\hat y_{<t}).
@@ -53,7 +53,7 @@ $$
 
 This is ordinary next-token cross-entropy on a new target sentence. We generate the targets once and train as usual, without the teacher in the training loop.
 
-This discards the rest of the distribution. With $\hat y$ = "a ferry", a student that fits this example exactly puts probability one on it and discards the other 0.64 of teacher mass. The loss also places no constraint on what follows "the", because that prefix does not appear in the target.
+The price is the rest of the distribution. Training on fresh samples would still have its optimum at $q_\theta=p$, whereas here the optimum is the point mass. With $\hat y$ = "a ferry", a student that fits this example exactly puts probability one on it and discards the other 0.64 of teacher mass. The loss also places no constraint on what follows "the", because that prefix does not appear in the target.
 
 Word-level distillation discards something else. It keeps the teacher's full next-token distribution but asks only at the prefixes of a reference translation $y^\ast$,
 
@@ -80,7 +80,7 @@ Kim and Rush draw the last two rows side by side.
 
 <Section id="evidence" title="What one string achieved">
 
-On English to German translation, Kim and Rush trained a two-layer LSTM with 500 units per layer to imitate a four-layer teacher with 1000. BLEU, a word-overlap score against reference translations, was as follows ([Table 1](https://arxiv.org/pdf/1606.07947), page 7).
+On English to German translation, Kim and Rush trained a two-layer LSTM with 500 units per layer to imitate a four-layer teacher with 1000. Their word-level student gives equal weight to the word-level loss and to the ordinary loss on the data. BLEU, a word-overlap score against reference translations, was as follows ([Table 1](https://arxiv.org/pdf/1606.07947), page 7).
 
 | Student | Greedy | Beam of 5 |
 | --- | --- | --- |
@@ -107,6 +107,6 @@ The training example gives no target there, so what it predicts depends on the o
 Strings are drawn from the teacher, so a prefix appears in the average as often as the teacher produces it.
 </details>
 
-Which token distribution should the student be penalised for missing, when it cannot match all of them? <Link id="reverse-kl" /> takes up that choice.
+A small student may be unable to match even a single next-token distribution of the teacher. Which of its errors should then cost the most? <Link id="reverse-kl" /> takes up that choice.
 
 </Section>

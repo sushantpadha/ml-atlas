@@ -1,6 +1,6 @@
 <Section id="drift" title="One different choice">
 
-A student trained on fixed target strings has learned what to predict after prefixes of those strings. At test time it generates its own prefixes, and after its first choice that differs from the target it is at a prefix for which training gave no direct target. The next prediction then starts from that prefix, so an early deviation can lead to further ones.
+A student trained on fixed target strings has learned what to predict after prefixes of those strings. At test time it generates its own prefixes, and after its first choice that differs from the target it is at a prefix for which training gave no direct target. The next prediction then starts from that prefix, so an early deviation can lead to further ones. Even rare deviations matter in long strings. If the student leaves the target's path with probability 0.01 at each token, independently, it is still on the path after 100 tokens with probability $0.99^{100}\approx0.37$.
 
 Return to the translation tree of <Link id="sequence-kd" />, where the target is "a ferry". The student prefers "the", which leads to a prefix the data never contained. The teacher can still be asked what should follow "the", because it computes next-token probabilities for any prefix we give it. We can therefore let the student choose the prefixes and let the teacher label them.
 
@@ -83,15 +83,15 @@ $$
 
 The second term uses $\nabla q=q\nabla\log q$. GKD keeps the first term and drops the second, so the sampled tokens are fixed data during the update.
 
-The dropped term is a policy gradient with reward $-D_\theta$. Following it would lower the probability of strings with high divergence, which could reduce the loss by steering the student away from hard prefixes without improving its predictions there. Omitting it means the update is not the exact gradient of $L$ with $\theta'=\theta$. This update needs only the gradients of the divergences at the visited prefixes.
+The dropped term is a policy gradient with reward $-D_\theta$. Following it would lower the probability of strings with high divergence, which could reduce the loss by steering the student away from hard prefixes without improving its predictions there. Omitting it gives the exact gradient of $L(\theta)$ as defined above, where $\theta'$ is held fixed. It does not give the gradient of the coupled objective, in which the sampling distribution moves with $\theta$. The update that remains needs only the gradients of the divergences at the visited prefixes.
 
 </Section>
 
 <Section id="evidence" title="What the experiments support">
 
-Agarwal and coauthors distilled a T5-XL teacher into T5 students of three sizes for summarisation, translation and arithmetic. All students first had ordinary supervised fine-tuning. Averaged over student sizes, they report that on-policy GKD's gains over the initial student were 2.1 times those of baseline distillation on summarisation, 1.7 times on translation and 1.9 times on arithmetic ([page 2](https://arxiv.org/pdf/2306.13649)). In their ablations, on-policy and mixed prefixes consistently beat fixed ones (page 6).
+Agarwal and coauthors distilled a T5-XL teacher into T5 students of three sizes for summarisation, translation and arithmetic. All students first had ordinary supervised fine-tuning. Averaged over student sizes, they report that on-policy GKD's gains over the initial student were 2.1 times those of baseline distillation on summarisation, 1.7 times on translation and 1.9 times on arithmetic ([page 2](https://arxiv.org/pdf/2306.13649)). In their summarisation ablations, on-policy and mixed prefixes consistently beat fixed ones (page 6).
 
-The starting point matters. A randomly initialised student produces prefixes that are nearly noise, and the authors assume a student that already generates sequences of adequate quality. Each step also has to generate with the student one token at a time, then run the teacher and student once over the result. The paper notes that this is cheaper than generating with the larger teacher, but it is more work than reading stored targets. The experiments do not isolate how long a warm-up is needed.
+The starting point matters, because the method relies on the teacher giving useful predictions after the student's prefixes. A randomly initialised student produces prefixes that are nearly noise, unlike the text the teacher was trained on. The authors assume a student that already generates sequences of adequate quality. Each step also has to generate with the student one token at a time, then run the teacher and student once over the result. The paper notes that this is cheaper than generating with the larger teacher, but it is more work than reading stored targets. The experiments do not isolate how long a warm-up is needed.
 
 <details>
 <summary>Does the teacher need to generate any text at lambda equal to one?</summary>

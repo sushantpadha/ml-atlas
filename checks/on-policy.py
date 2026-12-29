@@ -31,6 +31,9 @@ dropped, = torch.autograd.grad((q * D(z).detach()).sum(), z)
 torch.testing.assert_close(full, kept + dropped)
 assert dropped.norm() > 0
 
+# Chance of 100 tokens without a deviation at one percent per token.
+assert round(.99 ** 100, 2) == .37
+
 
 def figure():
     body = '<path d="M28 130L130 70M28 130L130 190M130 70L250 40M130 70L250 100M130 190L250 160M130 190L250 220M130 70L250 130" stroke="#888" fill="none"/>'

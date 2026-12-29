@@ -45,7 +45,7 @@ Matching a function well needs samples spread across its inputs. Mixup makes new
 
 <Section id="patience" title="Patience is a separate variable">
 
-Consistency fixes what the target says about an input. Duration fixes how many inputs the student visits, since each epoch draws new views. A longer run helps only if those visits bring new information. With one stored target per image, the student can fit the stored targets without coming closer to the teacher elsewhere. With consistent views, each new crop brings the teacher's output at a new input.
+Consistency fixes what the target says about an input. Duration fixes how many inputs the student visits, since each epoch draws new views. A longer run always gives the optimiser more steps on the targets it has, but only new inputs tell the student more about the teacher. With one stored target per image, the student can fit the stored targets without coming closer to the teacher elsewhere. With consistent views, each new crop brings the teacher's output at a new input.
 
 The experiments vary one factor at a time. On Flowers102, a set of 1020 training images, fixed teachers reached a much lower distillation loss on the training set than consistent teaching did, and their students classified validation images less accurately ([Figure 3](https://arxiv.org/pdf/2106.05237)). On ImageNet, the fixed-teacher student begins to overfit after 600 epochs, while consistent teaching keeps improving as training lengthens. Function matching trails consistent teaching on short schedules and overtakes it on long ones, matching its 4800 epoch accuracy in 1200 ([section 3.2](https://arxiv.org/pdf/2106.05237)).
 

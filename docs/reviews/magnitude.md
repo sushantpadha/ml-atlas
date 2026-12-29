@@ -12,3 +12,5 @@ Source figures:
 
 - `synapses.webp`: Han et al., Figure 3, https://arxiv.org/abs/1506.02626. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).
 - `weights.webp`: Han et al., Figure 7, https://arxiv.org/abs/1506.02626. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).
+
+Second opinion (Astra, 2026-12-29), checked and corrected: biases of units without inputs, and L2 against decoupled decay.

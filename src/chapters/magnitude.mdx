@@ -2,7 +2,7 @@
 
 Suppose a trained network must fit in a tenth of the memory and you cannot design a new one. Storing fewer weights means choosing which of them to set to zero. The obvious candidates are the weights nearest zero, since zeroing them changes the parameters least.
 
-In a network diagram, each zeroed weight removes one connection, and a unit left with no inputs or no outputs can then be removed as well.
+In a network diagram, each zeroed weight removes one connection, and a unit left with no outputs can then be removed as well. So can a unit left with no inputs, once the constant it may still produce from its bias has been added to the next layer's biases.
 
 <figure>
 <img src="figures/magnitude/synapses.webp" alt="A small dense network before pruning and the same network after, with most connections gone and two neurons removed" />
@@ -35,7 +35,7 @@ Take two hidden units, $y=v_1\,\mathrm{ReLU}(u_1x)+v_2\,\mathrm{ReLU}(u_2x)$, wi
 
 Now rescale the first unit with $c=1/2$, giving $(1,0.8,0.5,1)$. The function is the same $1.3x$. The smallest weight is now $u_2=0.5$, so the other unit is deleted and $0.8x$ remains. A global threshold therefore depends on how scale happens to be split between layers.
 
-Training influences that split. An L2 penalty adds $u^2+v^2$ for each unit, and for a fixed product $uv$ this is smallest when $|u|=|v|$. At that balance the two units above would have weights of size $\sqrt{0.8}\approx0.894$ and $\sqrt{0.5}\approx0.707$, and the smallest weight would belong to the unit that contributes less. Weight decay thus moves the ranking toward the size of a unit's contribution in this example, while a network trained without it need not be balanced. Thresholds are comparable only under the same training recipe.
+Training influences that split. An L2 penalty adds $u^2+v^2$ for each unit, and for a fixed product $uv$ this is smallest when $|u|=|v|$. At that balance the two units above would have weights of size $\sqrt{0.8}\approx0.894$ and $\sqrt{0.5}\approx0.707$, and the smallest weight would belong to the unit that contributes less. The penalty thus moves the ranking toward the size of a unit's contribution in this example, while a network trained without it need not be balanced. Decoupled weight decay on its own shrinks $u$ and $v$ by the same factor and leaves their ratio alone. Thresholds are comparable only under the same training recipe.
 
 </Section>
 

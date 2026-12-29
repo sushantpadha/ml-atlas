@@ -2,7 +2,7 @@
 
 Distillation needs a teacher, and a teacher is usually a larger network trained on labels. Suppose we have neither. We can still ask that two crops of one image produce the same output, but someone has to say what that output is.
 
-DINO builds the teacher from the student's own past. It has the same architecture, and its weights are an exponential moving average of the student's ([Caron et al., section 3](https://arxiv.org/pdf/2104.14294)), the device <Link id="moco" /> uses for its key encoder. This can teach something only if the averaged network gives better targets than the current student would. Averaging over past weights smooths out the noise of individual updates, and in the paper's run the averaged network scored above the student throughout training (Figure 6). The student is trained toward a slightly better version of itself, which improves in turn as the student does.
+DINO builds the teacher from the student's own past. It has the same architecture, and its weights are an exponential moving average of the student's ([Caron et al., section 3](https://arxiv.org/pdf/2104.14294)), the device <Link id="moco" /> uses for its key encoder. It is plausible that this helps because averaging over past weights smooths out the noise of individual updates and so gives better targets than the current student would. In the paper's run the averaged network scored above the student throughout training (Figure 6). The student is trained toward a slightly better version of itself, which improves in turn as the student does.
 
 DINO has no queue of negatives and no contrastive list. Its objective therefore has a trivial solution, since a network that returns the same constant for every image satisfies "both crops agree" perfectly. Most of the design below exists to keep training away from that solution.
 
@@ -44,7 +44,7 @@ $$
 
 Each of the 2 teacher views pairs with $2+L-1$ student views, which gives $2(L+1)$ terms, so 6 at $L=2$ and 14 at $L=6$. $P_t$ is treated as a constant. The paper writes the loss as a sum ([Eqs. 1 to 3](https://arxiv.org/pdf/2104.14294)), and averaging rescales it. It uses $T_s=0.1$ and raises $T_t$ from 0.04 to 0.07 over the first 30 epochs.
 
-The teacher's temperature is lower than the student's, so equal scores do not give equal distributions. For $P_s=P_t$, the differences between the student's scores must be $T_s/T_t$ times the differences between the centred teacher scores, which is 2.5 times at $T_t=0.04$. A student that merely reproduces the teacher's scores is told to separate them further.
+The teacher's temperature is lower than the student's, so equal scores do not give equal distributions. For $P_s=P_t$, the differences between the student's scores must be $T_s/T_t$ times the differences between the centred teacher scores, which is 2.5 times at $T_t=0.04$. A student that merely reproduces the teacher's centred scores is told to separate them further.
 
 The paper's diagram shows one teacher and student pair of views.
 

@@ -7,3 +7,5 @@ Figure: `edges.svg`, allowed teacher-student pairs for two global and two local 
 Checks: `checks/dino.py` verifies both collapse examples, centre convergence, term counts and the loss sample.
 
 Source figures: `fig1-attention.webp` (Figure 1, rearranged) and `fig2-self-distillation.webp` (Figure 2), from https://arxiv.org/abs/2104.14294. Licence: CC BY 4.0.
+
+Second opinion (Astra, 2026-12-29), checked and corrected: the teacher-quality claim is a plausible reason, not a necessary condition.

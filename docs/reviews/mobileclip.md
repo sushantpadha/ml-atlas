@@ -11,3 +11,5 @@ Checks: `checks/mobileclip.py` verifies the time ratios, break-even, byte counts
 Source figures:
 
 - `reinforced.webp`: Vasu et al., Figure 3, https://arxiv.org/abs/2311.17049. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).
+
+Second opinion (Astra, 2026-12-29), checked and corrected: five views cost 0.9 points on Flickr30k.

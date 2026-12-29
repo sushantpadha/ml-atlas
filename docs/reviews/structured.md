@@ -13,3 +13,5 @@ Checks: `checks/structured.py`, `npm run check` and `npm run browser` passed on 
 Source figures:
 
 - `heads.webp`: Michel et al., Figure 3, https://arxiv.org/abs/1905.10650. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).
+
+Second opinion (Astra, 2026-12-29), checked and corrected: the head score needs per-example derivatives.

@@ -9,3 +9,5 @@ Final edit: unslop and technical-writing passes done.
 Checks: `checks/transfer.py` verifies permutation, scale, per-site rotation invariance, the channel-scaling counterexample and the zero-gradient case.
 
 Source figure: `fig1-attention.webp`, Figure 1, panels stacked, from https://arxiv.org/abs/1612.03928. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).
+
+Second opinion (Astra, 2026-12-29), checked and corrected: equal grids also need matching strides and offsets.

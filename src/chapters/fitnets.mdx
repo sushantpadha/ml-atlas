@@ -36,7 +36,7 @@ Then $E$ has rows $(1,0,0)$ and $(-1,0,-1)$, the loss is $1.5$, and $\partial L/
 
 <Section id="stages" title="Train in two passes">
 
-The hint concerns a prefix, so the first pass trains only the prefix. The teacher is frozen. The student's layers up to the guided layer $g$ and the regressor are fitted to the teacher's layer $h$, and the layers above $g$ are not run. The second pass discards the regressor and trains the whole student from those weights, with the label and the teacher's softened outputs. The order matters in the authors' hardest case. When they optimised the hint loss and the second-pass loss together on a 19-layer student for CIFAR-10, it failed to learn, and in two passes it reached 91.61% ([section 3.1](https://arxiv.org/pdf/1412.6550)).
+The hint concerns a prefix, so the first pass trains only the prefix. The teacher is frozen. The student's layers up to the guided layer $g$ and the regressor are fitted to the teacher's layer $h$, and the layers above $g$ are not run. The second pass discards the regressor and trains the whole student from those weights, with the label and the teacher's softened outputs. The authors tested the target of the first pass on a 19-layer student for CIFAR-10. When the middle layer was trained to predict the class labels in place of the teacher's features, the student failed to learn, both in two passes and when its loss was added to the second-pass loss. With the teacher's features as the hint and two passes it reached 91.61%. They report no run that optimises the feature hint and the second-pass loss together, so the comparison supports the choice of target and does not isolate the order of the passes ([section 3.1](https://arxiv.org/pdf/1412.6550)).
 
 ~~~text
 # pass 1: hint

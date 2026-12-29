@@ -1,6 +1,6 @@
 <Section id="where" title="Where do the two networks respond?">
 
-We want a student to use what a teacher's hidden layer has learned without the adapter of <Link id="fitnets" />. The channels stand in the way. The two networks may have different numbers of them, and even at equal widths channel 5 of one need not correspond to channel 5 of the other. A location does correspond. When the two layers divide the image into the same grid, site $(x,y)$ covers approximately the same part of the image in both, so we can ask **where** each network responds strongly.
+We want a student to use what a teacher's hidden layer has learned without the adapter of <Link id="fitnets" />. The channels stand in the way. The two networks may have different numbers of them, and even at equal widths channel 5 of one need not correspond to channel 5 of the other. A location does correspond. When the two layers divide the image into the same grid, with matching strides and offsets, site $(x,y)$ is centred on approximately the same part of the image in both, so we can ask **where** each network responds strongly.
 
 To answer that, remove the channel index and keep one number per site for the strength of the response. Activations of opposite sign should not cancel, so Zagoruyko and Komodakis square them before summing. The student is then trained to match the teacher's spatial map, with no new weights.
 
@@ -42,7 +42,7 @@ The student has to learn from the task loss which features to place at those sit
 
 <details>
 <summary>Can a student with 64 channels be compared with a teacher with 256?</summary>
-Yes, once the grids agree. Each network is pooled to one value per site before the comparison.
+Yes, once the grids agree in size and alignment. Each network is pooled to one value per site before the comparison.
 </details>
 
 <details>

@@ -94,7 +94,7 @@ step >= 3000:
   same steps with smaller towers, loss = soft, no masks
 ~~~
 
-The restart and the scale reset each affect one step. The optimisers built at step 3000 start with empty first and second moments, so for gradient $g$ the first bias-corrected Adam update before weight decay is $-\eta g/(|g|+\epsilon)$ at learning rate $\eta$. Its magnitude is close to $\eta$ only when $|g|$ is large compared with $\epsilon$. The student's scale is written only after its optimiser step, so the very first forward pass uses the value the model was built with. The script loads only encoder weights into the student, which leaves that value at $1/0.07\approx14.3$, while the teacher is already at 50.
+The restart changes many updates and the scale mismatch only one forward pass. The optimisers built at step 3000 start with empty first and second moments, so for gradient $g$ the first bias-corrected Adam update before weight decay is $-\eta g/(|g|+\epsilon)$ at learning rate $\eta$. Its magnitude is close to $\eta$ only when $|g|$ is large compared with $\epsilon$. Later updates differ too, until the moments have averaged over enough new gradients to forget the restart. The student's scale is written only after its optimiser step, so the very first forward pass uses the value the model was built with. The script loads only encoder weights into the student, which leaves that value at $1/0.07\approx14.3$, while the teacher is already at 50.
 
 The smaller stage that follows is a separate launch with a larger target, and <Link id="learned-masks" /> explains how the masks choose what goes.
 

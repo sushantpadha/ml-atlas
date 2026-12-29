@@ -7,3 +7,5 @@ Figure: `gather.svg` is our own, drawn by `checks/repository.py`. No third-party
 Final edit: unslop and technical-writing passes done.
 
 Checks: `checks/repository.py` tests loss averaging, the factor 2 against Eq. 1, cross-worker key gradients, the logit gradient and the identical-input floor on CPU. Nothing ran on the repository itself.
+
+Second opinion (Astra, 2026-12-29), checked and corrected: an Adam restart affects more than one update.

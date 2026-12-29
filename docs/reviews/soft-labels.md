@@ -9,3 +9,5 @@ Final edit: unslop and technical-writing passes done.
 Checks: `checks/soft-labels.py` verifies the probabilities, the log-ratio identity, the entropy plus KL split and both temperature limits.
 
 Source figure: none added. Hinton et al. (https://arxiv.org/abs/1503.02531) has no figures, and ours plots computed values.
+
+Second opinion (Astra, 2026-12-29), checked and corrected: 0.9465 rounds to 0.946.

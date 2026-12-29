@@ -5,3 +5,5 @@ Sources opened: Beyer et al. (arXiv 2106.05237) pp. 4-7, sections 3.1.1-3.3, Tab
 Source figure: `fig2-designs.webp`, Figure 2, rearranged 2 by 2, from https://arxiv.org/abs/2106.05237. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).
 
 Checks: `checks/patient.py` verifies the linearity identity and the mean-target optimum.
+
+Second opinion (Astra, 2026-12-29), checked and corrected: longer training can also help on fixed targets.

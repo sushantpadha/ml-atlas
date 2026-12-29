@@ -1,6 +1,6 @@
 <Section id="forced" title="Two kinds of error">
 
-Let the teacher's next-token distribution at some prefix be $p=(0.49,0.02,0.49)$. The teacher favours the outer two tokens and rarely emits the middle one. A student with too little capacity to reproduce this shape may have to choose. It can cover both good tokens and leak probability onto the middle one, or it can commit to one good token and miss the other. To train it we need a number that says which error is worse.
+Let the teacher's next-token distribution at some prefix be $p=(0.49,0.02,0.49)$. The teacher favours the outer two tokens and rarely emits the middle one. A small student computes all its logits from a narrow hidden vector, so it cannot set each of them independently at every prefix, and raising both outer tokens may raise the middle one with them. Such a student has to choose. It can cover both good tokens and leak probability onto the middle one, or it can commit to one good token and miss the other. To train it we need a number that says which error is worse.
 
 The KL divergence is the excess expected log loss from predicting with one distribution when outcomes come from another (<Link id="kl" />). We can take that expectation under either the teacher or the student. With $q$ the student, the forward and reverse divergences are
 
@@ -23,7 +23,7 @@ Both divergences are zero exactly when $q=p$. A student that can represent $p$ t
 
 <Section id="candidates" title="Score two students">
 
-Suppose the student can reach only two distributions, a spread one $(0.33,0.34,0.33)$ and a narrow one $(0.97,0.02,0.01)$. Each entry below is one outcome's term in nats.
+Suppose the student can reach only two distributions, a spread one $(0.33,0.34,0.33)$ and a narrow one $(0.97,0.02,0.01)$. Each entry below is one outcome's term in nats, rounded separately from the total.
 
 | Divergence | Student | Token 1 | Token 2 | Token 3 | Total |
 | --- | --- | --- | --- | --- | --- |
@@ -51,7 +51,18 @@ $$
 D(q\,\|\,p)=\underbrace{\sum_i q_i(-\log p_i)}_{\text{teacher's cost of student samples}}-H(q).
 $$
 
-The first term alone is smallest when all of $q$ sits on a most probable teacher token. Subtracting the entropy rewards the student for spreading, and the balance of the two is at $q=p$ when the family allows it. In the example the narrow student wins although its entropy is far lower, since it pays much less under the first term. In distillation over a vocabulary, both sums can be computed exactly, so reverse KL needs no sampled tokens at a fixed prefix.
+The first term alone is smallest when all of $q$ sits on a most probable teacher token. Subtracting the entropy rewards the student for spreading, and the balance of the two is at $q=p$ when the family allows it. In the example the narrow student has the lower divergence although its entropy is far lower, since its first term is much smaller. At a fixed prefix both terms are sums over the vocabulary and can be computed exactly, so reverse KL needs no sampled tokens there.
+
+The entropy term resists collapse, but it acts weakly on a token the student has already given up. To see this, let $q=\operatorname{softmax}(z)$ and differentiate each divergence with respect to one logit,
+
+$$
+\begin{aligned}
+\frac{\partial D(p\,\|\,q)}{\partial z_i}&=q_i-p_i,\\[4pt]
+\frac{\partial D(q\,\|\,p)}{\partial z_i}&=q_i\left(\log\frac{q_i}{p_i}-D(q\,\|\,p)\right).
+\end{aligned}
+$$
+
+As $q_i\to0$ the forward gradient tends to $-p_i$, which keeps raising the logit of a missed token. The reverse gradient carries the factor $q_i$ and tends to zero. For the third token of the narrow student the two are $-0.48$ and $-0.045$, so gradient descent on reverse KL recovers a missed mode about ten times more slowly at first, even where the student could represent both.
 
 </Section>
 

@@ -33,3 +33,9 @@ for _ in range(500):
     loss.backward(); opt.step()
 print("cycle loss", loss.item(), s.tolist())
 assert abs(loss.item() - math.log(2)) < 1e-4
+
+# A judge who is right 90 percent of the time gives a best gap of log 9.
+assert round(math.log(0.9 / 0.1), 1) == 2.2
+# The expected loss for win probability p is smallest at the log odds of p.
+expected = lambda d, p=0.9: -p * math.log(sig(d)) - (1 - p) * math.log(sig(-d))
+assert expected(math.log(9)) < min(expected(math.log(9) - 0.01), expected(math.log(9) + 0.01))

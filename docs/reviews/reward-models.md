@@ -6,6 +6,8 @@ Fixed: 73% agreement between judges was read as a win probability, giving a best
 
 Added claims: the independent-judge agreement formula (script).
 
+Rewrite added: population minimiser and separable case, additivity of log odds, Jensen proof for the cycle, Christiano et al. history (new source key christiano17 proposed), verifier exercise (script).
+
 Unverified, minor: Bradley and Terry (1952) not opened; cited as Christiano et al. and Singhal et al. do. The longer-answer baseline advice is ours.
 
 Where to look: the table at 390 px (npm run browser not run).

@@ -73,7 +73,7 @@ s_*(x,y)=\log r(x,y)+c(x),
 \tag{2}
 $$
 
-where the function $c$ is arbitrary. The minimum expected loss is $H(J\mid X,Y)$, the remaining uncertainty about the slot after seeing the query and list. Neither claim presumes that a particular encoder can realise (2).
+where the function $c$ is arbitrary. The minimum expected loss is $H(J\mid X,Y)$, the remaining uncertainty about the slot after seeing the query and list. Neither claim presumes that a particular encoder can realise (2), or that training on finitely many pairs will find it.
 
 ### Proof by conditioning on the list
 
@@ -117,7 +117,7 @@ Suppose a caption occurs with probability $0.3$ given an image and $0.2$ in gene
 
 If independent negatives are drawn instead from a density $n(y\mid x)$ with adequate support, the same cancellation replaces the denominator of (2) by $n(y\mid x)$. Suppose every caption in a batch describes a street scene. A word such as "pavement" might be strong evidence against random captions and weak evidence among street captions. The optimal ranking can change even with the very same positive distribution.
 
-This substitution has conditions of its own. For a known topic, independent draws within that topic admit the calculation conditional on it. If a shared hidden topic influences the whole batch, averaging over topics generally leaves dependent entries. Choosing the nearest negatives after looking at the positive also changes their joint law. In either case return to $p(Y\mid x,J=i)$. It may no longer factor into a common term times a function of $x,y_i$ alone.
+This substitution has conditions of its own. For a known topic, independent draws within that topic admit the calculation conditional on it. If a shared hidden topic influences the whole batch, averaging over topics generally leaves dependent entries. Choosing the nearest negatives after looking at the positive also changes their joint law. In either case return to $p(Y\mid x,J=i)$. It may no longer factor into a common term times a function of $x,y_i$ alone. When the pairs themselves are identically distributed but dependent, the bound we derive in <Ref id="length" /> fails too, and the gain can lie on either side of the mutual information ([Tschannen et al. (2020), p. 8](https://arxiv.org/pdf/1907.13625#page=8)).
 
 Here is our extreme example. Let $X$ and $Y_+$ be independent fair bits and always set the one negative to $X$. If the two candidates differ, the partner must be the one unequal to $X$. If they agree, either slot is equally likely. The infimum loss is therefore $\tfrac12\log2$, achieved in the limit by scoring mismatches infinitely far above matches. The gain over guessing is positive even though the pair shares zero information. The negative sampler has supplied the evidence. Adding an arbitrarily small probability of flipping the negative restores full support and still leaves a detectable difference.
 
@@ -139,7 +139,7 @@ G_K(s)\le\mathcal I(X;Y_+)
 \tag{5}
 $$
 
-The [CPC appendix](https://arxiv.org/pdf/1807.03748#page=13) substitutes an average for a random sum inside a logarithm in equation 8. That approximation cannot establish an exact inequality. [Poole et al. (2019), equations 9 and 10](https://arxiv.org/pdf/1905.06922#page=4) prove the bound without the substitution. Here is our derivation, which also tells us exactly how much is missing. Assume the mutual information is finite.
+The [CPC appendix](https://arxiv.org/pdf/1807.03748#page=13) substitutes an average for a random sum inside a logarithm in equation 8. That approximation cannot establish an exact inequality. [Poole et al. (2019), equations 9 and 10](https://arxiv.org/pdf/1905.06922#page=4) prove the bound without the substitution, with $y$ as the query and several $x$ as candidates in their derivation. Here is our derivation, which also tells us exactly how much is missing. Assume the mutual information is finite.
 
 Write $P_x$ for the law of the whole list given $x$ but before learning which slot was marked. Averaging the $K$ likelihoods gives
 
@@ -174,7 +174,7 @@ $$
 D_{\rm KL}(P_x\Vert Q)=\mathbb E_Q[R_K\log R_K].
 $$
 
-Take $K+1$ such draws and omit each in turn. The average of the $K+1$ resulting means of size $K$ is exactly $R_{K+1}$, since each draw occurs in $K$ of the means. Apply convexity of $t\log t$ to this average and then take expectations. Every smaller mean has the same law as $R_K$. The first gap in (6) can therefore only decrease, and the second is zero for a Bayes predictor at every length.
+Take $K+1$ such draws and omit each in turn. The average of the $K+1$ resulting means of size $K$ is exactly $R_{K+1}$, since each draw occurs in $K$ of the means. Apply convexity of $t\log t$ to this average and then take expectations. Every smaller mean has the same law as $R_K$. The first gap in (6) therefore cannot increase, and the second is zero for a Bayes predictor at every length.
 
 We can even bound the size of the remaining gap. Since $\log t\le t-1$, its value at fixed $x$ is at most $\mathbb E_Q[R_K(R_K-1)]$, the variance of $R_K$. For independent draws with finite ratio variance this is $\operatorname{Var}_{p(y)}[r(x,y)]/K$. Averaging gives a useful rate when the expected variance is finite. Rare partners with very large ratios can make this upper bound enormous. Our argument concerns the optimal gain under a specified sampler. It makes no claim that a fixed training budget is best spent on the longest list.
 
@@ -194,10 +194,10 @@ Leaving the positives on the diagonal appears to contradict our insistence on sh
 import torch
 import torch.nn.functional as F
 
-q = F.normalize(torch.tensor([[1., 0.], [0., 1.]]), dim=1)   # [B, d]
-k = F.normalize(torch.tensor([[1., 1.], [-1., 2.]]), dim=1)  # [B, d]
-scores = q @ k.T / 0.5                                       # [B, B]
-loss = F.cross_entropy(scores, torch.arange(len(q)))         # partner on the diagonal
+u = F.normalize(torch.tensor([[1., 0.], [0., 1.]]), dim=1)   # [B, d]
+v = F.normalize(torch.tensor([[1., 1.], [-1., 2.]]), dim=1)  # [B, d]
+scores = u @ v.T / 0.5                                       # [B, B]
+loss = F.cross_entropy(scores, torch.arange(len(u)))         # partner on the diagonal
 print(loss)
 ~~~
 
@@ -268,7 +268,7 @@ A sharper test holds the true mutual information fixed. [Tschannen et al. (2020)
 <figcaption>Trace the InfoNCE curve in each panel. The left plots the information bound and the right plots linear classification accuracy using the top half. Tschannen et al., [On Mutual Information Maximization for Representation Learning](https://arxiv.org/pdf/1907.13625#page=4), fig. 1a and 1b, p. 4.</figcaption>
 </figure>
 
-Both curves rise. The first gap in (6) is unchanged too, since invertible recoding preserves the likelihood ratios. What can improve is the fit of the restricted scoring function to those ratios. A linear classifier can likewise recover a label more easily after a nonlinear change of coordinates even when it receives precisely the same information. This is why a claim about representation quality needs to name the downstream predictor, the target and the evaluation data. An information bound by itself specifies none of them.
+Both curves rise, though the InfoNCE one soon flattens. With batches of 128 it cannot exceed $\log128\approx4.85$ nats ([note 5](https://arxiv.org/pdf/1907.13625#page=4)). Reading the plots, it is near 4.4 after a thousand steps, 4.7 after five thousand and 4.8 after twenty thousand, while accuracy goes from about 86% to 89% and then 89.6%. The first gap in (6) is unchanged, since invertible recoding preserves the likelihood ratios. What can improve is the fit of the restricted scoring function to those ratios. A linear classifier can likewise recover a label more easily after a nonlinear change of coordinates even when it receives precisely the same information. It can also do worse. An invertible encoder trained adversarially against the classifier dropped from about 85%, the accuracy on raw pixels, to between 40 and 55% (fig. 1c of the same paper). This is why a claim about representation quality needs to name the downstream predictor, the target and the evaluation data. An information bound by itself specifies none of them.
 
 </Section>
 
@@ -277,7 +277,7 @@ Both curves rise. The first gap in (6) is unchanged too, since invertible recodi
 <details>
 <summary>Each query has exactly one possible partner, drawn from a uniform vocabulary of M words across queries. Is the best loss zero?</summary>
 
-Only if no negative repeats the partner on that draw. The number of repeats $D$ is binomial with $K-1$ trials and success probability $1/M$. The posterior is uniform over the $1+D$ copies, so the infimum expected loss is $\mathbb E\log(1+D)$. For two candidates this is $(\log2)/M$, despite perfect knowledge of the pairing rule.
+Only if no negative repeats the partner on that draw. The number of repeats $C$ is binomial with $K-1$ trials and success probability $1/M$. The posterior is uniform over the $1+C$ copies, so the infimum expected loss is $\mathbb E\log(1+C)$. For two candidates this is $(\log2)/M$, despite perfect knowledge of the pairing rule.
 
 </details>
 
@@ -291,7 +291,7 @@ The mean is close to $\log100\approx4.605$. It could reflect nearly uniform gues
 <details>
 <summary>Suppose position one is chosen as the positive twice as often as position two. How should their scores change?</summary>
 
-The posterior odds in (3) gain a factor of two. Add $\log2$ to the first score relative to the second. A shared pair function without a position input cannot express this correction for identical candidates.
+The posterior odds in (3) gain a factor of two. Add $\log2$ to the first score relative to the second. A shared pair function without a position input cannot express this correction at all. Swap the two candidates and the difference of their scores would have to equal both $\log(r_1/r_2)+\log2$ and $\log(r_1/r_2)-\log2$.
 
 </details>
 

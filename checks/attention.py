@@ -107,3 +107,13 @@ left, right, val = Q.exp(), keys.exp(), (X @ WV).double()
 kernel = left @ right.T
 torch.testing.assert_close(kernel @ val / kernel.sum(1, keepdim=True),
                            left @ (right.T @ val) / (left @ right.sum(0))[:, None])
+
+# Different positive weights can return the same output (Brunner et al. 2020).
+torch.manual_seed(0)
+values = torch.randn(5, 2, dtype=torch.double)
+weights = torch.randn(5, dtype=torch.double).softmax(0)
+null = torch.linalg.svd(torch.cat([values, torch.ones(5, 1, dtype=torch.double)], 1).T).Vh[-1]
+other = weights + 0.5 * (weights / null.abs()).min() * null
+assert (other > 0).all() and not torch.allclose(weights, other)
+torch.testing.assert_close(other @ values, weights @ values)
+torch.testing.assert_close(other.sum(), weights.sum())

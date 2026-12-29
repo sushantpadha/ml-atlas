@@ -12,6 +12,12 @@ which is called the margin. A hard-margin support vector machine chooses the hyp
 
 Here and below both classes occur, the sample is finite and the norm is Euclidean. Write $s(x)=w^\top x+b$ for the score, with $w\ne0$. To check the distance formula, ask how much a displacement of length $r$ can reduce the signed score $y_i s(x_i)$. By Cauchy-Schwarz the reduction is at most $r\lVert w\rVert$, attained in the direction $-y_i w$. The quotient above is the length needed to reduce the score to zero. We used an open ball to avoid having to classify a tie.
 
+### From the 1960s to 1995
+
+The margin is older than the machine that made it famous. Vapnik and Chervonenkis developed the maximum-margin hyperplane in the 1960s, for training data that a hyperplane separates without error. [Royal Holloway's account](https://cml.rhul.ac.uk/svm.html) traces the work to the generalised portrait method. [Boser, Guyon and Vapnik (1992)](https://web.archive.org/web/20240615035910id_/https://www.svms.org/training/BOGV92.pdf) used the fact that the method needs only dot products to fit nonlinear boundaries without computing the high-dimensional features explicitly. They replaced each dot product by a kernel, a function that returns the dot product of the transformed inputs. That substitution had a precedent too. [Cortes and Vapnik (1995), sections 1 and 4](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf) credit Aizerman, Braverman and Rozonoer (1964) with using it in the method of potential functions.
+
+The contribution of the 1995 paper was to bring the soft margin into this construction. A training point may violate the margin at a price, so overlapping classes can be handled in the same feature space. We follow the same order, starting with the separable case.
+
 ### Six observations
 
 Take as the negative class $(1,1),(0,1),(1,0)$ and as the positive class $(3,3),(4,3),(3,4)$. The line $x_1+x_2=4$ puts the closest point on either side at distance $\sqrt2$. Could a tilt increase both distances? Every separator must cut the segment joining $(1,1)$ to $(3,3)$. The nearer endpoint is at most half the segment's length from the cut, and its perpendicular distance to the line is at most that much. Half the length is already $\sqrt2$. We have proved optimality by examining just two points.
@@ -122,6 +128,8 @@ $$
 
 The bracket is the hinge loss. A correctly classified point can pay a positive loss, a point on the decision boundary pays one, and a mistake pays more than one. Thus minimising the sum of slacks differs from counting mistakes. The distinction matters for a severely mislabelled point far from the boundary, whose loss can grow without bound.
 
+It helps to distinguish the idea of the soft margin from a particular objective. [Cortes and Vapnik (1995), section 3](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf) allows a convex increasing function of total slack and works out its square. Equation (4) uses the linear case in their appendix A.2, also derived by [Bishop (2006), section 7.1.1](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), who also cites earlier work by Bennett (1992) on slack variables. Squaring the total and summing individual squares would give different penalties. Only the former introduces cross terms between violations.
+
 The soft problem also has a certificate. Write $z_i=y_i s(x_i)$. The slope of $C[1-z_i]_+$ in $z_i$ is $-C$ below one and zero above one. At the corner any slope between these supports the graph from below. Write that slope as $-\alpha_i$. Setting the resulting subgradients in $w,b$ to zero gives the first two equations of (3), now with
 
 $$
@@ -169,11 +177,9 @@ At an optimum this choice of zero slope at the corner can still give a nonzero s
 
 </Section>
 
-<Section id="origins" title="How the margin became a nonlinear classifier">
+<Section id="origins" title="Dot products and kernels">
 
-The margin is older than the machine that made it famous. Vapnik and Chervonenkis developed the maximum-margin hyperplane in the 1960s, for training data that a hyperplane separates without error. [Royal Holloway's account](https://cml.rhul.ac.uk/svm.html) traces the work to the generalised portrait method. [Boser, Guyon and Vapnik (1992)](https://web.archive.org/web/20240615035910id_/https://www.svms.org/training/BOGV92.pdf) used the fact that the method needs only dot products to fit nonlinear boundaries without computing the high-dimensional features explicitly. That substitution had a precedent too. [Cortes and Vapnik (1995), sections 1 and 4](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf) credit Aizerman, Braverman and Rozonoer (1964) with using it in the method of potential functions.
-
-The contribution of the 1995 paper was to bring the soft margin into this construction, so that overlapping classes could be handled in the same feature space. Even here it helps to distinguish the idea from a particular objective. Section 3 allows a convex increasing function of total slack and works out its square. Equation (4) uses the linear case in their appendix A.2, also derived by [Bishop (2006), section 7.1.1](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), who also cites earlier work by Bennett (1992) on slack variables. Squaring the total and summing individual squares would give different penalties. Only the former introduces cross terms between violations.
+The soft margin tolerates points on the wrong side, but its boundary is still flat. To bend it we return to the 1992 observation from <Ref id="channel" />, that the method needs only dot products, and check it for both prediction and training.
 
 ### Why dot products suffice even during training
 

@@ -1,124 +1,277 @@
-<Section id="channel" title="Steer between the rocks">
+A separating hyperplane can classify every training point correctly and still change its prediction under an arbitrarily small displacement of one point. The hard-margin support vector machine maximises the common radius of perturbations that preserve the labels. We prove that this radius is half the distance between the convex hulls of the two classes, and use the proof to identify the examples that determine the classifier. A single observation can reduce that distance to zero. The soft margin lets us decide how much separation to give up to accommodate it.
 
-A chart shows rocks on both sides of a passage. Three lie to the south-west and three to the north-east. You must announce one straight course. Many lines miss all the rocks. Which one would you give to a captain who cannot steer perfectly?
+<Section id="channel" title="Which separating hyperplane?">
 
-You would keep as far from the rocks as possible on both sides. Imagine a straight channel between the two groups and widen it until it touches rock. Then steer down its middle. That is a support vector machine. The rocks are training examples of two classes, the course is the border and half the width of the channel is the margin.
+Suppose two classes of training points in $\mathbb R^d$ are linearly separable. Infinitely many hyperplanes $w^\top x+b=0$ then classify them perfectly, so the training error cannot choose between them. Robustness can. If an input may be perturbed by any $\delta$ with $\lVert\delta\rVert\lt r$, a correctly classified $x_i$ keeps its label for every such $\delta$ exactly when its distance to the hyperplane is at least $r$. With labels $y_i=\pm1$, the largest perturbation radius that all the training points tolerate is therefore the smallest of these distances,
 
-Before you look, decide which rocks fix the course. How many could you remove without changing it?
+$$
+\gamma(w,b)=\min_i\frac{y_i(w^\top x_i+b)}{\lVert w\rVert},
+$$
+
+which is called the margin. A hard-margin support vector machine chooses the hyperplane that maximises it. Only points that attain the minimum at the optimum can determine the solution. Removing any other point leaves it unchanged. We will prove this last assertion, which is less obvious than it sounds. Once we remove a point, the hyperplane is free to rotate.
+
+Here and below both classes occur, the sample is finite and the norm is Euclidean. Write $s(x)=w^\top x+b$ for the score, with $w\ne0$. To check the distance formula, ask how much a displacement of length $r$ can reduce the signed score $y_i s(x_i)$. By Cauchy-Schwarz the reduction is at most $r\lVert w\rVert$, attained in the direction $-y_i w$. The quotient above is the length needed to reduce the score to zero. We used an open ball to avoid having to classify a tie.
+
+### Six observations
+
+Take as the negative class $(1,1),(0,1),(1,0)$ and as the positive class $(3,3),(4,3),(3,4)$. The line $x_1+x_2=4$ puts the closest point on either side at distance $\sqrt2$. Could a tilt increase both distances? Every separator must cut the segment joining $(1,1)$ to $(3,3)$. The nearer endpoint is at most half the segment's length from the cut, and its perpendicular distance to the line is at most that much. Half the length is already $\sqrt2$. We have proved optimality by examining just two points.
 
 <figure>
-<svg viewBox="0 0 390 262" role="img" aria-label="Two groups of three points. The widest channel touches the point 1, 1 and the point 3, 3. The other four points do not touch it.">
+<svg viewBox="0 0 390 262" role="img" aria-label="Two groups of three points. The widest gap touches the point 1, 1 and the point 3, 3. The other four points do not touch it.">
 <path d="M40 236V16M40 236H282" stroke="var(--line)" />
 <path d="M40 60L216 236" stroke="var(--link)" strokeWidth="3" /><path d="M40 148L128 236M84 16L260 192" stroke="var(--ink)" strokeDasharray="5 4" />
 <g fill="var(--ink)"><circle cx="84" cy="192" r="5" /><circle cx="40" cy="192" r="5" /><circle cx="84" cy="236" r="5" /></g>
 <g fill="none" stroke="var(--ink)" strokeWidth="2.5"><circle cx="172" cy="104" r="5" /><circle cx="216" cy="104" r="5" /><circle cx="172" cy="60" r="5" /></g>
 <path d="M84 192L172 104" stroke="var(--ink)" strokeWidth="1.5" />
-<g><text x="76" y="215" textAnchor="end">(1, 1)</text><text x="158" y="108" textAnchor="end">(3, 3)</text><text x="222" y="250">course</text><text x="268" y="204">score +1</text><text x="112" y="254">score −1</text></g>
+<g><text x="76" y="215" textAnchor="end">(1, 1)</text><text x="158" y="108" textAnchor="end">(3, 3)</text><text x="222" y="250">score 0</text><text x="268" y="204">score +1</text><text x="112" y="254">score -1</text></g>
 </svg>
-<figcaption>The widest channel between filled and open rocks. The thin line joins the two rocks that hold it. Its length is 2.83, so the margin is 1.41.</figcaption>
+<figcaption>Our six observations. The solid line bisects the segment of length $2\sqrt2$ joining the nearest opposite points. The dashed lines pass through the two points at scores $-1$ and $1$.</figcaption>
 </figure>
 
-Two rocks hold the channel. Take away any of the other four and nothing moves. Those that touch are called support vectors. A logistic regression would listen to all six, a little.
+There is a difficulty with generalising this proof. Look at the two marked crosses in the original illustration below. The perpendicular from the marked circle to the line through those crosses can meet the line between them. The end of the shortest perpendicular need never have occurred in the training set.
+
+<figure>
+<img src="figures/svm/margin.webp" alt="Two crosses on one solid line and a circle on the other support a dashed separating line." />
+<figcaption>The squares mark the three contacts. The authors label the full gap between the solid lines as the margin. Our $\gamma$ measures half that gap. Cortes and Vapnik, [Support-Vector Networks](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf#page=3), fig. 2, p. 275.</figcaption>
+</figure>
 
 </Section>
 
-<Section id="margin" title="Turn width into a small weight">
+<Section id="margin" title="The maximum-margin hyperplane">
 
-Give every position a score $w^\top x+b$ and let the sign pick the side. The course is where the score is zero. Scores have no natural unit, since doubling $w$ and $b$ leaves the line in place. So fix the unit. Demand a score of at least $1$ on one side and at most $-1$ on the other.
+### The closest points of two convex hulls
 
-For the chart, $w=(0.5,\ 0.5)$ and $b=-2$. The rock at $(1,1)$ scores $-1$, the rock at $(3,3)$ scores $1$ and the others score further out. The score changes by $\lVert w\rVert$ for each unit you move straight across the channel, so the distance from score $0$ to score $1$ is $1/\lVert w\rVert$. A wide channel means a small weight. That is the penalty of ridge regression, reached from a different direction.
+A linear inequality satisfied by several points is satisfied by every weighted average of them with nonnegative weights summing to one. Indeed, the score of the average is the average score, even with the intercept $b$. We may therefore fill in the entire convex hull of each class without changing any separator's margin. This gives us the missing endpoints in <Ref id="channel" />.
 
-<MathOnly>
+Let $P$ and $M$ be the convex hulls of the positive and negative observations. Choose $p\in P$ and $m\in M$ minimising $\lVert p-m\rVert=D$. The hulls are compact, so such a pair exists, and strict separation gives $D>0$. The maximum-margin theorem for this sample is
 
-Let $y_b$ be $+1$ or $-1$. The widest channel solves
+$$
+\max_{w\ne0,b}\gamma(w,b)=\frac D2.
+\tag{1}
+$$
+
+The unique separating hyperplane attaining (1) bisects the segment from $m$ to $p$ at right angles. The segment argument already proves the upper bound. The entire question is whether some other point of a hull comes closer to the bisector.
+
+To see why it cannot, put $u=(p-m)/D$. For any $x\in P$, the point $p+t(x-p)$ stays in $P$ as $t$ increases from zero to one. Its squared distance to $m$ is minimal at zero along this segment. The right derivative there must be nonnegative, so
+
+$$
+2(p-m)^\top(x-p)\ge0.
+$$
+
+Thus $u^\top x\ge u^\top p$. Moving $m$ instead gives $u^\top x\le u^\top m$ for every $x\in M$. The two supporting planes perpendicular to $u$ are exactly $D$ apart. Their bisector attains the bound. Equality in the upper bound requires both a midpoint cut and a perpendicular segment, which fixes the hyperplane even when several closest pairs exist.
+
+A useful consequence is that the distance between the closest *observations* can seriously overstate the available margin. Put two negatives at $(-a,0)$ and $(a,0)$ and one positive at $(0,2)$, with $a>0$. The closest opposite observations are $\sqrt{a^2+4}$ apart. We can make that distance as large as we like while the margin stays at one. The negative endpoint that matters is the average $(0,0)$.
+
+### Fixing the scale
+
+For a sample of $n$ points, the ratio defining $\gamma$ is inconvenient. Multiplying $w,b$ by the same positive number leaves the ratio unchanged, so divide both by the smallest signed score. Now that score is one. The margin is $1/\lVert w\rVert$ and the maximum solves the convex problem
 
 $$
 \min_{w,b}\ \tfrac12\lVert w\rVert^2
-\quad\text{subject to}\quad y_b(w^\top x_b+b)\ge1\ \text{ for all } b.
+\quad\text{with } y_i s(x_i)\ge1\ \ \forall i.
+\tag{2}
 $$
 
-At the solution the weight is a mixture of the examples, $w=\sum_b a_b\,y_b\,x_b$ with $a_b\ge0$, and $a_b$ is positive only for examples that touch the channel. To see why, imagine each touching rock pushing the channel wall with force $a_b$. In balance the forces must add up to $w$ and cancel each other along the border, so $\sum_b a_by_b=0$. For the chart $a=0.25$ for both rocks, and $0.25\,(3,3)-0.25\,(1,1)=(0.5,\ 0.5)$.
-
-Put the mixture into the score.
-
-$$
-w^\top x+b=\sum_b a_b\,y_b\,x_b^\top x+b.
-$$
-
-The examples appear only inside dot products with $x$. The next chapter replaces that dot product.
-
-</MathOnly>
+If every constraint were strict we could scale down further. The squared norm familiar from <Link id="ridge" /> has appeared here simply by fixing a unit for scores. Equation (1) solves (2) explicitly given the closest pair. Take $w=2(p-m)/D^2$ and $b=-w^\top(p+m)/2$. The minimum objective is $2/D^2$. On the six observations $w=(0.5,0.5)$ and $b=-2$. In the original order the scores are $-1,-1.5,-1.5,1,1.5,1.5$.
 
 </Section>
 
-<Section id="soft" title="One rock in the wrong place">
+<Section id="support" title="What a support vector certifies">
 
-A survey reports a new open rock at $(1.5,\ 1.5)$, close to the filled ones. Obeying every rock now forces a channel with a margin of $0.35$, a quarter of what it was. Perhaps the report is a mistake. Would you give up the wide channel for one rock?
-
-Let the model break the rule and pay for it. An example with label $y$ and score $s$ pays $\max(0,\ 1-ys)$. It costs nothing if it is on its side and outside the channel, and the cost grows steadily with every step into or across it. This is the hinge loss. A number $C$ sets the price of a violation against the value of width.
-
-<figure>
-<table>
-<thead><tr><th>Price C</th><th>Margin</th><th>Cost paid by the new rock</th></tr></thead>
-<tbody>
-<tr><td>1</td><td>1.41</td><td>1.5</td></tr>
-<tr><td>2</td><td>0.71</td><td>1</td></tr>
-<tr><td>5</td><td>0.35</td><td>0</td></tr>
-</tbody>
-</table>
-<figcaption>Best soft channel for the seven rocks at three prices. At price 1 the course is the same as before the report.</figcaption>
-</figure>
-
-A small $C$ trusts the crowd and a large one trusts every report. You choose it on held-out data, like the penalty in <Link id="ridge" />.
-
-<MathOnly>
-
-The two demands add up to one loss over $B$ examples.
+Write $p$ and $m$ as convex combinations of their respective observations. A positive point contributing to $p$ must score exactly one, since the average is one and each score is at least one. The analogous statement holds for $m$. Multiplying the averaging weights in each class by $2/D^2$ gives nonnegative coefficients $\alpha_i$ with
 
 $$
-L(w,b)=\tfrac12\lVert w\rVert^2+C\sum_{b=1}^{B}\max\bigl(0,\ 1-y_b(w^\top x_b+b)\bigr).
+\begin{gathered}
+w=\sum_i\alpha_i y_i x_i,\quad \sum_i\alpha_i y_i=0,\\
+\alpha_i(y_i s(x_i)-1)=0.
+\end{gathered}
+\tag{3}
 $$
 
-Its slope with respect to a score is $-y$ inside the channel or beyond, and $0$ outside. Compare the logistic loss, whose slope is $-y\,\sigma(-ys)$. That one is small for safe examples and never zero. So the hinge ignores safe examples completely, and this is why only a few of them remain in the solution.
+The second equality says that the two classes contribute equal total weight. The last says that a strict inequality in (2) forces the coefficient to vanish. We call observations with positive coefficients support vectors. A point on the margin can be redundant. Duplicate a support vector and its coefficient can be divided between the copies in any proportion, including zero for one copy.
+
+These conditions also work in reverse. Suppose a proposed separator satisfies (2) and someone hands us coefficients satisfying (3). For any feasible competitor $v,c$, multiply its constraints by $\alpha_i$ and add. The intercept drops out, giving
+
+$$
+w^\top v\ge\sum_i\alpha_i=\lVert w\rVert^2,
+$$
+
+where the equality follows by doing the same calculation for $w,b$ itself. Cauchy-Schwarz now gives $\lVert v\rVert\ge\lVert w\rVert$. We have a certificate of optimality that uses only the support vectors. For the six observations the two coefficients are both $1/4$. Delete the other four together and the certificate still works. This is our geometric derivation of the optimality conditions that [Bishop (2006), section 7.1](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf) obtains by Lagrange multipliers.
+
+### Leaving out one observation
+
+This argument even gives a bound on prediction error. Fit (2) to $n$ observations and leave each one out in turn. A point whose coefficient was zero will be classified correctly by the remaining sample. Consequently the number of leave-one-out errors cannot exceed the number of positive coefficients in one fixed certificate. Count a singleton class's sole point as a possible error if its removal leaves only one class.
+
+For independent, identically distributed draws from a strictly separable population, each omitted point is an independent test for the rule fitted to the other $n-1$. Taking expectations bounds that rule's expected test error by the expected fraction of support vectors on $n$ draws. For one-class samples use the constant predictor and count no supports. The shift by one matters, as does the expectation. The fraction in today's fit gives no such guarantee for that particular fit. Compare [Cortes and Vapnik (1995), equation 5](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf#page=3). If nearly all points are needed, the bound says very little even in two dimensions.
+
+</Section>
+
+<Section id="soft" title="What one violation costs">
+
+Add a positive observation at $(1.5,1.5)$. The old score there is $-0.5$. The new closest pair is this point and $(1,1)$, so (1) cuts the margin to $\sqrt2/4$, a quarter of its old value. Move the new observation onto $(1,1)$ and the constraints contradict one another. Both difficulties arise because an observation of uncertain reliability has the power to exclude every separator that misclassifies it.
+
+### From slack to hinge loss
+
+Allow point $i$ to fall short of the required signed score by $\xi_i\ge0$. Replace its constraint by $y_i s(x_i)\ge1-\xi_i$ and add $C\sum_i\xi_i$ to the objective, where $C>0$. Fixing $w,b$ solves for every slack separately. We buy exactly the shortfall, since any additional slack increases the objective without relaxing another constraint. With $[t]_+=\max(0,t)$ this gives
+
+$$
+\min_{w,b}\ \tfrac12\lVert w\rVert^2+
+C\sum_i[1-y_i s(x_i)]_+ .
+\tag{4}
+$$
+
+The bracket is the hinge loss. A correctly classified point can pay a positive loss, a point on the decision boundary pays one, and a mistake pays more than one. Thus minimising the sum of slacks differs from counting mistakes. The distinction matters for a severely mislabelled point far from the boundary, whose loss can grow without bound.
+
+The soft problem also has a certificate. Write $z_i=y_i s(x_i)$. The slope of $C[1-z_i]_+$ in $z_i$ is $-C$ below one and zero above one. At the corner any slope between these supports the graph from below. Write that slope as $-\alpha_i$. Setting the resulting subgradients in $w,b$ to zero gives the first two equations of (3), now with
+
+$$
+\alpha_i=
+\begin{cases}
+0 & z_i>1,\\
+\text{any value in }[0,C] & z_i=1,\\
+C & z_i\lt1.
+\end{cases}
+\tag{5}
+$$
+
+The choices at the corners have to satisfy both equations simultaneously. Convexity makes zero subgradient sufficient for a global minimum. The cap limits a point's coefficient, though its contribution to $w$ can still have length $C\lVert x_i\rVert$. If a hard-margin certificate already fits under the cap, it certifies the soft solution too.
+
+### Solving the seven-point problem
+
+Watch what happens to the intercept. By symmetry and strict convexity in $w$, the unique optimal weight has the form $(u,u)$. The intercept need not be unique. For $1\le C\le4$, take $u=C/2$ and put $(1,1)$ on its margin by setting $b=-1-2u$. The new point scores $u-1$, and the nearest old positive scores $4u-1\ge1$. Give $(1,1)$ and the new point coefficient $C$ each and all others zero. Their signed difference gives $C(0.5,0.5)=w$, proving optimality by (5). Above four we can keep the certificate at four.
+
+| $C$ | $u$ | $b$ chosen | $1/\lVert w\rVert$ | New hinge loss |
+| --- | --- | --- | --- | --- |
+| 1 | 0.5 | -2 | 1.41 | 1.5 |
+| 2 | 1 | -3 | 0.71 | 1 |
+| 5 | 2 | -5 | 0.35 | 0 |
+
+At $C=2$ we may increase $b$ all the way to $-2$. Each unit of improvement for the positive point costs exactly one on the negative at $(1,1)$, and the other five incur no loss throughout. The new point can therefore sit on the decision boundary or score one at the same optimum. Reporting its hinge loss without specifying the intercept would conceal that ambiguity. The fourth column now measures half the width between scores $-1$ and $1$. Once there are violations it no longer certifies robustness of every training label.
+
+### Fitting a linear classifier
+
+A full subgradient step costs $O(nd)$ operations for dense inputs and can simply choose zero at the corner. Here $X$ has one observation per row, $y$ holds the labels and $\eta$ is the step size.
+
+<CodeOnly>
 
 ~~~text
 repeat:
-    s = X @ w + b                         # [B]
-    inside = y * s < 1                    # [B], true or false
+    s = X @ w + b                         # [n]
+    inside = y * s < 1
     g = w - C * sum(y * X over inside)    # [d]
     w = w - eta * g
     b = b + eta * C * sum(y over inside)
 ~~~
 
-</MathOnly>
+</CodeOnly>
+
+At an optimum this choice of zero slope at the corner can still give a nonzero step. In the original six-point fit, for example, it would shrink $w$ even though two nonzero corner coefficients certify the solution. A fixed step can oscillate across a corner. Use the certificate to check a candidate solution, and choose $C$ on held-out data. When comparing software, divide (4) by $nC$. With *mean* hinge loss and penalty $\lambda\lVert w\rVert^2/2$, the equivalent $\lambda$ is $1/(nC)$. Doubling the sample by duplicating every observation requires halving $C$ to preserve the fit.
 
 </Section>
 
-<Section id="today" title="Where the margin went">
+<Section id="origins" title="How the margin became a nonlinear classifier">
 
-Support vector machines were the standard choice for small and medium datasets before deep networks. Cortes and Vapnik presented the soft version in 1995 and tested it on handwritten digits. Today you will meet its two ideas more often than the machine itself.
+The margin is older than the machine that made it famous. Vapnik and Chervonenkis developed the maximum-margin hyperplane in the 1960s, for training data that a hyperplane separates without error. [Royal Holloway's account](https://cml.rhul.ac.uk/svm.html) traces the work to the generalised portrait method. [Boser, Guyon and Vapnik (1992)](https://web.archive.org/web/20240615035910id_/https://www.svms.org/training/BOGV92.pdf) used the fact that the method needs only dot products to fit nonlinear boundaries without computing the high-dimensional features explicitly. That substitution had a precedent too. [Cortes and Vapnik (1995), sections 1 and 4](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf) credit Aizerman, Braverman and Rozonoer (1964) with using it in the method of potential functions.
 
-The first idea is the margin as a stopping rule. The triplet loss in <Link id="metric-learning" /> asks that a wrong match be further away than a right one by a fixed amount, and then leaves the pair alone. That is a hinge. Contrastive losses with a softmax behave like the logistic loss instead. They keep pulling on every pair, though ever more gently.
+The contribution of the 1995 paper was to bring the soft margin into this construction, so that overlapping classes could be handled in the same feature space. Even here it helps to distinguish the idea from a particular objective. Section 3 allows a convex increasing function of total slack and works out its square. Equation (4) uses the linear case in their appendix A.2, also derived by [Bishop (2006), section 7.1.1](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), who also cites earlier work by Bennett (1992) on slack variables. Squaring the total and summing individual squares would give different penalties. Only the former introduces cross terms between violations.
 
-The second idea is that the answer rests on a few hard examples. Modern training looks for them on purpose, because the easy ones carry almost no gradient.
+### Why dot products suffice even during training
 
-One warning. The score of an SVM is a distance in units of the margin and not a chance. Do not read a score of $2$ as twice as likely. And the width depends on your units. Measure one coordinate in metres and the other in kilometres, and the widest channel changes direction. Put the features on one scale first.
+Substituting (3) into the prediction rule gives $s(x)=\sum_i\alpha_i y_i x_i^\top x+b$. To see that fitting the coefficients also needs only dot products, subtract $\sum_i\alpha_i(y_i s(x_i)-1)$ from the objective of (2). For nonnegative coefficients the result is a lower bound on the objective at any feasible point. Minimise this expression over unrestricted $w,b$. The minimum is finite only if $\sum_i\alpha_i y_i=0$, and completing the square in $w$ gives the best lower bound by solving
+
+$$
+\max_{\alpha\ge0,\ \sum_i\alpha_i y_i=0}
+\ \sum_i\alpha_i-\tfrac12\sum_{i,j}
+\alpha_i\alpha_j y_i y_j x_i^\top x_j .
+$$
+
+The certificate in (3) attains the primal value, so nothing was lost. For (4), carrying along each nonnegative slack leaves a term $(C-\alpha_i)\xi_i$ to minimise. Its infimum is finite exactly when $\alpha_i\le C$, explaining the cap again.
+
+Replace each dot product by $k(x,x')=\phi(x)^\top\phi(x')$ for some feature map $\phi$. For example, $(1+x^\top x')^2$ contains products between pairs of coordinates after expansion. A plane in those features can enclose an island of one class or divide the other class into disconnected regions. The two panels below use precisely this kernel. The distance theorem, when the classes separate, now describes distances between transformed points. A ball of that radius in pixel space would require a separate bound on how far $\phi$ moves.
+
+<figure>
+<img src="figures/svm/quadratic.webp" alt="A quadratic classifier encloses a central region on the left and separates two side regions on the right." />
+<figcaption>Compare the double circles marking support patterns with the crosses marking errors. A correctly classified point can still contribute to the fit. Cortes and Vapnik, [Support-Vector Networks](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf#page=14), fig. 5, p. 286.</figcaption>
+</figure>
+
+For $n$ points a stored matrix of all such similarities takes $n^2$ entries. At prediction time a nonlinear expansion with $m$ nonzero coefficients takes $m$ kernel evaluations. For a linear model we can sum once into $w$ and pay for one dot product per prediction. This is a reason to try a linear classifier on an existing representation before fitting a new <Link id="kernels">kernel</Link>.
+
+</Section>
+
+<Section id="today" title="What separation predicts and what it misses">
+
+### Handwritten digits
+
+The expansion shows that raising the polynomial degree need not increase the number of terms in the classifier in proportion to the number of features. Whether the fit stays sparse, and whether the added features help, are empirical questions. [Cortes and Vapnik (1995), table 2](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf#page=16) trained ten classifiers on preprocessed US Postal Service digits, one digit against the rest, and predicted the digit with the highest score. Their [appendix A.2, p. 295](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf#page=23) specifies the square of total slack for the experiments. The results test the choice of kernel under that penalty. They do not compare penalties.
+
+| Polynomial degree | Mean support count per classifier | Test error |
+| --- | --- | --- |
+| 1 | 200 | 12.0% |
+| 2 | 127 | 4.7% |
+| 3 | 148 | 4.4% |
+| 4 | 165 | 4.3% |
+| 5 | 175 | 4.3% |
+| 6 | 185 | 4.2% |
+| 7 | 190 | 4.3% |
+
+The largest fall in error came with a *smaller* expansion. Adding pairwise interactions made it possible to separate more of the sample with fewer support patterns. Beyond degree two, increasing the degree bought at most another half percentage point on this test. The authors read the nearly flat errors as evidence against overfitting here. Nothing in (1) implies that pattern will persist on another sample. To compare with the leave-one-out argument the authors switch to individual binary classifiers. They report support fractions of at most 3% and test errors of at most 1.5% per classifier. This is a useful empirical comparison. Substituting a measured fraction for an expectation and allowing violations both go beyond the proof in <Ref id="support" />.
+
+<figure>
+<img src="figures/svm/errors.webp" alt="Four ambiguous training images labelled 4, 4, 8 and 5. Most of the last image is a horizontal stroke." />
+<figcaption>Compare the visible strokes with the labels underneath. These are the four training errors of the quadratic classifier. Cortes and Vapnik, [Support-Vector Networks](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf#page=17), fig. 7, p. 289.</figcaption>
+</figure>
+
+The last pattern explains why insisting on zero training error is a substantive choice. To distinguish this horizontal stroke as a five the classifier may have to exploit variations that tell us little about other fives. We cannot infer from the image alone whether the label, the scan or the classifier is responsible. There is a related difficulty in comparing papers. Boser et al. (1992, p. 149) describe their postal training set as linearly separable. Cortes and Vapnik (1995, p. 288) report the opposite. The preprocessing descriptions differ, and the reports do not establish that the two groups fitted identical vectors. Separability is a property of those vectors and their labels.
+
+</Section>
+
+<Section id="limits" title="Limits of a margin comparison">
+
+### Logistic regression at long training times
+
+For signed score $z$, logistic loss $\log(1+e^{-z})$ has derivative $-1/(1+e^z)$. Every observation has a nonzero score derivative at every finite score, whereas the hinge switches off above one, as does the corresponding margin penalty on distance differences in <Link id="triplet" />. The two classifiers can nevertheless agree in a surprising limit. On strictly separable data every separating direction drives unregularised logistic loss towards zero as we increase its length. There is no finite minimiser. Which direction does gradient descent take?
+
+[Soudry et al. (2018), theorems 3 and 5](https://jmlr.org/papers/volume19/18-188/18-188.pdf#page=4) show that on data strictly separable through the origin, for a homogeneous linear predictor trained by full gradient descent on logistic loss with a sufficiently small fixed positive step, the normalised weight converges to the hard-margin direction through the origin. The margin gap is $O(1/\log t)$ at iteration $t$, so even very low loss can leave substantial scope for the direction to change. Along any separating ray the gradients of points with larger margins decay exponentially faster, which suggests why the closest points matter. The theorem also has to show that the direction itself settles. Appending a constant feature puts the intercept into the norm being minimised. That need not reproduce (2), which leaves it free.
+
+For comparison, in a softmax over a positive pair and several negative pairs, each negative's score derivative is its probability. Very easy negatives can therefore contribute almost nothing individually. Selecting hard negatives concentrates computation on the larger derivatives, at the price of changing the distribution of comparisons. The exact zeros of the hinge give a stronger conclusion about which examples we may discard after fitting.
+
+### Units and calibration
+
+There is a statistical reason to distrust a probability reading of the score. Temporarily allow a separate score $s$ at each input and drop the norm penalty. If $\eta$ is the conditional probability of the positive label at this input, the conditional expected hinge loss is
+
+$$
+\eta[1-s]_+ +(1-\eta)[1+s]_+ .
+$$
+
+On $[-1,1]$ this is a line of slope $1-2\eta$. Outside the interval moving back towards it cannot increase the loss. Thus for $0\lt\eta\lt1$ the best score is one whenever $\eta>1/2$ and minus one whenever $\eta\lt1/2$. At equality the entire interval minimises the risk. The best value is $2\min(\eta,1-\eta)$. At the extremes $\eta=0,1$ an entire outward ray is optimal.
+
+Our calculation explains what the hinge retains about the population. A probability of $0.51$ and one of $0.99$ give precisely the same preferred score. A fitted linear model couples the scores through shared coefficients and regularisation, so it can easily return a score of two, but this supplies no probability scale.
+
+Even a geometric interpretation requires choosing units. Replacing one coordinate by a thousand times itself divides its coefficient by a thousand for the same predictions and changes its squared penalty by a factor of a million. Pick scales that reflect which displacements are plausible. Standardising by training-set spreads is one possible choice when relative variation is what matters.
+
+</Section>
+
+<Section id="questions" title="Check yourself">
 
 <details>
-<summary>What happens if you remove the squared weight and keep only the hinge?</summary>
-If a separating line exists, scaling it up makes every hinge zero. All separating lines are then equally good, and nothing prefers the wide channel.
+<summary>Each coordinate can change independently by less than r. Which norm of the weight should replace the Euclidean norm?</summary>
+
+The worst signed change approaches $r\sum_j|w_j|$ by choosing each displacement against the sign of $y_iw_j$. Fixing the minimum signed score at one now gives radius $1/\lVert w\rVert_1$. Minimise the one-norm under the same constraints. The strict convexity argument for a unique weight no longer applies.
+
 </details>
 
 <details>
-<summary>Delete a rock that lies far from the channel and fit again. Does the course change?</summary>
-No. Its force was zero. You would get the same solution from the touching rocks alone.
+<summary>What remains if we keep only the hinge loss on separable data?</summary>
+
+Every separating direction can be scaled until its smallest signed score reaches one. All such fits attain zero, so the objective cannot distinguish their geometric margins.
+
 </details>
 
 <details>
-<summary>What does the hinge charge an example that sits exactly on the course?</summary>
-One. It is not on the wrong side, and it is not safe either.
-</details>
+<summary>Can two observations with identical features and opposite labels both have zero slack?</summary>
 
-Bishop section 7.1 derives the wide channel and section 7.1.1 the soft one. Section 7.1.2 plots the hinge beside the logistic loss.
+Their scores coincide. For any common score $s$, $[1-s]_++[1+s]_+\ge2$, with equality throughout $[-1,1]$. With only this pair, $w=0$ and any intercept in that interval attain the minimum $2C$. There is then no separating hyperplane whose width we could report.
+
+</details>
 
 </Section>

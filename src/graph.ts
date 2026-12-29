@@ -299,7 +299,7 @@ const specific: Record<string, Source[]> = {
   "discriminative-generative": ["bishop", "ngjordan", "cs229"],
   "naive-bayes": ["cs229", "bishop", "ngjordan"],
   gda: ["bishop", "cs229"],
-  svm: ["bishop", "svm"],
+  svm: ["svm", "boser92", "rhul", "bishop", "soudry"],
   kernels: ["bishop", "randomfeatures"],
   "kernel-regression": ["bishop", "pooling"],
   "nearest-neighbours": ["bishop", "coverhart", "knnlm"],

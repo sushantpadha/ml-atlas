@@ -89,7 +89,7 @@ Softmax regression | 22 | drafted | :/Share one unit of belief among classes and
 Discriminative and generative models |  | drafted | :/Guess a late ferry by two roads and race them on little data
 Naive Bayes |  | drafted | :/Add up the evidence of single words and see it counted twice
 Gaussian discriminant analysis |  | drafted | :/Draw a bell for each class and find a straight border
-SVMs and margins |  | drafted | :/Steer down the widest channel and let two rocks hold it
+SVMs and margins |  | done | :/Derive the SVM margin from the distance between class hulls
 Kernels | 23 | drafted | :/Fold a line to cut it once and take the dot product by a shortcut
 Kernel regression, Nadaraya-Watson | 24 | drafted | :/Average the neighbours by distance and recognise attention
 Nearest neighbours |  | drafted | :/Classify by asking the closest examples and count what one vote costs

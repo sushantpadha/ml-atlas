@@ -1918,5 +1918,28 @@
     "url": "https://github.com/HobbitLong/RepDistiller/blob/master/crd/memory.py",
     "bestFor": "How the authors sample negatives and update the stored features",
     "opened": "2026-12-29"
+  },
+  "rhul": {
+    "title": "Support Vector Machine",
+    "authors": "Royal Holloway",
+    "url": "https://cml.rhul.ac.uk/svm.html",
+    "bestFor": "Origins of the generalised portrait and nonlinear classifiers",
+    "opened": "2026-12-29"
+  },
+  "soudry": {
+    "title": "The Implicit Bias of Gradient Descent on Separable Data",
+    "authors": "Soudry et al.",
+    "year": 2018,
+    "url": "https://jmlr.org/papers/volume19/18-188/18-188.pdf",
+    "bestFor": "Theorem 3 on the limiting direction of logistic regression",
+    "opened": "2026-12-29"
+  },
+  "boser92": {
+    "title": "A Training Algorithm for Optimal Margin Classifiers",
+    "authors": "Boser, Guyon and Vapnik",
+    "year": 1992,
+    "url": "https://web.archive.org/web/20240615035910id_/https://www.svms.org/training/BOGV92.pdf",
+    "bestFor": "Nonlinear optimal margin classifiers and the role of outliers",
+    "opened": "2026-12-29"
   }
 }

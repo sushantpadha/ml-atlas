@@ -3475,5 +3475,69 @@
     "url": "https://arxiv.org/pdf/2502.15015",
     "bestFor": "Pages 2, 6 and 10 on results and caveats",
     "opened": "2026-12-29"
+  },
+  "glorot10": {
+    "title": "Understanding the difficulty of training deep feedforward neural networks",
+    "authors": "Glorot and Bengio",
+    "year": 2010,
+    "url": "https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf",
+    "bestFor": "Section 4.2 for the forward and backward variance conditions",
+    "opened": "2026-12-29"
+  },
+  "he15": {
+    "title": "Delving Deep into Rectifiers",
+    "authors": "He et al.",
+    "year": 2015,
+    "url": "https://arxiv.org/pdf/1502.01852",
+    "bestFor": "Section 2.2 for the ReLU factor of two, and Figures 2 and 3 for the depth test",
+    "opened": "2026-12-29"
+  },
+  "schoenholz17": {
+    "title": "Deep Information Propagation",
+    "authors": "Schoenholz et al.",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1611.01232",
+    "bestFor": "Depth scales and trainable depth near the critical line",
+    "opened": "2026-12-29"
+  },
+  "poole16": {
+    "title": "Exponential expressivity in deep neural networks through transient chaos",
+    "authors": "Poole et al.",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1606.05340",
+    "bestFor": "The variance and correlation maps",
+    "opened": "2026-12-29"
+  },
+  "pennington17": {
+    "title": "Resurrecting the sigmoid in deep learning through dynamical isometry",
+    "authors": "Pennington, Schoenholz and Ganguli",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1711.04735",
+    "bestFor": "The singular value spread of the Jacobian and dynamical isometry",
+    "opened": "2026-12-29"
+  },
+  "haninnica": {
+    "title": "Products of Many Large Random Matrices and Gradients in Deep Neural Networks",
+    "authors": "Hanin and Nica",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1812.05994",
+    "bestFor": "Theorem 1 for the log-normal spread at finite width",
+    "opened": "2026-12-29"
+  },
+  "resnet": {
+    "title": "Deep Residual Learning for Image Recognition",
+    "authors": "He et al.",
+    "year": 2015,
+    "url": "https://arxiv.org/pdf/1512.03385",
+    "bestFor": "Table 2 and Figure 4 for degradation in plain networks",
+    "opened": "2026-12-29"
+  },
+  "deesmith": {
+    "title": "Batch Normalization Biases Residual Blocks Towards the Identity Function in Deep Networks",
+    "authors": "De and Smith",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2002.10444",
+    "bestFor": "Residual scaling without normalisation and Table 1",
+    "opened": "2026-12-29"
   }
 }

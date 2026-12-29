@@ -629,6 +629,7 @@ const specific: Record<string, Source[]> = {
     "choi19",
     "murphy",
   ],
+  initialisation: ["glorot10", "he15", "poole16", "schoenholz17", "pennington17", "haninnica", "resnet", "deesmith"],
 };
 export const graph: Chapter[] = rows.map(
   ([id, part, tier, route, parent, needs, title, question, idea]) => ({

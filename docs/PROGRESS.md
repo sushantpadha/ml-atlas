@@ -80,7 +80,7 @@ Chapter | Tour | Status | Commit
 MLPs as learned features | 16 | drafted | :/Leave out the MLP figure until its file is committed
 Backprop and autodiff | 32 | planned | -
 Activations and saturation | 17 | planned | -
-Initialisation and variance | 18 | planned | -
+Initialisation and variance | 18 | drafted | :/Derive the scale that keeps signals and gradients through depth
 Convolution |  | planned | -
 LeNet |  | planned | -
 AlexNet and the 2012 shift |  | planned | -

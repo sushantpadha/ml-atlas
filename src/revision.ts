@@ -2390,4 +2390,25 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  initialisation: {
+    after: "mean-field",
+    question:
+      "A tanh network has a stable activation variance at every layer. Does that show its gradients survive the depth?",
+    answer:
+      "No. The variance settles at a fixed point for many weight scales, while the gradient changes by chi to the power of the depth. Chi has to be checked separately.",
+    recall: [
+      [
+        "linear",
+        "Derive the forward and backward factors of one linear layer and say which independence each needs.",
+      ],
+      [
+        "activations",
+        "Show why ReLU halves the mean square and give the variance that compensates.",
+      ],
+      [
+        "residual",
+        "State when a residual stack grows like the product of one plus alpha squared, and pick alpha.",
+      ],
+    ],
+  },
 };

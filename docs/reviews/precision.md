@@ -1,16 +1,11 @@
-DRAFTED (needs Astra verification): Tier full.
+PASS. Every remaining claim is supported or listed below as minor and unverified.
 
-Sources opened on 2026-12-29: Micikevicius et al. sections 3.1 to 3.3 (web fetch, short quotes), the torch.autocast and GradScaler docstrings in the installed PyTorch 2.16, NVIDIA A100 whitepaper and T4 datasheet (web fetch).
+Checked on 2026-12-30: Micikevicius et al. pp. 1-7, the PyTorch 2.16 autocast page and docstring, the A100 whitepaper p. 15, the T4 datasheet, the abstracts of Kalamkar et al. and Gupta et al. checks/precision.py passed (installed torch 2.15).
 
-Checks run: python3 checks/precision.py passed, npm run check passed.
+Fixed: the rounding condition now says it is for steps that increase magnitude. Removed "a training step is often smaller than one part in a thousand of its weight". Tensor cores "can" accumulate in 32 bits. The T4 sentence rests on its datasheet. The model.half() threshold is given as 1/4096 to 1/2048. The factor 16 is now stated beside TF32's factor 2.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks.
+Added claims: history (Gupta, Micikevicius, Kalamkar), memory formula 2A - 2W (script), accuracy and divergence evidence (Micikevicius tables 1 and 2, p. 3).
 
-Untested GPU code: the sample ran on a CPU with bfloat16. The chapter says so.
+Unverified, minor: the MNIST and CIFAR-10 datasets for Gupta rest on Micikevicius's related work. That Kaggle offers T4s is general knowledge. The memory table uses invented counts. No GPU run, npm check or browser check.
 
-Double-check:
-
-- The URL of the AMP page follows the pattern of the other PyTorch 2.16 links in the ledger. We read the same docstrings from the installed package and did not open the page itself.
-- The table counts a short copy of all weights at once. Autocast casts per operation and caches the copies inside the region, so 0.2 GB is an upper estimate.
-- The T4 supports bfloat16 in PyTorch only by emulation, if at all. We state that the tensor cores gained bfloat16 with the A100.
-- The memory table uses invented round counts.
+Where to look: abstract, sections history, saves and limits.

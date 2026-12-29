@@ -35,3 +35,4 @@ Each stage has a brief or a file that owns its rules.
 - The script sees only tracked or staged files.
 - Run `python3 tools/bibliography-titles.py` to fill titles (needs the network), and read the titles it prints.
 - The hook and `npm run check` fail on a removed source or a malformed entry. `npm run check` also fails on a stale list.
+- Naming, tag, numbering, and voice rules live in `docs/briefs/references.md`.

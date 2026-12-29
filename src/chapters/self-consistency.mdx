@@ -34,7 +34,7 @@ $$
 \hat a=\arg\max_a\;\frac{1}{n}\sum_{i=1}^n\mathbf 1[a_i=a].
 $$
 
-Each average tends to $p_a$, so $\hat a$ tends to the answer with the largest $p_a$. The error of each average shrinks like $1/\sqrt n$. If the gap between the first and second answer is $\Delta$, you need on the order of $1/\Delta^2$ samples to see it. That is why the first few samples bring most of the gain and later ones bring little.
+Each average tends to $p_a$, so $\hat a$ tends to the answer with the largest $p_a$. The error of each average shrinks like $1/\sqrt n$. If the gap between the first and second answer is $\Delta$, you need on the order of $1/\Delta^2$ samples to see it. A question with a wide gap is therefore settled by a few samples, and only the close ones need many.
 
 ~~~text
 answers = []
@@ -44,7 +44,7 @@ for i in 1..n:
 return most_common(answers), share of votes
 ~~~
 
-This is a Monte Carlo estimate. The sum over all possible solutions is too long to compute, so you sample it. Greedy decoding is a poor substitute. It returns the ending of one likely path, and the likeliest path need not lead to the likeliest answer.
+This is a Monte Carlo estimate. The sum over all possible solutions is too long to compute, so you sample it. Greedy decoding is a poor substitute. It returns the ending of the one path built from the likeliest token at each step, which need not reach the likeliest answer.
 
 </Section>
 
@@ -54,9 +54,9 @@ Keep the count as well as the winner. The authors found that questions with high
 
 You pay for this in full. Forty samples cost forty times the generation, though they can run in parallel. The authors report that five to ten samples bring much of the gain.
 
-The method needs answers that can be compared. It fits numbers, letters and short names. Two good essays never agree word for word, so there is nothing to count. It also cannot rescue a rare insight. A later study let Llama-3-8B try hard maths problems up to $10000$ times each. Somewhere among the samples was a right answer for $98\%$ of the problems, and the vote was right on only $41\%$. The right answer was there and lost the election. To use it, you need somebody who recognises it.
+The method needs answers that can be compared. It fits numbers, letters and short names, which come from a fixed set. Two good essays never agree word for word, so there is nothing to count. It also cannot rescue a rare insight. [Brown et al. (2024, section 1)](https://arxiv.org/pdf/2407.21787) let Llama-3-8B-Instruct try each of $128$ competition maths problems up to $10000$ times. A right answer appeared for $98\%$ of the problems, while voting and reward-model selection stayed near $41\%$. The right answer was there and lost the election. To use it, you need somebody who recognises it.
 
-If voting does not help, count distinct answers. When all samples are identical, the temperature is too low and you are paying for copies. When all are different, check whether the answers are being compared in the same format.
+If voting does not help, count distinct answers. When all samples are identical, the temperature is too low and you are paying for copies. When all are different, either the model is guessing or equal answers are written in different formats.
 
 <details>
 <summary>What happens at temperature zero?</summary>
@@ -70,7 +70,7 @@ Yes, if no single wrong answer is more common. What counts is being the largest 
 
 <details>
 <summary>Why not weight each vote by the probability of its text?</summary>
-The authors tried it and gained nothing over plain counting. The model gives its right and wrong solutions similar probabilities, so the weights carry little information.
+The authors tried it (section 2). Weighting by the raw probability did much worse than counting, and weighting by the length-normalised probability gained nothing, because the model gives its right and wrong solutions similar normalised probabilities.
 </details>
 
 Section 2 of Wang et al. defines the method and section 3 tests it. Brown et al. show how far coverage and voting can drift apart.

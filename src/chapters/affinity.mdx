@@ -1,114 +1,343 @@
-<Section id="problem" title="There is no class list to imitate">
+CLIP trains on batches of $B$ image-caption pairs. For each image the target assigns all probability to the recorded caption, and for each caption it assigns all probability to the recorded image. Affinity mimicking replaces these point masses with the conditional distributions of a frozen teacher. The loss exceeds the mean entropy of the teacher's distributions by the mean of $2B$ Kullback-Leibler (KL) divergences. For finite logits, this excess is zero exactly when the student logit matrix equals the teacher's plus one constant added to every entry.
 
-We want a smaller CLIP to behave like a larger one. The ordinary contrastive loss does not ask for this, because it assigns 0 to every text except the partner and so treats a near match and an unrelated caption alike. <Link id="soft-labels">Soft labels</Link> keep such distinctions for a classifier by matching probabilities over a fixed set of classes, but CLIP has no fixed set. Its candidates are whatever images and texts happen to be in the batch.
+That equality concerns the training batch. Smaller encoders may be unable to realise the required logits, and exact agreement preserves any mistaken preferences of the teacher. TinyCLIP trains smaller image and text encoders by combining affinity mimicking with weight inheritance, which copies selected weights to initialise the student, and progressive compression, which reduces its size in stages. Its ablations vary the targets, the initial weights and the compression schedule.
 
-The batch itself can serve as the set of classes. It defines two questions that both models can answer. Given an image, how strongly does it prefer each of the $B$ texts? Given a text, how strongly does it prefer each of the $B$ images? Each answer is a probability distribution over $B$ candidates, and it depends only on scores, so the teacher and student do not need the same embedding coordinates.
+<Section id="problem" title="Hard targets for image-text retrieval">
+
+In the three-pair example in <Link id="clip">CLIP</Link>, row 3 assigns caption 1 probability $0.645$, and column 1 assigns image 3 probability $0.419$. Both probabilities come from the logit in cell $(3,1)$. The row denominator sums over captions and the column denominator sums over images. Since the batch records $(3,3)$ and $(1,1)$ as pairs, both targets assign zero probability to $(3,1)$. A gradient descent step on the logits as independent variables therefore lowers the logit for $(3,1)$ even if caption 1 also describes image 3.
+
+A classifier can use a teacher's predicted probabilities as <Link id="soft-labels">soft labels</Link> because both models predict over the same classes. In CLIP the candidates change with the batch, but within a batch caption $j$ and image $i$ index the same inputs for both models. Cross-entropy can therefore compare distributions over these indices even when the embedding dimensions differ.
+
+> **The affinity loss.** For each image, match the teacher's conditional distribution over captions, and for each caption, match the teacher's conditional distribution over images. If both sets of distributions agree at finite logits, the student and teacher logit matrices differ by a single additive constant across the batch.
+
+What gradient does an off-diagonal logit receive, and which changes to the logits leave both sets of distributions invariant? We then compare affinity mimicking with feature regression and ask what the experiments establish about the targets, the initial weights and the compression schedule.
+
+### Distillation before TinyCLIP
+
+[Hinton, Vinyals and Dean (2015, pp. 2-3)](https://arxiv.org/pdf/1503.02531#page=2) used a temperature to expose relative probabilities among the fixed classes of a classifier. [Passalis and Tefas (2018, pp. 6-8)](https://arxiv.org/pdf/1803.10837#page=6) took the outcomes to be the other examples in the batch. Within a single representation space they built conditional distributions using $(1+\cos)/2$, where $\cos$ denotes the cosine similarity between two examples. Matching those distributions by KL divergence allowed teacher and student embeddings to have different dimensions.
+
+[Radford et al. (2021, p. 5)](https://arxiv.org/pdf/2103.00020#page=5) used batch examples as candidates in both retrieval directions. The identity matrix gives each image or caption a target with all its probability on the recorded partner. [Li et al. (2021, pp. 4-5)](https://arxiv.org/pdf/2107.07651#page=4) observed that this objective could penalise other valid matches. During ALBEF pre-training they mixed this hard target with predictions from a moving average of the model, giving those predictions weight $0.4$.
+
+[Sun et al. (March 2023, Eq. 5)](https://arxiv.org/pdf/2303.18232v1#page=4) used a frozen CLIP teacher in DIME-FM. They matched both directions of the image-sentence score matrix on unpaired images and sentences, with additional score losses, and kept the teacher's text encoder in the student. Yang et al. posted CLIP-KD in July 2023. The [revised paper (2024, pp. 3-6)](https://arxiv.org/pdf/2307.12732#page=3) compares distribution matching with several other losses. In September 2023, [Wu et al. (2023, pp. 1-5)](https://arxiv.org/pdf/2309.12314) described TinyCLIP's combination of frozen-teacher targets, weight inheritance and successive reductions in the size of both encoders. The shared bidirectional objective lets us compare these recipes by asking which candidates, targets and parameters each one uses.
 
 </Section>
 
-<Section id="loss" title="Two softmaxes on one score matrix">
+<Section id="loss" title="Bidirectional cross-entropy">
 
-For model $m$ (teacher $t$ or student $s$), let the rows of $U_m$ and $V_m$ be the unit image and text embeddings, with pairs in the same order for both models. The logits are
-
-$$
-S_m=50\,U_mV_m^\top\in\mathbb R^{B\times B},
-$$
-
-since TinyCLIP uses $\tau=1/50$ for both models by default ([section 4.1](https://arxiv.org/pdf/2309.12314)). Let $P_m$ be softmax over each **row** of $S_m$ (image to text) and $R_m$ softmax over each **column** (text to image). The loss averages two cross-entropies over the $B$ anchors and the two directions,
+Let $(x_i,y_i)$ be the $i$th image-caption pair for $1\le i\le B$. For model $m\in\{t,s\}$, with $t$ the teacher and $s$ the student, let $d_m$ be the embedding dimension. Put the unit image embeddings in the rows of $U_m\in\mathbb R^{B\times d_m}$ and the unit text embeddings in the rows of $V_m\in\mathbb R^{B\times d_m}$. The dot product of two unit vectors is their cosine similarity. Dividing the cosine matrix $C_m$ by the temperature $\tau$ gives the logit matrix $S_m$. TinyCLIP uses $\tau=1/50$ for both models in its reported recipe, so
 
 $$
-L=-\frac1{2B}\sum_{i,j}\Big(P_{t,ij}\log P_{s,ij}+R_{t,ij}\log R_{s,ij}\Big).
+C_m=U_mV_m^\top,\qquad S_m=C_m/\tau=50C_m\in\mathbb R^{B\times B}.
+\tag{1}
 $$
 
-The teacher is frozen, so $P_t$ and $R_t$ are constants. The paper's Eq. 1 adds the two directions without the factor $\tfrac12$. The released code averages them ([`clip_soft_loss.py` 70-88](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/clip_soft_loss.py), [`train.py` 173-195](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/training/train.py)). Multiplying a loss by 2 matters once another term, such as a pruning penalty, is added to it.
+Both logit matrices have shape $B\times B$ because each model compares the same $B$ images with the same $B$ captions in its own embedding space. The scale in (1) follows [Wu et al. (2023, section 4.1)](https://arxiv.org/pdf/2309.12314#page=5).
 
-The full arrangement is drawn below, with the same images and texts passing through both models.
+A row of $S_m$ fixes image $i$, so the image-to-text softmax normalises over caption indices $k$. A column fixes caption $j$, so the text-to-image softmax normalises over image indices $k$. Keep both probability matrices in image-by-text order and write
+
+$$
+P_{m,ij}=\frac{\exp(S_{m,ij})}{\sum_{k=1}^B\exp(S_{m,ik})},
+qquad
+R_{m,ij}=\frac{\exp(S_{m,ij})}{\sum_{k=1}^B\exp(S_{m,kj})}.
+\tag{2}
+$$
+
+Thus $P_{m,i\cdot}$ is the distribution over captions given image $i$, and $R_{m,\cdot j}$ is the distribution over images given caption $j$. Both use $\exp(S_{m,ij})$ for cell $(i,j)$, with the denominator set by the direction. The code stores text-to-image logits in text-by-image order, so its last-axis softmax returns $R_m^\top$.
+
+To recover CLIP with these definitions, take $I_B$, the $B\times B$ identity matrix, as the target in both directions. A row (or column) target is then a point mass at its partner and its cross-entropy is just the negative log of the predicted partner probability. Averaging the directions gives
+
+$$
+L_{\mathrm{CLIP}}=-\frac{1}{2B}\sum_{i=1}^B
+       \big(\log P_{s,ii}+\log R_{s,ii}\big).
+\tag{3}
+$$
+
+Affinity mimicking keeps the student predictions in (3) and replaces the row and column targets of $I_B$ by $P_t$ and $R_t$, respectively. With $H(p,q)=-\sum_k p_k\log q_k$, the resulting loss is
+
+$$
+\begin{aligned}
+L
+&=\frac{1}{2B}\left(\sum_i H(P_{t,i\cdot},P_{s,i\cdot})
+                 +\sum_j H(R_{t,\cdot j},R_{s,\cdot j})\right)\\
+&=-\frac{1}{2B}\sum_{i,j}
+       \left(P_{t,ij}\log P_{s,ij}+R_{t,ij}\log R_{s,ij}\right).
+\end{aligned}
+\tag{4}
+$$
+
+Since the teacher is frozen, $P_t$ and $R_t$ are fixed given the batch. The teacher provides the targets and the student the predictions. Wu et al. write the prediction as the first argument of $\mathrm{CE}$. Each direction averages $B$ cross-entropies $H(p,q)$ from teacher $p$ to student $q$. Equation 1 of the paper sums the two directional means to give $2L$. At its default directional weights, the released code takes their mean to give $L$. The code also weights (3) by $1-\alpha$, where `--distillation-alpha` defaults to $\alpha=1$. At that default the pair labels contribute no hard-loss term. [Wu et al. (2023, Eqs. 1-3)](https://arxiv.org/pdf/2309.12314#page=3), [released soft loss](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/clip_soft_loss.py#L34-L81), [released loss weighting](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/training/train.py#L173-L195).
 
 <figure>
-<img src="figures/affinity/tinyclip-fig2.webp" alt="Images and captions encoded by a large teacher and a smaller student, each giving an N by N score grid with one row and one column highlighted" />
-<figcaption>The upper pair of encoders is the teacher and the lower, smaller pair the student. A yellow row is one distribution of $P$ and a blue column one of $R$; the paper's $N$ is our $B$. From Wu et al., <a href="https://arxiv.org/pdf/2309.12314">TinyCLIP: CLIP Distillation via Affinity Mimicking and Weight Inheritance, Figure 2</a>.</figcaption>
+<img src="figures/affinity/tinyclip-fig2.webp" alt="Images and captions encoded by a large teacher and a smaller student, each giving a square score grid with one row and one column highlighted" />
+<figcaption>The upper encoders are the teacher and the lower pair is the student. A yellow row is one distribution of $P$ and a blue column one of $R$. The paper's $N$ is our $B$, and its loss sums the two directions. Wu et al. (2023), [TinyCLIP, figure 2](https://arxiv.org/pdf/2309.12314#page=3).</figcaption>
 </figure>
 
-When distillation is on, the released code weights the hard-label CLIP loss by one minus `--distillation-alpha`, whose default is 1, so that loss is absent. In a multi-GPU run with `--local-loss`, each GPU's anchors are compared with candidates gathered from all GPUs, so $B$ along a row is the global batch.
+### The candidate pool across devices
+
+The two towers in the figure receive the same ordered images and captions. That correspondence must include the candidates used in each denominator. With equal numbers of anchors per device, averaging the losses for disjoint local anchors recovers (4) if every device uses the global candidate list. In the released TinyCLIP path, `--local-loss` selects local anchors and gathers embeddings for global candidates. The example scripts enable `--gather-with-grad`, so student candidates receive gradient contributions from remote anchors as well. A softmax over a single device's candidates would give different targets even for cells common to both pools. [Released gather and loss](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/clip_soft_loss.py#L13-L81), [example scripts](https://github.com/wkcn/TinyCLIP/tree/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/script).
 
 </Section>
 
-<Section id="example" title="Three pairs by hand">
+<Section id="example" title="Row and column probabilities for three pairs">
 
-Take these cosine scores for three image-text pairs, images in rows. Neither matrix is symmetric: image 1 with text 2 is a different comparison from image 2 with text 1.
+Use three pairs to see how the two normalisations weight the same off-diagonal cell. The cosine matrices are
 
 $$
-C_t=\begin{pmatrix}.30&.26&.18\\.22&.28&.20\\.14&.24&.26\end{pmatrix},\qquad
+C_t=\begin{pmatrix}.30&.26&.18\\.22&.28&.20\\.14&.24&.26\end{pmatrix},
+qquad
 C_s=\begin{pmatrix}.28&.20&.22\\.24&.26&.16\\.18&.18&.30\end{pmatrix}.
 $$
 
+The matrices need not be symmetric: $(i,j)$ compares image $i$ with caption $j$, whereas $(j,i)$ compares image $j$ with caption $i$. For the teacher's cell $(1,2)$, the row logits are $(15,13,9)$ and the column logits are $(13,14,12)$. Subtract the largest logit in each list before exponentiating. This leaves each softmax invariant and gives
+
+$$
+P_{t,12}=\frac{e^{-2}}{1+e^{-2}+e^{-6}}\approx0.119,qquad
+R_{t,12}=\frac{e^{-1}}{e^{-1}+1+e^{-2}}\approx0.245.
+$$
+
+For the student, the corresponding logits are $(14,10,11)$ in the row and $(10,13,9)$ in the column. The same calculation gives $P_{s,12}=0.017$ and $R_{s,12}=0.047$ to three decimals. Both student probabilities fall short of the teacher targets. CLIP would give the cell target mass zero in both directions.
+
 <figure>
-<img src="figures/affinity/two-softmaxes.svg" alt="Row and column softmax of the teacher and student three by three score matrices, with the cell for image 1 and text 2 outlined in each" />
-<figcaption>Ours, computed by <code>checks/affinity.py</code>, after the two-direction loss of Wu et al., <a href="https://arxiv.org/pdf/2309.12314">TinyCLIP</a>, Fig. 2. Follow the orange cell: its exponentiated logit is normalised across the dashed row on the left and the dashed column on the right.</figcaption>
+<img src="figures/affinity/two-softmaxes.svg" alt="Row and column softmaxes of the teacher and student score matrices, with the cell for image 1 and caption 2 outlined in each grid" />
+<figcaption>The left grids show $P$ and the right grids show $R$. The dashed boxes contain the terms in the denominators for the orange cell. Computed by <code>checks/affinity.py</code> using the softmaxes of Wu et al. (2023), <a href="https://arxiv.org/pdf/2309.12314#page=3">TinyCLIP, figure 2</a>.</figcaption>
 </figure>
 
-The teacher gives text 2 probability $0.119$ for image 1, because it scores $0.26$ against $0.30$ for the matched text. A one-hot label would ask for 0. The same cell is $0.245$ in the column direction, where it competes with images 2 and 3 for text 2. The student has $0.017$ and $0.047$.
-
-The loss here is $0.728$. Its minimum is the mean entropy of the six teacher distributions, $0.408$, reached when the student's distributions equal the teacher's.
+Substituting the six distributions in (4) gives a mean row cross-entropy of $0.875$ nats and a mean column cross-entropy of $0.582$ nats. Their mean at full precision is $0.728$ nats. How far is that loss above the floor set by the teacher, and what gradient do the two probability errors give each student logit?
 
 </Section>
 
-<Section id="gradient" title="Differentiate one cell">
+<Section id="gradient" title="Gradient and identifiability of the logits">
 
-For cross-entropy after softmax, the derivative with respect to a logit is the predicted probability minus the target. A logit $S_{s,ij}$ appears in row $i$ and in column $j$, so it collects one such term from each:
-
-$$
-\frac{\partial L}{\partial S_{s,ij}}=\frac{(P_s-P_t)_{ij}+(R_s-R_t)_{ij}}{2B}.
-$$
-
-For cell $(1,2)$ this is $(-0.102-0.198)/6=-0.050$. The cosine score is $S/50$, so the derivative with respect to it is 50 times larger, $-2.50$. Its sign asks for a higher score.
-
-The two directions can disagree. At cell $(2,2)$, a matched pair, the row says the student is too low ($0.727$ against $0.936$) while the column says it is too high ($0.936$ against $0.665$). The sum is slightly positive, $0.010$ on the logit, so the loss asks for a lower score on a true pair. The hard CLIP loss would ask for a higher one.
-
-These signs treat the nine logits as free variables. All of them come from the same two encoders, so a step on the weights moves every score at once, and one score can move against its own derivative.
-
-With $B=1$ every softmax equals 1 and the gradient vanishes, because a single candidate carries no preference.
-
-**What do both directions pin down?** Suppose $P_s=P_t$. Equal row softmaxes mean $S_{s,ij}-S_{t,ij}=a_i$, one constant per row. If also $R_s=R_t$, the same difference equals $b_j$, one constant per column. Then $a_i=b_j$ for all $i,j$, which forces a single constant $c$:
+Take $z$ to be the logits of one distribution, $q$ their softmax and $p$ the fixed target. Because $\sum_k p_k=1$, the cross-entropy is
 
 $$
-S_s=S_t+c.
+H(p,q)=\log\sum_k e^{z_k}-\sum_k p_k z_k .
 $$
 
-So a perfect match on both directions reproduces every teacher logit up to one shared shift, which is $c/50$ in cosine units. One direction alone leaves $B$ free shifts. The embeddings themselves stay free: rotating $U_s$ and $V_s$ by the same orthogonal matrix leaves $S_s$ unchanged.
+The derivative of the first term with respect to $z_k$ is $q_k$ and that of the second is $-p_k$. This is the standard softmax cross-entropy derivative ([Bishop, pp. 229-230](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=229)). Each student logit contributes to one such loss for its row and one for its column. With the averaging in (4), our batch gradient is therefore
+
+$$
+G_{ij}=\frac{\partial L}{\partial S_{s,ij}}
+      =\frac{(P_s-P_t)_{ij}+(R_s-R_t)_{ij}}{2B}.
+\tag{5}
+$$
+
+For cell $(1,2)$ in <Ref id="example" />, both student probabilities are below their targets, so $G_{12}=(-0.102-0.198)/6\approx-0.050$. Since $S_s=50C_s$, the derivative with respect to $C_{s,12}$ is $50G_{12}\approx-2.50$. A gradient descent step on independent logits raises $S_{s,12}$. For cell $(2,2)$, the row probability $0.727$ is below its target $0.936$, and the column probability $0.936$ is above its target $0.665$. The column error has the larger magnitude, so $G_{22}\approx0.010$ and the step lowers $S_{s,22}$. With the hard targets in (3), the derivative with respect to $S_{s,22}$ is $(0.727+0.936-2)/6\approx-0.056$.
+
+In a model, one encoder parameter can affect several logits. With encoder parameters $\theta$ and Jacobian $J$ of the flattened logits with respect to $\theta$, the parameter gradient is $J^\top\operatorname{vec}(G)$. To first order a descent step on $\theta$ changes the logits in direction $-JJ^\top\operatorname{vec}(G)$. The off-diagonal entries of $JJ^\top$ couple the cells, so a score can move against its own free-logit descent direction. At $B=1$ each probability is $1$, and (5) vanishes for every score.
+
+### The entropy floor and the equality condition
+
+By the <Link id="cross-entropy">cross-entropy decomposition</Link>, $H(p,q)=H(p)+\mathrm{KL}(p\Vert q)$. Here $\mathrm{KL}(p\Vert q)=\sum_k p_k\log(p_k/q_k)$. Let $L_*$ be the mean entropy of the $2B$ teacher distributions. Substituting the decomposition into (4) gives
+
+$$
+L-L_*=\frac{1}{2B}\left(
+\sum_i\mathrm{KL}(P_{t,i\cdot}\Vert P_{s,i\cdot})
++\sum_j\mathrm{KL}(R_{t,\cdot j}\Vert R_{s,\cdot j})
+\right)\ge0 .
+\tag{6}
+$$
+
+Each divergence is nonnegative and vanishes exactly when the two distributions coincide. The example has $L_*=0.408$ and excess $0.320$ nats. The floor is attained among free logits by setting $S_s=S_t$. To determine all the logits that attain it, we can use the equality conditions in (6).
+
+**Theorem.** For finite teacher and student logits on the same batch, $L=L_*$ if and only if $S_s=S_t+c\mathbf 1\mathbf 1^\top$ for some scalar $c$, with $\mathbf 1$ the length-$B$ vector of ones.
+
+**Proof.** Write $D=S_s-S_t$. The log odds between captions $j$ and $k$ in a fixed row $i$ equal
+$\log(P_{m,ij}/P_{m,ik})=S_{m,ij}-S_{m,ik}$ because the denominator cancels. If $P_s=P_t$, equal log odds give $D_{ij}=D_{ik}$ for every $j,k$, so $D_{ij}=a_i$ for a constant $a_i$ in each row. Applying the same argument to $R_s=R_t$ gives $D_{ij}=b_j$ in each column. Every cell belongs to one row and one column, so $a_i=b_j$ for every $i,j$. The constants therefore share one value $c$. Conversely, adding $c$ to every logit leaves both softmaxes invariant. Equation (6) then gives equality. This proves the claim.
+
+To see what the column softmax detects, treat the logits as independent variables. Start from $C_s=C_t$, add $0.02$ to the first student row and subtract $0.01$ from the second. These changes add constants within rows of the logit matrix, leaving $P_s=P_t$. Column 2 of $S_s$ now has logits $(14,13.5,12)$, which raises its first probability from $0.245$ to $0.574$. The bidirectional excess is $0.044$ nats. The row softmax permits $B$ independent shifts. The column softmax detects differences among them.
+
+### Stationarity and rank constraints
+
+Equation (5) allows the two errors at a cell to cancel. Can they cancel at every cell while the row or column probabilities still differ? Along a direction $w$ in one cross-entropy, the first directional derivative is $\sum_k(q_k-p_k)w_k$. Differentiating the softmax along $w$ gives $q_k(w_k-\sum_ell q_ell w_ell)$. The second derivative is therefore $\sum_k q_k w_k^2-(\sum_k q_k w_k)^2$, the variance of $w$ under $q$. Each row and column contributes such a nonnegative variance, so $L$ is convex in $S_s$. A zero of $G$ is a global minimum in that space, and the equality condition gives precisely the common shifts of $S_t$. A zero of $J^\top\operatorname{vec}(G)$ alone gives no such conclusion.
+
+Even if the logits match exactly, the embeddings can vary. For any orthogonal matrix $Q$ of student width, $(U_sQ)(V_sQ)^\top=U_sQQ^\top V_s^\top=U_sV_s^\top$. Both sets of unit embeddings can therefore rotate together without altering the loss. To see when the student can realise an exact match, start from the equality condition. At shared scale $50$ an exact match requires $C_s=C_t+(c/50)\mathbf 1\mathbf 1^\top$. The added term has rank at most one, so $\operatorname{rank}(C_s)\ge\operatorname{rank}(C_t)-1$. Since $C_s=U_sV_s^\top$ has rank at most $d_s$, a teacher cosine matrix of rank at least $d_s+2$ rules out equality at that width. Unit row norms impose further constraints. The released manual TinyCLIP configurations keep the output width at $512$ while changing layers or internal widths. The relevant capacity question for those cuts is which output embeddings the reduced towers can realise. [Released model configurations](https://github.com/wkcn/TinyCLIP/tree/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/model_configs).
 
 </Section>
 
-<Section id="temperature" title="Where the T squared went">
+<Section id="temperature" title="Temperature and gradient scale">
 
-<Link id="t-squared">Hinton's factor</Link> $T^2$ keeps the soft gradient comparable with a hard-label gradient while $T$ is varied. Here $\tau$ is fixed at $1/50$ and by default there is no hard term, so there is no changing balance between hard and soft gradients to compensate for. The released code has no such factor. During <Link id="inheritance">automatic inheritance</Link> the loss also contains a sparsity penalty, and there a multiplier on $L$ would change the balance between the two.
+The scale in (1) converts cosine differences into log odds. For row 1 of $C_t$ in <Ref id="example" />, raising the scale from $20$ to $50$ to $100$ changes the probabilities from $(0.649,0.292,0.059)$ to $(0.879,0.119,0.002)$ to about $(0.982,0.018,0.000)$. The last entry rounds to zero. At small scale the softmax approaches uniformity, and at large scale it concentrates on the largest cosine, provided the maximum is unique. This limit follows the teacher's top score, which can be off the diagonal.
 
-The evidence for the loss is an ablation in [Table 2](https://arxiv.org/pdf/2309.12314). A ViT-40M/32 student with inherited weights, trained for one epoch on LAION-400M, reaches 53.4% zero-shot ImageNet top-1 with the ordinary contrastive loss and 55.5% with affinity mimicking. The table reports one value per row at one epoch, so it does not show how the 2.1-point gap behaves with longer training. Adding the contrastive loss to affinity mimicking gave 55.1%, which supports leaving it out ([supplement, Table 10](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf)).
+[Hinton, Vinyals and Dean (2015, pp. 3-4)](https://arxiv.org/pdf/1503.02531#page=3) multiply their soft term by <Link id="t-squared">$T^2$</Link> to compensate for its gradient shrinking with temperature in the high-$T$ regime while a hard term remains. TinyCLIP fixes $\tau$ and sets the default hard-loss weight to zero. Its code sets the scale to $50$ in both towers when the released scripts select that value and omits a squared-temperature factor. [Released scale handling](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/training/train.py#L405-L530).
 
-The temperature itself was tuned. In the same one-epoch setting, accuracy stays between 55.0% and 55.5% for $1/\tau$ from 30 to 60 and is about 54% from 80 to 140 ([supplement, Figure 7](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf)). The authors explain the drop by targets that approach one-hot labels, which discards the preferences among negatives that the loss was meant to transfer.
+A constant multiplier on (4) preserves its minimisers. With a fixed learning rate under plain gradient descent, doubling (4) doubles the parameter step due to affinity. With an added sparsity penalty, it also doubles the affinity gradient relative to the gradient of that penalty. This distinction matters when implementing the paper's sum instead of the code's average during mask learning.
+
+</Section>
+
+<Section id="alternatives" title="Feature regression and cached targets">
+
+### Embedding regression and cross-model scores
+
+If a student has the teacher's output width, a direct alternative is to regress each student embedding onto the corresponding teacher embedding. For unit image vectors $u_s,u_t$ and unit text vectors $v_s,v_t$, the sum of the two squared distances is $4-2u_s^\top u_t-2v_s^\top v_t$. This loss depends on the alignment of the coordinates. A shared rotation of the student can change both dot products even though it preserves (4), as shown in <Ref id="gradient" />. With different widths, feature regression needs a map between them, for example a learned projection as in <Link id="fitnets">FitNets</Link>.
+
+The two objectives differ in their use of other examples. The regression loss compares a pair of encodings of one input, while affinity uses all $B$ candidate captions or images for each anchor. There are also objectives that use other examples while comparing vectors expressed in different models' coordinates. The table distinguishes those choices. In it, $U_sV_t^\top$, for example, contains student-image versus teacher-caption cosines. A score matrix with one factor from each model needs compatible dimensions, with a projection if the widths differ.
+
+| Objective | Quantity scored | Target |
+| --- | --- | --- |
+| Affinity mimicking (TinyCLIP $L_1$, CLIP-KD CRD) | Row and column probabilities of $U_sV_s^\top$ after scaling | Teacher probabilities from $U_tV_t^\top$ |
+| Cross-space matching (TinyCLIP $L_2,L_3$) | Probabilities from $U_sV_t^\top$ and $U_tV_s^\top$ after scaling | Teacher probabilities from $U_tV_t^\top$ |
+| Same-modality contrast (TinyCLIP $L_4,L_5$) | Probabilities from $U_sU_t^\top$ and $V_sV_t^\top$ after scaling | Same input in the teacher tower |
+| Feature regression (CLIP-KD FD) | Squared distances between corresponding embeddings | Teacher embedding for each input |
+| Interactive contrast (CLIP-KD ICL) | Student anchor scores against teacher candidates in the other modality | Recorded partner |
+
+Sources for the objectives are [Wu et al. (2023, Table 2)](https://arxiv.org/pdf/2309.12314#page=7) and [Yang et al. (2024, pp. 3-4)](https://arxiv.org/pdf/2307.12732#page=3).
+
+<figure>
+<img src="figures/affinity/clipkd-fig1ab.webp" alt="CLIP-KD compares distributions based on image-text scores in one diagram and corresponding teacher and student features in the other" />
+<figcaption>In (a), the dashed arrows compare the teacher and student distributions in the two directions, our $P_{m,i\cdot}$ and $R_{m,\cdot j}$. In (b), the comparison is between embeddings of the same input. Yang et al. (2024), [CLIP-KD, figure 1(a,b)](https://arxiv.org/pdf/2307.12732#page=3).</figcaption>
+</figure>
+
+### A comparison under hard CLIP supervision
+
+In <Link id="clip-kd">CLIP-KD</Link>, Yang et al. keep (3) and add a distillation term with its own weight. Their distribution loss uses KL in both directions, so by (6) its gradient equals the soft cross-entropy gradient under the same normalisation. Their equation sums directions, while the released implementation averages them, as TinyCLIP's code does. CLIP-KD also learns the student scale. In the exact-match calculation, if the teacher and student logit scales are $k_t$ and $k_s$, then $C_s=(k_t/k_s)C_t+(c/k_s)\mathbf 1\mathbf 1^\top$. The relative scale thus changes which cosine differences match the teacher logits. [Yang et al. (2024, Eqs. 10 and 18)](https://arxiv.org/pdf/2307.12732#page=4), [released loss](https://github.com/winycg/CLIP-KD/blob/2a2adeb40f212673b183570120abb1ed60e04213/src/open_clip/loss.py#L295-L319).
+
+With a ViT-T/16 student, a ViT-B/16 teacher, CC3M plus CC12M, batch size $1024$ and $32$ epochs, the hard-loss baseline reaches $30.6\%$ zero-shot ImageNet top-1. Distribution matching added to that loss reaches $31.9\%$, while feature regression added to it reaches $34.2\%$. Combining feature regression, interactive contrast and distribution matching gives $34.9\%$. The loss weights were tuned separately. This comparison supports feature regression under their conditions. TinyCLIP's comparisons use inherited weights and a different data and training schedule, so the two papers do not isolate which of those conditions affects the ranking. [Yang et al. (2024, Table 1 and the loss-weight sweeps)](https://arxiv.org/pdf/2307.12732#page=5).
+
+### Caching embeddings across batches
+
+A frozen teacher can compute an embedding for an input before the other examples in its batch are known. Its probabilities in (2) require the other examples because they enter the softmax denominators. Caching embeddings therefore lets us resample the batch and compute its score matrix at training time. Cached probabilities would be specific to the candidate lists used to compute them.
+
+[Vasu et al. (2023, pp. 3-5)](https://arxiv.org/pdf/2311.17049#page=3) implement this distinction in <Link id="mobileclip">MobileCLIP</Link>. They store augmentation parameters, synthetic captions and embeddings from two teachers. Training replays a selected crop and recomputes scores for the sampled batch. There is one batch with real captions and one with synthetic captions, and the losses are added. The student's input may receive further transforms, so replay aligns the chosen view while allowing some pixel-level differences. For each batch, MobileCLIP mixes the hard CLIP term with the average teacher-to-student KL over teachers and directions. With fixed teachers, the KL terms have the same gradient as cross-entropy against the mean teacher probabilities by linearity in the target of $H(p,q)$.
+
+<figure>
+<img src="figures/affinity/mobileclip-fig3.webp" alt="Offline teacher outputs and augmentation parameters are stored with the data and read during MobileCLIP training" />
+<figcaption>The stored augmentation parameters are denoted $a^{(i,j)}$ in the figure. The student can replay a selected view, then compare its batch distributions with distributions built from the stored teacher embeddings. Vasu et al. (2023), [MobileCLIP, figure 3](https://arxiv.org/pdf/2311.17049#page=4).</figcaption>
+</figure>
+
+Caching trades repeated teacher forwards for storage and a fixed list of available views. For an epoch of $12.8$ million samples on eight A100s, MobileCLIP reports $4.1$ hours with stored captions and online teachers and $1.3$ hours with both captions and embeddings stored. Its reinforced DataComp-12M takes $1.9$ TB, compared with $0.9$ TB for the original data. The timing excludes the one-time preparation cost. <Ref id="appendix" /> uses that cost to compare the two choices over repeated epochs. [Vasu et al. (2023, Tables 4c and 4d)](https://arxiv.org/pdf/2311.17049#page=6).
+
+</Section>
+
+<Section id="inheritance" title="Weight inheritance in both towers">
+
+The objective in (4) permits arbitrary student coordinates. If the architectures are compatible, the teacher also supplies trained parameters that can initialise the student. <Link id="inheritance">Weight inheritance</Link> copies selected parameters from a weight source to initialise a smaller student. The target teacher is the frozen model that supplies $P_t,R_t$. Both roles start with the same model in TinyCLIP's LAION-400M recipe, an OpenCLIP ViT-B/32 trained on LAION-2B. In later stages the preceding checkpoint supplies the weights while the original model still supplies the targets. [Wu et al. (2023, sections 3.2-4.1)](https://arxiv.org/pdf/2309.12314#page=3).
+
+TinyCLIP's manual recipe shortens the image tower's channel dimensions and reduces the number of text layers. Leading slices of compatible weight tensors supply the new image channels. In attention the code slices each of the query, key and value projections separately so the student retains the leading heads in each. For a text tower of depth $D$ cut to depth $L$, the released code keeps layers $j\lfloor D/L\rfloor$, for $j=0,\ldots,L-1$. A cut from $12$ to $9$ keeps the first nine layers, and cutting that result to $6$ keeps original layers $0$ through $5$. A direct cut from $12$ to $6$ keeps layers $0,2,4,6,8,10$. Thus the stage boundaries affect which parameters survive even before any training. [Released inheritance implementation](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/weight_inherit.py#L54-L131), [stage scripts](https://github.com/wkcn/TinyCLIP/tree/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/script).
+
+<figure>
+<img src="figures/affinity/tinyclip-inheritance.webp" alt="Weight inheritance diagram with retained and removed parts of the image and text towers" />
+<figcaption>The darker entries represent retained parts of the weight source. The reduced image and text towers receive the corresponding parameters. Wu et al. (2023), [right half of the TinyCLIP repository figure](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/figure/TinyCLIP.jpg), Microsoft, [MIT licence](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/LICENSE).</figcaption>
+</figure>
+
+Compatible shapes make copying possible. The smaller model then computes with a reduced sequence of layers or a smaller set of channels. For example, with unit gain and zero bias and ignoring the small stabilising constant in the denominator, layer normalisation sends $(3,1,-1,-3)$ to $(3,1,-1,-3)/\sqrt 5$. Keeping the first two entries gives about $(1.34,0.45)$. Keeping the first two inputs and then normalising instead gives $(1,-1)$. Copying a weight slice therefore does not guarantee that the surviving channels have their original values.
+
+Automatic inheritance learns which attention heads, feed-forward neurons and residual coordinates to retain. The student optimises affinity with a sparsity penalty while these gates are active. Once a choice is fixed, the method physically slices the tensors and continues training the compact model. The <Link id="structured">structured pruning</Link> chapter derives the conditions under which a masked computation equals that of the compact network. [Wu et al. (2023, Eqs. 4-8)](https://arxiv.org/pdf/2309.12314#page=3).
+
+</Section>
+
+<Section id="stages" title="Progressive compression and recovery">
+
+A stage starts with the preceding checkpoint. In TinyCLIP's automatic recipe, Algorithm 1 ramps the target for the amount removed while training the weights and masks for $3{,}000$ steps. It then compacts the network and runs affinity distillation for the rest of the stage. For manual cuts the smaller shape is chosen at the beginning of the stage. In both cases the original frozen teacher supervises recovery after each cut. [Wu et al. (2023, section 4.1 and Algorithm 1)](https://arxiv.org/pdf/2309.12314#page=5).
+
+The schedules below use the retained fractions in section 4.1. Algorithm 1 describes the ramp in terms of a fraction removed but gives stage targets in terms of a fraction retained in its footnotes. To compare cuts, if stage $i-1$ retains fraction $r_{i-1}$ and stage $i$ retains $r_i$, the fraction removed from the preceding model is $(r_{i-1}-r_i)/r_{i-1}$. Equal drops in the fraction retained correspond to larger cuts as the model shrinks.
+
+| Training data | Stage | Fraction of original model retained | Fraction of preceding model removed | Epochs |
+| --- | --- | --- | --- | --- |
+| LAION-400M | 1 | $0.75$ | $1/4$ | 6 |
+| LAION-400M | 2 | $0.50$ | $1/3$ | 16 |
+| LAION-400M | 3 | $0.25$ | $1/2$ | 16 |
+| YFCC-15M | 1 | $0.50$ | $1/2$ | 25 |
+| YFCC-15M | 2 | $0.10$ | $4/5$ | 25 |
+
+These are target sizes. Wu et al. report that the LAION-400M automatic checkpoints have $94$, $63$ and $32$ million parameters out of $126$ million in the teacher. The manual checkpoints for nominal retention of $75\%$ and $50\%$ have $90$ and $59$ million, or about $71\%$ and $47\%$. A comparison labelled by the nominal retention percentage can therefore compare students of different actual sizes. The <Link id="stages">staged compression</Link> chapter relates these schedules to the released example scripts. [Wu et al. (2023, Table 1)](https://arxiv.org/pdf/2309.12314#page=6).
+
+</Section>
+
+<Section id="evidence" title="Loss and compression ablations">
+
+### Target choice and scale
+
+The one-epoch loss ablation uses a manually inherited ViT-40M/32 on LAION-400M. Its ImageNet metric is zero-shot top-1 accuracy, the fraction of examples whose highest-scored class prompt has the correct label. Within this comparison, substituting affinity targets for hard CLIP targets improves top-1 by $2.1$ percentage points. Keeping both losses gives $55.1\%$, between the two individual results. Adding the cross-space terms to affinity improves ImageNet accuracy. The retrieval columns report recall at rank one, the percentage of queries with a correct result ranked first, separately for image and text queries. They give a different ranking of the loss combinations. [Wu et al. (2023, Table 2)](https://arxiv.org/pdf/2309.12314#page=7), [supplement, Table 10](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf#page=2).
+
+| Objective | ImageNet top-1 (%) | Flickr30k image / text query (%) | MSCOCO image / text query (%) |
+| --- | --- | --- | --- |
+| Hard CLIP | 53.4 | 71.8 / 53.1 | 44.4 / 28.7 |
+| Affinity | 55.5 | 74.0 / 55.0 | 46.7 / 30.9 |
+| Hard CLIP and affinity | 55.1 | 71.8 / 54.0 | 46.4 / 29.6 |
+| Cross-space | 55.3 | 72.4 / 54.8 | 46.5 / 30.0 |
+| Affinity and cross-space | 56.2 | 72.9 / 55.1 | 47.1 / 30.5 |
+| Same-modality contrast | 19.2 | 38.2 / 23.4 | 20.5 / 10.0 |
+| Affinity and same-modality contrast | 55.2 | 73.1 / 55.5 | 46.9 / 30.1 |
+
+The same-modality row trains the image and text branches against separate hard targets in their respective teacher spaces. Its $19.2\%$ measures that contrastive objective. Feature regression, which compares one student vector directly to one teacher vector, was tested in CLIP-KD under the conditions of <Ref id="alternatives" />.
+
+With the same one-epoch student, the supplement reports $55.0\%$ to $55.5\%$ for scales $30$ through $60$, and $54.0\%$ to $54.2\%$ for the tested scales from $80$ to $140$. The authors attribute the low-scale decline to near-uniform targets and the high-scale decline to targets that concentrate on a single candidate. Equation (2) explains how those limits arise, but the sweep gives one accuracy per setting and does not isolate target concentration from the change in student gradient scale. [Wu et al. (2023), supplement, Figure 7](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf#page=1).
+
+<figure>
+<img src="figures/affinity/tinyclip-temperature.webp" alt="ImageNet top-1 is near 55 percent for logit scales 30 to 60 and near 54 percent for scales 80 to 140" />
+<figcaption>The horizontal coordinate is our $1/\tau$. Compare the peak near $50$ with the lower plateau from $80$ onward. Wu et al. (2023), [supplement, figure 7](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf#page=1).</figcaption>
+</figure>
+
+### Initial weights and training budget
+
+In a separate nominal $50\%$ retention comparison with distillation, top-1 is $37.8\%$ without inheritance, $54.0\%$ with manual inheritance and $54.9\%$ with automatic inheritance. The $54.0\%$ is the Table 3 manual result. Table 2 reports $55.5\%$ for what appears to be a similar manual recipe, and the source does not reconcile the two values. Table 3 compares initialisation choices within its own setup. [Wu et al. (2023, Tables 2 and 3)](https://arxiv.org/pdf/2309.12314#page=7).
+
+For nominal $25\%$ retention and two total epochs, a direct cut achieves $47.0\%$ whereas a first epoch at $50\%$ followed by one at $25\%$ achieves $49.0\%$. Both runs last two epochs. The staged student's first epoch costs more if student step cost increases with size and teacher cost is fixed. To test whether staging helps under a fixed compute budget, we would need runs matched by measured training cost. The paper's Figure 6 instead compares the distillation schedule with full-size OpenCLIP training from scratch at matched accuracy. Its reported speedups of $7.8\times$ at stage 1 and $1.4\times$ at stage 2 use that control and exclude pre-training the teacher. [Wu et al. (2023, Table 6 and Figure 6)](https://arxiv.org/pdf/2309.12314#page=8).
+
+<figure>
+<img src="figures/affinity/tinyclip-fig6.webp" alt="Zero-shot ImageNet top-1 accuracy plotted against training time in GPU-days for two TinyCLIP stages and OpenCLIP trained from scratch" />
+<figcaption>The horizontal arrows compare GPU-days at equal ImageNet accuracy. The baseline curve is full-size OpenCLIP trained from scratch. Wu et al. (2023), [TinyCLIP, figure 6](https://arxiv.org/pdf/2309.12314#page=8).</figcaption>
+</figure>
+
+In the full LAION-400M runs the automatic $94$M student reaches $63.9\%$, the $63$M student $61.4\%$ and the $32$M student $53.7\%$. The OpenCLIP ViT-B/32 baseline trained on LAION-400M reaches $62.9\%$. The $94$M student starts with inherited weights and receives targets from the LAION-2B teacher. The comparison measures that full recipe with access to the larger-data checkpoint. [Wu et al. (2023, Table 1)](https://arxiv.org/pdf/2309.12314#page=6).
+
+### Generalisation beyond the batch
+
+A low excess in (6) certifies agreement with the teacher's distributions on the candidates used to compute it. If the teacher assigns high mass to a spurious match, the objective rewards reproducing it. With a different candidate pool the normalising denominators can change, so how often two inputs compete affects how often the training objective constrains their relative scores. Neither the equality condition nor the ablations give a bound on held-out retrieval accuracy.
+
+The reported loss and schedule ablations give one value per setting. They leave open how loss choice interacts with inherited coordinates, how rankings vary with seeds and candidate pool size, and whether staging retains its advantage when measured training compute is held fixed.
 
 </Section>
 
 <Section id="check" title="Check yourself">
 
 <details>
-<summary>Why does the loss need both a row and a column softmax?</summary>
-A row compares texts for one image and is blind to a constant added to that row. The column compares images for one text. Matching both leaves one shared shift for the whole matrix instead of B shifts.
+<summary>Why use both a row and a column softmax?</summary>
+
+For a batch of at least two pairs, add a different constant to each student row. Which cross-entropies can change? Repeat with one constant added to the whole matrix.
+
 </details>
 
 <details>
-<summary>The student's embeddings are a rotation of the teacher's. What is the gradient?</summary>
-If images and texts are rotated by the same orthogonal matrix, the scores match, so P and R match and the gradient is zero.
+<summary>What gradient does a shared rotation give?</summary>
+
+Suppose both student towers have the teacher's width and both sets of student embeddings are a common orthogonal rotation of the teacher's. Compute the logit gradient. What changes if only the image embeddings are rotated?
+
 </details>
 
 <details>
-<summary>What changes if the student's candidate set is the batch of one GPU instead of the global batch?</summary>
-Each distribution covers fewer candidates, so the targets are different distributions. The teacher and student must be normalised over the same candidates for the cross-entropy to compare like with like.
+<summary>What changes when candidates come from one GPU?</summary>
+
+Suppose a caption keeps its logit and stays in the candidate pool, but a higher-scoring caption lies on another GPU. How would normalising locally affect the first caption's teacher target? Which candidate lists must agree for the cross-entropy in (4)?
+
 </details>
 
 <details>
-<summary>Would you expect a wrong teacher preference to be filtered out?</summary>
-No mechanism in this loss filters it. With alpha equal to 1 the pair labels enter only through the teacher, so its errors become targets.
+<summary>Does the loss filter a wrong teacher preference?</summary>
+
+Assume the hard-loss weight is zero and the teacher's highest score for one image is on an unrelated caption. Which probabilities minimise the row loss? How does adding a column loss use the same score?
+
 </details>
+
+### Speech and transcripts
+
+A two-tower retriever links speech clips to transcripts. Define its analogue of $S_m$ and specify both teacher targets. If the audio crops are chosen from a stored list and transcripts are shuffled every step, what can you cache for training and what must you recompute?
+
+</Section>
+
+<Section id="appendix" title="Appendix: Replay costs and an initialisation experiment">
+
+### When does a cache repay its preparation cost?
+
+Let $C$ be the one-time cost of caching teacher embeddings, $A$ the cost per epoch with online teachers and $R$ the cost with replay. Use the same hardware and data for both epoch costs. Over $n$ epochs, replay costs $C+nR$ and online training costs $nA$. If $A>R$, replay takes less time when $n>C/(A-R)$, provided the storage budget permits the cache. For the reported MobileCLIP times $A=4.1$ and $R=1.3$ hours, an assumed preparation cost of $100$ hours would put the first saving at epoch $36$. Caption preparation is common to the two timings used here. [Vasu et al. (2023, Table 4d)](https://arxiv.org/pdf/2311.17049#page=6).
+
+For a raw storage estimate, suppose we keep $30$ image views and six captions per example, each with a width-$768$ embedding from each of two teachers. At two bytes per coordinate, this takes $2(30+6)768\cdot2=110{,}592$ bytes per example, or about $1.42$ TB for $12.8$ million examples. This estimate counts only uncompressed embeddings. The measured dataset sizes also depend on the images, text, metadata and storage format.
+
+### Interaction between loss and initialisation
+
+To test whether feature regression depends on initial alignment, use one architecture that can be inherited and compare two starts, random and inherited, under both affinity and feature regression. Within each start, keep the teacher, architecture, hard-loss weight, data order, crops, candidate pool and update budget fixed across the losses. Give each loss the same number of tuning trials for its coefficient. With three seeds per condition, the four conditions require twelve runs apart from tuning.
+
+Within each initialisation, subtract the feature regression accuracy from the affinity accuracy, $a_{\mathrm{affinity}}-a_{\mathrm{regression}}$. Subtracting the random-start difference from the inherited-start difference estimates the interaction on the accuracy scale. If the loss advantage is the same under both initialisations, this interaction is zero.
 
 </Section>

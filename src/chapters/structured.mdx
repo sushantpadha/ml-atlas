@@ -1,43 +1,129 @@
-<Section id="why" title="Delete what the multiply sees">
+A transformer can have many zero weights and still issue the same dense matrix multiplications. Structured pruning shrinks those multiplications by removing complete units. An elementwise activation lets each hidden channel be gated separately. An attention head with private query, key and value projections can also be gated separately. Deleting the corresponding slices of the maps that write and read a zeroed unit implements the gated function. Cutting a residual coordinate also requires normalisation over the surviving coordinates.
 
-<Link id="magnitude">Magnitude pruning</Link> can zero $90\%$ of a matrix and leave a dense multiply exactly as large, because the kernel multiplies every entry, zero or not. To make the arithmetic shrink, the zeros must fill whole rows or columns that can be cut from the matrix.
+TinyCLIP learns which slices of a trained model to inherit under a shared parameter budget for its image and text encoders. Each projection weight needs both of its axes to survive, so the expected count involves products of gate probabilities. The count predicts the arithmetic in the projections, while the effect on accuracy and throughput depends on the model and its deployment.
 
-A row or column belongs to a unit, and a unit appears in two matrices. It is computed by one map and read by the next. Deleting it means deleting both slices together. Then the smaller matrices compute exactly what the original computes with that unit switched off.
+<Section id="why" title="Dense matrix shapes and pruning">
+
+Suppose you zero $90\%$ of the entries of $W$ and compute $XW$ with the same dense kernel. Each output entry still uses a dot product of the same length. Skipping scattered zeros requires a kernel that exploits the sparsity pattern. To reduce the arithmetic in an ordinary dense kernel, shrink a matrix axis.
+
+An axis often indexes units that appear in two places. A hidden channel is computed by one linear map and read by the next. Cutting only the column that computes the channel leaves the next map expecting the old hidden width. Cutting the matching row removes that dependency.
+
+> **The compaction identity.** For an elementwise hidden channel or an attention head computed separately from the other heads, a zero gate lets us delete the matching matrix slices that write and read the unit while preserving the gated function. A nonzero gate value can be absorbed into the linear map that reads its unit.
+
+The mismatch between the writer and reader determines which axes must shrink together. We derive those cuts for a transformer, count the arithmetic they save and show how TinyCLIP uses the dimensions to size two encoders under one budget.
+
+### Magnitude, curvature and group pruning
+
+[Blalock et al. (2020), pp. 1 and 4](https://arxiv.org/pdf/2003.03033#page=4) trace early magnitude and sensitivity criteria to Janowsky, Mozer and Smolensky, and Karnin around 1989 and 1990. [LeCun, Denker and Solla (1989), pp. 599-603](https://proceedings.neurips.cc/paper/1989/file/6c9882bbac1c7093bd25041881277658-Paper.pdf) took magnitude deletion as a starting point and proposed ranking weights by a diagonal quadratic approximation to the loss. They used it to estimate the cost of setting a weight to zero before deleting it and retraining.
+
+[Han et al. (2015), Tables 1 and 4](https://arxiv.org/pdf/1506.02626) trained, thresholded weights by magnitude and retrained the survivors from their trained values. They reduced AlexNet from 61 million to 6.7 million weights with top-1 error changing from $42.78\%$ to $42.77\%$. This is about a $9$-fold decrease in weights, against a $3$-fold decrease in their operation count when zero weights are skipped. The counts differ because weights used at more spatial positions account for more arithmetic.
+
+<figure>
+<img src="figures/structured/units-removed.webp" alt="A network before and after arrows have been removed, with one hidden unit left disconnected" />
+<figcaption>Each arrow is a weight and each circle a unit. The disconnected unit can be dropped because the remaining outputs have no dependence on it. Han et al. (2015), <a href="https://arxiv.org/pdf/1506.02626#page=3">Figure 3</a>.</figcaption>
+</figure>
+
+[Li et al. (2017), pp. 1-3](https://arxiv.org/pdf/1608.08710) ranked whole convolutional filters by the sum of their weight magnitudes. Removing a filter removes its feature map, so the next convolution can drop the input channel that reads it. The transformer analogue is to cut a feed-forward channel or an attention head together with its reader.
+
+[Louizos, Welling and Kingma (2018), pp. 3-6](https://arxiv.org/pdf/1712.01312) trained gates by sampling continuous values that can be clipped to exactly zero. [Michel, Levy and Neubig (2019)](https://arxiv.org/pdf/1905.10650) measured the effect of masking transformer heads and ranked heads by gradients, while [Voita et al. (2019)](https://arxiv.org/pdf/1905.09418) trained hard-concrete gates on heads. In CoFi, [Xia, Zhong and Chen (2022), pp. 3-4](https://arxiv.org/pdf/2204.00408) jointly gated layers, heads, channels and the residual width. TinyCLIP adapted CoFi's gate module to the two encoders of CLIP. One budget can then decide how much each encoder keeps. [Wu et al. (2023), section 3.2](https://arxiv.org/pdf/2309.12314#page=4) and [TinyCLIP's gate module](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/l0module.py).
 
 </Section>
 
-<Section id="channel" title="One feed-forward channel">
+<Section id="cost" title="Parameter counts and dense arithmetic">
 
-Take row inputs $x\in\mathbb{R}^d$ and a two-layer block with hidden width $f$,
+Take a block with residual width $d$, feed-forward width $f$, and $h$ heads of width $d_h$. The input is a batch of $B$ sequences of $N$ tokens. The attention projections map from $d$ to $hd_h$ three times for queries, keys and values, and from $hd_h$ back to $d$ once. The feed-forward maps go from $d$ to $f$ and back. Counting matrix weights gives $4dh d_h+2df$.
+
+A multiply-accumulate (MAC) multiplies two scalars and adds their product to an accumulator. Each projection weight costs one MAC per token in a dense multiply. Each head also forms $N^2$ query-key scores and mixes $N$ values into each of $N$ output vectors. Both operations cost $N^2d_h$ MACs per head per sequence. For surviving dimensions $d',h',f'$, and with biases, activations, softmax and normalisation omitted, the ledger is
 
 $$
-y=\mathrm{ReLU}(xW_1+b_1)W_2+b_2,\qquad W_1\in\mathbb{R}^{d\times f},\;W_2\in\mathbb{R}^{f\times d}.
+\begin{aligned}
+P(d',h',f') &= 4d'd_h h'+2d'f',\\
+C(d',h',f') &= BN\,P(d',h',f')+2BN^2 h'd_h .
+\end{aligned}
+\tag{1}
 $$
 
-The product with $W_2$ is a sum over channels, $y-b_2=\sum_{j=1}^{f}a_j\,W_2[j,:]$, where $a_j=\mathrm{ReLU}(x\,W_1[:,j]+b_1[j])$. Setting channel $j$ to zero drops one term of the sum. The same result comes from removing column $j$ of $W_1$, entry $j$ of $b_1$ and row $j$ of $W_2$, since no other channel used them. The activation acts on each channel separately, which is why this works.
+Before pruning, a common choice is $d=hd_h$. The two dimensions after pruning, $d'$ and $h'd_h$, can differ because the projections connect them. At fixed $h'$, reducing $d'$ saves MACs in the projections and leaves the score and value products unchanged. <Link id="redundancy" /> derives the sequence lengths at which the quadratic term becomes large.
 
-That saves $d+1+d=2d+1$ numbers per channel, or $1025$ at $d=512$. The output $y$ still has width $d$, so the residual connection that adds $y$ to $x$ is unaffected.
+For a text block with $d=512$, $h=8$, $d_h=64$, $f=2048$ and $N=77$, the feed-forward maps account for $2{,}097{,}152$ weights and the attention projections for $1{,}048{,}576$. At $B=1$ those are about $161$ million and $81$ million MACs respectively. Scores and value mixing add about $6$ million MACs without adding any weights. These counts identify large terms. Removing units and measuring quality tests whether those terms contain redundancy.
+
+To see how cuts interact, start with that block's $3{,}145{,}728$ matrix weights and compare deleting one head and deleting 64 residual coordinates.
+
+| Cut | Matrix weights removed |
+| --- | ---: |
+| One head | 131,072 |
+| 64 residual coordinates | 393,216 |
+| Both | 507,904 |
+| Sum of the separate savings | 524,288 |
+
+The difference is $16{,}384=4\cdot64\cdot64$. These weights have an endpoint in each cut. After the residual cut, one head saves $4\cdot448\cdot64$ weights. A size penalty must account for the joint choice of axes.
 
 </Section>
 
-<Section id="head" title="One attention head">
+<Section id="selection" title="Pruning scores and initialisation controls">
 
-For a sequence $x\in\mathbb R^{N\times d}$ of $N$ tokens, omit projection biases. With $h$ heads of width $d_h$ and $d=h\,d_h$, the output is a sum over <Link id="heads">heads</Link>. Following Michel, Levy and Neubig, a mask $\xi_m\in\{0,1\}$ multiplies each term ([section 2.3](https://arxiv.org/pdf/1905.10650)),
+Deleting a small weight limits the size of the parameter perturbation. The loss change also depends on its direction. At weights $w$, let $g_i$ be the gradient entry and $H_{ii}$ the diagonal entry of the Hessian, the matrix of second derivatives. The second-order estimate of the loss change from setting $w_i$ to zero is $-g_i w_i+H_{ii}w_i^2/2$. A magnitude ranking therefore has a quadratic justification near a stationary point if the diagonal curvatures are nearly equal. <Link id="magnitude" /> develops the approximation, and <Ref id="curvature" /> treats several deletions together.
+
+Even for the same function, a change in parameterisation can change which weight a magnitude score deletes. In the bias-free model $y=v_1\mathrm{ReLU}(u_1x)+v_2\mathrm{ReLU}(u_2x)$, take $(u_1,v_1,u_2,v_2)=(2,0.4,0.5,1)$. For $x>0$, the first channel contributes $0.8x$ and the second $0.5x$. The smallest weight is $v_1$. Halve $u_1$ and double $v_1$. Positive homogeneity of ReLU preserves the function on all inputs, and the smallest weight is now $u_2$.
+
+### Initialisation controls for a fixed mask
+
+After a cut, the shape and the starting values both affect training. [Frankle and Carbin (2019), pp. 2-5](https://arxiv.org/pdf/1803.03635) isolated the values in an unstructured network. They trained, removed a fraction of surviving weights by magnitude, reset survivors to their original initial values and repeated. Seven rounds that each keep $0.8$ of the current weights leave about $0.8^7=0.21$. With the final mask fixed, they compared resetting to the original values with drawing fresh random values.
+
+At about $21\%$ remaining on LeNet-300-100 for MNIST, the original initialisation reached its minimum validation loss $2.51$ times sooner and was about half a percentage point more accurate than the fresh initialisation. The mask had been selected through runs starting at the original initialisation. See <Link id="lottery" /> for the reset control and its limits.
+
+<figure>
+<img src="figures/structured/lottery-reinit.webp" alt="LeNet test accuracy and early-stop iteration versus the fraction of remaining weights, for reset and freshly drawn initial weights" />
+<figcaption>$P_m$ is the fraction of weights retained. Blue resets the surviving weights to their original initial values and orange redraws those values under the same mask. Frankle and Carbin (2019), <a href="https://arxiv.org/pdf/1803.03635#page=5">Figure 4(a)</a>, panels stacked.</figcaption>
+</figure>
+
+TinyCLIP starts a compact encoder with slices of **trained** weights. The corresponding control trains the same compact architecture from a fresh initialisation under a stated budget. In [Liu et al. (2019), Table 1](https://arxiv.org/pdf/1810.05270#page=5), a structured VGG-16 variant reached $93.41\%$ after fine-tuning, $93.62\%$ from scratch with the same number of epochs as training the original, and $93.78\%$ from scratch with the same compute as training the original. In [Voita et al. (2019), Table 2](https://arxiv.org/pdf/1905.09418#page=7), one pruned encoder reached $29.36$ BLEU, against $28.95$ for the same head layout trained from scratch. [Blalock et al. (2020), pp. 3-4](https://arxiv.org/pdf/2003.03033#page=3) also report benefits from inherited values at high pruning rates in comparisons holding the fine-tuning iteration count fixed. The results concern different architectures, pruning methods and training budgets.
+
+</Section>
+
+<Section id="channel" title="Feed-forward channel compaction">
+
+Take $X\in\mathbb R^{N\times d}$, $W_1\in\mathbb R^{d\times f}$, $W_2\in\mathbb R^{f\times d}$, row biases $b_1,b_2$ and an elementwise activation $\phi$. A channel gate $z_j$ multiplies the activation in channel $j$ before $W_2$ mixes channels. Let $J=\{j:z_j\ne0\}$ and use $W_1[:,J]$ for the selected columns. Then
 
 $$
-\mathrm{MHA}(x)=\sum_{m=1}^{h}\xi_m\,H_m\,W_O^m,\qquad H_m=\mathrm{softmax}\!\left(\frac{xW_Q^m(xW_K^m)^\top}{\sqrt{d_h}}\right)xW_V^m,
+\phi(XW_1+b_1)\operatorname{diag}(z)W_2+b_2
+=\phi(XW_1[:,J]+b_1[J])\operatorname{diag}(z_J)W_2[J,:]+b_2 .
+\tag{2}
 $$
 
-where $W_Q^m,W_K^m,W_V^m\in\mathbb{R}^{d\times d_h}$ and $W_O^m\in\mathbb{R}^{d_h\times d}$. Setting $\xi_m=0$ removes head $m$ before the outputs are mixed. The compact form deletes that head's $d_h$ columns from $W_Q$, $W_K$ and $W_V$, and its $d_h$ rows from $W_O$. That is $4\,d\,d_h$ weights, or $131072$ at $d=512$ and $d_h=64$, one eighth of the $4d^2$ in the layer.
+**Proof.** Output entry $(n,k)$ of the left side is $b_{2,k}$ plus $\sum_j \phi((XW_1)_{nj}+b_{1,j})z_j W_{2,jk}$. Each $j$ outside $J$ gives zero. Each retained activation uses only column $j$ of $W_1$ and the matching entry of $b_1$, because $\phi$ acts separately on each scalar. The surviving sum gives the corresponding entry of the smaller product.
+
+With binary gates, $\operatorname{diag}(z_J)$ is the identity. With fractional gates it scales the surviving rows of $W_2$, and this scaled matrix can be stored directly. Moving the scale across $\phi$ to $W_1$ requires a homogeneity property a general activation lacks. A zero gate before a sigmoid would leave $\phi(0)=1/2$, whose contribution must be absorbed into $b_2$ for that deletion to be exact. Normalisation across hidden channels would also invalidate the independent-channel step of the proof.
+
+Removing a channel saves $d$ incoming weights, one bias and $d$ outgoing weights, or $2d+1=1025$ parameters at $d=512$. The output bias and output width stay at $d$, so the residual connection can still add the result to its input.
+
+For a two-coordinate input, take $x=(1,2)$, $W_1=\bigl(\begin{smallmatrix}1&0&-1\\0&1&1\end{smallmatrix}\bigr)$, $b_1=(0,-1,0)$ and $b_2=0$. Let $W_2$ have rows $(1,0),(2,1),(0,3)$. All three pre-activations are one. ReLU with gate $(1,0,1)$ gives $(1,3)$ by omitting the middle term. Slicing the middle column, bias entry and outgoing row gives the same answer. With all channels open the result would be $(3,4)$. The exact comparison is between two implementations of the selected function.
+
+</Section>
+
+<Section id="head" title="Attention head compaction">
+
+In <Link id="heads" />, each head projects a token sequence $X$ into queries, keys and values of width $d_h$. Let $W_Q^m,W_K^m,W_V^m\in\mathbb R^{d\times d_h}$ be the matrices for head $m$ and let $W_O^m\in\mathbb R^{d_h\times d}$ be its rows of the output projection. Suppress the query, key and value biases for the formula and write
+
+$$
+\begin{aligned}
+Q_m &= XW_Q^m,\qquad K_m=XW_K^m,\qquad V_m=XW_V^m,\\
+H_m &= \operatorname{softmax}\!\left(Q_mK_m^\top/\sqrt{d_h}\right)V_m,\\
+Y &= \sum_{m=1}^h \xi_m H_m W_O^m+b_O .
+\end{aligned}
+\tag{3}
+$$
+
+The <Link id="attention">attention</Link> softmax runs over keys separately for each query. The multiplier $\xi_m$ follows the mask of [Michel, Levy and Neubig (2019), section 2.3](https://arxiv.org/pdf/1905.10650#page=3). The sum is a block matrix product whose first factor concatenates head outputs along their feature axes and whose second factor stacks the matching output slices in rows.
+
+If $\xi_m=0$, the head contributes zero to the product. With private query, key and value projections, the surviving heads require only their own columns of the three matrices. Retain the matching rows of $W_O$ and absorb each surviving $\xi_m$ by multiplying its row block by that value. Every surviving $H_m$ still computes its old output, so the smaller product gives (3). If query, key and value biases are present, slice them along with their columns. One cut saves $4dd_h$ weights and, if present, $3d_h$ bias entries. The output bias $b_O$ stays.
 
 <figure>
 <img src="figures/structured/cuts.svg" alt="The query, key and value matrices with one 64-column slice marked, and the output matrix with one 64-row slice marked" />
 <figcaption>Ours, a schematic computed by <code>checks/structured.py</code> with $d=512$, $d_h=64$ and one of eight heads removed. Follow the orange slices. The other axis of each matrix keeps width $512$.</figcaption>
 </figure>
 
-We keep $d_h$ and $d$ fixed. The <Link id="attention">attention</Link> scale $\sqrt{d_h}$ is then unchanged, and every surviving head computes what it did before. Changing the head count while repartitioning the same width, say from $8$ heads of $64$ to $4$ of $128$, keeps all $4d^2$ projection weights.
-
-The equality between masked and compact outputs holds with dropout off. In training mode, dropout draws random masks of different shapes for the two networks.
+At $d=512$ and $d_h=64$, one head saves $131{,}072$ weights, one eighth of the $4d^2$ projection weights of the original eight-head block. The calculation holds $d_h$ fixed. Repartitioning eight heads of width 64 into four of width 128 retains all $4d^2$ weights and changes the arguments and scale of the softmax. With shared key and value projections, as in grouped-query attention, those columns must remain until every head that reads them is removed. The equality also assumes dropout is off, since drawing dropout masks separately for different tensor shapes can give surviving entries different masks.
 
 <CodeOnly>
 
@@ -57,34 +143,190 @@ The check script runs the full masked and compact attention and compares their o
 
 </CodeOnly>
 
-TinyCLIP's code performs the same slicing in its prune methods ([model.py](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/model.py)). PyTorch stores a linear weight as output by input, so its row and column indices are the transpose of ours. It also multiplies the surviving gate values into the outgoing weights before it drops the gates.
+TinyCLIP's [pruning code](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/model.py#L139) slices the feed-forward and attention maps and folds surviving channel and head scales into the outgoing weights. PyTorch stores a linear map's weight with the output axis first, so the rows and columns in its linear modules are the transpose of ours.
 
 </Section>
 
-<Section id="shared" title="The width that everyone shares">
+<Section id="shared" title="Compaction of the residual stream">
 
-The hidden width $d$ is harder to cut. Every block adds its output to the same residual stream, so deleting coordinate $k$ requires deleting it from every block's input and output, the normalisation parameters, the embeddings and whatever reads the final states. A single shared mask over the $d$ coordinates expresses that coupling ([Wu et al., section 3.2](https://arxiv.org/pdf/2309.12314)). Heads and channels are local, so they can differ between blocks.
+A residual block adds a function of the stream to the stream itself. Its two summands must index the same coordinates. The output of one block is the input of the next, so a residual cut chooses one set $S$ of surviving coordinates for an entire encoder. Each head or feed-forward layer can still choose its own local units, since its output projection writes back to $S$.
+
+For the image tower, the patch embedding, class token and positional embeddings must write only coordinates in $S$. For the text tower, the token and positional embeddings must do the same. Within either tower, keep rows $S$ of $W_Q,W_K,W_V,W_1$ and columns $S$ of $W_O,W_2$, together with the matching output bias entries. The scale and shift parameters of each layer normalisation also use $S$. The final projection reads only rows $S$ and can still return vectors of the original embedding dimension. TinyCLIP assigns one shared embedding mask per tower. [Wu et al. (2023), section 3.2](https://arxiv.org/pdf/2309.12314#page=4).
+
+### Normalisation over the surviving coordinates
+
+Slicing the scale and shift is only part of cutting a layer normalisation. The normalisation also computes the mean and variance across the input features. For a token $x$, write $\mu_S=|S|^{-1}\sum_{k\in S} x_k$ and $v_S=|S|^{-1}\sum_{k\in S}(x_k-\mu_S)^2$. The normalised value for $k\in S$ is
+
+$$
+\mathrm{LN}_S(x)_k=\gamma_k\frac{x_k-\mu_S}{\sqrt{v_S+\epsilon}}+\beta_k .
+\tag{4}
+$$
+
+To match the compact network, the masked network computes (4) and supplies zeros to readers outside $S$. Zeroing the discarded coordinates before ordinary full-width normalisation generally changes both statistics. For example, with retained values $(1,3)$, the subset has mean $2$ and variance $1$. If one removed coordinate is included as a zero, the mean is $4/3$ and the variance is $14/9$. Thus even the two retained outputs change. The released [TinyCLIP LayerNorm](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/model.py#L43) selects the retained entries, normalises and scatters the result back.
+
+**Claim.** Suppose the binary residual gate keeps a nonempty set $S$, every writer keeps $S$, and every normalisation computes its statistics over $S$ and sends zeros elsewhere. With the local cuts from <Ref id="channel" /> and <Ref id="head" />, the compact residual stream equals the masked stream restricted to $S$ after every block.
+
+**Proof.** The embedding slices give equality on $S$ at the start. Suppose the streams agree there at a block input. Equation (4) agrees on $S$ by construction. A linear reader of the masked normalisation receives zeros outside $S$, so its product is exactly the product of the compact input and the rows $S$ of the old weight matrix. Equations (2) and (3) then preserve the masked local computations, and slicing the columns of their outgoing maps gives their outputs on $S$. Adding those outputs to the residual stream preserves equality on $S$. The same argument applies to the next sublayer or block. At the end the projection reads the retained final normalisation, which completes the argument for the encoder output.
+
+### Inheriting the compact checkpoint
+
+A binary cut preserves the retained weight entries. Fractional gates require storing the values that would have passed through the gates, which means folding each scale into the map at its actual point of application. The released code slices the trained tensors and folds the local gates and residual writer scales into the corresponding weights or biases.
+
+The final projections are an exception. The masked forward uses a normalisation that selects surviving residual coordinates without multiplying them by their fractional gate values. During compaction, the code still multiplies the input axis of the final projection by those values. If $U$ is the retained normalised input and $W$ the retained projection, the masked projection is $UW$ and the compact one uses $U\operatorname{diag}(z_S)W$. For fractional $z_S$ those generally differ. [TinyCLIP vision tower](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/model.py#L530) and [text tower](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/model.py#L790).
+
+This makes the released compact checkpoint a starting point for continued training. Its architecture comes from the gate support and its weights come from the trained model, with the described scales folded in. <Link id="inheritance" /> covers fixed choices of slices and progressive inheritance, and <Link id="affinity" /> gives the loss used to fit the compact student.
 
 </Section>
 
-<Section id="choose" title="Which unit goes?">
+<Section id="choose" title="Head importance and learned gates">
 
-Masking a head measures its effect on validation data without retraining, but it takes one evaluation of the model per head. The gate $\xi_m$ offers something cheaper, since one backward pass gives the derivative of the loss with respect to every gate at once. Michel and colleagues score each head by the size of that derivative,
+Masking each head separately measures its effect while all other heads are available. It costs one evaluation per head. Alternatively, introducing a differentiable gate $\xi_m$ allows one backward pass per example to obtain derivatives for all heads. [Michel, Levy and Neubig (2019), section 4.1](https://arxiv.org/pdf/1905.10650#page=6) rank heads using
 
 $$
-I_m=\mathbb{E}_{x}\left|\frac{\partial\mathcal{L}(x)}{\partial\xi_m}\right|,
+I_m=\mathbb E_x\left|\frac{\partial\mathcal L(x)}{\partial\xi_m}\right|.
+\tag{5}
 $$
 
-averaged over the training data or a subset of it, with every head present ([section 4.1, equation 2](https://arxiv.org/pdf/1905.10650)). The absolute value is taken before averaging so that examples with opposite signs do not cancel. It therefore needs the derivative for each example, because the gradient of a loss already averaged over a batch has done the cancelling. Before ranking heads across the model, they divide the scores of each layer by their Euclidean norm. The score is a first-order estimate at $\xi_m=1$, while removal is a finite step to $\xi_m=0$, so the two can disagree. It also ranks heads one at a time, although heads can back each other up.
+They evaluate the derivative with all gates at one and divide each layer's scores by their Euclidean norm before ranking across layers. Taking the absolute value before the expectation prevents opposite signs on two examples from cancelling. A backward pass on the mean batch loss alone would already have done that cancellation. The score uses the local slope for a finite step from one to zero. It also considers heads individually. For example, two heads producing the same contribution can each be dispensable if the model relies on having at least one of them.
 
-Removing heads in increasing order of $I_m$, without retraining, they could drop up to $20\%$ of the heads in their translation model and $40\%$ in BERT without noticeable loss. Quality fell sharply beyond that ([section 4.2](https://arxiv.org/pdf/1905.10650)). In a separate timing test on GTX 1080 Ti GPUs, cutting $50\%$ of BERT's heads out of the matrices raised throughput by $17.5\%$ at batch sizes 16 and 64, and by $1.9\%$ and $2.7\%$ at batch sizes 1 and 4 (section 4.3, Table 4). Half the heads are gone, but the feed-forward layers keep their full cost. <Link id="learned-masks">Learnable masks</Link> instead let training choose the units while the weights adapt.
+Michel et al. removed heads in increasing order of $I_m$ without retraining. They could drop up to $20\%$ of heads in their translation model and $40\%$ in BERT without noticeable loss, followed by a sharp decline. Their encoder-decoder attention was more sensitive. Keeping one head in layer 6 of that attention cost $13.56$ BLEU. [Michel et al. (2019), Table 2 and sections 4.2 and 5](https://arxiv.org/pdf/1905.10650).
 
 <figure>
 <img src="figures/structured/heads.webp" alt="Two plots of quality against percentage of heads pruned. The solid importance-score curve stays flat longer than the dashed curve, then both fall" />
 <figcaption>Follow the solid blue curves, which prune in order of our $I_m$, their $I_h$, and find where each leaves its plateau. Dashed green orders heads by the measured effect of masking each one alone. Translation BLEU is above and BERT accuracy below. From Michel, Levy and Neubig, <a href="https://arxiv.org/pdf/1905.10650">Are Sixteen Heads Really Better than One?, Figure 3</a>, panels stacked.</figcaption>
 </figure>
 
-The dashed curves fall earlier than the solid ones in both models, so measuring each head's effect one at a time did not give a better removal order here than the cheaper derivative.
+The solid curves hold their plateaux longer than the dashed ones. A derivative can therefore give a better deletion order than separate ablations in these models, even though neither criterion directly optimises a set of surviving heads. [Voita et al. (2019), p. 1](https://arxiv.org/pdf/1905.09418) trained gates jointly and removed 38 of 48 encoder heads for a loss of $0.15$ BLEU on English-Russian translation.
+
+### Hard-concrete survival probabilities
+
+A budget on the number of surviving units involves an indicator for each gate. Its derivative with respect to the gate is zero away from the threshold. The hard-concrete construction gives the gate a random threshold crossing with a smooth probability of survival. Following [Louizos, Welling and Kingma (2018), equations 10-12](https://arxiv.org/pdf/1712.01312#page=4), draw $u\sim\mathrm{Uniform}(0,1)$ and set
+
+$$
+s=\sigma\!\left(\frac{\operatorname{logit}u+a}{b}\right),\qquad z=\min(1,\max(0,s(r-l)+l)).
+\tag{6}
+$$
+
+Here $\sigma(t)=1/(1+e^{-t})$, $\operatorname{logit}$ is its inverse, $a$ is learned, $b>0$ is the temperature of the gate and $l<0<1<r$ stretches its range before clipping. A draw in the interior has derivative $(r-l)s(1-s)/b$ with respect to $a$. A draw strictly beyond a clip threshold has derivative zero. This allows gradients through sampled activations, while exact zeros make the support explicit.
+
+The gate opens when $s>-l/(r-l)$. Taking logits gives $\operatorname{logit}u>b\log(-l/r)-a$. Since $\Pr(\operatorname{logit}u>t)=1-\sigma(t)=\sigma(-t)$, the survival probability is
+
+$$
+\pi=\Pr(z>0)=\sigma\big(a-b\log(-l/r)\big).
+\tag{7}
+$$
+
+The upper clip gives $s\ge(1-l)/(r-l)$ and hence $\Pr(z=1)=\sigma\big(a-b\log((1-l)/(r-1))\big)$. The remaining endpoint has mass $\Pr(z=0)=1-\pi$. The derivative $d\pi/da=\pi(1-\pi)$ is available even when an individual draw is clipped.
+
+<figure>
+<img src="figures/structured/hard-concrete.webp" alt="Distributions before and after clipping a stretched concrete variable, with masses at zero and one" />
+<figcaption>Clipping turns the two tails of the stretched variable into point masses. The figure's $\log\alpha,\beta,\gamma,\zeta$ are our $a,b,l,r$. Louizos et al. (2018), <a href="https://arxiv.org/pdf/1712.01312#page=5">Figure 2</a>, panels stacked.</figcaption>
+</figure>
+
+At $a=0$, $b=2/3$, $l=-0.1$ and $r=1.1$, equation (7) gives $\pi\approx0.832$ and the upper endpoint has mass about $0.168$. By symmetry the mean gate value is $0.5$. Size depends on whether the gate is open, so the count uses $0.832$ here. A deterministic evaluation gate is a third quantity. TinyCLIP uses a sigmoid scale for the gates it retains. <Link id="learned-masks" /> develops the gate and its gradients in more detail.
+
+### Expected count under one budget
+
+Let $\pi_k^{\mathrm{res}}$, $\pi_m^{\mathrm{head}}$ and $\pi_j^{\mathrm{ffn}}$ be the probabilities that a residual coordinate, a head and a feed-forward channel survive. Each attention weight needs residual coordinate $k$ and head $m$. Each such pair indexes $4d_h$ weights. Each pair of a residual coordinate and a feed-forward channel indexes two. Linearity of expectation lets us add the survival indicators over weights. With independent draws for distinct gates, each pair survives with the product of its two probabilities. Thus
+
+$$
+\mathbb E[P]
+=\sum_{\text{blocks of both encoders}}
+\left(\sum_k\pi_k^{\mathrm{res}}\right)
+\left(4d_h\sum_m\pi_m^{\mathrm{head}}+2\sum_j\pi_j^{\mathrm{ffn}}\right).
+\tag{8}
+$$
+
+The head width and each sum use the dimensions of the block being counted. Each layer in a tower uses the same residual gates, so its count and the counts of other layers are correlated. The sum in (8) requires only linearity across layers. The factorisation requires independence of the two distinct gates on a weight. A weight whose two axes were controlled by the same gate would have survival probability $\pi$, since one binary indicator squared equals itself.
+
+Consider the $d=512$, $h=8$, $f=2048$ block with independent survival probability $1/2$ for every gate. Its expected count is $4\cdot64\cdot256\cdot4+2\cdot256\cdot1024=786{,}432$, a quarter of the original matrix weights. Each weight needs two survivors. A particular compact model has an integer count from (1). For example, the released code rounds the expected number of closed gates in each layer. With 12 heads each open with probability $0.775$, the expectation is 9.3 retained and the deterministic cut keeps nine. Across 12 such layers the expected total is $111.6$ and the actual total is $108$. [TinyCLIP's deterministic gate selection](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/l0module.py#L241).
+
+### The sparsity target in TinyCLIP
+
+Let $p$ be the expected fraction removed and $q$ the target fraction removed, following the released code. The quantity in the paper's equation 8 instead sums retained weight terms, and its algorithm's notes use both conventions. Equation 7 in the paper gives a linear plus quadratic penalty on $p-q$. The release uses the shortfall $[q-p]_+=\max(q-p,0)$ and a penalty $\lambda_1[q-p]_+ +\lambda_2[q-p]_+^2$. Once $p\ge q$, the penalty is zero and the training loss continues to act. The shared count permits the two encoders to contribute different fractions of the removed weights. [Wu et al. (2023), equations 7-8 and Algorithm 1](https://arxiv.org/pdf/2309.12314#page=4), [training loop](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/training/train.py#L260) and [gate module](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/l0module.py#L209).
+
+</Section>
+
+<Section id="evidence" title="Learned dimensions and measured throughput">
+
+The automatic TinyCLIP ViT-45M/32 model illustrates what a pooled budget can buy. In [Wu et al. (2023), supplement Table 9 and Figure 8](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf), each tower has 12 blocks. The residual width is constant within a tower, and the head counts and feed-forward widths below are means over blocks.
+
+| Encoder | Model | Residual width | Heads per block | Feed-forward width |
+| --- | --- | ---: | ---: | ---: |
+| Image | Teacher | 768 | 12 | 3,072 |
+| Image | Automatic student | 537 | 9.3 | 2,044.7 |
+| Text | Teacher | 512 | 8 | 2,048 |
+| Text | Automatic student | 508 | 5 | 749.4 |
+
+The image tower loses 231 residual coordinates and retains most of its heads. The text tower loses just four coordinates and prunes more deeply in the local dimensions. At fixed residual and head widths, the count in (1) is linear in the number of heads and channels, so the averages suffice for the total matrix count up to their rounding. With $d_h=64$, the image blocks keep about $12(4\cdot537\cdot64\cdot9.3+2\cdot537\cdot2044.7)=41.7$ million weights out of $84.9$ million. The text blocks keep about $16.9$ million out of $37.7$ million. The two towers together retain about $47.8\%$ of the block matrix weights. Including the other counted parameters, TinyCLIP reports 63 million out of 126 million, excluding the text token embedding table. [Wu et al. (2023), section 4.1 and Table 1](https://arxiv.org/pdf/2309.12314#page=5).
+
+<figure>
+<img src="figures/structured/tinyclip-kept.webp" alt="Image and text transformer panels showing the heads and channels retained in each block and the common residual width" />
+<figcaption>Blue marks residual width, orange head counts and green feed-forward channels. The image tower above keeps more of its later heads. The text tower below keeps nearly its entire residual width while cutting more local units. Wu et al. (2023), <a href="https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf">supplement Figure 8</a>, panels stacked.</figcaption>
+</figure>
+
+The [main paper, section 4.3 and Figure 5](https://arxiv.org/pdf/2309.12314#page=7) give retained widths of 526 for the image tower and 511 for the text tower at $50\%$ sparsity, versus 537 and 508 in supplement Table 9. The authors leave open whether these widths came from different runs. The block counts above use Table 9.
+
+### Arithmetic reductions and realised speedups
+
+If elapsed time scaled exactly with the paper's MAC count, a reduction from $7.4$ to $3.7$ billion MACs would double throughput. That prediction can be compared with the measured V100 results at batch size 1,024. Model names report the image tower's parameter count. The parameter column below counts both towers, and the final column divides the measured throughput by the teacher's. [Wu et al. (2023), Table 1](https://arxiv.org/pdf/2309.12314#page=6).
+
+| ViT-B/32 teacher or TinyCLIP variant | Parameters, image + text (M) | MACs (G) | Pairs/s | Throughput ratio | ImageNet zero-shot top-1 (%) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| OpenCLIP teacher | 88 + 38 | 7.4 | 2,452 | 1.00 | 65.7 |
+| Manual 61M | 61 + 29 | 5.3 | 3,191 | 1.30 | 62.1 |
+| Manual 40M | 40 + 19 | 3.5 | 4,641 | 1.89 | 59.7 |
+| Automatic 63M | 63 + 31 | 5.6 | 2,905 | 1.18 | 63.9 |
+| Automatic 45M | 45 + 18 | 3.7 | 3,682 | 1.50 | 61.4 |
+| Automatic 22M | 22 + 10 | 1.9 | 5,504 | 2.24 | 53.7 |
+
+The 45M automatic model has half the parameters and MACs and reaches $1.50$ times the throughput. The 22M model cuts MACs by a factor of $7.4/1.9\approx3.89$, yields $2.24$ times the throughput, and loses 12 percentage points of zero-shot accuracy against the teacher. The teacher in this table was trained on LAION-2B and the listed students on LAION-400M. The authors report $62.9\%$ for the same teacher architecture trained on LAION-400M. The throughput comparison is a comparison of the reported inference configurations. The accuracy comparison depends on the training data as well as the architecture and training procedure.
+
+Equation (1) counts contractions, whereas wall time also includes memory traffic, other operations and the time to schedule kernels. The paper does not report a profile that apportions the difference between the MAC and throughput ratios. The manual 40M model runs faster than the automatic 45M model and has fewer MACs. To test whether a regular shape itself improves throughput, the comparison would need to control for those cost differences.
+
+### Throughput at different batch sizes
+
+[Michel et al. (2019), Table 4](https://arxiv.org/pdf/1905.10650#page=7) removed half of BERT's heads and measured throughput on a GTX 1080 Ti. The feed-forward widths stayed fixed. Table 4 reports the gains directly, with rounding in the displayed rates.
+
+| Batch size | Before, examples/s | After, examples/s | Reported gain |
+| ---: | ---: | ---: | ---: |
+| 1 | 17.0 | 17.3 | 1.9% |
+| 4 | 67.3 | 69.1 | 2.7% |
+| 16 | 114.0 | 134.0 | 17.5% |
+| 64 | 124.7 | 146.6 | 17.5% |
+
+The same reduction in head count has different measured benefits at different batch sizes. In (1) both the original and compact counts scale linearly in $B$, so the predicted MAC ratio is constant in $B$ at fixed $N$. The measurements therefore distinguish an arithmetic ratio from a throughput ratio without assigning the discrepancy to a particular hardware effect.
+
+### Which structure can the deployment use?
+
+| Method | Structure removed or zeroed | How it is selected | Inference requirement |
+| --- | --- | --- | --- |
+| Individual magnitude pruning | Weights at arbitrary indices | Threshold on $|w_i|$ | Sparse execution to exploit those zeros |
+| $2{:}4$ sparsity | Two weights in each group of four | Pattern-constrained magnitude and fine-tuning | Kernel or hardware that skips the two zeros |
+| Group lasso | A parameter group | Penalty $\lambda\sum_g\lVert w_g\rVert$ | Slice the zero groups before using a smaller dense kernel |
+| Filter or head pruning | A feature map or head and its dependent slices | Filter norm, measured loss change or a gradient score | Compact the matching dense axes |
+| Learned gates | Residual coordinates and local units | Joint training under an expected-size target | Select a discrete support and compact its tensors |
+| Manual inheritance | Predetermined layers and slices | Fixed architecture rule | Copy compatible weights into the chosen dense shapes |
+
+A sparse kernel can exploit an irregular pattern when its indexing and storage costs are justified. For a fixed pattern, [NVIDIA's A100 whitepaper, pp. 31-33](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf) reports up to $2$ times the tensor-core arithmetic throughput for its $2{:}4$ path, at unchanged matrix dimensions. That figure concerns the supported operation. Structured compaction uses smaller ordinary dense operations, so it is available even when the deployment has no sparse kernel. The group lasso provides a way to drive whole groups to zero during training, with the same penalty also shrinking the surviving groups. [Murphy (2012), equation 11.97](https://probml.github.io/pml-book/book1.html).
+
+</Section>
+
+<Section id="limits" title="Limits and open questions">
+
+The compaction identities guarantee equality to the masked computation under their stated conditions. Whether the masked computation preserves task quality depends on which units are removed. The joint count prices each pair of surviving axes. It omits the quadratic attention term and any cost of memory access or execution, so a latency constraint would need different information.
+
+TinyCLIP's reported automatic shapes come from training with inherited weights. The one-epoch inheritance ablation in Table 3 leaves open how the learned shapes compare with the same shapes trained from scratch to convergence. The paper also leaves open how much the released one-sided penalty affects the final allocation between towers and how much the extra final-projection scaling changes the compact checkpoint before further training. [Wu et al. (2023), Table 3 and section 3.2](https://arxiv.org/pdf/2309.12314).
+
+Cross-paper comparisons are constrained by the experimental controls. In their survey of 81 papers, [Blalock et al. (2020), pp. 1 and 3-4](https://arxiv.org/pdf/2003.03033) found that about a quarter compared with no other pruning method and no dataset-network pair occurred in even a third of the papers. The experiments here specify the model, pruning rule and training or measurement conditions so the scope of each result is visible.
+
+</Section>
+
+<Section id="questions" title="Check yourself">
+
+1. Two query heads share one key projection and one value projection. If one query head is removed and the other is retained, which projection slices can be cut? How does the parameter saving compare with the count for private keys and values?
+2. A block with private keys and values halves its residual width and keeps its heads, head width and feed-forward width. At which sequence lengths will the relative arithmetic savings from this cut be largest? Use (1).
+3. A residual coordinate and a head use the same binary random gate with survival probability $1/2$. What happens to the corresponding term of (8)?
 
 <details>
 <summary>You remove half of a layer's feed-forward channels. Does the residual connection still type-check?</summary>
@@ -100,5 +342,36 @@ It suggests so for data like the validation set and for deleting this head alone
 <summary>Halving the number of heads with d fixed did not shrink the projection weights. Why?</summary>
 The heads were repartitioned rather than removed. Each new head is twice as wide, so the total columns of Q, K and V are still d.
 </details>
+
+</Section>
+
+<Section id="curvature" title="Appendix: Diagonal curvature">
+
+Optimal Brain Damage estimates the loss change of deleting weights using a Taylor expansion. With $\delta$ the parameter perturbation, the gradient $g$ and Hessian $H$ give
+
+$$
+\mathcal L(w+\delta)-\mathcal L(w)
+=g^\top\delta+\tfrac12\delta^\top H\delta+\text{higher-order terms}.
+\tag{9}
+$$
+
+Near a stationary point take $g\approx0$. For one deletion, $\delta=-w_i e_i$ with $e_i$ the $i$th coordinate vector, so the quadratic cost is $H_{ii}w_i^2/2$. For several deletions, Optimal Brain Damage sums these costs after dropping the quadratic cross terms. [LeCun, Denker and Solla (1989), pp. 600-603](https://proceedings.neurips.cc/paper/1989/file/6c9882bbac1c7093bd25041881277658-Paper.pdf).
+
+For weights $0.1$ and $1.0$ and curvatures $100$ and $0.1$, the costs are $0.5$ and $0.05$. The diagonal criterion deletes the larger weight first. To check the effect of dropping cross terms, take $w=(1,1)$ and a quadratic loss about $w$ with diagonal curvatures both one. The sum of single-deletion costs is one. If $H_{12}=H_{21}=-0.9$, the joint cost is $0.1$. With $H_{12}=H_{21}=0.9$ it is $1.9$. The same two single-deletion scores therefore allow very different joint costs.
+
+<figure>
+<img src="figures/structured/obd-magnitude.webp" alt="Mean squared error in decibels against the number of surviving parameters, for magnitude and curvature-based pruning" />
+<figcaption>Read from right to left as parameters are removed. The curvature order's error rises later than the magnitude order's. The paper calls the weights $u$ and we call them $w$. LeCun, Denker and Solla (1989), <a href="https://proceedings.neurips.cc/paper/1989/file/6c9882bbac1c7093bd25041881277658-Paper.pdf#page=5">Figure 1(a)</a>.</figcaption>
+</figure>
+
+The authors report that summed saliencies predicted the error change until about 800 of the 2,578 weights were deleted before diverging. Retraining let them remove about 1,500 weights with almost unchanged error. Since (9) is local, deleting a large set can take the weights beyond the region where the expansion and the omitted cross terms give an accurate prediction. Retraining changes the point at which the loss is evaluated. [LeCun, Denker and Solla (1989), pp. 602-603](https://proceedings.neurips.cc/paper/1989/file/6c9882bbac1c7093bd25041881277658-Paper.pdf#page=5).
+
+</Section>
+
+<Section id="counting-code" title="Appendix: Parameter counting in the release">
+
+Equation (8) counts matrix weights. The implementation uses coefficients that account for some biases and leaves out others. Its attention coefficient distributes $4d^2+4d$ across $h$ heads in the original configuration $d=hd_h$. The bias portion per head is thus $4d_h$, although cutting one head with fixed residual width removes just the $3d_h$ query, key and value bias entries. The denominator includes feed-forward biases omitted by the expected remaining-size calculation. As a result, even substituting all-open probabilities into the released counting code can give a small nonzero removed fraction. [TinyCLIP gate module](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/l0module.py).
+
+The code clamps $a$ to $[\log 0.01,\log 100]$. With $b=2/3$, $l=-0.1$ and $r=1.1$, (7) then bounds $\pi$ to approximately $[0.047,0.998]$. The deterministic mask ranks gates within each group, zeros the rounded number of expected closed gates and uses $\sigma(0.8a/b)$ for the rest. Hence the largest surviving scale is about $0.996$. When both towers are enabled, the code pools the counts and averages the targets and multipliers. The released first-stage script ramps the removal target over 1,000 steps and prunes at step 3,000. [TinyCLIP gate module](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/l0module.py#L209) and [first-stage script](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/script/auto_weight_inherit_100to75.sh).
 
 </Section>

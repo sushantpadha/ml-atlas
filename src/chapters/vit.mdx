@@ -1,62 +1,66 @@
-<Section id="borrow" title="Can a language model look at pictures?">
+A transformer encoder accepts a sequence of feature rows. One row per pixel in a $224\times224$ image would require $50{,}176^2\approx2.5\times10^9$ attention scores per head in every layer. The Vision Transformer (ViT) projects non-overlapping patches into rows instead. With $16\times16$ patches and one extra row for the whole image, the same encoder needs $197^2=38{,}809$ scores per head. A classifier can read the final extra row. An image-text model such as CLIP can instead project that row to a vector whose dot products with text vectors score image-text pairs.
 
-By 2020 image models were built from convolutions. A convolution looks at small neighbourhoods and uses the same detector everywhere. Those are sensible habits for pictures, and they are wired in. The transformer had no such habits and was taking over text.
+Can global attention recover the local, shared filters of a convolutional network? For pixel tokens with suitable relative position scores, $K^2$ heads can approximate any $K\times K$ convolution to arbitrary accuracy on bounded inputs, with equality in the limit. The construction uses one attention layer and value dimensions sufficient for the rank of each offset's kernel matrix. ViT uses patch tokens, absolute position vectors and pre-normalised blocks. The result leaves open what that full encoder can represent, whether training finds the constructed weights and how much data learning them takes.
 
-The Vision Transformer asks a blunt question. What if you change nothing about the transformer and only change what you feed it?
+<Section id="borrow" title="Image tokenisation and the encoder">
 
-You already know the input. Cut the image into patches, flatten them, multiply by one matrix and add a position row to each. After that the blocks run as they would on a sentence, with no causal mask. One piece is missing. A sentence model predicts a word at every position. Here you want one answer for the whole picture. Which row should give it?
+A <Link id="block">pre-LN transformer block</Link> takes a table of $d$-dimensional token rows and returns a table of the same shape. An image of height $H$, width $W$ and $C$ channels already gives us a table if each pixel is one row. The first difficulty is the length of that table. Global self-attention forms one score for each ordered pair of rows, so the score matrix has $(HW)^2$ entries per head. With a $224\times224$ image, $HW=50{,}176$. The pair count makes pixel tokens expensive even before we choose $d$.
+
+A convolution controls this cost by restricting each output to a neighbourhood. ViT keeps global attention and reduces the number of rows it runs on. A patch of side $P$ groups $P^2$ pixels into one row, giving $N=HW/P^2$ rows when both sides are divisible by $P$. One shared linear projection maps every row to width $d$. Pairwise attention now compares patches, so a single layer can still connect opposite sides of the image.
+
+> **The Vision Transformer.** ViT projects image patches to token rows, prepends a learned class row and adds a learned position vector to each row. An unmasked transformer encoder mixes the rows, and the final class row represents the image.
+
+Which directions in the pixels survive the patch projection, and what does changing $P$ cost (<Ref id="shapes" />)? How does a class row aggregate evidence and become a CLIP embedding (<Ref id="reader" />)? Under what assumptions can attention represent a convolution (<Ref id="attention-convolution" />)? When do data or training choices compensate for the spatial structure that a convolution supplies (<Ref id="evidence" />)?
+
+### Attention in image models
+
+Convolutional image models of LeCun and colleagues used local receptive fields and shared weights, as described by [Bishop (2006), section 5.5.6](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf). Later designs asked where an image model needed connections between distant positions. [Wang et al. (2018)](https://arxiv.org/pdf/1711.07971) added non-local operations, inspired by non-local means, to convolutional networks. [Bello et al. (2019)](https://arxiv.org/pdf/1904.09925) concatenated attention and convolutional features, while [Ramachandran et al. (2019)](https://arxiv.org/pdf/1906.05909) replaced spatial convolutions inside a ResNet with local self-attention.
+
+[Cordonnier, Loukas and Jaggi (2020), section 4](https://arxiv.org/pdf/1911.03584#page=6) ran global attention after invertible $2\times2$ downsampling on CIFAR-10. [Dosovitskiy et al. (2021), section 2](https://arxiv.org/pdf/2010.11929#page=2) identify that patch model as their closest predecessor. ViT took the ordinary transformer encoder to larger patches and larger pre-training sets. Its contribution was to show where a plain encoder over patches could match or beat strong convolutional models after transfer. We will compare those training regimes in <Ref id="evidence" />.
 
 </Section>
 
-<Section id="reader" title="Hire a reader">
+<Section id="shapes" title="Patch projection and encoder cost">
 
-The paper adds one extra token at the front of the sequence. It is not made from pixels. It is a learned row, the same for every image, and people call it the class token. It walks through the blocks with the patches. At each attention step it asks its own query and collects what the patches offer. After the last block, its row goes to the classifier.
+### From pixels to rows
 
-You could also skip the extra token and average all the patch rows. Averaging gives every patch the same say. Suppose an image has two patches of sky and one gull. The average gives the gull one third of the vote.
+Fix an order for the pixels and channels inside a patch and an order for the patches on the grid. Stack the flattened patches as $X_p\in\mathbb R^{N\times P^2C}$. The map $X_pE$ uses one matrix $E\in\mathbb R^{P^2C\times d}$ for all $N$ patches. Equivalently, reshape each column of $E$ into a $P\times P\times C$ filter and apply the $d$ filters with kernel size and stride $P$. Each output feature is then the same dot product as in $X_pE$. [Xiao et al. (2021), section 1](https://arxiv.org/pdf/2106.14881#page=2) use this equivalence to describe the ViT input stem.
 
-Let the class token score the gull patch $2$ and each sky patch $0$. The gull now gets about $79\%$. A learned query can decide what is worth reading. In practice both readouts appear in published models, because the blocks have already mixed the patches by the time you average them.
+The projection can preserve each patch exactly if its rank is $P^2C$. For RGB and $P=16$, $P^2C=768$, so the matrix in ViT-Base, of width $d=768$, is square and can be invertible. Whether it is invertible depends on the learned weights. With $P=32$, the input has $3{,}072$ coordinates and the rank is at most $768$. Every perturbation of a patch in the left null space of $E$ then gives the same sequence and the same model output. Information can also depend on boundaries. Two neighbouring pixels can enter one row or two rows according to where the patch grid starts.
+
+### The pre-LN encoder
+
+Let $x_{\mathrm{cls}}\in\mathbb R^{1\times d}$ be one learned row shared across images. It has no associated patch. Let $S=N+1$ be the sequence length after including this **class token**, and let $E_{\mathrm{pos}}\in\mathbb R^{S\times d}$ be the learned table of absolute <Link id="positions">position vectors</Link>. ViT's input and block recurrence are
+
+$$
+z_0=\begin{bmatrix}x_{\mathrm{cls}}\\ X_pE\end{bmatrix}+E_{\mathrm{pos}}
+\in\mathbb R^{S\times d},\qquad
+u_\ell=z_{\ell-1}+\operatorname{MSA}(\operatorname{LN}(z_{\ell-1})),\qquad
+z_\ell=u_\ell+\operatorname{MLP}(\operatorname{LN}(u_\ell)).
+\tag{1}
+$$
+
+Here $\operatorname{LN}$ is row-wise layer normalisation, $\operatorname{MSA}$ is multi-head self-attention and $\operatorname{MLP}$ is a shared two-layer feedforward map with a GELU activation between the layers. Both residual additions preserve shape. There is no causal mask because all patches are observed and the classifier predicts a label for the entire image. The output feature is $y=\operatorname{LN}(z_L^0)$, with $z_L^0$ denoting row zero after the last of $L$ blocks. The original ViT uses a head with one hidden layer during pre-training and a linear head during fine-tuning. The latter makes $c$ scores $yW_{\mathrm{head}}+b_{\mathrm{head}}$ for $W_{\mathrm{head}}\in\mathbb R^{d\times c}$. [Dosovitskiy et al. (2021), section 3](https://arxiv.org/pdf/2010.11929#page=3).
 
 <figure>
-<svg viewBox="0 0 380 252" role="img" aria-label="An image of 224 by 224 pixels becomes 196 patches of 768 numbers. One class token joins to make 197 rows. Twelve blocks keep the shape. The class row gives 1000 scores.">
+<img src="figures/vit/vit-model.webp" alt="Patches are embedded and joined by a class token and position vectors. The encoder detail shows normalisation before both attention and the feedforward network." />
+<figcaption>The encoder preserves the token table. The paper's embedding dimension $D$ is our $d$. Dosovitskiy et al. (2021), [figure 1](https://arxiv.org/pdf/2010.11929#page=3).</figcaption>
+</figure>
+
+<figure>
+<svg viewBox="0 0 380 252" role="img" aria-label="A 224 by 224 RGB image becomes 196 patches of width 768. Adding a class token gives 197 rows. Twelve blocks preserve shape and a classifier uses row zero to produce 1000 scores.">
 <g fill="var(--panel)" stroke="var(--muted)"><rect x="90" y="8" width="200" height="34" /><rect x="90" y="58" width="200" height="34" /><rect x="90" y="108" width="200" height="34" /><rect x="90" y="158" width="200" height="34" /><rect x="90" y="208" width="200" height="34" /></g>
 <g stroke="var(--ink)" fill="none"><path d="M190 42V58M190 92V108M190 142V158M190 192V208" /></g>
 <g textAnchor="middle"><text x="190" y="30">Image</text><text x="190" y="80">Patches times matrix</text><text x="190" y="130">Class row, plus positions</text><text x="190" y="180">12 pre-LN blocks</text><text x="190" y="230">Classifier on row 0</text></g>
-<g><text x="298" y="30">3×224×224</text><text x="298" y="80">196×768</text><text x="298" y="130">197×768</text><text x="298" y="180">197×768</text><text x="298" y="230">1000</text></g>
+<g><text x="298" y="30">3&#215;224&#215;224</text><text x="298" y="80">196&#215;768</text><text x="298" y="130">197&#215;768</text><text x="298" y="180">197&#215;768</text><text x="298" y="230">1000</text></g>
 <g textAnchor="end"><text x="80" y="80">Embed</text><text x="80" y="130">Join</text><text x="80" y="180">Mix</text><text x="80" y="230">Read</text></g>
 </svg>
-<figcaption>Shapes for one image in ViT-Base with 16 pixel patches and 1000 classes. The number of rows never changes inside the blocks.</figcaption>
+<figcaption>Shapes for one image in ViT-B/16 with a linear head for $c=1000$ classes. The figure writes channels first at the input. The token tables have rows first, so $z_\ell$ has shape $S\times d=197\times768$. Architecture and Base configuration from Dosovitskiy et al. (2021), [section 3 and table 1](https://arxiv.org/pdf/2010.11929#page=5).</figcaption>
 </figure>
 
-</Section>
+### Parameters and arithmetic
 
-<Section id="shapes" title="Write the whole model on one line per step">
-
-Every step below is one you have met. Only the class token is new.
-
-Let $x_p$ hold the $N$ flattened patches, with $E$ of shape $[P^2C,d]$. Stack the class row on top and add the position table, which has $N+1$ rows.
-
-$$
-z_0=\begin{bmatrix}x_{\text{class}}\\x_pE\end{bmatrix}+E_{pos}\in\mathbb R^{(N+1)\times d}.
-$$
-
-Each block applies the two pre-LN steps from the last chapter. After $L$ blocks take row zero, normalise it and multiply by the classifier.
-
-$$
-\hat y=\operatorname{LN}(z_L^{0})\,W_{head},\qquad W_{head}\in\mathbb R^{d\times c},
-$$
-
-where $c$ is the number of classes.
-
-~~~text
-x = patchify(image)                 # [B,N,P*P*C]
-x = x @ E                           # [B,N,d]
-x = concat(repeat(cls, B), x)       # [B,N+1,d]
-x = x + pos                         # [B,N+1,d]
-x = blocks(x)                       # [B,N+1,d]
-scores = norm(x[:, 0]) @ W_head     # [B,c]
-~~~
-
-Now size it. The estimate from the last chapter is twelve times the width squared per block. For twelve blocks of width $768$ that gives $84.9$ million. An exact count with biases, norms, embeddings and a head for $1000$ classes gives $86567656$. The paper's table says $86$ million for ViT-Base.
+The Base configuration has $L=12$, $d=768$, $h=12$ heads and MLP hidden width $4d=3072$. In ViT-B/16 the suffix gives the patch side. The four $d\times d$ attention projections and the $d\times4d$ and $4d\times d$ MLP matrices give the estimate $12Ld^2=84.9$ million weights. Adding biases, layer norms, patch and position embeddings, the class row and the $1000$-class linear head gives $86{,}567{,}656$ parameters under the conventions in the sample below. ViT's architecture table reports $86$ million for Base. [Dosovitskiy et al. (2021), table 1](https://arxiv.org/pdf/2010.11929#page=5).
 
 <CodeOnly>
 
@@ -74,54 +78,254 @@ print(vit_size(768, 12, 16, 224, 1000))
 print(vit_size(768, 12, 32, 224, 1000))
 ~~~
 
-The larger patch adds weights to the embedding and removes rows from the position table. The blocks do not change.
-
 </CodeOnly>
 
+In that count, the norm before each residual branch has one scale and one bias per feature, and the final norm adds $2d$ more. The $P=32$ variant has $88{,}224{,}232$ parameters with the same head. Its patch projection grows by $(32^2-16^2)Cd$ weights, while its position table loses $(196-49)d$ entries. The blocks contain the same matrices and apply them to fewer rows.
+
+To count multiplications, a $d\times d$ projection costs $Sd^2$ per image and there are four such projections. Each head computes $S^2$ dot products of length $d_h=d/h$ and a weighted sum of $S$ value vectors at each query. Summing those two costs over heads gives $2S^2d$. The two MLP maps cost $8Sd^2$. Thus the leading multiplication count for $L$ blocks is
+
+$$
+L(12Sd^2+2S^2d).
+\tag{2}
+$$
+
+Equation (2) omits the patch projection, head, softmax, norms and other elementwise operations. The score and value products exceed the projection and MLP products only when $S>6d$, or $S>4608$ at Base width. Score storage, for an implementation that materialises all heads' score matrices for a layer, already scales as $hS^2$.
+
+| Image side | Patch side $P$ | Patch rows $N$ | Scores per head $S^2$ | Block multiplications, billions |
+| --- | --- | --- | --- | --- |
+| 224 | 32 | 49 | 2,500 | 4.3 |
+| 224 | 16 | 196 | 38,809 | 17.4 |
+| 224 | 8 | 784 | 616,225 | 78.0 |
+| 384 | 16 | 576 | 332,929 | 55.1 |
+
+Halving $P$ quadruples $N$. The score count grows by almost $16$ times, while the block multiplications grow by about $4.5$ times between $P=16$ and $P=8$. At $P=16$ the score and value products account for about $4\%$ of (2). Conversely, B/32 uses about $15.5$ times fewer scores than B/16 at $224$ pixels. End-to-end latency also depends on the projections, attention implementation and hardware. A smaller patch often improves accuracy in the original ablations, but at a fixed throughput a wider or deeper model with larger patches can do better than a smaller model with finer patches. [Dosovitskiy et al. (2021), appendix D.2](https://arxiv.org/pdf/2010.11929#page=16), [Steiner et al. (2022), section 4.6](https://arxiv.org/pdf/2106.10270#page=8).
+
 </Section>
 
-<Section id="habits" title="What the model has to learn from data">
+<Section id="reader" title="Class-token readout and image embeddings">
 
-Where does this model know that pixels have neighbours? The patch grid says so once, at the input. Attention then treats every pair of patches alike. A convolution starts with the habit of looking nearby and of treating a gull in the corner like a gull in the middle. The authors call these built-in assumptions inductive bias, and the Vision Transformer has much less of it.
+### A learned readout
 
-Fewer habits mean more to learn. In the paper, large models trained on ImageNet alone fall behind convolutional networks of similar size. With $14$ to $300$ million training images the order changes. The authors sum this up by saying that large scale training trumps inductive bias.
+The class token in (1) borrows BERT's convention of reserving one sequence row for a whole-input prediction. Its initial value and position are learned. At each block the class row produces its own query, and the resulting attention weights determine which values contribute to its update. The query is image-dependent once earlier layers have mixed the class row with the patches. The attention branch also has a value for the class row itself, and its output is only one term in the residual update. [Dosovitskiy et al. (2021), section 3.1](https://arxiv.org/pdf/2010.11929#page=3).
 
-A common misconception is that the Vision Transformer has no idea of locality because it is a transformer. The patch embedding is local, the MLP acts on one patch at a time, and the position table can learn which rows are neighbours. The freedom is in attention.
+To see what a query can change, consider one head and restrict its softmax to three patch keys. The class query gives score $2$ to a gull patch and $0$ to two sky patches. The gull value receives weight $e^2/(e^2+2)\approx0.787$. An equal-weight average of the three values would assign $1/3$ to each. The difference is specific to this head and this softmax. A head whose key set includes the class row has one more exponential in the denominator, and a full encoder combines several heads, residual paths and MLPs.
 
-CLIP uses this model as one of its image encoders, with an extra layer norm before the first block. It keeps the class row and projects it into the space it shares with text. TinyCLIP shrinks such an encoder, so the $197$ rows and the $768$ features are the two numbers its compression has to work with.
+The other common readout omits the class row and averages the final patch rows. Its last operation weights the rows equally. Since each row has already exchanged information with other rows, averaging them can still give a predictor sensitive to a small region of the image. Dosovitskiy et al. initially found average pooling performed worse with the learning rate used for the class token. Once the two variants received separate learning rates, their performance was comparable in that ablation. [Dosovitskiy et al. (2021), appendix D.3](https://arxiv.org/pdf/2010.11929#page=17).
+
+### Image projection in TinyCLIP
+
+The ViT variant of <Link id="clip" /> adds a layer norm to the combined class, patch and position rows before the first block and changes the initialisation. It uses the normalised final class row as the pooled image representation $y$. The linear map $W_I\in\mathbb R^{d\times d_e}$ takes $y$ to a feature row of the shared image-text width $d_e$. Unit normalisation then gives $v=yW_I/\lVert yW_I\rVert_2$ for a nonzero projection. The text tower returns a unit vector $t$ of the same width, so $vt^\top$ is their cosine similarity. A batch of $B$ image-text pairs yields $B$ image vectors and $B$ text vectors, and therefore a $B\times B$ score matrix after applying the logit scale. Its axes index examples. The $S\times S$ score matrix inside a vision head instead indexes tokens of one image. [Radford et al. (2021), sections 2.3 and 2.4](https://arxiv.org/pdf/2103.00020#page=4).
+
+For a ViT-B/16 image tower at $224$ pixels, the table entering the encoder is $197\times768$ per image, the pooled row is $1\times768$, and the projection returns $1\times d_e$. These are three distinct shape constraints. Changing patch side changes $S$ and the pixels grouped into a row. Changing the internal width $d$ changes every block and the input dimension of $W_I$. A compressed tower can use a different $d$ and still compare its projected images with its projected texts in a shared space. TinyCLIP uses that interface to match teacher and student image-text affinities across paired examples. The teacher and student need the same batch indexing to compare their score distributions, while each model's image and text projections agree on width within that model. [Wu et al. (2023), section 3](https://arxiv.org/pdf/2309.12314), <Link id="affinity" />.
 
 </Section>
 
-<Section id="resize" title="Change the image size">
+<Section id="habits" title="Locality and translation equivariance">
 
-Double the detail in the image and what breaks? The patches keep their size, so the patch matrix still fits. The blocks accept any number of rows. The position table does not. It has one row per place in the old grid.
+Let $q$ index a pixel and put $r=(K-1)/2$ for an odd kernel side $K$. Here $K$ denotes the side of the convolutional kernel. For offsets $\delta\in\Delta_K=\{-r,\ldots,r\}^2$, let $W_\delta\in\mathbb R^{C\times D}$ map from $C$ input to $D$ output channels. With stride one, the usual operation called convolution in deep learning libraries is cross-correlation,
 
-Go from $224$ to $384$ pixels with patches of $16$. The grid grows from $14$ to $24$ tiles on a side, and the table needs $576$ patch rows where it had $196$. The paper lays the old rows out on their two-dimensional grid and interpolates between them. A new tile between two old ones gets a blend of their rows. The class token keeps its own row.
+$$
+(X\star W)_q=\sum_{\delta\in\Delta_K}X_{q+\delta}W_\delta.
+\tag{3}
+$$
 
-The bill grows faster than the picture. Attention goes from $197^2$ to $577^2$ scores per head, about $8.6$ times as many.
+A location outside the image contributes zero under zero padding. The weights specify two assumptions. Only offsets in $\Delta_K$ contribute, which makes the receptive field local. Every output location uses the same $W_\delta$, which ties the weights across positions. For $C=D=768$, a $3\times3$ layer has about $5.3$ million weights at any image size. An unrestricted linear map between two $14\times14$ grids of width $768$ would have about $23$ billion. Weight sharing also constrains how an output changes when the input moves. [Cordonnier et al. (2020), section 2.3](https://arxiv.org/pdf/1911.03584#page=3), [Bishop (2006), section 5.5.6](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf).
 
-To check an implementation, look at the row count first. It must be a square number plus one. Then shuffle the patches after the positions are added. The class output must stay the same, since attention reads a set. Shuffle them before the positions are added and it should change.
+On a periodic grid define a translation by $(T_sX)_q=X_{q-s}$. A map $F$ is translation equivariant when $F(T_sX)=T_sF(X)$. Equation (3) has this property on the periodic grid because inserting $X_{q+\delta-s}$ shifts the output by $s$. Conversely, write a linear map as $F(X)_q=\sum_k X_k M_{k,q}$. Equivariance for every $X$ requires $M_{k+s,q+s}=M_{k,q}$, so each matrix depends only on $k-q$. A linear equivariant map is therefore a circular convolution. Locality imposes the separate condition that the matrices vanish outside the selected offsets. With zero padding on a finite image, exact translation equivariance is an interior statement wherever the translated computation stays away from the border.
+
+ViT's patch projection shares weights and restricts each row to a local group of pixels. On a periodic image it commutes with shifts by whole patches. A one-pixel shift generally changes the groups themselves. The absolute position table then adds a different vector at each fixed slot, so even a whole-patch translation need not commute with the encoder input map. The MLP acts separately on each row with shared weights. Attention can mix every pair, with scores determined by the contents of the rows and their position vectors. The architecture thus assigns no fixed preference to small patch offsets in its attention scores.
+
+The difference matters when considering inductive bias, the preference an architecture and training rule have among functions that fit the observations. Could global attention acquire the same local linear rule a convolution already assumes? To answer, hold the input units fixed at pixels and ask whether one attention layer can compute (3).
+
+</Section>
+
+<Section id="attention-convolution" title="Convolution as a limit of self-attention">
+
+### One head per offset
+
+Temporarily use pixels as tokens and consider one self-attention layer with no residual branch or layer norm. For head $m$ let $A^{(m)}$ be its attention matrix and $M_m=W_V^{(m)}W_O^{(m)}$ the product of its value matrix and the head's block of the output matrix. The layer returns $\sum_m A^{(m)}XM_m$. If head $m$ puts all its weight at $q+\delta_m$ for every query $q$, then it contributes $X_{q+\delta_m}M_m$. With one head per offset, choosing $M_m=W_{\delta_m}$ makes the sum (3). A width $d_h\ge\min(C,D)$ suffices because every $C\times D$ matrix factors through a space of that dimension. [Cordonnier et al. (2020), theorem 1 and lemma 1](https://arxiv.org/pdf/1911.03584#page=3).
+
+To get that attention pattern, first add a ring of zero tokens of width $r$ to the input and compute outputs only on the original image. Then $q+\delta_m$ exists for every required offset. Without the ring, an out-of-bounds target would have no key and softmax would still assign its total mass to existing keys.
+
+Now choose **relative position scores**, so that the score from query $q$ to key $k$ depends on $\delta=k-q$. Cordonnier et al.'s parameterisation allows content terms to be set to zero. Use the three position coordinates $(\lVert\delta\rVert^2,\delta_1,\delta_2)$ and let head $m$ score them with weights $(-\alpha,2\alpha\delta_{m,1},2\alpha\delta_{m,2})$ for $\alpha>0$. Completing the square gives $-\alpha\lVert\delta-\delta_m\rVert^2+\alpha\lVert\delta_m\rVert^2$. The second term is common to every key for this query and cancels in softmax. Thus
+
+$$
+A^{(m)}_{qk}=\frac{\exp(-\alpha\lVert k-q-\delta_m\rVert^2)}
+{\sum_j\exp(-\alpha\lVert j-q-\delta_m\rVert^2)}.
+\tag{4}
+$$
+
+At the target, the numerator equals one. Every other key has an integer displacement of squared length at least one from the target, so its numerator is at most $e^{-\alpha}$. The target weight tends to one as $\alpha$ increases. This proves the limiting statement. On a fixed padded image with $n$ tokens the off-target mass is at most $(n-1)e^{-\alpha}$. For inputs with coordinates bounded by $b$, the departure of each head's averaged input from the target row has each coordinate bounded by $2b$ times that mass. Multiplying by $W_{\delta_m}$ and summing over heads gives a uniform error bound proportional to $e^{-\alpha}$ for every fixed kernel and image size. <Ref id="finite-scores" /> derives a bound independent of image size and examines exact equality at finite scores. [Cordonnier et al. (2020), lemma 2](https://arxiv.org/pdf/1911.03584#page=5).
+
+### A numerical convolution
+
+To check that the limit reproduces a spatial filter, take the one-channel image $X$ and a Sobel kernel $W$ that differences its left and right neighbours,
+
+$$
+X=\begin{pmatrix}1&2&0&1\\0&3&1&2\\2&1&4&0\\1&0&2&3\end{pmatrix},
+\qquad W=\begin{pmatrix}1&0&-1\\2&0&-2\\1&0&-1\end{pmatrix}.
+$$
+
+Pad to $6\times6$ and apply (4) with nine heads, using the corresponding scalar kernel entry in each head. Direct cross-correlation gives
+$(X\star W)=\left(\begin{smallmatrix}-7&1&3&1\\-9&-3&4&6\\-5&-6&0&11\\-1&-4&-5&8\end{smallmatrix}\right)$.
+For example, at the upper-left output the two nonzero contributions are $-2\cdot2$ and $-1\cdot3$, giving $-7$. At $\alpha=4$, the attention layer gives about $-6.72$ there. The largest absolute error anywhere is about $0.438$, down from $2.56$ at $\alpha=2$. At $\alpha=8$ it is about $0.0084$. This example tests the approach to the filter as the softmax sharpens. The remaining error comes from values at other positions receiving positive weight.
+
+<figure>
+<img src="figures/vit/learned-heads.webp" alt="Nine attention heads move during training. Several end up concentrated on neighbouring offsets around a central query, while others move farther away." />
+<figcaption>The black square marks the query. Circles contain 50% and 90% of each head's attention weight. The attention centres move over training with quadratic relative position scores. The plotted offset is $\delta$ in (4). Cordonnier et al. (2020), [figure 3](https://arxiv.org/pdf/1911.03584#page=7).</figcaption>
+</figure>
+
+The construction chooses the offsets in advance. In Cordonnier et al.'s CIFAR-10 experiment a six-layer model with quadratic relative position scores learned some near-neighbour heads and reached $93.8\%$ accuracy, the same as their ResNet-18 comparison at $6.2$ versus $1.1$ billion reported FLOPs. Their model with learned relative embeddings and content-dependent scores reached $87.1\%$ and retained some heads at fixed shifts. The comparison shows that some trained heads can behave like the construction, under a position parameterisation that makes those patterns accessible. The models differ in size and compute. [Cordonnier et al. (2020), section 4 and table 1](https://arxiv.org/pdf/1911.03584#page=7).
+
+With patch tokens, a head can copy a whole neighbouring patch. The matrices must then extract the pixel contributions from that patch for each output pixel. The construction in <Ref id="patch-convolution" /> works under conditions on patch rank, head width, padding and position features. A pre-LN ViT block normalises each token before computing attention, so the attention-only construction gives no expressivity guarantee for that block.
+
+</Section>
+
+<Section id="resize" title="Position information and image resolution">
+
+The learned position vectors distinguish slots in the patch sequence. Without them the encoder is permutation equivariant, as shown in <Link id="block" />. If the permutation fixes the class row, its output is invariant. In particular, permuting patches before adding positions can change the output, since the same content then meets different position vectors. Permuting the combined rows afterwards preserves the class output in exact arithmetic. This gives an implementation check in evaluation mode. A generic nontrivial permutation and distinct learned positions should expose a misplaced position addition, although a particular image and set of weights may give the same class output in both cases.
+
+ViT's position table is indexed as a sequence. Its learned vectors can nevertheless encode two-dimensional structure. In the original ViT-B/16 ablation with a $14\times14$ grid and a linear classifier trained on five examples per class, the reported accuracy was $61.4\%$ without positions, $64.2\%$ with the one-dimensional table, and $64.0\%$ with either the two-dimensional or relative variant. This compares position designs at a small fixed grid. For windowed Swin-T, relative bias gave $81.3\%$ ImageNet top-1 against $80.5\%$ with absolute positions alone. The architecture changes the question because each attention layer reads a subset of positions. [Dosovitskiy et al. (2021), appendix D.4](https://arxiv.org/pdf/2010.11929#page=17), [Liu et al. (2021), table 4](https://arxiv.org/pdf/2103.14030#page=8).
+
+<figure>
+<img src="figures/vit/position-similarity.webp" alt="Tiles of cosine similarities show that learned position vectors are often similar along the same row or column of the patch grid." />
+<figcaption>Each tile fixes one position and compares its learned vector with all other patch positions in ViT-L/32. The vectors are patch rows of $E_{\mathrm{pos}}$ in (1). Dosovitskiy et al. (2021), [figure 7, centre](https://arxiv.org/pdf/2010.11929#page=9).</figcaption>
+</figure>
+
+If patch side stays fixed while image size changes, the projection and encoder still accept the rows. The position table needs a new shape. For a square image going from $224$ to $384$ pixels at $P=16$, reshape the $196$ old patch vectors into a $14\times14$ grid and interpolate along its two spatial axes to $24\times24$. Flatten the resulting $576$ vectors in patch order and prepend the original class position vector. The sequence grows from $197$ to $577$ rows. The score count grows by $577^2/197^2\approx8.6$. ViT uses this interpolation before fine-tuning at higher resolution. DeiT specifies bicubic interpolation and reports that bilinear interpolation reduced position-vector norms and performed poorly without fine-tuning. [Dosovitskiy et al. (2021), section 3.2](https://arxiv.org/pdf/2010.11929#page=4), [Touvron et al. (2021), appendix C](https://arxiv.org/pdf/2012.12877#page=17).
+
+</Section>
+
+<Section id="evidence" title="Data, training recipes and architectural alternatives">
+
+### Does the gap shrink with more data?
+
+A convolutional model starts with local weight sharing. A ViT can adapt its attention weights to a wider range of patterns, so the training procedure has to choose among more spatial rules that could fit the data. This suggests the local preference should help most when evidence is scarce. The existence theorem in <Ref id="attention-convolution" /> supplies no sample-complexity bound. A narrower statement we can prove is that training and testing under a fixed permutation of patch locations can give the same prediction distribution for a plain ViT. <Ref id="permutation" /> gives the reparameterisation and the assumptions required for the training claim.
+
+The original ViT experiment compares pre-training on ImageNet, ImageNet-21k and JFT-300M, followed by ImageNet fine-tuning at $384$ pixels. With ImageNet alone, BiT ResNets led and scaling B/16 to L/16 decreased top-1 accuracy from $77.91\%$ to $76.53\%$. With ImageNet-21k the ViTs roughly matched the BiT reference range, and L/16 reached $85.15\%$. With JFT-300M it reached $87.12\%$ and the larger ViTs led the BiT comparison. These training sets also differ in label space and the schedules used. [Dosovitskiy et al. (2021), section 4.3 and table 5](https://arxiv.org/pdf/2010.11929#page=7).
+
+The same paper varied the number of training examples using subsets of JFT and a common recipe. Here the measure was accuracy of a linear classifier trained on five examples per class, with the pre-trained encoder fixed. Approximate readings of figure 4 give ViT-L/16 and ResNet152x2 about $42\%$ and $53\%$ at $9$ million images, and about $72\%$ and $69\%$ at $300$ million. The order switches within a single data source, with the schedule allowed to stop early. JFT is private, which limits independent reproduction of this experiment. [Dosovitskiy et al. (2021), figure 4](https://arxiv.org/pdf/2010.11929#page=7).
+
+<figure>
+<img src="figures/vit/data-size.webp" alt="Two plots compare ViT and residual networks at different data sizes. Residual networks lead at small sizes. Larger ViTs take the lead at the largest data size." />
+<figcaption>The upper graph compares ImageNet transfer across three pre-training datasets, with a grey band spanning the BiT ResNets. The lower graph keeps JFT as the source and measures five-shot linear accuracy as the subset grows. Dosovitskiy et al. (2021), [figures 3 and 4](https://arxiv.org/pdf/2010.11929#page=7).</figcaption>
+</figure>
+
+A similar test on public data changes the ViT's built-in preference. ConViT initialises gated positional attention to approximate convolution and lets training adjust the gate and weights. At $5\%$ of ImageNet-1k, ConViT-S reached $47.8\%$ and DeiT-S reached $34.8\%$. At the full dataset those results were $81.4\%$ and $79.9\%$. The advantage shrank from $13$ to $1.5$ percentage points under the same recipe. The models also differ in their gating and slightly in size, so this comparison measures the combined change. [d'Ascoli et al. (2021), table 2](https://arxiv.org/pdf/2103.10697#page=6).
+
+### What can substitute for more images?
+
+DeiT-B keeps the Base encoder dimensions and changes the supervised training recipe. On ImageNet-1k alone it reached $81.8\%$ at $224$ pixels and $83.1\%$ after fine-tuning at $384$, compared with the original B/16 result of $77.91\%$ at $384$ on the same dataset. DeiT uses Mixup, which blends images and labels, and CutMix, which pastes a rectangle and mixes the labels by area. It also includes repeated augmentation, random erasing and stochastic depth, which randomly drops residual branches during training. In the reported $224$-pixel ablation, removing both Mixup and CutMix reduced top-1 to $75.8\%$. Runs without random erasing or without stochastic depth performed near failure under the fixed recipe. The authors suggest those runs may need different hyperparameters. DeiT's use of a teacher is a separate design described in <Link id="deit" />. [Touvron et al. (2021), tables 8 and 9](https://arxiv.org/pdf/2012.12877#page=15).
+
+Steiner et al. studied augmentation and regularisation together, which they call AugReg. For B/16 at $384$ pixels they report $83.46\%$ after $30$ ImageNet-21k pre-training epochs and $85.49\%$ after $300$, versus $84.15\%$ from the original JFT-300M result. L/16 under the $300$-epoch recipe reached $85.59\%$, below its JFT result of $87.12\%$. The JFT models used shorter schedules without the same AugReg. In the AugReg experiments, fixing the ImageNet-21k schedule at $30$ epochs made AugReg hurt all but the largest models. Their comparison therefore supports a substitution between data and recipe under a compute budget that still allows long training. For smaller downstream sets, their tests favour fine-tuning a pre-trained model over fitting one from scratch. [Steiner et al. (2022), sections 4.2 and 4.4 and table 3](https://arxiv.org/pdf/2106.10270#page=6).
+
+<figure>
+<img src="figures/vit/augreg.webp" alt="Horizontal arrows connect results of comparable accuracy from training datasets of different sizes, with stronger augmentation and regularisation on the smaller sets." />
+<figcaption>The arrows match results of similar accuracy whose datasets differ in size by roughly a factor of ten or twenty. The horizontal axis is pre-training data size. Steiner et al. (2022), [figure 1](https://arxiv.org/pdf/2106.10270#page=2).</figcaption>
+</figure>
+
+### Where to put spatial structure
+
+A convolutional input stem can replace the single large-stride patch projection with several strided $3\times3$ convolutions before global attention. At approximately matched operation counts, Xiao et al. report ImageNet top-1 gains of about one to two percentage points and less sensitivity to the optimiser and hyperparameters. The encoder still sees a sequence, but the stem mixes pixels across the boundaries of what would have been non-overlapping patches. [Xiao et al. (2021), sections 1 and 4](https://arxiv.org/pdf/2106.14881#page=2).
+
+Swin makes the spatial restriction in attention itself. If a stage has $n$ tokens of width $d$ and attention is limited to disjoint $M\times M$ windows, there are $n/M^2$ windows with $M^4$ scores each, assuming a grid divisible into windows. The score and value products cost $2nM^2d$ multiplications instead of $2n^2d$. The projection term remains $4nd^2$. Shifting the partition in alternate layers puts tokens from adjacent windows into a shared window. Merging patches between stages then makes a hierarchy of maps for tasks that need outputs at several resolutions. Swin-T reported $81.3\%$ ImageNet top-1 at $4.5$ billion reported FLOPs, versus $79.8\%$ at $4.6$ billion for DeiT-S. Disabling the shift reduced Swin-T to $80.2\%$ in its ablation. [Liu et al. (2021), section 3 and tables 1 and 4](https://arxiv.org/pdf/2103.14030#page=4).
+
+<figure>
+<img src="figures/vit/shifted-windows.webp" alt="A regular grid of attention windows shifts between two blocks so that patches separated by a boundary in the first block can exchange information in the next." />
+<figcaption>Each window has $M\times M$ tokens. The next partition changes which pairs share a window. Liu et al. (2021), [figure 2](https://arxiv.org/pdf/2103.14030#page=2).</figcaption>
+</figure>
+
+| Design | Where tokens mix | When the design fits |
+| --- | --- | --- |
+| Plain ViT | Global attention on one patch grid | A pretrained CLIP-style image encoder already supplies one pooled representation. |
+| DeiT recipe | The same global encoder, with stronger training augmentation | Labels are available at ImageNet scale and training starts from scratch. |
+| Convolutional stem and ViT | Local convolutions before global attention | Training is sensitive to the patch stem and its optimisation settings. |
+| Swin | Shifted local windows on successive grids | High resolution or dense prediction makes hierarchical maps useful. |
+| ConvNeXt | Shared depthwise convolutions in a hierarchy | The task or system favours convolution and a comparable training recipe is available. |
+
+ConvNeXt illustrates why the last comparison needs recipe controls. Liu et al. took a ResNet-50 from $76.1\%$ to $78.8\%$ on ImageNet by changing the recipe, then reached $82.0\%$ after structural changes. Their single-resolution ConvNeXt-B also reached $82.0\%$, compared with $81.8\%$ for ViT-B in their table. [Liu et al. (2022), section 2 and table 2](https://arxiv.org/pdf/2201.03545#page=8).
+
+</Section>
+
+<Section id="limits" title="Limits of the comparisons">
+
+The ViT paper estimated about two to four times less pre-training compute than its BiT ResNet comparisons for the same average transfer accuracy with JFT. A stronger ConvNet comparison weakens a general claim about efficiency. Smith et al. trained normaliser-free ConvNets on JFT-4B and reported $90.3\%$ after ImageNet fine-tuning at about $110{,}000$ TPU-v4 core hours, against $90.2\%$ for a published ViT-g/14 result estimated at $120{,}000$ hours. The ViT number came from a separate study, the fine-tuning recipes differed and the compute was estimated. These results give a reason to test architectures at matched compute with current baselines before attributing the gap to attention. [Dosovitskiy et al. (2021), section 4.4](https://arxiv.org/pdf/2010.11929#page=8), [Smith et al. (2023), sections 2 and 3](https://arxiv.org/pdf/2310.16764#page=3).
+
+The expressivity argument has a different boundary. It specifies scores and matrices for a single layer. An actual ViT block ties position and content through layer norm before the scores are computed, includes a class token and has finite head width. Which convolutions can a standard pre-LN patch block represent under these constraints? Even if a construction exists, a separate question is whether gradient training recovers that local rule as data size changes. The transfer comparisons are evidence about whole training procedures and leave both questions open.
+
+</Section>
+
+<Section id="questions" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the position table?</summary>
-The model sees a bag of patches. Any rearrangement of the picture gives the same class scores. Texture and colour survive, and layout is lost.
+
+For a fixed patch grid, the class output is invariant to permutations of entire patch rows. Each row can still encode its internal pixel layout. Two images that differ only by moving whole patches to other slots give the same output.
+
 </details>
 
 <details>
-<summary>What happens if you remove the class token and read the first patch instead?</summary>
-It can work, because attention lets that patch collect information too. The row then has two jobs, since it must also describe its own corner of the picture.
+<summary>Could you remove the class token and read the first patch instead?</summary>
+
+Yes. Its final row can collect information from any other patch, since all patches are available to attention. Its initial value varies with the image, and a permutation exchanging it with another patch can change the selected output even in a position-free encoder.
+
 </details>
 
 <details>
-<summary>ViT-B/16 and ViT-B/32 have almost the same number of weights. Which is faster, and by roughly how much in attention scores?</summary>
-The model with 32 pixel patches has 50 rows against 197. That is about 15.5 times fewer scores per head.
+<summary>ViT-B/16 and ViT-B/32 have similar parameter counts. How many fewer attention scores does B/32 use at 224 pixels?</summary>
+
+There are $50$ rows for B/32 and $197$ for B/16. The per-head score counts differ by $197^2/50^2\approx15.5$. Use (2) for a multiplication comparison.
+
 </details>
 
 <details>
-<summary>Why does a classifier need no causal mask?</summary>
-Every patch is available at once and none of them is the answer. Hiding patches would only remove evidence.
+<summary>Why can the image classifier use unmasked attention?</summary>
+
+The full image is observed before prediction. A causal mask would restrict communication according to the arbitrary order in which the patches were flattened.
+
 </details>
 
-Read section 3.1 of the Vision Transformer paper for the four equations and the remark on inductive bias. Section 3.2 covers higher resolution. CLIP section 2.4 describes its changes.
+A tower uses $16$-pixel patches and resizes its inputs from $224$ to $448$ pixels. Which parameters must change shape, and by what factor does materialised score storage grow if the batch size and head count stay fixed? If instead it keeps $224$-pixel inputs and halves the patch side, which parts of your answer change?
+
+For the implementation exercise, use the interface and reference tests in <Link id="a0" />.
+
+</Section>
+
+<Section id="finite-scores" title="Appendix: Error and exactness at finite scores">
+
+### A bound independent of the image size
+
+In (4), the off-target exponentials sum to at most $\theta(\alpha)^2-1$, where $\theta(\alpha)=\sum_{j\in\mathbb Z}e^{-\alpha j^2}$. The bound extends the finite grid of displacements to all of $\mathbb Z^2$ and factors the two coordinates. Since the target contributes $1$, the off-target mass is at most $\eta=1-\theta(\alpha)^{-2}$. For large $\alpha$, the four nearest off-target sites give the leading term $4e^{-\alpha}$ of this bound. For inputs bounded by $b$ per coordinate, each head's error is its actual off-target mass times the difference of an off-target average and the target row. Hence the maximum output error per coordinate is at most
+
+$$
+2b\eta\max_j\sum_{\delta\in\Delta_K}\sum_{i=1}^C |W_{\delta,i,j}|.
+\tag{5}
+$$
+
+Equation (5) proves uniform approximation for bounded inputs and a fixed kernel. This bound is our calculation for the score construction of [Cordonnier et al. (2020), lemma 2](https://arxiv.org/pdf/1911.03584#page=5).
+
+### A finite-head obstruction and an exact construction
+
+Suppose $h=K^2$, each head has finite content-independent scores, $CD\ge K^2$, and one query has its entire kernel window inside the image and at least one unpadded key outside that window. Choose the $K^2$ kernel matrices to be linearly independent. Exact equality for every input would require $\sum_m A^{(m)}_{qk}M_m=W_{k-q}$ for keys inside the window and zero outside. The $K^2$ matrices $M_m$ must then span the independent kernel matrices and therefore be independent themselves. The outside coefficient can be zero only when every $A^{(m)}_{qk}=0$ for that key, which contradicts finite softmax. This establishes a worst-case obstruction under the stated score assumption. Cordonnier et al. suggest that finite precision removes the need for the limit, but $e^{-46}\approx1.05\times10^{-20}$ is representable in float32. Adding that number to one rounds to one, while the number itself rounds to zero only for exponents below about $-104$. This distinction concerns roundoff. In real arithmetic finite softmax gives positive weight to every key. [Cordonnier et al. (2020), lemma 2](https://arxiv.org/pdf/1911.03584#page=6).
+
+One extra head suffices if each head can use a free relative score table and $d_h\ge\min(C,D)$. Give head zero uniform attention over the $n$ padded tokens. Give head $m$ score $\log 2$ at offset $\delta_m$ and $0$ elsewhere. Writing $\mathbf 1$ for the all-ones row and $e_t$ for the indicator row at target $t=q+\delta_m$, the two attention rows are $\mathbf 1/n$ and $(\mathbf 1+e_t)/(n+1)$. Subtract $n$ times the first from $n+1$ times the second to recover $e_t$. Thus $M_m=(n+1)W_{\delta_m}$ for the offset heads and $M_0=-n\sum_\delta W_\delta$ give (3) exactly. The identity uses parameters tied to $n$ and cancels large terms, which makes it sensitive to rounding. The free score table supplies a single raised score and a flat background. The quadratic scores in (4) instead vary with squared distance.
+
+</Section>
+
+<Section id="patch-convolution" title="Appendix: Convolution on patch tokens">
+
+Take an odd $K$ with radius $r\le P$ and use a ring of zero patches. The convolution across an output patch uses pixels from at most the $3\times3$ neighbourhood of input patches. For a patch index $p$, the flattened convolution output can therefore be expressed as $\sum_{\delta\in\{-1,0,1\}^2}x_{p+\delta}M_\delta$, where $M_\delta\in\mathbb R^{P^2C\times P^2D}$ selects and weights the pixels of the patch at offset $\delta$. Translation by a whole patch preserves every relative pixel offset, so $M_\delta$ is shared across $p$. This groups a convolution by patch offset. For a $5\times5$ filter with $P=16$, there are nine groups instead of the $25$ individual offsets of the pixel construction. [Li et al. (2021), theorem 1 and corollary 4, preprint](https://arxiv.org/pdf/2111.01353#page=3).
+
+Suppose the bias-free patch projection $E$ has a right inverse $E^+$ with $EE^+=I$. Copy the row $x_{p+\delta}E$ in the limit using (4), and choose the value and output product as $E^+M_\delta$. Then the head contributes $x_{p+\delta}M_\delta$. Left multiplication by $E^+$ preserves column rank, since $E$ recovers each column of $M_\delta$ from its image under $E^+$. A single head suffices for this offset if $d_h$ is at least that rank. For a larger rank, split the matrix into a sum of matrices of rank at most $d_h$, each attached to a copy of the same attention pattern. For a generic $3\times3$ kernel with $P=16$, $C=3$ and $D=1$, the centre, single edge and single corner matrices have ranks $256$, $16$ and $1$ respectively. The width-$64$ budget for this construction is four centre heads, four edge heads and four corner heads.
+
+Absolute position vectors can also generate (4) in an attention layer if $d\ge P^2C+4$ and $d_h\ge3$. Store patch content in $P^2C$ coordinates and the position code $(i,j,i^2+j^2,1)$ in the remaining four. Set value matrices to read content alone. The query and key maps read only position, producing $(2\alpha(q+\delta_m),-\alpha)$ and $(k,\lVert k\rVert^2)$ respectively. Their dot product equals $-\alpha\lVert k-q-\delta_m\rVert^2+\alpha\lVert q+\delta_m\rVert^2$, with the second term constant across keys. Absorb the usual score scaling into the projection weights. The resulting softmax has the desired limit. ViT-B/16 uses all $768$ dimensions for this injective content map, leaving no spare coordinates for this construction. The argument uses attention without a class row or a preceding norm and requires enough output width to hold the flattened convolution output.
+
+</Section>
+
+<Section id="permutation" title="Appendix: Relabelling a patch grid">
+
+Let $R$ permute the rows of $X_p$ and $U$ permute coordinates inside each patch, with both permutations fixed for all images. Pair the transformed input $RX_pU$ with $E'=U^\top E$ and $E'_{\mathrm{pos}}=\bar R E_{\mathrm{pos}}$, where $\bar R$ extends $R$ by fixing the class row. Then the projected patches are $RX_pUU^\top E=RX_pE$ and (1) gives the sequence $\bar Rz_0$. Row permutation equivariance of every block gives $\bar Rz_L$, whose class row is unchanged. Mean pooling would also be invariant. This is a statement about the model family under a change of parameters. For a model with fixed weights and absolute positions, shuffling the image generally changes the output.
+
+If $E$ and $E_{\mathrm{pos}}$ start independently of each other and the remaining parameters, with independent, identically distributed entries within each table, the parameter relabelling preserves the initialisation law. A gradient update commutes with it because the two losses agree under an orthogonal permutation of parameter coordinates. Momentum and Adam also commute when their initial optimiser state and per-coordinate operations respect the same permutation. Coupling the mini-batches and permuting any row-indexed training randomness gives equality in distribution throughout training. This assumes the input permutation is applied after augmentation and the model uses a fixed patch grid without a convolutional stem or position interpolation. A convolution already fixes which offsets share weights. An arbitrary permutation of patches generally changes those offset relations.
 
 </Section>

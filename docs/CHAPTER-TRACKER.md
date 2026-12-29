@@ -4,9 +4,9 @@ Snapshot from the current chapter ledger and source packs. Pending chapters have
 
 | Scope | Pending | Drafted | Reviewed | Done |
 | --- | ---: | ---: | ---: | ---: |
-| TinyCLIP and Attention to Modern LLMs | 24 | 61 | 0 | 38 |
+| TinyCLIP and Attention to Modern LLMs | 24 | 64 | 0 | 35 |
 | Other chapters | 33 | 51 | 0 | 30 |
-| Whole atlas | 57 | 112 | 0 | 68 |
+| Whole atlas | 57 | 115 | 0 | 65 |
 
 The two priority paths share 9 chapters. Each chapter appears once. The cross-entropy and SGD survey pilots are on main. The next survey drafts use cross-entropy and SVM as voice examples.
 
@@ -69,7 +69,7 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Position information (`positions`) | Drafted | - | Source pack ready |
 | The transformer MLP (`transformer-mlp`) | Drafted | - | - |
 | The pre-LN transformer block (`block`) | Drafted | Yes | Survey batch 1 |
-| Vision Transformer (`vit`) | Drafted | - | Source pack ready |
+| Vision Transformer (`vit`) | Drafted | Yes | Survey batch 2 |
 | A0. Attention and a ViT block (`a0`) | Done | - | - |
 | Representation learning (`representation`) | Done | - | Framed |
 | InfoNCE (`infonce`) | Done | Yes | Pilot source notes |
@@ -82,12 +82,12 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Web pairs and false negatives (`noise`) | Done | - | - |
 | Data. COCO and Flickr30k (`data`) | Done | - | - |
 | Where the parameters go (`redundancy`) | Done | - | - |
-| Structured pruning (`structured`) | Done | - | Source pack ready |
+| Structured pruning (`structured`) | Drafted | Yes | Survey batch 2 |
 | Learnable masks (`learned-masks`) | Done | - | - |
-| Soft labels (`soft-labels`) | Done | - | Source pack ready |
+| Soft labels (`soft-labels`) | Drafted | Yes | Survey batch 2 |
 | Distillation families (`families`) | Done | - | - |
 | The squared temperature factor (`t-squared`) | Done | - | - |
-| Affinity mimicking (`affinity`) | Done | - | Source pack ready |
+| Affinity mimicking (`affinity`) | Drafted | Yes | Survey batch 2 |
 | Weight inheritance (`inheritance`) | Done | - | - |
 | Progressive compression (`stages`) | Done | - | - |
 | FitNets and feature matching (`fitnets`) | Done | - | Framed |

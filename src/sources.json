@@ -2691,5 +2691,229 @@
     "url": "https://www.columbia.edu/~ww2040/8100F16/RM51.pdf",
     "bestFor": "The original root-finding iteration",
     "opened": "2026-12-29"
+  },
+  "bucila-compression": {
+    "title": "Model Compression",
+    "authors": "Bucila, Caruana and Niculescu-Mizil",
+    "year": 2006,
+    "url": "https://www.cs.cornell.edu/~caruana/compression.kdd06.pdf",
+    "bestFor": "MUNGE, ensemble compression error and inference time",
+    "opened": "2026-12-29"
+  },
+  "ba-caruana-logits": {
+    "title": "Do Deep Nets Really Need to be Deep?",
+    "authors": "Ba and Caruana",
+    "year": 2014,
+    "url": "https://arxiv.org/pdf/1312.6184",
+    "bestFor": "Direct squared-error regression on teacher logits",
+    "opened": "2026-12-29"
+  },
+  "muller-label-smoothing": {
+    "title": "When Does Label Smoothing Help?",
+    "authors": "Muller, Kornblith and Hinton",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1906.02629",
+    "bestFor": "Distillation from label-smoothed teachers, section 5",
+    "opened": "2026-12-29"
+  },
+  "phuong-lampert": {
+    "title": "Towards Understanding Knowledge Distillation",
+    "authors": "Phuong and Lampert",
+    "year": 2019,
+    "url": "https://proceedings.mlr.press/v97/phuong19a/phuong19a.pdf",
+    "bestFor": "Recovery of a linear teacher on the input span, Theorem 1",
+    "opened": "2026-12-29"
+  },
+  "cho-hariharan": {
+    "title": "On the Efficacy of Knowledge Distillation",
+    "authors": "Cho and Hariharan",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1910.01348",
+    "bestFor": "Early stopping and ImageNet error, Tables 3 and 8",
+    "opened": "2026-12-29"
+  },
+  "menon-probability-targets": {
+    "title": "Why distillation helps: a statistical perspective",
+    "authors": "Menon et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2005.10419",
+    "bestFor": "Teacher log loss, student accuracy and variance reduction",
+    "opened": "2026-12-29"
+  },
+  "stanton-fidelity": {
+    "title": "Does Knowledge Distillation Really Work?",
+    "authors": "Stanton et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2106.05945",
+    "bestFor": "Teacher agreement and the effect of augmentation on fidelity",
+    "opened": "2026-12-29"
+  },
+  "nonlocal": {
+    "title": "Non-local Neural Networks",
+    "authors": "Wang et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1711.07971",
+    "bestFor": "Non-local operations for long-range dependence in CNNs",
+    "opened": "2026-12-29"
+  },
+  "bello19": {
+    "title": "Attention Augmented Convolutional Networks",
+    "authors": "Bello et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1904.09925",
+    "bestFor": "Concatenating attention and convolutional features",
+    "opened": "2026-12-29"
+  },
+  "ramachandran19": {
+    "title": "Stand-Alone Self-Attention in Vision Models",
+    "authors": "Ramachandran et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1906.05909",
+    "bestFor": "Replacing ResNet spatial convolutions with local self-attention",
+    "opened": "2026-12-29"
+  },
+  "cordonnier-conv": {
+    "title": "On the Relationship between Self-Attention and Convolutional Layers",
+    "authors": "Cordonnier, Loukas and Jaggi",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/1911.03584",
+    "bestFor": "Theorem 1 and lemmas 1 and 2 for pixel attention, and section 4 for learned relative-position heads",
+    "opened": "2026-12-29"
+  },
+  "convstem": {
+    "title": "Early Convolutions Help Transformers See Better",
+    "authors": "Xiao et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2106.14881",
+    "bestFor": "The patch projection as a strided convolution and evidence for convolutional stems",
+    "opened": "2026-12-29"
+  },
+  "howtotrainvit": {
+    "title": "How to train your ViT? Data, Augmentation, and Regularization in Vision Transformers",
+    "authors": "Steiner et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2106.10270",
+    "bestFor": "Augmentation, regularisation and schedule length across pre-training sets",
+    "opened": "2026-12-29"
+  },
+  "li-patchconv": {
+    "title": "Can Vision Transformers Perform Convolution?",
+    "authors": "Li, Chen, He and Hsieh",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2111.01353",
+    "bestFor": "Theorem 1 and corollary 4 for relative-position attention on patches",
+    "opened": "2026-12-29"
+  },
+  "convit": {
+    "title": "ConViT: Improving Vision Transformers with Soft Convolutional Inductive Biases",
+    "authors": "d'Ascoli et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2103.10697",
+    "bestFor": "Convolutional initialisation and the ImageNet data-fraction ablation",
+    "opened": "2026-12-29"
+  },
+  "swin": {
+    "title": "Swin Transformer: Hierarchical Vision Transformer using Shifted Windows",
+    "authors": "Liu et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2103.14030",
+    "bestFor": "Shifted-window cost and the position-bias and shift ablations",
+    "opened": "2026-12-29"
+  },
+  "convnext": {
+    "title": "A ConvNet for the 2020s",
+    "authors": "Liu et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2201.03545",
+    "bestFor": "ResNet recipe and architecture changes, and the single-resolution comparison",
+    "opened": "2026-12-29"
+  },
+  "convnets-scale": {
+    "title": "ConvNets Match Vision Transformers at Scale",
+    "authors": "Smith, Brock, Berrada and De",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2310.16764",
+    "bestFor": "Comparison of NFNet and published ViT transfer at similar estimated compute",
+    "opened": "2026-12-29"
+  },
+  "pkt": {
+    "title": "Learning Deep Representations with Probabilistic Knowledge Transfer",
+    "authors": "Passalis and Tefas",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1803.10837",
+    "bestFor": "Conditional distributions over batch neighbours from a cosine kernel",
+    "opened": "2026-12-29"
+  },
+  "albef": {
+    "title": "Align before Fuse: Vision and Language Representation Learning with Momentum Distillation",
+    "authors": "Li et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2107.07651",
+    "bestFor": "Momentum-teacher targets for image-text contrastive pre-training",
+    "opened": "2026-12-29"
+  },
+  "dime-fm": {
+    "title": "DIME-FM: DIstilling Multimodal and Efficient Foundation Models",
+    "authors": "Sun et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2303.18232v1",
+    "bestFor": "Equation 5 for row and column KL on unpaired images and sentences",
+    "opened": "2026-12-29"
+  },
+  "clipkd-code": {
+    "title": "CLIP-KD source code",
+    "authors": "CLIP-KD contributors",
+    "year": 2024,
+    "url": "https://github.com/winycg/CLIP-KD/blob/2a2adeb40f212673b183570120abb1ed60e04213/src/open_clip/loss.py#L295-L319",
+    "bestFor": "The implemented mean of the two directional KL losses",
+    "opened": "2026-12-29"
+  },
+  "obd": {
+    "title": "Optimal Brain Damage",
+    "authors": "LeCun, Denker and Solla",
+    "year": 1989,
+    "url": "https://proceedings.neurips.cc/paper/1989/file/6c9882bbac1c7093bd25041881277658-Paper.pdf",
+    "bestFor": "Diagonal curvature saliency and the joint-deletion approximation",
+    "opened": "2026-12-29"
+  },
+  "li-filters": {
+    "title": "Pruning Filters for Efficient ConvNets",
+    "authors": "Li et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1608.08710",
+    "bestFor": "Filter-norm pruning and matching input-channel cuts",
+    "opened": "2026-12-29"
+  },
+  "liu-rethink": {
+    "title": "Rethinking the Value of Network Pruning",
+    "authors": "Liu et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1810.05270",
+    "bestFor": "Table 1 comparisons of fine-tuning and training compact architectures from scratch",
+    "opened": "2026-12-29"
+  },
+  "blalock20": {
+    "title": "What is the State of Neural Network Pruning?",
+    "authors": "Blalock et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2003.03033",
+    "bestFor": "Pruning history and controls across 81 papers",
+    "opened": "2026-12-29"
+  },
+  "voita19": {
+    "title": "Analyzing Multi-Head Self-Attention: Specialized Heads Do the Heavy Lifting, the Rest Can Be Pruned",
+    "authors": "Voita et al.",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1905.09418",
+    "bestFor": "Learned head gates and Table 2's fixed-layout training comparison",
+    "opened": "2026-12-29"
+  },
+  "cofi": {
+    "title": "Structured Pruning Learns Compact and Accurate Models",
+    "authors": "Xia, Zhong and Chen",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2204.00408",
+    "bestFor": "Joint gates on heads, channels, layers and residual width",
+    "opened": "2026-12-29"
   }
 }

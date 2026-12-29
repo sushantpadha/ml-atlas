@@ -1,73 +1,318 @@
-<Section id="winner" title="Two teachers, one answer">
+A trained classifier, the **teacher**, can supply targets for a smaller classifier, the **student**. Using the teacher's top prediction as a class index records only that choice. A distribution over the classes gives **soft targets** that also record its relative probabilities for the other classes. At a shared temperature, the log ratio of two teacher probabilities gives the difference between the corresponding **logits**, the scores before softmax, divided by the temperature. Minimising cross-entropy against the soft targets recovers every logit difference if the student can represent them. With both models' logits fixed, the cross-entropy minus teacher entropy, multiplied by the squared temperature, converges to a multiple of squared error between centred logits.
 
-We have a trained classifier, the teacher, and want to train a cheaper one, the student. The obvious targets are the class labels, or the teacher's top choices. Either target names one class per example and says nothing about the others, although the teacher has learned which mistakes are nearly right. Take two teachers with logits $(5,2,0)$ and $(5,0,2)$ over three classes. Both pick class 1, so as hard labels they are identical. They disagree about which wrong class is closer to the right one, and a target that keeps only the top class loses that disagreement.
+The teacher's probabilities are estimates. Matching those estimates or reducing the training loss does not guarantee better predictions on new inputs. The squared-error approximation requires a temperature large relative to both models' logit ranges.
 
-The probabilities contain it, but a confident teacher leaves so little probability for the wrong classes that they contribute little to a loss. We can shrink every logit gap by a common factor before the softmax. This moves probability from the top class to the others and keeps their order. For teacher logits $v$, student logits $z$ and a **temperature** $T>0$, define
+<Section id="winner" title="Log odds at a shared temperature">
 
-$$
-p=\operatorname{softmax}(v/T),\qquad q=\operatorname{softmax}(z/T),
-$$
+Suppose we can train a teacher on labelled examples but can afford to deploy only a smaller student. We can train the student to predict the class with the largest teacher logit. For an input on which two teachers have logits $(5,2,0)$ and $(5,0,2)$, both targets are class 1. The teachers even assign class 1 the same probability, since swapping the other two logits leaves the softmax denominator fixed. The top class and its probability therefore leave the student unable to tell which of classes 2 and 3 each teacher ranks higher.
 
-with position $i$ meaning the same class in both. Taking the ratio of two entries cancels the normaliser, so
+The full distribution gives that ranking through $p_2/p_3$, where $p_i$ is the teacher's probability for class $i$. Over $C$ classes the distribution has $C-1$ free coordinates, while the top choice supplies one index in $\{1,\ldots,C\}$. A confident teacher may still give the remaining classes very little probability, leaving them small coefficients in cross-entropy. We can change those coefficients by dividing the logits by a temperature $T>0$ before applying softmax.
+
+> **The soft-target idea.** At a shared temperature $T>0$, the student matches the teacher's distribution exactly when it matches every pairwise logit difference. For fixed logits as $T\to\infty$, $T^2$ times the difference between cross-entropy and teacher entropy converges to a multiple of squared error between logits with their respective means subtracted.
+
+How can we recover the logit differences at finite $T$, and how large must $T$ be for the squared-error approximation? What changes when the student cannot match all the differences or when the objective also includes the observed label?
+
+### Ensemble compression, logit regression and temperature scaling
+
+[Bucila, Caruana and Niculescu-Mizil (2006), sections 2-4](https://www.cs.cornell.edu/~caruana/compression.kdd06.pdf) used an ensemble to label a larger set of inputs and fitted a single neural network to the resulting predictions. When new unlabelled inputs were unavailable, their MUNGE procedure generated inputs by perturbing values using nearby training points. Across eight binary problems, the ensemble and the fitted network had average root mean squared errors of $0.263$ and $0.264$, compared with $0.282$ for the best network trained on the original data. Their timing for 10,000 cases was 5,396 seconds for the ensemble and 5.62 seconds for the fitted network. The extra ensemble evaluations needed for compression took place during training.
+
+[Ba and Caruana (2014), section 2](https://arxiv.org/pdf/1312.6184) fitted logits directly by squared error. Their argument was that a teacher probability near $10^{-9}$ gives the corresponding class a tiny coefficient in cross-entropy. Squared error can fit that class's logit directly. [Hinton, Vinyals and Dean (2015), section 2](https://arxiv.org/pdf/1503.02531) changed the probabilities by dividing both models' logits by a common temperature before softmax. At large temperature they recovered a squared logit loss after subtracting the mean of each logit vector. Their objective also let the student fit observed labels, which need no teacher.
+
+### Softmax log odds and temperature limits
+
+Fix an input and let $v,z\in\mathbb R^C$ be finite teacher and student logits over the same $C\ge2$ classes in the same order. For a temperature $T>0$, set $p=\operatorname{softmax}(v/T)$ and $q=\operatorname{softmax}(z/T)$. In particular $p_i=e^{v_i/T}/\sum_j e^{v_j/T}$. The normaliser cancels in a ratio, so
 
 $$
 \log\frac{p_i}{p_j}=\frac{v_i-v_j}{T}.
+\tag{1}
 $$
 
-For $T>1$ the log odds are therefore smaller in magnitude than the original logit gap. At $T=1$ the first teacher gives $(0.946,\ 0.047,\ 0.006)$, which leaves about 5% for the two wrong classes together. At $T=4$ it gives $(0.569,\ 0.269,\ 0.163)$, which leaves 43%.
+Every positive $T$ preserves the ranking of logits. At a known shared $T$, the distribution determines every logit difference, since multiplying the log odds in (1) by $T$ recovers the gap. If $q=p$, applying (1) to both models gives $z_i-v_i=z_j-v_j$ for every pair. Conversely, adding the same constant to each logit multiplies every exponential by the same factor, which cancels in softmax. Thus $q=p$ exactly when $z=v+c\mathbf 1$ for some real $c$.
+
+As $T\to\infty$ with $v$ fixed, every exponential tends to one. The limit is uniform. For $T\to0^+$, subtract $\max_i v_i$ from all logits before exponentiating. Only the maxima retain an exponential of one, so the limit is uniform over the maximising classes. A unique maximum gives a one-hot vector, with probability one on that class.
+
+### Two teachers with equal top-class confidence
+
+Call the two teachers with logits $(5,2,0)$ and $(5,0,2)$ A and B, respectively. To measure how their targets differ despite equal top-class confidence, compare the probability outside class 1, the gap $p_2-p_3$ and the ratio $p_2/p_3$. Teacher B swaps A's $p_2$ and $p_3$ at every temperature, so the table gives the values for A.
+
+| $T$ | Teacher A probabilities | $1-p_1$ | $p_2-p_3$ | $p_2/p_3$ |
+| --- | --- | --- | --- | --- |
+| 1 | $(0.9465,0.0471,0.0064)$ | 0.054 | 0.041 | 7.39 |
+| 4 | $(0.5685,0.2686,0.1629)$ | 0.431 | 0.106 | 1.65 |
+| 20 | $(0.3789,0.3261,0.2951)$ | 0.621 | 0.031 | 1.11 |
 
 <figure>
-<img src="figures/soft-labels/wrong-classes.svg" alt="Bar charts of the two wrong-class probabilities for two teachers at temperatures 1 and 4; the teachers mirror each other" />
-<figcaption>Ours, computed by <code>checks/soft-labels.py</code>. Compare the two wrong classes for each teacher. The vertical scales differ.</figcaption>
+<img src="figures/soft-labels/wrong-classes.svg" alt="Probabilities of classes 2 and 3 for two teachers at temperatures 1 and 4. Teacher A prefers class 2 and teacher B prefers class 3." />
+<figcaption>Our example, computed by <code>checks/soft-labels.py</code>. Each panel plots the $p_2$ and $p_3$ of teachers A and B. The vertical scales differ.</figcaption>
 </figure>
 
-Raising $T$ has two opposing effects on the wrong classes. They share more probability, and here the absolute gap between them widens from 0.041 to 0.106. At the same time every ratio $p_i/p_j$ moves toward 1. As $T\to\infty$ the distribution becomes uniform and says nothing, and as $T\to0$ it concentrates on the maximal logits, which is a one-hot vector for a unique maximum and an even split among exact ties. A useful temperature lies between, and is chosen by experiment.
+Raising $T$ from 1 to 4 raises the probability outside class 1 from about 5% to 43%. The gap $p_2-p_3$ grows even as the ratio $p_2/p_3=e^{2/T}$ moves toward one. At $T=20$ the gap has shrunk too. The class-index target records neither quantity. At $T=1$, class 3 has a cross-entropy coefficient of about $0.006$. Raising $T$ increases that coefficient here while reducing the log odds $\log(p_2/p_3)=2/T$.
 
 </Section>
 
-<Section id="match" title="Match the whole distribution">
+<Section id="match" title="Cross-entropy minimisation in the student logits">
 
-To use these probabilities as targets, hold $p$ fixed and train the student with the cross-entropy
-
-$$
-H(p,q)=-\sum_i p_i\log q_i .
-$$
-
-Every class with $p_i>0$ contributes a term, so each example says how much probability each class should get, where a hard label names one class. Recall that the entropy $H(p)=-\sum_i p_i\log p_i$ is the mean surprise under $p$, and that $\operatorname{KL}(p\Vert q)=\sum_i p_i\log(p_i/q_i)$. Adding and subtracting $p_i\log p_i$ inside the sum gives
+Use the teacher probabilities as the coefficients of a <Link id="cross-entropy" /> loss. With the teacher fixed, let $\ell(z)=H(p,q)=-\sum_i p_i\log q_i$. Add and subtract $\sum_i p_i\log p_i$ to obtain
 
 $$
-H(p,q)=H(p)+\operatorname{KL}(p\Vert q).
+\ell(z)=H(p)+D_{\rm KL}(p\Vert q),\qquad
+H(p)=-\sum_i p_i\log p_i,\qquad
+D_{\rm KL}(p\Vert q)=\sum_i p_i\log\frac{p_i}{q_i}.
+\tag{2}
 $$
 
-With $p$ fixed, $H(p)$ is a constant, so minimising cross-entropy is minimising the [KL divergence](#/kl). The divergence is zero only when $q=p$, that is, when the student's logits equal the teacher's up to one constant added to every class. That condition does not involve $T$, so a student that matches the teacher exactly at one temperature matches it at every other.
+Here $H(p)$ is the entropy and $D_{\rm KL}$ is the [Kullback-Leibler (KL) divergence](#/kl). The finite logits give strictly positive $p_i$ and $q_i$. Jensen's inequality gives $\sum_i p_i\log(q_i/p_i)\le\log\sum_i q_i=0$, with equality only when all the ratios $q_i/p_i$ coincide. Normalisation then forces the ratio to be one. Thus the minimum of (2) over unrestricted $z$ is $H(p)$, attained at exactly the constant shifts of $v$. An exact solution for one positive temperature therefore solves the soft loss for every positive temperature.
+
+To measure the excess loss for a particular student, take teacher A and $z=(3,1,0)$ at $T=4$. The student distribution is about $(0.4810,0.2918,0.2272)$, and its cross-entropy is $0.9883$ nats. Of this, $0.9697$ is teacher entropy, which is fixed, and $0.018579$ is KL divergence, the part that adjusting $z$ can reduce.
+
+### Gradient and curvature
+
+Define the log normaliser $A(a)=\log\sum_j e^{a_j}$ and let $u=\operatorname{softmax}(a)$. Differentiating gives $\nabla A(a)=u$ and $\nabla^2 A(a)=\operatorname{diag}(u)-uu^\top$. Since $\ell(z)=A(z/T)-p^\top z/T$, the gradient and Hessian in the student logits are
+
+$$
+\nabla_z\ell=\frac{q-p}{T},\qquad
+\nabla_z^2\ell=\frac{\operatorname{diag}(q)-qq^\top}{T^2}.
+\tag{3}
+$$
+
+For a perturbation $d\in\mathbb R^C$, the quadratic form of the numerator of the Hessian is $\operatorname{Var}_{i\sim q}(d_i)$. It vanishes exactly for constant $d$, since every $q_i$ is positive. The loss is therefore convex in logits and strictly convex when we fix their sum to zero. A network restricts the available logit vectors through its parameters, which also couple the fit across inputs. Convexity in $z$ supplies no guarantee that training the network finds the best fit.
+
+### Cross-entropy with tied logits
+
+To test what a student can still fit when it cannot rank classes 2 and 3, impose $z=(a,b,b)$. Then $q_2=q_3=(1-q_1)/2$ and the loss is
+
+$$
+-p_1\log q_1-(1-p_1)\log(1-q_1)+(1-p_1)\log 2.
+$$
+
+The first two terms are binary cross-entropy, minimised at $q_1=p_1$. The student can reach this minimum by choosing $a-b=T\log(2p_1/(1-p_1))$. It then fits the probability of class 1 and splits the remaining mass equally. Since teachers A and B share $p_1$, they give the same constrained optimum. For either teacher, the residual KL is about $0.01754$ at $T=1$ and $0.01307$ at $T=4$. The constraint is the same at both temperatures, so the residuals measure its cost against two different targets.
 
 </Section>
 
-<Section id="mix" title="Keep the true label">
+<Section id="temperature" title="The high-temperature limit of cross-entropy">
 
-The teacher can be wrong. When labels exist, Hinton and coauthors add the ordinary cross-entropy with the true class $y$, computed at unit temperature from the same student logits,
+The gradient in (3) contains the factor $1/T$ from differentiating the scaled logits and the difference $q-p$, which also shrinks as both distributions approach uniform. To find the rate at which $q-p$ shrinks and the resulting limit of the scaled loss, integrate along the segment from $v$ to $z$. Write $\Delta=z-v$ and $K(a)=\nabla^2 A(a)$. For any vector $a$, write $\tilde a=a-\bar a\mathbf 1$, where $\bar a$ is its mean entry.
+
+### Exact loss along the logit segment
+
+Substituting the two softmaxes into the divergence gives
 
 $$
-L=\alpha\,H\big(p,\ \operatorname{softmax}(z/T)\big)+\beta\,\big(-\log\operatorname{softmax}(z)_y\big),
+D_{\rm KL}(p\Vert q)=A(z/T)-A(v/T)-p^\top\Delta/T.
 $$
 
-with weights $\alpha,\beta\ge0$ ([Hinton et al., section 2](https://arxiv.org/pdf/1503.02531)). The student is trained with the soft term at the teacher's $T$ and is used afterwards at $T=1$, which changes its probabilities and not its top class. The paper reports that a considerably lower weight on the hard term usually worked best. The two terms also have gradients of different sizes, which <Link id="t-squared" /> deals with.
+Set $F(s)=A((v+s\Delta)/T)$. Then the divergence is $F(1)-F(0)-F'(0)$, the remainder after the first-order Taylor approximation at $s=0$. Integrating $F''$ twice gives the first identity below. Since $\nabla A$ is softmax, integrating its derivative along the same segment gives the second.
 
-How much can soft targets transfer? On MNIST, a large regularised network made 67 test errors and a smaller unregularised one made 146. Training the smaller one to also match the large one's targets at $T=20$ brought it to 74 (section 3 of the same paper). This is one dataset and one pair of networks. It shows that soft targets can transfer much of a teacher's generalisation, and says nothing about a teacher whose probabilities are wrong. A confident mistake is copied as faithfully as a confident success, and the hard term only offsets it on examples that have labels.
+$$
+\begin{aligned}
+T^2D_{\rm KL}(p\Vert q)
+&=\int_0^1(1-s)\Delta^\top K((v+s\Delta)/T)\Delta\,ds,\\
+T(q-p)
+&=\int_0^1 K((v+s\Delta)/T)\Delta\,ds.
+\end{aligned}
+\tag{4}
+$$
+
+These identities hold at every temperature. With fixed $C$, $v$ and $z$, the argument of $K$ tends uniformly to zero along the segment. At zero, $K(0)\Delta=\tilde\Delta/C$. The weight $1-s$ integrates to $1/2$, so (4) gives
+
+$$
+T^2D_{\rm KL}(p\Vert q)\longrightarrow
+\frac{\lVert\tilde z-\tilde v\rVert^2}{2C},
+\qquad
+T(q-p)\longrightarrow\frac{\tilde z-\tilde v}{C}.
+\tag{5}
+$$
+
+To recover $T^2H(p,q)$ from the scaled divergence in (5), add the teacher-dependent term $T^2H(p)$. This term grows like $T^2\log C$ and has zero gradient in $z$. Equations (3) and (5) give an unscaled soft-loss gradient of $O(T^{-2})$ for fixed logits. Multiplying the loss by $T^2$ gives a gradient with the finite limit in (5), and its finite-temperature value still depends on $T$. [Hinton et al. (2015), equations 2-4](https://arxiv.org/pdf/1503.02531) derived the gradient limit by linearising softmax around uniform. <Link id="t-squared" /> follows the two factors in (3) numerically.
+
+### A bound in terms of logit ranges
+
+The relevant scale is invariant to shifts of either logit vector. Define $\operatorname{range}(a)=\max_i a_i-\min_i a_i$ and $M=\max\{\operatorname{range}(v),\operatorname{range}(z)\}$. Each pairwise difference of the logits along the segment is a convex combination of the endpoint differences. After division by $T$, its absolute value is at most $M/T$. For the softmax $u$ at a point on the segment this implies $e^{-M/T}/C\le u_i\le e^{M/T}/C$. Indeed, $1/u_i$ is the sum of $C$ exponentials of those scaled differences.
+
+The quadratic form in (4) is the variance $\operatorname{Var}_{i\sim u}(\Delta_i)=\min_c\sum_i u_i(\Delta_i-c)^2$. For each $c$, the weighted sum lies between $e^{-M/T}$ and $e^{M/T}$ times the uniform sum $\sum_i(\Delta_i-c)^2/C$. Taking minima preserves both inequalities, and the uniform sum is minimised at the mean of $\Delta$. Integrating the bounds in (4) gives our finite-temperature bound
+
+$$
+e^{-M/T}\frac{\lVert\tilde\Delta\rVert^2}{2C}
+\le T^2D_{\rm KL}(p\Vert q)
+\le e^{M/T}\frac{\lVert\tilde\Delta\rVert^2}{2C}.
+\tag{6}
+$$
+
+Thus $M/T$ controls the relative approximation error whenever $\tilde\Delta\ne0$. For fixed logits the relative error is $O(1/T)$. Uniformly bounded ranges also give an absolute error of $O(1/T)$ even if both vectors depend on $T$, in which case the centred squared error on the right of (5) may itself vary. A large numerical value of $T$ alone is insufficient. If the logits grow in proportion to $T$, the scaled logits can stay fixed and the softmax can stay far from uniform. For a range of 40 and $T=4$, the bound only gives factors $e^{-10}$ and $e^{10}$.
+
+</Section>
+
+<Section id="mix" title="Joint fitting with observed labels">
+
+When the correct class $y$ is available, a second cross-entropy can fit it using the same logits at unit temperature. Write $e_y$ for the one-hot label and $q^{(1)}=\operatorname{softmax}(z)$. With the coefficient on the scaled soft term normalised to one, the objective and its gradient are
+
+$$
+\begin{aligned}
+L(z)&=T^2 H(p,q)+\lambda(-\log q^{(1)}_y),\\
+\nabla_z L&=T(q-p)+\lambda(q^{(1)}-e_y),\qquad \lambda\ge0.
+\end{aligned}
+\tag{7}
+$$
+
+The labelled gradient has no explicit $T$ dependence. Equation (5) explains the $T^2$ factor in the other term: without it the teacher gradient would be of lower order than the label gradient as $T$ increases at fixed logits. [Hinton et al. (2015), section 2](https://arxiv.org/pdf/1503.02531) report that a considerably lower weight on the labelled term generally worked best in their experiments. At deployment they use unit temperature. Changing the temperature changes the probabilities while preserving the ranking of the fixed logits.
+
+### The optimal prediction when teacher and label disagree
+
+At $T=1$ both cross-entropies use the same $q$. Linearity in the target makes (7) equal to $(1+\lambda)$ times cross-entropy against $(p+\lambda e_y)/(1+\lambda)$. By (2), this target is the optimal $q$. When the teacher predicts class $k\ne y$ uniquely, the student's optimal probability of $y$ exceeds that of every other class exactly when $\lambda>p_k-p_y$. A positive labelled weight can therefore move the student toward the observed class without changing its decision.
+
+At general $T$, (3) makes the combined loss strictly convex on the zero-sum logit plane. To see that it attains its minimum there, let $i$ and $j$ attain the minimum and maximum student logits. The term $-p_i\log q_i$ is at least $(\min_k p_k)(z_j-z_i)/T$. A sequence of zero-sum logits with diverging norm has diverging range, so the soft term forces the loss to infinity along that sequence. Continuity gives an attained minimum, unique up to the common shift. At $z=v$ the soft gradient vanishes, while for $\lambda>0$ the finite unit-temperature probabilities give $\lambda(q^{(1)}-e_y)\ne0$. Thus exact reproduction of the teacher cannot be the optimum of this unconstrained labelled problem.
+
+To test whether the unit-temperature decision carries over to $T=4$, take teacher A and let the observed label be class 3. At $T=1$, $\lambda=1$ gives the optimal probabilities $(0.473,0.024,0.503)$, which favour class 3. With the same $\lambda$ at $T=4$, solving (7) gives unit-temperature probabilities $(0.627,0.082,0.291)$, which favour class 1. The two terms compare the same student logits at different temperatures. A weight that corrects this teacher at one temperature can therefore retain its error at another.
+
+</Section>
+
+<Section id="conditional" title="Conditional probabilities over incorrect classes">
+
+The observed class $y$ partitions the classes into $\{y\}$ and its complement. Let $b^p=(p_y,1-p_y)$ give the probabilities of those two events, and let $r_i=p_i/(1-p_y)$ for $i\ne y$ give the conditional probability of class $i$ given that the outcome is outside class $y$. Define $b^q$ and $s$ from the student in the same way. The conditional distribution $r$ is softmax over the remaining scaled teacher logits, so $r_i/r_j=p_i/p_j$ on those classes.
+
+For $i\ne y$, split $\log(p_i/q_i)$ into $\log((1-p_y)/(1-q_y))+\log(r_i/s_i)$. Multiplying by $(1-p_y)r_i$ and summing, then adding the $i=y$ term, gives the chain rule
+
+$$
+D_{\rm KL}(p\Vert q)
+=D_{\rm KL}(b^p\Vert b^q)+(1-p_y)D_{\rm KL}(r\Vert s).
+\tag{8}
+$$
+
+The binary divergence measures the error in the probability assigned to $y$. The conditional divergence measures the error in the distribution over the other classes and receives weight $1-p_y$. Set $y=1$ for the tied student of <Ref id="match" />. Its optimum matches $p_y$ and leaves only the weighted conditional divergence to the uniform distribution over classes 2 and 3. For teacher A, raising $T$ from 1 to 4 increases $1-p_y$ from $0.054$ to $0.431$, while the conditional divergence falls from about $0.328$ to $0.030$. In this example the conditional divergence falls enough to reduce the residual despite the larger weight.
+
+One way to test what this decomposition isolates is to hold both distributions fixed and change only the observed label. Take teacher A and the student $z=(3,1,0)$ at $T=4$.
+
+| Observed class $y$ | Binary KL | $1-p_y$ | Conditional KL | Total KL |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0.01535 | 0.431 | 0.00748 | 0.01858 |
+| 2 | 0.00132 | 0.731 | 0.02359 | 0.01858 |
+
+The binary and conditional contributions change while their weighted sum stays fixed. Ordinary soft-target KL uses $p$ and $q$ alone, even when a training label supplies the partition in (8).
+
+[Zhao et al. (2022), equations 3-7](https://arxiv.org/pdf/2203.08679) use (8) to define <Link id="decoupled" />. They replace the binary and conditional weights by independently chosen constants $\alpha,\beta\ge0$, then apply the $T^2$ scaling and combine the result with labelled cross-entropy. With positive weights and a freely chosen $q$, both divergences can reach zero together only at $q=p$. For a restricted student, the weights set the relative cost of the binary and conditional divergences. With two classes, the conditional distribution is a point mass, so there is no conditional preference to fit.
+
+Zhao et al. tested whether either term could supply the whole soft loss on CIFAR-100. With both coefficients set to one, a ResNet32x4 teacher and ResNet8x4 student achieved 73.63% accuracy using both terms and 74.26% using the conditional term alone. For a WRN-40-2 teacher and WRN-16-2 student, both terms gave 74.96% and the conditional term alone gave 74.76%. In these ablations the conditional coefficient of one is larger than the coefficient $1-p_y$ in ordinary KL. [Zhao et al. (2022), Table 1](https://arxiv.org/pdf/2203.08679).
+
+</Section>
+
+<Section id="alternatives" title="Targets for model compression">
+
+The following targets constrain different quantities as the loss approaches its minimum on a given input. Whether the student can recover those quantities depends on its model family and the inputs on which it is trained.
+
+| Target | Loss | What minimising the loss fits |
+| --- | --- | --- |
+| Teacher's top class | One-hot cross-entropy | Put all probability on the selected class in the limit |
+| Teacher probabilities at $T=1$ | Cross-entropy | Fit every logit difference |
+| Teacher probabilities at shared $T>0$ | $T^2H(p,q)$ | Fit the same differences, with curvature depending on $T$ |
+| Teacher logits | Squared error | Fit all logits, including their common shift |
+| Centred teacher logits | Squared error | Fit every logit difference with constant curvature on the zero-sum plane |
+| Teacher label probability and conditional distribution | Independently weighted divergences | Fit both parts when both weights are positive |
+| Smoothed observed label | Cross-entropy | Fit a prescribed uniform conditional on the alternatives |
+
+The top class is enough to construct a target when a teacher exposes only its decisions. If it exposes unit-temperature probabilities, equation (1) recovers every logit difference, although cross-entropy may give little weight to classes with small probabilities. Softening is one way to change the weights on those alternatives. If the logits are available, one can regress on them directly as in Ba and Caruana's method. Adding a constant to $v$ changes raw logit regression while leaving every class probability fixed. Centring removes that extra degree of freedom. For the centred difference in (5), $C\lVert\tilde\Delta\rVert^2=\sum_{i<j}(\Delta_i-\Delta_j)^2$, so the squared loss weights all pairwise gap errors equally.
+
+Label smoothing replaces $e_y$ by $(1-\epsilon)e_y+\epsilon\mathbf 1/C$ for $0<\epsilon<1$. The conditional distribution over incorrect classes is uniform for every input. It is a baseline when the objection to a hard target is excessive confidence. To learn input-specific preferences from a teacher, the target must vary with the input even among examples with the same label. [Muller, Kornblith and Hinton (2019), sections 3-5](https://arxiv.org/pdf/1906.02629) compared distillation with label smoothing directly.
+
+Even an exact output fit can leave the student's feature coordinates undetermined. For example, let $H$ be the student's feature matrix and $W$ its linear output head. With an orthogonal matrix $R$, replacing $H$ by $HR$ and $W$ by $R^\top W$ leaves the product $HW$ fixed. A loss on the output therefore cannot distinguish the two choices of coordinates. <Link id="families" /> compares output, feature and relation targets and the alignments they require.
+
+</Section>
+
+<Section id="evidence" title="Teacher accuracy, probability estimates and student fidelity">
+
+### Student accuracy, teacher accuracy and teacher log loss
+
+On MNIST, [Hinton et al. (2015), section 3](https://arxiv.org/pdf/1503.02531) trained a regularised teacher with two hidden layers of 1,200 units and got 67 test errors. A student with two layers of 800 units trained without regularisation got 146. Giving that smaller model the additional task of matching the teacher at $T=20$ reduced the count to 74, using a transfer set without translated digits. The experiment measures the effect of the added soft task in that setup. It gives no comparison against adding dropout or jitter to the small network, and reports neither the loss weight nor variation across seeds. The same paper reports that a smaller model with 30 units per layer performed better at temperatures between 2.5 and 4 than at higher or lower temperatures. The temperature that worked for one student size therefore need not work for another.
+
+Teacher top-1 accuracy alone omits the probabilities that the student fits. Muller et al. reported 0.67% teacher error and 0.74% student error when repeating the MNIST comparison. Replacing the teacher's dropout with label smoothing lowered teacher error to 0.59% and raised student error to 0.91%. On CIFAR-10, their experiments with a ResNet-56 teacher and AlexNet student found that temperature-scaled teachers trained on hard targets could beat smoothing the student directly. Teachers trained with label smoothing gave no improvement over that baseline in their comparison. Those distillation runs used teacher targets alone. [Muller et al. (2019), section 5 and Figure 5](https://arxiv.org/pdf/1906.02629).
+
+With a ResNet-8 student on CIFAR-100, [Menon et al. (2020), Figure 1](https://arxiv.org/pdf/2005.10419) varied teacher depth. Teacher classification accuracy rose with depth, while the student performed best at teacher depth 14, where the teacher's log loss also attained its minimum among the plotted models. In this experiment, the teacher with the lowest log loss gave the best student, while the teacher with the highest classification accuracy did not.
+
+<figure>
+<img src="figures/soft-labels/menon-teacher-depth.webp" alt="Teacher accuracy rises with network depth, while student accuracy peaks and teacher log loss bottoms out at depth 14." />
+<figcaption>Network depth varies on the horizontal axes. The top panel uses the most probable class. The middle panel uses log loss against observed labels. The bottom panel measures calibration error, the discrepancy between confidence and observed frequency. Panels stacked from Menon et al., <a href="https://arxiv.org/pdf/2005.10419">A Statistical Perspective on Distillation, Figure 1</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</figcaption>
+</figure>
+
+Student architecture and training protocol also matter. On ImageNet, Cho and Hariharan report top-1 error of 30.24% for a ResNet-18 student trained from scratch and 30.79% when distilling a ResNet-34 teacher at $T=4$. Dropping the distillation term early and continuing to train the student on labels gave 29.16% error. For the same architecture pair, Zhao et al. report top-1 accuracy of 69.75% from scratch and 71.03% with their ordinary distillation rerun at $T=1$. The sign of the gain differs across the two protocols. Those comparisons change several training choices and cannot isolate temperature as the cause. [Cho and Hariharan (2019), Tables 3 and 8](https://arxiv.org/pdf/1910.01348) and [Zhao et al. (2022), Table 8 and appendix](https://arxiv.org/pdf/2203.08679).
+
+### Agreement between student and teacher predictions
+
+Teacher agreement counts predictions that match the teacher's predictions. Accuracy counts predictions that match observed labels. [Stanton et al. (2021), pp. 2, 8-10](https://arxiv.org/pdf/2106.05945) trained students using only soft targets. In their CIFAR-100 self-distillation experiment, adding generated images increased test agreement with the teacher while test accuracy fell. Even a ResNet-56 student with the same architecture as the teacher agreed on only about 60% of training predictions when the authors combined rotations, vertical flips and colour jitter. Initialising a student near the teacher weights restored agreement in their optimisation experiments. These results identify settings in which the student family can represent the teacher but fitting the distillation objective still leaves a fidelity gap.
+
+### Variance of risk estimates from probability targets
+
+To see how probability targets can reduce the variance of a risk estimate, suppose the teacher knows the true conditional label distribution $p^*(x)=P(y\mid x)$. Fix a predictor $f$ before sampling and assume its loss has finite variance. On $N$ independent, identically distributed pairs $(X_n,Y_n)$, compare the sample mean of $\ell(Y_n,f(X_n))$ with the sample mean of the conditional expectation $\mathbb E[\ell(Y_n,f(X_n))\mid X_n]$. The two means have the same expectation by the tower property. By total variance the label-based mean has extra variance
+
+$$
+\frac1N\mathbb E_X\big[\operatorname{Var}(\ell(Y,f(X))\mid X)\big].
+$$
+
+A teacher with $p^*$ can compute that conditional expectation and remove label-sampling noise from the risk estimate. In a real distillation run, the teacher substitutes its own probabilities for $p^*$, possibly introducing bias. Softening with $T>1$ also changes the distribution used in this argument. The variance calculation applies to evaluating a fixed predictor and does not establish accuracy of the predictor chosen by minimising an empirical loss. [Menon et al. (2020), Lemma 1 and Proposition 3](https://arxiv.org/pdf/2005.10419).
+
+</Section>
+
+<Section id="limits" title="Limits and open questions">
+
+The soft loss fits the teacher's conditional predictions on the transfer set, the inputs used to train the student. On an unlabelled input, the loss can be minimised by copying a confident teacher error. Even when the student reaches the minimum, a capacity constraint can erase preferences, as in the tied-logit example. Optimisation can also leave a discrepancy even when the student can represent the teacher, as in the agreement experiments. Agreement on the transfer set gives no pointwise constraint on unseen inputs. The evidence leaves open which combination of probability quality, transfer-set coverage and optimisation explains a gain for a given teacher and student.
+
+The exact matching result needs aligned candidates within each distribution. In a conventional classifier those candidates are a fixed class list. In TinyCLIP each paired batch supplies a score matrix. Holding an image fixed gives a distribution over texts in its row, and holding a text fixed gives a distribution over images in its column. The same cross-entropy argument applies to each aligned row or column, while the shared matrix couples the two directions. <Link id="affinity">Affinity mimicking</Link> derives TinyCLIP's bidirectional objective and explains its fixed CLIP temperature $\tau$, distinct from the large-$T$ approximation here.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>Two teachers have logits (5, 2, 0) and (105, 102, 100). Do their soft targets differ?</summary>
-No. Adding a constant multiplies numerator and denominator of the softmax by the same factor, at any temperature.
+They agree at every temperature. Adding a constant multiplies the numerator and denominator of the softmax by the same factor.
 </details>
 
 <details>
 <summary>The student matches the teacher exactly. Is the soft cross-entropy zero?</summary>
-Generally not. It equals H(p), which is zero only for a one-hot target. The KL term is what vanishes.
+It equals the teacher entropy $H(p)$. For finite logits and at least two classes that entropy is positive, while the KL term vanishes.
 </details>
 
 <details>
 <summary>Does a higher temperature always make the ranking of wrong classes easier to learn?</summary>
-No. It enlarges small probabilities but pushes all ratios toward one, so at very high temperature the targets are nearly uniform.
+The ranking is preserved. In teacher A's example the absolute gap first grows and then shrinks, while the ratio moves monotonically toward one.
 </details>
+
+Suppose the student must imitate teachers A and B at $T=4$ by minimising their mean cross-entropy. Derive the optimal student distribution and determine whether it distinguishes classes 2 and 3. Now let $p_m$ denote the target distribution for teacher $m\in\{\mathrm{A},\mathrm{B}\}$. If you minimise the mean reverse divergence $D_{\rm KL}(q\Vert p_m)$, derive the new optimum by collecting the terms in $\log p_m$.
+
+</Section>
+
+<Section id="linear" title="Appendix: The span of the transfer inputs">
+
+In a binary linear model, a single logit difference specifies the whole distribution. Suppose the teacher difference is $w_t^\top x$, the student difference is $w^\top x$, and we train by gradient flow on the mean soft cross-entropy with $w$ initially zero. Gradient flow evolves the weights by the negative loss gradient. Each derivative with respect to $w$ is a scalar times the corresponding transfer input $x_i$, so the trajectory stays in $S=\operatorname{span}\{x_1,\ldots,x_n\}$.
+
+By (1), perfect matching on the transfer set requires $(w-w_t)^\top x_i=0$ for all $i$. Inside $S$ there is exactly one such vector, the orthogonal projection of $w_t$ onto $S$.
+
+To see why gradient flow reaches it, note that each target is strictly between zero and one. Its binary cross-entropy thus tends to infinity as the magnitude of the student logit difference tends to infinity. On the unit sphere in $S$, the continuous function $w\mapsto\max_i|w^\top x_i|$ has a positive minimum when $S$ has positive dimension, since no nonzero vector of $S$ is orthogonal to all the $x_i$. Consequently the empirical loss has bounded sublevel sets in $S$.
+
+The Hessian of the empirical loss on $S$ is positive definite at every finite $w$, because it is a sum of $x_ix_i^\top$ with strictly positive coefficients. On the compact sublevel set containing the trajectory, the least eigenvalue on $S$ has a positive lower bound $m$. For the empirical loss $J$ with minimiser $w_*$, the squared distance along gradient flow then satisfies
+
+$$
+\frac{d}{dt}\lVert w-w_*\rVert^2
+=-2(w-w_*)^\top\nabla_w J(w)
+\le -2m\lVert w-w_*\rVert^2.
+$$
+
+The inequality follows by integrating the Hessian between $w_*$ and $w$ inside the convex sublevel set. The distance tends to zero. If $S=\{0\}$, the flow stays at zero, which is already the projection.
+
+For $n$ independent inputs drawn from a distribution with a density on $\mathbb R^d$, the span has dimension $\min(n,d)$ almost surely. With $n\ge d$ the teacher weight is recovered. With $n<d$ the component orthogonal to the span is unobserved, and zero initialisation selects the solution with that component zero. This is the linear recovery result of [Phuong and Lampert (2019), Theorem 1](https://proceedings.mlr.press/v97/phuong19a/phuong19a.pdf).
+
+</Section>
+
+<Section id="decoupled-curvature" title="Appendix: Convexity after reweighting the conditional loss">
+
+Consider the decoupled objective $\alpha D_{\rm KL}(b^p\Vert b^q)+\beta D_{\rm KL}(r\Vert s)$ from <Ref id="conditional" />, with $\alpha,\beta\ge0$. It suffices to examine $T=1$, since a fixed positive rescaling of the input logits and loss preserves convexity. Suppose $C\ge3$. We will show that the loss is convex in $z$ exactly when $\beta\ge\alpha(1-p_y)$.
+
+Set $a=z_y-\log\sum_{j\ne y}e^{z_j}$, so $q_y=(1+e^{-a})^{-1}$. The binary divergence as a function of $a$ has first derivative $q_y-p_y$ and second derivative $q_y(1-q_y)$. Let $K_s$ denote $\operatorname{diag}(s)-ss^\top$ on the coordinates outside $y$, padded with zeros at $y$. The Hessian of $a$ is $-K_s$. The Hessian of the conditional divergence is $K_s$ by (3) on the subvector of alternative logits. Writing $g=\nabla_z a$, the combined Hessian is therefore
+
+$$
+\alpha q_y(1-q_y)gg^\top+\big[\beta-\alpha(q_y-p_y)\big]K_s.
+$$
+
+Both matrices are positive semidefinite. If $\beta\ge\alpha(1-p_y)$, both coefficients are nonnegative for every $q_y$.
+
+For necessity, suppose $\beta<\alpha(1-p_y)$. Fix the alternative logits and raise $z_y$ until the coefficient of $K_s$ is negative. To isolate this term, choose a direction $d$ whose entries outside $y$ are nonconstant, with its $y$ entry equal to their $s$-weighted mean. Then $g^\top d=0$ because $g$ has entry $1$ at $y$ and entries $-s_i$ elsewhere. The variance $d^\top K_s d$ is positive because there are at least two alternatives with positive probability. The Hessian is negative in this direction, which proves necessity. The ordinary coefficient $\beta=\alpha(1-p_y)$ lies exactly at the threshold, consistent with the convexity of (2).
 
 </Section>

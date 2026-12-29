@@ -293,7 +293,7 @@
   },
   "vit": {
     "status": "drafted",
-    "commit": ":/Read an image with a class token and size ViT-Base"
+    "commit": ":/Integrate the second TinyCLIP survey batch"
   },
   "bert": {
     "status": "drafted",
@@ -604,8 +604,8 @@
     "commit": ":/Explain why weights and MACs separate before counting a block"
   },
   "soft-labels": {
-    "status": "done",
-    "commit": ":/Motivate temperature by the probability it frees for the wrong classes"
+    "status": "drafted",
+    "commit": ":/Integrate the second TinyCLIP survey batch"
   },
   "t-squared": {
     "status": "done",
@@ -668,8 +668,8 @@
     "commit": ":/Derive when magnitude tracks a unit's contribution and what sparse storage saves"
   },
   "structured": {
-    "status": "done",
-    "commit": ":/Separate the quality and speed results for pruned heads and derive the gate score"
+    "status": "drafted",
+    "commit": ":/Integrate the second TinyCLIP survey batch"
   },
   "learned-masks": {
     "status": "done",
@@ -680,8 +680,8 @@
     "commit": ":/State how the lottery ticket mask, metric and training cost are defined"
   },
   "affinity": {
-    "status": "done",
-    "commit": ":/Say what the hard CLIP loss discards and how the affinity temperature was chosen"
+    "status": "drafted",
+    "commit": ":/Integrate the second TinyCLIP survey batch"
   },
   "inheritance": {
     "status": "done",

@@ -1,17 +1,19 @@
-PASS. Recomputed both slicing identities and the parameter counts, and compared sections 2.3 and 4.1 to 4.3, Figure 3 and Table 4 of Michel et al. with the rendered pages. Equation 2 does carry absolute-value bars. The 17.5% throughput gain belongs to a test with 50% of the heads removed, separate from the 40% quality result, and the chapter now says so and gives the small-batch gains. Added the per-layer normalisation of the scores and the reason to score by a gate derivative. The TinyCLIP slicing matches `model.py` at ad981bf.
+PASS. The survey finish checks cover the compaction identities, numerical examples and reported throughput.
 
-Sources opened:
+Compared the whole chapter diff from `f8df779` to `003125a`. The style pass preserved the equations, examples and citations. Restored the original conclusion about the different settings of the inheritance studies. The abstract now states the private-projection condition for attention heads.
 
-- prunedheads (arXiv 1905.10650), pp. 1-3 and 6: sections 2.3, 4.1, 4.2.
-- tiny (arXiv 2309.12314), p. 4 section 3.2 for the shared embedding mask.
-- Commit ad981bf of https://github.com/wkcn/TinyCLIP, MIT licence (Microsoft). Read `src/open_clip/model.py` prune methods and `l0module.py`.
+The float64 checks reproduce equations (2)-(4) with nonzero biases and fractional local gates. They keep head width fixed, use dropout-free attention and compare two residual blocks with retained-coordinate layer normalisation. In the example with retained values 1 and 3, including the discarded zero changes the mean from 2 to 4/3 and the variance from 1 to 14/9.
 
-Figure: `cuts.svg` is our own schematic, drawn by `checks/structured.py`. No third-party artwork or licence.
+The pinned TinyCLIP release at `ad981bf` folds local scales into the outgoing maps and folds residual writer scales into their weights and biases. Both tower forwards send the retained normalised input directly to the final projection. Both pruning methods multiply its input rows by the residual gate values. The check reproduces agreement for binary residual gates and a difference for fractional ones. The size of this difference on a trained checkpoint remains unknown. [TinyCLIP model.py](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/model.py)
 
-Checks: `checks/structured.py`, `npm run check` and `npm run browser` passed on the merged chapters.
+One head and 64 residual coordinates remove 507,904 matrix weights together. Adding their individual savings counts 16,384 weights twice. Independent half-open gates give an expected count of 786,432. Twelve heads at 0.775 survival give 9.3 expected and nine kept by the release's rounding rule. At the chapter's hard-concrete settings, the survival probability rounds to 0.832, the mass at one to 0.168 and the mean gate value to 0.5. The release charges only shortfall from the removal target. Its bias accounting and deterministic rounding differ from the matrix-only expectation. [TinyCLIP l0module.py](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/l0module.py)
 
-Source figures:
+`npm run check` passed all 180 chapter scripts and examples and built the site. Separate toy inputs exercised the pinned release's `LayerNorm` and deterministic head selection directly.
 
-- `heads.webp`: Michel et al., Figure 3, https://arxiv.org/abs/1905.10650. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).
+Supplement Table 9's image and text widths of 537 and 508 give approximately 41.7M and 16.9M student block weights, 47.8% of the combined teacher block weights. Main-paper section 4.3 and Figure 5 give 526 and 511 at 50% sparsity. The authors leave open whether the widths came from different runs. [Main paper](https://arxiv.org/pdf/2309.12314#page=7) [Supplement](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf)
 
-Second opinion (Astra, 2026-12-29), checked and corrected: the head score needs per-example derivatives.
+TinyCLIP Table 1 gives throughput ratios of 1.30, 1.89, 1.18, 1.50 and 2.24 for the chapter's five students. Michel et al. Table 4 reports gains of 1.9%, 2.7%, 17.5% and 17.5% after removing half the heads, with rounding in the displayed rates. The test at half the heads is separate from the quality result at 40% removed. The head score takes the absolute value of each example's derivative before averaging. [TinyCLIP Table 1](https://arxiv.org/pdf/2309.12314#page=6) [Michel et al., sections 4.1-4.3](https://arxiv.org/pdf/1905.10650#page=6)
+
+TinyCLIP's one-epoch ablation leaves open the result for training the same learned shape from scratch to convergence. The paper supplies no kernel profile for the throughput gap, no cost-matched comparison that isolates width regularity and no ablation of the released one-sided penalty. [Wu et al., Tables 1 and 3](https://arxiv.org/pdf/2309.12314)
+
+`cuts.svg` is the chapter's schematic generated by `checks/structured.py`. The other figure captions identify the source panels. The source pack records arXiv's non-exclusive distribution terms for the applicable papers and no reuse licence found for the supplement figure or the NeurIPS scan. [arXiv distribution licence](https://arxiv.org/licenses/nonexclusive-distrib/1.0/)

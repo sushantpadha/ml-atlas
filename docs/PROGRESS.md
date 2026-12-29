@@ -144,7 +144,7 @@ Causal and padding masks | 28 | drafted | :/Hide future and padded tokens before
 Position information | 29 | drafted | :/Give attention an order with learned and wave positions
 The transformer MLP | 30 | drafted | :/Bend each token with the transformer MLP and count its weights
 The pre-LN transformer block | 35 | drafted | :/Integrate the first survey batch for TinyCLIP and GPT
-Vision Transformer | 36 | drafted | :/Read an image with a class token and size ViT-Base
+Vision Transformer | 36 | drafted | :/Integrate the second TinyCLIP survey batch
 BERT |  | drafted | :/Train on both sides of a gap with masked tokens
 GPT |  | drafted | :/Integrate the first survey batch for TinyCLIP and GPT
 Tokenisers |  | drafted | :/Cut text reversibly and search for the cheapest pieces
@@ -186,7 +186,7 @@ Vision-language models |  | done | :/Explain why LLaVA fits the projection first
 Chapter | Tour | Status | Commit
 ---|---|---|---
 Where the parameters go | 49 | done | :/Explain why weights and MACs separate before counting a block
-Soft labels | 52 | done | :/Motivate temperature by the probability it frees for the wrong classes
+Soft labels | 52 | drafted | :/Integrate the second TinyCLIP survey batch
 The squared temperature factor | 55 | done | :/Draft Batch 5 of Part 5
 Distillation families | 53 | done | :/Give the reason each distillation loss does or does not see a rotation
 FitNets and feature matching | 59 | done | :/Open FitNets with the depth limit that output losses hit
@@ -202,10 +202,10 @@ Forward and reverse KL |  | done | :/Show with logit gradients why reverse KL is
 On-policy distillation |  | done | :/Separate the gradient on-policy distillation follows from the coupled one
 Reasoning traces |  | done | :/Motivate rationales as a second target that is absent at test time
 Magnitude pruning |  | done | :/Derive when magnitude tracks a unit's contribution and what sparse storage saves
-Structured pruning | 50 | done | :/Separate the quality and speed results for pruned heads and derive the gate score
+Structured pruning | 50 | drafted | :/Integrate the second TinyCLIP survey batch
 Learnable masks | 51 | done | :/Explain why stretching and clipping gives a gate exact zeros and a gradient
 Lottery tickets |  | done | :/State how the lottery ticket mask, metric and training cost are defined
-Affinity mimicking | 56 | done | :/Say what the hard CLIP loss discards and how the affinity temperature was chosen
+Affinity mimicking | 56 | drafted | :/Integrate the second TinyCLIP survey batch
 Weight inheritance | 57 | done | :/Show why text loses depth and image loses width before stating the rule
 Progressive compression | 58 | done | :/Cost staged compression with the paper's batch and a forward-only teacher
 Comparing CLIP distillation methods | 60 | done | :/Explain why the two CLIP distillation rankings need not conflict

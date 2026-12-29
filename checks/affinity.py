@@ -1,4 +1,6 @@
+import math
 import sys
+from fractions import Fraction
 from pathlib import Path
 import torch
 
@@ -39,12 +41,22 @@ def both(c):
 Pt, Rt = both(ct)
 Ps, Rs = both(cs)
 
+# The opening uses the hard-target example from the CLIP chapter.
+clip_logits = torch.tensor([[3., 2., 1.], [1., 2.5, 1.5], [2.8, .5, 2.]], dtype=d)
+clip_row = clip_logits.softmax(1)[2, 0].item()
+clip_column = clip_logits.softmax(0)[2, 0].item()
+assert (round(clip_row, 3), round(clip_column, 3)) == (0.645, 0.419)
+assert (clip_row + clip_column) / (2 * B) > 0
+
+
+def directional_losses(logits):
+    row_loss = -(Pt * logits.log_softmax(1)).sum(1).mean()
+    column_loss = -(Rt * logits.log_softmax(0)).sum(0).mean()
+    return row_loss, column_loss
+
 
 def loss(c):
-    s = 50 * c
-    rows = -(Pt * torch.log_softmax(s, 1)).sum(1)
-    cols = -(Rt * torch.log_softmax(s, 0)).sum(0)
-    return (rows.sum() + cols.sum()) / (2 * B)
+    return sum(directional_losses(50 * c)) / 2
 
 
 for name, m in (("Pt", Pt), ("Rt", Rt), ("Ps", Ps), ("Rs", Rs)):
@@ -61,6 +73,10 @@ entropy = (-(Pt * Pt.log()).sum() - (Rt * Rt.log()).sum()) / (2 * B)
 print("loss", L.item(), "floor", entropy.item())
 print("cell(1,2) row", (Ps - Pt)[0, 1].item(), "col", (Rs - Rt)[0, 1].item(), "grad", grad[0, 1].item(), 50 * grad[0, 1].item())
 assert round(L.item(), 3) == 0.728 and round(entropy.item(), 3) == 0.408
+assert tuple(round(value.item(), 3) for value in directional_losses(s)) == (0.875, 0.582)
+kl = ((Pt * (Pt.log() - Ps.log())).sum() + (Rt * (Rt.log() - Rs.log())).sum()) / (2 * B)
+torch.testing.assert_close(L - entropy, kl)
+assert round(kl.item(), 3) == 0.320
 assert [round(Pt[0, 1].item(), 3), round(Rt[0, 1].item(), 3), round(Ps[0, 1].item(), 3), round(Rs[0, 1].item(), 3)] == [.119, .245, .017, .047]
 assert round(grad[0, 1].item(), 4) == -0.0500 and round(50 * grad[0, 1].item(), 2) == -2.50
 
@@ -68,18 +84,39 @@ both_ways = (Ps - Pt)[1, 1].item(), (Rs - Rt)[1, 1].item()
 print("cell(2,2)", both_ways, grad[1, 1].item())
 assert both_ways[0] < 0 < both_ways[1] and round(grad[1, 1].item(), 3) == 0.010
 
-# Rows of each row part sum to zero, and one pair gives no gradient
-torch.testing.assert_close((Ps - Pt).sum(1), torch.zeros(3, dtype=d))
+# Each directional error sums to zero along its softmax axis.
+torch.testing.assert_close((Ps - Pt).sum(1), torch.zeros(B, dtype=d))
+torch.testing.assert_close((Rs - Rt).sum(0), torch.zeros(B, dtype=d))
 one = torch.tensor([[7.]], dtype=d, requires_grad=True)
-(-(torch.softmax(one.detach(), 1) * torch.log_softmax(one, 1)).sum()).backward()
+(-(one.log_softmax(1) + one.log_softmax(0)).sum() / 2).backward()
 assert one.grad.item() == 0
 
-# Matching both directions fixes the logits up to one shared constant; one direction does not
+# Row shifts keep the row loss at its floor. A shared shift keeps both there.
 rowwise = ct + torch.tensor([[.02], [-.01], [0.]], dtype=d)
-torch.testing.assert_close(both(rowwise)[0], Pt)
-assert not torch.allclose(both(rowwise)[1], Rt)
+shifted_rows, shifted_columns = both(rowwise)
+torch.testing.assert_close(shifted_rows, Pt)
+torch.testing.assert_close(50 * rowwise[:, 1], torch.tensor([14., 13.5, 12.], dtype=d))
+assert round(shifted_columns[0, 1].item(), 3) == 0.574
+assert round((loss(rowwise) - entropy).item(), 3) == 0.044
 for a, b in zip(both(ct + .05), (Pt, Rt)):
     torch.testing.assert_close(a, b)
+torch.testing.assert_close(loss(ct + .05), entropy)
+
+# Compare the second directional derivative with the weighted row and column variances.
+direction = torch.tensor([[1., -2., 0.], [3., 2., -1.], [0., 2., -3.]], dtype=d)
+for w in (direction, torch.ones_like(direction)):
+    step = torch.zeros((), dtype=d, requires_grad=True)
+    perturbed = sum(directional_losses(s.detach() + step * w)) / 2
+    first, = torch.autograd.grad(perturbed, step, create_graph=True)
+    second, = torch.autograd.grad(first, step)
+    row_variance = (Ps * (w - (Ps * w).sum(1, keepdim=True)).square()).sum(1)
+    column_variance = (Rs * (w - (Rs * w).sum(0, keepdim=True)).square()).sum(0)
+    torch.testing.assert_close(second, (row_variance.mean() + column_variance.mean()) / 2)
+    if w is direction:
+        assert second.item() > 0
+
+for scale, expected in ((20, [.649, .292, .059]), (50, [.879, .119, .002]), (100, [.982, .018, 0.])):
+    assert [round(p, 3) for p in torch.softmax(scale * ct[0], 0).tolist()] == expected
 
 # A shared rotation of both embeddings leaves every score unchanged
 g = torch.Generator().manual_seed(0)
@@ -88,7 +125,8 @@ Q = torch.linalg.qr(torch.randn(4, 4, generator=g, dtype=d))[0]
 torch.testing.assert_close((U @ Q) @ (V @ Q).T, U @ V.T)
 
 # The hard loss asks for a higher score at the matched cell (2, 2)
-assert (Ps - 1 + Rs - 1)[1, 1] < 0
+hard_grad = (Ps + Rs - 2 * torch.eye(B, dtype=d)) / (2 * B)
+assert round(hard_grad[1, 1].item(), 3) == -0.056
 
 # With shared encoders a score can move against its own logit derivative
 moved_against = 0
@@ -104,6 +142,44 @@ for seed in range(20):
         after = unit(X @ (A - 1e-5 * A.grad)) @ unit(Y @ (C - 1e-5 * C.grad)).T
     moved_against += int((((after - before) * before.grad) > 1e-12).sum())
 assert moved_against > 0
+
+# Layer selection composes the index maps of successive cuts.
+layers = list(range(12))
+first_cut = layers[::12 // 9][:9]
+assert first_cut[::9 // 6][:6] == list(range(6))
+assert layers[::12 // 6][:6] == [0, 2, 4, 6, 8, 10]
+channels = torch.tensor([3., 1., -1., -3.], dtype=d)
+normalised = (channels - channels.mean()) / channels.std(correction=0)
+assert [round(x, 2) for x in normalised[:2].tolist()] == [1.34, 0.45]
+kept_channels = channels[:2]
+assert ((kept_channels - kept_channels.mean()) / kept_channels.std(correction=0)).tolist() == [1., -1.]
+
+# Retention targets and rounded parameter counts in TinyCLIP section 4.1 and Table 1.
+laion_retained = (Fraction(1), Fraction(3, 4), Fraction(1, 2), Fraction(1, 4))
+yfcc_retained = (Fraction(1), Fraction(1, 2), Fraction(1, 10))
+assert [1 - after / before for before, after in zip(laion_retained, laion_retained[1:])] == [
+    Fraction(1, 4), Fraction(1, 3), Fraction(1, 2)
+]
+assert [1 - after / before for before, after in zip(yfcc_retained, yfcc_retained[1:])] == [
+    Fraction(1, 2), Fraction(4, 5)
+]
+assert sum((6, 16, 16)) == 38
+assert [image + caption for image, caption in ((63, 31), (45, 18), (22, 10))] == [94, 63, 32]
+teacher_params = 88 + 38
+assert teacher_params == 126
+assert [round(100 * (image + caption) / teacher_params) for image, caption in ((61, 29), (40, 19))] == [71, 47]
+assert round(55.5 - 53.4, 1) == 2.1
+assert 49.0 - 47.0 == 2.0
+
+# MobileCLIP Tables 4c and 4d give the storage counts and epoch times.
+online_hours, replay_hours, preparation_hours = 4.1, 1.3, 100
+first_saving = math.floor(preparation_hours / (online_hours - replay_hours)) + 1
+assert first_saving == 36
+assert preparation_hours + 35 * replay_hours > 35 * online_hours
+assert preparation_hours + 36 * replay_hours < 36 * online_hours
+bytes_per_example = 2 * (30 + 6) * 768 * 2
+assert bytes_per_example == 110_592
+assert round(bytes_per_example * 12_800_000 / 10**12, 2) == 1.42
 
 # Figure: cell (image 1, text 2) under row and column softmax
 body = ""

@@ -3,6 +3,8 @@ import math
 months = 84 / math.log2(44)
 print("doubling from 44 times in seven years", months, "Moore over seven years", 2 ** (84 / 24))
 assert round(months) == 15 and round(2 ** (84 / 24)) == 11
+# Hernandez and Brown table 1: 22 times fewer epochs, 2.0 times fewer operations per epoch.
+assert 22 * 2 == 44
 per_year = {m: 2 ** (12 / m) for m in (5, 8, 14)}
 print("needs per year", per_year)
 assert [round(v, 1) for v in per_year.values()] == [5.3, 2.8, 1.8]

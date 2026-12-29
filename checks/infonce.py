@@ -37,9 +37,9 @@ for _ in range(100):  # no other score table does better
 # Adding c(x) changes nothing.
 torch.testing.assert_close((r.log() + 7)[ys].softmax(1), posterior)
 
-q = F.normalize(torch.tensor([[1., 0.], [0., 1.]]), dim=1)
-k = F.normalize(torch.tensor([[1., 1.], [-1., 2.]]), dim=1)
-scores = q @ k.T / 0.5
+u = F.normalize(torch.tensor([[1., 0.], [0., 1.]]), dim=1)
+v = F.normalize(torch.tensor([[1., 1.], [-1., 2.]]), dim=1)
+scores = u @ v.T / 0.5
 target = torch.arange(2)
 loss = (scores.logsumexp(1) - scores.diag()).mean()
 torch.testing.assert_close(loss, F.cross_entropy(scores, target))
@@ -48,10 +48,10 @@ torch.testing.assert_close(loss, F.cross_entropy(scores, target))
 sample = """import torch
 import torch.nn.functional as F
 
-q = F.normalize(torch.tensor([[1., 0.], [0., 1.]]), dim=1)   # [B, d]
-k = F.normalize(torch.tensor([[1., 1.], [-1., 2.]]), dim=1)  # [B, d]
-scores = q @ k.T / 0.5                                       # [B, B]
-loss = F.cross_entropy(scores, torch.arange(len(q)))         # partner on the diagonal
+u = F.normalize(torch.tensor([[1., 0.], [0., 1.]]), dim=1)   # [B, d]
+v = F.normalize(torch.tensor([[1., 1.], [-1., 2.]]), dim=1)  # [B, d]
+scores = u @ v.T / 0.5                                       # [B, B]
+loss = F.cross_entropy(scores, torch.arange(len(u)))         # partner on the diagonal
 print(loss)"""
 exec(sample)
 

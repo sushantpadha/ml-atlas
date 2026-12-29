@@ -90,6 +90,7 @@ function App() {
   const [limit, setLimit] = useState(25);
   const searchInput = useRef<HTMLInputElement>(null);
   const matchesBox = useRef<HTMLDivElement>(null);
+  const pendingFocusIdx = useRef<number | null>(null);
   const [prose, setProse] = useState<Record<string, string>>();
   const [proseFailed, failProse] = useState(false);
   const loadProse = () => {
@@ -150,7 +151,20 @@ function App() {
   }, [dark]);
   useEffect(() => {
     setLimit(25);
+    pendingFocusIdx.current = null;
   }, [query]);
+  useEffect(() => {
+    const idx = pendingFocusIdx.current;
+    if (idx === null) return;
+    const links = matchesBox.current?.querySelectorAll<HTMLAnchorElement>(
+      "p > .xref > a",
+    );
+    const target = links?.[idx];
+    if (target) {
+      pendingFocusIdx.current = null;
+      target.focus();
+    }
+  }, [limit]);
   useEffect(() => {
     if (!query) return;
     const outside = (e: PointerEvent) => {
@@ -292,7 +306,10 @@ function App() {
                 <button
                   type="button"
                   className="matches-more"
-                  onClick={() => setLimit((n) => n + 25)}
+                  onClick={() => {
+                    pendingFocusIdx.current = shownMatches.length;
+                    setLimit((n) => n + 25);
+                  }}
                 >
                   Show more ({matches.length - shownMatches.length} remaining)
                 </button>

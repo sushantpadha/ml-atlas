@@ -679,6 +679,9 @@ figure label {
     display: flex;
     flex-direction: column;
   }
+  .preview-detail {
+    display: contents;
+  }
   .preview .primary {
     order: -1;
     margin: 0 0 16px;
@@ -798,7 +801,8 @@ figure label {
   .tools button,
   .tools select,
   .stages button,
-  .preview > button {
+  .preview > button,
+  .preview-detail > button {
     min-height: 44px;
   }
   #root > header input,

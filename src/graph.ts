@@ -431,7 +431,7 @@ const specific: Record<string, Source[]> = {
   "attention-io": ["flash", "roofline-paper", "ampere"],
   accumulation: ["torchamp-examples", "openclip", "clip"],
   "effective-batch": ["gradcache", "openclip", "clip"],
-  checkpointing: ["sublinear", "scaling-transformer", "torchcheckpoint"],
+  checkpointing: ["sublinear", "scaling-transformer", "torchcheckpoint", "gruslys-bptt"],
   "loss-scaling": ["mixed", "torchamp"],
   precision: ["mixed", "torchamp", "ampere", "t4"],
   "tensor-cores": ["ampere", "gpu", "h100"],
@@ -630,6 +630,11 @@ const specific: Record<string, Source[]> = {
     "murphy",
   ],
   initialisation: ["glorot10", "he15", "poole16", "schoenholz17", "pennington17", "haninnica", "resnet", "deesmith"],
+  "random-variables": ["kolmogorov1933", "grinstead-snell", "murphy"],
+  expectation: ["durrett-probability", "grinstead-snell", "boyd-convex"],
+  variance: ["durrett-probability", "grinstead-snell"],
+  mle: ["fisher-mle", "stigler-mle", "bishop", "freedman-mle-sandwich", "kunstner-fisher"],
+  backprop: ["baydin-ad", "linnainmaa-ad", "pytorch-autograd-docs", "sublinear"],
 };
 export const graph: Chapter[] = rows.map(
   ([id, part, tier, route, parent, needs, title, question, idea]) => ({

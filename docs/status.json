@@ -20,7 +20,7 @@
     "commit": ":/Count operations per byte and let the tile size set the ratio"
   },
   "roofline": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Bound a kernel by two limits and predict a measured knee"
   },
   "occupancy": {
@@ -40,7 +40,7 @@
     "commit": ":/Explain matrix units by the inputs they reuse"
   },
   "precision": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Freeze a float16 weight and keep a master copy"
   },
   "loss-scaling": {
@@ -48,7 +48,7 @@
     "commit": ":/Slide float16 gradients into range by scaling the loss"
   },
   "checkpointing": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Replay groups of layers to shrink the activation peak"
   },
   "effective-batch": {
@@ -770,5 +770,25 @@
   "initialisation": {
     "status": "drafted",
     "commit": ":/Derive the scale that keeps signals and gradients through depth"
+  },
+  "random-variables": {
+    "status": "drafted",
+    "commit": ":/Draft the chapters on random variables, expectation and variance"
+  },
+  "expectation": {
+    "status": "drafted",
+    "commit": ":/Draft the chapters on random variables, expectation and variance"
+  },
+  "variance": {
+    "status": "drafted",
+    "commit": ":/Draft the chapters on random variables, expectation and variance"
+  },
+  "mle": {
+    "status": "drafted",
+    "commit": ":/Draft the maximum likelihood chapter"
+  },
+  "backprop": {
+    "status": "drafted",
+    "commit": ":/Derive the adjoint recursion and bound the cost of a gradient"
   }
 }

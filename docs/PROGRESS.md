@@ -24,9 +24,9 @@ Low-rank approximation |  | planned | -
 Gradients | 5 | done | :/Derive steepest descent and test where a gradient step overshoots
 Chain rule and Jacobian-vector products | 31 | planned | -
 Curvature and conditioning |  | planned | -
-Random variables | 6 | planned | -
-Expectation | 7 | planned | -
-Variance | 14 | planned | -
+Random variables | 6 | drafted | :/Draft the chapters on random variables, expectation and variance
+Expectation | 7 | drafted | :/Draft the chapters on random variables, expectation and variance
+Variance | 14 | drafted | :/Draft the chapters on random variables, expectation and variance
 Gaussians |  | planned | -
 Bayes' rule |  | planned | -
 Sampling | 8 | planned | -
@@ -34,7 +34,7 @@ Monte Carlo estimates | 48 | planned | -
 Entropy | 10 | planned | -
 Cross-entropy | 11 | drafted | :/Draft the cross-entropy chapter
 KL divergence | 54 | planned | -
-Maximum likelihood | 12 | planned | -
+Maximum likelihood | 12 | drafted | :/Draft the maximum likelihood chapter
 Priors and MAP |  | planned | -
 Statistical bias and variance |  | planned | -
 Gradient descent and SGD | 9 | drafted | :/Draft the stochastic gradient descent chapter
@@ -78,7 +78,7 @@ Double descent |  | drafted | :/Walk past the point of perfect fit and watch the
 Chapter | Tour | Status | Commit
 ---|---|---|---
 MLPs as learned features | 16 | drafted | :/Leave out the MLP figure until its file is committed
-Backprop and autodiff | 32 | planned | -
+Backprop and autodiff | 32 | drafted | :/Derive the adjoint recursion and bound the cost of a gradient
 Activations and saturation | 17 | planned | -
 Initialisation and variance | 18 | drafted | :/Derive the scale that keeps signals and gradients through depth
 Convolution |  | planned | -
@@ -196,7 +196,7 @@ Warps and SMs | 66 | drafted | :/Draft warps, CUDA kernels and CUDA blocks
 The GPU memory hierarchy | 67 | reviewed | :/Divide the A100 memory by thread and reorder passes to save traffic
 Bandwidth in numbers | 71 | reviewed | :/Turn bandwidth into a floor under run time and time a copy
 Arithmetic intensity | 72 | reviewed | :/Count operations per byte and let the tile size set the ratio
-The roofline model | 73 | drafted | :/Bound a kernel by two limits and predict a measured knee
+The roofline model | 73 | reviewed | :/Bound a kernel by two limits and predict a measured knee
 CUDA kernels |  | drafted | :/Draft warps, CUDA kernels and CUDA blocks
 CUDA blocks and grids |  | drafted | :/Draft warps, CUDA kernels and CUDA blocks
 Shared memory |  | drafted | :/Stage a shared tile and count the reuse
@@ -207,9 +207,9 @@ Naive matmul |  | drafted | :/Write the threadwise and cache-tiled matrix produc
 Matmul tiled for caches |  | drafted | :/Write the threadwise and cache-tiled matrix products
 Matmul tiled for GPUs |  | drafted | :/Share matrix tiles inside a thread block and choose the tile width
 Tensor cores |  | drafted | :/Explain matrix units by the inputs they reuse
-Mixed precision | 68 | drafted | :/Freeze a float16 weight and keep a master copy
+Mixed precision | 68 | reviewed | :/Freeze a float16 weight and keep a master copy
 Loss scaling |  | drafted | :/Slide float16 gradients into range by scaling the loss
-Activation checkpointing | 69 | drafted | :/Replay groups of layers to shrink the activation peak
+Activation checkpointing | 69 | reviewed | :/Replay groups of layers to shrink the activation peak
 Gradient accumulation | 70 | drafted | :/Build one optimiser step from several microbatches
 Effective batch and contrastive negatives | 79 | drafted | :/Recover the missing negatives from cached embedding gradients
 Attention reads and writes |  | drafted | :/Count every trip that ordinary attention makes to memory

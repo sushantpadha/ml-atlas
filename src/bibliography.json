@@ -139,11 +139,28 @@
   "fetched": "2026-12-30",
   "topics": [
    "expectation",
-   "sampling"
+   "sampling",
+   "variance"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "expectation",
+    "section": "linearity",
+    "title": "Linearity and what it ignores"
+   },
+   {
+    "chapter": "variance",
+    "section": "covariance",
+    "title": "Covariance and correlation"
+   },
+   {
+    "chapter": "variance",
+    "section": "total",
+    "title": "Total variance"
+   }
+  ]
  },
  {
   "id": "1.2.325",
@@ -318,8 +335,14 @@
    "variance"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "variance",
+    "section": "history",
+    "title": "Two laws with one mean"
+   }
+  ]
  },
  {
   "id": "1.2.392",
@@ -578,7 +601,7 @@
   "cites": []
  },
  {
-  "id": "1.2.676",
+  "id": "1.1.128",
   "url": "https://arxiv.org/abs/0804.2996",
   "title": "The Epic Story of Maximum Likelihood",
   "authors": "Stigler",
@@ -588,9 +611,33 @@
   "topics": [
    "mle"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "mle",
+    "section": "bounds",
+    "title": "Information bounds and efficiency"
+   },
+   {
+    "chapter": "mle",
+    "section": "failures",
+    "title": "Failures of the regularity conditions"
+   },
+   {
+    "chapter": "mle",
+    "section": "introduction",
+    "title": "Introduction and history"
+   },
+   {
+    "chapter": "mle",
+    "section": "likelihood",
+    "title": "The likelihood function and the estimator"
+   }
+  ],
+  "retired": [
+   "1.2.676"
+  ]
  },
  {
   "id": "1.2.276",
@@ -733,7 +780,7 @@
   "cites": []
  },
  {
-  "id": "1.2.128",
+  "id": "1.1.120",
   "url": "https://arxiv.org/abs/1206.4762",
   "title": "Asymptotics of Maximum Likelihood without the LLN or CLT or Sample Size Going to Infinity",
   "authors": "Geyer",
@@ -743,9 +790,33 @@
   "topics": [
    "mle"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "mle",
+    "section": "asymptotics",
+    "title": "Asymptotic distribution of the estimator"
+   },
+   {
+    "chapter": "mle",
+    "section": "consistency",
+    "title": "Consistency of the estimator"
+   },
+   {
+    "chapter": "mle",
+    "section": "evidence",
+    "title": "Coverage and standard errors in practice"
+   },
+   {
+    "chapter": "mle",
+    "section": "quadratic",
+    "title": "Appendix: Quadratic log likelihoods"
+   }
+  ],
+  "retired": [
+   "1.2.128"
+  ]
  },
  {
   "id": "1.2.80",
@@ -887,7 +958,7 @@
   ]
  },
  {
-  "id": "1.2.468",
+  "id": "1.1.124",
   "url": "https://arxiv.org/abs/1404.1578",
   "title": "Models as Approximations I: Consequences Illustrated with Linear Regression",
   "authors": "Buja et al.",
@@ -898,9 +969,33 @@
    "linear",
    "mle"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "mle",
+    "section": "evidence",
+    "title": "Coverage and standard errors in practice"
+   },
+   {
+    "chapter": "mle",
+    "section": "intervals",
+    "title": "Standard errors and confidence intervals"
+   },
+   {
+    "chapter": "mle",
+    "section": "introduction",
+    "title": "Introduction and history"
+   },
+   {
+    "chapter": "mle",
+    "section": "misspecification",
+    "title": "Estimation under a misspecified model"
+   }
+  ],
+  "retired": [
+   "1.2.468"
+  ]
  },
  {
   "id": "1.2.206",
@@ -915,8 +1010,14 @@
    "gradients"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "backprop",
+    "section": "history",
+    "title": "Reverse accumulation from 1960 to 1986"
+   }
+  ]
  },
  {
   "id": "1.2.404",
@@ -1098,8 +1199,14 @@
    "backprop"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "backprop",
+    "section": "limits",
+    "title": "Limits of backpropagation"
+   }
+  ]
  },
  {
   "id": "1.2.553",
@@ -1270,6 +1377,25 @@
   ]
  },
  {
+  "id": "1.2.884",
+  "url": "https://arxiv.org/abs/1502.02551",
+  "title": "1502.02551 (arxiv.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "precision"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "precision",
+    "section": "history",
+    "title": "Why shorten numbers"
+   }
+  ]
+ },
+ {
   "id": "1.2.145",
   "url": "https://arxiv.org/abs/1502.03167",
   "title": "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift",
@@ -1320,9 +1446,9 @@
   "cites": []
  },
  {
-  "id": "1.2.133",
+  "id": "1.1.121",
   "url": "https://arxiv.org/abs/1502.05767",
-  "title": "Automatic differentiation in machine learning: a survey",
+  "title": "Automatic Differentiation in Machine Learning: a Survey",
   "authors": "Baydin et al.",
   "year": 2015,
   "tag": "paper",
@@ -1331,9 +1457,28 @@
    "backprop",
    "gradients"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "backprop",
+    "section": "evidence",
+    "title": "Measured cost and gradient checks"
+   },
+   {
+    "chapter": "backprop",
+    "section": "graphs",
+    "title": "Programs as computational graphs"
+   },
+   {
+    "chapter": "backprop",
+    "section": "systems",
+    "title": "Automatic differentiation systems"
+   }
+  ],
+  "retired": [
+   "1.2.133"
+  ]
  },
  {
   "id": "1.1.3",
@@ -1947,7 +2092,7 @@
   ]
  },
  {
-  "id": "1.2.725",
+  "id": "1.1.129",
   "url": "https://arxiv.org/abs/1604.06174",
   "title": "Training Deep Nets with Sublinear Memory Cost",
   "authors": "Chen et al.",
@@ -1959,14 +2104,27 @@
    "checkpointing",
    "gradients"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "checkpointing",
-    "section": "",
-    "title": "Sources"
+    "section": "kept",
+    "title": "Why training keeps activations"
+   },
+   {
+    "chapter": "backprop",
+    "section": "appendix-recursive",
+    "title": "Appendix: recursive checkpointing"
+   },
+   {
+    "chapter": "backprop",
+    "section": "memory",
+    "title": "Memory and checkpointing"
    }
+  ],
+  "retired": [
+   "1.2.725"
   ]
  },
  {
@@ -2041,11 +2199,23 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "backprop"
+   "backprop",
+   "checkpointing"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "checkpointing",
+    "section": "kept",
+    "title": "Why training keeps activations"
+   },
+   {
+    "chapter": "backprop",
+    "section": "appendix-recursive",
+    "title": "Appendix: recursive checkpointing"
+   }
+  ]
  },
  {
   "id": "1.1.55",
@@ -2776,8 +2946,14 @@
    "backprop"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "backprop",
+    "section": "limits",
+    "title": "Limits of backpropagation"
+   }
+  ]
  },
  {
   "id": "1.2.686",
@@ -3094,7 +3270,7 @@
   ]
  },
  {
-  "id": "1.2.18",
+  "id": "1.1.119",
   "url": "https://arxiv.org/abs/1710.03740",
   "title": "Mixed Precision Training",
   "authors": "Micikevicius et al.",
@@ -3107,7 +3283,7 @@
    "loss-scaling",
    "precision"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -3117,8 +3293,8 @@
    },
    {
     "chapter": "precision",
-    "section": "",
-    "title": "Sources"
+    "section": "history",
+    "title": "Why shorten numbers"
    },
    {
     "chapter": "formats",
@@ -3130,6 +3306,9 @@
     "section": "ledger",
     "title": "Count the bytes before choosing B"
    }
+  ],
+  "retired": [
+   "1.2.18"
   ]
  },
  {
@@ -3524,8 +3703,14 @@
    "random-variables"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "random-variables",
+    "section": "history",
+    "title": "From events to numbers"
+   }
+  ]
  },
  {
   "id": "1.2.167",
@@ -4892,8 +5077,14 @@
    "backprop"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "backprop",
+    "section": "limits",
+    "title": "Limits of backpropagation"
+   }
+  ]
  },
  {
   "id": "1.1.111",
@@ -5199,7 +5390,26 @@
   ]
  },
  {
-  "id": "1.2.422",
+  "id": "1.2.885",
+  "url": "https://arxiv.org/abs/1905.12322",
+  "title": "1905.12322 (arxiv.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "precision"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "precision",
+    "section": "history",
+    "title": "Why shorten numbers"
+   }
+  ]
+ },
+ {
+  "id": "1.1.123",
   "url": "https://arxiv.org/abs/1905.12558",
   "title": "Limitations of the Empirical Fisher Approximation for Natural Gradient Descent",
   "authors": "Kunstner et al.",
@@ -5210,14 +5420,22 @@
    "adam",
    "mle"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "adam",
     "section": "signal-noise",
     "title": "Signal, noise and curvature"
+   },
+   {
+    "chapter": "mle",
+    "section": "metric",
+    "title": "Appendix: Fisher information as a metric"
    }
+  ],
+  "retired": [
+   "1.2.422"
   ]
  },
  {
@@ -7856,6 +8074,11 @@
     "title": "Sources"
    },
    {
+    "chapter": "expectation",
+    "section": "batch",
+    "title": "The expected loss of a batch"
+   },
+   {
     "chapter": "accumulation",
     "section": "",
     "title": "Sources"
@@ -7929,8 +8152,14 @@
    "variance"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "variance",
+    "section": "evidence",
+    "title": "Correlated repetitions in benchmarks"
+   }
+  ]
  },
  {
   "id": "1.2.142",
@@ -8215,8 +8444,14 @@
    "backprop"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "backprop",
+    "section": "appendix-implicit",
+    "title": "Appendix: implicit differentiation"
+   }
+  ]
  },
  {
   "id": "1.2.470",
@@ -11060,6 +11295,11 @@
     "title": "Two papers, two winners"
    },
    {
+    "chapter": "expectation",
+    "section": "batch",
+    "title": "The expected loss of a batch"
+   },
+   {
     "chapter": "learned-masks",
     "section": "cut",
     "title": "Turn gates into smaller matrices"
@@ -11153,6 +11393,11 @@
     "chapter": "repository",
     "section": "objective",
     "title": "The objective before pruning"
+   },
+   {
+    "chapter": "variance",
+    "section": "batch",
+    "title": "Batch losses with shared negatives"
    },
    {
     "chapter": "vit",
@@ -14122,8 +14367,14 @@
    "backprop"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "backprop",
+    "section": "systems",
+    "title": "Automatic differentiation systems"
+   }
+  ]
  },
  {
   "id": "1.1.101",
@@ -14512,8 +14763,8 @@
    },
    {
     "chapter": "precision",
-    "section": "",
-    "title": "Sources"
+    "section": "use",
+    "title": "Choosing a format"
    }
   ]
  },
@@ -14533,8 +14784,8 @@
   "cites": [
    {
     "chapter": "checkpointing",
-    "section": "",
-    "title": "Sources"
+    "section": "limits",
+    "title": "Conditions and limits"
    }
   ]
  },
@@ -14812,7 +15063,9 @@
  {
   "id": "1.2.802",
   "url": "https://docs.pytorch.org/docs/stable/notes/autograd.html",
-  "title": "autograd.html (docs.pytorch.org)",
+  "title": "Autograd mechanics",
+  "authors": "PyTorch",
+  "year": 2026,
   "tag": "docs",
   "fetched": "2026-12-30",
   "topics": [
@@ -14820,8 +15073,14 @@
    "gradients"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "backprop",
+    "section": "systems",
+    "title": "Automatic differentiation systems"
+   }
+  ]
  },
  {
   "id": "1.2.132",
@@ -14869,8 +15128,14 @@
    "backprop"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "backprop",
+    "section": "evidence",
+    "title": "Measured cost and gradient checks"
+   }
+  ]
  },
  {
   "id": "1.2.333",
@@ -14887,7 +15152,26 @@
   "cites": []
  },
  {
-  "id": "1.2.822",
+  "id": "1.2.883",
+  "url": "https://doi.org/10.1016/0885-064X(85)90026-3",
+  "title": "0885-064X(85)90026-3 (doi.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "roofline"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "roofline",
+    "section": "balance",
+    "title": "Why operation counts do not predict time"
+   }
+  ]
+ },
+ {
+  "id": "1.1.131",
   "url": "https://doi.org/10.1038/323533a0",
   "title": "Learning representations by back-propagating errors | Nature",
   "tag": "paper",
@@ -14895,9 +15179,28 @@
   "topics": [
    "backprop"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "backprop",
+    "section": "evidence",
+    "title": "Measured cost and gradient checks"
+   },
+   {
+    "chapter": "backprop",
+    "section": "history",
+    "title": "Reverse accumulation from 1960 to 1986"
+   },
+   {
+    "chapter": "backprop",
+    "section": "network",
+    "title": "Backpropagation in a multilayer network"
+   }
+  ],
+  "retired": [
+   "1.2.822"
+  ]
  },
  {
   "id": "1.2.799",
@@ -15038,6 +15341,25 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.886",
+  "url": "https://doi.org/10.1145/347837.347846",
+  "title": "347837.347846 (doi.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "checkpointing"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "checkpointing",
+    "section": "kept",
+    "title": "Why training keeps activations"
+   }
+  ]
  },
  {
   "id": "1.2.792",
@@ -15417,8 +15739,19 @@
    "gradients"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "backprop",
+    "section": "appendix-order",
+    "title": "Appendix: orders between forward and reverse"
+   },
+   {
+    "chapter": "backprop",
+    "section": "cost",
+    "title": "Operation count of the backward sweep"
+   }
+  ]
  },
  {
   "id": "1.2.289",
@@ -16147,8 +16480,14 @@
    "backprop"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "backprop",
+    "section": "history",
+    "title": "Reverse accumulation from 1960 to 1986"
+   }
+  ]
  },
  {
   "id": "1.2.270",
@@ -16161,8 +16500,19 @@
    "variance"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "variance",
+    "section": "correlated",
+    "title": "Correlated and finite-population averages"
+   },
+   {
+    "chapter": "variance",
+    "section": "evidence",
+    "title": "Correlated repetitions in benchmarks"
+   }
+  ]
  },
  {
   "id": "1.2.248",
@@ -16271,8 +16621,8 @@
    },
    {
     "chapter": "roofline",
-    "section": "",
-    "title": "Sources"
+    "section": "predict",
+    "title": "A repeated-multiplication experiment"
    },
    {
     "chapter": "torch-compile",
@@ -16425,8 +16775,8 @@
    },
    {
     "chapter": "precision",
-    "section": "",
-    "title": "Sources"
+    "section": "saves",
+    "title": "Memory and time saved"
    },
    {
     "chapter": "naive-matmul",
@@ -16460,8 +16810,8 @@
    },
    {
     "chapter": "roofline",
-    "section": "",
-    "title": "Sources"
+    "section": "two",
+    "title": "The roofline bound"
    },
    {
     "chapter": "attention-tiling",
@@ -16644,8 +16994,8 @@
    },
    {
     "chapter": "roofline",
-    "section": "",
-    "title": "Sources"
+    "section": "predict",
+    "title": "A repeated-multiplication experiment"
    }
   ]
  },
@@ -16665,8 +17015,8 @@
   "cites": [
    {
     "chapter": "checkpointing",
-    "section": "",
-    "title": "Sources"
+    "section": "kept",
+    "title": "Why training keeps activations"
    }
   ]
  },
@@ -16900,17 +17250,38 @@
   "cites": []
  },
  {
-  "id": "1.2.300",
+  "id": "1.1.125",
   "url": "https://lies.mat.uc.cl/wp-content/uploads/2020/12/Fisher1922.pdf",
-  "title": "Fisher1922.pdf (lies.mat.uc.cl)",
+  "title": "On the Mathematical Foundations of Theoretical Statistics",
+  "authors": "Fisher",
+  "year": 1922,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
    "mle"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "mle",
+    "section": "introduction",
+    "title": "Introduction and history"
+   },
+   {
+    "chapter": "mle",
+    "section": "likelihood",
+    "title": "The likelihood function and the estimator"
+   },
+   {
+    "chapter": "mle",
+    "section": "score",
+    "title": "The score and the Fisher information"
+   }
+  ],
+  "retired": [
+   "1.2.300"
+  ]
  },
  {
   "id": "1.2.30",
@@ -16935,8 +17306,14 @@
    "mle"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "mle",
+    "section": "bounds",
+    "title": "Information bounds and efficiency"
+   }
+  ]
  },
  {
   "id": "1.2.152",
@@ -17046,20 +17423,62 @@
   ]
  },
  {
-  "id": "1.2.829",
+  "id": "1.1.130",
   "url": "https://math.dartmouth.edu/~prob/prob/prob.pdf",
-  "title": "prob.pdf (math.dartmouth.edu)",
+  "title": "Introduction to Probability",
+  "authors": "Grinstead & Snell",
+  "year": 1997,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "expectation",
    "monte-carlo",
+   "random-variables",
    "sampling",
    "variance"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "expectation",
+    "section": "history",
+    "title": "From the mean of a list to the risk of a model"
+   },
+   {
+    "chapter": "expectation",
+    "section": "linearity",
+    "title": "Linearity and what it ignores"
+   },
+   {
+    "chapter": "random-variables",
+    "section": "descriptions",
+    "title": "Mass, density and cumulative distribution functions"
+   },
+   {
+    "chapter": "random-variables",
+    "section": "functions",
+    "title": "Functions of a random variable"
+   },
+   {
+    "chapter": "variance",
+    "section": "chebyshev",
+    "title": "Chebyshev's inequality and error bars"
+   },
+   {
+    "chapter": "variance",
+    "section": "history",
+    "title": "Two laws with one mean"
+   },
+   {
+    "chapter": "variance",
+    "section": "sums",
+    "title": "Variance of sums and averages"
+   }
+  ],
+  "retired": [
+   "1.2.829"
+  ]
  },
  {
   "id": "1.2.253",
@@ -17082,8 +17501,14 @@
    "random-variables"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "random-variables",
+    "section": "history",
+    "title": "From events to numbers"
+   }
+  ]
  },
  {
   "id": "1.2.862",
@@ -17494,15 +17919,23 @@
  {
   "id": "1.2.668",
   "url": "https://papers.baulab.info/papers/also/Linnainmaa-1976.pdf",
-  "title": "Taylor expansion of the accumulated rounding error",
+  "title": "Taylor Expansion of the Accumulated Rounding Error",
+  "authors": "Linnainmaa",
+  "year": 1976,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
    "backprop"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "backprop",
+    "section": "history",
+    "title": "Reverse accumulation from 1960 to 1986"
+   }
+  ]
  },
  {
   "id": "1.2.137",
@@ -17781,6 +18214,7 @@
    "mle",
    "mlp",
    "positions",
+   "random-variables",
    "sampling",
    "sgd",
    "softmax",
@@ -17881,6 +18315,11 @@
     "title": "Sources"
    },
    {
+    "chapter": "mle",
+    "section": "intervals",
+    "title": "Standard errors and confidence intervals"
+   },
+   {
     "chapter": "mlp",
     "section": "affine",
     "title": "Composition of affine maps"
@@ -17889,6 +18328,16 @@
     "chapter": "mlp",
     "section": "limits",
     "title": "What width and depth guarantee"
+   },
+   {
+    "chapter": "random-variables",
+    "section": "definition",
+    "title": "Outcomes, events and random variables"
+   },
+   {
+    "chapter": "random-variables",
+    "section": "joint",
+    "title": "Equality in distribution and joint distributions"
    },
    {
     "chapter": "softmax",
@@ -18139,8 +18588,14 @@
    "expectation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "expectation",
+    "section": "history",
+    "title": "From the mean of a list to the risk of a model"
+   }
+  ]
  },
  {
   "id": "1.2.549",
@@ -18902,6 +19357,8 @@
   "id": "1.2.556",
   "url": "https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf",
   "title": "Probability: Theory and Examples",
+  "authors": "Durrett",
+  "year": 2019,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
@@ -18909,8 +19366,24 @@
    "variance"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "expectation",
+    "section": "integral",
+    "title": "Expectation as an integral against the law"
+   },
+   {
+    "chapter": "expectation",
+    "section": "transforms",
+    "title": "Functions of random variables and Jensen's inequality"
+   },
+   {
+    "chapter": "variance",
+    "section": "sums",
+    "title": "Variance of sums and averages"
+   }
+  ]
  },
  {
   "id": "1.2.296",
@@ -19346,7 +19819,7 @@
   "cites": []
  },
  {
-  "id": "1.2.657",
+  "id": "1.1.127",
   "url": "https://web.stanford.edu/class/stats311/lecture-notes.pdf",
   "title": "Statistics and Information Theory, lecture notes",
   "authors": "Duchi",
@@ -19357,14 +19830,32 @@
    "cross-entropy",
    "mle"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "cross-entropy",
     "section": "coding",
     "title": "Entropy and optimal code lengths"
+   },
+   {
+    "chapter": "mle",
+    "section": "bounds",
+    "title": "Information bounds and efficiency"
+   },
+   {
+    "chapter": "mle",
+    "section": "matrix",
+    "title": "Appendix: The matrix information bound"
+   },
+   {
+    "chapter": "mle",
+    "section": "score",
+    "title": "The score and the Fisher information"
    }
+  ],
+  "retired": [
+   "1.2.657"
   ]
  },
  {
@@ -19400,6 +19891,11 @@
     "chapter": "attention",
     "section": "choice",
     "title": "Why softmax averages the values"
+   },
+   {
+    "chapter": "expectation",
+    "section": "transforms",
+    "title": "Functions of random variables and Jensen's inequality"
    }
   ]
  },
@@ -19413,8 +19909,19 @@
    "backprop"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "backprop",
+    "section": "cost",
+    "title": "Operation count of the backward sweep"
+   },
+   {
+    "chapter": "backprop",
+    "section": "history",
+    "title": "Reverse accumulation from 1960 to 1986"
+   }
+  ]
  },
  {
   "id": "1.2.222",
@@ -19440,8 +19947,14 @@
    "backprop"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "backprop",
+    "section": "cost",
+    "title": "Operation count of the backward sweep"
+   }
+  ]
  },
  {
   "id": "1.2.617",
@@ -19689,6 +20202,21 @@
     "chapter": "cross-entropy",
     "section": "likelihood",
     "title": "Maximum likelihood as KL projection"
+   },
+   {
+    "chapter": "expectation",
+    "section": "integral",
+    "title": "Expectation as an integral against the law"
+   },
+   {
+    "chapter": "expectation",
+    "section": "risk",
+    "title": "Population risk"
+   },
+   {
+    "chapter": "mle",
+    "section": "likelihood",
+    "title": "The likelihood function and the estimator"
    }
   ]
  },
@@ -20132,8 +20660,14 @@
    "mle"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "mle",
+    "section": "evidence",
+    "title": "Coverage and standard errors in practice"
+   }
+  ]
  },
  {
   "id": "1.2.120",
@@ -20193,6 +20727,7 @@
   "topics": [
    "affinity",
    "attention",
+   "backprop",
    "bias-variance-tradeoff",
    "boosting",
    "cross-entropy",
@@ -20206,6 +20741,7 @@
    "lasso",
    "linear",
    "logistic",
+   "mle",
    "mlp",
    "naive-bayes",
    "nearest-neighbours",
@@ -20232,6 +20768,11 @@
     "chapter": "attention",
     "section": "kernel",
     "title": "Attention as local regression"
+   },
+   {
+    "chapter": "backprop",
+    "section": "evidence",
+    "title": "Measured cost and gradient checks"
    },
    {
     "chapter": "bias-variance-tradeoff",
@@ -20307,6 +20848,16 @@
     "chapter": "logistic",
     "section": "",
     "title": "Sources"
+   },
+   {
+    "chapter": "mle",
+    "section": "failures",
+    "title": "Failures of the regularity conditions"
+   },
+   {
+    "chapter": "mle",
+    "section": "likelihood",
+    "title": "The likelihood function and the estimator"
    },
    {
     "chapter": "mlp",
@@ -20552,6 +21103,25 @@
   ]
  },
  {
+  "id": "1.2.887",
+  "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf",
+  "title": "t4-tensor-core-datasheet-951643.pdf (www.nvidia.com)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "precision"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "precision",
+    "section": "use",
+    "title": "Choosing a format"
+   }
+  ]
+ },
+ {
   "id": "1.2.501",
   "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet.pdf",
   "title": "NVIDIA T4 Tensor Core GPU datasheet",
@@ -20655,8 +21225,14 @@
    "gradients"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "backprop",
+    "section": "history",
+    "title": "Reverse accumulation from 1960 to 1986"
+   }
+  ]
  },
  {
   "id": "1.2.552",
@@ -20741,17 +21317,48 @@
   "cites": []
  },
  {
-  "id": "1.2.523",
+  "id": "1.1.126",
   "url": "https://www.stat.berkeley.edu/~census/mlesan.pdf",
-  "title": "On The So-Called \"Huber Sandwich Estimator\" and \"Robust Standard Errors\"",
+  "title": "On the So-Called Huber Sandwich Estimator and Robust Standard Errors",
+  "authors": "Freedman",
+  "year": 2006,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
    "mle"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "mle",
+    "section": "asymptotics",
+    "title": "Asymptotic distribution of the estimator"
+   },
+   {
+    "chapter": "mle",
+    "section": "intervals",
+    "title": "Standard errors and confidence intervals"
+   },
+   {
+    "chapter": "mle",
+    "section": "introduction",
+    "title": "Introduction and history"
+   },
+   {
+    "chapter": "mle",
+    "section": "limits",
+    "title": "Limits and open questions"
+   },
+   {
+    "chapter": "mle",
+    "section": "misspecification",
+    "title": "Estimation under a misspecified model"
+   }
+  ],
+  "retired": [
+   "1.2.523"
+  ]
  },
  {
   "id": "1.2.68",
@@ -20872,21 +21479,48 @@
    "backprop"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "backprop",
+    "section": "history",
+    "title": "Reverse accumulation from 1960 to 1986"
+   }
+  ]
  },
  {
-  "id": "1.2.308",
+  "id": "1.1.122",
   "url": "https://www.york.ac.uk/depts/maths/histstat/kolmogorov_foundations.pdf",
   "title": "Foundations of the Theory of Probability",
+  "authors": "Kolmogorov",
+  "year": 1933,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
    "random-variables"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "random-variables",
+    "section": "descriptions",
+    "title": "Mass, density and cumulative distribution functions"
+   },
+   {
+    "chapter": "random-variables",
+    "section": "history",
+    "title": "From events to numbers"
+   },
+   {
+    "chapter": "random-variables",
+    "section": "law",
+    "title": "The distribution as a pushforward measure"
+   }
+  ],
+  "retired": [
+   "1.2.308"
+  ]
  },
  {
   "id": "1.2.416",
@@ -20948,8 +21582,8 @@
    },
    {
     "chapter": "roofline",
-    "section": "",
-    "title": "Sources"
+    "section": "balance",
+    "title": "Why operation counts do not predict time"
    }
   ]
  },

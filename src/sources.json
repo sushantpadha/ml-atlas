@@ -3539,5 +3539,93 @@
     "url": "https://arxiv.org/pdf/2002.10444",
     "bestFor": "Residual scaling without normalisation and Table 1",
     "opened": "2026-12-29"
+  },
+  "kolmogorov1933": {
+    "title": "Foundations of the Theory of Probability",
+    "authors": "Kolmogorov",
+    "year": 1933,
+    "url": "https://www.york.ac.uk/depts/maths/histstat/kolmogorov_foundations.pdf",
+    "bestFor": "Probability spaces and random variables",
+    "opened": "2026-12-30"
+  },
+  "grinstead-snell": {
+    "title": "Introduction to Probability",
+    "authors": "Grinstead and Snell",
+    "year": 1997,
+    "url": "https://math.dartmouth.edu/~prob/prob/prob.pdf",
+    "bestFor": "Distributions, expectation and the variance of sums",
+    "opened": "2026-12-30"
+  },
+  "durrett-probability": {
+    "title": "Probability: Theory and Examples",
+    "authors": "Durrett",
+    "year": 2019,
+    "url": "https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf",
+    "bestFor": "Measure, integration and conditioning",
+    "opened": "2026-12-30"
+  },
+  "boyd-convex": {
+    "title": "Convex Optimization",
+    "authors": "Boyd and Vandenberghe",
+    "year": 2004,
+    "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+    "bestFor": "Jensen's inequality and convexity",
+    "opened": "2026-12-30"
+  },
+  "fisher-mle": {
+    "title": "On the Mathematical Foundations of Theoretical Statistics",
+    "authors": "Fisher",
+    "year": 1922,
+    "url": "https://lies.mat.uc.cl/wp-content/uploads/2020/12/Fisher1922.pdf",
+    "bestFor": "Likelihood and information",
+    "opened": "2026-12-30"
+  },
+  "stigler-mle": {
+    "title": "The Epic Story of Maximum Likelihood",
+    "authors": "Stigler",
+    "year": 2007,
+    "url": "https://arxiv.org/pdf/0804.2996",
+    "bestFor": "The development of likelihood and its asymptotic theory",
+    "opened": "2026-12-30"
+  },
+  "freedman-mle-sandwich": {
+    "title": "On the So-Called Huber Sandwich Estimator and Robust Standard Errors",
+    "authors": "Freedman",
+    "year": 2006,
+    "url": "https://www.stat.berkeley.edu/~census/mlesan.pdf",
+    "bestFor": "Variance estimates under model misspecification",
+    "opened": "2026-12-30"
+  },
+  "baydin-ad": {
+    "title": "Automatic Differentiation in Machine Learning: a Survey",
+    "authors": "Baydin et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1502.05767",
+    "bestFor": "Forward and reverse modes and their operation counts",
+    "opened": "2026-12-30"
+  },
+  "linnainmaa-ad": {
+    "title": "Taylor Expansion of the Accumulated Rounding Error",
+    "authors": "Linnainmaa",
+    "year": 1976,
+    "url": "https://papers.baulab.info/papers/also/Linnainmaa-1976.pdf",
+    "bestFor": "Reverse accumulation for rounding error",
+    "opened": "2026-12-30"
+  },
+  "pytorch-autograd-docs": {
+    "title": "Autograd mechanics",
+    "authors": "PyTorch contributors",
+    "year": 2026,
+    "url": "https://docs.pytorch.org/docs/stable/notes/autograd.html",
+    "bestFor": "Saved tensors and backward rules",
+    "opened": "2026-12-30"
+  },
+  "gruslys-bptt": {
+    "title": "Memory-Efficient Backpropagation Through Time",
+    "authors": "Gruslys et al.",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1606.03401",
+    "bestFor": "Dynamic programming for activation checkpointing",
+    "opened": "2026-12-30"
   }
 }

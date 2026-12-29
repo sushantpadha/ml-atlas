@@ -6,6 +6,8 @@ Fixed: demonstrations were written by labelers, not "taken from earlier models";
 
 Added claims: the 3:1 answers example under per-conversation averaging (script).
 
+Rewrite added: chain rule identity, the KL argument for the frequency fit with its prefix condition, the multi-turn exercise.
+
 Unverified, minor: the pretrained model's reply to the egg question is illustrative.
 
 Where to look: the SVG text at 390 px (npm run browser not run).

@@ -1,16 +1,28 @@
-<Section id="continue" title="It knows, and it does not answer">
+A language model pretrained on the next-token loss predicts how a document continues, which need not answer the request that the document contains. Supervised fine-tuning (SFT) trains it further on selected conversations with the same loss, counted only on the tokens of the responses. This is maximum likelihood for responses given prompts, so when token costs are summed over the data and the model is expressive enough, its best fit reproduces the distribution of responses in the data. It therefore imitates weak demonstrations along with strong ones, and it receives no signal that one response is better than another.
 
-Give a freshly pretrained model the text "How do I boil an egg?" and it may reply with "How do I peel it? How long does it keep?" It has seen many pages of questions, so more questions are a likely continuation. The recipe is in there somewhere. The model has no reason to think that you want it.
+<Section id="continue" title="Continuation and instruction following">
 
-You could write a clever prompt that makes an answer the likely continuation. Or you could show the model a few thousand conversations in which a question is followed by a good answer, and train it a little further. That second option is supervised fine-tuning, or SFT.
+Give a freshly pretrained model the text "How do I boil an egg?" and it may reply with "How do I peel it? How long does it keep?" Pretraining text holds many lists of questions, so further questions are a likely continuation. The model may know how long to boil an egg, but the next-token loss on documents never asked it to treat a question as a request.
 
-Nothing about the loss is new. It is the next token loss that you know from GPT. What changes is which text you train on and which tokens you grade.
+You could write a longer prompt under which an answer is the likely continuation. Or you could collect conversations in which a request is followed by a good response, and continue training on them. The second option is SFT. It was the first of the three stages of [InstructGPT](https://arxiv.org/pdf/2203.02155#page=6) (Ouyang et al., 2022), whose authors also compare against fine-tuning on the earlier instruction datasets FLAN and T0.
+
+The loss is the next-token loss of <Link id="gpt" />. What changes is which text we train on and which tokens we grade.
+
+> **Supervised fine-tuning.** Minimise $-\log p_\theta(y\mid x)$ over demonstration pairs of a prompt $x$ and a response $y$, starting from the pretrained weights.
+
+We ask which tokens enter this loss, what its minimiser is, how much data it needs and what it cannot teach.
 
 </Section>
 
-<Section id="mask" title="Grade the answer, not the question">
+<Section id="mask" title="The masked log loss">
 
-Take one short conversation. The prompt is "Boil egg?" and the answer is "Eight minutes" followed by a stop token. The model predicts every token from the ones before it.
+Write a conversation as tokens $x_1,\dots,x_N$ in a fixed template with markers for who is speaking. Let the mask $m_i$ be one if the assistant is to write token $i$, including the token that ends its turn, and zero otherwise. The loss on this conversation is
+
+$$
+L=-\frac{\sum_i m_i\log p_\theta(x_i\mid x_{\lt i})}{\sum_i m_i}.
+$$
+
+Take one short example. The prompt is "Boil egg?" and the response is "Eight minutes" followed by a stop token.
 
 <figure>
 <svg viewBox="0 0 380 150" role="img" aria-label="Five target tokens. The two prompt tokens are not graded. The answer tokens Eight and minutes and the stop token cost 1.61, 0.69 and 1.39.">
@@ -18,20 +30,30 @@ Take one short conversation. The prompt is "Boil egg?" and the answer is "Eight 
 <g stroke="var(--link)" strokeWidth="2.5" fill="none"><rect x="156" y="34" width="68" height="34" /><rect x="230" y="34" width="68" height="34" /><rect x="304" y="34" width="68" height="34" /></g>
 <g textAnchor="middle"><text x="42" y="56">Boil</text><text x="116" y="56">egg?</text><text x="190" y="56">Eight</text><text x="264" y="56">minutes</text><text x="338" y="56">stop</text><text x="79" y="22">prompt</text><text x="264" y="22">answer</text><text x="190" y="92">p = 0.2</text><text x="264" y="92">p = 0.5</text><text x="338" y="92">p = 0.25</text><text x="190" y="116">1.61</text><text x="264" y="116">0.69</text><text x="338" y="116">1.39</text><text x="79" y="104">not graded</text><text x="264" y="142">average cost 1.23</text></g>
 </svg>
-<figcaption>Invented probabilities for the correct token at each place. The cost is the negative log. Only the tokens the assistant should write are counted.</figcaption>
+<figcaption>Invented probabilities for the correct token at each place. The cost is the negative log. Only the tokens the assistant should write are counted, and their average is 1.23.</figcaption>
 </figure>
 
-Why leave out the prompt? At run time the user writes the prompt. The model should learn to answer questions and has no need to get better at asking them. The prompt still shapes everything, because the answer tokens attend to it.
-
-Now look at the last box. If you forget to grade the stop token, the model never learns to finish. It answers well and then goes on to invent your next question. The bug is easy to write, since a template can drop the token or mask it silently.
-
-For a conversation with tokens $x_1,\dots,x_N$ and a mask $m_i$ that is one on assistant tokens,
+For one prompt $x$ and response $y=(y_1,\dots,y_T)$, the chain rule gives
 
 $$
-L=-\frac{\sum_i m_i\log p_\theta(x_i\mid x_{\lt i})}{\sum_i m_i}.
+\log p_\theta(y\mid x)=\sum_{t=1}^{T}\log p_\theta(y_t\mid x,y_{\lt t}),
 $$
 
-This is maximum likelihood again. If one prompt appears with several answers and the masked costs are summed over all of them before the one division, the best fit gives each answer its frequency in the data. Averaging within each conversation first weights an answer of fewer tokens more per token and changes these probabilities. Three copies of one answer and one of another lead to probabilities $0.75$ and $0.25$. The model imitates the mix of its teachers, including the weak ones.
+so the graded terms add up to the log probability of the whole response. In the figure $p_\theta(y\mid x)=0.2\times0.5\times0.25=0.025$, whose negative log is $3.69=3\times1.23$. The prompt has no term of its own, because at run time the user writes it. It still shapes every graded term, since the response tokens attend to it and gradients flow back through it.
+
+The last term matters as much as the others. If the stop token is not graded, nothing in the loss asks the model to end its turn, and it may answer well and then go on to invent your next question. The bug is easy to write, since a template can drop the token or mask it silently.
+
+**What the loss fits.** Fix a prompt that appears $n$ times, and let $f(y)$ be the fraction of those times that the response is $y$. Each response ends in the stop token, so no response is a proper prefix of another. Summing the graded costs over the $n$ examples gives
+
+$$
+-n\sum_y f(y)\log p_\theta(y\mid x)=n\,\big[H(f)+\mathrm{KL}(f\,\Vert\,p_\theta(\cdot\mid x))\big],
+$$
+
+by the decomposition of <Link id="cross-entropy" />. The divergence is nonnegative and vanishes only at equality, so a model able to represent any conditional distribution does best with $p_\theta(y\mid x)=f(y)$. Three copies of one answer and one of another lead to probabilities $0.75$ and $0.25$. The model imitates the mix of its teachers, including the weak ones.
+
+This argument sums over all examples before any division. Code that first averages within each conversation multiplies each example's cost by one over its number of graded tokens. Suppose three examples answer "a" then stop and one answers with stop alone. The summed loss gives the first token "a" probability $0.75$. The per-conversation average weights the longer examples by one half and gives $1.5/2.5=0.6$.
+
+<CodeOnly>
 
 ~~~text
 ids  = template(user, assistant)         # [N], with role markers
@@ -41,35 +63,54 @@ cost = cross_entropy(s, ids[1:])         # [N-1]
 loss = sum(cost * mask[1:]) / sum(mask[1:])
 ~~~
 
+</CodeOnly>
+
+The pseudocode treats one conversation. Over a batch, add the numerators and the mask counts across conversations before dividing. The divisor then varies between batches, so this matches the sum over all data only approximately.
+
 </Section>
 
-<Section id="little" title="A small push goes far">
+<Section id="little" title="Data requirements and limits">
 
-How many examples does it take? The InstructGPT team used about $13000$ training prompts with demonstrations written by their labelers. The training needed $4.9$ petaflop/s-days against $3640$ for pretraining GPT-3, which is about an eighth of one percent. LIMA later used only $1000$ carefully chosen examples on a $65$ billion model. People rated its answers equal to or better than GPT-4's in $43\%$ of cases.
+How many demonstrations does this take? InstructGPT used [about $13000$ training prompts](https://arxiv.org/pdf/2203.02155#page=7) with demonstrations written by their labelers. Training the $175$ billion parameter SFT model took [$4.9$ petaflop/s-days, against $3640$](https://arxiv.org/pdf/2203.02155#page=17) for pretraining GPT-3, which is about $0.13\%$. [LIMA](https://arxiv.org/pdf/2305.11206) (Zhou et al., 2023) later fine-tuned a $65$ billion parameter model on only $1000$ carefully chosen examples. In a human study its response was judged equal to or better than GPT-4's in $43\%$ of cases, so GPT-4's was preferred in the rest.
 
-The LIMA authors explain this with a hypothesis. Nearly all knowledge comes from pretraining, and fine-tuning mostly teaches the model which of its many voices to use. Take it as a useful picture with limited evidence. In their ablations, on a 7 billion model graded by ChatGPT, variety of prompts and quality of responses helped, while doubling the number of examples did not.
+The LIMA authors explain this with a hypothesis. A model's knowledge and capabilities come almost entirely from pretraining, and fine-tuning mostly teaches which formats to use with users. Take it as a useful picture with limited evidence. In their [ablations](https://arxiv.org/pdf/2305.11206#page=6), on a $7$ billion parameter model graded by ChatGPT, variety of prompts and quality of responses helped, while doubling the number of examples did not.
 
-The picture also warns you. SFT can be a risky way to add facts. Gekhman and colleagues fine-tuned a model on facts it did not know. It learned them slowly, and as it did, it became more likely to answer wrongly about things it had known before. One explanation is that the examples teach a habit, which is to state things confidently that you do not know.
+The picture also carries a warning about new facts. [Gekhman et al. (2024)](https://arxiv.org/pdf/2405.05904) fine-tuned a model on question-answer pairs, some of which stated facts it did not already know. It fitted those slowly, and as it did, it became more likely to answer wrongly about things it had known before. One explanation is that such examples teach a behaviour, namely answering without grounds in what the model knows. The study covers closed-book questions and does not show that every addition of facts does harm.
 
-There is a deeper limit. SFT only ever sees good answers. It cannot tell the model that an answer is bad, or that one answer is slightly better than another. And writing excellent answers by hand is slow, while judging two answers is quick. The next chapter builds on that difference.
+There is a deeper limit. SFT sees only the responses someone chose as good. The loss cannot say that a response is bad, or that one response is slightly better than another. Writing excellent responses by hand is also slow, while judging between two is often quick. <Link id="reward-models" /> builds on that difference, and <Link id="rlhf" /> uses the SFT model as its starting point and reference.
 
-If a fine-tuned model behaves strangely, print one training example as token ids with the mask beside it. Check the role markers, the first graded token and the stop token before anything else. Do not trust the validation loss alone. In the InstructGPT work it rose after one pass, while human ratings kept improving.
+If a fine-tuned model behaves strangely, first print one training example as token ids with the mask beside it, and check the role markers, the first graded token and the stop token. Do not rely on validation loss alone to choose a checkpoint. InstructGPT's SFT models [overfit on validation loss after one epoch](https://arxiv.org/pdf/2203.02155#page=8), yet training for more epochs helped both the reward model score and human preference ratings.
+
+**Check yourself**
 
 <details>
 <summary>What happens if you grade the prompt tokens too?</summary>
+
 The model also learns to write user messages. With long prompts and short answers, most graded tokens are then the user's.
+
+</details>
+
+<details>
+<summary>A conversation has two user turns and two assistant turns. Which tokens does the mask select?</summary>
+
+The tokens of both assistant turns, each with the token that ends it. The user turns get no term, though the second response conditions on everything before it, including the first response and the second user message.
+
 </details>
 
 <details>
 <summary>Your data holds two conflicting styles for the same kind of question. What will the model do?</summary>
+
 The best fit is the mixture, so sampled replies take each style about as often as the data does. Greedy decoding would instead pick the likelier token at each step.
+
 </details>
 
 <details>
 <summary>The demonstrations were written by a larger model. What is this called?</summary>
-Sequence distillation. The loss is the same. The student is trained on outputs of the teacher and never sees its probabilities.
+
+<Link id="sequence-kd">Sequence-level distillation</Link>. The loss is the same. The student is trained on outputs of the teacher and never sees its probabilities.
+
 </details>
 
-Section 3 of the InstructGPT paper describes the data and the training. LIMA discusses how little data can be enough. Gekhman et al. study new facts.
+Section 3 of the <a href="https://arxiv.org/pdf/2203.02155">InstructGPT paper</a> describes the data and the training. <a href="https://arxiv.org/pdf/2305.11206">LIMA</a> discusses how little data can be enough, and <a href="https://arxiv.org/pdf/2405.05904">Gekhman et al.</a> study new facts.
 
 </Section>

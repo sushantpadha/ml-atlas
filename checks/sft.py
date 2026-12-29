@@ -42,3 +42,6 @@ def best_first(weight_long, weight_short):
     return weight_long / (weight_long + weight_short)
 assert best_first(3, 1) == 0.75 and best_first(3 / 2, 1) == 0.6
 assert 11295 + 1430 == 12725
+# The graded costs add to the negative log probability of the whole response.
+assert math.isclose(-math.log(0.2 * 0.5 * 0.25), cost[2:].sum().item(), rel_tol=1e-6)
+assert round(-math.log(0.025), 2) == 3.69

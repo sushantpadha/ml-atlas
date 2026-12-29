@@ -209,20 +209,20 @@
 .atlas-editor-quote {
   margin: 0 0 10px;
   padding: 8px 10px;
-  border-left: 3px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 8%, var(--paper));
+  border-left: 2px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 5%, var(--paper));
   font: italic 13.5px/1.45 var(--serif);
   color: var(--ink);
 }
 @keyframes atlas-passage-pulse {
   0% {
-    background-color: color-mix(in srgb, var(--accent) 22%, transparent);
+    background-color: color-mix(in srgb, var(--ink) 14%, transparent);
   }
   100% {
     background-color: transparent;
   }
 }
 .atlas-passage-flash {
-  border-radius: 4px;
+  border-radius: 2px;
   animation: atlas-passage-pulse 1.3s ease-out;
 }

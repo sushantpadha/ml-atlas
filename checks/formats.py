@@ -22,6 +22,11 @@ assert torch.finfo(f16).tiny == 2**-14
 assert after(0, 1) == 2**-24 and after(2**-24, 1) == 2**-23
 assert torch.finfo(f32).tiny == 2**-126
 
+# 1e-4 is stored with small relative error, yet vanishes next to 1.
+assert abs(t(1e-4).item() / 1e-4 - 1) < 2**-10 and (t(1.0) + t(1e-4)).item() == 1
+codes = torch.arange(256, dtype=torch.double)
+assert abs((codes * (3 / 255)).max().item() - 3) < 1e-12
+
 # One update, then four.
 u = 2**-12
 assert t(1 + u).item() == 1

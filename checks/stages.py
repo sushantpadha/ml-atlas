@@ -34,18 +34,21 @@ torch.testing.assert_close(torch.tensor(removed, dtype=d), torch.tensor([1 / 4, 
 
 # Cost per epoch in units of a full student: teacher share t plus retained fraction r (assumed)
 cost = lambda plan, t: sum(n * (t + r) for n, r in plan)
-for t in (0, .25, 1.0):
+for t in (0, 1 / 3, 1.0):
     one, two = cost([(2, .25)], t), cost([(1, .5), (1, .25)], t)
     print(t, one, two, two / one - 1)
     assert abs(two - one - .25) < 1e-12
 assert abs(cost([(1, .5), (1, .25)], 0) / cost([(2, .25)], 0) - 1.5) < 1e-12
-assert abs(cost([(1, .5), (1, .25)], .25) / cost([(2, .25)], .25) - 1.25) < 1e-12
-# Equal-compute control: epochs a one-stage run can afford at t = .25
-assert abs(cost([(1, .5), (1, .25)], .25) / (.25 + .25) - 2.5) < 1e-12
+# Teacher forward only, backward assumed to cost two forwards: t = 1/3
+two, one = cost([(1, .5), (1, .25)], 1 / 3), cost([(2, .25)], 1 / 3)
+assert round(two / one - 1, 2) == .21
+# Equal-compute control: epochs a one-stage run can afford
+assert round(two / (1 / 3 + .25), 1) == 2.4
 
-steps = 400e6 / (8 * 1024)
-print("steps per epoch", steps, "mask share", 3000 / steps)
-assert 48000 < steps < 49000 and round(3000 / steps, 2) == .06
+paper, scripts = 400e6 / 32768, 400e6 / (8 * 1024)
+print("steps per epoch", paper, scripts, "mask share", 3000 / paper)
+assert round(paper, -2) == 12200 and round(scripts, -2) == 48800
+assert round(3000 / paper, 2) == .25 and 32768 == 4 * 8192
 assert 6 + 16 + 16 == 38
 
 body = ""

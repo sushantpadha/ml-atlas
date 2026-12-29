@@ -1,18 +1,12 @@
-DRAFTED (needs review): Tier full.
+PASS. Checked CLIP-KD Eqs. 4 to 18, section 4.1 and Tables 1, 2 and 5 to 7, and TinyCLIP Table 2. The claim that FD wins is now limited to ImageNet among single losses, since masked FD leads on some retrieval columns. The opening explains why the two papers need not conflict. We infer from the starting values in Table 6 that the FD loss is averaged over 512 coordinates, which explains its weight of 2000. The chapter marks this as inference. The gradient ratio between CRD and TinyCLIP's loss is tested. Table 1 gives one value per method, and CLIP-KD does not state how inheritance was set up in its TinyCLIP runs.
 
 Sources opened: CLIP-KD (arXiv 2307.12732v2) pp. 3-5 (Eqs. 4-11, 14-16, 18, Table 1), section 4.1, p. 8 Table 5, p. 13 Tables 6-7. TinyCLIP p. 7, Table 2.
 
-Figures: `scores-and-design.svg`, ours, plotting Table 1 numbers; the design is ours. No paper figure is reproduced.
+Figures: `scores-and-design.svg`, ours, plotting Table 1 numbers; the design is ours.
 
 Final edit: unslop and technical-writing passes done.
 
-Checks: `checks/clip-kd.py` verifies the gains, the unit-vector identity, the KL/CE gradient identity and rotation behaviour.
-
-Double-check:
-
-- Table 1 reports no spread across seeds.
-- The Table 5 TinyCLIP runs' inheritance configuration is not stated in the paper.
-- The reasons the two papers could disagree are labelled hypotheses.
+Checks: `checks/clip-kd.py` verifies the gains, the unit-vector identity, the KL/CE gradient identity, rotation behaviour, the factor of 2 against TinyCLIP's loss and the units of the FD weight.
 
 Source figures:
 

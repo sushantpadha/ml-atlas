@@ -1,8 +1,8 @@
 <Section id="problem" title="There is no class list to imitate">
 
-A smaller CLIP should behave like a larger one. <Link id="soft-labels">Soft labels</Link> do this for a classifier by matching probabilities over a fixed set of classes, but CLIP has no such set. Its candidates are whatever images and texts happen to be in the batch.
+We want a smaller CLIP to behave like a larger one. The ordinary contrastive loss does not ask for this, because it assigns 0 to every text except the partner and so treats a near match and an unrelated caption alike. <Link id="soft-labels">Soft labels</Link> keep such distinctions for a classifier by matching probabilities over a fixed set of classes, but CLIP has no fixed set. Its candidates are whatever images and texts happen to be in the batch.
 
-The batch still defines two questions that both models can answer. Given an image, how strongly does it prefer each of the $B$ texts? Given a text, how strongly does it prefer each of the $B$ images? Each answer is a probability distribution over $B$ candidates, and it depends only on scores, so the teacher and student do not need the same embedding coordinates.
+The batch itself can serve as the set of classes. It defines two questions that both models can answer. Given an image, how strongly does it prefer each of the $B$ texts? Given a text, how strongly does it prefer each of the $B$ images? Each answer is a probability distribution over $B$ candidates, and it depends only on scores, so the teacher and student do not need the same embedding coordinates.
 
 </Section>
 
@@ -14,7 +14,7 @@ $$
 S_m=50\,U_mV_m^\top\in\mathbb R^{B\times B},
 $$
 
-since TinyCLIP fixes $\tau=1/50$ for both models ([section 4.1](https://arxiv.org/pdf/2309.12314)). Let $P_m$ be softmax over each **row** of $S_m$ (image to text) and $R_m$ softmax over each **column** (text to image). The loss averages two cross-entropies over the $B$ anchors and the two directions,
+since TinyCLIP uses $\tau=1/50$ for both models by default ([section 4.1](https://arxiv.org/pdf/2309.12314)). Let $P_m$ be softmax over each **row** of $S_m$ (image to text) and $R_m$ softmax over each **column** (text to image). The loss averages two cross-entropies over the $B$ anchors and the two directions,
 
 $$
 L=-\frac1{2B}\sum_{i,j}\Big(P_{t,ij}\log P_{s,ij}+R_{t,ij}\log R_{s,ij}\Big).
@@ -29,7 +29,7 @@ The full arrangement is drawn below, with the same images and texts passing thro
 <figcaption>The upper pair of encoders is the teacher and the lower, smaller pair the student. A yellow row is one distribution of $P$ and a blue column one of $R$; the paper's $N$ is our $B$. From Wu et al., <a href="https://arxiv.org/pdf/2309.12314">TinyCLIP: CLIP Distillation via Affinity Mimicking and Weight Inheritance, Figure 2</a>.</figcaption>
 </figure>
 
-The default `--distillation-alpha` is 1, so the released code adds no hard-label CLIP loss. In a multi-GPU run with `--local-loss`, each GPU's anchors are compared with candidates gathered from all GPUs, so $B$ along a row is the global batch.
+When distillation is on, the released code weights the hard-label CLIP loss by one minus `--distillation-alpha`, whose default is 1, so that loss is absent. In a multi-GPU run with `--local-loss`, each GPU's anchors are compared with candidates gathered from all GPUs, so $B$ along a row is the global batch.
 
 </Section>
 
@@ -61,9 +61,11 @@ $$
 \frac{\partial L}{\partial S_{s,ij}}=\frac{(P_s-P_t)_{ij}+(R_s-R_t)_{ij}}{2B}.
 $$
 
-For cell $(1,2)$ this is $(-0.102-0.198)/6=-0.050$. The cosine score is $S/50$, so the derivative with respect to it is 50 times larger, $-2.50$. Gradient descent raises the score.
+For cell $(1,2)$ this is $(-0.102-0.198)/6=-0.050$. The cosine score is $S/50$, so the derivative with respect to it is 50 times larger, $-2.50$. Its sign asks for a higher score.
 
-The two directions can disagree. At cell $(2,2)$, a matched pair, the row says the student is too low ($0.727$ against $0.936$) while the column says it is too high ($0.936$ against $0.665$). The sum is slightly positive, $0.010$ on the logit, so the step lowers the score of a true pair. The hard CLIP loss would push it up.
+The two directions can disagree. At cell $(2,2)$, a matched pair, the row says the student is too low ($0.727$ against $0.936$) while the column says it is too high ($0.936$ against $0.665$). The sum is slightly positive, $0.010$ on the logit, so the loss asks for a lower score on a true pair. The hard CLIP loss would ask for a higher one.
+
+These signs treat the nine logits as free variables. All of them come from the same two encoders, so a step on the weights moves every score at once, and one score can move against its own derivative.
 
 With $B=1$ every softmax equals 1 and the gradient vanishes, because a single candidate carries no preference.
 
@@ -85,7 +87,9 @@ So a perfect match on both directions reproduces every teacher logit up to one s
 
 <Link id="t-squared">Hinton's factor</Link> $T^2$ keeps the soft gradient comparable with a hard-label gradient while $T$ is varied. Here $\tau$ is fixed at $1/50$ and by default there is no hard term, so there is no changing balance between hard and soft gradients to compensate for. The released code has no such factor. During <Link id="inheritance">automatic inheritance</Link> the loss also contains a sparsity penalty, and there a multiplier on $L$ would change the balance between the two.
 
-The evidence for the loss is an ablation in [Table 2](https://arxiv.org/pdf/2309.12314). A ViT-40M/32 student with inherited weights, trained for one epoch on LAION-400M, reaches 53.4% zero-shot ImageNet top-1 with the ordinary contrastive loss and 55.5% with affinity mimicking. The table reports one value per row at one epoch, so it does not show how the 2.1-point gap behaves with longer training.
+The evidence for the loss is an ablation in [Table 2](https://arxiv.org/pdf/2309.12314). A ViT-40M/32 student with inherited weights, trained for one epoch on LAION-400M, reaches 53.4% zero-shot ImageNet top-1 with the ordinary contrastive loss and 55.5% with affinity mimicking. The table reports one value per row at one epoch, so it does not show how the 2.1-point gap behaves with longer training. Adding the contrastive loss to affinity mimicking gave 55.1%, which supports leaving it out ([supplement, Table 10](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf)).
+
+The temperature itself was tuned. In the same one-epoch setting, accuracy stays between 55.0% and 55.5% for $1/\tau$ from 30 to 60 and is about 54% from 80 to 140 ([supplement, Figure 7](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf)). The authors explain the drop by targets that approach one-hot labels, which discards the preferences among negatives that the loss was meant to transfer.
 
 </Section>
 

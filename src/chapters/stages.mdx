@@ -1,6 +1,6 @@
 <Section id="problem" title="One large cut leaves too little to recover from">
 
-To keep 25% of the parameters we could <Link id="inheritance">cut</Link> three quarters of them at once. Every layer then changes together, and the weights that remain were fitted to neighbours that are gone. The paper reports that cutting more than 70% in one step can lose much accuracy or fail to converge ([section 3.3](https://arxiv.org/pdf/2309.12314)).
+We want a student with 25% of the teacher's parameters that still starts from the teacher's weights. We could <Link id="inheritance">cut</Link> three quarters of them at once. Every layer then changes together, and the weights that remain were fitted to neighbours that are gone. The paper reports that cutting more than 70% in one step can lose much accuracy or fail to converge ([section 3.3](https://arxiv.org/pdf/2309.12314)).
 
 The alternative is to cut in moderate steps and distil after each, so that the model adapts before it loses more. TinyCLIP uses steps of about 25 points of the original size. The 25 is a schedule choice with no derivation behind it.
 
@@ -33,7 +33,7 @@ With manual inheritance the cut is a slice and happens at once. With <Link id="l
 <figcaption>Ours, from the LAION-400M schedule of 6, 16 and 16 epochs in Wu et al., <a href="https://arxiv.org/pdf/2309.12314">TinyCLIP</a>, section 4.1. The dashed ramps are widened to be visible. On YFCC-15M the paper uses two 25-epoch stages, 100% to 50% to 10%, so 25 points is not a fixed rule.</figcaption>
 </figure>
 
-The later stages get more epochs, for a total of 38.
+The later stages get more epochs, for a total of 38. Mask learning takes little of this. With the paper's batch of 32,768 pairs ([supplement, Table 8](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf)), an epoch of 400 million pairs is about 12,200 steps, so the 3000 mask steps of a stage are a quarter of one epoch.
 
 </Section>
 
@@ -41,13 +41,13 @@ The later stages get more epochs, for a total of 38.
 
 The paper's ablation trains to 25% for 2 epochs. One stage reaches 47.0% zero-shot ImageNet top-1. Two stages, one epoch at 50% and one at 25%, reach 49.0% ([Table 6](https://arxiv.org/pdf/2309.12314)).
 
-The two-stage run spends its first epoch on a larger student, so equal epochs can require different amounts of computation. Assume, per epoch, that the fixed teacher forward pass costs $t$ and the student costs its retained fraction $r$, both in units of a full student. The one-stage run costs $2(t+0.25)$. The two-stage run costs $(t+0.5)+(t+0.25)$, which is $0.25$ units more. The excess is 50% at $t=0$ and 25% at $t=0.25$, and shrinks as the teacher dominates. Real costs should come from measured step times, since throughput is not proportional to parameters. Summed over stages,
+The two-stage run spends its first epoch on a larger student, so equal epochs can require different amounts of computation. Assume, per epoch, that the fixed teacher forward pass costs $t$ and the student costs its retained fraction $r$, both in units of a full student. The one-stage run costs $2(t+0.25)$. The two-stage run costs $(t+0.5)+(t+0.25)$, which is $0.25$ units more. The teacher here has the size of the full student and runs only forward. If a backward pass costs about two forward passes, then $t=1/3$ and the excess is 21%. It would be 50% with a free teacher, and it shrinks as the teacher dominates. Real costs should come from measured step times, since throughput is not proportional to parameters. Summed over stages,
 
 $$
 \text{cost}=\sum_k n_k c_k,
 $$
 
-where $n_k$ is the number of steps in stage $k$ and $c_k$ its measured time per step. Include the mask-learning steps at their own, larger cost.
+where $n_k$ is the number of steps in stage $k$ and $c_k$ its measured time per step. Time the mask-learning steps separately, because the masked model still computes the units it is about to lose.
 
 The paper does plot measured training time, though against a different control, OpenCLIP trained from scratch. It therefore does not compare one stage with two at equal cost.
 
@@ -56,7 +56,7 @@ The paper does plot measured training time, though against a different control, 
 <figcaption>Follow the horizontal arrows, which mark the time saved at matched accuracy. The dashed blue curve is stage 1 and the solid blue curve stage 2, both distilled from OpenCLIP ViT-B/32. From Wu et al., <a href="https://arxiv.org/pdf/2309.12314">TinyCLIP: CLIP Distillation via Affinity Mimicking and Weight Inheritance, Figure 6</a>.</figcaption>
 </figure>
 
-So run both controls. The equal-epoch control isolates the schedule at matched data passes. The equal-compute control gives the one-stage run extra epochs until its cost matches: 2.5 epochs at 25% under $t=0.25$. A staged schedule that still wins there has a better claim.
+So run both controls. The equal-epoch control isolates the schedule at matched data passes. The equal-compute control gives the one-stage run extra epochs until its cost matches: about 2.4 epochs at 25% under $t=1/3$. A staged schedule that still wins there has a better claim.
 
 </Section>
 
@@ -64,7 +64,7 @@ So run both controls. The equal-epoch control isolates the schedule at matched d
 
 The repository's automatic example scripts set target sparsity 0.25, 0.5 and 0.75, which is cumulative and relative to the original ([`auto_weight_inherit_*.sh`](https://github.com/wkcn/TinyCLIP/tree/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/script), lines 8-36). Each runs 6 epochs on `--train-data synthetic`, ramps sparsity over 1000 steps and prunes at step 3000, 5000 or 8000. The paper reports LAION data, 6, 16 and 16 epochs and a 3000-step ramp. Running the scripts unchanged does not reproduce the paper's data or budget.
 
-At the scripts' batch of $8\times1024$, an epoch of 400 million pairs is about 48,800 steps, so 3000 mask steps are about 6% of one epoch.
+The batch differs too. The scripts use $8\times1024=8192$ pairs, a quarter of the paper's, so each distribution in the affinity loss covers a quarter as many candidates and an epoch takes about 48,800 steps.
 
 </Section>
 

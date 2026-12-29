@@ -48,6 +48,10 @@ for part in range(3):
 # The naive front slice would take 1536 rows that are all from Q and K
 assert (3 * ds) > dt
 assert (ht, hs) == (12, 8)
+blocks = [f"{part}{h}" for part in "QKV" for h in range(ht)][:3 * hs]
+assert blocks[hs:2 * hs] == ["Q8", "Q9", "Q10", "Q11", "K0", "K1", "K2", "K3"]
+assert blocks[2 * hs:] == [f"K{h}" for h in range(4, 12)]
+assert kept(12, 8) == list(range(8))
 
 # Width-512 weights in a block relative to width 768, with f = 4d
 block = lambda n: 4 * n * n + 2 * n * 4 * n

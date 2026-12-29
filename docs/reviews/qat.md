@@ -1,17 +1,12 @@
-DRAFTED (needs review): Tier full (heavy form).
+PASS. Checked Jacob et al. section 3, equations 12 to 14 and Table 4.1, and Nagel et al. section 4.1, equations 36 and 37, and Tables 6 and 10. Equation 14 matches the PDF with gamma as the batch norm scale. The opening now says why slope 1 is a reasonable substitute. Added a matched comparison with post-training quantisation, which the chapter lacked. The integer check accumulates in 64 bits and asserts that the sums fit in 32. It is simulated in PyTorch, and no deployment kernel ran.
 
-Sources opened: Jacob et al. (arXiv 1712.05877) pp. 5-6, section 3, equations 12 to 14 and Table 4.1. Nagel et al. (arXiv 2106.08295) pp. 19-20, section 4.1, equations 36 and 37. Read from the PDF text.
+Sources opened: Jacob et al. (arXiv 1712.05877) pp. 5-6, section 3, equations 12 to 14 and Table 4.1. Nagel et al. (arXiv 2106.08295) pp. 19-20, section 4.1, equations 36 and 37, and pp. 17 and 24, Tables 6 and 10. Read from the PDF text.
 
-Figure: `staircase.svg` is our own, computed by `checks/qat.py`. No third-party artwork or licence.
+Figure: `staircase.svg` is our own, computed by `checks/qat.py`.
 
 Final edit: unslop and technical-writing passes done.
 
-Checks: `checks/qat.py` tests the surrogate gradient, the latent trajectory and an integer versus fake-quantised matrix product (0 of 8192 mismatches on CPU).
-
-Double-check:
-
-- The integer path is simulated in PyTorch, not run on a deployment kernel.
-- Equation 14 is transcribed from the PDF with gamma as the batch norm scale.
+Checks: `checks/qat.py` tests the surrogate gradient, the average slope of the staircase, the latent trajectory and an integer versus fake-quantised matrix product (0 of 8192 mismatches on CPU).
 
 Source figures:
 

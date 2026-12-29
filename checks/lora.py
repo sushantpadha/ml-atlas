@@ -32,8 +32,13 @@ u = x @ A.T
 delta = u @ (c * B.T) + x @ W.T - t
 torch.testing.assert_close(c * delta.T @ u, B.grad)
 
+# First step in W_eff: the full gradient seen through A^T A.
+eta = 1e-2
 with torch.no_grad():
-    B -= 1e-2 * B.grad
+    B -= eta * B.grad
+    torch.testing.assert_close(c * B @ A, -eta * c**2 * G @ A.T @ A)
+    off = torch.linalg.svd(A)[2][r:]  # input directions orthogonal to the rows of A
+    assert (c * B @ A @ off.T).abs().max() < 1e-12
 grads()
 assert A.grad.abs().max() > 0
 change = (c * B @ A).detach()

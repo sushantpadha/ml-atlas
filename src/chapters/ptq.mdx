@@ -1,6 +1,8 @@
 <Section id="outlier" title="One value takes the grid">
 
-Suppose a trained model is frozen and we may store each value of a tensor in 4 bits. A uniform grid from <Link id="formats" /> has one gap for the whole tensor. If 100 activations lie in $[-1,1]$ and one equals 8, a symmetric grid with seven positive levels reaching 8 has a gap of $8/7\approx1.14$, wider than half of the interval that holds the other 100. Shrinking the grid resolves the bulk and cuts off the large value. Post-training quantisation chooses that range without updating the weights, using at most a small calibration set.
+We have a trained model and want to store its numbers in 8 bits or 4, without the data or the budget to train it again. A uniform grid from <Link id="formats" /> has one gap for the whole tensor, so a single large value can set the gap for all the others. If 100 activations lie in $[-1,1]$ and one equals 8, a symmetric 4-bit grid with seven positive levels reaching 8 has a gap of $8/7\approx1.14$. The other 100 values are then stored as one of three levels, $-1.14$, 0 and $1.14$.
+
+We need not cover the large value. A narrower grid resolves the 100 and cuts off the one, so the range of the grid trades one kind of error against another. Post-training quantisation chooses that range without updating the weights, using at most a small calibration set.
 
 </Section>
 
@@ -48,6 +50,20 @@ Take $b=4$, so $Q=7$, with 100 values spaced evenly across $[-1,1]$ and one 8.
 
 $A=1$ resolves the bulk about 70 times better than $A=8$ and still loses overall, because one error of 7 squared, averaged over 101 values, outweighs everything gained. The best threshold under this criterion is neither end.
 
+A rough model locates it. Suppose $n_0$ values stay in range and one outlier has magnitude $m$. An error spread evenly over one gap has mean square $s^2/12$, so
+
+$$
+n\,\mathrm{MSE}(A)\approx n_0\frac{A^2}{12Q^2}+(m-A)^2 .
+$$
+
+Setting the derivative to zero gives
+
+$$
+A^*=\frac{m}{1+n_0/(12Q^2)} .
+$$
+
+With $n_0=100$, $m=8$ and $Q=7$ this is 6.8, near the 6.5 of the sweep. The error is not spread evenly here, because the gap is as wide as the bulk. At 8 bits $Q=127$ and the formula gives 7.996, so there is almost nothing to gain from clipping. Clipping pays when the grid is coarse or when many values share the grid with few outliers.
+
 ~~~text
 x = calibration values of one tensor
 for A in candidate thresholds up to max|x|:
@@ -70,15 +86,15 @@ Tensor error is a stand-in for what we care about, the outputs. In a synthetic e
 | Weights drawn from the same distribution | 42% | 34% |
 | Large input weighted 5 times more | 12% | 21% |
 
-With identically distributed weights the threshold that minimises tensor error also gives the smaller output error. When the layer reads the large input heavily, the ranking reverses, since an error there is amplified by its weight and tensor MSE does not see the weight. A range should therefore be confirmed on held-out outputs or on validation accuracy. All errors here are large because 4 bits are few.
+With identically distributed weights the threshold that minimises tensor error also gives the smaller output error. When the layer reads the large input heavily, the ranking reverses, since an error there is amplified by its weight and tensor MSE does not see the weight. A range should therefore be confirmed on held-out outputs or on validation accuracy.
 
-The ImageNet measurements show how much the choice depends on bit width. For MobileNetV2 with quantised weights and FP32 activations, average accuracy over five runs was 71.16% with min-max ranges and 71.15% with MSE ranges at 8 bits, but 0.59% and 13.77% at 4 bits ([Nagel et al., Table 1](https://arxiv.org/pdf/2106.08295)). For 4-bit activations on ResNet18, choosing the last layer's range by cross-entropy raised accuracy from 31.40% under MSE to 59.07% (Table 2), because the order of the largest logits matters more than the error on the many others.
+The ImageNet measurements follow the same dependence on bit width. For MobileNetV2 with quantised weights and FP32 activations, average accuracy over five runs was 71.16% with min-max ranges and 71.15% with MSE ranges at 8 bits, but 0.59% and 13.77% at 4 bits ([Nagel et al., Table 1](https://arxiv.org/pdf/2106.08295)). The criterion matters too. With 4-bit activations and FP32 weights, ResNet18 averaged 31.40% when every range was set by MSE and 59.07% when the last layer's range was set by cross-entropy instead (Table 2). The authors chose cross-entropy there because MSE weighs all logits equally, while the prediction depends on the few largest.
 
 </Section>
 
 <Section id="channels" title="One scale or one per channel">
 
-Put the bulk values in one channel and eight times those values in another. A per-tensor grid that avoids clipping must use $A=8$ for both, giving the first channel an MSE of 0.122. Its own grid with $A=1$ gives 0.0017, about 70 times less, and the second channel is unchanged. In Table 1 above, per-channel ranges with MSE lift 4-bit MobileNetV2 from 13.77% to 27.17%, at the price of storing one scale per channel. Accuracy remains far below the 71.72% of FP32.
+Put the bulk values in one channel and eight times those values in another. A per-tensor grid that avoids clipping must use $A=8$ for both, giving the first channel an MSE of 0.122. Its own grid with $A=1$ gives 0.0017, about 70 times less, and the second channel is unchanged. In the same Table 1, per-channel ranges with MSE lift 4-bit MobileNetV2 from 13.77% to 27.17%, at the price of storing one scale per channel. Accuracy remains far below the 71.72% of FP32.
 
 The scales also enter the integer arithmetic. To multiply quantised matrices, write each real entry as $S_\alpha(q_\alpha-Z_\alpha)$ and compute the output code before rounding and clipping,
 

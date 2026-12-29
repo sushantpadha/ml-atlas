@@ -28,6 +28,15 @@ import {
 } from "./shared";
 import { firstView, paths, type View } from "./views";
 import { InlineNotes, Notebook, type Note } from "./Notes";
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconHash,
+  IconMoon,
+  IconSearch,
+  IconSun,
+  IconTick,
+} from "./icons";
 import "@fontsource/source-serif-4/latin-400.css";
 import "@fontsource/source-serif-4/latin-600.css";
 import "@fontsource/ibm-plex-sans/latin-400.css";
@@ -295,23 +304,38 @@ function App() {
         <a className="brand" href="#/map">
           ML Atlas
         </a>
-        <nav>
-          <a href="#/map">Map</a>
-          <a href="#/notation">Notation</a>
-          <a href="#/notes">Notes</a>
+        <nav aria-label="Primary">
+          <a href="#/map" aria-current={!n && id !== "notation" && id !== "notes" ? "page" : undefined}>
+            Map
+          </a>
+          <a href="#/notation" aria-current={id === "notation" ? "page" : undefined}>
+            Notation
+          </a>
+          <a href="#/notes" aria-current={id === "notes" ? "page" : undefined}>
+            Notes
+          </a>
         </nav>
-        <input
-          ref={searchInput}
-          type="search"
-          aria-label="Search"
-          placeholder="Search the atlas     /"
-          value={query}
-          onFocus={loadProse}
-          onKeyDown={onSearchKey}
-          onChange={(e) => find(e.target.value)}
-        />
-        <button aria-label="Change theme" onClick={() => theme(!dark)}>
-          {dark ? "Light" : "Dark"}
+        <div className="search-wrap">
+          <IconSearch width={14} height={14} className="search-ico" />
+          <input
+            ref={searchInput}
+            type="search"
+            aria-label="Search"
+            placeholder="Search the atlas"
+            value={query}
+            onFocus={loadProse}
+            onKeyDown={onSearchKey}
+            onChange={(e) => find(e.target.value)}
+          />
+          {!query && <kbd className="search-kbd" aria-hidden="true">/</kbd>}
+        </div>
+        <button
+          type="button"
+          className="theme-btn"
+          aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+          onClick={() => theme(!dark)}
+        >
+          {dark ? <IconSun width={15} height={15} /> : <IconMoon width={15} height={15} />}
         </button>
       </header>
       {query && (
@@ -376,7 +400,9 @@ function App() {
       ) : n ? (
         <main className="reader">
           <aside>
-            <a href="#/map">← Map</a>
+            <a className="back-link" href="#/map">
+              <IconArrowLeft width={13} height={13} /> Map
+            </a>
             <p>{parts[n.part]}</p>
             {written(id) && <ChapterOutline key={id} id={id} />}
           </aside>
@@ -449,14 +475,17 @@ const Reading = createContext({
 });
 function Tick({ id, label }: { id: string; label: string }) {
   const { ticks, toggle } = useContext(Reading);
+  const checked = ticks.includes(id);
   return (
-    <label>
+    <label className={checked ? "tick-toggle is-checked" : "tick-toggle"}>
       <input
+        className="sr"
         type="checkbox"
-        checked={ticks.includes(id)}
+        checked={checked}
         onChange={() => toggle(id)}
-      />{" "}
-      {label}
+      />
+      <IconTick done={checked} width={15} height={15} />
+      <span>{label}</span>
     </label>
   );
 }
@@ -482,7 +511,7 @@ function Section({
           href={"#/" + chapter + "/" + id}
           aria-label={"Link to " + title}
         >
-          #
+          <IconHash width={13} height={13} />
         </a>
         {children}
         {review?.after === id && (
@@ -600,12 +629,12 @@ const Reader = memo(function Reader({
               <span className="tour-strip-nav">
                 {prev && (
                   <a href={"#/" + prev.id} aria-label={"Previous: " + prev.title}>
-                    ← Prev
+                    <IconArrowLeft width={12} height={12} /> Prev
                   </a>
                 )}
                 {next && (
                   <a href={"#/" + next.id} aria-label={"Next: " + next.title}>
-                    Next →
+                    Next <IconArrowRight width={12} height={12} />
                   </a>
                 )}
               </span>
@@ -702,7 +731,7 @@ const Reader = memo(function Reader({
               {prev ? (
                 <a className="tour-step-card prev" href={"#/" + prev.id}>
                   <small>
-                    <span className="arrow">←</span> Previous · Stop {stop}
+                    <span className="arrow"><IconArrowLeft width={12} height={12} /></span> Previous · Stop {stop}
                   </small>
                   <strong>{prev.title}</strong>
                 </a>
@@ -716,14 +745,14 @@ const Reader = memo(function Reader({
                 <a className="tour-step-card next" href={"#/" + next.id}>
                   <small>
                     Next on the tour · Stop {stop + 2}{" "}
-                    <span className="arrow">→</span>
+                    <span className="arrow"><IconArrowRight width={12} height={12} /></span>
                   </small>
                   <strong>{next.title}</strong>
                 </a>
               ) : (
                 <a className="tour-step-card next" href="#/map">
                   <small>
-                    Tour complete <span className="arrow">→</span>
+                    Tour complete <span className="arrow"><IconArrowRight width={12} height={12} /></span>
                   </small>
                   <strong>Back to the atlas map</strong>
                 </a>

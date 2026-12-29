@@ -2,6 +2,16 @@ import { useMemo, useState, useRef, useEffect } from "react";
 import { graph, parts, byId, pathTo, type Chapter } from "./graph";
 import { Link, Readings, written, useStored, type Progress } from "./shared";
 import { paths, type View } from "./views";
+import {
+  IconUnread,
+  IconReading,
+  IconDone,
+  IconNote,
+  IconPlus,
+  IconMinus,
+  IconArrowLeft,
+  IconArrowRight,
+} from "./icons";
 
 const childrenById = new Map<string, Chapter[]>();
 for (const n of graph) {
@@ -128,9 +138,13 @@ export function Atlas({
       );
   }, [focus, zoom, part]);
   function state(n: Chapter) {
+    const isDone = done.has(n.id);
+    const isReading = !isDone && !!progress[n.id]?.length;
     return (
-      (done.has(n.id) ? "✓" : progress[n.id]?.length ? "◐" : "○") +
-      (noted.has(n.id) ? " ✎" : "")
+      <span className="node-state" aria-hidden="true">
+        {isDone ? <IconDone width={13} height={13} /> : isReading ? <IconReading width={13} height={13} /> : <IconUnread width={13} height={13} />}
+        {noted.has(n.id) && <IconNote width={12} height={12} className="note-mark" />}
+      </span>
     );
   }
   function count(list: Chapter[]) {
@@ -153,7 +167,7 @@ export function Atlas({
     ? Math.round((doneInStops / stops.length) * 100)
     : 0;
   function stopMeta(n: Chapter) {
-    const idx = stops.indexOf(n);
+    const idx = isTour ? stops.indexOf(n) : -1;
     const isStart = isTour && n === tourStart;
     const isEnd = isTour && n === tourEnd;
     const isNext = isTour && n === next;
@@ -256,7 +270,13 @@ export function Atlas({
             aria-expanded={!closed.includes(n.id)}
             onClick={() => toggle(n)}
           >
-            {closed.includes(n.id) ? "+ " + count(nested) : "−"}
+            {closed.includes(n.id) ? (
+              <span className="fold-inner">
+                <IconPlus width={12} height={12} /> {count(nested)}
+              </span>
+            ) : (
+              <IconMinus width={12} height={12} />
+            )}
           </button>
         )}
       </div>
@@ -297,6 +317,7 @@ export function Atlas({
     const x = p.x + width - 44,
       y = p.y + 24,
       end = q.y + 24;
+    const dx = Math.max(28, (q.x - x) * 0.48);
     const d = cross
       ? "M" +
         p.x +
@@ -315,29 +336,21 @@ export function Atlas({
         " " +
         y +
         " C" +
-        (x + 24) +
+        (x + dx) +
         " " +
         y +
         " " +
-        (q.x - 24) +
+        (q.x - dx) +
         " " +
         end +
         " " +
         q.x +
         " " +
         end;
-    if (isTour && !cross && a.onRoute && b.onRoute) {
-      return (
-        <g key={a.id + b.id}>
-          <path className="route-glow" d={d} />
-          <path className="route" d={d} />
-        </g>
-      );
-    }
     return (
       <path
         key={a.id + b.id + cross}
-        className={cross ? "cross" : a.onRoute && b.onRoute ? "route" : ""}
+        className={cross ? "cross" : isTour && a.onRoute && b.onRoute ? "route" : ""}
         d={d}
       />
     );
@@ -377,16 +390,24 @@ export function Atlas({
           );
         })}
         <div className="legend">
-          ○ Unread　◐ Reading　✓ Done
-          <br />✎ Notes{"　"}
-          {view === "llm" ? (
+          <span className="legend-row">
+            <IconUnread width={12} height={12} /> Unread
+          </span>{" "}
+          <span className="legend-row">
+            <IconReading width={12} height={12} /> Reading
+          </span>{" "}
+          <span className="legend-row">
+            <IconDone width={12} height={12} /> Done
+          </span>
+          <br />
+          <span className="legend-row">
+            <IconNote width={12} height={12} /> Notes
+          </span>
+          {view === "tour" && (
             <>
-              01 Modern LLMs
-              <br />
-              <em>TinyCLIP tour</em>
+              {"　"}
+              <em>01 TinyCLIP tour</em>
             </>
-          ) : (
-            <em>01 TinyCLIP tour</em>
           )}
         </div>
       </aside>
@@ -480,7 +501,7 @@ export function Atlas({
                 onClick={() => prevStop && select(prevStop)}
                 title={prevStop ? "Previous stop: " + prevStop.title : "No previous stop"}
               >
-                ← Prev
+                <IconArrowLeft width={12} height={12} /> Prev
               </button>
               <button
                 type="button"
@@ -488,7 +509,7 @@ export function Atlas({
                 onClick={() => nextStop && select(nextStop)}
                 title={nextStop ? "Next stop: " + nextStop.title : "No next stop"}
               >
-                Next →
+                Next <IconArrowRight width={12} height={12} />
               </button>
               {next && (
                 <button

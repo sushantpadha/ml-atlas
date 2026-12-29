@@ -53,11 +53,48 @@ summary {
 button:hover,
 button[aria-pressed="true"] {
   background: var(--panel);
-  box-shadow: inset 0 -2px var(--ink);
+  box-shadow: inset 0 -1px var(--ink);
 }
 :focus-visible {
-  outline: 3px solid var(--link);
+  outline: 2px solid color-mix(in srgb, var(--link) 80%, transparent);
   outline-offset: 2px;
+  border-radius: 2px;
+}
+.ico {
+  flex-shrink: 0;
+  vertical-align: -0.17em;
+}
+.node-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  margin-right: 4px;
+  vertical-align: -0.05em;
+}
+.node-state .note-mark {
+  color: var(--ink);
+}
+.legend-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 8px;
+}
+.fold-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  color: var(--muted);
+}
+.back-link:hover {
+  color: var(--ink);
 }
 #root > header,
 nav,
@@ -87,10 +124,52 @@ nav {
   padding-right: 2vw;
   border-right: 1px solid var(--line);
 }
-#root > header input {
+nav a[aria-current="page"] {
+  box-shadow: inset 0 -1.5px var(--ink);
+  font-weight: 600;
+}
+.search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
   margin-left: auto;
   border-bottom: 1px solid var(--line);
-  width: min(260px, 22vw);
+  width: min(260px, 24vw);
+}
+.search-ico {
+  color: var(--muted);
+  pointer-events: none;
+  flex-shrink: 0;
+}
+#root > header .search-wrap input {
+  margin-left: 0;
+  border-bottom: 0;
+  width: 100%;
+  padding-inline: 7px 26px;
+}
+.search-kbd {
+  position: absolute;
+  right: 2px;
+  font: 500 11px/1 "IBM Plex Sans", sans-serif;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 2px 5px;
+  pointer-events: none;
+}
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 2px;
+  color: var(--muted);
+}
+.theme-btn:hover {
+  color: var(--ink);
+  box-shadow: none;
 }
 .matches {
   position: absolute;
@@ -168,14 +247,15 @@ article label {
   line-height: 2;
 }
 .legend em,
-.route .label span,
-sup {
+.tour .route .label span,
+.tour sup {
   color: var(--accent);
   font-style: normal;
 }
 sup {
   font: 600 11px "IBM Plex Sans";
   margin-left: 5px;
+  font-variant-numeric: tabular-nums;
 }
 .map {
   display: flex;
@@ -192,6 +272,32 @@ sup {
   align-items: center;
   flex-wrap: wrap;
 }
+.views > button {
+  border: 1px solid var(--line);
+  margin-left: -1px;
+  border-radius: 0;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.views > button:first-child {
+  margin-left: 0;
+  border-top-left-radius: 2px;
+  border-bottom-left-radius: 2px;
+}
+.views > button:nth-child(3) {
+  border-top-right-radius: 2px;
+  border-bottom-right-radius: 2px;
+}
+.views > button:hover,
+.views > button[aria-pressed="true"] {
+  box-shadow: none;
+}
+.views > button[aria-pressed="true"] {
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 600;
+}
 .views a {
   padding: 6px 9px;
 }
@@ -207,40 +313,45 @@ sup {
   overflow: auto;
   cursor: grab;
   touch-action: none;
-  background: radial-gradient(var(--line) 0.65px, transparent 0.8px) 0 0/21px
-    21px;
+  background: var(--paper);
 }
 .canvas:active {
   cursor: grabbing;
 }
 .canvas path {
-  stroke: var(--muted);
+  stroke: var(--line);
   fill: none;
-  stroke-width: 1.25;
-}
-.canvas path.route {
-  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-linecap: round;
 }
 .canvas path.cross {
-  stroke: var(--link);
-  stroke-dasharray: 4 4;
-  stroke-width: 2;
+  stroke: color-mix(in srgb, var(--link) 65%, transparent);
+  stroke-dasharray: 3 3;
+  stroke-width: 1.25;
 }
 .node {
   position: absolute;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: 2px;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.node.route {
-  border-left: 3px solid var(--accent);
+.node:hover {
+  border-color: var(--muted);
+}
+.tour .node.route {
+  border-left: 2.5px solid var(--accent);
 }
 .selected {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
 }
 .lit {
-  box-shadow: 0 0 0 5px var(--link);
+  border-color: var(--link);
+  background: color-mix(in srgb, var(--link) 6%, var(--paper));
 }
 .dim .node:not(.stop, .selected, .lit, :hover, :focus-within) {
   opacity: 0.46;
@@ -330,16 +441,51 @@ sup {
   padding: 0 18px;
 }
 .reader > article {
-  font: 17px/1.62 var(--serif);
+  font: 400 17px/1.64 var(--serif);
+  max-width: 62ch;
 }
 article.page {
-  font: 19px/1.68 var(--serif);
+  font: 400 17px/1.64 var(--serif);
 }
 .reader > article,
 article.page {
   min-width: 0;
   padding-bottom: 120px;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  font-variant-ligatures: common-ligatures;
+}
+.reader > article p {
+  margin-block: 0 1.05em;
+}
+.reader > article a,
+article.page a {
+  text-decoration-color: color-mix(in srgb, var(--link) 38%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.reader > article a:hover,
+article.page a:hover {
+  text-decoration-color: var(--link);
+}
+.tick-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 2px;
+  font: 13px "IBM Plex Sans", sans-serif;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  transition: color 140ms ease;
+}
+.tick-toggle:hover,
+.tick-toggle.is-checked {
+  color: var(--ink);
+}
+.tick-toggle .sr:focus-visible + .ico {
+  outline: 2px solid color-mix(in srgb, var(--link) 80%, transparent);
+  outline-offset: 2px;
+  border-radius: 999px;
 }
 h1 {
   font-size: clamp(34px, 4vw, 55px);
@@ -472,7 +618,7 @@ td {
   nav {
     gap: 12px;
   }
-  #root > header input {
+  .search-wrap {
     order: 4;
     width: 100%;
   }
@@ -551,6 +697,9 @@ td {
 }
 .section-title h2::before {
   content: counter(section) "\2002";
+  color: var(--muted);
+  font: 400 0.72em/1 "IBM Plex Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 .reader article section h3 {
   counter-increment: subsection;
@@ -559,6 +708,8 @@ td {
 }
 .reader article section h3::before {
   content: counter(section) "." counter(subsection) "\2002";
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 .chapter-outline .toc {
   counter-increment: section;
@@ -570,6 +721,7 @@ td {
   display: inline-block;
   width: 1.6em;
   text-indent: 0;
+  font-variant-numeric: tabular-nums;
 }
 .section-title h2 {
   display: inline;
@@ -581,6 +733,20 @@ td {
   top: 5px;
   color: var(--muted);
   text-decoration: none;
+  opacity: 0;
+  transition:
+    opacity 140ms ease,
+    color 140ms ease;
+}
+section:hover .permalink,
+.permalink:focus-visible {
+  opacity: 1;
+  color: var(--ink);
+}
+@media (hover: none), (max-width: 760px) {
+  .permalink {
+    opacity: 1;
+  }
 }
 @media (max-width: 760px) {
   .reader > aside:first-child {
@@ -809,10 +975,13 @@ figure label {
   .preview-detail > button {
     min-height: 44px;
   }
-  #root > header input,
+  #root > header .search-wrap input,
   .tools select {
     min-height: 44px;
     font-size: 16px;
+  }
+  .search-kbd {
+    display: none;
   }
   .matches {
     top: 128px;
@@ -872,7 +1041,7 @@ figure label {
     letter-spacing: -0.5px;
     padding-right: 1.5vw;
   }
-  #root > header input {
+  #root > header .search-wrap input {
     padding-block: 3px;
   }
   .atlas {
@@ -949,35 +1118,7 @@ figure label {
   }
 }
 
-/* TinyCLIP tour highlight & walkthrough effects (scoped so llm view stays ink-only) */
-@keyframes tour-dash-flow {
-  to {
-    stroke-dashoffset: -28;
-  }
-}
-@keyframes tour-beacon-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 0%, transparent);
-  }
-}
-@keyframes tour-next-ring {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 2px var(--accent),
-      0 6px 20px -6px color-mix(in srgb, var(--accent) 45%, transparent);
-  }
-  50% {
-    box-shadow:
-      0 0 0 5px color-mix(in srgb, var(--accent) 32%, transparent),
-      0 10px 26px -6px color-mix(in srgb, var(--accent) 55%, transparent);
-  }
-}
-
+/* TinyCLIP tour highlight & walkthrough effects (scoped so non-tour views stay ink-only) */
 .tour-badges {
   display: flex;
   flex-wrap: wrap;
@@ -995,20 +1136,19 @@ figure label {
   vertical-align: middle;
 }
 .tour-badge.start,
-.route .label span.tour-badge.start {
+.tour .route .label span.tour-badge.start {
   background: var(--accent);
   color: var(--paper);
-  animation: tour-beacon-pulse 2.4s ease-in-out infinite;
 }
 .tour-badge.end,
-.route .label span.tour-badge.end {
+.tour .route .label span.tour-badge.end {
   background: var(--ink);
   color: var(--paper);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 .tour-badge.next,
-.route .label span.tour-badge.next {
-  background: color-mix(in srgb, var(--accent) 16%, var(--paper));
+.tour .route .label span.tour-badge.next {
+  background: color-mix(in srgb, var(--accent) 14%, var(--paper));
   color: var(--accent);
   border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
 }
@@ -1043,20 +1183,16 @@ figure label {
   text-align: right;
 }
 
-/* Route banner above the canvas in tour view */
+/* Route banner above the canvas in tour view (compact 36px hairline strip) */
 .tour-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 8px 14px;
+  gap: 10px;
+  min-height: 36px;
+  padding: 4px 12px;
   border-bottom: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--accent) 11%, var(--paper)),
-    color-mix(in srgb, var(--accent) 3%, var(--paper)) 50%,
-    color-mix(in srgb, var(--accent) 11%, var(--paper))
-  );
+  background: color-mix(in srgb, var(--accent) 5%, var(--paper));
   font: 12px/1.3 "IBM Plex Sans", sans-serif;
 }
 .tour-endpoint {
@@ -1113,68 +1249,36 @@ figure label {
   transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Canvas visual pop in tour mode */
-.tour .canvas {
-  background:
-    radial-gradient(
-      color-mix(in srgb, var(--accent) 20%, var(--line)) 0.75px,
-      transparent 0.9px
-    )
-    0 0 / 21px 21px;
-}
-.tour .canvas path.route-glow {
-  stroke: color-mix(in srgb, var(--accent) 26%, transparent);
-  stroke-width: 7;
-  stroke-linecap: round;
-}
+/* Calm steady canvas styling in tour mode (no dot grid, no glow, no pulsing) */
 .tour .canvas path.route {
   stroke: var(--accent);
-  stroke-width: 2.4;
-  stroke-dasharray: 8 6;
-  animation: tour-dash-flow 1.4s linear infinite;
-}
-.tour .node {
-  transition:
-    opacity 180ms ease,
-    transform 180ms ease,
-    box-shadow 180ms ease,
-    filter 180ms ease;
+  stroke-width: 1.75;
 }
 .tour .node:not(.stop, .selected, .lit, :hover, :focus-within) {
-  opacity: 0.32;
-  filter: saturate(0.45);
+  opacity: 0.38;
 }
 .tour .node.stop {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-  border-left: 3.5px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 4.5%, var(--paper));
-  box-shadow: 0 3px 12px -6px color-mix(in srgb, var(--accent) 40%, transparent);
-}
-.tour .node.stop:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--accent) 52%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+  border-left: 2.5px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 4%, var(--paper));
 }
 .tour .node.stop.is-done {
-  background: color-mix(in srgb, var(--accent) 11%, var(--paper));
-}
-.tour .node.tour-start {
-  border-width: 1.5px;
-  border-left-width: 4px;
-  border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 9%, var(--paper));
 }
+.tour .node.tour-start {
+  border-left-width: 3px;
+  border-color: var(--accent);
+}
 .tour .node.tour-end {
-  border-width: 1.5px;
-  border-left-width: 4px;
+  border-left-width: 3px;
   border-color: var(--ink);
   border-left-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 8%, var(--paper));
 }
 .tour .node.tour-next:not(.selected) {
-  animation: tour-next-ring 2.6s ease-in-out infinite;
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
-.tour .stop sup,
-.all .stop sup {
+.tour .stop sup {
   display: inline-grid;
   place-items: center;
   min-width: 18px;
@@ -1187,8 +1291,7 @@ figure label {
   font: 600 10px/1 "IBM Plex Sans", sans-serif;
   vertical-align: middle;
 }
-.tour .stop sup.stop-done,
-.all .stop sup.stop-done {
+.tour .stop sup.stop-done {
   background: var(--accent);
   color: var(--paper);
   border-color: var(--accent);

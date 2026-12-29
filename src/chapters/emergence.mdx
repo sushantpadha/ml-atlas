@@ -1,16 +1,42 @@
-<Section id="jump" title="A skill out of nowhere">
+A benchmark score can stay near chance across several orders of magnitude of training compute and then rise sharply. Such jumps have been read as abilities that appear without warning. A simple alternative is that a smoothly improving quantity is being passed through a sharp grading function. If each of $\ell$ output tokens is right independently with probability $p$, an all-or-nothing score is $p^\ell$, which looks abrupt when $\ell$ is large. This explains many reported jumps but does not show that every one is an artefact, and it gives no forecast unless the smooth quantity can itself be extrapolated.
 
-Ask small language models to add two three-digit numbers and they fail. Make them bigger and they still fail. Then, somewhere around thirteen billion weights, GPT-3 starts getting the sums right. On a plot of accuracy against size the line lies on the floor and then shoots up.
+<Section id="jump" title="Abrupt scaling curves">
 
-Wei and colleagues collected many such plots in 2022 and called the abilities emergent, meaning absent in smaller models and present in larger ones. If that is how skills arrive, it is unsettling. You could not know what the next model will do until you have built it.
+A scaling law lets us predict the loss of a large language model from the losses of smaller ones. We would like to predict in the same way whether it can add, translate or answer questions. Some task scores refuse this. In [Wei and colleagues' (2022), table 1](https://arxiv.org/pdf/2206.07682#page=6) collection, GPT-3 begins to do three-digit addition and subtraction at $13$ billion parameters, or $2.3\times10^{22}$ training operations, after smaller models scored close to zero.
 
-But look at how the sum is graded. An answer with three digits right and one wrong scores zero. Does the model change suddenly, or does the grade?
+The authors called an ability [emergent](https://arxiv.org/pdf/2206.07682#page=2) if it "is not present in smaller models but is present in larger models", and took this to mean that it could not be predicted by extrapolating from the small ones. The word goes back through their sources to Philip Anderson's 1972 essay "More Is Different". For a developer the claim matters because it says that the abilities of the next, larger model cannot all be anticipated.
+
+The same paper raised a doubt. An exact-match score on a long answer may [disguise steady improvement as emergence](https://arxiv.org/pdf/2206.07682#page=7), although the authors judged this at best an incomplete explanation. In 2023 [Schaeffer, Miranda and Koyejo](https://arxiv.org/pdf/2304.15004) turned the doubt, which the BIG-Bench benchmark authors had also voiced, into predictions and tested them.
+
+> **The metric explanation.** A model family can improve smoothly in per-token probability while a nonlinear or discontinuous score of the same outputs stays flat and then rises sharply.
+
+We ask how much sharpness grading alone produces, what the experiments show, and what remains of the case for emergence.
 
 </Section>
 
-<Section id="grade" title="The same model under two graders">
+<Section id="grade" title="One model under two metrics">
 
-Suppose a model gets each token of an answer right with probability $p$, and the answer counts only if all its tokens are right. For five tokens the chance is $p^5$. Let $p$ climb slowly and watch the grade.
+Suppose an answer has $\ell$ tokens, each is right with probability $p$, errors are independent and only a fully correct answer scores. Independence and equal difficulty are simplifications, and under them the expected exact-match score is
+
+$$
+A=p^{\ell}.
+$$
+
+The alternative is partial credit, the expected fraction of correct tokens, which is simply $p$. Differentiating the logarithm compares their growth,
+
+$$
+\log A=\ell\log p\quad\Longrightarrow\quad\frac{dA}{A}=\ell\,\frac{dp}{p},
+$$
+
+so a $1\%$ relative gain in $p$ becomes a gain of about $20\%$ in $A$ when $\ell=20$. Half of the answers are right when $p=0.5^{1/\ell}$, which is $0.87$ for five tokens and $0.97$ for twenty.
+
+Now let $p$ follow a scaling law. As in [Schaeffer et al., section 2](https://arxiv.org/pdf/2304.15004#page=3), take a per-token cross-entropy that falls as a power law, here in compute, $-\log p=k(C/C_0)^{-\alpha}$. Then $-\log A=\ell k(C/C_0)^{-\alpha}$, and $A$ reaches one half at
+
+$$
+C_{1/2}=C_0\left(\frac{\ell k}{\log 2}\right)^{1/\alpha}.
+$$
+
+The compute at which the task appears to be learned therefore grows as $\ell^{1/\alpha}$. With $\alpha=0.3$, going from five tokens to twenty multiplies it by about $100$, although the underlying model is the same.
 
 <figure>
 <svg viewBox="0 0 380 206" role="img" aria-label="Two curves from the same model as training compute grows. Accuracy per token rises steadily and is 0.7 at 1e21. Accuracy on a 20 token answer stays at zero until about 1e22 and then climbs to 0.41 at 1e24.">
@@ -21,20 +47,12 @@ Suppose a model gets each token of an answer right with probability $p$, and the
 <g textAnchor="end"><text x="42" y="168">0</text><text x="42" y="98">0.5</text><text x="42" y="28">1</text><text x="122" y="58">one token</text><text x="356" y="158">20 tokens, all right</text></g>
 <g textAnchor="middle"><text x="92.6" y="182">1e20</text><text x="181.7" y="182">1e22</text><text x="270.9" y="182">1e24</text><text x="351" y="182">1e26</text><text x="204" y="201">Training compute</text></g>
 </svg>
-<figcaption>One invented model with a smooth power law for the loss per token, graded in two ways. The curves are computed, and the constants are ours.</figcaption>
+<figcaption>Token accuracy (dashed) rises steadily while the accuracy on a 20 token answer (solid) stays near zero for two more orders of magnitude of compute. Our figure, computed from an invented model with per-token loss $0.7\,(C/10^{20})^{-0.3}$ at training compute $C$.</figcaption>
 </figure>
 
-The dashed curve is boring. Every step of compute helps a little. The solid curve comes from the same numbers, raised to the power $20$, and it looks like a sudden awakening. At $10^{22}$ operations the model already gets $84\%$ of tokens right and the exam says it cannot do the task.
+At $10^{22}$ operations this model gets $84\%$ of tokens right and only $3\%$ of twenty-token answers. Neither curve has a discontinuity, and no new mechanism appears anywhere along them.
 
-Schaeffer and colleagues tested this explanation in 2023. They collected arithmetic outputs from four InstructGPT and GPT-3 models, on two-digit multiplication and four-digit addition, and scored them by how many tokens had to be fixed. The jump turned into a steady climb. In a large collection of tasks, more than $92\%$ of the claimed emergent abilities appeared under two all-or-nothing grades. They could even produce emergence on demand in small vision models by choosing a harsh grade.
-
-If the tokens are independent and equally hard, an answer of length $\ell$ is right with probability $A=p^{\ell}$. Take logs and differentiate.
-
-$$
-\log A=\ell\log p\quad\Longrightarrow\quad\frac{dA}{A}=\ell\,\frac{dp}{p}.
-$$
-
-A $1\%$ relative gain per token becomes a gain of about $20\%$ on an answer of twenty tokens. Half of the answers are right when $p=0.5^{1/\ell}$, which is $0.87$ for five tokens and $0.97$ for twenty. So longer answers appear to emerge later, from the same underlying skill.
+To test a real family, keep the outputs fixed and change only the score.
 
 <CodeOnly>
 
@@ -48,33 +66,46 @@ plot all three against log(training compute)
 
 </CodeOnly>
 
+[Schaeffer et al., section 3](https://arxiv.org/pdf/2304.15004#page=4) did this with four InstructGPT and GPT-3 models on two-digit multiplication and four-digit addition. Under exact accuracy the long targets looked emergent. Under token edit distance, which grows roughly linearly with the number of wrong tokens, the same outputs improved smoothly. In their survey of BIG-Bench, [two metrics, exact string match and multiple choice grade, accounted for more than $92\%$](https://arxiv.org/pdf/2304.15004#page=6) of the hand-labelled emergent abilities. The first is nonlinear in the per-token probability, as above. The second is discontinuous, since it gives credit only once the correct option becomes the most probable one. For the LaMDA models, replacing it by the Brier score, the squared error of the predicted probabilities, removed the jumps they examined. They could also produce a jump in vision networks by choosing a harsh score ([section 5](https://arxiv.org/pdf/2304.15004#page=7)).
+
+A finite test set adds a second source of apparent jumps. If the true accuracy is $1\%$ and there are $100$ questions, the model gets none right with probability $0.99^{100}\approx0.37$, and the plot shows zero. On enlarging the arithmetic test sets, the authors found that every model in the family scored above chance.
+
 </Section>
 
-<Section id="fair" title="What survives of the argument">
+<Section id="fair" title="What the metric argument leaves open">
 
-There is a second trap. Say the true accuracy is $1\%$ and the test has $100$ questions. More than a third of the time the model gets none right and the plot shows a flat zero. With more questions the small models turn out to be above chance.
+Two claims need to be kept apart. One is that something inside the model changes abruptly with scale. The other is that what a user can do with the model changes abruptly. The experiments above bear on the first. The second can remain true, because a program with one wrong token may not run, and then exact match is the score that matters. The harsh metric can be the right one for a deployment while being a poor instrument for studying the model.
 
-So is emergence an illusion? Be careful here, because two claims get mixed up. The first is that the ability inside the model jumps. For many published examples the smooth explanation is enough and nothing needs to jump. The second is that what you can do with the model changes quickly. That one can still be true. A sum with one wrong digit is a wrong sum, and nobody pays for $84\%$ of a working program. The harsh grade may be the honest one for the use you have in mind.
+The evidence against the first claim also has limits. Wei and colleagues had already noted that [some jumps occur on classification tasks](https://arxiv.org/pdf/2206.07682#page=7), where partial credit over tokens is not available. Schaeffer et al. reply that a continuous score such as the Brier score smooths such cases, and conclude that metric choice is [likely wholly responsible](https://arxiv.org/pdf/2304.15004#page=9) for the reported abilities. They also state that their results do not show that language models cannot display emergent abilities. Their tests cover the tasks and model families whose outputs or scores they could analyse, so the extent of the explanation has to be checked task by task.
 
-A smooth curve also does not hand you a forecast. In the figure we knew the formula. For a real task you must find a quantity that moves early and check that it predicts the final grade. Wei and colleagues noted that loss improves before accuracy does, and also that this does not predict the scale at which a jump occurs. They also pointed out that some jumps show up in multiple choice tasks, where partial credit cannot be the whole story. The debate is about how much remains after the metric is fixed, and that differs per task.
+A smooth curve is also not yet a forecast. In the figure we knew the formula. For a real task one must find a quantity that moves early and show that it predicts the final score. Wei et al. found that cross-entropy on six emergent BIG-Bench tasks improved while the task scores stayed near chance, but that this [did not predict the scale of the jump](https://arxiv.org/pdf/2206.07682#page=7).
 
-When a benchmark suddenly jumps, ask for the same outputs under a softer grade, the number of questions, and the error bars. When a benchmark sits at zero, ask the same. The model may be nearly there.
+So when a benchmark jumps, or sits at zero, ask for the same outputs under a continuous score, the number of test questions and the uncertainty on each point.
+
+### Check yourself
 
 <details>
 <summary>What happens to the solid curve if you give partial credit for each correct token?</summary>
-It becomes the dashed curve. The average share of correct tokens is the accuracy per token.
+
+It becomes the dashed curve, since the expected share of correct tokens is the accuracy per token.
 </details>
 
 <details>
 <summary>Two tasks need the same skill. One has answers of 5 tokens and the other of 20. Which appears to emerge first?</summary>
-The short one. Half the answers are right at 0.87 per token instead of 0.97.
+
+The short one. Half of its answers are right at $p=0.87$ rather than $0.97$, and under the power law above it gets there with about $100$ times less compute.
 </details>
 
 <details>
 <summary>Does this argument show that large models have no new abilities?</summary>
-No. It shows that a jump in an all-or-nothing score is weak evidence of a jump in the model. Schaeffer et al. say so themselves.
+
+No. It shows that a jump in an all-or-nothing score is weak evidence for a jump in the model. Schaeffer et al. say so themselves.
 </details>
 
-Read section 2 of Schaeffer et al. for the argument and section 5.1 of Wei et al. for the case they make about metrics.
+<details>
+<summary>A code model passes a test only if all 200 tokens of a program are right. At a per-token accuracy of 0.99, what is the pass rate, and what does 0.999 give?</summary>
+
+$0.99^{200}\approx0.13$ and $0.999^{200}\approx0.82$, assuming independent tokens. Cutting the per-token error from $1\%$ to $0.1\%$ looks like a new ability.
+</details>
 
 </Section>

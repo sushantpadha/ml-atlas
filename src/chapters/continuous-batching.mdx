@@ -90,7 +90,7 @@ The bound assumed that prefill is free. Suppose a request arrives with a prompt 
 
 Their system, Sarathi-Serve, splits the prefill into chunks. Each step takes one token from every running request and then fills a fixed **token budget** with a piece of a waiting or partly processed prompt. This also uses idle arithmetic. In the estimate, a step of $64$ decoding tokens takes $6.8$ milliseconds and is limited by memory. Adding a chunk of $512$ prompt tokens makes it limited by arithmetic at $8.4$ milliseconds. The running requests see a gap $1.6$ milliseconds longer, and the weights read for them serve the chunk as well.
 
-Chunking is not free. Each chunk must attend to all earlier chunks of its prompt, so their keys and values are read from memory again (section 4.3 of the paper), and the newcomer's first token arrives after many steps. A small budget gives short gaps between tokens and pays more of this overhead. A large budget does the reverse. The authors report up to $2.6$ times more load than vLLM for Mistral 7B on one A100 under the same latency target.
+Chunking is not free. Each chunk must attend to all earlier chunks of its prompt, so their keys and values are read from memory again (section 4.3 of the paper), and the newcomer's first token arrives after many steps. A small budget gives short gaps between tokens and pays more of this overhead. A large budget does the reverse, so the choice depends on the gap the service has promised its users. The authors report up to $2.6$ times more load than vLLM for Mistral 7B on one A100 under the same latency target.
 
 </Section>
 

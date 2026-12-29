@@ -1,4 +1,4 @@
-DRAFTED (needs review): Tier full.
+PASS. Checked both gradients by index and against autograd, the regressor counts, and the depth limits of section 4.1, Table 4 and the 91.61% CIFAR-10 result against the PDF. The opening now goes from the optimisation obstacle to the hint, and calls the guided layer a middle layer, as the paper does. Added the paper's evidence that joint training failed, which is the reason for two passes, and the equal-stride condition for alignment. The written loss drops the regressor nonlinearity and says so, the 10 and 8 grids are illustrative and labelled so, and the pseudocode was not run.
 
 Sources opened: Romero et al. (arXiv 1412.6550) pp. 3-7, sections 2.1-2.3, algorithm 1, table 4.
 
@@ -7,9 +7,3 @@ Source figure: `fig1-stages.webp`, Figure 1, panels stacked, from https://arxiv.
 Final edit: unslop and technical-writing passes done.
 
 Checks: `checks/fitnets.py` checks both gradients against autograd and the regressor parameter counts.
-
-Double-check:
-
-- The chapter drops the regressor nonlinearity from the written loss and says so.
-- The 10/8 grid sizes are illustrative, not from the paper.
-- The pseudocode was not run.

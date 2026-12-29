@@ -53,8 +53,158 @@ type LedgerSource = {
 };
 
 const path = "src/bibliography.json";
+const bibPath = "src/bibliography.bib";
 const TAG_SET = new Set<string>(TAGS);
 const ID_RE = /^(\d+)\.([12])\.(\d+)$/;
+
+const STOP_WORDS = new Set([
+  "a",
+  "an",
+  "the",
+  "on",
+  "of",
+  "in",
+  "for",
+  "to",
+  "at",
+  "by",
+  "from",
+  "with",
+]);
+
+const ORG_AUTHOR_RE =
+  /\/|\b(contributors|authors|foundation|foundations|commons|institute|university|labs?|research|group|team|project|nvidia|openai|anthropic|deepmind|google|meta|microsoft|pytorch|jax|hugging\s*face|triton|epoch\s*ai|royal\s*holloway|common\s*crawl|creative\s*commons)\b/i;
+
+function escapeLatex(text: string): string {
+  return text
+    .replace(/\\/g, "\\textbackslash{}")
+    .replace(/&/g, "\\&")
+    .replace(/%/g, "\\%")
+    .replace(/\$/g, "\\$")
+    .replace(/#/g, "\\#")
+    .replace(/_/g, "\\_")
+    .replace(/\{/g, "\\{")
+    .replace(/\}/g, "\\}")
+    .replace(/~/g, "\\textasciitilde{}")
+    .replace(/\^/g, "\\textasciicircum{}");
+}
+
+function slugPart(text: string): string {
+  return text
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "");
+}
+
+function isPublisherAuthor(entry: Entry): boolean {
+  if (!entry.authors) return false;
+  if (entry.tag === "docs" || entry.tag === "code" || entry.tag === "data" || entry.tag === "web") {
+    return true;
+  }
+  return ORG_AUTHOR_RE.test(entry.authors);
+}
+
+function formatBibtexAuthor(entry: Entry): string | undefined {
+  const raw = entry.authors?.trim();
+  if (!raw) return undefined;
+  if (isPublisherAuthor(entry)) {
+    return `{${escapeLatex(raw)}}`;
+  }
+  if (/\bafter\b/i.test(raw)) {
+    return `{${escapeLatex(raw)}}`;
+  }
+  const hasEtAl = /\bet al\.?$/i.test(raw);
+  const body = raw.replace(/\s*\bet al\.?$/i, "").trim();
+  const names = body
+    .split(/\s+&\s+|\s+and\s+/i)
+    .map((n) => n.trim())
+    .filter(Boolean)
+    .map(escapeLatex);
+  if (hasEtAl) names.push("others");
+  return names.join(" and ");
+}
+
+function firstTitleWord(title: string): string {
+  const words = title
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .split(/[^a-zA-Z0-9]+/)
+    .map((w) => w.toLowerCase())
+    .filter(Boolean);
+  const meaningful = words.find((w) => !STOP_WORDS.has(w) && w.length > 1);
+  return meaningful ?? words[0] ?? "ref";
+}
+
+function baseCitationKey(entry: Entry): string {
+  let prefix = "";
+  if (entry.authors) {
+    const first = entry.authors
+      .replace(/\s*\bet al\.?$/i, "")
+      .split(/\s+&\s+|\s+and\s+|,/i)[0]
+      .trim();
+    prefix = slugPart(first);
+  }
+  if (!prefix) {
+    try {
+      prefix = slugPart(new URL(entry.url).hostname.replace(/^www\./, "").split(".")[0]);
+    } catch {
+      prefix = "ref";
+    }
+  }
+  const year = entry.year !== undefined ? String(entry.year) : "";
+  const word = firstTitleWord(entry.title);
+  return `${prefix}${year}${word}` || "ref";
+}
+
+function compareEntryId(a: Entry, b: Entry): number {
+  const pa = a.id.split(".").map(Number);
+  const pb = b.id.split(".").map(Number);
+  for (let i = 0; i < 3; i++) {
+    const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
+function generateBibtex(list: Entry[]): string {
+  const ordered = [...list].sort(compareEntryId);
+  const usedKeys = new Set<string>();
+  const blocks: string[] = [];
+
+  for (const e of ordered) {
+    const base = baseCitationKey(e);
+    let key = base;
+    if (usedKeys.has(key)) {
+      let n = 1;
+      while (usedKeys.has(key)) {
+        const suffix =
+          n < 26 ? String.fromCharCode(97 + n) : String(n + 1);
+        key = `${base}${suffix}`;
+        n++;
+      }
+    }
+    usedKeys.add(key);
+
+    const type = e.tag === "book" ? "book" : "misc";
+    const fields: [string, string][] = [];
+    fields.push(["title", `{${escapeLatex(e.title)}}`]);
+    const author = formatBibtexAuthor(e);
+    if (author) fields.push(["author", author]);
+    if (e.year !== undefined) fields.push(["year", String(e.year)]);
+    if (type === "misc") {
+      fields.push(["howpublished", `\\url{${e.url}}`]);
+    }
+    fields.push(["url", e.url]);
+    fields.push(["urldate", e.fetched]);
+    fields.push(["note", `Reference ${e.id}`]);
+
+    const body = fields.map(([k, v]) => `  ${k} = {${v}}`).join(",\n");
+    blocks.push(`@${type}{${key},\n${body}\n}`);
+  }
+
+  return blocks.join("\n\n") + "\n";
+}
 
 const git = (...args: string[]) =>
   execFileSync("git", args, { encoding: "utf8", maxBuffer: 1 << 26 });
@@ -486,13 +636,18 @@ for (const e of needsId) {
 
 const next = working.sort((a, b) => (a.url < b.url ? -1 : 1));
 const text = JSON.stringify(next, null, 1) + "\n";
+const bibText = generateBibtex(next);
 
-if (process.argv.includes("--write")) writeFileSync(path, text);
-else {
+if (process.argv.includes("--write")) {
+  writeFileSync(path, text);
+  writeFileSync(bibPath, bibText);
+} else {
   const known = new Set(previous.map((e) => e.url));
   const missing = next.filter((e) => !known.has(e.url)).map((e) => e.url);
   assert(!missing.length, "Run npm run bib. Not listed:\n" + missing.join("\n"));
   assert.equal(readFileSync(path, "utf8"), text, "Run npm run bib");
+  assert(existsSync(bibPath), "Run npm run bib (missing " + bibPath + ")");
+  assert.equal(readFileSync(bibPath, "utf8"), bibText, "Run npm run bib (stale " + bibPath + ")");
 }
 
 function knownUrls(list: RawEntry[]) {

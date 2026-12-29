@@ -1,17 +1,10 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import rawEntries from "./bibliography.json";
 import { byId, parts } from "./graph";
-import { IconSearch } from "./icons";
+import { IconCheck, IconCopy, IconSearch } from "./icons";
 
 type Tag =
-  | "paper"
-  | "book"
-  | "notes"
-  | "docs"
-  | "code"
-  | "blog"
-  | "data"
-  | "web";
+  "paper" | "book" | "notes" | "docs" | "code" | "blog" | "data" | "web";
 
 type Citation = {
   chapter: string;
@@ -34,6 +27,52 @@ type Entry = {
 };
 
 const entries = rawEntries as Entry[];
+
+let bibCache: { raw: string; byId: Map<string, string> } | null = null;
+let bibPromise: Promise<{ raw: string; byId: Map<string, string> }> | null =
+  null;
+
+function loadBibtex(): Promise<{ raw: string; byId: Map<string, string> }> {
+  if (bibCache) return Promise.resolve(bibCache);
+  if (!bibPromise) {
+    bibPromise = import("./bibliography.bib?raw").then((mod) => {
+      const raw = mod.default;
+      const byIdMap = new Map<string, string>();
+      for (const block of raw.trim().split(/\n\n+/)) {
+        const match = block.match(/note = \{Reference ([^}]+)\}/);
+        if (match) byIdMap.set(match[1], block);
+      }
+      bibCache = { raw, byId: byIdMap };
+      return bibCache;
+    });
+  }
+  return bibPromise;
+}
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall through to legacy textarea copy attempt.
+  }
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(area);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 const monthFormatter = new Intl.DateTimeFormat("en-US", {
   month: "long",
@@ -113,8 +152,24 @@ const summaryCounts = {
   cited: entries.filter((e) => e.cited).length,
 };
 
-function EntryRow({ entry }: { entry: IndexedEntry }) {
+type CopyState = "copied" | "failed";
+
+function EntryRow({
+  entry,
+  copyState,
+  onCopy,
+}: {
+  entry: IndexedEntry;
+  copyState?: CopyState;
+  onCopy: (id: string) => void;
+}) {
   const trimmed = entry.shortTitle !== entry.title;
+  const copyLabel =
+    copyState === "copied"
+      ? "Copied"
+      : copyState === "failed"
+        ? "Copy failed"
+        : "Copy BibTeX";
   return (
     <li className="bib-entry" id={`ref-${entry.id}`}>
       <div className="bib-num">{entry.id}</div>
@@ -133,6 +188,22 @@ function EntryRow({ entry }: { entry: IndexedEntry }) {
             {entry.attribution && (
               <span className="bib-attr"> · {entry.attribution}</span>
             )}
+            <button
+              type="button"
+              className="bib-copy-entry"
+              data-state={copyState}
+              aria-label={copyLabel}
+              onClick={() => onCopy(entry.id)}
+            >
+              {copyState === "copied" ? (
+                <IconCheck width={13} height={13} />
+              ) : (
+                <IconCopy width={13} height={13} />
+              )}
+              <span className="bib-copy-tip" aria-hidden="true">
+                {copyLabel}
+              </span>
+            </button>
           </span>
         </div>
         {entry.cited && entry.cites.length > 0 && (
@@ -165,6 +236,83 @@ export default function BibliographyView() {
   const [query, setQuery] = useState("");
   const [openSupporting, setOpenSupporting] = useState<Record<string, boolean>>(
     {},
+  );
+  const [allCopyState, setAllCopyState] = useState<CopyState | undefined>();
+  const [entryCopyStates, setEntryCopyStates] = useState<
+    Record<string, CopyState>
+  >({});
+  const timersRef = useRef<Map<string, number>>(new Map());
+
+  const flashState = useCallback((key: string, state: CopyState) => {
+    const prevTimer = timersRef.current.get(key);
+    if (prevTimer) window.clearTimeout(prevTimer);
+
+    if (key === "__all__") {
+      setAllCopyState(state);
+    } else {
+      setEntryCopyStates((prev) => ({ ...prev, [key]: state }));
+    }
+
+    const timer = window.setTimeout(() => {
+      timersRef.current.delete(key);
+      if (key === "__all__") {
+        setAllCopyState(undefined);
+      } else {
+        setEntryCopyStates((prev) => {
+          const next = { ...prev };
+          delete next[key];
+          return next;
+        });
+      }
+    }, 1800);
+    timersRef.current.set(key, timer);
+  }, []);
+
+  const handleCopyAll = useCallback(async () => {
+    try {
+      const { raw } = await loadBibtex();
+      const ok = await copyText(raw);
+      flashState("__all__", ok ? "copied" : "failed");
+    } catch {
+      flashState("__all__", "failed");
+    }
+  }, [flashState]);
+
+  const handleDownloadAll = useCallback(async () => {
+    try {
+      const { raw } = await loadBibtex();
+      const blob = new Blob([raw], {
+        type: "application/x-bibtex;charset=utf-8",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bibliography.bib";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      flashState("__all__", "failed");
+    }
+  }, [flashState]);
+
+  const handleCopyEntry = useCallback(
+    async (id: string) => {
+      try {
+        const { byId: map } = await loadBibtex();
+        const block = map.get(id);
+        if (!block) {
+          flashState(id, "failed");
+          return;
+        }
+        const ok = await copyText(block);
+        flashState(id, ok ? "copied" : "failed");
+      } catch {
+        flashState(id, "failed");
+      }
+    },
+    [flashState],
   );
 
   const needle = query.trim().toLowerCase();
@@ -204,14 +352,33 @@ export default function BibliographyView() {
     <section className="bib" aria-label="Bibliography">
       <header className="bib-head">
         <h1>Bibliography</h1>
-        <p className="bib-intro">
-          Core sources are cited 3+ times in one chapter or by 3+ chapters.
-          Listing a source does not mean it backs every nearby claim.
-        </p>
-        <p className="bib-counts">
-          {summaryCounts.total} sources · {summaryCounts.core} core ·{" "}
-          {summaryCounts.supporting} supporting · {summaryCounts.cited} cited
-        </p>
+        <div className="bib-subrow">
+          <p className="bib-counts">
+            {summaryCounts.total} sources · {summaryCounts.core} core ·{" "}
+            {summaryCounts.supporting} supporting · {summaryCounts.cited} cited
+          </p>
+          <div className="bib-export">
+            <button
+              type="button"
+              className="bib-btn"
+              data-state={allCopyState}
+              onClick={handleCopyAll}
+            >
+              {allCopyState === "copied"
+                ? "Copied"
+                : allCopyState === "failed"
+                  ? "Copy failed"
+                  : "Copy .bib"}
+            </button>
+            <button
+              type="button"
+              className="bib-btn"
+              onClick={handleDownloadAll}
+            >
+              Download .bib
+            </button>
+          </div>
+        </div>
       </header>
 
       <div className="bib-controls">
@@ -253,7 +420,12 @@ export default function BibliographyView() {
                   </h3>
                   <ul className="bib-list">
                     {core.map((entry) => (
-                      <EntryRow key={entry.url} entry={entry} />
+                      <EntryRow
+                        key={entry.url}
+                        entry={entry}
+                        copyState={entryCopyStates[entry.id]}
+                        onCopy={handleCopyEntry}
+                      />
                     ))}
                   </ul>
                 </div>
@@ -281,7 +453,12 @@ export default function BibliographyView() {
                   {isOpen && (
                     <ul className="bib-list">
                       {supporting.map((entry) => (
-                        <EntryRow key={entry.url} entry={entry} />
+                        <EntryRow
+                          key={entry.url}
+                          entry={entry}
+                          copyState={entryCopyStates[entry.id]}
+                          onCopy={handleCopyEntry}
+                        />
                       ))}
                     </ul>
                   )}

@@ -171,3 +171,20 @@ export function IconBook(props: IconProps) {
     </Svg>
   );
 }
+
+export function IconCopy(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="5.25" y="5.25" width="7.5" height="8" rx="1.25" />
+      <path d="M3.25 10.75V4a1.25 1.25 0 0 1 1.25-1.25h5.75" />
+    </Svg>
+  );
+}
+
+export function IconCheck(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3.25 8.5 6.5 11.75 12.75 4.75" />
+    </Svg>
+  );
+}

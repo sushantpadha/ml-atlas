@@ -59,7 +59,7 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Tokens (`tokens`) | Drafted | - | - |
 | Embeddings (`embeddings`) | Drafted | - | Framed |
 | Logistic regression (`logistic`) | Drafted | - | Source pack ready |
-| Softmax regression (`softmax`) | Drafted | - | Source pack ready |
+| Softmax regression (`softmax`) | Drafted | - | Survey draft waiting for Claude reset, source pack ready |
 | Kernels (`kernels`) | Done | Yes | Source pack ready |
 | Kernel regression, Nadaraya-Watson (`kernel-regression`) | Drafted | - | - |
 | Attention as a soft lookup (`attention`) | Done | Yes | Pilot source notes |
@@ -68,13 +68,13 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Causal and padding masks (`masks`) | Drafted | - | - |
 | Position information (`positions`) | Drafted | - | Source pack ready |
 | The transformer MLP (`transformer-mlp`) | Drafted | - | - |
-| The pre-LN transformer block (`block`) | Drafted | - | Source pack ready |
+| The pre-LN transformer block (`block`) | Drafted | - | Survey draft saved in worktree, checks pending, source pack ready |
 | Vision Transformer (`vit`) | Drafted | - | Source pack ready |
 | A0. Attention and a ViT block (`a0`) | Done | - | - |
 | Representation learning (`representation`) | Done | - | Framed |
 | InfoNCE (`infonce`) | Done | Yes | Pilot source notes |
 | Temperature (`temperature`) | Done | - | Framed |
-| CLIP and its two towers (`clip`) | Done | - | Source pack ready |
+| CLIP and its two towers (`clip`) | Done | - | Survey draft saved in worktree, checks pending, source pack ready |
 | Zero-shot classification (`zero-shot`) | Done | - | - |
 | Train and test error (`generalisation`) | Drafted | - | Source pack ready |
 | Top-1 and recall at K (`metrics`) | Done | - | - |
@@ -104,7 +104,7 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Effective batch and contrastive negatives (`effective-batch`) | Drafted | - | - |
 | Plan a small experiment (`experiment`) | Done | - | - |
 | Read the results (`results`) | Done | - | - |
-| GPT (`gpt`) | Drafted | - | Source pack ready |
+| GPT (`gpt`) | Drafted | - | Survey draft saved in worktree, checks pending, source pack ready |
 | Tokenisers (`tokenisers`) | Drafted | - | - |
 | Byte pair encoding (`bpe`) | Drafted | - | - |
 | Decoding (`decoding`) | Drafted | - | Framed |

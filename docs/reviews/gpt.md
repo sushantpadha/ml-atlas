@@ -13,3 +13,9 @@ Double-check:
 - GPT-2 small has 117M in the paper and 124.4M in our count. The README confirms that the printed counts were wrong. It did not state the corrected number in the fetched text.
 - The misconception paragraph on planning is careful wording, not a cited interpretability result. Consider softening or citing it in a later pass.
 - GPT-1 is post-LN and GPT-2 onwards is pre-LN. The chapter says the body is the pre-LN block and then names GPT-2.
+
+## Survey draft
+
+The CPU script computes all eight length-three probabilities in the two-token example. They sum to one with causal attention. Removing the mask gives products that sum to 1.269, because a row can read the token whose probability it is meant to predict.
+
+The survey awaits the owner's reading and deep technical review.

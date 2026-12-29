@@ -9,3 +9,9 @@ Figures:
 Final edit: unslop and technical-writing passes done.
 
 Checks: `checks/clip.py` verifies the matrix, both gradients against autograd and the cost figures. `npm run check` passes.
+
+## Survey draft
+
+The survey derives the shared PMI optimum under full support and independent marginal negatives. The width result follows by adding a rank-one constant matrix. The noisy-caption example attains the bound with unit vectors from a regular simplex. The CPU script checks the PMI rank, the score matrix rank and the simplex construction.
+
+The source pack records which historical accounts were read through Radford et al. The new survey awaits the owner's reading and deep technical review.

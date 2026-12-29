@@ -1,28 +1,163 @@
-<Section id="three" title="Three answers that compete">
+A linear classifier with $K$ mutually exclusive classes computes one real score $s_k$ per class, and a probabilistic classifier must turn these scores into a distribution. The softmax map takes probabilities proportional to $e^{s_k}$. Fitted by cross-entropy, it has a gradient in the scores equal to the predicted distribution minus the target, a convex loss when the scores are linear in the parameters, and, at a finite unregularised optimum, fitted probabilities that reproduce the feature sums weighted by the observed labels.
 
-A camera at the harbour labels each photo as ferry, pier or gull. One yes or no model per label would answer three separate questions. It could say $0.9$ to all of them, or to none. We know that exactly one label is right, so the answers should share one unit of belief.
+The same choice fixes what the model cannot express. It determines the scores only up to a common additive constant, it compares only the classes it was given, and with features of dimension $d\lt K-1$ it cannot represent every family of distributions over those classes.
 
-Give each label its own row of weights and let it score the photo with a dot product. Take a photo with features $(2,1)$. The rows are $(1,0)$ for ferry, $(0,1)$ for pier and $(-1,1)$ for gull. The scores are $2$, $1$ and $-1$.
+<Section id="three" title="Probabilities for exclusive classes">
 
-How would you turn those into shares? Dividing by the sum fails, because one score is negative. Exponentiate first. That makes every number positive and turns a gap between scores into a ratio between shares.
+Logistic regression (<Link id="logistic" />) computes one score and turns it into the probability of one of two classes. Suppose instead that a photograph of a harbour is to be labelled ferry, pier or gull, and that exactly one label is correct. One logistic model per label would answer three separate questions, and nothing would prevent it from reporting $0.9$ for all three labels, or for none. We need a single distribution over the $K$ labels, that is, a vector $p$ in the probability simplex, with $p_k\ge0$ and $\sum_kp_k=1$.
+
+The linear part of the model extends without change. Give class $k$ a row of weights $w_k$ and let it score the features $x\in\mathbb R^d$ by $s_k=w_k^\top x$. Stacking the rows gives $s=Wx$, where $W$ has shape $[K,d]$. For a numerical example take features $x=(2,1)$ and the rows $(1,0)$ for ferry, $(0,1)$ for pier and $(-1,1)$ for gull. The scores are $2$, $1$ and $-1$.
+
+It remains to map $\mathbb R^K$ into the simplex. Dividing each score by the sum of the scores is the first thing one might try, and it fails here because one score is negative. Exponentiating first makes every number positive, and normalising then gives the **softmax** map,
 
 $$
-p_k=\frac{e^{s_k}}{\sum_{j=1}^{K}e^{s_j}}.
+p_k=\frac{e^{s_k}}{\sum_{j=1}^{K}e^{s_j}} .
+\tag{1}
 $$
 
-The exponentials are $7.39$, $2.72$ and $0.37$, with a sum of $10.48$. The shares are $0.705$, $0.260$ and $0.035$.
+In the example the exponentials are $7.39$, $2.72$ and $0.37$, with a sum of $10.48$, so the probabilities are $0.705$, $0.260$ and $0.035$. We call these numbers the **shares** of the classes when we want to stress that they compete for a total of one. The model so defined is **softmax regression**, also called multinomial logistic regression.
 
-Compare two labels and the denominator drops out. The ferry beats the pier by $e^{2-1}$, about $2.72$ to one. The gull plays no part in that ratio. Only gaps matter, so adding the same number to all scores changes nothing.
+A positive map followed by normalisation can be built from many functions besides the exponential. The reasons for this one, and the consequences of choosing it, occupy the rest of the chapter. To state the main consequence we need a target distribution $t$ over the classes, usually the indicator vector of the observed label, which is called **one-hot**. The loss is the cross-entropy $-\sum_kt_k\log p_k$ (<Link id="cross-entropy" />).
 
-With two labels you get the previous chapter back. The share of the first is $\sigma(s_1-s_2)$.
+> **The softmax model.** Give the classes probabilities proportional to the exponentials of their scores. The cross-entropy then depends on the scores only through their differences, and its derivative in the score of class $k$ is $p_k-t_k$.
+
+We will answer the following questions.
+
+- What singles out the exponential among positive functions?
+- What does (1) see of the scores, and what does it discard?
+- What is the smallest value of the loss, and when does a fitted linear model attain it?
+- How is the map computed without overflow, and at what cost when $K$ is in the millions?
+- Which distributions can the output layer not express, and what does a large probability mean?
 
 </Section>
 
-<Section id="step" title="One step of learning">
+<Section id="history" title="From statistical mechanics to neural networks">
 
-The photo shows the pier. The model gave it $0.260$, so it pays $-\log 0.260$, about $1.35$. The two wrong labels do not appear in that number. Will they still feel the correction?
+The formula (1) is much older than its name. In statistical mechanics a state of energy $E$ has probability proportional to $e^{-E/\theta}$ at temperature $\theta$, a distribution that carries the names of Boltzmann and Gibbs. [Sharp and Matschinsky's 2015 translation of Boltzmann's 1877 paper](https://www.mdpi.com/1099-4300/17/4/1971), with commentary, describes how that paper relates the probability of a state to an exponential of its energy, scaled by the mean kinetic energy. Read with $s_k=-E_k/\theta$, this is (1), although Boltzmann was describing molecules and not classifying anything. In 1957 [Jaynes](https://bayes.wustl.edu/etj/articles/theory.1.pdf) reversed the direction of the argument. Given only the averages of some quantities, he chose the distribution of largest entropy, which is exponential in those quantities, and obtained statistical mechanics as an instance of inference.
 
-They will, through the denominator. Raising the pier's share means lowering the others. The push on each score is its share minus the target, which is one for the pier and zero for the rest. That gives $0.705$, $-0.740$ and $0.035$. The three pushes add up to zero. What the pier gains, the others lose, and the ferry pays nearly all of it because it held nearly all the misplaced belief.
+A second line began with the study of choices. Thurstone in 1927 modelled a comparison between two stimuli by perturbing each with normal noise, and Marschak in 1960 brought such random utilities into economics. R. Duncan Luce's *Individual Choice Behavior* (1959) started from an axiom instead, that the ratio of the probabilities of choosing two options does not depend on which other options are offered. These developments are recounted in [McFadden's Nobel lecture](https://www.nobelprize.org/uploads/2018/06/mcfadden-lecture.pdf), pp. 332-333. McFadden, who was helping with a student's study of freeway route choice in the mid 1960s, let Luce's strict utilities depend linearly on measured attributes of the options and fitted the result by maximum likelihood. The resulting **conditional logit** is set out in [McFadden (1974)](https://eml.berkeley.edu/reprints/mcfadden/zarembka.pdf). Its use of the multinomial logistic form as a regression was not new. [Cramer](https://papers.tinbergen.nl/02119.pdf), pp. 12-13, credits it to Cox (1966) and, independently, Theil (1969), and credits McFadden with the link to discrete choice.
+
+The word that stuck came from neural networks. To make the outputs of a network a distribution over classes, [Bridle (1989)](https://proceedings.neurips.cc/paper/1989/file/0336dcbab05b9d5ad24f4333c7658a0e-Paper.pdf) used what he called a normalised exponential. It preserves the order of the outputs and is "a differentiable generalisation of the 'winner-take-all' operation of picking the maximum value. For this reason we like to refer to it as soft max." He also noted that with one-of-$K$ targets the derivative of the relative entropy criterion before the nonlinearity is output minus target, so the output stage and the loss are natural partners.
+
+The name deserves a caution. The map returns a vector of weights and not the largest score, so it is a smooth version of the *argmax*, the indicator of the winner. [Bishop (2006)](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), eq. 4.62, keeps the older term, normalised exponential. The smooth version of the maximum is the quantity $\log\sum_je^{s_j}$, which will turn out to govern everything else.
+
+</Section>
+
+<Section id="map" title="Invariances of the softmax map">
+
+Before asking why the exponential is used, we determine what (1) can see. Adding the same constant $c$ to every score multiplies numerator and denominator by $e^c$, so
+
+$$
+\operatorname{softmax}(s+c\mathbf 1)=\operatorname{softmax}(s),
+$$
+
+where $\mathbf 1$ is the vector of ones. Conversely, taking logarithms of two entries gives
+
+$$
+\log\frac{p_i}{p_j}=s_i-s_j,
+\tag{2}
+$$
+
+so $p$ determines every score difference, and hence determines $s$ up to the added constant. The image of $\mathbb R^K$ is the open simplex, on which every $p_k$ is positive, and no finite score vector produces an exact zero.
+
+Equation (2) says that the odds between two classes are set by their two scores alone. In the example the ferry is favoured over the pier by $e^{2-1}$, about $2.72$ to one, and the gull plays no part in that ratio. With $K=2$ it gives $p_1=\sigma(s_1-s_2)$, where $\sigma(a)=1/(1+e^{-a})$ is the logistic function, so two-class softmax regression is logistic regression with weights $w_1-w_2$.
+
+The same redundancy appears in the parameters. Adding one vector $v$ to every row, $w_k\mapsto w_k+v$, changes no probability. One may remove the freedom by fixing $w_K=0$, which leaves $K-1$ rows and is the usual coding in statistics. The symmetric coding with $K$ rows is **not identifiable**, meaning that different parameters give the same distribution. A penalty $\sum_k\lVert w_k\rVert^2$ selects the representative with $\sum_kw_k=0$, because $\sum_k\lVert w_k+v\rVert^2$ is smallest when $v$ is minus the mean row. A penalised fit therefore depends on which coding was penalised.
+
+Geometry depends only on differences as well. With a bias $b_k$, class $k$ has the largest probability on the set where $w_k^\top x+b_k$ exceeds the other affine functions. These sets are convex polytopes, and the boundary between classes $i$ and $j$ lies on the hyperplane $(w_i-w_j)^\top x+b_i-b_j=0$.
+
+The added constant is invisible to (1), but a modeller may give it a meaning. [Grathwohl et al. (2020)](https://arxiv.org/pdf/1912.03263), eqs. 4-7, take a network with outputs $f(x)$ and define a joint density $p(x,y)\propto e^{f(x)[y]}$. The conditional $p(y\mid x)$ is the usual softmax, while the marginal $p(x)$ is proportional to $\sum_ye^{f(x)[y]}$. Cross-entropy never constrains this quantity, so in a standard classifier it says nothing about the density of inputs until a loss on $p(x)$ is added.
+
+</Section>
+
+<Section id="derivations" title="Four derivations of the exponential form">
+
+The map $e^s$ is one positive function among many, so its use needs a reason. There are four classical ones, each starting from a different assumption.
+
+### Maximum entropy
+
+Suppose we must choose a distribution $p$ over $K$ items with a high expected score $\sum_kp_ks_k$ without committing to more than the scores justify. Putting all the mass on the largest score maximises the expectation. Adding the entropy $H(p)=-\sum_kp_k\log p_k$ to the objective rewards spreading the mass, and the maximiser of $p^\top s+H(p)$ over the simplex is exactly $\operatorname{softmax}(s)$, with maximum value $\log\sum_je^{s_j}$. The proof is in <Link id="attention" />. Jaynes reached the same exponential form from constraints: among distributions with prescribed averages, the entropy is largest for one proportional to the exponential of a linear combination of the averaged quantities ([Jaynes 1957](https://bayes.wustl.edu/etj/articles/theory.1.pdf), eqs. 2-9 and 2-10).
+
+### The choice axiom
+
+Luce's assumption concerns choice probabilities $P(x\mid B)$ of an option $x$ from a set $B$ drawn from a finite collection $U$. Assume that all of them are positive, and that the ratio $P(x\mid B)/P(y\mid B)$ is the same for every set $B$ containing $x$ and $y$. This second condition is called **independence of irrelevant alternatives**. Fix a reference option $z$ and set $u(x)=P(x\mid U)/P(z\mid U)$. The condition gives $P(x\mid B)/P(y\mid B)=u(x)/u(y)$ for $x,y\in B$, and normalising over $B$ yields
+
+$$
+P(x\mid B)=\frac{u(x)}{\sum_{y\in B}u(y)} .
+$$
+
+Writing $u=e^{V}$ turns this into softmax. The axiom therefore forces positive weights normalised over the available set, and the exponential is a parametrisation of the positive weight ([McFadden 1974](https://eml.berkeley.edu/reprints/mcfadden/zarembka.pdf), pp. 109-110).
+
+The axiom has a cost, which McFadden stated with two buses. Suppose two thirds of travellers take a car and one third a bus, and add a second bus identical to the first in all respects. One expects the car to keep two thirds and the buses to share one third. With fixed scores $\log 2,0,0$, the model gives $0.5$, $0.25$ and $0.25$, because a new option takes from every old one in proportion. McFadden concluded that the model should be limited to alternatives that are "distinct and weighed independently" (p. 113). Econometric remedies include nested logit, generalised extreme value and mixed logit models (Nobel lecture, pp. 334 and 337). In a classifier the same effect means that near-synonym classes split the probability between them, so that none need look likely. The axiom binds only when the scores are fixed. A network whose scores depend on the whole candidate set can change them when a candidate is added.
+
+### Random utilities
+
+Thurstone's idea leads to the same formula if the noise is chosen suitably. Let option $j$ have utility $U_j=s_j+\varepsilon_j$, where the $\varepsilon_j$ are independent standard **Gumbel** variables, with distribution function $F(\varepsilon)=\exp(-e^{-\varepsilon})$, and let the option of largest utility be chosen. Then
+
+$$
+\Pr\big(\arg\max_jU_j=k\big)=\frac{e^{s_k}}{\sum_je^{s_j}},\qquad
+\mathbb E\max_jU_j=\log\sum_je^{s_j}+\gamma,
+$$
+
+where $\gamma\approx0.577$ is Euler's constant. The first identity is Lemma 1 of [McFadden (1974)](https://eml.berkeley.edu/reprints/mcfadden/zarembka.pdf), who attributes a non-constructive proof to Marschak and a constructive one, through Luce and Suppes, to Holman and Marley. We prove both in <Ref id="gumbel" />. Under conditions his Lemma 2 gives a converse, that among independent identically distributed noises only this family produces the formula for all finite choice sets. Normal noise gives the different **probit** model.
+
+The first identity is also an algorithm, known as the **Gumbel-max trick**: adding independent Gumbel noise to the scores and taking the argmax draws an exact sample from $\operatorname{softmax}(s)$. Replacing the argmax by a softmax with a temperature gives a differentiable relaxation of the sample ([Maddison, Mnih and Teh](https://arxiv.org/pdf/1611.00712)).
+
+### Gaussian classes
+
+The fourth route starts from the data. Introduce a latent class $y$ with prior $\pi_k$, then assume that the features of class $k$ are Gaussian with mean $\mu_k$, and finally that all classes share one covariance $\Sigma$. Bayes' rule gives $p(y=k\mid x)$ proportional to $\pi_k\,p(x\mid y=k)$. The quadratic term $x^\top\Sigma^{-1}x$ is the same for every class and cancels, so the posterior is softmax with scores
+
+$$
+s_k=(\Sigma^{-1}\mu_k)^\top x-\tfrac12\mu_k^\top\Sigma^{-1}\mu_k+\log\pi_k .
+$$
+
+The scores are affine in $x$ *because* the covariance is shared. Separate covariances leave a quadratic term and give quadratic scores ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), eqs. 4.62-4.63 and following). Softmax regression fits the affine scores directly and does not assume the Gaussian model that would imply them (<Link id="discriminative-generative" />).
+
+</Section>
+
+<Section id="step" title="Cross-entropy and the log-partition function">
+
+We now fit the scores. The central object is the **log-partition function**
+
+$$
+A(s)=\log\sum_{k=1}^Ke^{s_k},
+$$
+
+also called log-sum-exp. Since $\log p_k=s_k-A(s)$ and $\sum_kt_k=1$, the cross-entropy of a target $t$ is
+
+$$
+\ell(s)=-\sum_kt_k\log p_k=A(s)-t^\top s .
+\tag{3}
+$$
+
+The loss is thus $A$ minus a linear function, and its behaviour is that of $A$. Two conditions are used below: $t$ is a distribution on the same $K$ classes, and $s$ is a finite vector, so that every $p_k$ is positive.
+
+**Theorem.** Let $p=\operatorname{softmax}(s)$ and let $t$ be a distribution on $K$ classes.
+
+1. $\nabla A(s)=p$ and $\nabla^2A(s)=\operatorname{diag}(p)-pp^\top$. The Hessian is positive semidefinite, its null space consists of the multiples of $\mathbf 1$, and its eigenvalues are at most $1/2$.
+2. $\ell(s)=H(t)+\mathrm{KL}(t\Vert p)$ and $\nabla\ell(s)=p-t$. If every $t_k$ is positive, the minimisers are exactly $s=\log t+c\mathbf 1$, with value $H(t)$. If some $t_k=0$, the infimum is $H(t)$ and no finite $s$ attains it.
+
+**Proof.** Differentiating $A$ once gives $\partial A/\partial s_k=e^{s_k}/\sum_je^{s_j}=p_k$, and differentiating again gives $p_k\delta_{kj}-p_kp_j$. For a vector $v$ the quadratic form is
+
+$$
+v^\top\nabla^2A(s)\,v=\sum_kp_kv_k^2-\Big(\sum_kp_kv_k\Big)^2,
+$$
+
+which is the variance of $v_k$ when $k$ is drawn from $p$. It is nonnegative and, since every class has positive probability, zero exactly when all $v_k$ are equal. The bound $1/2$ is a bound on this variance, proved in <Ref id="proof-hessian" />. For the second part, substituting $\log p_k$ into the definition of $\mathrm{KL}(t\Vert p)$ (<Link id="kl" />) gives the identity, and the gradient follows from (3) and the first part. The divergence is nonnegative and vanishes only at $p=t$, which by (2) means $s=\log t+c\mathbf 1$ when $t$ is positive. If $t_k=0$, equality would require $p_k=0$, which is approached as $s_k\to-\infty$ but never reached. This completes the proof.
+
+The theorem has three practical readings. The loss asks for the target probabilities and nothing else. Its gradient $p-t$ has entries in $[-1,1]$ that sum to zero, and for a one-hot target on class $y$ its one-norm is $2(1-p_y)$. A one-hot target also has no minimiser: $\ell=\log\big(1+\sum_{j\ne y}e^{s_j-s_y}\big)$ tends to zero only as every margin $s_y-s_j$ tends to infinity.
+
+The first part also places softmax within **exponential families**, the distributions $p_\theta(x)\propto\exp\langle\theta,\phi(x)\rangle$. There the gradient of the log-partition function is the mean of $\phi$ and its Hessian is the covariance of $\phi$ ([Wainwright and Jordan 2008](https://www.cs.columbia.edu/%7Eblei/fogm/2023F/readings/WainwrightJordan2008.pdf), proposition 3.1). Softmax is the case of $K$ outcomes with $\phi$ the one-hot vector and $\theta=s$. The family is not **minimal**, since the entries of $\phi$ always sum to one, and this is the same fact as the invariance under shifts.
+
+### The gradient step
+
+For the linear model $s=Wx$, the entry $W_{ki}$ affects only $s_k$, with derivative $x_i$. The chain rule therefore gives an outer product of shape $[K,d]$,
+
+$$
+\nabla_W\ell=(p-t)\,x^\top .
+$$
+
+The push on each score is its share minus its target, and the pushes add to zero across the classes. Suppose the photograph of our example shows the pier. The model gave that label $0.260$, so the loss is $-\log0.260\approx1.35$. The wrong labels do not appear in this number, but they enter through the denominator of (1), and the gradient in the scores is $(0.705,-0.740,0.035)$. After a step of size $\eta$ on $W$ the scores of the same photograph change by $-\eta\,(p-t)\lVert x\rVert^2$. Here $\lVert x\rVert^2=5$ and we take $\eta=0.2$, so each score moves by exactly minus its push. The figure shows the result.
 
 <figure>
 <svg viewBox="0 0 390 172" role="img" aria-label="Shares before and after one step on a photo of the pier. Ferry falls from 70.5 to 37.6 percent. Pier rises from 26.0 to 58.7 percent. Gull moves from 3.5 to 3.7 percent.">
@@ -35,27 +170,9 @@ They will, through the denominator. Raising the pier's share means lowering the 
 <figcaption>One gradient step with learning rate 0.2 on a photo whose true label is pier. The photo and the weights are chosen for the example. The shares are computed.</figcaption>
 </figure>
 
-One surprise is hiding in the last row. The gull's score went down and its share went up a little. The ferry lost so much that the total shrank. Shares are relative, so watch the scores when you debug a single class.
+The pier's share rises mostly at the expense of the ferry, which held most of the misplaced probability. The last row is less expected. The gull's score falls, yet its share rises from $3.5$ to $3.7$ percent, because the ferry's exponential fell so much that the denominator shrank. Since shares are relative, one should inspect scores when debugging a single class.
 
-Let the target $t$ be a one-hot row of length $K$, or any row of shares. The loss is the cross-entropy.
-
-$$
-\ell=-\sum_k t_k\log p_k=-\sum_k t_k s_k+\log\sum_j e^{s_j},
-$$
-
-where the last term used $\sum_k t_k=1$. Differentiate with respect to $s_k$. The first term gives $-t_k$. The second gives $e^{s_k}/\sum_j e^{s_j}=p_k$. So
-
-$$
-\frac{\partial\ell}{\partial s_k}=p_k-t_k.
-$$
-
-The miss again, with no leftover factor. Let $x$ be $[d]$ and $W$ be $[K,d]$, with $s=Wx$. Then each entry $W_{ki}$ touches only $s_k$, with slope $x_i$. The gradient is an outer product, of shape $[K,d]$.
-
-$$
-\nabla_W\ell=(p-t)\,x^\top.
-$$
-
-After a step of size $\eta$ the score of the same photo changes by $-\eta\,(p_k-t_k)\lVert x\rVert^2$. Here $\lVert x\rVert^2=5$ and $\eta=0.2$, so each score moves by exactly its miss. That is how the ferry went from $2$ to $2-0.705=1.295$.
+For a batch of $B$ examples with features $X$ of shape $[B,d]$ and targets $T$ of shape $[B,K]$, the step on the mean loss reads
 
 ~~~text
 S = X @ transpose(W)                 # [B,K]
@@ -65,7 +182,7 @@ G = transpose(P - T) @ X / B         # [K,d]
 W = W - eta * G                      # [K,d]
 ~~~
 
-Subtracting the largest score before the exponential keeps $e^{s}$ from overflowing. The shares do not notice, because only gaps count.
+The second line uses the invariance under shifts to prevent overflow, as <Ref id="numerics" /> explains.
 
 <CodeOnly>
 
@@ -84,56 +201,305 @@ print(before.softmax(1), after.softmax(1))
 print(W.grad)
 ~~~
 
-`cross_entropy` takes raw scores. If you apply a softmax first, it runs a second softmax on the shares. The code still trains, slowly and badly, and prints no warning.
+`cross_entropy` takes raw scores. If you apply a softmax first, it runs a second softmax on the shares. The function accepts those inputs and computes a different objective.
 
 </CodeOnly>
 
 </Section>
 
-<Section id="read" title="How to read the shares">
+<Section id="linear-fit" title="Fitting the linear model">
 
-The name promises a soft maximum, and what you get is a soft choice. It returns shares and not the largest score. As the gaps grow, the shares approach a single one at the winner. Multiply all scores by a large number and the choice becomes hard. Multiply by a number near zero and every label gets the same share. That dial has a name, <Link id="temperature" />.
+A free score vector per example can match any strictly positive target. A target with zero probabilities can only be approached with finite scores. A linear model ties the scores together through $W$, and we ask what survives of the theorem. Let the inputs $x_1,\dots,x_n$ form the rows of a matrix $X$, let $t_i$ be the target of example $i$, and let $L(W)=\sum_i\ell_i(Wx_i)$. Assume that $X$ has full column rank, so that no nonzero direction of weight space is orthogonal to every input.
 
-The model must always distribute its belief. Show it a photo of a cloud and it still picks among ferry, pier and gull, perhaps with $0.95$. A high share says that one label beats the listed others. It does not say that the photo belongs to any of them.
+**Theorem.** Under this assumption $L$ is convex, and at any minimiser
 
-Two labels that both fit will also fight. If a photo shows a gull on the pier, the loss calls one of them wrong and pushes it down. When several answers can be true at once, use one logistic question per label.
+$$
+\sum_ip_{ik}\,x_i=\sum_it_{ik}\,x_i\qquad\text{for every class }k.
+\tag{4}
+$$
 
-The untrained check is quick. With all scores near zero every label gets $1/K$ and the loss is $\log K$. For three labels that is $1.10$.
+With one-hot targets on labels $y_i$, a minimiser exists if and only if every $\Delta$ satisfying $(\Delta_{y_i}-\Delta_k)^\top x_i\ge0$ for all $i$ and $k$ has all its rows equal. It is then unique up to adding one common vector to every row.
+
+Convexity holds because each $\ell_i$ is the convex function of the theorem in <Ref id="step" /> composed with a linear map, and (4) is the equation $\nabla L=\sum_i(p_i-t_i)x_i^\top=0$. The existence statement is proved in <Ref id="proof-existence" />. It says that the only obstacle to a finite fit is a direction in weight space that ranks every training label first, possibly with ties, without being a mere shift. With two classes this is the familiar separation condition of Albert and Anderson (<Link id="logistic" />). Adding $(\lambda/2)\lVert W\rVert^2$ with $\lambda>0$ removes the difficulty, since the penalised loss always has a unique minimiser.
+
+Equation (4) is called **moment matching**. The fitted probabilities, weighted by the features, reproduce the sums that the labels produce. When one feature is the constant one, the average predicted probability of each class equals its frequency in the training set. This also gives a converse to the maximum-entropy route. Among all assignments of distributions $q_i$ to the examples that satisfy the constraints (4), the fitted $\hat p_i$ have the largest total entropy, because
+
+$$
+\sum_iH(\hat p_i)-\sum_iH(q_i)=\sum_i\mathrm{KL}(q_i\Vert\hat p_i)\ge0 .
+$$
+
+To verify this, note that $-\sum_kq_{ik}\log\hat p_{ik}=A(\hat s_i)-q_i^\top\hat s_i$, and that the sum over $i$ of $q_i^\top\hat s_i$ depends on $q$ only through the moments in (4). Maximum likelihood in the softmax model and maximum entropy under moment constraints are thus two views of one fit, the duality that Jaynes's construction rests on.
+
+The minimiser has no closed form in general. Newton's method uses a Hessian of size $Kd\times Kd$ whose blocks are $\sum_ip_{ik}(\delta_{kj}-p_{ij})\,x_ix_i^\top$ ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), eqs. 4.109-4.110), which limits it to moderate $Kd$.
+
+The population version of the question has a clean answer. If $q(\cdot\mid x)$ may be any function, the expected loss $\mathbb E[-\log q(Y\mid X)]$ is smallest at $q(y\mid x)=\Pr(Y=y\mid X=x)$, by the decomposition applied at each input. The log loss is strictly **proper** ([Gneiting and Raftery 2007](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf), example 3). A restricted model instead minimises conditional KL divergence averaged over the inputs, if the family contains a minimiser (<Link id="mle" />).
+
+### Separable data
+
+When no minimiser exists, gradient descent does not stop, and one may ask where it goes. [Soudry et al. (2018), theorem 7](https://arxiv.org/pdf/1710.10345), treat linearly separable multiclass data trained with a small enough step, under a further solvability condition on the support vectors. There each row satisfies $w_k(t)=\hat w_k\log t+o(\log t)$, where $\hat w$ is the $K$-class hard-margin support vector machine, the smallest $\sum_k\lVert w_k\rVert^2$ with $(w_{y_i}-w_k)^\top x_i\ge1$ for all $k\ne y_i$. The weights therefore grow without bound while their direction settles only logarithmically. Training past zero error keeps changing the reported probabilities long after it has stopped changing the predicted labels. The two-class case is discussed in <Link id="svm" />.
 
 </Section>
 
-<Section id="clip" title="Let the classes be sentences">
+<Section id="numerics" title="Stable evaluation by log-sum-exp">
 
-Look at the rows of $W$ once more. Each is a list of numbers that a photo of that class should line up with. Nothing in the formula says that this list must be a free parameter. Compute it from a sentence instead. Run "a photo of a pier" through a text encoder, and its output is the row for pier.
+Formula (1) is exact, and its literal evaluation is not. The exponential overflows once a score exceeds the logarithm of the largest representable number, which is about $11.0$ in FP16, $88.7$ in FP32 and BFLOAT16, and $710$ in FP64 ([Blanchard, Higham and Higham](https://arxiv.org/pdf/1909.03469), table 1.2). Scores that are all very negative fail in the other way, since every term underflows and we take the logarithm of zero. For example, in FP64 the logits $(1000,1001,1000)$ produce infinities and $(-1000,-999,-1000)$ produce zeros ([Murphy](https://probml.github.io/pml-book/book1.html), section 2.5.4). Both should give the shares $0.212$, $0.576$, $0.212$.
 
-That is <Link id="clip" />. In training, a batch holds $B$ images and their $B$ captions. Each image is a question with $B$ possible answers, and the right answer is its own caption. The score matrix is $[B,B]$, the target of row $i$ is column $i$ and the loss is the cross-entropy you have just differentiated. The same is done down the columns. The classes change with every batch, so the model cannot memorise them and has to read.
+The invariance under shifts repairs both. With $a=\max_js_j$,
 
-It also explains zero-shot classification. To add a label you write a sentence. No row has to be trained.
+$$
+A(s)=a+\log\sum_ke^{s_k-a},
+$$
 
-A language model does it the other way round. In <Link id="gpt" /> the classes are fixed, one per vocabulary entry, and the features come from a deep network reading the text so far. Its last step is $s=Wx$ and a softmax. In <Link id="attention" /> the classes are the other tokens, the rows are their keys, and the shares are used as weights for a blend and never compared with a target.
+where every exponent is at most zero and one term equals one. Blanchard et al. recommend evaluating the sum as one plus the other terms, using `log1p`, and dividing each $e^{s_k-a}$ by that total. Their rounding analysis bounds the relative error of the shifted shares, in the maximum norm, by $\big(K+2+2(\max_js_j-\min_js_j)\big)u$ to first order in the unit roundoff $u$ (theorem 4.3), and they conclude that the shift is safe to use. The tempting shortcut $p_k=\exp(s_k-A(s))$, which avoids the division, has a larger error bound and was less accurate in their FP16 experiments.
 
-Whenever you meet a softmax, ask two questions. What are the candidates that compete, and who supplied their rows?
+For the loss, compute $A(s)-s_y$ from the logits, as library functions such as `log_softmax` and `cross_entropy` do, and never form $\log(\operatorname{softmax}(s))$. Low precision training adds further hazards in the gradients (<Link id="loss-scaling" />), and computing a softmax over scores that arrive in pieces needs a running maximum (<Link id="online-softmax" />).
+
+</Section>
+
+<Section id="large" title="Large output spaces">
+
+The cost of one full softmax is $O(Kd)$ per example, for the scores, the normaliser and the gradient. For a vocabulary or an item catalogue with $K$ between $10^5$ and $10^7$ this dominates training. There are two ways out. One changes the model so that its normaliser is cheap, and the other keeps the model and approximates the loss.
+
+| Method | Training cost per example | What is obtained | Cost of one class's probability at test time |
+| --- | --- | --- | --- |
+| Full softmax | $O(Kd)$ | The softmax model | $O(Kd)$ |
+| Tree (hierarchical) | $O(d\log K)$ | Exact probabilities of a different model | $O(d\log K)$ |
+| Adaptive softmax | Below $O(Kd)$ | Exact probabilities of a different model | Cheap |
+| Sampled softmax | $O(md)$ | Approximate training of the softmax model | $O(Kd)$ |
+| Noise-contrastive estimation | $O(md)$ | An estimator of the softmax model | $O(Kd)$ |
+| Negative sampling | $O(md)$ | Embeddings, without estimated probabilities | $O(Kd)$ |
+
+Here $m$ is the number of sampled classes. The costs follow from the constructions below, with the comparison of exact and sampled methods as in [Blanc and Rendle](https://arxiv.org/pdf/1712.00527), section 5.2.
+
+### Factorised outputs
+
+Writing $\Pr(\text{word})=\Pr(\text{group})\Pr(\text{word}\mid\text{group})$ is exact for any distribution, and each factor can be a small softmax. [Goodman (2001)](https://arxiv.org/pdf/cs/0108006) used word classes in this way and reported speed-ups of up to $35$ times with slightly lower perplexity. [Morin and Bengio (2005)](https://proceedings.mlr.press/r5/morin05a/morin05a.pdf) built a binary tree of logistic decisions from WordNet, with a speed-up of about $200$. [Mikolov et al. (2013)](https://arxiv.org/pdf/1310.4546), section 2.1, used a Huffman tree, which gives frequent words short codes and evaluates about $\log_2K$ nodes. The model now depends on the tree, and the choice of tree affects its quality.
+
+The **adaptive softmax** of [Grave et al. (2017)](https://arxiv.org/pdf/1609.04309) keeps a head cluster of frequent words at full width and puts the rest in tail clusters with smaller projections, with cluster sizes chosen to minimise measured GPU time. On Text8, with a vocabulary of 44,000 and five epochs, their table 1 gives perplexity $144$ in $83$ minutes for the full softmax, $155$ in $41$ minutes for a tree built by similarity and $147$ in $30$ minutes for the adaptive softmax. On German Europarl, with 143,000 words, the figures are $42$ in $802$ minutes for the full softmax and $40$ in $110$ minutes for the adaptive one (table 3).
+
+### Sampled softmax
+
+The alternative is to compute the softmax over the true class $y$ and $m$ negative classes drawn from a proposal distribution $q$ on the classes other than $y$ ([Bengio and Senécal 2003](https://proceedings.mlr.press/r4/bengio03a/bengio03a.pdf)). Using the raw scores would count frequently drawn classes too often. The correction is to replace the score of each drawn negative $j$ by
+
+$$
+s_j'=s_j-\log(m\,q_j),
+$$
+
+and to keep $s_y$ unchanged ([Blanc and Rendle](https://arxiv.org/pdf/1712.00527), eqs. 2-3; [Jean et al. 2015](https://arxiv.org/pdf/1412.2007) use the correction $-\log q_j$ in translation). The reason is that the sum of $e^{s_j'}$ over the draws is then an unbiased estimator of $\sum_{j\ne y}e^{s_j}$, the negative part of the normaliser.
+
+Unbiasedness of that sum does not carry over to the loss. The loss takes its logarithm and the gradient a ratio, so both are biased for finite $m$. Theorem 2.1 of Blanc and Rendle states that the sampled gradient is unbiased for the full gradient if and only if $q_j\propto e^{s_j}$, the model's own softmax over the negatives. We verify sufficiency in <Ref id="proof-sampled" />. Sampling exactly from the softmax costs $O(K)$, so they approximate it with kernels.
+
+The harbour example shows the size of the bias with $m=1$, label pier, and the expectation taken exactly over the single draw. The full gradient in the scores of ferry, pier and gull is $(0.705,-0.740,0.035)$. A uniform proposal over ferry and gull gives an expected gradient of $(0.422,-0.529,0.107)$, which pushes the dominant wrong class too little. The softmax proposal recovers the full gradient, up to rounding.
+
+The effect persists in training. The figure below, from the same authors, uses $m=80$ on Penn Treebank and on a YouTube data set with 10,000 classes, and $m=160$ on one with 100,000. Their sampled logit $o_j$ is our $s_j$.
+
+<figure>
+<img src="figures/softmax/sampled-softmax-bias.webp" alt="Three plots of loss against training epoch. In each, the curve for uniform sampling levels off far above the curves for softmax and kernel-based sampling." />
+<figcaption>Sampling negatives uniformly levels off far above softmax sampling, although each curve flattens at a similar speed. Blanc and Rendle, [Adaptive sampled softmax with kernel based sampling](https://arxiv.org/pdf/1712.00527), figure 4, PDF p. 7.</figcaption>
+</figure>
+
+On Penn Treebank the perplexity read from the plot is around $2000$ for uniform sampling against about $100$ for softmax sampling. Uniform sampling converges about as fast, to a much worse model. The authors also find that once there are enough samples the bias disappears and further samples do not help. A common practical proposal is to use as negatives the true classes of the other examples in the batch, which draws classes by their frequency in the data. [Yi et al. (2019)](https://storage.googleapis.com/gweb-research2023-media/pubtools/5716.pdf) accordingly subtract $\log q_j$, with $q_j$ estimated from the data stream, in a two-tower recommender deployed at YouTube.
+
+### Noise-contrastive estimation
+
+A different idea avoids the normaliser altogether. [Gutmann and Hyvärinen (2012)](https://jmlr.org/papers/volume13/gutmann12a/gutmann12a.pdf) fit an unnormalised model by logistic classification of observed points against $m$ noise samples per point, using the logit $s(w)-\log(m\,q(w))$ for an item $w$. Under conditions the estimator is consistent, and the normaliser is learned as a parameter. [Mnih and Teh (2012)](https://arxiv.org/pdf/1206.6426) applied it to language models. The **negative sampling** of Mikolov et al. (section 2.2) drops the term $\log(m\,q(w))$, so it no longer estimates the softmax probabilities, which the authors regard as unimportant for learning word vectors. For conditional models, [Ma and Collins (2018)](https://arxiv.org/pdf/1809.01812) separate a binary form from a ranking form, which is a softmax over the truth and the noise samples. The ranking form is consistent under weaker assumptions, because the binary form needs a normaliser that does not depend on $x$.
+
+As a rule of use: keep the full softmax while its cost is acceptable. If only embeddings are wanted, negative sampling suffices. If probabilities are wanted at test time, use a corrected sampled or ranking loss with a full softmax at evaluation, or adopt a factorised model and accept that it is a different model.
+
+</Section>
+
+<Section id="rank" title="Rank limits of the output layer">
+
+So far the scores were free or linear in given features. In a network the last layer computes $s=Wh$ from a representation $h\in\mathbb R^d$, and the width $d$ limits what the whole output can be, however powerful the network that produces $h$. Collect the true log-probabilities of $N$ contexts over $K$ classes in an $N\times K$ matrix $\Lambda$. The model's score matrix is the product of an $N\times d$ matrix and a $d\times K$ matrix, so its rank is at most $d$. By the invariance under shifts, a score matrix gives the right probabilities exactly when it differs from $\Lambda$ by a constant in each row, and such a change alters the rank by at most one.
+
+**Theorem** ([Yang et al. 2018](https://arxiv.org/pdf/1711.03953), pp. 2-3). Even with an unlimited encoder, the model matches the true distributions on all contexts only if $d$ is at least the smallest rank among matrices that differ from $\Lambda$ by row constants. In particular, if $d\lt\operatorname{rank}\Lambda-1$, no parameters match.
+
+With a freely chosen output matrix and context representations, $d\ge K-1$ suffices to fit any collection of strictly positive distributions. Subtract the score of class $K$ from every score in each row, then store the remaining $K-1$ log odds in the representation. Below that width some families of distributions are out of reach. Yang et al. propose a **mixture of softmaxes**, $p=\sum_r\pi_r\operatorname{softmax}(Wh_r)$ with several representations $h_r$ and context-dependent weights $\pi_r$, whose logarithm is not confined to low rank. With 10,000 words, the empirical rank of their log-probability matrix on Penn Treebank is $400$, the embedding width, for softmax and $9981$ for the mixture (table 6). Without finetuning, the mixture lowers test perplexity from $58.95$ to $55.97$ on Penn Treebank and from $65.40$ to $63.33$ on WikiText-2 (table 5). The authors say that the hypothesis that language needs a high rank cannot be proved, and the mixture also adds computation, so the comparison does not isolate rank. [Kanai et al. (2018)](https://arxiv.org/pdf/1805.10829) instead replace the exponential by its product with a sigmoid, which also escapes the linear subspace.
+
+The limit can be seen class by class. Suppose there is no bias and the row of class $y$ is a convex combination $w_y=\sum_j\lambda_jw_j$ of other rows. Then $s_y=\sum_j\lambda_js_j\le\max_js_j$ for every input, so class $y$ is never strictly the most probable ([Demeter, Kimmel and Downey 2020](https://aclanthology.org/2020.acl-main.198.pdf), theorem 1, bound its probability by that of a class in the hull). The smallest example has $d=1$ and rows $-1,0,1$. The middle class has probability $1/(1+2\cosh x)$, which never exceeds $1/3$. The figure shows the case of two features and four classes.
+
+<figure>
+<img src="figures/softmax/unargmaxable.webp" alt="A plane of two features divided into regions for three of four classes, beside four probability surfaces of which the fourth stays low everywhere." />
+<figcaption>Four classes, two features. Class 4's weight row lies inside the triangle of the others, so no input makes it the most probable. Grivas, Bogoychev and Lopez, [Low-rank softmax can have unargmaxable classes](https://arxiv.org/pdf/2203.06462), figure 1, PDF p. 1.</figcaption>
+</figure>
+
+Does this happen in trained models? [Grivas et al. (2022)](https://arxiv.org/pdf/2203.06462) searched seven language models and 143 translation models with $d$ between $256$ and $1024$. No language model had a token that could never be the argmax. Only 13 translation models did, 427 distinct tokens in all, mostly noisy and infrequent, and the authors judge the effect on quality unlikely to matter. The low dimension has a different consequence that is easier to observe. Since all outputs lie in a subspace of about $d$ dimensions, about $d$ full output vectors obtained through an interface span it, which led [Finlayson, Ren and Swayamdipta (2024)](https://arxiv.org/pdf/2403.09539) to estimate the embedding width of gpt-3.5-turbo at about $4096$.
+
+</Section>
+
+<Section id="read" title="Confidence and the geometry of targets">
+
+A probability from (1) is a comparison among the listed classes. A photograph of a cloud still receives shares of ferry, pier and gull that sum to one, possibly with one of them at $0.95$. A large share says that one label beats the others, and does not say that the input belongs to any of them. It should also be distinguished from **calibration**, the property that among predictions made with probability $0.95$ about $95$ percent are correct. Calibration and its repair by rescaling the scores are treated in <Link id="logistic" /> and <Link id="temperature" />.
+
+Rescaling changes how sharp the comparison is: in $\operatorname{softmax}(s/\tau)$ the **temperature** $\tau$ sends the shares towards the argmax as $\tau\to0$ and towards $1/K$ as $\tau\to\infty$.
+
+### Confidence far from the data
+
+One might hope that a network becomes uncertain far from its training inputs. [Hein, Andriushchenko and Bitterwolf (2019)](https://arxiv.org/pdf/1812.05720) show the opposite for ReLU networks, which are affine on each of finitely many polyhedral regions. Assume that in each region the affine map has no two identical rows. Then, for almost every $x$, scaling the input to $\alpha x$ with $\alpha$ large enough drives the largest share of $\operatorname{softmax}$ above $1-\varepsilon$ for any $\varepsilon>0$ (theorem 3.1).
+
+<figure>
+<img src="figures/softmax/relu-regions.webp" alt="A square of the plane cut into many coloured polygons, several of which extend outward without closing." />
+<figcaption>A ReLU network is affine on each region, and the outer regions run to infinity, where scores grow without bound along most rays. Hein, Andriushchenko and Bitterwolf, [Why ReLU networks yield high-confidence predictions far away](https://arxiv.org/pdf/1812.05720), figure 1, p. 3.</figcaption>
+</figure>
+
+Temperature scaling cannot repair this, since dividing by a constant does not stop linear growth. Radial basis function networks tend to uniform shares instead (theorem 3.2). The authors also train against high confidence on noise. On MNIST the mean largest share on noise inputs falls from $0.463$ to $0.100$, while test error rises from $0.51$ to $0.66$ percent (table 1). Images live in a bounded box, so the limit $\alpha\to\infty$ does not apply to them literally.
+
+### Label smoothing
+
+The theorem of <Ref id="step" /> says that a one-hot target asks for infinite margins. [Szegedy et al. (2016)](https://arxiv.org/pdf/1512.00567), section 7, argued that this may encourage overfitting and reduce adaptability, and replaced the target by $(1-\varepsilon)$ times the one-hot vector plus $\varepsilon/K$ in every entry. This is **label smoothing**. By the theorem the optimal margin is now finite,
+
+$$
+s_y-s_k=\log\frac{1-\varepsilon+\varepsilon/K}{\varepsilon/K},
+$$
+
+which is $9.105$ for $K=1000$ and $\varepsilon=0.1$. With these values they report gains of about $0.2$ points in ImageNet top-1 and top-5 accuracy.
+
+The effect on the representation is larger than the effect on accuracy. [Müller, Kornblith and Hinton (2019)](https://arxiv.org/pdf/1906.02629) projected the last-layer features of three classes onto a plane.
+
+<figure>
+<img src="figures/softmax/label-smoothing.webp" alt="Scatter plots of features from three classes. With label smoothing the training clusters are much tighter and arranged as a triangle." />
+<figcaption>Penultimate-layer features of three classes. With label smoothing (right) each training cluster tightens toward a corner of a triangle. Axis scales differ. Müller, Kornblith and Hinton, [When does label smoothing help?](https://arxiv.org/pdf/1906.02629), figure 1, top two rows.</figcaption>
+</figure>
+
+Their accuracies change little. Inception-v4 on ImageNet reaches $80.9$ percent with and without smoothing, and ResNet-56 on CIFAR-100 moves from $72.1$ to $72.7$ percent (table 2). Calibration error improves: for that ResNet it falls from $0.150$ without either remedy to $0.024$ with smoothing, against $0.021$ with temperature scaling (table 3). There is a cost when the model is later used to teach a smaller one. An MNIST teacher trained with smoothing reaches $0.59$ percent error, yet its student reaches only $0.91$ percent, against $0.74$ for the student of a teacher regularised by dropout (section 4). Tight clusters discard how much each example resembles the other classes, which is the information a student learns from (<Link id="soft-labels" />).
+
+### Neural collapse
+
+Training far past zero error produces a more rigid structure. [Papyan, Han and Donoho (2020)](https://arxiv.org/pdf/2008.08186) measured, on three architectures and seven data sets, that the within-class variation of the last-layer features tends to zero, that the centred class means approach the vertices of a **simplex equiangular tight frame** (equal norms and pairwise cosine $-1/(K-1)$), that the classifier rows align with these means and that the decision becomes nearest class mean. They call this **neural collapse**. In the figure, small dots are features, blue sticks class means, red sticks classifier rows and green balls the ideal simplex.
+
+<figure>
+<img src="figures/softmax/neural-collapse.webp" alt="Four three-dimensional snapshots. Scattered features contract onto three symmetric points that coincide with the class means and classifier rows." />
+<figcaption>VGG13 on CIFAR-10, three classes, rotated for display, at epochs 2, 16, 65 and 350. By the last snapshot features have collapsed onto their means, and means and classifier rows form the same symmetric simplex. Papyan, Han and Donoho, [Prevalence of neural collapse](https://arxiv.org/pdf/2008.08186), figure 1, panels rearranged into a grid.</figcaption>
+</figure>
+
+A theoretical explanation treats the features themselves as free variables. In this **unconstrained features** model with squared-norm penalties on weights, features and bias, and with balanced classes and $d\ge K$, [Zhu et al. (2021)](https://arxiv.org/pdf/2105.02375), theorem 3.1, show that every global minimiser of the penalised cross-entropy is such a simplex with collapsed features, and for $d>K$ every other critical point is a strict saddle (theorem 3.2). The model says nothing about which features a real encoder can reach or about test data, and class imbalance breaks the symmetry.
+
+</Section>
+
+<Section id="alternatives" title="Alternative output losses">
+
+The first proposal of <Ref id="three" />, dividing each score by the sum, fails for negative scores, changes its answer under a common shift and explodes when the sum is near zero. The opposite extreme, the hard argmax, has zero gradient almost everywhere and so cannot be trained by gradient descent. The serious alternatives keep a differentiable loss and change one assumption.
+
+| Method | Assumption changed | Use it when | Cost of the change |
+| --- | --- | --- | --- |
+| $K$ logistic outputs | Classes need not be exclusive | Several labels can be true at once | Shares need not sum to one |
+| Squared error on scores | No probabilities are needed | Only the ranking of classes matters | Needs rescaling with many classes |
+| Sparse maps | Some classes should get exactly zero | A sparse answer is wanted | A different loss and a margin |
+
+Two labels that both fit a photograph are set against each other by softmax, since the loss calls one of them wrong. With several true labels, use one logistic question per class. The case for this can extend to data labelled with a single class. [Beyer et al. (2020)](https://arxiv.org/pdf/2006.07159), table 2, replace softmax by sigmoid outputs in ResNet-50 on ImageNet and move top-1 accuracy from $76.0$ to $76.3$ at 90 epochs and from $76.9$ to $77.8$ at 270, which they attribute to multiple objects per image. The corresponding change for image and text pairs is <Link id="siglip" />.
+
+The lead of cross-entropy over squared error is smaller than is often assumed. [Hui and Belkin (2021)](https://arxiv.org/pdf/2006.07322) used the same architectures and hyperparameters and found that squared loss on the raw outputs did as well or better on most speech and language tasks, with less variation between seeds, while cross-entropy was slightly ahead on vision. With 42 or more classes they had to rescale the loss. The case for softmax with cross-entropy therefore rests on probabilities and likelihood more than on accuracy.
+
+**Sparsemax** and $\alpha$-**entmax** replace the entropy in the maximum-entropy problem by other concave functions and can return exact zeros (<Link id="attention" />). [Blondel, Martins and Niculae (2020)](https://arxiv.org/pdf/1901.02324) give the general construction, the **Fenchel-Young losses**: each regulariser $\Omega$ defines the prediction $\arg\max_{p}\,p^\top s-\Omega(p)$ over the simplex and a matching convex loss whose gradient is $p-t$. Shannon entropy gives softmax and the log loss. So the form $p-t$ is not special to softmax. What differs is that the logistic loss has no **separation margin**, a finite score gap beyond which the loss is zero, which the multiclass hinge and sparsemax losses have.
+
+</Section>
+
+<Section id="clip" title="Classes computed from data">
+
+Nothing in (1) or in the gradient requires the class rows to be free parameters. A row may be computed from a description of its class. CLIP takes as the row for a class the output of a text encoder applied to a sentence such as "a photo of a pier", normalised to unit length, and the input features are the output of an image encoder ([Radford et al. 2021](https://arxiv.org/pdf/2103.00020), section 2.3 and figure 3).
+
+In training, the captions of a batch are the classes. A batch of $B$ image and caption pairs gives a $[B,B]$ score matrix, each row is one softmax problem with the diagonal entry as its answer, and the same is done down the columns. The classes change from batch to batch, so the model cannot learn one fixed row per class. Treating the other captions as the wrong answers is the construction of <Link id="infonce" />, which explains what the optimal score then estimates. At test time a new class needs only a new sentence, which is <Link id="zero-shot" />, and the full model is the subject of <Link id="clip" />.
+
+The same formula appears elsewhere with other rows. In a language model such as <Link id="gpt" /> the classes are the entries of a fixed vocabulary and the features come from a network reading the preceding text. [Press and Wolf (2017)](https://arxiv.org/pdf/1608.05859) set the output rows equal to the input embeddings, which reduces the parameters and lowered perplexity. In <Link id="attention" /> the candidates are positions, their rows are keys and the shares weight a sum of values without being compared with any target. Whenever a softmax appears, it helps to ask which candidates compete and what supplies their rows.
+
+</Section>
+
+<Section id="limits" title="Limits and open questions">
+
+The model fixes a list of exclusive classes in advance, or for each batch, and its probabilities are relative to that list. Its odds between two classes ignore every other class for fixed scores, which is wrong for near duplicates. Its scores have a free additive constant, so their absolute size carries no information unless some other loss supplies it. With one-hot targets on separable data the loss has no minimiser, and then the reported probabilities depend on how long training ran or how it was regularised. An output layer of width $d\lt K-1$ cannot express every family of conditional distributions.
+
+The experiments leave these questions open. It is unclear how much the rank limit costs in practice, since the gain of a mixture of softmaxes mixes it with added capacity, while the direct search found little effect. It is also unclear which properties of the last-layer geometry matter for generalisation, as the theory of collapse concerns training points with free features. And the choice of loss for classification remains partly empirical, because squared error and sigmoid outputs compete well on accuracy, which propriety does not address.
+
+For further reading, Bishop section 4.3.4 derives the gradient for the linear model, [Dive into Deep Learning](https://d2l.ai/chapter_linear-classification/softmax-regression.html), section 4.1, connects the loss with surprise, and section 2.3 of the CLIP paper gives the symmetric batch loss in a few lines of pseudocode.
+
+</Section>
+
+<Section id="questions" title="Check yourself">
 
 <details>
-<summary>What happens if you remove the exponential and divide each score by the sum of scores?</summary>
-Negative scores give negative shares, and a sum near zero makes the shares explode. Adding a constant to all scores would also change the answer.
+<summary>Add 100 to all three scores of the harbour photograph. What happens to the shares, the loss and a literal FP32 evaluation?</summary>
+
+The shares and the loss are unchanged by (2) and (3). The literal evaluation overflows, since $100$ exceeds $88.7$. Subtracting the largest score first restores it.
+
 </details>
 
 <details>
-<summary>Is there one best W?</summary>
-No. Add the same row to every class and all gaps stay the same. A small penalty on the weights picks one solution.
+<summary>The correct class has a duplicate: another class with an identical row. What is the smallest loss on that label?</summary>
+
+The two classes always receive equal shares, so the correct one has at most one half and the loss stays above $\log2$, approaching it as the other classes are suppressed.
+
 </details>
 
 <details>
-<summary>The target is 0.7 ferry and 0.3 pier. When does the push vanish?</summary>
-When the shares equal the target. The loss is then 0.61 and not zero, because a mixed target keeps its own uncertainty. Distillation trains on targets like this.
+<summary>Negatives are drawn by word frequency and the correction is omitted, in the ranking form with the truth among them. What do frequent words' scores learn?</summary>
+
+The loss then treats the raw scores as already corrected. For an unrestricted model the fit learns the true logit minus $\log q$, up to a constant, so frequent words are pushed down.
+
 </details>
 
 <details>
-<summary>An image already gives its caption a share of 0.99. How much does it teach?</summary>
-Very little. All pushes on that row are at most 0.01 in size. Hard pairs do most of the teaching.
+<summary>A model has 50,000 classes and a final representation of width 768 with a linear output layer. Can it produce any distribution in every context?</summary>
+
+No. With $W$ fixed, the score vectors of all contexts lie in a subspace of dimension at most $768$. Since $768\lt K-1$, some distributions, and some families of them across contexts, cannot be matched however good the encoder is.
+
 </details>
 
-Bishop section 4.3.4 derives the gradient. Dive into Deep Learning, section 4.1, connects the loss to surprise. Section 2.3 of the CLIP paper has the symmetric loss in a few lines of pseudocode.
+<details>
+<summary>With ten classes and label smoothing 0.1, what margin does an unrestricted model aim for, and what is the gradient when it reaches it?</summary>
+
+The margin is $\log(0.91/0.01)=4.51$ between the true class and each other class. There $p=t$, so the gradient vanishes, although the loss equals $H(t)>0$.
+
+</details>
+
+<details>
+<summary>In a CLIP batch one image already gives its own caption a share of 0.99. How large is the gradient on that row?</summary>
+
+The diagonal push is $-0.01$ and the other pushes are positive and sum to $0.01$, so none exceeds $0.01$ in size (before any temperature factor). Confusable pairs supply most of the gradient.
+
+</details>
+
+</Section>
+
+<Section id="proof-hessian" title="Appendix: The bound on the Hessian">
+
+The quadratic form of $\nabla^2A(s)$ at $v$ is the variance of the value $v_k$ with $k$ drawn from $p$. A variable taking values in an interval of length $R$ has variance at most $R^2/4$. Here $R=v_a-v_b$ for the largest and smallest entries, and $(v_a-v_b)^2\le2(v_a^2+v_b^2)\le2\lVert v\rVert^2$. Hence the quadratic form is at most $\lVert v\rVert^2/2$. The bound is approached as $p$ concentrates equally on two classes, with $v$ equal to $1$ and $-1$ on them and zero elsewhere, and it is attained when $K=2$.
+
+It follows from the mean value theorem that softmax is $\tfrac12$-Lipschitz in the Euclidean norm. [Gao and Pavel (2017)](https://arxiv.org/pdf/1704.00805), proposition 4, give the constant $\lambda$ for $\operatorname{softmax}(\lambda s)$, which the argument above improves by a factor of two.
+
+</Section>
+
+<Section id="proof-existence" title="Appendix: Existence of the maximum likelihood fit">
+
+This proves the existence statement of <Ref id="linear-fit" />. For one-hot targets $\ell_i=\log\sum_k\exp(s_{ik}-s_{iy_i})$.
+
+**Necessity.** Suppose that $\Delta$, with rows not all equal, satisfies $(\Delta_{y_i}-\Delta_k)^\top x_i\ge0$ for all $i$ and $k$. Some such inequality is strict. Otherwise every row of $\Delta$ would give the same product with each $x_i$, so $X(\Delta_k-\Delta_1)=0$ for all $k$, and full column rank would force the rows to be equal. Moving from any $W$ to $W+\Delta$ therefore increases no exponent and decreases at least one, so $L$ strictly decreases. No $W$ is a minimiser.
+
+**Sufficiency.** Since shifts do not change $L$, restrict to matrices whose rows sum to zero. On the unit sphere of this subspace define $m(W)=\max_{i,k}(w_k-w_{y_i})^\top x_i$. By assumption $m>0$ there, since a matrix with $m\le0$ satisfies all the inequalities and, having zero row sum and nonzero norm, does not have equal rows. A continuous positive function on a compact set has a positive minimum $m_0$. Each $\ell_i$ is at least the largest of its exponents, so $L(W)\ge m_0\lVert W\rVert$. Thus $L$ grows without bound and attains a minimum. Uniqueness on the subspace follows from strict convexity: the second derivative in a direction $V$ is the sum over $i$ of the variances of the entries of $Vx_i$, which vanishes only if every $Vx_i$ is constant, and then $V=0$ by full rank and the zero row sum.
+
+</Section>
+
+<Section id="gumbel" title="Appendix: The Gumbel integral">
+
+Let $f(\varepsilon)=e^{-\varepsilon}\exp(-e^{-\varepsilon})$ be the Gumbel density. Option $k$ wins when $\varepsilon_j\lt\varepsilon_k+s_k-s_j$ for every $j\ne k$, so
+
+$$
+\Pr(k\text{ wins})=\int_{-\infty}^{\infty}\prod_{j\ne k}F(\varepsilon+s_k-s_j)\,f(\varepsilon)\,d\varepsilon=\int_{-\infty}^{\infty}e^{-\varepsilon}\exp\Big(-e^{-\varepsilon}\sum_je^{s_j-s_k}\Big)d\varepsilon .
+$$
+
+Put $u=e^{-\varepsilon}$ and $S=\sum_je^{s_j-s_k}$. The integral becomes $\int_0^\infty e^{-uS}du=1/S$, which is (1).
+
+For the expected maximum, independence gives
+
+$$
+\Pr\big(\max_jU_j\le z\big)=\prod_j\exp\big(-e^{-(z-s_j)}\big)=\exp\big(-e^{-(z-A(s))}\big).
+$$
+
+The maximum is therefore a Gumbel variable shifted by $A(s)$, and its mean is $A(s)+\gamma$.
+
+</Section>
+
+<Section id="proof-sampled" title="Appendix: The sampled gradient under softmax proposals">
+
+Let $Z=\sum_{j\ne y}e^{s_j}$ and draw the negatives from $q_j=e^{s_j}/Z$. Every corrected negative score is then $s_j-\log(m\,e^{s_j}/Z)=\log(Z/m)$, whichever class was drawn. The $m$ exponentials sum to $Z$, so the sampled normaliser equals the full one, $e^{s_y}+Z$, and the sampled share of the true class equals $p_y$ exactly. Each draw receives the share $(1-p_y)/m$. Class $j\ne y$ is drawn $m\,q_j$ times in expectation, so its expected push is $(1-p_y)\,q_j=p_j$. The expected sampled gradient therefore equals the full gradient in the scores. The converse, that no other proposal has this property, is part of theorem 2.1 of [Blanc and Rendle](https://arxiv.org/pdf/1712.00527).
 
 </Section>

@@ -38,3 +38,22 @@ print("GPT-2 small", blocks, table, total)
 assert [round(v / 1e6, 1) for v in (blocks, table, total)] == [85.1, 38.6, 124.4]
 assert round(0.15 * 1024) == 154
 assert round(math.exp(3.0), 1) == 20.1 and round(math.exp(2.3), 1) == 10.0 and round(math.exp(-0.7), 1) == 0.5
+
+# Compare the totals of the products of next-token predictions with and
+# without a causal mask on all eight strings.
+strings = torch.cartesian_prod(*(torch.arange(2) for _ in range(3)))
+embeddings = torch.nn.functional.one_hot(strings).double()
+attention_scores = math.log(3) * (embeddings @ embeddings.mT)
+masked_scores = attention_scores.masked_fill(stop(3), -torch.inf)
+
+def string_products(scores):
+    hidden = scores.softmax(-1) @ embeddings
+    probabilities = (math.log(4) * hidden[:, :2]).softmax(-1)
+    selected = probabilities.gather(-1, strings[:, 1:, None]).squeeze(-1)
+    return 0.5 * selected.prod(dim=-1)
+
+expected = torch.tensor(
+    [8/25, 2/25, 1/30, 1/15, 1/15, 1/30, 2/25, 8/25], dtype=torch.double
+)
+torch.testing.assert_close(string_products(masked_scores), expected)
+assert round(string_products(attention_scores).sum().item(), 3) == 1.269

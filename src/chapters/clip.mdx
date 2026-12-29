@@ -1,64 +1,121 @@
-<Section id="problem" title="Score every image against every caption">
+A classifier with one weight row per class can rank only the classes for which it has rows. A two-tower model computes those rows from text. It maps an image $x$ and a caption $y$ separately to unit vectors $u(x),v(y)\in\mathbb R^d$ and scores the pair by $e^t\,u(x)^\top v(y)$, where $t$ is a learned scalar, so that any string can name a class. CLIP trains the two encoders so that, among $B$ observed pairs, each image identifies its own caption and each caption its own image.
 
-A classifier with 1,000 output rows can rank 1,000 categories and nothing else, so "a red ferry at dusk" has no row. Web images often arrive with captions that name the object, its colour and the scene, and we would like to learn from them without fixing a class list. What we need is a score $s(x,y)$ for any image $x$ and any string $y$.
+Our main result describes what this objective asks of the scores. Take finitely many images and captions, give every pair positive probability, and draw the competing candidates independently from the marginals. Over all score functions, the two population losses are then jointly minimised exactly by the pointwise mutual information plus one global constant. Two towers of width $d$ can attain this optimum only if the matrix of pointwise mutual information has rank at most $d+1$. The condition is necessary, and it does not say which approximation training finds when it fails. Experiments reveal further limits, among them a weak sensitivity to word order and poor accuracy on concepts that are rare in the training data.
 
-Training such a score contrastively means comparing each image with many captions, as in <Link id="infonce" />. If the score came from one network that reads an image and a caption together, a batch of $B$ pairs would need $B^2$ forward passes. At $B=32{,}768$, the batch CLIP trained with, that is about $10^9$ passes per step. If instead the image and the caption are encoded separately and meet only in a dot product, $2B$ encoder passes give all $B^2$ scores. The price is that the image can affect the score only through a vector of width $d$ computed before the caption is known.
+<Section id="problem" title="The two-tower scoring problem">
+
+A classifier with 1,000 output rows can rank 1,000 categories and nothing else, so "a red ferry at dusk" has no row. Web images often arrive with captions that name the object, its colour and the scene, and we would like to learn from them without fixing a class list. What we need is a score $s(x,y)$ for any image $x$ and any string $y$. <Link id="softmax">Softmax classification</Link> suggests where it could come from, since its class rows may be computed from sentences instead of being free parameters.
+
+Training such a score contrastively means comparing each image with many captions, as in <Link id="infonce" />. If the score came from one network that reads an image and a caption together, a batch of $B$ pairs would need $B^2$ forward passes. At $B=32{,}768$, the batch CLIP trained with, that is about $10^9$ passes per step. If instead the image and the caption are encoded separately and meet only in a dot product, $2B$ encoder passes give all $B^2$ scores. The restriction is that the image can affect the score only through a vector of width $d$ computed before the caption is known.
+
+The problem therefore has three unknowns, an image encoder $u$, a text encoder $v$ and a scale $e^t$, in the model
+
+$$
+s(x,y)=e^t\,u(x)^\top v(y),\qquad \lVert u(x)\rVert=\lVert v(y)\rVert=1.
+\tag{1}
+$$
+
+The restriction has an algebraic form. Evaluate (1) on any $m$ images and $n$ captions and arrange the scores in an $m\times n$ matrix. That matrix factors through $\mathbb R^d$, so its rank is at most $d$, however deep the two encoders are. We must therefore ask both what a training objective would like the scores to be and whether a matrix of rank $d$ can take those values.
+
+> **Two-tower contrastive learning.** CLIP encodes each image and each caption once. It trains their scaled dot products to identify the observed partner in both retrieval directions.
+
+We will answer the following questions.
+
+- How are the two encoders built, and what is the gradient of the objective?
+- Which scores are optimal without the restriction (1), and what does the restriction cost?
+- How does a trained score become a classifier for classes named in text?
+- What do experiments establish about accuracy, computational scale, robustness and failures?
 
 </Section>
 
-<Section id="towers" title="Two towers and one space">
+<Section id="history" title="Joint image-text models from 1999 to 2021">
 
-CLIP (contrastive language-image pre-training) has an image encoder and a text encoder, trained together from scratch. The image encoder is a ResNet or a <Link id="vit" />. The text encoder is a causally masked <Link id="block">Transformer</Link> with a sequence limit reported as 76 in section 2.4. Each tower reduces its input to one feature vector. In the ViT, the class token's output stands for the image. In the text tower, the output at the end-of-text position stands for the caption, since under a causal mask only the last position has seen every token.
+Learning about images from the text that accompanies them is much older than CLIP. [Radford et al. (2021), pp. 2-3 and section 8](https://arxiv.org/pdf/2103.00020) trace it to 1999, when Mori and coauthors trained a model to predict the nouns and adjectives in text paired with images, in order to improve content-based retrieval. Their account continues with Quattoni and coauthors, who in 2007 learned data-efficient representations from classifiers that predict words of captions, and with multimodal Deep Boltzmann Machines, studied by Srivastava and Salakhutdinov in 2012. Between 2010 and 2013 several groups trained joint embeddings of images and text with ranking or kernel canonical correlation objectives. We rely on that account for these early works.
 
-The two features have their own widths $d_i$ and $d_t$. A linear projection for each, $W_i\in\mathbb{R}^{d_i\times d}$ and $W_t\in\mathbb{R}^{d_t\times d}$, maps them to a common width $d$, and each row is then divided by its norm. For a batch this gives $U,V\in\mathbb{R}^{B\times d}$ with unit rows, assuming no projected vector is zero. The logits are
+A space shared by images and words, used to name unseen classes, was therefore available well before 2021. The DeViSE system of [Frome et al. (2013)](https://proceedings.neurips.cc/paper_files/paper/2013/file/7cce53cf90577442771720a370c3c723-Paper.pdf) mapped images into a space of word embeddings that had been learned from unannotated text. Its visual training still used ImageNet labels, and it reached hit rates of up to 18% across thousands of labels that the visual model had never seen. Radford et al. date the generation of a classifier from language to at least Elhoseiny and coauthors in 2013, and credit Lei Ba and coauthors in 2015 with the first zero-shot image classifier whose weights are produced from text in CLIP's form (section 3.1.2).
+
+The next question was whether text alone could supervise the visual features. [Joulin et al. (2015)](https://arxiv.org/pdf/1511.02251) trained convolutional networks from scratch on 100 million Flickr photos to predict the words of titles, descriptions and hashtags, and the features transferred about as well as features pretrained on ImageNet. [Li et al. (2017), table 6](https://arxiv.org/pdf/1612.09161) predicted 142,806 phrases and classified images by scoring class names, with no training on the target task. Their accuracy on all 1,000 ImageNet classes was 11.5%. With Transformers the textual target became a whole caption. In 2020 [VirTex](https://arxiv.org/pdf/2006.06666) generated captions from scratch and [ICMLM](https://arxiv.org/pdf/2008.01392) predicted masked words conditioned on the image.
+
+Also in 2020, [ConVIRT](https://arxiv.org/pdf/2010.00747) replaced the prediction of words by a contrast between pairs. It trained an image encoder and a text encoder on medical images and their reports with a weighted sum of an image-to-text and a text-to-image contrastive loss, and on four classification tasks it needed only 10% as much labelled data as ImageNet initialisation. CLIP's architecture and symmetric loss are a simplification of ConVIRT, and its authors say so. They describe the loss itself as introduced in metric learning as the N-pair loss (Sohn, 2016), popularised as InfoNCE by van den Oord and coauthors (2018), and adapted to images and text by ConVIRT.
+
+The problem that remained was one of scale and generality. Weak supervision had succeeded with fixed lists of classes, as when a network pretrained to predict hashtags gained more than 5% on ImageNet after fine-tuning, but the lists held between about 1,000 and 18,291 entries behind a static softmax layer. Methods using natural language reached 11.5% on ImageNet, against 88.4% for the best models of the time. VirTex, ICMLM and ConVIRT had trained for days on 100,000 to 200,000 images. CLIP's main addition was a training set of 400 million pairs.
+
+Contrast was not the authors' first plan. They began with a caption generator in the manner of VirTex, found it too slow to scale, and changed the objective (p. 4). They also removed several parts of ConVIRT: the nonlinear projection heads, for which they saw no difference in efficiency, the sampling of one sentence from each text, most image augmentation, and initialisation from ImageNet or a pretrained language model. The temperature became a learned parameter. A closely related model, [ALIGN](https://arxiv.org/pdf/2102.05918) by Jia and coauthors, appeared in February 2021 with the same two-tower design, trained on 1.8 billion noisy pairs of images and alt-text.
+
+</Section>
+
+<Section id="towers" title="Encoders, projections and the score matrix">
+
+CLIP (contrastive language-image pre-training) has an image encoder and a text encoder, trained together from scratch on the WIT dataset of 400 million pairs. The pairs were found by searching the web for 500,000 text queries, keeping up to 20,000 pairs per query, and the dataset has not been released ([section 2.2](https://arxiv.org/pdf/2103.00020)). The queries were words occurring at least 100 times in English Wikipedia, extended by common two-word phrases, article names and WordNet synsets.
+
+The image encoder is either a modified ResNet or a <Link id="vit" />. The text encoder is a causally masked <Link id="block">Transformer</Link> with a sequence limit reported as 76 in section 2.4. Its base size has 12 layers of width 512 with 8 heads, about 63 million parameters, over a byte-pair vocabulary of 49,152 tokens.
+
+Each tower must reduce its input to one feature vector. In the ViT, the class token's output stands for the image, and the modified ResNet pools its final feature map by attention. In the text tower, the output at the end-of-text position stands for the caption, since under a causal mask only the last position has seen every token. That output is layer-normalised. The causal mask was kept so that a pretrained language model could be used for initialisation, an option the authors did not explore.
+
+The two features have their own widths $d_i$ and $d_t$. A linear projection for each, $W_i\in\mathbb{R}^{d_i\times d}$ and $W_t\in\mathbb{R}^{d_t\times d}$, without a bias, maps them to a common width $d$, and each row is then divided by its norm. For a batch this gives $U,V\in\mathbb{R}^{B\times d}$ with unit rows, assuming no projected vector is zero. The logits are
 
 $$
 S=e^{t}\,UV^\top\in\mathbb{R}^{B\times B},
+\tag{2}
 $$
 
-where $S_{ij}$ compares image $i$ with caption $j$. The scalar $t$ is learned, $e^t=1/\tau$ is the logit scale, the initial value of $t$ corresponds to $\tau=0.07$ (scale 14.3), and the scale is clipped at 100 to keep training stable ([Radford et al., sections 2.4 and 2.5](https://arxiv.org/pdf/2103.00020)). <Link id="temperature" /> explains what the scale does to gradients.
+where $S_{ij}$ compares image $i$ with caption $j$. Here $d$ is 512 for the ViT-B models and 768 for ViT-L/14.
+
+Three related quantities should be kept apart. The **cosine** $U_i^\top V_j$ lies in $[-1,1]$. The **logit** $S_{ij}$ is the cosine times the **logit scale** $e^t=1/\tau$, where $\tau$ is called the temperature. The scalar $t$ is learned, its initial value corresponds to $\tau=0.07$ (scale 14.3), and the scale is clipped at 100 to keep training stable ([Radford et al., sections 2.4 and 2.5](https://arxiv.org/pdf/2103.00020)). <Link id="temperature" /> explains what the scale does to gradients.
 
 <figure>
 <img src="figures/clip/clip-fig1-training.webp" alt="A text encoder and an image encoder produce one vector per input, and all pairs of vectors fill an N by N grid with the matched pairs on the diagonal" />
 <figcaption>Follow the two encoders into the grid, whose shaded diagonal holds the real pairs. The paper's N is our B, and its I and T are rows of U and V. From Radford et al., <a href="https://arxiv.org/pdf/2103.00020">Learning Transferable Visual Models From Natural Language Supervision, Figure 1</a>, panel 1.</figcaption>
 </figure>
 
+Training used $B=32{,}768$ and 32 epochs of Adam with decoupled weight decay, a cosine schedule and mixed precision. The largest ResNet took 18 days on 592 V100 GPUs and the largest ViT 12 days on 256. Thirty-two epochs amount to 12.8 billion images, or 405 years at one image per second. Most results reported for "CLIP" use ViT-L/14 at 336 pixels, which received one further epoch at that resolution.
+
 </Section>
 
-<Section id="loss" title="Ask both questions of one matrix">
+<Section id="loss" title="The symmetric contrastive loss and its gradient">
+
+### Two classification problems in one matrix
 
 In the data, image $i$ came with caption $i$. Row $i$ of $S$ therefore poses a classification over captions whose correct index is $i$, and column $i$ poses one over images with the same correct index. Let $P^{\rm r}$ be the softmax of $S$ along each row and $P^{\rm c}$ the softmax along each column. CLIP averages the two cross-entropies,
 
 $$
 L=-\frac{1}{2B}\sum_{i=1}^{B}\left(\log P^{\rm r}_{ii}+\log P^{\rm c}_{ii}\right).
+\tag{3}
 $$
 
-Why train both directions? Add a constant to every entry of one row. Its softmax is unchanged, but the corresponding image now ranks higher in each column if the constant is large enough. A row loss alone cannot distinguish these matrices. The column loss tests exactly the comparisons that the row loss leaves open.
+A reader coming from <Link id="simclr" /> might expect the diagonal to be removed, because there an example's similarity to itself is masked. Here the diagonal is the target, since $U_i$ and $V_i$ come from different encoders and their agreement is what we want to learn.
 
-Unlike SimCLR, where an example's self-similarity is masked out, the diagonal here is the target, since $U_i$ and $V_i$ come from different encoders.
+It is less obvious why both directions are needed, since the row loss alone already asks every image to find its caption. Add a constant to every entry of one row. Its softmax is unchanged, but the corresponding image now ranks higher in each column if the constant is large enough. A row loss alone cannot distinguish these matrices. The column loss tests exactly the comparisons that the row loss leaves open.
 
-Take three pairs with the logits below, ten times a matrix of cosines. The matrix is not symmetric, because "image 3 with caption 1" and "image 1 with caption 3" are different comparisons.
+### Three pairs
+
+To see the two directions disagree, take three pairs with the logits below, ten times a matrix of cosines. The matrix is not symmetric, because "image 3 with caption 1" and "image 1 with caption 3" are different comparisons.
+
+$$
+S=\begin{pmatrix}3&2&1\\1&2.5&1.5\\2.8&0.5&2\end{pmatrix}.
+$$
 
 <figure>
 <img src="figures/clip/grid.svg" alt="A three by three logit matrix with diagonal cells marked, and one off-diagonal cell with probability 0.645 along its row and 0.419 down its column" />
 <figcaption>Ours, computed by <code>checks/clip.py</code>. One logit enters two softmaxes with different competitors.</figcaption>
 </figure>
 
-The cell with logit 2.8 holds 0.645 of row 3 and 0.419 of column 1, so image 3 ranks caption 1 above its own caption, while image 1 still ranks first for caption 1. The row loss is 0.703, the column loss 0.635 and $L=0.669$. To compute the column direction in code, transpose $S$ and then apply the row loss, since normalising along the rows of $S$ and transposing afterwards gives a different matrix.
+The cell with logit 2.8 is not a pair. It holds 0.645 of row 3 and 0.419 of column 1, so image 3 ranks caption 1 above its own caption, while image 1 still ranks first for caption 1. The same logit thus wins one classification and loses the other. The row loss is 0.703, the column loss 0.635 and $L=0.669$.
+
+### The gradient
 
 The gradient follows from the gradient of one cross-entropy, probabilities minus the one-hot target. The row term contributes $(P^{\rm r}-I)/(2B)$ and the column term $(P^{\rm c}-I)/(2B)$, where row $i$ of the identity matrix $I$ is the one-hot vector for index $i$. Adding them,
 
 $$
 G=\frac{\partial L}{\partial S}=\frac{P^{\rm r}+P^{\rm c}-2I}{2B}.
+\tag{4}
 $$
 
-For our cell, $G_{31}=(0.645+0.419)/6=0.177$, so a descent step pushes that logit down from both directions. By the chain rule through $S=e^tUV^\top$, the gradient on the unit image vectors is $e^tGV$, on the unit text vectors $e^tG^\top U$, and away from the scale cap on the unclipped side, the derivative with respect to $t$ is $\sum_{ij}G_{ij}S_{ij}$.
+Every diagonal entry of $G$ is negative and every other entry positive, so a descent step on free logits would raise all the matched pairs and lower all the others. For our cell, $G_{31}=(0.645+0.419)/6=0.177$, and the step pushes that logit down from both directions. The entries of $G$ sum to zero, which reflects the fact that adding one constant to the whole matrix changes neither softmax.
 
-</Section>
+The logits are not free parameters, however. By the chain rule through (2), the gradient with respect to the unit image vectors is $e^tGV$ and with respect to the unit text vectors $e^tG^\top U$. While the scale is below its cap, the derivative with respect to $t$ is $\sum_{ij}G_{ij}S_{ij}$. One more step reaches the projections. If $U_i=z_i/\lVert z_i\rVert$ for a projected vector $z_i$, and $g_i$ is row $i$ of $e^tGV$, then the gradient with respect to $z_i$ is $\big(g_i-(g_i^\top U_i)\,U_i\big)/\lVert z_i\rVert$. Normalisation discards the part of $g_i$ that would only change the length of $z_i$.
 
-<Section id="cost" title="What the matrix costs">
-
-Suppose $d=512$. Forming $S$ takes $B^2d$ multiplications, order $B^2d$ work after the $2B$ encoder passes. At $B=32{,}768$ that is $5.5\times10^{11}$ multiplications, or $Bd=1.7\times10^7$ per image. The smallest ResNet in the paper has 6.1 GFLOPs ([Figure 4](https://arxiv.org/pdf/2103.00020)), so even counting an addition per multiplication, the dot products add about 0.034 GFLOPs per image, under 1% of that forward pass. Memory grows as $B^2$. The matrix has $1.07\times10^9$ entries, 4.3 GB at 32 bits each, and the authors split its computation so that each GPU held only the similarities for its local examples.
+To compute the column direction in code, transpose $S$ and then apply the row loss, since normalising along the rows of $S$ and transposing afterwards gives a different matrix.
 
 <CodeOnly>
 
@@ -82,25 +139,354 @@ print(loss)
 
 </Section>
 
-<Section id="limits" title="What the loss does not promise">
+<Section id="optimum" title="The population optimum and its rank condition">
 
-Why predict the pairing instead of generating the caption? A caption can be worded many ways, and picking it out of a batch asks less of the model than producing each word. On zero-shot ImageNet with a bag-of-words text encoder, the authors report that the contrastive objective reached a given accuracy with about a quarter of the images needed for word prediction ([Figure 2](https://arxiv.org/pdf/2103.00020)). That is one comparison on one evaluation, not a bound.
+The gradient says in which direction one batch moves the scores. To learn where repeated sampling leads, we remove the encoders for a moment and let $s(x,y)$ be any real function of the pair.
 
-The loss also treats every caption $j\ne i$ as wrong for image $i$, including one that describes it well, which <Link id="noise" /> takes up. Since the image tower has no access to the caption, it cannot select image regions in response to a particular phrase.
+### Assumptions
+
+Let there be $m$ possible images and $n$ possible captions with a joint distribution $p(x,y)$. We assume that $p(x,y)>0$ for all $mn$ pairs. A batch consists of $B\ge2$ independent draws from $p$. It follows that for image $x_i$ the captions of the other draws are independent samples from the marginal $p(y)$, and that for caption $y_i$ the other images are independent samples from $p(x)$. Finally, a score depends on its own pair only, and not on the rest of the batch.
+
+Under these assumptions each row is one instance of the experiment analysed in <Link id="infonce" />, with $K=B$ candidates, and each column is another with the roles of image and caption exchanged. The expected value of (3) is therefore the average of a population row loss $L_{\rm r}(s)$ and a population column loss $L_{\rm c}(s)$, although the rows of one batch are not independent of each other.
+
+The quantity that appears in the optimum is the **pointwise mutual information** (PMI)
+
+$$
+Q(x,y)=\log\frac{p(x,y)}{p(x)\,p(y)},
+$$
+
+which is positive when the two occur together more often than independence would give. Its expectation under $p$ is the mutual information of $X$ and $Y$. We write $Q$ also for the $m\times n$ matrix of these values.
+
+### The joint minimiser
+
+**Theorem.** Under the assumptions above, a score function minimises $\tfrac12\big(L_{\rm r}+L_{\rm c}\big)$ over all real functions if and only if $s=Q+c$ for a constant $c$.
+
+**Proof.** The list posterior computed in <Link id="infonce" /> shows that $L_{\rm r}$ is minimised exactly by the functions $\log\big[p(y\mid x)/p(y)\big]+a(x)$, where $a$ is arbitrary. With image and caption exchanged, $L_{\rm c}$ is minimised exactly by $\log\big[p(x\mid y)/p(x)\big]+b(y)$, where $b$ is arbitrary. By Bayes' rule both logarithms equal $Q(x,y)$. The function $Q$ therefore attains both minima at once. Since the sum can reach the sum of the separate minima, a minimiser of the sum must attain each of them, so that
+
+$$
+s(x,y)=Q(x,y)+a(x)=Q(x,y)+b(y)\quad\text{for all }x,y.
+$$
+
+Hence $a(x)=b(y)$ for every pair. Because all pairs are available, $a$ and $b$ are the same constant. This completes the proof.
+
+Each direction by itself leaves a whole function undetermined, the shift per row that we found above. The second direction removes it and leaves only the shift of the entire matrix. Notice also that $B$ does not appear in the optimum. [Uesaka et al. (2025), proposition 4.1](https://arxiv.org/pdf/2404.19228) state the result for the symmetric loss, restating work of Zhang and coauthors from 2023.
+
+### The condition on the width
+
+Now restore the two towers. Their matrix of all scores is $e^tUV^\top$, where $U$ and $V$ have $m$ and $n$ rows of width $d$. Let $J$ be the $m\times n$ matrix of ones.
+
+**Corollary.** If two towers of width $d$ attain the unrestricted optimum, then $\operatorname{rank}(Q+cJ)\le d$ for some $c$, and consequently $\operatorname{rank}Q\le d+1$.
+
+**Proof.** By the theorem, $e^tUV^\top=Q+cJ$, and the left side has rank at most $d$. Since $J$ has rank one and rank is subadditive, $\operatorname{rank}Q\le\operatorname{rank}(Q+cJ)+\operatorname{rank}J\le d+1$.
+
+The condition is necessary and is not claimed to be sufficient. If the embedding vectors were free and unnormalised, a rank factorisation of $Q+cJ$ would give them, so the first form of the condition would suffice. Unit vectors confine every logit to $[-e^t,e^t]$, and hence every difference within a row to at most $2e^t$, or 200 at the cap. Neural encoders with shared parameters impose further restrictions. The one-directional loss asks less, since there the arbitrary $a(x)$ gives more freedom to find a matrix of low rank.
+
+The corollary is also silent when the width is too small. It identifies no matrix of rank $d$ that training will approach. The truncated singular value decomposition gives the best approximation in the sum of squared errors, but (3) is not a squared error on $Q$, and we have no result saying which approximation it selects. [Uesaka et al., section 5.1 and proposition C.1](https://arxiv.org/pdf/2404.19228) conclude from the rank condition that exact representation needs a width comparable with the number of distinct instances, and propose representing each instance by a weighted set of points instead. Whether the PMI of natural images and captions is close to low rank is a property of the data that the theorem does not supply.
+
+### Noisy captions of $n$ concepts
+
+The next example shows that the condition can be met with equality. Let images and captions each come in $n\ge2$ concepts, chosen uniformly. With probability $1-\varepsilon$ the caption names the concept of its image, and otherwise it is drawn uniformly from all $n$, where $0\lt\varepsilon\lt1$. Then
+
+$$
+p(i,j)=\frac{(1-\varepsilon)\,\mathbf 1[i=j]}{n}+\frac{\varepsilon}{n^2},
+$$
+
+and both marginals are uniform. Consequently the PMI is $\log\big(n(1-\varepsilon)+\varepsilon\big)$ on the diagonal and $\log\varepsilon$ elsewhere, so that
+
+$$
+Q=aI+(\log\varepsilon)\,J,\qquad a=\log\Big(1+\frac{n(1-\varepsilon)}{\varepsilon}\Big)>0.
+$$
+
+The choice $c=-\log\varepsilon-a/n$ gives $Q+cJ=a(I-J/n)$. This matrix has rank $n-1$, and no constant gives a smaller rank, because $aI+bJ$ multiplies every vector with zero sum by $a$. A model therefore needs $d\ge n-1$. That width is also enough. Let both towers send concept $i$ to vertex $i$ of a regular simplex in $\mathbb R^{n-1}$, whose unit vertices have pairwise cosine $-1/(n-1)$, and take $e^t=a(n-1)/n$. The scores are then exactly $Q+cJ$ (<Ref id="simplex" />). The remaining eigenvalue of $Q$ is $a+n\log\varepsilon$. It is negative because each row contains the logarithms of $n$ positive numbers with arithmetic mean one, and their mean logarithm is strictly negative by strict concavity of the logarithm. Thus $Q$ has full rank $n$, and this example attains the bound $d+1$.
+
+For $n=5$ and $\varepsilon=0.1$ we find $a=3.83$ and $e^t=3.06$. The two parameters of the model play different parts here. The width must grow with the number of concepts that are to be distinguished, while the scale grows with the reliability of the captions. As $\varepsilon\to0$ we have $a\to\infty$, and a capped scale can no longer represent the optimum.
+
+</Section>
+
+<Section id="targets" title="Hard targets in the two retrieval directions">
+
+Return to cell $(3,1)$ of our three pairs, with probability 0.645 in its row and 0.419 in its column. The target in both directions is zero, so its derivative is $+0.177$ whatever the two inputs contain. If caption 1 happens to describe image 3 well, the loss still asks to lower their score.
+
+In the population this does no harm. The same combination of image and caption is sometimes the observed pair and sometimes a comparison between two draws, and the optimum $Q+c$ weighs both events in the correct proportion. A training set usually records one caption per image, though. It then offers no occasion on which the plausible caption 1 is the marked partner of image 3, and only the structure shared by the encoders keeps their score from being driven down. <Link id="noise" /> takes up captions that fit more than one image, and pairs that do not fit at all.
+
+One remedy replaces the zero by an estimate. A second, already trained pair of towers can score the same images and captions, and its row and column softmaxes assign every cell a probability in each direction. Matching those distributions transfers the judgement of the larger model to the smaller one without requiring their embeddings to have the same width or coordinates. This is <Link id="affinity">affinity mimicking</Link>, which derives the loss and gradient. It also inherits the second model's errors, because a probability from a model is not an observation.
+
+</Section>
+
+<Section id="classification" title="Zero-shot classification under a uniform prior">
+
+A trained score classifies without new weights. For each class $k=1,\dots,C$ write a prompt $y_k$, such as "a photo of a ferry", encode it once, and predict the class whose vector has the largest dot product with the image. The prompts play the part of the rows of a linear layer. <Link id="zero-shot" /> treats the wording of prompts and the averaging of several of them.
+
+The theorem tells us what this rule estimates if the scores are optimal. Suppose $s=Q+c$, and suppose that each prompt is a possible caption whose images are distributed as the images of its class. Then $e^{s(x,y_k)}=e^c\,p(x\mid y_k)/p(x)$, and the factors that do not depend on $k$ cancel in the softmax over prompts,
+
+$$
+\frac{e^{s(x,y_k)}}{\sum_j e^{s(x,y_j)}}=\frac{p(x\mid y_k)}{\sum_j p(x\mid y_j)}.
+$$
+
+This is the posterior over classes under a uniform class prior, and the predicted class maximises the likelihood $p(x\mid y_k)$. How often each prompt occurs as a caption on the web plays no part. If class frequencies $\pi_k$ are known for the target task, we add $\log\pi_k$ to the logits. The assumption about prompts matters, since a sentence that nobody would write as a caption need not have the class's images as its conditional distribution.
+
+[Uesaka et al., theorem 4.4](https://arxiv.org/pdf/2404.19228) carry the argument to an imperfect score. If the learned similarity is within $\Delta$ of the PMI, the excess risk of the best linear classifier is at most $\epsilon_1+\epsilon_2+2\Delta$, where $\epsilon_1$ and $\epsilon_2$ are divergences measuring how well disjoint sets of captions stand for the classes.
+
+</Section>
+
+<Section id="cost" title="Computational cost of the pairwise scores">
+
+The argument for two towers was that pairs are cheap once the inputs are encoded. Suppose $d=512$. Forming $S$ takes $B^2d$ multiplications after the $2B$ encoder passes. At $B=32{,}768$ that is $5.5\times10^{11}$ multiplications, or $Bd=1.7\times10^7$ per image. The smallest ResNet in the paper has 6.1 GFLOPs ([Figure 4](https://arxiv.org/pdf/2103.00020)), so even counting an addition per multiplication, the dot products add about 0.034 GFLOPs per image, under 1% of that forward pass.
+
+Memory is the more noticeable cost, since it grows as $B^2$. The matrix has $1.07\times10^9$ entries, 4.3 GB at 32 bits each, and the authors split its computation so that each GPU computed only the similarities for its local examples (<Ref id="sharding" />). At prediction time the same separation allows the vectors of a fixed set of captions or images to be computed once and stored.
+
+</Section>
+
+<Section id="variants" title="Alternative objectives and training designs">
+
+### Predicting the caption
+
+The design that comes to mind first is an image encoder followed by a language decoder, trained to produce the caption. It can write new text, it needs no negative examples, and it models word order by construction. Its difficulty is that a caption can be worded in many ways, and picking it out of a batch asks less of the model than producing each word.
+
+Radford et al. compared three objectives by their zero-shot accuracy on ImageNet against the number of training images. A Transformer language model of 63 million parameters, using twice the compute of its ResNet-50 image tower, learned about three times more slowly than a model predicting an unordered bag of the caption's words. Replacing that prediction by a contrast gave a further factor of four.
+
+<figure>
+<img src="figures/clip/clip-fig2-efficiency.webp" alt="Three rising curves of zero-shot ImageNet accuracy against images processed, with the contrastive objective above bag-of-words prediction, which is above a Transformer language model" />
+<figcaption>Read along the horizontal arrows, which compare how many images each objective needs to reach the same accuracy. The contrastive curve uses a bag-of-words text encoder. Radford et al., [figure 2](https://arxiv.org/pdf/2103.00020#page=3).</figcaption>
+</figure>
+
+The accuracy of about 16% that the language model reaches after 400 million images is reached by bag-of-words prediction after about a third as many and by the contrast after about a twelfth. This is one dataset and one metric, which favours matching class names, and the curves come without error bars. In particular the contrastive arm has a bag-of-words text encoder, so the figure does not compare a generator with the final CLIP model. The authors conjecture that predicting exact words is harder than picking the paired text, and they suggest training with both objectives together (p. 19). The contrast has its own costs, since it wants large batches and can only rank candidates that someone supplies.
+
+### Changes to the two-tower recipe
+
+The other designs keep the pairing of images with text and change the data, the objective or what is trained.
+
+| Method | Change | What it buys | What it costs |
+| --- | --- | --- | --- |
+| Caption prediction (VirTex, ICMLM) | generate or fill in words | open-ended output, word order modelled | slower zero-shot learning in the comparison above |
+| ConVIRT | contrast in both directions, MLP heads, medical pairs | label efficiency | trained at small scale |
+| CLIP | linear projections, learned temperature, 400M web pairs | a zero-shot classifier from text | large batches, one fixed vector per image |
+| ALIGN | 1.8B noisy alt-text pairs | no curation of the data | more data and compute |
+| LiT | image tower pretrained and frozen | higher zero-shot accuracy for the same pairs | limited by the features of the backbone |
+| NegCLIP | captions with swapped words as hard negatives | higher scores on word-order benchmarks | gains partly due to artefacts |
+| SigLIP | a sigmoid loss for each pair, with a bias | no softmax over the batch | a different optimum, with a meaningful offset |
+
+[ALIGN](https://arxiv.org/pdf/2102.05918) asks how much curation is needed. It used only simple frequency filters, EfficientNet and BERT towers, and a learned temperature that settled near $1/64$. Its zero-shot ImageNet accuracy was 76.4% against CLIP's 76.2%, with 92.2% against 88.9% on ImageNet-R and 75.8% against 77.2% on ImageNet-A (tables 4 and 5). Using only half or a quarter of the negatives in a batch made results worse (table 8). A noisy source 4.5 times the size thus performed about as well.
+
+[LiT](https://arxiv.org/pdf/2111.07991) freezes a pretrained image tower and trains only the text tower against it. On 4 billion pairs, zero-shot ImageNet accuracy was 70.1% with a locked pretrained tower, 57.2% with the same tower left trainable and 50.6% from scratch (table 2). With a ViT-g/14 image model it reached 85.2%. The method is worth considering when a broadly pretrained backbone is at hand. A narrowly pretrained one did well on its own task and poorly on COCO captions (table 3), and frozen features cannot acquire what they lack. The result also cuts against the view that training with language from scratch is the way to good image features.
+
+[NegCLIP](https://arxiv.org/pdf/2210.01936) adds captions with reordered words as negatives, and is aimed at the failure of <Ref id="failures" />, where we also qualify its measured gains. [SigLIP](https://arxiv.org/pdf/2303.15343) judges every pair separately, which removes the normalisation over the batch; see <Link id="siglip" />.
+
+</Section>
+
+<Section id="evidence" title="Transfer accuracy and scaling with compute">
+
+### Zero-shot and linear-probe accuracy
+
+The practical claim for CLIP is that one pretraining serves many classification tasks. The best model reached 76.2% top-1 and 95% top-5 accuracy on ImageNet by zero-shot prediction, matching a supervised ResNet-50 without using any of the 1.28 million training labels ([Radford et al., p. 7](https://arxiv.org/pdf/2103.00020)). The earlier phrase model had reached 11.5%, but the authors warn that the comparison is not controlled. CLIP used ten times the data, about a hundred times the compute per prediction and probably a thousand times the training compute. A CLIP ResNet-50 trained on the public YFCC100M data matched the phrase model's number within one V100 GPU-day.
+
+Across other datasets the picture is mixed. Against a linear classifier fitted to the features of a supervised ResNet-50, zero-shot CLIP won on 16 of 27 datasets (figure 5). It gained 28.9 points on Stanford Cars and 22.5 on Food101, and it lost 37.1 on EuroSAT satellite images, 34.0 on KITTI distance estimation and 18.2 on counting in CLEVR. Against a linear classifier on CLIP's own features, zero-shot prediction matched training with 4 examples per class on average. The number of examples needed to match it ranged from under 1 to 184, with median 5.4, mean 20.8 and 16 for ImageNet (pp. 9-11). Zero-shot accuracy was usually 10 to 25 points below the fully supervised linear probe, with correlation $r=0.82$ between the two across datasets.
+
+The features themselves can be tested with linear probes. The best CLIP model beat the best prior models by 2.6% on a suite of 12 datasets and by 5% on the 27, and won on 21 of the 27 against a Noisy Student EfficientNet-L2, which remained ahead on ImageNet, where CLIP's probe reached 85.4% (pp. 11-13). The small CLIP ResNets lost to ImageNet-21k models on the suite of 12. For retrieval without fine-tuning, recall at 1 (<Link id="metrics" />) was 88.0% from image to text and 68.7% from text to image on Flickr30k, and 58.4% and 37.8% on COCO, against 73.5% and 57.5% for fine-tuned systems of the time on COCO (table 13). The authors also checked for leakage. The median overlap between the training data and an evaluation set was 2.2%, and the largest effect on accuracy was 0.6% (section 5).
+
+### Scaling laws
+
+To study scale one needs data that others can use. [Cherti et al. (2023)](https://arxiv.org/pdf/2212.07143) trained OpenCLIP models on public LAION subsets of 80 million, 400 million and 2 billion pairs, with image towers from ViT-B/32 to ViT-g/14 and between 3 and 34 billion training samples. The zero-shot error followed a power law $E=\beta C^{\alpha}$ in the total training compute $C$.
+
+<figure>
+<img src="figures/clip/cherti-fig1-compute.webp" alt="ImageNet error against total compute on logarithmic axes, with a shallow fitted line for OpenCLIP models and a steeper one for OpenAI's models" />
+<figcaption>Both lines are power laws with different slopes. Orange marks are OpenCLIP trained on LAION (triangles 80M, circles 400M, squares 2B pairs; larger marks have seen more samples and darker ones have larger image towers), and blue stars are OpenAI's models. Cherti et al., [Reproducible Scaling Laws](https://arxiv.org/pdf/2212.07143#page=3), figure 1a, CC BY 4.0.</figcaption>
+</figure>
+
+On ImageNet the fits are $E=5.86\,C^{-0.11}$ for OpenCLIP and $E=23.18\,C^{-0.16}$ for OpenAI's models on WIT. By our arithmetic, halving the error at exponent $-0.11$ takes about $2^{1/0.11}\approx545$ times the compute. On datasets with shifted ImageNet distributions the exponents are $-0.13$ and $-0.24$, while on COCO retrieval they are $-0.08$ and $-0.05$, in favour of LAION. The exponent therefore depends on the training data, and no single scaling law belongs to "CLIP".
+
+Compute alone is also not enough. The ViT-L/14 on 400 million pairs barely improved between 13 and 34 billion samples, whereas on 2 billion pairs it did (p. 7). A ViT-H/14 on the 2 billion reached 78.0% on ImageNet and 73.4% COCO recall at 5, against 75.5% and 61.1% for OpenAI's ViT-L/14 (table 1). The paper's figure of 79.1% for a ViT-g/14 after 34 billion samples is an extrapolation and was not measured.
+
+</Section>
+
+<Section id="shift" title="Robustness under natural distribution shift">
+
+A classifier trained on ImageNet typically loses accuracy on images of the same classes collected differently. [Radford et al., section 3.3](https://arxiv.org/pdf/2103.00020) reported that zero-shot CLIP shrinks this gap on seven natural shifts by up to 75%. Their ViT-L/14 at 336 pixels and a supervised ResNet-101 both score 76.2% on ImageNet, yet on the shifted sets they score 70.1% and 64.3% on ImageNet-V2, 88.9% and 37.7% on ImageNet-R, 72.3% and 32.6% on ObjectNet, 60.2% and 25.2% on ImageNet-Sketch, and 77.1% and 2.7% on ImageNet-A.
+
+<figure>
+<img src="figures/clip/clip-fig13-shift.webp" alt="Average accuracy on seven shifted datasets against accuracy on ImageNet, with zero-shot CLIP models far above supervised ImageNet models and below the diagonal" />
+<figcaption>Compare the purple and blue curves at the same horizontal position. The dashed line is a model that loses nothing under shift. Radford et al., [figure 13, left](https://arxiv.org/pdf/2103.00020#page=15).</figcaption>
+</figure>
+
+The purple curve of zero-shot CLIP lies well above the blue curve of supervised models, although still below the diagonal. Fitting a linear probe on ImageNet raised CLIP's ImageNet accuracy by 9.2 points, to 85.4%, and slightly lowered its average on the shifted sets (figure 14). The authors could not tell whether the robustness came from language, from the data or from zero-shot use.
+
+[Fang et al. (2022)](https://arxiv.org/pdf/2205.01397) ran controlled comparisons to separate these causes. They attribute the gain to the diverse training distribution, and not to language supervision, the size of the training set alone, the prompts or the contrastive loss. One test paired 463,622 ImageNet images with their original Flickr text. CLIP trained on these pairs was no more robust than a classifier trained on the same images.
+
+<figure>
+<img src="figures/clip/fang-fig1-robustness.webp" alt="Accuracy under shift against ImageNet accuracy, where CLIP trained on ImageNet images and captions lies on the line of supervised ImageNet models" />
+<figcaption>Watch the green points. Training with language on ImageNet's images leaves them on the classification line. Fang et al., [Data Determines Distributional Robustness in CLIP](https://arxiv.org/pdf/2205.01397#page=2), figure 1.</figcaption>
+</figure>
+
+A second test removed the language model from a diverse dataset. On 15 million YFCC pairs, CLIP reached 37.9% on ImageNet. SimCLR pretraining followed by fine-tuning on class labels matched from the captions by text search, which covered about 11% of the data, reached 35.7% with similar robustness (p. 11). Language still helps indirectly, because it makes a diverse training set easy to collect. The controlled parts of the study are at a far smaller scale than WIT, so they do not show that the same holds at 400 million pairs.
+
+</Section>
+
+<Section id="failures" title="Word order, concept frequency and embedding geometry">
+
+### Word order and attribute binding
+
+"A horse eating grass" and "grass eating a horse" contain the same words. If the text tower returned a sum of one vector per word, the two would receive identical embeddings and hence identical scores. The causal Transformer can distinguish them, so the question is whether training makes it do so.
+
+On the 400 examples of [Winoground](https://arxiv.org/pdf/2204.03162), each with two images and two captions using the same words in different orders, humans scored 89.5% at choosing the caption, 88.5% at choosing the image and 85.5% at getting both. CLIP ViT-B/32 scored 30.8%, 10.5% and 8.0%, where chance is 25%, 25% and 16.7%. [Yuksekgonul et al. (2023)](https://arxiv.org/pdf/2210.01936) found CLIP near chance on attributes and relations, and observed that retrieval scores on COCO and Flickr barely fall when the words of captions or the patches of images are shuffled. Their explanation is that retrieval never required order, so a bag of words minimises the loss well enough. NegCLIP's fine-tuning with reordered captions raised accuracy from 63% to 81% on relations and from 62% to 71% on attributes, and from 46% to 86% and 59% to 91% on their COCO and Flickr30k tests of word order (p. 7). Chance is 50% for the first two and 20% for the last two.
+
+Those gains were later questioned. [SugarCrepe](https://arxiv.org/pdf/2306.14610) showed that on earlier benchmarks models that never see the image, scoring only the plausibility or grammar of a caption, beat vision-language models, because the generated negatives were implausible. Once this is removed, NegCLIP's gains shrink to under 10 points. With the fairer negatives, OpenAI's ViT-L/14 scored as follows against a chance rate of 50%, where humans score about 97 to 100% (table 6).
+
+| Change in the false caption | Object | Attribute | Relation |
+| --- | --- | --- | --- |
+| Replace a word | 94.1% | 79.2% | 65.2% |
+| Swap two words | 60.2% | 62.3% | not reported |
+| Add a phrase | 78.3% | 71.5% | not reported |
+
+The model nearly matches humans at noticing a replaced object. Swaps, which test order and binding alone, are the weakest and do not improve with model scale. Zero-shot ImageNet accuracy correlates with performance on replacements and additions, but not on swaps.
+
+### Concept frequency
+
+Zero-shot means that no labelled examples of the task are used, and not that the model has never seen the concept. [Udandarao et al. (2024)](https://arxiv.org/pdf/2404.04125) counted 4,029 concepts from 27 tasks in five pretraining sets and tested 34 models. Zero-shot accuracy and recall on a concept rose about linearly in the logarithm of its frequency in the pretraining data, so that equal gains in performance require exponentially more examples.
+
+<figure>
+<img src="figures/clip/udandarao-fig2-frequency.webp" alt="Three curves for image towers of different sizes, rising with the number of times a concept appears in the LAION-400M pretraining data, shown on a logarithmic axis" />
+<figcaption>Each step along the horizontal axis is ten times as many examples of a concept. The vertical axis is zero-shot accuracy (%), averaged over concepts from 17 datasets, for models trained on LAION-400M. Udandarao et al., [No Zero-Shot Without Exponential Data](https://arxiv.org/pdf/2404.04125#page=5), figure 2, one panel, CC BY 4.0.</figcaption>
+</figure>
+
+The larger image towers are higher at every frequency, but all three rise with it. The trend persists when similarity to the test sets is controlled and when the pretraining data are synthetic. The frequencies are estimated from captions and image tags, and the core evidence is a correlation in observational data.
+
+### Written words in images
+
+Web images often carry the words that their captions use, so a model can learn to read them in place of recognising the object. [Materzynska et al. (2022), p. 8](https://arxiv.org/pdf/2206.07835) photographed 20 objects with misleading words written on them, 180 photos in all with 8 such words. CLIP named the true object 49.4% of the time, and 77.2% after a learned subspace associated with spelling was projected out. The collection is small and was made by the authors.
+
+### The modality gap
+
+A shared space does not mean that a caption's vector lies near its image's vector. [Liang et al. (2022)](https://arxiv.org/pdf/2203.02053) found the image embeddings and text embeddings of CLIP in two separate regions, with a distance of 0.82 between their centres. They explain that random deep networks map their inputs into narrow cones, so the towers start apart, and that contrastive training preserves the separation, to a degree that depends on the temperature; shifting the embeddings to close it raises the loss. The position of the two regions still matters downstream. Widening the gap to 0.97 reduced harmful misclassifications on FairFace for all groups at a cost of 0.0008 in top-1 accuracy (pp. 8-9).
+
+</Section>
+
+<Section id="limits" title="Limits and open questions">
+
+**One vector per input.** Since the image tower has no access to the caption, it cannot select image regions in response to a particular phrase, and the scores of any collection have rank at most $d$. The score ranks the candidates it is given and produces no text of its own.
+
+**The optimum is not the trained model.** The theorem concerns unrestricted scores and population losses. It does not say that optimisation finds the minimiser, that the learned features are good, or that the softmax probabilities are calibrated. The pointwise mutual information is that of the pairs that were collected, with their errors and biases (<Ref id="bias" />).
+
+**Failures reported by the authors.** Radford et al. (section 6) list weak performance on fine-grained categories such as car models, flowers and aircraft, on counting, and on novel tasks, where accuracy can be near chance. On handwritten digits the model reached 88%, below logistic regression on raw pixels, because such images are nearly absent from the training set. They call the expectation that sheer scale would cover every task naive. They also report poor data efficiency, estimate that about a thousand times more compute would be needed to reach the state of the art overall by zero-shot prediction, and note that their design choices were guided by repeated use of validation sets.
+
+**Open questions.** For nonlinear normalised towers we do not know which low-rank approximation of the PMI the softmax loss selects. <Ref id="expansion" /> answers a much simpler question about the first gradient step of linear ones. It is also open how far the failures with word order come from the loss, the data or the single vector, and how much of the robustness is a matter of data curation.
+
+</Section>
+
+<Section id="questions" title="Check yourself">
 
 <details>
 <summary>At initialisation all cosines in a batch of 100 are zero. What is the loss?</summary>
+
 Each row and column softmax is uniform over 100, so both terms, and their average, equal the natural log of 100, about 4.6.
+
 </details>
 
 <details>
 <summary>Why does the text tower pool at the end-of-text token?</summary>
+
 Its mask is causal, so an earlier position cannot see later words. The class token of a ViT needs no such choice, since its attention is unmasked.
+
 </details>
 
 <details>
 <summary>A caption is perfectly ranked in its row but not in its column. Which gradient entry moves it?</summary>
+
 For a matched pair the derivative is $(P^{\rm r}_{ii}+P^{\rm c}_{ii}-2)/(2B)$. Even if the row probability is nearly one, a low column probability gives a negative derivative, so descent favours a higher logit.
+
 </details>
+
+<details>
+<summary>A sigmoid loss scores each pair by s plus a bias b, and its optimum is s + b = Q - log k, where k is the number of independent pairs per observed pair. What must the width satisfy, and what changes if b is fixed at zero?</summary>
+
+With $s=e^tu^\top v$ the optimum requires $e^tUV^\top=Q-(b+\log k)J$. A free bias plays the part of $-c$ (up to the known $\log k$), so the condition is again $\operatorname{rank}(Q+cJ)\le d$ for some $c$. With $b=0$ the constant is fixed at $c=-\log k$. In the noisy-caption example $Q-(\log k)J$ then has rank $n$ for all but special values of $\varepsilon$ and $k$, so width $n-1$ no longer suffices. The sigmoid optimum itself is derived in <Link id="infonce" />.
+
+</details>
+
+<details>
+<summary>Can two towers move all image embeddings away from all text embeddings without changing any score?</summary>
+
+With two spare dimensions, yes, provided the scale has room below its cap. Replace each image vector $u$ by $(u\cos\theta,\ \sin\theta,\ 0)$, each text vector $v$ by $(v\cos\theta,\ 0,\ \sin\theta)$, and the scale $e^t$ by $e^t/\cos^2\theta$, with $0\le\theta\lt\pi/2$. The vectors still have unit length and every logit is unchanged, while the two groups now differ by $\sin\theta$ in two orthogonal directions. The loss depends on the embeddings only through the logits, so it cannot prefer either arrangement.
+
+</details>
+
+</Section>
+
+<Section id="expansion" title="Appendix: First-order expansion for linear towers">
+
+We ask what the loss does at the start of training in a model simple enough to solve. Let the towers be linear and unnormalised, with inputs in the rows of $X\in\mathbb R^{B\times p}$ and $Y\in\mathbb R^{B\times q}$, weights $W_i\in\mathbb R^{p\times d}$ and $W_t\in\mathbb R^{q\times d}$, and logits $S=XW_iW_t^\top Y^\top/\tau$ with $\tau$ fixed.
+
+At $S=0$ every softmax is uniform. With $J$ the $B\times B$ matrix of ones, (4) gives $G=-(I-J/B)/B=-H/B$, where $H=I-J/B$ subtracts means. Since $L=\log B$ at zero, a first-order expansion gives
+
+$$
+L=\log B-\frac1\tau\operatorname{tr}\big(W_i^\top CW_t\big)+O(\lVert S\rVert^2),
+$$
+
+where
+
+$$
+C=\frac1BX^\top HY=\frac1B\sum_{i=1}^B(x_i-\bar x)(y_i-\bar y)^\top
+$$
+
+is the cross-covariance of the two inputs. The linear term is unbounded below, so we add a penalty $\tfrac\rho2\lVert M\rVert_F^2$ on the product $M=W_iW_t^\top$, with $\rho>0$, and drop the remainder. Completing the square,
+
+$$
+-\frac1\tau\langle M,C\rangle+\frac\rho2\lVert M\rVert_F^2=\frac\rho2\Big\lVert M-\frac{C}{\tau\rho}\Big\rVert_F^2-\frac{\lVert C\rVert_F^2}{2\rho\tau^2}.
+$$
+
+Since $M$ ranges over all matrices of rank at most $d$, the Eckart-Young theorem gives a minimiser
+
+$$
+M^*=\frac{[C]_d}{\tau\rho},
+$$
+
+where $[C]_d$ is the singular value decomposition of $C$ truncated to its $d$ largest singular values. It is unique unless the $d$th and $(d+1)$st singular values are equal and nonzero. The towers thus project onto the $d$ leading pairs of directions in which images and texts vary together. The factors remain undetermined, since replacing $W_i$ by $W_iA$ and $W_t$ by $W_tA^{-\top}$ leaves $M$ unchanged for any invertible $A$. This method is known as maximum covariance analysis, or partial least squares. It is related to canonical correlation analysis, which in addition divides out the covariance within each input.
+
+The result describes the penalised linearised problem. It assumes linear encoders, no normalisation and this particular penalty, and we have not bounded the discarded remainder, so it is not a theorem about CLIP. [Nakada et al. (2023)](https://arxiv.org/pdf/2302.06232) prove a more general published version. For linear encoders and a class of contrastive losses that includes CLIP's, each gradient step is a step on a singular value decomposition objective with a reweighted cross-covariance whose weights depend on the current scores (proposition 2.1), and for a linear loss that matrix is exactly the centred cross-covariance. In our notation the chain rule gives $\partial L/\partial W_i=X^\top GY\,W_t/\tau$, so later steps reweight the pairs by the current probabilities in $G$. Their theorem 3.1 shows that, under a spiked latent-variable model, the linear-loss solution recovers the shared subspaces at a rate of order $n^{-1/2}$ in the sample size $n$, even with mismatched pairs, provided their fraction stays bounded below one.
+
+</Section>
+
+<Section id="simplex" title="Appendix: The regular-simplex construction">
+
+We complete the noisy-caption example of <Ref id="optimum" />. Let $e_1,\dots,e_n$ be the standard basis of $\mathbb R^n$ and $\mathbf 1$ the vector of ones, and set
+
+$$
+w_i=\sqrt{\frac{n}{n-1}}\,\Big(e_i-\frac{\mathbf 1}{n}\Big).
+$$
+
+A direct computation gives
+
+$$
+w_i^\top w_j=\frac{n}{n-1}\Big(\mathbf 1[i=j]-\frac1n\Big),
+$$
+
+so each $w_i$ has unit length and distinct vectors have cosine $-1/(n-1)$. All the $w_i$ are orthogonal to $\mathbf 1$, so they lie in a subspace of dimension $n-1$, which we identify with $\mathbb R^{n-1}$. With $u_i=v_i=w_i$ the matrix of all scores is
+
+$$
+e^t\,\frac{n}{n-1}\Big(I-\frac Jn\Big).
+$$
+
+Taking $e^t=a(n-1)/n$ makes it equal to $a(I-J/n)=Q+cJ$, as required.
+
+</Section>
+
+<Section id="sharding" title="Appendix: Sharded computation of the loss">
+
+Let $B$ pairs be divided among $D$ devices, $b=B/D$ to each. Every device encodes its own $b$ images and $b$ captions and then gathers the unit vectors of all the others, $2Bd$ numbers in total. Device $k$, holding $U_k,V_k\in\mathbb R^{b\times d}$, forms two matrices of size $b\times B$, namely $e^tU_kV^\top$ and $e^tV_kU^\top$. The first contains the rows of $S$ belonging to its images, and the second the columns of $S$ belonging to its captions, written as rows. Each softmax it needs is therefore taken over all $B$ candidates. The mean over its own anchors,
+
+$$
+L_k=-\frac1{2b}\sum_{i\in k}\big(\log P^{\rm r}_{ii}+\log P^{\rm c}_{ii}\big),
+$$
+
+averages over the $D$ devices to exactly the loss (3).
+
+A device thus stores $2bB=2B^2/D$ scores instead of $B^2$. For illustration take $B=32{,}768$ and $D=256$, the number of GPUs used for the largest ViT. Then $b=128$, and the two matrices hold $8.4\times10^6$ scores, about 34 MB at 32 bits each. A gathered vector enters the losses of other devices, so the backward pass must return those gradient contributions to the device that encoded it. Otherwise the computed gradient is not the gradient of (3). <Link id="effective-batch" /> treats this point.
+
+</Section>
+
+<Section id="bias" title="Appendix: Demographic probes">
+
+A score learned from uncurated web pairs can attach harmful labels unevenly. [Radford et al., section 7.1](https://arxiv.org/pdf/2103.00020) classified the faces of the FairFace dataset with label sets that included non-human and crime-related categories added to the ordinary ones. Overall 4.9% of images were put into non-human categories, about 14% for images of Black people and under 8% for every other group. Crime-related labels were assigned to 16.5% of images of men against 9.8% of images of women.
+
+The results depend on the list of classes offered. Adding "child" as a category lowered both kinds of error. Since a user of a zero-shot classifier writes that list, an evaluation on one list does not certify the model for another.
 
 </Section>

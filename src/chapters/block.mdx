@@ -1,80 +1,219 @@
-<Section id="stack" title="Twelve layers that refuse to train">
+A transformer keeps one row of $d$ features for each of $N$ tokens and changes this table by a sequence of identical blocks. Each block adds two corrections to it. Multi-head attention mixes the rows with weights computed from the table itself, and a multilayer perceptron (MLP), the same for every token, rewrites each row separately. We show that once the attention weights are held fixed, a layer of $h$ heads is a linear map which is a sum of at most $h$ Kronecker products of a map on tokens and a map on features. We then prove that attention with residual sums, without the MLP and normalisation, computes only affine functions of a token when all tokens are identical. These two facts locate what each part contributes, and we add an account of residual paths, of the placement of layer normalisation and of the cost.
 
-You have the parts. Attention moves information between tokens. The MLP turns what arrived into new features. One round is rarely enough, so you stack them. Feed each output into the next part and you have a deep network.
+The strongest statement about what such blocks can express is an existence theorem for a network without normalisation, with unbounded weights and exponential depth. It says nothing about what training finds. The decomposition has a similar limit: it describes the layer at one set of attention weights, while the layer itself is not linear in its input.
 
-It trains badly. Each layer replaces its input, so every layer must learn to pass on whatever it does not need. A little distortion in each of twenty-four steps leaves nothing of the original row.
+<Section id="stack" title="Composing attention and feed-forward layers">
 
-Two repairs turn the parts into a block. A residual path gives each part the smaller job of proposing a change. Layer norm gives each part an input of a predictable size. The remaining question is where to put the norm, and that choice has a name.
+A single <Link id="attention">attention head</Link> replaces each token by a weighted average of value vectors, where the value vectors are linear images of the tokens and the weights depend on how queries match keys. This lets information travel between positions, and two limitations remain. The first is that one row of weights serves every feature, so a token cannot take one feature from one neighbour and a second feature from another. The second is that averaging supplies no nonlinear function of a token's own features, apart from what enters through the weights. Several heads address the first limitation, and a small network applied to each token addresses the second.
 
-</Section>
+A single layer of each is rarely enough, so we would like to compose many of them, and composition raises a third difficulty. If every layer replaces its input, then each layer must learn to preserve whatever a later layer needs, and the scale of the table is left uncontrolled. The remedy is to let each part propose a change that is added to its input, and to give each part an input of controlled scale by normalising it. The result is called a transformer block.
 
-<Section id="wires" title="A road with two stops">
+The question of this chapter is exact. A token table is a matrix $X\in\mathbb R^{N\times d}$, and each part of a block is a map $\mathbb R^{N\times d}\to\mathbb R^{N\times d}$. Which maps does attention contribute, which does the MLP contribute, what can the stack no longer compute when one of them is removed, and where should the normalisation sit so that a deep stack can be trained?
 
-Draw a long horizontal road and send the token's row along it. At the first stop, attention takes a copy, normalises it, works on it and adds its result back to the road. At the second stop, the MLP does the same. Nothing on the road is ever replaced. People call it the residual stream.
+> **The pre-LN block.** A block maps a token table $X\in\mathbb R^{N\times d}$ to $Y$ by two residual updates, $X'=X+\operatorname{MHA}(\operatorname{LN}(X))$ followed by $Y=X'+\operatorname{MLP}(\operatorname{LN}(X'))$. Multi-head attention $\operatorname{MHA}$ mixes rows with weights computed from the data, while $\operatorname{MLP}$ and layer normalisation $\operatorname{LN}$ apply the same function to every row.
+
+The name pre-LN records that each normalisation comes before the part it feeds. We will answer the following questions in turn.
+
+- In what sense does attention mix tokens while the MLP mixes features?
+- What exactly do several heads add to one head, and what do they cost?
+- What can a stack without the MLP not compute, and under which condition on its input?
+- What do the residual sums guarantee, and what do they leave open?
+- Why does the position of the normalisation matter?
+- What is known about the expressive power of the whole stack?
+
+### From 2015 to 2023
+
+The two ingredients of composition predate the transformer. Residual connections are due to He and coauthors (2015), and layer normalisation to [Ba, Kiros and Hinton (2016)](https://arxiv.org/pdf/1607.06450). In June 2017 [Vaswani et al.](https://arxiv.org/pdf/1706.03762#page=3) combined them with attention. Their encoder is a stack of six identical layers, each made of multi-head self-attention and a position-wise feed-forward network, which is our MLP. Each of the two parts was wrapped as $\operatorname{LN}(x+\operatorname{Sublayer}(x))$, so the normalisation came after the sum. This arrangement is now called post-LN. The width was $d=512$, with eight heads and a hidden width of $2048$ in the MLP.
 
 <figure>
-<svg viewBox="0 0 380 250" role="img" aria-label="In the pre-LN block the norm sits on each branch and the main path has only additions. In the post-LN block the norm sits on the main path after each addition.">
-<g fill="none" stroke="var(--ink)" strokeWidth="2.5"><path d="M10 40H370" /><path d="M10 170H370" /></g>
-<g fill="none" stroke="var(--muted)" strokeWidth="1.5"><path d="M24 40V86H168V48M200 40V86H344V48" /><path d="M24 170V216H126V178M200 170V216H302V178" /></g>
-<g fill="var(--paper)" stroke="var(--ink)" strokeWidth="1.5"><circle cx="168" cy="40" r="9" /><circle cx="344" cy="40" r="9" /><circle cx="126" cy="170" r="9" /><circle cx="302" cy="170" r="9" /></g>
-<g fill="var(--panel)" stroke="var(--link)"><rect x="34" y="73" width="34" height="26" /><rect x="210" y="73" width="34" height="26" /><rect x="146" y="157" width="34" height="26" /><rect x="322" y="157" width="34" height="26" /></g>
-<g fill="var(--panel)" stroke="var(--muted)"><rect x="80" y="73" width="74" height="26" /><rect x="256" y="73" width="74" height="26" /><rect x="40" y="203" width="74" height="26" /><rect x="216" y="203" width="74" height="26" /></g>
-<g textAnchor="middle"><text x="51" y="91">LN</text><text x="227" y="91">LN</text><text x="163" y="175">LN</text><text x="339" y="175">LN</text><text x="117" y="91">Attention</text><text x="293" y="91">MLP</text><text x="77" y="221">Attention</text><text x="253" y="221">MLP</text><text x="168" y="45">+</text><text x="344" y="45">+</text><text x="126" y="175">+</text><text x="302" y="175">+</text></g>
-<text x="10" y="18" fontWeight="600">Pre-LN</text><text x="10" y="146" fontWeight="600">Post-LN</text>
-</svg>
-<figcaption>The thick line is the residual stream. Pre-LN normalises the copy on the branch. Post-LN normalises the stream itself.</figcaption>
+<img src="figures/block/encoder-2017.webp" alt="One encoder layer: multi-head attention then a feed forward network, each with a bypass arrow and a box labelled Add and Norm." />
+<figcaption>The encoder layer of 2017, repeated N times. Each part is followed by "Add and Norm", which is post-LN. Vaswani et al., [Attention Is All You Need](https://arxiv.org/pdf/1706.03762#page=3), fig. 1 (encoder half).</figcaption>
 </figure>
 
-The original transformer put the norm on the road, after each addition. That version is called post-LN. GPT-2 moved the norm to the entrance of each branch. That is pre-LN, and most later language models and the Vision Transformer use it.
+In the figure each curved arrow carries the input of a part around it, and our $\operatorname{MHA}$ and $\operatorname{MLP}$ are the orange and blue boxes. The paper calls this unit a layer. The word block is later usage, and we use layer for one attention or one MLP map.
 
-Follow the thick line in both drawings. Which one lets the first row travel to the end untouched?
+The normalisation soon moved in front of each part. [Xiong et al. (2020)](https://arxiv.org/pdf/2002.04745#page=2) trace pre-LN to several systems of 2018 and 2019, and [Nguyen and Salazar (2019)](https://arxiv.org/pdf/1910.05895#page=1) credit earlier work of 2018. [GPT-2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4) (2019) adopted the move, added one more normalisation after the last block and reduced the initial weights of the layers that write into the residual sum. It helped to establish pre-LN but did not invent it. Later work changed the parts as well. [RMSNorm](https://arxiv.org/pdf/1910.07467) removed the mean subtraction in 2019, [SwiGLU](https://arxiv.org/pdf/2002.05202) made the MLP gated in 2020, and [PaLM](https://arxiv.org/pdf/2204.02311) (2022) ran the two parts in parallel. [LLaMA](https://arxiv.org/pdf/2302.13971#page=3) (2023) uses pre-LN with RMSNorm and SwiGLU. Through these changes the alternation of token mixing and feature mixing with residual sums has stayed.
 
-</Section>
-
-<Section id="trace" title="Follow one row through">
-
-Let a token arrive with features $(3,-1,3,-1)$. Its mean is $1$ and its standard deviation is $2$. Layer norm hands attention the copy $(1,-1,1,-1)$. We will ignore the learned scale and offset.
-
-Suppose attention answers $(0,2,0,0)$. Add that to the road, not to the normalised copy. The road now carries $(3,1,3,-1)$.
-
-At the second stop the MLP gets a fresh copy, about $(0.90,-0.30,0.90,-1.51)$. Suppose it answers $(0,0,-1,1)$. The block's output is $(3,1,2,0)$. The first feature started at $3$ and is still $3$, because nobody proposed a change to it.
-
-Now do the first stop the post-LN way. The road carries the sum $(3,1,3,-1)$ and then passes through the norm itself. The first feature becomes about $0.90$ though no part asked for that. Every later stop rescales it again.
-
-Write $A$ for attention and $F$ for the MLP. A pre-LN block computes
-
-$$
-x'=x+A(\operatorname{LN}(x)),\qquad y=x'+F(\operatorname{LN}(x')).
-$$
-
-A post-LN block computes $x'=\operatorname{LN}(x+A(x))$ and $y=\operatorname{LN}(x'+F(x'))$.
-
-Unroll $L$ pre-LN steps, counting two per block. Call the change at step $l$ $u_l$. Then
-
-$$
-x_L=x_0+\sum_{l=1}^{L}u_l,\qquad
-\frac{\partial x_L}{\partial x_0}=\mathrm{Id}+\sum_{l=1}^{L}\frac{\partial u_l}{\partial x_0}.
-$$
-
-The identity is there at any depth. The gradient always has one path with no matrix on it.
+On the theoretical side, 2020 brought both a universal approximation theorem ([Yun et al.](https://arxiv.org/pdf/1912.10077)) and an analysis of the two placements of normalisation (Xiong et al.). In 2021 [Elhage et al.](https://transformer-circuits.pub/2021/framework/index.html) wrote attention heads as tensor products, and [Dong, Cordonnier and Loukas](https://arxiv.org/pdf/2103.03404) showed what a stack of pure attention loses.
 
 </Section>
 
-<Section id="fade" title="How fast does the first row fade?">
+<Section id="axes" title="Token mixing and feature mixing">
 
-Here is a rough model of an untrained stack. Suppose the road carries a signal of variance one and each part adds an independent change of variance one. The sum has variance two. Post-LN then divides by the square root of two to get back to one, and the original signal is divided with it.
+Write $X\in\mathbb R^{N\times d}$ for the table of one sequence, with tokens as rows and features as columns. A batch adds a leading axis of size $B$, which plays no role here. There are two ways to apply a matrix to such a table. Multiplication on the right, $X\mapsto XM$ with $M\in\mathbb R^{d\times d}$, recombines features and treats every token alike. Multiplication on the left, $X\mapsto AX$ with $A\in\mathbb R^{N\times N}$, recombines tokens and treats every feature alike. A block is assembled from these two operations and a few nonlinear functions.
 
-One stop leaves $71\%$ of the original. Two leave half. After the $24$ stops of a twelve layer model only one part in $4096$ is left. The first row has almost vanished before training starts.
+| Part | Mixes tokens | Acts on features | Source of nonlinearity in $X$ |
+| --- | --- | --- | --- |
+| Attention head | $A(X)X$ | $XW_VW_O$ | the weights $A(X)$, a softmax of products of entries |
+| MLP | no | each row separately | the activation function |
+| Layer norm | no | each row separately | division by a statistic of the row |
+| Residual sum | no | no | none |
 
-Pre-LN never divides the road. The original stays at full strength and the total grows instead. After $24$ stops the variance is $25$. That growth is why a pre-LN model needs one more norm at the very end, before the output layer reads the road. GPT-2 also shrinks the initial weights that write to the road, by one over the square root of the number of residual layers, to hold the total down.
+The table shows that only attention moves information from one row to another. It does so with a matrix $A(X)$ that depends on the data, which distinguishes it from a fixed pooling.
 
-Let $c_l$ be the coefficient of $x_0$ on the stream after step $l$, in this model with independent changes of unit variance per feature. For post-LN
+### Permutation equivariance
+
+None of these operations refers to the position of a row. We can make this precise. A map $F:\mathbb R^{N\times d}\to\mathbb R^{N\times d}$ is **permutation equivariant** if $F(PX)=PF(X)$ for every $N\times N$ permutation matrix $P$, so that reordering the input tokens reorders the output in the same way.
+
+**Proposition.** Without positional encodings or a mask, every part of the block is permutation equivariant, and hence so is any stack of blocks.
+
+*Proof.* A map that applies one function $f$ to each row sends $PX$ to the table whose rows are those of $f(X)$ in the permuted order. This covers the MLP and the normalisation. For attention, the queries, keys and values of $PX$ are $PQ$, $PK$ and $PV$. The score matrix is therefore $PQK^\top P^\top/\sqrt{d_h}$. A softmax along rows commutes with a permutation of the rows and with one of the columns, so the weights become $PAP^\top$, and the output is $(PAP^\top)(PV)=P(AV)$. Sums and compositions of equivariant maps are equivariant. $\square$
+
+The standard construction in [Yun et al.](https://arxiv.org/pdf/1912.10077#page=3) states this with tokens as columns. The proposition says that word order can enter the computation only through <Link id="positions">positional encodings</Link> or through a mask. It has a consequence that we will use later. If all rows of $X$ are equal, then $PX=X$ for every $P$, so $PF(X)=F(X)$ and all output rows are equal too.
+
+### Padding
+
+One use of a mask arises before any question of word order. Sequences in a batch are padded to a common length, and the padded positions must receive no weight. The attention layer does this by setting the scores of padded keys to $-\infty$ before the softmax, so that the remaining weights are the softmax over the real keys alone. Setting a weight to zero after the softmax is not equivalent, since the hidden score has already entered the denominator. With scores $(2,1,s)$, where the third key is padding, the correct weights on the first two keys are $(0.731,0.269)$. Zeroing the third weight afterwards gives $(0.665,0.245)$ when $s=0$ and $(0.047,0.017)$ when $s=5$. Padded rows still produce outputs, which the loss must skip, and a row with no admissible key has no softmax and needs a convention. The causal mask used to generate text belongs to <Link id="gpt" />.
+
+</Section>
+
+<Section id="kronecker" title="Multi-head attention as a sum of Kronecker products">
+
+### The heads add
+
+Let there be $h$ heads of width $d_h$, with $d=hd_h$. Head $m$ has matrices $W_Q^m,W_K^m,W_V^m\in\mathbb R^{d\times d_h}$ and computes the weights and output
 
 $$
-c_l=\frac{c_{l-1}}{\sqrt{1+1}}\quad\Rightarrow\quad c_L=2^{-L/2}.
+A_m=\operatorname{softmax}\!\left(\frac{XW_Q^m\,(XW_K^m)^\top}{\sqrt{d_h}}\right),\qquad H_m=A_mXW_V^m ,
 $$
 
-For pre-LN $c_L=1$ and the variance is $1+L$. Xiong et al. reach a related conclusion for gradients at initialisation. The input to the final norm of a pre-LN model grows with depth, and gradients shrink by about $\sqrt L$ as a result, which keeps them moderate. In the post-LN model the gradients near the output are large, and the authors give this as the reason it needs a learning rate warmup.
+where the softmax runs along each row, so that the entries of $A_m\in\mathbb R^{N\times N}$ are positive and every row sums to one. The usual definition places the outputs side by side and multiplies by an output matrix $W_O\in\mathbb R^{hd_h\times d}$ ([Vaswani et al., pp. 4-5](https://arxiv.org/pdf/1706.03762#page=4)).
+
+To see what the output matrix does, cut it into horizontal strips $W_O^1,\dots,W_O^h$, each of shape $d_h\times d$. Block multiplication gives $[H_1\cdots H_h]\,W_O=\sum_mH_mW_O^m$. Writing $M_m=W_V^mW_O^m\in\mathbb R^{d\times d}$, which has rank at most $d_h$, we obtain
+
+$$
+\operatorname{MHA}(X)=\sum_{m=1}^{h}A_mXM_m .
+\tag{1}
+$$
+
+So the heads contribute additively, each through its own pair of a token matrix $A_m$ and a feature matrix $M_m$. [Elhage et al.](https://transformer-circuits.pub/2021/framework/index.html) give this identity under the heading "Attention Heads are Independent and Additive", and remark that the concatenated form is preferred in code because it is one large matrix product.
+
+### The linear map at fixed weights
+
+Each term of (1) multiplies $X$ on both sides. To see such a term as a single linear map, let $\operatorname{vec}X\in\mathbb R^{Nd}$ list the rows of $X$ one after another. Then
+
+$$
+\operatorname{vec}(AXM)=(A\otimes M^\top)\operatorname{vec}X ,
+\tag{2}
+$$
+
+where $A\otimes C$ is the Kronecker product, the $Nd\times Nd$ matrix with entry $A_{ij}C_{fg}$ in row $(i,f)$ and column $(j,g)$. To verify (2), expand $(AXM)_{if}=\sum_{j,g}A_{ij}X_{jg}M_{gf}$. The coefficient of $X_{jg}$ is $A_{ij}M_{gf}$, which is $A_{ij}(M^\top)_{fg}$. The order of the factors depends on the convention for $\operatorname{vec}$. Elhage et al. treat vectors as columns, so their formula has the factors in another arrangement.
+
+**Theorem.** Hold the attention weights $A_1,\dots,A_h$ fixed. Then the attention layer is the linear map $\operatorname{vec}X\mapsto L\operatorname{vec}X$ with
+
+$$
+L=\sum_{m=1}^{h}A_m\otimes M_m^\top .
+\tag{3}
+$$
+
+*Proof.* Apply (2) to each term of (1). $\square$
+
+The hypothesis is the whole content of the theorem. In the actual layer every $A_m$ is a function of $X$, so $X\mapsto\operatorname{MHA}(X)$ is not linear. What (3) says is that at any particular input the output equals a structured linear map applied to that input. It is also not the derivative of the layer, which has further terms from the variation of the $A_m$. Elhage et al. put the point as follows: with the attention patterns fixed a head is linear, and the softmax is the only nonlinear part. A dropout mask or a bias in the projections would change the statement, the latter turning the linear map into an affine one. In a pre-LN block, $L$ acts on the normalised table $\operatorname{LN}(X)$.
+
+### Kronecker rank
+
+The smallest number $r$ for which $L$ can be written as $\sum_{m=1}^rB_m\otimes C_m$, with $B_m$ of size $N\times N$ and $C_m$ of size $d\times d$, is the **Kronecker rank** of $L$. Equation (3) shows that an attention layer has Kronecker rank at most $h$. With its residual path the layer is $I_N\otimes I_d+L$, whose Kronecker rank is at most $h+1$. A general linear map on $\mathbb R^{Nd}$ can have Kronecker rank as large as $\min(N^2,d^2)$, so attention at fixed weights is a very special kind of linear map.
+
+When is the bound attained? Define a rearrangement $\mathcal R(L)\in\mathbb R^{N^2\times d^2}$ by moving the entry of $L$ in row $(i,f)$ and column $(j,g)$ to row $(i,j)$ and column $(f,g)$. Then $\mathcal R(B\otimes C)=\operatorname{vec}(B)\operatorname{vec}(C)^\top$, an outer product. This rearrangement, usually credited to Van Loan and Pitsianis, is linear and invertible, so the Kronecker rank of $L$ equals the ordinary rank of $\mathcal R(L)$. From (3),
+
+$$
+\mathcal R(L)=\sum_{m=1}^h\operatorname{vec}(A_m)\operatorname{vec}(M_m^\top)^\top=UV^\top ,
+$$
+
+where the $h$ columns of $U$ are the vectorised token matrices and those of $V$ the vectorised feature matrices. The product has rank $h$ exactly when both $U$ and $V$ have rank $h$. **The Kronecker rank is therefore $h$ exactly when the matrices $A_m$ are linearly independent and the matrices $M_m$ are linearly independent.** For example, two heads with the same weights contribute $A\otimes M_1^\top+A\otimes M_2^\top=A\otimes(M_1+M_2)^\top$ and count only once, even when their feature maps differ. With a single token every $A_m$ is the number $1$, and the Kronecker rank is at most one whatever $h$ may be.
+
+### What the two factors say
+
+For one head with $M=W_VW_O$ we have $(AXM)_{if}=\sum_jA_{ij}(XM)_{jf}$, in which the weight $A_{ij}$ does not depend on the feature $f$. One head uses the same weights for every feature, and $h$ heads give each token $h$ independent rows of weights, each writing into a subspace of dimension at most $d_h$. A small example shows what the difference amounts to.
+
+Let two tokens carry the values $(3,1)$ and $(5,7)$, and suppose we want an output of $(3,7)$, which takes the first feature from the first token and the second from the second. One head with $M=I$ returns $a(3,1)+(1-a)(5,7)$ for some $a\in[0,1]$, a point on the segment between the two values. The closest such point is $(4.8,6.4)$, at distance $1.90$ from the target. Now use two heads of width one, with $M_1=\operatorname{diag}(1,0)$ and $M_2=\operatorname{diag}(0,1)$, so that each head handles one feature. Let each head prefer its own token by a score gap of $2$, which puts weight $0.881$ on that token. The output is $(3.238,6.285)$, at distance $0.754$, and with a gap of $4$ the distance falls to $0.114$. In the language of (3), the two heads realise $A_1\otimes M_1+A_2\otimes M_2$ with $A_1\ne A_2$, which has rank two and lies outside what one head can do.
+
+The argument concerns one set of value matrices serving many inputs. For a single fixed input, training could move the values themselves until one head hit the target.
+
+The factorisation also shows what is not determined by the function. The matrices $W_Q$ and $W_K$ enter only through $W_QW_K^\top$, and $W_V$ and $W_O$ only through $M$. Replacing $W_V$ by $W_VG$ and $W_O$ by $G^{-1}W_O$ for an invertible $G$ leaves the head unchanged, so individual keys or values have no canonical meaning. These observations are drawn by Elhage et al. from attention-only models of at most two layers, without layer norm or biases. What trained heads do is taken up in <Ref id="evidence" />, and the reshaping that implements the split is described with <Link id="heads">multi-head attention</Link>.
+
+</Section>
+
+<Section id="mlp" title="The position-wise MLP">
+
+The second part of a block acts on one row at a time. For a row $x\in\mathbb R^{1\times d}$, [Vaswani et al. (p. 5, equation 2)](https://arxiv.org/pdf/1706.03762#page=5) define
+
+$$
+\operatorname{MLP}(x)=\max(0,\;xW_1+b_1)\,W_2+b_2 ,
+\tag{4}
+$$
+
+with $W_1\in\mathbb R^{d\times d_{ff}}$, $W_2\in\mathbb R^{d_{ff}\times d}$, and the maximum taken entry by entry. The hidden width $d_{ff}$ is usually $4d$. The same weights serve every row of a layer, while different layers have their own weights. The authors note that this is a pair of convolutions of kernel size one. Since row $i$ of the output depends on row $i$ of the input alone, the MLP cannot move information between tokens. See <Link id="transformer-mlp">the position-wise network</Link> for the computation step by step.
+
+### Why averaging is not enough
+
+It is tempting to argue that attention is linear in the values and therefore that only the MLP can compute anything nonlinear. That argument is wrong, because the weights depend on the input. There is nevertheless a precise case in which attention contributes no nonlinearity at all. Call a layer **attention-only residual** if it has the form $X\mapsto X+\sum_mA_mXM_m$, where every row of each $A_m$ sums to one and the $A_m$ may otherwise depend on $X$ in any way. There is no MLP, no normalisation, no dropout and, to begin with, no bias.
+
+**Proposition.** Suppose all $N$ rows of the input equal $x$. After $L$ attention-only residual layers all rows equal
+
+$$
+x\prod_{l=1}^{L}\Big(I+\sum_{m=1}^{h}M_{l,m}\Big),
+$$
+
+a linear function of $x$, where $M_{l,m}$ is the feature matrix of head $m$ in layer $l$ and the product is taken from left to right.
+
+*Proof.* Write $X=\mathbf 1x$, with $\mathbf 1$ the column of ones. Because every row of $A_m$ sums to one, $A_m\mathbf 1=\mathbf 1$, and so $A_mX=(A_m\mathbf 1)x=X$. One layer therefore returns $\mathbf 1x+\sum_m\mathbf 1xM_m=\mathbf 1\,x(I+\sum_mM_m)$, whose rows are again equal. Induction on the layers completes the proof. $\square$
+
+The attention weights have disappeared from the formula, since an average of equal values is that value whatever the weights are. The conclusion holds for any mask that leaves each row at least one key, as the weights still sum to one. It includes $N=1$, a sequence of one token. With biases in the value or output projections the map becomes affine, and it remains affine under any depth, width or number of heads.
+
+**Corollary.** No such network followed by an affine readout computes the exclusive-or of two binary features carried by every token.
+
+*Proof.* Let $g$ be the composite function of the flag pair $x$. It is affine, so $g(1,1)-g(1,0)-g(0,1)+g(0,0)=0$. For the exclusive-or, with values $0,1,1,0$ at $(0,0),(1,0),(0,1),(1,1)$, this combination equals $-2$. $\square$
+
+The best affine approximation in the least squares sense is in fact the constant $1/2$, with mean squared error $1/4$. An MLP with two hidden units solves the problem exactly. Take both rows of $W_1$ equal to $(1,1)$, $b_1=(0,-1)$, $W_2=(1,-2)^\top$ and $b_2=0$.
+
+| Flags | Sum | First unit, ReLU(sum) | Second unit, ReLU(sum - 1) | Output, first minus twice second |
+| --- | --- | --- | --- | --- |
+| (0, 0) | 0 | 0 | 0 | 0 |
+| (1, 0) | 1 | 1 | 0 | 1 |
+| (0, 1) | 1 | 1 | 0 | 1 |
+| (1, 1) | 2 | 2 | 1 | 0 |
+
+The second unit stays at zero until both flags are on, and then cancels the growth of the first. If we delete the maximum and the bias, the outputs are $(0,-1,-1,-2)$, since $W_1W_2$ is then a single matrix.
+
+### The condition cannot be dropped
+
+The proposition needs identical tokens. Add to the sequence a second token $(0,0)$ and take one head with $W_Q=W_K=I$, $d_h=2$ and $M=I$. For the first token $x$, the score against itself is $\lVert x\rVert^2/\sqrt2$ and the score against the second token is zero. Its weight on itself is $a=\sigma(\lVert x\rVert^2/\sqrt2)$, where $\sigma(t)=1/(1+e^{-t})$, and its output after the residual sum is $x(1+a)$. On the four flag pairs, the mixed difference $g(1,1)-g(1,0)-g(0,1)+g(0,0)$ of the first output coordinate is $\sigma(\sqrt2)-\sigma(1/\sqrt2)=0.135$. It is not zero, so the output is no longer affine in $x$.
+
+Hence the correct conclusion is narrower than "attention is linear". Attention has no built-in nonlinear function of a single token, and whatever nonlinearity it has comes from comparing tokens through $A(X)$. Distinct tokens, distinct positional rows or a layer norm each break the hypothesis of the proposition. A second limit holds for any input: before the output matrix, each output row of a head lies in the convex hull of the value rows, so no coordinate leaves the range which that coordinate has among the values.
+
+### Width
+
+The two matrices of (4) hold $2dd_{ff}=8d^2$ numbers when $d_{ff}=4d$, against $4d^2$ for attention, so the MLP holds two thirds of the weights of a block, a fact noted by [Geva et al. (p. 1)](https://arxiv.org/pdf/2012.14913#page=1). Vaswani et al. varied $d_{ff}$ on their English to German development set with $d=512$.
+
+| $d_{ff}$ | 1024 | 2048 | 4096 |
+| --- | --- | --- | --- |
+| BLEU | 25.4 | 25.8 | 26.2 |
+| Parameters | 53M | 65M | 90M |
+
+Quality rises with width and so does the parameter count, so the [table](https://arxiv.org/pdf/1706.03762#page=9) does not isolate the effect of width from that of size. Removing only the activation, on the other hand, is a clear loss of expressive power. The product $W_1W_2$ is one matrix of rank at most $\min(d,d_{ff})$, so the model pays for a wide hidden layer and obtains a linear map. Other activations exist, and the gated ones are discussed in <Ref id="variants" />.
+
+</Section>
+
+<Section id="wires" title="Residual updates and the placement of layer norm">
+
+We now have two kinds of update and must join them. Layer normalisation of a row $x\in\mathbb R^d$ is
+
+$$
+\operatorname{LN}(x)=g\odot\frac{x-\mu}{\sigma}+\beta ,
+$$
+
+where $\mu$ and $\sigma$ are the mean and standard deviation of the entries of that row, $g$ and $\beta$ are learned vectors, and $\odot$ multiplies entry by entry ([Ba et al.](https://arxiv.org/pdf/1607.06450)). It acts on each token separately. There are two natural places for it.
+
+- **Post-LN:** $X'=\operatorname{LN}(X+\operatorname{MHA}(X))$ and $Y=\operatorname{LN}(X'+\operatorname{MLP}(X'))$.
+- **Pre-LN:** $X'=X+\operatorname{MHA}(\operatorname{LN}(X))$ and $Y=X'+\operatorname{MLP}(\operatorname{LN}(X'))$, with one final $\operatorname{LN}$ after the last block.
+
+<figure>
+<img src="figures/block/prenorm-layers.webp" alt="Two diagrams of a transformer layer. In the left one, post-LN, two layer norm boxes lie on the main upward path. In the right one, pre-LN, they lie on the side branches." />
+<figcaption>(a) Post-LN normalises the main path after each addition. (b) Pre-LN normalises only the copy that enters each part, and the main path has additions alone. Xiong et al., [On Layer Normalization in the Transformer Architecture](https://arxiv.org/pdf/2002.04745#page=2), fig. 1.</figcaption>
+</figure>
+
+In the figure $x_l$ is one token's row in our table, "FFN" is our MLP, and the grey column is the path along which the table travels. The difference between the two drawings is whether anything other than an addition touches that path. In code the pre-LN stack reads as follows.
 
 ~~~text
 for each block:
@@ -83,7 +222,43 @@ for each block:
 x = norm(x)                        # once, after the last block
 ~~~
 
-A test follows directly from the picture. Set the last weights of attention and of the MLP to zero, so both parts propose no change. A pre-LN block must return its input exactly. A post-LN block cannot.
+### The unrolled sum
+
+In a pre-LN stack, count the attention update and the MLP update as separate steps, $L$ in all, and write $U_l$ for the output of step $l$. Then $X_l=X_{l-1}+U_l$, and by induction
+
+$$
+X_L=X_0+\sum_{l=1}^{L}U_l,\qquad
+\frac{\partial X_L}{\partial X_0}=I+\sum_{l=1}^{L}\frac{\partial U_l}{\partial X_0}.
+\tag{5}
+$$
+
+The identity term is present at any depth, which gives the gradient a path with no matrix on it ([Murphy, equation 13.88, p. 481](https://probml.github.io/pml-book/book1.html)). It does not guarantee that the total gradient is large, because the other terms can cancel it. The running table $X_l$ is called the **residual stream** by [Elhage et al.](https://transformer-circuits.pub/2021/framework/index.html): every part reads it through a linear map and adds into it. Residual connections cost no parameters.
+
+Two consequences of (5) are worth stating. A part whose output weights are zero leaves the stream unchanged. Deleting a block from a pre-LN stack removes its two terms from the sum, although the later terms change as well, since their inputs have changed. Neither statement holds in post-LN, where the stream passes through a normalisation after every part.
+
+### Residual paths and rank collapse
+
+A stack of attention layers without residual connections drives the rows of the table together. [Dong et al., theorem 2.3](https://arxiv.org/pdf/2103.03404#page=5) prove that under a bound on the weights the difference between rows vanishes doubly exponentially in depth, as described with the [collapse theorem](#/attention/limits). Does a residual path prevent this? It certainly removes the premise of the theorem, since the old differences now survive in the sum. Their [claim 3.1](https://arxiv.org/pdf/2103.03404#page=6) shows that with skip connections there are infinitely many choices of weights for which the differences do not shrink, such as $W_V=0$. The authors pose a general lower bound as an open challenge, and no such bound can hold for all weights, as the following example of ours shows.
+
+Take uniform attention on two tokens, $A=J$ with every entry $1/2$, and $M=I$, so that each layer is $X\mapsto X+JX$. Start from the rows $(2,0)$ and $(0,0)$. After $l$ layers the rows are $(2^l+1,0)$ and $(2^l-1,0)$. Their difference stays $(2,0)$ for ever, while their common part doubles at every layer. Writing $\operatorname{res}(X)$ for $X$ minus its mean row, the relative difference $\lVert\operatorname{res}X_l\rVert/\lVert X_l\rVert$ equals $(1+4^l)^{-1/2}$. It is $0.707$ at the input, $0.031$ after five layers and $0.001$ after ten. The absolute difference never changes, and yet the rows become indistinguishable relative to their size. A layer norm applied to these rows returns $(1,-1)$ for both as soon as $l\ge1$.
+
+The MLP and normalisation do not supply a proof either. For the MLP, Dong et al. still obtain a doubly exponential bound, though a larger Lipschitz constant of the MLP slows the collapse, and for layer norm they argue that it does not mitigate it, since it acts on features as an affine map that depends on the input ([pp. 7-8](https://arxiv.org/pdf/2103.03404#page=7)). The safe statement is that residual paths remove the premise of the collapse theorem and, in the tested models of <Ref id="evidence" />, keep tokens distinct.
+
+</Section>
+
+<Section id="trace" title="One pre-LN block evaluated numerically">
+
+A trace shows which vector each part receives. Let a token arrive with features $(3,-1,3,-1)$. Its mean is $1$ and its standard deviation is $2$, so layer norm with $g=1$ and $\beta=0$ returns $(1,-1,1,-1)$. Attention receives this copy, computed for every token of the sequence. Suppose its update for our token is $(0,2,0,0)$. The update is added to the stream and not to the normalised copy, so the stream becomes $(3,1,3,-1)$. The MLP receives a fresh normalisation of the new stream, about $(0.90,-0.30,0.90,-1.51)$. Suppose it returns $(0,0,-1,1)$.
+
+| Step | Vector read | Update | Stream afterwards |
+| --- | --- | --- | --- |
+| Input | | | $(3,-1,3,-1)$ |
+| Attention | $(1,-1,1,-1)$ | $(0,2,0,0)$ | $(3,1,3,-1)$ |
+| MLP | $(0.90,-0.30,0.90,-1.51)$ | $(0,0,-1,1)$ | $(3,1,2,0)$ |
+
+The first feature starts at $3$ and ends at $3$, because neither part proposed to change it. In post-LN the sum $(3,1,3,-1)$ would itself pass through the normalisation and become about $(0.90,-0.30,0.90,-1.51)$. The first feature would fall from $3$ to $0.90$ although no part asked for this, and every later layer would rescale it again.
+
+The same trace suggests a test of an implementation. Set the output weights and biases of attention and of the MLP to zero, so that both propose no change. A pre-LN block without its final normalisation must then return its input, while a post-LN block cannot.
 
 <CodeOnly>
 
@@ -100,42 +275,322 @@ for first in (True, False):
     print(first, torch.allclose(layer(x), x))
 ~~~
 
-This uses PyTorch's own layer. Run the same test on the block you write for starter task A0.
+The sample uses the encoder layer of PyTorch with dropout zero and prints true for pre-LN and false for post-LN.
 
 </CodeOnly>
 
 </Section>
 
-<Section id="count" title="Twelve times the width squared">
+<Section id="fade" title="Signal scale and gradients at initialisation">
 
-Attention holds $4d^2$ weights and the MLP holds $8d^2$. A block holds $12d^2$, plus a small amount for norms and biases. Remember that one number and you can size most transformers in your head.
+The two placements compute different functions, and they also behave differently before the first update. A rough model shows the direction of the effect. Suppose the stream carries a signal of variance one in each feature, and each layer adds independent noise of variance one. In pre-LN the signal keeps coefficient $1$ and the variance after $L$ layers is $1+L$. In post-LN the sum of two unit-variance terms has variance two, and the normalisation divides it by $\sqrt2$. The coefficient $c_l$ of the original signal therefore obeys
 
-Try it on models whose sizes you can look up. ViT-Base has $12$ blocks of width $768$. The estimate gives $84.9$ million and the paper's table says $86$. GPT-3 has $96$ blocks of width $12288$. The estimate gives $173.9$ billion and the paper says $175$. The rest is mostly embeddings.
+$$
+c_l=\frac{c_{l-1}}{\sqrt2},\qquad c_L=2^{-L/2}.
+\tag{6}
+$$
 
-The usual misconception is that the residual path is a trick to help gradients and nothing more. It also fixes what each part means. A part writes a change that every later part can read. If you remove a block from the middle of a pre-LN stack, the road still runs. The later blocks lose one contribution and keep the rest.
+One layer keeps $0.71$ of the signal and two keep half. After the $24$ layers of a model with twelve blocks only $1/4096$ remains, while the pre-LN stream has variance $25$ and still contains the input at full strength. This is a model of an untrained stack and not a theorem, since real updates are correlated with the stream.
 
-If a deep model stalls early in training, print the size of the road after each block. In a pre-LN model it should grow slowly. A sudden jump points at the part that wrote it. If the size is the same after every stop, a norm is sitting on the road.
+The growth of the pre-LN stream is the reason for the final normalisation, which keeps the output layer from reading a table whose scale depends on depth. GPT-2 also [multiplies the initial weights](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4) of the layers that write into the stream by $1/\sqrt{N_{\text{res}}}$, where $N_{\text{res}}$ is the number of residual layers, to limit the growth. The general theory of signal scale belongs to <Link id="initialisation">initialisation</Link>.
+
+### Gradient bounds at initialisation
+
+[Xiong et al.](https://arxiv.org/pdf/2002.04745#page=5) study an idealised stack with uniform attention and Xavier initialisation. For the last MLP output matrix they derive an initial gradient bound of order $d\sqrt{\ln d}$ for post-LN and $d\sqrt{\ln d/L}$ for pre-LN, where $L$ is the number of blocks. The pre-LN bound improves with depth under their assumptions. <Ref id="initial-gradient-bounds" /> gives those assumptions and identifies the role of the final normalisation.
+
+### Consequences for training
+
+The large gradients of post-LN near the output make its early training sensitive to the step size, and warmup reduced this sensitivity in the authors' translation experiments. On the IWSLT14 translation task, post-LN trained with Adam and no warmup [reaches BLEU](https://arxiv.org/pdf/2002.04745#page=4) $8.45$, against about $34$ with $4000$ warmup steps. With $500$ warmup steps it reaches $31.16$ at learning rate $5\times10^{-4}$ and $2.77$ at $10^{-3}$. Pre-LN trains without warmup to about $34$. Pre-LN is accordingly the usual choice for deep stacks and for training without careful tuning of the schedule. Whether it also gives the better final model is a separate question, answered by experiment in <Ref id="evidence" />.
+
+</Section>
+
+<Section id="expressivity" title="Universal approximation by stacks of blocks">
+
+Attention moves information and the MLP transforms it. Is the combination enough to compute any reasonable function of a sequence? By <Ref id="axes" />, a stack without positions can only compute equivariant maps, so this is the largest class we can hope for. [Yun, Bhojanapalli, Rawat, Reddi and Kumar (2020)](https://arxiv.org/pdf/1912.10077) show that it is attained.
+
+### The model
+
+The theorem concerns a specific network, which in our notation consists of blocks of the form
+
+$$
+X'=X+\sum_{m=1}^{h}\operatorname{softmax}\big(XW_Q^m(XW_K^m)^\top\big)XM_m,\qquad Y=X'+\operatorname{MLP}(X').
+$$
+
+Both parts are residual, there is **no layer normalisation** and no dropout, the scores are not divided by $\sqrt{d_h}$ (which can be absorbed into $W_Q$), and the proof uses bias vectors in the queries ([pp. 3-4](https://arxiv.org/pdf/1912.10077#page=3)). The weights may differ between blocks and may be arbitrarily large. The authors write tokens as columns, which we have transposed. Let $\mathcal T$ be the class of all stacks of such blocks with two heads of width one and hidden width four.
+
+**Theorem 2 of Yun et al.** Let $N\ge2$, let $f$ be a continuous permutation equivariant map of $\mathbb R^{N\times d}$ with compact support, and let $1\le p\lt\infty$. For every $\varepsilon\gt0$ there is $g\in\mathcal T$ with
+
+$$
+\Big(\int\lVert f(X)-g(X)\rVert_p^p\,dX\Big)^{1/p}\le\varepsilon .
+$$
+
+The head count, head width and hidden width do not depend on $N$ or $d$; only the depth does. Their theorem 3 adds a trainable positional encoding to the input and then obtains the same approximation for **every** continuous $f$ on a compact domain, equivariant or not ([p. 4](https://arxiv.org/pdf/1912.10077#page=4)).
+
+### The idea of the proof
+
+The proof makes the division of labour between the two parts explicit. It has four steps.
+
+1. **Discretise the target.** By uniform continuity, $f$ is within $\varepsilon/3$ of a function that is constant on the cubes of a fine grid of side $\delta$.
+2. **Quantise the input.** MLP layers with step-like activations snap every entry of $X$ to the grid, token by token.
+3. **Encode the context.** Attention layers, with a hardmax in place of the softmax, give each token a number that is different for every token and for every different set of other tokens. Each token is first summarised by a code $u^\top x$ with $u=(1,\delta^{-1},\dots,\delta^{-d+1})$, which separates grid points like digits in base $1/\delta$. Two heads then add an offset to exactly the tokens whose code lies in a chosen interval, and sweeping the interval over all codes produces the distinct numbers. This is described in <Ref id="selective-shift" />.
+4. **Assign the outputs.** MLP layers map each distinct number to the desired output row.
+
+The modified network is finally replaced by one with softmax and ReLU, using that a softmax with scores multiplied by $\lambda$ tends to the hardmax as $\lambda\to\infty$ and that four ReLU units approximate a step. This explains both the hidden width four and the unbounded weights. The residual sums are used to compose several layers of one kind, by setting the other part to zero. In the authors' words, the attention layers compute precise contextual maps and the feed-forward layers then assign the results to the desired output values ([p. 6](https://arxiv.org/pdf/1912.10077#page=6)).
+
+The error is measured in $L^p$ and not in the supremum for a reason. The constructed map jumps at the boundaries of cubes, and inputs in cubes where two tokens fall on the same grid point are sent to zero. These sets have small volume, which an integral ignores and a supremum does not.
+
+### What the theorem does not say
+
+The construction needs $\delta^{-d}+1$ attention layers and a number of MLP layers of order $N(1/\delta)^{dN}/N!$, exponential in $dN$ ([p. 8](https://arxiv.org/pdf/1912.10077#page=8)). The authors argue that the order of the parameter count cannot be improved for targets which are merely continuous, since such a target must essentially be memorised cube by cube. The theorem is an existence statement for a normalisation-free network. It says nothing about practical depth, training, generalisation or what gradient descent finds, and nothing about pre-LN or post-LN blocks.
+
+</Section>
+
+<Section id="count" title="Parameters, operations and activation memory">
+
+For the standard block with $d_{ff}=4d$ and no biases, attention holds $3hdd_h=3d^2$ parameters for queries, keys and values and $d^2$ for $W_O$, while the MLP holds $8d^2$. The total is
+
+$$
+4d^2+8d^2=12d^2 ,
+\tag{7}
+$$
+
+which does not depend on the number of heads. Each normalisation adds $2d$ numbers for layer norm, or $d$ for RMSNorm, which is negligible. A transformer of $L$ blocks therefore holds about $12Ld^2$ parameters.
+
+| Model | $L$ | $d$ | $12Ld^2$ | Published total |
+| --- | --- | --- | --- | --- |
+| ViT-Base | 12 | 768 | 84.9 million | 86 million ([Dosovitskiy et al., table 1](https://arxiv.org/pdf/2010.11929)) |
+| GPT-3 | 96 | 12288 | 173.9 billion | 175 billion ([Brown et al., table 2.1](https://arxiv.org/pdf/2005.14165)) |
+
+Most of the remainder is in the embeddings. PyTorch's encoder layer of width $512$ with eight heads has exactly $12d^2+13d$ parameters, the second term counting the biases and the two normalisations.
+
+For operations, count the multiplications in the matrix products over one sequence. The three input projections cost $3Nd^2$ and the output projection $Nd^2$. The score products cost $hN^2d_h=N^2d$ and so do the weighted averages of values, giving $4Nd^2+2N^2d$ for attention, again independent of $h$. The MLP costs $8Nd^2$, and a block therefore costs
+
+$$
+12Nd^2+2N^2d .
+$$
+
+Per token, attention costs $4d^2+2Nd$ and the MLP $8d^2$. The two are equal at $N=2d$, which is $1024$ tokens at $d=512$. Below that length the MLP does more of the arithmetic, and above it attention does.
+
+The memory needed during training behaves differently, because the backward pass needs intermediate tables. Roughly, one must keep the inputs of the two parts, the queries, keys and values, each of $Nd$ numbers, the $hN^2$ attention weights and the hidden values of the MLP, of $4Nd$ numbers. Only the weights grow with the number of heads. For $d=768$, $h=12$ and $N=197$ they number $465{,}708$, against $Nd=151{,}296$. Fused attention routines avoid storing them. What a framework actually retains varies, and the choice between storing and recomputing is the subject of <Link id="checkpointing" />.
+
+</Section>
+
+<Section id="variants" title="RMSNorm, gated MLPs and parallel sublayers">
+
+The skeleton of two residual updates has been kept while its parts were changed. The following table summarises the changes that are common.
+
+| Variant | Change | Cost | Typical use | Reported effect |
+| --- | --- | --- | --- | --- |
+| RMSNorm | no mean subtraction, no bias | $d$ gains, one statistic | decoders such as LLaMA | comparable BLEU, shorter steps |
+| SwiGLU of width $8d/3$ | gated MLP | same parameters and multiplications | quality at equal size | lower perplexity |
+| Parallel sublayers | both parts read one normalised copy | same counts, fused matrix products | throughput at large scale | faster, small loss at 8B |
+| Post-LN | normalisation on the stream | same | shallow encoder-decoders | sometimes better, less stable |
+
+### RMSNorm
+
+[Zhang and Sennrich (2019)](https://arxiv.org/pdf/1910.07467#page=4) replace layer norm by
+
+$$
+\operatorname{RMSNorm}(x)=g\odot\frac{x}{\operatorname{RMS}(x)},\qquad\operatorname{RMS}(x)=\sqrt{\frac1d\sum_{j=1}^dx_j^2},
+$$
+
+with an optional bias. Layer norm is unaffected both by rescaling a row and by adding a constant to all its entries, while RMSNorm keeps only the first invariance. The hypothesis of the paper is that the first is the one that matters. The two agree on a row of mean zero when $g=1$ and $\beta=0$, and in that case the output has Euclidean norm $\sqrt d$. Rows with a large mean separate them.
+
+| Row | Layer norm | RMSNorm |
+| --- | --- | --- |
+| $(4,2,2,4)$ | $(1,-1,-1,1)$ | $(1.26,0.63,0.63,1.26)$ |
+| $(40,20,20,40)$ | $(1,-1,-1,1)$ | $(1.26,0.63,0.63,1.26)$ |
+| $(14,12,12,14)$ | $(1,-1,-1,1)$ | $(1.07,0.92,0.92,1.07)$ |
+
+The paper reports comparable quality and reductions in running time between $7\%$ and $64\%$, mostly on recurrent models. For the Transformer on English to German translation the [gain is smaller](https://arxiv.org/pdf/1910.07467#page=7): $231$ against $248$ seconds per thousand steps, about $7\%$, with BLEU scores of $26.8$ and $27.7$ on two evaluations against $26.6$ and $27.7$ for layer norm. Training without any normalisation failed. A zero row would divide by zero, so implementations add a small constant. See <Link id="rmsnorm" />.
+
+### Gated MLPs and the width $8d/3$
+
+In (4) one number per hidden unit decides both whether the unit is active and what it writes. [Shazeer (2020)](https://arxiv.org/pdf/2002.05202#page=2) separates the two roles:
+
+$$
+\operatorname{MLP}_{\text{SwiGLU}}(x)=\big(\operatorname{SiLU}(xW)\odot xV\big)W_2,\qquad\operatorname{SiLU}(a)=\frac{a}{1+e^{-a}},
+$$
+
+without biases. One linear map controls a gate and another proposes content. There are now three matrices of shape $d\times d_{ff}$, holding $3dd_{ff}$ numbers. Setting this equal to the $8d^2$ of the ordinary MLP gives $d_{ff}=8d/3$, two thirds of $4d$. This is $2048$ for $d=768$ and about $10{,}923$ for $d=4096$. LLaMA uses this rule.
+
+The gate is not confined to $[0,1]$. For gate inputs $(2,0,-2)$ the gates are $(1.762,0,-0.238)$, and with content $(1,3,2)$ the units return $(1.762,0,-0.477)$. The unit with the largest content writes nothing because its gate is closed. For a unit with a large positive gate input, doubling $x$ roughly quadruples the output, so two features of a token can interact multiplicatively.
+
+At equal parameters and compute in a T5 model with $d=768$ and twelve layers on each side, the [held-out log-perplexity](https://arxiv.org/pdf/2002.05202#page=2) after $524{,}288$ steps was as follows (lower is better).
+
+| ReLU | GELU | Swish | GLU | Bilinear | ReGLU | SwiGLU | GEGLU |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.677 | 1.679 | 1.683 | 1.663 | 1.648 | 1.645 | 1.636 | 1.633 |
+
+At $65{,}536$ steps over four runs ReLU scored $1.997$ and SwiGLU $1.944$, with standard deviations $0.005$ and $0.010$. The downstream results were noisy, and the evidence concerns one architecture and one pretraining objective. The paper offers no explanation, saying that it attributes the success to divine benevolence. Not every model follows the width rule: a model with $d=4096$ and hidden width $14336$, the configuration of Mistral 7B, holds $176{,}160{,}768$ weights in its MLP, about $31\%$ more than a ReLU MLP of width $4d$. See <Link id="swiglu" />.
+
+### Parallel sublayers
+
+The serial block applies the MLP to the stream after attention has written into it. A parallel block computes both updates from one copy,
+
+$$
+Y=X+\operatorname{MHA}(\operatorname{LN}(X))+\operatorname{MLP}(\operatorname{LN}(X)).
+$$
+
+[PaLM](https://arxiv.org/pdf/2204.02311#page=5) and [ViT-22B](https://arxiv.org/pdf/2302.05442#page=2) use this form because the input matrix products of the two parts can then be fused. PaLM reports roughly $15\%$ faster training at large scale, with a small loss of quality at 8 billion parameters and none at 62 billion, extrapolated to 540 billion, and prints no numbers for the loss. What is given up is that the MLP no longer sees this block's attention output until the next block.
+
+</Section>
+
+<Section id="evidence" title="Experimental evidence">
+
+The analysis predicts that residual paths keep tokens apart, that pre-LN is easier to train than post-LN and that heads provide capacity which a trained model need not use. It predicts nothing about final quality. We take the predictions in turn.
+
+### Distinctness of tokens
+
+[Dong et al.](https://arxiv.org/pdf/2103.03404#page=8) measured the relative difference between rows, layer by layer, in BERT, ALBERT and XLNet, on $32$ text samples of $128$ tokens, both at initialisation and after pretraining.
+
+<figure>
+<img src="figures/block/dong-residual.webp" alt="Four line charts of the relative difference between token rows against layer. Curves without skip connections fall to zero within a few layers, while the full transformer stays well above zero." />
+<figcaption>Distance of the token rows from being identical, relative to their size. Zero means collapse. SAN is attention alone, and "transformer" includes skip connections and MLPs. Top: at initialisation. Bottom: pretrained. Dong et al., [fig. 2](https://arxiv.org/pdf/2103.03404#page=8) (BERT and ALBERT panels).</figcaption>
+</figure>
+
+Without skip connections the curves reach zero within a few layers, in most panels within three. With them, the full transformer keeps a clearly positive value both at initialisation and after pretraining. There is an exception. In the pretrained models, attention with skips but without MLPs falls substantially in BERT and nearly to zero in ALBERT. Removing parts from a trained model also changes the distribution of the inputs that the remaining parts receive, which the authors flag. The figure therefore supports the safe statement of <Ref id="wires" /> and nothing stronger.
+
+### Depth
+
+Vaswani et al. varied the number of layers on each side of their translation model.
+
+| Layers $N$ | 2 | 4 | 6 | 8 |
+| --- | --- | --- | --- | --- |
+| Development BLEU | 23.7 | 25.3 | 25.8 | 25.5 |
+
+Quality improves with depth up to six layers and then stops improving in this [experiment](https://arxiv.org/pdf/1706.03762#page=9). Their table does not ablate residual connections, normalisation or the MLP. We found no experiment in the sources consulted that removes one whole part from a model and retrains it at matched budget, so no figure of the form "removing X costs Y" should be quoted.
+
+### Placement of normalisation
+
+Here the experiments disagree with a simple preference.
+
+| Source and task | Depth | Post-LN BLEU | Pre-LN BLEU |
+| --- | --- | --- | --- |
+| [Nguyen and Salazar](https://arxiv.org/pdf/1910.05895#page=6), WMT14 English to German, base model | 6 + 6 | 27.58 | 26.83 |
+| [Takase et al. (2022)](https://arxiv.org/pdf/2206.00330#page=6), average over WMT tasks | 6 + 6 | 26.59 | 26.10 |
+| Takase et al., same | 18 + 18 | failed to train | 26.57 |
+
+On five low-resource translation pairs, by contrast, Nguyen and Salazar find pre-LN ahead by $0.27$ BLEU on average and able to train without warmup. Takase et al. conclude that post-LN suffers vanishing gradients in the lower layers and that pre-LN is stable but weaker, and they report other arrangements that reach up to $27.30$ at 18 layers. Their observation that post-LN is often unstable with ten or more layers is an empirical rule of thumb and not a threshold with a proof. Neither the bounds of Xiong et al. nor the arrangement of parts predicts the quality gap at six layers.
+
+### Heads after training
+
+The rank bound of <Ref id="kronecker" /> is a capacity, and trained models often use less of it. [Michel, Levy and Neubig (2019)](https://arxiv.org/pdf/1905.10650#page=4) removed heads from trained models without retraining. Of the $96$ encoder self-attention heads of a translation model, removing only $8$ individually caused a statistically significant change, and in half of those cases the change was an improvement. One head sufficed for most layers, but keeping a single head in the last encoder-decoder layer lost $13.56$ BLEU from a base of $36.05$.
+
+<figure>
+<img src="figures/block/michel-pruning.webp" alt="Two line charts of quality against the percentage of heads removed. Both stay nearly flat at first and then fall steeply." />
+<figcaption>Quality as heads are removed without retraining: translation BLEU (top) and BERT accuracy (bottom). The dashed line removes heads in the order given by individual ablation and the solid line by a gradient-based importance score. Michel et al., [fig. 3](https://arxiv.org/pdf/1905.10650#page=6) (panels stacked).</figcaption>
+</figure>
+
+Ordered by the gradient-based score, up to $20\%$ of heads in translation and $40\%$ in BERT could be removed without noticeable loss, after which quality fell sharply. Removing half of BERT's heads made inference up to $17.5\%$ faster at batch sizes of $16$ to $64$, but not at $1$ to $4$. [Voita et al. (2019)](https://arxiv.org/pdf/1905.09418#page=1), who continued training while penalising the number of open heads, removed $38$ of $48$ encoder heads in an English to Russian model at a cost of $0.15$ BLEU. The important survivors had identifiable roles, tracking positions, syntactic relations and rare words. A further example of a specialised behaviour is the induction head, which continues a repeated pattern of the form $[a][b]\dots[a]$ with $[b]$. [Olsson et al. (2022)](https://arxiv.org/pdf/2209.11895#page=1) give causal evidence in small attention-only models and correlational evidence in larger ones, and call the general hypothesis preliminary. Its construction needs two composed layers of attention, according to Elhage et al. Pruning heads with a learned mask is the subject of <Link id="structured" />.
+
+</Section>
+
+<Section id="limits" title="Limits and open questions">
+
+**The decomposition is local.** Equation (3) describes the layer at one set of attention weights. It gives no bound on the complexity of $X\mapsto\operatorname{MHA}(X)$, whose weights vary with $X$.
+
+**Expressive power is not learnability.** The universal approximation theorem concerns a normalisation-free network with unbounded weights and exponential depth. How much practical depth and width buy is not settled by it.
+
+**Residual paths give no guarantee against collapse.** The example of <Ref id="wires" /> shows that some weights let the rows converge relative to their size. A lower bound for trained transformers is the open challenge posed by Dong et al.
+
+**Some successful choices lack an explanation.** The author of SwiGLU offers none for gating. Why post-LN reaches higher quality than pre-LN in some shallow models has proposed explanations, such as that of Takase et al., but no settled one.
+
+</Section>
+
+<Section id="questions" title="Check yourself">
 
 <details>
-<summary>What happens if you remove the residual path around attention?</summary>
-Each token's row becomes a blend of values and its own features survive only if attention copies them. After a few blocks the tokens can become hard to tell apart.
+<summary>Two heads learn the same weights A but different feature maps. What is the Kronecker rank of the layer?</summary>
+
+It is at most one, since $A\otimes M_1^\top+A\otimes M_2^\top=A\otimes(M_1+M_2)^\top$. It is zero only if $M_1=-M_2$. The two token matrices are linearly dependent, so the criterion of <Ref id="kronecker" /> excludes rank two.
+
 </details>
 
 <details>
-<summary>What happens if you forget the final norm in a pre-LN model?</summary>
-The output layer reads a stream whose scale depends on depth and on everything the blocks wrote. The logits can start far too large, so the first losses are high and unstable.
+<summary>Every token of an image is identical because the image is constant. There are no positional encodings and no class token. What can a whole stack of pre-LN blocks compute?</summary>
+
+By equivariance all rows stay equal at every depth. With rows $\mathbf 1z$ and $\mathbf 1u=\operatorname{LN}(\mathbf 1z)$, attention returns $\mathbf 1u\sum_mM_m$, whatever the weights are. The block therefore acts on the single row $z$ as $z'=z+\operatorname{LN}(z)\sum_mM_m$ followed by $y=z'+\operatorname{MLP}(\operatorname{LN}(z'))$. The sequence length has dropped out, and the stack is a residual network applied to one row, nonlinear only through the normalisation and the MLP. A class token with its own initial row would break the argument.
+
 </details>
 
 <details>
-<summary>Why does the MLP get its own norm? Attention already normalised its input.</summary>
-Attention normalised a copy. Its answer was then added to the original road, so the sum has a new mean and a new scale.
+<summary>In a parallel block the output weights of the MLP are zero, and its output bias too. What remains?</summary>
+
+$Y=X+\operatorname{MHA}(\operatorname{LN}(X))$, a single residual attention layer. In the serial block the same choice would leave $Y=X'$, which is also a residual attention layer. The two forms differ only when the MLP contributes, since then its input differs.
+
 </details>
 
 <details>
-<summary>You double the width and halve the number of blocks. What happens to the weight count?</summary>
-It doubles. The square of the width contributes a factor of four and the depth takes back a factor of two.
+<summary>For the stack X to X + JX with J uniform over N tokens, what happens to the absolute and relative differences between rows?</summary>
+
+Since $J^2=J$, we have $X_l=(I+J)^lX_0=X_0+(2^l-1)JX_0$. The part $JX_0$ consists of equal rows, so $\operatorname{res}(X_l)=(I-J)X_0$ for every $l$ and the absolute differences are constant. If $JX_0\ne0$ the norm of $X_l$ grows like $2^l$, and the relative difference tends to zero.
+
 </details>
 
-Read Xiong et al. for the comparison of the two placements. Section 2.3 of the GPT-2 paper lists the move of the norm, the extra norm at the end and the scaled initial weights.
+<details>
+<summary>You want a gated MLP with the parameter count of a ReLU MLP of width 4d. Derive the hidden width, and say what changes in the arithmetic per token.</summary>
+
+The gated layer has $3dd_{ff}$ weights and the plain one $8d^2$, so $d_{ff}=8d/3$. Each weight is used once per token, so the multiplications in the matrix products are also equal. The gate adds $d_{ff}$ SiLU evaluations and $d_{ff}$ products of the two branches.
+
+</details>
+
+</Section>
+
+<Section id="initial-gradient-bounds" title="Appendix: Gradient bounds at initialisation">
+
+[Xiong et al.](https://arxiv.org/pdf/2002.04745#page=5) make the comparison rigorous at initialisation under strong assumptions. The weights are Xavier Gaussian, attention has a single head, all of $W_Q,W_K,W_V,W_1,W_2$ are square, $W_Q=W_K=0$ so that attention is uniform, inputs are Gaussian, the loss has bounded derivatives and squared norms of hidden states concentrate about their means. Under these assumptions, their lemma 2 states that in post-LN the expected squared norm of the input to the last normalisation is $\tfrac32d$ at every depth. In pre-LN the expected squared norm of the stream after $l$ blocks lies between $(1+l/2)d$ and $(1+3l/2)d$ and so grows linearly. The proof of [lemma 3](https://arxiv.org/pdf/2002.04745#page=12) bounds the Jacobian of the bare normalisation by $O(\sqrt d/\lVert x-\bar x\mathbf 1\rVert)$ for a nonconstant row, where $\bar x$ is its feature mean. The centred norm matters because adding a common offset changes $\lVert x\rVert$ without changing the normalisation or its derivative.
+
+If the centred norm of the final pre-LN stream is of order $\sqrt{Ld}$, this bound contracts as $1/\sqrt L$. The norm estimate alone gives no such conclusion for a stream dominated by its feature mean. Under their initialisation hypotheses, Xiong et al.'s Theorem 1 gives an upper bound for the gradient of the loss $\tilde L$ with respect to the output weights $W_2^{(L)}$ of the MLP in the last of $L$ blocks. With high probability,
+
+$$
+\Big\lVert\frac{\partial\tilde L}{\partial W_2^{(L)}}\Big\rVert_F\le
+\begin{cases}
+O\big(d\sqrt{\ln d}\big) & \text{post-LN},\\
+O\big(d\sqrt{\ln d/L}\big) & \text{pre-LN}.
+\end{cases}
+$$
+
+Both are **upper bounds**, and they concern the last layer of an untrained network. The authors' further statement, that post-LN gradients are large near the output and decay towards the input while pre-LN gradients are nearly flat over depth, they call preliminary.
+
+<figure>
+<img src="figures/block/prenorm-gradients.webp" alt="Four panels. The top two are bar charts by layer in which post-LN gradients rise steeply with depth and pre-LN gradients stay flat. The bottom two show the last layer gradient against model size for each." />
+<figcaption>Expected gradients at initialisation. Top: by layer in a model with 6 encoder and 6 decoder layers, for the two MLP matrices. Post-LN (orange) grows towards the output, pre-LN (blue) is roughly flat, and post-LN after warmup (green) is very small. Bottom: last layer gradient against model size, on different vertical scales. Xiong et al., [fig. 3](https://arxiv.org/pdf/2002.04745#page=7) (panels rearranged).</figcaption>
+</figure>
+
+The figure's $W^1$ and $W^2$ are our $W_1$ and $W_2$. In this German to English translation model at initialisation the measured post-LN gradient of the last layer stays near $1.6$ as the model grows from 6 to 14 layers on each side, while the pre-LN gradient falls from about $0.31$ to $0.13$. This agrees with the predicted decay, though a measurement at five sizes does not determine the exponent.
+
+</Section>
+
+<Section id="selective-shift" title="Appendix: The selective shift in Yun's construction">
+
+The key device in the third step of the proof in <Ref id="expressivity" /> is a map that alters the codes of some tokens only. Let $c_j=u^\top x_j$ be the code of token $j$. A head with a hardmax gives token $j$ the value at the key with the largest score. The construction ([p. 15](https://arxiv.org/pdf/1912.10077#page=15)) chooses queries and keys so that the score of key $k$ for token $j$ is
+
+$$
+c_k\,(c_j-b)
+$$
+
+for a threshold $b$, the constant coming from a query bias. The values are the codes themselves, written into the first coordinate. If $c_j\gt b$ the factor $c_j-b$ is positive and the largest score belongs to the largest code. If $c_j\lt b$ it is negative and the largest score belongs to the smallest code. The head therefore returns $\psi_j(b)=\max_kc_k$ or $\min_kc_k$ according to the side of the threshold on which token $j$ lies.
+
+Two heads with thresholds $b\lt b'$ and opposite signs on their outputs compute $\psi(b)-\psi(b')$. A token with $c_j\lt b$ receives $\min-\min=0$, one with $c_j\gt b'$ receives $\max-\max=0$, and one with $b\lt c_j\lt b'$ receives $\max-\min$. For codes $(1,3,5)$ with $b=2$ and $b'=4$ we get $\psi(2)=(1,5,5)$ and $\psi(4)=(1,1,5)$, whose difference $(0,4,0)$ changes the middle token alone. The amount added depends on the other tokens through the maximum and the minimum, which is how context enters the code. Sweeping the interval over all grid codes, one layer at a time, and adding one last layer yields a number for each token that separates tokens and contexts, provided all the tokens are distinct.
+
+</Section>
+
+<Section id="memory" title="Appendix: The MLP as a key-value memory">
+
+Let $k_u$ be column $u$ of $W_1$ and $v_u$ row $u$ of $W_2$, and write $\varphi$ for the activation. Omitting the bias $b_1$, equation (4) reads
+
+$$
+\operatorname{MLP}(x)=\sum_{u=1}^{d_{ff}}\varphi(x\cdot k_u)\,v_u+b_2 .
+$$
+
+Each hidden unit matches the token against a key $k_u$ and adds the value $v_u$ with a coefficient that measures the match. This has the form of attention with keys and values that are learned constants in place of functions of the sequence, and with coefficients that need not sum to one. [Geva et al. (2020)](https://arxiv.org/pdf/2012.14913#page=2) develop the reading and credit Sukhbaatar et al. (2019) with noting the similarity.
+
+<figure>
+<img src="figures/block/geva-memory.webp" alt="One token row is matched against a row of keys, each giving a coefficient that weighs a value vector, and the weighted values form the output." />
+<figcaption>The MLP as a memory. Keys match the input and the resulting coefficients weigh the values. Geva et al., [fig. 1](https://arxiv.org/pdf/2012.14913#page=1).</figcaption>
+</figure>
+
+The keys of the figure are our columns of $W_1$, its values our rows of $W_2$, and its $d_m$ counts hidden units, our $d_{ff}$. The authors studied a language model of 16 layers on WikiText-103, with $d=1024$ and $d_{ff}=4096$. Human annotators examined the top $25$ trigger prefixes of $10$ keys per layer, $160$ of the $65{,}536$, and found at least one pattern for every key, $3.6$ on average, shallow patterns in lower layers and semantic ones higher up ([p. 3](https://arxiv.org/pdf/2012.14913#page=3)). For the values, the most probable token under $v_u$ agrees with the word following the key's strongest trigger far more often than chance only from layer 11 upwards, rising to about $3.5\%$ against $0.0004\%$ for a random baseline ([pp. 4-5](https://arxiv.org/pdf/2012.14913#page=4)). Between $10\%$ and $50\%$ of units are active on a given input. The agreement rate is small, so a value sometimes points at the next word and cannot be said to store it.
 
 </Section>

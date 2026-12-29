@@ -56,3 +56,44 @@ near((2 * s).softmax(0), [0.879, 0.119, 0.002], 1e-3)
 fig = {f"{k}{i}": f"{110 * v:.1f}" for k, r in (("b", p.tolist()), ("a", q.tolist())) for i, v in enumerate(r)}
 page = open("src/chapters/softmax.mdx").read()
 assert all(p in page for p in fig.values())
+
+# Verify the log-partition gradient and covariance Hessian.
+scores = torch.tensor([2.0, 1.0, -1.0], dtype=torch.double, requires_grad=True)
+probabilities = scores.softmax(0).detach()
+partition = lambda values: torch.logsumexp(values, dim=0)
+torch.testing.assert_close(
+    torch.autograd.functional.jacobian(partition, scores), probabilities
+)
+hessian = torch.autograd.functional.hessian(partition, scores)
+torch.testing.assert_close(
+    hessian, torch.diag(probabilities) - torch.outer(probabilities, probabilities)
+)
+eigenvalues = torch.linalg.eigvalsh(hessian)
+assert abs(eigenvalues[0]) < 1e-12
+assert 0 < eigenvalues[1] <= eigenvalues[2] <= 0.5
+binary_hessian = torch.autograd.functional.hessian(
+    partition, torch.zeros(2, dtype=torch.double)
+)
+near(torch.linalg.eigvalsh(binary_hessian)[-1], 0.5, 1e-12)
+
+# The two extreme shifts have the same probabilities after stabilisation.
+low = torch.tensor([-1000.0, -999.0, -1000.0], dtype=torch.double)
+high = low + 2000
+assert low.exp().sum() == 0 and torch.isinf(high.exp()).all()
+torch.testing.assert_close(low.softmax(0), high.softmax(0))
+near(high.softmax(0), [0.212, 0.576, 0.212])
+
+# Enumerate the corrected, single-negative draws in the harbour example.
+def expected_sampled_gradient(proposal):
+    result = torch.zeros_like(scores)
+    for candidate, mass in zip((0, 2), proposal):
+        logits = torch.stack((scores[1], scores[candidate] - mass.log()))
+        loss = -logits.log_softmax(0)[0]
+        result += mass * torch.autograd.grad(loss, scores)[0]
+    return result
+
+uniform = torch.tensor([0.5, 0.5], dtype=torch.double)
+near(expected_sampled_gradient(uniform), [0.422, -0.529, 0.107])
+model_proposal = scores.detach()[[0, 2]].softmax(0)
+full_gradient = probabilities - torch.tensor([0.0, 1.0, 0.0], dtype=torch.double)
+torch.testing.assert_close(expected_sampled_gradient(model_proposal), full_gradient)

@@ -83,7 +83,7 @@ Linear regression | 15 | drafted | :/Fit a line and see why the leftover stands 
 Ridge regression |  | drafted | :/Charge for large weights and shrink the weak directions first
 Lasso regression |  | drafted | :/Put a corner in the penalty and let weights reach zero
 Logistic regression | 21 | drafted | :/Let a line predict log odds and charge for confident mistakes
-Softmax regression | 22 | drafted | :/Share one unit of belief among classes and let the classes be sentences
+Softmax regression | 22 | drafted | :/Integrate the first survey batch for TinyCLIP and GPT
 Discriminative and generative models |  | drafted | :/Guess a late ferry by two roads and race them on little data
 Naive Bayes |  | drafted | :/Add up the evidence of single words and see it counted twice
 Gaussian discriminant analysis |  | drafted | :/Draw a bell for each class and find a straight border
@@ -143,10 +143,10 @@ Multi-head attention | 27 | drafted | :/Show what a second attention head can re
 Causal and padding masks | 28 | drafted | :/Hide future and padded tokens before the softmax
 Position information | 29 | drafted | :/Give attention an order with learned and wave positions
 The transformer MLP | 30 | drafted | :/Bend each token with the transformer MLP and count its weights
-The pre-LN transformer block | 35 | drafted | :/Assemble the pre-LN block and measure what post-LN erases
+The pre-LN transformer block | 35 | drafted | :/Integrate the first survey batch for TinyCLIP and GPT
 Vision Transformer | 36 | drafted | :/Read an image with a class token and size ViT-Base
 BERT |  | drafted | :/Train on both sides of a gap with masked tokens
-GPT |  | drafted | :/Train a causal decoder on every next token at once
+GPT |  | drafted | :/Integrate the first survey batch for TinyCLIP and GPT
 Tokenisers |  | drafted | :/Cut text reversibly and search for the cheapest pieces
 Byte pair encoding |  | drafted | :/Learn subword pieces by merging frequent pairs
 Decoding |  | drafted | :/Show where greedy decoding misses the best sequence
@@ -174,7 +174,7 @@ InfoNCE | 39 | done | :/Complete the InfoNCE survey chapter
 Temperature | 40 | done | :/Draft Batch 1 of Part 4
 SimCLR |  | done | :/Draft Batch 1 of Part 4
 MoCo |  | done | :/Draft Batch 1 of Part 4
-CLIP and its two towers | 41 | done | :/Draft Batch 2 of Part 4
+CLIP and its two towers | 41 | drafted | :/Integrate the first survey batch for TinyCLIP and GPT
 Zero-shot classification | 42 | done | :/Draft Batch 2 of Part 4
 Top-1 and recall at K | 44 | done | :/Draft Batch 2 of Part 4
 Web pairs and false negatives | 46 | done | :/Draft Batch 2 of Part 4

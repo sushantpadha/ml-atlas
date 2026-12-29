@@ -15,3 +15,9 @@ Double-check:
 - "Most later language models" use pre-LN is general knowledge with no citation in the chapter.
 - A0 protection. The five line outline states the block order, which the papers also state. The runnable sample tests PyTorch's layer.
 - The wiring figure is the most detailed SVG of the batch. Check line joins and label overlap.
+
+## Survey draft
+
+The CPU script checks the row-major Kronecker formula and the rank of its rearrangement for two heads. It also checks that a uniform offset leaves the layer norm Jacobian unchanged. The draft puts the assumptions behind Xiong et al.'s gradient bounds in an appendix and keeps the warmup results with the main discussion.
+
+The survey awaits the owner's reading and deep technical review.

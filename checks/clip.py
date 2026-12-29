@@ -102,3 +102,19 @@ shifted[2] += 1
 torch.testing.assert_close(shifted.softmax(1), S.softmax(1))
 assert S[:, 0].argmax() == 0 and shifted[:, 0].argmax() == 2
 assert 2 * 32768 * 512 / 6.1e9 < 0.01
+
+# Uniform noisy captions give a full-rank PMI matrix. A shared simplex
+# represents its optimal scores after subtracting a single constant.
+n, noise = 5, 0.1
+identity = torch.eye(n, dtype=torch.float64)
+uniform = torch.ones_like(identity) / n
+pmi = (n * (1 - noise) * identity + noise).log()
+contrast = pmi[0, 0] - pmi[0, 1]
+simplex = math.sqrt(n / (n - 1)) * (identity - uniform)
+scale = contrast * (n - 1) / n
+scores = scale * simplex @ simplex.T
+torch.testing.assert_close(scores, pmi - pmi.mean())
+torch.testing.assert_close(simplex.norm(dim=1), torch.ones_like(simplex[:, 0]))
+assert torch.linalg.matrix_rank(pmi) == n
+assert torch.linalg.matrix_rank(scores) == n - 1
+assert round(contrast.item(), 2) == 3.83 and round(scale.item(), 2) == 3.06

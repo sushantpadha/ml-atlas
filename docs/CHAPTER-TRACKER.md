@@ -4,9 +4,9 @@ Snapshot from the current chapter ledger and source packs. Pending chapters have
 
 | Scope | Pending | Drafted | Reviewed | Done |
 | --- | ---: | ---: | ---: | ---: |
-| TinyCLIP and Attention to Modern LLMs | 24 | 60 | 0 | 39 |
+| TinyCLIP and Attention to Modern LLMs | 24 | 61 | 0 | 38 |
 | Other chapters | 33 | 51 | 0 | 30 |
-| Whole atlas | 57 | 111 | 0 | 69 |
+| Whole atlas | 57 | 112 | 0 | 68 |
 
 The two priority paths share 9 chapters. Each chapter appears once. The cross-entropy and SGD survey pilots are on main. The next survey drafts use cross-entropy and SVM as voice examples.
 
@@ -59,7 +59,7 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Tokens (`tokens`) | Drafted | - | - |
 | Embeddings (`embeddings`) | Drafted | - | Framed |
 | Logistic regression (`logistic`) | Drafted | - | Source pack ready |
-| Softmax regression (`softmax`) | Drafted | - | Survey checks passed in worktree, batch integration pending |
+| Softmax regression (`softmax`) | Drafted | Yes | Survey batch 1 |
 | Kernels (`kernels`) | Done | Yes | Source pack ready |
 | Kernel regression, Nadaraya-Watson (`kernel-regression`) | Drafted | - | - |
 | Attention as a soft lookup (`attention`) | Done | Yes | Pilot source notes |
@@ -68,13 +68,13 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Causal and padding masks (`masks`) | Drafted | - | - |
 | Position information (`positions`) | Drafted | - | Source pack ready |
 | The transformer MLP (`transformer-mlp`) | Drafted | - | - |
-| The pre-LN transformer block (`block`) | Drafted | - | Survey draft committed in worktree, chapter check passed, batch checks pending |
+| The pre-LN transformer block (`block`) | Drafted | Yes | Survey batch 1 |
 | Vision Transformer (`vit`) | Drafted | - | Source pack ready |
 | A0. Attention and a ViT block (`a0`) | Done | - | - |
 | Representation learning (`representation`) | Done | - | Framed |
 | InfoNCE (`infonce`) | Done | Yes | Pilot source notes |
 | Temperature (`temperature`) | Done | - | Framed |
-| CLIP and its two towers (`clip`) | Done | - | Survey draft saved in worktree, checks pending, source pack ready |
+| CLIP and its two towers (`clip`) | Drafted | Yes | Survey batch 1 |
 | Zero-shot classification (`zero-shot`) | Done | - | - |
 | Train and test error (`generalisation`) | Drafted | - | Source pack ready |
 | Top-1 and recall at K (`metrics`) | Done | - | - |
@@ -104,7 +104,7 @@ Pending chapters come first. Within each group, the order follows the TinyCLIP t
 | Effective batch and contrastive negatives (`effective-batch`) | Drafted | - | - |
 | Plan a small experiment (`experiment`) | Done | - | - |
 | Read the results (`results`) | Done | - | - |
-| GPT (`gpt`) | Drafted | - | Survey draft saved in worktree, checks pending, source pack ready |
+| GPT (`gpt`) | Drafted | Yes | Survey batch 1 |
 | Tokenisers (`tokenisers`) | Drafted | - | - |
 | Byte pair encoding (`bpe`) | Drafted | - | - |
 | Decoding (`decoding`) | Drafted | - | Framed |

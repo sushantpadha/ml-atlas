@@ -1,10 +1,24 @@
-<Section id="question" title="One question about the wind">
+A decision tree predicts by asking a nested sequence of questions about single features and returning a constant for the region of feature space that the answers select. The standard way to learn one chooses each question to reduce the training loss as much as possible at that step, and never revisits it. This search is cheap and indifferent to the units of the features, but it can miss questions that are useful only in combination, its predictions are piecewise constant, and a small change in the data can change the whole tree.
 
-Six crossings, sorted by wind force $1$ to $6$, were late by $2$, $3$, $1$, $9$, $10$ and $11$ minutes. A line would climb steadily through them. But look at the numbers. Nothing much happens up to force $3$, and then the ferry slows down all at once. A sailor would say it in a sentence. Above force $3$ expect ten minutes, otherwise expect two.
+<Section id="question" title="Splitting on a single feature">
 
-That sentence is a decision tree with one question. It sorts the examples into groups, called leaves, and predicts the average of the leaf. How do we find the best question without the sailor?
+Six ferry crossings, sorted by a wind force from $1$ to $6$, were late by $2$, $3$, $1$, $9$, $10$ and $11$ minutes. A line fitted to these values climbs steadily. The data instead stay low up to force $3$ and then jump, so a better description has two cases: above force $3$ predict one constant, otherwise another. Neither the place of the jump nor the constants are given, and we want to learn all three from the data.
 
-Try them all. There are five places to cut between six values. For each, compute the averages on both sides and add up the squared misses.
+A **decision tree** is a model of this kind, made of nested questions of the form "is feature $x_j$ at most $t$?". Each example follows its answers down to a **leaf**, and every example in a leaf receives the same prediction. The leaves therefore partition the feature space into boxes with sides parallel to the axes, and the model is
+
+$$
+f(x)=\sum_{R}c_R\,\mathbf 1[x\in R],
+$$
+
+where the sum runs over the leaf regions $R$ ([Hastie, Tibshirani and Friedman, section 9.2](https://hastie.su.domains/ElemStatLearn/)). Trees of this form date back at least to Morgan and Sonquist in 1963. The two lines of work that later became standard are CART, the classification and regression trees of Breiman and coauthors (1984), and Quinlan's ID3 and its successor C4.5 ([Hastie et al., section 9.2 and the chapter's bibliographic notes](https://hastie.su.domains/ElemStatLearn/)).
+
+Fix the regions first and ask for the best constants under squared error. For a group $G$ of $n$ targets with mean $\bar y_G$, and any constant $c$,
+
+$$
+\sum_{b\in G}(y_b-c)^2=\sum_{b\in G}(y_b-\bar y_G)^2+n\,(\bar y_G-c)^2,
+$$
+
+because the cross term contains $\sum_{b\in G}(y_b-\bar y_G)=0$. The best constant in a leaf is thus the mean of its targets, and the error that remains is $E(G)=\sum_{b\in G}(y_b-\bar y_G)^2$. What is left is to choose the regions. With one question and one feature there are only five distinct places to cut between six values, so we can evaluate them all.
 
 <figure>
 <svg viewBox="0 0 390 226" role="img" aria-label="Squared error left after cutting after wind force 1, 2, 3, 4 or 5. The values are 80.8, 63.3, 4, 39.3 and 70. Without a cut it is 100.">
@@ -17,15 +31,42 @@ Try them all. There are five places to cut between six values. For each, compute
 <figcaption>Every possible first question for the six crossings. With no question at all the error is 100.</figcaption>
 </figure>
 
-The cut after force $3$ removes $96\%$ of the error. With several features you search every feature and every cut and take the best pair. Then repeat inside each group, for as long as it pays.
+The cut between forces $3$ and $4$, placed at the midpoint $3.5$, removes $96\%$ of the error. Its two leaves predict $2$ and $10$ minutes.
+
+> **Greedy tree growing.** Among all features and thresholds, take the split whose two leaf means leave the smallest squared error, then repeat the same search separately inside each part until a stopping rule applies.
+
+This recipe raises the questions of the rest of the chapter. How is the search made fast, when can it go wrong, how large should the tree be, what functions can it express and how does it compare with other models?
 
 </Section>
 
-<Section id="greedy" title="One step at a time, without looking ahead">
+<Section id="greedy" title="Greedy growth and pruning">
 
-The search never reconsiders. It takes the best next question and moves on. Finding the best whole tree would mean trying an astronomical number of combinations, so the usual algorithms settle for this.
+A split sends the $n$ examples of a group $G$ into a left part $L$ with $n_L$ examples and a right part $R$ with $n_R$. Its **gain** is the error it removes, $E(G)-E(L)-E(R)$. Apply the identity above to each part with $c=\bar y_G$, and use $n\,\bar y_G=n_L\bar y_L+n_R\bar y_R$. The result is
 
-Sometimes the greedy choice is blind. Suppose the ferry is late when exactly one of two things is true, fog or a holiday. With both, few people travel and the ferry keeps its time. With neither, all is well.
+$$
+E(G)-E(L)-E(R)=\frac{n_L\,n_R}{n}\,(\bar y_L-\bar y_R)^2 .
+$$
+
+The gain is therefore never negative, and it is zero exactly when the two means agree. It favours cuts whose sides differ in mean and are both well populated. For the winds at $3.5$ it is $\tfrac{3\cdot3}{6}(2-10)^2=96$, which is the drop from $100$ to $4$.
+
+The formula also gives a fast search. Sort the rows of a group by one feature and move the cut from left to right. The count and sum of targets on the left change by one row at each step, and the right side follows by subtraction from the totals, so each cut costs a constant number of operations. For a group of $B$ rows and $d$ features this is $O(dB\log B)$ for sorting and $O(dB)$ for scanning. The groups at one depth are disjoint, so a whole level costs no more than the root does.
+
+<CodeOnly>
+
+~~~text
+grow(rows):
+    if a stopping rule applies: return leaf(mean of y)
+    for each feature j:
+        sort rows by x[j]                        # B log B
+        scan all cuts with running sums of y     # B
+    (j, t) = the cut with the largest gain
+    return node(j, t, grow(rows with x[j] <= t),
+                      grow(rows with x[j] > t))
+~~~
+
+</CodeOnly>
+
+The search is **greedy**, since it takes the best next question and never reconsiders it. Finding the partition with the smallest squared error among all trees of a given size is in general computationally infeasible, which is why one settles for this ([Hastie et al., section 9.2.2](https://hastie.su.domains/ElemStatLearn/)). The price is that a question whose value appears only after a second question looks worthless. Suppose a crossing is late when exactly one of two things is true, fog or a holiday.
 
 <figure>
 <table>
@@ -40,72 +81,94 @@ Sometimes the greedy choice is blind. Suppose the ferry is late when exactly one
 <figcaption>Two questions answer this perfectly. Either one alone tells you nothing.</figcaption>
 </figure>
 
-Ask about fog first and each side still holds one late and one punctual evening. The error does not drop at all, so a tree that stops when a question brings no gain never gets started. The usual cure is to grow the tree too large first and then cut back the branches that do not pay for themselves.
+Ask about fog first and each side holds one late and one punctual crossing. Both sides have mean $\tfrac12$, the same as before, so by the formula the gain is zero, and so it is for the holiday. A rule that stops when no question gains enough never starts, although two questions classify all four cases.
 
-For a group $G$ with average $\bar y_G$, the error is $E(G)=\sum_{b\in G}(y_b-\bar y_G)^2$. A question splits $G$ into a left part and a right part, and its gain is
-
-$$
-E(G)-E(G_{\text{left}})-E(G_{\text{right}}).
-$$
-
-This is never negative, because each part may use its own average. For the winds it is $100-2-2=96$. To choose a tree size, charge a price $\alpha$ for every leaf and minimise
+One remedy is to stop late and cut back afterwards. Grow a large tree, splitting until the leaves reach a small size even when a gain is zero or small. Then choose among the trees obtained by collapsing internal nodes of this one, charging a price $\alpha\ge0$ for every leaf,
 
 $$
-\sum_{\text{leaves}}E(\text{leaf})+\alpha\cdot(\text{number of leaves}).
+\min_T\ \sum_{\text{leaves }R\text{ of }T}E(R)+\alpha\,|T|,
 $$
 
-For classes, replace the squared error by a measure of mixture. With class shares $p_k$ in a leaf, the Gini index $\sum_kp_k(1-p_k)$ is zero for a pure leaf and largest when all classes are equally common.
+where $|T|$ is the number of leaves. This is **cost-complexity pruning**. A sequence of collapses, each removing the internal node that raises the error least per leaf removed, contains a minimiser for every $\alpha$, and $\alpha$ is chosen by cross-validation ([Hastie et al., section 9.2.2](https://hastie.su.domains/ElemStatLearn/)). It judges a whole subtree at once. The fog tree has four leaves and no error, the root alone has error $1$, and the full tree is therefore preferred when $4\alpha<1+\alpha$, that is $\alpha<\tfrac13$.
 
-~~~text
-grow(rows):
-    if few rows or depth reached: return leaf(mean of y)
-    for each feature j:
-        sort rows by x[j]                        # B log B
-        scan all cuts with running sums of y     # B
-    (j, t) = the cut with the largest gain
-    return node(j, t, grow(rows with x[j] <= t),
-                      grow(rows with x[j] > t))
-~~~
+On the winds the full tree has six leaves and no error. Its two halves beyond the first cut each gain $1.5$ from a second cut and $0.5$ from a third. The best pruned tree has six leaves for $\alpha<0.5$, four for $0.5<\alpha<1.5$, two for $1.5<\alpha<96$ and one above $96$. The wide range for two leaves says that the first question explains far more than any later one.
+
+For classification, a leaf predicts the class shares $p_k$ of its examples, and a measure of mixture replaces the squared error. A common one is the **Gini index** $\sum_kp_k(1-p_k)$, which is zero for a pure leaf and largest when all classes are equally common. It is the squared error in another form. If each label is coded as a vector with a one in the position of its class, the squared error of a leaf with $n$ examples is $n\sum_kp_k(1-p_k)$, so weighting each child's Gini index by its size gives the squared-error gain. The entropy $-\sum_kp_k\log p_k$ behaves similarly.
+
+One might instead split so as to reduce the number of mistakes. Take $400$ examples of each of two classes. One split gives children with class counts $(300,100)$ and $(100,300)$, another gives $(200,400)$ and $(200,0)$. Both misclassify $200$ examples, but the second produces a pure leaf that needs no further work. The size-weighted Gini index is $0.375$ for the first and $0.333$ for the second, so it sees the difference ([Hastie et al., section 9.2.3](https://hastie.su.domains/ElemStatLearn/)).
 
 </Section>
 
-<Section id="shape" title="What a tree can and cannot say">
+<Section id="shape" title="Expressiveness, invariance and variance">
 
-The prediction is a staircase, flat inside each leaf with a jump at each border. That suits data that jump. It is awkward for a smooth slope, which needs many small steps.
+The prediction of a tree is flat inside each leaf and jumps at the borders. This suits targets with thresholds, but a smooth slope needs many small steps. Sums of separate effects are also awkward. To represent $c_1\mathbf 1[x_1<t_1]+c_2\mathbf 1[x_2<t_2]$, a tree that splits first on $x_1$ must discover the cut on $x_2$ again in both branches, each time from fewer examples ([Hastie et al., section 9.2.4](https://hastie.su.domains/ElemStatLearn/)).
 
-At force $9$ this tree still says $10$ minutes. It has no idea of a trend and repeats the last leaf forever. For questions outside the range of the data, a line guesses and a tree stays put.
+Outside the training range the tree has no trend to follow. At force $9$ the two-leaf tree still predicts $10$ minutes, the value of its last leaf, whereas a fitted line would continue to rise.
 
-In return you get freedom from units. The tree asks only whether a value is above a cut. Measure the wind in knots or take its logarithm, and the order of the values stays the same, so the tree finds the same groups. No scaling is needed. The exception is a new point that falls between two neighbouring training values, where the exact position of the cut decides. That was a constant worry for ridge, kernels and neighbours.
+In return a tree depends on each feature only through the order of its values. Measure the wind in knots or take its logarithm, and every split separates the same training rows, so the same partition is found with transformed thresholds. No standardisation is needed, unlike for <Link id="ridge" />, <Link id="kernels" /> or <Link id="nearest-neighbours" />. The exception concerns a new point between two neighbouring training values. A midpoint threshold is not preserved by a nonlinear change of units, so such a point can change sides.
 
-Trees are jumpy in another sense as well. Change a few examples and the first question may change, and with it everything below. Averaging many trees calms this down. A random forest grows each tree on a resample of the data and lets each split choose among a random subset of the features. The next chapter combines trees in a different way.
+How deep should the tree be? Take $60$ points with $x$ uniform on $[0,6]$ and $y=\sin x$ plus Gaussian noise of standard deviation $0.4$, and measure the mean squared error on the training set and on $2000$ fresh points.
+
+| Depth | Training error | Error on new data |
+| --- | --- | --- |
+| $1$ | $0.215$ | $0.251$ |
+| $3$ | $0.122$ | $0.201$ |
+| $30$, one example per leaf | $0$ | $0.288$ |
+
+The deepest tree reproduces every training target, noise included, and does worst on new data. The single split is too coarse to follow the sine. Tree size is here the control in the trade discussed in <Link id="bias-variance-tradeoff" />, and the numbers are those of one simulated draw.
+
+Trees have high variance in a particular sense: a small change in the data can change the first split, and every later split sits below it. In the winds, had the force $3$ crossing been $9$ minutes late, the best first cut would move from after force $3$ to after force $2$. It is also why the chosen feature should not be read as the cause. Of two correlated features a few examples can decide which wins, and the other may never appear.
+
+Averaging reduces this variance. **Bagging** fits one tree to each of many resamples of the data and averages them. If the trees' predictions each have variance $\sigma^2$ and pairwise correlation $\rho\ge0$, their average over $M$ trees has variance
+
+$$
+\rho\sigma^2+\frac{1-\rho}{M}\,\sigma^2 .
+$$
+
+More trees remove the second term but not the first. A **random forest** therefore also lowers $\rho$, by letting each split choose only among a random subset of the features ([Hastie et al., section 15.2](https://hastie.su.domains/ElemStatLearn/)). <Link id="boosting" /> combines trees differently, fitting each one to what the earlier ones got wrong.
+
+Two practical matters follow from the form of the question. An unordered feature with $q$ values admits $2^{q-1}-1$ two-way groupings. For squared error or two classes it is enough to sort the values by their mean target and cut that order, but a feature with many values offers so many chances of a lucky split that it invites overfitting. A missing value can be given its own category, or routed by a **surrogate split** on another feature that mimics the original one ([Hastie et al., section 9.2.4](https://hastie.su.domains/ElemStatLearn/)).
 
 </Section>
 
-<Section id="modern" title="Hard questions and soft ones">
+<Section id="modern" title="Hard splits, soft routing and tabular data">
 
-A tree is a lookup with yes or no questions. You go left or right, and only one leaf answers. A slightly different cut usually changes nothing, so there is no slope to follow and gradient descent cannot tune the cuts. That is why the search has to try them all.
+A tree is a lookup with yes or no questions, in which one leaf answers. The training loss is piecewise constant in a threshold, so its derivative is zero almost everywhere and gradient descent gets no signal for tuning the cut. That is why the thresholds are searched. One can instead make each split a probability, as in the hierarchical mixtures of experts of Jordan and Jacobs (1994), which gives a smooth loss at the price of a model in which every leaf contributes ([Hastie et al., section 9.5](https://hastie.su.domains/ElemStatLearn/)).
 
-Compare <Link id="attention" />. It also routes a query to stored answers, but every answer gets a share, and the shares change smoothly. The price is that everything must be computed. <Link id="moe" /> sits in between, with a learned router that sends each token down a few paths and skips the rest.
+<Link id="attention" /> likewise compares a query with stored entries, but every entry receives a weight that changes smoothly with the query, and all must be scored. <Link id="moe" /> sits between the two, with a learned router that sends each token to a few experts and skips the rest.
 
-On tables, trees are still hard to beat. Grinsztajn and colleagues compared them with neural networks on tabular datasets of about $10000$ rows in 2022, and tree ensembles stayed ahead. Their runs at $50000$ rows suggest that the gap usually narrows with more data. They found three reasons. The targets in such data jump, and networks prefer smooth functions. Many columns are useless, and trees ignore them more easily. And each column means something by itself, while a network that mixes all columns at its entrance has to find them again.
+On tables with named, heterogeneous columns, ensembles of trees remain strong. [Grinsztajn, Oyallon and Varoquaux (2022)](https://arxiv.org/abs/2207.08815) compared random forests and boosted trees with several neural networks on $45$ datasets, with training sets cut to $10000$ rows and extensive hyperparameter search for every method. The tree ensembles stayed ahead. Their section 5 then changes the data to see what moves the gap, using classification tasks with numerical features.
 
-If your data are a table with named columns, compare boosted trees with any network you build.
+- **Irregular targets.** Smoothing the training targets hurts the trees markedly and the networks hardly at all, which suggests that the true targets are not smooth and that the networks are biased towards smooth fits.
+- **Uninformative features.** Removing unimportant columns narrows the gap, and adding useless ones widens it for the multilayer perceptrons.
+- **Meaningful axes.** Randomly rotating the features reverses the ranking. A method that is unaffected by rotation cannot use the fact that a column such as age or weight means something by itself, whereas a tree splits on the original columns.
+
+These results do not show that trees win on images or text, or at every size. With $50000$ training rows the gap shrank in most of the cases they could test, and the authors leave that trend to further study. On a table of moderate size, a tree ensemble is a baseline that a network should be required to beat.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you let the tree grow until every leaf holds one example?</summary>
-The training error is zero, as long as no two identical inputs have different targets. The tree has memorised the noise, and errors on new data usually rise.
+The training error is zero, since each leaf predicts its own target. This requires that no two identical inputs have different targets. The tree has memorised the noise, and the error on new data usually rises.
 </details>
 
 <details>
 <summary>The true border runs diagonally through two features. What does a tree do?</summary>
-It approximates the diagonal with a staircase of many small cuts, since each question looks at one feature. A new feature that adds the two would need a single cut.
+It approximates the diagonal with a staircase of many small cuts, since each question looks at one feature. If the border is a fixed value of the sum of the two features, adding the sum as a new feature lets a single cut suffice.
 </details>
 
 <details>
 <summary>Someone reads the first question as the most important cause. Do you agree?</summary>
-Be careful. Among two similar features the winner may be decided by a few examples, and the loser never appears in the tree at all.
+No. Among two similar features the winner may be decided by a few examples, and the loser may never appear in the tree. A split is also evidence of association in this sample and says nothing about what would happen if the feature were changed.
 </details>
 
-Bishop section 14.4 describes growing and pruning in three pages. Section 5 of Grinsztajn et al. tests the three reasons one by one.
+<details>
+<summary>You have only a squared-error tree grower and labels that are 0 or 1. Which splits will it choose for this classification problem?</summary>
+The Gini splits. A node with share $p$ of ones and $n$ examples has squared error $np(1-p)$, which is half of $n$ times its Gini index, so the two criteria rank all cuts identically. Each leaf mean is the estimated probability of class one.
+</details>
+
+For further reading, section 9.2 of [Hastie et al.](https://hastie.su.domains/ElemStatLearn/) covers growing, pruning and the limits above, [Bishop section 14.4](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf) gives a short account, and section 5 of Grinsztajn et al. tests its three explanations one by one.
 
 </Section>

@@ -2,7 +2,7 @@
 
 A bigger MLP can store more, and every token pays for all of it. A token in a poem still multiplies its way through whatever the model knows about tax law. Can a model own a lot and use a little?
 
-Build several MLPs side by side and call them experts. Put a small router in front. For each token the router scores the experts and sends the token to the best few. The others do nothing for it. The model grows with the number of experts, and the work per token grows only with the number you use.
+Build several MLPs side by side and call them experts. Put a small router in front. For each token the router scores the experts and sends the token to the best few. The others do nothing for it. The model grows with the number of experts, and the expert work per token grows with the number selected, while scoring still depends on the total expert count.
 
 </Section>
 
@@ -12,11 +12,11 @@ The router is one matrix that gives each expert a score. Suppose a token gets $2
 
 This looks like attention with the losers removed. The token asks, the experts have labels, and the answer is a weighted blend. The labels are learned weights and only two experts ever run.
 
-What does that buy in a real model? Mixtral has the shape of Mistral 7B with $8$ experts per layer and uses $2$ per token.
+What does that buy in a real model? Jiang et al. ([Mixtral, 2024, Section 2](https://arxiv.org/abs/2401.04088)) the Mistral 7B architecture with $8$ experts per layer and select $2$ per token.
 
 <figure>
 <table>
-<thead><tr><th>Part</th><th>Stored</th><th>Used per token</th></tr></thead>
+<thead><tr><th>Part</th><th>Stored</th><th>Active-path estimate</th></tr></thead>
 <tbody>
 <tr><td>Experts</td><td>45.1</td><td>11.3</td></tr>
 <tr><td>Attention</td><td>1.3</td><td>1.3</td></tr>
@@ -24,7 +24,7 @@ What does that buy in a real model? Mixtral has the shape of Mistral 7B with $8$
 <tr><td>Total</td><td>46.7</td><td>12.9</td></tr>
 </tbody>
 </table>
-<figcaption>Billions of weights, computed from the layer sizes in the Mixtral paper. The paper reports 47 and 13 billion. Norms and routers are too small to show.</figcaption>
+<figcaption>Billions of weights, computed from the layer sizes in the Mixtral paper. The paper reports 47 and 13 billion. The estimate counts both token tables in full and omits norms and routers. An input embedding lookup uses one row of its table.</figcaption>
 </figure>
 
 Notice where the weights are. The experts hold almost all of them, as you would expect from the share of the MLP in an ordinary block.
@@ -32,29 +32,30 @@ Notice where the weights are. The experts hold almost all of them, as you would 
 For a token row $x$ of shape $[1,d]$ and $E$ experts with router matrix $W_r$ of shape $[d,E]$,
 
 $$
-s=xW_r,\qquad \mathcal T=\text{the }k\text{ largest entries of }s,\qquad
+s=xW_r,\qquad \mathcal T=\text{indices of the }k\text{ largest entries of }s,\qquad
 y=\sum_{e\in\mathcal T}\frac{e^{s_e}}{\sum_{j\in\mathcal T}e^{s_j}}\;\operatorname{FFN}_e(x).
 $$
 
-One gated expert with $d=4096$ and hidden width $14336$ has $3\cdot4096\cdot14336=176160768$ weights. Eight experts in $32$ layers hold $45.1$ billion. Two of them hold $11.3$ billion.
+One gated expert with $d=4096$ and hidden width $14336$ has $3\cdot4096\cdot14336=176160768$ weights. Eight experts in $32$ layers hold $45.1$ billion. Selecting two experts in each layer activates about $11.3$ billion expert weights.
 
 ~~~text
 s = x @ W_r                              # [T,E], T tokens in the batch
 top, who = largest_k(s, k)               # [T,k]
-share = softmax(top)                     # [T,k]
+share = softmax(top, axis=-1)            # [T,k]
 y = 0
 for each expert e:
-    rows = tokens that chose e           # varies from step to step
-    y[rows] += share[rows, e] * expert_e(x[rows])
+    rows, slots = where(who == e)         # token indices and top-k slots
+    if rows is nonempty:
+        y[rows] += share[rows, slots, None] * expert_e(x[rows])
 ~~~
 
 </Section>
 
 <Section id="balance" title="The popular expert problem">
 
-Training has a trap built in. At the start one expert is slightly better by luck. The router sends it more tokens, so it learns faster and gets better still. Soon a few experts do everything and the rest never learn. Shazeer and colleagues saw this in their early large mixture models and added a loss that rewards an even spread.
+Training has a trap built in. At the start one expert is slightly better by luck. The router sends it more tokens, so it learns faster and gets better still. Soon a few experts do everything and the rest never learn. Shazeer et al. ([2017, Section 4](https://arxiv.org/abs/1701.06538)) described this self-reinforcing imbalance and introduced auxiliary losses for importance and load.
 
-Switch Transformer uses a compact version. Measure the share of tokens each expert receives and the average probability the router gives it. Multiply the two, add over the experts and multiply by the number of experts. An even spread gives $1$. Take four experts with token shares $0.75$, $0.25$, $0$, $0$ and average probabilities $0.5$, $0.3$, $0.1$, $0.1$. The result is $1.8$, and the penalty pushes it down.
+Fedus, Zoph and Shazeer ([Switch Transformer, 2022, Section 2](https://jmlr.org/papers/v23/21-0998.html)) use one expert per token and a load-balancing loss. Measure the share of tokens each expert receives and the average probability the router gives it. Multiply the two, add over the experts and multiply by the number of experts. An even spread gives $1$. Take four experts with token shares $0.75$, $0.25$, $0$, $0$ and average probabilities $0.5$, $0.3$, $0.1$, $0.1$. The result is $1.8$, and the penalty pushes it down.
 
 Balance matters for the hardware too. Experts often live on different chips, and each chip reserves room for a fixed number of tokens. Suppose eight tokens arrive for four experts and each has room for three. If six of them want the same expert, three are turned away. In Switch Transformer those tokens skip the expert and continue on the residual path.
 
@@ -64,28 +65,28 @@ $$
 L_{bal}=\alpha\,E\sum_{e=1}^{E}f_eP_e.
 $$
 
-The counts $f_e$ come from picking a maximum, so they have no useful gradient. The gradient flows through $P_e$ and is proportional to $f_e$. Experts that already receive many tokens get the strongest push down. The paper uses $\alpha=0.01$ and leaves room for more tokens than an even spread would need, by a capacity factor.
+The counts $f_e$ come from picking a maximum, so they have no useful gradient. The gradient flows through $P_e$ and is proportional to $f_e$. The derivative with respect to a router probability is proportional to the corresponding load. Through softmax, the logit update depends on how that load compares with the probability-weighted mean load for the token. The paper uses $\alpha=0.01$ and leaves room for more tokens than an even spread would need, by a capacity factor.
 
 </Section>
 
 <Section id="bill" title="Cheap to run, expensive to hold">
 
-When someone quotes the size of a mixture model, ask for two numbers. The stored weights decide how much memory you need. The used weights decide the arithmetic per token. Mixtral needs the memory of a $47$ billion model for the arithmetic of a $13$ billion one. All experts must be loaded, because the next token may choose any of them.
+When someone quotes the size of a mixture model, ask for two numbers. The stored weights decide how much memory you need. The used weights decide the arithmetic per token. Mixtral reports $47$ billion total and $13$ billion active parameters. All expert weights must be accessible to the serving system, while latency also depends on batching, weight movement and dispatch.
 
-The name expert misleads people. You might imagine one for law and one for poetry. The router never sees such labels. The Mixtral authors looked for a pattern by topic and found no obvious one. They did find structure in syntax, such as indentation in code. Tokens that follow each other often share experts.
+The name expert misleads people. You might imagine one for law and one for poetry. The router never sees such labels. Jiang et al. (2024, Section 5) looked for a pattern by topic and found no obvious one. They did find structure in syntax, such as indentation in code. Tokens that follow each other often share experts.
 
-DeepSeekMoE changes the sizes. It uses many small experts so that a token can combine more of them, and it keeps a few shared experts that every token uses. Its $16$ billion model uses about $2.8$ billion weights per token.
+Dai et al. ([DeepSeekMoE, 2024, Section 2](https://arxiv.org/abs/2401.06066)) change the expert sizes. It uses many small experts so that a token can combine more of them, and it keeps a few shared experts that every token uses. Their $16$ billion model has about $2.8$ billion active parameters, as indicated by the comparison with LLaMA 2 7B in Figure 1.
 
-If training stalls or the loss jumps, plot how many tokens each expert receives. A flat zero for some experts means that the router has collapsed. Many skipped tokens mean that the room per expert is too small.
+If training stalls or the loss jumps, plot how many tokens each expert receives. Persistently unused experts indicate load imbalance. Many skipped tokens can reflect an undersized capacity, concentrated routing, or both.
 
 <details>
 <summary>What happens if you remove the balancing loss?</summary>
-Small early advantages feed themselves. A few experts receive most tokens, the others stay close to their starting weights and you pay memory for nothing.
+Load may become concentrated. Early winners can receive more training examples while seldom-selected experts receive fewer updates.
 </details>
 
 <details>
 <summary>What happens if you send every token to all experts?</summary>
-You get a weighted sum of all of them. The arithmetic rises to that of a dense model with the same number of stored weights.
+You get a weighted sum of all of them. The expert evaluation now pays for all expert MLPs, in addition to routing and combining their outputs.
 </details>
 
 <details>

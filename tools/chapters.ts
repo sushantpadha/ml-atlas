@@ -1,10 +1,9 @@
-import { book } from "../src/book";
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { spawn } from "node:child_process";
+import { book } from "../src/book";
 import { byId } from "../src/graph";
 import katex from "katex";
-import ledger from "../book/sources.json";
 const python = process.env.AIML_VENV_PATH
   ? process.env.AIML_VENV_PATH + "/bin/python"
   : existsSync(".venv/bin/python")
@@ -72,23 +71,19 @@ for (const file of readdirSync("book/chapters").filter((name) =>
   for (const m of text.matchAll(/<Link id="([^"]+)"/g))
     assert(byId.has(m[1]), m[1]);
   for (const m of text.matchAll(/<Cite id="([^"]+)"/g))
-    assert(Object.hasOwn(ledger, m[1]), m[1]);
+    assert(Object.hasOwn(book.sources, m[1]), m[1]);
   for (const m of text.matchAll(/(\$\$?)([\s\S]*?)(?<!\\)\1/g))
     katex.renderToString(m[2], {
       throwOnError: true,
       displayMode: m[1] === "$$",
     });
-  assert(
-    node.sources.length && text.includes("$") && text.includes("?"),
-    id,
-  );
+  assert(node.sources.length && text.includes("$") && text.includes("?"), id);
   for (const m of text.matchAll(/~~~text\n([\s\S]*?)\n~~~/g))
     assert(m[1].split("\n").length < 20, id);
   for (const [, path] of text.matchAll(/<img[^>]*\ssrc="([^"]+)"/g))
     assert(existsSync("public/" + path), id + " missing image " + path);
   if (node.tier !== "short") assert(text.includes("<details>"), id);
-  if (node.tier === "full")
-    assert(text.split("<details>").length >= 4, id);
+  if (node.tier === "full") assert(text.split("<details>").length >= 4, id);
   const script = "checks/" + id + ".py";
   assert(existsSync(script), id);
   const samples: string[] = [];

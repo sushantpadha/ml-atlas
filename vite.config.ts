@@ -2,7 +2,14 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { offline } from "./offline.ts";
 import { collectOccurrences } from "./tools/glossary-hits.ts";
-import { exercisesDir, orderFile, plansDir, readBook } from "./src/book.ts";
+import { bibtex, bookFiles, citeSources } from "./tools/citations.ts";
+import {
+  exercisesDir,
+  orderFile,
+  plansDir,
+  readBook,
+  sourcesFile,
+} from "./src/book.ts";
 import { defineConfig } from "vite";
 import mdx from "@mdx-js/rollup";
 import math from "remark-math";
@@ -82,12 +89,21 @@ export default defineConfig({
       enforce: "pre",
       load(id) {
         if (id !== resolve("src/book.ts")) return;
-        return "export const book = " + JSON.stringify(readBook());
+        const book = readBook();
+        // The pages outside the bibliography show only what a plan or an edge names.
+        const named = new Set([
+          ...book.chapters.flatMap((c) => c.sources),
+          ...book.edges.flatMap((e) => e.source ?? []),
+        ]);
+        book.sources = Object.fromEntries(
+          Object.entries(book.sources).filter(([id]) => named.has(id)),
+        );
+        return "export const book = " + JSON.stringify(book);
       },
       // Reload when a plan or exercise file is added, changed or removed.
       hotUpdate({ file }) {
         if (
-          ![orderFile, plansDir, exercisesDir].some((path) =>
+          ![orderFile, sourcesFile, plansDir, exercisesDir].some((path) =>
             file.startsWith(resolve(path)),
           )
         )
@@ -96,6 +112,28 @@ export default defineConfig({
           resolve("src/book.ts"),
         );
         return module && [module];
+      },
+    },
+    {
+      // The bibliography page's list and its BibTeX, both made from the book's files.
+      name: "atlas-bibliography",
+      resolveId(id) {
+        if (/^virtual:(bibliography|bibtex)$/.test(id)) return "\0" + id;
+      },
+      load(id) {
+        if (!/^\0virtual:(bibliography|bibtex)$/.test(id)) return;
+        const book = readBook();
+        for (const file of [sourcesFile, ...bookFiles()])
+          this.addWatchFile(resolve(file));
+        if (id.endsWith("bibtex")) {
+          const entries = Object.keys(book.sources)
+            .sort()
+            .map((key) => [key, bibtex(key, book.sources[key])]);
+          return (
+            "export default " + JSON.stringify(Object.fromEntries(entries))
+          );
+        }
+        return "export default " + JSON.stringify(citeSources(book).list);
       },
     },
     {

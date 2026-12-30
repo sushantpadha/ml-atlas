@@ -1,9 +1,9 @@
 #!/bin/sh
 # Enabled by `npm ci` through the prepare script.
-# Only main updates the lists. Parallel branches would all rewrite the same
-# files, so the coordinator runs `npm run bib` after merging them.
+# Only main updates the generated plans. Parallel branches would all rewrite the
+# same files.
 [ "$(git branch --show-current)" = main ] || exit 0
 # `npm run plans` prints the files it changed.
 changed=$(npm run --silent plans) || exit 1
 [ -z "$changed" ] || git add -- $changed || exit 1
-npm run --silent bib && git add book/bibliography.json book/bibliography.bib && exec npm run --silent bib:check
+exec npm run --silent bib:check

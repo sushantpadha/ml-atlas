@@ -11,7 +11,6 @@ import {
 } from "../src/graph";
 import { book, edgeKey } from "../src/book";
 import { paths } from "../src/views";
-import sources from "../book/sources.json";
 assert.equal(graph.length, byId.size, "duplicate id");
 const completed = new Set<string>();
 function visit(id: string, stack: string[] = []) {
@@ -24,7 +23,7 @@ function visit(id: string, stack: string[] = []) {
     id,
   );
   assert(
-    n.sources.length && n.sources.every((s) => Object.hasOwn(sources, s)),
+    n.sources.length && n.sources.every((s) => Object.hasOwn(book.sources, s)),
     id,
   );
   if (n.parent) assert.equal(byId.get(n.parent)?.part, n.part, id);
@@ -105,7 +104,7 @@ for (const edge of book.edges) {
     "missing reason: " + key,
   );
   assert(
-    edge.source === undefined || Object.hasOwn(sources, edge.source),
+    edge.source === undefined || Object.hasOwn(book.sources, edge.source),
     "unknown source: " + key,
   );
   if (edge.kind === "sameIdea")

@@ -8,7 +8,7 @@ question: "Does initialisation matter after pruning?"
 essence: "In small networks for MNIST and CIFAR-10, the weights that survive magnitude pruning train faster and to higher accuracy from their original starting values than from a new random draw. In larger networks the advantage disappears unless the weights are reset to their values from early in training."
 graph-edges:
   needs: [magnitude, initialisation]
-  coveredBy: [redundancy]
+  coveredBy: [structured]
 research:
   pack: false
   sources: [lottery]

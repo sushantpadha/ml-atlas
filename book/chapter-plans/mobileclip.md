@@ -9,6 +9,8 @@ essence: "A teacher's embedding depends only on its own input, so for augmented 
 graph-edges:
   needs: [clip, affinity]
   coveredBy: [affinity]
+  makesPractical:
+    - { to: affinity, why: "Storing the teacher's embeddings once removes its encoders from the training loop. Each batch still has to form its own teacher distributions.", source: mobileclip }
 research:
   pack: false
   sources: [mobileclip]

@@ -71,7 +71,7 @@ A masked autoencoder hides most patches of an image, encodes only the visible on
 CLIP scores an image and a caption by the scaled dot product of two separately computed unit vectors, and trains both encoders to pick the true partner in each row and column of the batch.
 - full, reviewed. Has pack, text.
 - teaches: Logit scale, CLIP.
-- graph-edges: needs temperature, vit, block; needed by zero-shot, noise, siglip, vlm, affinity, mobileclip, effective-batch; covers zero-shot, metrics, noise, siglip; same idea as softmax, discriminative-generative, metric-learning, rag; fixed by siglip, affinity; has special case paper.
+- graph-edges: needs temperature, vit, block; needed by zero-shot, noise, siglip, vlm, affinity, mobileclip, effective-batch; covers zero-shot, metrics, noise, siglip; same idea as softmax, discriminative-generative, metric-learning, rag; fixed by siglip, affinity; made practical by paper.
 
 ## zero-shot: Zero-shot classification
 
@@ -85,7 +85,7 @@ A zero-shot classifier takes the text embedding of a sentence about each class a
 Top-1 accuracy is the share of images whose highest-scored class is correct, and recall at K is the share of queries with at least one relevant item among their first K results. Recall figures can be compared only when the query direction, the gallery, the relevance labels and the tie rule all agree.
 - full, reviewed. Has text.
 - teaches: Recall at K.
-- graph-edges: needs generalisation; needed by noise, clip-kd, rag, a1, results; covered by clip; same idea as nearest-neighbours, emergence.
+- graph-edges: needs generalisation; needed by noise, clip-kd, rag, a1, data, results; covered by clip; same idea as nearest-neighbours, emergence.
 
 ## noise: Web pairs and false negatives
 

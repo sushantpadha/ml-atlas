@@ -11,10 +11,8 @@ The owner decides on the first two lists.
 - `magnitude.mdx:18`: say "equal and positive". With equal negative curvatures the ranking reverses.
 - `factorisation.mdx:201`: once `low-rank` is written, link it for the truncation theorem and keep the weighted-input case here. `pca.mdx` proves the same theorem.
 - `reverse-kl.mdx:22`: link `#/cross-entropy/direction`, which states the same support conditions.
-- `precision.mdx:39-47` and `formats.mdx:46-48`: both state the half-gap threshold and the FP32 master copy. Let `formats` own the spacing and `precision` the master copy.
+- `formats.mdx:46-48`: shorten the FP32 master copy passage and link `#/precision/vanish`. `precision` comes first and owns it.
 - `inheritance.mdx:64`: link `#/structured/shared` for the normalisation over kept channels.
-- `fitnets.mdx:5` and `affinity.mdx:168`: link `families`. Both chapters need it, and neither names it.
-- `clip-kd.mdx:25`: link `fitnets` for feature regression. The chapter needs it and does not name it.
 
 ## Plans outside this part
 
@@ -22,11 +20,7 @@ The owner decides on the first two lists.
 
 ## Open doubts
 
-- `structured` is covered by `redundancy`, which only counts. The compaction proof is in `structured`, and its pack calls `structured` the survey of the pruning cluster. I did not move the edge.
-- `affinity` needs `families`, `fitnets` needs `families` and `clip-kd` needs `fitnets`. No passage names these. I kept them because without them `families`, `fitnets`, `t-squared` and `kl` fall off the tour.
-- I removed `generalises` from `crd` to `soft-labels`. The contrastive loss has no setting that gives soft-label distillation. `crd` now has `sameIdea` to `infonce` and `fixes` to `fitnets`.
-- Three questions changed: `redundancy`, `soft-labels` and `affinity`. The old `redundancy` question asked what we can afford to shrink, which the chapter says counting cannot answer.
-- The reasons on `on-policy` fixes, `structured` fixes and the new `sameIdea` edges have no `source`. They rest on the two chapters.
+None. The review settled them.
 
 ## Faults in cleaning.md
 

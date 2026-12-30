@@ -6,10 +6,10 @@ status: reviewed
 tour: true
 map-parent: structured
 question: "Can training choose which channels survive?"
-essence: "Give each head, channel or width coordinate a random gate that is zero with a probability set by a trained parameter, and train gates and weights together towards a target expected size. Each gate is then rounded to keep or cut its unit, so the final size can differ from the expected one."
+essence: "Give each head, channel or width coordinate a random gate that is zero with a probability set by a trained parameter, and train gates and weights together towards a target expected size. The number of units to cut in each group is then rounded to a whole number, so the final size can differ from the expected one."
 graph-edges:
   needs: [structured, backprop]
-  coveredBy: [redundancy]
+  coveredBy: [structured]
 research:
   pack: false
   sources: [concrete, tiny, repo]
@@ -27,5 +27,5 @@ research:
 
 - structured: slicing the matrices and why the compact model matches the gated one
 - inheritance: how TinyCLIP uses the masks to start a smaller model
-- backprop: how the gradient passes through a sampled value
+- backprop: how derivatives pass back through the network
 - affinity: the distillation loss that the size penalty is added to

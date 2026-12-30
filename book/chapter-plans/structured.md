@@ -9,7 +9,6 @@ question: "Why can sparse weights leave runtime unchanged?"
 essence: "Removing a feed-forward channel or attention head, with the matrix rows and columns that write and read it, leaves smaller dense matrices that compute exactly what the network with that unit switched off computed, given an elementwise activation and heads with private query, key and value maps. Cutting a coordinate of the residual stream also needs layer norm over the coordinates that remain."
 graph-edges:
   needs: [redundancy, heads]
-  coveredBy: [redundancy]
   fixes:
     - { to: magnitude, why: "Zeroing scattered weights leaves every matrix its old shape, so a dense multiply does the same work. Removing whole heads or channels makes the matrices themselves smaller." }
 research:

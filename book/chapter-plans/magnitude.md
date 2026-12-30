@@ -7,8 +7,8 @@ map-parent: redundancy
 question: "Can small weights go first?"
 essence: "Magnitude pruning zeroes the weights of smallest absolute value and retrains the rest with those zeros fixed. When the gradient is near zero and every weight has the same positive curvature, the smallest weight is, to second order, also the one whose removal alone raises the loss least."
 graph-edges:
-  needs: []
-  coveredBy: [redundancy]
+  needs: [gradients]
+  coveredBy: [structured]
 research:
   pack: false
   sources: [han]

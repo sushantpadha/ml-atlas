@@ -8,7 +8,7 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 Broadcasting aligns axes from the right. A singleton tells the operation which input to reuse.
 - full, reviewed. Has text, exercises.
 - teaches: Broadcasting.
-- graph-edges: needed by dot, matmul, gradients, mlp, convolution, tokens, embeddings, heads, transformer-mlp, data; same idea as tokens.
+- graph-edges: needed by dot, matmul, gradients, mlp, convolution, tokens, embeddings, heads, transformer-mlp; same idea as tokens.
 
 ## dot: Vectors and dot products as similarity
 
@@ -64,7 +64,7 @@ Keep the largest singular values and their vectors to get the best rank-k approx
 The negative gradient is the direction of steepest local decrease under Euclidean distance.
 - full, reviewed. Has pack, text.
 - teaches: Gradient, Steepest descent, Subgradient, Newton's method, Descent lemma, Gradient clipping.
-- graph-edges: needs shapes, dot, matmul; needed by chain, curvature, sgd, logistic, ntk, metric-learning, boosting, backprop, activations, accumulation, policy-gradients; covers curvature; same idea as ppo.
+- graph-edges: needs shapes, dot, matmul; needed by chain, curvature, sgd, logistic, ntk, metric-learning, boosting, backprop, activations, magnitude, accumulation, policy-gradients; covers curvature; same idea as ppo.
 
 ## chain: Chain rule and Jacobian-vector products
 
@@ -99,7 +99,7 @@ Expectation is the probability-weighted average of a random variable's values.
 Variance is the expected squared deviation from the mean.
 - full, reviewed. Has pack, text.
 - teaches: Variance, Correlation, Covariance.
-- graph-edges: needs expectation; needed by gaussians, monte-carlo, statistical-bias-variance, adam, linear, pca, initialisation, batchnorm, layernorm, vae, diffusion, scaling, rmsnorm, representation; same idea as evaluation.
+- graph-edges: needs expectation; needed by gaussians, monte-carlo, statistical-bias-variance, adam, linear, pca, initialisation, batchnorm, layernorm, vae, diffusion, scaling, rmsnorm, representation, results; same idea as evaluation.
 
 ## gaussians: Gaussians
 
@@ -197,7 +197,7 @@ Adam divides a bias-corrected first-moment estimate by the square root of a bias
 AdamW shrinks parameters outside the adaptive gradient step, so decay does not depend on Adam's per-parameter scaling.
 - full, reviewed. Has text.
 - teaches: AdamW, Weight decay.
-- graph-edges: needs adam; needed by experiment; covered by adam; same idea as ridge; fixes adam.
+- graph-edges: needs adam; needed by repository, experiment; covered by adam; same idea as ridge; fixes adam.
 
 ## warmup: Learning rate warmup
 
@@ -211,4 +211,4 @@ Warmup raises the rate over early steps while optimizer statistics and activatio
 Smaller late steps let parameters refine a solution after larger steps made initial progress.
 - full, reviewed. Has text.
 - teaches: Learning rate decay.
-- graph-edges: needs sgd, warmup; needed by experiment; covered by sgd.
+- graph-edges: needs sgd, warmup; covered by sgd.

@@ -9,6 +9,7 @@ question: "Where in a transformer block are the weights, and where are the multi
 essence: "Weights and arithmetic have to be counted separately in a transformer block. When the MLP is four times as wide as the model, it holds two thirds of the matrix weights at any sequence length, while attention does more multiply-accumulates than the MLP once there are more than twice as many tokens as the model width."
 graph-edges:
   needs: [block]
+  coveredBy: [structured]
 research:
   pack: false
   sources: [transformer, tiny, repo]

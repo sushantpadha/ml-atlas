@@ -1,0 +1,9 @@
+prediction:
+  - after: ceiling
+    question: "A link has the same bandwidth as before and twice the latency. What must change for it to stay full?"
+    answer: "Twice as many bytes must be in flight, since the amount needed is bandwidth times latency."
+recall:
+  - section: little
+    text: "Count the total task-time in a window in two ways and divide by its length."
+  - section: ceiling
+    text: "Throughput is at most the smaller of the number in flight over the unloaded latency and the capacity."

@@ -1,0 +1,9 @@
+prediction:
+  - after: one
+    question: "The fog gets worse and the slow crossing takes 60 minutes instead of 15. Which sign changes?"
+    answer: "Only the squared one. The mean moves from 8 to 23, while the middle value stays at 5."
+recall:
+  - section: three
+    text: "Name the model, the loss and the optimizer before you debug. The model limits the answers, the loss picks one and the optimizer looks for it."
+  - section: modern
+    text: "Before the first step a classifier with K classes should pay about log K."

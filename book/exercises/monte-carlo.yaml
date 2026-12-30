@@ -1,0 +1,11 @@
+prediction:
+  - after: dependence
+    question: "Every loss is stored twice. What changes when you use all rows to compute a mean and its standard error?"
+    answer: "The mean is the same. Counting copies as independent underestimates the standard error by a factor approaching the square root of two."
+recall:
+  - section: standard-error
+    text: "Derive the variance of the mean of independent draws and state the assumptions of the normal interval."
+  - section: dependence
+    text: "Identify the independent units in the toy contrastive loss."
+  - section: tails
+    text: "Explain how a finite-variance loss can give a zero estimated standard error."

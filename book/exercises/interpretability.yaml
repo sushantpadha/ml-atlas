@@ -1,0 +1,9 @@
+prediction:
+  - after: cause
+    question: "A probe finds the author's age in a layer with 95 percent accuracy. You erase that direction and no output changes. What have you learned?"
+    answer: "The layer contains the age, and on these inputs the model does not depend on that direction. A second copy elsewhere could still carry it."
+recall:
+  - section: cause
+    text: "A probe shows that information is present. Only an intervention shows that the model uses it."
+  - section: features
+    text: "A network can pack more sparse features than it has dimensions. Sparse autoencoders look for a long dictionary with few active entries."

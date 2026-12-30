@@ -1,0 +1,9 @@
+prediction:
+  - after: bound
+    question: "One chip has 3 times the arithmetic peak and 4 times the bandwidth of another. How large can the ratio of their roofline bounds be?"
+    answer: "At every common positive intensity, the ratio lies between 3 and 4. Measured speedups can fall outside that interval."
+recall:
+  - section: designs
+    text: "One design shortens a thread's wait. The other fills the wait with other threads."
+  - section: offload
+    text: "Count the bytes that cross the link, and ask how often each is reused on the device."

@@ -1,0 +1,9 @@
+prediction:
+  - after: half
+    question: "Flip every sign in the first row. What does each method return?"
+    answer: "RMSNorm returns the old answer with flipped signs. Layer norm does the same, since both the mean and the differences from it change sign. Neither method can hide a flip."
+recall:
+  - section: half
+    text: "Divide by the root mean square without subtracting the mean."
+  - section: why
+    text: "With the same stabilizer and affine parameters, the norms agree on nonzero mean-zero rows."

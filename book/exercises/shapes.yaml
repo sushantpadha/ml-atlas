@@ -1,0 +1,9 @@
+prediction:
+  - after: index
+    question: "Suppose all the offsets are identical. Would checking an off-diagonal cell still catch the mistake?"
+    answer: "No. Selecting the wrong row gives the same numbers. Choose distinct offsets as well as unequal axis lengths."
+recall:
+  - section: index
+    text: "Name the example, token and feature of one entry before writing its indices."
+  - section: right
+    text: "A singleton means that moving along this output axis reuses the same input entry."

@@ -1,0 +1,9 @@
+prediction:
+  - after: shares
+    question: "A fifth observation at 3.5 joins, exactly in the middle. What responsibility does it get, and which way do the two means move?"
+    answer: "One half for each component. It pulls both means towards the middle, to about 2.41 and 4.59."
+recall:
+  - section: shares
+    text: "First compute each point's shares under the current model. Then refit the model with every point weighted by its shares."
+  - section: floor
+    text: "The shares lift a lower bound until it touches the likelihood. The refit climbs the bound, so the likelihood cannot fall."

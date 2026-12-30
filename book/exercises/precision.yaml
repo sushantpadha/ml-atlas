@@ -1,0 +1,9 @@
+prediction:
+  - after: vanish
+    question: "A weight equals 0.01 instead of 1. Does the same step of 0.0001 survive in float16?"
+    answer: "Yes. The gap near 0.01 is about 0.0000076, much smaller than the step. What matters is the step relative to the weight."
+recall:
+  - section: vanish
+    text: "A small step added to a large weight can round away. Keep a float32 master copy for the additions."
+  - section: saves
+    text: "The saving comes from activations. Weights, gradients and Adam averages stay in float32."

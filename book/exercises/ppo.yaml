@@ -1,0 +1,9 @@
+prediction:
+  - after: ratio
+    question: "A good response had probability 0.5 when it was drawn and has 0.7 now. Does another pass over the batch raise it further?"
+    answer: "No. The ratio is 1.4, past the edge at 1.2, so its gradient is zero until new samples arrive."
+recall:
+  - section: ratio
+    text: "The ratio compares now with when the sample was drawn. Outside the band a good move earns no more credit."
+  - section: use
+    text: "The clip matters when you take several steps per batch. With one step PPO is a plain policy gradient."

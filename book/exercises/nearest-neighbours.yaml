@@ -1,0 +1,9 @@
+prediction:
+  - after: vote
+    question: "Ask five neighbours in the picture. Does tern or gull win, and by how much?"
+    answer: "Tern, four to one. Only the closest example is a gull among the first five."
+recall:
+  - section: twice
+    text: "With unlimited data one neighbour errs with probability 2p(1 - p), which is at most twice the best possible error p."
+  - section: distance
+    text: "The method has no training, so the distance makes every decision. Units and embeddings decide who is close."

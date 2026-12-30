@@ -1,0 +1,9 @@
+prediction:
+  - after: right-angle
+    question: "The crossing with 2 wagons is measured again and takes 9 minutes instead of 6. Predict the new line before you compute it. Does only the slope change?"
+    answer: "Both numbers change. The line becomes 0 plus 4 per wagon. Raising the right end tilts the line, and the misses must still add up to zero."
+recall:
+  - section: right-angle
+    text: "At the best fit the misses have zero dot product with every feature column. Derive the normal equations from that."
+  - section: meaning
+    text: "A weight is the change per unit of one feature with the other features in the model held fixed. A missing feature hands its effect to its neighbours."

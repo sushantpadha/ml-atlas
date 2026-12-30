@@ -1,0 +1,9 @@
+prediction:
+  - after: extra
+    question: "Fog becomes half as common on late and on punctual evenings alike. Does tonight's answer of two thirds change?"
+    answer: "No. Both products in the ratio halve and the factor cancels. Only the ratio between the two kinds of evening matters."
+recall:
+  - section: fog
+    text: "A discriminative model learns the target given the input. A generative one learns how each class produces inputs, then applies Bayes' rule."
+  - section: race
+    text: "A strong assumption helps while data are scarce and sets a floor on the error when it is wrong."

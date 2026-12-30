@@ -1,0 +1,11 @@
+prediction:
+  - after: replacement
+    question: "Every position of a batch is uniform over the records. What event distinguishes a batch drawn with replacement from a batch drawn without replacement?"
+    answer: "There is a repeated index. Its probability is zero without replacement and equals one minus the product of the successive probabilities of drawing a fresh index with replacement. This difference is the total variation distance."
+recall:
+  - section: inverse
+    text: "Derive the CDF of the quantile transform applied to a uniform draw."
+  - section: replacement
+    text: "Explain why the two replacement rules have uniform marginals."
+  - section: construction
+    text: "Write the law of a record after source weighting and filtering."

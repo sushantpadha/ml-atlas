@@ -1,0 +1,9 @@
+prediction:
+  - after: example
+    question: "A unit is inactive at the current weights. Can a perturbation of its input still change the loss?"
+    answer: "Not to first order, since the derivative there is zero. A finite step that switches the unit on can, and the first-order prediction misses it."
+recall:
+  - section: chain-rule
+    text: "Derivatives compose when each map is differentiable where it is evaluated. Partial derivatives alone are not enough."
+  - section: jvp
+    text: "Carry a tangent beside each value. No Jacobian is ever formed."

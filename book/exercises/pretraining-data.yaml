@@ -1,0 +1,9 @@
+prediction:
+  - after: copies
+    question: "Two pages have an overlap of 0.6. You hash them with one random function and get the same minimum. Does that prove they are copies?"
+    answer: "No. One hash agrees with probability 0.6 for this pair, and unrelated pages agree sometimes too. That is why the rule asks for eight agreements in one group."
+recall:
+  - section: copies
+    text: "The smallest hash agrees with probability equal to the overlap. Groups of hashes turn that line into a step."
+  - section: taste
+    text: "Removing copies and judging quality are separate jobs. Global removal kept fewer tokens and worse ones."

@@ -1,0 +1,9 @@
+prediction:
+  - after: zero
+    question: "Two visible tokens tie at score zero, and the hidden token has score minus five. How much do the visible weights change if you zero the hidden weight afterwards and forget to renormalise?"
+    answer: "Hardly at all. The hidden token took about 0.3 percent of the vote, so the visible weights are 0.498 each. The bug hides when the hidden score is low and shows when it is high."
+recall:
+  - section: zero
+    text: "Remove a token from the numerator and the denominator together by masking its score."
+  - section: opposite
+    text: "Check which meaning True has. Then change a future token and confirm that earlier outputs stay fixed."

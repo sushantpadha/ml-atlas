@@ -1,0 +1,9 @@
+prediction:
+  - after: segment
+    question: "Thread k reads float 8k, but this time two threads share each address, so thread k reads float 8 times the integer part of k/2. How many packets does the warp need?"
+    answer: "16. There are 16 distinct addresses, each in its own packet."
+recall:
+  - section: count
+    text: "Write the address as a function of the thread number. Count the distinct segments of 32 bytes."
+  - section: caches
+    text: "If the unused part of a packet is needed soon, a cache may rescue it. Otherwise stage a tile in shared memory."

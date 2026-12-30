@@ -1,0 +1,9 @@
+prediction:
+  - after: choice
+    question: "A ReLU unit is inactive on every training example today. Is it inactive forever?"
+    answer: "Not necessarily. Its own weights get no data gradient, but in a deeper layer its inputs can still change."
+recall:
+  - section: derivative
+    text: "Write the derivative along a chain and bound it for sigmoid units with unit weight."
+  - section: dead
+    text: "Separate saturation, inactivity and death."

@@ -1,0 +1,9 @@
+prediction:
+  - after: walk
+    question: "Give every key the same extra coordinate. Can the extra term alone change the winning key?"
+    answer: "No. Each score receives the same added product. The gaps stay fixed before scaling. A new common divisor can change the probabilities, but it still preserves the ranking."
+recall:
+  - section: walk
+    text: "Independent steps add variance. Take the square root to predict the spread of a sum."
+  - section: gradient
+    text: "A nearly one-hot row hardly changes when you nudge a score. Its winning value can still receive a strong gradient."

@@ -1,0 +1,9 @@
+prediction:
+  - after: busy
+    question: "A step takes 50 ms at batch 16 and 90 ms at batch 32. How much of the first is fixed?"
+    answer: "10 ms, or a fifth, if fixed and per-example work run one after the other. Each example then costs 2.5 ms. A timeline confirms it."
+recall:
+  - section: busy
+    text: "Time two batch sizes to screen for a fixed cost, then confirm on a timeline, since CPU and GPU can overlap."
+  - section: limit
+    text: "Count operations and bytes of the largest kernel, compare with both limits, then test one change against a written prediction."

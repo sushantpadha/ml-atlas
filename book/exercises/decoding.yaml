@@ -1,0 +1,9 @@
+prediction:
+  - after: tree
+    question: "Change the continuations after A to 0.7 and 0.3. Does greedy decoding still miss the best sequence?"
+    answer: "No. The path through A now reaches 0.42 and beats 0.36."
+recall:
+  - section: loop
+    text: "The model gives a distribution. A separate rule turns it into text."
+  - section: tree
+    text: "Sequence probability is a product, so the best first token need not start the best sequence."

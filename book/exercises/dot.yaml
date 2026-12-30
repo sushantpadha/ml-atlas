@@ -1,0 +1,9 @@
+prediction:
+  - after: shadow
+    question: "Stretch B and the query by the same positive factor. Which part of their comparison stays fixed?"
+    answer: "Their angle stays fixed. Each length picks up the factor, so the raw score picks it up twice. Normalisation cancels both factors."
+recall:
+  - section: shadow
+    text: "With a unit query, the signed projection is the dot product."
+  - section: circle
+    text: "Normalising a table of candidate rows takes one length per row. Keep the feature axis as a singleton when dividing the rows by their lengths."

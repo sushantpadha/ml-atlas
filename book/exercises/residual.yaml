@@ -1,0 +1,9 @@
+prediction:
+  - after: paths
+    question: "Does an identity shortcut guarantee a nonzero gradient?"
+    answer: "No. A branch Jacobian of minus the identity cancels it."
+recall:
+  - section: paths
+    text: "Derive the two-sided gradient bound and its condition."
+  - section: shortcut
+    text: "Say what scaling the shortcut does to the direct term."

@@ -1,0 +1,9 @@
+prediction:
+  - after: row
+    question: "Add a fourth token with the same key as \"ferry\" but the value (0, 0). Does the output keep leaning towards the first coordinate?"
+    answer: "It still leans that way, but it shrinks. The new key takes the same large share as \"ferry\" and adds nothing to the blend. The output falls to about (1.65, 0.64)."
+recall:
+  - section: row
+    text: "The winning weight depends on the sum of all rival exponentials. A first-place key can still receive almost no weight."
+  - section: kernel
+    text: "Equal key norms make a unit-bandwidth Gaussian smoother identical to unscaled dot-product attention."

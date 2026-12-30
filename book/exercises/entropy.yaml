@@ -1,0 +1,11 @@
+prediction:
+  - after: teacher
+    question: "Can observing that both pairs share a concept raise the entropy of the teacher's caption label?"
+    answer: "Yes. In that condition the teacher row is uniform and its entropy exceeds the marginal label entropy. Conditional entropy averages over both conditions, and that average is lower than the marginal entropy."
+recall:
+  - section: extremes
+    text: "Prove the finite-alphabet entropy bound and identify the equality case."
+  - section: chain-rule
+    text: "Derive conditional entropy from the factorisation of a joint law."
+  - section: conditioning
+    text: "Give a case where one observation raises entropy although the average falls."

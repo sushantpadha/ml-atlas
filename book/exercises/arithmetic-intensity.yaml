@@ -1,0 +1,9 @@
+prediction:
+  - after: ratio
+    question: "You double a tensor in place, so input and output share storage. Does the intensity change?"
+    answer: "No. Every number still crosses twice, once on the way in and once on the way out. Memory footprint and memory traffic are different counts."
+recall:
+  - section: traffic
+    text: "Name the wire, then count what crosses it. The same algorithm has a different ratio for each order of the loops."
+  - section: balance
+    text: "Peak operations divided by peak bytes per second is the reuse a machine needs. Kernels below it wait for data."

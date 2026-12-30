@@ -1,0 +1,9 @@
+prediction:
+  - after: select
+    question: "Three tokens with inputs 4, 9 and 2 set their gates to 1, 0 and 0.5. What is the final state?"
+    answer: "Three. The first token sets the state to 4. The second is ignored, however large its input. The third moves the state halfway from 4 to 2."
+recall:
+  - section: tank
+    text: "The share kept per step sets how long an input lasts. A fixed share gives a convolution."
+  - section: select
+    text: "Two linear steps merge into one, so a scan can run them in parallel even when each token sets its own share."

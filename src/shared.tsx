@@ -64,6 +64,7 @@ export function StatusBadge({
   status: ChapterStatus;
   compact?: boolean;
 }) {
+  if (status === "done") return null;
   const info = statusInfo[status];
   return (
     <span
@@ -90,9 +91,11 @@ export function Link({ id, children }: { id: string; children?: ReactNode }) {
   const n = byId.get(id)!;
   const hint = useId();
   const [open, setOpen] = useState(false);
+  const status = chapterStatus(id);
   return (
     <span
       className="xref"
+      data-status={status === "drafted" || status === "planned" ? status : undefined}
       onPointerEnter={(e) => {
         // A tap also enters. Opening here would let its click close the hint.
         if (e.pointerType === "mouse") setOpen(true);

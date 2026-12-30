@@ -42,6 +42,7 @@ export default function Tiles() {
               y="-14"
               width={150 * w}
               height="16"
+              rx="2"
               fill="var(--link)"
             />
             <text x="240">{w.toFixed(4)}</text>

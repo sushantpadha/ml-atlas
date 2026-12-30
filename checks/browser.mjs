@@ -62,7 +62,7 @@ try {
         errors.push(e.message);
       });
       const base = app.resolvedUrls.local[0];
-      await page.goto(base);
+      await page.goto(base + "#/map");
       await page.locator(".preview h2").waitFor();
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({

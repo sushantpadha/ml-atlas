@@ -14,6 +14,7 @@ import {
 } from "./shared";
 import { paths, type View } from "./views";
 import { MegaMap } from "./MegaMap";
+import { PrereqDag } from "./PrereqDag";
 import {
   IconUnread,
   IconReading,
@@ -21,8 +22,6 @@ import {
   IconNote,
   IconPlus,
   IconMinus,
-  IconArrowLeft,
-  IconArrowRight,
   IconBook,
 } from "./icons";
 
@@ -49,11 +48,6 @@ function children(n: Chapter) {
 function descendants(n: Chapter): Chapter[] {
   return descendantsById.get(n.id) ?? [n];
 }
-const tourStops = paths.tour.stops;
-const tourStopsSet = new Set(tourStops);
-const partTourCounts = parts.map(
-  (_, i) => graph.filter((n) => n.part === i && tourStopsSet.has(n)).length,
-);
 const statusCounts = statusOrder.reduce(
   (acc, s) => {
     acc[s] = graph.filter((n) => chapterStatus(n.id) === s).length;
@@ -69,29 +63,63 @@ const views: [View, string][] = [
 export function Atlas({
   view,
   setView,
+  params,
   progress,
   noted,
 }: {
   view: View;
   setView: (view: View) => void;
+  params: URLSearchParams;
   progress: Progress;
   noted: Set<string>;
 }) {
-  const [focus, setFocus] = useStored("focus", "scaling");
+  const nodeParam = params.get("node");
+  const focus = nodeParam && byId.has(nodeParam) ? nodeParam : "scaling";
   const selected = byId.get(focus) ?? graph[0];
-  const [part, setPart] = useState(selected.part);
-  const { title, stages, stops } = paths[view];
+  const partParam = params.get("part");
+  const parsedPart = partParam !== null ? Number(partParam) : NaN;
+  const part =
+    Number.isInteger(parsedPart) && parsedPart >= 0 && parsedPart < parts.length
+      ? (parsedPart as Chapter["part"])
+      : selected.part;
+  const { stops } = paths[view];
   const guided = view !== "all";
-  const [storedZoom, setZoom] = useStored("zoom", 1);
-  const zoom = storedZoom === 2 ? 2 : 1; // Parts view removed; default to Chapters (1).
   const [mapScale, setMapScale] = useState(1);
-  const [mega, setMega] = useState(false);
+  const mega = params.get("mega") === "1";
+  const trace = params.get("trace") === "1";
   const [closed, fold] = useStored<string[]>("closed", []);
   const [hover, point] = useState("");
-  const [trace, tracePath] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
-  const stagesRef = useRef<HTMLDivElement>(null);
   const drag = useRef<number[]>([]);
+  const pushMapUrl = (patch: {
+    view?: View;
+    mega?: boolean;
+    part?: number;
+    node?: string;
+    trace?: boolean;
+  }) => {
+    const next = new URLSearchParams();
+    const v = patch.view ?? view;
+    const m = patch.mega ?? mega;
+    const p = patch.part ?? part;
+    const nd = patch.node ?? selected.id;
+    const tr = patch.trace ?? trace;
+    next.set("view", v);
+    if (m) next.set("mega", "1");
+    next.set("part", String(p));
+    next.set("node", nd);
+    if (tr) next.set("trace", "1");
+    const target = "#/map?" + next.toString();
+    if (location.hash !== target) location.hash = target;
+  };
+  const setMega = (val: boolean | ((prev: boolean) => boolean)) => {
+    const nextMega = typeof val === "function" ? val(mega) : val;
+    pushMapUrl({ mega: nextMega });
+  };
+  const tracePath = (val: boolean | ((prev: boolean) => boolean)) => {
+    const nextTrace = typeof val === "function" ? val(trace) : val;
+    pushMapUrl({ trace: nextTrace });
+  };
   const zoomMapBy = (factor: number) =>
     setMapScale((s) => Math.max(0.45, Math.min(2.2, Number((s * factor).toFixed(3)))));
   // Native non-passive wheel & Safari gesture listeners prevent browser page zoom.
@@ -120,25 +148,6 @@ export function Atlas({
       el.removeEventListener("gestureend", stopGesture);
     };
   }, [mega]);
-  const [tourOpen, setTourOpen] = useState(view === "tour");
-  useEffect(() => {
-    setTourOpen(view === "tour");
-  }, [view]);
-  useEffect(() => {
-    if (!tourOpen) return;
-    const container = stagesRef.current;
-    const activeRow = container?.querySelector<HTMLElement>(
-      'button[aria-current="true"]',
-    );
-    if (!container || !activeRow) return;
-    const cRect = container.getBoundingClientRect();
-    const rRect = activeRow.getBoundingClientRect();
-    if (rRect.top < cRect.top) {
-      container.scrollTop -= cRect.top - rRect.top + 8;
-    } else if (rRect.bottom > cRect.bottom) {
-      container.scrollTop += rRect.bottom - cRect.bottom + 8;
-    }
-  }, [selected.id, tourOpen]);
   const done = useMemo(
     () =>
       new Set(
@@ -152,8 +161,8 @@ export function Atlas({
     useMemo(() => {
       const roots = graph.filter((n) => n.part === part && !n.parent);
       const local = graph.filter((n) => n.part === part);
-      const width = zoom === 2 ? 340 : 234;
-      const height = zoom === 2 ? 244 : 86;
+      const width = 248;
+      const height = 88;
       const positions = new Map<Chapter, { x: number; y: number }>();
       let row = 0,
         columns = 0;
@@ -166,7 +175,7 @@ export function Atlas({
       }
       roots.forEach((n) => layout(n, 0));
       return { roots, local, width, height, positions, columns, row };
-    }, [part, zoom]);
+    }, [part]);
   function visible(n: Chapter): boolean {
     return (
       !n.parent || (!closed.includes(n.parent) && visible(byId.get(n.parent)!))
@@ -174,10 +183,8 @@ export function Atlas({
   }
   const nodes = local.filter(visible);
   function select(n: Chapter) {
-    setFocus(n.id);
-    setPart(n.part);
-    if (!zoom) setZoom(1);
     fold(closed.filter((k) => !descendants(byId.get(k)!).slice(1).includes(n)));
+    pushMapUrl({ node: n.id, part: n.part });
   }
   useEffect(() => {
     const p = positions.get(selected),
@@ -187,7 +194,7 @@ export function Atlas({
         Math.max(0, (p.x + width / 2) * mapScale - v.clientWidth / 2),
         Math.max(0, (p.y + height / 2) * mapScale - v.clientHeight / 2),
       );
-  }, [focus, zoom, part]);
+  }, [focus, part]);
   function state(n: Chapter) {
     const isDone = done.has(n.id);
     const isReading = !isDone && !!progress[n.id]?.length;
@@ -203,7 +210,7 @@ export function Atlas({
   }
   function toggle(n: Chapter) {
     if (!closed.includes(n.id) && descendants(n).includes(selected))
-      setFocus(n.id);
+      pushMapUrl({ node: n.id, part: n.part });
     fold(
       closed.includes(n.id)
         ? closed.filter((k) => k !== n.id)
@@ -211,12 +218,8 @@ export function Atlas({
     );
   }
   const isTour = view === "tour";
-  const tourStart = tourStops[0];
-  const tourEnd = tourStops[tourStops.length - 1];
-  const doneInStops = stops.filter((n) => done.has(n.id)).length;
-  const progressPct = stops.length
-    ? Math.round((doneInStops / stops.length) * 100)
-    : 0;
+  const tourStart = stops[0];
+  const tourEnd = stops[stops.length - 1];
   function stopMeta(n: Chapter) {
     const idx = isTour ? stops.indexOf(n) : -1;
     const isStart = isTour && n === tourStart;
@@ -306,13 +309,6 @@ export function Atlas({
           {n.title}
           {idx >= 0 && (
             <sup className={done.has(n.id) ? "stop-done" : ""}>{idx + 1}</sup>
-          )}
-          {zoom === 2 && !outline && (
-            <small>
-              {n.question}
-              <br />
-              {n.idea}
-            </small>
           )}
         </button>
         {!!nested.length && (
@@ -432,29 +428,30 @@ export function Atlas({
         q.x +
         " " +
         end;
+    const targetStatus = chapterStatus(b.id);
+    const wipEdge = targetStatus === "drafted" || targetStatus === "planned";
     return (
       <path
         key={a.id + b.id + cross}
-        className={cross ? "cross" : isTour && a.onRoute && b.onRoute ? "route" : ""}
+        className={[
+          cross ? "cross" : isTour && a.onRoute && b.onRoute ? "route" : "",
+          wipEdge ? `is-${targetStatus}` : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         d={d}
       />
     );
   }
   const next = stops.find((n) => !done.has(n.id));
-  const selectedStopIdx = isTour ? tourStops.indexOf(selected) : -1;
-  const prevStop = selectedStopIdx > 0 ? tourStops[selectedStopIdx - 1] : undefined;
-  const nextStop =
-    selectedStopIdx >= 0 && selectedStopIdx < tourStops.length - 1
-      ? tourStops[selectedStopIdx + 1]
-      : undefined;
   return (
     <main className={"atlas " + view + (guided ? " dim" : "")}>
       <aside className="parts">
         <h2>Contents</h2>
-        {parts.map((title, i) => {
+          {parts.map((title, i) => {
           const list = graph.filter((n) => n.part === i);
           const partStops = isTour
-            ? list.filter((n) => tourStops.includes(n)).length
+            ? list.filter((n) => stops.includes(n)).length
             : 0;
           return (
             <button
@@ -465,12 +462,7 @@ export function Atlas({
             >
               <span>0{i}</span>
               {title}
-              <small>
-                {count(list)}
-                {partStops > 0 && (
-                  <em className="part-tour-count">{partStops} tour</em>
-                )}
-              </small>
+              <small>{count(list)}</small>
             </button>
           );
         })}
@@ -520,31 +512,33 @@ export function Atlas({
             {parts.map((p, i) => (
               <option key={p} value={i}>
                 {i}. {p}
-                {isTour && partTourCounts[i] > 0
-                  ? ` (${partTourCounts[i]} tour)`
-                  : ""}
               </option>
             ))}
           </select>
-          <div className="views" role="group" aria-label="View">
-            {views.map(([key, label]) => (
-              <button
-                key={key}
-                aria-pressed={view === key}
-                onClick={() => setView(key)}
-              >
-                {label}
-              </button>
-            ))}
-            {guided && next && (
-              <a
-                className={isTour ? "continue-cta" : ""}
-                href={"#/" + next.id}
-              >
-                Continue
-              </a>
-            )}
-          </div>
+          {!mega && (
+            <div className="views" role="group" aria-label="View">
+              {views.map(([key, label]) => (
+                <button
+                  key={key}
+                  aria-pressed={view === key}
+                  onClick={() => {
+                    setView(key);
+                    pushMapUrl({ view: key });
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+              {guided && next && (
+                <a
+                  className={isTour ? "continue-cta" : ""}
+                  href={"#/" + next.id}
+                >
+                  Continue
+                </a>
+              )}
+            </div>
+          )}
           <button
             type="button"
             className="mega-mobile-btn"
@@ -555,116 +549,19 @@ export function Atlas({
           </button>
           <div className="zoom">
             <button
+              type="button"
               aria-pressed={mega}
               onClick={() => setMega((v) => !v)}
             >
               Mega
             </button>
-            {[
-              [1, "Chapters"],
-              [2, "Ideas"],
-            ].map(([val, s]) => (
-              <button
-                key={s}
-                aria-pressed={!mega && val === zoom}
-                onClick={() => {
-                  setMega(false);
-                  setZoom(val as number);
-                }}
-              >
-                {s}
-              </button>
-            ))}
           </div>
         </div>
-        {isTour && (
-          <div className="tour-banner" role="region" aria-label="TinyCLIP tour route">
-            <button
-              className="tour-endpoint"
-              aria-current={selected === tourStart ? "true" : undefined}
-              onClick={() => select(tourStart)}
-              title={"Jump to start: " + tourStart.title}
-            >
-              <span className="tour-badge start">Start</span>
-              <span className="tour-endpoint-title">
-                1 · {tourStart.title}
-              </span>
-            </button>
-            <div className="tour-banner-progress">
-              <div className="tour-banner-stats">
-                <strong>
-                  {doneInStops} / {stops.length} stops
-                </strong>
-                <span>{progressPct}% complete</span>
-              </div>
-              <div
-                className="tour-progress-track"
-                role="progressbar"
-                aria-valuenow={doneInStops}
-                aria-valuemin={0}
-                aria-valuemax={stops.length}
-                aria-label="TinyCLIP tour completion"
-              >
-                <div
-                  className="tour-progress-fill"
-                  style={{ width: progressPct + "%" }}
-                />
-              </div>
-            </div>
-            <div className="tour-banner-controls">
-              <button
-                type="button"
-                disabled={!prevStop}
-                onClick={() => prevStop && select(prevStop)}
-                title={prevStop ? "Previous stop: " + prevStop.title : "No previous stop"}
-              >
-                <IconArrowLeft width={12} height={12} /> Prev
-              </button>
-              <button
-                type="button"
-                disabled={!nextStop}
-                onClick={() => nextStop && select(nextStop)}
-                title={nextStop ? "Next stop: " + nextStop.title : "No next stop"}
-              >
-                Next <IconArrowRight width={12} height={12} />
-              </button>
-              {next && (
-                <button
-                  type="button"
-                  className="tour-locate"
-                  onClick={() => select(next)}
-                  title={"Locate next incomplete: " + next.title}
-                >
-                  Locate next incomplete
-                </button>
-              )}
-            </div>
-            <button
-              className="tour-endpoint"
-              aria-current={selected === tourEnd ? "true" : undefined}
-              onClick={() => select(tourEnd)}
-              title={"Jump to finish: " + tourEnd.title}
-            >
-              <span className="tour-endpoint-title">
-                {stops.length} · {tourEnd.title}
-              </span>
-              <span className="tour-badge end">Finish</span>
-            </button>
-          </div>
-        )}
         {mega ? (
           <MegaMap
             selectedId={selected.id}
             onSelect={(ch) => {
-              setFocus(ch.id);
-              setPart(ch.part);
-            }}
-            onOpenPart={(p) => {
-              setMega(false);
-              setPart(p as Chapter["part"]);
-              const first = graph.find((n) => n.part === p);
-              if (first) setFocus(first.id);
-              setZoom(1);
+              pushMapUrl({ node: ch.id, part: ch.part });
             }}
             done={done}
           />
@@ -732,6 +629,7 @@ export function Atlas({
                       trace && path.includes(n) ? "lit" : "",
                       n === selected ? "selected" : "",
                     ].join(" ")}
+                    data-status={chapterStatus(n.id)}
                     onMouseEnter={() => point(n.id)}
                     onMouseLeave={() => point("")}
                   >
@@ -778,112 +676,6 @@ export function Atlas({
               Reset
             </button>
           </div>
-          {guided && (
-            <div className="map-tour-dock">
-              <details
-                className="tour-list"
-                open={tourOpen}
-                onToggle={(e) => setTourOpen(e.currentTarget.open)}
-              >
-                <summary>
-                  {title} · {count(stops)}
-                </summary>
-                {isTour && (
-                  <>
-                    <div className="tour-progress-track tour-list-bar">
-                      <div
-                        className="tour-progress-fill"
-                        style={{ width: progressPct + "%" }}
-                      />
-                    </div>
-                    <div className="ms-grid" aria-label="TinyCLIP milestone stops">
-                      {stages.map(([stage, chapters]) => (
-                        <div className="ms-group" key={stage}>
-                          <span className="ms-label">{stage}</span>
-                          <div className="ms-squares">
-                            {chapters.map((n) => {
-                              const idx = stops.indexOf(n) + 1;
-                              return (
-                                <button
-                                  key={n.id}
-                                  type="button"
-                                  className={[
-                                    "ms-sq",
-                                    done.has(n.id) ? "done" : "",
-                                    n === next ? "cur" : "",
-                                    n === selected ? "sel" : "",
-                                  ].join(" ")}
-                                  aria-current={n === selected ? "true" : undefined}
-                                  aria-label={
-                                    `Stop ${idx}: ${n.title}` +
-                                    (done.has(n.id)
-                                      ? ", done"
-                                      : n === next
-                                        ? ", next"
-                                        : ", unread") +
-                                    (n === selected ? ", selected" : "")
-                                  }
-                                  title={`Stop ${idx} · ${n.title}\n${n.question}`}
-                                  onClick={() => select(n)}
-                                />
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                )}
-                <div className="stages" ref={stagesRef}>
-                  {stages.map(([stage, chapters]) => (
-                    <section key={stage}>
-                      {stage && (
-                        <h3>
-                          {stage} <small>{count(chapters)}</small>
-                        </h3>
-                      )}
-                      <ol start={stops.indexOf(chapters[0]) + 1}>
-                        {chapters.map((n) => {
-                          const isStart = isTour && n === tourStart;
-                          const isEnd = isTour && n === tourEnd;
-                          const isNext = isTour && n === next;
-                          return (
-                            <li
-                              key={n.id}
-                              className={
-                                isNext
-                                  ? "is-next"
-                                  : done.has(n.id)
-                                    ? "is-done"
-                                    : ""
-                              }
-                            >
-                              <button
-                                aria-current={n === selected}
-                                onClick={() => select(n)}
-                              >
-                                {state(n)} <StatusDot status={chapterStatus(n.id)} />{" "}
-                                {n.title}
-                                {isStart && (
-                                  <span className="tour-badge start">Start</span>
-                                )}
-                                {isEnd && (
-                                  <span className="tour-badge end">Finish</span>
-                                )}
-                                {isNext && (
-                                  <span className="tour-badge next">Next</span>
-                                )}
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ol>
-                    </section>
-                  ))}
-                </div>
-              </details>
-            </div>
-          )}
           </div>
           <ul className="outline">{roots.map(outline)}</ul>
         </>
@@ -911,13 +703,7 @@ export function Atlas({
             How do I get there? ({path.length})
           </button>
           {trace && (
-            <ol>
-              {path.map((n) => (
-                <li key={n.id}>
-                  <button onClick={() => select(n)}>{n.title}</button>
-                </li>
-              ))}
-            </ol>
+            <PrereqDag targetId={selected.id} done={done} onSelect={select} />
           )}
           {selected.sameIdeaAs.map((l) => (
             <p key={l.id}>

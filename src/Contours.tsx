@@ -54,7 +54,7 @@ export default function Contours() {
           strokeWidth="2"
         />
         <circle cx="180" cy="131" r="3" />
-        <text x="180" y="119" fontSize="12" textAnchor="middle">
+        <text x="180" y="119" fontSize="13" textAnchor="middle">
           Minimum
         </text>
       </svg>

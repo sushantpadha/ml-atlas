@@ -81,22 +81,24 @@ const files = import.meta.glob<Content>("./chapters/*.mdx", {
 const loaded = new Map<string, Content>();
 // A page appears only after its chapter has loaded, so scrolling, section links
 // and note anchors always run against the full text.
-async function load(url: string) {
-  const id = url.split("/")[0];
+function load(url: string) {
+  const id = url.split("?")[0].split("/")[0];
   const file = files["./chapters/" + id + ".mdx"];
-  if (!file || loaded.has(id)) return;
-  try {
-    loaded.set(id, await file());
-    sessionStorage.removeItem("reloaded");
-  } catch {
-    // An update replaces the cached files of a page that is still open.
-    // One reload moves that page to the new files.
-    if (!sessionStorage.getItem("reloaded")) {
-      sessionStorage.setItem("reloaded", id);
-      location.reload();
-      await new Promise(() => {});
+  if (!file || loaded.has(id)) return Promise.resolve();
+  return (async () => {
+    try {
+      loaded.set(id, await file());
+      sessionStorage.removeItem("reloaded");
+    } catch {
+      // An update replaces the cached files of a page that is still open.
+      // One reload moves that page to the new files.
+      if (!sessionStorage.getItem("reloaded")) {
+        sessionStorage.setItem("reloaded", id);
+        location.reload();
+        await new Promise(() => {});
+      }
     }
-  }
+  })();
 }
 // Silent background prefetch — never reloads the page if a future chunk fails.
 function prefetch(id: string) {
@@ -107,16 +109,34 @@ function prefetch(id: string) {
     () => {},
   );
 }
-type ReaderWidth = "normal" | "wide" | "focus";
-const address = () => location.hash.slice(2) || "map";
-if (!location.hash)
-  history.replaceState(null, "", localStorage.getItem("last") || "#/map");
+const isValidView = (v: string | null): v is View =>
+  v === "llm" || v === "tour" || v === "all";
+const address = () => {
+  const raw = location.hash.slice(2);
+  return raw || "welcome";
+};
+const parseAddress = (raw: string) => {
+  const qIdx = raw.indexOf("?");
+  const path = qIdx >= 0 ? raw.slice(0, qIdx) : raw;
+  const search = qIdx >= 0 ? raw.slice(qIdx + 1) : "";
+  const [id, anchor] = (path || "welcome").split("/");
+  return { raw, path: path || "welcome", id, anchor, params: new URLSearchParams(search) };
+};
+if (!location.hash || location.hash === "#" || location.hash === "#/")
+  history.replaceState(null, "", "#/welcome");
 // The app restores scroll positions itself, after the chapter is on the page.
 history.scrollRestoration = "manual";
 function App() {
   const [url, navigate] = useState(address);
-  const [id, anchor] = url.split("/");
+  const { path: pagePath, id, anchor, params } = useMemo(
+    () => parseAddress(url),
+    [url],
+  );
   const n = byId.get(id);
+  const [lastChapter, setLastChapter] = useStored<string>(
+    "lastChapter",
+    "scaling",
+  );
   const [query, find] = useState("");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -125,15 +145,25 @@ function App() {
   const matchesBox = useRef<HTMLDivElement>(null);
   const pendingFocusIdx = useRef<number | null>(null);
   const paletteReturnFocus = useRef<HTMLElement | null>(null);
+  const paletteOpenRef = useRef(paletteOpen);
+  const queryRef = useRef(query);
+  paletteOpenRef.current = paletteOpen;
+  queryRef.current = query;
   const closePalette = (restore = true) => {
     find("");
     setPaletteOpen(false);
-    if (restore) {
-      const target = paletteReturnFocus.current;
-      paletteReturnFocus.current = null;
-      if (target && document.contains(target)) target.focus();
-    } else {
-      paletteReturnFocus.current = null;
+    const target = paletteReturnFocus.current;
+    paletteReturnFocus.current = null;
+    if (
+      restore &&
+      target &&
+      target !== searchInput.current &&
+      document.contains(target) &&
+      !/INPUT|TEXTAREA|SELECT/.test(target.tagName)
+    ) {
+      target.focus();
+    } else if (document.activeElement === searchInput.current) {
+      searchInput.current?.blur();
     }
   };
   const [prose, setProse] = useState<Record<string, string>>();
@@ -147,11 +177,12 @@ function App() {
   };
   const [notes, setNotes] = useStored<Note[]>("notes", []);
   const [progress, setProgress] = useStored<Progress>("progress", {});
-  const [view, setView] = useStored<View>("view", firstView);
-  const [readerWidth, setReaderWidth] = useStored<ReaderWidth>(
-    "reader-width",
-    "normal",
-  );
+  const [storedView, setStoredView] = useStored<View>("view", firstView);
+  const urlView = params.get("view");
+  const view: View = isValidView(urlView) ? urlView : storedView;
+  const setView = (next: View) => {
+    setStoredView(next);
+  };
   const [dark, theme] = useStored(
     "dark",
     matchMedia("(prefers-color-scheme: dark)").matches,
@@ -162,6 +193,11 @@ function App() {
       find("");
       setPaletteOpen(false);
       const target = address();
+      const targetId = target.split("?")[0].split("/")[0];
+      if (!files["./chapters/" + targetId + ".mdx"] || loaded.has(targetId)) {
+        navigate(target);
+        return;
+      }
       await load(target);
       if (target === address()) navigate(target);
     };
@@ -175,7 +211,13 @@ function App() {
         return;
       }
       if (e.key === "Escape") {
-        if (paletteOpen || query) closePalette(true);
+        if (
+          paletteOpenRef.current ||
+          queryRef.current ||
+          document.activeElement === searchInput.current
+        ) {
+          closePalette(true);
+        }
         setShortcutsOpen(false);
       }
       const target = e.target as HTMLElement | null;
@@ -204,11 +246,17 @@ function App() {
   // new page can move the scroll position and save it for the wrong chapter.
   useLayoutEffect(() => {
     localStorage.setItem("last", location.hash);
-    if (n) localStorage.setItem("focus", JSON.stringify(id));
+    if (n) {
+      localStorage.setItem("focus", JSON.stringify(id));
+      setLastChapter(id);
+    }
+    if (id === "map" && isValidView(urlView) && urlView !== storedView) {
+      setStoredView(urlView);
+    }
     document.title = (n?.title ?? "ML Atlas") + " • " + parts.length + " parts";
     if (n && written(id))
       setProgress((now) => (now[id] ? now : { ...now, [id]: ["reading"] }));
-    window.scrollTo(0, Number(sessionStorage.getItem("scroll:" + url) ?? 0));
+    window.scrollTo(0, Number(sessionStorage.getItem("scroll:" + pagePath) ?? 0));
     let cancelled = false;
     if (anchor) {
       document.getElementById(anchor)?.scrollIntoView();
@@ -229,7 +277,7 @@ function App() {
         timer = undefined;
       }
       if (pending !== null) {
-        sessionStorage.setItem("scroll:" + url, String(pending));
+        sessionStorage.setItem("scroll:" + pagePath, String(pending));
         pending = null;
       }
     };
@@ -241,7 +289,7 @@ function App() {
           timer = window.setTimeout(() => {
             timer = undefined;
             if (pending !== null) {
-              sessionStorage.setItem("scroll:" + url, String(pending));
+              sessionStorage.setItem("scroll:" + pagePath, String(pending));
               pending = null;
             }
           }, 150);
@@ -256,7 +304,7 @@ function App() {
       window.removeEventListener("pagehide", flush);
       flush();
     };
-  }, [url]);
+  }, [pagePath]);
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
   }, [dark]);
@@ -445,11 +493,17 @@ function App() {
           >
             Map
           </a>
-          <a href="#/notation" aria-current={id === "notation" ? "page" : undefined}>
-            Notation
+          <a
+            href={"#/" + (byId.has(lastChapter) ? lastChapter : "scaling")}
+            aria-current={n ? "page" : undefined}
+          >
+            Reading
           </a>
           <a href="#/glossary" aria-current={id === "glossary" ? "page" : undefined}>
             Glossary
+          </a>
+          <a href="#/notation" aria-current={id === "notation" ? "page" : undefined}>
+            Notation
           </a>
           <a
             href="#/bibliography"
@@ -615,7 +669,7 @@ function App() {
           </NotationBoundary>
         </article>
       ) : n ? (
-        <main className="reader" data-width={readerWidth}>
+        <main className="reader">
           <aside>
             <a className="back-link" href="#/map">
               <IconArrowLeft width={13} height={13} /> Map
@@ -628,8 +682,6 @@ function App() {
             view={view}
             progress={progress}
             setProgress={setProgress}
-            readerWidth={readerWidth}
-            setReaderWidth={setReaderWidth}
           />
           <div className="reader-rail">
             {written(id) && (
@@ -647,6 +699,7 @@ function App() {
         <Atlas
           view={view}
           setView={setView}
+          params={params}
           progress={progress}
           noted={new Set(notes.map((k) => k.chapter))}
         />
@@ -906,7 +959,6 @@ function Section({
               <p>{review.answer}</p>
               {(byId.get(chapter)?.needs.length ?? 0) > 0 && (
                 <div className="pred-prereqs">
-                  <span className="wip-badge">WIP</span>
                   Need a refresher?{" "}
                   {byId
                     .get(chapter)!
@@ -986,15 +1038,11 @@ const Reader = memo(function Reader({
   view,
   progress,
   setProgress,
-  readerWidth,
-  setReaderWidth,
 }: {
   n: Chapter;
   view: View;
   progress: Progress;
   setProgress: SetProgress;
-  readerWidth: ReaderWidth;
-  setReaderWidth: (w: ReaderWidth) => void;
 }) {
   const Content = loaded.get(n.id);
   const review = revision[n.id];
@@ -1065,11 +1113,6 @@ const Reader = memo(function Reader({
   };
   return (
     <Reading value={{ id: n.id, ticks, toggle }}>
-      {onTour && (
-        <div className="tour-rail-top" aria-hidden="true">
-          <div style={{ width: tourPct + "%" }} />
-        </div>
-      )}
       <article className={onTour ? "on-tour" : ""}>
         {detour && (
           <div
@@ -1134,40 +1177,21 @@ const Reader = memo(function Reader({
             </div>
           </nav>
         )}
+        {chapterStatus(n.id) === "drafted" && (
+          <div className="wip-strip" role="status">
+            <strong>Draft, not yet reviewed</strong> — equations and wording may
+            still change.
+          </div>
+        )}
         <div className="chapter-meta-row">
           <div className="kicker">
             Part 0{n.part}
             {stop >= 0 ? "　/　" + path.short + " " + (stop + 1) : ""}
           </div>
           <div className="chapter-meta-controls">
-            <StatusBadge status={chapterStatus(n.id)} />
-            <div
-              className="reader-width-control"
-              role="group"
-              aria-label="Reading width"
-            >
-              {(["normal", "wide", "focus"] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  aria-pressed={readerWidth === mode}
-                  onClick={() => setReaderWidth(mode)}
-                  title={
-                    mode === "normal"
-                      ? "Standard reading width with sidebars"
-                      : mode === "wide"
-                        ? "35% wider column with sidebars"
-                        : "55% wider column without sidebars"
-                  }
-                >
-                  {mode === "normal"
-                    ? "Normal"
-                    : mode === "wide"
-                      ? "Wide"
-                      : "Focus"}
-                </button>
-              ))}
-            </div>
+            {chapterStatus(n.id) !== "drafted" && (
+              <StatusBadge status={chapterStatus(n.id)} />
+            )}
           </div>
         </div>
         <h1>
@@ -1197,7 +1221,6 @@ const Reader = memo(function Reader({
           <p role="alert">This chapter did not load. Reload the page.</p>
         ) : (
           <div className="planned-callout">
-            <StatusBadge status="planned" />
             <p>
               <strong>Not written yet.</strong> {n.question}
             </p>

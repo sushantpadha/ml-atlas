@@ -49,11 +49,18 @@ export default function Spread() {
                 return (
                   <g key={j} transform={"translate(0," + (33 + 25 * j) + ")"}>
                     <text y="10">{"ABC"[j]}</text>
-                    <rect x="25" width="305" height="11" fill="var(--line)" />
+                    <rect
+                      x="25"
+                      width="305"
+                      height="11"
+                      rx="3"
+                      fill="color-mix(in srgb, var(--ink) 12%, transparent)"
+                    />
                     <rect
                       x="25"
                       width={305 * p}
                       height="11"
+                      rx="3"
                       fill="var(--link)"
                     />
                     <text x="415" textAnchor="end" y="11">

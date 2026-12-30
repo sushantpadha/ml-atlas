@@ -45,19 +45,41 @@ async function read(width, colorScheme) {
     viewport: { width, height: width === 390 ? 844 : 960 },
     colorScheme,
   });
+  // Root "/" opens the welcome page with no active nav tab.
   await page.goto(base);
-  await page.locator(".preview h2").waitFor();
+  await page.locator(".welcome-canvas").waitFor();
+  assert.equal(
+    await page.locator('nav[aria-label="Primary"] a[aria-current="page"]').count(),
+    0,
+  );
+  assert.equal(
+    await page.locator(".welcome-tour-link").getAttribute("href"),
+    "#/map?view=tour",
+  );
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: ".test-output/welcome-" + name + ".png" });
+  assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
 
-  // A new reader starts in the Modern LLMs view, and the map loads no chapter.
+  // Navigate to map: starts in Modern LLMs view, loads no chapter chunks.
+  await page.getByRole("link", { name: "Map", exact: true }).click();
+  await page.locator(".preview h2").waitFor();
   assert.equal(await pressed(page), "Attention → Modern LLMs");
+  assert.equal(
+    await page.locator('nav[aria-label="Primary"] a[aria-current="page"]').innerText(),
+    "Map",
+  );
   const next = page.getByRole("link", { name: "Continue", exact: true });
   assert.equal(await next.getAttribute("href"), "#/tokens");
   const fetched = await page.evaluate(() =>
     performance.getEntriesByType("resource").map((r) => r.name),
   );
-  assert.equal(fetched.filter((url) => url.endsWith(".js")).length, 1);
-  await page.locator(".tour-list summary").click();
-  assert.equal(await page.locator(".stages h3").count(), 8);
+  assert.equal(
+    fetched.filter((url) => /assets\/(tokens|scaling|heads|rope)-/.test(url)).length,
+    0,
+  );
+  assert.equal(await page.locator(".map-tour-dock").count(), 0);
+  assert.equal(await page.locator(".tour-banner").count(), 0);
+  // Teal (--accent) must not appear outside the TinyCLIP tour.
   const colours = await page.evaluate(() => {
     const colour = (s) => {
       const el = document.querySelector(s);
@@ -68,7 +90,13 @@ async function read(width, colorScheme) {
     document.body.append(probe);
     const teal = getComputedStyle(probe).color;
     probe.remove();
-    return [teal, colour(".tour-list summary"), colour(".outline sup")];
+    return [
+      teal,
+      colour(".views a"),
+      colour(".outline sup"),
+      colour(".preview h2"),
+      colour(".node .label"),
+    ];
   });
   assert(
     !colours.slice(1).filter(Boolean).includes(colours[0]),
@@ -78,32 +106,76 @@ async function read(width, colorScheme) {
   await page.screenshot({ path: ".test-output/view-" + name + ".png" });
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
 
-  // Mega map (#3): organic 9-part subgraph network, relation filters, phone outline.
+  // Browser Back restores node selection on #/map and #/map?view=tour.
+  if (width === 1440) {
+    for (const startHash of ["#/map", "#/map?view=tour"]) {
+      await page.evaluate((h) => (location.hash = h), startHash);
+      await page.locator(".preview h2").waitFor();
+      const before = await page.locator(".preview h2").innerText();
+      await page.locator(".parts button").nth(1).click();
+      await page.waitForFunction(
+        (prev) => document.querySelector(".preview h2")?.textContent !== prev,
+        before,
+      );
+      await page.goBack();
+      await page.waitForFunction(
+        (prev) => document.querySelector(".preview h2")?.textContent === prev,
+        before,
+      );
+    }
+  }
+
+  // Prerequisite DAG: compact canvas in preview + focus-trapped expanded dialog.
+  await page.evaluate(() => (location.hash = "#/map?view=llm&part=3&node=scaling"));
+  await page.locator(".preview h2", { hasText: "square root" }).waitFor();
+  await page.getByRole("button", { name: /How do I get there\?/ }).click();
+  await page.locator(".prereq-canvas").waitFor();
+  assert(page.url().includes("trace=1"), "trace=1 should be in URL");
+  const expandBtn = page.getByRole("button", { name: "Expand", exact: true });
+  await expandBtn.focus();
+  await expandBtn.click();
+  const dialog = page.getByRole("dialog", { name: /Prerequisite graph/ });
+  await dialog.waitFor();
+  assert(
+    await page.evaluate(() =>
+      document.querySelector('[role="dialog"]')?.contains(document.activeElement),
+    ),
+    "DAG dialog should take focus when opened",
+  );
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert(
+    await page.evaluate(() => document.activeElement?.textContent === "Expand"),
+    "Closing DAG dialog should restore focus to Expand button",
+  );
+  await page.getByRole("button", { name: /How do I get there\?/ }).click();
+
+  // Mega map: shared canvas with 2 kinds (Needs, Related), no legend or bottom inspector.
   if (width === 1440) {
     await page.locator(".zoom button", { hasText: "Mega" }).click();
-    await page.locator(".mega-network").waitFor();
-    assert.equal(await page.locator(".mega-cluster-title").count(), 9);
-    assert.equal(await page.locator(".mega-node").count(), 241);
+    await page.locator(".mega-canvas").waitFor();
+    assert(page.url().includes("mega=1"), "mega=1 should be in URL");
+    assert.equal(await page.locator(".mega-chip").count(), 2);
+    assert.equal(await page.locator(".mega-legend").count(), 0);
+    assert.equal(await page.locator(".mega-inspector").count(), 0);
     await page.screenshot({ path: ".test-output/mega-" + name + ".png" });
     await page.locator(".mega-zoom-controls button[aria-label='Zoom in mega map']").click();
     await page.locator(".mega-zoom-controls .mega-fit-btn").click();
     assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
-    await page.locator(".zoom button", { hasText: "Chapters" }).click();
-    // Welcome page interactive canvas & Keybindings modal
-    await page.getByRole("link", { name: "ML Atlas" }).click();
-    await page.locator("canvas").first().waitFor();
-    await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: ".test-output/welcome-" + name + ".png" });
-    assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+    await page.locator(".zoom button", { hasText: "Mega" }).click();
+    // Search Escape blurs input so "?" immediately opens Shortcuts modal.
+    const searchBox = page.getByRole("searchbox", { name: "Search", exact: true });
+    await searchBox.focus();
+    await searchBox.fill("attention");
+    await page.keyboard.press("Escape");
     await page.keyboard.press("?");
     await page.getByRole("dialog", { name: "Keyboard shortcuts" }).waitFor();
     await page.keyboard.press("Escape");
-    await page.getByRole("link", { name: "Map", exact: true }).click();
-    await page.locator(".preview h2").waitFor();
   } else {
     await page.locator(".mega-mobile-btn").click();
-    await page.locator(".mega-outline").waitFor();
-    assert.equal(await page.locator(".mega-part-details").count(), 9);
+    await page.locator(".mega-canvas").waitFor();
+    const box = await page.locator(".mega-canvas").boundingBox();
+    assert(box && box.y < 520, "Mega map canvas should appear above the fold on phone");
     await page.screenshot({ path: ".test-output/mega-" + name + ".png" });
     assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
     await page.locator(".mega-mobile-btn").click();
@@ -330,7 +402,11 @@ async function read(width, colorScheme) {
   assert(await near900(), "position restored");
   await page.goto("about:blank");
   await page.goto(base);
+  await page.locator(".welcome-canvas").waitFor();
+  await page.getByRole("link", { name: "Reading", exact: true }).click();
   await page.locator("h1", { hasText: "Mixture of experts" }).waitFor();
+  await settle(page);
+  assert(await near900(), "position restored via Reading tab");
 
   // Fast navigation ends on the last address.
   await page.evaluate(() => {
@@ -373,7 +449,7 @@ async function migrate(saved, label) {
     (saved) => localStorage.setItem("tour", saved),
     saved,
   );
-  await page.goto(base);
+  await page.goto(base + "#/map");
   await page.locator(".preview h2").waitFor();
   assert.equal(await pressed(page), label);
   await page.context().close();
@@ -386,7 +462,7 @@ async function missing(times, recovered) {
   await page.route(/assets\/dpo-/, (route) =>
     failures++ < times ? route.abort() : route.continue(),
   );
-  await page.goto(base);
+  await page.goto(base + "#/map");
   await page.locator(".preview h2").waitFor();
   await page.evaluate(() => (location.hash = "/dpo"));
   if (recovered) await page.locator("article section").first().waitFor();
@@ -403,7 +479,7 @@ async function phone(width) {
     hasTouch: true,
     isMobile: true,
   });
-  await page.goto(base);
+  await page.goto(base + "#/map");
   await page.locator(".preview h2").waitFor();
   // The outline scrolls with the page, and a tap shows the way into a chapter.
   assert.equal(
@@ -475,6 +551,13 @@ async function phone(width) {
   await page.evaluate(() => (location.hash = "/glossary"));
   await page.locator(".glossary-card").first().waitFor();
   assert((await page.locator(".glossary-card").count()) >= 10);
+  assert.equal(await page.locator(".glossary-draft").count(), 0);
+  assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+  await page.evaluate(() => (location.hash = "/projections"));
+  await page.locator(".planned-callout").waitFor();
+  assert.equal(await page.locator(".status-badge.status-planned").count(), 1);
+  await page.evaluate(() => (location.hash = "/bibliography"));
+  await page.locator(".bib-entry").first().waitFor();
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   await page.context().close();
   console.log(width, "phone passed");

@@ -2,13 +2,13 @@
 
 The score matrix is written to device memory and read straight back. The obvious fix is to leave it in fast memory. So find out whether it fits.
 
-One SM of an A100 has $192$ KB of L1 and shared memory. In float16 that is room for $98304$ numbers. A square matrix with that many entries has about $313$ rows. All $108$ SMs together have about $21$ MB, enough for a square of $3258$. How long is the text you want to process?
+One SM of an A100 has $192$ KB of L1 and shared memory. In float16 that is room for $98304$ numbers. A square matrix with that many entries has about $313$ rows, or $289$ if only the $164$ KB that can be configured as shared memory is used ([NVIDIA, 2020, Table 4](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf)). All $108$ SMs together have about $21$ MB, enough for a square of $3258$. How long is the text you want to process?
 
 <figure>
 <svg viewBox="0 0 390 238" role="img" aria-label="Log scale plot of size against sequence length. The strips Q, K and V grow from 0.1 megabytes at 256 tokens to 25 at 65536. The matrix grows from 0.13 megabytes to 8590. It passes 192 kilobytes near 313 tokens and 21 megabytes near 3258.">
 <g stroke="var(--line)" fill="none"><path d="M52 16V196H372" /></g>
 <g stroke="var(--muted)" fill="none" strokeDasharray="4 4"><path d="M52 162.5H372" /><path d="M52 103.5H372" /></g>
-<g fontSize="12" fill="var(--muted)"><text x="370" y="178" textAnchor="end">One SM, 0.19 MB</text><text x="62" y="98">All SMs, 21 MB</text><g textAnchor="end"><text x="46" y="146">1 MB</text><text x="46" y="59">1 GB</text></g><g textAnchor="middle"><text x="56" y="212">256</text><text x="132" y="212">1024</text><text x="212" y="212">4096</text><text x="292" y="212">16384</text><text x="360" y="212">65536</text><text x="212" y="230">Tokens</text></g></g>
+<g fontSize="12" fill="var(--muted)"><text x="370" y="178" textAnchor="end">One SM, 192 KB</text><text x="62" y="98">All SMs, 21 MB</text><g textAnchor="end"><text x="46" y="146">1 MB</text><text x="46" y="59">1 GB</text></g><g textAnchor="middle"><text x="56" y="212">256</text><text x="132" y="212">1024</text><text x="212" y="212">4096</text><text x="292" y="212">16384</text><text x="360" y="212">65536</text><text x="212" y="230">Tokens</text></g></g>
 <g fill="none" strokeWidth="2.5"><path d="M52 167.6L372 28" stroke="var(--link)" /><path d="M52 171.2L372 101.4" stroke="var(--ink)" strokeDasharray="8 4" /></g>
 <g fontSize="13"><text x="240" y="66" textAnchor="end">N by N scores</text><text x="206" y="153">Q, K and V</text></g>
 </svg>
@@ -43,7 +43,7 @@ square  = N * N * bytes              # S or P
 largest N on chip = sqrt(fast_memory / bytes)
 ~~~
 
-So the square fails twice. It costs time because it crosses the wire. It costs capacity because it has to sit in device memory. For long texts the second failure ends the run before the first one gets annoying.
+So the square fails twice. It costs time because it crosses the wire. It costs capacity because it has to sit in device memory. At $65536$ tokens one head of one example needs $8.6$ GB, and $16$ heads need about $137$ GB, more than the $40$ GB of that A100.
 
 </Section>
 
@@ -53,9 +53,9 @@ Before giving up, ask what the matrix is for. The output is what the next layer 
 
 That suggests a different plan. Do not store the square anywhere. Produce a small patch of it, use the patch, forget it and move on. The patch has to fit in the shared memory of one SM. Its inputs are a few rows of $Q$ and a few rows of $K$ and $V$, which are small.
 
-Compare this with activation checkpointing. There, too, you throw away something large that you can rebuild from something small. Here the rebuild happens inside a single operation, and as we will see it saves time instead of costing it.
+Compare this with activation checkpointing. There, too, you throw away something large that you can rebuild from something small. Here the rebuild happens inside a single operation. In FlashAttention the backward pass recomputes the weights, and despite the extra arithmetic it runs faster because it reads and writes less ([Dao et al., 2022, Section 3.1](https://arxiv.org/abs/2205.14135)).
 
-Another line of work accepts an approximation. Sparse methods keep part of the square and low-rank methods replace it with thinner factors. Those change the answer. Tiling does not. The aim for the next chapters is the exact output of attention.
+Another line of work accepts an approximation. Sparse methods keep part of the square and low-rank methods replace it with thinner factors ([Dao et al., 2022, Section 1](https://arxiv.org/abs/2205.14135)). Those change the answer. Tiling does not. The aim for the next chapters is the exact output of attention.
 
 <details>
 <summary>The scores come from strips of width 64. What does that say about the 4096 by 4096 matrix?</summary>

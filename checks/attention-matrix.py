@@ -6,6 +6,8 @@ sm = 192 * K
 assert sm // 2 == 98304 and isqrt(sm // 2) == 313
 chip = 108 * sm
 assert round(chip / 1e6, 1) == 21.2 and round(chip / K**2) == 20 and isqrt(chip // 2) == 3258
+assert isqrt(164 * K // 2) == 289 and isqrt(192 * K // 4) == 221
+assert round(65536**2 * 2 / 1e9, 1) == 8.6 and round(16 * 65536**2 * 2 / 1e9) == 137
 d = 64
 size = lambda n: (3 * n * d * 2 / 1e6, n * n * 2 / 1e6)
 assert round(size(256)[0], 1) == .1 and round(size(256)[1], 2) == .13

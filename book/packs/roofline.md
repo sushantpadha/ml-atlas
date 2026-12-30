@@ -291,4 +291,4 @@ No roofline paper figure was added: its notice forbids republishing without perm
 
 - A100 bytes in flight: 1555 GB/s times an assumed 400 ns is 622 KB. No measured A100 latency was found.
 - With k resources that can each reach their peak, overlap gains at most a factor k over running them one after another.
-- Pages: `roofline-paper` pp. 9-10 (fallacies); `kung85` pp. 2-3 (balance, the theory source); Hennessy and Patterson PDF pp. 339-342 (roofline) and p. 61 (energy).
+- Pages: `roofline-paper` pp. 9-10 (fallacies); `eecs1985` (library `kung85`) pp. 2-3 (balance, the theory source); Hennessy and Patterson PDF pp. 339-342 (roofline) and p. 61 (energy).

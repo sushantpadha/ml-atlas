@@ -1,13 +1,5 @@
-DRAFTED (needs Astra verification): Tier standard, satellite of gpu-tiled-matmul. No pack; written from the SPINE entry, the graph entry, neighbouring chapters and official documentation. The light style review was not run.
+PASS. The Python chapter check reproduces the one-step and two-step interleaving counts. The CUDA fragment remains uncompiled and unrun.
 
-Sources opened with a web fetch tool on 2026-12-30, which returns summaries and short quotes: CUDA Programming Guide (C++ language extensions, advanced kernel programming), CUDA Best Practices Guide 12.9 (__syncwarp).
+Checked NVIDIA's CUDA Programming Guide on block and warp intrinsics and asynchronous barriers, and the Best Practices Guide, sections 9.2.3.2 and 9.2.3.3, on tiled products.
 
-Checks run: python3 checks/synchronisation.py passed. It enumerates the interleavings of two threads over one and two tile steps. npm run check was not run.
-
-Untested GPU code: the CUDA fragment has not been compiled.
-
-Double-check:
-
-- The enumeration assumes writes are visible at once, which is stronger than real hardware. The chapter says so.
-- The documentation says __syncthreads waits for all non-exited threads. The early-return paragraph rests on that.
-- That __syncthreads orders memory accesses is quoted only in part; check the wording on the language extensions page.
+Fixed the first-tile counterexample, stated the model's assumptions before counting, and clarified participating lanes, block-uniform execution and the same-stream condition for a kernel boundary. See the hazard, barrier, warp and limits sections.

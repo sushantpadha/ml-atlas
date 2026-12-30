@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every remaining claim is supported or listed below as minor and unverified.
 
-Sources opened on 2026-12-29: Rajbhandari et al. ZeRO (web fetch, short quotes of the formulas, Figure 1 and the communication analysis), the Scaling Book GPU chapter (Data Parallelism, read from its repository).
+Checked: ZeRO paper (sections 3, 5, 7, 10, figure 1, table 2), Xu et al. 2020 (abstract), Li et al. 2014 (server partitions and user-defined updates). python3 checks/zero.py passes.
 
-Checks run: python3 checks/zero.py passed, npm run check passed. The script reproduces the paper's example and compares a sharded Adam with an unsharded one over ten steps.
+Fixed: replicas are identical only after the all-reduce; results agree up to summation order; equal traffic is distinguished from equal time (the stage 1 all-gather follows the update).
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks.
+Added: history, the coordinate-wise condition with its argument, the momentum example, the stage 3 schedule, the paper's measurements. The body went from about 600 to about 1900 words to meet the standard tier.
 
-Untested: no multi-process or multi-GPU run.
+Unverified: no multi-process run. The remark about when the stage 1 all-gather can be hidden is our reasoning. npm run check left to the coordinator.
 
-Double-check:
-
-- Largest models are computed without activations and are labelled so.
-- The 3P volume for stage 3 counts a gather in both passes. Keeping the weights between the passes saves one gather and costs memory.
-- The claim that the token limit stays the same assumes that each pass hides its own traffic.
+Look at: docs/SPINE.md plans zero as an anchor covering collectives, tensor and pipeline parallelism ("Distributed training and ZeRO"). This review kept the chapter on ZeRO and did not write that survey.

@@ -1,22 +1,59 @@
-<Section id="copies" title="Eight copies of the same state">
+Data parallelism trains one model on $N$ GPUs by giving each a complete copy of the training state, which for Adam in mixed precision is $16$ bytes per weight. The Zero Redundancy Optimizer, ZeRO, gives each GPU ownership of $1/N$ of that state and schedules the existing collectives so that every weight is updated once, by its owner. Its first two stages leave the number of values sent unchanged and reduce the state toward $4$ and $2$ bytes per weight. Its third stage reaches $16/N$ bytes per weight and sends half as much again. None of the stages reduces the memory of activations, which can be the larger term.
 
-Data parallelism keeps the full training state on every GPU. Look at what that state is. For each weight there is a 16-bit copy for computing, a 16-bit gradient, a 32-bit master copy and two 32-bit Adam averages. That makes $2+2+4+4+4=16$ bytes. On eight GPUs you store all of it eight times, and after each all-reduce all eight copies are identical.
+<Section id="copies" title="Redundancy in data parallelism">
 
-Which of these does a GPU need for its own forward and backward pass? Only the two 16-bit ones. The other $12$ bytes are used once per step, during the update, and each weight's update looks at nothing but that weight. So why should every GPU update every weight?
+In [data parallelism](#/data-parallel), every GPU holds the whole model, computes a gradient on its own examples, and takes part in an [all-reduce](#/collectives) that gives all of them the average. Each then applies the same update to the same weights. The method is simple and its communication is easy to overlap with computation, but its memory per GPU does not fall when GPUs are added.
 
-Let each GPU be responsible for an eighth of the weights. It keeps the master copy and the averages for those only. This is the first stage of ZeRO, by Rajbhandari and colleagues.
+Count that memory for a model of $P$ weights trained with [Adam](#/adam) in mixed precision. Each weight has a 16-bit value for the forward and backward passes, a 16-bit gradient, a 32-bit master value that accumulates the updates, and two 32-bit moment estimates. The total is
+
+$$
+\underbrace{2}_{\text{weight}}+\underbrace{2}_{\text{gradient}}+\underbrace{4+4+4}_{\text{master, }m,\,v}=16\ \text{bytes per weight}.
+$$
+
+[Rajbhandari et al.](https://arxiv.org/pdf/1910.02054) call these the **model states** (section 3.1), as distinct from activations and temporary buffers. After each all-reduce, the model states of all $N$ GPUs are identical. Moreover, the last $12$ bytes are touched only during the update, and the update of one weight reads nothing that belongs to another. There is no reason for every GPU to perform all of it.
+
+Splitting the state across machines was not a new wish. [Tensor parallelism](#/tensor-parallel) removes copies by cutting each weight matrix, at the price of communicating activations inside every layer. Parameter servers had long partitioned the weights across server processes, each applying the update for its own part ([Li et al. 2014](https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-li_mu.pdf)). Within synchronous data parallelism, a Google group split the weight update across replicas by a compiler transformation and used it in an MLPerf 0.6 submission ([Xu et al. 2020](https://arxiv.org/pdf/2004.13336)). ZeRO, posted in 2019 by a group at Microsoft, organised the idea into three cumulative stages that shard the optimiser states, then the gradients, then the parameters, and analysed the memory and traffic of each.
+
+> **ZeRO.** Keep data parallel computation, but give each part of the model state exactly one owner, and move gradients to owners and weights back to whoever is about to use them.
+
+The questions are what this costs in traffic, what it leaves unchanged, and where the memory saving stops.
 
 </Section>
 
-<Section id="middle" title="Stop in the middle of the all-reduce">
+<Section id="middle" title="Updating between the halves of an all-reduce">
 
-If a GPU updates only its own eighth, it needs only an eighth of the averaged gradient. You already know an operation that delivers exactly that. A reduce-scatter leaves each GPU with one finished piece. Then each updates its piece, and an all-gather hands the new weights to everyone.
+Divide the $P$ weights into $N$ equal pieces and let GPU $r$ own piece $r$. It stores the master values and moments of that piece and no other. To update it, the GPU needs only the average gradient of that piece.
 
-Count the traffic. Reduce-scatter plus all-gather is what an all-reduce is made of. You have put the optimiser between its two halves. How much more do you send than ordinary data parallelism?
+A collective delivers exactly this. A [reduce-scatter](#/collectives/family) takes one full vector from each GPU, adds them, and leaves each GPU with one piece of the sum. It is also the first half of the usual all-reduce, whose second half, an all-gather, sends every finished piece to everyone. Stage 1 of ZeRO places the optimiser between the halves.
 
-Nothing more. The first half carries gradients as before, and the second carries weights in place of averaged gradients. The memory for the optimiser fell by a factor of eight for free.
+<CodeOnly>
 
-Let the model have $P$ weights and let $N$ GPUs share the work. The paper calls sharding the optimiser state stage 1. Stage 2 also frees each part of the gradient once it has been sent to its owner. Stage 3 shards the 16-bit weights as well.
+~~~text
+backward pass gives my local gradient g          # P values
+mine = reduce_scatter(g) / N                     # P/N averaged values
+master[mine], m, v = adam(master[mine], m, v, mine)
+weights = all_gather(half(master[mine]))         # P values, 16 bits
+~~~
+
+</CodeOnly>
+
+Take two GPUs, four weights $w=(1,2,3,4)$, and local gradients $(2,4,6,8)$ and $(4,0,2,0)$. For readability use SGD with momentum $0.9$, a zero initial buffer and step size $0.1$. The average gradient is $(3,2,4,4)$. The reduce-scatter gives $(3,2)$ to the first GPU and $(4,4)$ to the second. The first updates its weights to $(0.7,1.8)$ and stores two momentum values, the second to $(2.6,3.6)$. After the all-gather both hold $(0.7,1.8,2.6,3.6)$, which is what either would have computed alone from the average, and neither stored a momentum buffer of length four.
+
+The traffic has not grown. An all-reduce of $P$ values makes each GPU send $2P(N-1)/N$ of them, the least possible for some machine ([collectives](#/collectives/ring)). The reduce-scatter sends $P(N-1)/N$ gradient values and the all-gather sends $P(N-1)/N$ values that are now weights in place of averaged gradients, so the sum is the same.
+
+Equal traffic does not quite mean equal time. An all-reduce of gradients can run entirely beside the backward pass. In stage 1 the all-gather has to wait for the update, so it is hidden only if the schedule can overlap it with the next forward pass.
+
+Correctness needs one condition. Suppose the optimiser is **coordinate-wise**, meaning that the new value and state of coordinate $i$ are a function $u(w_i,s_i,g_i)$ of that coordinate's old value, state and average gradient, with any scalar such as the step number known to all. If the owner of $i$ holds $s_i$ and receives $g_i$, it computes the same $u$ as a GPU that holds everything, and by induction over steps the iterates are the same. SGD with momentum, Adam and AdamW are of this form. Floating-point sums formed in a different order can differ in their last bits.
+
+</Section>
+
+<Section id="table" title="The three stages">
+
+Stage 1 shards the $12$ bytes of optimiser state. Each GPU still holds all weights and a full local gradient, so it stores $4P+12P/N$ bytes.
+
+Stage 2 also shards the gradient. A layer's gradient is complete as soon as the backward pass has left that layer, and only its owners need the reduced result. So it can be reduce-scattered at once and the full local copy freed. In the paper's accounting the gradient then costs $2P/N$ and the state $2P+14P/N$. In practice buffers for the layers in flight are needed as well.
+
+Stage 3 shards the 16-bit weights, leaving $16P/N$. The next section pays for it.
 
 $$
 \begin{aligned}
@@ -27,20 +64,9 @@ $$
 \end{aligned}
 $$
 
-These are bytes per GPU for the training state, without activations. In stages 1 and 2 a GPU sends about $2P$ numbers per step. In stage 3 nobody holds the full weights, so they must be gathered for the forward pass and again for the backward pass. With the reduce-scatter of the gradients that makes $3P$, half as much again.
+These are bytes per GPU for model states. The paper's example has $P=7.5$ billion and $N=64$, where the four lines give $120$, $31.4$, $16.6$ and $1.9$ GB (figure 1). Conversely, with $32$ GB cards and $N=64$, the state alone fits models of about $7.6$, $14.4$ and $128$ billion weights under stages 1 to 3.
 
-~~~text
-backward pass gives my local gradient g      # full size
-mine = reduce_scatter(g) / N                 # my piece, averaged
-master[mine], m, v = adam(master[mine], m, v, mine)
-weights = all_gather(half(master[mine]))     # full 16-bit copy
-~~~
-
-</Section>
-
-<Section id="table" title="What fits now">
-
-Turn the formulas around. You have eight H100s with $80$ GB each. Ignore activations for a moment. How large a model could you train?
+For eight H100s with $80$ GB each, the same formulas give the following table.
 
 <figure>
 <table>
@@ -55,35 +81,69 @@ Turn the formulas around. You have eight H100s with $80$ GB each. Ignore activat
 <figcaption>Computed from the formulas for 80 GB per GPU. Activations are left out, so real limits are lower. Traffic counts the numbers sent per GPU and step for P weights and many GPUs.</figcaption>
 </figure>
 
-With plain copies, eight GPUs hold no more than one. With stage 3, the memory of all eight adds up. The paper's own example has $7.5$ billion weights on $64$ GPUs. The state shrinks from $120$ GB per GPU to $31.4$, then $16.6$, then $1.9$.
-
-Notice where the curve flattens. Stage 1 can never go below $4$ bytes per weight and stage 2 never below $2$, however many GPUs you add. Each GPU still holds the 16-bit weights. Only stage 3 keeps falling.
+With plain copies, eight GPUs hold no larger a model than one GPU does, whereas in stage 3 the memory of all eight adds up. The first two stages instead approach a floor. Stage 1 never goes below $4$ bytes per weight and stage 2 never below $2$, however large $N$ is, because every GPU keeps all the 16-bit weights. With two GPUs even the first saving is modest. Only in stage 3 does capacity grow in proportion to the number of GPUs.
 
 </Section>
 
-<Section id="same" title="The same step as before">
+<Section id="stage3" title="Sharding the parameters">
 
-None of this changes what is computed. Every GPU still runs the whole model on its own examples. The averaged gradient is the same up to the order of floating-point additions, Adam does the same arithmetic on each weight, and the new weights agree to that precision. ZeRO moves the bookkeeping.
+In stage 3 no GPU holds the whole model, yet every GPU still multiplies its own examples by whole weight matrices. The way out is that not all weights are needed at the same time. Divide the model into groups, for instance layers. Before the forward pass through a group, its owners send their pieces to everyone, which is an all-gather. After the pass the borrowed pieces are dropped. The backward pass gathers each group again, in reverse order, computes its gradient, reduce-scatters it to the owners and frees both. The optimiser then updates the pieces in place, and no final all-gather is needed.
 
-This works because Adam treats every weight separately. An optimiser that needs the norm of a whole layer has to add up partial results across GPUs first. Clipping by the length of the full gradient is one such case. Each GPU squares and adds its own piece, and one small all-reduce combines the sums.
+The paper counts, in values sent per GPU and step for large $N$, $P$ for the gathers of the forward pass, $P$ for those of the backward pass and $P$ for the gradients, $3P$ in all against $2P$ (section 7.2). An implementation may keep a gathered group from the forward pass to the backward pass, which removes one of the gathers for that group and keeps its weights in memory in between.
 
-It is still data parallelism, so its rule still holds. Each GPU needs enough tokens to cover the traffic, about $2200$ on NVLink. Stage 3 sends its extra part during the forward pass, which has only half the arithmetic of the backward pass and half its traffic. So the limit stays the same.
+The peak memory is $16P/N$ plus whatever is borrowed at the moment, which is at least one whole group with its gradient. Small groups keep that term small, and very small groups mean many small collectives. [Fully sharded data parallelism](#/fsdp) is PyTorch's implementation of this schedule and takes up those choices, including how to fetch a group before it is needed.
 
-And it does nothing about activations. If those fill your cards, use checkpointing or fewer examples per GPU.
+</Section>
+
+<Section id="same" title="What stays the same and what does not">
+
+For a coordinate-wise optimiser the three stages compute the same training run as plain data parallelism, since only the place where each number is stored and updated has changed. Operations that couple coordinates need extra communication. Gradient clipping by the norm of the full gradient is one. Each GPU sums the squares of its own piece and a one-number all-reduce combines them. An optimiser that uses the norm or the matrix shape of a whole layer must likewise either gather partial results or place the layer's weights with one owner.
+
+The requirement on batch size also carries over. In plain data parallelism the communication is covered when each GPU processes more than about $C/W$ tokens, the ratio of peak operations per second to link bytes per second, about $2200$ on an H100 server ([derivation](#/data-parallel/tokens)). In stage 3 the forward pass performs about $2Pn$ operations and gathers $2P$ bytes, and the backward pass performs $4Pn$ operations and moves $4P$ bytes. Both again give $n>C/W$, provided each pass can overlap its own traffic. The extra volume therefore falls where there was spare bandwidth before, in the forward pass.
+
+The state that was sharded now exists once. If one of the eight GPUs fails in stage 3, its eighth of the weights and moments is gone, whereas with plain copies any survivor could supply the whole model. Checkpoints written to disk are the remedy.
+
+Activations are untouched by all three stages, so when they fill the cards one still needs checkpointing or fewer examples per GPU. The paper's example is a $1.5$ billion weight GPT-2 with sequences of $1000$ tokens and batches of $32$, whose activations need about $60$ GB, or about $8$ GB with [activation checkpointing](#/checkpointing) (section 3.2). Its second set of techniques, ZeRO-R, addresses them: with tensor parallelism it stores the checkpointed activations in shards instead of in copies, can move them to CPU memory, and manages buffers and fragmentation (section 6).
+
+</Section>
+
+<Section id="evidence" title="What was measured">
+
+The evaluation implements stages 1 and 2 together with ZeRO-R, a configuration the authors call ZeRO-100B, on $400$ V100 GPUs (section 10). Stage 3 is analysed but not part of those measurements.
+
+- With model parallelism inside each node, it ran models of up to $170$ billion weights, against about $40$ billion for Megatron-LM alone at acceptable efficiency.
+- Without model parallelism, it trained $13$ billion weights on $128$ GPUs, where plain data parallelism stopped at $1.4$ billion.
+- Stage 1 alone on $64$ GPUs raised the largest measured model from $1.3$ to $6.2$ billion weights (table 2).
+- It was used to train the $17$ billion weight Turing-NLG model at $41.4$ teraflops per GPU.
+
+The throughput gains have more than one source. Freed memory admits larger batches, which raise the arithmetic per byte communicated, and the baseline's model parallelism across nodes used a much slower network. The results date from 2019 and 2020 and do not show what the stages gain on a model and cluster where plain data parallelism already fits with a large batch. There stages 1 and 2 are a way to free memory, not to go faster.
 
 <details>
-<summary>You train with plain SGD without momentum in float32. What does stage 1 save?</summary>
-Nothing. There is no optimiser state besides the weights themselves.
+<summary>You train with plain SGD without momentum, with weights and gradients in float32. What does stage 1 save?</summary>
+
+Nothing. There is no optimiser state besides the weights themselves, and every GPU still needs all of them.
+
 </details>
 
 <details>
-<summary>Why not send the gradients to their owners without averaging first?</summary>
-That is what the reduce-scatter does, piece by piece. The adding happens on the way, so each GPU receives one finished piece instead of eight full copies.
+<summary>Why not send full gradients to the owners and let them average?</summary>
+
+That is what reduce-scatter does, piece by piece. In a ring the additions happen on the way, so each owner receives one finished piece instead of N full ones.
+
 </details>
 
 <details>
 <summary>One GPU of the eight fails in stage 3. What is lost?</summary>
-An eighth of the weights and of the optimiser state, which nobody else has. With plain copies any survivor could restore the model. Save checkpoints to disk accordingly.
+
+An eighth of the weights and of the optimiser state, which no other GPU holds. With plain copies any survivor could restore the model.
+
+</details>
+
+<details>
+<summary>You use SGD with momentum in mixed precision, with a 32-bit master weight and a 32-bit momentum buffer. How many bytes per weight does stage 1 store on eight GPUs?</summary>
+
+The 16-bit weight and gradient take 4 bytes. The optimiser state is 8 bytes, of which each GPU holds an eighth, so 1 byte. The total is 5, against 12 with plain copies.
+
 </details>
 
 </Section>

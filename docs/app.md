@@ -8,13 +8,21 @@ A web app that is a book, organised around a map. One route through the map is o
 - Leave out sync, an AI chat box, spaced-repetition scheduling, badges and streaks.
 - An unwritten node shows its question, idea and sources and is marked as planned. Never fill one with placeholder prose.
 
+## Source layout
+
+- `src/main.tsx` starts the app and sets the stylesheet order.
+- `src/core/` reads book data and owns routes and browser storage.
+- `src/theme/theme.css` defines the light and dark colours. Canvas views read them through `src/theme/canvas.ts`.
+- `src/views/` holds the app shell and each page with its styles.
+- `src/figures/` holds the interactive figures that chapters import.
+
 ## The map
 
-The map is a prerequisite graph drawn as a stable left-to-right tree. Each node has one primary parent, which gives the tree. Extra links appear as thin cross-links when I hover over or select a node. Navigation, reading order, search and progress are generated from `book/chapter-plans/` by `src/graph.ts`.
+The map is a prerequisite graph drawn as a stable left-to-right tree. Each node has one primary parent, which gives the tree. Extra links appear as thin cross-links when I hover over or select a node. Navigation, reading order, search and progress are generated from `book/chapter-plans/` by `src/core/graph.ts`.
 
 - **TinyCLIP tour.** An optional view with its own numbered order. Every prerequisite of a tour node is also on the tour.
 - **How do I get there?** I pick any node and a small prerequisite DAG in the side panel shows its prerequisites (done vs unread without relying on colour alone), with an Expand button for a labelled full view.
-- **Mega map.** A shared canvas constellation matching the welcome page with pan and zoom, soft pointer attention, two displayed link kinds (`Needs` and `Related`, merging the other seven while keeping the specific kind and explanation on the hover card). `src/graph.ts` keeps all eight kinds, and chapter Connections show `needs` and `sameIdea`. `coveredBy` is for planning, so the app does not show it.
+- **Mega map.** A shared canvas constellation matching the welcome page with pan and zoom, soft pointer attention, two displayed link kinds (`Needs` and `Related`, merging the other seven while keeping the specific kind and explanation on the hover card). `src/core/graph.ts` keeps all eight kinds, and chapter Connections show `needs` and `sameIdea`. `coveredBy` is for planning, so the app does not show it.
 - **State.** Unread, reading, done, and "has my notes" are visible without relying on colour alone. Drafted and planned chapters use dashed/hatched nodes and links.
 - **Collapsing.** Any branch collapses and shows how many nodes it holds and how many are done. The other chapters keep their places.
 - **URLs.** `/` always opens the welcome page. Brand `ML Atlas` links home. Tabs are `Map`, `Reading`, `Glossary`, `Notation`, `Bibliography`, and `Notes`, highlighting one tab on every page except welcome. Map view, mega, part, selected node, and "How do I get there?" live in the URL.
@@ -35,7 +43,7 @@ The map is a prerequisite graph drawn as a stable left-to-right tree. Each node 
 It should feel like a beautiful atlas: the map is the chart and the chapters are the plates. Take cues from well-made printed science books, with strong typography, generous margins, precise figures and a restrained palette. Avoid the default AI look of purple gradients, rows of identical cards, emoji icons and glowing glass panels.
 
 - Teal (`--accent`) appears only in the TinyCLIP tour. Other views use ink.
-- Icons are the hairline inline SVGs in `src/icons.tsx`. Add to that set instead of using Unicode glyphs.
+- Icons are the hairline inline SVGs in `src/views/shared/icons.tsx`. Add to that set instead of using Unicode glyphs.
 - Keep equations next to the claim they explain, and annotations in the outer margin.
 - Design light and dark themes separately with a softer palette, 13px minimum UI text, and spacing instead of row dividers (keeping only the header edge and table header lines). Keep text contrast at WCAG AA, respect reduced motion, and make the map usable by keyboard.
 - It must work at 390 px and 1440 px wide. On a phone the map becomes a collapsible outline with the same states, and notes move below the passage.

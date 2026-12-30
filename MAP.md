@@ -60,6 +60,7 @@ Search the text with `python3 tools/sources.py find <regex> [name]`, then read t
 | Choose what to do next | `docs/next.md` |
 | Find or read a source, or handle a missing one | `docs/style/sources.md` |
 | Change the app | `docs/app.md` |
+| Find an app colour | `src/theme/theme.css` |
 | Learn why something is the way it is | `docs/decisions.md` |
 
 `checks/` holds the script behind each chapter's numbers. `tools/` holds the scripts that generate and check the book.

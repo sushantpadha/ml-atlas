@@ -120,14 +120,14 @@ Bayes' rule gives the probability of a hypothesis after an observation of positi
 To sample from a law is to produce a random variable with that law, and one uniform number suffices for any law on the real line, through its quantile function. A batch also has a joint law fixed by how it is drawn, so draws with and without replacement can agree at every position and still differ as batches.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Ancestral sampling.
-- graph-edges: needs random-variables, expectation; needed by monte-carlo, mle, sgd, generalisation.
+- graph-edges: needs random-variables, expectation; needed by monte-carlo, mle, sgd, generalisation; same idea as speculative-decoding.
 
 ## monte-carlo: Monte Carlo estimates
 
 The average of a function over n independent draws from one law estimates its expectation, with standard deviation equal to that of the function divided by the square root of n when the variance is finite. If rows that depend on one another are counted as independent, the reported error can be too small by a factor that more data of the same kind does not remove.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Standard error, Monte Carlo method.
-- graph-edges: needs sampling, expectation, variance; needed by policy-gradients; same idea as self-consistency, speculative-decoding.
+- graph-edges: needs sampling, expectation, variance; needed by policy-gradients; same idea as self-consistency.
 
 ## entropy: Entropy
 

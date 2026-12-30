@@ -1,4 +1,4 @@
-Stochastic gradient descent multiplies every coordinate of the gradient by one step size. When gradient scales differ by orders of magnitude across coordinates, the largest curvature limits that step and the rest of the parameters barely move. Adam keeps, for each coordinate, a recent average of the gradient and a recent average of its square, and moves by the step size times the first divided by the square root of the second. We prove that multiplying a coordinate's gradients by a positive constant leaves this move unchanged, and that no move exceeds 7.27 step sizes at the default constants, a bound that cannot be lowered.
+Stochastic gradient descent multiplies every coordinate of the gradient by one step size. When gradient scales differ by orders of magnitude across coordinates, the largest curvature limits that step and the rest of the parameters barely move. Adam keeps, for each coordinate, a recent average of the gradient and a recent average of its square, and moves by the step size times the first divided by the square root of the second. We prove that, when the small constant in the denominator is zero, multiplying a coordinate's gradients by a positive constant leaves this move unchanged, and that no move exceeds 7.27 step sizes at the default constants, a bound that cannot be lowered.
 
 The same division discards the size of the gradient, and this has costs. An $L_2$ penalty passed through the ratio stops acting as weight decay, the first step moves every active weight by the same distance on the evidence of one batch, and there are convex problems on which the iterates converge to the worst point. The repairs are decoupled weight decay (AdamW), learning rate warmup, and either a maximum over past squared gradients or a sufficiently slow squared-gradient average. No theorem here says that Adam finds a minimiser that predicts better than the one found by SGD.
 
@@ -16,7 +16,7 @@ Step sizes chosen per parameter are older than the methods in current use. Rprop
 
 The line that leads to Adam starts in online learning. [Duchi, Hazan and Singer (2011), pp. 2121-2122](https://jmlr.org/papers/volume12/duchi11a/duchi11a.pdf) wanted rare features, which are often informative, to receive large steps and frequent features small ones. Their AdaGrad divides each coordinate by the root of the sum of all its past squared gradients. [McMahan and Streeter (2010)](https://arxiv.org/pdf/1002.4908) studied the same adaptation concurrently and independently, as Duchi et al. record.
 
-In 2012 Hinton's Coursera lecture replaced the sum by an exponential average, under the name RMSProp, to suit neural networks where the loss surface seen early in training says little about the surface seen later. It was never published as a paper. The [slides](https://www.cs.toronto.edu/~tijmen/csc321/slides/lecture_slides_lec6.pdf), by Hinton with Srivastava and Swersky, credit to Tijmen Tieleman the unpublished observation that the method works much better with this average.
+In 2012 Hinton's Coursera lecture repaired that failure with an exponential average of squared gradients, so that adjacent mini-batches are divided by nearly the same number, and called the method RMSProp. It was never published as a paper. The [slides](https://www.cs.toronto.edu/~tijmen/csc321/slides/lecture_slides_lec6.pdf), by Hinton with Srivastava and Swersky, credit to Tijmen Tieleman the unpublished observation that dividing by this average makes learning work much better.
 
 [Kingma and Ba (2015)](https://arxiv.org/pdf/1412.6980) named their method Adam, for adaptive moment estimation. Its stated aim was to combine AdaGrad's handling of sparse gradients with RMSProp's handling of changing objectives. Against RMSProp with momentum, two things are new: momentum is applied to the gradient before the division and not to the rescaled gradient, and both averages are corrected for the bias of starting at zero (p. 5). The paper also gave a convergence theorem, which turned out to be false. [Reddi, Kale and Kumar (2018)](https://arxiv.org/pdf/1904.09237) found the error and built convex problems on which Adam fails.
 
@@ -39,7 +39,7 @@ Fix notation. At step $k=1,2,\ldots$ let $g_k\in\mathbb R^d$ be the gradient of 
 $$
 w_k=w_{k-1}-\eta\,\frac{g_k}{\sqrt{G_k}+\varepsilon},
 $$
-where $\varepsilon\ge0$ is a small constant that prevents division by zero ([Duchi et al., p. 2123](https://jmlr.org/papers/volume12/duchi11a/duchi11a.pdf)). The first step moves every coordinate with a nonzero gradient by $\eta$, up to $\varepsilon$.
+([Duchi et al., p. 2123](https://jmlr.org/papers/volume12/duchi11a/duchi11a.pdf)), where $\varepsilon\ge0$ is a small constant that prevents division by zero. The first step moves every coordinate with a nonzero gradient by $\eta$, up to $\varepsilon$.
 
 On the quadratic above, $g_1$ in the first coordinate is $100w_1$ and $\sqrt{G_1}$ is $100\lvert w_1\rvert$, so the curvature 100 cancels. The same cancellation happens at every later step. With $\eta=0.5$ and a negligible $\varepsilon$, AdaGrad reaches the thousandfold reduction in 13 steps.
 
@@ -51,7 +51,7 @@ R_T\le \sqrt2\,D_\infty\sum_{j=1}^d\Bigl(\sum_{k\le T}g_{k,j}^2\Bigr)^{1/2}
 $$
 ([Duchi et al., Corollary 1, p. 2125](https://jmlr.org/papers/volume12/duchi11a/duchi11a.pdf)). The right side is, up to a constant factor, the bound one would obtain by choosing the best fixed diagonal metric after seeing all the gradients. AdaGrad obtains it without knowing them.
 
-The bound is small when most coordinates have mostly zero gradients. In the authors' example, a hinge loss on features valued $-1$, $0$ or $1$ where feature $j$ is nonzero with probability $\min\{1,cj^{-\alpha}\}$ with $\alpha\gt1$, AdaGrad's regret on a box is $O(\max\{\log d,d^{1-\alpha/2}\}\sqrt T)$, while the standard bound for online gradient descent is $O(\sqrt{dT})$ (p. 2125).
+The bound is small when most coordinates have mostly zero gradients. In the authors' example, a hinge loss on features valued $-1$, $0$ or $1$ where feature $j$ is nonzero with probability $\min\{1,cj^{-\alpha}\}$ with $\alpha\gt1$, the expected gradient term in AdaGrad's regret bound on a box is $O(\max\{\log d,d^{1-\alpha/2}\}\sqrt T)$, while the standard bound for online gradient descent is $O(\sqrt{dT})$ (p. 2125).
 
 ### Why the sum must forget
 
@@ -100,13 +100,13 @@ $$
 $$
 which starts at $3.16$ and *rises* to $6.57$ at $k=12$ before falling slowly towards one. The numerator fills up in ten steps and the denominator in a thousand, so for a while the step is too large. The paper's experiment with a variational autoencoder found training unstable without the correction when $\beta_2$ was near one (section 6.4 and Figure 4).
 
-The correction uses the global step count $k$, so it acts once, at the start of training. Consider a coordinate that receives no gradient for thousands of steps and then becomes active, such as the embedding of a rare token. Both factors are then indistinguishable from one, the averages start again from zero, and the coordinate goes through the uncorrected trajectory above. We return to this case in <Ref id="step-size" />.
+The correction uses the global step count $k$, so it acts once, at the start of training. Consider a coordinate that first becomes active late in training, or returns after many more than $1/(1-\beta_2)$ silent steps, such as the embedding of a rare token. Both factors are then indistinguishable from one, the averages start again from zero, and the coordinate goes through the uncorrected trajectory above. We return to this case in <Ref id="step-size" />.
 
 ### The role of epsilon
 
 The constant $\varepsilon$ does two jobs. It prevents $0/0$, and it limits how much a very small gradient is magnified. A constant gradient of magnitude $\varepsilon$ produces half a step, $\lvert\Delta_k\rvert=1/2$, and much smaller gradients produce steps roughly proportional to the gradient, as in SGD with a large step size.
 
-AdaGrad is a limit of this family. Taking $\beta_1=0$, letting $\beta_2\to1$, and replacing $\eta$ by $\eta k^{-1/2}$ gives $\hat v_k\to G_k/k$ and hence the AdaGrad step. Without bias correction the limit does not exist (p. 5).
+AdaGrad is a limit of this family. Taking $\varepsilon=0$ and $\beta_1=0$, letting $\beta_2\to1$, and replacing $\eta$ by $\eta k^{-1/2}$ gives $\hat v_k\to G_k/k$ and hence the AdaGrad step. Without bias correction the limit does not exist (p. 5).
 
 </Section>
 
@@ -133,7 +133,7 @@ The average $m_k$ is linear in the gradient sequence, and $v_k$ is a sum of squa
 
 ### Proof of the bound
 
-The numerator and denominator are built from the same gradients with different weights, and a weighted sum cannot exceed the weighted root mean square by more than a factor fixed by how different the two sets of weights are. To make this precise, write $m_k=\sum_ia_ig_i$ and $v_k=\sum_ib_ig_i^2$ with $a_i=(1-\beta_1)\beta_1^{k-i}$ and $b_i=(1-\beta_2)\beta_2^{k-i}$, for $i\le k$. Assume first $\beta_2\gt0$, so each $b_i$ is positive, and apply Cauchy-Schwarz to $a_ig_i=(a_i/\sqrt{b_i})(\sqrt{b_i}\,g_i)$:
+The numerator and denominator are built from the same gradients with different weights, and a weighted sum cannot exceed the weighted root mean square by more than a factor fixed by how different the two sets of weights are. To make this precise, write $m_k=\sum_ia_ig_i$ and $v_k=\sum_ib_ig_i^2$ with $a_i=(1-\beta_1)\beta_1^{k-i}$ and $b_i=(1-\beta_2)\beta_2^{k-i}$, for $i\le k$. Since $\beta_2\gt\beta_1^2\ge0$, each $b_i$ is positive, and we may apply Cauchy-Schwarz to $a_ig_i=(a_i/\sqrt{b_i})(\sqrt{b_i}\,g_i)$:
 $$
 m_k^2\le\Bigl(\sum_{i\le k}\frac{a_i^2}{b_i}\Bigr)v_k .
 $$
@@ -219,10 +219,10 @@ Each batch gradient is an unbiased estimate of $\nabla f$. The normalised step i
 
 If $2/\eta$ is an integer and $x$ starts on the grid of spacing $\eta$, the iterate is a random walk that goes up with probability $2/3$ and down with probability $1/3$. In the long run $P(x=1-n\eta)$ is proportional to $2^{-n}$, so the iterate sits within a few steps of the worst point. Making $C$ larger makes the downhill direction more important and changes nothing in the dynamics, because the size of the gradient has been divided out. SGD with a small step size goes to $-1$.
 
-Memory does not remove the problem. For any constants with $\beta_1\lt\sqrt{\beta_2}$, [Reddi et al., Theorems 1-3](https://arxiv.org/pdf/1904.09237) construct convex problems with a rare large gradient on which Adam's average regret does not vanish. <Ref id="counterexample" /> proves a periodic case.
+Memory does not remove the problem. For any constants with $\beta_1\lt\sqrt{\beta_2}$, [Reddi et al., Theorems 2 and 3](https://arxiv.org/pdf/1904.09237) construct convex problems with a rare large gradient on which Adam's average regret does not vanish. <Ref id="counterexample" /> proves a periodic case.
 
 <figure>
-<img src="figures/adam/adam-vs-amsgrad.webp" alt="Three panels on a one-dimensional convex problem: Adam's average regret stays above 0.2 while AMSGrad's falls towards zero, and Adam's iterate sits at plus one while AMSGrad's moves to minus one, in both the online and the stochastic versions." />
+<img src="figures/adam/adam-vs-amsgrad.webp" alt="Three panels on a one-dimensional convex problem: Adam's average regret stays above 0.2 while AMSGrad's falls towards zero, and Adam's iterate sits at plus one while AMSGrad's moves towards minus one, in both the online and the stochastic versions." />
 <figcaption>A linear loss on $[-1,1]$ with slope 1010 once in every 101 steps and $-10$ otherwise, run with $\beta_1=0.9$ and $\beta_2=0.99$. Top to bottom: average regret, online iterate $x_t$, stochastic iterate. Their $x_t$ is a weight and their $t$ is our $k$. Reddi et al. (2018), <a href="https://arxiv.org/pdf/1904.09237">Figure 1</a>.</figcaption>
 </figure>
 
@@ -240,9 +240,9 @@ The counterexamples choose the problem *after* the constants $(\beta_1,\beta_2)$
 $$
 \sum_i\lVert\nabla f_i\rVert^2\le D_1\lVert\nabla f\rVert^2+D_0 .
 $$
-Components are visited in random order each epoch, the step in epoch $k$ is $\eta_1/\sqrt{nk}$, and $\beta_1\lt\sqrt{\beta_2}\lt1$. Provided $\beta_2$ is at least a threshold depending on the problem and on $n$, unmodified Adam, with averages initialised from full gradients in place of bias correction, satisfies for $D_0\gt0$
+Components are visited in random order each epoch, the step in epoch $k$ is $\eta_1/\sqrt{nk}$, and $\beta_1\lt\sqrt{\beta_2}\lt1$. Provided $\beta_2$ is at least a threshold depending on the problem and on $n$, unmodified Adam, with averages initialised from full gradients in place of bias correction, satisfies for $D_0\gt0$, where $k_m$ is a fixed number of initial epochs,
 $$
-\min_{k\le T}\mathbb E\min\Bigl\{\sqrt{\tfrac{2D_1d}{D_0}}\lVert\nabla f\rVert_2^2,\ \lVert\nabla f\rVert_2\Bigr\}=O\Bigl(\frac{\log T}{\sqrt T}\Bigr)+O(\sqrt{D_0}).
+\min_{k_m\le k\le T}\mathbb E\min\Bigl\{\sqrt{\tfrac{2D_1d}{D_0}}\lVert\nabla f\rVert_2^2,\ \lVert\nabla f\rVert_2\Bigr\}=O\Bigl(\frac{\log T}{\sqrt T}\Bigr)+O(\sqrt{D_0}).
 $$
 In general this reaches only a neighbourhood of a critical point. The radius shrinks as $\beta_2\to1$, and when $D_0=0$, meaning that all component gradients vanish together, the gradient goes to zero (Corollary 3.2). The threshold the proof requires is of the form $1-\beta_2\lesssim(1-\beta_1^n)/(n^2\rho)$, where $\rho$ depends on the trajectory. It is sufficient and not necessary, and it does not certify the default 0.999 for every problem. Large $\beta_2$ is needed in some form, since for small $\beta_2$ their Proposition 3.3 gives a function in the same class on which Adam diverges.
 
@@ -260,13 +260,13 @@ w-\eta M(g+\lambda'w)=w-\eta\lambda'Mw-\eta Mg,
 $$
 and the shrinkage is no longer uniform. No choice of $\lambda'$ reproduces $w\leftarrow(1-\lambda)w-\eta Mg$ for all $w$ unless $\eta\lambda'M=\lambda I$, so unless $M$ is a multiple of the identity ([Loshchilov and Hutter, Proposition 2](https://arxiv.org/pdf/1711.05101)). In Adam the effect is stronger still, because the penalty's gradient enters $m$ and $v$ along with the loss gradient. Weights with large past gradients are divided by a large number and decayed less.
 
-The case of a weight with no data gradient at all isolates this. Start it at $w=1$ with $\eta=0.001$. With the penalty inside Adam, the coordinate's whole gradient is $\lambda'w$. By the invariance theorem its size is divided away, so each step is about $\eta$ towards zero *whatever $\lambda'$ is*.
+The case of a weight with no data gradient at all isolates this. Start it at $w=1$ with $\eta=0.001$. With the penalty inside Adam, the coordinate's whole gradient is $\lambda'w$. By the invariance theorem the factor $\lambda'$ is divided away, so the path is the same *whatever $\lambda'$ is*, and its early steps are about $\eta$ each towards zero.
 
 | Steps | Penalty in Adam, $\lambda'=10^{-2}$ | Penalty in Adam, $\lambda'=10^{-4}$ | AdamW (PyTorch), coefficient $10^{-2}$ |
 | --- | --- | --- | --- |
 | 100 | 0.90 | 0.90 | 0.9990 |
 | 500 | 0.56 | 0.56 | 0.9950 |
-| 1000 | 0.26 | 0.26 | 0.9901 |
+| 1000 | 0.26 | 0.26 | 0.9900 |
 
 A hundredfold change of the penalty coefficient changes nothing visible. The coefficient matters only relative to the data gradient, so its effect depends on the gradient scale of each weight.
 
@@ -279,7 +279,7 @@ w_k=w_{k-1}-s_k\Bigl(\eta\,\frac{\hat m_k}{\sqrt{\hat v_k}+\varepsilon}+\lambda 
 $$
 where $s_k$ is a schedule multiplier. The decay rule itself is older; they credit it to Hanson and Pratt (1988). Decay multiplies the weights in place and adds no array of state.
 
-PyTorch's convention differs from the paper's. Its [AdamW implementation](https://github.com/pytorch/pytorch/blob/main/torch/optim/adam.py) multiplies the weights by $1-\eta\lambda_{\rm torch}$, with $\eta$ the current scheduled learning rate, so the decay is multiplied by the learning rate and the paper's $\lambda$ equals $\eta\lambda_{\rm torch}$. Changing the learning rate in PyTorch therefore changes the decay per step too. The class `torch.optim.AdamW` defaults to $\eta=10^{-3}$, betas $(0.9,0.999)$, $\varepsilon=10^{-8}$ and `weight_decay` $0.01$ ([documentation](https://docs.pytorch.org/docs/main/generated/torch.optim.AdamW.html)). The argument of the same name on `torch.optim.Adam` is the $L_2$ penalty.
+PyTorch's convention differs from the paper's. Its [AdamW implementation](https://github.com/pytorch/pytorch/blob/main/torch/optim/adam.py) multiplies the weights by $1-\eta\lambda_{\rm torch}$, with $\eta$ the current scheduled learning rate, so the decay is multiplied by the learning rate. In the notation of (5), where $\eta$ is the unscheduled rate and the current rate is $s_k\eta$, the paper's $\lambda$ equals $\eta\lambda_{\rm torch}$. Changing the learning rate in PyTorch therefore changes the decay per step too. The class `torch.optim.AdamW` defaults to $\eta=10^{-3}$, betas $(0.9,0.999)$, $\varepsilon=10^{-8}$ and `weight_decay` $0.01$ ([documentation](https://docs.pytorch.org/docs/main/generated/torch.optim.AdamW.html)). The argument of the same name on `torch.optim.Adam` is the $L_2$ penalty.
 
 <CodeOnly>
 
@@ -304,7 +304,7 @@ For a preconditioner that stays fixed, say $M=\mathrm{diag}(1/s_1,\ldots,1/s_d)$
 
 ### Evidence
 
-The authors trained a 26-layer Shake-Shake residual network on CIFAR-10 over a grid of learning rates and decay coefficients. With AdamW the region of good test error is nearly separable in the two, so they can be tuned one at a time. With the penalty inside Adam the valley is tilted, and the best runs with a positive coefficient are about no better than with none (p. 7). The abstract reports a 15% relative improvement in test error, and a similar pattern on ImageNet32x32. The paper also finds that the best coefficient shrinks as the number of updates grows, and that a schedule multiplier still helps an adaptive method. All of this concerns image classification, as the authors say (p. 9).
+The authors trained a 26-layer Shake-Shake residual network on CIFAR-10 over a grid of learning rates and decay coefficients. With AdamW the region of good test error is nearly separable in the two, so they can be tuned one at a time. With the penalty inside Adam the valley is tilted, and the best runs with a positive coefficient are about no better than with none (p. 7). In longer runs of 1800 epochs at the default learning rate, the paper reports a 15% relative improvement in test error on CIFAR-10 and on ImageNet32x32 (p. 8). The paper also finds that the best coefficient shrinks as the number of updates grows, and that a schedule multiplier still helps an adaptive method. All of this concerns image classification, as the authors say (p. 9).
 
 <figure>
 <img src="figures/adam/decay-grid.webp" alt="Two heat maps of test error over learning rate and decay coefficient. Adam with an L2 penalty has a narrow diagonal valley; AdamW has a lower valley aligned with the axes." />
@@ -337,11 +337,11 @@ Several accounts have been proposed. They are not exclusive, and no single one i
 
 **Variance of the adaptive rate.** Early in training $1/\sqrt{\hat v}$ rests on very few samples. At $k=1$ with Gaussian gradients, $1/\lvert g\rvert$ does not even have finite variance. [Liu et al. (2020), pp. 2-5](https://arxiv.org/pdf/1908.03265) report that removing warmup raises a Transformer's training loss on the IWSLT'14 German-English task from about 3 to about 10, and that freezing the weights for 2000 steps while $v$ is collected also repairs it. Their RAdam multiplies the early steps by a factor derived from that variance (<Ref id="radam" />). [Ma and Yarats (2019), section 3](https://arxiv.org/pdf/1910.04209) reply that numerator and denominator are strongly correlated, so the variance of $1/\sqrt{\hat v}$ alone says little about the step, which at $k=1$ is exactly $\pm\eta$. RAdam amounts to four momentum steps followed by a fixed ramp, and in their tests a linear warmup over $2/(1-\beta_2)$ steps, 2000 at the default, performs much like it with no tuning. They attribute the benefit to the size of the early updates.
 
-**Large gradients under post-layer normalisation.** A Transformer can apply layer normalisation after each residual addition (Post-LN) or inside each residual branch before the sublayer (Pre-LN, <Link id="block" />). [Xiong et al. (2020), pp. 4-8](https://arxiv.org/pdf/2002.04745) show that at initialisation in the Post-LN form the expected gradients near the output are large and do not shrink as the depth grows. On IWSLT'14, Adam without warmup reaches a BLEU score of 8.45 against about 34 with it, and SGD without warmup scores near zero, so they argue that warmup serves no particular optimiser. Their Pre-LN model trains without warmup, and there RAdam and Adam differ little.
+**Large gradients under post-layer normalisation.** A Transformer can apply layer normalisation after each residual addition (Post-LN) or inside each residual branch before the sublayer (Pre-LN, <Link id="block" />). [Xiong et al. (2020), pp. 4-8](https://arxiv.org/pdf/2002.04745) bound the expected gradients of the last layer at initialisation. The Post-LN bound does not shrink as the depth grows while the Pre-LN bound does, and their measurements agree. On IWSLT'14, Adam without warmup reaches a BLEU score of 8.45 against about 34 with it, and SGD without warmup scores near zero, so they argue that warmup serves no particular optimiser. Their Pre-LN model trains without warmup, and there RAdam and Adam differ little.
 
 **Curvature.** [Gilmer et al. (2021)](https://arxiv.org/pdf/2110.04369) observe that training starts in regions of high curvature where only small steps are stable, and that a ramp lets the iterate move to flatter regions before the step grows. [Murphy (2022), p. 296](https://probml.github.io/pml-book/book1.html) gives this account. Their experiments mostly use SGD with momentum.
 
-**Early updates in language model training.** [Kosson, Messmer and Jaggi (2024)](https://arxiv.org/pdf/2410.23922) train a 124M-parameter GPT-2 with AdamW at $\beta_2=0.95$ and batch size 480, and find that omitting warmup leaves a gap that does not close. They identify three causes: the bias correction of $\beta_1$ inflates the norm of the early updates, those updates are large relative to the initial weights, and early gradients are highly correlated within a batch, so that the effective batch is small. Removing the first two reduces the benefit of warmup but does not eliminate it (p. 6).
+**Early updates in language model training.** [Kosson, Messmer and Jaggi (2024)](https://arxiv.org/pdf/2410.23922) train a 124M-parameter GPT-2 with AdamW at $\beta_2=0.95$ and batch size 480, and find that omitting warmup leaves a gap that does not close. They identify three causes: the bias correction of $\beta_1$ inflates the norm of the early updates, those updates are large relative to the initial weights, and early gradients are highly correlated within a batch, so that the effective batch is small. A sign-based optimiser that they modify to remove the first two shrinks the benefit of warmup but does not eliminate it (p. 6).
 
 <figure>
 <img src="figures/adam/warmup-gpt2.webp" alt="Four panels for GPT-2: warmup schedules, final validation loss against peak learning rate, training loss, and relative update size, where the run without warmup starts with a large spike." />
@@ -406,7 +406,7 @@ The table gives the optimiser state for one $4096\times4096$ weight in FP32, exc
 | Adafactor, no momentum | optimiser memory is the constraint | 33 KB | needs clipping, assumes rank-one scales |
 | Shampoo | long training runs where fewer steps repay the linear algebra | 134 MB of statistics, plus stored roots | complex, many settings |
 
-For Adam itself, tune $\eta$ first and then $\varepsilon$ and $\beta_2$. Keep $\beta_1\lt\sqrt{\beta_2}$, raise $\beta_2$ if training is erratic, and as an untuned start for warmup take about $2/(1-\beta_2)$ steps ([Ma and Yarats](https://arxiv.org/pdf/1910.04209)). Pre-LN lessens the need for warmup. Other variants in use include Lion, which takes the sign of a momentum, and ADOPT, which normalises by the previous step's $v$; we do not analyse them.
+For Adam itself, tune $\eta$, and when the budget allows also $\varepsilon$ and $\beta_2$ ([Choi et al.](https://arxiv.org/pdf/1910.05446)). Keep $\beta_1\lt\sqrt{\beta_2}$ and raise $\beta_2$ if training is erratic ([Zhang et al., p. 3](https://arxiv.org/pdf/2208.09632)), and as an untuned start for warmup take about $2/(1-\beta_2)$ steps ([Ma and Yarats](https://arxiv.org/pdf/1910.04209)). Pre-LN lessens the need for warmup. Other variants include Lion, which takes the sign of a momentum ([Kosson et al., p. 4](https://arxiv.org/pdf/2410.23922)), and ADOPT, which normalises the gradient by the previous step's $v$ before averaging it ([Murphy, p. 301](https://probml.github.io/pml-book/book1.html)); we do not analyse them.
 
 </Section>
 
@@ -420,7 +420,7 @@ For Adam itself, tune $\eta$ first and then $\varepsilon$ and $\beta_2$. Keep $\
 
 **Nothing here concerns test error.** The results describe the lengths of updates and, under conditions, gradient norms or regret. Which of many minimisers is found is a separate question (<Link id="generalisation" />).
 
-Why warmup helps, why matrix preconditioners such as Shampoo save so many steps in neural networks, and whether there is a convergence theory at the default constants for realistic networks remain open.
+Why warmup helps, why matrix preconditioners such as Shampoo save steps in neural networks, and whether there is a convergence theory at the default constants for realistic networks remain open.
 
 </Section>
 

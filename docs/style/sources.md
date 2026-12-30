@@ -28,7 +28,7 @@ Read PDFs as text with `python3 /home/dietcoke/.t3/projects/ml2/tools/sources.py
 - `find <regex> [name]` searches everything added. Search first, then read only the pages that match.
 - `page <name> <first> [last]` prints pages. Page numbers count PDF pages from 1.
 - `add <pdf>` extracts one with page numbers and runs OCR only on garbled pages.
-- `missing` lists the sources that have `bestFor` and no copy.
+- `missing` lists the sources that need a copy and have none. Web pages and documentation need none.
 
 View a page image only for a figure, or for an equation on a page marked `[OCR]`.
 
@@ -53,6 +53,7 @@ A chapter branch leaves `book/sources.json` as it is. Check writes the exact ent
 - **Title:** the document's real title. Never use a filename, URL slug, or bot-check message.
 - **Authors:** surnames only. One author (`Tibshirani`), two joined by `&` (`Rahimi & Recht`), three or more as the first surname plus `et al.` (`Zhang et al.`). Web pages and docs use the publisher name.
 - **Year:** four-digit publication year.
-- **Link:** no two records share one. When two records name different sections of one document, give each link its own `#` part, such as `#page=91`.
-- **Tag:** `paper`, `book`, `notes` (lectures, tutorials, guides), `docs`, `code`, `blog`, `data` (datasets, benchmarks) or `web` (anything else). `missing` skips `docs`, `code`, `blog`, `data` and `web`.
+- **Links:** one record for each work. `url` is its main address and the optional list `also` holds its others, such as a mirror or the arXiv page. A URL appears only once in the file. A different edition, a version with different content and a different section each get their own record.
+- **Sections:** the record of a section has a `#` part in its link, such as `#page=91`. A chapter link with a `#` part cites the record with that part, or else the record of the whole document. The check fails when a document has only records of other sections.
+- **Tag:** `paper`, `book`, `notes` (lectures, tutorials, guides), `docs`, `code`, `blog`, `data` (datasets, benchmarks) or `web` (anything else). `missing` skips `docs`, `code`, `blog`, `data` and `web`, and a `book` or `notes` record whose link is not a PDF.
 - **Unknown values:** omit any author or year that cannot be verified from `book/sources.json`, the arXiv API, the PDF's first page, or the citation text next to the link in the repo. Never guess from memory.

@@ -47,4 +47,11 @@ assert recordings(dynamic=False) == [1, 2, 3, 4]
 # traffic: k operations alone move 2kn words, fused 2n
 assert 2 * 3 == 6 and 40 / .020 == 2000
 assert round(1 / 280e3 * 1e6, 1) == 3.6
+# Ansel et al. Table 3, TorchInductor on A100: the abstract's means are over these six
+from statistics import geometric_mean
+assert round(geometric_mean([2.73, 1.47, 2.48, 2.59, 1.91, 2.77]), 2) == 2.27
+assert round(geometric_mean([1.38, 1.24, 1.38, 1.50, 1.45, 1.50]), 2) == 1.41
+# size at which moving 8n bytes on an A100 40 GB takes one 3.6 us dispatch
+assert round(3.6e-6 * 1555e9 / 8, -5) == 700_000
+assert round(80e3 / 1555e9 * 1e6, 2) == 0.05
 print("ok")

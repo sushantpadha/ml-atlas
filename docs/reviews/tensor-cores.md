@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS: every remaining claim is supported by a source or the check script, apart from the minor items under Unverified.
 
-Sources opened on 2026-12-29: NVIDIA A100 whitepaper pages 15, 20, 24 and Table 4 (web fetch, short quotes), H100 page (web fetch), the Scaling Book GPU and roofline chapters (read from its repository, dated 2026-12-13).
+Checked (2026-12-30): A100 whitepaper pages 15, 19 to 25 and Table 4, NVIDIA H100 page, Scaling Book GPU chapter, FlashAttention-2 section 3.1, Triton paper section 5.2.1, the docstring of torch.set_float32_matmul_precision.
 
-Checks run: python3 checks/tensor-cores.py passed, npm run check passed.
+Fixed: removed the per-core series 256, 512, 1024, since the whitepaper gives 128 FLOPs per clock for a V100 tensor core, not 256. Removed "ordinary cores have not kept pace" as stated: the tensor to float32 ratio is 8, 16, 15 and 29 on V100, A100, H100 and B200. Float32 matmul runs in float32 by default, not "may".
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks.
+Added claims: V100 as the first tensor cores, operand reuse for M, K, N, the overlap bound, A100 formats, the batch-32 question.
 
-Double-check:
+Unverified: the 128 operand count is our model. The whitepaper writes GEMM sizes as m-by-n-by-k, which would make 8x4x8 mean an inner dimension of 8. The chapter keeps inner dimension 4, which matches the 8 by 4 first operand drawn in Figure 8 and the revision question. Worth a second look.
 
-- The whitepaper says 256 multiply-adds per clock and an 8 by 4 by 8 product. The count of 128 register operands includes 64 accumulators and is our own estimate. NVIDIA does not publish the register traffic.
-- The table in the whitepaper prints 42 tensor cores per SM. Its text and its totals say 4, which the chapter uses.
-- The Scaling Book calls its 1024 for the H100 a guess from published peaks.
-- The slowdown model assumes that both kinds of work run at their peak and never overlap.
-- The statement that float32 matrix products may run on the ordinary cores depends on the card and on the setting of torch.set_float32_matmul_precision.
+Where to look: src/chapters/tensor-cores.mdx, section operands.

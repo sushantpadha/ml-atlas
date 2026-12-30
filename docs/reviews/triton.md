@@ -1,16 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS: every remaining claim is supported by a source or the check script, apart from the minor items under Unverified.
 
-Sources opened on 2026-12-29 with a web fetch tool, which returns summaries and short quotes: OpenAI's Triton introduction (July 2021), the Triton tutorials 02 and 03 (current main version), the FlashAttention-4 blog post.
+Checked (2026-12-30): OpenAI's Triton introduction, tutorials 02 and 03, Tillet et al. 2019 (abstract, sections 1 and 5.2), FlashAttention-3 section 4, the FlashAttention-4 post. The traffic counts, the online softmax recurrence and both kernels (Triton 3.9.0 interpreter).
 
-Checks run: python3 checks/triton.py passed, npm run check passed. The script extracts both kernels from the chapter and runs them with TRITON_INTERPRET=1 (Triton 3.9.0). If Triton is missing it skips that part and says so.
+Fixed: 90 to 54 input blocks is for the first nine output blocks, not the whole 9 by 9 grid. The softmax factor of 4.2 is against the chain of five operations, and the same table has torch.softmax at 1314 GB/s. Removed the claim that FlashAttention-3 left Triton because it hides warps. Removed an uninspected claim about the code the compiler generates for the attention kernel. The 2.7 times figure is the forward pass in BF16.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks.
+Added claims: history from the 2019 paper and OpenAI's 2021 release, online softmax recurrence, attention traffic of 17.3 million words, RMS normalisation question.
 
-Untested GPU code: both kernels. They are correct in the CPU interpreter. Nobody has compiled or timed them on a GPU. The chapter says so.
+Unverified: neither kernel has been compiled or timed on a GPU (no working CUDA device here). "A program on tiles has no name for a group of warps" is our reading of the language as OpenAI describes it. The tutorial names no card for the softmax table.
 
-Double-check:
-
-- The check is called triton.py, like the package. It runs the kernels in a fresh process and raises ImportError if torch imports it by mistake. Python may leave checks/__pycache__ behind.
-- The samples use a py fence so that the chapter check does not require Triton on every machine. The script reads them from the chapter instead.
-- The split of the 8MN + 4M count over the five operations is ours. The tutorial gives 5MN + 2M reads and 3MN + 2M writes, which add up to the same total.
-- Time the attention kernel on the laptop with B = 64 and D = 64 and compare with scaled_dot_product_attention.
+Where to look: src/chapters/triton.mdx, sections attend and limits. The new source key is triton-paper.

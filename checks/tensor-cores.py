@@ -22,7 +22,14 @@ def slowdown(f, ratio=16):
     return 1 - f + ratio * f
 assert isclose(slowdown(.01), 1.15) and isclose(slowdown(1 / 15), 2)
 assert round(100 / 15) == 7
-# tensor core operations per clock from published peaks (Scaling Book table)
-h100 = 989.5e12 / (132 * 4 * 1.83e9)
-print("H100 operations per clock and tensor core at 1.83 GHz:", round(h100))
+# tensor peak over float32 peak: V100, A100, H100 (dense is half the sparse 1979), B200
+assert [round(x) for x in (125 / 15.7, 312 / 19.5, 1979 / 2 / 67, 2300 / 80)] == [8, 16, 15, 29]
+# A100 FP16 without tensor cores
+assert round(312 / 78) == 4
+# perfect overlap hides the other work up to f = 1/17
+assert isclose(16 / 17, 1 - 1 / 17) and max(1 - .01, 16 * .01) == .99
+# cube of side b: b^3 multiply-adds from 3 b^2 operands
+assert 6**3 / (3 * 6**2) == 6 / 3
+# linear layer at batch 32 on an A100
+assert round(32 * 1.555) == 50 and round(32 * 1.555e12 / 312e12 * 100) == 16
 print("ok")

@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS: every remaining claim is supported by a source or the check script, apart from the minor items under Unverified.
 
-Sources opened on 2026-12-29 with a web fetch tool, which returns summaries and short quotes: Ansel et al. PyTorch 2 paper (abstract, sections 3.3, 3.8, 6.2 and 6.4, Tables 3 and 4), Horace He's article.
+Checked (2026-12-30): Ansel et al. 2024 (sections 2, 3, 4.5 to 4.7, 5, 6, Tables 1, 3 and 4), Horace He's article, A100 bandwidth from the whitepaper. Graph counts and recompilations with PyTorch 2.15.
 
-Checks run: python3 checks/torch-compile.py passed, npm run check passed. The script counts graphs and recompilations in PyTorch 2.16 with a recording back end.
+Fixed: only a data-dependent break makes the CPU wait, not a print. Matrix products mostly go to library kernels, not generated Triton. The ablation is float16 HuggingFace on an A100. Removed the unsupported "seconds to minutes". The claim that matmul-heavy models gain least is now an argument, not a result.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks.
+Added claims: history of capture methods, Tables 1 and 3, the fusion-and-inlining ablation, the 700,000-float crossover (check script), CUDA graphs and dynamic shapes, a small-tensor question.
 
-Untested: no kernel was generated for a GPU, and no speedup was measured.
+Unverified: no GPU kernel was generated or timed. The crossover uses He's per-operation time from an unnamed machine and peak bandwidth, so it is an order of magnitude. The break-even numbers are invented and labelled so. Dynamic-shape behaviour is that of PyTorch 2.15.
 
-Double-check:
-
-- The behaviour that a second length opens the dimension was observed in PyTorch 2.16 and may change.
-- The break-even example with 40 seconds and 20 ms uses invented numbers.
-- The 280 thousand additions per second are from Horace He's machine.
+Where to look: src/chapters/torch-compile.mdx, sections eager and evidence.

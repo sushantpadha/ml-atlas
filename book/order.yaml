@@ -1,450 +1,244 @@
 # Chapters in map order. The first tour stops are set in src/graph.ts.
-chapters:
-  - shapes
-  - dot
-  - matmul
-  - projections
-  - least-squares
-  - eigenvectors
-  - svd
-  - low-rank
-  - gradients
-  - chain
-  - curvature
-  - random-variables
-  - expectation
-  - variance
-  - gaussians
-  - bayes
-  - sampling
-  - monte-carlo
-  - entropy
-  - cross-entropy
-  - kl
-  - mle
-  - priors-map
-  - statistical-bias-variance
-  - sgd
-  - momentum
-  - adam
-  - adamw
-  - warmup
-  - decay
-  - recipe
-  - linear
-  - ridge
-  - lasso
-  - logistic
-  - softmax
-  - discriminative-generative
-  - naive-bayes
-  - gda
-  - svm
-  - kernels
-  - kernel-approximation
-  - ntk
-  - kernel-regression
-  - nearest-neighbours
-  - metric-learning
-  - k-means
-  - em
-  - pca
-  - trees
-  - boosting
-  - generalisation
-  - bias-variance-tradeoff
-  - double-descent
-  - mlp
-  - backprop
-  - activations
-  - initialisation
-  - convolution
-  - lenet
-  - alexnet
-  - vgg
-  - inception
-  - residual
-  - batchnorm
-  - layernorm
-  - regularisation
-  - augmentation
-  - word2vec
-  - rnn
-  - lstm
-  - seq2seq
-  - bahdanau-attention
-  - autoencoders
-  - vae
-  - gan
-  - diffusion
-  - tokens
-  - embeddings
-  - attention
-  - scaling
-  - heads
-  - masks
-  - positions
-  - transformer-mlp
-  - block
-  - vit
-  - bert
-  - gpt
-  - tokenisers
-  - bpe
-  - decoding
-  - decoder-sampling
-  - rope
-  - rmsnorm
-  - swiglu
-  - mqa
-  - gqa
-  - mla
-  - sliding-window
-  - sparse-attention
-  - linear-attention
-  - state-space-models
-  - hybrids
-  - moe
-  - representation
-  - triplet
-  - infonce
-  - temperature
-  - infonce-bound
-  - simclr
-  - moco
-  - dino
-  - masked-image
-  - clip
-  - zero-shot
-  - metrics
-  - noise
-  - siglip
-  - vlm
-  - redundancy
-  - magnitude
-  - lottery
-  - structured
-  - learned-masks
-  - factorisation
-  - soft-labels
-  - t-squared
-  - families
-  - fitnets
-  - transfer
-  - relational
-  - crd
-  - decoupled
-  - deit
-  - patient
-  - sequence-kd
-  - reverse-kl
-  - on-policy
-  - traces
-  - affinity
-  - inheritance
-  - stages
-  - clip-kd
-  - mobileclip
-  - formats
-  - ptq
-  - qat
-  - throughput
-  - cpu-gpu
-  - simt
-  - warps
-  - memory
-  - bandwidth
-  - arithmetic-intensity
-  - roofline
-  - cuda-kernel
-  - profiling
-  - cuda-blocks
-  - shared-memory
-  - synchronisation
-  - occupancy
-  - coalescing
-  - naive-matmul
-  - cache-tiled-matmul
-  - gpu-tiled-matmul
-  - tensor-cores
-  - precision
-  - loss-scaling
-  - checkpointing
-  - accumulation
-  - effective-batch
-  - attention-io
-  - attention-matrix
-  - attention-tiling
-  - softmax-tiling-problem
-  - online-softmax
-  - flashattention
-  - flashattention-backward
-  - flashattention-2
-  - flashattention-3
-  - flashattention-later
-  - triton
-  - torch-compile
-  - interconnects
-  - collectives
-  - data-parallel
-  - zero
-  - fsdp
-  - tensor-parallel
-  - pipeline-parallel
-  - expert-parallel
-  - pretraining-data
-  - kaplan-scaling
-  - chinchilla
-  - scaling-after-chinchilla
-  - evaluation
-  - contamination
-  - emergence
-  - training-compute
-  - flops-dollar
-  - power
-  - algorithmic-progress
-  - compute-milestones
-  - sft
-  - lora
-  - reward-models
-  - policy-gradients
-  - ppo
-  - rlhf
-  - dpo
-  - constitutional
-  - chain-of-thought
-  - self-consistency
-  - verifiers
-  - process-rewards
-  - search
-  - rlvr
-  - grpo
-  - test-time-compute
-  - o1-generation
-  - r1-generation
-  - reasoning-after-r1
-  - kv-cache
-  - prefill-decode
-  - continuous-batching
-  - paged-attention
-  - speculative-decoding
-  - long-context
-  - rag
-  - agents-tools
-  - interpretability
-  - frontier-today
-  - tour
-  - paper
-  - repository
-  - a0
-  - a1
-  - data
-  - experiment
-  - results
+- shapes
+- dot
+- matmul
+- projections
+- least-squares
+- eigenvectors
+- svd
+- low-rank
+- gradients
+- chain
+- curvature
+- random-variables
+- expectation
+- variance
+- gaussians
+- bayes
+- sampling
+- monte-carlo
+- entropy
+- cross-entropy
+- kl
+- mle
+- priors-map
+- statistical-bias-variance
+- sgd
+- momentum
+- adam
+- adamw
+- warmup
+- decay
+- recipe
+- linear
+- ridge
+- lasso
+- logistic
+- softmax
+- discriminative-generative
+- naive-bayes
+- gda
+- svm
+- kernels
+- kernel-approximation
+- ntk
+- kernel-regression
+- nearest-neighbours
+- metric-learning
+- k-means
+- em
+- pca
+- trees
+- boosting
+- generalisation
+- bias-variance-tradeoff
+- double-descent
+- mlp
+- backprop
+- activations
+- initialisation
+- convolution
+- lenet
+- alexnet
+- vgg
+- inception
+- residual
+- batchnorm
+- layernorm
+- regularisation
+- augmentation
+- word2vec
+- rnn
+- lstm
+- seq2seq
+- bahdanau-attention
+- autoencoders
+- vae
+- gan
+- diffusion
+- tokens
+- embeddings
+- attention
+- scaling
+- heads
+- masks
+- positions
+- transformer-mlp
+- block
+- vit
+- bert
+- gpt
+- tokenisers
+- bpe
+- decoding
+- decoder-sampling
+- rope
+- rmsnorm
+- swiglu
+- mqa
+- gqa
+- mla
+- sliding-window
+- sparse-attention
+- linear-attention
+- state-space-models
+- hybrids
+- moe
+- representation
+- triplet
+- infonce
+- temperature
+- infonce-bound
+- simclr
+- moco
+- dino
+- masked-image
+- clip
+- zero-shot
+- metrics
+- noise
+- siglip
+- vlm
+- redundancy
+- magnitude
+- lottery
+- structured
+- learned-masks
+- factorisation
+- soft-labels
+- t-squared
+- families
+- fitnets
+- transfer
+- relational
+- crd
+- decoupled
+- deit
+- patient
+- sequence-kd
+- reverse-kl
+- on-policy
+- traces
+- affinity
+- inheritance
+- stages
+- clip-kd
+- mobileclip
+- formats
+- ptq
+- qat
+- throughput
+- cpu-gpu
+- simt
+- warps
+- memory
+- bandwidth
+- arithmetic-intensity
+- roofline
+- cuda-kernel
+- profiling
+- cuda-blocks
+- shared-memory
+- synchronisation
+- occupancy
+- coalescing
+- naive-matmul
+- cache-tiled-matmul
+- gpu-tiled-matmul
+- tensor-cores
+- precision
+- loss-scaling
+- checkpointing
+- accumulation
+- effective-batch
+- attention-io
+- attention-matrix
+- attention-tiling
+- softmax-tiling-problem
+- online-softmax
+- flashattention
+- flashattention-backward
+- flashattention-2
+- flashattention-3
+- flashattention-later
+- triton
+- torch-compile
+- interconnects
+- collectives
+- data-parallel
+- zero
+- fsdp
+- tensor-parallel
+- pipeline-parallel
+- expert-parallel
+- pretraining-data
+- kaplan-scaling
+- chinchilla
+- scaling-after-chinchilla
+- evaluation
+- contamination
+- emergence
+- training-compute
+- flops-dollar
+- power
+- algorithmic-progress
+- compute-milestones
+- sft
+- lora
+- reward-models
+- policy-gradients
+- ppo
+- rlhf
+- dpo
+- constitutional
+- chain-of-thought
+- self-consistency
+- verifiers
+- process-rewards
+- search
+- rlvr
+- grpo
+- test-time-compute
+- o1-generation
+- r1-generation
+- reasoning-after-r1
+- kv-cache
+- prefill-decode
+- continuous-batching
+- paged-attention
+- speculative-decoding
+- long-context
+- rag
+- agents-tools
+- interpretability
+- frontier-today
+- tour
+- paper
+- repository
+- a0
+- a1
+- data
+- experiment
+- results
 # Links between chapters, in the order the app lists and draws them.
 # A link that is missing here comes last, so new links need no entry.
-edges:
-  - gpt sameIdea recipe
-  - rlhf sameIdea recipe
-  - linear sameIdea projections
-  - interpretability sameIdea linear
-  - ridge sameIdea adamw
-  - ridge sameIdea priors-map
-  - interpretability sameIdea lasso
-  - activations sameIdea lasso
-  - siglip sameIdea logistic
-  - verifiers sameIdea logistic
-  - infonce sameIdea softmax
-  - attention sameIdea softmax
-  - zero-shot sameIdea softmax
-  - gpt sameIdea discriminative-generative
-  - clip sameIdea discriminative-generative
-  - naive-bayes sameIdea logistic
-  - tokens sameIdea naive-bayes
-  - zero-shot sameIdea gda
-  - gda sameIdea logistic
-  - triplet sameIdea svm
-  - svm sameIdea ridge
-  - attention sameIdea kernels
-  - kernels sameIdea svm
-  - linear-attention sameIdea kernel-approximation
-  - kernel-approximation sameIdea low-rank
-  - mlp sameIdea ntk
-  - mlp sameIdea kernels
-  - temperature sameIdea kernel-regression
-  - masks sameIdea kernel-regression
-  - linear-attention sameIdea kernel-regression
-  - nearest-neighbours sameIdea kernel-regression
-  - gpt sameIdea nearest-neighbours
-  - metrics sameIdea nearest-neighbours
-  - triplet sameIdea metric-learning
-  - clip sameIdea metric-learning
-  - reward-models sameIdea metric-learning
-  - tokens sameIdea k-means
-  - moe sameIdea k-means
-  - vae sameIdea em
-  - rlvr sameIdea em
-  - em sameIdea kl
-  - lora sameIdea pca
-  - mla sameIdea pca
-  - autoencoders sameIdea pca
-  - pca sameIdea linear
-  - moe sameIdea trees
-  - attention sameIdea trees
-  - residual sameIdea boosting
-  - boosting sameIdea sgd
-  - evaluation sameIdea generalisation
-  - pretraining-data sameIdea generalisation
-  - self-consistency sameIdea bias-variance-tradeoff
-  - policy-gradients sameIdea bias-variance-tradeoff
-  - double-descent sameIdea ridge
-  - chinchilla sameIdea double-descent
-  - attention sameIdea kernel-regression
-  - clip sameIdea softmax
-  - attention-tiling sameIdea memory
-  - interconnects sameIdea bandwidth
-  - gpu-tiled-matmul sameIdea arithmetic-intensity
-  - occupancy sameIdea roofline
-  - attention-tiling sameIdea gpu-tiled-matmul
-  - flashattention-2 sameIdea tensor-cores
-  - loss-scaling sameIdea t-squared
-  - effective-batch sameIdea checkpointing
-  - attention-io sameIdea arithmetic-intensity
-  - attention-matrix sameIdea checkpointing
-  - attention-matrix sameIdea low-rank
-  - attention-tiling sameIdea linear-attention
-  - flashattention sameIdea gpu-tiled-matmul
-  - flashattention-backward sameIdea softmax
-  - flashattention-3 sameIdea ptq
-  - triton sameIdea flashattention
-  - torch-compile sameIdea arithmetic-intensity
-  - occupancy sameIdea profiling
-  - torch-compile sameIdea profiling
-  - interconnects sameIdea occupancy
-  - data-parallel sameIdea arithmetic-intensity
-  - tensor-parallel sameIdea online-softmax
-  - pipeline-parallel sameIdea checkpointing
-  - expert-parallel sameIdea tensor-parallel
-  - zero sameIdea collectives
-  - fsdp sameIdea checkpointing
-  - temperature sameIdea scaling
-  - affinity sameIdea soft-labels
-  - lora sameIdea svd
-  - flashattention sameIdea online-softmax
-  - tokens sameIdea shapes
-  - embeddings sameIdea matmul
-  - embeddings sameIdea word2vec
-  - attention sameIdea bahdanau-attention
-  - heads sameIdea low-rank
-  - online-softmax sameIdea masks
-  - positions sameIdea kernels
-  - transformer-mlp sameIdea attention
-  - transformer-mlp sameIdea convolution
-  - block sameIdea boosting
-  - bert sameIdea vit
-  - bert sameIdea autoencoders
-  - gpt sameIdea mle
-  - tokenisers sameIdea entropy
-  - bpe sameIdea trees
-  - search sameIdea decoding
-  - temperature sameIdea decoder-sampling
-  - rope sameIdea dot
-  - rmsnorm sameIdea dot
-  - swiglu sameIdea lstm
-  - kv-cache sameIdea mqa
-  - inheritance sameIdea gqa
-  - mla sameIdea low-rank
-  - sliding-window sameIdea convolution
-  - moe sameIdea sparse-attention
-  - linear-attention sameIdea kernels
-  - linear-attention sameIdea rnn
-  - state-space-models sameIdea linear-attention
-  - state-space-models sameIdea momentum
-  - online-softmax sameIdea state-space-models
-  - long-context sameIdea hybrids
-  - moe sameIdea attention
-  - pretraining-data sameIdea noise
-  - kaplan-scaling sameIdea least-squares
-  - chinchilla sameIdea bias-variance-tradeoff
-  - scaling-after-chinchilla sameIdea mobileclip
-  - emergence sameIdea metrics
-  - training-compute sameIdea kaplan-scaling
-  - flops-dollar sameIdea roofline
-  - power sameIdea bandwidth
-  - algorithmic-progress sameIdea patient
-  - compute-milestones sameIdea alexnet
-  - sft sameIdea sequence-kd
-  - reward-models sameIdea logistic
-  - policy-gradients sameIdea sft
-  - policy-gradients sameIdea mle
-  - ppo sameIdea gradients
-  - rlhf sameIdea reverse-kl
-  - rlhf sameIdea temperature
-  - dpo sameIdea reward-models
-  - dpo sameIdea logistic
-  - constitutional sameIdea soft-labels
-  - chain-of-thought sameIdea rnn
-  - chain-of-thought sameIdea traces
-  - self-consistency sameIdea monte-carlo
-  - verifiers sameIdea reward-models
-  - verifiers sameIdea bayes
-  - process-rewards sameIdea policy-gradients
-  - search sameIdea process-rewards
-  - rlvr sameIdea reward-models
-  - grpo sameIdea ppo
-  - grpo sameIdea batchnorm
-  - test-time-compute sameIdea scaling-after-chinchilla
-  - o1-generation sameIdea self-consistency
-  - r1-generation sameIdea traces
-  - reasoning-after-r1 sameIdea on-policy
-  - kv-cache sameIdea state-space-models
-  - prefill-decode sameIdea roofline
-  - continuous-batching sameIdea warps
-  - paged-attention sameIdea memory
-  - speculative-decoding sameIdea monte-carlo
-  - long-context sameIdea rope
-  - agents-tools sameIdea kv-cache
-  - evaluation sameIdea variance
-  - contamination sameIdea generalisation
-  - interpretability sameIdea autoencoders
-  - frontier-today sameIdea compute-milestones
-  - rag sameIdea clip
-  - lora sameIdea factorisation
-  - masked-image sameIdea bert
-  - svd generalises eigenvectors
-  - logistic generalises linear
-  - softmax generalises logistic
-  - ridge fixes linear
-  - lasso tradesOff ridge
-  - adamw fixes adam
-  - residual fixes initialisation
-  - layernorm tradesOff batchnorm
-  - rmsnorm tradesOff layernorm
-  - lstm fixes rnn
-  - mqa tradesOff heads
-  - gqa fixes mqa
-  - mla tradesOff gqa
-  - rope replaced positions
-  - flashattention makesPractical attention
-  - online-softmax makesPractical flashattention
-  - flashattention-2 fixes flashattention
-  - flashattention-3 fixes flashattention-2
-  - kv-cache makesPractical decoding
-  - paged-attention fixes kv-cache
-  - speculative-decoding makesPractical decoding
-  - siglip fixes clip
-  - moco tradesOff simclr
-  - dino tradesOff simclr
-  - paper specialCaseOf clip
-  - crd generalises soft-labels
-  - decoupled fixes soft-labels
-  - qat tradesOff ptq
-  - lora makesPractical sft
-  - dpo tradesOff rlhf
-  - chinchilla replaced kaplan-scaling
-  - double-descent generalises bias-variance-tradeoff
-  - backprop specialCaseOf chain
-  - vit replaced convolution
-  - moe generalises transformer-mlp
-  - bert tradesOff gpt
-  - rag tradesOff long-context

@@ -9,7 +9,7 @@ import {
   relations,
   relationKinds,
 } from "../src/graph";
-import { book, edgeKey, readOrder } from "../src/book";
+import { book, edgeKey } from "../src/book";
 import { paths } from "../src/views";
 import sources from "../src/sources.json";
 assert.equal(graph.length, byId.size, "duplicate id");
@@ -137,8 +137,6 @@ for (const edge of book.edges) {
       "sameIdea belongs in the later chapter's plan: " + key,
     );
 }
-for (const key of readOrder().edges)
-  assert(edgeKeys.has(key), "book/order.yaml lists a missing edge: " + key);
 console.log(
   graph.length,
   "chapters,",

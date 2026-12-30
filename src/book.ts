@@ -42,8 +42,7 @@ export const plansDir = "book/chapter-plans";
 export const exercisesDir = "book/exercises";
 export const orderFile = "book/order.yaml";
 export const edgeKey = (e: Edge) => `${e.from} ${e.kind} ${e.to}`;
-export const readOrder = (): { chapters: string[]; edges: string[] } =>
-  parse(readFileSync(orderFile, "utf8"));
+const readOrder = (): string[] => parse(readFileSync(orderFile, "utf8"));
 
 const idsIn = (dir: string, extension: string) =>
   readdirSync(dir)
@@ -88,18 +87,12 @@ function readPlan(id: string): { chapter: PlannedChapter; edges: Edge[] } {
 
 export function readBook(): Book {
   const order = readOrder();
-  const unlisted = idsIn(plansDir, ".md").filter(
-    (id) => !order.chapters.includes(id),
-  );
+  const unlisted = idsIn(plansDir, ".md").filter((id) => !order.includes(id));
   if (unlisted.length) throw Error(`Add ${unlisted} to ${orderFile}`);
-  const plans = order.chapters.map(readPlan);
-  const rank = new Map(order.edges.map((key, i) => [key, i]));
-  const place = (e: Edge) => rank.get(edgeKey(e)) ?? rank.size;
+  const plans = order.map(readPlan);
   return {
     chapters: plans.map((plan) => plan.chapter),
-    edges: plans
-      .flatMap((plan) => plan.edges)
-      .sort((a, b) => place(a) - place(b)),
+    edges: plans.flatMap((plan) => plan.edges),
     exercises: Object.fromEntries(
       idsIn(exercisesDir, ".yaml").map((id) => [
         id,

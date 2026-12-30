@@ -5,13 +5,12 @@ tier: standard
 status: reviewed
 map-parent: null
 question: "How can a sequence model carry history with a compact recurrent state?"
-essence: "A learned state update compresses past inputs, and structured versions support parallel training scans."
+essence: "A state space model keeps a fixed-size summary of past inputs, updated by a rule that is linear in that state, so a whole training sequence can be evaluated in parallel and decoding needs constant memory. A state with finitely many values cannot copy arbitrary sequences longer than it can encode."
 graph-edges:
-  needs: [rnn, matmul]
-  coveredBy: [linear-attention]
+  needs: [matmul]
   sameIdea:
     - { to: linear-attention, why: "Both compress the past into a fixed state that each token updates linearly." }
-    - { to: momentum, why: "A leaky running sum with a fixed share kept per step." }
+    - { to: momentum, why: "Both keep a running sum that retains a fixed share of the old state at each step and adds the new input." }
 research:
   pack: false
   sources: [s4, mamba]
@@ -21,9 +20,12 @@ research:
 
 - glass: State and sequence history
 - tank: The recurrence and its convolution
-- select: Input-dependent updates and parallel scan
+- select: Input-dependent updates and parallel scan (main result)
 - limits: Storage and retention
 
-## Old plan, to trim
+## Left to other chapters
 
-Unroll a linear recurrence into a filter. Contrast input-dependent state updates.
+- linear-attention: the running state obtained from a factorised similarity
+- hybrids: mixing state space layers with attention layers
+- momentum: the momentum buffer as a filter of gradients
+- kv-cache: what attention must store during decoding

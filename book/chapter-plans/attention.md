@@ -6,14 +6,14 @@ status: reviewed
 tour: true
 map-parent: embeddings
 question: "How can one token retrieve information from relevant tokens?"
-essence: "A query scores keys, softmax turns scores into weights, and their weighted sum retrieves values."
+essence: "Attention scores each key against a query, turns the scores into weights with a softmax and returns the weighted average of the values. These weights alone maximise expected score plus entropy, so if the scores stay in a fixed range, even the best key's weight shrinks towards zero as keys are added."
 graph-edges:
-  needs: [embeddings, dot, matmul, softmax, kernel-regression]
+  needs: [embeddings, dot, matmul, softmax]
   sameIdea:
-    - { to: softmax, why: "The same shares. Attention uses them to blend values and has no target for them." }
+    - { to: softmax, why: "Both turn scores into shares with a softmax. Attention uses the shares to blend values and has no target for them." }
     - { to: kernels, why: "Both start from a table of pairwise scores. Attention gives the two sides different features." }
     - { to: trees, why: "Both look up stored answers. A tree picks one leaf and attention blends all values." }
-    - { to: kernel-regression, why: "Normalised similarities weight the values you retrieve." }
+    - { to: kernel-regression, why: "Both average stored values with weights that are normalised similarities to a query." }
     - { to: bahdanau-attention, why: "Both return a softmax weighted sum, with a different score." }
 research:
   pack: false
@@ -24,7 +24,7 @@ research:
 
 - pronoun: Alignment and the fixed-vector encoding
 - row: One query and three keys
-- choice: Softmax as an entropy-regularised choice
+- choice: Softmax as an entropy-regularised choice (main result)
 - learning: Gradients of the scores and values
 - roles: Query, key and value projections
 - kernel: Attention as local regression
@@ -33,6 +33,13 @@ research:
 - interpret: Identifiability of the weights
 - limits: Limits and open questions
 
-## Old plan, to trim
+## Left to other chapters
 
-Derive a weighted value lookup. Scaling controls score spread.
+- scaling: why the scores are divided by the square root of the head width
+- masks: excluding keys from the softmax
+- heads: running several heads in parallel
+- softmax: the rank limit known as the softmax bottleneck
+- kernel-regression: the regression estimator and how to choose its width
+- linear-attention: avoiding pairwise scores by factorising the similarity
+- flashattention: computing exact attention without storing the score matrix
+- block: attention stacked with residual paths

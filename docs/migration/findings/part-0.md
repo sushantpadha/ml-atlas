@@ -18,7 +18,7 @@ The owner decides on the first two lists.
 ## Open doubts
 
 - Tour order. `sgd` and `mle` now need `variance`, so it moves from stop 14 to stop 9. The bound in `sgd` assumes bounded variance, and `mle` uses covariances. Undo both needs to keep the old order.
-- `decay` needs `warmup`, and no passage uses it (`decay.mdx:93` only compares). It stays, because without it `warmup` falls to the end of the route and `tools/graph.ts` fails.
+- `decay` needs `warmup`, and no passage uses it (`decay.mdx:93` only compares). It stays, because without it `warmup` falls after `results`. `main` now holds such chapters with stops, so the need can go if `warmup` is added to the stops in `src/graph.ts`.
 - `dot.mdx`, section `high`, uses expectation and variance. No need was added, as it would put three probability chapters before `dot` on the tour.
 - The needs of `dot` and `matmul` on `shapes` rest on small passages: a broadcast in the code of `dot`, and batch axes in `matmul`.
 - `least-squares`: `linear` already proves the projection, the normal equations and uniqueness, and tells the history. The chapter has little of its own.
@@ -30,5 +30,4 @@ The owner decides on the first two lists.
 
 ## Faults in cleaning.md
 
-- Step 6 does not say that `needs` sets the tour order (`src/graph.ts`). Adding a need can renumber stops. Dropping one can fail `tools/graph.ts`, which wants the route to end at `results`.
 - Keep or drop does not say whether a list of textbook pages counts under rule 3. The pages that no text or pack had are kept, under "Textbook pages from the old plan" in the packs of `adam`, `cross-entropy`, `mle` and `sgd`.

@@ -83,7 +83,7 @@ $$
 
 The second term uses $\nabla q=q\nabla\log q$. GKD keeps the first term and drops the second, so the sampled tokens are fixed data during the update.
 
-The dropped term is a policy gradient with reward $-D_\theta$. Following it would lower the probability of strings with high divergence, which could reduce the loss by steering the student away from hard prefixes without improving its predictions there. Omitting it gives the exact gradient of $L(\theta)$ as defined above, where $\theta'$ is held fixed. It does not give the gradient of the coupled objective, in which the sampling distribution moves with $\theta$. The update that remains needs only the gradients of the divergences at the visited prefixes.
+The dropped term is a <Link id="policy-gradients">policy gradient</Link> with reward $-D_\theta$. Following it would lower the probability of strings with high divergence, which could reduce the loss by steering the student away from hard prefixes without improving its predictions there. Omitting it gives the exact gradient of $L(\theta)$ as defined above, where $\theta'$ is held fixed. It does not give the gradient of the coupled objective, in which the sampling distribution moves with $\theta$. The update that remains needs only the gradients of the divergences at the visited prefixes.
 
 </Section>
 

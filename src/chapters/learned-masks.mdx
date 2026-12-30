@@ -24,7 +24,7 @@ $$
 P(z\gt 0)=\sigma\!\left(a-b\log\frac{-l}{r}\right).
 $$
 
-This is equation 12 of the paper. With $l=-0.1$, $r=1.1$, $b=2/3$ and $a=0$ it is $0.832$, and $P(z=1)=0.168$.
+This is equation 12 of the paper. The upper clip activates when $s\ge(1-l)/(r-l)$, so $P(z=1)=\sigma(a-b\log((1-l)/(r-1)))$. The open probability has derivative $\pi(1-\pi)$ with respect to $a$ even when an individual draw is clipped, where $\pi=P(z>0)$. With $l=-0.1$, $r=1.1$, $b=2/3$ and $a=0$ it is $0.832$, and $P(z=1)=0.168$.
 
 The authors' own plot shows the same construction at $b=0.5$ and $a=0$, where each endpoint carries probability $0.23$. Averaged over the noise, the gate is a smooth function of $a$, although the hard gate without noise has two kinks.
 
@@ -50,11 +50,25 @@ $$
 
 The product of probabilities is valid because these two gates are independent. A gate shared by many weights counts once per weight but is one random variable. Heads are priced the same way with $4d_h$ in place of $2$, and a gate on a whole layer multiplies the terms inside it. Biases add a few more terms. The version of this sum in Louizos et al., with one gate per group, is equation 16 ([section 2.4](https://arxiv.org/pdf/1712.01312)).
 
+Let $\pi_k^{\mathrm{res}}$, $\pi_m^{\mathrm{head}}$ and $\pi_j^{\mathrm{ffn}}$ be the probabilities that a residual coordinate, a head and a feed-forward channel survive. Each attention weight needs residual coordinate $k$ and head $m$. Each such pair indexes $4d_h$ weights. Each pair of a residual coordinate and a feed-forward channel indexes two. Linearity of expectation lets us add the survival indicators over weights. With independent draws for distinct gates, each pair survives with the product of its two probabilities. Thus
+
+$$
+\mathbb E[P]
+=\sum_{\text{blocks of both encoders}}
+\left(\sum_k\pi_k^{\mathrm{res}}\right)
+\left(4d_h\sum_m\pi_m^{\mathrm{head}}+2\sum_j\pi_j^{\mathrm{ffn}}\right).
+\tag{8}
+$$
+
+The head width and each sum use the dimensions of the block being counted. Each layer in a tower uses the same residual gates, so its count and the counts of other layers are correlated. The sum requires only linearity across layers. The factorisation requires independence of the two distinct gates on a weight. A weight whose two axes were controlled by the same gate would have survival probability $\pi$, since one binary indicator squared equals itself.
+
+Consider the $d=512$, $h=8$, $f=2048$ block with independent survival probability $1/2$ for every gate. Its expected count is $4\cdot64\cdot256\cdot4+2\cdot256\cdot1024=786{,}432$, a quarter of the original matrix weights. Each weight needs two survivors. A particular compact model has the [integer count of the compact model](#/structured/cost). For example, the released code rounds the expected number of closed gates in each layer. With 12 heads each open with probability $0.775$, the expectation is 9.3 retained and the deterministic cut keeps nine. Across 12 such layers the expected total is $111.6$ and the actual total is $108$. [TinyCLIP's deterministic gate selection](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/l0module.py#L241).
+
 </Section>
 
 <Section id="target" title="Aim at a size">
 
-Let $p$ be the expected fraction of parameters removed and $q$ the target. TinyCLIP masks heads, feed-forward channels and a shared embedding dimension in both encoders, and adds to its distillation loss ([Wu et al., section 3.2, equations 6 to 8](https://arxiv.org/pdf/2309.12314))
+Let $p$ be the expected fraction of parameters removed and $q$ the target. Equation 8 in the paper sums the retained terms, so treating that sum as a removed fraction requires taking its complement. TinyCLIP masks heads, feed-forward channels and a shared embedding dimension in both encoders, and adds to its distillation loss ([Wu et al., section 3.2, equations 6 to 8](https://arxiv.org/pdf/2309.12314))
 
 $$
 \mathcal{L}_{\text{sparsity}}=\lambda\,(p-q)+\beta\,(p-q)^2 ,

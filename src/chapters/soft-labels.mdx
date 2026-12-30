@@ -91,54 +91,7 @@ The first two terms are binary cross-entropy, minimised at $q_1=p_1$. The studen
 
 <Section id="temperature" title="The high-temperature limit of cross-entropy">
 
-The gradient in (3) contains the factor $1/T$ from differentiating the scaled logits and the difference $q-p$, which also shrinks as both distributions approach uniform. To find the rate at which $q-p$ shrinks and the resulting limit of the scaled loss, integrate along the segment from $v$ to $z$. Write $\Delta=z-v$ and $K(a)=\nabla^2 A(a)$. For any vector $a$, write $\tilde a=a-\bar a\mathbf 1$, where $\bar a$ is its mean entry.
-
-### Exact loss along the logit segment
-
-Substituting the two softmaxes into the divergence gives
-
-$$
-D_{\rm KL}(p\Vert q)=A(z/T)-A(v/T)-p^\top\Delta/T.
-$$
-
-Set $F(s)=A((v+s\Delta)/T)$. Then the divergence is $F(1)-F(0)-F'(0)$, the remainder after the first-order Taylor approximation at $s=0$. Integrating $F''$ twice gives the first identity below. Since $\nabla A$ is softmax, integrating its derivative along the same segment gives the second.
-
-$$
-\begin{aligned}
-T^2D_{\rm KL}(p\Vert q)
-&=\int_0^1(1-s)\Delta^\top K((v+s\Delta)/T)\Delta\,ds,\\
-T(q-p)
-&=\int_0^1 K((v+s\Delta)/T)\Delta\,ds.
-\end{aligned}
-\tag{4}
-$$
-
-These identities hold at every temperature. With fixed $C$, $v$ and $z$, the argument of $K$ tends uniformly to zero along the segment. At zero, $K(0)\Delta=\tilde\Delta/C$. The weight $1-s$ integrates to $1/2$, so (4) gives
-
-$$
-T^2D_{\rm KL}(p\Vert q)\longrightarrow
-\frac{\lVert\tilde z-\tilde v\rVert^2}{2C},
-\qquad
-T(q-p)\longrightarrow\frac{\tilde z-\tilde v}{C}.
-\tag{5}
-$$
-
-To recover $T^2H(p,q)$ from the scaled divergence in (5), add the teacher-dependent term $T^2H(p)$. This term grows like $T^2\log C$ and has zero gradient in $z$. Equations (3) and (5) give an unscaled soft-loss gradient of $O(T^{-2})$ for fixed logits. Multiplying the loss by $T^2$ gives a gradient with the finite limit in (5), and its finite-temperature value still depends on $T$. [Hinton et al. (2015), equations 2-4](https://arxiv.org/pdf/1503.02531) derived the gradient limit by linearising softmax around uniform. <Link id="t-squared" /> follows the two factors in (3) numerically.
-
-### A bound in terms of logit ranges
-
-The relevant scale is invariant to shifts of either logit vector. Define $\operatorname{range}(a)=\max_i a_i-\min_i a_i$ and $M=\max\{\operatorname{range}(v),\operatorname{range}(z)\}$. Each pairwise difference of the logits along the segment is a convex combination of the endpoint differences. After division by $T$, its absolute value is at most $M/T$. For the softmax $u$ at a point on the segment this implies $e^{-M/T}/C\le u_i\le e^{M/T}/C$. Indeed, $1/u_i$ is the sum of $C$ exponentials of those scaled differences.
-
-The quadratic form in (4) is the variance $\operatorname{Var}_{i\sim u}(\Delta_i)=\min_c\sum_i u_i(\Delta_i-c)^2$. For each $c$, the weighted sum lies between $e^{-M/T}$ and $e^{M/T}$ times the uniform sum $\sum_i(\Delta_i-c)^2/C$. Taking minima preserves both inequalities, and the uniform sum is minimised at the mean of $\Delta$. Integrating the bounds in (4) gives our finite-temperature bound
-
-$$
-e^{-M/T}\frac{\lVert\tilde\Delta\rVert^2}{2C}
-\le T^2D_{\rm KL}(p\Vert q)
-\le e^{M/T}\frac{\lVert\tilde\Delta\rVert^2}{2C}.
-\tag{6}
-$$
-
-Thus $M/T$ controls the relative approximation error whenever $\tilde\Delta\ne0$. For fixed logits the relative error is $O(1/T)$. Uniformly bounded ranges also give an absolute error of $O(1/T)$ even if both vectors depend on $T$, in which case the centred squared error on the right of (5) may itself vary. A large numerical value of $T$ alone is insufficient. If the logits grow in proportion to $T$, the scaled logits can stay fixed and the softmax can stay far from uniform. For a range of 40 and $T=4$, the bound only gives factors $e^{-10}$ and $e^{10}$.
+At fixed logits the probability gap $q-p$ shrinks as $1/T$, and differentiating the scaled student logits supplies another $1/T$. <Link id="t-squared" /> computes both factors for the same student and teacher. After multiplication by $T^2$, the KL tends to the centred squared logit error divided by $2C$. See the [appendix](#/soft-labels/high-temperature-bound) for the exact segment identities and the error bound in terms of the ratio of logit range to $T$.
 
 </Section>
 
@@ -154,7 +107,7 @@ L(z)&=T^2 H(p,q)+\lambda(-\log q^{(1)}_y),\\
 \tag{7}
 $$
 
-The labelled gradient has no explicit $T$ dependence. Equation (5) explains the $T^2$ factor in the other term: without it, the teacher gradient would decay as $T$ increases at fixed logits, while the label gradient stays fixed for a fixed $\lambda>0$. [Hinton et al. (2015), section 2](https://arxiv.org/pdf/1503.02531) report that a considerably lower weight on the labelled term generally worked best in their experiments. At deployment they use unit temperature. Changing the temperature changes the probabilities while preserving the ranking of the fixed logits.
+The labelled gradient has no explicit $T$ dependence. The [high-temperature limit](#/soft-labels/high-temperature-bound) explains the $T^2$ factor in the other term: without it, the teacher gradient would decay as $T$ increases at fixed logits, while the label gradient stays fixed for a fixed $\lambda>0$. [Hinton et al. (2015), section 2](https://arxiv.org/pdf/1503.02531) report that a considerably lower weight on the labelled term generally worked best in their experiments. At deployment they use unit temperature. Changing the temperature changes the probabilities while preserving the ranking of the fixed logits.
 
 ### The optimal prediction when teacher and label disagree
 
@@ -168,30 +121,7 @@ To test whether the unit-temperature decision carries over to $T=4$, take teache
 
 <Section id="conditional" title="Conditional probabilities over incorrect classes">
 
-The observed class $y$ partitions the classes into $\{y\}$ and its complement. Let $b^p=(p_y,1-p_y)$ give the probabilities of those two events, and let $r_i=p_i/(1-p_y)$ for $i\ne y$ give the conditional probability of class $i$ given that the outcome is outside class $y$. Define $b^q$ and $s$ from the student in the same way. The conditional distribution $r$ is softmax over the remaining scaled teacher logits, so $r_i/r_j=p_i/p_j$ on those classes.
-
-For $i\ne y$, split $\log(p_i/q_i)$ into $\log((1-p_y)/(1-q_y))+\log(r_i/s_i)$. Multiplying by $(1-p_y)r_i$ and summing, then adding the $i=y$ term, gives the chain rule
-
-$$
-D_{\rm KL}(p\Vert q)
-=D_{\rm KL}(b^p\Vert b^q)+(1-p_y)D_{\rm KL}(r\Vert s).
-\tag{8}
-$$
-
-The binary divergence measures the error in the probability assigned to $y$. The conditional divergence measures the error in the distribution over the other classes and receives weight $1-p_y$. Set $y=1$ for the tied student of <Ref id="match" />. Its optimum matches $p_y$ and leaves only the weighted conditional divergence to the uniform distribution over classes 2 and 3. For teacher A, raising $T$ from 1 to 4 increases $1-p_y$ from $0.054$ to $0.431$, while the conditional divergence falls from about $0.328$ to $0.030$. In this example the conditional divergence falls enough to reduce the residual despite the larger weight.
-
-One way to test what this decomposition isolates is to hold both distributions fixed and change only the observed label. Take teacher A and the student $z=(3,1,0)$ at $T=4$.
-
-| Observed class $y$ | Binary KL | $1-p_y$ | Conditional KL | Total KL |
-| --- | --- | --- | --- | --- |
-| 1 | 0.01535 | 0.431 | 0.00748 | 0.01858 |
-| 2 | 0.00132 | 0.731 | 0.02359 | 0.01858 |
-
-The binary and conditional contributions change while their weighted sum stays fixed. Ordinary soft-target KL uses $p$ and $q$ alone, even when a training label supplies the partition in (8).
-
-[Zhao et al. (2022), equations 3-7](https://arxiv.org/pdf/2203.08679) use (8) to define <Link id="decoupled" />. They replace the binary and conditional weights by independently chosen constants $\alpha,\beta\ge0$, then apply the $T^2$ scaling and combine the result with labelled cross-entropy. With positive weights and a freely chosen $q$, both divergences can reach zero together only at $q=p$. For a restricted student, the weights set the relative cost of the binary and conditional divergences. With two classes, the conditional distribution is a point mass, so there is no conditional preference to fit.
-
-Zhao et al. tested whether either term could supply the whole soft loss on CIFAR-100. With both coefficients set to one, alongside a labelled cross-entropy of weight one, a ResNet32x4 teacher and ResNet8x4 student achieved 73.63% accuracy using both terms and 74.26% using the conditional term alone. For a WRN-40-2 teacher and WRN-16-2 student, both terms gave 74.96% and the conditional term alone gave 74.76%. In these ablations the conditional coefficient of one is larger than the coefficient $1-p_y$ in ordinary KL. [Zhao et al. (2022), Table 1](https://arxiv.org/pdf/2203.08679).
+The conditional KL over the wrong classes enters ordinary KL with weight $1-p_y$. For the tied student in <Ref id="match" />, the optimum matches $p_y$ and leaves that conditional loss against a uniform prediction over classes 2 and 3. Raising $T$ from 1 to 4 for teacher A raises the weight from $0.054$ to $0.431$ while the conditional divergence falls from about $0.328$ to $0.030$. Here the fall in the divergence outweighs the increase in its weight. <Link id="decoupled" /> derives the split and studies what happens when the two weights are chosen independently.
 
 </Section>
 
@@ -301,18 +231,61 @@ For $n$ independent inputs drawn from a distribution with a density on $\mathbb 
 
 </Section>
 
-<Section id="decoupled-curvature" title="Appendix: Convexity after reweighting the conditional loss">
+<Section id="decoupled-curvature" title="Reweighting and convexity">
 
-Consider the decoupled objective $\alpha D_{\rm KL}(b^p\Vert b^q)+\beta D_{\rm KL}(r\Vert s)$ from <Ref id="conditional" />, with $\alpha,\beta\ge0$ and the target $p$ held fixed at the chosen temperature. We can work with $T=1$ in the student softmax by taking the student logits in units of $T$. This change of coordinates and the positive loss multiplier $T^2$ preserve convexity. Suppose $C\ge3$. We will show that the loss is convex in $z$ exactly when $\beta\ge\alpha(1-p_y)$.
+The [decoupled distillation appendix](#/decoupled/convexity) gives the convexity condition with the definitions of both KL terms.
 
-Set $a=z_y-\log\sum_{j\ne y}e^{z_j}$, so $q_y=(1+e^{-a})^{-1}$. The binary divergence as a function of $a$ has first derivative $q_y-p_y$ and second derivative $q_y(1-q_y)$. Let $K_s$ denote $\operatorname{diag}(s)-ss^\top$ on the coordinates outside $y$, padded with zeros at $y$. The Hessian of $a$ is $-K_s$. The Hessian of the conditional divergence is $K_s$ by (3) on the subvector of alternative logits. Writing $g=\nabla_z a$, the combined Hessian is therefore
+</Section>
+
+<Section id="high-temperature-bound" title="Appendix: Error at finite temperature">
+
+The gradient in (3) contains the factor $1/T$ from differentiating the scaled logits and the difference $q-p$, which also shrinks as both distributions approach uniform. To find the rate at which $q-p$ shrinks and the resulting limit of the scaled loss, integrate along the segment from $v$ to $z$. Write $\Delta=z-v$ and $K(a)=\nabla^2 A(a)$. For any vector $a$, write $\tilde a=a-\bar a\mathbf 1$, where $\bar a$ is its mean entry.
+
+### Exact loss along the logit segment
+
+Substituting the two softmaxes into the divergence gives
 
 $$
-\alpha q_y(1-q_y)gg^\top+\big[\beta-\alpha(q_y-p_y)\big]K_s.
+D_{\rm KL}(p\Vert q)=A(z/T)-A(v/T)-p^\top\Delta/T.
 $$
 
-Both matrices are positive semidefinite. If $\beta\ge\alpha(1-p_y)$, both coefficients are nonnegative for every $q_y$.
+Set $F(s)=A((v+s\Delta)/T)$. Then the divergence is $F(1)-F(0)-F'(0)$, the remainder after the first-order Taylor approximation at $s=0$. Integrating $F''$ twice gives the first identity below. Since $\nabla A$ is softmax, integrating its derivative along the same segment gives the second.
 
-For necessity, suppose $\beta<\alpha(1-p_y)$. Fix the alternative logits and raise $z_y$ until the coefficient of $K_s$ is negative. To isolate this term, choose a direction $d$ whose entries outside $y$ are nonconstant, with its $y$ entry equal to their $s$-weighted mean. Then $g^\top d=0$ because $g$ has entry $1$ at $y$ and entries $-s_i$ elsewhere. The variance $d^\top K_s d$ is positive because there are at least two alternatives with positive probability. The Hessian is negative in this direction, which proves necessity. The ordinary coefficient $\beta=\alpha(1-p_y)$ lies exactly at the threshold, consistent with the convexity of (2).
+$$
+\begin{aligned}
+T^2D_{\rm KL}(p\Vert q)
+&=\int_0^1(1-s)\Delta^\top K((v+s\Delta)/T)\Delta\,ds,\\
+T(q-p)
+&=\int_0^1 K((v+s\Delta)/T)\Delta\,ds.
+\end{aligned}
+\tag{4}
+$$
+
+These identities hold at every temperature. With fixed $C$, $v$ and $z$, the argument of $K$ tends uniformly to zero along the segment. At zero, $K(0)\Delta=\tilde\Delta/C$. The weight $1-s$ integrates to $1/2$, so (4) gives
+
+$$
+T^2D_{\rm KL}(p\Vert q)\longrightarrow
+\frac{\lVert\tilde z-\tilde v\rVert^2}{2C},
+\qquad
+T(q-p)\longrightarrow\frac{\tilde z-\tilde v}{C}.
+\tag{5}
+$$
+
+To recover $T^2H(p,q)$ from the scaled divergence in (5), add the teacher-dependent term $T^2H(p)$. This term grows like $T^2\log C$ and has zero gradient in $z$. Equations (3) and (5) give an unscaled soft-loss gradient of $O(T^{-2})$ for fixed logits. Multiplying the loss by $T^2$ gives a gradient with the finite limit in (5), and its finite-temperature value still depends on $T$. [Hinton et al. (2015), equations 2-4](https://arxiv.org/pdf/1503.02531) derived the gradient limit by linearising softmax around uniform. <Link id="t-squared" /> follows the two factors in (3) numerically.
+
+### A bound in terms of logit ranges
+
+The relevant scale is invariant to shifts of either logit vector. Define $\operatorname{range}(a)=\max_i a_i-\min_i a_i$ and $M=\max\{\operatorname{range}(v),\operatorname{range}(z)\}$. Each pairwise difference of the logits along the segment is a convex combination of the endpoint differences. After division by $T$, its absolute value is at most $M/T$. For the softmax $u$ at a point on the segment this implies $e^{-M/T}/C\le u_i\le e^{M/T}/C$. Indeed, $1/u_i$ is the sum of $C$ exponentials of those scaled differences.
+
+The quadratic form in (4) is the variance $\operatorname{Var}_{i\sim u}(\Delta_i)=\min_c\sum_i u_i(\Delta_i-c)^2$. For each $c$, the weighted sum lies between $e^{-M/T}$ and $e^{M/T}$ times the uniform sum $\sum_i(\Delta_i-c)^2/C$. Taking minima preserves both inequalities, and the uniform sum is minimised at the mean of $\Delta$. Integrating the bounds in (4) gives our finite-temperature bound
+
+$$
+e^{-M/T}\frac{\lVert\tilde\Delta\rVert^2}{2C}
+\le T^2D_{\rm KL}(p\Vert q)
+\le e^{M/T}\frac{\lVert\tilde\Delta\rVert^2}{2C}.
+\tag{6}
+$$
+
+Thus $M/T$ controls the relative approximation error whenever $\tilde\Delta\ne0$. For fixed logits the relative error is $O(1/T)$. Uniformly bounded ranges also give an absolute error of $O(1/T)$ even if both vectors depend on $T$, in which case the centred squared error on the right of (5) may itself vary. A large numerical value of $T$ alone is insufficient. If the logits grow in proportion to $T$, the scaled logits can stay fixed and the softmax can stay far from uniform. For a range of 40 and $T=4$, the bound only gives factors $e^{-10}$ and $e^{10}$.
 
 </Section>

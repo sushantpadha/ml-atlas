@@ -198,52 +198,7 @@ Michel et al. removed heads in increasing order of $I_m$ without retraining. The
 
 The solid curves hold their plateaux longer than the dashed ones. A derivative can therefore give a better deletion order than separate ablations in these models, even though neither criterion directly optimises a set of surviving heads. [Voita et al. (2019), p. 1](https://arxiv.org/pdf/1905.09418) trained gates jointly and removed 38 of 48 encoder heads for a loss of $0.15$ BLEU on English-Russian translation.
 
-### Hard-concrete survival probabilities
-
-A budget on the number of surviving units involves an indicator for each gate. Its derivative with respect to the gate is zero away from the threshold. The hard-concrete construction gives the gate a random threshold crossing with a smooth probability of survival. Following [Louizos, Welling and Kingma (2018), equations 10-12](https://arxiv.org/pdf/1712.01312#page=4), draw $u\sim\mathrm{Uniform}(0,1)$ and set
-
-$$
-s=\sigma\!\left(\frac{\operatorname{logit}u+a}{b}\right),\qquad z=\min(1,\max(0,s(r-l)+l)).
-\tag{6}
-$$
-
-Here $\sigma(t)=1/(1+e^{-t})$, $\operatorname{logit}$ is its inverse, $a$ is learned, $b>0$ is the temperature of the gate and $l<0<1<r$ stretches its range before clipping. A draw in the interior has derivative $(r-l)s(1-s)/b$ with respect to $a$. A draw strictly beyond a clip threshold has derivative zero. This allows gradients through sampled activations, while exact zeros make the support explicit.
-
-The gate opens when $s>-l/(r-l)$. Taking logits gives $\operatorname{logit}u>b\log(-l/r)-a$. Since $\Pr(\operatorname{logit}u>t)=1-\sigma(t)=\sigma(-t)$, the survival probability is
-
-$$
-\pi=\Pr(z>0)=\sigma\big(a-b\log(-l/r)\big).
-\tag{7}
-$$
-
-The upper clip gives $s\ge(1-l)/(r-l)$ and hence $\Pr(z=1)=\sigma\big(a-b\log((1-l)/(r-1))\big)$. The remaining endpoint has mass $\Pr(z=0)=1-\pi$. The derivative $d\pi/da=\pi(1-\pi)$ is available even when an individual draw is clipped.
-
-<figure>
-<img src="figures/structured/hard-concrete.webp" alt="Distributions before and after clipping a stretched concrete variable, with masses at zero and one" />
-<figcaption>Clipping turns the two tails of the stretched variable into point masses. The figure's $\log\alpha,\beta,\gamma,\zeta$ are our $a,b,l,r$. Louizos et al. (2018), <a href="https://arxiv.org/pdf/1712.01312#page=5">Figure 2</a>, panels stacked.</figcaption>
-</figure>
-
-At $a=0$, $b=2/3$, $l=-0.1$ and $r=1.1$, equation (7) gives $\pi\approx0.832$ and the upper endpoint has mass about $0.168$. By symmetry the mean gate value is $0.5$. Size depends on whether the gate is open, so the count uses $0.832$ here. A deterministic evaluation gate is a third quantity. TinyCLIP uses a sigmoid scale for the gates it retains. <Link id="learned-masks" /> develops the gate and its gradients in more detail.
-
-### Expected count under one budget
-
-Let $\pi_k^{\mathrm{res}}$, $\pi_m^{\mathrm{head}}$ and $\pi_j^{\mathrm{ffn}}$ be the probabilities that a residual coordinate, a head and a feed-forward channel survive. Each attention weight needs residual coordinate $k$ and head $m$. Each such pair indexes $4d_h$ weights. Each pair of a residual coordinate and a feed-forward channel indexes two. Linearity of expectation lets us add the survival indicators over weights. With independent draws for distinct gates, each pair survives with the product of its two probabilities. Thus
-
-$$
-\mathbb E[P]
-=\sum_{\text{blocks of both encoders}}
-\left(\sum_k\pi_k^{\mathrm{res}}\right)
-\left(4d_h\sum_m\pi_m^{\mathrm{head}}+2\sum_j\pi_j^{\mathrm{ffn}}\right).
-\tag{8}
-$$
-
-The head width and each sum use the dimensions of the block being counted. Each layer in a tower uses the same residual gates, so its count and the counts of other layers are correlated. The sum in (8) requires only linearity across layers. The factorisation requires independence of the two distinct gates on a weight. A weight whose two axes were controlled by the same gate would have survival probability $\pi$, since one binary indicator squared equals itself.
-
-Consider the $d=512$, $h=8$, $f=2048$ block with independent survival probability $1/2$ for every gate. Its expected count is $4\cdot64\cdot256\cdot4+2\cdot256\cdot1024=786{,}432$, a quarter of the original matrix weights. Each weight needs two survivors. A particular compact model has an integer count from (1). For example, the released code rounds the expected number of closed gates in each layer. With 12 heads each open with probability $0.775$, the expectation is 9.3 retained and the deterministic cut keeps nine. Across 12 such layers the expected total is $111.6$ and the actual total is $108$. [TinyCLIP's deterministic gate selection](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/l0module.py#L241).
-
-### The sparsity target in TinyCLIP
-
-Let $p$ be the expected fraction removed and $q$ the target fraction removed, following the released code. The quantity in the paper's equation 8 instead sums retained weight terms, and its algorithm's notes use both conventions. Equation 7 in the paper gives a linear plus quadratic penalty on $p-q$. The release uses the shortfall $[q-p]_+=\max(q-p,0)$ and a penalty $\lambda_1[q-p]_+ +\lambda_2[q-p]_+^2$. Once $p\ge q$, the penalty is zero and the training loss continues to act. The shared count permits the two encoders to contribute different fractions of the removed weights. [Wu et al. (2023), equations 7-8 and Algorithm 1](https://arxiv.org/pdf/2309.12314#page=4), [training loop](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/training/train.py#L260) and [gate module](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/l0module.py#L209).
+Which units work together well enough to justify keeping them under a shared budget? A local derivative ranks heads at the current model. Jointly trained gates instead let the task loss and the budget respond to changes in several units at once. <Link id="learned-masks" /> derives the hard-concrete survival probability, counts the two towers and compares the code's one-sided penalty with the paper's objective. The binary choice still has to be converted to the slices above.
 
 </Section>
 
@@ -326,7 +281,7 @@ Cross-paper comparisons are constrained by the experimental controls. In their s
 
 1. Two query heads share one key projection and one value projection. If one query head is removed and the other is retained, which projection slices can be cut? How does the parameter saving compare with the count for private keys and values?
 2. A block with private keys and values halves its residual width and keeps its heads, head width and feed-forward width. At which sequence lengths will the relative arithmetic savings from this cut be largest? Use (1).
-3. A residual coordinate and a head use the same binary random gate with survival probability $1/2$. What happens to the corresponding term of (8)?
+3. A residual coordinate and a head use the same binary random gate with survival probability $1/2$. What happens to the corresponding term of the [expected count](#/learned-masks/count)?
 
 <details>
 <summary>You remove half of a layer's feed-forward channels. Does the residual connection still type-check?</summary>
@@ -370,8 +325,8 @@ The authors report that summed saliencies predicted the error change until about
 
 <Section id="counting-code" title="Appendix: Parameter counting in the release">
 
-Equation (8) counts matrix weights. The implementation uses coefficients that account for some biases and leaves out others. Its attention coefficient distributes $4d^2+4d$ across $h$ heads in the original configuration $d=hd_h$. The bias portion per head is thus $4d_h$, although cutting one head with fixed residual width removes just the $3d_h$ query, key and value bias entries. The denominator includes feed-forward biases omitted by the expected remaining-size calculation. As a result, even substituting all-open probabilities into the released counting code can give a small nonzero removed fraction. [TinyCLIP gate module](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/l0module.py).
+The [expected count](#/learned-masks/count) covers matrix weights. The implementation uses coefficients that account for some biases and leaves out others. Its attention coefficient distributes $4d^2+4d$ across $h$ heads in the original configuration $d=hd_h$. The bias portion per head is thus $4d_h$, although cutting one head with fixed residual width removes just the $3d_h$ query, key and value bias entries. The denominator includes feed-forward biases omitted by the expected remaining-size calculation. As a result, even substituting all-open probabilities into the released counting code can give a small nonzero removed fraction. [TinyCLIP gate module](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/l0module.py).
 
-The code clamps $a$ to $[\log 0.01,\log 100]$. With $b=2/3$, $l=-0.1$ and $r=1.1$, (7) then bounds $\pi$ to approximately $[0.047,0.998]$. The deterministic mask ranks gates within each group, zeros the rounded number of expected closed gates and uses $\sigma(0.8a/b)$ for the rest. Hence the largest surviving scale is about $0.996$. When both towers are enabled, the code pools the counts and averages the targets and multipliers. The released first-stage script ramps the removal target over 1,000 steps and prunes at step 3,000. [TinyCLIP gate module](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/l0module.py#L209) and [first-stage script](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/script/auto_weight_inherit_100to75.sh).
+The code clamps $a$ to $[\log 0.01,\log 100]$. With $b=2/3$, $l=-0.1$ and $r=1.1$, the [survival formula](#/learned-masks/gate) bounds $\pi$ to approximately $[0.047,0.998]$. The deterministic mask ranks gates within each group, zeros the rounded number of expected closed gates and uses $\sigma(0.8a/b)$ for the rest. Hence the largest surviving scale is about $0.996$. When both towers are enabled, the code pools the counts and averages the targets and multipliers. The released first-stage script ramps the removal target over 1,000 steps and prunes at step 3,000. [TinyCLIP gate module](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/l0module.py#L209) and [first-stage script](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/script/auto_weight_inherit_100to75.sh).
 
 </Section>

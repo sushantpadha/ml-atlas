@@ -156,6 +156,11 @@ Vision-language models |  | done | :/Explain why LLaVA fits the projection first
 Chapter | Tour | Status | Commit
 ---|---|---|---
 Where the parameters go | 49 | done | :/Explain why weights and MACs separate before counting a block
+Magnitude pruning |  | done | :/Derive when magnitude tracks a unit's contribution and what sparse storage saves
+Lottery tickets |  | done | :/State how the lottery ticket mask, metric and training cost are defined
+Structured pruning | 50 | reviewed | :/Integrate the second TinyCLIP survey batch
+Learnable masks | 51 | done | :/Explain why stretching and clipping gives a gate exact zeros and a gradient
+Factoring a deployed layer |  | planned | -
 Soft labels | 52 | reviewed | :/Integrate the second TinyCLIP survey batch
 The squared temperature factor | 55 | done | :/Draft Batch 5 of Part 5
 Distillation families | 53 | done | :/Give the reason each distillation loss does or does not see a rotation
@@ -171,10 +176,6 @@ Sequence distillation |  | done | :/Derive why one teacher string is a biased ta
 Forward and reverse KL |  | done | :/Show with logit gradients why reverse KL is slow to recover a missed mode
 On-policy distillation |  | done | :/Separate the gradient on-policy distillation follows from the coupled one
 Reasoning traces |  | done | :/Motivate rationales as a second target that is absent at test time
-Magnitude pruning |  | done | :/Derive when magnitude tracks a unit's contribution and what sparse storage saves
-Structured pruning | 50 | reviewed | :/Integrate the second TinyCLIP survey batch
-Learnable masks | 51 | done | :/Explain why stretching and clipping gives a gate exact zeros and a gradient
-Lottery tickets |  | done | :/State how the lottery ticket mask, metric and training cost are defined
 Affinity mimicking | 56 | reviewed | :/Integrate the second TinyCLIP survey batch
 Weight inheritance | 57 | done | :/Show why text loses depth and image loses width before stating the rule
 Progressive compression | 58 | done | :/Cost staged compression with the paper's batch and a forward-only teacher
@@ -183,7 +184,6 @@ MobileCLIP |  | done | :/Explain why teacher embeddings can be cached and what a
 Number formats |  | done | :/Motivate floating point spacing before deriving it
 Post-training quantisation |  | done | :/Derive when clipping an outlier pays and why bit width decides it
 Quantisation-aware training |  | done | :/Justify the straight-through slope and compare it with post-training results
-LoRA |  | done | :/Show what the rank limit does to the first LoRA step
 
 ## 6. GPUs and memory
 
@@ -251,6 +251,7 @@ Power and energy |  | reviewed | :/Turn GPU hours into gigawatt hours and separa
 Algorithmic progress |  | reviewed | :/Shift the loss curve left and call the distance algorithmic progress
 What compute jumps enabled |  | reviewed | :/Split a compute jump into chips, time and speed before crediting it
 Supervised fine-tuning |  | reviewed | :/Grade the answer tokens and teach a model to reply
+LoRA |  | done | :/Show what the rank limit does to the first LoRA step
 Reward models |  | reviewed | :/Fit one score per answer from who beat whom
 Policy gradients |  | done | :/Push sampled answers by their advantage and climb the average reward
 PPO |  | done | :/Reuse a batch of samples and stop when it is used up

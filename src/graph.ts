@@ -187,7 +187,12 @@ const rows:Row[]=[
 ["siglip", 4, "standard", 0, "clip", ["clip", "logistic"], "SigLIP", "Must every caption compete for one unit of probability?", "A sigmoid loss judges each pair independently with a shared bias."],
 ["vlm", 4, "standard", 0, "clip", ["clip", "gpt"], "Vision-language models", "How does a decoder read an image?", "A connector maps visual features into inputs the language model can use."],
 ["redundancy", 5, "full", 1, "part5", ["block"], "Where the parameters go", "Which parts of a block can we afford to shrink?", "Count the matrix entries and their uses separately before choosing a width or depth."],
-["soft-labels", 5, "full", 1, "part5", ["softmax", "entropy"], "Soft labels", "What does a teacher know beyond the right answer?", "Its probabilities tell the student which wrong answers resemble the right one."],
+["magnitude", 5, "standard", 0, "redundancy", ["redundancy"], "Magnitude pruning", "Can small weights go first?", "Rank weights by size and test the loss after zeroing the smallest."],
+["lottery", 5, "short", 0, "magnitude", ["magnitude", "initialisation"], "Lottery tickets", "Does initialisation matter after pruning?", "Reset surviving weights and compare their training with a fresh random start."],
+["structured", 5, "full", 1, "redundancy", ["redundancy", "heads"], "Structured pruning", "Why can sparse weights leave runtime unchanged?", "Removing whole heads or channels shrinks the dense operations themselves."],
+["learned-masks", 5, "full", 1, "structured", ["structured", "backprop"], "Learnable masks", "Can training choose which channels survive?", "Optimise gates under a size constraint, then remove the gated units."],
+["factorisation", 5, "short", 0, "redundancy", ["redundancy", "low-rank"], "Factoring a deployed layer", "When does factoring a weight save work?", "Replace a dense map by two smaller products and test which input directions the replacement preserves."],
+["soft-labels", 5, "full", 1, "redundancy", ["softmax", "entropy"], "Soft labels", "What does a teacher know beyond the right answer?", "Its probabilities tell the student which wrong answers resemble the right one."],
 ["t-squared", 5, "full", 1, "soft-labels", ["soft-labels", "chain", "kl"], "The squared temperature factor", "Why do gradients shrink at high temperature?", "For fixed logits, softening shrinks both the probability gap and the derivative of scaled logits."],
 ["families", 5, "full", 1, "soft-labels", ["soft-labels"], "Distillation families", "What can a student copy?", "Match predictions, internal features or relations among examples."],
 ["fitnets", 5, "full", 1, "families", ["families", "mlp"], "FitNets and feature matching", "How can layers of different widths agree?", "Learn a projection into the teacher's feature space and penalise the residual."],
@@ -202,10 +207,6 @@ const rows:Row[]=[
 ["reverse-kl", 5, "standard", 0, "sequence-kd", ["kl", "sequence-kd"], "Forward and reverse KL", "Whose mistakes get the most weight?", "The first distribution in KL determines which outcomes contribute most often to the expectation."],
 ["on-policy", 5, "standard", 0, "sequence-kd", ["sequence-kd"], "On-policy distillation", "Who chooses the prefixes during training?", "Let the student generate prefixes and ask the teacher about the states the student visits."],
 ["traces", 5, "standard", 0, "sequence-kd", ["sequence-kd"], "Reasoning traces", "What can an intermediate solution teach?", "Training on worked steps supplies targets before the final answer, including any mistakes in the trace."],
-["magnitude", 5, "standard", 0, "redundancy", ["redundancy"], "Magnitude pruning", "Can small weights go first?", "Rank weights by size and test the loss after zeroing the smallest."],
-["structured", 5, "full", 1, "redundancy", ["redundancy", "heads"], "Structured pruning", "Why can sparse weights leave runtime unchanged?", "Removing whole heads or channels shrinks the dense operations themselves."],
-["learned-masks", 5, "full", 1, "structured", ["structured", "backprop"], "Learnable masks", "Can training choose which channels survive?", "Optimise gates under a size constraint, then remove the gated units."],
-["lottery", 5, "short", 0, "magnitude", ["magnitude", "initialisation"], "Lottery tickets", "Does initialisation matter after pruning?", "Reset surviving weights and compare their training with a fresh random start."],
 ["affinity", 5, "full", 1, "families", ["clip", "families", "t-squared"], "Affinity mimicking", "What if the classes change every batch?", "Match the teacher's distributions across the current images and texts in both directions."],
 ["inheritance", 5, "full", 1, "structured", ["learned-masks", "affinity"], "Weight inheritance", "Must the smaller tower start from scratch?", "Copy a compatible subset of teacher layers and channels before fitting the student."],
 ["stages", 5, "full", 1, "inheritance", ["inheritance"], "Progressive compression", "Why shrink a model in stages?", "Intermediate students can recover useful features between pruning steps."],
@@ -214,7 +215,6 @@ const rows:Row[]=[
 ["formats", 5, "standard", 0, "redundancy", ["precision"], "Number formats", "Which numbers fit in a fixed bit budget?", "Exponent bits buy range and fraction bits buy local precision."],
 ["ptq", 5, "standard", 0, "formats", ["formats"], "Post-training quantisation", "How do we choose a scale after training?", "Use calibration values to trade rounding error against clipping."],
 ["qat", 5, "standard", 0, "ptq", ["ptq"], "Quantisation-aware training", "Can weights adapt to rounding?", "Simulate rounding in the forward pass and approximate its derivative during training."],
-["lora", 5, "standard", 0, "redundancy", ["low-rank", "backprop"], "LoRA", "How can we train a large layer with fewer gradients?", "Freeze the base matrix and learn a low-rank update through two narrow factors."],
 ["throughput", 6, "full", 1, "part6", [], "Throughput and latency", "Why can a GPU finish more training examples even if one job starts slower?", "Training rewards many completed operations per second, so parallel throughput matters more than one operation's latency."],
 ["cpu-gpu", 6, "full", 1, "throughput", ["throughput"], "CPU and GPU", "Why do CPUs and GPUs allocate silicon differently?", "CPUs spend more hardware on low latency control while GPUs devote more to parallel arithmetic."],
 ["simt", 6, "full", 1, "cpu-gpu", ["cpu-gpu"], "SIMT execution", "How does one instruction run across many data elements?", "SIMT issues one instruction to a group of threads, with divergence serialising different paths."],
@@ -272,6 +272,7 @@ const rows:Row[]=[
 ["algorithmic-progress", 7, "standard", 0, "training-compute", ["training-compute", "scaling-after-chinchilla"], "Algorithmic progress", "Can the same capability require less compute over time?", "Better algorithms, data and training recipes can reduce compute needed for a fixed measured result."],
 ["compute-milestones", 7, "standard", 0, "algorithmic-progress", ["training-compute", "algorithmic-progress"], "What compute jumps enabled", "How can we link a compute jump to a new result?", "Compare dated systems and evaluations while separating compute effects from data and algorithm changes."],
 ["sft", 7, "standard", 0, "part7", ["gpt"], "Supervised fine-tuning", "What does a model learn from demonstration responses?", "SFT maximises the likelihood of selected responses under prompts."],
+["lora", 7, "standard", 0, "sft", ["sft", "low-rank", "backprop"], "LoRA", "How can we train a large layer with fewer gradients?", "Freeze the base matrix and learn a low-rank update through two narrow factors."],
 ["reward-models", 7, "standard", 0, "sft", ["sft"], "Reward models", "How can pairwise preferences guide response quality?", "A reward model learns to score preferred responses above rejected ones from comparison data."],
 ["policy-gradients", 7, "full", 0, "reward-models", ["gradients", "monte-carlo", "gpt"], "Policy gradients", "How can a sampled response change the probability of future responses?", "The score-function estimator weights the gradient of log response probability by a reward or advantage."],
 ["ppo", 7, "standard", 0, "policy-gradients", ["policy-gradients"], "PPO", "Why limit how far each policy update moves?", "PPO clips a probability-ratio objective to constrain overly large updates from sampled data."],
@@ -463,6 +464,7 @@ const specific: Record<string, Source[]> = {
   experiment: ["tiny", "tiny-supp", "repo", "mixed"],
   results: ["tiny", "clipkd"],
   redundancy: ["transformer", "tiny", "repo"],
+  factorisation: ["denton14", "lora", "mml"],
   "soft-labels": ["kd", "bucila-compression", "ba-caruana-logits", "dkd", "muller-label-smoothing", "menon-probability-targets", "cho-hariharan", "stanton-fidelity", "phuong-lampert", "tiny"],
   families: ["survey", "fitnets", "rkd"],
   fitnets: ["fitnets"],
@@ -1525,6 +1527,8 @@ relate("bert", "gpt", "tradesOff", "Bidirectional masked pretraining improves re
 
 connect("rag", "clip", "Two encoders score passages against a question, so passages can be encoded before the question arrives.");
 relate("rag", "long-context", "tradesOff", "Selecting a few passages avoids processing the whole collection at the risk of missing the supporting passage.");
+
+connect("factorisation", "lora", "The same two factors can replace a dense layer or train an update while retaining the base.");
 
 export const relations: Relation[] = (() => {
   const out: Relation[] = [];

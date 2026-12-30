@@ -80,6 +80,8 @@ The same effect appears at scale. Hu et al. report that for GPT-3 175B, training
 
 With fixed factors, the sum $W+cBA$ is a single matrix. Forming it once costs $mnr$ multiply-adds, about 2.1 million here, and the layer then runs exactly like the original, with no extra path. The two forms give the same outputs in exact arithmetic and agree to rounding in floating point, provided the adapter path has no dropout at evaluation. <code>checks/lora.py</code> confirms this. To switch tasks without accumulating rounding error, merge the new factors into a fresh copy of the frozen weights. Merging costs flexibility: a batch that mixes tasks cannot share one merged matrix (section 4.2).
 
+[Dettmers et al., 2023](https://arxiv.org/abs/2305.14314) store the frozen base in 4-bit NormalFloat in QLoRA. For the $512$ by $512$ matrix above, the packed codes require $131{,}072$ bytes before scales and quantisation metadata. Forward multiplication dequantises the base to the compute dtype, and gradients update the two adapter factors only. Rank 8 still gives $8192$ trainable scalars. Use <Link id="factorisation" /> if the goal is to replace the deployed dense matrix with two factors.
+
 <details>
 <summary>Full-rank W, rank 8 update. What is the rank of W_eff?</summary>
 It can stay full rank. The limit applies to the change, since rank(W_eff - W) is at most 8.

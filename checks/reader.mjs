@@ -83,7 +83,7 @@ async function read(width, colorScheme) {
     await page.locator(".zoom button", { hasText: "Mega" }).click();
     await page.locator(".mega-network").waitFor();
     assert.equal(await page.locator(".mega-cluster-title").count(), 9);
-    assert.equal(await page.locator(".mega-node").count(), 238);
+    assert.equal(await page.locator(".mega-node").count(), 239);
     await page.screenshot({ path: ".test-output/mega-" + name + ".png" });
     await page.locator(".mega-zoom-controls button[aria-label='Zoom in mega map']").click();
     await page.locator(".mega-zoom-controls .mega-fit-btn").click();

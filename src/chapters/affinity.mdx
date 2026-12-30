@@ -167,84 +167,25 @@ A constant multiplier on (4) preserves its minimisers. With a fixed learning rat
 
 <Section id="alternatives" title="Feature regression and cached targets">
 
-### Embedding regression and cross-model scores
+Feature regression constrains coordinates and compares one student embedding with the teacher embedding for the same input. Affinity instead constrains the relative image-text scores within each model. Cross-space objectives use one student tower and one teacher tower, so their dot products require compatible coordinates. Same-modality contrast targets the matching input within the teacher's modality, and interactive contrast targets the recorded cross-modal partner.
 
-If a student has the teacher's output width, a direct alternative is to regress each student embedding onto the corresponding teacher embedding. For unit image vectors $u_s,u_t$ and unit text vectors $v_s,v_t$, the sum of the two squared distances is $4-2u_s^\top u_t-2v_s^\top v_t$. This loss depends on the alignment of the coordinates. A shared rotation of the student can change both dot products even though it preserves (4), as shown in <Ref id="gradient" />. With different widths, feature regression needs a map between them, for example a learned projection as in <Link id="fitnets">FitNets</Link>.
-
-The two objectives differ in their use of other examples. The regression loss compares a pair of encodings of one input, while affinity uses all $B$ candidate captions or images for each anchor. There are also objectives that use other examples while comparing vectors expressed in different models' coordinates. The table distinguishes those choices. In it, $U_sV_t^\top$, for example, contains student-image versus teacher-caption cosines. A score matrix with one factor from each model needs compatible dimensions, with a projection if the widths differ.
-
-| Objective | Quantity scored | Target |
-| --- | --- | --- |
-| Affinity mimicking (TinyCLIP $L_1$, CLIP-KD CRD) | Row and column probabilities of $U_sV_s^\top$ after scaling | Teacher probabilities from $U_tV_t^\top$ |
-| Cross-space matching (TinyCLIP $L_2,L_3$) | Probabilities from $U_sV_t^\top$ and $U_tV_s^\top$ after scaling | Teacher probabilities from $U_tV_t^\top$ |
-| Same-modality contrast (TinyCLIP $L_4,L_5$) | Probabilities from $U_sU_t^\top$ and $V_sV_t^\top$ after scaling | Same input in the teacher tower |
-| Feature regression (CLIP-KD FD) | Squared distances between corresponding embeddings | Teacher embedding for each input |
-| Interactive contrast (CLIP-KD ICL) | Student anchor scores against teacher candidates in the other modality | Recorded partner |
-
-Sources for the objectives are [Wu et al. (2023, Table 2)](https://arxiv.org/pdf/2309.12314#page=7) and [Yang et al. (2024, pp. 3-4)](https://arxiv.org/pdf/2307.12732#page=3).
-
-<figure>
-<img src="figures/affinity/clipkd-fig1ab.webp" alt="CLIP-KD compares distributions based on image-text scores in one diagram and corresponding teacher and student features in the other" />
-<figcaption>In (a), the dashed arrows compare the teacher and student distributions in the two directions, our $P_{m,i\cdot}$ and $R_{m,\cdot j}$. In (b), the comparison is between embeddings of the same input. Yang et al. (2024), [CLIP-KD, figure 1(a,b)](https://arxiv.org/pdf/2307.12732#page=3).</figcaption>
-</figure>
-
-### A comparison under hard CLIP supervision
-
-In <Link id="clip-kd">CLIP-KD</Link>, Yang et al. keep (3) and add a distillation term with its own weight. Their distribution loss uses KL in both directions, so by (6) its gradient equals the soft cross-entropy gradient under the same normalisation. Their equation sums directions, while the released implementation averages them, as TinyCLIP's code does. CLIP-KD also learns the student scale. In the exact-match calculation, if the teacher and student logit scales are $k_t$ and $k_s$, then $C_s=(k_t/k_s)C_t+(c/k_s)\mathbf 1\mathbf 1^\top$. The relative scale thus changes which cosine differences match the teacher logits. [Yang et al. (2024, Eqs. 10 and 18)](https://arxiv.org/pdf/2307.12732#page=4), [released loss](https://github.com/winycg/CLIP-KD/blob/2a2adeb40f212673b183570120abb1ed60e04213/src/open_clip/loss.py#L295-L319).
-
-With a ViT-T/16 student, a ViT-B/16 teacher, CC3M plus CC12M, batch size $1024$ and $32$ epochs, the hard-loss baseline reaches $30.6\%$ zero-shot ImageNet top-1. Distribution matching added to that loss reaches $31.9\%$, while feature regression added to it reaches $34.2\%$. Combining feature regression, interactive contrast and distribution matching gives $34.9\%$. The loss weights were tuned separately. This comparison supports feature regression under their conditions. TinyCLIP's comparisons use inherited weights and a different data and training schedule, so the two papers do not isolate which of those conditions affects the ranking. [Yang et al. (2024, Table 1 and the loss-weight sweeps)](https://arxiv.org/pdf/2307.12732#page=5).
-
-### Caching embeddings across batches
-
-A frozen teacher can compute an embedding for an input before the other examples in its batch are known. Its probabilities in (2) require the other examples because they enter the softmax denominators. Caching embeddings therefore lets us resample the batch and compute its score matrix at training time. Cached probabilities would be specific to the candidate lists used to compute them.
-
-[Vasu et al. (2023, pp. 3-5)](https://arxiv.org/pdf/2311.17049#page=3) implement this distinction in <Link id="mobileclip">MobileCLIP</Link>. They store augmentation parameters, synthetic captions and embeddings from two teachers. Training replays a selected crop and recomputes scores for the sampled batch. There is one batch with real captions and one with synthetic captions, and the losses are added. The student's input may receive further transforms, so replay aligns the chosen view while allowing some pixel-level differences. For each batch, MobileCLIP mixes the hard CLIP term with the average teacher-to-student KL over teachers and directions. With fixed teachers, the KL terms have the same gradient as cross-entropy against the mean teacher probabilities by linearity in the target of $H(p,q)$.
-
-<figure>
-<img src="figures/affinity/mobileclip-fig3.webp" alt="Offline teacher outputs and augmentation parameters are stored with the data and read during MobileCLIP training" />
-<figcaption>The stored augmentation parameters are denoted $a^{(i,j)}$ in the figure. The student can replay a selected view, then compare its batch distributions with distributions built from the stored teacher embeddings. Vasu et al. (2023), [MobileCLIP, figure 3](https://arxiv.org/pdf/2311.17049#page=4).</figcaption>
-</figure>
-
-Caching trades repeated teacher forwards for storage and a fixed list of available views. For an epoch of $12.8$ million samples on eight A100s, MobileCLIP reports $4.1$ hours with stored captions and online teachers and $1.3$ hours with both captions and embeddings stored. Its reinforced DataComp-12M takes $1.9$ TB, compared with $0.9$ TB for the original data. The timing excludes the one-time preparation cost. <Ref id="appendix" /> uses that cost to compare the two choices over repeated epochs. [Vasu et al. (2023, Tables 4c and 4d)](https://arxiv.org/pdf/2311.17049#page=6).
+<Link id="clip-kd" /> compares these objectives and distinguishes its contrastive distribution loss from <Link id="crd" />. For replay, embeddings can be cached before sampling a batch, whereas the probabilities in (2) depend on the candidate pool. <Link id="mobileclip" /> measures the storage, speed and validity of that replay.
 
 </Section>
 
 <Section id="inheritance" title="Weight inheritance in both towers">
 
-The objective in (4) permits arbitrary student coordinates. If the architectures are compatible, the teacher also supplies trained parameters that can initialise the student. <Link id="inheritance">Weight inheritance</Link> copies selected parameters from a weight source to initialise a smaller student. The target teacher is the frozen model that supplies $P_t,R_t$. Both roles start with the same model in TinyCLIP's LAION-400M recipe, an OpenCLIP ViT-B/32 trained on LAION-2B. In later stages the preceding checkpoint supplies the weights while the original model still supplies the targets. [Wu et al. (2023, sections 3.2-4.1)](https://arxiv.org/pdf/2309.12314#page=3).
-
-TinyCLIP's manual recipe shortens the image tower's channel dimensions and reduces the number of text layers. Leading slices of compatible weight tensors supply the new image channels. In attention the code slices each of the query, key and value projections separately so the student retains the leading heads in each. For a text tower of depth $D$ cut to depth $L$, the released code keeps layers $j\lfloor D/L\rfloor$, for $j=0,\ldots,L-1$. A cut from $12$ to $9$ keeps the first nine layers, and cutting that result to $6$ keeps original layers $0$ through $5$. A direct cut from $12$ to $6$ keeps layers $0,2,4,6,8,10$. Thus the stage boundaries affect which parameters survive even before any training. [Released inheritance implementation](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/weight_inherit.py#L54-L131), [stage scripts](https://github.com/wkcn/TinyCLIP/tree/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/script).
-
-<figure>
-<img src="figures/affinity/tinyclip-inheritance.webp" alt="Weight inheritance diagram with retained and removed parts of the image and text towers" />
-<figcaption>The darker entries represent retained parts of the weight source. The reduced image and text towers receive the corresponding parameters. Wu et al. (2023), [right half of the TinyCLIP repository figure](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/figure/TinyCLIP.jpg), Microsoft, [MIT licence](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/LICENSE).</figcaption>
-</figure>
-
-Compatible shapes make copying possible. The smaller model then computes with a reduced sequence of layers or a smaller set of channels. For example, with unit gain and zero bias and ignoring the small stabilising constant in the denominator, layer normalisation sends $(3,1,-1,-3)$ to $(3,1,-1,-3)/\sqrt 5$. Keeping the first two entries gives about $(1.34,0.45)$. Keeping the first two inputs and then normalising instead gives $(1,-1)$. Copying a weight slice therefore does not guarantee that the surviving channels have their original values.
-
-Automatic inheritance learns which attention heads, feed-forward neurons and residual coordinates to retain. The student optimises affinity with a sparsity penalty while these gates are active. Once a choice is fixed, the method physically slices the tensors and continues training the compact model. The <Link id="structured">structured pruning</Link> chapter derives the conditions under which a masked computation equals that of the compact network. [Wu et al. (2023, Eqs. 4-8)](https://arxiv.org/pdf/2309.12314#page=3).
+The objective can match the teacher's probabilities with different student coordinates. When the shapes are compatible, <Link id="inheritance" /> supplies a separate way to initialise the student by copying selected weights. The weight source can change between stages while the target teacher stays frozen.
 
 </Section>
 
 <Section id="stages" title="Progressive compression and recovery">
 
-A stage starts with the preceding checkpoint. In TinyCLIP's automatic recipe, Algorithm 1 ramps the target for the amount removed while training the weights and masks for $3{,}000$ steps. It then compacts the network and runs affinity distillation for the rest of the stage. For manual cuts the smaller shape is chosen at the beginning of the stage. In both cases the original frozen teacher supervises recovery after each cut. [Wu et al. (2023, section 4.1 and Algorithm 1)](https://arxiv.org/pdf/2309.12314#page=5).
-
-The schedules below use the retained fractions in section 4.1. Algorithm 1 describes the ramp in terms of a fraction removed but gives stage targets in terms of a fraction retained in its footnotes. To compare cuts, if stage $i-1$ retains fraction $r_{i-1}$ and stage $i$ retains $r_i$, the fraction removed from the preceding model is $(r_{i-1}-r_i)/r_{i-1}$. Equal drops in the fraction retained correspond to larger cuts as the model shrinks.
-
-| Training data | Stage | Fraction of original model retained | Fraction of preceding model removed | Epochs |
-| --- | --- | --- | --- | --- |
-| LAION-400M | 1 | $0.75$ | $1/4$ | 6 |
-| LAION-400M | 2 | $0.50$ | $1/3$ | 16 |
-| LAION-400M | 3 | $0.25$ | $1/2$ | 16 |
-| YFCC-15M | 1 | $0.50$ | $1/2$ | 25 |
-| YFCC-15M | 2 | $0.10$ | $4/5$ | 25 |
-
-These are target sizes. Wu et al. report that the LAION-400M automatic checkpoints have $94$, $63$ and $32$ million parameters out of $126$ million in the teacher. The manual checkpoints for nominal retention of $75\%$ and $50\%$ have $90$ and $59$ million, or about $71\%$ and $47\%$. A comparison labelled by the nominal retention percentage can therefore compare students of different actual sizes. The <Link id="stages">staged compression</Link> chapter relates these schedules to the released example scripts. [Wu et al. (2023, Table 1)](https://arxiv.org/pdf/2309.12314#page=6).
+<Link id="stages" /> gives the retained fractions, the epoch budget and the comparison at equal cost. The student receives the same kind of teacher targets at each compact size. The source of its starting weights is the preceding checkpoint.
 
 </Section>
 
-<Section id="evidence" title="Loss and compression ablations">
+<Section id="evidence" title="Loss ablations">
 
 ### Target choice and scale
 
@@ -262,25 +203,7 @@ The one-epoch loss ablation uses a manually inherited ViT-40M/32 on LAION-400M. 
 
 The same-modality row trains the image and text branches against separate hard targets in their respective teacher spaces. Its $19.2\%$ measures that contrastive objective. Feature regression, which compares one student vector directly to one teacher vector, was tested in CLIP-KD under the conditions of <Ref id="alternatives" />.
 
-With the same one-epoch student, the supplement reports $55.0\%$ to $55.5\%$ for scales $30$ through $60$, and $54.0\%$ to $54.2\%$ for the tested scales from $80$ to $140$. The authors attribute the low-scale decline to near-uniform targets and the high-scale decline to targets that concentrate on a single candidate. Equation (2) explains how those limits arise, but the sweep gives one accuracy per setting and does not isolate target concentration from the change in student gradient scale. [Wu et al. (2023), supplement, Figure 7](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf#page=1).
-
-<figure>
-<img src="figures/affinity/tinyclip-temperature.webp" alt="ImageNet top-1 is near 55 percent for logit scales 30 to 60 and near 54 percent for scales 80 to 140" />
-<figcaption>The horizontal coordinate is our $1/\tau$. Compare the peak near $50$ with the lower plateau from $80$ onward. Wu et al. (2023), [supplement, figure 7](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf#page=1).</figcaption>
-</figure>
-
-### Initial weights and training budget
-
-In a separate nominal $50\%$ retention comparison with distillation, top-1 is $37.8\%$ without inheritance, $54.0\%$ with manual inheritance and $54.9\%$ with automatic inheritance. The $54.0\%$ is the Table 3 manual result. Table 2 reports $55.5\%$ for what appears to be a similar manual recipe, and the source does not reconcile the two values. Table 3 compares initialisation choices within its own setup. [Wu et al. (2023, Tables 2 and 3)](https://arxiv.org/pdf/2309.12314#page=7).
-
-For nominal $25\%$ retention and two total epochs, a direct cut achieves $47.0\%$ whereas a first epoch at $50\%$ followed by one at $25\%$ achieves $49.0\%$. Both runs last two epochs. The staged student's first epoch costs more if student step cost increases with size and teacher cost is fixed. To test whether staging helps under a fixed compute budget, we would need runs matched by measured training cost. The paper's Figure 6 instead compares the distillation schedule with full-size OpenCLIP training from scratch at matched accuracy. Its reported speedups of $7.8\times$ at stage 1 and $1.4\times$ at stage 2 use that control and exclude pre-training the teacher. [Wu et al. (2023, Table 6 and Figure 6)](https://arxiv.org/pdf/2309.12314#page=8).
-
-<figure>
-<img src="figures/affinity/tinyclip-fig6.webp" alt="Zero-shot ImageNet top-1 accuracy plotted against training time in GPU-days for two TinyCLIP stages and OpenCLIP trained from scratch" />
-<figcaption>The horizontal arrows compare GPU-days at equal ImageNet accuracy. The baseline curve is full-size OpenCLIP trained from scratch. Wu et al. (2023), [TinyCLIP, figure 6](https://arxiv.org/pdf/2309.12314#page=8).</figcaption>
-</figure>
-
-In the full LAION-400M runs the automatic $94$M student (ViT-63M/32, $94$M counting both towers) reaches $63.9\%$, the $63$M student (ViT-45M/32) $61.4\%$ and the $32$M student (ViT-22M/32) $53.7\%$. The OpenCLIP ViT-B/32 baseline trained on LAION-400M reaches $62.9\%$. The $94$M student starts with inherited weights and receives targets from the LAION-2B teacher. The comparison measures that full recipe with access to the larger-data checkpoint. [Wu et al. (2023, Table 1)](https://arxiv.org/pdf/2309.12314#page=6).
+The [paper walk](#/paper/evidence) compares this target choice with the initialisation and schedule ablations and [reads the scale sweep](#/paper/temperature). The scale changes both the concentration of the teacher target and the magnitude of the student gradient.
 
 </Section>
 
@@ -328,18 +251,8 @@ A two-tower retriever links speech clips to transcripts. Define its analogue of 
 
 </Section>
 
-<Section id="appendix" title="Appendix: Replay costs and an initialisation experiment">
+<Section id="appendix" title="Replay costs and the initialisation experiment">
 
-### When does a cache repay its preparation cost?
-
-Let $C$ be the one-time cost of caching teacher embeddings, $A$ the cost per epoch with online teachers and $R$ the cost with replay. Use the same hardware and data for both epoch costs. Over $n$ epochs, replay costs $C+nR$ and online training costs $nA$. If $A>R$, replay takes less time when $n>C/(A-R)$, provided the storage budget permits the cache. For the reported MobileCLIP times $A=4.1$ and $R=1.3$ hours, an assumed preparation cost of $100$ hours would put the first saving at epoch $36$. Caption preparation is common to the two timings used here. [Vasu et al. (2023, Table 4d)](https://arxiv.org/pdf/2311.17049#page=6).
-
-For a raw storage estimate, suppose we keep $30$ image views and six captions per example, each with a width-$768$ embedding from each of two teachers. At two bytes per coordinate, this takes $2(30+6)768\cdot2=110{,}592$ bytes per example, or about $1.42$ TB for $12.8$ million examples. This estimate counts only uncompressed embeddings. The measured dataset sizes also depend on the images, text, metadata and storage format.
-
-### Interaction between loss and initialisation
-
-To test whether feature regression depends on initial alignment, use one architecture that can be inherited and compare two starts, random and inherited, under both affinity and feature regression. Within each start, keep the teacher, architecture, hard-loss weight, data order, crops, candidate pool and update budget fixed across the losses. Give each loss the same number of tuning trials for its coefficient. With three seeds per condition, the four conditions require twelve runs apart from tuning.
-
-Within each initialisation, subtract the feature regression accuracy from the affinity accuracy, $a_{\mathrm{affinity}}-a_{\mathrm{regression}}$. Subtracting the random-start difference from the inherited-start difference estimates the interaction on the accuracy scale. If the loss advantage is the same under both initialisations, this interaction is zero.
+<Link id="mobileclip" /> gives the replay break-even calculation. The [four-cell comparison](#/clip-kd/design) crosses affinity and feature regression with random and inherited starts. The two-arm laptop experiment holds the start fixed, so it answers only the target comparison in <Link id="experiment" />.
 
 </Section>

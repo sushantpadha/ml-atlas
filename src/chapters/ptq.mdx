@@ -92,17 +92,19 @@ The ImageNet measurements follow the same dependence on bit width. For MobileNet
 
 </Section>
 
+<Section id="transformer" title="Weight error and projection output error">
+
+Take two input channels of a transformer projection with one illustrative weight row $W=(1.04,0.24)$. On two symmetric 4-bit grids with steps $0.25$ and $0.15$, the rounded rows are $W_A=(1,0.25)$ and $W_B=(1.05,0.30)$. Their summed squared weight errors are $0.0017$ and $0.0037$. Now freeze a calibration input $x=(16,1)^\top$ and compute $(W_A-W)x=-0.63$ and $(W_B-W)x=0.22$. The output error prefers B because the input makes the error in the first column more expensive.
+
+[GPTQ, Frantar et al., 2023](https://arxiv.org/abs/2210.17323) uses calibration inputs to minimise squared layer-output error when quantising weights, compensating rounding in one column with changes to those not yet rounded. [SmoothQuant, Xiao et al., 2023](https://arxiv.org/abs/2211.10438) addresses activation outliers for weight-and-activation quantisation. Insert a positive diagonal scaling $D$ as $Wx=(WD)(D^{-1}x)$. Scaling down a large input channel before quantising activations moves the scale into the corresponding weight column. Compare both changes on the same calibration and held-out inputs, recording weight and layer-output error separately.
+
+</Section>
+
 <Section id="channels" title="One scale or one per channel">
 
 Put the bulk values in one channel and eight times those values in another. A per-tensor grid that avoids clipping must use $A=8$ for both, giving the first channel an MSE of 0.122. Its own grid with $A=1$ gives 0.0017, about 70 times less, and the second channel is unchanged. In the same Table 1, per-channel ranges with MSE lift 4-bit MobileNetV2 from 13.77% to 27.17%, at the price of storing one scale per channel. Accuracy remains far below the 71.72% of FP32.
 
-The scales also enter the integer arithmetic. To multiply quantised matrices, write each real entry as $S_\alpha(q_\alpha-Z_\alpha)$ and compute the output code before rounding and clipping,
-
-$$
-\tilde q_3^{(i,k)}=Z_3+M\sum_j\left(q_1^{(i,j)}-Z_1\right)\left(q_2^{(j,k)}-Z_2\right),\qquad M=\frac{S_1S_2}{S_3}.
-$$
-
-Round $\tilde q_3$ and clamp it to the output code range. The sum uses integer operations with a 32-bit accumulator, assuming no overflow. A fixed-point approximation to $M$ lets us apply it by an integer multiply and shift ([Jacob et al., equations 3 to 6](https://arxiv.org/pdf/1712.05877)). If $q_1$ holds weights with one scale per output channel, then $M$ takes one value per channel.
+The [integer implementation](#/ptq/requantisation) applies these scales after accumulation.
 
 When no range recovers the accuracy, the weights themselves must adapt, which is <Link id="qat" />.
 
@@ -120,5 +122,17 @@ The upper bound on squared rounding error quadruples for the values already insi
 <summary>Lower MSE on a weight tensor, lower accuracy. Is that possible?</summary>
 Yes. MSE weighs every entry alike, but the loss depends on which entries the inputs and later layers amplify.
 </details>
+
+</Section>
+
+<Section id="requantisation" title="Appendix: Integer requantisation">
+
+The scales also enter the integer arithmetic. To multiply quantised matrices, write each real entry as $S_\alpha(q_\alpha-Z_\alpha)$ and compute the output code before rounding and clipping,
+
+$$
+\tilde q_3^{(i,k)}=Z_3+M\sum_j\left(q_1^{(i,j)}-Z_1\right)\left(q_2^{(j,k)}-Z_2\right),\qquad M=\frac{S_1S_2}{S_3}.
+$$
+
+Round $\tilde q_3$ and clamp it to the output code range. The sum uses integer operations with a 32-bit accumulator, assuming no overflow. A fixed-point approximation to $M$ lets us apply it by an integer multiply and shift ([Jacob et al., equations 3 to 6](https://arxiv.org/pdf/1712.05877)). If $q_1$ holds weights with one scale per output channel, then $M$ takes one value per channel.
 
 </Section>

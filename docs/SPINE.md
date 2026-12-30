@@ -41,23 +41,22 @@ A pack, when there is one, is `.sources/packs/<id>.md`. `docs/status.json` holds
 | | `moe` | `expert-parallel` |
 | Scale and reinforcement | `chinchilla` | `pretraining-data`, `kaplan-scaling`, `scaling-after-chinchilla` |
 | | `evaluation` | `contamination`, `emergence`, `frontier-today` |
-| Serving | `long-context` | `rag`, then `agents-tools` |
-| Scale and reinforcement | `training-compute` | `algorithmic-progress`, `compute-milestones`, `flops-dollar`, `power` |
+| | `training-compute` | `algorithmic-progress`, `compute-milestones`, `flops-dollar`, `power` |
 | | `policy-gradients` | `ppo` |
-| | `rlhf` | `sft`, `reward-models`, `constitutional`, `dpo` in part |
+| | `rlhf` | `sft`, `lora`, `reward-models`, `constitutional`, `dpo` in part |
 | | `test-time-compute` | `chain-of-thought`, `self-consistency`, `verifiers`, `process-rewards`, `search`, `o1-generation` in part |
 | | `grpo` | `rlvr`, `r1-generation` in part |
+| Serving | `long-context` | `rag`, then `agents-tools` |
 | Contrastive learning | `infonce` | `noise` in part |
 | | `representation` | `triplet`, `metric-learning`, `simclr`, `moco`, `augmentation`, `dino` |
 | | `temperature` | |
 | | `clip` | `zero-shot`, `metrics`, `siglip`, `noise` |
-| Compression | `soft-labels` | `t-squared`, `families`, `decoupled` |
+| Change the student | `redundancy` | `magnitude`, `lottery`, `structured`, `learned-masks`, `factorisation` |
+| Teach the student | `soft-labels` | `t-squared`, `families`, `decoupled` |
 | | `fitnets` | `transfer`, `relational`, `crd`, `patient` |
-| | `affinity` | `clip-kd`, `inheritance`, `stages`, `mobileclip` |
-| | `structured` | `redundancy`, `magnitude`, `lottery`, `learned-masks` |
-| | `ptq` | `formats`, `qat`, `precision` |
-| | `lora` | `low-rank`, `svd` |
 | | `on-policy` | `sequence-kd`, `reverse-kl`, `traces` |
+| Combine the choices | `affinity` | `clip-kd`, `inheritance`, `stages`, `mobileclip` |
+| Store and run it | `ptq` | `formats`, `qat`, `precision` |
 | GPUs and memory | `profiling` | Time a step through `throughput`, `cpu-gpu`, `simt`, `warps`, `memory`, `bandwidth`, `arithmetic-intensity`, `roofline` and `cuda-kernel`. |
 | | `gpu-tiled-matmul` | `naive-matmul`, `cache-tiled-matmul`, `shared-memory`, `tensor-cores`, `cuda-blocks`, `synchronisation`, `coalescing` and `occupancy` |
 | | `flashattention` | The attention tiling chapters, `online-softmax`, the Triton worked example and the later versions |

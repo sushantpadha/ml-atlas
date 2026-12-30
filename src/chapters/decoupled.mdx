@@ -119,3 +119,19 @@ Only if p_t is the same on each example. Otherwise the ordinary weight varies an
 </details>
 
 </Section>
+
+<Section id="convexity" title="Appendix: Convexity after reweighting the conditional loss">
+
+Use $y=t$ for the label index, $b^p=(p_y,1-p_y)$ and $b^q=(q_y,1-q_y)$ for the binary distributions, and $r=\hat p$, $s=\hat q$ for the conditional distributions on the remaining classes. Consider the decoupled objective $\alpha D_{\rm KL}(b^p\Vert b^q)+\beta D_{\rm KL}(r\Vert s)$ from <Ref id="partition" />, with $\alpha,\beta\ge0$ and the target $p$ held fixed at the chosen temperature. We can work with $T=1$ in the student softmax by taking the student logits in units of $T$. This change of coordinates and the positive loss multiplier $T^2$ preserve convexity. Suppose $C\ge3$. We will show that the loss is convex in $z$ exactly when $\beta\ge\alpha(1-p_y)$.
+
+Set $a=z_y-\log\sum_{j\ne y}e^{z_j}$, so $q_y=(1+e^{-a})^{-1}$. The binary divergence as a function of $a$ has first derivative $q_y-p_y$ and second derivative $q_y(1-q_y)$. Let $K_s$ denote $\operatorname{diag}(s)-ss^\top$ on the coordinates outside $y$, padded with zeros at $y$. The Hessian of $a$ is $-K_s$. The Hessian of the conditional divergence is $K_s$ by the [softmax Hessian](#/soft-labels/match) on the subvector of alternative logits. Writing $g=\nabla_z a$, the combined Hessian is therefore
+
+$$
+\alpha q_y(1-q_y)gg^\top+\big[\beta-\alpha(q_y-p_y)\big]K_s.
+$$
+
+Both matrices are positive semidefinite. If $\beta\ge\alpha(1-p_y)$, both coefficients are nonnegative for every $q_y$.
+
+For necessity, suppose $\beta<\alpha(1-p_y)$. Fix the alternative logits and raise $z_y$ until the coefficient of $K_s$ is negative. To isolate this term, choose a direction $d$ whose entries outside $y$ are nonconstant, with its $y$ entry equal to their $s$-weighted mean. Then $g^\top d=0$ because $g$ has entry $1$ at $y$ and entries $-s_i$ elsewhere. The variance $d^\top K_s d$ is positive because there are at least two alternatives with positive probability. The Hessian is negative in this direction, which proves necessity. The ordinary coefficient $\beta=\alpha(1-p_y)$ lies exactly at the threshold, consistent with the convexity of the [ordinary soft cross-entropy](#/soft-labels/match).
+
+</Section>

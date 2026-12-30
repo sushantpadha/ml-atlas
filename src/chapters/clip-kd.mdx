@@ -14,7 +14,7 @@ $$
 \operatorname{KL}(p\Vert q)=H(p,q)-H(p).
 $$
 
-The teacher is fixed, so $H(p)$ is a constant and CRD has the same student gradient as soft cross-entropy. It sums the two directions, uses each model's own temperature with the teacher frozen, and weights the sum by $\lambda=1$ (Eqs. 4-10 and section 4.1).
+The teacher is fixed, so $H(p)$ is a constant and CRD has the same student gradient as soft cross-entropy. The paper sums the two directions, while the [released loss](https://github.com/winycg/CLIP-KD/blob/2a2adeb40f212673b183570120abb1ed60e04213/src/open_clip/loss.py#L295-L319) averages them. Each model has its own temperature. If their respective logit scales are $k_t$ and $k_s$, the [exact-match condition](#/affinity/gradient) is $k_s C_s=k_t C_t+c\mathbf 1\mathbf 1^\top$ for their cosine matrices $C_t,C_s$. The relative scale determines which cosine differences match.
 
 Feature distillation (FD) asks instead for the same vectors. For unit embeddings $u_t,u_s$,
 
@@ -66,6 +66,8 @@ CLIP-KD also runs TinyCLIP against its own method with LAION-400M teachers: 40.8
 TinyCLIP inherits weights and trains on LAION-400M. CLIP-KD's loss comparison starts from random weights on CC3M+12M. Affinity might work better from an inherited start, since the student already scores pairs roughly like the teacher. FD might gain from shared coordinates under inheritance, since sliced weights keep some of them. Data and student capacity might also matter. These are **hypotheses**: neither paper varies them one at a time against both losses.
 
 To test the first two, cross initialisation (random or inherited) with loss (affinity or feature MSE), filling the four cells of the figure. Hold the data, student architecture, teacher, candidate pool, hard-loss weight, step budget and tuning budget fixed. Tune $\lambda$ separately per cell from the same number of trials, and use the same three seeds per cell for 12 evaluation runs after tuning. The inherited cells need a student that can be sliced from the teacher.
+
+Use the same data order and crops in paired runs. The two-arm <Link id="experiment" /> fixes initialisation and compares hard targets with affinity targets. It cannot estimate the interaction between initialisation and the relative performance of affinity and feature MSE.
 
 Read two numbers. The loss difference within each row says which loss helps for that start. The difference between those differences says whether initialisation changes the answer.
 

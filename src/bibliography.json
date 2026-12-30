@@ -939,7 +939,9 @@
   "title": "1306.0543 (arxiv.org)",
   "tag": "paper",
   "fetched": "2026-12-30",
-  "topics": [],
+  "topics": [
+   "factorisation"
+  ],
   "tier": "supporting",
   "cited": false,
   "cites": []
@@ -1049,10 +1051,14 @@
  {
   "id": "1.2.912",
   "url": "https://arxiv.org/abs/1404.0736",
-  "title": "1404.0736 (arxiv.org)",
+  "title": "Exploiting Linear Structure Within Convolutional Networks for Efficient Evaluation",
+  "authors": "Denton et al.",
+  "year": 2014,
   "tag": "paper",
   "fetched": "2026-12-30",
-  "topics": [],
+  "topics": [
+   "factorisation"
+  ],
   "tier": "supporting",
   "cited": false,
   "cites": []
@@ -1630,13 +1636,13 @@
    },
    {
     "chapter": "soft-labels",
-    "section": "mix",
-    "title": "Joint fitting with observed labels"
+    "section": "high-temperature-bound",
+    "title": "Appendix: Error at finite temperature"
    },
    {
     "chapter": "soft-labels",
-    "section": "temperature",
-    "title": "The high-temperature limit of cross-entropy"
+    "section": "mix",
+    "title": "Joint fitting with observed labels"
    },
    {
     "chapter": "soft-labels",
@@ -3839,11 +3845,6 @@
    },
    {
     "chapter": "structured",
-    "section": "choose",
-    "title": "Head importance and learned gates"
-   },
-   {
-    "chapter": "structured",
     "section": "why",
     "title": "Dense matrix shapes and pruning"
    }
@@ -3872,8 +3873,8 @@
    },
    {
     "chapter": "ptq",
-    "section": "channels",
-    "title": "One scale or one per channel"
+    "section": "requantisation",
+    "title": "Appendix: Integer requantisation"
    },
    {
     "chapter": "qat",
@@ -9261,6 +9262,7 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "factorisation",
    "lora",
    "pca"
   ],
@@ -10148,11 +10150,6 @@
    },
    {
     "chapter": "soft-labels",
-    "section": "conditional",
-    "title": "Conditional probabilities over incorrect classes"
-   },
-   {
-    "chapter": "soft-labels",
     "section": "evidence",
     "title": "Teacher accuracy, probability estimates and student fidelity"
    }
@@ -10711,6 +10708,25 @@
   ]
  },
  {
+  "id": "1.2.949",
+  "url": "https://arxiv.org/abs/2210.17323",
+  "title": "2210.17323 (arxiv.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "ptq"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "ptq",
+    "section": "transformer",
+    "title": "Weight error and projection output error"
+   }
+  ]
+ },
+ {
   "id": "1.2.781",
   "url": "https://arxiv.org/abs/2211.04325",
   "title": "Will We Run Out of Data?",
@@ -10791,6 +10807,25 @@
     "chapter": "evaluation",
     "section": "same",
     "title": "The evaluation protocol"
+   }
+  ]
+ },
+ {
+  "id": "1.2.950",
+  "url": "https://arxiv.org/abs/2211.10438",
+  "title": "2211.10438 (arxiv.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "ptq"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "ptq",
+    "section": "transformer",
+    "title": "Weight error and projection output error"
    }
   ]
  },
@@ -11467,6 +11502,25 @@
   ]
  },
  {
+  "id": "1.2.951",
+  "url": "https://arxiv.org/abs/2305.14314",
+  "title": "2305.14314 (arxiv.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "lora"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "lora",
+    "section": "merge",
+    "title": "Merge for evaluation"
+   }
+  ]
+ },
+ {
   "id": "1.2.929",
   "url": "https://arxiv.org/abs/2305.14627",
   "title": "2305.14627 (arxiv.org)",
@@ -11836,11 +11890,6 @@
   "cites": [
    {
     "chapter": "affinity",
-    "section": "alternatives",
-    "title": "Feature regression and cached targets"
-   },
-   {
-    "chapter": "affinity",
     "section": "problem",
     "title": "Hard targets for image-text retrieval"
    },
@@ -12045,23 +12094,13 @@
    },
    {
     "chapter": "affinity",
-    "section": "alternatives",
-    "title": "Feature regression and cached targets"
-   },
-   {
-    "chapter": "affinity",
     "section": "evidence",
-    "title": "Loss and compression ablations"
+    "title": "Loss ablations"
    },
    {
     "chapter": "affinity",
     "section": "example",
     "title": "Row and column probabilities for three pairs"
-   },
-   {
-    "chapter": "affinity",
-    "section": "inheritance",
-    "title": "Weight inheritance in both towers"
    },
    {
     "chapter": "affinity",
@@ -12072,11 +12111,6 @@
     "chapter": "affinity",
     "section": "problem",
     "title": "Hard targets for image-text retrieval"
-   },
-   {
-    "chapter": "affinity",
-    "section": "stages",
-    "title": "Progressive compression and recovery"
    },
    {
     "chapter": "clip-kd",
@@ -12162,11 +12196,6 @@
     "chapter": "soft-labels",
     "section": "limits",
     "title": "Limits and open questions"
-   },
-   {
-    "chapter": "structured",
-    "section": "choose",
-    "title": "Head importance and learned gates"
    },
    {
     "chapter": "structured",
@@ -12454,13 +12483,8 @@
   "cites": [
    {
     "chapter": "affinity",
-    "section": "alternatives",
-    "title": "Feature regression and cached targets"
-   },
-   {
-    "chapter": "affinity",
-    "section": "appendix",
-    "title": "Appendix: Replay costs and an initialisation experiment"
+    "section": "",
+    "title": "Sources"
    },
    {
     "chapter": "mobileclip",
@@ -12547,7 +12571,9 @@
   "title": "2312.05821 (arxiv.org)",
   "tag": "paper",
   "fetched": "2026-12-30",
-  "topics": [],
+  "topics": [
+   "factorisation"
+  ],
   "tier": "supporting",
   "cited": false,
   "cites": []
@@ -12939,7 +12965,9 @@
   "title": "2403.07378 (arxiv.org)",
   "tag": "paper",
   "fetched": "2026-12-30",
-  "topics": [],
+  "topics": [
+   "factorisation"
+  ],
   "tier": "supporting",
   "cited": false,
   "cites": []
@@ -17316,6 +17344,7 @@
   "tag": "code",
   "fetched": "2026-12-30",
   "topics": [
+   "factorisation",
    "rag"
   ],
   "tier": "supporting",
@@ -17331,15 +17360,21 @@
   "tag": "code",
   "fetched": "2026-12-29",
   "topics": [
-   "affinity"
+   "affinity",
+   "clip-kd"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
    {
     "chapter": "affinity",
-    "section": "alternatives",
-    "title": "Feature regression and cached targets"
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "clip-kd",
+    "section": "losses",
+    "title": "What is being matched"
    }
   ]
  },
@@ -17417,14 +17452,8 @@
    "affinity"
   ],
   "tier": "supporting",
-  "cited": true,
-  "cites": [
-   {
-    "chapter": "affinity",
-    "section": "inheritance",
-    "title": "Weight inheritance in both towers"
-   }
-  ]
+  "cited": false,
+  "cites": []
  },
  {
   "id": "1.2.837",
@@ -17437,14 +17466,8 @@
    "affinity"
   ],
   "tier": "supporting",
-  "cited": true,
-  "cites": [
-   {
-    "chapter": "affinity",
-    "section": "inheritance",
-    "title": "Weight inheritance in both towers"
-   }
-  ]
+  "cited": false,
+  "cites": []
  },
  {
   "id": "1.2.840",
@@ -17508,13 +17531,13 @@
   "cites": [
    {
     "chapter": "learned-masks",
-    "section": "cut",
-    "title": "Turn gates into smaller matrices"
+    "section": "count",
+    "title": "Price the whole network"
    },
    {
-    "chapter": "structured",
-    "section": "choose",
-    "title": "Head importance and learned gates"
+    "chapter": "learned-masks",
+    "section": "cut",
+    "title": "Turn gates into smaller matrices"
    },
    {
     "chapter": "structured",
@@ -17574,11 +17597,6 @@
   "cited": true,
   "cites": [
    {
-    "chapter": "affinity",
-    "section": "inheritance",
-    "title": "Weight inheritance in both towers"
-   },
-   {
     "chapter": "inheritance",
     "section": "manual",
     "title": "Choose layers and channels by rule"
@@ -17621,7 +17639,7 @@
   "cites": []
  },
  {
-  "id": "1.1.87",
+  "id": "1.2.952",
   "url": "https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/training/train.py",
   "title": "TinyCLIP/src/training/train.py at ad981bf308f007c4a47c1b34786cc90bbfd2c43c · wkcn/TinyCLIP · GitHub",
   "authors": "wkcn/TinyCLIP",
@@ -17632,7 +17650,7 @@
    "learned-masks",
    "structured"
   ],
-  "tier": "core",
+  "tier": "supporting",
   "cited": true,
   "cites": [
    {
@@ -17649,12 +17667,10 @@
     "chapter": "learned-masks",
     "section": "target",
     "title": "Aim at a size"
-   },
-   {
-    "chapter": "structured",
-    "section": "choose",
-    "title": "Head importance and learned gates"
    }
+  ],
+  "retired": [
+   "1.1.87"
   ]
  },
  {
@@ -17726,11 +17742,6 @@
   "tier": "supporting",
   "cited": true,
   "cites": [
-   {
-    "chapter": "affinity",
-    "section": "inheritance",
-    "title": "Weight inheritance in both towers"
-   },
    {
     "chapter": "affinity",
     "section": "loss",
@@ -19062,7 +19073,9 @@
   "title": "mml-book.pdf (mml-book.github.io)",
   "tag": "book",
   "fetched": "2026-12-28",
-  "topics": [],
+  "topics": [
+   "factorisation"
+  ],
   "tier": "supporting",
   "cited": false,
   "cites": []
@@ -19157,7 +19170,7 @@
    {
     "chapter": "affinity",
     "section": "evidence",
-    "title": "Loss and compression ablations"
+    "title": "Loss ablations"
    },
    {
     "chapter": "entropy",
@@ -19757,6 +19770,7 @@
    "block",
    "cross-entropy",
    "entropy",
+   "factorisation",
    "generalisation",
    "gpt",
    "kernel-approximation",
@@ -20895,7 +20909,9 @@
   "title": "low-rank-matrix-factorization-for-deep-neural-network-training-with-high-dimensional-output-targets (research.ibm.com)",
   "tag": "web",
   "fetched": "2026-12-30",
-  "topics": [],
+  "topics": [
+   "factorisation"
+  ],
   "tier": "supporting",
   "cited": false,
   "cites": []

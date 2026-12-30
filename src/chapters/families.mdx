@@ -44,6 +44,8 @@ A Gram match has its own limits. It tolerates rotations and reflections, but not
 
 Published methods differ in exactly this freedom. FitNets matches a hidden layer through a learned regressor and so leaves the student's basis free ([equation 3](https://arxiv.org/pdf/1412.6550)), as <Link id="fitnets" /> explains. Relational distillation matches pairwise distances divided by their mean, which also frees the scale and the origin ([Park et al., equation 5](https://arxiv.org/pdf/1904.05068)). Whether the teacher is frozen, trained alongside the student or derived from it is a separate choice that combines with any of the three.
 
+Group the tests by what they require of the coordinates. <Link id="fitnets" /> learns a map before matching coordinates. <Link id="transfer" /> aggregates channel energy before comparison. <Link id="relational" /> works with the geometry across examples, and <Link id="crd" /> learns a critic to distinguish matched teacher and student features from mismatches. For responses, <Link id="decoupled" /> reweights the output loss, <Link id="patient" /> tests whether teacher and student see the same input, and <Link id="deit" /> gives the teacher its own readout. <Link id="dino" /> uses a moving teacher with the same architecture as the student. When outputs are sequences, start at <Link id="sequence-kd" /> and vary the source of the prefix separately from the direction of KL.
+
 <details>
 <summary>Which losses still work if the teacher has 512 features and the student 128?</summary>
 The Gram loss directly. Feature matching needs an adapter. Response matching depends only on the outputs having the same classes.

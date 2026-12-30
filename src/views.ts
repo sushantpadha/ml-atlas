@@ -41,7 +41,7 @@ const llm: [stage: string, ids: string[]][] = [
   ],
   [
     "Training on feedback",
-    ["sft", "reward-models", "policy-gradients", "ppo", "rlhf", "dpo"],
+    ["sft", "lora", "reward-models", "policy-gradients", "ppo", "rlhf", "dpo"],
   ],
   [
     "Reasoning",

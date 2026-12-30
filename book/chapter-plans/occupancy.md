@@ -5,13 +5,12 @@ tier: standard
 status: reviewed
 map-parent: cuda-blocks
 question: "Why can a kernel with few active warps stall?"
-essence: "Register and shared-memory use limit resident warps, leaving fewer ready warps to hide latency."
+essence: "Registers and shared memory limit how many warps an SM can keep resident. In a model with fixed latency L, sustaining bandwidth B takes B times L bytes in flight, so a kernel cannot reach B if its resident warps together request fewer at a time."
 graph-edges:
   needs: [cuda-blocks, warps]
-  coveredBy: [gpu-tiled-matmul]
   sameIdea:
-    - { to: roofline, why: "Too few warps in flight put a kernel far below the roof." }
-    - { to: profiling, why: "A kernel far below both limits may have too few warps in flight." }
+    - { to: throughput, why: "Little's law fixes the bytes that must be in flight to sustain a memory bandwidth; occupancy asks whether the resident warps can hold them." }
+    - { to: roofline, why: "Too few resident warps put a lower ceiling under the memory roof, since they cannot keep enough bytes in flight to reach peak bandwidth." }
 research:
   pack: false
   sources: [cudabest, volta-latency, gpu]
@@ -20,9 +19,14 @@ research:
 ## Topics
 
 - flight: Memory latency and bytes in flight
-- room: Register and shared memory limits
+- room: Register and shared memory limits (main result)
 - fix: Independent work within a warp
 
-## Old plan, to trim
+## Left to other chapters
 
-Relate resident warps to latency hiding. A residency ceiling does not predict throughput alone.
+- warps: the number of warps one scheduler needs to stay busy
+- throughput: Little's law
+- cuda-blocks: block size limits
+- shared-memory: shared-memory capacity
+- profiling: reading occupancy and stall reasons
+- memory: the latency of each level

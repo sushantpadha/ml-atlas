@@ -5,9 +5,9 @@ tier: standard
 status: reviewed
 map-parent: test-time-compute
 question: "What changed when reasoning time became a visible model capability?"
-essence: "Reasoning-focused systems used additional inference computation and training to improve multi-step tasks. Public details vary by system."
+essence: "OpenAI reported that o1, trained by reinforcement learning to reason at length, improved with both more training and more thinking, but did not disclose its size, reward or data. Choosing among more samples raised scores at steeply rising cost: halving a later model's error on one puzzle test took about 170 times the tokens."
 graph-edges:
-  needs: [test-time-compute, rlvr]
+  needs: [test-time-compute]
   coveredBy: [test-time-compute]
   sameIdea:
     - { to: self-consistency, why: "The vote of 64 samples is the same method on top of a trained reasoner." }
@@ -19,9 +19,13 @@ research:
 ## Topics
 
 - shift: Reasoning length as a trained behaviour
-- known: Published results and undisclosed recipe
+- known: Published results and undisclosed recipe (main result)
 - price: The cost of the last points of accuracy
 
-## Old plan, to trim
+## Left to other chapters
 
-Separate reported training, voting and selection gains. Flag undisclosed recipe details.
+- test-time-compute: coverage, selection and budgets
+- self-consistency: voting over samples
+- verifiers: choosing by a learned score
+- r1-generation: a published training recipe
+- chain-of-thought: whether written reasons are faithful

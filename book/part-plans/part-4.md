@@ -8,7 +8,7 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 A representation is a vector computed from an input, meant to keep the differences that later tasks need and ignore the rest. Augmented views of one image can say what to ignore without labels, but a constant output also makes views agree, so training needs a further mechanism that prevents this collapse.
 - full, reviewed. Has text.
 - teaches: Representation learning, Contrastive learning.
-- graph-edges: needs dot, variance; needed by triplet, infonce, masked-image; covers metric-learning, augmentation, triplet, simclr, moco, dino, masked-image.
+- graph-edges: needs dot, variance; needed by triplet, infonce, masked-image; covers augmentation, triplet, simclr, moco, dino, masked-image.
 
 ## triplet: Triplet loss
 
@@ -85,7 +85,7 @@ A zero-shot classifier takes the text embedding of a sentence about each class a
 Top-1 accuracy is the share of images whose highest-scored class is correct, and recall at K is the share of queries with at least one relevant item among their first K results. Recall figures can be compared only when the query direction, the gallery, the relevance labels and the tie rule all agree.
 - full, reviewed. Has text.
 - teaches: Recall at K.
-- graph-edges: needs generalisation; needed by noise, clip-kd, rag, a1, data, results; covered by clip; same idea as nearest-neighbours, emergence.
+- graph-edges: needs generalisation; needed by noise, clip-kd, a1, data, results; covered by clip; same idea as nearest-neighbours, emergence, rag.
 
 ## noise: Web pairs and false negatives
 

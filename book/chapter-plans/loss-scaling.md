@@ -5,10 +5,9 @@ tier: standard
 status: reviewed
 map-parent: precision
 question: "How can half precision preserve small gradients?"
-essence: "Scale the loss before backpropagation and unscale gradients before the optimiser step."
+essence: "Multiplying the loss by a constant S before backpropagation multiplies every gradient by S, so small ones can survive float16 rounding, and dividing by S in float32 before the update restores their size. S must also keep the largest scaled gradient from overflowing."
 graph-edges:
-  needs: [precision]
-  coveredBy: [precision]
+  needs: [precision, backprop]
   sameIdea:
     - { to: t-squared, why: "Both multiply gradients by a known constant and have to account for it." }
 research:
@@ -19,10 +18,13 @@ research:
 ## Topics
 
 - small: Gradient underflow in float16
-- slide: Scaling the backward pass
+- slide: Scaling the backward pass (main result)
 - search: Dynamic scale selection
 - order: Unscaling before clipping
 
-## Old plan, to trim
+## Left to other chapters
 
-Protect gradient range and undo the scale before updates. Distinguish t-squared.
+- precision: choosing a format and keeping float32 master weights
+- formats: how floating point numbers are laid out
+- accumulation: adding gradients over microbatches
+- t-squared: the other known factor on gradients, from a distillation temperature

@@ -15,7 +15,7 @@ A multilayer perceptron alternates learned affine maps with a fixed nonlinear fu
 Reverse-mode differentiation gets the derivative of one scalar output with respect to every value in a program from one evaluation and one sweep back through it, adding the contributions of all the uses of a value. If the backward rule of every operation costs at most a constant multiple of the operation, the whole gradient costs a constant multiple of the output, but the sweep must store or recompute the forward values.
 - full, reviewed. Has pack, text.
 - teaches: Vector-Jacobian product, Computational graph, Backpropagation, Automatic differentiation, Reverse mode.
-- graph-edges: needs gradients, chain, mlp; needed by residual, batchnorm, layernorm, rnn, lstm, autoencoders, gan, diffusion, learned-masks, qat, checkpointing, lora; covers chain, checkpointing; special case of chain.
+- graph-edges: needs gradients, chain, mlp; needed by residual, batchnorm, layernorm, rnn, lstm, autoencoders, gan, diffusion, learned-masks, qat, loss-scaling, checkpointing, flashattention-backward, lora; covers chain, checkpointing; special case of chain.
 
 ## activations: Activations and saturation
 
@@ -113,7 +113,7 @@ Word2vec learns a vector for each word by training it to predict, or be predicte
 A recurrent network updates a hidden state from the current input and the previous state, with the same weights at every step, so it accepts sequences of any length. The gradient across many steps is a product of one Jacobian per step, which can shrink or grow exponentially with the distance.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs mlp, backprop; needed by lstm, seq2seq, state-space-models; same idea as linear-attention, chain-of-thought; fixed by lstm.
+- graph-edges: needs mlp, backprop; needed by lstm, seq2seq; same idea as linear-attention, chain-of-thought; fixed by lstm.
 
 ## lstm: LSTMs
 

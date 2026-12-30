@@ -15,28 +15,28 @@ Broadcasting matches the axes of two arrays by position, counting from the last,
 The dot product of two nonzero vectors is the product of their lengths and the cosine of the angle between them, so as a similarity score it mixes direction with length. On vectors of unit length, ranking by dot product, by cosine and by Euclidean distance gives the same order.
 - full, reviewed. Has text, exercises.
 - teaches: Dot product, Cosine similarity, Cauchy-Schwarz inequality.
-- graph-edges: needed by matmul, projections, gradients, kernels, nearest-neighbours, attention, representation; same idea as rope, rmsnorm.
+- graph-edges: needed by matmul, projections, gradients, svm, kernels, nearest-neighbours, attention, representation; same idea as rope, rmsnorm.
 
 ## matmul: Matrices as maps and matmul as many dot products
 
 Each entry of a matrix product is the dot product of a row of the left matrix and a column of the right one. This definition is the one under which the product of two matrices applies one linear map and then the other.
 - full, reviewed. Has text, exercises.
 - teaches: Matrix multiplication.
-- graph-edges: needs dot, shapes; needed by least-squares, eigenvectors, svd, gradients, chain, gaussians, linear, softmax, mlp, convolution, word2vec, embeddings, attention, heads, state-space-models, naive-matmul, precision, tensor-parallel; same idea as embeddings.
+- graph-edges: needs dot, shapes; needed by least-squares, eigenvectors, svd, gradients, chain, gaussians, linear, softmax, mlp, convolution, word2vec, embeddings, attention, heads, state-space-models, naive-matmul, cache-tiled-matmul, precision, tensor-parallel; same idea as embeddings.
 
 ## projections: Projections
 
 The point of a line closest to a vector is the one whose error is at a right angle to the line. For the line through the origin along a nonzero vector u, the point closest to x is u scaled by the dot product of u and x divided by the squared length of u.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs dot; needed by least-squares; covered by linear; same idea as linear.
+- graph-edges: needs dot; needed by least-squares; covered by linear.
 
 ## least-squares: Least squares
 
 When linear equations have no exact solution, least squares takes the coefficients that minimise the sum of squared residuals. The fitted vector is then the projection of the target onto the column space of the matrix and is unique, while the coefficients are unique only if the columns are linearly independent.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs projections, matmul; covered by linear; same idea as kaplan-scaling.
+- graph-edges: needs projections, matmul; covered by linear; same idea as linear, kaplan-scaling.
 
 ## eigenvectors: Eigenvectors
 
@@ -85,14 +85,14 @@ The eigenvalues of the Hessian are the curvatures of a loss along its eigenvecto
 A random variable is a fixed function on a set of outcomes, so the probability on the outcomes gives it a distribution over its values. That distribution answers every question about the number alone, but does not record how the number depends on any other quantity.
 - full, reviewed. Has pack, text.
 - teaches: Random variable.
-- graph-edges: needed by expectation, bayes, sampling, entropy, discriminative-generative.
+- graph-edges: needed by expectation, bayes, sampling, entropy.
 
 ## expectation: Expectation
 
 The expectation of a quantity weights each of its values by its probability, and is finite when the absolute values have a finite weighted sum. It is linear however strongly the terms depend on each other, but it does not in general commute with a nonlinear function.
 - full, reviewed. Has pack, text.
 - teaches: Expectation, Conditional expectation, Empirical risk, Population risk.
-- graph-edges: needs random-variables; needed by variance, sampling, monte-carlo, entropy, statistical-bias-variance, kernel-regression, k-means, em.
+- graph-edges: needs random-variables; needed by variance, sampling, monte-carlo, entropy, statistical-bias-variance, kernel-regression, nearest-neighbours, k-means, em.
 
 ## variance: Variance
 
@@ -113,21 +113,21 @@ A Gaussian with a positive definite covariance matrix has a density fixed entire
 Bayes' rule gives the probability of a hypothesis after an observation of positive probability: its prior probability times the probability of the observation under it, divided by the total probability of the observation. When the hypothesis is rare, even accurate evidence can leave it improbable.
 - standard, planned. Has nothing yet.
 - teaches: Bayes' rule.
-- graph-edges: needs random-variables; needed by priors-map, naive-bayes, gda; same idea as verifiers.
+- graph-edges: needs random-variables; needed by priors-map, discriminative-generative, naive-bayes, gda; same idea as verifiers.
 
 ## sampling: Sampling
 
 To sample from a law is to produce a random variable with that law, and one uniform number suffices for any law on the real line, through its quantile function. A batch also has a joint law fixed by how it is drawn, so draws with and without replacement can agree at every position and still differ as batches.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Ancestral sampling.
-- graph-edges: needs random-variables, expectation; needed by monte-carlo, mle, sgd, generalisation.
+- graph-edges: needs random-variables, expectation; needed by monte-carlo, mle, sgd, generalisation; same idea as speculative-decoding.
 
 ## monte-carlo: Monte Carlo estimates
 
 The average of a function over n independent draws from one law estimates its expectation, with standard deviation equal to that of the function divided by the square root of n when the variance is finite. If rows that depend on one another are counted as independent, the reported error can be too small by a factor that more data of the same kind does not remove.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Standard error, Monte Carlo method.
-- graph-edges: needs sampling, expectation, variance; needed by policy-gradients; same idea as self-consistency, speculative-decoding.
+- graph-edges: needs sampling, expectation, variance; needed by policy-gradients; same idea as self-consistency.
 
 ## entropy: Entropy
 
@@ -148,7 +148,7 @@ The log loss charges a forecast the negative logarithm of the probability it gav
 The KL divergence from p to q is the extra log loss that the forecast q pays on average when outcomes follow p. It is zero only when the two laws agree and cannot grow when both pass through the same random map, but it is not symmetric and is not a distance.
 - full, reviewed. Has text, exercises.
 - teaches: KL divergence, Total variation distance.
-- graph-edges: needs cross-entropy, entropy; needed by vae, gan, infonce-bound, t-squared, reverse-kl; covered by cross-entropy; same idea as em.
+- graph-edges: needs cross-entropy, entropy; needed by em, vae, gan, infonce-bound, t-squared, reverse-kl; covered by cross-entropy; same idea as em.
 
 ## mle: Maximum likelihood
 
@@ -190,7 +190,7 @@ Momentum adds a fraction of the previous step to each new one, so gradients that
 Adam divides an average of recent gradients by their recent root mean square, coordinate by coordinate, after correcting both for their start at zero. Without the small constant in the denominator, rescaling a coordinate's gradients leaves its updates unchanged, but for any averaging rates with the first below the square root of the second, there are convex problems on which Adam does not converge.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Hessian, Adam.
-- graph-edges: needs momentum, variance; needed by adamw, warmup; covers adamw, warmup; same idea as moco; fixed by adamw.
+- graph-edges: needs momentum, variance; needed by adamw, warmup, zero; covers adamw, warmup; same idea as moco; fixed by adamw.
 
 ## adamw: AdamW
 

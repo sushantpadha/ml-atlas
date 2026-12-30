@@ -38,13 +38,14 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 1. Classical ML (24)
 
+- recipe: The model, loss and optimizer recipe [reviewed, tour 14] text exercises
 - linear: Linear regression [reviewed, tour 15] pack text exercises
-  - ridge: Ridge regression [reviewed] text exercises
-  - lasso: Lasso regression [reviewed] text exercises
+- ridge: Ridge regression [reviewed] text exercises
+- lasso: Lasso regression [reviewed] text exercises
 - logistic: Logistic regression [reviewed, tour 21] pack text exercises
-  - discriminative-generative: Discriminative and generative models [reviewed] text exercises
   - gda: Gaussian discriminant analysis [reviewed] text exercises
 - softmax: Softmax regression [reviewed, tour 22] pack text exercises
+- discriminative-generative: Discriminative and generative models [reviewed] text exercises
 - naive-bayes: Naive Bayes [reviewed] text exercises
 - svm: SVMs and margins [reviewed] text exercises
 - kernels: Kernels [done, tour 23] pack text exercises
@@ -59,9 +60,8 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - trees: Decision trees [reviewed] text exercises
 - boosting: Boosting [reviewed] text exercises
 - generalisation: Train and test error [reviewed, tour 43] pack text exercises
-  - recipe: The model, loss and optimizer recipe [reviewed, tour 14] text exercises
-  - bias-variance-tradeoff: Bias-variance tradeoff [reviewed] text exercises
-  - double-descent: Double descent [reviewed] text exercises
+- bias-variance-tradeoff: Bias-variance tradeoff [reviewed] text exercises
+- double-descent: Double descent [reviewed] text exercises
 
 ## Part 2. Deep networks (23)
 
@@ -91,10 +91,8 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 3. Attention and transformers (28)
 
+- tokens: Tokens [reviewed, tour 19] text exercises
 - embeddings: Embeddings [reviewed, tour 20] text exercises
-  - tokens: Tokens [reviewed, tour 19] text exercises
-  - tokenisers: Tokenisers [reviewed] text exercises
-  - bpe: Byte pair encoding [reviewed] text exercises
 - attention: Attention as a soft lookup [reviewed, tour 25] text exercises
   - scaling: Why we divide by the square root of d_h [reviewed, tour 26] text exercises
 - positions: Position information [reviewed, tour 29] pack text exercises
@@ -108,16 +106,18 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - gpt: GPT [reviewed] pack text exercises
   - masks: Causal and padding masks [reviewed, tour 28] text exercises
   - bert: BERT [reviewed] text exercises
+- tokenisers: Tokenisers [reviewed] text exercises
+- bpe: Byte pair encoding [reviewed] text exercises
 - decoding: Decoding [reviewed] text exercises
   - decoder-sampling: Sampling strategies [reviewed] text exercises
 - mqa: Multi-query attention [reviewed] text exercises
 - gqa: Grouped-query attention [reviewed] text exercises
 - mla: Multi-head latent attention [reviewed] text exercises
+- sliding-window: Sliding-window attention [reviewed] text exercises
+- sparse-attention: Sparse attention [reviewed] text exercises
 - linear-attention: Linear attention [reviewed] text exercises
-  - sliding-window: Sliding-window attention [reviewed] text exercises
-  - sparse-attention: Sparse attention [reviewed] text exercises
-  - state-space-models: State space models [reviewed] text exercises
-  - hybrids: Attention and state space hybrids [reviewed] text exercises
+- state-space-models: State space models [reviewed] text exercises
+- hybrids: Attention and state space hybrids [reviewed] text exercises
 - moe: Mixture of experts [reviewed] text exercises
 
 ## Part 4. Contrastive and multimodal learning (15)
@@ -171,55 +171,55 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 6. GPUs and memory (44)
 
-- profiling: Profiling GPU work [reviewed] text exercises
+- memory: The GPU memory hierarchy [reviewed, tour 72] text exercises
+- bandwidth: Bandwidth in numbers [reviewed, tour 76] text exercises
+- arithmetic-intensity: Arithmetic intensity [reviewed, tour 77] text exercises
+- roofline: The roofline model [reviewed, tour 78] pack text exercises
   - throughput: Throughput and latency [reviewed, tour 68] text exercises
   - cpu-gpu: CPU and GPU [reviewed, tour 69] text exercises
   - simt: SIMT execution [reviewed, tour 70] text exercises
   - warps: Warps and SMs [reviewed, tour 71] text exercises
-  - memory: The GPU memory hierarchy [reviewed, tour 72] text exercises
-  - bandwidth: Bandwidth in numbers [reviewed, tour 76] text exercises
-  - arithmetic-intensity: Arithmetic intensity [reviewed, tour 77] text exercises
-  - roofline: The roofline model [reviewed, tour 78] pack text exercises
-  - cuda-kernel: CUDA kernels [reviewed] text exercises
+- cuda-kernel: CUDA kernels [reviewed] text exercises
+- profiling: Profiling GPU work [reviewed] text exercises
+- cuda-blocks: CUDA blocks and grids [reviewed] text exercises
+- shared-memory: Shared memory [reviewed] text exercises
+- synchronisation: GPU synchronisation [reviewed] text exercises
+- occupancy: Occupancy [reviewed] text exercises
+- coalescing: Coalesced access [reviewed] text exercises
+- naive-matmul: Naive matmul [reviewed] text exercises
+- cache-tiled-matmul: Matmul tiled for caches [reviewed] text exercises
 - gpu-tiled-matmul: Matmul tiled for GPUs [reviewed] text exercises
-  - cuda-blocks: CUDA blocks and grids [reviewed] text exercises
-  - shared-memory: Shared memory [reviewed] text exercises
-  - synchronisation: GPU synchronisation [reviewed] text exercises
-  - occupancy: Occupancy [reviewed] text exercises
-  - coalescing: Coalesced access [reviewed] text exercises
-  - naive-matmul: Naive matmul [reviewed] text exercises
-  - cache-tiled-matmul: Matmul tiled for caches [reviewed] text exercises
   - tensor-cores: Tensor cores [reviewed] text exercises
 - precision: Mixed precision [reviewed, tour 73] text exercises
-  - loss-scaling: Loss scaling [reviewed] text exercises
-  - checkpointing: Activation checkpointing [reviewed, tour 74] text exercises
-  - accumulation: Gradient accumulation [reviewed, tour 75] text exercises
-  - effective-batch: Effective batch and contrastive negatives [reviewed, tour 79] text exercises
+- loss-scaling: Loss scaling [reviewed] text exercises
+- checkpointing: Activation checkpointing [reviewed, tour 74] text exercises
+- accumulation: Gradient accumulation [reviewed, tour 75] text exercises
+- effective-batch: Effective batch and contrastive negatives [reviewed, tour 79] text exercises
 - attention-io: Attention reads and writes [reviewed] text exercises
 - attention-matrix: The matrix that does not fit [reviewed] text exercises
 - attention-tiling: Tile attention [reviewed] text exercises
 - softmax-tiling-problem: The softmax obstacle [reviewed] text exercises
+- online-softmax: Online softmax [reviewed] text exercises
 - flashattention: FlashAttention [reviewed] text exercises
-  - online-softmax: Online softmax [reviewed] text exercises
+  - flashattention-2: FlashAttention-2 [reviewed] text exercises
+  - flashattention-3: FlashAttention-3 [reviewed] text exercises
+  - flashattention-later: After FlashAttention-3 [reviewed] text exercises
+  - triton: Triton [reviewed] text exercises
 - flashattention-backward: FlashAttention backward [reviewed] text exercises
-- flashattention-2: FlashAttention-2 [reviewed] text exercises
-- flashattention-3: FlashAttention-3 [reviewed] text exercises
-- flashattention-later: After FlashAttention-3 [reviewed] text exercises
-- triton: Triton [reviewed] text exercises
 - torch-compile: torch.compile [reviewed] text exercises
+- interconnects: GPU interconnects [reviewed] text exercises
+- collectives: Collective communication [reviewed] text exercises
+- data-parallel: Data parallelism [reviewed] text exercises
 - zero: ZeRO [reviewed] text exercises
-  - interconnects: GPU interconnects [reviewed] text exercises
-  - collectives: Collective communication [reviewed] text exercises
-  - data-parallel: Data parallelism [reviewed] text exercises
   - fsdp: Fully sharded data parallelism [reviewed] text exercises
-  - tensor-parallel: Tensor parallelism [reviewed] text exercises
-  - pipeline-parallel: Pipeline parallelism [reviewed] text exercises
-  - expert-parallel: Expert parallelism [reviewed] text exercises
+- tensor-parallel: Tensor parallelism [reviewed] text exercises
+- pipeline-parallel: Pipeline parallelism [reviewed] text exercises
+- expert-parallel: Expert parallelism [reviewed] text exercises
 
 ## Part 7. Scale and frontier models (41)
 
+- pretraining-data: Pretraining data [reviewed] text exercises
 - chinchilla: Chinchilla compute allocation [reviewed] text exercises
-  - pretraining-data: Pretraining data [reviewed] text exercises
   - kaplan-scaling: Kaplan scaling laws [reviewed] text exercises
   - scaling-after-chinchilla: Scaling after Chinchilla [reviewed] text exercises
 - evaluation: Model evaluation [reviewed] text exercises
@@ -229,16 +229,17 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - training-compute: Training compute by year [reviewed] text exercises
   - flops-dollar: FLOPs per dollar [reviewed] text exercises
   - power: Power and energy [reviewed] text exercises
-  - algorithmic-progress: Algorithmic progress [reviewed] text exercises
   - compute-milestones: What compute jumps enabled [reviewed] text exercises
+- algorithmic-progress: Algorithmic progress [reviewed] text exercises
+- lora: LoRA [done] text
 - policy-gradients: Policy gradients [reviewed] text exercises
   - ppo: PPO [reviewed] text exercises
 - rlhf: RLHF [reviewed] text exercises
   - sft: Supervised fine-tuning [reviewed] text exercises
-  - lora: LoRA [done] text
   - reward-models: Reward models [reviewed] text exercises
   - dpo: DPO [reviewed] text exercises
   - constitutional: Constitutional methods [reviewed] text exercises
+- process-rewards: Process rewards [reviewed] text exercises
 - grpo: GRPO [reviewed] text exercises
   - rlvr: RL on verifiable rewards [reviewed] text exercises
   - r1-generation: The R1 generation [reviewed] text exercises
@@ -246,7 +247,6 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
   - chain-of-thought: Chain of thought [reviewed] text exercises
   - self-consistency: Self-consistency [reviewed] text exercises
   - verifiers: Verifiers [reviewed] text exercises
-  - process-rewards: Process rewards [reviewed] text exercises
   - search: Search over reasoning [reviewed] text exercises
   - o1-generation: The o1 generation [reviewed] text exercises
 - reasoning-after-r1: Reasoning after R1 [reviewed] text exercises
@@ -256,8 +256,8 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - paged-attention: Paged attention [reviewed] text exercises
 - speculative-decoding: Speculative decoding [reviewed] text exercises
 - long-context: Long context [reviewed] text exercises
-  - rag: Retrieval-augmented generation [reviewed] pack text
-  - agents-tools: Agents and tool use [reviewed] text exercises
+- rag: Retrieval-augmented generation [reviewed] pack text
+- agents-tools: Agents and tool use [reviewed] text exercises
 - interpretability: Interpretability [reviewed] text exercises
 
 ## Part 8. TinyCLIP (8)

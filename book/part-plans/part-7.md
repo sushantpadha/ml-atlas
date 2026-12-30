@@ -5,287 +5,287 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 
 ## pretraining-data: Pretraining data
 
-Coverage, duplication, quality, licensing and contamination change what training can teach and how results should be read.
+A pretraining corpus is whatever a selection rule keeps, so its quality can only be judged for a stated model, number of training tokens and set of tests. MinHash gives each page short keys that pages sharing many short word runs are likely to have in common, so sorting by key finds near copies among billions of pages without comparing every pair.
 - standard, reviewed. Has text, exercises.
 - teaches: Pretraining, MinHash.
-- graph-edges: needed by kaplan-scaling, contamination; covered by chinchilla; same idea as generalisation, noise.
+- graph-edges: same idea as generalisation, noise, contamination.
 
 ## kaplan-scaling: Kaplan scaling laws
 
-Empirical power laws described loss trends over the studied ranges and suggested compute allocations.
+Kaplan and colleagues found that a language model's loss follows a power law in model size or in data when the other is plentiful, and in compute when size and data are both chosen well, over the range they measured. Their fits advised spending most extra compute on a larger model, an allocation that Chinchilla later revised.
 - standard, reviewed. Has text, exercises.
 - teaches: Scaling law.
-- graph-edges: needs pretraining-data; needed by chinchilla; covered by chinchilla; same idea as least-squares, training-compute; replaced by chinchilla.
+- graph-edges: needs gpt; needed by chinchilla, emergence, training-compute; covered by chinchilla; same idea as least-squares, training-compute; replaced by chinchilla.
 
 ## chinchilla: Chinchilla compute allocation
 
-Under its compute budget and assumptions, a smaller model trained on more tokens achieved lower loss.
+Under a fixed training compute budget and the recipe of Hoffmann and colleagues, loss is lowest when the number of parameters and the number of training tokens both grow roughly as the square root of the compute. This favours smaller models trained on more tokens than earlier practice used, although the best ratio of tokens to parameters depends on the data and the fit.
 - standard, reviewed. Has text, exercises.
 - teaches: Chinchilla, Compute-optimal.
-- graph-edges: needs kaplan-scaling; needed by scaling-after-chinchilla; covers pretraining-data, kaplan-scaling, scaling-after-chinchilla; same idea as bias-variance-tradeoff, double-descent; replaced kaplan-scaling.
+- graph-edges: needs kaplan-scaling; needed by scaling-after-chinchilla; covers kaplan-scaling, scaling-after-chinchilla; same idea as bias-variance-tradeoff, double-descent; replaced kaplan-scaling.
 
 ## scaling-after-chinchilla: Scaling after Chinchilla
 
-Inference demand, data limits and hardware costs change the objective beyond training loss at fixed compute.
+A deployed model also costs compute for every token it processes, so at a fixed target loss a smaller model trained on more tokens has the lower total once enough tokens will be served. The extra tokens can come from further passes over the same text, each worth less than the one before.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs chinchilla; needed by evaluation, algorithmic-progress; covered by chinchilla; same idea as mobileclip, test-time-compute.
+- graph-edges: needs chinchilla; covered by chinchilla; same idea as mobileclip, test-time-compute.
 
 ## evaluation: Model evaluation
 
-Specify dataset, prompt, sampling, tools, compute budget and scoring procedure.
+A benchmark score belongs to a model together with its prompt, inference settings, tools and scoring rule, so two scores compare models only when these are held fixed. A finite set of independent questions still leaves sampling error, which for two models tested on the same questions comes from their differences question by question.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs scaling-after-chinchilla, generalisation; needed by contamination, frontier-today; covers contamination, emergence, frontier-today; same idea as variance, generalisation.
+- graph-edges: needs generalisation; needed by contamination, frontier-today; covers contamination, emergence, frontier-today; same idea as variance, generalisation.
 
 ## contamination: Benchmark contamination
 
-Training data may contain test items or near duplicates, so audit overlap and use fresh evaluations.
+A benchmark score can overstate performance on new questions when test questions leaked into training, and the score alone cannot say by how much. A search for copied runs of words misses paraphrases, while newly written or later-dated questions of matched difficulty test the model without access to its training data.
 - standard, reviewed. Has text, exercises.
 - teaches: Benchmark contamination.
-- graph-edges: needs evaluation, pretraining-data; needed by emergence; covered by evaluation; same idea as generalisation.
+- graph-edges: needs evaluation; covered by evaluation; same idea as generalisation, pretraining-data.
 
 ## emergence: Emergent abilities debate
 
-A thresholded metric can look abrupt even when an underlying score improves smoothly. Test with multiple metrics.
+If each token of an answer is right independently with probability p, a score that requires every token is p raised to the answer length, so it can stay near zero and then jump while p improves smoothly. This explains many reported emergent abilities, but it does not show that every one comes from the scoring rule.
 - standard, reviewed. Has text, exercises.
 - teaches: Emergent ability.
-- graph-edges: needs contamination; covered by evaluation; same idea as metrics.
+- graph-edges: needs kaplan-scaling; covered by evaluation; same idea as metrics.
 
 ## training-compute: Training compute by year
 
-It estimates total arithmetic used in selected training runs and must state its estimation method and uncertainty.
+Training compute is the number of arithmetic operations a training run performs, which lets runs on different hardware be compared. When unpublished it is estimated from active weights times training tokens, or from chips, time, peak speed and the share of the peak achieved, and neither estimate says what the model can do.
 - standard, reviewed. Has text, exercises.
 - teaches: FLOP, Training compute.
-- graph-edges: needs roofline; needed by flops-dollar, power, algorithmic-progress, compute-milestones; covers flops-dollar, power, algorithmic-progress, compute-milestones; same idea as kaplan-scaling.
+- graph-edges: needs kaplan-scaling; needed by flops-dollar, power, algorithmic-progress, compute-milestones; covers flops-dollar, power, compute-milestones; same idea as kaplan-scaling.
 
 ## flops-dollar: FLOPs per dollar
 
-Falling cost per usable operation can raise affordable training compute, subject to utilisation and system costs.
+A run costs its operation count divided by the operations bought per dollar, which depends on the chip's peak speed, the share of it the run achieves and the hourly price. Spending rises when compute grows faster than work per dollar, and two costs compare only if they count the same items in the same number format.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs training-compute; covered by training-compute; same idea as roofline.
 
 ## power: Power and energy
 
-Training energy depends on device power, run duration and supporting infrastructure.
+A training run's energy is the number of chips times the run time times the average power of each chip, times an overhead for the building. The shorter the time over which that energy is spent, the more power is needed, so a site can limit a large run even when electricity is a small part of its cost.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs training-compute; covered by training-compute; same idea as bandwidth.
 
 ## algorithmic-progress: Algorithmic progress
 
-Better algorithms, data and training recipes can reduce compute needed for a fixed measured result.
+Algorithmic progress is the fall over time in the compute needed to reach a fixed score on a fixed test, estimated for language modelling as a halving about every eight months from 2012 to 2023. The rate depends on the task and score held fixed, includes changes in data and is hard to separate from the effect of scale.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs training-compute, scaling-after-chinchilla; needed by compute-milestones; covered by training-compute; same idea as patient.
+- graph-edges: needs training-compute; same idea as patient, compute-milestones.
 
 ## compute-milestones: What compute jumps enabled
 
-Compare dated systems and evaluations while separating compute effects from data and algorithm changes.
+A new system usually differs from an older one in data, architecture, recipe and test as well as in compute, so the gap between their scores does not measure what compute did. It does so only for two runs in which nothing else that affects the score changed, and then only for that setup.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs training-compute, algorithmic-progress; covered by training-compute; same idea as alexnet, frontier-today.
+- graph-edges: needs training-compute; covered by training-compute; same idea as alexnet, algorithmic-progress, frontier-today.
 
 ## sft: Supervised fine-tuning
 
-SFT maximises the likelihood of selected responses under prompts.
+Supervised fine-tuning continues training a pretrained language model on chosen conversations with the next-token loss, counted only on the response tokens. With token costs summed over the data, the best fit of an expressive enough model reproduces the mix of responses in the data, weak ones included, and the loss never says that one response is better than another.
 - standard, reviewed. Has text, exercises.
 - teaches: Fine-tuning, Supervised fine-tuning.
-- graph-edges: needs gpt; needed by lora, reward-models, rlhf, constitutional; covered by rlhf; same idea as sequence-kd, policy-gradients; made practical by lora.
+- graph-edges: needs gpt; needed by reward-models, rlhf, constitutional; covered by rlhf; same idea as sequence-kd, policy-gradients; made practical by lora.
 
 ## lora: LoRA
 
-Freeze the base matrix and learn a low-rank update through two narrow factors.
+LoRA freezes a pretrained weight matrix and trains a correction written as the product of two thin matrices, so the correction has rank at most their shared width. This trains far fewer numbers, but the frozen matrix must still be stored and a change of higher rank is out of reach.
 - standard, done. Has text.
 - teaches: LoRA.
-- graph-edges: needs sft, low-rank, backprop; covered by rlhf; same idea as svd, pca, factorisation; makes practical sft.
+- graph-edges: needs low-rank, backprop; same idea as svd, pca, factorisation; makes practical sft.
 
 ## reward-models: Reward models
 
-A reward model learns to score preferred responses above rejected ones from comparison data.
+A reward model gives each response a score, fitted so that the sigmoid of the difference between two scores predicts which one a judge prefers. Comparisons fix only differences within a prompt, and the score rewards whatever separates winners from losers in the data, including cues such as length.
 - standard, reviewed. Has text, exercises.
 - teaches: Reward model.
 - graph-edges: needs sft; needed by rlhf; covered by rlhf; same idea as logistic, metric-learning, dpo, verifiers, rlvr.
 
 ## policy-gradients: Policy gradients
 
-The score-function estimator weights the gradient of log response probability by a reward or advantage.
+The gradient of the expected reward equals the expected product of the reward and the gradient of the sampled response's log probability, so it needs samples and scores but no derivative of the reward. Subtracting a baseline that does not depend on the sampled response leaves this expectation unchanged and can cut the variance greatly, provided the samples come from the current model.
 - full, reviewed. Has text, exercises.
 - teaches: Policy gradient, Policy.
 - graph-edges: needs gradients, monte-carlo, gpt; needed by ppo, rlvr; covers ppo; same idea as mle, bias-variance-tradeoff, sft, process-rewards.
 
 ## ppo: PPO
 
-PPO clips a probability-ratio objective to constrain overly large updates from sampled data.
+PPO takes several steps on one batch by weighting each sample with the ratio of its new to its old probability, and drops a sample's gradient once that ratio has moved a set distance the way its advantage favours. This removes an incentive but does not bound how far the policy moves, and for pretrained language models with small learning rates the clip may rarely act.
 - standard, reviewed. Has text, exercises.
 - teaches: PPO.
 - graph-edges: needs policy-gradients; needed by rlhf; covered by policy-gradients; same idea as gradients, grpo.
 
 ## rlhf: RLHF
 
-A common pipeline uses SFT, a preference-trained reward model, then policy optimisation with a reference constraint.
+RLHF fits a reward to human comparisons and trains the model to raise it while paying for its KL divergence from a reference model, and the best policy is then the reference reweighted by the exponential of the reward divided by the price of that divergence. The reward is learned from a finite sample, so raising it far enough eventually lowers the quality it was meant to measure.
 - standard, reviewed. Has text, exercises.
 - teaches: RLHF.
-- graph-edges: needs sft, reward-models, ppo; needed by dpo, grpo; covers sft, lora, reward-models, dpo, constitutional; same idea as recipe, temperature, reverse-kl; trades off with dpo.
+- graph-edges: needs sft, reward-models, ppo; needed by dpo, constitutional, grpo; covers sft, reward-models, dpo, constitutional; same idea as recipe, temperature, reverse-kl; trades off with dpo.
 
 ## dpo: DPO
 
-DPO optimises a preference objective using policy and reference log probabilities directly.
+The best policy under a KL-penalised reward determines that reward up to a constant for each prompt, so DPO reads a policy's scaled log ratio to the reference as a reward and fits it to preference pairs, with no sampling, separate reward model or critic. The loss constrains only the gap between the two responses, so both can become less likely while it falls.
 - standard, reviewed. Has text, exercises.
 - teaches: Direct preference optimisation.
 - graph-edges: needs rlhf; covered by rlhf; same idea as logistic, reward-models; trades off with rlhf.
 
 ## constitutional: Constitutional methods
 
-A model critiques or revises responses against stated principles, and those judgments can train the policy.
+Constitutional AI has a model revise its own harmful answers under written principles and judge pairs of answers against them, so these judgments replace human harmlessness labels. The developer's tests found the result less harmful, though not under matching conditions, and the judge can only be as good as its reading of the principles.
 - standard, reviewed. Has text, exercises.
 - teaches: Constitutional AI.
-- graph-edges: needs sft; covered by rlhf; same idea as soft-labels.
+- graph-edges: needs sft, rlhf; covered by rlhf; same idea as soft-labels.
 
 ## chain-of-thought: Chain of thought
 
-Intermediate steps give the model more tokens to carry out a multi-step computation before answering.
+A direct answer gets a fixed amount of computation, while written intermediate steps are fed back as input, so a calculation can continue through them. In large models this raised accuracy on multi-step problems considerably, but the steps need not describe what decided the answer.
 - standard, reviewed. Has text, exercises.
 - teaches: Chain of thought.
-- graph-edges: needs gpt; needed by self-consistency, verifiers; covered by test-time-compute; same idea as rnn, traces.
+- graph-edges: needs gpt; needed by self-consistency, search; covered by test-time-compute; same idea as rnn, traces.
 
 ## self-consistency: Self-consistency
 
-Sample multiple paths and aggregate their final answers when independent paths can converge.
+Self-consistency samples several solutions to one question and returns the most frequent final answer, which converges to the model's likeliest answer if one is strictly the likeliest. It therefore helps when that answer is correct, and makes the error more certain when it is not.
 - standard, reviewed. Has text, exercises.
 - teaches: Self-consistency.
-- graph-edges: needs chain-of-thought; needed by test-time-compute; covered by test-time-compute; same idea as monte-carlo, bias-variance-tradeoff, o1-generation.
+- graph-edges: needs chain-of-thought; needed by test-time-compute; covered by test-time-compute; same idea as monte-carlo, bias-variance-tradeoff, verifiers, o1-generation.
 
 ## verifiers: Verifiers
 
-A verifier scores or checks candidate answers separately from the model that proposed them.
+A verifier scores or checks candidate solutions apart from the model that proposed them, so a system can draw many and keep one. The chance that a right one is among them rises with their number, but a fallible learned verifier can become less likely to pick it, because more samples include more that fool it.
 - standard, reviewed. Has text, exercises.
 - teaches: Verifier.
-- graph-edges: needs chain-of-thought; needed by process-rewards, search, rlvr; covered by test-time-compute; same idea as bayes, logistic, reward-models.
+- graph-edges: needs gpt; needed by process-rewards, test-time-compute; covered by test-time-compute; same idea as bayes, logistic, reward-models, self-consistency, search, rlvr.
 
 ## process-rewards: Process rewards
 
-A process reward model evaluates partial reasoning steps rather than only final answers.
+A process reward model scores each step of a solution and so locates errors, and the product of the scores estimates the chance that every step is right when each score assumes the earlier steps are. Its labels are costly from people or only approximate when generated automatically, and it is no exact check.
 - standard, reviewed. Has text, exercises.
 - teaches: Process reward model.
-- graph-edges: needs verifiers; needed by search; covered by test-time-compute; same idea as policy-gradients, search.
+- graph-edges: needs verifiers; same idea as policy-gradients, search.
 
 ## search: Search over reasoning
 
-Generate candidate steps or solutions, score them, and expand promising branches under a compute budget.
+Search keeps several partial solutions, asks a judge which can still succeed and spends more computation on those. With a perfect judge and independent steps drawing b proposals at each step succeeds at least as often as b independent full attempts, but a judge that passes bad steps sets a ceiling that more proposals cannot raise.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs verifiers, process-rewards; needed by test-time-compute; covered by test-time-compute; same idea as decoding, process-rewards.
+- graph-edges: needs chain-of-thought; covered by test-time-compute; same idea as decoding, verifiers, process-rewards.
 
 ## rlvr: RL on verifiable rewards
 
-Tasks with checkable answers can supply rewards from exact tests or programmatic verification.
+RL on verifiable rewards trains a model with a policy gradient whose reward a program computes, such as an answer match or unit tests. With a right-or-wrong reward and the group mean as baseline, the reward moves the policy only for prompts whose samples include both right and wrong answers, and the policy can satisfy a faulty check without solving the problem.
 - standard, reviewed. Has text, exercises.
 - teaches: RLVR, Verifiable reward.
-- graph-edges: needs policy-gradients, verifiers; needed by grpo, o1-generation; covered by grpo; same idea as em, reward-models.
+- graph-edges: needs policy-gradients; needed by grpo; covered by grpo; same idea as em, reward-models, verifiers.
 
 ## grpo: GRPO
 
-GRPO compares rewards within a sampled group to form relative advantages, often without a learned value model.
+GRPO samples several responses to a prompt and takes each reward minus the group mean, divided by the group's standard deviation, as its advantage, so it needs no critic. At the sampling policy and with summed token scores, subtracting the mean of G rewards only scales the expected gradient by (G-1)/G, while dividing by the spread or by response length changes what is optimised.
 - full, reviewed. Has text, exercises.
 - teaches: GRPO.
 - graph-edges: needs rlhf, rlvr; needed by r1-generation; covers rlvr, r1-generation; same idea as batchnorm, ppo.
 
 ## test-time-compute: Test-time compute
 
-More samples, verification or search can improve a fixed model's answer within a latency and cost budget.
+With fixed weights, extra computation can go into longer reasoning, more samples or search. For independent samples, accuracy is the chance that a right answer was drawn times the chance that the selection rule then picks it, so no rule recovers an answer the model never produces.
 - standard, reviewed. Has text, exercises.
 - teaches: Test-time compute.
-- graph-edges: needs self-consistency, search; needed by o1-generation; covers chain-of-thought, self-consistency, verifiers, process-rewards, search, o1-generation; same idea as scaling-after-chinchilla.
+- graph-edges: needs self-consistency, verifiers; needed by o1-generation; covers chain-of-thought, self-consistency, verifiers, search, o1-generation; same idea as scaling-after-chinchilla.
 
 ## o1-generation: The o1 generation
 
-Reasoning-focused systems used additional inference computation and training to improve multi-step tasks. Public details vary by system.
+OpenAI reported that o1, trained by reinforcement learning to reason at length, improved with both more training and more thinking, but did not disclose its size, reward or data. Choosing among more samples raised scores at steeply rising cost: halving a later model's error on one puzzle test took about 170 times the tokens.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs test-time-compute, rlvr; needed by r1-generation; covered by test-time-compute; same idea as self-consistency.
+- graph-edges: needs test-time-compute; covered by test-time-compute; same idea as self-consistency, r1-generation.
 
 ## r1-generation: The R1 generation
 
-Published recipes and weights exposed parts of the reasoning training and distillation pipeline for independent inspection.
+DeepSeek-R1 showed openly that reinforcement learning with rule-checked rewards on a strong pretrained model can raise mathematics accuracy greatly, while its answers grow long and revisit earlier steps. The release gives weights and a description but no training data or code, and one success does not show that other ingredients are useless.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs o1-generation, grpo; needed by reasoning-after-r1; covered by grpo; same idea as traces.
+- graph-edges: needs grpo; needed by reasoning-after-r1; covered by grpo; same idea as traces, o1-generation.
 
 ## reasoning-after-r1: Reasoning after R1
 
-Date each system and compare documented training, inference budget, tool use and evaluation conditions.
+Later reasoning models let a mode, effort level or token budget set how long they reason, so a score belongs to a model together with that setting. Two systems can be compared only when the date, effort, attempts, tools and tester are stated and the score is read beside its token cost.
 - short, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs r1-generation; needed by frontier-today; same idea as on-policy.
+- graph-edges: needs r1-generation; same idea as on-policy, frontier-today.
 
 ## kv-cache: KV cache
 
-Store past keys and values and append new ones so decoding attends to the history without rebuilding it.
+In a causal model a new token leaves the keys and values of earlier tokens unchanged, so generation can store them and compute only the new row, as long as old positions keep their numbers. The store grows with every token and is read at every step, so this memory traffic, more than arithmetic, often limits decoding speed.
 - standard, reviewed. Has text, exercises.
 - teaches: KV cache.
 - graph-edges: needs attention, masks; needed by prefill-decode, paged-attention, long-context; covers mqa, gqa, mla, sliding-window, prefill-decode; same idea as mqa, state-space-models, agents-tools; fixed by paged-attention; makes practical decoding.
 
 ## prefill-decode: Prefill and decode
 
-Prefill processes many tokens in parallel. Decode adds tokens one at a time and repeatedly reads cached state.
+Prefill passes all prompt tokens through the model at once, and decode passes one new token per request. A decode pass rereads the weights and cache to do little arithmetic, so at rated chip speeds a long prompt is limited by arithmetic and a small decode batch by memory bandwidth.
 - standard, reviewed. Has text, exercises.
 - teaches: Prefill and decode.
 - graph-edges: needs kv-cache; needed by continuous-batching, speculative-decoding; covered by kv-cache; same idea as roofline.
 
 ## continuous-batching: Continuous batching
 
-Admit and remove sequences between decoding steps instead of waiting for a fixed batch to finish.
+Continuous batching chooses the requests in the batch anew before every decoding step, so a finished answer leaves at once and a waiting request takes its place. If all requests are present from the start, every step takes the same time and prompts and memory cost nothing, it finishes them all within twice the shortest possible time.
 - standard, reviewed. Has text, exercises.
 - teaches: Continuous batching.
 - graph-edges: needs prefill-decode; needed by paged-attention; same idea as warps.
 
 ## paged-attention: Paged attention
 
-Store cache in fixed-size blocks and map logical token positions to physical blocks.
+Paged attention stores each key and value cache in small blocks of equal size, taken as the text grows and found through a table, so a sequence wastes less than one block and equal prefixes can share blocks. The attention result is the same in exact arithmetic, and one long sequence still needs just as much cache.
 - standard, reviewed. Has text, exercises.
 - teaches: Paged attention, Fragmentation.
-- graph-edges: needs kv-cache, continuous-batching; same idea as memory; fixes kv-cache.
+- graph-edges: needs kv-cache, continuous-batching; fixes kv-cache.
 
 ## speculative-decoding: Speculative decoding
 
-A draft proposes tokens that the target checks in parallel while preserving the target distribution under the acceptance rule.
+A small draft model proposes several tokens and the large model checks them in one pass, accepting or replacing them so that the output has exactly the distribution of the large model. It saves time only if the draft is cheap and often accepted and the large model would otherwise leave arithmetic units idle.
 - standard, reviewed. Has text, exercises.
 - teaches: Speculative decoding.
-- graph-edges: needs prefill-decode; same idea as monte-carlo; makes practical decoding.
+- graph-edges: needs prefill-decode; same idea as sampling; makes practical decoding.
 
 ## long-context: Long context
 
-Prefill attention and stored KV state grow with context length, while usable recall requires separate evaluation.
+With full attention, the cache of a prompt grows in proportion to its length and the arithmetic of reading it with the square of the length. A model that accepts a long prompt may still fail far beyond its training length or miss facts inside it, so the window size alone promises neither.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs kv-cache, positions, memory; needed by rag; covers rag, agents-tools; same idea as rope, hybrids; trades off with rag.
+- graph-edges: needs kv-cache, positions; needed by rag; same idea as rope, hybrids; trades off with rag.
 
 ## rag: Retrieval-augmented generation
 
-Rank passages against the question and test retrieval, correctness and support separately.
+Retrieval-augmented generation ranks passages against a question and gives only the best few to a language model. The model can still answer from its weights, so whether a supporting passage was found, whether the answer is correct and whether the cited text supports it are measured separately.
 - standard, reviewed. Has pack, text.
 - teaches: Retrieval-augmented generation, Dual encoder, Cross-encoder.
-- graph-edges: needs long-context, infonce, metrics; covered by long-context; same idea as clip; trades off with long-context.
+- graph-edges: needs long-context, infonce; same idea as clip, metrics; trades off with long-context.
 
 ## agents-tools: Agents and tool use
 
-A controller lets the model select tools, observe results and decide subsequent actions within a task loop.
+An agent is a loop in which a program runs the actions that a language model writes and appends the results to the model input. A task of n steps that fail independently and unnoticed, each succeeding with probability p, succeeds with probability p to the power n, and text returned by a tool may carry instructions that the model obeys.
 - standard, reviewed. Has text, exercises.
 - teaches: Agent.
-- graph-edges: needs gpt; covered by long-context; same idea as kv-cache.
+- graph-edges: needs gpt; same idea as kv-cache.
 
 ## interpretability: Interpretability
 
-Probes and interventions can test hypotheses about internal features, but correlation alone does not establish cause.
+A probe shows that a property can be computed from the activations of a network, and an intervention shows that the output depends on what was changed, on the inputs that were tried. Neither proves an explanation complete, and nor do the directions that a sparse autoencoder proposes for testing.
 - standard, reviewed. Has text, exercises.
 - teaches: Probe.
 - graph-edges: needs mlp, attention; same idea as linear, lasso, autoencoders.
 
 ## frontier-today: The frontier today
 
-Use dated primary reports for published facts and label outside estimates as inferences.
+On 29 December 2026 the leading closed models published no weight or training token counts in the documents opened, while some open models published enough for a rough estimate of pretraining compute. A claim that one model leads needs the model version, date, benchmark version, reasoning effort and tester, and several gaps between leaders are small.
 - short, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs evaluation, reasoning-after-r1; covered by evaluation; same idea as compute-milestones.
+- graph-edges: needs evaluation; covered by evaluation; same idea as compute-milestones, reasoning-after-r1.

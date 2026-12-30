@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: gpu-tiled-matmul
 question: "Why can suitable matrix products run much faster than scalar arithmetic?"
-essence: "Tensor cores perform matrix multiply-accumulate on small tiles with supported data types."
+essence: "A tensor core computes D = C + AB on small matrix tiles as one operation and reuses each input across many multipliers, which gives a far higher peak for supported number formats. Reaching that peak takes more operations per byte of memory traffic, so traffic and other operations limit programs sooner."
 graph-edges:
   needs: [gpu-tiled-matmul]
   coveredBy: [gpu-tiled-matmul]
@@ -16,10 +16,14 @@ research:
 
 ## Topics
 
-- operands: Operand reuse in a matrix product
+- operands: Operand reuse in a matrix product (main result)
 - appetite: Tile sizes for faster arithmetic
 - rest: The cost of the other operations
 
-## Old plan, to trim
+## Left to other chapters
 
-Trace matrix fragments and register traffic. Precision separates operand and accumulator formats.
+- gpu-tiled-matmul: the tiled matrix kernel
+- roofline: the bound and its ridge point
+- precision: choosing number formats in training
+- flashattention-2: cutting work outside matrix products in attention
+- prefill-decode: arithmetic and memory time when serving a model

@@ -5,308 +5,308 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 
 ## throughput: Throughput and latency
 
-Training rewards many completed operations per second, so parallel throughput matters more than one operation's latency.
+Little's law says that in a system in equilibrium, the mean number of tasks in flight is their throughput times the mean time each spends inside. So a machine can finish more examples per second while each takes longer, if the work supplies enough independent tasks to keep in flight.
 - full, reviewed. Has text, exercises.
 - teaches: Latency, Throughput, Little's law.
-- graph-edges: needed by cpu-gpu; covered by profiling.
+- graph-edges: needed by cpu-gpu; covered by roofline; same idea as roofline, occupancy.
 
 ## cpu-gpu: CPU and GPU
 
-CPUs spend more hardware on low latency control while GPUs devote more to parallel arithmetic.
+A CPU spends much of its chip on finishing one thread soon, a GPU on arithmetic units and the registers of waiting threads, which pays only with enough independent work. At any one ratio of operations to bytes moved, the ratio of their peak-rate bounds lies between the ratios of their arithmetic peaks and of their memory bandwidths.
 - full, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs throughput; needed by simt; covered by profiling.
+- graph-edges: needs throughput; needed by simt; covered by roofline; same idea as roofline, profiling.
 
 ## simt: SIMT execution
 
-SIMT issues one instruction to a group of threads, with divergence serialising different paths.
+In SIMT execution you write the program of one thread and the hardware issues each instruction to a warp of 32 threads at once. Threads of a warp that take different branches are served one path at a time, which leaves lanes idle and costs time when issuing instructions is the limit.
 - full, reviewed. Has text, exercises.
 - teaches: SIMT, Warp, Lane, Warp divergence.
-- graph-edges: needs cpu-gpu; needed by warps; covered by profiling.
+- graph-edges: needs cpu-gpu; needed by warps; covered by roofline; same idea as roofline.
 
 ## warps: Warps and SMs
 
-A streaming multiprocessor schedules instructions for groups of CUDA threads called warps.
+A streaming multiprocessor keeps many warps of 32 threads on chip and issues from whichever is ready, so one warp's wait is filled by another's work. If each warp issues m one-cycle instructions and then waits L cycles, one scheduler with n warps is busy at most the fraction min(1, nm/(m+L)) of the time.
 - full, reviewed. Has text, exercises.
 - teaches: Streaming multiprocessor.
-- graph-edges: needs simt; needed by memory, cuda-kernel, occupancy; covered by profiling; same idea as continuous-batching.
+- graph-edges: needs simt; needed by memory, cuda-kernel, occupancy; covered by roofline; same idea as continuous-batching.
 
 ## memory: The GPU memory hierarchy
 
-Registers and shared memory are small and fast. Device memory is larger but costly to access.
+A GPU's memories grow larger and slower with distance from the arithmetic units. When data do not fit close by and each word is used p times, reordering the work so that all p uses happen while the word stays close cuts the words fetched by a factor of p.
 - full, reviewed. Has text, exercises.
 - teaches: High-bandwidth memory.
-- graph-edges: needs warps; needed by bandwidth, shared-memory, coalescing, cache-tiled-matmul, precision, checkpointing, attention-io, interconnects, long-context; covered by profiling; same idea as attention-tiling, paged-attention.
+- graph-edges: needs warps; needed by bandwidth, shared-memory, coalescing, cache-tiled-matmul, attention-io; same idea as gpu-tiled-matmul, attention-tiling.
 
 ## bandwidth: Bandwidth in numbers
 
-Compare bytes per second at each memory level using measured bandwidth for the actual device.
+A kernel that moves W bytes across a link that carries at most B bytes per second runs for at least W/B seconds, however fast its arithmetic. The peak B of a memory interface follows from its width and the rate of each wire, and measured rates fall below it.
 - full, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs memory; needed by arithmetic-intensity; covered by profiling; same idea as interconnects, power.
+- graph-edges: needs memory; needed by arithmetic-intensity; same idea as interconnects, power.
 
 ## arithmetic-intensity: Arithmetic intensity
 
-Arithmetic intensity is useful FLOPs divided by bytes transferred from the memory level being studied.
+Arithmetic intensity is a kernel's floating-point operations divided by the bytes it moves across a chosen link; below the machine's ratio of peak operations to peak bytes, that link keeps it from the arithmetic peak. For a matrix product in b by b float32 tiles it is about b/4 when the matrices are much larger than a tile.
 - full, reviewed. Has text, exercises.
 - teaches: Arithmetic intensity.
-- graph-edges: needs bandwidth; needed by roofline; covered by profiling; same idea as gpu-tiled-matmul, attention-io, torch-compile, data-parallel.
+- graph-edges: needs bandwidth; needed by roofline; same idea as gpu-tiled-matmul, attention-io, torch-compile, data-parallel.
 
 ## roofline: The roofline model
 
-Attainable FLOPs per second cannot exceed the lower of peak compute and bandwidth times arithmetic intensity.
+A kernel that does W operations and moves D bytes, on a machine with peak rate P and bandwidth B, runs at most at min(P, BW/D) operations per second. Which of the two terms is smaller says whether to cut traffic or arithmetic, and a kernel may run far below both.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Roofline model.
-- graph-edges: needs arithmetic-intensity; needed by profiling, training-compute, experiment; covered by profiling; same idea as occupancy, flops-dollar, prefill-decode.
+- graph-edges: needs arithmetic-intensity; needed by profiling, naive-matmul, gpu-tiled-matmul, attention-io, torch-compile, experiment; covers throughput, cpu-gpu, simt, warps; same idea as throughput, cpu-gpu, simt, occupancy, interconnects, flops-dollar, prefill-decode.
 
 ## cuda-kernel: CUDA kernels
 
-A kernel launch creates a grid of thread blocks that execute the same device function.
+A kernel launch creates a grid of thread blocks whose threads all run one function and compute from their coordinates which data to handle. With ceil(n/T) blocks of T threads and a guard i < n, every index below n is handled exactly once, in no guaranteed order.
 - standard, reviewed. Has text, exercises.
 - teaches: CUDA kernel.
-- graph-edges: needs warps; needed by profiling, cuda-blocks, naive-matmul, triton; covered by profiling.
+- graph-edges: needs warps; needed by profiling, cuda-blocks, naive-matmul, triton, torch-compile.
 
 ## profiling: Profiling GPU work
 
-Measure time, memory traffic, occupancy and kernel launches before matching them to a performance model.
+To find what limits a GPU program, first find where the GPU waits for work, then rank the kernels by total time, then compare the largest with its roofline bound. Each answer decides whether the next question matters.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs roofline, cuda-kernel; needed by gpu-tiled-matmul; covers throughput, cpu-gpu, simt, warps, memory, bandwidth, arithmetic-intensity, roofline, cuda-kernel; same idea as occupancy, torch-compile.
+- graph-edges: needs roofline, cuda-kernel; same idea as cpu-gpu, torch-compile.
 
 ## cuda-blocks: CUDA blocks and grids
 
-Threads in a block can cooperate through shared memory and barriers on one SM.
+In an ordinary CUDA launch, the threads of one block are resident together on one SM, so they can share memory and wait for one another. Blocks are scheduled independently, so a grid may hold more blocks than the chip can at once, and a barrier across such a grid would never complete.
 - standard, reviewed. Has text, exercises.
 - teaches: Thread block.
-- graph-edges: needs cuda-kernel; needed by shared-memory, occupancy, coalescing; covered by gpu-tiled-matmul.
+- graph-edges: needs cuda-kernel; needed by shared-memory, occupancy, coalescing.
 
 ## shared-memory: Shared memory
 
-Threads in a block stage a tile in on-chip shared memory and read it repeatedly.
+Threads of a CUDA block can copy data into shared memory once and then all read it there. This cuts global-memory requests when the block uses each staged word more than once and the tile fits, although a cache may already have served some of the repeats.
 - standard, reviewed. Has text, exercises.
 - teaches: Shared memory.
-- graph-edges: needs cuda-blocks, memory; needed by synchronisation, gpu-tiled-matmul, attention-tiling; covered by gpu-tiled-matmul.
+- graph-edges: needs cuda-blocks, memory; needed by synchronisation, gpu-tiled-matmul, attention-tiling.
 
 ## synchronisation: GPU synchronisation
 
-A block barrier makes prior shared-memory writes visible before participating threads read them.
+A block barrier holds every thread until all threads of the block that have not exited arrive, and orders earlier memory accesses before later ones. A loop that refills one shared tile needs two barriers in each step, one before threads read what others wrote and one before the tile is overwritten.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs shared-memory; needed by gpu-tiled-matmul; covered by gpu-tiled-matmul.
+- graph-edges: needs shared-memory; needed by gpu-tiled-matmul.
 
 ## occupancy: Occupancy
 
-Register and shared-memory use limit resident warps, leaving fewer ready warps to hide latency.
+Registers and shared memory limit how many warps an SM can keep resident. In a model with fixed latency L, sustaining bandwidth B takes B times L bytes in flight, so a kernel cannot reach B if its resident warps together request fewer at a time.
 - standard, reviewed. Has text, exercises.
 - teaches: Occupancy.
-- graph-edges: needs cuda-blocks, warps; covered by gpu-tiled-matmul; same idea as roofline, profiling, interconnects.
+- graph-edges: needs cuda-blocks, warps; same idea as throughput, roofline, interconnects.
 
 ## coalescing: Coalesced access
 
-Contiguous accesses by a warp combine into fewer memory transactions.
+A warp load requests every aligned 32-byte segment that its lanes touch. Reading 4-byte words at a stride of s words from an aligned start, a full warp uses a share 1/s of the requested bytes up to s = 8 and one eighth beyond, although caches can make device traffic smaller.
 - standard, reviewed. Has text, exercises.
 - teaches: Coalescing.
-- graph-edges: needs cuda-blocks, memory; needed by gpu-tiled-matmul; covered by gpu-tiled-matmul.
+- graph-edges: needs cuda-blocks, memory; needed by gpu-tiled-matmul.
 
 ## naive-matmul: Naive matmul
 
-A simple output-per-thread kernel reloads input elements across many outputs instead of reusing tiles.
+With one thread for each entry of an n by n product and no arranged reuse, the threads request 2n^3 input words although the inputs hold only 2n^2. Warps merge some requests and caches may serve others, but the program leaves that saving to chance.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs matmul, cuda-kernel; needed by cache-tiled-matmul, gpu-tiled-matmul; covered by gpu-tiled-matmul.
+- graph-edges: needs matmul, cuda-kernel, roofline; needed by gpu-tiled-matmul.
 
 ## cache-tiled-matmul: Matmul tiled for caches
 
-Compute a block of outputs while its input blocks remain in cache.
+Multiplying matrices in b by b tiles that stay in cache lets each loaded input entry serve b multiply-adds, so an n by n product reads about 2n^3/b input words instead of a number that grows as n^3 without the 1/b. A real cache may not keep the tiles, because it evicts by age and is divided into sets.
 - standard, reviewed. Has text, exercises.
 - teaches: Tiling.
-- graph-edges: needs naive-matmul, memory; covered by gpu-tiled-matmul.
+- graph-edges: needs matmul, memory.
 
 ## gpu-tiled-matmul: Matmul tiled for GPUs
 
-A block loads input tiles into shared memory and accumulates many output products.
+A thread block computes one tile of C = AB by staging a b by b tile of A and of B at a time in shared memory, so each staged entry serves b multiply-adds. When b divides n, input loads fall to 2n^3/b words, while shared memory grows as b^2 and each step needs two barriers.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs naive-matmul, shared-memory, synchronisation, coalescing, profiling; needed by tensor-cores, triton; covers cuda-blocks, shared-memory, synchronisation, occupancy, coalescing, naive-matmul, cache-tiled-matmul, tensor-cores; same idea as arithmetic-intensity, attention-tiling, flashattention.
+- graph-edges: needs naive-matmul, shared-memory, synchronisation, coalescing, roofline; needed by tensor-cores, triton; covers tensor-cores; same idea as memory, arithmetic-intensity, attention-tiling, flashattention.
 
 ## tensor-cores: Tensor cores
 
-Tensor cores perform matrix multiply-accumulate on small tiles with supported data types.
+A tensor core computes D = C + AB on small matrix tiles as one operation and reuses each input across many multipliers, which gives a far higher peak for supported number formats. Reaching that peak takes more operations per byte of memory traffic, so traffic and other operations limit programs sooner.
 - standard, reviewed. Has text, exercises.
 - teaches: Tensor core, Multiply-accumulate.
 - graph-edges: needs gpu-tiled-matmul; covered by gpu-tiled-matmul; same idea as flashattention-2.
 
 ## precision: Mixed precision
 
-Lower precision reduces storage and often speeds matrix arithmetic while sensitive operations keep enough range and accuracy.
+Mixed precision runs large matrix products with 16-bit inputs and keeps in 32 bits what would be lost in 16, such as the small optimiser steps added to stored weights and long sums. It halves the bytes of whatever is shortened, so training memory nearly halves only when activations dominate it.
 - full, reviewed. Has text, exercises.
 - teaches: Mixed precision.
-- graph-edges: needed by formats, loss-scaling, experiment; needs matmul, memory; covered by ptq; covers loss-scaling, checkpointing, accumulation, effective-batch.
+- graph-edges: needed by formats, loss-scaling, experiment; needs matmul.
 
 ## loss-scaling: Loss scaling
 
-Scale the loss before backpropagation and unscale gradients before the optimiser step.
+Multiplying the loss by a constant S before backpropagation multiplies every gradient by S, so small ones can survive float16 rounding, and dividing by S in float32 before the update restores their size. S must also keep the largest scaled gradient from overflowing.
 - standard, reviewed. Has text, exercises.
 - teaches: Loss scaling.
-- graph-edges: needs precision; covered by precision; same idea as t-squared.
+- graph-edges: needs precision, backprop; same idea as t-squared.
 
 ## checkpointing: Activation checkpointing
 
-Save selected boundaries and recompute omitted activations during backward to trade compute for memory.
+Activation checkpointing saves the inputs of selected groups of layers and recomputes the rest in the backward pass, with unchanged gradients if the replay repeats the first run. For n equal layers, about sqrt(n) groups cut the stored layer inputs from n to about 2 sqrt(n) for at most one more forward pass.
 - full, reviewed. Has text, exercises.
 - teaches: Activation checkpointing.
-- graph-edges: needs backprop, memory; needed by flashattention-backward, experiment; covered by backprop, precision; same idea as effective-batch, attention-matrix, fsdp, pipeline-parallel.
+- graph-edges: needs backprop; needed by experiment; covered by backprop; same idea as effective-batch, attention-matrix, flashattention-backward, fsdp, pipeline-parallel.
 
 ## accumulation: Gradient accumulation
 
-Sum or average microbatch gradients before stepping. Separate contrastive losses still see only their own negatives.
+If a batch loss is an average of per-example terms, the size-weighted sum of microbatch gradients taken at the same weights is the batch gradient, so one step can use a batch too large to hold at once. A loss that couples examples, such as CLIP's contrastive loss, breaks this.
 - full, reviewed. Has text, exercises.
 - teaches: Gradient accumulation.
-- graph-edges: needs sgd, gradients; needed by effective-batch, data-parallel, experiment; covered by precision.
+- graph-edges: needs sgd, gradients; needed by effective-batch, data-parallel, experiment; same idea as pipeline-parallel.
 
 ## effective-batch: Effective batch and contrastive negatives
 
-Only a loss computed jointly across examples can use the extra cross-microbatch negatives.
+Accumulating separate contrastive losses averages more pairs per step but gives each image no more wrong captions than its microbatch holds. Gradient caching computes the joint loss over all embeddings while holding encoder activations for one microbatch at a time, at the price of a second forward pass.
 - full, reviewed. Has text, exercises.
 - teaches: Effective batch size.
-- graph-edges: needs accumulation, clip; needed by experiment; covered by precision; same idea as checkpointing.
+- graph-edges: needs accumulation, clip; needed by experiment; same idea as checkpointing.
 
 ## attention-io: Attention reads and writes
 
-Materialising scores and probabilities writes and rereads N by N values for each head.
+If dense self-attention runs as separate kernels that pass scores and weights through device memory, each head writes and rereads two N by N matrices. For float16 data the matrix products then do at most about d_h/2 operations per byte moved, where d_h is the head width, however long the sequence.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs attention, memory; needed by attention-matrix; same idea as arithmetic-intensity.
+- graph-edges: needs attention, memory, roofline; needed by attention-matrix; same idea as arithmetic-intensity.
 
 ## attention-matrix: The matrix that does not fit
 
-The N by N score or probability matrix grows quadratically with sequence length.
+The N by N score matrix of one attention head outgrows the fast memory of one streaming multiprocessor at a few hundred tokens, and grows as N^2 while its inputs grow as N. It is only an intermediate, so exact attention can compute it block by block and never store it.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs attention-io; needed by attention-tiling; same idea as low-rank, checkpointing.
 
 ## attention-tiling: Tile attention
 
-Process query and key blocks in fast memory and accumulate output blocks incrementally.
+Without the softmax, (Q K^T) V can be computed one block of scores at a time, so fast memory holds nothing that grows with the sequence length N. With square tiles of b queries by b keys the leading traffic is 2 N^2 d_h / b words in place of about 4 N^2, a saving when b exceeds half the head width d_h.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs attention-matrix, shared-memory; needed by softmax-tiling-problem, flashattention; same idea as linear-attention, memory, gpu-tiled-matmul.
 
 ## softmax-tiling-problem: The softmax obstacle
 
-The denominator and maximum must cover all keys for each query row.
+A softmax taken within one tile of keys gives the right ratios between its weights but the wrong total, because a row's weights are divided by a sum over all its keys. Combining tiles by their own softmax outputs therefore needs the row total, which is known only after the last tile.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs attention-tiling, softmax; needed by online-softmax.
 
 ## online-softmax: Online softmax
 
-Maintain a running maximum and rescaled exponential sum, then update the weighted value sum with the same rescaling.
+Online softmax reads a row of scores in pieces, keeps the largest score so far and the sum of exponentials relative to it, and rescales that sum by one factor when the maximum rises. The same factor updates a weighted sum of values, so in exact arithmetic one pass gives an attention output from a state that does not grow with the row.
 - full, reviewed. Has text, exercises.
 - teaches: Online softmax.
-- graph-edges: needs softmax-tiling-problem; needed by flashattention; covered by flashattention; same idea as masks, state-space-models, flashattention, tensor-parallel; makes practical flashattention.
+- graph-edges: needs softmax-tiling-problem; needed by flashattention; same idea as masks, state-space-models, flashattention, tensor-parallel; makes practical flashattention.
 
 ## flashattention: FlashAttention
 
-Tile Q, K and V, update online softmax statistics, and write the final output without materialising N by N probabilities.
+FlashAttention computes exact softmax attention tile by tile in one kernel, using online softmax, so the N by N scores and weights are never written to device memory. With head width d_h and M words of fast memory between d_h^2 and N d_h, traffic falls from order N^2 words to order N^2 d_h^2 / M, while arithmetic stays quadratic in N.
 - full, reviewed. Has text, exercises.
 - teaches: FlashAttention.
-- graph-edges: needs online-softmax, attention-tiling; needed by flashattention-backward, flashattention-2; covers online-softmax; same idea as gpu-tiled-matmul, online-softmax, triton; fixed by flashattention-2; made practical by online-softmax; makes practical attention.
+- graph-edges: needs online-softmax, attention-tiling; needed by flashattention-backward, flashattention-2; covers flashattention-2, flashattention-3, flashattention-later, triton; same idea as gpu-tiled-matmul, online-softmax, triton; fixed by flashattention-2; made practical by online-softmax; makes practical attention.
 
 ## flashattention-backward: FlashAttention backward
 
-Save compact row statistics and recompute score tiles during backward instead of storing attention probabilities.
+FlashAttention's backward pass saves one log normaliser per query and rebuilds the attention weights block by block from Q and K. The one term that couples a whole row equals an inner product of the output row and its gradient, so every gradient is a sum over blocks and no N by N matrix is stored.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs flashattention, checkpointing; same idea as softmax.
+- graph-edges: needs flashattention, backprop; same idea as softmax, checkpointing.
 
 ## flashattention-2: FlashAttention-2
 
-Better work partitioning and fewer non-matmul operations improve parallelism and utilisation.
+FlashAttention-2 computes the same attention output with less arithmetic outside matrix products, more independent thread blocks and less communication between warps. The first matters because float32 arithmetic outside an A100's tensor cores runs at a sixteenth of the FP16 matrix-product rate; the others keep SMs from idling and warps from waiting on one another.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs flashattention; needed by flashattention-3; same idea as tensor-cores; fixes flashattention; fixed by flashattention-3.
+- graph-edges: needs flashattention; needed by flashattention-3; covered by flashattention; same idea as tensor-cores; fixes flashattention; fixed by flashattention-3.
 
 ## flashattention-3: FlashAttention-3
 
-It overlaps data movement with computation and uses hardware support for asynchronous operations and low-precision matrix arithmetic.
+FlashAttention-3 uses the asynchronous matrix products and copy unit of NVIDIA's Hopper GPUs to overlap one tile's softmax with another's products, and loading with computing. In FP16 it gives FlashAttention-2's output up to rounding; its FP8 mode is faster but changes the numerical error.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs flashattention-2; needed by flashattention-later; same idea as ptq; fixes flashattention-2.
+- graph-edges: needs flashattention-2; needed by flashattention-later; covered by flashattention; same idea as ptq; fixes flashattention-2.
 
 ## flashattention-later: After FlashAttention-3
 
-Compare exactness, supported masks and head sizes, memory traffic, hardware targets, and measured speed on the intended workload.
+A newer chip can move a kernel's limit to another unit: the B200 doubles the H100's tensor-core rate but not its exponential rate, so at head width 128 exponentials take as long as matrix products. Kernels should be compared by exactness, supported shapes, chip, limiting unit and measured workload.
 - short, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs flashattention-3.
+- graph-edges: needs flashattention-3; covered by flashattention.
 
 ## triton: Triton
 
-Triton programs operate on blocks of tensor elements and compile to GPU kernels.
+A Triton kernel is a program on tiles: the author chooses tile shapes, the grid and what each program loads, and the compiler assigns threads, coalesces loads and places shared memory and barriers. Traffic can then be counted from the source, apart from caching, but warps of one block cannot be given different jobs.
 - standard, reviewed. Has text, exercises.
 - teaches: Triton.
-- graph-edges: needs cuda-kernel, gpu-tiled-matmul; needed by torch-compile; same idea as flashattention.
+- graph-edges: needs cuda-kernel, gpu-tiled-matmul; covered by flashattention; same idea as flashattention.
 
 ## torch-compile: torch.compile
 
-Compilation captures operations and can fuse kernels, reducing launches and intermediate memory traffic.
+torch.compile records the tensor operations a Python function performs, guards the recording with checks on its assumptions and generates fused kernels from it. It helps when traffic or dispatch overhead that fusion removes limits the run, and graph breaks and new shapes cut the gain.
 - standard, reviewed. Has text, exercises.
 - teaches: torch.compile.
-- graph-edges: needs triton; same idea as arithmetic-intensity, profiling.
+- graph-edges: needs cuda-kernel, roofline; same idea as arithmetic-intensity, profiling.
 
 ## interconnects: GPU interconnects
 
-Link bandwidth and latency determine the cost of moving tensors between devices.
+Moving V bytes between GPUs takes about L + V/W seconds, for a start-up time L and a link bandwidth W, so a message much shorter than LW bytes gets little of that bandwidth. Links between GPUs are far slower than device memory, and measured rates can be less than half of the listed peaks.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs memory; needed by collectives; covered by zero; same idea as bandwidth, occupancy.
+- graph-edges: needed by collectives; same idea as bandwidth, roofline, occupancy.
 
 ## collectives: Collective communication
 
-All-reduce, reduce-scatter and all-gather move and combine data across a device group.
+An all-reduce leaves every one of N GPUs with the sum of their V-byte vectors, and a ring does it by sending 2V(N-1)/N bytes from each, the least the busiest GPU can send without compression or adding inside the network. This counts bytes only: for short vectors start-up time dominates and other algorithms are faster.
 - standard, reviewed. Has text, exercises.
 - teaches: All-reduce, Collective communication.
-- graph-edges: needs interconnects; needed by data-parallel, tensor-parallel, pipeline-parallel, expert-parallel; covered by zero; same idea as zero.
+- graph-edges: needs interconnects; needed by data-parallel, tensor-parallel, expert-parallel; same idea as zero.
 
 ## data-parallel: Data parallelism
 
-Each GPU computes local gradients and the group reduces them before a common update.
+Each GPU holds a copy of the model, computes a gradient on its own examples and combines it with the others by an all-reduce; for a mean of per-example losses and weights by shard size, every GPU then takes the step of the whole batch. At peak rates and with 16-bit gradients, the backward pass can hide this traffic only above about C/W tokens per GPU, for compute rate C and link bandwidth W, and every GPU holds the whole training state.
 - standard, reviewed. Has text, exercises.
 - teaches: Data parallelism.
-- graph-edges: needs collectives, accumulation; needed by zero; covered by zero; same idea as arithmetic-intensity.
+- graph-edges: needs collectives, accumulation; needed by zero, expert-parallel; same idea as arithmetic-intensity.
 
 ## zero: ZeRO
 
-Shard optimiser state, gradients and, at higher stages, parameters across workers.
+ZeRO gives each of N GPUs sole ownership of 1/N of the training state and moves gradients to owners and weights back, so a coordinate-wise optimiser makes the same updates as data parallelism, up to rounding. Of the 16 bytes per weight of mixed-precision Adam, stages 1 and 2 cut memory toward 4 and 2 at no extra traffic and stage 3 to 16/N at half as much again, while activation memory is not reduced.
 - standard, reviewed. Has text, exercises.
 - teaches: ZeRO.
-- graph-edges: needs data-parallel; needed by fsdp; covers interconnects, collectives, data-parallel, fsdp, tensor-parallel, pipeline-parallel, expert-parallel; same idea as collectives.
+- graph-edges: needs data-parallel, adam; needed by fsdp; covers fsdp; same idea as collectives.
 
 ## fsdp: Fully sharded data parallelism
 
-FSDP gathers parameter shards for computation and reshards them after use.
+FSDP is PyTorch's form of ZeRO stage 3: each GPU keeps 1/N of the training state and gathers the whole weights of one unit of the model only while it computes, so the extra memory is set by the largest unit. It sends half as much again as plain data parallelism by default, and, with 16-bit weights and gradients, the extra gathers hide behind neighbouring units only above about C/W tokens per GPU, for compute rate C and link bandwidth W.
 - standard, reviewed. Has text, exercises.
 - teaches: Fully sharded data parallelism.
 - graph-edges: needs zero; covered by zero; same idea as checkpointing.
 
 ## tensor-parallel: Tensor parallelism
 
-Split its weight operations across devices and communicate partial results where required.
+Tensor parallelism splits each pair of matrices in a transformer layer across Y GPUs, the first by outputs and the second by inputs, so only the narrow result is all-reduced, once in each pass. With 16-bit activations, arithmetic outlasts these transfers only while Y is below about FW/C, for hidden width F, link bandwidth W and compute rate C, which usually keeps the split inside one server.
 - standard, reviewed. Has text, exercises.
 - teaches: Tensor parallelism.
-- graph-edges: needs collectives, matmul; covered by zero; same idea as online-softmax, expert-parallel.
+- graph-edges: needs collectives, matmul, block; same idea as online-softmax, expert-parallel; trades off with pipeline-parallel.
 
 ## pipeline-parallel: Pipeline parallelism
 
-Pass microbatches through layer stages while scheduling stages to reduce idle time.
+Pipeline parallelism gives each GPU a contiguous group of layers and passes only activations between neighbouring groups, far less traffic than splitting each layer. With M equal microbatches through S equal stages and transfers neglected, each stage is busy a share M/(M+S-1) of a pass, so more microbatches cut idle time but make each one smaller.
 - standard, reviewed. Has text, exercises.
 - teaches: Pipeline parallelism.
-- graph-edges: needs collectives, block; covered by zero; same idea as checkpointing.
+- graph-edges: needs block; same idea as checkpointing, accumulation; trades off with tensor-parallel.
 
 ## expert-parallel: Expert parallelism
 
-Route tokens to the devices that hold their selected experts and return outputs.
+Expert parallelism gives each of Z GPUs whole experts of a mixture and moves each token's row to its experts and back, so traffic grows with the routed tokens and not with the expert weights. With even routing and 16-bit rows, expert arithmetic takes longer than these exchanges when the hidden width of a two-matrix expert exceeds about (C/W)(Z-1)/Z, for compute rate C and link bandwidth W; uneven routing leaves GPUs idle.
 - standard, reviewed. Has text, exercises.
 - teaches: Expert parallelism.
-- graph-edges: needs collectives, moe; covered by moe, zero; same idea as tensor-parallel.
+- graph-edges: needs collectives, moe, data-parallel; same idea as tensor-parallel.

@@ -9,8 +9,11 @@
 missing or garbled. Page numbers are PDF pages. Tesseract cannot read
 equations, so look at the page image before quoting one from an OCR page.
 
-`missing` lists ids in book/sources.json with no local copy, leaving out links
-to web pages, blogs, docs, code and data.
+`missing` lists the sources in book/sources.json that have no local copy, leaving
+out web pages, blogs, docs, code and data. A book or note whose url is not a PDF
+is a web page. A copy is any file in
+library/papers/<id>/, or the path under library/ that the record's `file` names.
+A .pdf that is not a PDF, such as a saved error page, is no copy.
 """
 
 import argparse
@@ -30,6 +33,8 @@ TEXT = ROOT / "text"
 # Pages run in parallel, so each Tesseract process gets one thread.
 os.environ["OMP_THREAD_LIMIT"] = "1"
 COMMON = set("the of and a to in is that for we with as this by are on it be from".split())
+# Tags of sources that are read online and need no copy.
+ONLINE = {"web", "blog", "docs", "code", "data"}
 
 
 def run(*args):
@@ -112,36 +117,26 @@ def show(part, first, last):
         print(f"== {file.stem} PDF p. {number}\n{pages[number - 1].strip()}\n")
 
 
-def is_link(url, kind):
-    """A source that is read online. Matching recorded the kind of older ids."""
-    if kind:
-        return kind in {"web", "blog", "docs", "code", "data"}
-    parts = urlsplit(url)
-    return (parts.hostname in {"github.com", "huggingface.co"}
-            or (parts.hostname or "").startswith("docs.") or "/docs/" in parts.path)
+def is_copy(path):
+    return path.is_file() and (path.suffix != ".pdf" or b"%PDF" in path.open("rb").read(1024))
 
 
-def has_copy(key, matched):
-    folder = ROOT / "papers" / key
-    if any(p.is_file() for p in folder.rglob("*")):
-        return True
-    if (ROOT / "books" / f"{key}.pdf").exists() or (TEXT / f"{key}.txt").exists():
-        return True
-    if not matched:
-        return False
-    # Some copies are filed under another name than the id.
-    path = Path(matched)
-    if path.parent.name in ("books", "text"):
-        return (ROOT / path.parent.name / path.name).exists()
-    return (ROOT / "papers" / path.parent.name / path.name).exists()
+def has_copy(key, source):
+    if "file" in source:
+        return is_copy(ROOT / source["file"])
+    return any(is_copy(p) for p in (ROOT / "papers" / key).rglob("*"))
+
+
+def read_online(source):
+    if source["tag"] in {"book", "notes"}:
+        return not urlsplit(source["url"]).path.endswith(".pdf")
+    return source["tag"] in ONLINE
 
 
 def missing():
     sources = json.loads((REPO / "book/sources.json").read_text())
-    matches = json.loads((REPO / "docs/migration/library-matches.json").read_text())
     gone = [key for key, source in sources.items()
-            if not is_link(source["url"], matches.get(key, {}).get("kind"))
-            and not has_copy(key, matches.get(key, {}).get("path"))]
+            if not read_online(source) and not has_copy(key, source)]
     for key in sorted(gone):
         print(f"{key}: {sources[key]['title']} <{sources[key]['url']}>")
     print(f"{len(gone)} missing", file=sys.stderr)

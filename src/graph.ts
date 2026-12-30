@@ -1,5 +1,4 @@
 import { book } from "./book";
-import type ledger from "../book/sources.json";
 export const parts = [
   "Mathematics",
   "Classical ML",
@@ -13,7 +12,6 @@ export const parts = [
 ] as const;
 type Part = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 type Link = { id: string; why: string };
-type Source = keyof typeof ledger;
 export const relationKinds = [
   "needs",
   "sameIdea",
@@ -40,7 +38,7 @@ export type Relation = {
   to: string;
   kind: RelationKind;
   why: string;
-  source?: Source;
+  source?: string;
 };
 export type Chapter = {
   id: string;
@@ -54,7 +52,7 @@ export type Chapter = {
   idea: string;
   sameIdeaAs: Link[];
   leadsTo: Link[];
-  sources: Source[];
+  sources: string[];
   year?: number;
 };
 export const graph: Chapter[] = book.chapters.map((c) => ({
@@ -69,7 +67,7 @@ export const graph: Chapter[] = book.chapters.map((c) => ({
   idea: c.essence,
   sameIdeaAs: [],
   leadsTo: [],
-  sources: c.sources as Source[],
+  sources: c.sources,
 }));
 export const byId = new Map(graph.map((n) => [n.id, n]));
 for (const node of graph)

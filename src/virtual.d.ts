@@ -10,6 +10,15 @@ declare module "virtual:prose" {
   const prose: Record<string, string>;
   export default prose;
 }
+declare module "virtual:bibliography" {
+  const sources: import("../tools/citations").Listed[];
+  export default sources;
+}
+declare module "virtual:bibtex" {
+  // One entry for each source id, in the order of the ids.
+  const entries: Record<string, string>;
+  export default entries;
+}
 declare module "virtual:glossary" {
   export type GlossaryHit = {
     chapter: string;

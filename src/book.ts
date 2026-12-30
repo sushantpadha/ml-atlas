@@ -1,8 +1,9 @@
-// The data in book/: one plan and at most one exercise file per chapter.
+// The data in book/: one plan and at most one exercise file per chapter, and the
+// one list of sources.
 // Checks run this file as it is. The Vite build replaces it with the finished
 // `book` object, so neither Node, the YAML parser nor plan text reaches the browser.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { parse } from "yaml";
+import { parse, parseDocument } from "yaml";
 
 export type PlannedChapter = {
   id: string;
@@ -31,7 +32,32 @@ export type Exercises = {
   prediction: { after: string; question: string; answer: string }[];
   recall: { section: string; text: string }[];
 };
+export const tags = [
+  "paper",
+  "book",
+  "notes",
+  "docs",
+  "code",
+  "blog",
+  "data",
+  "web",
+] as const;
+// One record per source. Its key in book/sources.json is the id used everywhere.
+export type Source = {
+  title: string;
+  authors?: string;
+  year?: number;
+  url: string;
+  // Other addresses of the same work. A link to any of them cites this source.
+  also?: string[];
+  tag: (typeof tags)[number];
+  opened: string;
+  bestFor?: string;
+  // A path under library/, when the copy is not in library/papers/<id>/.
+  file?: string;
+};
 export type Book = {
+  sources: Record<string, Source>;
   chapters: PlannedChapter[];
   // Every link that needs a reason, so not `needs` or `coveredBy`.
   edges: Edge[];
@@ -41,6 +67,7 @@ export type Book = {
 export const plansDir = "book/chapter-plans";
 export const exercisesDir = "book/exercises";
 export const orderFile = "book/order.yaml";
+export const sourcesFile = "book/sources.json";
 export const edgeKey = (e: Edge) => `${e.from} ${e.kind} ${e.to}`;
 
 // Reads YAML and names the file in every error, so a typo is easy to find.
@@ -182,12 +209,107 @@ function readExercises(id: string): Exercises {
   return { prediction, recall };
 }
 
+// A link without its fragment or trailing punctuation, and arXiv links in one form.
+export function canonicalUrl(url: string) {
+  let u = url.split("#")[0].replace(/[.,;:]+$/, "");
+  while (u.endsWith(")") && u.split(")").length > u.split("(").length)
+    u = u.slice(0, -1).replace(/[.,;:]+$/, "");
+  return u.replace(
+    /^https?:\/\/(?:www\.)?arxiv\.org\/(?:abs|pdf|html)\/(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?\/?$/,
+    "https://arxiv.org/abs/$1",
+  );
+}
+// What two links to one document share: no scheme, "www.", "%7E" or final slash.
+export const linkBase = (url: string) =>
+  canonicalUrl(url)
+    .replace(/^https?:\/\/(www\.)?/, "")
+    .replace(/%7E/gi, "~")
+    .replace(/\/$/, "");
+// The part after "#", which names a section of the document.
+export const linkFragment = (url: string) => url.split("#")[1] ?? "";
+
+function readSources(): Record<string, Source> {
+  const text = readFileSync(sourcesFile, "utf8");
+  let sources: unknown;
+  try {
+    sources = JSON.parse(text);
+  } catch (error) {
+    throw Error(`${sourcesFile}: ${(error as Error).message}`);
+  }
+  if (kindOf(sources) !== "map") throw Error(`${sourcesFile} must be a map`);
+  // JSON.parse keeps the last of two equal keys without a word, so the keys are
+  // read a second time by a parser that keeps both.
+  type Pairs = { items: { key: { value: string }; value: Pairs }[] };
+  const written = parseDocument(text, { uniqueKeys: false })
+    .contents as unknown as Pairs;
+  const once = (where: string, what: string, { items }: Pairs) => {
+    const seen = new Set<string>();
+    for (const { key } of items) {
+      if (seen.has(key.value))
+        throw Error(`${where} has the ${what} ${key.value} twice`);
+      seen.add(key.value);
+    }
+  };
+  once(sourcesFile, "id", written);
+  for (const { key, value } of written.items)
+    if (value.items) once(`${sourcesFile}: ${key.value}`, "field", value);
+  const today = new Date().toLocaleDateString("en-CA");
+  const links = new Map<string, string>();
+  for (const [id, value] of Object.entries(sources as object)) {
+    const where = `${sourcesFile}: ${id}`;
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id))
+      throw Error(`${where}: an id is lower case letters, digits and hyphens`);
+    const source = record<Source>(where, value, {
+      title: "text",
+      "authors?": "text",
+      "year?": "number",
+      url: "text",
+      "also?": "list",
+      tag: "text",
+      opened: "text",
+      "bestFor?": "text",
+      "file?": "text",
+    });
+    const { title, year, url, also = [], tag, opened, file } = source;
+    const fail = (problem: string) => {
+      throw Error(`${where}: ${problem}`);
+    };
+    const urls = [url, ...also];
+    for (const address of urls)
+      if (!/^https?:\/\/[\w-]+(\.[\w-]+)+\S*$/.test(address))
+        fail("bad url " + address);
+    if (
+      /file:\/\/|\/home\/dietcoke|\/mnt\/(data|linuxdata)\//.test(urls + title)
+    )
+      fail("local path in the title or a url");
+    if (!tags.includes(tag)) fail(`tag must be one of ${tags.join(", ")}`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(opened) || opened > today)
+      fail("opened must be a past date as YYYY-MM-DD");
+    const last = new Date().getFullYear() + 1;
+    if (
+      year !== undefined &&
+      !(Number.isInteger(year) && year >= 1600 && year <= last)
+    )
+      fail("bad year " + year);
+    if (file && /^\/|^library\/|(^|\/)\.\.(\/|$)/.test(file))
+      fail("file is a path under library/, such as books/name.pdf");
+    for (const address of urls) {
+      const link = linkBase(address) + "#" + linkFragment(address);
+      const other = links.get(link);
+      if (other) fail(`same link as ${other}: ${address}`);
+      links.set(link, id);
+    }
+  }
+  return sources as Record<string, Source>;
+}
+
 export function readBook(): Book {
   const order = readOrder();
   const unlisted = idsIn(plansDir, ".md").filter((id) => !order.includes(id));
   if (unlisted.length) throw Error(`Add ${unlisted} to ${orderFile}`);
   const plans = order.map(readPlan);
   return {
+    sources: readSources(),
     chapters: plans.map((plan) => plan.chapter),
     edges: plans.flatMap((plan) => plan.edges),
     exercises: Object.fromEntries(

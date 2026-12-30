@@ -4,7 +4,7 @@ import {
   relationLabels,
   type Chapter,
 } from "./graph";
-import sources from "../book/sources.json";
+import { book } from "./book";
 import {
   buildConstellation,
   CLUSTER_CENTERS_COMPACT,
@@ -662,7 +662,7 @@ export function MegaMap({ selectedId, onSelect, done }: Props) {
               {visibleInc.map((rel, i) => {
                 const target = graphData.nodes[rel.other];
                 const srcKey = rel.edge.relation.source;
-                const src = srcKey ? sources[srcKey] : undefined;
+                const src = srcKey ? book.sources[srcKey] : undefined;
                 return (
                   <li
                     key={`${rel.edge.relation.from}-${rel.edge.relation.to}-${rel.edge.relation.kind}-${i}`}

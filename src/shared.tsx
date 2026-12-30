@@ -9,7 +9,6 @@ import {
 import { book } from "./book";
 import { byId, type Chapter } from "./graph";
 import { IconInfo } from "./icons";
-import sources from "../book/sources.json";
 export type Progress = Record<string, string[]>;
 export type SetProgress = Dispatch<SetStateAction<Progress>>;
 export function useStored<T>(key: string, initial: T | (() => T)) {
@@ -138,9 +137,9 @@ export function Readings({ node }: { node: Chapter }) {
       <h3>{written(node.id) ? "Sources" : "Starting points"}</h3>
       {node.sources.map((id) => (
         <p key={id}>
-          <a href={sources[id].url}>{sources[id].title}</a>
+          <a href={book.sources[id].url}>{book.sources[id].title}</a>
           <br />
-          {sources[id].bestFor}
+          {book.sources[id].bestFor}
         </p>
       ))}
     </div>

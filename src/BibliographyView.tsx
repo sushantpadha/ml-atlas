@@ -1,53 +1,18 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import rawEntries from "../book/bibliography.json";
+import entries from "virtual:bibliography";
+import type { Listed } from "../tools/citations";
 import { byId, parts } from "./graph";
 import { IconCheck, IconCopy, IconSearch } from "./icons";
 
-type Tag =
-  "paper" | "book" | "notes" | "docs" | "code" | "blog" | "data" | "web";
+let bibPromise: Promise<Record<string, string>> | null = null;
 
-type Citation = {
-  chapter: string;
-  section: string;
-  title: string;
-};
-
-type Entry = {
-  id: string;
-  url: string;
-  title: string;
-  authors?: string;
-  year?: number;
-  tag: Tag;
-  fetched: string;
-  topics: string[];
-  tier: "core" | "supporting";
-  cited: boolean;
-  cites: Citation[];
-};
-
-const entries = rawEntries as Entry[];
-
-let bibCache: { raw: string; byId: Map<string, string> } | null = null;
-let bibPromise: Promise<{ raw: string; byId: Map<string, string> }> | null =
-  null;
-
-function loadBibtex(): Promise<{ raw: string; byId: Map<string, string> }> {
-  if (bibCache) return Promise.resolve(bibCache);
-  if (!bibPromise) {
-    bibPromise = import("../book/bibliography.bib?raw").then((mod) => {
-      const raw = mod.default;
-      const byIdMap = new Map<string, string>();
-      for (const block of raw.trim().split(/\n\n+/)) {
-        const match = block.match(/note = \{Reference ([^}]+)\}/);
-        if (match) byIdMap.set(match[1], block);
-      }
-      bibCache = { raw, byId: byIdMap };
-      return bibCache;
-    });
-  }
+function loadBibtex() {
+  bibPromise ??= import("virtual:bibtex").then((mod) => mod.default);
   return bibPromise;
 }
+
+const bibFile = (blocks: Record<string, string>) =>
+  Object.values(blocks).join("\n\n") + "\n";
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -86,16 +51,6 @@ function formatMonth(ym: string): string {
   return monthFormatter.format(new Date(Date.UTC(year, month - 1, 1)));
 }
 
-function compareId(a: string, b: string): number {
-  const pa = a.split(".").map(Number);
-  const pb = b.split(".").map(Number);
-  for (let i = 0; i < 3; i++) {
-    const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
-    if (diff !== 0) return diff;
-  }
-  return 0;
-}
-
 /** Trim long titles at their subtitle separator for compact citation lines. */
 function displayTitle(title: string): string {
   const clean = title.trim();
@@ -111,14 +66,21 @@ function displayTitle(title: string): string {
   return clean;
 }
 
-function formatAttribution(entry: Entry): string {
+// A citation line names three or more authors by the first one.
+function shortAuthors(authors: string) {
+  const [first, ...others] = authors.split(", ");
+  const list = / and [^,]+$/.test(authors) && !/\bafter\b/.test(authors);
+  return list && others.length ? `${first} et al.` : authors;
+}
+
+function formatAttribution(entry: Listed): string {
   const partsOut: string[] = [];
-  if (entry.authors) partsOut.push(entry.authors);
+  if (entry.authors) partsOut.push(shortAuthors(entry.authors));
   if (entry.year !== undefined) partsOut.push(String(entry.year));
   return partsOut.join(", ");
 }
 
-type IndexedEntry = Entry & {
+type IndexedEntry = Listed & {
   month: string;
   shortTitle: string;
   attribution: string;
@@ -137,7 +99,7 @@ const indexed: IndexedEntry[] = entries.map((e) => {
     .join(" ");
   return {
     ...e,
-    month: e.fetched.slice(0, 7),
+    month: e.opened.slice(0, 7),
     shortTitle: displayTitle(e.title),
     attribution: formatAttribution(e),
     searchText:
@@ -285,8 +247,7 @@ export default function BibliographyView() {
 
   const handleCopyAll = useCallback(async () => {
     try {
-      const { raw } = await loadBibtex();
-      const ok = await copyText(raw);
+      const ok = await copyText(bibFile(await loadBibtex()));
       flashState("__all__", ok ? "copied" : "failed");
     } catch {
       flashState("__all__", "failed");
@@ -295,8 +256,7 @@ export default function BibliographyView() {
 
   const handleDownloadAll = useCallback(async () => {
     try {
-      const { raw } = await loadBibtex();
-      const blob = new Blob([raw], {
+      const blob = new Blob([bibFile(await loadBibtex())], {
         type: "application/x-bibtex;charset=utf-8",
       });
       const url = URL.createObjectURL(blob);
@@ -315,8 +275,7 @@ export default function BibliographyView() {
   const handleCopyEntry = useCallback(
     async (id: string) => {
       try {
-        const { byId: map } = await loadBibtex();
-        const block = map.get(id);
+        const block = (await loadBibtex())[id];
         if (!block) {
           flashState(id, "failed");
           return;
@@ -356,8 +315,8 @@ export default function BibliographyView() {
       .map(([month, group]) => ({
         month,
         label: formatMonth(month),
-        core: group.core.sort((a, b) => compareId(a.id, b.id)),
-        supporting: group.supporting.sort((a, b) => compareId(a.id, b.id)),
+        core: group.core,
+        supporting: group.supporting,
       }));
 
     return { groups: sorted, matchCount: count };
@@ -403,7 +362,7 @@ export default function BibliographyView() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter by number, tag, title, author, or chapter"
+            placeholder="Filter by id, tag, title, author, or chapter"
             aria-label="Filter bibliography"
           />
         </label>
@@ -436,7 +395,7 @@ export default function BibliographyView() {
                   <ul className="bib-list">
                     {core.map((entry) => (
                       <EntryRow
-                        key={entry.url}
+                        key={entry.id}
                         entry={entry}
                         copyState={entryCopyStates[entry.id]}
                         onCopy={handleCopyEntry}
@@ -469,7 +428,7 @@ export default function BibliographyView() {
                     <ul className="bib-list">
                       {supporting.map((entry) => (
                         <EntryRow
-                          key={entry.url}
+                          key={entry.id}
                           entry={entry}
                           copyState={entryCopyStates[entry.id]}
                           onCopy={handleCopyEntry}

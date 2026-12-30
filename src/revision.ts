@@ -1220,7 +1220,7 @@ export const revision: Record<string, Review> = {
     question:
       "Suppose you turned all chosen tokens into the mask token and left none unchanged. What could the model conclude about a word it can see?",
     answer:
-      "That the word is correct and will never be graded. It could then neglect the row of every visible word, and those are the rows you use later.",
+      "A visible token is unchanged and has no direct prediction loss. Its row can still affect predictions at masked positions through attention.",
     recall: [
       [
         "blank",
@@ -1242,7 +1242,7 @@ export const revision: Record<string, Review> = {
       ],
       [
         "size",
-        "Compare the first loss with the logarithm of the vocabulary size. A much lower value means a leak.",
+        "Compare the initial loss with the logarithm of the vocabulary size when scores are nearly uniform. A much lower value can indicate target leakage.",
       ],
     ],
   },
@@ -1255,7 +1255,7 @@ export const revision: Record<string, Review> = {
     recall: [
       [
         "there",
-        "Treat the space as a symbol and the pieces join back into the original text.",
+        "Escaping spaces preserves normalised spacing when the vocabulary can encode the input.",
       ],
       [
         "blame",

@@ -443,6 +443,25 @@
   ]
  },
  {
+  "id": "1.2.965",
+  "url": "https://aclanthology.org/D18-2012.pdf",
+  "title": "D18-2012.pdf (aclanthology.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "tokenisers"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "tokenisers",
+    "section": "there",
+    "title": "Encoding and decoding text"
+   }
+  ]
+ },
+ {
   "id": "1.2.687",
   "url": "https://aclanthology.org/J93-2003.pdf",
   "title": "The Mathematics of Statistical Machine Translation: Parameter Estimation",
@@ -473,6 +492,51 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.964",
+  "url": "https://aclanthology.org/P16-1162.pdf",
+  "title": "Neural Machine Translation of Rare Words with Subword Units",
+  "authors": "Sennrich et al.",
+  "year": 2016,
+  "tag": "paper",
+  "fetched": "2026-12-29",
+  "topics": [
+   "bpe"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "bpe",
+    "section": "merge",
+    "title": "Learning the merge list"
+   },
+   {
+    "chapter": "bpe",
+    "section": "replay",
+    "title": "Applying the merge list"
+   }
+  ]
+ },
+ {
+  "id": "1.2.966",
+  "url": "https://aclanthology.org/P18-1007.pdf",
+  "title": "P18-1007.pdf (aclanthology.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "tokenisers"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "tokenisers",
+    "section": "stages",
+    "title": "Normalisation and segmentation"
+   }
+  ]
  },
  {
   "id": "1.2.82",
@@ -1939,14 +2003,8 @@
    "bpe"
   ],
   "tier": "supporting",
-  "cited": true,
-  "cites": [
-   {
-    "chapter": "bpe",
-    "section": "",
-    "title": "Sources"
-   }
-  ]
+  "cited": false,
+  "cites": []
  },
  {
   "id": "1.2.721",
@@ -2126,6 +2184,7 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "block",
    "initialisation",
    "residual"
   ],
@@ -2151,6 +2210,11 @@
     "chapter": "residual",
     "section": "shortcut",
     "title": "Changing the shortcut"
+   },
+   {
+    "chapter": "block",
+    "section": "",
+    "title": "Sources"
    }
   ],
   "retired": [
@@ -4852,8 +4916,23 @@
   "cites": [
    {
     "chapter": "bert",
-    "section": "",
-    "title": "Sources"
+    "section": "blank",
+    "title": "Bidirectional context and the copying problem"
+   },
+   {
+    "chapter": "bert",
+    "section": "corrupt",
+    "title": "Token selection and corruption"
+   },
+   {
+    "chapter": "bert",
+    "section": "evidence",
+    "title": "Evidence from pre-training ablations"
+   },
+   {
+    "chapter": "bert",
+    "section": "use",
+    "title": "Input representations and downstream prediction"
    },
    {
     "chapter": "gpt",
@@ -8489,6 +8568,7 @@
   "fetched": "2026-12-29",
   "topics": [
    "a0",
+   "bert",
    "block",
    "clip",
    "deit",
@@ -8506,6 +8586,11 @@
     "chapter": "a0",
     "section": "spec",
     "title": "The interface"
+   },
+   {
+    "chapter": "bert",
+    "section": "use",
+    "title": "Input representations and downstream prediction"
    },
    {
     "chapter": "clip",
@@ -15531,8 +15616,8 @@
   "cites": [
    {
     "chapter": "bpe",
-    "section": "",
-    "title": "Sources"
+    "section": "replay",
+    "title": "Applying the merge list"
    },
    {
     "chapter": "embeddings",
@@ -18060,6 +18145,26 @@
     "chapter": "data",
     "section": "sources",
     "title": "Read the two formats"
+   }
+  ]
+ },
+ {
+  "id": "1.2.967",
+  "url": "https://github.com/google/sentencepiece/blob/master/doc/normalization.md",
+  "title": "Text Normalization in SentencePiece",
+  "authors": "SentencePiece",
+  "tag": "code",
+  "fetched": "2026-12-30",
+  "topics": [
+   "tokenisers"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "tokenisers",
+    "section": "there",
+    "title": "Encoding and decoding text"
    }
   ]
  },

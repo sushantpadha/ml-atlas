@@ -288,16 +288,16 @@
     "commit": ":/Rewrite transformer-mlp"
   },
   "block": {
-    "status": "drafted",
-    "commit": ":/Integrate the first survey batch for TinyCLIP and GPT"
+    "status": "reviewed",
+    "commit": ":/Check block"
   },
   "vit": {
-    "status": "drafted",
-    "commit": ":/Integrate the second TinyCLIP survey batch"
+    "status": "reviewed",
+    "commit": ":/Check vit"
   },
   "bert": {
-    "status": "drafted",
-    "commit": ":/Train on both sides of a gap with masked tokens"
+    "status": "reviewed",
+    "commit": ":/Rewrite bert"
   },
   "gpt": {
     "status": "drafted",
@@ -308,8 +308,8 @@
     "commit": ":/Cut text reversibly and search for the cheapest pieces"
   },
   "bpe": {
-    "status": "drafted",
-    "commit": ":/Learn subword pieces by merging frequent pairs"
+    "status": "reviewed",
+    "commit": ":/Rewrite bpe"
   },
   "decoding": {
     "status": "drafted",

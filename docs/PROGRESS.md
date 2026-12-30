@@ -113,12 +113,12 @@ Multi-head attention | 27 | reviewed | :/Rewrite heads
 Causal and padding masks | 28 | reviewed | :/Rewrite masks
 Position information | 29 | reviewed | :/Rewrite positions
 The transformer MLP | 30 | reviewed | :/Rewrite transformer-mlp
-The pre-LN transformer block | 35 | drafted | :/Integrate the first survey batch for TinyCLIP and GPT
-Vision Transformer | 36 | drafted | :/Integrate the second TinyCLIP survey batch
-BERT |  | drafted | :/Train on both sides of a gap with masked tokens
+The pre-LN transformer block | 35 | reviewed | :/Check block
+Vision Transformer | 36 | reviewed | :/Check vit
+BERT |  | reviewed | :/Rewrite bert
 GPT |  | drafted | :/Integrate the first survey batch for TinyCLIP and GPT
 Tokenisers |  | drafted | :/Cut text reversibly and search for the cheapest pieces
-Byte pair encoding |  | drafted | :/Learn subword pieces by merging frequent pairs
+Byte pair encoding |  | reviewed | :/Rewrite bpe
 Decoding |  | drafted | :/Show where greedy decoding misses the best sequence
 Sampling strategies |  | drafted | :/Reshape and cut the next token distribution
 RoPE |  | reviewed | :/Rotate queries and keys so scores see only the offset

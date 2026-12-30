@@ -1,4 +1,59 @@
 {
+  "nguyen19": {
+    "title": "Transformers without Tears: Improving the Normalization of Self-Attention",
+    "authors": "Nguyen and Salazar",
+    "year": 2019,
+    "url": "https://arxiv.org/abs/1910.05895",
+    "bestFor": "Pre-normalisation in translation",
+    "opened": "2026-12-30"
+  },
+  "palm": {
+    "title": "PaLM: Scaling Language Modeling with Pathways",
+    "authors": "Chowdhery et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2204.02311",
+    "bestFor": "Parallel transformer branches and training speed",
+    "opened": "2026-12-30"
+  },
+  "vit22b": {
+    "title": "Scaling Vision Transformers to 22 Billion Parameters",
+    "authors": "Dehghani et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2302.05442",
+    "bestFor": "Parallel branches in a large vision transformer",
+    "opened": "2026-12-30"
+  },
+  "takase22": {
+    "title": "B2T Connection: Serving Stability and Performance in Deep Transformers",
+    "authors": "Takase et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2206.00330",
+    "bestFor": "Translation comparisons of normalisation placement",
+    "opened": "2026-12-30"
+  },
+  "olsson22": {
+    "title": "In-context Learning and Induction Heads",
+    "authors": "Olsson et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2209.11895",
+    "bestFor": "Induction heads in transformers",
+    "opened": "2026-12-30"
+  },
+  "elhage21": {
+    "title": "A Mathematical Framework for Transformer Circuits",
+    "authors": "Elhage et al.",
+    "year": 2021,
+    "url": "https://transformer-circuits.pub/2021/framework/index.html",
+    "bestFor": "Additive attention heads and the residual stream",
+    "opened": "2026-12-30"
+  },
+  "sentencepiece-normalization": {
+    "title": "Text Normalization in SentencePiece",
+    "authors": "SentencePiece contributors",
+    "url": "https://github.com/google/sentencepiece/blob/master/doc/normalization.md",
+    "bestFor": "Default whitespace collapsing and escaping",
+    "opened": "2026-12-30"
+  },
   "ampere-tuning": {
     "title": "NVIDIA Ampere GPU Architecture Tuning Guide",
     "authors": "NVIDIA",
@@ -866,8 +921,8 @@
   "bpe": {
     "title": "Neural Machine Translation of Rare Words with Subword Units",
     "authors": "Sennrich, Haddow and Birch",
-    "year": 2015,
-    "url": "https://arxiv.org/pdf/1508.07909",
+    "year": 2016,
+    "url": "https://aclanthology.org/P16-1162.pdf",
     "bestFor": "Section 3.2 for the merge algorithm",
     "opened": "2026-12-29"
   },

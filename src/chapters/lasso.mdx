@@ -60,7 +60,7 @@ repeat:
 
 A short list of features invites a story. Be slow to tell it.
 
-Suppose two features are copies. Any split of the weight between them has the same sum of sizes, so the lasso has no preference and the solver decides. With near copies a little noise decides. Run it on two halves of your data and the winner may change. Ridge would have shared the weight equally and told you nothing about which to drop.
+Suppose two features are copies. Any split of the weight between them into parts of one sign has the same sum of sizes, so the lasso has no preference and the solver decides. With near copies a little noise decides. Run it on two halves of your data and the winner may change. Ridge would have shared the weight equally and told you nothing about which to drop.
 
 A zero also depends on the other features in the list. It says that this measurement added too little on top of the rest. It does not say that the measurement has nothing to do with the target.
 
@@ -72,9 +72,9 @@ The units matter as they did for ridge. Put the columns on one scale before you 
 
 Look at the update again. Subtract a constant and cut at zero. For a signal that cannot be negative, that is a ReLU with a negative bias, $\max(z-\lambda,\,0)$.
 
-The same penalty is used today to read the inside of language models. A sparse autoencoder describes each activation as a mixture of a few entries from a long dictionary, and Anthropic's published version charges for the sizes of the coefficients so that most are zero. The features it finds inherit both warnings. The penalty shrinks the active coefficients, and near copies compete for the same role. <Link id="interpretability" /> continues there.
+The same penalty is used today to read the inside of language models. A sparse autoencoder describes each activation as a mixture of a few entries from a long dictionary, and [Templeton and colleagues (2024)](https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html) charge for the sizes of the coefficients, each weighted by the length of its dictionary entry, so that most are zero. They note that the penalty systematically shrinks the active coefficients. <Link id="interpretability" /> continues there.
 
-Sparse weights sound like a free speedup and usually are not. A matrix with scattered zeros still has the same shape, and hardware multiplies the zeros as well. To save time you must remove whole rows or columns, which is what <Link id="structured" /> does.
+Sparse weights sound like a free speedup and usually are not. A matrix with scattered zeros still has the same shape, and a dense kernel multiplies the zeros as well. To save time the zeros need a pattern that a kernel can use, such as whole rows or columns, which <Link id="structured" /> discusses.
 
 <details>
 <summary>What happens if you replace the sizes by squares inside the threshold problem?</summary>

@@ -49,4 +49,6 @@ fig = {"r2": f"{54 * (fit.norm() - 1):.1f}", "r1": f"{54 * math.sqrt(1.25):.1f}"
        "px": f"{62 + 54 * unit[0]:.1f}", "py": f"{110 - 54 * unit[1]:.1f}"}
 page = open("src/chapters/lasso.mdx").read()
 assert all(p in page for p in fig.values())
+# Any split between copies of one sign costs the same, a split of mixed signs costs more.
+assert abs(-0.3) + abs(1.3) > 1.0
 torch.set_default_dtype(torch.float)

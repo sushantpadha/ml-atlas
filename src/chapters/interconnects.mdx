@@ -1,8 +1,8 @@
-<Section id="wall" title="Leaving the card">
+Training on several GPUs moves weights, gradients and activations between them, over links that are much slower than the memory of each device. This chapter prices such a transfer with two numbers, the bandwidth of the link and the start-up time of a message, and asks which links a cluster has. The prices are data sheet peaks. Measured rates are lower, at times by more than half, and the two-number model does not predict by how much.
 
-One GPU is too slow or too small, so you buy eight. Now numbers have to travel between them. Until this point the slowest path in the story was device memory. How much slower is the way out?
+<Section id="wall" title="The links and their rates">
 
-An H100 reads its own memory at $3350$ GB/s. The box says its NVLink runs at $900$ GB/s. That figure adds both directions. In one direction a GPU can send $450$. Leave the server, and eight GPUs share network cards that carry $400$ GB/s together, or $50$ each.
+Suppose that one GPU is too slow or too small for a model, so that we use eight. Each gradient or activation that one GPU computes and another needs now crosses a link. An H100 SXM reads its own memory at $3350$ GB/s. Its NVLink, which connects GPUs within a server, is listed at $900$ GB/s, a figure that adds both directions, so in one direction a GPU can send $450$ GB/s ([NVIDIA's H100 page](https://www.nvidia.com/en-us/data-center/h100/)). PCIe, which connects the GPU to the host, is slower again. Between servers the traffic leaves through network cards, and in NVIDIA's reference design a server of eight H100s has eight cards of $400$ Gbit/s ([Scaling Book](https://jax-ml.github.io/scaling-book/gpus/)). Together they carry $400$ GB/s in each direction, or $50$ GB/s for each GPU.
 
 <figure>
 <table>
@@ -17,27 +17,19 @@ An H100 reads its own memory at $3350$ GB/s. The box says its NVLink runs at $90
 <figcaption>Memory, NVLink and PCIe rates from NVIDIA's H100 page, halved where the page counts both directions. The network row assumes the usual eight cards of 400 Gbit/s per server. The last column divides 989 TFLOPS, the dense BF16 peak of the H100 SXM (the <a href="https://jax-ml.github.io/scaling-book/gpus/">Scaling Book</a> rounds it to 990), by the rate.</figcaption>
 </figure>
 
-Read the last column as a price. While one byte crosses NVLink, the GPU could have done about $2200$ operations. On the way to another server it is about $20000$. You met this ratio as the balance point of a roofline. Each link has its own.
+The last column divides the arithmetic rate by the link rate. While one byte crosses NVLink the GPU could have performed about $2200$ floating point operations, and while one byte goes to another server about $20000$. This is the ridge point of a [roofline](#/roofline/two), drawn for a link in place of device memory. A computation which sends one byte is limited by the link unless it does at least that many operations for it, assuming that communication and arithmetic overlap completely.
 
 </Section>
 
-<Section id="message" title="Small messages pay for the trip">
+<Section id="message" title="The cost of one message">
 
-Bandwidth is only half of the cost. Before the first byte arrives, a message has to be set up and find its way. That takes the same time for one byte as for a million.
+Bandwidth describes a long transfer. A short one is dominated by what happens before the first byte arrives: the call is made, the transfer is set up and the data finds its route. Let $L$ be this start-up time, roughly the same for one byte as for a million, and $W$ the bandwidth.
 
-Let $L$ be the start-up time and $W$ the bandwidth. A message of $V$ bytes takes
+> **The cost of a message.** Sending $V$ bytes over a link takes about $t=L+V/W$ seconds, so the link delivers half of its bandwidth when $V=LW$.
 
-$$
-t=L+\frac VW.
-$$
+The half-bandwidth size follows from the rate that is actually obtained, $V/t=V/(L+V/W)$, which equals $W/2$ exactly when $V/W=L$. Take $L=5$ microseconds, a value assumed here for illustration, on a link of $450$ GB/s. Then $LW$ is $2.25$ MB. A message of $100$ KB obtains $19$ GB/s, about $4\%$ of the peak. The product $LW$ is the number of bytes that must be in flight to keep the link busy, which is [Little's law](#/throughput/little) applied to a wire.
 
-The rate you actually see is $V/t$. It reaches half of $W$ when both terms are equal, at
-
-$$
-V_{1/2}=L\,W.
-$$
-
-Suppose a transfer starts in $5$ microseconds on a link of $450$ GB/s. Then $V_{1/2}$ is $2.25$ MB. A message of $100$ KB gets $19$ GB/s, about $4\%$ of what you paid for.
+The formula also says what to do with many small tensors. Sending them one at a time pays $L$ for each, while copying them into one buffer pays it once. With $1000$ gradients of $10$ KB each, separate transfers take $5.0$ ms and a single transfer of $10$ MB takes $27$ microseconds, not counting the copies into the buffer.
 
 ~~~text
 for each tensor to send:
@@ -46,21 +38,21 @@ for each tensor to send:
 # one large buffer pays it once
 ~~~
 
-It is the warp argument again, on a larger scale. There, too, latency times bandwidth told you how many bytes must be under way to fill the pipe. The remedy is also the same. Send more at once. Frameworks pack many small gradients into one buffer before sending it.
+Training libraries do this. [Rajbhandari and colleagues](https://arxiv.org/pdf/1910.02054) (2020, section 6.2) report that NVIDIA Apex and Megatron fuse the parameters into one buffer before an all-reduce, the operation that adds up a tensor across GPUs. A buffer as large as the model costs memory, $12$ GB for $3$ billion 32-bit values, so ZeRO uses a buffer of fixed size which is still large enough to use the link well.
 
-Real systems are worse than the formula. The Scaling Book shows measurements for eight H100s that add up a tensor together. With $58$ MB they see a link rate of about $150$ GB/s, and they approach $370$ only with about $10$ GB on each GPU. Plan with measured numbers when you have them.
+The two-number model is optimistic. The Scaling Book measures [all-reduce](#/collectives) on eight H100s and reports the rate at which each link carries bytes, computed from the known traffic and the measured time. For a tensor of $58$ MB this is about $150$ GB/s, and it approaches $370$ GB/s only with about $10$ GB on each GPU ([Scaling Book](https://jax-ml.github.io/scaling-book/gpus/), with in-network reduction disabled). A single message of $58$ MB would, by our formula with $L=5$ microseconds, reach $96\%$ of $450$ GB/s. An all-reduce consists of several messages and additions, and one start-up time does not describe it. Plan with measured rates when there are any.
 
 </Section>
 
-<Section id="shape" title="A server is an island">
+<Section id="shape" title="Inside a server and between servers">
 
-Inside a server, switches connect every GPU to every other at full speed. All eight can talk at once and nobody slows anybody down. Between servers, the traffic of eight GPUs squeezes through the shared cards.
+Inside one of these servers, NVLink switches connect every GPU to every other. All eight can send at the full $450$ GB/s at once, whichever partners they choose. Between servers the eight GPUs share the network cards. The reference design gives every server its full $400$ GB/s to any other through a tree of switches, though other clusters are built with less ([Scaling Book](https://jax-ml.github.io/scaling-book/gpus/)).
 
-So a cluster has a fast inside and a slow outside. Work that talks a lot should stay inside. Work that talks rarely can be spread over many servers. This one rule explains most of the layouts in the next chapters. Splitting a single layer over GPUs needs constant talk and stays within a server. Splitting a model into groups of layers sends little and crosses servers easily.
+A cluster therefore has fast links inside small groups and slower links between them, which suggests where to put each kind of traffic. Work that communicates often and in quantity should stay within a server, and work that communicates little can span many. [Tensor parallelism](#/tensor-parallel), which splits single matrix products and exchanges partial results inside every layer, usually stays within one server. [Pipeline parallelism](#/pipeline-parallel), which gives each GPU a group of consecutive layers and passes only activations from group to group, can cross servers far more easily. How much data parallel training must communicate, and how [ZeRO](#/zero/middle) rearranges it, is derived in those chapters.
 
-NVIDIA has been enlarging the island. The GB200 systems link $72$ GPUs at $900$ GB/s in each direction. That moves the boundary and leaves the rule alone.
+The boundary moves with the hardware. NVIDIA's GB200 NVL72 joins $72$ GPUs over NVLink at $900$ GB/s in each direction ([Scaling Book](https://jax-ml.github.io/scaling-book/gpus/)). The reasoning is unchanged, with a larger group on the fast side.
 
-Your laptop has one GPU. Two T4s on Kaggle sit in one machine without NVLink, so they talk over PCIe gen 3. At $16$ GB/s in each direction, exchanging a gigabyte takes over $60$ ms. Use the pair for work that seldom talks.
+A smaller case is a machine with two T4 cards, such as the two-GPU option on Kaggle. A T4 connects through PCIe generation 3 and has no NVLink ([datasheet](https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet.pdf)), and such a link peaks at $16$ GB/s in each direction ([CUDA Best Practices Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html)). Sending a gigabyte from one card to the other then takes at least $62$ ms. We have not measured such a pair. It suits work that communicates seldom.
 
 <details>
 <summary>A tensor of 2 GB must reach another server. One GPU sends it, or all eight send an eighth each. Which is faster?</summary>
@@ -68,13 +60,13 @@ All eight. A single GPU uses one network card at 50 GB/s and needs 40 ms. Togeth
 </details>
 
 <details>
-<summary>The latency drops to zero. Does packing gradients still help?</summary>
-Not by this formula. The time would depend on the total bytes only. Launching many separate operations would still cost something on the CPU.
+<summary>The start-up time drops to zero. Does packing gradients still help?</summary>
+Not by this formula, since the time then depends on the total number of bytes only. Each separate transfer is still a call that the CPU has to make, which the formula does not count.
 </details>
 
 <details>
-<summary>Why does the last column matter more than the bandwidth itself?</summary>
-It compares the link with the chip. A faster GPU on the same link has to find more work per byte sent, so the same program can become limited by communication after an upgrade.
+<summary>A new GPU doubles the arithmetic rate and keeps the same link. What happens to the last column of the table, and what follows?</summary>
+The number of operations per byte doubles. A program now has to do twice as much arithmetic for each byte it sends to keep the chip busy, so one that was limited by arithmetic can become limited by communication.
 </details>
 
 </Section>

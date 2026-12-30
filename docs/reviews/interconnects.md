@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS, with minor unverified items listed below.
 
-Sources opened on 2026-12-29: the Scaling Book GPU chapter (networking and collectives, read from its repository, dated 2026-12-13), NVIDIA H100 page (web fetch), CUDA Best Practices Guide for PCIe gen 3 (web fetch).
+Checked (2026-12-30): Scaling Book GPU chapter (NVLink, network cards, fat tree, NVL72, measured all-reduce), NVIDIA H100 page, CUDA Best Practices Guide (PCIe gen 3), T4 datasheet page, ZeRO section 6.2 on fused buffers. checks/interconnects.py passed.
 
-Checks run: python3 checks/interconnects.py passed, npm run check passed.
+Fixed: the eight-senders answer omitted the two NVLink stages (about 13 ms without overlap, not 5); 989 TFLOPS is now named; the 370 GB/s figure needs about 10 GB per GPU; "slowest path so far was device memory" removed.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks. The table has four columns. Check it at 390 px.
+Added: Little's law reading of LW, packing arithmetic, fused buffers (ZeRO), the model predicting 96% at 58 MB where all-reduce measures far less (check script).
 
-Hardware specs as of December 2026: H100 SXM, NVLink 4 with 18 links of 25 GB/s per direction, PCIe gen 5, eight 400 Gbit/s network cards per server. Peaks, not measurements.
+Unverified: L = 5 microseconds is assumed. 989 TFLOPS was not reopened in a datasheet (Scaling Book gives 990). Kaggle's two T4s were not measured. "Tensor parallelism usually stays within a server" is a paraphrase of the Scaling Book's takeaway (at most two nodes). npm checks and layout not run.
 
-Double-check:
-
-- The start-up time of 5 microseconds is an assumption for the example.
-- The statement that two Kaggle T4s talk over PCIe follows from the T4 datasheet, which lists PCIe gen 3 and no NVLink. Nobody measured the pair.
-- The Scaling Book reads 150 and 370 GB/s from its own plots.
+Where to look: the measured-rate paragraph.

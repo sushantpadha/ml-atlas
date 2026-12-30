@@ -47,7 +47,7 @@ $$
 +\sum_j x_j\underbrace{\log\frac{\theta_{j1}(1-\theta_{j0})}{\theta_{j0}(1-\theta_{j1})}}_{\text{weight of word }j}.
 $$
 
-This is a linear score. Naive Bayes and logistic regression draw the same kind of boundary. One gets its weights by counting, in a single pass and without a learning rate. The other gets them by descent, and lets the weights take each other into account.
+This is a linear score. Naive Bayes and logistic regression draw the same kind of boundary. One gets its weights by counting, in a single pass and without a learning rate. The other gets them by iterative optimisation, and lets the weights take each other into account.
 
 ~~~text
 for each class k:
@@ -77,7 +77,7 @@ The assumption is plainly false. "Delayed" and "late" travel together. Suppose e
 <figcaption>Every row holds the same information. Only the number of repeated columns differs.</figcaption>
 </figure>
 
-So do not trust the size of its probabilities. They crowd towards zero and one, because real words repeat each other's message. The ranking is often still useful. The method needs the right side of one half and not the right number.
+So do not trust the size of its probabilities. Words that repeat each other's message push them towards zero and one. A decision between two classes with equal error costs only needs the right side of one half and not the right number, but copies can move a message across it.
 
 It is cheap enough to try before anything else. One pass over the data fills a table of counts, new messages update it in place, and you can read out why a message was sorted as it was. If your large model does not beat it, look at your large model again.
 
@@ -85,9 +85,9 @@ It is cheap enough to try before anything else. One pass over the data fills a t
 
 <Section id="next" title="From a bag of words to a model of language">
 
-The method treats a message as a bag. "The ferry was late, not cancelled" and "the ferry was cancelled, not late" get the same score. Everything about order and grammar is lost in the assumption that words are independent within a class.
+The method treats a message as a bag. "The ferry was late, not cancelled" and "the ferry was cancelled, not late" get the same score. Everything about order and grammar is lost, because $x$ records only which words appear.
 
-Read as a generative model, it writes a message by flipping one coin per word. <Link id="gpt" /> repairs exactly this. It also multiplies one factor per word, and each factor depends on all the words before it. No independence is assumed. Repeated evidence costs nothing there, since once "late" has been read, "delayed" is hardly a surprise.
+Read as a generative model, it writes a message by flipping one coin per vocabulary word. <Link id="gpt" /> drops the independence assumption. It multiplies one factor per token, and each factor depends on the tokens before it. A word that is predictable from earlier ones, as "delayed" may be after "late", then contributes little.
 
 Adding one to every count is a belief as well. It says that before looking you thought of every word as neither certain nor impossible. <Link id="priors-map" /> treats such beliefs in general.
 

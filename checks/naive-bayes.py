@@ -28,6 +28,11 @@ table = {c: (2 * 3**c, round(2 * 3**c / (1 + 2 * 3**c), 3)) for c in (1, 2, 3, 5
 print(table)
 assert table == {1: (6, 0.857), 2: (18, 0.947), 3: (54, 0.982), 5: (486, 0.998)}
 
+# A copy can move a message across one half: "late" and "when" present, "refund" absent.
+z = torch.tensor([1., 0., 1., 0.], dtype=torch.double)
+s = (offset + z @ w).item()
+assert s < 0 < s + math.log(3)
+
 # Nine questions for each complaint.
 odds = 6 / 9
 assert round(1 / (1 + odds), 2) == 0.6

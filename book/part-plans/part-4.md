@@ -75,21 +75,21 @@ Each tower embeds its input. Rows and columns of the similarity matrix give two 
 
 ## zero-shot: Zero-shot classification
 
-Encode a description of the class and compare it with the image in the shared space.
+A zero-shot classifier takes the text embedding of a sentence about each class as that class's weight row in a shared image-text space, so a new class needs a sentence and no labelled images. Its probabilities are relative to the classes listed, and the wording is part of the classifier.
 - full, reviewed. Has text.
 - teaches: Zero-shot classification.
 - graph-edges: needs clip; needed by metrics, a1; covered by clip; same idea as softmax, gda.
 
 ## metrics: Top-1 and recall at K
 
-Check the first class prediction for classification and look for a valid match among the first K retrievals.
+Top-1 accuracy is the share of images whose highest-scored class is correct, and recall at K is the share of queries with at least one relevant item among their first K results. Recall figures can be compared only when the query direction, the gallery, the relevance labels and the tie rule all agree.
 - full, reviewed. Has text.
 - teaches: Recall at K.
 - graph-edges: needs zero-shot, generalisation; needed by clip-kd, rag, a1, results; covered by clip; same idea as nearest-neighbours, emergence.
 
 ## noise: Web pairs and false negatives
 
-A diagonal target penalises plausible off-diagonal pairs, even when their meaning agrees.
+A batch of web pairs marks only the recorded caption of an image as correct, so the softmax loss lowers the score of any other caption that fits, most strongly when the model already gives it a high probability. When the valid captions are known, spreading the target evenly over them and placing it on their total probability ask for different scores.
 - full, reviewed. Has text.
 - teaches: False negative.
 - graph-edges: needs clip; needed by paper, data; covered by infonce, clip; same idea as pretraining-data.

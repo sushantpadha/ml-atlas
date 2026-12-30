@@ -33,7 +33,7 @@ Guess what fraction of each direction survives before you read the curves.
 <figcaption>Share of the least squares weight that ridge keeps in each of the two directions. Each curve crosses one half where the penalty equals the squared strength.</figcaption>
 </figure>
 
-Read the crossing points. A direction loses half its weight when $\lambda$ equals its squared strength. For the difference that is $0.04$ and for the sum it is $4$. Any $\lambda$ between them removes noise and leaves the signal nearly alone.
+Read the crossing points. A direction loses half its weight when $\lambda$ equals its squared strength. For the difference that is $0.04$ and for the sum it is $4$. Any $\lambda$ between them removes at least half of the difference and keeps at least half of the sum. Near the lower end it keeps almost all of the sum.
 
 Write the objective with $X$ of shape $[B,d]$ and set the gradient to zero.
 
@@ -45,7 +45,7 @@ $$
 w=(X^\top X+\lambda I)^{-1}X^\top y.
 $$
 
-Adding $\lambda$ to the diagonal lifts every eigenvalue of $X^\top X$ by $\lambda$. Even with identical columns or more features than examples, the inverse exists and the answer is unique.
+Adding $\lambda>0$ to the diagonal lifts every eigenvalue of $X^\top X$ by $\lambda$. Even with identical columns or more features than examples, the inverse exists and the answer is unique.
 
 Now use the singular value decomposition $X=USV^\top$. Then $X^\top X=VS^2V^\top$, and each direction $v_j$ separates from the others.
 
@@ -75,7 +75,7 @@ The belief is about numbers with units. Record a distance in metres instead of k
 
 </Section>
 
-<Section id="decay" title="Why every large model uses it">
+<Section id="decay" title="Weight decay">
 
 Take one gradient step on the ridge loss. The penalty adds $2\lambda w$ to the gradient, so the update is
 
@@ -89,11 +89,11 @@ With plain gradient descent the two views are identical. With Adam they differ, 
 
 The other end of the dial matters too. Let $\lambda$ go to zero in a model with more weights than examples. Many weights fit the data perfectly, and ridge walks to the smallest of them. <Link id="double-descent" /> depends on that choice.
 
-People sometimes expect the penalty to remove useless features. It shrinks them and never sets one to exactly zero. For that you need a penalty with a corner, which is the next chapter.
+People sometimes expect the penalty to remove useless features. It shrinks their weights, which in general do not become exactly zero. For that you need a penalty with a corner, which is the next chapter.
 
 <details>
 <summary>What happens to the two weights as the penalty grows without limit?</summary>
-Both go to zero and every prediction becomes the average wait. The model is stable and has stopped listening.
+Both go to zero. With an unpenalised offset, every prediction then becomes the average wait, whatever the inputs.
 </details>
 
 <details>

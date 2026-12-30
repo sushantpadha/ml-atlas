@@ -14,9 +14,9 @@ How can we recover the logit differences at finite $T$, and how large must $T$ b
 
 ### Ensemble compression, logit regression and temperature scaling
 
-One early use of model predictions as targets was to reduce the cost of an ensemble. [Bucila, Caruana and Niculescu-Mizil (2006), section 2.3 and Tables 2-3](https://www.cs.cornell.edu/~caruana/compression.kdd06.pdf) fitted a single neural network to those labels, generating inputs from nearby training points when no unlabelled data were available (their MUNGE procedure). Across eight binary problems the ensemble and the fitted network had average root mean squared errors of $0.263$ and $0.264$, against $0.282$ for the best network trained on the original data. Their mean times to score 10,000 test cases were about 5,396 seconds for the ensemble and 5.62 seconds for the fitted network.
+One early use of model predictions as targets was to reduce the cost of an ensemble, which must evaluate all of its members on every input but can also label further inputs for a cheaper model to fit. [Bucila, Caruana and Niculescu-Mizil (2006), section 2.3 and Tables 2-3](https://www.cs.cornell.edu/~caruana/compression.kdd06.pdf) fitted a single neural network to those labels, generating inputs from nearby training points when no unlabelled data were available (their MUNGE procedure). Across eight binary problems the ensemble and the fitted network had average root mean squared errors of $0.263$ and $0.264$, against $0.282$ for the best network trained on the original data. Their mean times to score 10,000 test cases were about 5,396 seconds for the ensemble and 5.62 seconds for the fitted network.
 
-With many classes a new difficulty appears, since a confident teacher gives most classes almost no probability. A target probability near $10^{-9}$ gives the corresponding negative log probability a coefficient near $10^{-9}$ in cross-entropy. [Ba and Caruana (2014), section 2.2](https://arxiv.org/pdf/1312.6184) avoided the softmax and fitted the teacher's logits by squared error. [Hinton, Vinyals and Dean (2015), section 2](https://arxiv.org/pdf/1503.02531) kept cross-entropy and divided both models' logits by a common temperature. As the temperature rises, the teacher distribution approaches uniform. They multiplied the soft loss by the squared temperature when adding a loss on the observed labels. For fixed logits, the scaled soft loss approaches a multiple of centred squared error after subtracting the scaled teacher entropy.
+With many classes a new difficulty appears, since a confident teacher gives most classes almost no probability. A target probability near $10^{-9}$ gives the corresponding negative log probability a coefficient near $10^{-9}$ in cross-entropy, so the student has little incentive to reproduce it. [Ba and Caruana (2014), section 2.2](https://arxiv.org/pdf/1312.6184) avoided the softmax and fitted the teacher's logits by squared error. [Hinton, Vinyals and Dean (2015), section 2](https://arxiv.org/pdf/1503.02531) kept cross-entropy and divided both models' logits by a common temperature. As the temperature rises, the teacher distribution approaches uniform, which raises its smallest probabilities. They multiplied the soft loss by the squared temperature when adding a loss on the observed labels. For fixed logits, the scaled soft loss approaches a multiple of centred squared error after subtracting the scaled teacher entropy, so logit regression reappears as a limit.
 
 ### Softmax log odds and temperature limits
 
@@ -43,7 +43,7 @@ Call the two teachers with logits $(5,2,0)$ and $(5,0,2)$ A and B, respectively.
 
 <figure>
 <img src="figures/soft-labels/wrong-classes.svg" alt="Probabilities of classes 2 and 3 for two teachers at temperatures 1 and 4. Teacher A prefers class 2 and teacher B prefers class 3." />
-<figcaption>Our example, computed by <code>checks/soft-labels.py</code>. Each panel plots the $p_2$ and $p_3$ of teachers A and B. The vertical scales differ.</figcaption>
+<figcaption>Our example, computed by <code>checks/soft-labels.py</code>. The teachers exchange their $p_2$ and $p_3$ at both temperatures, and both values are larger at $T=4$. The vertical scales differ.</figcaption>
 </figure>
 
 Raising $T$ from 1 to 4 raises the probability outside class 1 from about 5% to 43%. The gap $p_2-p_3$ grows even as the ratio $p_2/p_3=e^{2/T}$ moves toward one. At $T=20$ the gap has shrunk too. The class-index target records neither quantity. At $T=1$, class 3 has a cross-entropy coefficient of about $0.006$. Raising $T$ increases that coefficient here while reducing the log odds $\log(p_2/p_3)=2/T$.
@@ -75,7 +75,7 @@ $$
 \tag{3}
 $$
 
-For a perturbation $d\in\mathbb R^C$, the quadratic form of the numerator of the Hessian is $\operatorname{Var}_{i\sim q}(d_i)$. It vanishes exactly for constant $d$, since every $q_i$ is positive. The loss is therefore convex in logits and strictly convex when we fix their sum to zero. A network restricts the available logit vectors through its parameters, which also couple the fit across inputs. Convexity in $z$ supplies no guarantee that training the network finds the best fit.
+For a perturbation $d\in\mathbb R^C$, the numerator of the Hessian has quadratic form $d^\top(\operatorname{diag}(q)-qq^\top)d=\operatorname{Var}_{i\sim q}(d_i)$. It vanishes exactly for constant $d$, since every $q_i$ is positive. The loss is therefore convex in logits and strictly convex when we fix their sum to zero. A network restricts the available logit vectors through its parameters, which also couple the fit across inputs. Convexity in $z$ supplies no guarantee that training the network finds the best fit.
 
 ### Cross-entropy with tied logits
 
@@ -221,15 +221,15 @@ Even an exact output fit can leave the student's feature coordinates undetermine
 
 ### Student accuracy, teacher accuracy and teacher log loss
 
-On MNIST, [Hinton et al. (2015), section 3](https://arxiv.org/pdf/1503.02531) trained a regularised teacher with two hidden layers of 1,200 units and got 67 test errors. A student with two layers of 800 units trained without regularisation got 146. Giving that smaller model the additional task of matching the teacher at $T=20$ reduced the count to 74, using a transfer set without translated digits. The experiment measures the effect of the added soft task in that setup. It gives no comparison against adding dropout or jitter to the small network, and reports neither the loss weight nor variation across seeds. The same paper reports that a smaller model with 30 units per layer performed better at temperatures between 2.5 and 4 than at higher or lower temperatures. The temperature that worked for one student size therefore need not work for another.
+Call the inputs used to train the student the **transfer set**. On MNIST, [Hinton et al. (2015), section 3](https://arxiv.org/pdf/1503.02531) trained a regularised teacher with two hidden layers of 1,200 units and got 67 test errors. A student with two layers of 800 units trained without regularisation got 146. Giving that smaller model the additional task of matching the teacher at $T=20$ reduced the count to 74, using a transfer set without translated digits. The experiment measures the effect of the added soft task in that setup. It gives no comparison against adding dropout or jitter to the small network, and reports neither the loss weight nor variation across seeds. The same paper reports that a smaller model with 30 units per layer performed better at temperatures between 2.5 and 4 than at higher or lower temperatures. The temperature that worked for one student size therefore need not work for another.
 
 Teacher top-1 accuracy alone omits the probabilities that the student fits. Muller et al. reported 0.67% teacher error and 0.74% student error when repeating the MNIST comparison. Replacing the teacher's dropout with label smoothing lowered teacher error to 0.59% and raised student error to 0.91%. On CIFAR-10, their experiments with a ResNet-56 teacher and AlexNet student found that temperature-scaled teachers trained on hard targets could beat smoothing the student directly. Teachers trained with label smoothing gave no improvement over that baseline in their comparison. Those distillation runs used teacher targets alone. [Muller et al. (2019), section 5 and Figure 5](https://arxiv.org/pdf/1906.02629).
 
 With a ResNet-8 student on CIFAR-100, [Menon et al. (2020), Figure 1](https://arxiv.org/pdf/2005.10419) varied teacher depth. Teacher classification accuracy rose with depth, while the student performed best at teacher depth 14, where the teacher's log loss also attained its minimum among the plotted models. The deepest teacher was the most accurate of those plotted and gave the least accurate student. The experiment covers one dataset and one student architecture.
 
 <figure>
-<img src="figures/soft-labels/menon-teacher-depth.webp" alt="Teacher accuracy rises with network depth, while student accuracy peaks and teacher log loss bottoms out at depth 14." />
-<figcaption>Network depth varies on the horizontal axes. The top panel shows top-1 accuracy and the middle panel shows log loss against the observed labels. The bottom panel shows expected calibration error, which averages discrepancies between confidence and observed frequency over confidence bins. Panels stacked from Menon et al., <a href="https://arxiv.org/pdf/2005.10419">Why distillation helps: a statistical perspective, Figure 1</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</figcaption>
+<img src="figures/soft-labels/menon-teacher-depth.webp" alt="Three line plots against teacher depth. Teacher accuracy rises with depth, while student accuracy peaks and teacher log loss bottoms out at depth 14." />
+<figcaption>Teacher depth varies on the horizontal axes, with the teacher in blue and the ResNet-8 student in red. The top panel shows top-1 accuracy and the middle panel shows log loss against the observed labels. The bottom panel shows expected calibration error, which averages discrepancies between confidence and observed frequency over confidence bins. Panels stacked from Menon et al., <a href="https://arxiv.org/pdf/2005.10419">Why distillation helps: a statistical perspective, Figure 1</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</figcaption>
 </figure>
 
 Student architecture and training protocol also matter. On ImageNet, Cho and Hariharan report top-1 error of 30.24% for a ResNet-18 student trained from scratch and 30.79% when distilling a ResNet-34 teacher at $T=4$. Dropping the distillation term early and continuing to train the student on labels gave 29.16% error. For the same architecture pair, Zhao et al. report top-1 accuracy of 69.75% from scratch and 71.03% with their ordinary distillation rerun at $T=1$. The sign of the gain differs across the two protocols. Those comparisons change several training choices and cannot isolate temperature as the cause. [Cho and Hariharan (2019), Tables 3 and 8](https://arxiv.org/pdf/1910.01348) and [Zhao et al. (2022), Table 8 and appendix](https://arxiv.org/pdf/2203.08679).
@@ -252,7 +252,7 @@ A teacher with $p^*$ can compute that conditional expectation and remove label-s
 
 <Section id="limits" title="Limits and open questions">
 
-The soft loss fits the teacher's conditional predictions on the transfer set, the inputs used to train the student. On an unlabelled input, the loss can be minimised by copying a confident teacher error. Even when the student reaches the minimum, a capacity constraint can erase preferences, as in the tied-logit example. Optimisation can also leave a discrepancy even when the student can represent the teacher, as in the agreement experiments. Agreement on the transfer set gives no pointwise constraint on unseen inputs. The evidence leaves open which combination of probability quality, transfer-set coverage and optimisation explains a gain for a given teacher and student.
+The soft loss fits the teacher's conditional predictions on the transfer set. On an unlabelled input, the loss can be minimised by copying a confident teacher error. Even when the student reaches the minimum, a capacity constraint can erase preferences, as in the tied-logit example. Optimisation can also leave a discrepancy even when the student can represent the teacher, as in the agreement experiments. Agreement on the transfer set gives no pointwise constraint on unseen inputs. The evidence leaves open which combination of probability quality, transfer-set coverage and optimisation explains a gain for a given teacher and student.
 
 The exact matching result needs aligned candidates within each distribution. In a conventional classifier those candidates are a fixed class list. In [TinyCLIP (Wu et al., 2023, section 3.1)](https://arxiv.org/pdf/2309.12314), each batch of image-text pairs supplies a score matrix. Holding an image fixed gives a distribution over texts in its row, and holding a text fixed gives a distribution over images in its column. The same cross-entropy argument applies to each aligned row or column, while the shared matrix couples the two directions. <Link id="affinity">Affinity mimicking</Link> derives TinyCLIP's bidirectional objective and explains the fixed temperature $\tau$ used to form its affinity distributions, which is separate from the large-$T$ limit here.
 
@@ -262,7 +262,7 @@ The exact matching result needs aligned candidates within each distribution. In 
 
 <details>
 <summary>Two teachers have logits (5, 2, 0) and (105, 102, 100). Do their soft targets differ?</summary>
-They agree at every temperature. Adding a constant multiplies the numerator and denominator of the softmax by the same factor.
+No. They agree at every temperature. Adding a constant multiplies the numerator and denominator of the softmax by the same factor.
 </details>
 
 <details>
@@ -272,7 +272,7 @@ It equals the teacher entropy $H(p)$. For finite logits and at least two classes
 
 <details>
 <summary>Does a higher temperature always make the ranking of wrong classes easier to learn?</summary>
-The ranking is preserved. In teacher A's example the absolute gap first grows and then shrinks, while the ratio moves monotonically toward one.
+Not necessarily. The ranking is preserved, but in teacher A's example the absolute gap first grows and then shrinks, while the ratio moves monotonically toward one.
 </details>
 
 Suppose the student must imitate teachers A and B at $T=4$ by minimising their mean cross-entropy. Derive the optimal student distribution and determine whether it distinguishes classes 2 and 3. Now let $p_m$ denote the target distribution for teacher $m\in\{\mathrm{A},\mathrm{B}\}$. If you minimise the mean reverse divergence $D_{\rm KL}(q\Vert p_m)$, derive the new optimum by collecting the terms in $\log p_m$.

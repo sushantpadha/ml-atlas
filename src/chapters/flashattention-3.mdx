@@ -2,9 +2,9 @@
 
 Take FlashAttention-2 from an A100 to an H100. The peak for products triples, from $312$ to $989$ TFLOPS. The kernel reaches about $35\%$ of it. On the A100 it got up to $73$.
 
-Nothing in the algorithm got worse. The new chip expects to be used differently. On the A100 a warp issues a tensor core instruction, and what it does next has to wait for the result in practice. On the H100 a group of four warps starts a matrix product on data in shared memory and is free to do something else until it finishes. A separate copy unit can also bring tiles from device memory into shared memory without occupying any warp.
+The output is still right. Part of the loss is that the kernel does not use the new instructions, and part is that it assumes synchronous execution ([Shah et al., 2024](https://arxiv.org/pdf/2407.08608), Section 1). On the A100 the tensor core instruction is synchronous. On the H100 a group of four warps starts a matrix product on data in shared memory and is free to do something else until it finishes. A separate copy unit can also bring tiles from device memory into shared memory without occupying any warp.
 
-If your kernel starts a product and waits for it, all of that is wasted. Remember the estimate from the last chapter. Products and softmax take turns, so one unit is always idle. What if you ran the softmax of one patch while the product of another is under way?
+If your kernel starts a product and waits for it, all of that is wasted. Remember the estimate from the last chapter. Products and softmax take turns, so one unit is always idle. The exponential alone matters. An H100 performs $989$ TFLOPS of FP16 products but $3.9$ TFLOPS of exponentials, and at head width 128 each score costs $512$ product operations for one exponential. So the exponentials take about half as long as the products (Section 3.1). What if you ran the softmax of one patch while the product of another is under way?
 
 </Section>
 
@@ -49,13 +49,13 @@ The paper calls this ping-pong scheduling. In its forward test it lifted through
 
 Loading can overlap as well. In the older kernels a warp loaded a tile, then computed with it. The third version gives different warps different jobs. Producers ask the copy unit for tiles and fill shared memory. Consumers compute. While a patch is being computed, the next tile is already on its way.
 
-It is an ordinary producer and consumer queue, as you would write it for two CPU threads. The roofline chapter said that overlap can gain at most a factor of two over taking turns. This kernel uses overlap in two places, for loading and for softmax. For head width $128$ and long sequences, the paper reports up to $740$ TFLOPS, $75\%$ of the peak.
+It is an ordinary producer and consumer queue, as you would write it for two CPU threads. Overlapping $k$ units can gain at most a factor of $k$ over running them in turn. This kernel overlaps three, the copy unit, the tensor cores and the unit that computes exponentials. The paper reports up to $740$ TFLOPS in FP16, $75\%$ of the peak. In its forward figure without a causal mask, width 128 reaches about $650$ and width 256 about $750$ (Figure 5).
 
 </Section>
 
 <Section id="fp8" title="Eight bits and a rotation">
 
-The H100 multiplies 8-bit numbers twice as fast as 16-bit ones. Queries and keys have to be scaled so that their largest entry fits. If one feature is a hundred times larger than the rest, the scale is set by that feature and all others get rounded to a few levels.
+The H100 multiplies 8-bit numbers twice as fast as 16-bit ones. Its FP8 format keeps three bits of mantissa, so rounding moves an entry by up to about one sixteenth of its size. If a few features are a hundred times larger than the rest, their errors are large and enter every score that uses them.
 
 Mix the features before rounding. Multiply queries and keys by the same random rotation $M$. A rotation spreads the large feature over all coordinates, and the scores do not notice.
 
@@ -65,7 +65,7 @@ $$
 (QM)(KM)^\top=QMM^\top K^\top=QK^\top.
 $$
 
-In exact arithmetic nothing changes. With rounding, the error falls because the numbers have a smaller range. A second trick gives every tile its own scale, so one bad token does not spoil the rest.
+In exact arithmetic nothing changes. With rounding, the authors' explanation is that each large entry is spread over all coordinates, which reduces the quantisation error (Section 3.3). A second trick gives every tile its own scale, so one bad token does not spoil the rest.
 
 ~~~text
 Q, K = Q @ M, K @ M                 # M random and orthogonal
@@ -76,7 +76,7 @@ products in 8 bits, sums in higher precision
 
 The authors tested this on synthetic data with outliers. The error fell from $0.024$ to $0.0091$, a factor of $2.6$. Nearly all of that came from the rotation. Speed reached about $1.2$ PFLOPS. The result is no longer exact in the sense of the earlier versions, so treat 8-bit attention as a separate choice and check it on your model.
 
-This is a design for one chip. It relies on the copy unit and on products that run in the background. Your RTX 4050 is a different generation, and kernels for it follow the second version.
+The kernel relies on the copy unit and on products that run in the background. The authors expect the algorithm to carry over to other GPUs with enough asynchrony and low-precision support, but the instructions and measurements here are for the H100.
 
 <details>
 <summary>In the figure, make the softmax as long as the products. How long do four tiles take with one and with two teams?</summary>

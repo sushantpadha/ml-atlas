@@ -1,10 +1,16 @@
-<Section id="patch" title="Work on a patch of the square">
+[The score matrix](/chapter/attention-matrix) of one attention head is too large for fast memory. We first remove the softmax and show that the remaining product $(QK^\top)V$ can be computed block by block, holding only one small block of scores at a time. With square tiles of side $b$, the leading term of the memory traffic falls from about $4N^2$ words to $2N^2d_h/b$. The softmax does not yet fit this scheme, because it needs a whole row of scores at once.
 
-Pretend for one chapter that attention had no softmax. The output is then a plain product of three strips, $Y=(QK^\top)V$. The score matrix still sits in the middle and still does not fit. Can one SM compute its part of $Y$ without ever holding the whole square?
+<Section id="patch" title="Tiling without the softmax">
 
-Give it $128$ queries. Those rows of the output are its job. It needs the scores of these queries against every key, a slab of $128$ by $4096$. That is too large as well. But look at what the slab is for. Output row $i$ is a sum over keys, and a sum can be built up piece by piece.
+Take $N$ tokens and head width $d_h$, so that $Q,K,V\in\mathbb R^{N\times d_h}$, and compute $Y=(QK^\top)V$. The $N\times N$ matrix $QK^\top$ still sits in the middle and still does not fit on the chip. Can one streaming multiprocessor (SM) compute its part of $Y$ without ever holding that square?
 
-So take $128$ keys and their values. Compute a patch of $128$ by $128$ scores. Multiply it by the $128$ values and add the result to a running output. The patch has done all it will ever do. Overwrite it with the next one.
+Assign it a tile of $128$ queries, so that the corresponding $128$ rows of $Y$ are its task. These need the scores of the queries against every key, which at $N=4096$ is a $128\times4096$ block, $1$ MB in float16 and still too large. However, row $i$ of the output is a sum over keys,
+
+$$
+Y_i=\sum_{j=1}^{N}(Q_i^\top K_j)\,V_j,
+$$
+
+where $Q_i$, $K_j$ and $V_j$ denote rows, and a sum can be accumulated in pieces. We may therefore load a tile of $128$ keys and their values, compute the $128\times128$ block of scores, which we call a **patch**, multiply it by the values and add the product to a running output. Nothing later needs that patch, so the next one can overwrite it.
 
 <figure>
 <svg viewBox="0 0 390 226" role="img" aria-label="A grid of scores with queries as rows and keys as columns. One block row belongs to one SM. The current patch is dark, finished patches to its left are pale. A tile of keys and values above the grid feeds the patch, and a running output on the right collects the results.">
@@ -15,28 +21,28 @@ So take $128$ keys and their values. Compute a patch of $128$ by $128$ scores. M
 <path d="M236 102H312M304 97L312 102L304 107" stroke="var(--ink)" fill="none" strokeWidth="1.5" />
 <g fontSize="13"><text x="244" y="92">add up</text><text x="16" y="136" textAnchor="middle">Q</text></g>
 </svg>
-<figcaption>One SM owns one row of tiles. The solid patch exists now. The pale patches to its left were used and overwritten. Real grids have more tiles.</figcaption>
+<figcaption>One SM computes one block row of $QK^\top V$. The solid square is the patch of scores now in fast memory, and the pale squares to its left are patches already multiplied into the output and overwritten. A real grid has many more tiles.</figcaption>
 </figure>
 
-What stays in fast memory? The tile of queries, one tile of keys and values, one patch and the running output. None of these grows with the length of the text.
+Fast memory then holds one tile each of queries, keys and values, one patch and the running output. None of these grows with $N$.
 
 </Section>
 
-<Section id="count" title="What the tiles cost">
+<Section id="count" title="Memory traffic and space">
 
-The patch never leaves the chip, so its traffic is gone. In exchange, you load the keys and values again for each tile of queries. Is that a good trade? Guess the answer for $128$ queries per tile and a head width of $64$.
+The patch never leaves the chip, so its traffic disappears. In exchange, the keys and values are loaded again for every tile of queries. Is that a good trade? Guess the answer for $128$ queries per tile and a head width of $64$ before reading on.
 
-Use square tiles of $b$ queries by $b$ keys. There are $(N/b)^2$ patches, and each loads $b$ keys and $b$ values of width $d_h$. The queries come in once and the output goes out once.
+Use square tiles of $b$ queries by $b$ keys, with $b$ dividing $N$. There are $(N/b)^2$ patches, and each loads $b$ keys and $b$ values of width $d_h$. Every query is loaded once and every output written once. The traffic, counted in words, is
 
 $$
 W=\Big(\frac Nb\Big)^2 2b\,d_h+2Nd_h=\frac{2N^2d_h}{b}+2Nd_h.
 $$
 
-Ordinary attention moves about $4N^2$ words. Tiling wins as soon as $2d_h/b<4$, that is for $b>d_h/2$. With $b=128$ and $d_h=64$ the square term falls by a factor of $4$, before any help from the L2 cache.
+A standard implementation writes and reads both $N\times N$ matrices, about $4N^2$ words before the inputs and outputs are counted ([memory traffic in attention](/chapter/attention-io)). Comparing the quadratic terms, tiling wins whenever $2d_h/b<4$, that is, whenever $b>d_h/2$. With $b=128$ and $d_h=64$ the quadratic term is smaller by a factor of $4$, even if no load is served by a cache.
 
-The fast memory needed is one tile each of $Q$, $K$, $V$ and $Y$ plus the patch, $4bd_h+b^2$ words. For $b=128$ in float16 that is $96$ KB, which one SM can hold.
+The fast memory required is one tile each of $Q$, $K$, $V$ and $Y$ together with the patch, $4bd_h+b^2$ words. For $b=128$ in float16 this is $96$ KB, which one SM can hold.
 
-Square tiles cannot use a large fast memory well, because the patch grows as $b^2$. With $M$ words, take rectangular tiles of $b_q=M/(8d_h)$ queries and $b_k=\min(b_q,d_h)$ keys. The space $2d_h(b_q+b_k)+b_qb_k$ then stays below $M$, and the traffic $2N^2d_h/b_q+2Nd_h$ is a constant times $N^2d_h^2/M$ for $d_h\le M\le Nd_h$. That is the order [Dao and colleagues (2022, Theorem 2)](https://arxiv.org/abs/2205.14135) prove for FlashAttention. Their Proposition 3 says that no exact method can have a lower order for every $M$ in that range.
+<CodeOnly>
 
 ~~~text
 parallel for each tile of b queries:        # one SM each
@@ -49,31 +55,47 @@ parallel for each tile of b queries:        # one SM each
     store y
 ~~~
 
-The L2 cache can make it better still. All keys and values of this head take $1$ MiB, and the A100's L2 holds $40$ MB. If they stay resident there, only the first load of a tile comes from device memory. The repeated loads then run at L2 speed, and the L2 read bandwidth of $5120$ bytes per clock at $1410$ MHz is over four times the $1555$ GB/s of device memory ([NVIDIA, 2020, A100 whitepaper](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf)).
+</CodeOnly>
 
-You have seen this shape before. The tiled matrix product loaded two tiles, combined them on chip and kept a running sum. Attention chains two products, and the tile of the middle matrix is born and dies between them.
+### How the traffic scales with fast memory
+
+Suppose that fast memory holds $M$ words. A larger tile of queries means fewer passes over the keys, but square tiles cannot use a large $M$ well, since the patch grows as $b^2$. The formula helps here. Let the tiles have $b_q$ queries and $b_k$ keys. There are $N/b_q$ passes, each loading all $2Nd_h$ key and value words, so the traffic is $2N^2d_h/b_q+2Nd_h$, whatever $b_k$ is. We can therefore keep the query tile large and the key tile narrow. With $b_q=M/(8d_h)$ and $b_k=\min(b_q,d_h)$, the space $2d_h(b_q+b_k)+b_qb_k$ stays below $M$, and for $8d_h\le M\le Nd_h$ the traffic is a constant times $N^2d_h^2/M$.
+
+This is the order that [Dao et al. (2022, Theorem 2)](https://arxiv.org/abs/2205.14135) prove for FlashAttention, whose tiles are also rectangular. Their Proposition 3 states that no algorithm computes exact attention with a lower order of memory accesses for all $M$ in $[d_h,Nd_h]$. The statement is about the whole range, and the proof rests on its upper end, $M$ of order $Nd_h$, so it does not exclude an improvement at smaller $M$. Their Algorithm 1 puts the keys in the outer loop. We put the queries outside, an order first implemented by Phil Tillet in Triton and adopted by [FlashAttention-2 (Dao, 2023, Section 3.2)](https://arxiv.org/abs/2307.08691).
+
+### The L2 cache
+
+The count above charges every load to device memory, and the L2 cache can do better. All keys and values of this head take $1$ MB, while the A100's L2 holds $40$ MB. If they stay resident there while the SMs work through them, only the first load of each tile comes from device memory. Repeated loads then run at L2 speed. The L2 read bandwidth of $5120$ bytes per clock at $1410$ MHz is over four times the $1555$ GB/s of device memory ([NVIDIA, 2020, A100 whitepaper](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf)).
+
+The scheme is that of [tiled matrix multiplication](/chapter/cache-tiled-matmul), which loads two tiles, combines them on the chip and keeps a running sum. Here two products are chained, and each tile of the intermediate matrix is created and consumed between them.
 
 </Section>
 
-<Section id="catch" title="The step we skipped">
+<Section id="catch" title="Why the softmax does not yet fit">
 
-Now bring the softmax back. The weight of a key is its exponential divided by the sum over all keys. Your SM has $128$ of them. The other $3968$ have not been loaded yet.
+Now restore the softmax. The weight of a key is its exponential divided by the sum of the exponentials over all keys. After its first tile of $128$ keys, the SM has seen none of the other $3968$.
 
-The first product tiles because each score depends on one query and one key. The second tiles because a sum can be split. The softmax sits between them and wants to see the entire row at once. Next we look at exactly what goes wrong and what information is missing.
+The first product tiles because each score depends on one query and one key. The second tiles because a sum can be split. The softmax lies between them and divides by a quantity that depends on the entire row. The [next chapter](/chapter/softmax-tiling-problem) works out exactly what goes wrong and which quantity is missing.
 
 <details>
 <summary>Why give each SM a tile of queries and not a tile of keys?</summary>
-An output row belongs to one query. If two SMs handled different keys for the same query, they would both add to the same output row and would have to coordinate.
+
+An output row belongs to one query. If two SMs handled different keys for the same query, both would add to the same output row, and they would have to coordinate.
+
 </details>
 
 <details>
 <summary>You double b. What happens to the traffic and to the space?</summary>
-The repeated loads halve. The four strips double and the patch grows by four, from 96 KB to 256 KB. That no longer fits in one SM.
+
+The repeated loads halve. The four strips held in fast memory double and the patch grows fourfold, from 96 KB to 256 KB in total, which no longer fits in one SM.
+
 </details>
 
 <details>
 <summary>With no softmax at all, is there an even better order?</summary>
-Yes. Multiply K transposed by V first. That is a small d by d matrix, and the square never appears. The softmax is what forbids this regrouping. Linear attention removes the softmax to get it back.
+
+Yes. Form $K^\top V$ first. It is a small $d_h\times d_h$ matrix, and the square never appears. The softmax forbids this regrouping, and [linear attention](/chapter/linear-attention) replaces the softmax in order to recover it.
+
 </details>
 
 </Section>

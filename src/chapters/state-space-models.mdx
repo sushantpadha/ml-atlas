@@ -43,7 +43,7 @@ $$
 
 The numbers $C\bar A^j\bar B$ form a kernel that you slide over the input. Training uses the convolution and writing uses the recurrence.
 
-The rule usually comes from a continuous one, $x'(t)=Ax(t)+Bu(t)$, sampled with a step $\Delta$. For one variable with $A=-1$ and the input held constant during the step, $\bar A=e^{-\Delta}$ and $\bar B=1-e^{-\Delta}$. A large $\Delta$ forgets quickly and a small one holds on. S4 showed how to choose and compute $A$ so that this works over very long inputs.
+The rule usually comes from a continuous one, $x'(t)=Ax(t)+Bu(t)$, sampled with a step $\Delta$. For one variable with $A=-1$, $B=1$ and the input held constant during the step, $\bar A=e^{-\Delta}$ and $\bar B=1-e^{-\Delta}$. A large $\Delta$ forgets quickly and a small one holds on. Gu, Goel and Re ([S4, 2022, Sections 2-3](https://arxiv.org/abs/2111.00396)) use bilinear discretisation and exploit the structure of a HiPPO initialisation to compute the convolution kernel efficiently.
 
 </Section>
 
@@ -51,9 +51,9 @@ The rule usually comes from a continuous one, $x'(t)=Ax(t)+Bu(t)$, sampled with 
 
 A fixed leak treats every token alike. A filler word fades at the same rate as a name you will need later. Attention decides by content what to read, and this model could not decide by content what to keep.
 
-Mamba lets each token set its own step size and its own input and output weights. In the simplest case the step acts as a gate. If the gate is $0$, the token is ignored and the state passes through. If it is $1$, the state is replaced. This is the gate you know from an LSTM, derived from a different direction.
+Gu and Dao ([Mamba, 2024, Section 3 and Theorem 1](https://arxiv.org/abs/2312.00752)) let each token set its own step size and its own input and output weights. In the simplest case the step acts as a gate. If the gate is $0$, the token is ignored and the state passes through. If it is $1$, the state is replaced by the input in the scalar example. This is the gate you know from an LSTM, derived from a different direction.
 
-Now the leak changes from step to step, and the kernel no longer exists. The convolution is gone. Does that force you back to one step at a time?
+Now the leak changes from step to step, and a single kernel indexed only by lag no longer describes the update. The convolution is gone. Does that force you back to one step at a time?
 
 It does not, because linear updates can be merged before you know the state. Keep a share $a_1$ and add $b_1$, then keep $a_2$ and add $b_2$. Together that is one update that keeps $a_1a_2$ and adds $a_2b_1+b_2$. Merge neighbours, then merge the merged ones. A thousand steps take about ten rounds. You did this in the online softmax chapter, where two tiles were combined without their individual scores.
 
@@ -63,7 +63,7 @@ $$
 f_2(f_1(x))=a_2(a_1x+b_1)+b_2=(a_2a_1)x+(a_2b_1+b_2).
 $$
 
-Composition of functions is associative, so you may group the steps as a tree. A parallel scan returns all prefixes in about $\log_2 N$ rounds. In Mamba's one variable case with gate $g_n$ the step is $x_n=(1-g_n)x_{n-1}+g_nu_n$, so $a_n=1-g_n$ and $b_n=g_nu_n$.
+Composition of functions is associative, so you may group the steps as a tree. A parallel scan returns all prefixes in about $\log_2 N$ rounds. In the scalar zero-order-hold example with $A=-1$ and $B=1$ with gate $g_n=1-e^{-\Delta_n}$ the step is $x_n=(1-g_n)x_{n-1}+g_nu_n$, so $a_n=1-g_n$ and $b_n=g_nu_n$.
 
 ~~~text
 for each token n (or as a scan over all tokens):
@@ -78,15 +78,15 @@ for each token n (or as a scan over all tokens):
 
 <Section id="limits" title="What a fixed state can hold">
 
-Count what is stored while the model writes. Attention keeps two vectors per token and layer, and the pile grows with the text. A state space layer keeps its state and nothing else. The cost of the next token is the same on page one and page one hundred.
+Count what is stored while the model writes. Attention keeps two vectors per token and layer, and the pile grows with the text. The state space recurrence stores a fixed-size state per sequence. The cost of the next token is the same on page one and page one hundred.
 
 The price is that everything has to fit in the state. If you ask for the seventeenth word of a list, attention can go and look. The state must have kept it, without knowing that you would ask. This is the limit you saw for linear attention, whose running sums are also a linear state update.
 
-Use the half-life to judge a memory. With a share of $0.99$ per step an input falls to half after about $69$ steps. If a model must connect facts a thousand tokens apart, some of its state must hold on much better than that.
+Use the half-life to judge a memory. With a share of $0.99$ per step an input falls to half after about $69$ steps. This estimate applies to the direct contribution along a scalar mode with constant multiplier.
 
-People sometimes hear that these models have unlimited context because the cost is flat. Flat cost means you can feed in any length. It says nothing about what survives.
+People sometimes hear that these models have unlimited context because the cost is flat. Constant recurrent cost per token gives no guarantee about which information survives over long sequences.
 
-When you implement one, run the same input through the recurrence and the convolution or scan. The outputs must agree. If they drift apart on long inputs, look for a share above one, which makes the state grow without bound.
+When you implement one, run the same input through the recurrence and the convolution or scan. The outputs must agree. Floating-point rounding can produce discrepancies. An unstable scalar multiplier $|a|>1$ amplifies perturbations even when the algebraic forms agree.
 
 <details>
 <summary>What happens if you remove the linear rule and put a tanh around the state update?</summary>
@@ -100,7 +100,7 @@ Each token replaces the state, so the layer remembers only the current token. Th
 
 <details>
 <summary>How is the leaky tank related to momentum in an optimiser?</summary>
-It is the same running average. Momentum keeps a share of the old average and adds the new gradient. Its state is a direction and not a summary of text.
+Both updates have the same affine recurrence. A weighted moving average uses an input weight of $1-a$. Momentum keeps a share of the old average and adds the new gradient. Its state is a direction and not a summary of text.
 </details>
 
 Section 2 of the S4 paper gives the discrete model and its kernel. Section 3 of the Mamba paper covers the input-dependent step, the gate and the scan.

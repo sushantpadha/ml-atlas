@@ -13,7 +13,7 @@ What happens if there are three terns for every gull? Each tern sighting should 
 <path d="M195 160V48" stroke="var(--ink)" strokeDasharray="3 4" /><path d="M225.2 160V48" stroke="var(--link)" strokeDasharray="3 4" />
 <g textAnchor="middle"><text x="141" y="24">tern</text><text x="250" y="24">gull</text><text x="140" y="178">3</text><text x="195" y="178">4</text><text x="250" y="178">5</text><text x="225.2" y="178">4.55</text><text x="195" y="198">Wingspan</text></g>
 </svg>
-<figcaption>Fitted densities of the two species. The dashed lines are the borders. At 4 both species are equally common. At 4.55 there are three terns per gull.</figcaption>
+<figcaption>Fitted densities of the two species. The dashed lines are the borders. The border at 4 is for equally common species, the border at 4.55 for three terns per gull.</figcaption>
 </figure>
 
 </Section>
@@ -32,9 +32,9 @@ At wingspan $5$ with equal numbers the score is $2$ and the chance of a gull is 
 
 With several measurements the averages become vectors $\mu_k$ and the spread becomes a covariance matrix $\Sigma$. The score of class $k$ is again linear in $x$, with weights $\Sigma^{-1}\mu_k$. This is linear discriminant analysis. Give each class its own covariance and the squares no longer cancel. The border becomes a curve, and you must estimate many more numbers.
 
-The result has the form of logistic regression, and the weights come from averages instead of descent. If the inputs really are bell shaped, this uses the data better. If they are not, one distant outlier shifts an average and drags the border with it, while logistic regression hardly notices a point far on the correct side.
+The result has the form of logistic regression, and the weights come from averages instead of descent. If the inputs really are Gaussian with a shared covariance, this is asymptotically efficient. One distant outlier, however, shifts an average and drags the border with it, while logistic regression hardly notices a point far on the correct side.
 
-The idea lives on in feature spaces. Average the embeddings of each class and assign a new input to the best matching average. If the spread is the same in all directions and all averages have the same length, only the dot product with $\mu_k$ matters. <Link id="zero-shot" /> does this with encoded sentences in place of averages. The density also tells you when an input lies far from every class, which a softmax cannot.
+The idea lives on in feature spaces. Average the embeddings of each class and assign a new input to the best matching average. If the classes are equally common, the spread is the same in all directions and all averages have the same length, only the dot product with $\mu_k$ matters. <Link id="zero-shot" /> does this with encoded sentences in place of averages. The density also tells you when an input lies far from every class, which the class probabilities alone do not.
 
 <details>
 <summary>What happens if the gulls have twice the spread of the terns?</summary>

@@ -14,13 +14,13 @@ This design raises two questions. How many warps does an SM need so that its sch
 
 <Section id="reduction" title="Waiting warps during a reduction">
 
-In the same reduction, each warp loads its input before it can calibrate and sum those values. While one warp waits on that load, the scheduler can issue work from another resident warp whose data has arrived. With a stream of batches, separate the time when the entire GPU waits for the next host copy from the time when one warp waits for device memory. In <Link id="profiling" />, the former is visible as a gap on the device timeline. Warp stall counters measure the latter.
+Consider a reduction in which each warp loads a set of values, calibrates them and adds them to a partial sum. The arithmetic depends on the load. While one warp waits on that load, the scheduler can issue work from another resident warp whose data has arrived. With a stream of batches, separate the time when the entire GPU waits for the next host copy from the time when one warp waits for device memory. In <Link id="profiling" />, the former is visible as a gap on the device timeline. Warp stall metrics can help identify the latter.
 
 </Section>
 
 <Section id="hide" title="How many warps hide a wait">
 
-A first guess is that one warp per scheduler suffices, since a warp has 32 threads of work. But those threads issue together and wait together. When all of them need a value from device memory, which took about $375$ cycles to arrive in [Jia and colleagues' measurements on a V100](https://arxiv.org/pdf/1804.06826#page=22), the scheduler has nothing to issue unless it holds another warp.
+A first guess is that one warp per scheduler suffices, since a warp has 32 threads of work. But those threads issue together and wait together. When all of them need a value from device memory, which took about $375$ cycles for an L2 miss with a TLB hit in [Jia and colleagues' measurements on a V100](https://arxiv.org/pdf/1804.06826#page=22), the scheduler has nothing to issue unless it holds another warp.
 
 To count the warps needed, take one scheduler and $n$ warps. Each warp repeats the same cycle: it issues $m$ instructions of one clock cycle each, the last of which starts a wait of $L$ cycles, and it cannot issue again until the wait is over. We ignore every other delay, including limits on bandwidth.
 
@@ -32,7 +32,7 @@ $$
 
 *Proof.* A warp needs at least $m$ cycles to issue and then $L$ cycles to wait, so it contributes at most $m$ instructions in every $m+L$ cycles. All $n$ warps together contribute at most $nm$. The scheduler cannot issue more than one instruction per cycle.
 
-The bound is reached by a scheduler that stays with a warp until that warp stalls and then moves to the next ready one. The first $n$ bursts take $nm$ cycles. If $nm\ge m+L$, the first warp is ready again before the others run out, and no cycle is lost. Otherwise the scheduler idles until the first warp returns, and the pattern repeats with period $m+L$. Full use therefore needs
+The bound is reached by a scheduler that visits warps in cyclic order and issues a full burst from each before moving on. The first $n$ bursts take $nm$ cycles. If $nm\ge m+L$, the first warp is ready again before the others run out, and no cycle is lost. Otherwise the scheduler idles until the first warp returns, and the pattern repeats with period $m+L$. Full use therefore needs
 
 $$
 n\ge 1+\frac Lm.
@@ -42,7 +42,7 @@ At $L=375$ and $m=25$ this is $16$ warps per scheduler, or $64$ on the SM, exact
 
 The policy matters. A scheduler that rotates to a different warp every cycle makes their loads start close together, after which all of them wait at once. In a simulation of the same model with $m=25$, rotation keeps $16$ warps busy only about $53\%$ of the time. The guide does not say how the hardware chooses among ready warps, so treat $u$ as an upper estimate.
 
-Arithmetic has latency too. The guide counts $4L$ instructions to hide a latency of $L$ cycles on capability 7.x, one for each scheduler in each cycle ([multiprocessor level](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#multiprocessor-level)). With the $4$ cycle latency of a dependent multiply-add on the V100, that is $16$ warps. The count assumes instructions that the SM can accept at that rate. It completes $64$ FP32 multiply-adds per cycle, which is only two warp instructions, so $8$ warps that each have an independent multiply-add ready already fill the FP32 units.
+Arithmetic has latency too. The guide counts $4L$ instructions to hide a latency of $L$ cycles on capability 7.x, one for each scheduler in each cycle ([multiprocessor level](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#multiprocessor-level)). With the $4$ cycle latency of a dependent multiply-add on the V100, that is $16$ warps. The count assumes instructions that the SM can accept at that rate. The V100 can complete $64$ FP32 multiply-adds per cycle ([CUDA Programming Guide, Table 7](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#arithmetic-instructions)). That is two full-warp instructions per cycle across four schedulers. In an ideal schedule with two warps per scheduler, each scheduler can alternate its warps on successive issue opportunities two cycles apart, giving each warp four cycles between dependent multiply-adds.
 
 </Section>
 
@@ -71,7 +71,7 @@ A CPU thread would execute three of these five instructions. A warp has to issue
 <tr><td>E</td><td>0xffffffff</td><td>32</td></tr>
 </tbody>
 </table>
-<figcaption>Bit t of the mask is lane t. The order of B, C and D is chosen by the hardware.</figcaption>
+<figcaption>Bit t of the mask is lane t. The rows give the masks for an execution that issues each path once and reconverges at E. They do not specify the order of the branch paths.</figcaption>
 </figure>
 
 <CodeOnly>
@@ -98,19 +98,19 @@ Five issues offer $160$ lane slots and $96$ are used, so the lane efficiency is 
 
 After the two sides of a branch, the lanes should run together again. Up to the Pascal generation a warp had one program counter and an active mask. It ran one side of a branch to completion, then the other, and restored the old mask where the paths met, typically at the end of the branch ([Volta whitepaper, 2017, page 26](https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf#page=31)). Academic simulators model this with a stack of masks and reconvergence addresses, as in [Fung and colleagues (2007)](https://people.ece.ubc.ca/~aamodt/publications/papers/wwlfung.micro2007.pdf#page=4). NVIDIA's documents do not commit to that exact mechanism.
 
-<figure><img src="figures/warps/volta-serialised-branches.webp" alt="Code with an if and else, and a timeline where four lanes run A and B, then the other four run X and Y, then all run Z." /><figcaption>Up to Pascal the two sides run one after the other with the other lanes idle, then the warp reconverges before Z. The drawing has 8 lanes, so its condition splits the warp in half; in a warp of 32 the same condition selects 4 lanes. NVIDIA Volta whitepaper (2017), Figure 20.</figcaption></figure>
+<figure><img src="figures/warps/volta-serialised-branches.webp" alt="Code with an if and else, and a timeline where four lanes run A and B, then the other four run X and Y, then all run Z." /><figcaption>Up to Pascal the two sides run one after the other with the other lanes idle, then the warp reconverges before Z. The drawing has 8 lanes, so its condition splits the warp in half; in a warp of 32 the same condition selects 4 lanes. <a href="https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf#page=31">NVIDIA Volta whitepaper (2017), Figure 20</a>.</figcaption></figure>
 
 Serialising has a consequence for correctness. If one lane holds a lock while other lanes of its warp spin on it, the hardware may keep running the spinning side, and the holder never gets to release the lock. From Volta onward each thread has its own program counter and call stack, and a schedule optimiser groups the threads of a warp that are at the same instruction. In one cycle the active lanes still execute the same instruction, so divergence still costs issue slots. What changes is that the two sides may interleave, so a holder of the lock can make progress.
 
-<figure><img src="figures/warps/volta-independent-scheduling.webp" alt="Two timelines in which statements of the two branches interleave; in the second a warp barrier brings all lanes together after Z." /><figcaption>Top: from Volta, the two sides may interleave and Z need not be issued to all lanes together. Bottom: a call to __syncwarp() after Z makes every lane arrive before any continues. NVIDIA Volta whitepaper (2017), Figures 22 and 23.</figcaption></figure>
+<figure><img src="figures/warps/volta-independent-scheduling.webp" alt="Two timelines in which statements of the two branches interleave; in the second a warp barrier brings all lanes together after Z." /><figcaption>Top: from Volta, the two sides may interleave and Z need not be issued to all lanes together. Bottom: a call to __syncwarp() after Z makes every lane arrive before any continues. <a href="https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf#page=33">NVIDIA Volta whitepaper (2017), Figures 22 and 23</a>.</figcaption></figure>
 
-The price is that code may no longer assume lockstep. A warp that writes to shared memory and reads a neighbour's value on the next line needs `__syncwarp()` between the two, which both makes the named lanes wait and orders their memory accesses ([synchronisation functions](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#synchronization-functions)). Without it the code may have run correctly on older hardware and be wrong now.
+Because the two paths can interleave, a shared-memory exchange must establish when the producer has finished writing. A warp that writes to shared memory and reads a neighbour's value on the next line needs `__syncwarp()` between the two, which both makes the named lanes wait and orders their memory accesses ([synchronisation functions](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#synchronization-functions)). Without it the code may have run correctly on older hardware and be wrong now.
 
 </Section>
 
 <Section id="check" title="Check yourself">
 
-The bound on $u$ describes waiting and the mask trace describes divergence. Neither includes the bytes per second that device memory can deliver, so a kernel with every scheduler busy can still be limited by <Link id="bandwidth" />. A profiler, not either formula, tells which limit a real kernel meets.
+The bound on $u$ describes waiting and the mask trace describes divergence. Neither includes the bytes per second that device memory can deliver, so a kernel with every scheduler busy can still be limited by <Link id="bandwidth" />. To tell which limit a real kernel meets, compare its measured memory traffic and scheduler activity.
 
 <details>
 <summary>In the trace, replace "t odd" by t &lt; 18. What is the lane efficiency?</summary>

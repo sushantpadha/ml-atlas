@@ -1,16 +1,16 @@
-CUDA groups the threads of a launch into blocks. The threads of one block run on one SM, can exchange data through its shared memory and can wait for one another at a barrier. Ordinary blocks cannot do these things with each other, and in return they may be scheduled in any order on any number of SMs. A block is therefore the largest set of threads that can reuse one loaded value through shared memory, and it is limited to $1024$ threads by what one SM holds.
+CUDA groups the threads of a launch into blocks. The threads of one block run on one SM, can exchange data through its shared memory and can wait for one another at a barrier. In an ordinary launch without thread block clusters, shared memory and block barriers are scoped to one block, and blocks can be scheduled independently. CUDA caps a block at $1024$ threads.
 
-<Section id="why" title="Why not one large group?">
+<Section id="why" title="Block residency and grid barriers">
 
 Threads that multiply matrices read the same entries many times. To avoid fetching an entry from device memory for each use, threads need a place close to the arithmetic where one of them can put a value for the others, and a way to know that it has arrived. It would be simplest if every thread of a launch had both. The obstacle is that the threads do not all exist on the chip at once.
 
-An SM holds a limited number of blocks. A V100 SM, for example, holds at most $32$ blocks and $64$ <Link id="warps">warps</Link> ([compute capabilities](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#compute-capabilities)). With blocks of $256$ threads, or $8$ warps, that is $8$ blocks per SM and $640$ across its $80$ SMs ([Jia et al., table 3.1](https://arxiv.org/pdf/1804.06826#page=21)). A grid of $4096$ such blocks runs in instalments.
+An SM holds a limited number of blocks. A V100 SM, for example, holds at most $32$ blocks and $64$ <Link id="warps">warps</Link> ([compute capabilities](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#compute-capabilities)). With blocks of $256$ threads, or $8$ warps, the warp limit allows at most $8$ blocks per SM and $640$ across its $80$ SMs ([Jia et al., table 3.1](https://arxiv.org/pdf/1804.06826#page=21)). A grid of $4096$ such blocks runs in instalments.
 
-Suppose a barrier could span the whole grid, and suppose a resident block leaves only by finishing. The $640$ resident blocks reach the barrier and wait for the other $3456$. Those cannot start until a resident block leaves, and no resident block leaves until they arrive. The kernel never finishes. The same program would run on a hypothetical GPU large enough to hold all $4096$ blocks, so its correctness would depend on the size of the chip.
+Suppose a barrier could span the whole grid, and suppose a resident block leaves only by finishing. Even if all $640$ slots are available, the resident blocks reach the barrier and wait for the other $3456$. Those cannot start until a resident block leaves, and no resident block leaves until they arrive. The kernel never finishes. The same program would run on a hypothetical GPU large enough to hold all $4096$ blocks, so its correctness would depend on the size of the chip.
 
 > **The thread block.** A block is a set of threads that are resident together on one SM, so they may wait for one another and share memory; blocks are independent, so the runtime may place them wherever and whenever there is room.
 
-This is the bargain behind the two levels ([section 2.3](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#a-scalable-programming-model)). It leaves us to say how a thread finds its place in a block, what exactly is shared and how large a block should be.
+This division lets a kernel run on devices with different numbers of SMs ([NVIDIA, 2025, section 2.3](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#a-scalable-programming-model)). To use it, a kernel must map two sets of coordinates to its data and decide which values to share within each block.
 
 </Section>
 
@@ -32,9 +32,9 @@ The limits are $1024$ threads per block, with at most $1024$ along $x$ or $y$ an
 
 <Section id="cooperate" title="What a block can share">
 
-A variable declared `__shared__` has one copy per block, visible to all its threads and living as long as the block. A call to `__syncthreads()` makes each thread wait until every thread of the block has arrived, and makes the earlier writes to shared and global memory visible to them ([synchronisation functions](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#synchronization-functions)).
+A variable declared `__shared__` has one copy per block, visible to all its threads and living as long as the block. A call to `__syncthreads()` waits for the participating block threads and makes their prior writes to shared and global memory visible to one another ([synchronisation functions](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#synchronization-functions)).
 
-The smallest useful example reverses each segment of $256$ floats. Every thread loads one element into shared memory, waits, and writes out the element that its mirror thread loaded. The listing has not been compiled or run on a GPU.
+To see what the barrier orders, consider reversing each segment of $256$ floats. Every thread loads one element into shared memory, waits, and writes out the element that its mirror thread loaded. The listing has not been compiled or run on a GPU.
 
 <CodeOnly>
 
@@ -53,21 +53,21 @@ __global__ void reverse_segments(const float* in, float* out) {
 
 Without the barrier, thread $t$ could read `s[255 - t]` before its owner, which is in another warp, had written it. Both the loads from `in` and the stores to `out` use consecutive addresses within a warp. The reversal happens in shared memory.
 
-Every thread of the block must reach the same barrier. A `__syncthreads()` inside a branch is allowed only if the whole block takes that branch the same way; otherwise the kernel is likely to hang. So when a block sticks out past the end of an array, put the guard around the loads and stores and leave the barrier outside it, and give the unfilled cells of shared memory a defined value if anyone will read them.
+On Volta and later, every non-exited thread of the block must reach the same barrier ([NVIDIA, 2025, Volta compatibility](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#independent-thread-scheduling-7-x)). A `__syncthreads()` inside a branch is allowed only if the whole block takes that branch the same way; otherwise the kernel is likely to hang. So when a block sticks out past the end of an array, put the guard around the loads and stores and leave the barrier outside it, and give the unfilled cells of shared memory a defined value if anyone will read them.
 
 </Section>
 
-<Section id="scope" title="The block is the scope of reuse">
+<Section id="scope" title="Tile reuse and block size">
 
-What one block has staged, no other block can read from shared memory. This gives a simple way to count traffic. Split $C=AB$ with $n\times n$ matrices into tiles of $b\times b$, one block per output tile. A given tile of $A$ is needed by all $n/b$ blocks in its row of the output, and each of them fetches it for itself. At $n=4096$ and $b=32$, that is $128$ fetches of the same tile, unless a lower cache happens to still hold it. Summed over both inputs the traffic is $2n^3/b$ words, and it falls only when the block's tile grows. <Link id="gpu-tiled-matmul" /> derives this count and the tile size that balances it against arithmetic.
+Without clusters, what one block stages in shared memory is private to that block. This gives a simple way to count traffic. Split $C=AB$ with $n\times n$ matrices into tiles of $b\times b$, one block per output tile. A given tile of $A$ is needed by all $n/b$ blocks in its row of the output, and each of them fetches it for itself. At $n=4096$ and $b=32$, that is $128$ loads of the same tile by different blocks. The blocks request $2n^3/b$ input words in total for this tiling. A cache can satisfy some of these requests without reading device DRAM. <Link id="gpu-tiled-matmul" /> derives this count and the tile size that balances it against arithmetic.
 
-One might therefore make every block as large as possible. But all of a block must fit at once. On a V100, blocks of $1024$ threads are $32$ warps, so at most two are resident, and a block that needs slightly more than half the registers or shared memory of the SM leaves room for only one. Smaller blocks pack more evenly (<Link id="occupancy" />). A kernel whose threads share nothing gains nothing from a large block, and the guide calls $16\times16$, or $256$ threads, a common choice ([section 3.2](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#thread-hierarchy)).
+One might therefore make every block as large as possible. But all of a block must fit at once. On a V100, blocks of $1024$ threads are $32$ warps, so at most two are resident, and a block that needs slightly more than half the registers or shared memory of the SM leaves room for only one. Smaller blocks pack more evenly (<Link id="occupancy" />). The best block size also depends on resource use and the amount of work available. The guide calls $16\times16$, or $256$ threads, a common choice ([section 3.2](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#thread-hierarchy)).
 
 </Section>
 
 <Section id="check" title="Check yourself">
 
-Blocks give cooperation inside one SM and none across them. Data that must flow between blocks goes through device memory, typically with one kernel writing it and a later launch reading it, or through atomic operations when the result does not depend on the order. Newer hardware, from compute capability 9.0, adds an optional level, the thread block cluster, whose blocks are co-scheduled and can synchronise ([section 3.2.1](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#thread-block-clusters)). It does not change the argument for a grid-wide barrier.
+An ordinary block has its own shared memory and block barriers. Data that must flow between blocks goes through device memory, typically with one kernel writing it and a later launch reading it, or through atomic operations when the result does not depend on the order. Newer hardware, from compute capability 9.0, adds an optional level, the thread block cluster, whose blocks are co-scheduled, can synchronize and can access one another's shared memory ([section 3.2.1](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#thread-block-clusters)). A grid-wide barrier requires different launch guarantees. A [cooperative launch](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#grid-synchronization) supports grid synchronization when the grid fits the device's residency limits.
 
 <details>
 <summary>In a block of 8 by 64 threads, which threads form warp 0?</summary>
@@ -86,7 +86,7 @@ A block can combine only its own values through shared memory. It writes one par
 <details>
 <summary>A kernel uses 1000 blocks. In it, block 1 spins until block 0 sets a flag in device memory. Why is this unsafe even if it works today?</summary>
 
-Nothing guarantees that block 0 starts before block 1 occupies the resources it needs. If block 1 and others like it are resident while block 0 is waiting for room, none of them leaves. This is the grid-wide barrier argument with two blocks.
+Nothing guarantees that block 0 starts before block 1 occupies the resources it needs. If the launch has room for only one resident block and block 1 starts first, block 0 cannot start until block 1 finishes. More generally, a set of waiting blocks can occupy all slots, just as in the grid-wide barrier example.
 
 </details>
 

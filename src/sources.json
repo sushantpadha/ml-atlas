@@ -3954,5 +3954,69 @@
     "url": "https://arxiv.org/pdf/2403.07378",
     "bestFor": "Whitened truncation, perplexity and throughput of factored language models",
     "opened": "2026-12-30"
+  },
+  "simmim": {
+    "title": "SimMIM: A Simple Framework for Masked Image Modeling",
+    "authors": "Xie et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2111.09886",
+    "bestFor": "Masked modelling with a linear head, and ablations of mask and target",
+    "opened": "2026-12-30"
+  },
+  "beit": {
+    "title": "BEiT: BERT Pre-Training of Image Transformers",
+    "authors": "Bao et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2106.08254",
+    "bestFor": "Predicting discrete codes for hidden patches",
+    "opened": "2026-12-30"
+  },
+  "contextenc": {
+    "title": "Context Encoders: Feature Learning by Inpainting",
+    "authors": "Pathak et al.",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1604.07379",
+    "bestFor": "Filling a removed region of an image",
+    "opened": "2026-12-30"
+  },
+  "dae": {
+    "title": "Extracting and Composing Robust Features with Denoising Autoencoders",
+    "authors": "Vincent et al.",
+    "year": 2008,
+    "url": "https://www.cs.toronto.edu/~larocheh/publications/icml-2008-denoising-autoencoders.pdf",
+    "bestFor": "Reconstructing clean inputs from corrupted ones",
+    "opened": "2026-12-30"
+  },
+  "park23-ssl": {
+    "title": "What Do Self-Supervised Vision Transformers Learn?",
+    "authors": "Park et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2305.00729",
+    "bestFor": "Contrastive against masked-image features",
+    "opened": "2026-12-30"
+  },
+  "zhang22-mask": {
+    "title": "How Mask Matters: Towards Theoretical Understandings of Masked Autoencoders",
+    "authors": "Zhang et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/pdf/2210.08344",
+    "bestFor": "A bound linking reconstruction to alignment, and feature collapse",
+    "opened": "2026-12-30"
+  },
+  "dinov2": {
+    "title": "DINOv2: Learning Robust Visual Features without Supervision",
+    "authors": "Oquab et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2304.07193",
+    "bestFor": "Frozen visual features at scale",
+    "opened": "2026-12-30"
+  },
+  "ibot": {
+    "title": "iBOT: Image BERT Pre-Training with Online Tokenizer",
+    "authors": "Zhou et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2111.07832",
+    "bestFor": "Masked patches inside self-distillation",
+    "opened": "2026-12-30"
   }
 }

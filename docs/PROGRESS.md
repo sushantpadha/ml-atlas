@@ -146,7 +146,7 @@ What does the InfoNCE bound measure? |  | drafted | :/Split contrastive proofs a
 SimCLR |  | done | :/Draft Batch 1 of Part 4
 MoCo |  | done | :/Draft Batch 1 of Part 4
 Self-distillation and DINO |  | done | :/Explain why DINO's averaged teacher helps and when its settings collapse
-Masked image modelling |  | planned | -
+Masked image modelling |  | drafted | :/Draft the masked image modelling chapter
 CLIP and its two towers | 41 | reviewed | :/Integrate the first survey batch for TinyCLIP and GPT
 Zero-shot classification | 42 | done | :/Draft Batch 2 of Part 4
 Top-1 and recall at K | 44 | done | :/Draft Batch 2 of Part 4

@@ -1,0 +1,287 @@
+Hide three quarters of the patches of an image, give the rest to an encoder, and ask a small decoder for the pixels that were removed. No label is needed, and a constant encoder loses whenever the visible patches say something about the hidden ones. A vision transformer pre-trained this way, then fine-tuned with labels, beats the same network trained from the labels alone. Its frozen features are much weaker for linear classification than those of methods that train two views of an image to agree. A theorem says what the best decoder predicts, but not which features the encoder will learn in order to predict it.
+
+<Section id="hide" title="Learning from hidden patches">
+
+In <Link id="representation" /> we saw that asking two views of an image to agree has a [trivial solution](#/representation/agreement): a constant encoder agrees with itself perfectly. Agreement therefore needs a further restraint, such as negatives or a teacher, and the choice of augmentations tells the loss which changes to ignore. There is another source of supervision. Remove part of the input and ask the model to predict it. The image itself then supplies the target, with no second view and no statement about which changes are harmless, although the choice of mask and of target still shapes what is learnt.
+
+> **Masked autoencoder.** Remove a random subset $M$ of the patches. Encode only the visible patches with their positions. Insert one shared learned vector at every missing position, add positions, and let a small decoder predict the pixels. The loss is the mean squared error over $M$. After training, discard the decoder.
+
+### From denoising to masked autoencoders
+
+Training a network to repair a damaged input is old. [Vincent et al. 2008, pp. 2-3](https://www.cs.toronto.edu/~larocheh/publications/icml-2008-denoising-autoencoders.pdf#page=2) used it to learn features by zeroing a fraction of the inputs and reconstructing them, and say that denoising autoencoders date back to LeCun (1987) and Gallinari et al. (1987). Context encoders filled a removed image region and found that squared error alone gives blurred fillings ([Pathak et al. 2016](https://arxiv.org/pdf/1604.07379#page=1)). <Link id="bert">BERT</Link> made prediction of hidden tokens central to language models, selecting $15\%$ of them ([Devlin et al., p. 4](https://arxiv.org/pdf/1810.04805#page=4)). The authors of the vision transformer tried a version on patches, corrupting half and predicting a mean colour, and gained $2$ points on ImageNet over training from scratch while remaining $4$ below supervised pre-training ([Dosovitskiy et al. 2020, pp. 9 and 14](https://arxiv.org/pdf/2010.11929#page=14)). BEiT predicted discrete codes from a separately trained image tokeniser ([Bao et al. 2021](https://arxiv.org/pdf/2106.08254#page=2)). Later that year the masked autoencoder (MAE) of [He et al.](https://arxiv.org/pdf/2111.06377) and SimMIM of [Xie et al.](https://arxiv.org/pdf/2111.09886) showed at almost the same time that raw pixels suffice as the target.
+
+He et al. give three reasons why vision had lagged behind language ([pp. 1-2](https://arxiv.org/pdf/2111.06377#page=1)). Convolutional networks made it awkward to remove part of an input, whereas a vision transformer can drop a token. Images are far more redundant than sentences, so a little masking leaves a task that neighbouring patches solve. And pixels carry less meaning than words.
+
+We follow their design. Where do the missing positions come back? What must the decoder predict? Why hide so much? And what does it teach that two agreeing crops do not?
+
+</Section>
+
+<Section id="pipeline" title="The encoder and the decoder">
+
+A $224\times224$ image cut into patches of side $16$ gives $14\cdot14=196$ patches, each of $16\cdot16\cdot3=768$ pixel values. Take the large vision transformer, ViT-L, with width $1024$ and $24$ blocks ([Dosovitskiy et al., Table 1](https://arxiv.org/pdf/2010.11929#page=5)), and mask $147$ of the $196$.
+
+<figure>
+<img src="figures/masked-image/mae-architecture.webp" alt="An image with most patches greyed out. The visible patches go through a large encoder. Mask tokens are inserted among the encoded patches and a smaller decoder predicts the image." />
+<figcaption>The encoder receives only visible patches. Mask tokens enter before the decoder, which predicts pixels. He et al., <a href="https://arxiv.org/pdf/2111.06377#page=1">Figure 1, p. 1</a>.</figcaption>
+</figure>
+
+1. Embed the patches and add positions, giving $196\times1024$.
+2. Shuffle at random and keep the first $49$. The other $147$ are removed, not replaced.
+3. Encode the $49$ rows together with one auxiliary row, which becomes the class token for classification.
+4. Project the $50$ rows to the decoder width $512$.
+5. Append $147$ copies of one learned mask vector and undo the shuffle. The missing positions return here.
+6. Add positions again.
+7. Run an eight-block decoder over all $196$ patch rows and the auxiliary row, and map each patch row to $768$ pixel values.
+8. Average the squared error over the $147$ hidden patches, and backpropagate through both networks.
+
+In a batch each image draws its own permutation, and the auxiliary row stays outside it ([He et al., pp. 3-4 and Appendix A.1](https://arxiv.org/pdf/2111.06377#page=3)).
+
+<CodeOnly>
+
+~~~text
+order = argsort(rand(196))
+restore = argsort(order)
+patch_rows = project(raw_patches) + enc_pos        # [196, 1024]
+visible = patch_rows[order[:49]]
+latent = to_decoder(encoder(concat(cls, visible)))  # [50, 512]
+shuffled = concat(latent[1:], mask.expand(147, 512))
+tokens = concat(latent[:1], shuffled[restore]) + dec_pos
+pred = to_pixels(decoder(tokens)[1:])              # [196, 768]
+loss = ((pred - target) ** 2).mean(-1)[order[49:]].mean()
+~~~
+
+</CodeOnly>
+
+Step 5 is easy to get wrong without any error message. Take a $2\times2$ grid with patches $0,1,2,3$ and the permutation `order = [2,0,3,1]`, keeping one patch, number $2$. After encoding, the list is $[h_2,m,m,m]$, with $m$ the mask vector. The inverse permutation is $[1,3,0,2]$, and reading the list in that order gives $[m,m,h_2,m]$, with $h_2$ back in its place. Applying `order` a second time instead would put $h_2$ in slot $1$, in a list of the right shape.
+
+Step 6 is needed because the mask vectors are identical. A decoder whose blocks treat all rows alike, with no position-dependent bias and no dropout, would give identical rows identical outputs, by the [permutation property](#/vit/permutation) of <Link id="vit" />. It could not predict different patches.
+
+For a batch of $B$ images let $M_b$ be the hidden positions of image $b$, $t_{bi}$ the target pixels and $\hat x_{bi}$ the prediction. The loss is
+
+$$
+\mathcal L=\frac{1}{B\cdot147\cdot768}\sum_{b=1}^B\sum_{i\in M_b}\lVert\hat x_{bi}-t_{bi}\rVert^2 ,
+$$
+
+an average over $112{,}896$ scalars per image. A prediction at a visible position has derivative zero. This does not leave the encoder without gradient, since visible patches influence the hidden predictions through attention.
+
+The target may be the raw pixels or, in He et al.'s better variant, the pixels of each patch after subtracting its own mean and dividing by its own standard deviation ([p. 4](https://arxiv.org/pdf/2111.06377#page=4)), with a small constant added for flat patches. These statistics of hidden patches belong to the target only. Passing them to the decoder would leak part of the answer.
+
+### Why the encoder sees no mask tokens
+
+At test time the encoder receives a whole image, and an encoder trained on inputs made mostly of mask tokens has learnt on a different kind of input. When He et al. fed mask tokens to the encoder, linear-probe accuracy fell from $73.5$ to $59.6$ and fine-tuned accuracy from $84.9$ to $84.2$ ([p. 5, Table 1c](https://arxiv.org/pdf/2111.06377#page=5)). Training would also cost about $3.3$ times as many operations (<Ref id="costs" />).
+
+</Section>
+
+<Section id="target" title="What the loss rewards">
+
+Write $x_V$ for the visible patches and $x_M$ for the hidden ones. Among all predictions computed from $x_V$ and the positions, which has the least expected squared error? Let $m=\mathbb E[x_M\mid x_V,M]$, with finite second moments. Then for any prediction $\hat x$,
+
+$$
+\mathbb E\lVert x_M-\hat x\rVert^2=\mathbb E\lVert x_M-m\rVert^2+\mathbb E\lVert m-\hat x\rVert^2,
+$$
+
+since the cross term has conditional mean zero. The first term does not involve $\hat x$, so the best prediction is the **conditional mean** $\hat x=m$ ([Bishop, sec. 1.5.5](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=67)). If a hidden pixel is $+1$ or $-1$ with equal chance given everything visible, the best prediction is $0$, with error $1$, while the sharp guess $+1$ has error $2$. A blurred reconstruction where the image is uncertain is what this loss asks for.
+
+<figure>
+<img src="figures/masked-image/mae-reconstruction.webp" alt="Two examples, each with a heavily masked image, a blurred but recognisable reconstruction and the original." />
+<figcaption>Masked input, reconstruction and original for validation images, here with 80% masked, so 39 of 196 patches are visible. The visible patches in the reconstruction are also network output, and look worse because they carry no loss. He et al., <a href="https://arxiv.org/pdf/2111.06377#page=2">Figure 2, p. 2</a>, cropped.</figcaption>
+</figure>
+
+How much can the visible part help? Let one visible and one hidden bit each be $\pm1$ with equal chance, and equal to each other with probability $q$. The best prediction is $(2q-1)$ times the visible bit, with error $1-(2q-1)^2$.
+
+| Agreement $q$ | Best prediction after a visible $+1$ | Least error |
+| ---: | ---: | ---: |
+| 0.5 | 0 | 1 |
+| 0.75 | 0.5 | 0.75 |
+| 0.9 | 0.8 | 0.36 |
+| 1 | 1 | 0 |
+
+At $q=0.5$ there is nothing to learn. Otherwise a model that carries the visible bit to the decoder beats one that does not, by $(2q-1)^2$. In general the gain from content over knowing only the positions is the mean squared change in the conditional mean when the visible pixels are revealed (<Ref id="collapse" />). So a constant encoder is not optimal when the predictable means vary and the network can express a better predictor. This says nothing about whether gradient descent finds it.
+
+Nor does it say that the encoder learns what we want. A watermark repeated in every patch is predictable from any one of them, so the loss rewards encoding it. MAE features can also occupy few dimensions, and a term that spreads them out raised the ImageNet linear probe of ViT-B from $55.4$ to $58.5$ ([Zhang et al. 2022, p. 9, Table 1](https://arxiv.org/pdf/2210.08344#page=9)).
+
+Only hidden patches are scored because the visible ones are inputs, and copying them requires no understanding. Scoring all patches lowered accuracy by about $0.5$ points in MAE ([p. 4](https://arxiv.org/pdf/2111.06377#page=4)).
+
+</Section>
+
+<Section id="ratio" title="Why three quarters are hidden">
+
+BERT's $15\%$ would be a poor choice for images. Take an interior patch that is hidden, with $m$ patches hidden uniformly at random among $196$. The other $m-1$ hidden ones form a random subset of the other $195$, so the probability that all of $j$ given neighbours are hidden too is $\binom{m-1}{j}\big/\binom{195}{j}$.
+
+| Ratio | Hidden | All 4 side neighbours hidden | All 8 surrounding hidden |
+| ---: | ---: | ---: | ---: |
+| 15% | 29 | 0.0004 | 0.0000 |
+| 40% | 78 | 0.023 | 0.0005 |
+| 60% | 118 | 0.127 | 0.015 |
+| 75% | 147 | 0.311 | 0.094 |
+| 90% | 176 | 0.646 | 0.414 |
+
+At $15\%$ almost every hidden patch touches a visible one, so interpolating neighbours has data to use. At $75\%$ nearly a third of hidden interior patches have no visible patch on any side, and prediction must draw on more distant content. At $90\%$ only $20$ patches remain and may miss the object altogether.
+
+<figure>
+<svg viewBox="0 0 380 288" role="img" aria-label="A 14 by 14 grid with 49 visible patches scattered at random. 58 of the 147 hidden patches are marked because none of their side neighbours is visible.">
+<path d="M50 4H330M50 24H330M50 44H330M50 64H330M50 84H330M50 104H330M50 124H330M50 144H330M50 164H330M50 184H330M50 204H330M50 224H330M50 244H330M50 264H330M50 284H330M50 4V284M70 4V284M90 4V284M110 4V284M130 4V284M150 4V284M170 4V284M190 4V284M210 4V284M230 4V284M250 4V284M270 4V284M290 4V284M310 4V284M330 4V284" stroke="var(--line)" fill="none" />
+<path d="M51 5h18v18h-18zM111 5h18v18h-18zM251 5h18v18h-18zM71 25h18v18h-18zM131 25h18v18h-18zM231 25h18v18h-18zM251 25h18v18h-18zM271 25h18v18h-18zM191 45h18v18h-18zM231 45h18v18h-18zM251 65h18v18h-18zM311 65h18v18h-18zM171 85h18v18h-18zM211 85h18v18h-18zM251 85h18v18h-18zM91 105h18v18h-18zM191 105h18v18h-18zM231 105h18v18h-18zM251 105h18v18h-18zM51 125h18v18h-18zM71 125h18v18h-18zM171 125h18v18h-18zM191 125h18v18h-18zM51 145h18v18h-18zM131 145h18v18h-18zM151 145h18v18h-18zM231 145h18v18h-18zM311 145h18v18h-18zM71 165h18v18h-18zM211 165h18v18h-18zM251 165h18v18h-18zM291 165h18v18h-18zM51 185h18v18h-18zM111 185h18v18h-18zM131 185h18v18h-18zM191 185h18v18h-18zM251 185h18v18h-18zM51 205h18v18h-18zM71 205h18v18h-18zM111 205h18v18h-18zM231 205h18v18h-18zM51 225h18v18h-18zM91 225h18v18h-18zM131 225h18v18h-18zM111 245h18v18h-18zM311 245h18v18h-18zM131 265h18v18h-18zM231 265h18v18h-18zM291 265h18v18h-18z" fill="var(--link)" />
+<path d="M157 11h6v6h-6zM177 11h6v6h-6zM197 11h6v6h-6zM217 11h6v6h-6zM297 11h6v6h-6zM317 11h6v6h-6zM177 31h6v6h-6zM317 31h6v6h-6zM57 51h6v6h-6zM97 51h6v6h-6zM117 51h6v6h-6zM157 51h6v6h-6zM297 51h6v6h-6zM57 71h6v6h-6zM77 71h6v6h-6zM97 71h6v6h-6zM117 71h6v6h-6zM137 71h6v6h-6zM157 71h6v6h-6zM57 91h6v6h-6zM77 91h6v6h-6zM117 91h6v6h-6zM137 91h6v6h-6zM297 91h6v6h-6zM137 111h6v6h-6zM157 111h6v6h-6zM297 111h6v6h-6zM317 111h6v6h-6zM117 131h6v6h-6zM277 131h6v6h-6zM297 131h6v6h-6zM97 151h6v6h-6zM277 151h6v6h-6zM177 171h6v6h-6zM317 191h6v6h-6zM157 211h6v6h-6zM177 211h6v6h-6zM277 211h6v6h-6zM297 211h6v6h-6zM317 211h6v6h-6zM177 231h6v6h-6zM197 231h6v6h-6zM217 231h6v6h-6zM257 231h6v6h-6zM277 231h6v6h-6zM297 231h6v6h-6zM77 251h6v6h-6zM157 251h6v6h-6zM177 251h6v6h-6zM197 251h6v6h-6zM217 251h6v6h-6zM257 251h6v6h-6zM277 251h6v6h-6zM57 271h6v6h-6zM77 271h6v6h-6zM97 271h6v6h-6zM177 271h6v6h-6zM197 271h6v6h-6z" fill="var(--ink)" />
+</svg>
+<figcaption>One random draw at 75%: the filled squares are the 49 visible patches, and each dot marks a hidden patch with no visible side neighbour. There are 58 here, against about 50 expected. Our computation.</figcaption>
+</figure>
+
+The calculation explains the pressure toward a high ratio and does not predict the best one, which is measured.
+
+<figure>
+<img src="figures/masked-image/mae-mask-ratio.webp" alt="Fine-tuned accuracy is nearly flat from 40 to 80 percent masking. Linear probe accuracy rises steadily to 75 percent and then falls." />
+<figcaption>ViT-L accuracy against masking ratio, fine-tuned above and linear probe below. The two vertical axes have different ranges. He et al., <a href="https://arxiv.org/pdf/2111.06377#page=4">Figure 5, p. 4</a>.</figcaption>
+</figure>
+
+The linear probe rises by $19$ points from $10\%$ to $75\%$, while fine-tuned accuracy is nearly flat from $40\%$ to $80\%$. The two measures suggest different things about how sensitive the method is. The pattern of the mask matters as much as the ratio: at $75\%$, random masking gave $84.9$ fine-tuned and $73.5$ linear, large blocks $82.8$ and $63.9$, and a regular grid $84.0$ and $66.0$ ([p. 5, Table 1f](https://arxiv.org/pdf/2111.06377#page=5)). The grid gives lower training loss and sharper pictures, yet worse features (p. 6). Nor is $75\%$ a property of images. SimMIM, which keeps mask tokens in the encoder and hides squares of side $32$, was accurate from $10\%$ to $70\%$ and best at $50\%$ ([p. 5, Table 1](https://arxiv.org/pdf/2111.09886#page=5)).
+
+</Section>
+
+<Section id="agreement" title="Compared with two agreeing crops">
+
+| | Two views (<Link id="simclr" />, <Link id="dino" />) | Hidden patches (MAE) |
+| --- | --- | --- |
+| Input per step | two or more augmented crops | a quarter of one crop |
+| Target | the representation of another view | pixels of the same image |
+| Constant encoder | solves plain agreement | loses if a better conditional mean is attainable |
+| Invariance | defined by the pair of views | none stated between views |
+| Discarded after training | projection head or teacher | decoder |
+
+The two use a batch differently. In SimCLR each of $2B$ crops must pick its sibling among $2B-1$ candidates ([Chen et al., pp. 2-3](https://arxiv.org/pdf/2002.05709#page=3)). With $B=1$ there is one candidate and the loss is zero whatever the representation, and with $B=2$ and identical features it is only $\log3$. MAE's loss on a single image already supervises $112{,}896$ scalars, though they are far from independent.
+
+They also need augmentation differently. MAE with only a centre crop reached $84.0$ fine-tuned and $65.7$ linear; random resized crops gave $84.9$ and $73.5$, and adding colour jitter *lowered* both, to $84.3$ and $71.9$ ([He et al., p. 5, Table 1e](https://arxiv.org/pdf/2111.06377#page=5)). With cropping as the only augmentation, the linear probes of BYOL and SimCLR drop by $13$ and $28$ points, as He et al. quote (p. 6). The random mask already makes a new training example at every step.
+
+This points to a difference in what is kept. Return to the colour and shape example of <Link id="representation" />. If two views differ in colour and share a shape, agreement rewards discarding colour. A masked model must predict the colour of the hidden patches, which the visible ones reveal, so reconstruction rewards keeping it. Which is better depends on the later task. This is our argument and was not tested.
+
+</Section>
+
+<Section id="evidence" title="Frozen and fine-tuned results">
+
+Two evaluations answer different questions. The [linear probe](#/representation/probe) freezes the encoder and asks whether the classes are already linearly separable. **Fine-tuning** updates all the weights with labels and asks how good a starting point the encoder is. On ImageNet with ViT-L after $800$ epochs, MAE gave $73.5$ by linear probe, $81.0$ with only the last block tuned and $84.9$ with all $24$ tuned ([He et al., p. 7, Figure 9](https://arxiv.org/pdf/2111.06377#page=7)).
+
+Fine-tuned accuracy on ImageNet-1K at $224$ pixels (He et al., p. 7, Table 3):
+
+| Pre-training | ViT-B | ViT-L | ViT-H |
+| --- | ---: | ---: | ---: |
+| None, He et al.'s recipe | 82.3 | 82.6 | 83.1 |
+| DINO | 82.8 | | |
+| MoCo v3 | 83.2 | 84.1 | |
+| BEiT | 83.2 | 85.2 | |
+| MAE | 83.6 | 85.9 | 86.9 |
+
+The MAE row uses normalised pixel targets and $1600$ epochs, and BEiT's tokeniser was trained on further data. Compare against a strong baseline: ViT-L from scratch gives $76.5$ with the original recipe and $82.5$ with a stronger one (p. 4), so much of an apparent gain can be the recipe.
+
+For the linear probe the order reverses. With ViT-B, SimMIM reached $56.7$ against $76.7$ for MoCo v3 and $78.2$ for DINO ([Xie et al., p. 7, Table 6](https://arxiv.org/pdf/2111.09886#page=7)), and with ViT-L, MAE reached $75.1$ after $1600$ epochs against $77.6$ for MoCo v3. Once four blocks are tuned, MAE leads MoCo v3 by $2.6$ points ([He et al., pp. 6-7](https://arxiv.org/pdf/2111.06377#page=6)). Tuning with labels can also create features, so this does not show that the frozen encoder held them all along.
+
+On detection and segmentation, where the encoder is fine-tuned, MAE and BEiT both lead supervised pre-training and MoCo v3 (<Ref id="further" />).
+
+As a working rule, which is our synthesis, use masked pre-training when you will fine-tune with labels, especially for detection or segmentation, and a two-view method when features stay frozen and are compared linearly or by nearest neighbour. With few labels and a good public encoder, start from it. On data unlike photographs, redundancy suggests which ratio and patch size to try, and only downstream measurements choose among them.
+
+</Section>
+
+<Section id="questions" title="Check yourself">
+
+<details>
+<summary>Where do the 147 missing positions return?</summary>
+
+After the encoder and before the decoder, as copies of one learned vector to which their positions are added.
+
+</details>
+
+<details>
+<summary>What goes wrong if the decoder gets mask tokens without positions?</summary>
+
+The mask tokens are identical, so every hidden patch gets the same prediction. The best single prediction is the average, over the hidden positions, of their conditional means.
+
+</details>
+
+<details>
+<summary>Why can a grey, blurred patch be the optimal answer?</summary>
+
+Squared error is least at the conditional mean of the patches that are possible given what is visible, which is an average of them.
+
+</details>
+
+<details>
+<summary>Can a constant encoder minimise the loss?</summary>
+
+It can if seeing the visible patches never changes the conditional mean of the hidden ones. If it does and the network can express the change, a constant loses.
+
+</details>
+
+<details>
+<summary>Encoder A has the better linear probe and B is better after fine-tuning. Which is better?</summary>
+
+It depends on the use. A suits frozen features, and B suits a task with labels and compute for training.
+
+</details>
+
+<details>
+<summary>Spectrogram patches are nearly constant along time. How would you mask them?</summary>
+
+Random patches could be filled in from their neighbours in time. Try a higher ratio or hide whole stretches of time, and choose by the downstream task. This is a prediction from redundancy that needs a test.
+
+</details>
+
+</Section>
+
+<Section id="collapse" title="Appendix: How much the visible patches can help">
+
+**The gain.** Let $Y$ be the concatenated hidden targets and $H$ everything the encoder passes on, and assume a fixed number of hidden positions, a mask chosen independently of the image, finite second moments and no other path from pixels to decoder. A decoder that knows only which positions are hidden can do no better than $m_0=\mathbb E[Y\mid M]$, the average target at each position over the data. With the encoding it can reach $m_H=\mathbb E[Y\mid H,M]$. Applying the decomposition of <Ref id="target" /> with $\hat x=m_0$, the two least risks differ by exactly
+
+$$
+R(M)-R(H,M)=\mathbb E\lVert m_H-m_0\rVert^2 .
+$$
+
+An encoder that is constant across images attains only $R(M)$. It is optimal only if the content never moves a conditional mean.
+
+**Dependence is not enough.** Show a fair bit $U\in\{0,1\}$ and hide $Y=(1+U)S$, with $S$ an independent fair sign. The visible bit fixes the magnitude of the hidden value, yet the conditional mean is zero either way. Predicting zero costs $(1+4)/2=2.5$ with or without $U$. Squared error rewards only what shifts the mean.
+
+**The whole grid.** The formula of <Ref id="ratio" /> used four neighbours. A $14\times14$ grid has $144$ interior patches with four side neighbours, $48$ edge patches with three and $4$ corners with two. Weighting the three probabilities by these counts over $196$ gives $0.342$ at $75\%$, about $50$ of the $147$ hidden patches.
+
+</Section>
+
+<Section id="alternatives" title="Appendix: Other targets and decoders">
+
+**SimMIM** keeps the whole grid of tokens, with mask tokens in the encoder, and predicts with a single linear layer under mean *absolute* error ([Xie et al., pp. 3-5](https://arxiv.org/pdf/2111.09886#page=4)). The best prediction is then a conditional median. For a prediction $a$ of a scalar $Y$, the slopes of $\mathbb E|Y-a|$ on the left and right are $2P(Y\lt a)-1$ and $2P(Y\le a)-1$, and zero lies between them exactly at a median. For a fair sign every $a\in[-1,1]$ is optimal, where squared error picks zero alone.
+
+**BEiT** classifies each hidden patch among $8192$ tokens ([Bao et al., pp. 3-4](https://arxiv.org/pdf/2106.08254#page=3)). For the same $147$ positions that is $1{,}204{,}224$ logits against MAE's $112{,}896$ pixel values, and it needs a tokeniser; He et al. estimate the encoder of that tokeniser at $40\%$ of the operations of ViT-L (p. 6).
+
+**Choices inside MAE**, with ViT-L and $800$ epochs ([He et al., p. 5, Table 1](https://arxiv.org/pdf/2111.06377#page=5)):
+
+| Choice | Fine-tuned | Linear |
+| --- | ---: | ---: |
+| Decoder of 1 block | 84.8 | 65.5 |
+| Decoder of 8 blocks | 84.9 | 73.5 |
+| Pixels | 84.9 | 73.5 |
+| Pixels normalised per patch | 85.4 | 73.9 |
+| Discrete tokens as in BEiT | 85.3 | 71.6 |
+
+The authors' account of the first two rows is that a deeper decoder takes over work specific to pixels, leaving the encoder's last layer more abstract. A tokeniser is not needed here. BEiT's own ablation found the opposite, with pixels in place of tokens lowering ViT-B from $82.86$ to $81.04$ ([p. 8, Table 4](https://arxiv.org/pdf/2106.08254#page=8)). The two designs differ in masking, decoder and the place of the mask tokens, so the target cannot be judged apart from the rest.
+
+Better pictures are not better features. Replacing SimMIM's linear head by an inverse Swin-T or Swin-B lowered fine-tuned accuracy from $82.8$ to $82.4$ and $82.5$, although the larger head reconstructed slightly better, at $2.3$ times the relative training cost ([Xie et al., pp. 5-6, Table 2](https://arxiv.org/pdf/2111.09886#page=5)). Do not choose an encoder by looking at its reconstructions.
+
+</Section>
+
+<Section id="costs" title="Appendix: Operations, gradients and training time">
+
+**Operations.** Counting $12Nd^2+2N^2d$ multiply-accumulates for one block on $N$ tokens of width $d$, the ViT-L encoder takes $61.4$ G on $197$ tokens and $15.2$ G on $50$, and the eight-block decoder $5.3$ G. With mask tokens in the encoder, training would cost $(61.4+5.3)/(15.2+5.3)\approx3.3$ times as much. The attention pairs alone fall by $(196/49)^2=16$, but the whole encoder only by $4.0$, because at this length the pairwise term is a small part of the work. In the authors' timing of $800$ epochs on 128 TPU-v3 cores, ViT-L took $42.4$ hours with mask tokens and $15.4$ without ([p. 5, Table 2](https://arxiv.org/pdf/2111.06377#page=5)). The saving is in training only, since recognition afterwards uses all the patches.
+
+**Gradient through a visible patch.** Let the prediction for a hidden pixel be $ah$, where the state $h$ comes from a visible patch. At $h=2$, $a=3$ and target $4$ the loss is $(ah-4)^2=4$, and its derivative with respect to $h$ is $2a(ah-4)=12$.
+
+**Training time across families.** An MAE epoch shows the encoder $25\%$ of each image and a two-crop epoch $200\%$ or more, so epoch counts do not compare costs. On 128 TPU-v3 cores, He et al. report $31$ hours for $1600$ MAE epochs with ViT-L and $36$ hours for $300$ MoCo v3 epochs ([pp. 6-7](https://arxiv.org/pdf/2111.06377#page=7)).
+
+</Section>
+
+<Section id="further" title="Appendix: Transfer, learnt behaviour and hybrids">
+
+**Other tasks.** With the encoder fine-tuned, both masked methods lead. With ViT-L, box AP on COCO detection was $49.3$ after supervised pre-training and after MoCo v3, and $53.3$ after BEiT and MAE. Mean IoU on ADE20K segmentation was $49.9$, $49.1$, $53.3$ and $53.6$ in the same order ([He et al., p. 8, Tables 4 and 5](https://arxiv.org/pdf/2111.06377#page=8)).
+
+**Frozen features later.** DINOv2's authors measured MAE's ViT-H/14 at $76.6$ by linear probe and $49.4$ by nearest neighbours, against $86.5$ linear for their own larger ViT-g/14, trained on other data ([p. 12, Table 4](https://arxiv.org/pdf/2304.07193#page=12)). This is no controlled comparison of objectives.
+
+**What the networks do.** [Park et al. 2023](https://arxiv.org/pdf/2305.00729#page=1) compared the contrastive MoCo v3 with SimMIM on ViT-B and found that the contrastive model attends more globally and relies on low spatial frequencies, while the masked one attends more locally and uses high frequencies; a weighted sum of the two losses did better than either (p. 9). That is a study of selected models.
+
+**Hybrids.** iBOT adds masked patches to DINO's self-distillation, so the target for a hidden patch is a teacher's output and not its pixels ([Zhou et al., p. 4](https://arxiv.org/pdf/2111.07832#page=4)), and DINOv2 combines losses on whole images and on patches ([Oquab et al., pp. 5-6](https://arxiv.org/pdf/2304.07193#page=5)).
+
+</Section>

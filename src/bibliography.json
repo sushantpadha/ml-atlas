@@ -2305,15 +2305,23 @@
  {
   "id": "1.2.913",
   "url": "https://arxiv.org/abs/1604.07379",
-  "title": "1604.07379 (arxiv.org)",
+  "title": "Context Encoders: Feature Learning by Inpainting",
+  "authors": "Pathak et al.",
+  "year": 2016,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "masked-image"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "masked-image",
+    "section": "hide",
+    "title": "Learning from hidden patches"
+   }
+  ]
  },
  {
   "id": "1.2.592",
@@ -4769,6 +4777,11 @@
     "chapter": "gpt",
     "section": "shift",
     "title": "Causal masking and shifted targets"
+   },
+   {
+    "chapter": "masked-image",
+    "section": "hide",
+    "title": "Learning from hidden patches"
    }
   ]
  },
@@ -7032,6 +7045,11 @@
     "title": "Sources"
    },
    {
+    "chapter": "masked-image",
+    "section": "agreement",
+    "title": "Compared with two agreeing crops"
+   },
+   {
     "chapter": "representation",
     "section": "probe",
     "title": "Test what survived"
@@ -8323,6 +8341,16 @@
     "title": "Sources"
    },
    {
+    "chapter": "masked-image",
+    "section": "hide",
+    "title": "Learning from hidden patches"
+   },
+   {
+    "chapter": "masked-image",
+    "section": "pipeline",
+    "title": "The encoder and the decoder"
+   },
+   {
     "chapter": "positions",
     "section": "",
     "title": "Sources"
@@ -9442,17 +9470,33 @@
   "cites": []
  },
  {
-  "id": "1.2.920",
+  "id": "1.1.162",
   "url": "https://arxiv.org/abs/2106.08254",
-  "title": "2106.08254 (arxiv.org)",
+  "title": "BEiT: BERT Pre-Training of Image Transformers",
+  "authors": "Bao et al.",
+  "year": 2021,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "masked-image"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "masked-image",
+    "section": "alternatives",
+    "title": "Appendix: Other targets and decoders"
+   },
+   {
+    "chapter": "masked-image",
+    "section": "hide",
+    "title": "Learning from hidden patches"
+   }
+  ],
+  "retired": [
+   "1.2.920"
+  ]
  },
  {
   "id": "1.1.13",
@@ -9940,7 +9984,7 @@
   ]
  },
  {
-  "id": "1.2.442",
+  "id": "1.1.161",
   "url": "https://arxiv.org/abs/2111.06377",
   "title": "Masked Autoencoders Are Scalable Vision Learners",
   "authors": "He et al.",
@@ -9951,22 +9995,79 @@
    "masked-image",
    "vit"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "masked-image",
+    "section": "agreement",
+    "title": "Compared with two agreeing crops"
+   },
+   {
+    "chapter": "masked-image",
+    "section": "alternatives",
+    "title": "Appendix: Other targets and decoders"
+   },
+   {
+    "chapter": "masked-image",
+    "section": "costs",
+    "title": "Appendix: Operations, gradients and training time"
+   },
+   {
+    "chapter": "masked-image",
+    "section": "evidence",
+    "title": "Frozen and fine-tuned results"
+   },
+   {
+    "chapter": "masked-image",
+    "section": "further",
+    "title": "Appendix: Transfer, learnt behaviour and hybrids"
+   },
+   {
+    "chapter": "masked-image",
+    "section": "hide",
+    "title": "Learning from hidden patches"
+   },
+   {
+    "chapter": "masked-image",
+    "section": "pipeline",
+    "title": "The encoder and the decoder"
+   },
+   {
+    "chapter": "masked-image",
+    "section": "ratio",
+    "title": "Why three quarters are hidden"
+   },
+   {
+    "chapter": "masked-image",
+    "section": "target",
+    "title": "What the loss rewards"
+   }
+  ],
+  "retired": [
+   "1.2.442"
+  ]
  },
  {
   "id": "1.2.922",
   "url": "https://arxiv.org/abs/2111.07832",
-  "title": "2111.07832 (arxiv.org)",
+  "title": "iBOT: Image BERT Pre-Training with Online Tokenizer",
+  "authors": "Zhou et al.",
+  "year": 2021,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "masked-image"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "masked-image",
+    "section": "further",
+    "title": "Appendix: Transfer, learnt behaviour and hybrids"
+   }
+  ]
  },
  {
   "id": "1.2.426",
@@ -10003,17 +10104,43 @@
   "cites": []
  },
  {
-  "id": "1.2.923",
+  "id": "1.1.163",
   "url": "https://arxiv.org/abs/2111.09886",
-  "title": "2111.09886 (arxiv.org)",
+  "title": "SimMIM: A Simple Framework for Masked Image Modeling",
+  "authors": "Xie et al.",
+  "year": 2021,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "masked-image"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "masked-image",
+    "section": "alternatives",
+    "title": "Appendix: Other targets and decoders"
+   },
+   {
+    "chapter": "masked-image",
+    "section": "evidence",
+    "title": "Frozen and fine-tuned results"
+   },
+   {
+    "chapter": "masked-image",
+    "section": "hide",
+    "title": "Learning from hidden patches"
+   },
+   {
+    "chapter": "masked-image",
+    "section": "ratio",
+    "title": "Why three quarters are hidden"
+   }
+  ],
+  "retired": [
+   "1.2.923"
+  ]
  },
  {
   "id": "1.2.859",
@@ -10946,15 +11073,23 @@
  {
   "id": "1.2.925",
   "url": "https://arxiv.org/abs/2210.08344",
-  "title": "2210.08344 (arxiv.org)",
+  "title": "How Mask Matters: Towards Theoretical Understandings of Masked Autoencoders",
+  "authors": "Zhang et al.",
+  "year": 2022,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "masked-image"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "masked-image",
+    "section": "target",
+    "title": "What the loss rewards"
+   }
+  ]
  },
  {
   "id": "1.2.624",
@@ -11588,15 +11723,23 @@
  {
   "id": "1.2.927",
   "url": "https://arxiv.org/abs/2304.07193",
-  "title": "2304.07193 (arxiv.org)",
+  "title": "DINOv2: Learning Robust Visual Features without Supervision",
+  "authors": "Oquab et al.",
+  "year": 2023,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "masked-image"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "masked-image",
+    "section": "further",
+    "title": "Appendix: Transfer, learnt behaviour and hybrids"
+   }
+  ]
  },
  {
   "id": "1.1.80",
@@ -11684,15 +11827,23 @@
  {
   "id": "1.2.928",
   "url": "https://arxiv.org/abs/2305.00729",
-  "title": "2305.00729 (arxiv.org)",
+  "title": "What Do Self-Supervised Vision Transformers Learn?",
+  "authors": "Park et al.",
+  "year": 2023,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "masked-image"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "masked-image",
+    "section": "further",
+    "title": "Appendix: Transfer, learnt behaviour and hybrids"
+   }
+  ]
  },
  {
   "id": "1.1.31",
@@ -22414,15 +22565,23 @@
  {
   "id": "1.2.934",
   "url": "https://www.cs.toronto.edu/~larocheh/publications/icml-2008-denoising-autoencoders.pdf",
-  "title": "icml-2008-denoising-autoencoders.pdf (www.cs.toronto.edu)",
+  "title": "Extracting and Composing Robust Features with Denoising Autoencoders",
+  "authors": "Vincent et al.",
+  "year": 2008,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "masked-image"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "masked-image",
+    "section": "hide",
+    "title": "Learning from hidden patches"
+   }
+  ]
  },
  {
   "id": "1.2.413",
@@ -23031,6 +23190,11 @@
     "chapter": "logistic",
     "section": "",
     "title": "Sources"
+   },
+   {
+    "chapter": "masked-image",
+    "section": "target",
+    "title": "What the loss rewards"
    },
    {
     "chapter": "mle",

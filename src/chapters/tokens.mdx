@@ -1,8 +1,8 @@
 A transformer reads a table with one row per unit of input, and dense self-attention has one score per ordered pair of rows. Choosing the unit therefore trades the number of rows against the size of the list of units. For text, subword pieces with a fallback covering the input alphabet can represent unseen words. For images, square patches of side $P$ turn an $H\times W$ image into $HW/P^2$ rows, so halving $P$ gives four times as many rows and sixteen times as many scores. A shape check alone cannot tell whether a patch contains the intended pixels.
 
-<Section id="rows" title="What should one row mean?">
+<Section id="rows" title="Input units and sequence length">
 
-A transformer takes a table. Each row describes one thing, and attention compares every row with every other row. The model never sees a sentence or a photograph. It sees whatever rows you chose to make.
+Dense self-attention operates on a sequence of vectors, with a score for each ordered pair of positions. Its cost therefore depends on how many positions the input representation assigns to a sentence or image.
 
 Take the sentence "the ferry left the pier". You could give the model one row per word. That makes five rows. You could give it one row per character, counting spaces. That makes $23$. Both tables carry the same sentence. Which would you rather pay for?
 
@@ -10,11 +10,11 @@ Attention scores every pair of rows. Five words need $25$ scores. The $23$ chara
 
 So words look like an easy win. Now hand the model the sentence "the ferries left". If "ferries" never appeared when you built the word list, it has no row to stand on. You have to replace it with a shared unknown marker, and the word is gone before the first layer runs.
 
-A token is the unit you settle on. The choice trades the number of rows against the size of the list of units.
+> **Input tokenisation.** Partitioning text into smaller units improves vocabulary coverage but may lengthen the sequence. For images, the corresponding choice is the spatial extent of a patch. How do these choices change the number of pairwise scores, and which errors can a shape check detect?
 
 </Section>
 
-<Section id="pieces" title="Cut the text three ways">
+<Section id="pieces" title="Character, word and subword tokenisation">
 
 Keep a small list of allowed pieces and cut each word into the longest pieces you can find. Suppose the list holds "the", "left", "pier", "ferr", "y" and "ies", plus every single character as a fallback. Then "ferry" becomes two pieces and so does "ferries". They share their first piece, so whatever the model learns about "ferr" helps with both.
 
@@ -38,11 +38,11 @@ You can push the fallback one step lower. A computer already stores text as byte
 
 </Section>
 
-<Section id="names" title="An id is a name">
+<Section id="names" title="Vocabulary indices">
 
 Once the list of pieces is fixed, number its entries. The model receives those numbers. Suppose "the" is $0$, "ferry" is $1$, "left" is $2$ and "pier" is $3$. The sentence becomes $[0,1,2,0,3]$.
 
-Look at that list as arithmetic for a moment. Is "left" really halfway between "ferry" and "pier"? The numbers say so, and the numbers mean nothing. A permutation of the ids preserves the lookup when the embedding rows undergo the same permutation. An id behaves like a locker number. It tells you where to look and nothing about what is inside.
+Although $2$ is midway between $1$ and $3$, this arithmetic relation says nothing about the corresponding words. A permutation of the ids preserves the lookup when the embedding rows undergo the same permutation.
 
 The next chapter uses an id as an index into a table of learned feature vectors.
 
@@ -50,7 +50,7 @@ Let $V$ be the number of entries in the list. A batch of text is an integer tabl
 
 </Section>
 
-<Section id="patches" title="Cut an image into tiles">
+<Section id="patches" title="Image patchification">
 
 An image is already a grid of numbers. Could each pixel be a token? A square image with $224$ pixels on a side has $50176$ of them. Every pair would need a score, which is about $2.5$ billion scores per head in every layer.
 
@@ -89,7 +89,7 @@ Here is a version you can do on paper. Number the pixels of a $4\times4$ image i
 <text x="214" y="162">3</text>
 </g>
 </svg>
-<figcaption>Each tile becomes one row. Shades match a tile to its row. Read the tiles left to right, then top to bottom.</figcaption>
+<figcaption>Each patch becomes one row. Matching shades identify the source patch for each row, in left-to-right and top-to-bottom order.</figcaption>
 </figure>
 
 The first token holds pixels $0,1,4,5$. They touch in the image, but pixels $1$ and $4$ are three apart in memory. Reading the first four numbers straight from memory gives $0,1,2,3$, which is a thin strip and not a tile. Both tables have the same shape. Only the contents tell them apart.
@@ -139,7 +139,7 @@ The second print shows the tempting mistake. It has the right shape and holds st
 
 </Section>
 
-<Section id="check" title="Estimate before you run">
+<Section id="check" title="Check yourself">
 
 Start any shape estimate with $N$. Rows of the table set the memory of the activations. Pairs of rows set the number of attention scores. Doubling the tokens doubles the first and quadruples the second.
 

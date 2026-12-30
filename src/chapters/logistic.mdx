@@ -62,7 +62,7 @@ Compare this with the squared miss $(1-p)^2$ for an evening that was cancelled. 
 <figcaption>The true answer is yes in every row. A slope says how strongly gradient descent pushes the score up.</figcaption>
 </figure>
 
-The square almost goes silent in the first row. The model is badly wrong and receives a push of $0.005$. The log loss pushes with nearly full force. It never pushes harder than $1$, so a single odd evening cannot shake the whole fit as it could with least squares.
+The square almost goes silent in the first row. The model is badly wrong and receives a push of $0.005$. The log loss pushes with nearly full force. On the score it never pushes harder than $1$, while the push of least squares on a fitted line grows with the miss. On a weight the push is multiplied by the feature, so an odd evening with an extreme wind can still move the fit a long way.
 
 Let $y$ be $0$ or $1$. The loss for one example covers both cases at once.
 
@@ -127,7 +127,7 @@ The boundary between yes and no is where the score is zero. That is a point for 
 
 Our record has a no at force $4$ and a yes at force $3$. Swap those two evenings and a single threshold would separate all answers. Then the best score is infinitely steep, since doubling the weights always lowers the loss a little more. The weights grow without end. A penalty from <Link id="ridge" /> or an early stop keeps them finite.
 
-At the best fit with an offset the misses $p-y$ add up to zero, as in linear regression. So the average predicted chance equals the share of cancellations in the training data. Check that first when somebody hands you a trained classifier. If the average is far off, the model was trained on data with a different share of yes.
+At the best fit with an offset the misses $p-y$ add up to zero, as in linear regression. So the average predicted chance equals the share of cancellations in the training data. Check that first when somebody hands you a trained classifier. If the average is far off on new data, one likely cause is that the model was trained on data with a different share of yes.
 
 </Section>
 

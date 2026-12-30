@@ -65,3 +65,10 @@ fig = {"curve": "M" + "L".join(f"{PX(f):.1f} {PY(chance(f)):.1f}" for f in pts),
        "line": f"M{PX(0):.1f} {PY(at(0)):.1f}L{PX(7.4):.1f} {PY(at(7.4)):.1f}"}
 page = open("src/chapters/logistic.mdx").read()
 assert all(p in page for p in fig.values())
+
+# The push on the score is bounded by 1, the push on a weight grows with the feature.
+a = torch.tensor([0.0, 1.0])
+for x in (10.0, 1000.0):
+    u = a.clone().requires_grad_()
+    F.binary_cross_entropy_with_logits(u[0] + u[1] * x, torch.tensor(0.0)).backward()
+    assert abs(u.grad[0]) <= 1 and u.grad[1].item() > 0.99 * x

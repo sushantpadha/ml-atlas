@@ -407,7 +407,7 @@ export const revision: Record<string, Review> = {
       ],
       [
         "warps",
-        "Cut along queries at every level. Each worker then finishes its own output rows without exchanging partial sums.",
+        "In the forward pass, cut along queries at both levels. Each worker then finishes its own output rows without exchanging partial sums.",
       ],
     ],
   },
@@ -484,11 +484,11 @@ export const revision: Record<string, Review> = {
     question:
       "A step takes 50 ms at batch 16 and 90 ms at batch 32. How much of the first is fixed?",
     answer:
-      "10 ms, or a fifth. Each example costs 2.5 ms. The GPU work dominates, so look at the kernels next.",
+      "10 ms, or a fifth, if fixed and per-example work run one after the other. Each example then costs 2.5 ms. A timeline confirms it.",
     recall: [
       [
         "busy",
-        "Time two batch sizes. Twice the first minus the second is the fixed cost.",
+        "Time two batch sizes to screen for a fixed cost, then confirm on a timeline, since CPU and GPU can overlap.",
       ],
       [
         "limit",

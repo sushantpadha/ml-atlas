@@ -412,8 +412,8 @@
     "authors": "Tri Dao et al.",
     "year": 2026,
     "url": "https://tridao.me/blog/2026/flash4/",
-    "bestFor": "Cycle counts per unit on a B200, the polynomial exponential and comparisons with cuDNN",
-    "opened": "2026-12-29"
+    "bestFor": "Table 1 cycle counts on a B200, emulated exponentials, tensor memory and cuDNN comparisons",
+    "opened": "2026-12-30"
   },
   "triton-intro": {
     "title": "Introducing Triton",
@@ -3626,6 +3626,78 @@
     "year": 2016,
     "url": "https://arxiv.org/pdf/1606.03401",
     "bestFor": "Dynamic programming for activation checkpointing",
+    "opened": "2026-12-30"
+  },
+  "nvidia-smi": {
+    "title": "nvidia-smi documentation",
+    "authors": "NVIDIA",
+    "year": 2026,
+    "url": "https://docs.nvidia.com/deploy/nvidia-smi/index.html",
+    "bestFor": "Definition of GPU utilisation",
+    "opened": "2026-12-30"
+  },
+  "torch-tuning": {
+    "title": "PyTorch Performance Tuning Guide",
+    "authors": "PyTorch",
+    "year": 2026,
+    "url": "https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html",
+    "bestFor": "Data loading and synchronisation",
+    "opened": "2026-12-30"
+  },
+  "torch-distributed": {
+    "title": "Distributed communication package",
+    "authors": "PyTorch",
+    "year": 2026,
+    "url": "https://docs.pytorch.org/docs/stable/distributed.html",
+    "bestFor": "Collective timeouts",
+    "opened": "2026-12-30"
+  },
+  "meshtf": {
+    "title": "Mesh-TensorFlow: Deep Learning for Supercomputers",
+    "authors": "Shazeer et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1811.02084",
+    "bestFor": "Splitting chosen tensor dimensions across devices",
+    "opened": "2026-12-30"
+  },
+  "pipedream": {
+    "title": "PipeDream: Fast and Efficient Pipeline Parallel DNN Training",
+    "authors": "Harlap et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1806.03377",
+    "bestFor": "Asynchronous pipelines with weight versions",
+    "opened": "2026-12-30"
+  },
+  "megatron2": {
+    "title": "Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM",
+    "authors": "Narayanan et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2104.04473",
+    "bestFor": "Section 2.2 on 1F1B and interleaved schedules",
+    "opened": "2026-12-30"
+  },
+  "gshard": {
+    "title": "GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding",
+    "authors": "Lepikhin et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2006.16668",
+    "bestFor": "All-to-all dispatch and expert capacity",
+    "opened": "2026-12-30"
+  },
+  "parameter-server": {
+    "title": "Scaling Distributed Machine Learning with the Parameter Server",
+    "authors": "Li et al.",
+    "year": 2014,
+    "url": "https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-li_mu.pdf",
+    "bestFor": "Partitioned weights updated by their servers",
+    "opened": "2026-12-30"
+  },
+  "cross-replica-sharding": {
+    "title": "Automatic Cross-Replica Sharding of Weight Update in Data-Parallel Training",
+    "authors": "Xu et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2004.13336",
+    "bestFor": "Sharded weight update in synchronous data parallelism",
     "opened": "2026-12-30"
   }
 }

@@ -64,15 +64,15 @@
     "commit": ":/Count every trip that ordinary attention makes to memory"
   },
   "attention-matrix": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Show that the score matrix outgrows every fast memory"
   },
   "attention-tiling": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Tile the two products of attention and leave the softmax out"
   },
   "softmax-tiling-problem": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Reduce the softmax obstacle to one missing number per tile"
   },
   "flashattention": {
@@ -84,15 +84,15 @@
     "commit": ":/Rebuild attention patches in the backward pass from two numbers"
   },
   "flashattention-2": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Find the three gaps left after the traffic was gone"
   },
   "flashattention-3": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Overlap softmax with products and rotate before rounding to 8 bits"
   },
   "flashattention-later": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Count cycles per unit to compare attention kernels after version 3"
   },
   "triton": {
@@ -104,39 +104,39 @@
     "commit": ":/Fuse a chain of operations and count the graph breaks"
   },
   "profiling": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Find the limit by asking three questions in order"
   },
   "interconnects": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Price each path out of a GPU in missed operations"
   },
   "collectives": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Follow a sum around a ring and split it into two halves"
   },
   "data-parallel": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Average gradients across copies and count tokens per GPU"
   },
   "tensor-parallel": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Cut an MLP across GPUs so that one sum closes the block"
   },
   "pipeline-parallel": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Count the empty slots in a pipeline of layers"
   },
   "expert-parallel": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Send tokens to the GPUs that hold their experts"
   },
   "zero": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Put the optimiser between the two halves of an all-reduce"
   },
   "fsdp": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Gather one layer at a time from slices on eight GPUs"
   },
   "tour": {
@@ -604,7 +604,7 @@
     "commit": ":/Explain why weights and MACs separate before counting a block"
   },
   "soft-labels": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Integrate the second TinyCLIP survey batch"
   },
   "t-squared": {

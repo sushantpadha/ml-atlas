@@ -156,7 +156,7 @@ Vision-language models |  | done | :/Explain why LLaVA fits the projection first
 Chapter | Tour | Status | Commit
 ---|---|---|---
 Where the parameters go | 49 | done | :/Explain why weights and MACs separate before counting a block
-Soft labels | 52 | drafted | :/Integrate the second TinyCLIP survey batch
+Soft labels | 52 | reviewed | :/Integrate the second TinyCLIP survey batch
 The squared temperature factor | 55 | done | :/Draft Batch 5 of Part 5
 Distillation families | 53 | done | :/Give the reason each distillation loss does or does not see a rotation
 FitNets and feature matching | 59 | done | :/Open FitNets with the depth limit that output losses hit
@@ -213,26 +213,26 @@ Activation checkpointing | 69 | reviewed | :/Replay groups of layers to shrink t
 Gradient accumulation | 70 | drafted | :/Build one optimiser step from several microbatches
 Effective batch and contrastive negatives | 79 | drafted | :/Recover the missing negatives from cached embedding gradients
 Attention reads and writes |  | reviewed | :/Count every trip that ordinary attention makes to memory
-The matrix that does not fit |  | drafted | :/Show that the score matrix outgrows every fast memory
-Tile attention |  | drafted | :/Tile the two products of attention and leave the softmax out
-The softmax obstacle |  | drafted | :/Reduce the softmax obstacle to one missing number per tile
+The matrix that does not fit |  | reviewed | :/Show that the score matrix outgrows every fast memory
+Tile attention |  | reviewed | :/Tile the two products of attention and leave the softmax out
+The softmax obstacle |  | reviewed | :/Reduce the softmax obstacle to one missing number per tile
 Online softmax |  | done | c71ff2b
 FlashAttention |  | done | :/Assemble FlashAttention and time one tile against the hardware
 FlashAttention backward |  | done | :/Rebuild attention patches in the backward pass from two numbers
-FlashAttention-2 |  | drafted | :/Find the three gaps left after the traffic was gone
-FlashAttention-3 |  | drafted | :/Overlap softmax with products and rotate before rounding to 8 bits
-After FlashAttention-3 |  | drafted | :/Count cycles per unit to compare attention kernels after version 3
+FlashAttention-2 |  | reviewed | :/Find the three gaps left after the traffic was gone
+FlashAttention-3 |  | reviewed | :/Overlap softmax with products and rotate before rounding to 8 bits
+After FlashAttention-3 |  | reviewed | :/Count cycles per unit to compare attention kernels after version 3
 Triton |  | drafted | :/Write a fused softmax and a tiled attention kernel in Triton
 torch.compile |  | drafted | :/Fuse a chain of operations and count the graph breaks
-Profiling GPU work |  | drafted | :/Find the limit by asking three questions in order
-GPU interconnects |  | drafted | :/Price each path out of a GPU in missed operations
-Collective communication |  | drafted | :/Follow a sum around a ring and split it into two halves
-Data parallelism |  | drafted | :/Average gradients across copies and count tokens per GPU
-Tensor parallelism |  | drafted | :/Cut an MLP across GPUs so that one sum closes the block
-Pipeline parallelism |  | drafted | :/Count the empty slots in a pipeline of layers
-Expert parallelism |  | drafted | :/Send tokens to the GPUs that hold their experts
-ZeRO |  | drafted | :/Put the optimiser between the two halves of an all-reduce
-Fully sharded data parallelism |  | drafted | :/Gather one layer at a time from slices on eight GPUs
+Profiling GPU work |  | reviewed | :/Find the limit by asking three questions in order
+GPU interconnects |  | reviewed | :/Price each path out of a GPU in missed operations
+Collective communication |  | reviewed | :/Follow a sum around a ring and split it into two halves
+Data parallelism |  | reviewed | :/Average gradients across copies and count tokens per GPU
+Tensor parallelism |  | reviewed | :/Cut an MLP across GPUs so that one sum closes the block
+Pipeline parallelism |  | reviewed | :/Count the empty slots in a pipeline of layers
+Expert parallelism |  | reviewed | :/Send tokens to the GPUs that hold their experts
+ZeRO |  | reviewed | :/Put the optimiser between the two halves of an all-reduce
+Fully sharded data parallelism |  | reviewed | :/Gather one layer at a time from slices on eight GPUs
 
 ## 7. Scale and frontier models
 

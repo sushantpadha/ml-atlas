@@ -2826,11 +2826,17 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "expert-parallel",
    "moe"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
+   {
+    "chapter": "expert-parallel",
+    "section": "idle",
+    "title": "Why replicating every expert is expensive"
+   },
    {
     "chapter": "moe",
     "section": "",
@@ -3134,6 +3140,7 @@
   "fetched": "2026-12-29",
   "topics": [
    "adam",
+   "data-parallel",
    "momentum",
    "sgd",
    "warmup"
@@ -3145,6 +3152,11 @@
     "chapter": "adam",
     "section": "warmup",
     "title": "Learning rate warmup"
+   },
+   {
+    "chapter": "data-parallel",
+    "section": "same",
+    "title": "Averaging gradients across GPUs"
    },
    {
     "chapter": "sgd",
@@ -4288,7 +4300,7 @@
    {
     "chapter": "softmax-tiling-problem",
     "section": "escapes",
-    "title": "Three ways out that fail"
+    "title": "Two passes, stored scores and raw sums"
    }
   ]
  },
@@ -4385,6 +4397,27 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.900",
+  "url": "https://arxiv.org/abs/1806.03377",
+  "title": "PipeDream: Fast and Efficient Pipeline Parallel DNN Training",
+  "authors": "Harlap et al.",
+  "year": 2018,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "pipeline-parallel"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "pipeline-parallel",
+    "section": "line",
+    "title": "Splitting by layers"
+   }
+  ]
  },
  {
   "id": "1.2.251",
@@ -4663,6 +4696,27 @@
   "cites": []
  },
  {
+  "id": "1.2.898",
+  "url": "https://arxiv.org/abs/1811.02084",
+  "title": "Mesh-TensorFlow: Deep Learning for Supercomputers",
+  "authors": "Shazeer et al.",
+  "year": 2018,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "tensor-parallel"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "tensor-parallel",
+    "section": "cut",
+    "title": "Splitting a matrix"
+   }
+  ]
+ },
+ {
   "id": "1.2.861",
   "url": "https://arxiv.org/abs/1811.03115",
   "title": "Blockwise Parallel Decoding for Deep Autoregressive Models",
@@ -4743,7 +4797,7 @@
   ]
  },
  {
-  "id": "1.2.327",
+  "id": "1.1.144",
   "url": "https://arxiv.org/abs/1811.06965",
   "title": "GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism",
   "authors": "Huang et al.",
@@ -4753,14 +4807,22 @@
   "topics": [
    "pipeline-parallel"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "pipeline-parallel",
-    "section": "",
-    "title": "Sources"
+    "section": "line",
+    "title": "Splitting by layers"
+   },
+   {
+    "chapter": "pipeline-parallel",
+    "section": "micro",
+    "title": "Microbatches and the bubble"
    }
+  ],
+  "retired": [
+   "1.2.327"
   ]
  },
  {
@@ -5952,7 +6014,7 @@
   ]
  },
  {
-  "id": "1.2.448",
+  "id": "1.1.146",
   "url": "https://arxiv.org/abs/1909.08053",
   "title": "Megatron-LM",
   "authors": "Shoeybi et al.",
@@ -5960,16 +6022,40 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "data-parallel",
    "tensor-parallel"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
+    "chapter": "data-parallel",
+    "section": "same",
+    "title": "Averaging gradients across GPUs"
+   },
+   {
     "chapter": "tensor-parallel",
-    "section": "",
-    "title": "Sources"
+    "section": "cut",
+    "title": "Splitting a matrix"
+   },
+   {
+    "chapter": "tensor-parallel",
+    "section": "details",
+    "title": "Embeddings, normalisation and dropout"
+   },
+   {
+    "chapter": "tensor-parallel",
+    "section": "pair",
+    "title": "Pairing column and row splits"
+   },
+   {
+    "chapter": "tensor-parallel",
+    "section": "reach",
+    "title": "The communication limit on the number of GPUs"
    }
+  ],
+  "retired": [
+   "1.2.448"
   ]
  },
  {
@@ -6051,7 +6137,7 @@
   ]
  },
  {
-  "id": "1.2.789",
+  "id": "1.1.147",
   "url": "https://arxiv.org/abs/1910.02054",
   "title": "ZeRO: Memory Optimizations Toward Training Trillion Parameter Models",
   "authors": "Rajbhandari et al.",
@@ -6059,17 +6145,25 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "collectives",
    "data-parallel",
    "fsdp",
+   "interconnects",
+   "tensor-parallel",
    "zero"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
+    "chapter": "collectives",
+    "section": "family",
+    "title": "Reduce-scatter, all-gather and all-to-all"
+   },
+   {
     "chapter": "data-parallel",
-    "section": "",
-    "title": "Sources"
+    "section": "limits",
+    "title": "Limits"
    },
    {
     "chapter": "fsdp",
@@ -6077,10 +6171,23 @@
     "title": "Sources"
    },
    {
+    "chapter": "interconnects",
+    "section": "message",
+    "title": "The cost of one message"
+   },
+   {
+    "chapter": "tensor-parallel",
+    "section": "reach",
+    "title": "The communication limit on the number of GPUs"
+   },
+   {
     "chapter": "zero",
-    "section": "",
-    "title": "Sources"
+    "section": "copies",
+    "title": "Redundancy in data parallelism"
    }
+  ],
+  "retired": [
+   "1.2.789"
   ]
  },
  {
@@ -7068,6 +7175,27 @@
   ]
  },
  {
+  "id": "1.2.896",
+  "url": "https://arxiv.org/abs/2004.13336",
+  "title": "Automatic Cross-Replica Sharding of Weight Update in Data-Parallel Training",
+  "authors": "Xu et al.",
+  "year": 2020,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "zero"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "zero",
+    "section": "copies",
+    "title": "Redundancy in data parallelism"
+   }
+  ]
+ },
+ {
   "id": "1.2.447",
   "url": "https://arxiv.org/abs/2005.04305",
   "title": "Measuring the Algorithmic Efficiency of Neural Networks",
@@ -7511,10 +7639,18 @@
   "year": 2020,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "expert-parallel"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "expert-parallel",
+    "section": "idle",
+    "title": "Why replicating every expert is expensive"
+   }
+  ]
  },
  {
   "id": "1.2.199",
@@ -8077,11 +8213,17 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "expert-parallel",
    "moe"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
+   {
+    "chapter": "expert-parallel",
+    "section": "idle",
+    "title": "Why replicating every expert is expensive"
+   },
    {
     "chapter": "moe",
     "section": "",
@@ -8477,17 +8619,38 @@
   "cites": []
  },
  {
-  "id": "1.2.262",
+  "id": "1.1.141",
   "url": "https://arxiv.org/abs/2104.04473",
   "title": "Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM",
   "authors": "Narayanan et al.",
   "year": 2021,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "topics": [
+   "pipeline-parallel"
+  ],
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "pipeline-parallel",
+    "section": "line",
+    "title": "Splitting by layers"
+   },
+   {
+    "chapter": "pipeline-parallel",
+    "section": "memory",
+    "title": "Memory and load balance"
+   },
+   {
+    "chapter": "pipeline-parallel",
+    "section": "micro",
+    "title": "Microbatches and the bubble"
+   }
+  ],
+  "retired": [
+   "1.2.262"
+  ]
  },
  {
   "id": "1.2.611",
@@ -9926,18 +10089,28 @@
    },
    {
     "chapter": "attention-matrix",
-    "section": "",
-    "title": "Sources"
+    "section": "fit",
+    "title": "On-chip capacity"
+   },
+   {
+    "chapter": "attention-matrix",
+    "section": "grow",
+    "title": "Growth with sequence length"
+   },
+   {
+    "chapter": "attention-matrix",
+    "section": "need",
+    "title": "The score matrix as an intermediate"
    },
    {
     "chapter": "softmax-tiling-problem",
     "section": "escapes",
-    "title": "Three ways out that fail"
+    "title": "Two passes, stored scores and raw sums"
    },
    {
     "chapter": "attention-tiling",
-    "section": "",
-    "title": "Sources"
+    "section": "count",
+    "title": "Memory traffic and space"
    }
   ]
  },
@@ -10759,8 +10932,8 @@
   "cites": [
    {
     "chapter": "fsdp",
-    "section": "",
-    "title": "Sources"
+    "section": "borrow",
+    "title": "Gathering one unit at a time"
    }
   ]
  },
@@ -11199,7 +11372,7 @@
   ]
  },
  {
-  "id": "1.2.304",
+  "id": "1.1.142",
   "url": "https://arxiv.org/abs/2307.08691",
   "title": "FlashAttention-2",
   "authors": "Tri Dao",
@@ -11207,12 +11380,13 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "attention-tiling",
    "flashattention",
    "flashattention-2",
    "flashattention-3",
    "flashattention-backward"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -11227,14 +11401,27 @@
    },
    {
     "chapter": "flashattention-2",
-    "section": "",
-    "title": "Sources"
+    "section": "slow",
+    "title": "Arithmetic outside the matrix products"
+   },
+   {
+    "chapter": "flashattention-2",
+    "section": "warps",
+    "title": "Partitioning a tile between warps"
    },
    {
     "chapter": "flashattention-3",
     "section": "",
     "title": "Sources"
+   },
+   {
+    "chapter": "attention-tiling",
+    "section": "count",
+    "title": "Memory traffic and space"
    }
+  ],
+  "retired": [
+   "1.2.304"
   ]
  },
  {
@@ -12840,7 +13027,7 @@
   "cites": []
  },
  {
-  "id": "1.2.305",
+  "id": "1.1.143",
   "url": "https://arxiv.org/abs/2407.08608",
   "title": "FlashAttention-3",
   "authors": "Shah et al.",
@@ -12851,7 +13038,7 @@
    "flashattention-3",
    "flashattention-later"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -12861,9 +13048,17 @@
    },
    {
     "chapter": "flashattention-3",
-    "section": "",
-    "title": "Sources"
+    "section": "idle",
+    "title": "Synchronous kernels on Hopper"
+   },
+   {
+    "chapter": "flashattention-3",
+    "section": "pingpong",
+    "title": "Ping-pong scheduling"
    }
+  ],
+  "retired": [
+   "1.2.305"
   ]
  },
  {
@@ -12876,9 +13071,12 @@
   "fetched": "2026-12-29",
   "topics": [
    "chinchilla",
+   "data-parallel",
+   "pipeline-parallel",
    "positions",
    "power",
    "scaling-after-chinchilla",
+   "tensor-parallel",
    "training-compute"
   ],
   "tier": "core",
@@ -12888,6 +13086,16 @@
     "chapter": "chinchilla",
     "section": "refit",
     "title": "The constant, the data and the cost of use"
+   },
+   {
+    "chapter": "data-parallel",
+    "section": "tokens",
+    "title": "Tokens per GPU needed to hide the all-reduce"
+   },
+   {
+    "chapter": "pipeline-parallel",
+    "section": "mix",
+    "title": "Comparison with tensor and data parallelism"
    },
    {
     "chapter": "power",
@@ -12903,6 +13111,11 @@
     "chapter": "scaling-after-chinchilla",
     "section": "math",
     "title": "The objective with inference"
+   },
+   {
+    "chapter": "tensor-parallel",
+    "section": "reach",
+    "title": "The communication limit on the number of GPUs"
    },
    {
     "chapter": "training-compute",
@@ -13127,7 +13340,7 @@
   "cites": []
  },
  {
-  "id": "1.2.215",
+  "id": "1.1.140",
   "url": "https://arxiv.org/abs/2412.19437",
   "title": "DeepSeek-V3 Technical Report",
   "authors": "DeepSeek-AI",
@@ -13135,12 +13348,18 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "expert-parallel",
    "flops-dollar",
    "r1-generation"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "expert-parallel",
+    "section": "mail",
+    "title": "The all-to-all exchange"
+   },
    {
     "chapter": "flops-dollar",
     "section": "price",
@@ -13151,6 +13370,9 @@
     "section": "grow",
     "title": "Length and self-checking during training"
    }
+  ],
+  "retired": [
+   "1.2.215"
   ]
  },
  {
@@ -13725,12 +13947,12 @@
    {
     "chapter": "flashattention-later",
     "section": "compare",
-    "title": "How to read the next one"
+    "title": "Comparing attention kernels"
    },
    {
     "chapter": "flashattention-later",
     "section": "tilt",
-    "title": "When one unit doubles and the others do not"
+    "title": "Which unit limits a tile"
    }
   ]
  },
@@ -14702,8 +14924,8 @@
    },
    {
     "chapter": "interconnects",
-    "section": "",
-    "title": "Sources"
+    "section": "shape",
+    "title": "Inside a server and between servers"
    },
    {
     "chapter": "synchronisation",
@@ -15009,6 +15231,27 @@
   ]
  },
  {
+  "id": "1.2.899",
+  "url": "https://docs.nvidia.com/deploy/nvidia-smi/index.html",
+  "title": "nvidia-smi documentation",
+  "authors": "NVIDIA",
+  "year": 2026,
+  "tag": "docs",
+  "fetched": "2026-12-30",
+  "topics": [
+   "profiling"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "profiling",
+    "section": "busy",
+    "title": "Is the GPU busy?"
+   }
+  ]
+ },
+ {
   "id": "1.2.496",
   "url": "https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html",
   "title": "Nsight Compute Profiling Guide",
@@ -15024,8 +15267,8 @@
   "cites": [
    {
     "chapter": "profiling",
-    "section": "",
-    "title": "Sources"
+    "section": "limit",
+    "title": "What limits the largest one?"
    }
   ]
  },
@@ -15232,8 +15475,8 @@
   "cites": [
    {
     "chapter": "data-parallel",
-    "section": "",
-    "title": "Sources"
+    "section": "tokens",
+    "title": "Tokens per GPU needed to hide the all-reduce"
    }
   ]
  },
@@ -15357,6 +15600,27 @@
     "chapter": "adam",
     "section": "decoupled-decay",
     "title": "Decoupled weight decay"
+   }
+  ]
+ },
+ {
+  "id": "1.2.897",
+  "url": "https://docs.pytorch.org/docs/stable/distributed.html",
+  "title": "Distributed communication package",
+  "authors": "PyTorch",
+  "year": 2026,
+  "tag": "docs",
+  "fetched": "2026-12-30",
+  "topics": [
+   "collectives"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "collectives",
+    "section": "wait",
+    "title": "Waiting, stragglers and in-network reduction"
    }
   ]
  },
@@ -15514,6 +15778,27 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.901",
+  "url": "https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html",
+  "title": "PyTorch Performance Tuning Guide",
+  "authors": "PyTorch",
+  "year": 2026,
+  "tag": "docs",
+  "fetched": "2026-12-30",
+  "topics": [
+   "profiling"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "profiling",
+    "section": "busy",
+    "title": "Is the GPU busy?"
+   }
+  ]
  },
  {
   "id": "1.2.883",
@@ -17035,8 +17320,8 @@
   "cites": [
    {
     "chapter": "profiling",
-    "section": "",
-    "title": "Sources"
+    "section": "busy",
+    "title": "Is the GPU busy?"
    },
    {
     "chapter": "roofline",
@@ -17224,8 +17509,8 @@
    },
    {
     "chapter": "attention-matrix",
-    "section": "",
-    "title": "Sources"
+    "section": "fit",
+    "title": "On-chip capacity"
    },
    {
     "chapter": "roofline",
@@ -17234,8 +17519,8 @@
    },
    {
     "chapter": "attention-tiling",
-    "section": "",
-    "title": "Sources"
+    "section": "count",
+    "title": "Memory traffic and space"
    }
   ],
   "retired": [
@@ -17292,7 +17577,6 @@
   "tag": "book",
   "fetched": "2026-12-28",
   "topics": [
-   "expert-parallel",
    "flashattention-later",
    "gpu-tiled-matmul",
    "memory",
@@ -17304,11 +17588,6 @@
   "cites": [
    {
     "chapter": "flashattention-later",
-    "section": "",
-    "title": "Sources"
-   },
-   {
-    "chapter": "expert-parallel",
     "section": "",
     "title": "Sources"
    },
@@ -17335,7 +17614,7 @@
   ]
  },
  {
-  "id": "1.2.359",
+  "id": "1.1.145",
   "url": "https://jax-ml.github.io/scaling-book/gpus/",
   "title": "How To Scale Your Model, How to Think About GPUs",
   "authors": "The Scaling Book authors",
@@ -17352,49 +17631,82 @@
    "tensor-parallel",
    "zero"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "collectives",
-    "section": "",
-    "title": "Sources"
+    "section": "family",
+    "title": "Reduce-scatter, all-gather and all-to-all"
+   },
+   {
+    "chapter": "collectives",
+    "section": "ring",
+    "title": "The ring all-reduce"
+   },
+   {
+    "chapter": "collectives",
+    "section": "wait",
+    "title": "Waiting, stragglers and in-network reduction"
    },
    {
     "chapter": "data-parallel",
-    "section": "",
-    "title": "Sources"
+    "section": "tokens",
+    "title": "Tokens per GPU needed to hide the all-reduce"
    },
    {
     "chapter": "expert-parallel",
-    "section": "",
-    "title": "Sources"
+    "section": "idle",
+    "title": "Why replicating every expert is expensive"
+   },
+   {
+    "chapter": "expert-parallel",
+    "section": "mail",
+    "title": "The all-to-all exchange"
    },
    {
     "chapter": "fsdp",
-    "section": "",
-    "title": "Sources"
+    "section": "early",
+    "title": "Overlapping gathers with computation"
    },
    {
     "chapter": "interconnects",
-    "section": "",
-    "title": "Sources"
+    "section": "message",
+    "title": "The cost of one message"
+   },
+   {
+    "chapter": "interconnects",
+    "section": "shape",
+    "title": "Inside a server and between servers"
+   },
+   {
+    "chapter": "interconnects",
+    "section": "wall",
+    "title": "The links and their rates"
    },
    {
     "chapter": "pipeline-parallel",
-    "section": "",
-    "title": "Sources"
+    "section": "line",
+    "title": "Splitting by layers"
+   },
+   {
+    "chapter": "pipeline-parallel",
+    "section": "mix",
+    "title": "Comparison with tensor and data parallelism"
    },
    {
     "chapter": "tensor-parallel",
-    "section": "",
-    "title": "Sources"
+    "section": "reach",
+    "title": "The communication limit on the number of GPUs"
    },
    {
     "chapter": "zero",
     "section": "",
     "title": "Sources"
    }
+  ],
+  "retired": [
+   "1.2.359"
   ]
  },
  {
@@ -20758,8 +21070,8 @@
   "cites": [
    {
     "chapter": "collectives",
-    "section": "",
-    "title": "Sources"
+    "section": "ring",
+    "title": "The ring all-reduce"
    }
   ]
  },
@@ -21797,6 +22109,7 @@
   "fetched": "2026-12-29",
   "topics": [
    "bandwidth",
+   "interconnects",
    "precision"
   ],
   "tier": "supporting",
@@ -21806,6 +22119,11 @@
     "chapter": "bandwidth",
     "section": "sweep",
     "title": "Read the whole card once"
+   },
+   {
+    "chapter": "interconnects",
+    "section": "shape",
+    "title": "Inside a server and between servers"
    },
    {
     "chapter": "precision",
@@ -21852,8 +22170,8 @@
    },
    {
     "chapter": "interconnects",
-    "section": "",
-    "title": "Sources"
+    "section": "wall",
+    "title": "The links and their rates"
    },
    {
     "chapter": "kv-cache",
@@ -22135,6 +22453,27 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.902",
+  "url": "https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-li_mu.pdf",
+  "title": "Scaling Distributed Machine Learning with the Parameter Server",
+  "authors": "Li et al.",
+  "year": 2014,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "zero"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "zero",
+    "section": "copies",
+    "title": "Redundancy in data parallelism"
+   }
+  ]
  },
  {
   "id": "1.2.533",

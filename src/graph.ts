@@ -410,14 +410,14 @@ const specific: Record<string, Source[]> = {
   "bias-variance-tradeoff": ["bishop", "d2lgeneral"],
   "double-descent": ["belkin", "nakkiran", "ridgeless"],
   fsdp: ["fsdp-paper", "zero-paper", "scaling-gpus"],
-  zero: ["zero-paper", "scaling-gpus"],
-  "expert-parallel": ["scaling-gpus", "gpu"],
-  "pipeline-parallel": ["gpipe", "scaling-gpus"],
-  "tensor-parallel": ["megatron", "scaling-gpus"],
-  "data-parallel": ["scaling-gpus", "zero-paper", "torchddp"],
-  collectives: ["ring", "scaling-gpus"],
-  interconnects: ["scaling-gpus", "h100", "cudabest"],
-  profiling: ["brrr", "nsight", "roofline-paper"],
+  zero: ["zero-paper", "parameter-server", "cross-replica-sharding", "scaling-gpus"],
+  "expert-parallel": ["scaling-gpus", "sparsemoe", "gshard", "switch", "deepseekv3"],
+  "pipeline-parallel": ["gpipe", "pipedream", "megatron2", "scaling-gpus", "llama3"],
+  "tensor-parallel": ["megatron", "meshtf", "scaling-gpus", "llama3", "zero-paper"],
+  "data-parallel": ["scaling-gpus", "zero-paper", "torchddp", "megatron", "goyal17", "llama3"],
+  collectives: ["ring", "scaling-gpus", "zero-paper", "torch-distributed"],
+  interconnects: ["scaling-gpus", "h100", "cudabest", "t4", "zero-paper"],
+  profiling: ["brrr", "nsight", "roofline-paper", "nvidia-smi", "torch-tuning"],
   "torch-compile": ["pytorch2", "brrr", "triton-softmax"],
   triton: ["triton-intro", "triton-softmax", "triton-matmul", "flash4"],
   "flashattention-later": ["flash4", "flash3", "gpu"],
@@ -426,7 +426,7 @@ const specific: Record<string, Source[]> = {
   "flashattention-backward": ["flash", "flash2"],
   flashattention: ["flash", "flash2", "online", "ampere", "torchmha", "sdpa"],
   "softmax-tiling-problem": ["flash", "online"],
-  "attention-tiling": ["flash", "ampere"],
+  "attention-tiling": ["flash", "flash2", "ampere"],
   "attention-matrix": ["flash", "ampere"],
   "attention-io": ["flash", "roofline-paper", "ampere"],
   accumulation: ["torchamp-examples", "openclip", "clip"],
@@ -462,7 +462,7 @@ const specific: Record<string, Source[]> = {
   experiment: ["tiny", "tiny-supp", "repo", "mixed"],
   results: ["tiny", "clipkd"],
   redundancy: ["transformer", "tiny", "repo"],
-  "soft-labels": ["kd", "bucila-compression", "ba-caruana-logits", "dkd", "muller-label-smoothing", "menon-probability-targets", "cho-hariharan", "stanton-fidelity", "phuong-lampert"],
+  "soft-labels": ["kd", "bucila-compression", "ba-caruana-logits", "dkd", "muller-label-smoothing", "menon-probability-targets", "cho-hariharan", "stanton-fidelity", "phuong-lampert", "tiny"],
   families: ["survey", "fitnets", "rkd"],
   fitnets: ["fitnets"],
   transfer: ["transfer"],
@@ -1078,7 +1078,7 @@ connect(
 connect(
   "tensor-parallel",
   "online-softmax",
-  "A loss over a split vocabulary needs one maximum and one sum per token from each part.",
+  "A loss over a split vocabulary needs a maximum, a sum and the target's score for each token.",
 );
 connect(
   "pipeline-parallel",
@@ -1494,8 +1494,8 @@ relate("mla", "gqa", "tradesOff", "Low-rank latent compression shrinks the KV ca
 relate("rope", "positions", "replaced", "Rotary position embeddings encode relative offsets directly in query-key dot products instead of adding fixed vectors once at the input.", "rope");
 relate("flashattention", "attention", "makesPractical", "Tiling Q, K, and V in fast SRAM avoids materialising the quadratic attention matrix in HBM so long sequences fit in memory.", "flash");
 relate("online-softmax", "flashattention", "makesPractical", "Single-pass running max and normaliser updates let FlashAttention stream attention blocks without reading logits twice.", "triton-softmax");
-relate("flashattention-2", "flashattention", "fixes", "Better parallelism and reduced non-matmul FLOPs double FlashAttention utilisation on modern GPUs.", "flash2");
-relate("flashattention-3", "flashattention-2", "fixes", "Warp specialisation and FP8 asynchronous pipelines lift utilisation further on Hopper Tensor Cores.", "flash3");
+relate("flashattention-2", "flashattention", "fixes", "Better work partitioning and fewer non-matmul operations give about twice FlashAttention's speed on an A100.", "flash2");
+relate("flashattention-3", "flashattention-2", "fixes", "Warp specialisation and overlapped products and softmax raise FP16 utilisation on Hopper; FP8 is a separate numerical mode.", "flash3");
 relate("kv-cache", "decoding", "makesPractical", "Caching past keys and values lets each decoding step compute one attention row per head in place of the whole causal triangle.");
 relate("paged-attention", "kv-cache", "fixes", "Storing KV caches in non-contiguous fixed-size blocks removes fragmentation and enables prefix sharing across requests.");
 relate("speculative-decoding", "decoding", "makesPractical", "Drafting several tokens with a small model and verifying in parallel cuts sequential decode steps without changing the target distribution.", "speculative");

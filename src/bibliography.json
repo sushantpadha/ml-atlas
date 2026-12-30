@@ -639,15 +639,23 @@
  {
   "id": "1.2.836",
   "url": "https://archive.org/details/theoryofmotionof00gausuoft",
-  "title": "Theory of the motion of the heavenly bodies moving about the sun in conic sections. A translation of Gauss's \"Theoria motus,\" with an appendix : Gauss, Carl Friedrich, 1777-1855 : Free Download, Borro",
+  "title": "Theory of the Motion of the Heavenly Bodies (Davis translation)",
+  "authors": "Gauss",
+  "year": 1809,
   "tag": "web",
   "fetched": "2026-12-30",
   "topics": [
    "linear"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "linear",
+    "section": "line",
+    "title": "Fitting a line to three observations"
+   }
+  ]
  },
  {
   "id": "1.2.702",
@@ -3537,7 +3545,7 @@
   ]
  },
  {
-  "id": "1.2.211",
+  "id": "1.1.184",
   "url": "https://arxiv.org/abs/1706.03741",
   "title": "Deep Reinforcement Learning from Human Preferences",
   "authors": "Christiano et al.",
@@ -3545,10 +3553,11 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "recipe",
    "reward-models",
    "rlhf"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -3560,7 +3569,15 @@
     "chapter": "rlhf",
     "section": "assemble",
     "title": "The three-stage pipeline"
+   },
+   {
+    "chapter": "recipe",
+    "section": "modern",
+    "title": "The recipe across models, and two tests"
    }
+  ],
+  "retired": [
+   "1.2.211"
   ]
  },
  {
@@ -3697,7 +3714,7 @@
   ]
  },
  {
-  "id": "1.2.503",
+  "id": "1.1.185",
   "url": "https://arxiv.org/abs/1706.04599",
   "title": "On Calibration of Modern Neural Networks",
   "authors": "Guo et al.",
@@ -3707,9 +3724,18 @@
   "topics": [
    "logistic"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "logistic",
+    "section": "calibration",
+    "title": "Calibration and how to repair it"
+   }
+  ],
+  "retired": [
+   "1.2.503"
+  ]
  },
  {
   "id": "1.2.393",
@@ -3957,7 +3983,8 @@
   "fetched": "2026-12-29",
   "topics": [
    "adam",
-   "adamw"
+   "adamw",
+   "ridge"
   ],
   "tier": "core",
   "cited": true,
@@ -3981,6 +4008,11 @@
     "chapter": "adamw",
     "section": "update",
     "title": "The update and two conventions for the coefficient"
+   },
+   {
+    "chapter": "ridge",
+    "section": "decay",
+    "title": "Weight decay"
    }
   ],
   "retired": [
@@ -4444,8 +4476,14 @@
    "logistic"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "logistic",
+    "section": "dimension",
+    "title": "When features are comparable in number to examples"
+   }
+  ]
  },
  {
   "id": "1.1.70",
@@ -4620,7 +4658,7 @@
  {
   "id": "1.2.690",
   "url": "https://arxiv.org/abs/1804.09753",
-  "title": "The phase transition for the existence of the maximum likelihood estimate in high-dimensional logistic regression",
+  "title": "The phase transition for the existence of the MLE in high-dimensional logistic regression",
   "authors": "Candes & Sur",
   "year": 2018,
   "tag": "paper",
@@ -4629,8 +4667,19 @@
    "logistic"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "logistic",
+    "section": "dimension",
+    "title": "When features are comparable in number to examples"
+   },
+   {
+    "chapter": "logistic",
+    "section": "existence",
+    "title": "Existence, uniqueness and the score equations"
+   }
+  ]
  },
  {
   "id": "1.2.660",
@@ -5728,6 +5777,11 @@
     "chapter": "double-descent",
     "section": "",
     "title": "Sources"
+   },
+   {
+    "chapter": "linear",
+    "section": "two-ways",
+    "title": "Direct and iterative solution"
    }
   ]
  },
@@ -6498,7 +6552,7 @@
  {
   "id": "1.2.105",
   "url": "https://arxiv.org/abs/1909.03469",
-  "title": "Accurate Computation of the Log-Sum-Exp and Softmax Functions",
+  "title": "Accurately computing the log-sum-exp and softmax functions",
   "authors": "Blanchard et al.",
   "year": 2019,
   "tag": "paper",
@@ -9110,7 +9164,7 @@
  {
   "id": "1.2.247",
   "url": "https://arxiv.org/abs/2102.07856",
-  "title": "Don't Just Blame Over-parametrization for Over-confidence: Theoretical Analysis of Calibration in Binary Classification",
+  "title": "Don't Just Blame Over-parametrization for Over-confidence",
   "authors": "Bai et al.",
   "year": 2021,
   "tag": "paper",
@@ -9119,8 +9173,14 @@
    "logistic"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "logistic",
+    "section": "calibration",
+    "title": "Calibration and how to repair it"
+   }
+  ]
  },
  {
   "id": "1.2.425",
@@ -9893,8 +9953,14 @@
    "logistic"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "logistic",
+    "section": "calibration",
+    "title": "Calibration and how to repair it"
+   }
+  ]
  },
  {
   "id": "1.1.162",
@@ -14449,6 +14515,27 @@
   "cites": []
  },
  {
+  "id": "1.2.981",
+  "url": "https://arxiv.org/abs/2406.04093",
+  "title": "Scaling and evaluating sparse autoencoders",
+  "authors": "Gao et al.",
+  "year": 2024,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "lasso"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "lasso",
+    "section": "sparse",
+    "title": "Sparse codes and sparse weights"
+   }
+  ]
+ },
+ {
   "id": "1.2.420",
   "url": "https://arxiv.org/abs/2406.10322",
   "title": "LieRE: Lie Rotational Positional Encodings",
@@ -16091,13 +16178,13 @@
    },
    {
     "chapter": "linear",
-    "section": "",
-    "title": "Sources"
+    "section": "everywhere",
+    "title": "Uses inside networks, and limits"
    },
    {
     "chapter": "logistic",
-    "section": "",
-    "title": "Sources"
+    "section": "loss",
+    "title": "Maximum likelihood and the log loss"
    },
    {
     "chapter": "naive-bayes",
@@ -16225,13 +16312,13 @@
   "cites": [
    {
     "chapter": "linear",
-    "section": "",
-    "title": "Sources"
+    "section": "everywhere",
+    "title": "Uses inside networks, and limits"
    },
    {
     "chapter": "recipe",
-    "section": "",
-    "title": "Sources"
+    "section": "trap",
+    "title": "The training loss as a proxy"
    }
   ]
  },
@@ -16251,8 +16338,8 @@
   "cites": [
    {
     "chapter": "ridge",
-    "section": "",
-    "title": "Sources"
+    "section": "decay",
+    "title": "Weight decay"
    }
   ]
  },
@@ -17858,15 +17945,23 @@
  {
   "id": "1.2.794",
   "url": "https://doi.org/10.1214/aos/1176345451",
-  "title": "1176345451 (doi.org)",
+  "title": "Gauss and the Invention of Least Squares",
+  "authors": "Stigler",
+  "year": 1981,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "linear"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "linear",
+    "section": "line",
+    "title": "Fitting a line to three observations"
+   }
+  ]
  },
  {
   "id": "1.2.803",
@@ -19089,15 +19184,23 @@
  {
   "id": "1.2.36",
   "url": "https://gking.harvard.edu/files/0s.pdf",
-  "title": "0s.pdf (gking.harvard.edu)",
+  "title": "Logistic Regression in Rare Events Data",
+  "authors": "King & Zeng",
+  "year": 2001,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
    "logistic"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "logistic",
+    "section": "coefficients",
+    "title": "Odds ratios, offsets and class imbalance"
+   }
+  ]
  },
  {
   "id": "1.2.60",
@@ -19132,18 +19235,57 @@
   ]
  },
  {
-  "id": "1.2.270",
+  "id": "1.1.186",
   "url": "https://hastie.su.domains/ElemStatLearn/",
-  "title": "Elements of Statistical Learning: data mining, inference, and prediction. 2nd Edition.",
+  "title": "The Elements of Statistical Learning",
+  "authors": "Hastie et al.",
+  "year": 2009,
   "tag": "book",
   "fetched": "2026-12-29",
   "topics": [
    "generalisation",
+   "lasso",
+   "ridge",
    "variance"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "lasso",
+    "section": "compute",
+    "title": "Computing the solution"
+   },
+   {
+    "chapter": "lasso",
+    "section": "corner",
+    "title": "Soft thresholding"
+   },
+   {
+    "chapter": "lasso",
+    "section": "evidence",
+    "title": "Prediction error against ridge and subset selection"
+   },
+   {
+    "chapter": "lasso",
+    "section": "read",
+    "title": "Reading the selected features"
+   },
+   {
+    "chapter": "lasso",
+    "section": "useless",
+    "title": "Why ridge keeps every feature"
+   },
+   {
+    "chapter": "ridge",
+    "section": "belief",
+    "title": "Gaussian prior and feature scale"
+   },
+   {
+    "chapter": "ridge",
+    "section": "twins",
+    "title": "Instability under collinear features"
+   },
    {
     "chapter": "variance",
     "section": "correlated",
@@ -19154,6 +19296,9 @@
     "section": "evidence",
     "title": "Correlated repetitions in benchmarks"
    }
+  ],
+  "retired": [
+   "1.2.270"
   ]
  },
  {
@@ -19171,6 +19316,27 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.980",
+  "url": "https://hastie.su.domains/Papers/B67.2%20%282005%29%20301-320%20Zou%20%26%20Hastie.pdf",
+  "title": "Regularization and variable selection via the elastic net",
+  "authors": "Zou & Hastie",
+  "year": 2005,
+  "tag": "book",
+  "fetched": "2026-12-30",
+  "topics": [
+   "lasso"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "lasso",
+    "section": "read",
+    "title": "Reading the selected features"
+   }
+  ]
  },
  {
   "id": "1.2.547",
@@ -19915,15 +20081,23 @@
  {
   "id": "1.2.538",
   "url": "https://jmlr.org/papers/volume8/owen07a/owen07a.pdf",
-  "title": "owen07a.pdf (jmlr.org)",
+  "title": "Infinitely Imbalanced Logistic Regression",
+  "authors": "Owen",
+  "year": 2007,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
    "logistic"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "logistic",
+    "section": "coefficients",
+    "title": "Odds ratios, offsets and class imbalance"
+   }
+  ]
  },
  {
   "id": "1.2.179",
@@ -19937,6 +20111,27 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.977",
+  "url": "https://karpathy.github.io/2019/04/25/recipe/",
+  "title": "A Recipe for Training Neural Networks",
+  "authors": "Karpathy",
+  "year": 2019,
+  "tag": "blog",
+  "fetched": "2026-12-30",
+  "topics": [
+   "recipe"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "recipe",
+    "section": "modern",
+    "title": "The recipe across models, and two tests"
+   }
+  ]
  },
  {
   "id": "1.2.70",
@@ -20806,7 +21001,7 @@
  {
   "id": "1.2.689",
   "url": "https://papers.tinbergen.nl/02119.pdf",
-  "title": "The Origins of Logistic Regression",
+  "title": "The origins of logistic regression",
   "authors": "Cramer",
   "year": 2002,
   "tag": "paper",
@@ -20818,6 +21013,16 @@
   "tier": "supporting",
   "cited": true,
   "cites": [
+   {
+    "chapter": "logistic",
+    "section": "history",
+    "title": "Growth curves, probits and logits"
+   },
+   {
+    "chapter": "logistic",
+    "section": "rivals",
+    "title": "Generative fits, probit and hinge"
+   },
    {
     "chapter": "softmax",
     "section": "history",
@@ -21863,6 +22068,11 @@
     "title": "Sources"
    },
    {
+    "chapter": "logistic",
+    "section": "rivals",
+    "title": "Generative fits, probit and hinge"
+   },
+   {
     "chapter": "naive-bayes",
     "section": "",
     "title": "Sources"
@@ -22494,8 +22704,13 @@
   "cites": [
    {
     "chapter": "lasso",
-    "section": "",
-    "title": "Sources"
+    "section": "evidence",
+    "title": "Prediction error against ridge and subset selection"
+   },
+   {
+    "chapter": "lasso",
+    "section": "useless",
+    "title": "Why ridge keeps every feature"
    }
   ]
  },
@@ -22541,6 +22756,11 @@
     "title": "Proper scoring rules"
    },
    {
+    "chapter": "logistic",
+    "section": "estimand",
+    "title": "What the fit estimates"
+   },
+   {
     "chapter": "softmax",
     "section": "linear-fit",
     "title": "Fitting the linear model"
@@ -22550,15 +22770,23 @@
  {
   "id": "1.2.540",
   "url": "https://sites.stat.washington.edu/wxs/Learning-papers/paper-proper-scoring.pdf",
-  "title": "paper-proper-scoring.pdf (sites.stat.washington.edu)",
+  "title": "Loss Functions for Binary Class Probability Estimation and Classification",
+  "authors": "Buja et al.",
+  "year": 2005,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
    "logistic"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "logistic",
+    "section": "estimand",
+    "title": "What the fit estimates"
+   }
+  ]
  },
  {
   "id": "1.2.16",
@@ -22642,15 +22870,23 @@
  {
   "id": "1.2.458",
   "url": "https://tminka.github.io/papers/logreg/minka-logreg.pdf",
-  "title": "minka-logreg.pdf (tminka.github.io)",
+  "title": "A comparison of numerical optimizers for logistic regression",
+  "authors": "Minka",
+  "year": 2003,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
    "logistic"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "logistic",
+    "section": "newton",
+    "title": "Newton's method as reweighted least squares"
+   }
+  ]
  },
  {
   "id": "1.1.8",
@@ -22726,8 +22962,8 @@
    },
    {
     "chapter": "lasso",
-    "section": "",
-    "title": "Sources"
+    "section": "sparse",
+    "title": "Sparse codes and sparse weights"
    }
   ]
  },
@@ -22942,8 +23178,14 @@
    "linear"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "linear",
+    "section": "two-ways",
+    "title": "Direct and iterative solution"
+   }
+  ]
  },
  {
   "id": "1.2.187",
@@ -22956,7 +23198,8 @@
   "topics": [
    "attention",
    "expectation",
-   "gradients"
+   "gradients",
+   "linear"
   ],
   "tier": "supporting",
   "cited": true,
@@ -22970,6 +23213,11 @@
     "chapter": "expectation",
     "section": "transforms",
     "title": "Functions of random variables and Jensen's inequality"
+   },
+   {
+    "chapter": "linear",
+    "section": "",
+    "title": "Sources"
    }
   ]
  },
@@ -23159,15 +23407,23 @@
  {
   "id": "1.2.162",
   "url": "https://www.cs.cornell.edu/~alexn/papers/calibration.icml05.crc.rev3.pdf",
-  "title": "calibration.icml05.crc.rev3.pdf (www.cs.cornell.edu)",
+  "title": "Predicting Good Probabilities with Supervised Learning",
+  "authors": "Niculescu-Mizil & Caruana",
+  "year": 2005,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
    "logistic"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "logistic",
+    "section": "calibration",
+    "title": "Calibration and how to repair it"
+   }
+  ]
  },
  {
   "id": "1.2.462",
@@ -23825,6 +24081,27 @@
   "cites": []
  },
  {
+  "id": "1.2.979",
+  "url": "https://www.jmlr.org/papers/volume7/zhao06a/zhao06a.pdf",
+  "title": "On Model Selection Consistency of Lasso",
+  "authors": "Zhao & Yu",
+  "year": 2006,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "lasso"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "lasso",
+    "section": "read",
+    "title": "Reading the selected features"
+   }
+  ]
+ },
+ {
   "id": "1.2.797",
   "url": "https://www.jstor.org/stable/2285453",
   "title": "2285453 (www.jstor.org)",
@@ -24023,18 +24300,33 @@
    },
    {
     "chapter": "lasso",
-    "section": "",
-    "title": "Sources"
+    "section": "limits",
+    "title": "Limits and questions"
    },
    {
     "chapter": "linear",
-    "section": "",
-    "title": "Sources"
+    "section": "everywhere",
+    "title": "Uses inside networks, and limits"
+   },
+   {
+    "chapter": "linear",
+    "section": "right-angle",
+    "title": "The normal equations"
    },
    {
     "chapter": "logistic",
-    "section": "",
-    "title": "Sources"
+    "section": "existence",
+    "title": "Existence, uniqueness and the score equations"
+   },
+   {
+    "chapter": "logistic",
+    "section": "newton",
+    "title": "Newton's method as reweighted least squares"
+   },
+   {
+    "chapter": "logistic",
+    "section": "odds",
+    "title": "Log odds as the linear quantity"
    },
    {
     "chapter": "masked-image",
@@ -24083,8 +24375,8 @@
    },
    {
     "chapter": "ridge",
-    "section": "",
-    "title": "Sources"
+    "section": "decay",
+    "title": "Weight decay"
    },
    {
     "chapter": "sampling",
@@ -24118,8 +24410,8 @@
    },
    {
     "chapter": "recipe",
-    "section": "",
-    "title": "Sources"
+    "section": "trap",
+    "title": "The training loss as a proxy"
    },
    {
     "chapter": "vit",
@@ -24723,8 +25015,14 @@
    "logistic"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "logistic",
+    "section": "coefficients",
+    "title": "Odds ratios, offsets and class imbalance"
+   }
+  ]
  },
  {
   "id": "1.2.3",
@@ -24737,11 +25035,18 @@
   "topics": [
    "generalisation",
    "linear",
+   "logistic",
    "sampling"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "logistic",
+    "section": "",
+    "title": "Sources"
+   }
+  ]
  },
  {
   "id": "1.2.157",
@@ -24757,17 +25062,51 @@
   "cites": []
  },
  {
+  "id": "1.2.978",
+  "url": "https://www.tau.ac.il/~becka/27.pdf",
+  "title": "Fast Gradient-Based Algorithms for Constrained Total Variation Image Denoising and Deblurring Problems",
+  "authors": "Beck & Teboulle",
+  "year": 2009,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "lasso"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "lasso",
+    "section": "compute",
+    "title": "Computing the solution"
+   }
+  ]
+ },
+ {
   "id": "1.2.268",
   "url": "https://www.uio.no/studier/emner/matnat/math/STK9200/h21/efron_jasa1975.pdf",
-  "title": "efron_jasa1975.pdf (www.uio.no)",
+  "title": "The Efficiency of Logistic Regression Compared to Normal Discriminant Analysis",
+  "authors": "Efron",
+  "year": 1975,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
    "logistic"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "logistic",
+    "section": "odds",
+    "title": "Log odds as the linear quantity"
+   },
+   {
+    "chapter": "logistic",
+    "section": "rivals",
+    "title": "Generative fits, probit and hinge"
+   }
+  ]
  },
  {
   "id": "1.2.902",
@@ -24911,15 +25250,23 @@
  {
   "id": "1.2.416",
   "url": "https://www.york.ac.uk/depts/maths/histstat/legendre.htm",
-  "title": "legendre.htm (www.york.ac.uk)",
+  "title": "On the Method of Least Squares",
+  "authors": "Legendre",
+  "year": 1805,
   "tag": "web",
   "fetched": "2026-12-29",
   "topics": [
    "linear"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "linear",
+    "section": "line",
+    "title": "Fitting a line to three observations"
+   }
+  ]
  },
  {
   "id": "1.2.417",

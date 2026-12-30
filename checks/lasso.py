@@ -52,6 +52,8 @@ assert all(p in page for p in fig.values())
 # Any split between copies of one sign costs the same, a split of mixed signs costs more.
 assert abs(-0.3) + abs(1.3) > 1.0
 # The sample: proximal gradient on two overlapping unit columns.
+import torch
+
 G = torch.tensor([[1.0, 0.8], [0.8, 1.0]])
 b = torch.tensor([2.4, 2.1])
 eta = 1 / torch.linalg.eigvalsh(G)[-1]

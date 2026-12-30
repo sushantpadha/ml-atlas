@@ -4193,5 +4193,189 @@
     "url": "https://arxiv.org/pdf/1805.11604",
     "bestFor": "Smoothness account",
     "opened": "2026-12-30"
+  },
+  "karpathy-recipe": {
+    "title": "A Recipe for Training Neural Networks",
+    "authors": "Karpathy",
+    "year": 2019,
+    "url": "https://karpathy.github.io/2019/04/25/recipe/",
+    "bestFor": "First-loss and single-batch tests",
+    "opened": "2026-12-30"
+  },
+  "stigler81": {
+    "title": "Gauss and the Invention of Least Squares",
+    "authors": "Stigler",
+    "year": 1981,
+    "url": "https://doi.org/10.1214/aos/1176345451",
+    "bestFor": "Priority between Legendre and Gauss",
+    "opened": "2026-12-30"
+  },
+  "legendre05": {
+    "title": "On the Method of Least Squares",
+    "authors": "Legendre",
+    "year": 1805,
+    "url": "https://www.york.ac.uk/depts/maths/histstat/legendre.htm",
+    "bestFor": "First publication of least squares",
+    "opened": "2026-12-30"
+  },
+  "gauss09": {
+    "title": "Theory of the Motion of the Heavenly Bodies (Davis translation)",
+    "authors": "Gauss",
+    "year": 1809,
+    "url": "https://archive.org/details/theoryofmotionof00gausuoft",
+    "bestFor": "Articles 175 to 186",
+    "opened": "2026-12-30"
+  },
+  "esl": {
+    "title": "The Elements of Statistical Learning",
+    "authors": "Hastie, Tibshirani and Friedman",
+    "year": 2009,
+    "url": "https://hastie.su.domains/ElemStatLearn/",
+    "bestFor": "Sections 3.4.1 and 3.4.2, ridge and lasso",
+    "opened": "2026-12-30"
+  },
+  "zouhastie": {
+    "title": "Regularization and variable selection via the elastic net",
+    "authors": "Zou and Hastie",
+    "year": 2005,
+    "url": "https://hastie.su.domains/Papers/B67.2%20%282005%29%20301-320%20Zou%20%26%20Hastie.pdf",
+    "bestFor": "Regularization and variable selection via the elastic net",
+    "opened": "2026-12-30"
+  },
+  "zhaoyu": {
+    "title": "On Model Selection Consistency of Lasso",
+    "authors": "Zhao and Yu",
+    "year": 2006,
+    "url": "https://www.jmlr.org/papers/volume7/zhao06a/zhao06a.pdf",
+    "bestFor": "On Model Selection Consistency of Lasso",
+    "opened": "2026-12-30"
+  },
+  "beckteboulle": {
+    "title": "Fast Gradient-Based Algorithms for Constrained Total Variation Image Denoising and Deblurring Problems",
+    "authors": "Beck and Teboulle",
+    "year": 2009,
+    "url": "https://www.tau.ac.il/~becka/27.pdf",
+    "bestFor": "Fast Gradient-Based Algorithms for Constrained Total Variation Image Denoising and Deblurring Problems",
+    "opened": "2026-12-30"
+  },
+  "gaosae": {
+    "title": "Scaling and evaluating sparse autoencoders",
+    "authors": "Gao et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2406.04093",
+    "bestFor": "Scaling and evaluating sparse autoencoders",
+    "opened": "2026-12-30"
+  },
+  "cramer02": {
+    "title": "The origins of logistic regression",
+    "authors": "Cramer",
+    "year": 2002,
+    "url": "https://papers.tinbergen.nl/02119.pdf",
+    "bestFor": "The origins of logistic regression",
+    "opened": "2026-12-30"
+  },
+  "candes-sur": {
+    "title": "The phase transition for the existence of the MLE in high-dimensional logistic regression",
+    "authors": "Candès and Sur",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1804.09753",
+    "bestFor": "The phase transition for the existence of the MLE in high-dimensional logistic regression",
+    "opened": "2026-12-30"
+  },
+  "sur-candes": {
+    "title": "A modern maximum-likelihood theory for high-dimensional logistic regression",
+    "authors": "Sur and Candès",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1803.06964",
+    "bestFor": "A modern maximum-likelihood theory for high-dimensional logistic regression",
+    "opened": "2026-12-30"
+  },
+  "guo17": {
+    "title": "On Calibration of Modern Neural Networks",
+    "authors": "Guo et al.",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1706.04599",
+    "bestFor": "On Calibration of Modern Neural Networks",
+    "opened": "2026-12-30"
+  },
+  "niculescu05": {
+    "title": "Predicting Good Probabilities with Supervised Learning",
+    "authors": "Niculescu-Mizil and Caruana",
+    "year": 2005,
+    "url": "https://www.cs.cornell.edu/~alexn/papers/calibration.icml05.crc.rev3.pdf",
+    "bestFor": "Predicting Good Probabilities with Supervised Learning",
+    "opened": "2026-12-30"
+  },
+  "minderer21": {
+    "title": "Revisiting the Calibration of Modern Neural Networks",
+    "authors": "Minderer et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2106.07998",
+    "bestFor": "Revisiting the Calibration of Modern Neural Networks",
+    "opened": "2026-12-30"
+  },
+  "bai21": {
+    "title": "Don't Just Blame Over-parametrization for Over-confidence",
+    "authors": "Bai et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2102.07856",
+    "bestFor": "Don't Just Blame Over-parametrization for Over-confidence",
+    "opened": "2026-12-30"
+  },
+  "buja05": {
+    "title": "Loss Functions for Binary Class Probability Estimation and Classification",
+    "authors": "Buja, Stuetzle and Shen",
+    "year": 2005,
+    "url": "https://sites.stat.washington.edu/wxs/Learning-papers/paper-proper-scoring.pdf",
+    "bestFor": "Loss Functions for Binary Class Probability Estimation and Classification",
+    "opened": "2026-12-30"
+  },
+  "efron75": {
+    "title": "The Efficiency of Logistic Regression Compared to Normal Discriminant Analysis",
+    "authors": "Efron",
+    "year": 1975,
+    "url": "https://www.uio.no/studier/emner/matnat/math/STK9200/h21/efron_jasa1975.pdf",
+    "bestFor": "The Efficiency of Logistic Regression Compared to Normal Discriminant Analysis",
+    "opened": "2026-12-30"
+  },
+  "kingzeng01": {
+    "title": "Logistic Regression in Rare Events Data",
+    "authors": "King and Zeng",
+    "year": 2001,
+    "url": "https://gking.harvard.edu/files/0s.pdf",
+    "bestFor": "Logistic Regression in Rare Events Data",
+    "opened": "2026-12-30"
+  },
+  "owen07": {
+    "title": "Infinitely Imbalanced Logistic Regression",
+    "authors": "Owen",
+    "year": 2007,
+    "url": "https://jmlr.org/papers/volume8/owen07a/owen07a.pdf",
+    "bestFor": "Infinitely Imbalanced Logistic Regression",
+    "opened": "2026-12-30"
+  },
+  "minka03": {
+    "title": "A comparison of numerical optimizers for logistic regression",
+    "authors": "Minka",
+    "year": 2003,
+    "url": "https://tminka.github.io/papers/logreg/minka-logreg.pdf",
+    "bestFor": "A comparison of numerical optimizers for logistic regression",
+    "opened": "2026-12-30"
+  },
+  "blanchard-lse": {
+    "title": "Accurately computing the log-sum-exp and softmax functions",
+    "authors": "Blanchard, Higham and Higham",
+    "year": 2019,
+    "url": "https://arxiv.org/pdf/1909.03469",
+    "bestFor": "Overflow thresholds and rounding bounds for the shifted softmax",
+    "opened": "2026-12-30"
+  },
+  "blanc-rendle": {
+    "title": "Adaptive Sampled Softmax with Kernel Based Sampling",
+    "authors": "Blanc and Rendle",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1712.00527",
+    "bestFor": "The sampled-softmax correction and its bias",
+    "opened": "2026-12-30"
   }
 }

@@ -48,12 +48,12 @@ Learning rate decay | 78 | drafted | :/Save recovered momentum and decay drafts
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-The model, loss and optimizer recipe | 13 | drafted | :/Name the three decisions behind every training loop
-Linear regression | 15 | drafted | :/Fit a line and see why the leftover stands at a right angle
-Ridge regression |  | drafted | :/Charge for large weights and shrink the weak directions first
-Lasso regression |  | drafted | :/Put a corner in the penalty and let weights reach zero
-Logistic regression | 21 | drafted | :/Let a line predict log odds and charge for confident mistakes
-Softmax regression | 22 | drafted | :/Integrate the first survey batch for TinyCLIP and GPT
+The model, loss and optimizer recipe | 13 | reviewed | :/Name the three decisions behind every training loop
+Linear regression | 15 | reviewed | :/Fit a line and see why the leftover stands at a right angle
+Ridge regression |  | reviewed | :/Charge for large weights and shrink the weak directions first
+Lasso regression |  | reviewed | :/Put a corner in the penalty and let weights reach zero
+Logistic regression | 21 | reviewed | :/Let a line predict log odds and charge for confident mistakes
+Softmax regression | 22 | reviewed | :/Integrate the first survey batch for TinyCLIP and GPT
 Discriminative and generative models |  | drafted | :/Guess a late ferry by two roads and race them on little data
 Naive Bayes |  | drafted | :/Add up the evidence of single words and see it counted twice
 Gaussian discriminant analysis |  | drafted | :/Draw a bell for each class and find a straight border

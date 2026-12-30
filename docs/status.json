@@ -160,7 +160,7 @@
     "commit": ":/Derive steepest descent and test where a gradient step overshoots"
   },
   "recipe": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Name the three decisions behind every training loop"
   },
   "cross-entropy": {
@@ -168,23 +168,23 @@
     "commit": ":/Draft the cross-entropy chapter"
   },
   "linear": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Fit a line and see why the leftover stands at a right angle"
   },
   "ridge": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Charge for large weights and shrink the weak directions first"
   },
   "lasso": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Put a corner in the penalty and let weights reach zero"
   },
   "logistic": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Let a line predict log odds and charge for confident mistakes"
   },
   "softmax": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Integrate the first survey batch for TinyCLIP and GPT"
   },
   "discriminative-generative": {

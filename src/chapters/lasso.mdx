@@ -112,6 +112,8 @@ repeat:
 On the two overlapping features, written through $X^\top X$ and $X^\top y$:
 
 ~~~python
+import torch
+
 G = torch.tensor([[1.0, 0.8], [0.8, 1.0]])
 b = torch.tensor([2.4, 2.1])
 eta = 1 / torch.linalg.eigvalsh(G)[-1]

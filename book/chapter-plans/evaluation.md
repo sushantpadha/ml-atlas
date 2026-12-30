@@ -27,6 +27,7 @@ research:
 
 - contamination: test questions that leaked into training
 - generalisation: training, validation and test sets, and reuse of a validation set
+- monte-carlo: the standard error of a mean and its normal interval
 - metrics: top-1 accuracy and recall at K
 - emergence: how the scoring rule shapes a scaling curve
 - frontier-today: reading dated reports on current models

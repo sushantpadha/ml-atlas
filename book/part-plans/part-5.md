@@ -89,7 +89,7 @@ Relational distillation asks the student to reproduce the teacher's ratios of di
 
 ## crd: Contrastive representation distillation
 
-Contrastive representation distillation trains a critic to tell whether a teacher feature and a student feature come from the same input, and trains the student to make that easy. The critic's score bounds the mutual information between the two features from below, though always loosely, so the loss needs no shared coordinates.
+Contrastive representation distillation trains a critic, here a classifier of pairs, to tell whether a teacher feature and a student feature come from the same input, and trains the student to make that easy. The critic's score bounds the mutual information between the two features from below, though always loosely, so the loss needs no shared coordinates.
 - standard, reviewed. Has text.
 - teaches: Contrastive representation distillation.
 - graph-edges: needs soft-labels; same idea as infonce; fixes fitnets.

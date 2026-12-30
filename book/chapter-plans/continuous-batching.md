@@ -9,7 +9,7 @@ essence: "Continuous batching chooses the requests in the batch anew before ever
 graph-edges:
   needs: [prefill-decode]
   sameIdea:
-    - { to: warps, why: "A fixed batch waits for its longest member, as a warp waits for its slowest lane." }
+    - { to: simt, why: "A fixed batch runs until its longest answer ends, as a warp repeats a loop until its longest lane is done. In both, members that finish early leave their places idle." }
 research:
   pack: false
   sources: [orca, sarathi, splitwise, vllm, graham69]

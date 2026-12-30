@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: attention
 question: "How can attention cost grow linearly with a fixed context window?"
-essence: "Each query reads only itself and a fixed number of positions just before it, so the number of scored pairs grows linearly with the length, if the kernel skips the rest. Stacked layers reach further, but a path between two positions does not guarantee that information survives along it."
+essence: "Each query reads only itself and a fixed number of positions just before it, so the number of scored pairs grows linearly with the length, if the GPU code skips the rest. Stacked layers reach further, but a path between two positions does not guarantee that information survives along it."
 graph-edges:
   needs: [attention, masks]
   sameIdea:

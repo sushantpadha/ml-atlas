@@ -15,7 +15,7 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - low-rank: Low-rank approximation [planned]
 - gradients: Gradients [reviewed, tour 5] pack text
   - curvature: Curvature and conditioning [planned]
-- chain: Chain rule and Jacobian-vector products [reviewed, tour 31] text exercises
+- chain: Chain rule and Jacobian-vector products [reviewed, tour 17] text exercises
 - random-variables: Random variables [reviewed, tour 6] pack text
 - expectation: Expectation [reviewed, tour 7] pack text
 - variance: Variance [reviewed, tour 9] pack text
@@ -42,16 +42,16 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - linear: Linear regression [reviewed, tour 15] pack text exercises
 - ridge: Ridge regression [reviewed] text exercises
 - lasso: Lasso regression [reviewed] text exercises
-- logistic: Logistic regression [reviewed, tour 21] pack text exercises
+- logistic: Logistic regression [reviewed, tour 23] pack text exercises
   - gda: Gaussian discriminant analysis [reviewed] text exercises
-- softmax: Softmax regression [reviewed, tour 22] pack text exercises
+- softmax: Softmax regression [reviewed, tour 24] pack text exercises
 - discriminative-generative: Discriminative and generative models [reviewed] text exercises
 - naive-bayes: Naive Bayes [reviewed] text exercises
 - svm: SVMs and margins [reviewed] text exercises
-- kernels: Kernels [done, tour 23] pack text exercises
+- kernels: Kernels [done, tour 25] pack text exercises
 - kernel-approximation: Kernel approximation [done] text
 - ntk: Neural tangent kernels [done] text
-- kernel-regression: Kernel regression, Nadaraya-Watson [reviewed, tour 24] text exercises
+- kernel-regression: Kernel regression, Nadaraya-Watson [reviewed, tour 26] text exercises
 - nearest-neighbours: Nearest neighbours [reviewed] text exercises
 - metric-learning: Metric learning [reviewed] text exercises
 - k-means: K-means [reviewed] text exercises
@@ -66,9 +66,9 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 ## Part 2. Deep networks (23)
 
 - mlp: MLPs as learned features [reviewed, tour 16] pack text exercises
-- backprop: Backprop and autodiff [reviewed, tour 32] pack text
-- initialisation: Initialisation and variance [reviewed, tour 18] pack text exercises
-  - activations: Activations and saturation [reviewed, tour 17] text exercises
+- backprop: Backprop and autodiff [reviewed, tour 18] pack text
+- initialisation: Initialisation and variance [reviewed, tour 20] pack text exercises
+  - activations: Activations and saturation [reviewed, tour 19] text exercises
   - residual: Residual connections [reviewed, tour 33] text exercises
 - convolution: Convolution [planned]
 - lenet: LeNet [planned]
@@ -91,19 +91,19 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 3. Attention and transformers (28)
 
-- tokens: Tokens [reviewed, tour 19] text exercises
-- embeddings: Embeddings [reviewed, tour 20] text exercises
-- attention: Attention as a soft lookup [reviewed, tour 25] text exercises
-  - scaling: Why we divide by the square root of d_h [reviewed, tour 26] text exercises
-- positions: Position information [reviewed, tour 29] pack text exercises
+- tokens: Tokens [reviewed, tour 21] text exercises
+- embeddings: Embeddings [reviewed, tour 22] text exercises
+- attention: Attention as a soft lookup [reviewed, tour 27] text exercises
+  - scaling: Why we divide by the square root of d_h [reviewed, tour 28] text exercises
+- positions: Position information [reviewed, tour 31] pack text exercises
 - block: The pre-LN transformer block [reviewed, tour 35] pack text exercises
-  - heads: Multi-head attention [reviewed, tour 27] text exercises
-  - transformer-mlp: The transformer MLP [reviewed, tour 30] text exercises
+  - heads: Multi-head attention [reviewed, tour 29] text exercises
+  - transformer-mlp: The transformer MLP [reviewed, tour 32] text exercises
   - rmsnorm: RMSNorm [reviewed] text exercises
   - swiglu: SwiGLU [reviewed] text exercises
 - vit: Vision Transformer [reviewed, tour 40] pack text exercises
 - gpt: GPT [reviewed] pack text exercises
-  - masks: Causal and padding masks [reviewed, tour 28] text exercises
+  - masks: Causal and padding masks [reviewed, tour 30] text exercises
   - bert: BERT [reviewed] text exercises
 - tokenisers: Tokenisers [reviewed] text exercises
 - bpe: Byte pair encoding [reviewed] text exercises

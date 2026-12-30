@@ -7,7 +7,7 @@ map-parent: kernels
 question: "How can a kernel method be used when there are too many examples for a Gram matrix?"
 essence: "Kernel approximation gives each input a few explicit coordinates whose dot products approximate the kernel, so the cost of fitting grows linearly in the number of examples. The Nystrom method builds them from a few training points and random Fourier features from sampled frequencies of a stationary kernel, and no m coordinates can beat the best rank-m approximation of the Gram matrix."
 graph-edges:
-  needs: [kernels]
+  needs: [kernels, low-rank]
   sameIdea:
     - { to: low-rank, why: "The best rank-m approximation of the Gram matrix bounds what m features can achieve." }
 research:

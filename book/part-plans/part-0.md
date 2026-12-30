@@ -57,7 +57,7 @@ Every real matrix takes some orthonormal input directions to orthogonal output d
 Keeping the r largest singular values of a matrix and their singular vectors gives a matrix of rank at most r that is closest to the original in Frobenius norm. Stored as two thin factors, an m by n matrix of rank r takes (m + n) r numbers in place of m n.
 - standard, planned. Has nothing yet.
 - teaches: Low-rank approximation.
-- graph-edges: needs svd; needed by factorisation, lora; same idea as kernel-approximation, heads, mla, attention-matrix.
+- graph-edges: needs svd; needed by kernel-approximation, factorisation, lora; same idea as kernel-approximation, heads, mla, attention-matrix.
 
 ## gradients: Gradients
 

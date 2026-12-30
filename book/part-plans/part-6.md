@@ -22,14 +22,14 @@ A CPU spends much of its chip on finishing one thread soon, a GPU on arithmetic 
 In SIMT execution you write the program of one thread and the hardware issues each instruction to a warp of 32 threads at once. Threads of a warp that take different branches are served one path at a time, which leaves lanes idle and costs time when issuing instructions is the limit.
 - full, reviewed. Has text, exercises.
 - teaches: SIMT, Warp, Lane, Warp divergence.
-- graph-edges: needs cpu-gpu; needed by warps; same idea as roofline.
+- graph-edges: needs cpu-gpu; needed by warps; same idea as roofline, continuous-batching.
 
 ## warps: Warps and SMs
 
 A streaming multiprocessor keeps many warps of 32 threads on chip and issues from whichever is ready, so one warp's wait is filled by another's work. If each warp issues m one-cycle instructions and then waits L cycles, one scheduler with n warps is busy at most the fraction min(1, nm/(m+L)) of the time.
 - full, reviewed. Has text, exercises.
 - teaches: Streaming multiprocessor.
-- graph-edges: needs simt; needed by memory, cuda-kernel, occupancy; same idea as continuous-batching.
+- graph-edges: needs simt; needed by memory, cuda-kernel, occupancy.
 
 ## memory: The GPU memory hierarchy
 
@@ -204,14 +204,14 @@ A softmax taken within one tile of keys gives the right ratios between its weigh
 Online softmax reads a row of scores in pieces, keeps the largest score so far and the sum of exponentials relative to it, and rescales that sum by one factor when the maximum rises. The same factor updates a weighted sum of values, so in exact arithmetic one pass gives an attention output from a state that does not grow with the row.
 - full, reviewed. Has text, exercises.
 - teaches: Online softmax.
-- graph-edges: needs softmax-tiling-problem; needed by flashattention; same idea as masks, state-space-models, flashattention, tensor-parallel; makes practical flashattention.
+- graph-edges: needs softmax-tiling-problem; needed by flashattention; same idea as masks, state-space-models, tensor-parallel; makes practical flashattention.
 
 ## flashattention: FlashAttention
 
 FlashAttention computes exact softmax attention tile by tile in one kernel, using online softmax, so the N by N scores and weights are never written to device memory. With head width d_h and M words of fast memory between d_h^2 and N d_h, traffic falls from order N^2 words to order N^2 d_h^2 / M, while arithmetic stays quadratic in N.
 - full, reviewed. Has text, exercises.
 - teaches: FlashAttention.
-- graph-edges: needs online-softmax, attention-tiling; needed by flashattention-backward, flashattention-2; covers triton; same idea as gpu-tiled-matmul, online-softmax, triton; fixed by flashattention-2; made practical by online-softmax; makes practical attention.
+- graph-edges: needs online-softmax, attention-tiling; needed by flashattention-backward, flashattention-2; covers triton; same idea as gpu-tiled-matmul, triton; fixed by flashattention-2; made practical by online-softmax; makes practical attention.
 
 ## flashattention-backward: FlashAttention backward
 

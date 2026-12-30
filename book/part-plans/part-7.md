@@ -187,7 +187,7 @@ RL on verifiable rewards trains a model with a policy gradient whose reward a pr
 
 ## grpo: GRPO
 
-GRPO samples several responses to a prompt and takes each reward minus the group mean, divided by the group's standard deviation, as its advantage, so it needs no critic. At the sampling policy and with summed token scores, subtracting the mean of G rewards only scales the expected gradient by (G-1)/G, while dividing by the spread or by response length changes what is optimised.
+GRPO samples several responses to a prompt and takes each reward minus the group mean, divided by the group's standard deviation, as its advantage, so it needs no critic, a network trained to predict the reward. At the sampling policy and with summed token scores, subtracting the mean of G rewards only scales the expected gradient by (G-1)/G, while dividing by the spread or by response length changes what is optimised.
 - full, reviewed. Has text, exercises.
 - teaches: GRPO.
 - graph-edges: needs rlhf, rlvr; needed by r1-generation; covers rlvr; same idea as batchnorm, ppo.
@@ -239,7 +239,7 @@ Prefill passes all prompt tokens through the model at once, and decode passes on
 Continuous batching chooses the requests in the batch anew before every decoding step, so a finished answer leaves at once and a waiting request takes its place. If all requests are present from the start, every step takes the same time and prompts and memory cost nothing, it finishes them all within twice the shortest possible time.
 - standard, reviewed. Has text, exercises.
 - teaches: Continuous batching.
-- graph-edges: needs prefill-decode; needed by paged-attention; same idea as warps.
+- graph-edges: needs prefill-decode; needed by paged-attention; same idea as simt.
 
 ## paged-attention: Paged attention
 

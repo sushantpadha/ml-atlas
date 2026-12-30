@@ -159,7 +159,7 @@ Multi-head latent attention caches one short vector per token and lets each head
 
 ## sliding-window: Sliding-window attention
 
-Each query reads only itself and a fixed number of positions just before it, so the number of scored pairs grows linearly with the length, if the kernel skips the rest. Stacked layers reach further, but a path between two positions does not guarantee that information survives along it.
+Each query reads only itself and a fixed number of positions just before it, so the number of scored pairs grows linearly with the length, if the GPU code skips the rest. Stacked layers reach further, but a path between two positions does not guarantee that information survives along it.
 - standard, reviewed. Has text, exercises.
 - teaches: Sliding-window attention.
 - graph-edges: needs attention, masks; needed by sparse-attention; same idea as convolution.

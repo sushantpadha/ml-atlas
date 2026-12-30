@@ -12,9 +12,9 @@ try {
   await page.evaluate(() => document.fonts.ready);
   const current = page.locator(".canvas .label[aria-current=true]");
   await current.press("ArrowLeft");
-  assert.equal(await current.getAttribute("data-node"), "attention");
+  await page.locator('.canvas .label[data-node="attention"][aria-current=true]').waitFor();
   await current.press("ArrowRight");
-  assert.equal(await current.getAttribute("data-node"), "scaling");
+  await page.locator('.canvas .label[data-node="scaling"][aria-current=true]').waitFor();
   await page.getByText("Follow TinyCLIP tour").click();
   assert(
     page.url().includes("view=tour"),
@@ -29,6 +29,10 @@ try {
   let total = 0;
   for (const part of await page.locator(".parts button").all()) {
     await part.click();
+    await page.waitForFunction(
+      (el) => el.getAttribute("aria-pressed") === "true",
+      await part.elementHandle(),
+    );
     const boxes = await page.locator(".node").evaluateAll((nodes) =>
       nodes.map((n) => ({
         ...n.getBoundingClientRect().toJSON(),

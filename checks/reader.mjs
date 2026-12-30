@@ -404,7 +404,7 @@ async function missing(times, recovered) {
   await page.route(/assets\/dpo-/, (route) =>
     failures++ < times ? route.abort() : route.continue(),
   );
-  await page.goto(base);
+  await page.goto(base + "#/map");
   await page.locator(".preview h2").waitFor();
   await page.evaluate(() => (location.hash = "/dpo"));
   if (recovered) await page.locator("article section").first().waitFor();

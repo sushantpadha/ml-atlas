@@ -1691,6 +1691,9 @@ figure label {
     min-width: 34px;
     padding: 4px 7px;
   }
+  .map-zoom-dock {
+    display: none;
+  }
   .mega-hover-card {
     position: static;
     width: 100%;

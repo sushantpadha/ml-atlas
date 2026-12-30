@@ -193,6 +193,11 @@ function App() {
       find("");
       setPaletteOpen(false);
       const target = address();
+      const targetId = target.split("?")[0].split("/")[0];
+      if (!files["./chapters/" + targetId + ".mdx"] || loaded.has(targetId)) {
+        navigate(target);
+        return;
+      }
       await load(target);
       if (target === address()) navigate(target);
     };

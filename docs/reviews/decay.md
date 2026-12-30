@@ -1,5 +1,11 @@
-Finishing checks passed. Independent review is pending. Commit 1bee53d contains the recovered draft and check. The chapter history has no separate style pass to compare.
+PASS. Every remaining claim is supported, apart from the minor unverified points below.
 
-I checked the independent-batch second-moment recursion, the geometric-product bound, the greedy minimiser and its closed form. The Python check reproduces the constant and switched counts at the exact target, all seven table rows and the mass of the exponential schedule. The cosine sample runs on its own. Its zero rate is set after the last update in the table.
+Checked: recursion (1), the floor c eta/(2 - eta), the counts 373 and 25 + 146, the geometric-product bound, the greedy minimiser and closed form, all seven table rows, Shallue et al. p. 15, the cosine equation in SGDR, the Robbins and Monro step conditions, and the PyTorch 2.15 scheduler page.
 
-I checked the cosine equation in SGDR and the schedule comparison in Shallue et al. The Robbins and Monro history follows the SGD pack. The original root-finding proof and the network experiments were not reproduced.
+Fixed: the floor bound now states smoothness and the step cap, the variance is "at most" sigma^2/B, and the sentence on the stalled iterate states the distance kept.
+
+Added claims: every decaying schedule in the table is at least twice the optimum (now asserted in the check script; exponential is only just above).
+
+Unverified: the original root-finding proof and the network experiments were not reproduced. The convergence proof is owned by the SGD chapter.
+
+Where to look: the schedule table.

@@ -16,7 +16,7 @@ relate("rag", "long-context", "tradesOff", "Selecting a few passages avoids read
 
 `long-context` supplies prefill cost and `gpt` supplies the autoregressive product. `metrics` brings in `clip` and `infonce` through `zero-shot` and `temperature`. Leave the needs of `agents-tools` alone. In the Modern LLMs route in [views](../../src/views.ts#L63-L67) insert `"rag",` between `"long-context",` and `"agents-tools",` when the page exists. The Part 3 and 7 prerequisites already occur earlier. The TinyCLIP route stays unchanged.
 
-## SPINE lines
+## Old plan lines
 
 Add to the Part 7 list, between `long-context` and `agents-tools`:
 

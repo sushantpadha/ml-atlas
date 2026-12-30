@@ -1,6 +1,6 @@
 # Gather
 
-**Goal.** Collect everything a cheap model needs to write an excellent chapter, so that writing takes no research and no decisions about scope. Two steps, for the anchor chapters in `docs/SPINE.md`.
+**Goal.** Collect everything a cheap model needs to write an excellent chapter, so that writing takes no research and no decisions about scope. Two steps, for the anchor chapters, which other plans name under `coveredBy`.
 
 ## 1. Frame (Opus or Astra, one cluster per session)
 
@@ -15,18 +15,18 @@ Chapters that share an argument are framed together, so that each fact has one h
 - **Sources.** Two textbooks where they cover the topic, the original paper, a theory source, and a later paper that tests, explains or replaces it, with sections or pages. Say what each is for.
 - **Open points.** Claims to verify, disputes over credit, likely mistakes.
 
-Think first about what the idea is really about and which result deserves the centre. Use the books to check the framing. Leave the detailed reading to the pack. Write to `.sources/frames/<cluster>.md`, and the coordinator merges it into `docs/SPINE.md`.
+Think first about what the idea is really about and which result deserves the centre. Use the books to check the framing. Leave the detailed reading to the pack. Write each entry into the body of `book/chapter-plans/<id>.md`.
 
 ## 2. Pack (Sonnet, one chapter per session, at most 3 at once)
 
-Read the chapter's entry in `docs/SPINE.md`, its old text and its links in `src/graph.ts`. Write `.sources/packs/<id>.md`, about 6,000 words, in the order of the entry's sections:
+Read the chapter's plan in `book/chapter-plans/<id>.md`, with its links, and its old text. Write `.sources/packs/<id>.md`, about 6,000 words, in the order of the entry's sections:
 
 - the entry itself, corrected where the sources disagree with it
 - dated history with credit
 - definitions, theorems with conditions, and complete proofs or proof ideas, in the symbols of `src/notation.md`
 - worked examples with computed numbers
 - evidence for and against, with exact numbers, and variants with their costs and the conditions under which each is the right choice
-- what must survive from the old chapter: section ids, interactive figures with their code, examples, and text that `src/revision.ts` or a browser test uses
+- what must survive from the old chapter: section ids, interactive figures with their code, examples, and text that `book/exercises/<id>.yaml` or a browser test uses
 - four to six source figures, cropped into `public/figures/<id>/` as `.webp` under 300 KB and legible at 390 px, each with a caption
 - what could not be opened or verified
 

@@ -5,7 +5,7 @@
 ## 0. Assignment
 
 - Tier full. `src/graph.ts`: "Cross-entropy", question "How costly is it to predict distribution q when outcomes follow p?", needs `entropy`.
-- Covers `entropy` and `kl` fully, `priors-map` briefly. No chapter file exists for `cross-entropy`, `entropy`, `kl` or `priors-map`, so there are no section ids, figures, interactive code or `src/revision.ts` text to preserve (searched `src/`).
+- Covers `entropy` and `kl` fully, `priors-map` briefly. No chapter file exists for `cross-entropy`, `entropy`, `kl` or `priors-map`, so there are no section ids, figures, interactive code or `book/exercises/cross-entropy.yaml` text to preserve (searched `src/`).
 - Links already pointing here, which the text must satisfy:
   - `sequence-kd.mdx` cites `kl` for "cross-entropy is smallest when q = p".
   - `reverse-kl.mdx` cites `kl` for "KL is the excess expected log loss".

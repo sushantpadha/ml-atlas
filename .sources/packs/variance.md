@@ -5,8 +5,8 @@
 ## 0. Assignment
 
 - `src/graph.ts`: tier 0, **full**, after `expectation`, needs `expectation`. Question "How do we measure typical squared spread around an average?" Idea "Variance is the expected squared deviation from the mean."
-- `docs/SPINE.md` has **no entry** for this chapter (searched). The frame below is this pack's proposal.
-- No `src/chapters/variance.mdx` exists: no section ids, figures or interactive code to preserve. `src/revision.ts` has no `variance` card. The graph's "evaluation" link to `variance` says: "A benchmark score is a sample mean. Its error falls with the square root of the number of questions." Section 6 below states the condition that sentence needs.
+- `book/chapter-plans/variance.md` has **no entry** for this chapter (searched). The frame below is this pack's proposal.
+- No `src/chapters/variance.mdx` exists: no section ids, figures or interactive code to preserve. `book/exercises/variance.yaml` has no `variance` card. The graph's "evaluation" link to `variance` says: "A benchmark score is a sample mean. Its error falls with the square root of the number of questions." Section 6 below states the condition that sentence needs.
 - Dependants: `gaussians`, `monte-carlo`, `statistical-bias-variance`, `linear`, `pca`, `adam`, `initialisation`, `batchnorm`, `layernorm`, `scaling`, `rmsnorm`, `vae`, `diffusion`.
 - **Owns:** variance, standard deviation, covariance, correlation, variance of sums and averages, covariance matrix (to the depth of quadratic forms and the trace), total variance.
 - **Leaves:** existence and linearity of E to `expectation`; laws of large numbers, standard errors and interval estimates to `monte-carlo`; bias, mean squared error of estimators to `statistical-bias-variance`; the SGD convergence bound and noise floor to `sgd`; layer-by-layer propagation to `initialisation`; the d_h argument to `scaling`; the Gaussian to `gaussians`. Link, do not re-prove.

@@ -4,8 +4,8 @@
 
 ## 0. Assignment
 
-- `src/graph.ts`: part 0, on route, needs `sampling`, `expectation`, `variance`. Question "How can sampled values estimate an intractable expectation?" Idea "Average a function over independent draws. The standard error falls roughly as one over the square root of sample count." `docs/SPINE.md`: "Relate sample means and uncertainty to draw count. Policy-gradients estimates a derivative."
-- **Length.** The owner wants a short page: about 800 to 1,200 words of body, on the TinyCLIP path. `graph.ts` still says `full` (left unchanged; flag to the coordinator). No old chapter, section ids, interactive figure or `src/revision.ts` text was found.
+- `src/graph.ts`: part 0, on route, needs `sampling`, `expectation`, `variance`. Question "How can sampled values estimate an intractable expectation?" Idea "Average a function over independent draws. The standard error falls roughly as one over the square root of sample count." `book/chapter-plans/monte-carlo.md`: "Relate sample means and uncertainty to draw count. Policy-gradients estimates a derivative."
+- **Length.** The owner wants a short page: about 800 to 1,200 words of body, on the TinyCLIP path. `graph.ts` still says `full` (left unchanged; flag to the coordinator). No old chapter, section ids, interactive figure or `book/exercises/monte-carlo.yaml` text was found.
 - **Owns:** the sample-mean estimator, its law of large numbers, standard error, the normal interval, what dependence and heavy tails do to them.
 - **Link, do not repeat:** E f(Z) and unbiasedness of a batch mean (`expectation`); Var of sums, the equicorrelated formula, Chebyshev, the finite-population factor (`variance`); how draws are made, replacement, shards (`sampling`); score-function gradients (`policy-gradients`); gradient noise (`sgd`).
 - Symbols (not in `src/notation.md`): Z_i draws, Y_i = f(Z_i), mu = E Y, sigma^2 = Var Y, n number of **independent** draws, mu_hat_n the sample mean, s^2 the sample variance, SE = s/sqrt(n). Keep B for pairs in a batch.

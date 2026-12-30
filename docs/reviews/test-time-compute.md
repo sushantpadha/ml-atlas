@@ -1,4 +1,4 @@
-PASS (tier standard, anchor in docs/SPINE.md)
+PASS (tier standard, anchor in book/chapter-plans/test-time-compute.md)
 
 Checked: coverage figure, budgets and cost threshold (script); Snell et al. (sections 1-3, 5-7, figure 1), Brown et al. (section 1), Wang et al. (section 3) and Schaeffer et al. (schematic and theorem statements) against the extracted texts.
 
@@ -6,7 +6,7 @@ Fixed: Snell et al. chose method and settings by difficulty at a fixed per-quest
 
 Added claims: closed form and asymptote of the uncovered share for density b p^(b-1) (script), credited to Schaeffer et al.; accuracy = coverage times selection; Brown et al. 82.9% to 98.44% against 40.50% to 41.41%; greedy allocation (script); one exercise.
 
-Scope: a rewrite of the existing chapter, not the full SPINE outline (serial computation, step checking and trained long chains are only linked).
+Scope: a rewrite of the existing chapter, not the full old plan outline (serial computation, step checking and trained long chains are only linked).
 
 Unverified (minor): the standard 6 and 2 operations per weight and token are taken from Snell et al. section 7.
 

@@ -5,7 +5,7 @@
 ## 0. Assignment
 
 - Chapter id `softmax`, tier **full** (3,000+ words of prose; all six depth moves). Title "Softmax regression". Question in `src/graph.ts`: "How can a linear classifier choose among several classes?" Gist: "Compute one score per class, normalize their exponentials, and fit with cross-entropy."
-- `docs/SPINE.md`: "Compare competing class rows and their gradients. InfoNCE supplies temporary classes."
+- `book/chapter-plans/softmax.md`: "Compare competing class rows and their gradients. InfoNCE supplies temporary classes."
 - Graph: needs `logistic`, `cross-entropy`, `matmul`. Needed by `attention`, `bahdanau-attention`, `scaling`, `masks`, `decoding`, `decoder-sampling`, `moe`, `infonce`, `soft-labels`. Graph links: `infonce` ("The other examples of the batch are the wrong classes."), `attention` ("The same shares. Attention uses them to blend values and has no target for them."), `zero-shot` ("A class row computed from a sentence needs no training of its own."), `clip`, `flashattention-backward`.
 
 **The one question that can carry the chapter: why turn K arbitrary scores into probabilities by exponentiating and normalising, and what does that choice commit you to?**
@@ -40,7 +40,7 @@ In words: the loss asks for the target probabilities and nothing else; the score
 
 ## 2. From the old chapter (must survive)
 
-- Section ids `three`, `step`, `read`, `clip` (titles may change). `src/revision.ts` anchors a prediction prompt after `three`: "Double every feature of the photo. The scores become 4, 2 and −2. Does the ranking change, and do the shares?" (ranking stays; shares about 0.88, 0.12, 0.002). Recall items cite `step` ("push on each score is its share minus its target; pushes add to zero") and `clip` ("captions of the batch are the classes; a row is one softmax with the diagonal as answer"). No browser test names the chapter.
+- Section ids `three`, `step`, `read`, `clip` (titles may change). `book/exercises/softmax.yaml` anchors a prediction prompt after `three`: "Double every feature of the photo. The scores become 4, 2 and −2. Does the ranking change, and do the shares?" (ranking stays; shares about 0.88, 0.12, 0.002). Recall items cite `step` ("push on each score is its share minus its target; pushes add to zero") and `clip` ("captions of the batch are the classes; a row is one softmax with the diagonal as answer"). No browser test names the chapter.
 - **Example** (verified in `checks/softmax.py`): harbour photo labelled ferry, pier or gull; features x = (2,1); class rows (1,0), (0,1), (−1,1); scores 2, 1, −1; exponentials 7.39, 2.72, 0.37, sum 10.48; p = (0.705, 0.260, 0.035). Label pier: loss −log 0.260 = 1.35; gradient in scores (0.705, −0.740, 0.035). One step η = 0.2 on W: scores become (1.295, 1.740, −1.035), p = (0.376, 0.587, 0.037). Because ‖x‖² = 5, each score moves by −η‖x‖²(p−t) = −(p−t). Surprise: gull's score falls while its share rises. Mixed target (0.7, 0.3, 0): gradient vanishes at p = t, loss 0.61. Untrained loss log 3 = 1.10. ferry/pier ratio e.
 - ∇_W ℓ = (p − t) x^T, shape [K,d]; batch `G = transpose(P - T) @ X / B`. Pass logits to `cross_entropy`; applying softmax first runs it twice and trains badly without a warning.
 - **Keep this SVG verbatim** (`checks/softmax.py` asserts the bar widths are in the chapter), in `step`:

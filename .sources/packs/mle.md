@@ -16,7 +16,7 @@
 
 **Introduction must say, in this order.** (a) Likelihood is the model's probability or density of the observed data, read as a function of the parameter. (b) The problem: a maximiser is a random quantity, and we need its limit, its spread and its optimality. (c) The answers: consistency, asymptotic normality, the information bound. (d) The limit: all three need regularity, and under a wrong model the limit is a projection, not a truth.
 
-**Corrections to the SPINE entry.**
+**Corrections to the old plan entry.**
 1. "The estimate is the root of an average score" holds for an interior maximiser of a differentiable log likelihood. It fails for boundary maxima, for uniform(0, θ) and for unbounded mixtures (section 9).
 2. A correct model **implies** H = J. The converse is false: H = J can hold for a wrong model.
 3. "No regular estimator does better" is the Hájek-Le Cam theorem, which was **not opened**. Only Duchi's summary (PDF p. 381) was. The Cramér-Rao bound, which is proved here, concerns unbiased estimators at finite n and is a different statement.
@@ -356,9 +356,9 @@ If ℓ(θ) = U + Zᵀθ − ½θᵀKθ with K constant and positive definite, th
 
 ## Preservation requirements
 
-- There is no `src/chapters/mle.mdx`, so there are no section ids, interactive figures, examples, `src/revision.ts` entry or browser-test text to keep (searched `src/`, `tests/`, `scripts/`, `tools/`).
+- There is no `src/chapters/mle.mdx`, so there are no section ids, interactive figures, examples, `book/exercises/mle.yaml` entry or browser-test text to keep (searched `src/`, `tests/`, `scripts/`, `tools/`).
 - Keep the id `mle`. `src/graph.ts` lists it as a need of `priors-map`, `recipe`, `logistic` and `em`.
-- Text elsewhere that the chapter must support: `gpt` to `mle` connection ("Next token training is maximum likelihood, split by the chain rule"); `policy-gradients` to `mle` ("Both follow the gradient of a log probability"); `logistic.mdx` (product of Bernoulli probabilities); `recipe.mdx` (squared and absolute error from noise models); `em.mdx` (a bell shrinking onto one point); `docs/SPINE.md` usage line ("Turn independent likelihood factors into summed log scores").
+- Text elsewhere that the chapter must support: `gpt` to `mle` connection ("Next token training is maximum likelihood, split by the chain rule"); `policy-gradients` to `mle` ("Both follow the gradient of a log probability"); `logistic.mdx` (product of Bernoulli probabilities); `recipe.mdx` (squared and absolute error from noise models); `em.mdx` (a bell shrinking onto one point); `book/chapter-plans/mle.md` usage line ("Turn independent likelihood factors into summed log scores").
 - `cross-entropy` promises that `mle` proves convergence of the minimisers (Theorem 1 does) and tells the history of likelihood.
 
 ## Figures

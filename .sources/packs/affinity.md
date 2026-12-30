@@ -25,7 +25,7 @@ Sources: [TinyCLIP, Wu et al. 2023][tc]; [its supplement][ts]; [authors' code, M
 
 ## 0. The entry, corrected
 
-The entry in `docs/SPINE.md` holds. Keep its essence, question, main result, six sections and boundaries. Change or add these.
+The entry in `book/chapter-plans/affinity.md` holds. Keep its essence, question, main result, six sections and boundaries. Change or add these.
 
 1. **History.** TinyCLIP says it is, to its knowledge, the first work on pre-training distillation of language-image models ([p. 2][tc]). DIME-FM had posted a row-plus-column KL between teacher and student image-text score matrices six months earlier ([v1, p. 4][dime]). Never write "first" for TinyCLIP.
 2. **CLIP-KD's code averages the two directions** ([lines 317-319][kdcode]), although its Eq. 10 sums them ([p. 4][kd]). The old `clip-kd` answer "TinyCLIP's code averages ... where CRD adds them, so its gradient is half as large" holds for the papers' CLIP-KD equation against TinyCLIP's code, and fails code against code.
@@ -48,7 +48,7 @@ Core statement candidate: *The current batch serves as the class list. A student
 
 ## 2. What must survive from the old chapters
 
-No interactive figure in any of the five. `src/revision.ts` and `checks/browser.mjs` have no entry for them. All five have a script in `checks/` that asserts numbers and, where it draws one, an SVG byte for byte.
+No interactive figure in any of the five. `book/exercises/affinity.yaml` and `checks/browser.mjs` have no entry for them. All five have a script in `checks/` that asserts numbers and, where it draws one, an SVG byte for byte.
 
 | Chapter | Section ids | Figures | Script |
 | --- | --- | --- | --- |

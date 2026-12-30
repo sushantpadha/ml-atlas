@@ -15,7 +15,7 @@
 
 **Main result** (section 4). eps = 0, beta1² < beta2 < 1, v_k > 0. (a) Multiplying one coordinate's whole gradient sequence by c > 0 leaves its updates unchanged. (b) At **every** step, not only large k, |update| ≤ η (1 − β1)/√((1 − β2)(1 − β1²/β2)) = 7.27 η at the defaults, and no smaller constant works. (c) A constant gradient gives exactly η. (d) Independent zero-mean noise gives about 0.23 η in root mean square once about 20 steps have passed, and η at the first step.
 
-Where the sources or the computation disagree with `docs/SPINE.md`:
+Where the sources or the computation disagree with `book/chapter-plans/adam.md`:
 
 1. **The paper's step bound: the contradiction is real.** Exact wording, p. 2: "The effective stepsize has two upper bounds: |Δt| ≤ α · (1 − β1)/√(1 − β2) in the case (1 − β1) > √(1 − β2), and |Δt| ≤ α otherwise." These are stated as upper bounds, with ≤. Page 3 adds that the first case happens when a gradient "has been zero at all timesteps except at the current timestep", and then that steps are "approximately bounded" by α, |Δt| ≲ α. At the defaults the first bound is 3.16 α. **Two equal gradients after a long run of zeros give 4.25 α**, twelve give 6.57 α (ours). So the stated inequality is false as written; the single-spike value and the "approximately" remark about typical gradients are not affected. The entry need not use geometric growth: a short burst is enough.
 2. The "otherwise" case is false too: at β2 = 0.99 (1 − β1 = √(1 − β2), where p. 3 says |m̂/√v̂| < 1) a burst reaches 2.13 (ours).
@@ -46,7 +46,7 @@ Where the sources or the computation disagree with `docs/SPINE.md`:
 
 ### What must survive from old chapters
 
-No `adam.mdx`, `adamw.mdx` or `warmup.mdx` exists, and `src/revision.ts` has no match. Links to honour:
+No `adam.mdx`, `adamw.mdx` or `warmup.mdx` exists, and `book/exercises/adam.yaml` has no match. Links to honour:
 
 - `src/chapters/ridge.mdx` line 88: "With Adam they differ, because Adam rescales the gradient of each weight and would rescale the penalty along with it. `<Link id="adamw" />` applies the shrinking separately."
 - `src/chapters/experiment.mdx` line 19: Adam's two moments make, with weights and gradients, four FP32 arrays, 16 bytes per trainable scalar; "Decoupled weight decay multiplies weights in place and adds no array." The chapter should confirm both facts.

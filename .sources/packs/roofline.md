@@ -13,7 +13,7 @@ Gathered 2026-12-29 for the TinyCLIP path. "Ours" marks a derivation, computatio
 | `simt` | How does one instruction run across many data elements? | thread → warp → lane, SIMD against SIMT, what divergence costs | masks over time, scheduling → `warps` |
 | `warps` | Where do GPU threads actually execute? | SMs, warp schedulers, ready warps, mask traces, reconvergence | register limits → `occupancy`; addresses → `coalescing` |
 
-Symbols. `src/notation.md` has none for hardware. Use the drafted roofline chapter's: W operations (FLOP), D bytes moved, P peak (FLOP/s), B bandwidth (byte/s), I = W/D (FLOP/byte). `docs/SPINE.md` writes β for bandwidth; do not mix them. New here: L latency (seconds or clock cycles, say which), X throughput (items/s), n items in flight, η lane efficiency. B is the batch size in `src/notation.md`, so say once that it is bandwidth in these chapters and write b for a batch.
+Symbols. `src/notation.md` has none for hardware. Use the drafted roofline chapter's: W operations (FLOP), D bytes moved, P peak (FLOP/s), B bandwidth (byte/s), I = W/D (FLOP/byte). `book/chapter-plans/roofline.md` writes β for bandwidth; do not mix them. New here: L latency (seconds or clock cycles, say which), X throughput (items/s), n items in flight, η lane efficiency. B is the batch size in `src/notation.md`, so say once that it is bandwidth in these chapters and write b for a batch.
 
 Units. 1 GB = 10⁹ bytes and 1 KB = 10³ bytes in rates; register files and caches are binary (64 K registers = 65,536). A fused multiply-add (FMA) counts as 2 FLOP.
 

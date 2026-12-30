@@ -6,7 +6,7 @@ Reviewed `atlas/duet/part3-attention` (`7d95cb1`, 28 commits: 27 chapters drafte
 ## Audit summary
 
 - **Scope discipline:** 87 files changed, 0 unrelated app/CSS/finished-chapter files touched.
-- **Status hygiene:** All 27 chapters are marked `"status": "drafted"` in `docs/status.json` with candid `docs/reviews/<id>.md` handoff notes.
+- **Status hygiene:** All 27 chapters are marked `"status": "drafted"` in `book/chapter-plans/<id>.md` with candid `docs/reviews/<id>.md` handoff notes.
 - **Self-correction:** `7d95cb1` fixed an inaccurate neighbouring-token routing claim in `moe.mdx` after opening Mixtral section 5, plus two figure labels.
 - **Deep reads verified:** `attention.mdx` (full), `rope.mdx` (standard), `mla.mdx` (short). All derivations, sign conventions, and numbers verified by hand:
   - `rope.mdx`: `q^T R((n-m) theta) k`, cosine form `|q||k| cos((m-n) theta + phi_q - phi_k)`, 30° lead -> peak at `m-n=1`, slowest period at `d_h=128` (~54,407 tokens).

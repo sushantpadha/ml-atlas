@@ -5,7 +5,7 @@ Page numbers are printed journal pages unless marked "PDF p.". "Ours" marks a de
 ## 0. Assignment
 
 - Chapter id `kernels`, tier **full** (3,000+ words; all six depth moves). Title in `src/graph.ts`: "Kernels". Question: "How can a learner compare examples through implicit features?" Gist: "A valid kernel computes an inner product in a feature space without explicitly constructing those features."
-- `docs/SPINE.md`: "Replace explicit feature expansion with pair comparisons. Kernel-regression uses similarities as weights."
+- `book/chapter-plans/kernels.md`: "Replace explicit feature expansion with pair comparisons. Kernel-regression uses similarities as weights."
 - Graph: needs `dot`, `recipe`. `kernel-regression` needs `kernels`. Graph links: `attention` ("Both start from a table of pairwise scores. Attention gives the two sides different features."), `svm`, `mlp` ("A kernel fixes the features in advance. A network learns them."), `positions` (dot product of two wave rows is a kernel of the offset alone), `linear-attention` (a kernel that is a finite dot product lets you sum the keys first).
 
 ### What neighbours already cover
@@ -16,7 +16,7 @@ Page numbers are printed journal pages unless marked "PDF p.". "Ours" marks a de
 
 ### From the old chapter
 
-Keep section ids: `fold`, `shortcut`, `valid`, `bill`, `attention` (notes and links depend on them; titles may change). `src/revision.ts` anchors a prediction prompt after `shortcut` ("Double x in the worked example. What happens to the kernel value of 25?" → 100, referring to x=(1,2), z=(3,1), (xᵀz)²=25) and recall items on `shortcut` and `bill`. Keeping that worked example keeps the prompt valid. No interactive figure; `checks/kernels.py` asserts the path string of the inline SVG in `fold`, so the finisher must update the check if the SVG goes. No browser test names this chapter.
+Keep section ids: `fold`, `shortcut`, `valid`, `bill`, `attention` (notes and links depend on them; titles may change). `book/exercises/kernels.yaml` anchors a prediction prompt after `shortcut` ("Double x in the worked example. What happens to the kernel value of 25?" → 100, referring to x=(1,2), z=(3,1), (xᵀz)²=25) and recall items on `shortcut` and `bill`. Keeping that worked example keeps the prompt valid. No interactive figure; `checks/kernels.py` asserts the path string of the inline SVG in `fold`, so the finisher must update the check if the SVG goes. No browser test names this chapter.
 
 Useful old examples (verified):
 - Days with wind x = −2,−1,0,1,2, labels −1,+1,+1,+1,−1. No single threshold on x separates them; in (x, x²) the line x² = 2.5 does (x = ±1.58).

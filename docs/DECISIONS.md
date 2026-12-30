@@ -14,8 +14,8 @@ Replaced decisions live in git history. When a choice changes, edit its line her
 - `needs` alone sets reading order. Part headings only group the roots. Compound topics are split where each question has its own derivation. A0, A1 and Data are separate so each can be ticked alone.
 - The tour starts with the paired inputs, then visits the block before A0, the loss before A1, then the data, paper and resource budget.
 - The reader writes the TinyCLIP implementation. Starter solutions stay protected, including in search and previews.
-- Survey papers cover what the graph splits into several small chapters, so `docs/SPINE.md` is organised around anchor chapters. Strong models frame clusters and cheap ones collect the content before writing starts.
-- Prediction prompts, connections and exercises are a later pass (`docs/briefs/practice.md`). Prompts and revision bullets live in `src/revision.ts`, so they can be reviewed separately.
+- Survey papers cover what the graph splits into several small chapters, so a chapter's plan names the anchor that covers its core under `coveredBy`. Strong models frame clusters and cheap ones collect the content before writing starts.
+- Prediction prompts, connections and exercises are a later pass (`docs/briefs/practice.md`). Prompts and revision bullets live in `book/exercises/<id>.yaml`, so they can be reviewed separately.
 - Source links on planned nodes are starting points by topic. Verify each claim against a specific section.
 - Chapters may include figures from papers, books, blogs and videos with full credit, because the repo and book are private. Our own versions wait for issue #5. Check figure licences before sharing either.
 - `npm run check` does not require pseudocode, code or a figure in every tier.

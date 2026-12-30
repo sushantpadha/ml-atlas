@@ -5,7 +5,7 @@
 ## 0. Assignment
 
 - Chapter id `logistic`, tier **full** (3,000+ words of prose; all six depth moves). Title "Logistic regression". Question in `src/graph.ts`: "How can a linear score predict a binary probability?" Gist: "Pass the score through a sigmoid and fit it with Bernoulli negative log likelihood."
-- `docs/SPINE.md`: "Map a linear score to binary probability. SigLIP changes the example to a pair."
+- `book/chapter-plans/logistic.md`: "Map a linear score to binary probability. SigLIP changes the example to a pair."
 - Graph: needs `linear`, `mle`, `gradients`. Needed by `softmax`, `siglip`.
 
 **The one question that can carry the chapter: when may the number that a linear classifier prints be read as a probability?**
@@ -38,7 +38,7 @@ Then the population version (section 4) says what the fitted number means. Proof
 
 ## 2. From the old chapter
 
-Keep section ids `over`, `odds`, `loss`, `limits`, `reuse` (titles may change). `src/revision.ts` anchors a prediction prompt after `over`: "Add an evening with force 12 and a cancellation. Which fit changes its opinion about force 3, the line or the logistic curve?" (answer: the line; slope drops to about half). Recall items: `odds` ("one more unit multiplies the odds by e to the weight"), `loss` ("the push is predicted chance minus answer; watch p(1−p) cancel"). Keep the ferry example so both stay valid. No interactive figure. `checks/logistic.py` asserts that the two SVG path strings are in the chapter; keep the inline SVG verbatim from `src/chapters/logistic.mdx` (the writer may not open it, so tell the finisher), or have the finisher drop that assertion.
+Keep section ids `over`, `odds`, `loss`, `limits`, `reuse` (titles may change). `book/exercises/logistic.yaml` anchors a prediction prompt after `over`: "Add an evening with force 12 and a cancellation. Which fit changes its opinion about force 3, the line or the logistic curve?" (answer: the line; slope drops to about half). Recall items: `odds` ("one more unit multiplies the odds by e to the weight"), `loss` ("the push is predicted chance minus answer; watch p(1−p) cancel"). Keep the ferry example so both stay valid. No interactive figure. `checks/logistic.py` asserts that the two SVG path strings are in the chapter; keep the inline SVG verbatim from `src/chapters/logistic.mdx` (the writer may not open it, so tell the finisher), or have the finisher drop that assertion.
 
 **Ferry data (all verified by computation).** Wind force 1..6; cancelled y = 0,0,1,0,1,1.
 - Least squares line: −0.2 + 0.2·force; gives 0.6 at 4, 1.4 at 8, −0.2 at 0.

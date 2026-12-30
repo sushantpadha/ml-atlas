@@ -5,7 +5,7 @@
 ## 0. Assignment
 
 - `src/graph.ts`: part 0, tier **full**, on route, parent `expectation`, needs `random-variables` and `expectation`. Question "How can we approximate a distribution without listing every outcome?" Idea "Draw outcomes according to their probabilities and use the draws to estimate quantities."
-- `docs/SPINE.md`: "Distinguish draws from the underlying law. SGD uses sampled gradients." No anchor entry, frame or old chapter, so this pack is the frame. No section ids, figures or `src/revision.ts` text to keep.
+- `book/chapter-plans/sampling.md`: "Distinguish draws from the underlying law. SGD uses sampled gradients." No anchor entry, frame or old chapter, so this pack is the frame. No section ids, figures or `book/exercises/sampling.yaml` text to keep.
 - **Length.** The subject is narrow. Aim for 2,500 to 3,500 words of body.
 - **Owns:** drawing from a given law (inverse CDF, discrete and continuous), ancestral two-stage draws, independent draws and what breaks independence, sampling with and without replacement, how mixing, repetition and filtering change the law of a draw.
 - **Leaves:** sample averages, the law of large numbers, standard errors to `monte-carlo`; gradient estimators, their variance and reshuffling in optimisation to `sgd`; choosing tokens to `decoding` and `decoder-sampling`; negatives in the contrastive loss to `infonce`; the train-test gap to `generalisation`; likelihood to `mle`.

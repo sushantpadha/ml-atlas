@@ -1,6 +1,6 @@
 # Source pack: `vit` (Vision Transformer)
 
-"Ours" marks a derivation, computation or counterexample made for this pack. None is claimed as new mathematics; the finisher should check it. Page numbers are PDF pages. Numbers tagged [check] come from `.sources/packs/vit-check.py` (NumPy, runs in seconds). Symbols follow `src/notation.md`: rows are tokens. Extra symbols here: H×W image, C channels, P patch side, K kernel side (not the keys matrix; say so once), x_n ∈ R^{P²C} a flattened patch, E ∈ R^{P²C×d} the patch matrix, E_pos the position table, L blocks.
+"Ours" marks a derivation, computation or counterexample made for this pack. None is claimed as new mathematics; the finisher should check it. Page numbers are PDF pages. Numbers tagged [check] come from `book/packs/vit-check.py` (NumPy, runs in seconds). Symbols follow `src/notation.md`: rows are tokens. Extra symbols here: H×W image, C channels, P patch side, K kernel side (not the keys matrix; say so once), x_n ∈ R^{P²C} a flattened patch, E ∈ R^{P²C×d} the patch matrix, E_pos the position table, L blocks.
 
 ## 0. Assignment
 

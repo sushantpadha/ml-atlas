@@ -66,7 +66,7 @@ research:
 - `belkin-dd`, pp. 3-7: double descent.
 - Vapnik and Chervonenkis (1971), not opened: original.
 
-**Packed.** `.sources/packs/generalisation.md` settles the open points. Its second central statement goes beside the main result: when each model is chosen after seeing earlier scores, k is the number of models that could have been submitted over all score histories. With 1,000 one-bit replies at n = 10,000 the bound is 0.187 instead of 0.023. The pack recomputes the numbers marked as ours, and the finisher checks them again.
+**Packed.** `book/packs/generalisation.md` settles the open points. Its second central statement goes beside the main result: when each model is chosen after seeing earlier scores, k is the number of models that could have been submitted over all score histories. With 1,000 one-bit replies at n = 10,000 the bound is 0.187 instead of 0.023. The pack recomputes the numbers marked as ours, and the finisher checks them again.
 
 ## Old frame lines that differ, to trim
 

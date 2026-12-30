@@ -1,4 +1,4 @@
-"""Checks for .sources/packs/vit.md. Run: python3 .sources/packs/vit-check.py (NumPy only).
+"""Checks for book/packs/vit.md. Run: python3 book/packs/vit-check.py (NumPy only).
 
 Every attention here uses position-only scores, so it does not implement a ViT block.
 """

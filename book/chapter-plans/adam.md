@@ -68,7 +68,7 @@ research:
 - `radam`, pp. 3-4, against `prenorm`, pp. 4-6: rival accounts of warmup.
 - `kunstner24`, pp. 1, 4, Theorem 3 p. 8: later explanation.
 
-**Packed.** `.sources/packs/adam.md` settles the open points, and `adam-check.py` beside it reproduces the numbers.
+**Packed.** `book/packs/adam.md` settles the open points, and `adam-check.py` beside it reproduces the numbers.
 - The paper writes 3.16 alpha as a bound at the defaults. Two equal gradients after a long silence already give 4.25 alpha. 7.27 alpha holds at every step and cannot be improved.
 - PyTorch's `AdamW` multiplies the decay by the learning rate, and the AdamW paper does not.
 - Reddi et al. choose the problem after the betas. Zhang et al. fix the problem first. Keep that order of quantifiers.

@@ -1,6 +1,6 @@
 # Source pack: `cross-entropy` (log loss, entropy, KL, maximum likelihood as projection)
 
-"Ours" marks a derivation or example made for this pack. None is new mathematics: present it as standard and have the finisher check it. Numbers marked ours are checked by `.sources/packs/cross-entropy-check.py`. Page numbers are **PDF pages** of the file named in section 13. [A] marks appendix material. log is natural unless written log_2.
+"Ours" marks a derivation or example made for this pack. None is new mathematics: present it as standard and have the finisher check it. Numbers marked ours are checked by `book/packs/cross-entropy-check.py`. Page numbers are **PDF pages** of the file named in section 13. [A] marks appendix material. log is natural unless written log_2.
 
 ## 0. Assignment
 

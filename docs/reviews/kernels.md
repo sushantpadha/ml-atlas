@@ -1,4 +1,4 @@
-PASS: Tier full. Written by Sonnet from `.sources/packs/kernels.md`, checked by Opus.
+PASS: Tier full. Written by Sonnet from `book/packs/kernels.md`, checked by Opus.
 
 Opus confirmed the theorem and derivations. Its findings on sources and flow were addressed: the 2001 paper's own claims, Boser's cleaned test set, the variance formula's credit, the assumptions behind the uniform, Rudi-Rosasco and tangent-kernel results, how the Ghorbani models were trained, and the order of the PCA and Yang-Hu passages.
 

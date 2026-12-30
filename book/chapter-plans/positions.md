@@ -55,7 +55,7 @@ research:
 - `yun-universal` p. 4, theorems 2 and 3: what position adds to expressivity.
 - `alibi` pp. 3-6: extrapolation. `haviv` pp. 3-5: no encoding. `kazemnejad` pp. 4-6: contrary evidence and theorem 1. `interpolation` pp. 4-5 and `yarn` pp. 4-6: extension.
 
-**Packed.** `.sources/packs/positions.md` settles the open points, and `positions-check.py` beside it reproduces the numbers.
+**Packed.** `book/packs/positions.md` settles the open points, and `positions-check.py` beside it reproduces the numbers.
 - The group argument is published (STRING 2025, theorems 3.2 and 3.4, with related forms elsewhere). Credit it. The version with separate query and key maps was not found in a limited search.
 - For fixed content a rotation score cannot decay, since it returns arbitrarily close to earlier values. RoFormer bounds a factor of the score.
 - ALiBi extrapolates in perplexity and mostly fails the tasks.

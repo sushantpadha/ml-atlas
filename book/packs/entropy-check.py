@@ -1,4 +1,4 @@
-"""Check the numbers marked ours in entropy.md. Run: python3 .sources/packs/entropy-check.py"""
+"""Check the numbers marked ours in entropy.md. Run: python3 book/packs/entropy-check.py"""
 from math import log, isclose
 from itertools import product
 

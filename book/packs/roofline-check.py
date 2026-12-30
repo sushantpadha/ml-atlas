@@ -1,6 +1,6 @@
 """Recompute the numbers tagged [check] in roofline.md. Standard library only.
 
-    python3 -I .sources/packs/roofline-check.py
+    python3 -I book/packs/roofline-check.py
 """
 
 from itertools import product

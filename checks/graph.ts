@@ -81,7 +81,7 @@ for (const { id, part, tier, status, coveredBy, pack } of book.chapters) {
       /^PASS\b/.test(readFileSync("docs/reviews/" + id + ".md", "utf8")),
       id,
     );
-  assert.equal(pack, existsSync(".sources/packs/" + id + ".md"), id + " pack");
+  assert.equal(pack, existsSync("book/packs/" + id + ".md"), id + " pack");
   assert.equal(new Set(coveredBy).size, coveredBy.length, id + " coveredBy");
   for (const survey of coveredBy)
     assert(byId.has(survey) && survey !== id, `${id} coveredBy ${survey}`);

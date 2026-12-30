@@ -1,6 +1,6 @@
 # Source pack: `sampling` (drawing from a law, independence, replacement, data construction)
 
-"Ours" marks an example or derivation made for this pack. None is new mathematics: present it as standard. Page numbers are **PDF pages** of the files in section 11. [A] marks appendix material. Numbers are checked by `.sources/packs/sampling-check.py`.
+"Ours" marks an example or derivation made for this pack. None is new mathematics: present it as standard. Page numbers are **PDF pages** of the files in section 11. [A] marks appendix material. Numbers are checked by `book/packs/sampling-check.py`.
 
 ## 0. Assignment
 

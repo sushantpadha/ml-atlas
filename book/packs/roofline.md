@@ -1,6 +1,6 @@
 # Source pack: `roofline`, with satellites `throughput`, `cpu-gpu`, `simt`, `warps`
 
-Gathered 2026-12-29 for the TinyCLIP path. "Ours" marks a derivation, computation or example made for this pack; none is claimed as new, and the writer should check it. Numbers tagged [check] are recomputed by `.sources/packs/roofline-check.py` (standard library, no GPU). No benchmark was run. "PDF p." is the page of the PDF file.
+Gathered 2026-12-29 for the TinyCLIP path. "Ours" marks a derivation, computation or example made for this pack; none is claimed as new, and the writer should check it. Numbers tagged [check] are recomputed by `book/packs/roofline-check.py` (standard library, no GPU). No benchmark was run. "PDF p." is the page of the PDF file.
 
 ## 0. Assignment and boundaries
 

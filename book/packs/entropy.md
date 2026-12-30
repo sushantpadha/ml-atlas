@@ -1,12 +1,12 @@
 # Source pack: `entropy` (expected self-information, units, extremes, conditioning, chain rule)
 
-"Ours" marks a derivation or example made for this pack. None is new mathematics: present it as standard and have the finisher check it. Numbers marked ours are checked by `.sources/packs/entropy-check.py`. Page numbers are **PDF pages** of the files in section 14. [A] marks appendix material. ln is natural, log_2 is binary, and H without a subscript is in nats.
+"Ours" marks a derivation or example made for this pack. None is new mathematics: present it as standard and have the finisher check it. Numbers marked ours are checked by `book/packs/entropy-check.py`. Page numbers are **PDF pages** of the files in section 14. [A] marks appendix material. ln is natural, log_2 is binary, and H without a subscript is in nats.
 
 ## 0. Assignment
 
 - Tier **full**, on route. `src/graph.ts`: needs `random-variables`, `expectation`; question "How much uncertainty does a probability distribution contain?"; idea "Entropy is the expected negative log probability of an outcome."
 - No `book/chapters/entropy.mdx`, so there are no section ids, interactive code or old examples to preserve. `src/graph.ts` also links `tokenisers` -> `entropy` ("The cost of a cut is the sum of negative log probabilities of its pieces") and `soft-labels` needs `entropy`. `reverse-kl.mdx` has a section with `id="entropy"`, which is unrelated to this chapter.
-- **Conflict to settle (coordinator).** `book/chapter-plans/entropy.md` says `cross-entropy` covers `entropy` "fully", and `.sources/packs/cross-entropy.md` section 4 holds the coding theorem. This pack follows the later assignment: `entropy` has its own chapter.
+- **Conflict to settle (coordinator).** `book/chapter-plans/entropy.md` says `cross-entropy` covers `entropy` "fully", and `book/packs/cross-entropy.md` section 4 holds the coding theorem. This pack follows the later assignment: `entropy` has its own chapter.
 - **Owns:** self-information and its expectation, bits and nats, the convention 0 log 0, extremes and concavity, joint and conditional entropy, the chain rule, entropy per symbol of a sequence, estimation of H from samples (the bias only), Shannon's axioms.
 - **Leaves:** to `cross-entropy`: scoring a forecast q, H(p, q), the decomposition H(p) + KL, maximum likelihood, code lengths and Kraft's inequality, arithmetic coding, perplexity, differential entropy. To `kl`: divergence. To `softmax`: maximum entropy under moment constraints. To `infonce`: mutual information bounds. Each gets one sentence and a `<Link>`.
 - Frame: a full chapter, but aim near 4,000 words, since the hard neighbouring material lives elsewhere.

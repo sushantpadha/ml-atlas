@@ -1,6 +1,6 @@
 # Source pack: `batchnorm` (Batch normalisation), with satellite `layernorm`
 
-Collected 2026-12-29. "Ours" marks a derivation or computation made for this pack. None is claimed as new mathematics. Every "ours" number and identity is reproduced by `.sources/packs/batchnorm-check.py` (CPU, float64). Page numbers are PDF pages. Saved PDFs are `.sources/<id>/paper.pdf`, extracted text `.sources/text/<id>.txt`.
+Collected 2026-12-29. "Ours" marks a derivation or computation made for this pack. None is claimed as new mathematics. Every "ours" number and identity is reproduced by `book/packs/batchnorm-check.py` (CPU, float64). Page numbers are PDF pages. Saved PDFs are `.sources/<id>/paper.pdf`, extracted text `.sources/text/<id>.txt`.
 
 Symbols follow `src/notation.md`: rows are examples or tokens, the last axis holds features, `B` is the physical batch, `N` tokens, `d` width. Here `m` is the number of entries that share one statistic.
 
@@ -324,7 +324,7 @@ With `x̂ = (x − μ1)/s` and upstream gradient `q = ∂L/∂y`: apply section 
 - Spectral norm of `J` is `1/s` for `d ≥ 3` (when `σ > 0`). At `ε = 0` it is `sqrt(d)/‖x − μ1‖`.
 - `d = 2`, `ε = 0`: `J = 0`. `d = 1`: output constant.
 
-**Flag for `block`.** [Xiong et al.](https://arxiv.org/pdf/2002.04745) Lemma 3 (p. 6) states `‖J_LN(x)‖ = O(sqrt(d)/‖x‖)`, and `.sources/packs/block.md` section 6 quotes it. Their proof (pp. 12-13) bounds in terms of the **centred** vector `y = x(I − 11ᵀ/d)`. Since `‖y‖ ≤ ‖x‖`, the stated form does not follow for `x` with a large mean: `x = (101, 99, 101, 99)` has norm `sqrt(d)/‖y‖ = 1` but `sqrt(d)/‖x‖ = 0.01`. Write `‖x − μ1‖`, or say the mean is assumed near zero (ours).
+**Flag for `block`.** [Xiong et al.](https://arxiv.org/pdf/2002.04745) Lemma 3 (p. 6) states `‖J_LN(x)‖ = O(sqrt(d)/‖x‖)`, and `book/packs/block.md` section 6 quotes it. Their proof (pp. 12-13) bounds in terms of the **centred** vector `y = x(I − 11ᵀ/d)`. Since `‖y‖ ≤ ‖x‖`, the stated form does not follow for `x` with a large mean: `x = (101, 99, 101, 99)` has norm `sqrt(d)/‖y‖ = 1` but `sqrt(d)/‖x‖ = 0.01`. Write `‖x − μ1‖`, or say the mean is assumed near zero (ours).
 
 ### Invariance conditions
 

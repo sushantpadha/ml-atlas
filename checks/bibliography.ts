@@ -473,7 +473,7 @@ function see(
 const files = git(
   "ls-files",
   "book/chapters",
-  ".sources/packs",
+  "book/packs",
   "docs/reviews",
   "checks",
 )

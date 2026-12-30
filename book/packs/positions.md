@@ -1,6 +1,6 @@
 # Source pack: `positions` (position information)
 
-"Ours" marks a derivation or example made for this pack. None is claimed as new mathematics. Page numbers are PDF pages of the file linked. Sources were opened and read at the pages given, not in full. Numbers marked [script] come from `.sources/packs/positions-check.py` (`python3 .sources/packs/positions-check.py`, numpy only). **[appendix]** marks material a first reading can skip.
+"Ours" marks a derivation or example made for this pack. None is claimed as new mathematics. Page numbers are PDF pages of the file linked. Sources were opened and read at the pages given, not in full. Numbers marked [script] come from `book/packs/positions-check.py` (`python3 book/packs/positions-check.py`, numpy only). **[appendix]** marks material a first reading can skip.
 
 ## 0. Assignment and corrections
 

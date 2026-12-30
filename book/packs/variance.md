@@ -1,6 +1,6 @@
 # Source pack: `variance` (second central moment, covariance, averages)
 
-"Ours" marks a derivation or example made for this pack. None is new mathematics: present it as standard and have the finisher check it. Numbers marked ours are recomputed by `.sources/packs/variance-check.py`. Page numbers are **PDF pages** of the files in section 13. [A] marks appendix material. log is natural.
+"Ours" marks a derivation or example made for this pack. None is new mathematics: present it as standard and have the finisher check it. Numbers marked ours are recomputed by `book/packs/variance-check.py`. Page numbers are **PDF pages** of the files in section 13. [A] marks appendix material. log is natural.
 
 ## 0. Assignment
 

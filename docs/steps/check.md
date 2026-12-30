@@ -2,7 +2,7 @@
 
 Answer the questions that have a right answer. Start in a fresh session, and finish and commit each chapter before the next.
 
-**Read:** `book/chapter-plans/<id>.md`, `book/chapters/<id>.mdx`, `.sources/packs/<id>.md` (or its survey's), `docs/reviews/<id>.md` if there is one, `src/notation.md`, `docs/style/sources.md`, `docs/style/figures.md` and `docs/style/glossary.md`. Before you change code or a citation in the text, read `docs/style/mdx.md`.
+**Read:** `book/chapter-plans/<id>.md`, `book/chapters/<id>.mdx`, `book/packs/<id>.md` (or its survey's), `docs/reviews/<id>.md` if there is one, `src/notation.md`, `docs/style/sources.md`, `docs/style/figures.md` and `docs/style/glossary.md`. Before you change code or a citation in the text, read `docs/style/mdx.md`.
 
 **Write:** `checks/<id>.py`, corrections in the text, and `docs/reviews/<id>.md`.
 

@@ -1,6 +1,6 @@
 # Source pack: `initialisation` (Initialisation and variance)
 
-"Ours" marks a derivation, computation or measurement made for this pack. None is claimed as new mathematics. "p." is the PDF page of the linked file unless "printed" is written. Simulations are in [initialisation-check.py](/home/dietcoke/.t3/projects/ml2/.sources/packs/initialisation-check.py), parts a to h. Run `python initialisation-check.py a` with a Python that has torch, numpy and scipy.
+"Ours" marks a derivation, computation or measurement made for this pack. None is claimed as new mathematics. "p." is the PDF page of the linked file unless "printed" is written. Simulations are in [initialisation-check.py](/home/dietcoke/.t3/projects/ml2/book/packs/initialisation-check.py), parts a to h. Run `python initialisation-check.py a` with a Python that has torch, numpy and scipy.
 
 ## 0. Assignment
 

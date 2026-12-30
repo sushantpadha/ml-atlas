@@ -68,7 +68,7 @@ research:
 - `bert` pp. 4 and 12: objective and corruption.
 - `catemptytongue` p. 3, table 1: exact search returns the empty translation for 51.8% of sentences. `nucleus` pp. 5-7, sec. 4.3.
 
-**Packed.** `.sources/packs/gpt.md` settles the open points.
+**Packed.** `book/packs/gpt.md` settles the open points.
 - The product is a distribution over finite strings exactly when the model stops with probability one (Du et al. 2023). A softmax model with a finite window always does.
 - Section 3 uses the pack's two-token model. Its eight text probabilities sum to 1, and to 1.269 when the mask is removed.
 - Cho withdrew the claim that BERT is a Markov random field. BERT's conditionals need not come from one joint distribution.

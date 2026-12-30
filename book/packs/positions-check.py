@@ -1,4 +1,4 @@
-"""Numbers quoted in positions.md. Run: python3 .sources/packs/positions-check.py"""
+"""Numbers quoted in positions.md. Run: python3 book/packs/positions-check.py"""
 import math
 import numpy as np
 

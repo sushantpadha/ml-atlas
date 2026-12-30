@@ -64,7 +64,7 @@ research:
 - `deit` pp. 9 and 15: results and ablations. `howtotrainvit` pp. 5-7.
 - `convnext`; `convnets-scale` pp. 1-3: the challenge.
 
-**Packed.** `.sources/packs/vit.md` settles the open points, and `vit-check.py` beside it reproduces the numbers.
+**Packed.** `book/packs/vit.md` settles the open points, and `vit-check.py` beside it reproduces the numbers.
 - With $K^2$ heads the theorem holds only in the limit. Finite position-only scores give every pixel some weight, so $K^2$ heads cannot realise every kernel exactly, and $K^2+1$ heads can. This is our argument, checked by the coordinator.
 - No published patch version was confirmed. Li et al. (2021) prove one for heads as wide as the token, and a search result says the paper was withdrawn from ICLR 2022. Present it with that caution or leave it out.
 - The same fixed permutation of patches in training and test leaves ViT's distribution of predictions unchanged. It shows how little ViT assumes about images.

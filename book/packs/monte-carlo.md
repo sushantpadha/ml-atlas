@@ -1,6 +1,6 @@
 # Source pack: `monte-carlo` (sample-mean estimator and standard error)
 
-"Ours" marks an example or derivation made for this pack. None is new mathematics, so present it as standard. All TinyCLIP numbers in the examples are **toy values** unless a paper page is given. Page numbers are PDF pages. Numbers are checked by `.sources/packs/monte-carlo-check.py`, which also draws the figures.
+"Ours" marks an example or derivation made for this pack. None is new mathematics, so present it as standard. All TinyCLIP numbers in the examples are **toy values** unless a paper page is given. Page numbers are PDF pages. Numbers are checked by `book/packs/monte-carlo-check.py`, which also draws the figures.
 
 ## 0. Assignment
 

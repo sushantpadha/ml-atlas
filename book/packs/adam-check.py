@@ -1,6 +1,6 @@
 """Checks every number and proof step that the adam pack marks "ours".
 
-Run from the repository root: python3 .sources/packs/adam-check.py
+Run from the repository root: python3 book/packs/adam-check.py
 Needs numpy. Prints the values the pack quotes and asserts the claims.
 """
 import numpy as np

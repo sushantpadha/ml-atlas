@@ -26,7 +26,7 @@
 7. Efron (1975) is an asymptotic calculation, not an experiment.
 8. `src/graph.ts` says "maximize the observed data's probability". For continuous data it is a density. Report this, do not edit it in the drafting task.
 
-**Boundaries** (checked against `.sources/packs/cross-entropy.md`).
+**Boundaries** (checked against `book/packs/cross-entropy.md`).
 - `cross-entropy` owns the decomposition E_p[−log q] = H(p) + KL(p‖q), maximum likelihood as KL projection, Gaussian noise → squared error, Bernoulli → logistic loss, direction of KL, zero counts and MAP. **Link, do not re-prove.** It explicitly hands `mle` two things: the history of likelihood, and the uniform convergence that makes sample minimisers converge.
 - `logistic` owns existence, separation, calibration and the proportional regime (parameters growing with n). `linear` owns Gauss-Markov and least squares. `discriminative-generative` owns the Efron comparison in full. `em` owns latent-variable fitting. `gradients` owns steepest descent under a norm. `softmax` owns its gradient. `gpt` owns the token chain rule.
 

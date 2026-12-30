@@ -30,3 +30,13 @@ assert 50257 * 768 == 38_597_376
 assert 16 * 16 * 3 * 768 == 589_824
 layer = torch.nn.Embedding(4, 2, _weight=E.detach().clone())
 assert torch.equal(layer(full), E[full])
+
+# Share of the token table in the smallest and largest GPT-2, with the totals of checks/gpt.py.
+assert round(100 * 50257 * 768 / 124_439_808) == 31 and round(100 * 50257 * 1600 / 1_557_611_200) == 5
+assert round(50257 * 768 / 589_824) == 65
+
+# An invertible change of basis between table and next matrix keeps the output and changes cosines.
+S = torch.tensor([[1., 2.], [0., 1.]])
+W = torch.randn(2, 3)
+torch.testing.assert_close(E.detach() @ S @ (torch.linalg.inv(S) @ W), E.detach() @ W)
+assert abs(torch.cosine_similarity(E[1] @ S, E[3] @ S, dim=0).item() - cos) > 0.01

@@ -29,3 +29,6 @@ from_b = [0.4 / 2] * 2
 assert sorted(from_a + from_b, reverse=True)[:2] == from_b
 assert math.isclose(from_a[0] * 1.0, 0.15)
 assert math.isclose(from_b[0] * 0.5, 0.10)
+
+# Expected utility: an empty output at 0.10 against ten paraphrases at 0.09 each.
+assert abs(0.10 + 10 * 0.09 - 1) < 1e-12 and round(0.09 + 0.8 * 9 * 0.09, 3) == 0.738

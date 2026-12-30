@@ -1,10 +1,16 @@
+Byte pair encoding builds a vocabulary from a corpus by repeatedly replacing the most frequent adjacent pair of symbols with a new symbol. The vocabulary size is the number of starting symbols plus the number of merges, so it can be set in advance. A new word is cut by replaying the merges in the order in which they were learned, and it falls back to the starting symbols where none applies. The procedure is greedy and uses counts alone. It gives no guarantee that the resulting pieces are the best possible list of that size or that they coincide with meaningful parts of words.
+
 <Section id="merge" title="Learning the merge list">
 
-A word list breaks on new words. A character list makes long sequences. You would like short codes for common strings and a way to spell the rest. Who decides what counts as common?
+A list of words fails on unseen words, and a list of characters makes sequences long (<Link id="tokens" />). We want short codes for common strings together with a way to spell the rest, and a rule that decides from data which strings are common enough.
 
-Start with each word split into characters and count adjacent pairs across the corpus. Choose the most frequent pair and replace its disjoint occurrences with a single symbol. Count again and repeat until the merge budget is exhausted or no adjacent pair remains.
+Counting all substrings and keeping the most frequent ones is a first idea. It spends entries badly, since every part of a frequent string is at least as frequent as the string itself. A list with "ferry" would also contain "ferr", "erry", "err" and many more. It is better to count again after each addition, on a corpus in which the string just added has been replaced by a single symbol. The parts then keep only the occurrences that lie outside it.
 
-Here is a tiny corpus. "low" appears $5$ times, "lowest" $2$, "newer" $6$ and "wider" $3$. A dot marks the end of each word. The pair e, r occurs in all six copies of "newer" and all three of "wider", so it goes first. Which pair would you merge second?
+This procedure is a compression algorithm due to Gage (1994), which replaced the most frequent pair of bytes by an unused byte. [Sennrich, Haddow and Birch (2016, section 3.2)](https://aclanthology.org/P16-1162.pdf#page=3) applied it to the characters of words, to translate rare words by pieces. They report gains of up to $1.1$ and $1.3$ BLEU for English to German and English to Russian over a baseline that looked rare words up in a dictionary.
+
+> **Byte pair encoding.** Start with each word as a sequence of characters. Count all adjacent pairs of symbols in the corpus, replace every occurrence of the most frequent pair by one new symbol, and repeat. The ordered list of merges is the tokeniser.
+
+Take a corpus with "low" $5$ times, "lowest" $2$, "newer" $6$ and "wider" $3$ times. A dot marks the end of each word, so that a suffix can be told from the same letters inside a word, and pairs across words are not counted. The pair e, r occurs in all six copies of "newer" and all three of "wider", nine times, and is merged first. Which pair comes second?
 
 <figure>
 <table>
@@ -20,23 +26,31 @@ Here is a tiny corpus. "low" appears $5$ times, "lowest" $2$, "newer" $6$ and "w
 <figcaption>Counts are weighted by how often each word appears. Ties go to the pair that comes first in the alphabet, with the dot last. The word types come from [Sennrich et al. (2016), Figure 1](https://aclanthology.org/P16-1162.pdf); the frequencies are chosen for this example.</figcaption>
 </figure>
 
-Each replacement shortens the corpus by one symbol. In this example the occurrences of each selected pair are disjoint, so the reduction equals the pair count. Overlapping pairs are different: in `aaa`, there are two occurrences of `aa` but only one can be replaced. The example begins with $11$ different symbols and each merge introduces a distinct new entry, giving
+The new symbol "er" is counted like any other, and it is followed by the end of the word all nine times. Each replacement shortens the corpus by one symbol, so here the total falls by the count of the merged pair. In general it falls by the number of replacements, which can be smaller when occurrences overlap. The string `aaa` contains `aa` twice, but only one can be replaced.
+
+Every merge adds one entry to the list and removes none, so
 
 $$
-|\text{list}|=|\text{starting symbols}|+\text{merges}.
+|\text{list}|=|\text{starting symbols}|+\text{merges},
 $$
+
+which is $11+4=15$ in the example. Since the pair is chosen to shorten the corpus most at the present step, the method is greedy. Nothing ensures that four merges chosen jointly could not shorten it further.
 
 </Section>
 
 <Section id="replay" title="Applying the merge list">
 
-To cut a new word, spell it in characters and apply the recorded merges in the order they were learned. "Lower" never appeared in the corpus. The first two merges build its ending and the next two build "low". The result is two pieces, low and er with the dot. If no merge applies and all the input characters belong to the base vocabulary, the character sequence is unchanged.
+To cut a new word, spell it in starting symbols and apply the recorded merges in the order in which they were learned. The word "lower" is not in the corpus. The first two merges form "er" with its dot and the next two form "low", and the result is these two pieces. A word to which no merge applies remains a sequence of characters.
 
-The order matters. The merges are not a dictionary from which you pick the longest match. Skip a merge or change the order and you can get different pieces, and different ids, for the same word.
+The order is part of the tokeniser. The list is not used as a dictionary from which to take the longest match. In the example, applying the four merges in reverse leaves "lower" as "lo", "w", "er" and the dot, because "lo" and "w" are tested before "lo" exists. Two programs with the same list of pieces but different merge orders can thus assign different ids to the same text.
 
-[Sennrich, Haddow and Birch (2016), section 3.2](https://aclanthology.org/P16-1162.pdf) adapted BPE from compression to represent rare words in translation. [Radford et al. (2019), section 2.2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4) describe GPT-2's use of all $256$ byte values as base symbols, so any UTF-8 text can be encoded.
+A character outside the starting symbols still has no code. [Radford et al. (2019, section 2.2)](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4) start GPT-2's list from the $256$ byte values, so that any UTF-8 text can be encoded. <Link id="tokenisers" /> describes what this fallback costs in length and compares BPE with a method that scores whole segmentations by probability.
 
-Frequency can favour a linguistic unit such as the suffix "er", but the procedure uses only pair counts. Once it combines two symbols it does not split them in subsequent steps.
+Frequent pieces can coincide with units of the language, as "er" with its dot does here with an English suffix. The procedure does not know this. It never splits a symbol that it has formed, so an early merge that crosses the boundary between a stem and a suffix stays in all later pieces built on it.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the end of word mark?</summary>
@@ -48,6 +62,11 @@ A merge building `er` has no marker with which to distinguish a suffix from an i
 Zero merges leave a character list. If you continue until no pair is left, every word in the corpus becomes a single symbol.
 </details>
 
-Section 3.2 of the paper by Sennrich et al. gives the algorithm with a short program.
+<details>
+<summary>A corpus of DNA consists of the letters A, C, G and T without spaces. What does BPE learn with 60 merges, and what changes if the four letters are independent and equally likely?</summary>
+
+The list has $4+60=64$ entries. In real sequences the first merges pick out repeated motifs. If the letters are independent and equally likely, all $16$ pairs have nearly the same count, so the merges follow chance fluctuations and shorten the sequence without revealing any structure.
+
+</details>
 
 </Section>

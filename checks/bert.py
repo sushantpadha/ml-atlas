@@ -30,3 +30,5 @@ assert (grad[0].abs().sum(-1) > 0).all()
 
 # Keep the corruption mix when increasing the target selection rate.
 assert round(0.8 * 0.8 * 100) == 64
+
+assert round(100 * 0.15**2) == 2  # both copies of a column hidden

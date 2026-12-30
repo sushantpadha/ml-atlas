@@ -2,23 +2,23 @@ A transformer reads a table with one row per unit of input, and dense self-atten
 
 <Section id="rows" title="Input units and sequence length">
 
-Dense self-attention operates on a sequence of vectors, with a score for each ordered pair of positions. Its cost therefore depends on how many positions the input representation assigns to a sentence or image.
+Dense self-attention receives a table with one row of features per input unit and computes a score for each ordered pair of rows. With $N$ rows that is $N^2$ scores in every head and every layer, so the choice of unit fixes the cost before any parameter is chosen. For text there are two obvious candidates, the word and the character.
 
-Take the sentence "the ferry left the pier". You could give the model one row per word. That makes five rows. You could give it one row per character, counting spaces. That makes $23$. Both tables carry the same sentence. Which would you rather pay for?
+Take the sentence "the ferry left the pier". Cut into words it has $5$ rows and $25$ scores. Cut into characters, with spaces counted, it has $23$ rows and $529$ scores, about $21$ times as many. The longer table carries the same sentence, and a character on its own says little, so the network must first learn which runs of characters belong together.
 
-Attention scores every pair of rows. Five words need $25$ scores. The $23$ characters need $529$, about $21$ times as many. The character table also asks the model to rediscover that f, e, r, r, y belong together before it can say anything about boats.
+Words are the cheaper unit, but a list of words is never complete. If the list was built from text without the word "ferries", then "the ferries left" contains a string with no entry. The usual repair replaces it by a shared unknown symbol, which discards the word before the first layer. The neural language model of [Bengio et al. (2003, section 4)](https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf#page=11) worked this way: every word seen at most three times in the Brown corpus was merged into one symbol, leaving a list of $16{,}383$ words. The words lost are the rare ones, among them names and inflected forms.
 
-So words look like an easy win. Now hand the model the sentence "the ferries left". If "ferries" never appeared when you built the word list, it has no row to stand on. You have to replace it with a shared unknown marker, and the word is gone before the first layer runs.
+[Sennrich, Haddow and Birch (2016)](https://aclanthology.org/P16-1162.pdf) removed the unknown symbol from neural translation by cutting rare words into **subwords**, pieces that recur across many words. Images met the same trade later. [Cordonnier, Loukas and Jaggi (2020)](https://arxiv.org/pdf/1911.03584) grouped pixels into $2\times2$ patches before attention, and [Dosovitskiy et al. (2021)](https://arxiv.org/abs/2010.11929) used patches of $16\times16$ and $32\times32$.
 
-> **Input tokenisation.** Partitioning text into smaller units improves vocabulary coverage but may lengthen the sequence. For images, the corresponding choice is the spatial extent of a patch. How do these choices change the number of pairwise scores, and which errors can a shape check detect?
+> **Input units.** A tokeniser cuts an input into units from a fixed list, or an image into patches of a fixed size. Smaller units cover more inputs with a shorter list and give more rows, and attention pays for the square of the number of rows.
+
+Two questions follow. How do pieces avoid the unknown symbol at little cost in length? For images, how does the patch side set the number of rows, and how can one check that a patch contains the pixels it should?
 
 </Section>
 
 <Section id="pieces" title="Character, word and subword tokenisation">
 
-Keep a small list of allowed pieces and cut each word into the longest pieces you can find. Suppose the list holds "the", "left", "pier", "ferr", "y" and "ies", plus every single character as a fallback. Then "ferry" becomes two pieces and so does "ferries". They share their first piece, so whatever the model learns about "ferr" helps with both.
-
-Before you read the table, guess which row would survive a word nobody has seen.
+Let the list contain some frequent strings together with every single character, and cut each word greedily into the longest pieces available. Suppose the frequent strings are "the", "left", "pier", "ferr", "y" and "ies". Then "ferry" becomes "ferr" and "y", and "ferries" becomes "ferr" and "ies". The two words share their first piece, so what the network learns about "ferr" in one is available in the other. A list of words would have given them unrelated entries.
 
 <figure>
 <table>
@@ -32,31 +32,29 @@ Before you read the table, guess which row would survive a word nobody has seen.
 <figcaption>The sentence "the ferry left the pier" under three choices of unit. The piece list is invented for this example, and the piece row leaves spaces out.</figcaption>
 </figure>
 
-Pieces cost one extra row here and never fail, because any word can fall back to single characters. The tokenisers chapter develops methods for learning the vocabulary from data.
+In this sentence pieces cost one row more than words. They never fail on a string made of listed characters, since single characters remain as a **fallback**. A string of unlisted characters would still fail. Bytes remove that exception. A computer stores text as bytes, each of which has one of $256$ values, so a list that contains all $256$ can spell any string in the UTF-8 encoding. [Radford et al. (2019, section 2.2)](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4) start GPT-2's vocabulary from these values.
 
-You can push the fallback one step lower. A computer already stores text as bytes, and a byte takes one of $256$ values. [Radford et al. (2019, section 2.2)](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) use these $256$ values as the base vocabulary for byte-level BPE. A vocabulary that retains these entries can represent any UTF-8 byte sequence.
+The price of the fallback is length. A word that needs it costs one row per character, and with bytes a character outside the ASCII set costs two to four rows. Which strings deserve a piece of their own is therefore a question about frequency. <Link id="bpe" /> learns the list from pair counts, and <Link id="tokenisers" /> compares ways to cut a word once the list is known.
 
 </Section>
 
 <Section id="names" title="Vocabulary indices">
 
-Once the list of pieces is fixed, number its entries. The model receives those numbers. Suppose "the" is $0$, "ferry" is $1$, "left" is $2$ and "pier" is $3$. The sentence becomes $[0,1,2,0,3]$.
+The list of pieces is called the **vocabulary**. Number its $V$ entries from $0$ to $V-1$, and let the network receive the numbers. With "the" as $0$, "ferry" as $1$, "left" as $2$ and "pier" as $3$, the sentence becomes $[0,1,2,0,3]$.
 
-Although $2$ is midway between $1$ and $3$, this arithmetic relation says nothing about the corresponding words. A permutation of the ids preserves the lookup when the embedding rows undergo the same permutation.
+The numbering is arbitrary. That $2$ lies between $1$ and $3$ says nothing about the words "ferry", "left" and "pier", and any permutation of the ids would serve, provided that everything indexed by an id is permuted with it. The network must therefore use an id as an index and never as a quantity. <Link id="embeddings" /> takes this step, by using it to select a learned row of features.
 
-The next chapter uses an id as an index into a table of learned feature vectors.
-
-Let $V$ be the number of entries in the list. A batch of text is an integer table of shape $[B,N]$ whose entries lie between $0$ and $V-1$. The table has no feature axis yet. In a rectangular batch with unequal sequence lengths, pad the shorter sequences to length $N$ and mask padded key positions in attention.
+A batch of $B$ sequences is an integer array of shape $[B,N]$, with no feature axis. Sequences of unequal length are filled up to $N$ with a padding id, whose positions <Link id="masks">a mask</Link> then excludes from attention.
 
 </Section>
 
 <Section id="patches" title="Image patchification">
 
-An image is already a grid of numbers. Could each pixel be a token? A square image with $224$ pixels on a side has $50176$ of them. Every pair would need a score, which is about $2.5$ billion scores per head in every layer.
+A pixel already consists of numbers, so an image could be used as a table with one row per pixel. An image of $224\times224$ pixels would then have $50{,}176$ rows and about $2.5$ billion scores per head in every layer. The remedy is the one used for text, a larger unit. [Dosovitskiy et al. (2021, section 3.1)](https://arxiv.org/abs/2010.11929) cut the image into square patches that do not overlap and list the numbers of each patch as one row. With patches of side $16$ the same image has $14$ patches in each direction, or $196$ rows.
 
-[Dosovitskiy et al. (2021, section 3.1)](https://arxiv.org/abs/2010.11929) split the image into nonoverlapping square patches and flatten each patch. With tiles $16$ pixels wide, the same image gives $14$ tiles across and $14$ down. That makes $196$ tokens. The paper's title compares them to words.
+No list of possible patches is needed, because a patch is not looked up. Its $P^2C$ numbers enter the network directly, where $P$ is the side of the patch in pixels and $C$ the number of colour channels. There is consequently no unknown patch, and the only trade left is between the number of rows and the amount of image that each row must describe.
 
-Here is a version you can do on paper. Number the pixels of a $4\times4$ image in reading order and cut it into $2\times2$ tiles. What does the first token contain?
+Number the pixels of a $4\times4$ image in reading order and cut it into $2\times2$ patches. Before looking at the figure, decide which four pixels form the first row.
 
 <figure>
 <svg viewBox="0 0 380 190" role="img" aria-label="A four by four image cut into two by two patches. Patch zero holds pixels 0, 1, 4 and 5. Patch one holds 2, 3, 6 and 7. Patch two holds 8, 9, 12 and 13. Patch three holds 10, 11, 14 and 15.">
@@ -92,23 +90,23 @@ Here is a version you can do on paper. Number the pixels of a $4\times4$ image i
 <figcaption>Each patch becomes one row. Matching shades identify the source patch for each row, in left-to-right and top-to-bottom order.</figcaption>
 </figure>
 
-The first token holds pixels $0,1,4,5$. They touch in the image, but pixels $1$ and $4$ are three apart in memory. Reading the first four numbers straight from memory gives $0,1,2,3$, which is a thin strip and not a tile. Both tables have the same shape. Only the contents tell them apart.
+The first patch holds pixels $0,1,4,5$. Pixels $1$ and $4$ are neighbours in the patch but three places apart in memory, where the image is stored row by row. Taking the first four numbers in memory gives $0,1,2,3$, a strip of width four. The two tables have the same shape and differ only in their contents, so a test of shapes cannot tell them apart.
 
-Take an image with height $H$, width $W$, $C$ colour channels and square patches of side $P$, where $P$ divides both $H$ and $W$. One tile holds $P^2C$ numbers. The number of tiles is
-
-$$
-N=\frac{H}{P}\cdot\frac{W}{P}=\frac{HW}{P^2}.
-$$
-
-A pixel at row $r$ and column $c$ lands in tile
+Now let the image have height $H$ and width $W$, both divisible by $P$. The number of patches is
 
 $$
-n=\left\lfloor\frac{r}{P}\right\rfloor\frac{W}{P}+\left\lfloor\frac{c}{P}\right\rfloor.
+N=\frac{H}{P}\cdot\frac{W}{P}=\frac{HW}{P^2},
 $$
 
-The first floor counts full rows of tiles above the pixel, and each such row holds $W/P$ tiles. The second floor counts tiles to its left. Pixel $9$ in the drawing sits at $r=2$, $c=1$. Its tile is $1\times2+0=2$, as drawn.
+and the pixel in row $r$ and column $c$ belongs to patch
 
-For $H=W=224$, $P=16$ and $C=3$ we get $N=196$ tokens of $768$ numbers. Halve $P$ and each tile shrinks to a quarter. You get four times as many tokens and sixteen times as many scores.
+$$
+n=\left\lfloor\frac{r}{P}\right\rfloor\frac{W}{P}+\left\lfloor\frac{c}{P}\right\rfloor .
+$$
+
+The first term counts the patches in the complete rows of patches above the pixel, $W/P$ in each, and the second counts the patches to its left. Pixel $9$ of the example has $r=2$ and $c=1$, which gives $n=1\cdot2+0=2$, as drawn.
+
+For $H=W=224$, $P=16$ and $C=3$ there are $196$ rows of $768$ numbers. Halving $P$ divides the area of a patch by four, so $N$ grows four times and the $N^2$ scores sixteen times. <Link id="vit" /> compares this with the rest of the cost of the encoder, which grows more slowly.
 
 <CodeOnly>
 
@@ -137,15 +135,19 @@ The second print shows the tempting mistake. It has the right shape and holds st
 
 </CodeOnly>
 
+The sample prints both tables of the example. The permutation in the third line is what places the pixels of one patch next to each other, and the second print shows the strips that result without it.
+
+</Section>
+
+<Section id="limits" title="Limits of a fixed unit">
+
+A unit is chosen before training and does not adapt to the input. A patch of sky and a patch of printed text receive one row each, although the second contains far more detail, and attention can select only whole patches. In text, letters inside a piece are not visible to the network as separate inputs. The network may learn how its pieces are spelled, but nothing in the input states it.
+
+A token is accordingly not the same thing as a word. Depending on the list it may be a word, a word with the space before it, half a word, a byte or a square of pixels. Statements of the form "the model reads $N$ tokens" say how much a computation costs. How much text or image that covers depends on the tokeniser. When a model handles one input badly, a useful first test is to turn its ids back into text, or to draw its patches in order, since an error at this stage reaches every layer and changes no shape.
+
 </Section>
 
 <Section id="check" title="Check yourself">
-
-Start any shape estimate with $N$. Rows of the table set the memory of the activations. Pairs of rows set the number of attention scores. Doubling the tokens doubles the first and quadruples the second.
-
-When a model reads its input badly, print the tokens before you look at a single weight. Turn the ids back into text, or draw the patches in order. A shape check alone cannot catch a patch that contains the wrong pixels.
-
-The usual misconception is that a token is a word. A token is whatever the list says it is. It may be a word, a word with its leading space, half a word, one byte or a square of pixels.
 
 <details>
 <summary>Why not use very large image patches and save the scores?</summary>
@@ -175,6 +177,11 @@ There are 24 tiles on a side, so 576 tokens and 331776 scores. The 224 pixel ima
 
 </details>
 
-Read section 2.2 of the GPT-2 paper for the case for bytes. Section 3.1 of the Vision Transformer paper defines the patches.
+<details>
+<summary>A video has 16 frames of 224 by 224 pixels. One design cuts each frame into 16 by 16 patches. Another uses blocks of 16 by 16 pixels by 2 frames. Compare the rows and the scores.</summary>
+
+The first gives $16\cdot196=3136$ rows. The second gives half as many, $1568$, so it needs a quarter of the scores. Each of its rows holds twice as many numbers, and a change within a pair of frames is no longer visible to attention as two separate rows.
+
+</details>
 
 </Section>

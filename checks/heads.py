@@ -43,3 +43,9 @@ torch.testing.assert_close(joined, sum(H[m] @ strips[m] for m in range(3)))
 order = [2, 0, 1]
 torch.testing.assert_close(joined, H[order].transpose(0, 1).reshape(5, 6) @ strips[order].reshape(6, 6))
 assert torch.linalg.matrix_rank(H[0] @ strips[0]) <= 2
+
+# Mean of feature one and maximum of feature two with two heads.
+tokens = torch.tensor([[1., 0.2], [5., 0.9], [3., 0.5]])
+mean = torch.zeros(3).softmax(0) @ tokens[:, 0]
+top = (200 * tokens[:, 1]).softmax(0) @ tokens[:, 1]
+assert abs(mean - 3) < 1e-6 and abs(top - 0.9) < 1e-6

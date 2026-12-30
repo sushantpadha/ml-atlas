@@ -59,3 +59,14 @@ for anchor in (10, 30):
 same = torch.tensor([[0.3, -0.2]]).expand(3, 2)
 torch.testing.assert_close(read(a, same), read(b, same))
 assert round(2 * torch.pi * 10000 ** (510 / 512)) == 60611
+
+# One causal layer gives the last row of "dog bites man" and "bites dog man" the same value.
+c, e = ["dog", "bites", "man"], ["bites", "dog", "man"]
+def rows(X, layers):
+    for _ in range(layers):
+        X = (X @ X.T).masked_fill(~torch.ones(3, 3, dtype=torch.bool).tril(), -torch.inf).softmax(-1) @ X
+    return X
+C, F = (torch.tensor([words[w] for w in s]) for s in (c, e))
+torch.testing.assert_close(rows(C, 1)[-1], rows(F, 1)[-1])
+assert not torch.allclose(rows(C, 2)[-1], rows(F, 2)[-1], atol=1e-3)
+assert [round(v, 2) for v in rows(torch.tensor([words[w] for w in b]), 1)[-1].tolist()] == [0.84, 0.58]

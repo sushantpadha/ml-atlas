@@ -1,20 +1,24 @@
+A tokeniser maps text to a sequence of integers and back. It is fixed before the model is trained, and the model receives nothing but its output. We separate its four stages, show which of them can lose information, and derive a dynamic program that finds the most probable segmentation of a word under a model with independent pieces. A vocabulary that contains all bytes can encode any text, but it does not make all text equally cheap. Characters of some scripts need three bytes or more, and the pieces that shorten them must be learned from data.
+
 <Section id="there" title="Encoding and decoding text">
 
-A model reads integers and people write text. Something has to translate in both directions, and it has to do it before the first layer and after the last one. That program is the tokeniser. It is usually trained once and then frozen, and a model works only with the tokeniser it grew up with.
+A language model reads and predicts integers (<Link id="tokens" />). The **tokeniser** is the program that turns text into ids before the first layer, and ids into text after the last. Its list of pieces and its rules are usually fitted once to a corpus and then frozen, since the model's embedding rows acquire their meaning from these ids.
 
-The first requirement sounds trivial. Turn text into ids, turn the ids back, and you should get the same text. Splitting on spaces already fails. "left  the pier" with two spaces comes back with one. Was there a space before the full stop? You threw that away.
+A minimal requirement is that decoding should undo encoding. The most obvious tokeniser, which splits at spaces and joins with spaces, already violates it. The string "left  the pier" with two spaces comes back with one, and text in a language written without spaces is not split at all.
 
-[Kudo and Richardson (2018), section 2.1](https://aclanthology.org/D18-2012.pdf) describe how SentencePiece replaces spaces in the normalised text with a visible marker before segmentation. Joining the pieces and replacing the markers with spaces restores the normalised spacing. The [default normalisation](https://github.com/google/sentencepiece/blob/master/doc/normalization.md) collapses consecutive spaces before this step.
+[Kudo and Richardson (2018, section 2.1)](https://aclanthology.org/D18-2012.pdf) treat the space as a character. SentencePiece replaces each space in the text by a visible marker and then segments the string without regard to words. Joining the pieces and replacing the markers by spaces recovers the segmented string exactly. The qualification is that SentencePiece first normalises the text, and its [default rules](https://github.com/google/sentencepiece/blob/master/doc/normalization.md) collapse consecutive spaces. What is recovered is the normalised text.
+
+> **Lossless segmentation.** If the pieces of a string, joined in order, spell the string, then segmentation loses nothing. Information can be lost only by normalising the text beforehand or by replacing a piece that has no id with an unknown token.
+
+Which segmentation should be chosen when several spell the same string, how large should the vocabulary be, and what do its choices hide from the model?
 
 </Section>
 
 <Section id="stages" title="Normalisation and segmentation">
 
-Most tokenisers do the same four jobs. They clean the text, split it roughly, cut each part into pieces and look up the ids. The first stage can lose information on purpose. The [released OpenAI CLIP tokeniser](https://github.com/openai/CLIP/blob/d05afc436d78f1c48dc0dbf8e5980a9d471f35f6/clip/simple_tokenizer.py#L121-L129) lowercases text before segmentation. For example, "May" and "may" both produce the single id 1270 before the special start and end tokens are added.
+Most tokenisers normalise the text, split it coarsely, for instance at spaces and punctuation, cut each part into pieces and look up the ids. The first stage may lose information deliberately. The [tokeniser released with CLIP](https://github.com/openai/CLIP/blob/d05afc436d78f1c48dc0dbf8e5980a9d471f35f6/clip/simple_tokenizer.py#L121-L129) lowercases its input, so "May" and "may" both become the single id $1270$ between the start and end tokens, and no later layer can separate the month from the verb by its capital.
 
-When the vocabulary can represent every character of the normalised input, the pieces preserve its content. An unknown token can discard information during segmentation as well.
-
-The third stage is where methods differ. Given a list of pieces, a word can often be cut in several ways. Take "ferries" and a list where each piece has a probability. Which cut would you choose?
+The third stage is where methods differ, because a given list usually allows several cuts of one word. Suppose the pieces of "ferries" have the probabilities implied by the following table.
 
 <figure>
 <table>
@@ -28,21 +32,19 @@ The third stage is where methods differ. Given a list of pieces, a word can ofte
 <figcaption>Three cuts of one word. The piece probabilities are invented. Cost is minus the natural logarithm of the probability.</figcaption>
 </figure>
 
-A greedy rule that always takes the longest matching piece starts with "ferri" and ends up with the worst cut in the table. The unigram method multiplies the piece probabilities and picks the cut with the highest product. Byte pair encoding, in the next chapter, replays a recorded list of merges instead.
-
-Let a cut of a string be the pieces $u_1,\dots,u_m$. The unigram model treats pieces as independent, so
+A greedy rule that takes the longest matching piece from the left begins with "ferri" and obtains the worst of the three cuts. The **unigram model** of [Kudo (2018, section 3.2)](https://aclanthology.org/P18-1007.pdf) compares whole cuts instead. It treats pieces as drawn independently, so a cut $u_1,\dots,u_m$ has cost
 
 $$
 \operatorname{cost}(u_1,\dots,u_m)=-\log\prod_{j}p(u_j)=\sum_{j=1}^{m}-\log p(u_j).
 $$
 
-Costs add along the string. The best cut of the first $t$ characters therefore extends the best cut of some shorter prefix. Minimise over last pieces in the vocabulary, with an empty minimum set to infinity.
+A string of $n$ characters has $2^{n-1}$ cuts, too many to list for long strings. Because costs add, the best cut can be found from left to right. Let $c_t$ be the least cost of the first $t$ characters. The last piece of that cut covers characters $s+1,\dots,t$ for some $s<t$, and what precedes it must itself be a best cut of the first $s$ characters, since a cheaper one could be substituted. Hence
 
 $$
-c_t=\min_{s<t}\big[c_s-\log p(x_{s+1:t})\big],\qquad c_0=0.
+c_t=\min_{s<t}\big[c_s-\log p(x_{s+1:t})\big],\qquad c_0=0,
 $$
 
-This is the Viterbi algorithm used by [Kudo (2018), section 3.1](https://aclanthology.org/P18-1007.pdf). It looks at every cut without listing them.
+where $s$ ranges over positions for which $x_{s+1:t}$ is in the vocabulary, and the minimum is infinite if there are none. This is a case of the Viterbi algorithm. If no piece is longer than $\ell$ characters, it needs at most $n\ell$ lookups.
 
 ~~~text
 best[0] = 0
@@ -53,29 +55,35 @@ for t in 1..length(word):
 walk back from the end to read off the pieces
 ~~~
 
+The probabilities are estimated from a corpus together with the list. Kudo starts from a large list, repeatedly fits the probabilities by expectation maximisation and removes the pieces whose loss reduces the likelihood least, always keeping single characters. The same model can also sample a segmentation in place of the best one, which Kudo uses to train translation models on varied cuts of the same sentence.
+
+<Link id="bpe" /> uses no probabilities. It builds its list by merging frequent pairs and cuts new words by replaying the merges.
+
 </Section>
 
 <Section id="list" title="Vocabulary size">
 
-A larger vocabulary can allow shorter segmentations. Dense self-attention computes a number of scores quadratic in the resulting sequence length. A longer list also costs weights. Each entry needs a row in the embedding table and a score at the output. Growing the list from $32000$ to $50257$ entries at width $4096$ adds about $75$ million numbers to each of those tables.
+A larger vocabulary allows shorter sequences, and dense attention computes a number of scores quadratic in the length. The cost of the larger list lies in the embedding table and the output matrix, which each have one row per entry. Going from $32{,}000$ to $50{,}257$ entries at width $4096$ adds about $75$ million weights to each. A further cost falls on the new entries themselves. The pieces added last are the rarest, so their rows receive the fewest gradient contributions from the lookup and are the least well determined.
 
-Rare entries are the hidden cost. A piece that shows up a handful of times in training has a row that hardly moved from its starting value. The model has a name for it and no idea what it means.
-
-At the other end you need a floor that never fails. Bytes provide it. UTF-8 represents Unicode text as bytes, so a vocabulary containing all $256$ byte values can encode any such text. The spelling may be long. A letter of Hindi in the Devanagari script takes three bytes where a letter of English takes one. The same message then costs more tokens in one language than in another, unless the list has learned pieces for both.
+At the other end the list needs a fallback, or some strings have no cut. UTF-8 represents every Unicode character by one to four bytes, so a list that includes all $256$ byte values can encode any text. The number of bytes varies by script. An unaccented English letter takes one, and a letter of Hindi in Devanagari takes three. Without learned pieces for Hindi, a message in it is therefore about three times as long in tokens as one with the same number of letters in English, and the context window holds correspondingly less of it. Learned pieces reduce the ratio only to the extent that the corpus used to fit them contained the language.
 
 </Section>
 
-<Section id="blame" title="Diagnosing segmentation errors">
+<Section id="blame" title="Effects of segmentation on model behaviour">
 
-When a tokeniser maps two strings to the same ids, the model receives identical inputs. Ask how many times the letter r appears in "ferry" and the model may receive two pieces, "ferr" and "y". The letters are not in its input. It can answer only if training taught it how pieces are spelled.
+Two strings with the same ids are the same input, and a string whose pieces change is a different input even if a reader sees no difference. Three effects follow.
 
-A space can change the pieces on either side of a prompt boundary. The [released GPT-2 encoder](https://github.com/openai/gpt-2/blob/9b63575ef42771a015060c964af2c3da4cf7c8ab/src/encoder.py) splits "pier" into `["p", "ier"]` and encodes " pier" as one piece. It encodes "Answer: " as `["Answer", ":", " "]`, whereas "Answer: yes" becomes `["Answer", ":", " yes"]`. Appending the text "yes" and encoding the result therefore changes the last piece of the original prompt.
+**Spelling is not visible.** Asked how often the letter r occurs in "ferry", a model may receive the two ids of "ferr" and "y". The letters inside a piece are not part of the input, so a correct answer depends on what training taught about the spelling of these pieces.
 
-The same encoder cuts "123456789" into `["123", "45", "67", "89"]` and "12345678" into `["123", "45", "678"]`. To align these numbers by place value, a column-addition procedure must account for the digits inside each piece and for how many digits lie to its right.
+**Prompt boundaries can shift.** The [encoder released with GPT-2](https://github.com/openai/gpt-2/blob/9b63575ef42771a015060c964af2c3da4cf7c8ab/src/encoder.py) splits "pier" into `["p", "ier"]` but encodes " pier", with its leading space, as one piece. It encodes "Answer: " as `["Answer", ":", " "]` and "Answer: yes" as `["Answer", ":", " yes"]`. The prompt that ends in a space is thus not a prefix of the completed text in tokens. A model prompted with the first must continue from a state that the natural segmentation of the full text never produces.
 
-People tend to assume the tokeniser is harmless plumbing that anyone can swap. Swap it and every id points at another row. The model is then reading a different language.
+**Digits are grouped irregularly.** The same encoder cuts "123456789" into `["123", "45", "67", "89"]` and "12345678" into `["123", "45", "678"]`. Adding such numbers column by column requires knowing how many digits each piece contains and how many follow it, which varies with the length of the number.
 
-When a language model misbehaves on one odd input, print the pieces before anything else. Then decode them and compare with the original text.
+A tokeniser is therefore part of the model. Replacing it by another gives every id a new meaning, while the learned rows keep the old one. When a model fails on one particular input, printing its pieces and decoding them again is a cheap first test.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the byte or character fallback?</summary>
@@ -92,6 +100,11 @@ If they differ only by an id permutation, apply the same permutation to the embe
 The number of scores grows by 1.3 squared, which is 1.69. The per token work in the MLP grows by 1.3.
 </details>
 
-The SentencePiece paper explains the reversible treatment of spaces. Kudo's subword regularisation paper gives the unigram model and the search. Section 2.2 of the GPT-2 paper argues for bytes.
+<details>
+<summary>Two pieces "a" and "aa" have probabilities 0.5 and 0.2. How does the unigram model cut "aaaa", and how would the longest-match rule cut it?</summary>
+
+Replacing two copies of "a" by one "aa" changes the probability by the factor $0.2/0.5^2=0.8$, which is below one. The model therefore prefers four single letters, with probability $0.0625$, to two double ones, with $0.04$. Longest match returns the two double ones. A longer piece wins only when it is more probable than the product of its parts.
+
+</details>
 
 </Section>

@@ -38,3 +38,8 @@ assert mlp == 8 * d * d == 2_097_152 and mlp / (mlp + attention) == 2 / 3
 n = 2 * d
 assert 8 * d * d == 4 * d * d + 2 * n * d and n == 1024
 assert 1 - (4 + 4) / (4 + 8) == 1 / 3 or abs(1 - 8 / 12 - 1 / 3) < 1e-12
+
+# With half the pairs skipped, attention matches the MLP near N = 4d.
+assert 4 * d * d + (4 * d) * d == 8 * d * d
+z = torch.linspace(-3, 3, 7)
+torch.testing.assert_close(z.relu() + (-z).relu(), z.abs())

@@ -1,20 +1,26 @@
-An autoregressive language model supplies a conditional distribution for each next token. Greedy decoding maximizes each conditional probability in turn, while beam search compares several prefixes by their joint scores. Both can miss the highest-scoring complete sequence.
+An autoregressive language model assigns a probability to every continuation of a prompt, and a decoding rule turns these probabilities into one output. Greedy decoding maximises each conditional probability in turn, and beam search compares several prefixes by their joint scores. We say when the greedy choice is optimal, show by small examples that both methods can miss the most probable sequence, and separate this search error from a second question, whether the most probable sequence is the output one wants. For translation and for open-ended text the evidence is that it often is not.
 
 <Section id="loop" title="Autoregressive decoding">
 
-At inference, a decoding rule selects a token, appends it to the prefix, and feeds that longer prefix back to the model. The loop stops when the model emits the end token or the decoder reaches a token budget. The decoding rule can change while the trained weights stay fixed.
+A trained language model gives a distribution $p(y_t\mid c,y_{1:t-1})$ for the next token $y_t$ after a prompt $c$ and the tokens produced so far (<Link id="gpt" />). To generate text, a decoding rule selects a token, appends it to the prefix and evaluates the model again, until the end token appears or a length limit is reached. The rule can be changed without changing the weights, and it can change the output completely.
+
+If the aim is the single most probable continuation, an exact search is out of reach. A vocabulary of $V$ tokens has up to $V^m$ continuations of length $m$, and since each conditional may depend on the entire prefix, no two prefixes can be merged as they are in dynamic programming. Neural translation systems therefore took over **beam search** from earlier translation and speech systems. [Sutskever, Vinyals and Le (2014, section 3.2)](https://arxiv.org/pdf/1409.3215#page=4) used it with recurrent networks and found that a beam of two already gave most of the benefit.
 
 > **Greedy decoding.** At each step choose a token with the highest conditional probability given the current prefix.
 
-When does that local choice maximize the probability of the entire continuation? How does keeping several prefixes change the search and its cost?
+When does this local choice maximise the probability of the entire continuation, what does keeping several prefixes change, and is the most probable continuation the right goal?
 
 </Section>
 
 <Section id="tree" title="Sequence scores and beam search">
 
+### When the greedy choice is optimal
+
+Let $F(y_{1:t})$ be the largest probability of any completion of the prefix $y_{1:t}$, given that prefix. The best continuation starts with the token that maximises $p(y_1\mid c)\,F(y_1)$, whereas greedy decoding maximises the first factor alone. The two agree if $F$ takes the same value for every first token, and the same must hold at each later step. Independent tokens satisfy this condition. In a language model, one token can leave the continuation almost determined and another leave it open, and then the factor $F$ can reverse the order.
+
 Consider a tree of two-token continuations. The first token is A with probability $0.6$ or B with $0.4$. The branches from A split its probability equally between C and D, while the branches from B assign conditional probabilities $0.9$ and $0.1$.
 
-Multiply along the branches before you read the ends.
+Multiply along the branches before reading the probabilities at the ends.
 
 <figure>
 <svg viewBox="0 0 380 206" role="img" aria-label="A tree of two steps. A has probability 0.6 and two continuations of 0.5, giving 0.30 each. B has probability 0.4 and continuations 0.9 and 0.1, giving 0.36 and 0.04.">
@@ -27,9 +33,11 @@ Multiply along the branches before you read the ends.
 <figcaption>Greedy decoding takes A and ends with 0.30. The best sequence goes through B. The probabilities are chosen for the example.</figcaption>
 </figure>
 
-Greedy decoding commits to A and can reach at most $0.30$. The best pair starts with the less likely token and reaches $0.36$.
+Here $F(A)=0.5$ and $F(B)=0.9$. Greedy decoding commits to A and can reach at most $0.30$, while the best pair starts with the less likely token and reaches $0.36$.
 
-A vocabulary of size $V$ permits up to $V^m$ continuations of length $m$. Beam search limits the search by retaining up to $b$ prefixes per step. With $b=2$, both A and B survive the first step, so B C enters the final comparison. With $b=1$ and raw log probabilities, the search reduces to greedy decoding.
+### Beam search and length
+
+Beam search limits the search by retaining up to $b$ prefixes per step. With $b=2$, both A and B survive the first step, so B C enters the final comparison. With $b=1$ and raw log probabilities, the search reduces to greedy decoding.
 
 For a prefix $c$ and continuation $y_1,\dots,y_m$, score a candidate by
 
@@ -37,7 +45,7 @@ $$
 s(y)=\log p(y\mid c)=\sum_{t=1}^{m}\log p(y_t\mid c,y_{1:t-1}).
 $$
 
-Logs avoid multiplying many small numbers. Every term is at most zero, so extending a prefix can only reduce its score or leave it unchanged. To see the effect, compare a finished answer of two tokens at $-1.2$ with one of four tokens at $-1.5$. The raw score prefers the short one. Per token they cost $0.6$ and $0.375$, and the order flips. [Wu et al. (2016, sec. 7)](https://arxiv.org/abs/1609.08144) divide the log probability by $((5+m)/6)^\alpha$ and also add a coverage penalty for translation.
+Logarithms avoid multiplying many small numbers. Every term is at most zero, so extending a prefix can only reduce its score or leave it unchanged. To see the effect, compare a finished answer of two tokens at $-1.2$ with one of four tokens at $-1.5$. The raw score prefers the short one. Per token they cost $0.6$ and $0.375$, and the order flips. [Wu et al. (2016, sec. 7)](https://arxiv.org/abs/1609.08144) divide the log probability by $((5+m)/6)^\alpha$ and also add a coverage penalty for translation.
 
 <CodeOnly>
 
@@ -57,17 +65,23 @@ return the best ended beam, or the best open beam if none ended
 
 <Section id="goal" title="Decoding objectives">
 
-When a task rewards a single likely output, the model probability provides a search objective. Open-ended generation also values diversity across outputs. [Holtzman et al. (2020, sec. 4)](https://arxiv.org/abs/1904.09751) found that human continuations had higher perplexity under GPT-2 than continuations produced by beam search. Their generated examples also show that maximizing model probability can yield repetitive text.
+Suppose the search were perfect. Whether its result is wanted depends on how an output is judged. Let $u(y,h)$ be the value of answering $h$ when the ideal output is $y$, and take the model as the distribution of $y$. The best answer maximises the expected value $\sum_y p(y)\,u(y,h)$. If only an exact match counts, $u$ is $1$ for $h=y$ and $0$ otherwise, the expected value of $h$ is $p(h)$, and the best answer is the most probable sequence. With any other $u$ it need not be.
 
-For tasks with many acceptable continuations, the sampling strategies in the next chapter trade off diversity against the risk of selecting low-probability tokens.
+For an example, let the empty output have probability $0.10$ and ten paraphrases of a correct answer $0.09$ each. Let a paraphrase be worth $0.8$ when a different one was wanted, and nothing be gained from confusing it with the empty output. The most probable output is empty and has expected value $0.10$. Any paraphrase has $0.09+0.8\cdot0.81=0.738$. Probability divided among many ways of saying the same thing puts each of them below an output that can be written in only one way. Choosing the output with the greatest expected value is called minimum Bayes risk decoding, and [Kumar and Byrne (2004)](https://aclanthology.org/N04-1022.pdf) applied it to translation.
+
+This is more than a constructed difficulty. <Link id="gpt" /> reports an exact search over a translation model in which the most probable output was the empty string for more than half of the sentences, and beam search did well because it failed to find it. In open-ended text, [Holtzman et al. (2020, section 4)](https://arxiv.org/pdf/1904.09751#page=6) found that human continuations have higher perplexity under GPT-2 than those of beam search, which tend to repeat themselves. Where many continuations are acceptable and variety is wanted, one draws from the distribution instead of maximising it. <Link id="decoder-sampling" /> treats that case.
 
 </Section>
 
 <Section id="cost" title="Decoding cost and diagnostics">
 
-Starting from a one-token prompt, generating $1000$ tokens without caching processes $1+\cdots+1000=500500$ input positions. A KV cache stores each layer's keys and values, so each position is projected once per beam, while each new attention query still reads the past keys and values. Four independent beams of equal length require four times the per-beam cache storage if nothing is shared.
+Starting from a one-token prompt, generating $1000$ tokens without caching processes $1+\cdots+1000=500500$ input positions. A <Link id="kv-cache">KV cache</Link> stores each layer's keys and values, so each position is projected once per beam, while each new attention query still reads the past keys and values. Four independent beams of equal length require four times the per-beam cache storage if nothing is shared.
 
-Report the decoding settings with the output. Repetition warrants checking the selection rule, while failure to stop warrants checking which token the decoder treats as terminal. If greedy runs differ, inspect the scores near the first divergent choice for a numerical perturbation that changes the argmax.
+Since the rule can change the output of a fixed model, a reported result is reproducible only if the rule, its parameters and the length limit are reported with it. Greedy decoding is deterministic in exact arithmetic. Two greedy runs can still differ when two scores are nearly equal and rounding, which may depend on the batch, changes their order. All later tokens can then differ as well.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the length adjustment from beam search?</summary>
@@ -87,6 +101,13 @@ A wider beam can discard a prefix that greedy search would keep. For example, le
 <summary>Greedy decoding picks the top token at every step. Why does it still fail to pick the top sentence?</summary>
 
 It compares single steps and never sees how certain the model will be afterwards. The probability of a sentence is a product over all steps.
+
+</details>
+
+<details>
+<summary>A route planner picks roads one junction at a time, always taking the shortest next road. Which part of this chapter describes its failure, and why is an exact search easier for roads than for text?</summary>
+
+The planner is greedy. It ignores the length of the best completion from the next junction, which plays the part of $F$. For roads, the best completion depends only on the junction reached, so all routes through it can share one computation and a shortest-path algorithm is exact. In a language model the next distribution depends on the whole prefix, so different prefixes cannot be merged.
 
 </details>
 

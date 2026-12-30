@@ -31,3 +31,9 @@ assert abs(50_000 * 0.000002 - 0.1) < 1e-12 and round(1 - 0.9**50, 3) == 0.995
 assert (s / 0.01).softmax(0)[0] > 0.999999
 # Prediction prompt: the nucleus at p = 0.75.
 assert (cut(p, 0.75) > 0).sum() == 2
+
+# Tempering each token of the two-step tree is not tempering its four sequences.
+assert round(0.6**2 / (0.6**2 + 0.4**2), 2) == 0.69
+a, b = 2 * 0.30**2, 0.36**2 + 0.04**2
+assert round(a / (a + b), 2) == 0.58
+assert round(1 - (1 - 1e-4) ** 5000, 2) == 0.39

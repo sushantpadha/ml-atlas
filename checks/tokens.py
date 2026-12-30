@@ -47,3 +47,6 @@ new = torch.tensor([2, 0, 3, 1])
 moved = torch.empty_like(table)
 moved[new] = table
 assert torch.equal(moved[new[ids]], table[ids])
+
+# Video exercise: patches per frame against blocks of two frames.
+assert 16 * 196 == 3136 and 8 * 196 == 1568 and (3136 / 1568) ** 2 == 4

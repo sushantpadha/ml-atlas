@@ -38,3 +38,7 @@ assert text.replace(" ", mark).replace(mark, " ") == text
 assert len("\u0928".encode()) == 3 and len("n".encode()) == 1
 assert round((50257 - 32000) * 4096 / 1e6) == 75
 assert round(1.3**2, 2) == 1.69 and "ferry".count("r") == 2
+
+pieces = {"a": 0.5, "aa": 0.2}
+assert cut("aaaa")[0] == ["a"] * 4 and greedy("aaaa") == ["aa", "aa"]
+assert math.isclose(0.2 / 0.5**2, 0.8) and math.isclose(0.2**2, 0.04) and 0.5**4 == 0.0625

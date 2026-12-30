@@ -58,3 +58,8 @@ assert torch.tensor(-1e9).half() == -torch.inf
 # Prediction prompt.
 w = torch.tensor([0., 0., -5.]).softmax(0)
 assert round(100 * w[2].item(), 1) == 0.3 and round(w[0].item(), 3) == 0.498
+
+# Two documents of 3 and 5 tokens packed into one sequence.
+doc = torch.tensor([0] * 3 + [1] * 5)
+packed = torch.ones(8, 8, dtype=torch.bool).tril() & (doc[:, None] == doc[None])
+assert packed.sum() == 21 and torch.ones(8, 8).tril().sum() == 36

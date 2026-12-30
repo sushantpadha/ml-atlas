@@ -538,10 +538,18 @@
   "title": "N04-1022.pdf (aclanthology.org)",
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "decoding"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "decoding",
+    "section": "goal",
+    "title": "Decoding objectives"
+   }
+  ]
  },
  {
   "id": "1.2.972",
@@ -571,7 +579,8 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "bpe"
+   "bpe",
+   "tokens"
   ],
   "tier": "supporting",
   "cited": true,
@@ -582,9 +591,9 @@
     "title": "Learning the merge list"
    },
    {
-    "chapter": "bpe",
-    "section": "replay",
-    "title": "Applying the merge list"
+    "chapter": "tokens",
+    "section": "rows",
+    "title": "Input units and sequence length"
    }
   ]
  },
@@ -1454,7 +1463,8 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "attention"
+   "attention",
+   "decoding"
   ],
   "tier": "supporting",
   "cited": true,
@@ -1463,6 +1473,11 @@
     "chapter": "attention",
     "section": "evidence",
     "title": "Evidence from translation"
+   },
+   {
+    "chapter": "decoding",
+    "section": "loop",
+    "title": "Autoregressive decoding"
    }
   ]
  },
@@ -2874,8 +2889,8 @@
    },
    {
     "chapter": "transformer-mlp",
-    "section": "alone",
-    "title": "Sharing the MLP across tokens"
+    "section": "bend",
+    "title": "Exclusive or with two hidden units"
    }
   ],
   "retired": [
@@ -3361,10 +3376,18 @@
   "year": 2017,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "heads"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "heads",
+    "section": "corner",
+    "title": "Convex mixtures of fixed values"
+   }
+  ]
  },
  {
   "id": "1.2.443",
@@ -3738,8 +3761,8 @@
    },
    {
     "chapter": "masks",
-    "section": "hold",
-    "title": "Computational cost and checks"
+    "section": "leak",
+    "title": "Target leakage and prefix training"
    },
    {
     "chapter": "gpt",
@@ -3758,13 +3781,18 @@
    },
    {
     "chapter": "heads",
-    "section": "split",
-    "title": "Head dimensions and computational cost"
+    "section": "corner",
+    "title": "Convex mixtures of fixed values"
    },
    {
     "chapter": "positions",
-    "section": "limits",
-    "title": "Limits of additive position encodings"
+    "section": "bites",
+    "title": "Order ambiguity in content-only attention"
+   },
+   {
+    "chapter": "positions",
+    "section": "waves",
+    "title": "Sinusoidal position encodings"
    },
    {
     "chapter": "block",
@@ -3788,8 +3816,8 @@
    },
    {
     "chapter": "transformer-mlp",
-    "section": "bend",
-    "title": "A two-unit ReLU network for XOR"
+    "section": "gather",
+    "title": "Nonlinear functions of one token"
    },
    {
     "chapter": "redundancy",
@@ -5246,13 +5274,13 @@
    },
    {
     "chapter": "positions",
-    "section": "limits",
-    "title": "Limits of additive position encodings"
+    "section": "stamp",
+    "title": "Learned absolute position embeddings"
    },
    {
     "chapter": "transformer-mlp",
-    "section": "alone",
-    "title": "Sharing the MLP across tokens"
+    "section": "bend",
+    "title": "Exclusive or with two hidden units"
    }
   ]
  },
@@ -6103,6 +6131,11 @@
     "chapter": "decoder-sampling",
     "section": "cut",
     "title": "Truncation rules"
+   },
+   {
+    "chapter": "decoder-sampling",
+    "section": "settle",
+    "title": "Choosing and diagnosing sampling rules"
    }
   ],
   "retired": [
@@ -6233,11 +6266,17 @@
   "fetched": "2026-12-29",
   "topics": [
    "block",
+   "heads",
    "structured"
   ],
   "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "heads",
+    "section": "need",
+    "title": "The use of heads in trained models"
+   },
    {
     "chapter": "structured",
     "section": "choose",
@@ -6322,7 +6361,7 @@
    {
     "chapter": "heads",
     "section": "need",
-    "title": "Evidence from head ablation"
+    "title": "The use of heads in trained models"
    },
    {
     "chapter": "structured",
@@ -7215,11 +7254,17 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "tokens",
    "vit"
   ],
   "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "tokens",
+    "section": "rows",
+    "title": "Input units and sequence length"
+   },
    {
     "chapter": "vit",
     "section": "attention-convolution",
@@ -9038,8 +9083,8 @@
    },
    {
     "chapter": "positions",
-    "section": "limits",
-    "title": "Limits of additive position encodings"
+    "section": "stamp",
+    "title": "Learned absolute position embeddings"
    },
    {
     "chapter": "deit",
@@ -9053,13 +9098,18 @@
    },
    {
     "chapter": "transformer-mlp",
-    "section": "alone",
-    "title": "Sharing the MLP across tokens"
+    "section": "bend",
+    "title": "Exclusive or with two hidden units"
    },
    {
     "chapter": "tokens",
     "section": "patches",
     "title": "Image patchification"
+   },
+   {
+    "chapter": "tokens",
+    "section": "rows",
+    "title": "Input units and sequence length"
    },
    {
     "chapter": "vit",
@@ -11394,8 +11444,14 @@
    "positions"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "positions",
+    "section": "shuffle",
+    "title": "Permutation equivariance and causal masks"
+   }
+  ]
  },
  {
   "id": "1.2.659",
@@ -11785,11 +11841,17 @@
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
-   "block"
+   "block",
+   "heads"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
+   {
+    "chapter": "heads",
+    "section": "need",
+    "title": "The use of heads in trained models"
+   },
    {
     "chapter": "block",
     "section": "evidence",
@@ -15771,10 +15833,18 @@
   "year": 2025,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "decoder-sampling"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "decoder-sampling",
+    "section": "settle",
+    "title": "Choosing and diagnosing sampling rules"
+   }
+  ]
  },
  {
   "id": "1.2.323",
@@ -16223,13 +16293,13 @@
    },
    {
     "chapter": "positions",
-    "section": "limits",
-    "title": "Limits of additive position encodings"
+    "section": "stamp",
+    "title": "Learned absolute position embeddings"
    },
    {
     "chapter": "transformer-mlp",
-    "section": "alone",
-    "title": "Sharing the MLP across tokens"
+    "section": "bend",
+    "title": "Exclusive or with two hidden units"
    }
   ],
   "retired": [
@@ -17684,8 +17754,8 @@
   "cites": [
    {
     "chapter": "masks",
-    "section": "hold",
-    "title": "Computational cost and checks"
+    "section": "opposite",
+    "title": "Library conventions and empty rows"
    }
   ]
  },
@@ -17791,8 +17861,8 @@
   "cites": [
    {
     "chapter": "masks",
-    "section": "hold",
-    "title": "Computational cost and checks"
+    "section": "opposite",
+    "title": "Library conventions and empty rows"
    },
    {
     "chapter": "flashattention",
@@ -18964,7 +19034,7 @@
    {
     "chapter": "tokenisers",
     "section": "blame",
-    "title": "Diagnosing segmentation errors"
+    "title": "Effects of segmentation on model behaviour"
    }
   ]
  },
@@ -23406,11 +23476,17 @@
   "tag": "notes",
   "fetched": "2026-12-29",
   "topics": [
-   "block"
+   "block",
+   "heads"
   ],
   "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "heads",
+    "section": "need",
+    "title": "The use of heads in trained models"
+   },
    {
     "chapter": "block",
     "section": "kronecker",
@@ -24635,15 +24711,27 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "gpt"
+   "embeddings",
+   "gpt",
+   "tokens"
   ],
   "tier": "core",
   "cited": true,
   "cites": [
    {
+    "chapter": "embeddings",
+    "section": "number",
+    "title": "From indices to learned vectors"
+   },
+   {
     "chapter": "gpt",
     "section": "history",
     "title": "Markov sources, neural language models and GPT"
+   },
+   {
+    "chapter": "tokens",
+    "section": "rows",
+    "title": "Input units and sequence length"
    }
   ]
  },

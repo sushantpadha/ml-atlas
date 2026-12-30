@@ -4,7 +4,7 @@ BERT pre-trains a transformer encoder whose attention can use tokens on either s
 
 In "The ferry ____ the pier", both sides of the blank constrain the missing word. For a task such as assigning a part of speech or locating an answer span, both sides are also available when the model is used. A left-to-right transformer builds each row from a prefix, which prevents its early rows from representing evidence that appears later in the input. We could remove the causal mask and ask the encoder to predict the token at each position. But then a prediction head can read the target from that position's embedding, which also has a path through the residual stream. A model can solve the training problem by copying.
 
-[Devlin et al. (2019), sections 2 and 3.1](https://arxiv.org/pdf/1810.04805#page=2) put the restriction on the input instead. Their BERT encoder follows the transformer and uses a denoising objective related to earlier work on denoising autoencoders. ELMo also uses context from both directions, but its left-to-right and right-to-left language models are trained separately. BERT allows representations from both sides to interact in each attention layer.
+[Devlin et al. (2019), sections 2 and 3.1](https://arxiv.org/pdf/1810.04805#page=2) put the restriction on the input instead. The task of filling a gap from its surroundings is older. They cite the cloze procedure of Taylor (1953), and compare the objective with that of denoising autoencoders, which reconstruct a corrupted input. ELMo also uses context from both directions, but its left-to-right and right-to-left language models are trained separately. BERT allows representations from both sides to interact in each attention layer.
 
 > **Masked language modelling.** Select some token positions as targets and corrupt their input identities. Use bidirectional attention on the resulting sequence and compute a vocabulary prediction loss at the selected positions.
 
@@ -14,9 +14,9 @@ How much of the input is corrupted, which terms enter the loss, and how can the 
 
 <Section id="corrupt" title="Token selection and corruption">
 
-During pre-training, BERT selects about $15\%$ of WordPiece positions at random. [Devlin et al. (2019), section 3.1](https://arxiv.org/pdf/1810.04805#page=4). Only those positions contribute to the masked language modelling loss. At a selected position, the input is replaced with the special [MASK] token with probability $0.8$, replaced with a randomly drawn vocabulary token with probability $0.1$, and left unchanged otherwise. The target remains the original token in all three cases.
+During pre-training, BERT selects about $15\%$ of WordPiece positions at random ([Devlin et al. (2019), section 3.1](https://arxiv.org/pdf/1810.04805#page=4)). Only those positions contribute to the masked language modelling loss. At a selected position, the input is replaced with the special [MASK] token with probability $0.8$, replaced with a randomly drawn vocabulary token with probability $0.1$, and left unchanged otherwise. The target remains the original token in all three cases.
 
-The mask token is absent during fine-tuning. Leaving some selected tokens unchanged gives the prediction head direct training on ordinary input tokens, while random replacements make an ordinary input token an unreliable indicator of the target. Even positions outside the loss can affect it through attention. [Devlin et al. (2019), section 3.1 and appendix A.1](https://arxiv.org/pdf/1810.04805#page=12).
+The mask token is absent during fine-tuning. Leaving some selected tokens unchanged gives the prediction head direct training on ordinary input tokens, while random replacements make an ordinary input token an unreliable indicator of the target. Even positions outside the loss can affect it through attention ([Devlin et al. (2019), section 3.1 and appendix A.1](https://arxiv.org/pdf/1810.04805#page=12)).
 
 Under an idealised 15% sampling rate over $512$ eligible positions, work out the expected counts before you read them.
 
@@ -39,7 +39,7 @@ Under an idealised 15% sampling rate over $512$ eligible positions, work out the
 
 Suppose two positions were chosen. The model gives the correct words probabilities $0.6$ and $0.25$. The losses are $0.511$ and $1.386$, with a mean of $0.949$.
 
-Divide by the wrong count and the number still looks reasonable. Averaging over all five tokens of a short sentence gives $0.379$. The loss then depends on how many words you happened to hide.
+The divisor must be the number of chosen positions. Dividing the same sum by all five tokens of a short sentence gives $0.379$, a plausible number that depends on how many tokens happened to be chosen.
 
 Let $M$ be the set of chosen positions, $\tilde x$ the corrupted sequence and $x_n$ the original token. With final rows $z_n$ of shape $[d]$ and a prediction head that maps each row to vocabulary logits,
 
@@ -47,7 +47,7 @@ $$
 L=-\frac{1}{|M|}\sum_{n\in M}\log p(x_n\mid\tilde x).
 $$
 
-Every probability is conditioned on the same corrupted sequence. The product of these factors models the selected targets independently given this corruption. It supplies no left-to-right factorisation of the probability of the original sentence.
+Every probability is conditioned on the same corrupted sequence. The product of these factors models the selected targets independently given this corruption. It supplies no left-to-right factorisation of the probability of the original sentence, and <Link id="gpt" /> shows by an example that conditionals of this kind need not belong to any joint distribution.
 
 <CodeOnly>
 
@@ -68,11 +68,11 @@ The loss has the form of a denoising autoencoder restricted to selected coordina
 
 <Section id="use" title="Input representations and downstream prediction">
 
-The input rows add a token embedding, a position embedding and a segment embedding. The segment says whether a token belongs to the first or second sentence of a pair. A special token called CLS stands at the front, and its final row is used for decisions about the whole text. The <Link id="vit">Vision Transformer</Link> uses the same readout convention. [Dosovitskiy et al. (2021), section 3.1](https://arxiv.org/pdf/2010.11929#page=3). BERT also trained this row on next sentence prediction. The second segment was the actual continuation in half of the training pairs and a randomly sampled sentence in the other half. [Devlin et al. (2019), section 3.1](https://arxiv.org/pdf/1810.04805#page=4).
+The input rows add a token embedding, a position embedding and a segment embedding. The segment says whether a token belongs to the first or second sentence of a pair. A special token called CLS stands at the front, and its final row is used for decisions about the whole text. The <Link id="vit">Vision Transformer</Link> uses the same readout convention ([Dosovitskiy et al. (2021), section 3.1](https://arxiv.org/pdf/2010.11929#page=3)). BERT also trained this row on next sentence prediction. The second segment was the actual continuation in half of the training pairs and a randomly sampled sentence in the other half ([Devlin et al. (2019), section 3.1](https://arxiv.org/pdf/1810.04805#page=4)).
 
-For sentence classification, attach a classifier to the pooled representation derived from the final CLS row and fine-tune the classifier and encoder on labelled examples. For token labelling, attach a shared classifier to the token rows. The choice of readout follows the indexing of the output: one prediction for the sequence, or one for each relevant token. When a word is split into several WordPieces, the paper's named-entity recognition setup reads the first piece for its word-level prediction. BERT can also supply features to a separately trained model while its parameters stay fixed. [Devlin et al. (2019), sections 4 and 5.3](https://arxiv.org/pdf/1810.04805#page=9).
+For sentence classification, attach a classifier to the pooled representation derived from the final CLS row and fine-tune the classifier and encoder on labelled examples. For token labelling, attach a shared classifier to the token rows. The choice of readout follows the indexing of the output: one prediction for the sequence, or one for each relevant token. When a word is split into several WordPieces, the paper's named-entity recognition setup reads the first piece for its word-level prediction. BERT can also supply features to a separately trained model while its parameters stay fixed ([Devlin et al. (2019), sections 4 and 5.3](https://arxiv.org/pdf/1810.04805#page=9)).
 
-You can check the size with the block estimate. BERT-Base has $12$ blocks of width $768$ and about $30000$ tokens. That gives $84.9$ million for the blocks and $23.0$ million for the embedding table. The paper reports $110$ million in total. The estimate leaves out position and segment embeddings, biases, normalisation parameters and the pooling layer. [Devlin et al. (2019), section 3](https://arxiv.org/pdf/1810.04805#page=3).
+The <Link id="block">block estimate</Link> of $12d^2$ weights accounts for most of the size. BERT-Base has $12$ blocks of width $768$ and about $30000$ tokens. That gives $84.9$ million for the blocks and $23.0$ million for the embedding table. The paper reports $110$ million in total. The estimate leaves out position and segment embeddings, biases, normalisation parameters and the pooling layer ([Devlin et al. (2019), section 3](https://arxiv.org/pdf/1810.04805#page=3)).
 
 A causal language model predicts successive tokens, so its conditional distributions define a joint distribution by the chain rule. BERT applies its vocabulary head at about one position in seven per corruption. Nevertheless, a selected row can depend on any nonpadding input row, so backpropagation can update representations at positions without their own direct prediction term.
 
@@ -80,9 +80,9 @@ A causal language model predicts successive tokens, so its conditional distribut
 
 <Section id="evidence" title="Evidence from pre-training ablations">
 
-Devlin et al. changed the corruption mix while holding the selection rate fixed. Replacing every selected token with [MASK] gave $84.3\%$ accuracy on the MNLI development set after fine-tuning, against $84.2\%$ for the mixed rule. On the named-entity recognition development set, using BERT as a fixed feature extractor, the corresponding F1 scores were $94.0$ and $94.9$. The mixed rule's benefit therefore varied with the task and with whether the encoder could adapt to the absence of mask tokens. [Devlin et al. (2019), appendix C.2, table 8](https://arxiv.org/pdf/1810.04805#page=16).
+Devlin et al. changed the corruption mix while holding the selection rate fixed. Replacing every selected token with [MASK] gave $84.3\%$ accuracy on the MNLI development set after fine-tuning, against $84.2\%$ for the mixed rule. On the named-entity recognition development set, using BERT as a fixed feature extractor, the corresponding F1 scores were $94.0$ and $94.9$. The mixed rule's benefit therefore varied with the task and with whether the encoder could adapt to the absence of mask tokens ([Devlin et al. (2019), appendix C.2, table 8](https://arxiv.org/pdf/1810.04805#page=16)).
 
-The paper separately compares the full pre-training recipe with one that drops next sentence prediction, and with one that also replaces masked training with left-to-right prediction. On the SQuAD 1.1 development set, the three F1 scores were $88.5$, $87.9$ and $77.8$. The final comparison changes both the available context and the prediction objective, so it does not measure the effect of the attention mask in isolation. These comparisons concern the paper's pre-training and fine-tuning recipes, leaving open how the effect changes with data or training duration. [Devlin et al. (2019), section 5.1, table 5](https://arxiv.org/pdf/1810.04805#page=8).
+The paper separately compares the full pre-training recipe with one that drops next sentence prediction, and with one that also replaces masked training with left-to-right prediction. On the SQuAD 1.1 development set, the three F1 scores were $88.5$, $87.9$ and $77.8$. The final comparison changes both the available context and the prediction objective, so it does not measure the effect of the attention mask in isolation. These comparisons concern the paper's pre-training and fine-tuning recipes, leaving open how the effect changes with data or training duration ([Devlin et al. (2019), section 5.1, table 5](https://arxiv.org/pdf/1810.04805#page=8)).
 
 </Section>
 
@@ -101,6 +101,11 @@ If you select 80% of positions and retain the same corruption mix, there are mor
 <details>
 <summary>Can you use BERT to write a sentence one word at a time?</summary>
 You could repeatedly append a mask token and sample its replacement. This imposes an external generation procedure and asks for a conditional at the end of an unfinished prefix, whereas the pre-training task selects positions throughout an observed sequence.
+</details>
+
+<details>
+<summary>You pre-train an encoder on tables by hiding 15% of the cells and predicting them from the rest. One column is an exact copy of another. What does the objective teach about that column?</summary>
+When only one of the two copies is hidden, the other gives the answer, which is the copying problem of the first section with the answer moved to a different position. The model needs evidence from other columns only when both are hidden, which happens for about $2\%$ of rows under independent selection. To make the task informative, hide the two cells together.
 </details>
 
 </Section>

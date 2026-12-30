@@ -2,25 +2,21 @@ Attention without a mask is permutation equivariant: shuffling the input rows sh
 
 <Section id="bites" title="Order ambiguity in content-only attention">
 
-"Dog bites man" and "Man bites dog" contain the same three words, but the position of "dog" relative to "bites" determines its grammatical role.
+"Dog bites man" and "Man bites dog" contain the same three tokens and differ in who bites. The difference lies in the order alone, so a model that is to represent it must receive the order in some form.
 
-Run both through the attention you built earlier. Give "dog", "bites" and "man" the embeddings $(1,0)$, $(1,1)$ and $(0,1)$, and use each embedding as its own query, key and value. What does the row for "dog" become in each sentence?
+<Link id="attention">Self-attention</Link> does not. Give "dog", "bites" and "man" the embeddings $(1,0)$, $(1,1)$ and $(0,1)$, and use each embedding as its own query, key and value. Leave out the divisor $\sqrt{d_h}$ here and in the rest of the chapter, to keep the arithmetic short. The output row of "dog" is then about $(0.84,0.58)$ in both sentences, because it is a weighted sum over the same three rows, and a sum does not depend on the order of its terms.
 
-Leave out the $1/\sqrt d$ scaling, here and in the rest of this chapter, to keep the arithmetic short. The row becomes about $(0.84,0.58)$ in both. The dog cannot tell whether it is biting or bitten. Attention sums over the other tokens, and a sum does not care about the order of its terms.
+Earlier sequence models had the order built into the computation. A recurrent network reads token $n$ after token $n-1$, and a convolution has a separate weight for each offset. When [Vaswani et al. (2017, section 3.5)](https://arxiv.org/pdf/1706.03762#page=6) removed both, they had to supply the order as data, and they added a vector that depends on the position to each token embedding.
 
-A recurrent network never had this problem. It read words one after another, so the order was built into the computation. Attention gave that up to read everything at once. The order now has to come in as data.
+> **Absolute position encoding.** Replace the input row $x_n$ by $x_n+p_n$, where $p_n$ depends only on the position $n$. If the vectors $p_n$ are distinct, reordering the tokens in general changes the set of rows that attention sees.
+
+What exactly can attention not distinguish, does a causal mask remove the ambiguity, and what do scores look like once positions have been added?
 
 </Section>
 
-<Section id="shuffle" title="Permutation equivariance">
+<Section id="shuffle" title="Permutation equivariance and causal masks">
 
-Permuting the input rows applies the same permutation to the output rows. Each output row depends on the corresponding input row and on the multiset of key-value rows.
-
-The feature-by-feature network that follows attention works on one token at a time, so it has the same property. Stack a hundred such layers and the property survives.
-
-A causal mask breaks this symmetry a little. The second token can read one earlier token and the tenth can read nine, so a causal model gets some hint of order from the size of each prefix. The two sentences above do give different rows for "dog" once you add the triangle. Identical value rows illustrate the limit of prefix size as a signal: every weighted average equals the common value, regardless of the number of terms. An encoder with unmasked attention and no other position signal retains the permutation symmetry.
-
-Let $\Pi$ be a permutation matrix of shape $[N,N]$. Shuffling the rows of $X$ gives $\Pi X$, so $Q$, $K$ and $V$ are shuffled in the same way. Follow the shuffle through the layer.
+Let $\Pi$ be an $N\times N$ permutation matrix, so that $\Pi X$ is the input with its rows reordered. The queries, keys and values become $\Pi Q$, $\Pi K$ and $\Pi V$, and the output becomes
 
 $$
 \operatorname{softmax}\!\left(\Pi QK^\top\Pi^\top\right)\Pi V
@@ -28,29 +24,41 @@ $$
 =\Pi\operatorname{softmax}(QK^\top)V.
 $$
 
-The first step holds because the softmax runs along each row. Moving rows moves the results, and reordering the entries of a row leaves its denominator alone. The second step uses $\Pi^\top\Pi=\mathrm{Id}$. This property is called permutation equivariance.
+The first step holds because the softmax acts on each row separately. Reordering the rows reorders the results, and reordering the entries within a row leaves the denominator unchanged. The second step uses $\Pi^\top\Pi=\mathrm{Id}$. A map with this property is **permutation equivariant**: a reordered input gives the same output rows in the new order. The <Link id="transformer-mlp">MLP</Link> and layer normalisation act on each row separately and have the property too, so a stack of any depth has it (<Link id="block" /> gives the full proof). An encoder without positions therefore assigns "dog" the same vector in both sentences, however many layers it has.
+
+A <Link id="masks">causal mask</Link> breaks the symmetry. Row $n$ now reads tokens $1,\dots,n$, and "dog" receives $(1,0)$ when it stands first and $(0.84,0.58)$ when it stands last. The mask does not reveal everything at once. In a single layer, row $n$ still depends only on its own token and on the unordered collection of earlier tokens, so the last row of "dog bites man" equals that of "bites dog man". A second layer can separate them, since the rows it reads were computed from different prefixes. If all tokens of a sequence are equal, no depth helps, because every average of equal values is that value.
+
+Causal models can consequently learn a good deal about position with no encoding. [Haviv et al. (2022, tables 2 and 4)](https://arxiv.org/pdf/2203.16634#page=3) trained language models with and without one. For causal models of $1.3$ billion parameters on the Pile the validation perplexity was $13.10$ without positions and $13.05$ with learned ones. Bidirectional models trained on masked tokens failed without positions, at about $147$ against about $4$, as equivariance suggests.
 
 </Section>
 
 <Section id="stamp" title="Learned absolute position embeddings">
 
-The simplest repair is to add something to each row that depends only on its position. Keep a second table with one row per position. Add row zero to the first token, row one to the second, and so on.
+The most direct choice of $p_n$ is a second learned table with one row per position. Take $p_0=(0,0)$, $p_1=(0.5,0)$ and $p_2=(1,0)$ in the example. The row for "dog" becomes about $(1.23,0.73)$ when it stands first and $(1.84,0.28)$ when it stands last, so the two sentences are now different inputs.
 
-Take the position rows $(0,0)$, $(0.5,0)$ and $(1,0)$ for our toy sentence. "Dog" in first place now produces about $(1.23,0.73)$ and in last place about $(1.84,0.28)$. The model can finally see a difference.
+Adding keeps the width at $d$, whereas appending the position as extra coordinates would widen every matrix that reads the row. The price is that content and position share the same coordinates. With $d$ in the hundreds, training can place them in nearly orthogonal directions, but nothing in the construction guarantees it.
 
-Why add and not attach extra columns? Adding keeps the width fixed. With hundreds of features the model can learn to keep content and position in different directions. Nothing guarantees that separation. It is up to training.
-
-GPT, BERT and the Vision Transformer learn this table like any other embedding. The cost is small. A table for $1024$ positions at width $768$ has about $0.79$ million numbers. The catch is at the edge. A learned table with $1024$ rows has nothing to say about position $1025$.
+[GPT-1](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf), [BERT](https://arxiv.org/abs/1810.04805) and the [Vision Transformer](https://arxiv.org/abs/2010.11929) use learned tables. For $1024$ positions of width $768$ the table has $786{,}432$ numbers, which is small beside the token table. Its limit is the length. There is no row for position $1025$, and rows near the end are trained only by sequences that are long enough to reach them.
 
 </Section>
 
 <Section id="waves" title="Sinusoidal position encodings">
 
-The original Transformer computes each pair of coordinates as the sine and cosine of an angle proportional to position. The first pair advances by one radian per token. Later pairs advance at lower frequencies. At width $512$, the slowest pair has a period of about $60{,}611$ tokens.
+Vaswani et al. used a fixed table instead, defined for every position. For even width $d$ and pairs $i=0,\dots,d/2-1$ let $\omega_i=10000^{-2i/d}$ and
 
-What do you gain over random rows? Compare two positions with a dot product. Each coordinate pair contributes the cosine of the difference between its two angles, and that angle depends only on how far apart the positions are. Slide both positions along together and the score stays the same.
+$$
+P_{p,2i}=\sin(\omega_i p),\qquad P_{p,2i+1}=\cos(\omega_i p).
+$$
 
-The figure compares two fixed positions, $10$ and $30$, with all positions up to $49$. Predict how the second curve relates to the first before you look.
+Each pair of coordinates is a point on the unit circle that turns by $\omega_i$ radians per position. The first pair turns by one radian. The last turns slowest, with a period of about $60{,}611$ positions at $d=512$. Fast pairs separate neighbouring positions and slow pairs separate distant ones.
+
+The table has a property that a learned one need not have. By $\cos(a-b)=\cos a\cos b+\sin a\sin b$, the dot product of rows $p$ and $p+k$ is
+
+$$
+P_p\cdot P_{p+k}=\sum_i\big[\sin(\omega_ip)\sin(\omega_i(p+k))+\cos(\omega_ip)\cos(\omega_i(p+k))\big]=\sum_i\cos(\omega_ik),
+$$
+
+which does not contain $p$. The similarity of two positions depends on their offset alone and equals $d/2$ at offset zero. The figure plots it for positions $10$ and $30$. Before looking, say how the second curve should relate to the first.
 
 <figure>
 <svg viewBox="0 0 380 206" role="img" aria-label="Dot products of position rows. The curve for position 10 peaks at 10 and the curve for position 30 peaks at 30 with the same shape around the peak.">
@@ -64,21 +72,9 @@ The figure compares two fixed positions, $10$ and $30$, with all positions up to
 <figcaption>Dot products between rows of the sine and cosine table at width 64, computed from the formula. Each curve peaks at 32, where a row meets itself. The baseline is zero.</figcaption>
 </figure>
 
-The curves have the same shape around their peaks. The second is the first moved twenty places to the right.
+The second curve is the first moved twenty places to the right, apart from the parts that enter and leave the plotted range.
 
-For even width $d$ and pair $i=0,\dots,d/2-1$ use the rate $\omega_i=10000^{-2i/d}$ and set
-
-$$
-P_{p,2i}=\sin(\omega_i p),\qquad P_{p,2i+1}=\cos(\omega_i p).
-$$
-
-Take the dot product of rows $p$ and $p+k$. For each pair use $\cos(a-b)=\cos a\cos b+\sin a\sin b$.
-
-$$
-P_p\cdot P_{p+k}=\sum_i\big[\sin(\omega_ip)\sin(\omega_i(p+k))+\cos(\omega_ip)\cos(\omega_i(p+k))\big]=\sum_i\cos(\omega_ik).
-$$
-
-The position $p$ has dropped out. At $k=0$ the sum is $d/2$. The paper gives a related reason for the choice. For a fixed $k$, moving from $P_p$ to $P_{p+k}$ rotates each coordinate pair by the constant angle $\omega_ik$, so one fixed matrix does it for every $p$.
+The authors give a related reason for the choice. Moving from $P_p$ to $P_{p+k}$ rotates pair $i$ by the angle $\omega_ik$, which does not depend on $p$, so one fixed matrix carries every row to the row $k$ places later. They expected this to make relative positions easy to learn. In their comparison learned positions did almost as well, with $25.7$ BLEU against $25.8$ on the development set ([table 3, row E](https://arxiv.org/pdf/1706.03762#page=9)).
 
 <CodeOnly>
 
@@ -114,15 +110,29 @@ Both printed numbers belong to an offset of three, so they agree.
 
 </CodeOnly>
 
+Both printed numbers belong to offset three, so they agree.
+
 </Section>
 
 <Section id="limits" title="Limits of additive position encodings">
 
-The neat offset property belongs to the position rows alone. In a real layer the query and key see content plus position, passed through two learned matrices. The score then contains four products. Content meets content, position meets position, and each meets the other. The two mixed terms depend on where a token stands and what it says.
+The offset property belongs to the table and not to the attention scores. With $M=W_QW_K^\top$ and rows $x_m+p_m$ and $x_n+p_n$, the score is
 
-Even the position-position term can depend on the two absolute indices after projection. Rotary position embedding (<Link id="rope">RoPE</Link>) instead rotates queries and keys so that, for fixed content vectors, the positional factor in their dot product depends only on their offset.
+$$
+(x_m+p_m)M(x_n+p_n)^\top=x_mMx_n^\top+x_mMp_n^\top+p_mMx_n^\top+p_mMp_n^\top .
+$$
 
-Keep one test ready for any position scheme. Swap two tokens and see whether the third changes its output. An unchanged output is consistent with a missing position signal, but the test cannot distinguish that case from weights that ignore the signal on the tested inputs.
+The two middle terms combine what one token says with where the other stands, so the score of the same two tokens changes when the pair moves along the sequence. The last term is a function of the offset for $M$ equal to the identity, but not for a general learned $M$. A model with added positions can approximate a dependence on relative position, but only by learning it from examples at each place.
+
+This suggests putting the offset into the score itself. One can add a learned term for each offset, or rotate queries and keys so that the position enters their dot product through the offset only. <Link id="rope" /> follows that history and proves the property for rotations.
+
+Any scheme can be tested by exchanging two tokens and checking whether the output of a third changes. If it does not, a missing position signal is a likely cause. The test cannot tell that case from weights which receive the signal and ignore it on the tested input.
+
+A defined encoding is also no promise of generalisation. The sinusoidal formula gives a row for position $10{,}000$, but if training stopped at $1000$, the network has never used such a row. How far trained models carry over to longer inputs is an empirical matter, taken up in <Link id="long-context" />.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the position table from a trained Vision Transformer and shuffle the patches?</summary>
@@ -144,6 +154,11 @@ You can compute the row. Whether the rest of the model does something sensible w
 Hardly. You add one row to each token once, before the first layer. The number of scores stays the same.
 </details>
 
-[Vaswani et al. (2017), §3.5](https://arxiv.org/abs/1706.03762) give the sinusoidal construction. Learned tables appear in [Radford et al. (2018), §4.1](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf), [Devlin et al. (2019), §3](https://arxiv.org/abs/1810.04805), and [Dosovitskiy et al. (2021), §3.1](https://arxiv.org/abs/2010.11929).
+<details>
+<summary>An input is a set of 3D points, and the label does not depend on the order in which they are listed. Should you add position vectors by index?</summary>
+
+No. The order in the list carries no information, and an encoder without position vectors, read out by a mean over rows, is unchanged by reordering the points. Adding vectors by index would let the output depend on the arbitrary order. The coordinates of each point are its content and belong in its input row.
+
+</details>
 
 </Section>

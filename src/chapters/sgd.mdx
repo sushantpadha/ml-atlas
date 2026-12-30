@@ -1,4 +1,4 @@
-A gradient descent step on an average of $n$ losses requires $n$ component gradients. Stochastic gradient descent replaces that average by the gradient of a sampled batch. We derive a bound on the expected objective error for smooth, strongly convex objectives and solve a quadratic on which a fixed step leaves a positive limiting error.
+A gradient descent step on an average of $n$ losses requires $n$ component gradients. Stochastic gradient descent (SGD) replaces that average by the average over a sampled batch. For smooth, strongly convex objectives and gradient estimates of bounded variance, we show that a constant step of at most $1/L$, where $L$ is the smoothness constant, contracts the expected objective error geometrically towards a bound proportional to the ratio of step size to batch size, and we solve a quadratic on which the limiting error is positive. The guarantee concerns the training objective under these assumptions. It does not cover neural network objectives, which are not strongly convex, or prediction on held-out data.
 
 The bound makes the roles of the step size and batch size explicit. It also gives a reason to compare methods by the number of examples they process as well as the number of updates they take. We then study momentum, whose acceleration on noiseless quadratics and stationary error under additive noise are different properties of the same recurrence.
 
@@ -8,7 +8,7 @@ Let $w\in\mathbb R^d$ be the parameter vector, and let $\ell_i(w)$ be the loss o
 
 Suppose we use $B$ sampled examples per update, where $B$ is the batch size. At a fixed $w$, the batch gradient is correct in expectation. However, an update changes the parameter to a new random vector, and the objective at that new point depends nonlinearly on the sampled gradient. Unbiasedness alone does not constrain expected improvement. We must instead control the curvature of $f$ and the variance of the gradient estimate.
 
-> **The stochastic gradient step.** An unbiased batch gradient gives progress of first order in the step size and a noise penalty of second order, so a constant step reduces the error quickly only down to a floor. The ratio of the step size to the batch size sets the height of that floor.
+> **The stochastic gradient step.** An unbiased batch gradient gives expected progress of first order in the step size and a noise penalty of second order. For smooth, strongly convex objectives and bounded variance, a small enough constant step is therefore guaranteed to contract the error geometrically only down to a floor, which in the bound is proportional to the ratio of step size to batch size.
 
 ### From root finding to optimisation
 
@@ -219,7 +219,7 @@ $$
 Bk=O\!\left(\frac{L\sigma^2}{\mu^2\epsilon}
              \log\frac{2e_0}{\epsilon}\right).
 $$
-The calculation pays the price of a step chosen for the target accuracy from the beginning. With an inverse-time schedule and $a$ a fixed multiple of $1/\mu$, the part of the cost due to variance has order $L\sigma^2/(\mu^2\epsilon)$ without the logarithm, after the contribution of the initial error and the step cap. See [Bottou, Curtis and Nocedal (2018), equation 4.24](https://arxiv.org/pdf/1606.04838#page=30).
+The calculation pays the price of a step chosen for the target accuracy from the beginning. An inverse-time schedule $\eta_k=a/(\gamma+k)$, with $a$ a fixed multiple of $1/\mu$ larger than one, removes the logarithm from the part of the cost due to variance, which has order $L\sigma^2/(\mu^2\epsilon)$. The initial error and the step cap contribute through $\gamma$. See [Bottou, Curtis and Nocedal (2018), equation 4.24](https://arxiv.org/pdf/1606.04838#page=30).
 
 The absence of an explicit $n$ in the SGD count follows from sampling the components. The constants describing the finite sum can still depend on the dataset. These counts favour SGD for large $n$ at moderate target accuracy, and can favour a full-gradient method when $n$ is small and high training accuracy is needed. They compare bounds on gradient work. To translate them to wall time requires a model of how a batch runs on the hardware. To translate them to test error requires assumptions about estimation error in addition to optimisation. Under the favourable statistical rate considered by [Bottou, Curtis and Nocedal (2018), section 4.4](https://arxiv.org/pdf/1606.04838#page=35), more time spent reading fresh data can be more valuable than greater accuracy on the current sample.
 
@@ -239,6 +239,21 @@ $$
 Here $g_k=\nabla f(w_k)$ in the deterministic method. To see what the added term carries, rewrite the method with a buffer of past gradients. If $w_{-1}=w_0$, the same updates follow from $m_0=0$ and the buffer rules $m_{k+1}=\beta m_k+g_k$ and $w_{k+1}=w_k-\eta m_{k+1}$. Expanding the buffer gives $\sum_{j=0}^k\beta^{k-j}g_j$. The displacement is therefore a weighted sum of all past gradients, in which contributions with alternating signs can cancel while a constant gradient is eventually amplified, by $1/(1-\beta)$, a factor of ten at $\beta=0.9$. The meaning of $\eta$ depends on this convention. If the buffer instead uses the exponential average $m_{k+1}=\beta m_k+(1-\beta)g_k$, the same nominal $\eta$ gives the displacements of (7) with step $\eta(1-\beta)$. With a changing step there is a further distinction, since storing gradients in the buffer and storing displacements can give different updates. See [Bottou, Curtis and Nocedal (2018), equations 7.1-7.3](https://arxiv.org/pdf/1606.04838#page=68) and [Goyal et al. (2017), p. 4](https://arxiv.org/pdf/1706.02677#page=4).
 
 Heavy ball evaluates the gradient at the current point and then adds the previous displacement. Nesterov's accelerated method instead uses the exact gradient at the look-ahead point $w_k+\beta(w_k-w_{k-1})$ in the deterministic version of (7). For a smooth convex objective and suitable coefficients tending to one, it gives an $O(1/k^2)$ objective-gap bound, compared with $O(1/k)$ for gradient descent in the same convex setting. On a quadratic, the look-ahead makes the displacement coefficient effectively $\beta(1-\eta\lambda)$ along an eigenvector of curvature $\lambda$. Polyak's and Nesterov's methods can thus both be written with the gradient at $w_k$, and they differ in the coefficient of the preceding displacement in each eigendirection. See [Bottou, Curtis and Nocedal (2018), p. 70](https://arxiv.org/pdf/1606.04838#page=70) and [Sutskever et al. (2013), theorem 2.1](https://proceedings.mlr.press/v28/sutskever13.pdf#page=4).
+
+In code, the buffer form keeps one extra vector of the same shape as the parameters, and $\beta=0$ gives plain mini-batch SGD.
+
+<CodeOnly>
+
+~~~text
+m = zeros(d)                          # buffer, [d]
+for k = 0, 1, ...:
+    draw z_1, ..., z_B independently
+    g = mean of grad loss(w; z_b)     # [d]
+    m = beta * m + g
+    w = w - eta * m
+~~~
+
+</CodeOnly>
 
 ### Noiseless quadratic rates
 
@@ -262,7 +277,7 @@ F_{\rm HB}=
 {2B(1-\beta)\bigl(2(1+\beta)-\eta h\bigr)} .
 \tag{8}
 $$
-Formula (8) differs from the plain floor only through $\beta$. The calculation in <Ref id="spectral" /> uses the lag-one covariance of the stationary distribution. Setting $\beta=0$ recovers the plain SGD formula $\eta\sigma^2/[2B(2-\eta h)]$.
+The calculation in <Ref id="spectral" /> uses the lag-one covariance of the stationary distribution. Setting $\beta=0$ recovers the plain SGD formula $\eta\sigma^2/[2B(2-\eta h)]$.
 
 The size of the difference is clearest when $\eta h$ is small, where (8) is approximately $\eta\sigma^2/[4B(1-\beta)]$. At the same nominal step in the unnormalised buffer convention, this is an increase by about $1/(1-\beta)$ over plain SGD. The increase matches the amplification of the buffer, and indeed plain SGD using the larger step $\eta/(1-\beta)$ gives the same leading term when that larger step times $h$ is also small. For instance, $B=\sigma^2=h=1$ and $(\eta,\beta)=(0.01,0.9)$ give about $0.02507$ for heavy ball. Plain SGD at step $0.1$ gives about $0.02632$. These are stationary expected gaps for scalar additive noise. The small-step comparison concerns matched effective steps and says nothing about equality of the transient rates. Near a stability boundary the full denominators matter.
 
@@ -352,7 +367,7 @@ These methods apply a single step size to all parameters. Momentum modulates the
 <details>
 <summary>In the quadratic example, multiply both the step and the batch size by four from 0.1 and 1. Does the limiting gap stay fixed?</summary>
 
-With $\sigma^2=1$, (6) gives $0.4/[8(2-0.4)]=0.03125$, up from about $0.0263$. Equation (4) gives the same bound of $0.05$ for both. At a factor of twenty the squared multiplier in (6) is one, so each update adds a positive constant to the expected squared error.
+With $\sigma^2=1$, (6) gives $0.4/[8(2-0.4)]=0.03125$, up from about $0.0263$. Equation (4) gives the same bound of $0.05$ for both. At a factor of twenty the step is $\eta=2$ and the squared multiplier $(1-\eta)^2$ is one, so each update adds a positive constant to the expected squared error.
 
 </details>
 
@@ -373,7 +388,7 @@ Given the past, every example still has the same inclusion probability in a fres
 <details>
 <summary>At a small step, what happens to the stationary expected gap if we add heavy ball with coefficient 0.9 and keep the unnormalised buffer's nominal step?</summary>
 
-In the stable additive-noise quadratic model, the leading term in (8) is about ten times the plain SGD gap at the same step. Holding the normalised buffer's nominal step instead also scales the step in (7) by $1-\beta$, changing the comparison.
+In the stable additive-noise quadratic model, the leading term in (8) is about ten times the plain SGD gap at the same step. With the normalised buffer, the same nominal step corresponds to the step $\eta(1-\beta)$ in (7). The factor $1-\beta$ then cancels, and the leading term matches that of plain SGD.
 
 </details>
 

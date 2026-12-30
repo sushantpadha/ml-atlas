@@ -50,7 +50,7 @@ A dense layer with m outputs and n inputs can be replaced by two narrow maps of 
 A teacher's probabilities record how it ranks the classes other than its top choice, which a predicted label does not. A student matches them at a shared temperature exactly when the gap between every pair of its logits, the scores before softmax, equals the teacher's gap.
 - full, reviewed. Has pack, text.
 - teaches: Logit, Knowledge distillation, Soft targets.
-- graph-edges: needs softmax, entropy; needed by t-squared, families, decoupled; covers t-squared, families, decoupled; same idea as dino, affinity, constitutional; fixed by decoupled; generalised by crd.
+- graph-edges: needs softmax, entropy; needed by t-squared, families, fitnets, crd, decoupled, deit, patient; covers t-squared, families, decoupled; same idea as dino, affinity, constitutional; fixed by decoupled.
 
 ## t-squared: The squared temperature factor
 
@@ -64,35 +64,35 @@ For fixed teacher and student logits and a temperature much larger than them, th
 A distilled student can copy the teacher's output probabilities, its hidden features or the relations between examples in a batch. The three losses differ in which changes of the student's features, such as a rotation, they cannot detect, and that difference does not say which gives better accuracy.
 - full, reviewed. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs soft-labels; needed by fitnets, relational, crd, deit, patient, sequence-kd, affinity; covered by soft-labels.
+- graph-edges: needs soft-labels; needed by relational, sequence-kd, affinity; covered by soft-labels.
 
 ## fitnets: FitNets and feature matching
 
-Learn a projection into the teacher's feature space and penalise the residual.
+FitNets trains the lower layers of a student to predict a middle layer of the teacher through a learned map, so the two layers may differ in width and need not share coordinates. This first pass needs matching spatial sites, and only sets the starting weights for a second pass on labels and teacher outputs.
 - full, reviewed. Has text.
 - teaches: Feature distillation, Hint loss.
-- graph-edges: needs families, mlp; needed by transfer, clip-kd; covers transfer, relational, crd, patient.
+- graph-edges: needs soft-labels, mlp; needed by transfer, clip-kd; covers transfer, relational, crd, patient; fixed by crd; trades off with transfer, relational.
 
 ## transfer: Attention transfer
 
-Aggregate channels into spatial maps and match their normalised patterns.
+Attention transfer matches the normalised map of how strongly each location of a hidden layer responds, summed over channels, between teacher and student layers that share a grid. It needs no learned adapter, but a perfect match says nothing about which features each location holds.
 - standard, reviewed. Has text.
 - teaches: Attention transfer.
-- graph-edges: needs fitnets; covered by fitnets.
+- graph-edges: needs fitnets; covered by fitnets; trades off with fitnets.
 
 ## relational: Relational distillation
 
-Compare distances or angles between examples in each representation.
+Relational distillation asks the student to reproduce the teacher's ratios of distances and cosines of angles among the examples of a batch, so feature widths may differ. A student that equals the teacher up to shift, rotation, reflection and uniform scale has zero loss, so the loss alone does not fix a classifier's outputs.
 - standard, reviewed. Has text.
 - teaches: Relational distillation.
-- graph-edges: needs families; covered by fitnets.
+- graph-edges: needs families; covered by fitnets; trades off with fitnets.
 
 ## crd: Contrastive representation distillation
 
-Score paired features against mismatches with a contrastive objective.
+Contrastive representation distillation trains a critic to tell whether a teacher feature and a student feature come from the same input, and trains the student to make that easy. The critic's score bounds the mutual information between the two features from below, though always loosely, so the loss needs no shared coordinates.
 - standard, reviewed. Has text.
 - teaches: Contrastive representation distillation.
-- graph-edges: needs families, infonce; covered by fitnets; generalises soft-labels.
+- graph-edges: needs soft-labels; covered by fitnets; same idea as infonce; fixes fitnets.
 
 ## decoupled: Decoupled distillation
 
@@ -103,17 +103,17 @@ The distillation divergence is a term for the true class against all others plus
 
 ## deit: The DeiT distillation token
 
-Give a separate token the job of predicting the teacher's decision.
+DeiT gives a vision transformer a second learned token with its own head, so the class token trains on the label and the distillation token on the teacher's top class while both share every block. In the published ImageNet comparison most of the gain comes from the hard teacher target itself, and the second token adds at most a few tenths of a point.
 - standard, reviewed. Has text.
 - teaches: Distillation token.
-- graph-edges: needs vit, families; covered by vit.
+- graph-edges: needs vit, soft-labels; covered by vit.
 
 ## patient: Patient and consistent teachers
 
-Match both views during a long training run so that the target describes the student's input.
+Teacher and student should see the same transformed image, because with independent crops the student's best output is the teacher's average over crops, whatever crop it is shown. With shared views every new crop is a new training input, and on ImageNet a ResNet-50 student kept improving up to 9600 epochs.
 - short, reviewed. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs families, augmentation; covered by fitnets; same idea as algorithmic-progress.
+- graph-edges: needs soft-labels, augmentation; covered by fitnets; same idea as algorithmic-progress.
 
 ## sequence-kd: Sequence distillation
 

@@ -22,7 +22,7 @@ The triplet loss asks that an anchor be closer to an example of its own identity
 InfoNCE places the true partner of a query among K candidates and trains a score to identify its position by softmax cross-entropy. When the other candidates are independent draws from the marginal, the best score is the log ratio of the partner's probability given the query to its probability in general, plus any function of the query.
 - full, done. Has text.
 - teaches: InfoNCE, Contrastive loss.
-- graph-edges: needs representation, softmax, cross-entropy; needed by temperature, infonce-bound, simclr, moco, crd, rag; covers infonce-bound, noise; same idea as softmax; fixes triplet.
+- graph-edges: needs representation, softmax, cross-entropy; needed by temperature, infonce-bound, simclr, moco, rag; covers infonce-bound, noise; same idea as softmax, crd; fixes triplet.
 
 ## temperature: Temperature
 

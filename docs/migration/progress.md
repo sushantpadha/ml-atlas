@@ -12,7 +12,7 @@ Read this first when resuming, then issue #12. Update it after every step.
 
 ## Next
 
-Part 4 (#18) is merged. Part 8 (#26) is merged. Part 5 (#23) is merged. Part 0 is cleaned and under review. Parts 1, 3, 6 and 7 are being cleaned, each on a branch `<issue>-part-<n>-plans`. An Opus review follows each, and the coordinator applies its fixes. Findings for the owner go in `docs/migration/findings/`. `library-missing.md` lists the six cited works we still lack.
+Part 4 (#18) is merged. Part 8 (#26) is merged. Part 5 (#23) is merged. Part 0 (#19) is merged. In the plan of `linear`, change its `sameIdea` from `projections` to `least-squares` once Part 1 is merged. Part 2 (#21) starts when a builder finishes. Parts 1, 3, 6 and 7 are being cleaned, each on a branch `<issue>-part-<n>-plans`. An Opus review follows each, and the coordinator applies its fixes. Findings for the owner go in `docs/migration/findings/`. `library-missing.md` lists the six cited works we still lack.
 
 Issues in this order: #17 with #18 to #26, #8, #28.
 

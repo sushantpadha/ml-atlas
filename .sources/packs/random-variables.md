@@ -7,7 +7,7 @@
 - `src/graph.ts` row: part 0, tier **full**, on route, parent `part0`, needs nothing. Title "Random variables". Question "How do we represent an uncertain outcome numerically?" Idea "A random variable maps each possible outcome to a number and has a probability distribution."
 - `book/chapter-plans/random-variables.md` scope: "Map outcomes to values and distributions. Sampling produces realisations." There is no anchor entry, old chapter or frame, so this section is the frame.
 - **Length.** `full` allows about 6,000 words, but the subject is narrow. Aim for a tight 3,000 to 4,000 words of body, with section 8 as appendices. Do not pad.
-- **Reader.** A capable undergraduate (`docs/STYLE.md`). No analogies.
+- **Reader.** A capable undergraduate (`docs/style/writing.md`). No analogies.
 
 **Question.** The student computes probabilities of events but has no single object for "the loss on a random example" or "the output of a unit on a random input": which part is random, which is a fixed function, and what table or function describes the result.
 

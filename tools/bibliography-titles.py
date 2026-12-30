@@ -2,7 +2,7 @@
 
 Reads arXiv's API for arXiv links (title, authors, year) and the page's
 <title> for untitled web pages. PDFs are left alone. Follows the naming
-rules in docs/briefs/references.md. Run it by hand, since it needs the network.
+rules in docs/style/sources.md. Run it by hand, since it needs the network.
 """
 
 import concurrent.futures as cf

@@ -6,7 +6,7 @@ Fixed: the rare-loss alt text now describes the two equal tallest bars; the unme
 
 Added claims: none.
 
-Voice: the chapter already meets `docs/STYLE.md`, so there is no rewrite commit.
+Voice: the chapter already meets `docs/style/writing.md`, so there is no rewrite commit.
 
 Unverified (minor): Owen's history is secondary; TinyCLIP's per-row correlation and the temperature used in its runs are not measured or checked against code; figures were not viewed in the app at 390 px.
 

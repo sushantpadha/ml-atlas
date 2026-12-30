@@ -1,4 +1,4 @@
-// Validates src/glossary.json and lists candidate terms. See docs/briefs/glossary.md.
+// Validates src/glossary.json and lists candidate terms. See docs/style/glossary.md.
 //   npm run glossary                 validate, then candidates from unswept chapters
 //   npm run glossary -- ID...        validate, then candidates from these chapters
 //   npm run glossary -- --swept ID... record these chapters as swept

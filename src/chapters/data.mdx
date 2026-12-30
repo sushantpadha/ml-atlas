@@ -14,7 +14,7 @@ Your task is the data layer for COCO and Flickr30k. <Link id="noise" /> and <Lin
 - a caption string,
 - an image ID that stays the same across runs, processes and any reordering of the annotation file.
 
-If image $i$ has $m_i$ captions, then `len` equals $\sum_i m_i$, and the evaluation gallery holds one entry per distinct image. Train, validation and test are sets of image IDs, pairwise disjoint.
+If image $i$ has $m_i$ captions, then `len` equals $\sum_i m_i$, and the evaluation gallery holds one entry per distinct image. Train, validation and test are sets of image IDs, pairwise disjoint. Give <Link id="experiment" /> the IDs for drawing distinct images within each training pool. Give <Link id="results" /> the held-out images and every caption with its image ID so the gallery retains all annotated matches.
 
 Our failure policy is to stop at construction. A missing image file, an annotation that names an unknown image, or an image in the split with no caption raises an error that lists every offending ID. Silent skipping would change the gallery, so two runs could report different numbers from the same files without saying why.
 
@@ -48,6 +48,7 @@ Create two tiny image files with those names. The fixture has the same caption t
 3. **Repeated text.** The two "a dog runs" pairs keep different image IDs.
 4. **Missing file.** Temporarily move one fixture image outside the dataset. Construction fails and names it.
 5. **Splits.** No image ID appears in two splits, and every caption of an image follows it.
+6. **Candidate pools.** Draw a two-pair training pool from the two-image fixture. Check that its image IDs are distinct and that replay produces the same ordered image-caption choices in both arms. Separately test that the gallery keeps all three annotations, including both captions linked to image 42.
 
 <figure>
 <img src="figures/data/relevance.svg" alt="A grid of two image IDs against three captions with every cell blank" />

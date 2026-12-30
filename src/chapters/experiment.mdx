@@ -1,6 +1,10 @@
 <Section id="question" title="One question, one laptop">
 
-We want to know whether soft targets from a teacher help a small student more than the usual matching-pair targets. A 6 GB laptop cannot reproduce TinyCLIP's training run, but it can compare two losses on one fixed student, provided nothing else differs. TinyCLIP's own version of this comparison, on a 40M image model with inherited weights after one LAION-400M epoch, reports 53.4% ImageNet top-1 for the contrastive loss and 55.5% for affinity mimicking ([Table 2](https://arxiv.org/pdf/2309.12314)). The run has to find out whether such a gap appears at our scale.
+Compare two losses on one fixed student to test whether the teacher's soft targets improve on the usual matching-pair targets. <Link id="paper" /> gives the paper's controlled comparisons. The launch traced in <Link id="repository" /> uses synthetic input, eight workers and automatic inheritance. On the laptop, make three changes.
+
+- Train on real image-caption pairs from <Link id="data" />.
+- Use one GPU and measure a candidate count that fits inside its 6 GB budget.
+- Start both arms from the same fixed small architecture and weights. Compare the hard and soft targets with no mask training or pruning during either run.
 
 The obstacle is memory. If one arm needs a smaller batch than the other, it compares each image with fewer captions, and then two things have changed. So we fix the candidate count first and make both arms fit it.
 
@@ -10,13 +14,15 @@ The obstacle is memory. If one arm needs a smaller batch than the other, it comp
 
 The hard arm uses the symmetric CLIP loss, where the matching pair is the only target. The affinity arm replaces those targets with the teacher's softmax in both directions (<Link id="affinity" />). Both use logit scale $s=50$ and average the two directions, as <code>src/training/train.py</code> does in lines 173 to 195 (<Link id="repository" />). The hard loss is not added to the soft one, because the question is what happens when the targets change. The value 50 was chosen in a sweep of the affinity loss ([supplement, Appendix A](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf)), so a gain at $s=50$ may partly reflect a scale that suits one arm. If the affinity arm wins, repeat the hard arm at a few other scales before crediting the targets.
 
-Everything else is shared, seed by seed: initial student weights, image crops, train and held-out split, example order, number of updates, optimiser and schedule. Draw crops from a seeded generator and check that the two arms log the same image IDs and crop boxes at each step. Load the same frozen teacher in both arms to match the storage allocated to teacher weights, and record the time the affinity arm spends in its forward pass, which the hard arm does not pay.
+Draw distinct image IDs within each candidate pool and choose one caption per image. For this protocol each microbatch is one pool. If you later gather keys or use GradCache, enforce uniqueness across the entire enlarged pool. Log the ordered image IDs, selected captions and crop boxes, then replay these choices in both arms for each seed. An image can appear in another pool. The control uses one designated positive per query, so a pool with two captions for the same image would ask a different question (<Link id="noise" />). Keep every valid caption in the held-out gallery. Build the two-image fixture in <Link id="data" /> before training, and check that its training pool and evaluation gallery satisfy their separate contracts.
+
+Pair the initial weights, split, number of updates, optimiser and schedule as well. Load the same frozen teacher in both arms to match the storage allocated to its weights. Only the affinity arm needs its forward pass, so record that time separately. Choose the primary quality metric and the largest acceptable loss against the teacher using <Link id="results" /> before training.
 
 </Section>
 
 <Section id="ledger" title="Count the bytes before choosing B">
 
-Assume FP32 weights for the student, FP32 gradients and the two moments of <Link id="adamw" />, which makes 4 arrays of 4 bytes, $16P$ bytes for $P$ trainable scalars. Decoupled weight decay multiplies weights in place and adds no array. Under PyTorch autocast, selected operations run in FP16 while these four arrays stay in FP32. A scheme that also stores an FP16 copy of the weights beside an FP32 master ([Micikevicius et al., section 3.1](https://arxiv.org/pdf/1710.03740)) adds $2P$.
+Select the FP32 weights under autocast row in <Link id="precision" /> for this worksheet. Assume FP32 weights for the student, FP32 gradients and the two moments of <Link id="adamw" />, which makes 4 arrays of 4 bytes, $16P$ bytes for $P$ trainable scalars. Decoupled weight decay multiplies weights in place and adds no array. Under PyTorch autocast, selected operations run in FP16 while these four arrays stay in FP32. A scheme that also stores an FP16 copy of the weights beside an FP32 master ([Micikevicius et al., section 3.1](https://arxiv.org/pdf/1710.03740)) adds $2P$.
 
 Take as an example a student with 61M image and 29M text weights, as in <a href="https://arxiv.org/pdf/2309.12314">TinyCLIP ViT-61M/32</a>, plus the 25.3M token table, which those counts exclude. Then $P\approx115$ million and $16P\approx1.85$ GB. The teacher, OpenCLIP ViT-B/32 with its table, has 151 million weights, 0.61 GB in FP32 or 0.30 GB in FP16. In FP32 the two together are 2.45 GB of a nominal 6 GB, before any activation. The display and driver also take some of the 6 GB.
 
@@ -53,7 +59,7 @@ When the chosen $B$ does not fit, give things up in order of how little they cha
 3. Try the single-tensor optimiser step (`foreach=False`) in both arms. PyTorch documents that the default multi-tensor step on CUDA uses about one extra copy of the parameters at its peak, here about 0.46 GB.
 4. Lower $B$ in both arms, raise the number $k$ of microbatches per update to keep the examples per update, and record the new candidate pool.
 
-A smaller student also fits, but then the question is about another model. On a 16 GB T4 the same procedure applies with a larger $B$. Use FP16 with loss scaling on both, and pool results from the two machines only if $B$, $k$, data and software match.
+A smaller student also fits, but then the question is about another model. On a 16 GB T4 the same procedure applies with a larger $B$. Use FP16 with <Link id="loss-scaling" /> on both, and pool results from the two machines only if $B$, $k$, data and software match.
 
 </Section>
 

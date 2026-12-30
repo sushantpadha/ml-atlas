@@ -2,7 +2,7 @@
 
 An attention layer can mix one example's tokens into another's, or hand a head the wrong features, and still return a tensor of exactly the expected shape. Shape tests pass, and a training loss may even fall. To find such a fault we need a second implementation that shares every parameter with yours, so that the first tensor where the two disagree points at the operation that produced it. PyTorch's [`torch.nn.MultiheadAttention`](https://docs.pytorch.org/docs/2.9/generated/torch.nn.MultiheadAttention.html) is that reference.
 
-For A0, write multi-head self-attention and one ViT block.
+For A0, write multi-head self-attention and one ViT block. Use the parity check before you train the smaller tower in <Link id="experiment" />.
 
 </Section>
 

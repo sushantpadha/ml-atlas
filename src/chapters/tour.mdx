@@ -22,7 +22,7 @@ Before you switch directions, predict whether the top left score will get the sa
 
 <Pairs />
 
-The ferry pair scores one in either direction. Across the row it competes against $0.6$ and $0$. Down the column it competes against $0.8$ and $0$. The stronger rival takes more of the vote. The same pair gets about $63.1\%$ in one direction and $55.4\%$ in the other.
+Compute the first row and the first column with the softmax below, then check both distributions in the diagram. The ferry pair scores one in either direction. Across the row it competes against $0.6$ and $0$. Down the column it competes against $0.8$ and $0$. The stronger rival takes more of the vote. The same pair gets about $63.1\%$ in one direction and $55.4\%$ in the other.
 
 A score belongs to a pair. A probability also depends on the alternatives.
 
@@ -96,43 +96,23 @@ Imagine a teacher and a student that both pick the right caption for every photo
 
 TinyCLIP uses the teacher's preferences across the batch as targets for the student. The paper calls this affinity mimicking. It asks the student to imitate both directions of retrieval. You will see why this is a classification problem even though tomorrow's batch will have different classes.
 
-Imagine asking the teacher to draw a caption at random according to its row of probabilities. Charge the student the negative log of the probability it gave that caption. A candidate the teacher often picks will cost the student dearly if it dismisses it. You can average over all possible draws with a pencil.
+For the ferry image, multiply each student negative log probability by the teacher's probability for the same caption, then sum the three products. Repeat down the ferry caption's column, using each model's column probabilities. <Link id="affinity" /> derives the full bidirectional average. <Link id="inheritance" /> explains which weights a smaller tower starts with, and <Link id="stages" /> explains how the sizes change between runs.
 
-Call the teacher's row probabilities $p_{ij}$ and the student's $r_{ij}$. Both come from the row softmax above, each on its own scores. For fixed image $i$, the teacher picks caption $j$ with probability $p_{ij}$. Its expected charge is the cross-entropy
-
-$$
-H_i=-\sum_j p_{ij}\log r_{ij}.
-$$
-
-For a fixed caption $j$, compute column softmaxes $q_{ij}$ and $s_{ij}$ for teacher and student. Now sum over images instead.
-
-$$
-G_j=-\sum_i q_{ij}\log s_{ij}.
-$$
-
-Give every query equal weight within its direction. Then give each direction half the weight, as in the official soft loss.
-
-$$
-\mathcal L=\frac{1}{2B}\left(\sum_i H_i+\sum_j G_j\right).
-$$
-
-If the teacher chose the paired caption with certainty, only the paired term would survive in each row. Keeping the other terms is how the teacher passes on its preferences.
-
-There is a second decision. What weights does the student start with? Weight inheritance takes compatible pieces of a trained network to initialise a smaller one. In the manual version, the authors keep evenly spaced layers in the text tower and the first channels in the image tower. The automatic version learns masks to decide which parts stay.
-
-A large cut can remove several features that the remaining layers depend on at once. The authors let the smaller model recover between cuts. One schedule in section 3.3 and Algorithm 1 removes about $25$ percentage points of the original parameter count per stage. That is an example schedule, not a universal rule. Those decisions change the starting point and the path taken during training. Keep them separate from what the loss rewards.
-
-For a quick cost estimate, double the number of pairs. You get twice as many outputs from each tower and four times as many entries in the comparison square. Each entry still uses one dot product. That difference will matter when you choose a batch that fits in memory.
+Predict what happens to the number of outputs and to the size of the comparison square when you double the batch. You get twice as many outputs from each tower and four times as many entries in the comparison square. Each entry still uses one dot product. That difference will matter when you choose a batch that fits in memory.
 
 </Section>
 
 <Section id="route" title="Where the tour takes you">
 
-Start with the axes of a tensor. When you build attention in A0, the square will return with tokens on both axes. In A1, the columns will be prompts describing classes. When you load captions, you will need to remember which sentences describe the same image.
+The complete TinyCLIP route starts with tensors and follows every prerequisite to the experiment. If you can already implement the block, set up zero-shot evaluation and track image IDs through a split, take this itinerary.
 
-Keep asking what a row fixes and what its columns compete over. If a retrieval result looks wrong, first check that the image and caption indices still line up. A perfectly reasonable similarity matrix can give a terrible diagonal after an accidental shuffle.
-
-For the original construction, read Figure 3 in the CLIP paper. For what the student learns, read TinyCLIP section 3.1. Sections 3.2 and 3.3 cover the starting weights and compression schedule.
+1. <Link id="a0">A0</Link> checks your attention and ViT block. If the shapes or residual order are unfamiliar, follow <Link id="heads" /> and <Link id="block" />.
+2. <Link id="a1">A1</Link> fixes your prompts and preprocessing. Review <Link id="zero-shot" /> and <Link id="metrics" /> if you cannot yet trace a prediction to its label.
+3. <Link id="data">Data</Link> supplies the IDs for training and evaluation. Start with <Link id="noise" /> and <Link id="generalisation" /> if you are unsure what should count as a match or stay together in a split.
+4. <Link id="paper">Read the paper</Link> for the controlled comparisons.
+5. <Link id="repository">Walk the code</Link> to trace the flags and gradients.
+6. <Link id="experiment">Plan the experiment</Link> and measure what fits in 6 GB.
+7. <Link id="results">Read the results</Link> against both the paired student and the frozen teacher.
 
 <details>
 <summary>Can you rotate only the text arrows and preserve all scores?</summary>

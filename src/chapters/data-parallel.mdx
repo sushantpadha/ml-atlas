@@ -1,38 +1,56 @@
-<Section id="same" title="Eight copies that never drift apart">
+Data parallelism trains one model on several GPUs by giving each GPU different training examples. Every GPU keeps a full copy of the weights, computes the gradient of its own share and takes part in an all-reduce of the gradients before an identical optimiser step. For a mean of per-example losses, this is the step of the whole batch. Whether it is fast depends mainly on the number of tokens per GPU, which must exceed roughly the ratio of the GPU's arithmetic rate to its link bandwidth. Its main limit is memory, since every GPU holds the whole training state.
 
-You already know how to build one large batch from small ones. Gradient accumulation runs them one after another on the same GPU and adds the gradients. Now you have eight GPUs. Run the eight small batches at the same time, one on each.
+<Section id="same" title="Averaging gradients across GPUs">
 
-Every GPU starts with the same weights. Each computes the gradient of its own examples. Then all of them average their gradients with an all-reduce, and each applies the same update. Since they started equal and applied the same update, they are equal again. After the first copy at the start, nobody sends weights.
+A batch too large for one GPU can be cut into small batches whose gradients are added one after another, which is <Link id="accumulation">gradient accumulation</Link>. The sum does not depend on where or when each term is computed, so eight GPUs can compute eight terms at once. What remains is to add results that now live in eight memories, and an <Link id="collectives">all-reduce</Link> does that.
 
-This is data parallelism. For a loss that averages over examples it gives exactly the step of one large batch, for the same reason that accumulation does. If batches have different sizes, weight each gradient by its number of examples.
+The method is old. [Shoeybi and colleagues (2019), section 2.3](https://arxiv.org/pdf/1909.08053#page=3) cite Valiant (1990) for data parallelism. A well-known large-scale demonstration is [Goyal and colleagues (2017)](https://arxiv.org/pdf/1706.02677), who trained ResNet-50 on $256$ GPUs with minibatches of $8192$ images in one hour, overlapping the all-reduce with backpropagation. A larger batch changes the optimisation problem, and much of their paper concerns the learning rate that goes with it.
 
-What does it cost? Before reading on, decide which of these grows when you add a ninth GPU. The memory per GPU, the traffic per GPU, the time per step.
+> **Data parallelism.** Give every GPU the same weights and different examples, and let each apply the weighted average of all local gradients. The step equals the single-GPU step on the whole batch, and the communication can hide behind the backward pass.
+
+The words equals and hide both carry conditions. When is the step exact? What does a GPU send, and how many tokens must it process to cover that traffic? What does the method leave unsolved?
+
+Let the batch hold $B$ examples, split into $G$ shards, with shard $S_g$ of size $n_g$ on GPU $g$. If the loss is the mean $L(w)=\frac1B\sum_{i=1}^{B}\ell_i(w)$ and $\ell_i$ depends only on $w$ and example $i$, then
+
+$$
+\nabla L(w)=\sum_{g=1}^{G}\frac{n_g}{B}\,\nabla L_g(w),\qquad L_g(w)=\frac1{n_g}\sum_{i\in S_g}\ell_i(w).
+$$
+
+Equal shards give the plain average. Unequal shards need the weights $n_g/B$, and for a language model $n_g$ counts the target tokens. Each GPU starts with the same weights and optimiser state, receives the same sum and applies the same update rule, so the copies stay equal and no weights need to be sent after the initial copy.
+
+The condition on $\ell_i$ matters. <Link id="batchnorm">Batch normalisation</Link> makes $\ell_i$ depend on the other examples, and each GPU normally computes its statistics from the local ones alone. A contrastive loss likewise compares only local pairs unless the GPUs exchange embeddings. Dropout masks also differ from those of a single-GPU run, so the two agree only in distribution. Even without these, floating-point sums taken in a different order agree only up to rounding.
+
+Before reading on, decide which of these grows when you add a ninth GPU, with the same number of examples on every GPU. The memory per GPU, the traffic per GPU, the time per step.
 
 </Section>
 
-<Section id="tokens" title="Enough tokens to hide the talk">
+<Section id="tokens" title="Tokens per GPU needed to hide the all-reduce">
 
-None of them grows, more or less. That is the appeal. But the all-reduce takes time, and the question is whether the GPU has enough of its own work to cover it.
+The memory per GPU stays the same. A ring all-reduce of $V$ bytes over $G$ GPUs sends $2\frac{G-1}{G}V$ bytes from each, so the traffic per GPU rises from $1.75V$ to about $1.78V$ and then saturates below $2V$. The time per step also stays nearly constant, apart from the start-up cost of the extra ring steps, while the batch grows by one share.
 
-Take $7$ billion weights in bfloat16 on eight H100s. The all-reduce moves $28$ GB out of each GPU, or $62$ ms at $450$ GB/s before the factor $7/8$ of a ring over eight GPUs, which makes it $24.5$ GB. Gradients become ready layer by layer during the backward pass, so sending can overlap with computing. If the backward pass takes longer than $62$ ms, you may not notice the communication at all.
+The traffic is nevertheless large. Take $P=7\times10^9$ weights with gradients in bfloat16, so $V=2P=14$ GB, on eight H100s. Each GPU sends $24.5$ GB, which takes $54$ ms at $450$ GB/s. Gradients become ready layer by layer during the backward pass, so an implementation can send one buffer while it computes the next. PyTorch's [DistributedDataParallel](https://docs.pytorch.org/docs/2.16/generated/torch.nn.parallel.DistributedDataParallel.html) groups gradients into buckets for this purpose. If the rest of the backward pass lasts longer than the transfers, they cost little extra time.
 
-Let a model have $P$ weights and let each GPU process $n$ tokens. A matrix product uses each weight once per token for a multiply and an add, so the forward pass takes about $2Pn$ operations. The backward pass takes twice that. With a peak of $C$ operations per second and a link of $W$ bytes per second,
+To compare the two, let each GPU process $n$ tokens. A matrix product uses each weight once per token for one multiplication and one addition, so the forward pass takes about $2Pn$ operations. The backward pass takes two such products, or $4Pn$. This counts the weight matrices and omits work such as attention scores. With $C$ operations per second, a link of $W$ bytes per second and the factor $\frac{G-1}{G}$ bounded by one,
 
 $$
-t_{\text{backward}}=\frac{4Pn}{C},\qquad t_{\text{all-reduce}}=\frac{2\cdot2P}{W}.
+t_{\text{backward}}=\frac{4Pn}{C},\qquad t_{\text{all-reduce}}\le\frac{2\cdot2P}{W}.
 $$
 
-The factor $P$ cancels. Computation covers communication when
+The factor $P$ cancels, and computation covers communication when
 
 $$
 n>\frac CW.
 $$
 
-For an H100 inside a server, that is $989\times10^{12}/450\times10^9$, about $2200$ tokens per GPU. Across servers with $400$ GB/s per server it is about $2500$, by the argument in the Scaling Book.
+A larger model sends more and computes more in the same proportion, so what remains is the number of tokens on each GPU. This is the arithmetic intensity argument of <Link id="matmul">matrix multiplication</Link> again, where each value moved over a slow path must be used often enough to repay the move.
+
+For an H100 at its peak of $989\times10^{12}$ bfloat16 operations per second inside a server, $C/W$ is about $2200$ tokens per GPU. Across servers the [Scaling Book](https://jax-ml.github.io/scaling-book/gpus/) takes $400$ GB/s per server, which gives about $2500$. These figures assume peak arithmetic rates and perfect overlap. The same source reports that an all-reduce inside a server rarely exceeds about $370$ GB/s, which raises the threshold, while arithmetic below its peak lowers it. With few GPUs the factor $\frac{G-1}{G}$ lowers it too, to about $1900$ at $G=8$.
+
+<CodeOnly>
 
 ~~~text
 on every GPU, with its own batch:
-    loss = mean loss of my examples
+    loss = mean loss of my examples          # equal shard sizes
     backward(loss)
         as soon as a buffer of gradients is full:
             start all-reduce(buffer), keep computing
@@ -40,45 +58,43 @@ on every GPU, with its own batch:
     optimiser step        # same input, same result everywhere
 ~~~
 
-The size of the model has dropped out. A larger model has more to send and more to compute, in proportion. What counts is the number of tokens on each GPU. This is the rule from the matrix product again. Each weight that crosses a slow wire has to be used often enough to pay for the trip.
+</CodeOnly>
 
-Llama 3 405B was trained on up to about $16000$ GPUs with $16$ million tokens per batch, only about $1000$ tokens for each ([Grattafiori et al. 2024, section 3.3](https://arxiv.org/pdf/2407.21783)). Its authors split the model as well, over $8$ GPUs by tensor and $16$ by pipeline parallelism, and sharded the gradients across the data-parallel copies. Each GPU then holds $1/128$ of them to reduce. By the Scaling Book's account the $16$ pipeline stages cut the cost of that reduction sixteenfold.
+Large runs can fall below the threshold. Llama 3 405B was trained on up to about $16000$ H100s with $16$ million tokens per batch, only about $1000$ tokens per GPU ([Grattafiori et al. 2024, section 3.3](https://arxiv.org/pdf/2407.21783#page=10)). Its authors therefore did not use data parallelism alone. They split the model over $8\times16=128$ GPUs, by $8$-way <Link id="tensor-parallel">tensor parallelism</Link> and $16$ stages of <Link id="pipeline-parallel">pipeline parallelism</Link>, and ran $128$ such groups in parallel with <Link id="fsdp">fully sharded data parallelism</Link>, which also shards the gradients and optimiser state. A GPU then has the gradients of only its part of the model to exchange with the other groups. By the Scaling Book's account the $16$ pipeline stages alone cut the cost of that exchange across servers sixteenfold, which brings the threshold from about $2500$ tokens to about $150$.
 
 </Section>
 
-<Section id="limits" title="What it does not do">
+<Section id="limits" title="Limits">
 
-Every GPU holds the whole model. With Adam in mixed precision a weight needs about $16$ bytes, so $7$ billion weights take $112$ GB before any activation. That does not fit on an $80$ GB card, and adding GPUs does not help. The later chapters on ZeRO and on splitting models address this.
+Every GPU holds the whole model. With <Link id="adam">Adam</Link> in mixed precision a weight needs about $16$ bytes of parameters, gradients and optimiser state ([Rajbhandari et al. 2020, section 3](https://arxiv.org/pdf/1910.02054)), so $7$ billion weights take $112$ GB before any activation. That does not fit in the $80$ GB of an H100, and adding copies does not help. <Link id="zero">ZeRO</Link> shards these states, and tensor and pipeline parallelism split the model itself.
 
-The batch grows with the number of GPUs. Keep $2200$ tokens on each of $1000$ GPUs and you train with $2.2$ million tokens per step. Beyond a critical size, which depends on the task, a larger batch saves few further steps (<Link id="sgd">stochastic gradient descent</Link>).
-
-Two familiar warnings carry over from accumulation. Batch norm sees only the local examples. And a contrastive loss sees only local pairs, unless the GPUs exchange embeddings first.
+The batch also grows with the number of GPUs. At $2200$ tokens on each of $1000$ GPUs, a step processes $2.2$ million tokens. Beyond a critical size, which depends on the task and the point in training, a larger batch saves few further steps (<Link id="sgd">stochastic gradient descent</Link>). More GPUs then spend more arithmetic for little saving in time.
 
 <figure>
 <svg viewBox="0 0 390 176" role="img" aria-label="Three GPUs each hold the same weights and different examples. Their gradients meet in an all-reduce and the same average returns to each.">
-<g fill="none" stroke="var(--muted)"><rect x="6" y="8" width="114" height="80" /><rect x="138" y="8" width="114" height="80" /><rect x="270" y="8" width="114" height="80" /></g>
+<g fill="none" stroke="var(--line)"><rect x="6" y="8" width="114" height="80" /><rect x="138" y="8" width="114" height="80" /><rect x="270" y="8" width="114" height="80" /></g>
 <g textAnchor="middle" fontSize="13"><text x="63" y="28">Same weights</text><text x="195" y="28">Same weights</text><text x="327" y="28">Same weights</text><text x="63" y="50">Examples 1 to 8</text><text x="195" y="50">9 to 16</text><text x="327" y="50">17 to 24</text><text x="63" y="74">Gradient a</text><text x="195" y="74">Gradient b</text><text x="327" y="74">Gradient c</text></g>
 <g stroke="var(--link)" strokeWidth="2" fill="none"><path d="M57 92V118M52 112L57 118L62 112M69 118V92M64 98L69 92L74 98" /><path d="M189 92V118M184 112L189 118L194 112M201 118V92M196 98L201 92L206 98" /><path d="M321 92V118M316 112L321 118L326 112M333 118V92M328 98L333 92L338 98" /></g>
 <rect x="6" y="122" width="378" height="30" fill="var(--panel)" stroke="var(--link)" /><text x="195" y="142" textAnchor="middle" fontSize="13">All-reduce, everyone gets (a + b + c) / 3</text>
 </svg>
-<figcaption>One step of data parallelism with three GPUs. The weights stay equal because every copy applies the same update.</figcaption>
+<figcaption>One step of data parallelism with three GPUs and equal shares of examples. Each box holds the same weights and a different local gradient, and every GPU receives the same average back.</figcaption>
 </figure>
 
-In PyTorch you wrap the model in DistributedDataParallel and give each process its own share of the data. It does not split the data for you. If every process gets the same share and the model draws no random numbers, all gradients are equal, the average changes nothing, and eight GPUs do the work of one while the loss curve looks normal.
+In PyTorch you wrap the model in DistributedDataParallel and give each process its own share of the data. The wrapper copies the parameters of the first process to the others when it is built and averages the gradients, with equal weight per process, but it does not split the data. If every process receives the same share and the model draws no random numbers, all local gradients are equal, the average changes nothing, and eight GPUs do the work of one while the loss curve looks normal.
 
 <details>
 <summary>One GPU uses a different random seed when it creates the weights. What happens?</summary>
-It applies the same updates to a different starting point, so the copies stay different forever and the gradients no longer belong to one model. PyTorch's wrapper copies the weights of the first process to all others at the start for this reason.
+Without an initial copy, it applies the same updates from a different starting point. Its local gradient is then taken at different weights, so the average is not the gradient of any one model, and nothing makes the copies agree. DistributedDataParallel prevents this by copying the first process's parameters to all others when it is built.
 </details>
 
 <details>
-<summary>You halve the precision of the gradients you send to one byte. How does the token rule change?</summary>
-The traffic halves and so does the limit, to about 1100 tokens. The update then uses rounded gradients, which is a different trade.
+<summary>You send gradients with one byte per entry instead of two. How does the token rule change?</summary>
+The traffic halves, so the threshold halves to about 1100 tokens inside a server. The update then uses rounded gradients, so it is no longer the same step.
 </details>
 
 <details>
 <summary>Is it better to accumulate four batches on one GPU or to use four GPUs?</summary>
-The step is the same. Four GPUs take about a quarter of the time if each batch is large enough to cover the all-reduce.
+Under the conditions above the step is the same. Four GPUs take about a quarter of the time if each batch is large enough to hide the all-reduce.
 </details>
 
 </Section>

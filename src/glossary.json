@@ -23,6 +23,13 @@
     "keyChapters": ["dot", "simclr", "clip", "relational"]
   },
   {
+    "id": "cauchy-schwarz",
+    "term": "Cauchy-Schwarz inequality",
+    "aliases": ["Cauchy-Schwarz"],
+    "definition": "The absolute value of the dot product of two vectors is at most the product of their lengths, with equality only when one vector is a multiple of the other.",
+    "keyChapters": ["dot", "kernels"]
+  },
+  {
     "id": "matmul",
     "term": "Matrix multiplication",
     "symbol": "AB",
@@ -85,6 +92,20 @@
     "keyChapters": ["gradients", "chain", "backprop"]
   },
   {
+    "id": "steepest-descent",
+    "term": "Steepest descent",
+    "aliases": [],
+    "definition": "The step direction that lowers the linear approximation of the loss fastest among steps of equal length under a chosen norm, which for the Euclidean norm is the negative gradient.",
+    "keyChapters": ["gradients", "adam", "mle"]
+  },
+  {
+    "id": "subgradient",
+    "term": "Subgradient",
+    "aliases": [],
+    "definition": "The slope of a line or plane that touches a convex function at a point and stays below it everywhere, which stands in for the gradient at a kink.",
+    "keyChapters": ["gradients", "sgd", "svm"]
+  },
+  {
     "id": "jacobian",
     "term": "Jacobian",
     "symbol": "J_f(x)",
@@ -129,6 +150,27 @@
     "aliases": ["Hessian matrix"],
     "definition": "The matrix of second partial derivatives of a scalar function, which describes how its gradient changes.",
     "keyChapters": ["adam", "structured", "softmax"]
+  },
+  {
+    "id": "newtons-method",
+    "term": "Newton's method",
+    "aliases": [],
+    "definition": "An optimisation method that multiplies the gradient by the inverse Hessian, which reaches the minimum of a strictly convex quadratic in one step.",
+    "keyChapters": ["gradients", "logistic", "softmax"]
+  },
+  {
+    "id": "descent-lemma",
+    "term": "Descent lemma",
+    "aliases": [],
+    "definition": "A bound saying that when the gradient changes at most M times as fast as the point moves, the loss stays below its linear approximation plus M/2 times the squared step length.",
+    "keyChapters": ["gradients", "sgd"]
+  },
+  {
+    "id": "gradient-clipping",
+    "term": "Gradient clipping",
+    "aliases": [],
+    "definition": "Shrinking a gradient whose norm exceeds a threshold down to that norm, which keeps its direction and bounds the length of the step.",
+    "keyChapters": ["gradients", "zero"]
   },
   {
     "id": "convexity",
@@ -416,6 +458,20 @@
     "keyChapters": ["lasso", "ridge"]
   },
   {
+    "id": "coordinate-descent",
+    "term": "Coordinate descent",
+    "aliases": [],
+    "definition": "An optimisation method that changes one weight at a time while holding the others fixed.",
+    "keyChapters": ["lasso", "gradients"]
+  },
+  {
+    "id": "shrinkage",
+    "term": "Shrinkage",
+    "aliases": [],
+    "definition": "The pull of fitted weights towards zero caused by a penalty or decay, which introduces bias in exchange for less sensitivity to the data.",
+    "keyChapters": ["lasso", "ridge", "kernels"]
+  },
+  {
     "id": "logistic-regression",
     "term": "Logistic regression",
     "aliases": [],
@@ -428,6 +484,28 @@
     "aliases": [],
     "definition": "The log loss of a two-class prediction whose probability is the sigmoid of a score.",
     "keyChapters": ["logistic", "siglip"]
+  },
+  {
+    "id": "log-odds",
+    "term": "Log odds",
+    "aliases": [],
+    "definition": "The logarithm of the ratio of the probability of an event to the probability of its complement, which logistic regression models as a linear function of the input.",
+    "keyChapters": ["logistic", "naive-bayes", "gda"]
+  },
+  {
+    "id": "sigmoid",
+    "term": "Sigmoid",
+    "aliases": [],
+    "definition": "The function 1/(1 + exp(−s)), which maps a real score to a number between 0 and 1 and inverts the log odds.",
+    "keyChapters": ["logistic", "activations", "siglip"],
+    "skipPhrases": ["sigmoid score"]
+  },
+  {
+    "id": "probit",
+    "term": "Probit model",
+    "aliases": ["probit"],
+    "definition": "A model that turns a score into a probability through the cumulative distribution function of a normal variable.",
+    "keyChapters": ["softmax", "logistic"]
   },
   {
     "id": "softmax",
@@ -505,6 +583,13 @@
     "skipChapters": ["factorisation", "ptq", "simt"]
   },
   {
+    "id": "expected-calibration-error",
+    "term": "Expected calibration error",
+    "aliases": ["ECE"],
+    "definition": "The gap between mean confidence and observed frequency in bins of predictions, averaged with each bin weighted by its share of the examples.",
+    "keyChapters": ["logistic", "soft-labels"]
+  },
+  {
     "id": "label-smoothing",
     "term": "Label smoothing",
     "aliases": [],
@@ -528,6 +613,13 @@
     "keyChapters": ["discriminative-generative", "naive-bayes", "gda"]
   },
   {
+    "id": "class-prior",
+    "term": "Class prior",
+    "aliases": [],
+    "definition": "The probability of a class before the input is seen, which Bayes’ rule combines with the class-conditional density.",
+    "keyChapters": ["discriminative-generative", "gda"]
+  },
+  {
     "id": "naive-bayes",
     "term": "Naive Bayes",
     "aliases": [],
@@ -535,9 +627,16 @@
     "keyChapters": ["naive-bayes", "discriminative-generative"]
   },
   {
+    "id": "laplace-smoothing",
+    "term": "Laplace smoothing",
+    "aliases": ["add-one smoothing"],
+    "definition": "Adding one to every count before normalising, so that an outcome never seen in the data keeps a nonzero probability.",
+    "keyChapters": ["naive-bayes", "cross-entropy"]
+  },
+  {
     "id": "gda",
     "term": "Gaussian discriminant analysis",
-    "aliases": ["GDA", "linear discriminant analysis"],
+    "aliases": ["GDA", "linear discriminant analysis", "quadratic discriminant analysis"],
     "definition": "A generative classifier that models each class as a Gaussian, giving a linear boundary when the classes share a covariance.",
     "keyChapters": ["gda", "discriminative-generative"]
   },
@@ -547,6 +646,13 @@
     "aliases": ["SVM"],
     "definition": "A linear classifier that maximises the margin between classes, penalising violations when the classes overlap.",
     "keyChapters": ["svm", "kernels"]
+  },
+  {
+    "id": "hinge-loss",
+    "term": "Hinge loss",
+    "aliases": [],
+    "definition": "The loss max(0, 1 − z) on the signed score z of an example, which is zero once the example is on the correct side with margin at least one.",
+    "keyChapters": ["svm", "kernels", "logistic"]
   },
   {
     "id": "support-vector",
@@ -645,11 +751,40 @@
     "keyChapters": ["nearest-neighbours", "kernel-regression"]
   },
   {
+    "id": "bayes-error",
+    "term": "Bayes error",
+    "aliases": [],
+    "definition": "The smallest classification error that any rule can achieve on a given distribution of inputs and labels.",
+    "keyChapters": ["nearest-neighbours", "discriminative-generative"]
+  },
+  {
     "id": "metric-learning",
     "term": "Metric learning",
     "aliases": [],
     "definition": "Learning a distance or embedding under which examples that belong together are close and others are far apart.",
     "keyChapters": ["metric-learning", "triplet"]
+  },
+  {
+    "id": "mahalanobis",
+    "term": "Mahalanobis distance",
+    "aliases": [],
+    "definition": "A distance (x − z)ᵀM(x − z), taken squared or with its root, where M is symmetric with no negative eigenvalues, such as an inverse covariance.",
+    "keyChapters": ["metric-learning", "gda"]
+  },
+  {
+    "id": "siamese-network",
+    "term": "Siamese network",
+    "aliases": ["siamese"],
+    "definition": "One network applied with the same weights to both members of a pair so that their outputs can be compared.",
+    "keyChapters": ["metric-learning", "representation"]
+  },
+  {
+    "id": "representation-collapse",
+    "term": "Representation collapse",
+    "aliases": ["collapse"],
+    "definition": "The failure in which a network sends all or most inputs to the same embedding, so that distances no longer tell them apart.",
+    "keyChapters": ["metric-learning", "representation", "dino"],
+    "skipChapters": ["attention", "block", "expert-parallel", "initialisation", "kaplan-scaling", "layernorm", "mle", "pretraining-data", "rag", "random-variables", "reverse-kl", "softmax", "tokenisers", "transformer-mlp", "trees"]
   },
   {
     "id": "k-means",
@@ -680,11 +815,25 @@
     "keyChapters": ["trees", "boosting"]
   },
   {
+    "id": "random-forest",
+    "term": "Random forest",
+    "aliases": [],
+    "definition": "An average of trees grown on resampled data, each split choosing among a random subset of the features so that the trees are less correlated.",
+    "keyChapters": ["trees", "boosting", "variance"]
+  },
+  {
     "id": "boosting",
     "term": "Boosting",
     "aliases": ["gradient boosting", "AdaBoost"],
     "definition": "Building a predictor as a sum of weak models, each fitted to what the sum so far gets wrong.",
     "keyChapters": ["boosting", "trees"]
+  },
+  {
+    "id": "early-stopping",
+    "term": "Early stopping",
+    "aliases": [],
+    "definition": "Ending training at the step or round where the loss on held-out data is lowest.",
+    "keyChapters": ["boosting", "double-descent", "ntk"]
   },
   {
     "id": "generalisation",
@@ -700,6 +849,14 @@
     "aliases": [],
     "definition": "The average loss or error rate on data that was not used to fit the model.",
     "keyChapters": ["generalisation"]
+  },
+  {
+    "id": "leave-one-out",
+    "term": "Leave-one-out",
+    "aliases": ["leave-one-out error"],
+    "definition": "Cross-validation that predicts each example from a fit to all the others and averages the errors.",
+    "keyChapters": ["kernel-regression", "generalisation", "svm"],
+    "skipChapters": ["grpo"]
   },
   {
     "id": "empirical-risk",
@@ -719,7 +876,7 @@
   {
     "id": "bias-variance",
     "term": "Bias-variance tradeoff",
-    "aliases": ["bias and variance"],
+    "aliases": ["bias and variance", "bias-variance decomposition"],
     "definition": "The split of expected squared error into noise, squared bias of the average fit and variance across training sets, where added flexibility usually lowers bias and raises variance.",
     "keyChapters": ["bias-variance-tradeoff", "double-descent"]
   },
@@ -733,9 +890,10 @@
   {
     "id": "mlp",
     "term": "Multilayer perceptron",
-    "aliases": ["MLP"],
+    "aliases": ["MLP", "position-wise MLP"],
     "definition": "A network that alternates learned affine maps with a fixed elementwise nonlinearity.",
-    "keyChapters": ["mlp", "transformer-mlp"]
+    "keyChapters": ["mlp", "transformer-mlp"],
+    "skipPhrases": ["MLP-Mixer"]
   },
   {
     "id": "universal-approximation",
@@ -768,7 +926,7 @@
   {
     "id": "reverse-mode",
     "term": "Reverse mode",
-    "aliases": ["reverse-mode automatic differentiation", "reverse-mode autodiff", "reverse-mode differentiation"],
+    "aliases": ["reverse-mode automatic differentiation", "reverse-mode autodiff", "reverse-mode differentiation", "reverse accumulation"],
     "definition": "Automatic differentiation that sweeps from an output back to the inputs, one pass per output.",
     "keyChapters": ["backprop", "chain"]
   },
@@ -849,6 +1007,14 @@
     "keyChapters": ["tokens", "tokenisers"]
   },
   {
+    "id": "vocabulary",
+    "term": "Vocabulary",
+    "aliases": [],
+    "definition": "The fixed list of units, such as words or subword pieces, that text is cut into, each usually given its own integer id.",
+    "keyChapters": ["tokens", "tokenisers", "bpe"],
+    "skipPhrases": ["Patterson's vocabulary", "vocabulary of sound classes"]
+  },
+  {
     "id": "tokeniser",
     "term": "Tokeniser",
     "aliases": ["tokenizer", "tokenisation"],
@@ -871,6 +1037,13 @@
     "keyChapters": ["embeddings", "tokens"]
   },
   {
+    "id": "weight-tying",
+    "term": "Weight tying",
+    "aliases": ["tied weights"],
+    "definition": "Using one matrix in two places, such as the token embedding table that also scores the next token at the output.",
+    "keyChapters": ["embeddings", "gpt"]
+  },
+  {
     "id": "attention",
     "term": "Attention",
     "symbol": "Attn(Q, K, V)",
@@ -886,9 +1059,16 @@
     "keyChapters": ["heads", "attention"]
   },
   {
+    "id": "induction-head",
+    "term": "Induction head",
+    "aliases": [],
+    "definition": "An attention head that continues a repeated pattern, predicting b after a when the pair a b occurred earlier.",
+    "keyChapters": ["heads", "block"]
+  },
+  {
     "id": "attention-mask",
     "term": "Attention mask",
-    "aliases": ["causal mask", "padding mask", "causal masking"],
+    "aliases": ["causal mask", "padding mask", "causal masking", "masked attention"],
     "definition": "A term of −∞ added to the scores of forbidden keys before the softmax, so that they receive zero weight.",
     "keyChapters": ["masks", "gpt"]
   },
@@ -903,7 +1083,7 @@
   {
     "id": "positional-encoding",
     "term": "Positional encoding",
-    "aliases": ["position embedding", "positional embedding", "position encoding", "sinusoidal encoding"],
+    "aliases": ["position embedding", "positional embedding", "position encoding", "sinusoidal encoding", "absolute position encoding"],
     "definition": "Information about each token's index added to the input or to attention, without which unmasked attention cannot tell orderings apart.",
     "keyChapters": ["positions", "rope"]
   },
@@ -1034,7 +1214,7 @@
     "id": "temperature",
     "term": "Temperature",
     "symbol": "τ",
-    "aliases": [],
+    "aliases": ["temperature scaling"],
     "definition": "A positive number that divides the scores before a softmax, concentrating the probabilities when small and flattening them when large.",
     "keyChapters": ["temperature", "soft-labels", "softmax"]
   },
@@ -1136,7 +1316,7 @@
   {
     "id": "moe",
     "term": "Mixture of experts",
-    "aliases": ["MoE"],
+    "aliases": ["MoE", "sparse mixture of experts"],
     "definition": "A layer in which a router sends each token to a few of many feedforward networks and combines their outputs.",
     "keyChapters": ["moe", "expert-parallel"]
   },
@@ -1990,5 +2170,12 @@
     "definition": "A small model fitted to frozen activations to test whether a property can be read from them.",
     "keyChapters": ["interpretability"],
     "skipChapters": ["gradients", "loss-scaling", "rag"]
+  },
+  {
+    "id": "sparse-autoencoder",
+    "term": "Sparse autoencoder",
+    "aliases": [],
+    "definition": "A network that rewrites an activation as a combination of a few entries from a long learned dictionary and is trained to reconstruct it under a sparsity penalty.",
+    "keyChapters": ["lasso", "interpretability"]
   }
 ]

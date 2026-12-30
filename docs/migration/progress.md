@@ -12,7 +12,7 @@ Read this first when resuming, then issue #12. Update it after every step.
 
 ## Next
 
-Part 4 (#18) is merged. Part 8 (#26) is merged. Parts 0, 5 and 7 are being cleaned, each on a branch `<issue>-part-<n>-plans`. An Opus review follows each, and the coordinator applies its fixes. Findings for the owner go in `docs/migration/findings/`. A second agent is looking for free copies of the papers `tools/sources.py missing` names.
+Part 4 (#18) is merged. Part 8 (#26) is merged. Part 5 is cleaned and under review. Parts 0, 3 and 7 are being cleaned, each on a branch `<issue>-part-<n>-plans`. An Opus review follows each, and the coordinator applies its fixes. Findings for the owner go in `docs/migration/findings/`. A second agent is looking for free copies of the papers `tools/sources.py missing` names.
 
 Issues in this order: #17 with #18 to #26, #8, #28.
 

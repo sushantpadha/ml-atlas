@@ -579,28 +579,30 @@ export function Atlas({
               </option>
             ))}
           </select>
-          <div className="views" role="group" aria-label="View">
-            {views.map(([key, label]) => (
-              <button
-                key={key}
-                aria-pressed={view === key}
-                onClick={() => {
-                  setView(key);
-                  pushMapUrl({ view: key });
-                }}
-              >
-                {label}
-              </button>
-            ))}
-            {guided && next && (
-              <a
-                className={isTour ? "continue-cta" : ""}
-                href={"#/" + next.id}
-              >
-                Continue
-              </a>
-            )}
-          </div>
+          {!mega && (
+            <div className="views" role="group" aria-label="View">
+              {views.map(([key, label]) => (
+                <button
+                  key={key}
+                  aria-pressed={view === key}
+                  onClick={() => {
+                    setView(key);
+                    pushMapUrl({ view: key });
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+              {guided && next && (
+                <a
+                  className={isTour ? "continue-cta" : ""}
+                  href={"#/" + next.id}
+                >
+                  Continue
+                </a>
+              )}
+            </div>
+          )}
           <button
             type="button"
             className="mega-mobile-btn"

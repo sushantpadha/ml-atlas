@@ -130,7 +130,6 @@ export const route = [
       "stages",
       "fitnets",
       "clip-kd",
-      "paper",
       "repository",
       "warmup",
       "decay",

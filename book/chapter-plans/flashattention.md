@@ -10,7 +10,6 @@ graph-edges:
   needs: [online-softmax, attention-tiling]
   sameIdea:
     - { to: gpu-tiled-matmul, why: "Load input tiles once, combine them on chip and keep a running sum." }
-    - { to: online-softmax, why: "Both change the reference maximum without discarding earlier contributions." }
   makesPractical:
     - { to: attention, why: "Tiling Q, K, and V in fast SRAM avoids materialising the quadratic attention matrix in HBM so long sequences fit in memory.", source: flash }
 research:

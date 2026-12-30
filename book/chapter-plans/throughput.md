@@ -9,7 +9,6 @@ question: "Why can a GPU finish more training examples even if one job starts sl
 essence: "Little's law says that in a system in equilibrium, the mean number of tasks in flight is their throughput times the mean time each spends inside. So a machine can finish more examples per second while each takes longer, if the work supplies enough independent tasks to keep in flight."
 graph-edges:
   needs: []
-  coveredBy: [roofline]
 research:
   pack: false
   sources: [caqa6, volta-latency, cudapg, cudabest]

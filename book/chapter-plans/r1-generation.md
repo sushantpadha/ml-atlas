@@ -8,7 +8,6 @@ question: "What did open reasoning-model reports make easier to study?"
 essence: "DeepSeek-R1 showed openly that reinforcement learning with rule-checked rewards on a strong pretrained model can raise mathematics accuracy greatly, while its answers grow long and revisit earlier steps. The release gives weights and a description but no training data or code, and one success does not show that other ingredients are useless."
 graph-edges:
   needs: [grpo]
-  coveredBy: [grpo]
   sameIdea:
     - { to: traces, why: "Reasoning written by R1 became training data for much smaller models." }
     - { to: o1-generation, why: "Both are models trained by reinforcement learning to reason at length. R1 published its reward and update rule, and o1 did not." }

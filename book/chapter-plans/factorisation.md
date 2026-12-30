@@ -8,7 +8,6 @@ question: "When does factoring a weight save work?"
 essence: "A dense layer with m outputs and n inputs can be replaced by two narrow maps of inner width r, which saves weights and multiply-accumulates exactly when r is below mn/(m+n). Its outputs before the bias then lie in at most r directions, so judge the replacement on the inputs the layer sees and measure its time."
 graph-edges:
   needs: [low-rank]
-  coveredBy: [structured]
 research:
   pack: true
   sources: [denton14, svd-llm, asvd, lora, murphy, mml]

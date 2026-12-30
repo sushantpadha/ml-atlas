@@ -9,7 +9,6 @@ question: "How does one instruction run across many data elements?"
 essence: "In SIMT execution you write the program of one thread and the hardware issues each instruction to a warp of 32 threads at once. Threads of a warp that take different branches are served one path at a time, which leaves lanes idle and costs time when issuing instructions is the limit."
 graph-edges:
   needs: [cpu-gpu]
-  coveredBy: [roofline]
 research:
   pack: false
   sources: [cudapg, lindholm08, fung07, caqa6]

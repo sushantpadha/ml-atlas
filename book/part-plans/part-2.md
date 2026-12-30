@@ -15,21 +15,21 @@ A multilayer perceptron alternates learned affine maps with a fixed nonlinear fu
 Reverse-mode differentiation gets the derivative of one scalar output with respect to every value in a program from one evaluation and one sweep back through it, adding the contributions of all the uses of a value. If the backward rule of every operation costs at most a constant multiple of the operation, the whole gradient costs a constant multiple of the output, but the sweep must store or recompute the forward values.
 - full, reviewed. Has pack, text.
 - teaches: Vector-Jacobian product, Computational graph, Backpropagation, Automatic differentiation, Reverse mode.
-- graph-edges: needs gradients, chain, mlp; needed by residual, batchnorm, layernorm, rnn, lstm, autoencoders, gan, diffusion, learned-masks, qat, loss-scaling, checkpointing, flashattention-backward, lora; covers chain, checkpointing; special case of chain.
+- graph-edges: needs gradients, chain, mlp; needed by activations, initialisation, residual, batchnorm, layernorm, rnn, lstm, autoencoders, gan, diffusion, learned-masks, qat, loss-scaling, checkpointing, flashattention-backward, lora; covers chain, checkpointing; special case of chain.
 
 ## activations: Activations and saturation
 
 Stacked affine layers compute only an affine map, so a network puts a nonlinear function between them. Backpropagation multiplies the gradient at each unit by the derivative of that function, so a saturated unit, where the derivative is near zero, passes little gradient back.
 - full, reviewed. Has text, exercises.
 - teaches: Activation function, ReLU, Saturation.
-- graph-edges: needs mlp, gradients; needed by initialisation, alexnet, transformer-mlp, swiglu; covered by initialisation; same idea as lasso.
+- graph-edges: needs mlp, gradients, backprop; needed by initialisation, alexnet, transformer-mlp, swiglu; covered by initialisation; same idea as lasso.
 
 ## initialisation: Initialisation and variance
 
 In a wide random network, backpropagation changes the mean squared gradient by a factor at each layer, so any factor other than one compounds exponentially with depth. Initialisation chooses the weight variance that makes the factor one, two over the number of inputs for ReLU without bias, which controls the average over random networks and not the spread around it.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Initialisation.
-- graph-edges: needs mlp, activations, variance; needed by lottery; covers activations, residual; fixed by residual.
+- graph-edges: needs mlp, activations, backprop, variance; needed by lottery; covers activations, residual; fixed by residual.
 
 ## convolution: Convolution
 

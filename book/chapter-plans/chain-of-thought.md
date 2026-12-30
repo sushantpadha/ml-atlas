@@ -8,7 +8,6 @@ question: "Why can intermediate reasoning text change a model's answer?"
 essence: "A direct answer gets a fixed amount of computation, while written intermediate steps are fed back as input, so a calculation can continue through them. In large models this raised accuracy on multi-step problems considerably, but the steps need not describe what decided the answer."
 graph-edges:
   needs: [gpt]
-  coveredBy: [test-time-compute]
   sameIdea:
     - { to: rnn, why: "Both carry a running state from step to step. Here the state is text you can read." }
     - { to: traces, why: "Working written by a large model becomes training text for a smaller one." }

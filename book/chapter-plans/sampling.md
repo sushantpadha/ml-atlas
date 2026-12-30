@@ -34,4 +34,4 @@ research:
 - monte-carlo: the error of an average over draws
 - sgd: what the order of the records does to the gradient
 - clip: the loss computed on a batch of image and caption pairs
-- infonce: negatives that are in fact matches
+- noise: negatives that are in fact matches

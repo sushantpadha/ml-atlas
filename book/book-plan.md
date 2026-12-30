@@ -15,7 +15,7 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - low-rank: Low-rank approximation [planned]
 - gradients: Gradients [reviewed, tour 5] pack text
   - curvature: Curvature and conditioning [planned]
-- chain: Chain rule and Jacobian-vector products [reviewed, tour 31] text exercises
+- chain: Chain rule and Jacobian-vector products [reviewed, tour 17] text exercises
 - random-variables: Random variables [reviewed, tour 6] pack text
 - expectation: Expectation [reviewed, tour 7] pack text
 - variance: Variance [reviewed, tour 9] pack text
@@ -42,16 +42,16 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - linear: Linear regression [reviewed, tour 15] pack text exercises
 - ridge: Ridge regression [reviewed] text exercises
 - lasso: Lasso regression [reviewed] text exercises
-- logistic: Logistic regression [reviewed, tour 21] pack text exercises
+- logistic: Logistic regression [reviewed, tour 23] pack text exercises
   - gda: Gaussian discriminant analysis [reviewed] text exercises
-- softmax: Softmax regression [reviewed, tour 22] pack text exercises
+- softmax: Softmax regression [reviewed, tour 24] pack text exercises
 - discriminative-generative: Discriminative and generative models [reviewed] text exercises
 - naive-bayes: Naive Bayes [reviewed] text exercises
 - svm: SVMs and margins [reviewed] text exercises
-- kernels: Kernels [done, tour 23] pack text exercises
+- kernels: Kernels [done, tour 25] pack text exercises
 - kernel-approximation: Kernel approximation [done] text
 - ntk: Neural tangent kernels [done] text
-- kernel-regression: Kernel regression, Nadaraya-Watson [reviewed, tour 24] text exercises
+- kernel-regression: Kernel regression, Nadaraya-Watson [reviewed, tour 26] text exercises
 - nearest-neighbours: Nearest neighbours [reviewed] text exercises
 - metric-learning: Metric learning [reviewed] text exercises
 - k-means: K-means [reviewed] text exercises
@@ -66,9 +66,9 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 ## Part 2. Deep networks (23)
 
 - mlp: MLPs as learned features [reviewed, tour 16] pack text exercises
-- backprop: Backprop and autodiff [reviewed, tour 32] pack text
-- initialisation: Initialisation and variance [reviewed, tour 18] pack text exercises
-  - activations: Activations and saturation [reviewed, tour 17] text exercises
+- backprop: Backprop and autodiff [reviewed, tour 18] pack text
+- initialisation: Initialisation and variance [reviewed, tour 20] pack text exercises
+  - activations: Activations and saturation [reviewed, tour 19] text exercises
   - residual: Residual connections [reviewed, tour 33] text exercises
 - convolution: Convolution [planned]
 - lenet: LeNet [planned]
@@ -91,25 +91,25 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 3. Attention and transformers (28)
 
-- tokens: Tokens [reviewed, tour 19] text exercises
-- embeddings: Embeddings [reviewed, tour 20] text exercises
-- attention: Attention as a soft lookup [reviewed, tour 25] text exercises
-  - scaling: Why we divide by the square root of d_h [reviewed, tour 26] text exercises
-- positions: Position information [reviewed, tour 29] pack text exercises
-  - rope: RoPE [reviewed] text exercises
+- tokens: Tokens [reviewed, tour 21] text exercises
+- embeddings: Embeddings [reviewed, tour 22] text exercises
+- attention: Attention as a soft lookup [reviewed, tour 27] text exercises
+  - scaling: Why we divide by the square root of d_h [reviewed, tour 28] text exercises
+- positions: Position information [reviewed, tour 31] pack text exercises
 - block: The pre-LN transformer block [reviewed, tour 35] pack text exercises
-  - heads: Multi-head attention [reviewed, tour 27] text exercises
-  - transformer-mlp: The transformer MLP [reviewed, tour 30] text exercises
+  - heads: Multi-head attention [reviewed, tour 29] text exercises
+  - transformer-mlp: The transformer MLP [reviewed, tour 32] text exercises
   - rmsnorm: RMSNorm [reviewed] text exercises
   - swiglu: SwiGLU [reviewed] text exercises
 - vit: Vision Transformer [reviewed, tour 40] pack text exercises
 - gpt: GPT [reviewed] pack text exercises
-  - masks: Causal and padding masks [reviewed, tour 28] text exercises
+  - masks: Causal and padding masks [reviewed, tour 30] text exercises
   - bert: BERT [reviewed] text exercises
 - tokenisers: Tokenisers [reviewed] text exercises
 - bpe: Byte pair encoding [reviewed] text exercises
 - decoding: Decoding [reviewed] text exercises
-  - decoder-sampling: Sampling strategies [reviewed] text exercises
+- decoder-sampling: Sampling strategies [reviewed] text exercises
+- rope: RoPE [reviewed] text exercises
 - mqa: Multi-query attention [reviewed] text exercises
 - gqa: Grouped-query attention [reviewed] text exercises
 - mla: Multi-head latent attention [reviewed] text exercises
@@ -123,19 +123,19 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 ## Part 4. Contrastive and multimodal learning (15)
 
 - representation: Representation learning [reviewed, tour 37] text
-  - triplet: Triplet loss [reviewed] text
-  - simclr: SimCLR [reviewed] text
-  - moco: MoCo [reviewed] text
-  - dino: Self-distillation and DINO [reviewed] text
-  - masked-image: Masked image modelling [reviewed] pack text
+- triplet: Triplet loss [reviewed] text
 - infonce: InfoNCE [done, tour 38] text
-  - infonce-bound: What does the InfoNCE bound measure? [reviewed] text exercises
   - noise: Web pairs and false negatives [reviewed, tour 46] text
 - temperature: Temperature [reviewed, tour 39] text
+- infonce-bound: What does the InfoNCE bound measure? [reviewed] text exercises
+- simclr: SimCLR [reviewed] text
+- moco: MoCo [reviewed] text
+- dino: Self-distillation and DINO [reviewed] text
+- masked-image: Masked image modelling [reviewed] pack text
 - clip: CLIP and its two towers [reviewed, tour 41] pack text
   - zero-shot: Zero-shot classification [reviewed, tour 42] text
-  - metrics: Top-1 and recall at K [reviewed, tour 44] text
   - siglip: SigLIP [reviewed] text
+- metrics: Top-1 and recall at K [reviewed, tour 44] text
 - vlm: Vision-language models [reviewed] text
 
 ## Part 5. Model compression (28)
@@ -145,40 +145,40 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
   - magnitude: Magnitude pruning [reviewed] text
   - lottery: Lottery tickets [reviewed] text
   - learned-masks: Learnable masks [reviewed, tour 51] text
-  - factorisation: Factoring a deployed layer [reviewed] pack text
+- factorisation: Factoring a deployed layer [reviewed] pack text
 - soft-labels: Soft labels [reviewed, tour 52] pack text
   - t-squared: The squared temperature factor [reviewed, tour 55] text
   - families: Distillation families [reviewed, tour 53] text
   - decoupled: Decoupled distillation [reviewed] text
 - fitnets: FitNets and feature matching [reviewed, tour 59] text
-  - transfer: Attention transfer [reviewed] text
-  - relational: Relational distillation [reviewed] text
-  - crd: Contrastive representation distillation [reviewed] text
-  - patient: Patient and consistent teachers [reviewed] text
+- transfer: Attention transfer [reviewed] text
+- relational: Relational distillation [reviewed] text
+- crd: Contrastive representation distillation [reviewed] text
 - deit: The DeiT distillation token [reviewed] text
+- patient: Patient and consistent teachers [reviewed] text
+- sequence-kd: Sequence distillation [reviewed] text
+- reverse-kl: Forward and reverse KL [reviewed] text
 - on-policy: On-policy distillation [reviewed] text
-  - sequence-kd: Sequence distillation [reviewed] text
-  - reverse-kl: Forward and reverse KL [reviewed] text
-  - traces: Reasoning traces [reviewed] text
+- traces: Reasoning traces [reviewed] text
 - affinity: Affinity mimicking [reviewed, tour 56] pack text
-  - inheritance: Weight inheritance [reviewed, tour 57] text
-  - stages: Progressive compression [reviewed, tour 58] text
   - clip-kd: Comparing CLIP distillation methods [reviewed, tour 60] text
   - mobileclip: MobileCLIP [reviewed] text
+- inheritance: Weight inheritance [reviewed, tour 57] text
+- stages: Progressive compression [reviewed, tour 58] text
+- formats: Number formats [reviewed] text
 - ptq: Post-training quantisation [reviewed] text
-  - formats: Number formats [reviewed] text
-  - qat: Quantisation-aware training [reviewed] text
+- qat: Quantisation-aware training [reviewed] text
 
 ## Part 6. GPUs and memory (44)
 
+- throughput: Throughput and latency [reviewed, tour 68] text exercises
+- simt: SIMT execution [reviewed, tour 70] text exercises
+- warps: Warps and SMs [reviewed, tour 71] text exercises
 - memory: The GPU memory hierarchy [reviewed, tour 72] text exercises
 - bandwidth: Bandwidth in numbers [reviewed, tour 76] text exercises
 - arithmetic-intensity: Arithmetic intensity [reviewed, tour 77] text exercises
 - roofline: The roofline model [reviewed, tour 78] pack text exercises
-  - throughput: Throughput and latency [reviewed, tour 68] text exercises
   - cpu-gpu: CPU and GPU [reviewed, tour 69] text exercises
-  - simt: SIMT execution [reviewed, tour 70] text exercises
-  - warps: Warps and SMs [reviewed, tour 71] text exercises
 - cuda-kernel: CUDA kernels [reviewed] text exercises
 - profiling: Profiling GPU work [reviewed] text exercises
 - cuda-blocks: CUDA blocks and grids [reviewed] text exercises
@@ -201,11 +201,11 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - softmax-tiling-problem: The softmax obstacle [reviewed] text exercises
 - online-softmax: Online softmax [reviewed] text exercises
 - flashattention: FlashAttention [reviewed] text exercises
-  - flashattention-2: FlashAttention-2 [reviewed] text exercises
-  - flashattention-3: FlashAttention-3 [reviewed] text exercises
-  - flashattention-later: After FlashAttention-3 [reviewed] text exercises
   - triton: Triton [reviewed] text exercises
 - flashattention-backward: FlashAttention backward [reviewed] text exercises
+- flashattention-2: FlashAttention-2 [reviewed] text exercises
+- flashattention-3: FlashAttention-3 [reviewed] text exercises
+- flashattention-later: After FlashAttention-3 [reviewed] text exercises
 - torch-compile: torch.compile [reviewed] text exercises
 - interconnects: GPU interconnects [reviewed] text exercises
 - collectives: Collective communication [reviewed] text exercises
@@ -223,32 +223,32 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
   - kaplan-scaling: Kaplan scaling laws [reviewed] text exercises
   - scaling-after-chinchilla: Scaling after Chinchilla [reviewed] text exercises
 - evaluation: Model evaluation [reviewed] text exercises
-  - contamination: Benchmark contamination [reviewed] text exercises
-  - emergence: Emergent abilities debate [reviewed] text exercises
   - frontier-today: The frontier today [reviewed] text exercises
+- contamination: Benchmark contamination [reviewed] text exercises
+- emergence: Emergent abilities debate [reviewed] text exercises
 - training-compute: Training compute by year [reviewed] text exercises
-  - flops-dollar: FLOPs per dollar [reviewed] text exercises
-  - power: Power and energy [reviewed] text exercises
-  - compute-milestones: What compute jumps enabled [reviewed] text exercises
+- flops-dollar: FLOPs per dollar [reviewed] text exercises
+- power: Power and energy [reviewed] text exercises
 - algorithmic-progress: Algorithmic progress [reviewed] text exercises
+- compute-milestones: What compute jumps enabled [reviewed] text exercises
 - lora: LoRA [done] text
+- reward-models: Reward models [reviewed] text exercises
 - policy-gradients: Policy gradients [reviewed] text exercises
-  - ppo: PPO [reviewed] text exercises
+- ppo: PPO [reviewed] text exercises
 - rlhf: RLHF [reviewed] text exercises
   - sft: Supervised fine-tuning [reviewed] text exercises
-  - reward-models: Reward models [reviewed] text exercises
   - dpo: DPO [reviewed] text exercises
-  - constitutional: Constitutional methods [reviewed] text exercises
+- constitutional: Constitutional methods [reviewed] text exercises
+- chain-of-thought: Chain of thought [reviewed] text exercises
 - process-rewards: Process rewards [reviewed] text exercises
+- search: Search over reasoning [reviewed] text exercises
 - grpo: GRPO [reviewed] text exercises
   - rlvr: RL on verifiable rewards [reviewed] text exercises
-  - r1-generation: The R1 generation [reviewed] text exercises
 - test-time-compute: Test-time compute [reviewed] text exercises
-  - chain-of-thought: Chain of thought [reviewed] text exercises
   - self-consistency: Self-consistency [reviewed] text exercises
   - verifiers: Verifiers [reviewed] text exercises
-  - search: Search over reasoning [reviewed] text exercises
-  - o1-generation: The o1 generation [reviewed] text exercises
+- o1-generation: The o1 generation [reviewed] text exercises
+- r1-generation: The R1 generation [reviewed] text exercises
 - reasoning-after-r1: Reasoning after R1 [reviewed] text exercises
 - kv-cache: KV cache [reviewed] text exercises
   - prefill-decode: Prefill and decode [reviewed] text exercises

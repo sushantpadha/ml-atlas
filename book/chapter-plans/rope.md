@@ -8,7 +8,6 @@ question: "How can position enter attention scores through relative offsets?"
 essence: "RoPE rotates each pair of query and key coordinates by an angle proportional to the token's position, so their dot product depends on the two positions only through the offset, for any content. This alone gives nearby tokens no extra weight and promises nothing at offsets longer than those seen in training."
 graph-edges:
   needs: [positions, attention]
-  coveredBy: [positions]
   sameIdea:
     - { to: dot, why: "Turning both arrows by the same angle keeps their dot product." }
   replaced:

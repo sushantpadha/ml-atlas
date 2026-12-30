@@ -8,7 +8,6 @@ question: "What changed for newer GPU hardware?"
 essence: "FlashAttention-3 uses the asynchronous matrix products and copy unit of NVIDIA's Hopper GPUs to overlap one tile's softmax with another's products, and loading with computing. In FP16 it gives FlashAttention-2's output up to rounding; its FP8 mode is faster but changes the numerical error."
 graph-edges:
   needs: [flashattention-2]
-  coveredBy: [flashattention]
   sameIdea:
     - { to: ptq, why: "As in post-training quantisation, one large entry sets the scale of a tensor and wastes levels on the rest; FP8 attention scales each tile and rotates the inputs." }
   fixes:

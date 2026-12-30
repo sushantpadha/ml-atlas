@@ -85,7 +85,7 @@ A kernel is a function that equals the inner product of two inputs in some featu
 Kernel approximation gives each input a few explicit coordinates whose dot products approximate the kernel, so the cost of fitting grows linearly in the number of examples. The Nystrom method builds them from a few training points and random Fourier features from sampled frequencies of a stationary kernel, and no m coordinates can beat the best rank-m approximation of the Gram matrix.
 - standard, done. Has text.
 - teaches: Kernel approximation, Nyström method, Random features.
-- graph-edges: needs kernels; same idea as low-rank, linear-attention.
+- graph-edges: needs kernels, low-rank; same idea as low-rank, linear-attention.
 
 ## ntk: Neural tangent kernels
 

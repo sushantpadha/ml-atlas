@@ -8,7 +8,6 @@ question: "Can a teacher supply a simpler translation target?"
 essence: "Sequence-level distillation trains the student, as on ordinary data, on the one string that a beam search in the teacher returns for each input. The best fit to that target is the single string and not the teacher's distribution, yet in the original translation experiments it improved greedy decoding more than word-level targets did."
 graph-edges:
   needs: [soft-labels, gpt]
-  coveredBy: [on-policy]
 research:
   pack: false
   sources: [seqkd]

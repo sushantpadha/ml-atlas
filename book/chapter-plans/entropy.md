@@ -40,7 +40,7 @@ research:
 - cross-entropy: scoring outcomes of one law with another, and code lengths
 - kl: the divergence between two laws
 - softmax: laws of largest entropy under further constraints
-- infonce: mutual information as a training objective
-- temperature: how temperature changes the entropy of model outputs
+- infonce-bound: what a contrastive loss says about mutual information
+- temperature: how dividing scores by a constant sharpens or flattens the probabilities
 - affinity: the distillation loss against a teacher's law
 - gpt: predicting text one token at a time

@@ -8,7 +8,7 @@ map-parent: mlp
 question: "Why does an MLP need nonlinear activations, and when do they block learning?"
 essence: "Stacked affine layers compute only an affine map, so a network puts a nonlinear function between them. Backpropagation multiplies the gradient at each unit by the derivative of that function, so a saturated unit, where the derivative is near zero, passes little gradient back."
 graph-edges:
-  needs: [mlp, gradients]
+  needs: [mlp, gradients, backprop]
   coveredBy: [initialisation]
   sameIdea:
     - { to: lasso, why: "The soft threshold of the lasso is a difference of two shifted ReLUs. The flat region that stops a gradient in a network gives the lasso its exact zeros." }

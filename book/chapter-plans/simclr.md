@@ -8,7 +8,6 @@ question: "Where do positive pairs come from without labels?"
 essence: "SimCLR learns image features without labels by asking each augmented view of an image to pick out its other view among all the views in a batch. The augmentations decide what the features may ignore, and without colour distortion crops can be matched by their colours alone, which gives much weaker features."
 graph-edges:
   needs: [infonce]
-  coveredBy: [representation]
 research:
   pack: false
   sources: [simclr]

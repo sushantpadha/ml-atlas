@@ -18,7 +18,6 @@ research:
 - introduction: Estimators as random variables
 - bias: Bias and variance of an estimator
 - decomposition: Decomposition of the mean squared error (main result)
-- shrinkage: A biased estimator with a smaller error
 - limits: What the mean squared error does not show
 
 ## Left to other chapters

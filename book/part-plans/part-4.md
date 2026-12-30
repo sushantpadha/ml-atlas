@@ -29,7 +29,7 @@ InfoNCE places the true partner of a query among K candidates and trains a score
 Dividing the scores by a temperature before a softmax keeps their ranking and changes both the probabilities and the gradient. As the temperature falls towards zero, the gradient vanishes when the target alone scores highest and grows without bound when another candidate outscores it.
 - full, reviewed. Has text.
 - teaches: Temperature.
-- graph-edges: needs infonce; needed by clip; same idea as kernel-regression, scaling, decoder-sampling, rlhf.
+- graph-edges: needs infonce; needed by clip; same idea as kernel-regression, scaling, decoder-sampling, t-squared, rlhf.
 
 ## infonce-bound: What does the InfoNCE bound measure?
 
@@ -57,7 +57,7 @@ MoCo compares each query with a queue of keys from recent batches, so the number
 DINO trains a network, without labels or negatives, to match from one view of an image the output that a moving average of its own past weights gives for another view. Centring and sharpening that target work against the two kinds of constant output, though nothing proves that training will not collapse.
 - standard, reviewed. Has text.
 - teaches: Self-distillation, DINO.
-- graph-edges: needs moco, cross-entropy; covered by representation; trades off with simclr, masked-image.
+- graph-edges: needs moco, cross-entropy; covered by representation; same idea as soft-labels; trades off with simclr, masked-image.
 
 ## masked-image: Masked image modelling
 

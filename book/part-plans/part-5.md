@@ -47,24 +47,24 @@ A dense layer with m outputs and n inputs can be replaced by two narrow maps of 
 
 ## soft-labels: Soft labels
 
-Its probabilities tell the student which wrong answers resemble the right one.
+A teacher's probabilities record how it ranks the classes other than its top choice, which a predicted label does not. A student matches them at a shared temperature exactly when the gap between every pair of its logits, the scores before softmax, equals the teacher's gap.
 - full, reviewed. Has pack, text.
 - teaches: Logit, Knowledge distillation, Soft targets.
-- graph-edges: needs softmax, entropy; needed by t-squared, families; covers t-squared, families, decoupled; same idea as affinity, constitutional; fixed by decoupled; generalised by crd.
+- graph-edges: needs softmax, entropy; needed by t-squared, families, decoupled; covers t-squared, families, decoupled; same idea as dino, affinity, constitutional; fixed by decoupled; generalised by crd.
 
 ## t-squared: The squared temperature factor
 
-For fixed logits, softening shrinks both the probability gap and the derivative of scaled logits.
+For fixed teacher and student logits and a temperature much larger than them, the gradient of the softened distillation loss falls as one over the temperature squared, so the loss is multiplied by the squared temperature. The factor removes only this leading dependence and does not set the balance with the loss on the true label.
 - full, reviewed. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs soft-labels, chain, kl; needed by affinity; covered by soft-labels; same idea as loss-scaling.
+- graph-edges: needs soft-labels, chain, kl; needed by affinity; covered by soft-labels; same idea as temperature, loss-scaling.
 
 ## families: Distillation families
 
-Match predictions, internal features or relations among examples.
+A distilled student can copy the teacher's output probabilities, its hidden features or the relations between examples in a batch. The three losses differ in which changes of the student's features, such as a rotation, they cannot detect, and that difference does not say which gives better accuracy.
 - full, reviewed. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs soft-labels; needed by fitnets, relational, crd, decoupled, deit, patient, sequence-kd, affinity; covered by soft-labels.
+- graph-edges: needs soft-labels; needed by fitnets, relational, crd, deit, patient, sequence-kd, affinity; covered by soft-labels.
 
 ## fitnets: FitNets and feature matching
 
@@ -96,10 +96,10 @@ Score paired features against mismatches with a contrastive objective.
 
 ## decoupled: Decoupled distillation
 
-Weight confidence in the label separately from the distribution over wrong classes.
+The distillation divergence is a term for the true class against all others plus a term over the wrong classes, and the second is weighted by the teacher's probability that the label is wrong. Decoupled distillation replaces both coefficients with constants, a new loss whose weights must be tuned and in which a large weight also amplifies the teacher's mistakes.
 - standard, reviewed. Has text.
 - teaches: Decoupled distillation.
-- graph-edges: needs families; covered by soft-labels; fixes soft-labels.
+- graph-edges: needs soft-labels; covered by soft-labels; fixes soft-labels.
 
 ## deit: The DeiT distillation token
 

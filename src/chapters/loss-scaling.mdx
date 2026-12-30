@@ -1,93 +1,118 @@
-<Section id="small" title="A gradient that rounds to nothing">
+In mixed-precision training, a backward operation can round a small gradient to zero even when the forward loss is computed accurately. Multiplying the scalar loss by a positive constant multiplies every derivative in the backward pass by that constant in exact arithmetic. Dividing the final gradient in float32 recovers the intended update scale. A usable scale must preserve the small intermediate gradients without overflowing the large ones.
 
-You train with float16 on a T4. The loss looks normal and some layers never change. Print their gradients and you see zeros.
+<Section id="small" title="Gradient underflow in float16">
 
-The smallest positive number float16 can hold is $2^{-24}$, about $6\times10^{-8}$. Backprop multiplies many small numbers. Take a signal of $10^{-4}$ and a local slope of $10^{-4}$. The product is $10^{-8}$ and float16 stores zero. Nothing downstream can bring it back.
+Suppose a backward operation multiplies an incoming gradient of $10^{-4}$ by a local derivative of $10^{-4}$. Both operands are individually within the range of float16, but the product is $10^{-8}$, which rounds to zero. In particular, the smallest positive float16 value is $2^{-24}approx 6	imes10^{-8}$. It is a *subnormal*, a number represented without the leading significant bit used for normal values. When subnormals are supported and results are rounded to nearest with ties to even, magnitudes at or below half that spacing, $2^{-25}$, round to zero. Converting the result to float32 afterwards still gives zero. The stored result has already lost the contribution from this path.
 
-Micikevicius and colleagues looked at the gradients of one network and found about $5\%$ of the values below that limit. At the other end there was plenty of unused room, since float16 reaches $65504$. If only you could slide all gradients up the scale. What single number in the program could you multiply to do that?
+[Micikevicius et al. (2018, Fig. 3 and section 3.2)](https://arxiv.org/abs/1710.03740) plotted activation-gradient magnitudes collected during float32 training of Multibox SSD. Many gradients fell below the float16 range while much of its upper range was unused. In that experiment, mixed-precision training diverged without scaling, while a factor of $8$ recovered the float32 accuracy. The result concerns one detector and does not specify a scale for another model. It suggests that the format has room for the small gradients if we can shift their magnitudes before they are produced. What single scalar in the computation would shift every backward gradient together?
+
+> **Loss scaling.** Multiply the scalar loss before differentiation and divide the resulting parameter gradients before the optimiser uses them. Scaled intermediate gradients can survive float16 rounding even when the unscaled values would round to zero.
+
+Which values constrain the scale, how can an implementation choose it during training, and when must it undo the multiplication?
 
 </Section>
 
-<Section id="slide" title="Multiply the loss">
+<Section id="slide" title="Scaling the backward pass">
 
-The loss. Backprop is a chain of products that starts there. If you multiply the loss by $1024$, every gradient behind it comes out $1024$ times larger, including the intermediate ones.
+Let $L$ be the scalar loss, $	heta$ the parameters, and $S>0$ a scale held constant during differentiation. Linearity in the differentiated loss gives
+
+$$
+rac{partial(SL)}{partial	heta}=Srac{partial L}{partial	heta}.
+$$
+
+This also holds when $	heta$ is replaced by any intermediate activation. In backpropagation the multiplication changes the seed derivative at the scalar loss from $1$ to $S$. At each earlier operation, the chain rule multiplies the incoming derivative by a local Jacobian or sums contributions from multiple outgoing paths. Both operations are linear in the incoming derivatives, so each propagates the same factor. Scaling only the final parameter gradients would occur too late to preserve the intermediate products that have already rounded.
+
+In the opening example, set $S=1024$. The incoming derivative becomes approximately $0.1024$, and the product becomes approximately $1.024	imes10^{-5}$. Float16 can store a rounded value of this magnitude. Conversion to float32 followed by division by $1024$ gives an approximation to $10^{-8}$. Dividing in float16 would round the product back to zero. The division in float32 restores the intended magnitude, with the rounding error of the scaled computation still present.
+
+For an isolated conversion of a nonzero gradient $g$, a conservative range for a finite, nonzero result is
+
+$$
+2^{-24}le S|g|le65504.
+$$
+
+If $g_{min}$ and $g_{max}$ denote the smallest and largest nonzero absolute gradients through float16 storage, respectively, this gives $Sge 2^{-24}/g_{min}$ and $Sle 65504/g_{max}$. Such a scale exists under these bounds only when $g_{max}/g_{min}le 65504/2^{-24}$, about $1.1	imes10^{12}$. Figure below shows how scaling translates an interval of exponents without changing its width. The inequalities control the magnitudes at conversion. They give neither exact representation within the interval nor a bound on rounding error accumulated across the backward pass.
 
 <figure>
-<svg viewBox="0 0 390 176" role="img" aria-label="A scale of powers of two. Float16 holds 2 to the minus 24 up to 2 to the 16. Gradients from 2 to the minus 30 to 2 to the minus 4 stick out on the left. After scaling by 2 to the 10 they run from 2 to the minus 20 to 2 to the 6 and fit.">
-<rect x="77" y="24" width="280" height="118" fill="var(--panel)" />
-<text x="217" y="16" fontSize="13" textAnchor="middle">What float16 can hold</text>
-<g fontSize="13"><text x="35" y="50">Gradients</text><text x="35" y="102">Scaled by 1024</text></g>
+<svg viewBox="0 0 390 176" role="img" aria-label="A scale of powers of two. The float16 nonzero magnitude range starts at 2 to the minus 24 and ends just below 2 to the 16. Scaling the example gradients by 1024 shifts the whole interval inside this range.">
+<rect x="77" y="24" width="280" height="118" fill="var(--line)" />
+<text x="217" y="16" fontSize="13" textAnchor="middle">Finite nonzero float16 magnitudes</text>
+<g fontSize="13"><text x="35" y="50">Gradients</text><text x="35" y="102">After scaling</text></g>
 <rect x="35" y="56" width="182" height="14" fill="var(--link)" /><rect x="35" y="56" width="42" height="14" fill="var(--ink)" />
 <rect x="105" y="108" width="182" height="14" fill="var(--link)" />
-<path d="M7 142H385" stroke="var(--muted)" fill="none" />
-<g fontSize="12" fill="var(--muted)" textAnchor="middle"><text x="77" y="160">2⁻²⁴</text><text x="147" y="160">2⁻¹⁴</text><text x="245" y="160">1</text><text x="357" y="160">2¹⁶</text></g>
+<path d="M7 142H385" stroke="var(--ink)" fill="none" />
+<g fontSize="12" fill="var(--ink)" textAnchor="middle"><text x="77" y="160">2⁻²⁴</text><text x="147" y="160">2⁻¹⁴</text><text x="245" y="160">1</text><text x="357" y="160">≈ 65504</text></g>
 </svg>
-<figcaption>An invented range of gradient sizes on a logarithmic scale. The dark part of the upper bar would round to zero. Below 2 to the minus 14 float16 still holds numbers but with fewer digits.</figcaption>
+<figcaption>The upper bar spans gradient magnitudes from $2^{-30}$ to $2^{-4}$. Multiplication by $2^{10}$ translates it ten exponent units to the right. The shaded background shows the range between the smallest positive subnormal and the largest finite float16 value. The bars are computed examples from the chapter check.</figcaption>
 </figure>
 
-Then divide before you use them. Copy the gradients to float32, divide by $1024$, and hand them to the optimiser. The division has to happen in float32. In float16 the small ones would vanish again.
+If the smallest values that matter still lie below the range when the largest approach overflow, increasing $S$ further cannot resolve the conflict. Part of the backward pass can use float32, or hardware with bfloat16 support can use that format, whose normal exponent range equals float32's. Scaling also leaves the precision of the weight update unchanged. The float32 master weights in [Mixed precision](#precision) address rounding in the addition of a small update to a parameter.
 
-Let $S$ be the scale and $\theta$ the weights. The derivative is linear in the loss.
+</Section>
 
-$$
-\frac{\partial(S\,L)}{\partial\theta}=S\,\frac{\partial L}{\partial\theta}.
-$$
+<Section id="search" title="Dynamic scale selection">
 
-The same holds for the gradient with respect to every activation on the way. A value with true gradient $g$ survives if its scaled version stays inside the format.
+A fixed $S$ is sufficient when it works over the whole run. If the maximum gradient magnitude changes, the upper bound on $S$ changes with it. [Micikevicius et al. (2018, sections 3.2 and 6)](https://arxiv.org/abs/1710.03740) described fixed scales, skipping updates with non-finite gradients, and adjusting the scale during training as future work. The [PyTorch 2.16 GradScaler API](https://docs.pytorch.org/docs/2.16/amp.html#torch.cuda.amp.GradScaler) starts at $65536$ by default, multiplies the scale by $0.5$ when it skips an update, and doubles it after $2000$ consecutive finite updates. The waiting period controls how often the scaler probes a larger value. Inspecting the gradients for infinity or NaN does not directly reveal how many small values rounded to zero.
 
-$$
-2^{-24}\le S\,|g|\le65504.
-$$
+Suppose the largest exact unscaled magnitude that must pass through a float16 intermediate is $10$ and stays there across attempts. The first attempt produces $655360$ at that intermediate, above the float16 range. How many updates will the scaler skip before $10S$ fits?
 
-The window spans a factor of about $10^{12}$. So a single $S$ can serve gradients that differ by many orders of magnitude, provided it is large enough for the small ones and small enough for the large ones.
+At $S=65536$, $32768$, $16384$, and $8192$, the conversion overflows. At $S=4096$, the product is $40960$ and fits. If the overflow makes a parameter gradient non-finite in each of the first four attempts, the scaler skips those optimiser updates. A later doubling can probe an unsafe scale again. Repeated backoff cannot repair an infinity already present in the forward computation. A skipped update leaves parameters and optimiser state unchanged, but the forward pass has already run and its batch contributes no parameter update unless the training loop retries it.
+
+<CodeOnly>
 
 ~~~text
+good_steps = 0                      # initialise once before training
+
+# Once per attempted update:
 scaled = S * loss
 backward(scaled)
 g = float32(grad) / S
 if any entry of g is infinite or not a number:
     skip this step
     S = S / 2
+    good_steps = 0
 else:
     clip g if needed
     optimiser step with g
-    if 2000 good steps in a row:
+    good_steps += 1
+    if good_steps == 2000:
         S = 2 * S
+        good_steps = 0
 ~~~
 
-</Section>
-
-<Section id="search" title="Let the overflow tell you the scale">
-
-Nobody tells you the right $S$, and it drifts during training. The loop above finds it. Start too high on purpose. When a gradient overflows, drop the step and halve the scale. After a long quiet stretch, try doubling.
-
-PyTorch's GradScaler does this. It starts at $65536$, halves on overflow and doubles after $2000$ good steps in a row. Suppose the largest gradient is $10$. The first scale gives $655360$, far above $65504$. How many steps does the scaler throw away?
-
-Halve until $10S$ fits. The scales $65536$, $32768$, $16384$ and $8192$ fail and $4096$ works. Four steps are lost at the start. Skipped steps in the first few iterations are normal. Skipped steps all through training mean that something else produces infinities.
-
-A skipped step also skips its data. The weights stay as they were, which is far better than adding an infinity to them.
+</CodeOnly>
 
 </Section>
 
-<Section id="order" title="Clip after you unscale">
+<Section id="order" title="Unscaling before clipping">
 
-Gradient clipping compares the length of the gradient with a limit. If the gradient is still multiplied by $4096$, nearly every step looks enormous and gets clipped. The run does not crash. It just learns slowly. Unscale first, then clip, then step. In PyTorch that means calling scaler.unscale_ with the optimiser before the clipping function.
+Norm clipping at threshold $c>0$ multiplies a gradient $g$ by $min(1,c/lVert g
+Vert)$ when $g
+e0$. If it receives $Sg$, it instead uses $min(1,c/(SlVert g
+Vert))$. Dividing its output by $S$ is therefore equivalent to clipping the unscaled gradient at $c/S$. At $S=4096$, that changes the norm threshold by a factor of $4096$. Unscale before clipping to keep the threshold in the units in which it was chosen. In the [PyTorch 2.16 AMP example](https://docs.pytorch.org/docs/2.16/notes/amp_examples.html#gradient-clipping), `scaler.unscale_(optimizer)` precedes clipping, followed by `scaler.step(optimizer)` and `scaler.update()`.
 
-Loss scaling moves the range. It does not add digits, so it cannot replace the float32 master copy from the last chapter. And if your hardware supports bfloat16 you can usually leave it out, since that format has the range of float32.
+With gradient accumulation, the same logic applies to the completed sum. If each microbatch produces $Sg_j$, then the accumulated gradient is $Ssum_j g_j$ in exact arithmetic. A single division recovers the unscaled sum. If each microbatch instead uses $S_j$, one division generally leaves different weights on different microbatches. [PyTorch's accumulation example](https://docs.pytorch.org/docs/2.16/notes/amp_examples.html#gradient-accumulation) therefore holds the scale fixed through the window and checks gradients and updates the scale once the optimiser step has been attempted.
+
+**Check yourself**
 
 <details>
-<summary>Can you scale the loss without touching the learning rate?</summary>
-Yes, as long as you divide the gradients afterwards. If you forget the division, SGD takes steps that are S times too large. Adam hides the bug for a while, because it divides by the size of the gradient itself.
+<summary>Can you scale the loss without changing the learning rate?</summary>
+
+Yes, if you unscale before applying the optimiser. Without unscaling, plain SGD multiplies the gradient contribution to the step by $S$. For Adam with zero initial moments and epsilon set to zero, a fixed $S>0$ cancels between the first moment and the square root of the second moment wherever their ratio is defined. A nonzero epsilon or a scale that changes across steps generally breaks the cancellation.
+
 </details>
 
 <details>
-<summary>With gradient accumulation, when may the scale change?</summary>
-Only after an optimiser step. Microbatches with different scales cannot be summed.
+<summary>When may the scale change during gradient accumulation?</summary>
+
+After the whole accumulation window and the attempted optimiser step, even when a non-finite gradient causes the step to be skipped. The next window starts with a new sum.
+
 </details>
 
 <details>
-<summary>What if one layer has gradients near 1000 and another near 1e-11?</summary>
-Overflow limits S to 65, and the small layer then sits near 1e-9, below the limit. No single scale serves both. Use bfloat16 or run part of the model in float32.
+<summary>What if one layer has gradients of magnitude 1000 and another has gradients of magnitude 1e-11?</summary>
+
+With round-to-nearest, an exact scaled magnitude of $65520$ already overflows to infinity in float16, so keeping the larger gradient finite requires $S<65.52$. The smaller gradient then stays below the zero-rounding threshold $2^{-25}$. Use a wider exponent range, for example by using bfloat16 or computing the affected part in float32.
+
 </details>
 
 </Section>

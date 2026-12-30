@@ -90,7 +90,7 @@ A narrow bell listens to few soundings and repeats their noise. A wide one liste
 
 Rename the parts. The place you ask about is the query. The places you have measured are the keys. The measurements are the values. The answer is a softmax over scores, used to average the values. That sentence describes <Link id="attention" /> word for word.
 
-What did the transformer change? First, the score is a dot product instead of a squared distance. For keys of equal length the two give the same weights. Second, keys, queries and values are produced by learned matrices. Kernel regression must take the distance as you define it. If the current matters more than the distance, it never finds out. Attention learns the space in which close means relevant. Third, the examples are not a fixed table. They are the other tokens of the same text.
+What did the transformer change? First, the score is a dot product instead of a squared distance. For keys of equal length the two give the same weights, provided that both are divided by $h^2$. Second, keys, queries and values are produced by learned matrices. Classical kernel regression takes the distance as you define it, apart from its width. If the current matters more than the distance, it never finds out. Attention learns the space in which close means relevant. Third, the examples are not a fixed table. They are the other tokens of the same text.
 
 The width survives as well. In attention it hides in the length of the queries and keys, and in the divisor $\sqrt{d_h}$ that keeps the scores in a useful range.
 
@@ -127,7 +127,7 @@ The mask stops each sounding from reading its own value. It is the same trick as
 
 <Section id="space" title="Neighbours are rare in large spaces">
 
-With one coordinate, $16$ soundings cover a quay. With two coordinates you would need $16\times16$ for the same spacing. With ten you would need about $10^{12}$. In a space with many coordinates almost every example is far away, and all of them are about equally far. Then the weights are nearly even and the method returns the global average.
+With one coordinate, $16$ soundings cover a quay. With two coordinates you would need $16\times16$ for the same spacing. With ten you would need about $10^{12}$. In a space with many coordinates almost every example is far away, and all of them are about equally far. If the width grows with the typical distance, the weights are then nearly even and the method returns the global average. If the width stays fixed, the gaps between the scores grow and a few examples take almost all the weight.
 
 That is why the classical method lives in low dimensions, and why learned features matter so much. A good embedding places related items near each other, so that neighbours exist again.
 
@@ -153,6 +153,6 @@ Yes. Its weight counts double nearby. Attention has the same property. Two ident
 Each rises by exactly 100, because the weights add up to one and do not depend on the values.
 </details>
 
-Bishop section 6.3.1 derives the method from a density estimate. Dive into Deep Learning, section 11.2, plots several kernels and names queries, keys and values.
+Bishop section 6.3.1 derives the method from a density estimate. Dive into Deep Learning, section 10.1, plots several kernels and names queries, keys and values.
 
 </Section>

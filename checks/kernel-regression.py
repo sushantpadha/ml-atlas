@@ -52,6 +52,13 @@ assert ask(8, 1)[0] < 60 and ask(-5, 1)[0] > 10 - 1e-3
 near(ask(2.5, 1, torch.cat([km, km[:1]]), torch.cat([minutes, minutes[:1]]))[1][[0, 3]].sum(), (2 * bell[0] / (bell.sum() + bell[0])).item(), 1e-6)
 assert 1e12 < 16**10 < 1.2e12
 
+# Score gaps when the width grows with the distance, and when it stays fixed.
+torch.manual_seed(1)
+x, q = torch.rand(200, 1000, dtype=torch.double), torch.rand(1000, dtype=torch.double)
+D = (x - q).square().sum(1)
+assert (-D / (2 * D.mean())).softmax(0).max() < 2 / 200
+assert (-D / (2 * 0.5**2)).softmax(0).max() > 0.5
+
 # Prediction prompt: ask exactly at the mooring at 2 km.
 print("at 2 km", ask(2., 1)[0])
 near(ask(2., 1)[0], 19.6, 0.05)

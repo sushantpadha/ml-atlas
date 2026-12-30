@@ -26,11 +26,11 @@ __global__ void matmul(const float* A, const float* B, float* C, int n) {
 
 </CodeOnly>
 
-The code is correct and easy to check. The bounds test handles a side that is not a multiple of $32$. What it costs is set by the two loads inside the loop. How many words do they request, how many bytes does the hardware fetch for them, and what is the first way to fetch fewer?
+When the side is not a multiple of $32$, the bounds test discards the threads outside $C$. The two loads inside the loop determine the input traffic. How many words do they request, how many bytes does the hardware fetch for them, and what is the first way to fetch fewer?
 
 </Section>
 
-<Section id="requests" title="Count the words requested">
+<Section id="requests" title="Input word requests">
 
 Each thread reads $n$ words of $A$ and $n$ words of $B$. With $n^2$ threads that is $2n^3$ words, or $8n^3$ bytes in float32. The inputs hold $2n^2$ words, so each word is requested $n$ times. $A_{ik}$ is read by every thread that computes row $i$ of $C$, and $B_{kj}$ by every thread that computes column $j$.
 
@@ -81,7 +81,7 @@ These counts are what the warps ask of the memory system. Caches sit in between.
 
 </Section>
 
-<Section id="time" title="The time the traffic takes">
+<Section id="time" title="Time bounds from arithmetic and input traffic">
 
 Take an A100 with $19.5$ TFLOPS on its ordinary cores and $1555$ GB/s of device memory, the peak figures for the 40 GB configuration ([NVIDIA, 2020, pp. 15–16](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf)). The arithmetic, $2n^3$ operations, needs at least $7$ ms at $n=4096$. Suppose every coalesced input request reached device memory, and consider input traffic only. Moving $5n^3$ bytes would then take $221$ ms, or $354$ ms if not even the warp merged its requests. The [intensity](#/arithmetic-intensity) is $2n^3/5n^3=0.4$ operations per byte, which would bound the kernel at $0.62$ TFLOPS, far below the machine's balance of $12.5$.
 

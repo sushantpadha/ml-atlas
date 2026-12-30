@@ -12,7 +12,7 @@ assert [round(z, 1) for z in Z.tolist()] == [22.8, 149.4] and round(Z.sum().item
 assert round((Z[0] / Z.sum()).item() * 100) == 13
 torch.testing.assert_close(local * (Z / Z.sum()).repeat_interleave(2), true)
 torch.testing.assert_close(local[0] / local[1], true[0] / true[1])
-v = torch.randn(4, 3, dtype=torch.double)
+v = torch.eye(4, dtype=torch.double)
 assert not torch.allclose((local @ v) / 2, true @ v)
 # raw sums are right until the exponential overflows
 torch.testing.assert_close((s.exp() @ v) / s.exp().sum(), true @ v)

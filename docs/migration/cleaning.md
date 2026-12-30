@@ -1,0 +1,45 @@
+# Cleaning a chapter-plan
+
+A clean plan says what the chapter covers and where to look, and leaves out the details. Match `target-chapter-plan.md`. `linear`, `moco` and `ridge` are finished examples. `MAP.md` gives the paths.
+
+**Read** the old plan, the chapter text, the pack if there is one, the part-plan and `docs/style/graph-edges.md`. For Parts 4, 5 and 8, also read the first notes in `dropped.md`.
+
+1. **Scope.** The finished text decides what the chapter covers. If the old plan lists a topic the text lacks, leave it out of Topics and report it.
+2. **Essence.** Merge the two versions into one or two exact sentences without LaTeX. Check each claim against the text's core statement. Say what the method does and what that achieves, with any condition. Avoid "Add the squared norm".
+3. **Question.** Keep it unless the old plan has a sharper one or the text contradicts it. It is plain text too.
+4. **Topics.** `npm run plans` writes Topics and Appendix for a written chapter. Add ` (main result)` to one topic. It is the section that proves the core statement, or explains the step the method depends on. For an unwritten chapter, write the topics as `docs/steps/scope.md` says.
+5. **Left to other chapters.** List three to eight lines of `id: what it owns`. Start from the old Neighbours or Boundaries and the links in the text. Confirm each in the other chapter's text, or its plan if unwritten. Leave out facts that this chapter also proves.
+6. **Graph-edges.** `needs` holds only what the reader must know first. A link or comparison is not enough. Add an edge when the text or old plan relies on the relation, as `moco` does with the moving average of `adam`. If it belongs in a plan outside your group, report it. Report a weak `why` instead of rewriting it.
+7. **Old plan.** Sort its details as below, then remove every "to trim" section.
+
+## Keep or drop
+
+Take each formula, number, page and warning in turn, and stop at the first match.
+
+1. The text or pack has it, in any wording: drop it.
+2. It says how to write or draw the chapter ("Form", "Figures"), or gives pages of a source the text already cites for that point: drop it.
+3. It is a result, a correction to a source, a computed number, or the page behind an uncited claim: keep it.
+4. Unsure: keep it, and report it.
+
+Put what you keep in the chapter's own pack. Without one, use the pack of its `coveredBy` survey, under `## Notes for <id>`. If neither exists, add `## Left over from the old plan` to the chapter's review file, which Check reads. Do not create a pack for a few notes. `checks/graph.ts` would require `pack: true`, and Draft would take it for finished research.
+
+Expect to keep little. All 41 older plans belong to written chapters, and the three pilots left nothing to move.
+
+## Example
+
+Before, in `moco`:
+
+> **Math.** [...] Update key parameters by m times old plus (1-m) times query parameters, 0<=m<1. Unroll to geometric weights. For K divisible by global batch B, replace B keys per step and retain K/B batches in Kd numbers.
+>
+> **Figures.** Draw an eight-slot FIFO with B=2 and age labels before and after insertion.
+
+After:
+
+> - queue: A queue of past keys
+> - momentum: The momentum encoder (main result)
+
+The text derives the update, its unrolled form and the queue size, and has the figure, so all of it is dropped.
+
+## Finish
+
+Run `npm run plans`, `npx tsx checks/graph.ts` and `npm run plans -- --check`, then commit. Report topics the text lacks, details you kept and where, edges you added, and anything from steps 6 and 7 left open.

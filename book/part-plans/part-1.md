@@ -12,14 +12,14 @@ A model makes predictions, a loss scores them against targets, and an optimizer 
 
 ## linear: Linear regression
 
-Fit a weighted sum of features by minimizing squared prediction error.
+Linear regression predicts with a weighted sum of features, and least squares chooses the weights whose predictions are the orthogonal projection of the targets onto the span of the features. The fitted values are always unique, and the weights are unique exactly when the features are linearly independent.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Least squares, Linear regression.
 - graph-edges: needs recipe, matmul, variance; needed by ridge, lasso, logistic, svm, mlp; covers projections, least-squares, ridge, lasso; same idea as projections, pca, interpretability; fixed by ridge; generalised by logistic.
 
 ## ridge: Ridge regression
 
-Add the squared coefficient norm to the fit loss.
+Ridge regression adds a positive multiple of the squared weight norm to the squared error. This makes the solution unique and shrinks it most along the directions that the data determine least.
 - standard, reviewed. Has text, exercises.
 - teaches: Ridge regression.
 - graph-edges: needs linear; covered by linear; same idea as priors-map, adamw, svm, double-descent; fixes linear; trades off with lasso.

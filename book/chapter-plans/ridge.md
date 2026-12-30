@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: linear
 question: "How can we discourage large linear-regression coefficients?"
-essence: "Add the squared coefficient norm to the fit loss."
+essence: "Ridge regression adds a positive multiple of the squared weight norm to the squared error. This makes the solution unique and shrinks it most along the directions that the data determine least."
 graph-edges:
   needs: [linear]
   coveredBy: [linear]
@@ -22,10 +22,14 @@ research:
 ## Topics
 
 - twins: Instability under collinear features
-- shrink: Shrinkage along singular directions
+- shrink: Shrinkage along singular directions (main result)
 - belief: Gaussian prior and feature scale
 - decay: Weight decay
 
-## Old plan, to trim
+## Left to other chapters
 
-Stabilise correlated predictors with a quadratic penalty. Compare lasso at zero.
+- linear: the normal equations and the variance of the weights
+- lasso: the absolute penalty and exact zeros
+- priors-map: priors and posterior modes in general
+- adamw: weight decay under an adaptive step
+- double-descent: the minimum-norm fit when weights outnumber examples

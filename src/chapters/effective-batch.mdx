@@ -1,8 +1,8 @@
-<Section id="blocks" title="Four small grids or one large one">
+The contrastive loss of CLIP scores every image in a batch against every caption in it. When the batch is processed as separate microbatches, each with its own loss, the number of pairs behind an optimiser step grows, but each image is still compared only with the captions of its own microbatch. Gradient caching recovers the loss and gradient of the full batch with encoder activations for one microbatch at a time, at the price of a second forward pass.
 
-CLIP learns by picking. Each image has to find its own caption among all captions in the batch. With $32$ pairs there are $31$ wrong answers. Now your card fits only $8$, so you accumulate four microbatches. How many wrong answers does each image see?
+<Section id="blocks" title="Negatives under gradient accumulation">
 
-Seven. The captions of the other microbatches never meet it. Draw the full grid of $32$ by $32$ scores and shade the cells you computed. You get four blocks along the diagonal.
+<Link id="clip">CLIP</Link> is trained on a classification problem posed by the batch, in which each image must pick its own caption among all captions present, and each caption its own image. With $32$ pairs an image has $31$ wrong answers, called its **negatives**. Suppose only $8$ pairs fit on the card, so we <Link id="accumulation">accumulate</Link> four microbatches, each with its own loss. An image now has $7$ negatives, because the captions of the other microbatches never enter its softmax. In the $32$ by $32$ grid of image-caption scores, we compute four blocks along the diagonal.
 
 <figure>
 <svg viewBox="0 0 390 206" role="img" aria-label="Left, a grid of 32 by 32 scores with four shaded blocks of 8 by 8 on the diagonal, one quarter of the cells. Right, the full grid shaded.">
@@ -11,28 +11,30 @@ Seven. The captions of the other microbatches never meet it. Draw the full grid 
 <g stroke="var(--ink)" strokeWidth="2"><path d="M8 24L168 184" /><path d="M220 24L380 184" /></g>
 <g fill="none" stroke="var(--muted)"><path d="M8 24h160v160h-160zM48 24v160M88 24v160M128 24v160M8 64h160M8 104h160M8 144h160" /><path d="M220 24h160v160h-160z" /></g>
 </svg>
-<figcaption>Rows are images and columns are captions. The dark diagonal marks the true pairs. Only shaded cells enter a loss.</figcaption>
+<figcaption>Rows are images and columns are captions, and the dark diagonal marks the true pairs. Only shaded cells enter a loss.</figcaption>
 </figure>
 
-A quarter of the grid remains, and all the missing cells are wrong answers. So the optimiser step is averaged over $32$ pairs, but the question each image had to answer was easier. People call $32$ the effective batch size. For a contrastive loss that name hides the part that matters.
+A quarter of the grid remains, and every missing cell is a negative. The optimiser step still averages over $32$ pairs, and $32$ is often called the **effective batch size**. For a loss that is an average of independent per-example terms the name is exact. For a contrastive loss it conceals that each image faced the easier problem of $8$ candidates.
 
-A blind guesser makes the difference visible. If all scores are equal, the loss is $\log 8$, about $2.08$, in a microbatch and $\log32$, about $3.47$, in the full batch. The two losses are not even on the same scale, so do not compare their curves.
+Untrained scores show the difference in scale. If all scores are equal, the loss is $\log 8\approx 2.08$ in a microbatch and $\log32\approx 3.47$ in the full batch. Loss curves at different candidate counts are therefore not comparable.
+
+> **Effective batch for a contrastive loss.** The negatives an example meets are those of the grid on which its loss is computed, and accumulating the gradients of separate losses does not enlarge that grid.
+
+How can the loss see all $32$ pairs when the encoders cannot hold them, what does that cost, and is it worth doing?
 
 </Section>
 
-<Section id="split" title="The loss needs embeddings, not activations">
+<Section id="split" title="Gradient caching">
 
-Must all $32$ examples then go through the network together? Look at what the loss reads. It takes one embedding per image and one per caption. For $32$ pairs of width $512$ in float32 that is $131$ KB. The gigabytes were activations inside the encoders, and the loss never looks at those.
+The full loss reads one embedding per image and one per caption. For $32$ pairs of width $512$ in float32 these occupy $131$ KB. The memory that ran out was taken by activations inside the encoders, which the loss never reads. We can therefore compute all embeddings without saving activations, evaluate the full $32$ by $32$ loss on them to learn how each embedding should move, and then run the encoders again, one microbatch at a time with saved activations, to pass those gradients to the weights.
 
-So the two parts can be separated. First compute all embeddings without saving any activations. Then compute the full $32$ by $32$ loss on them. Its gradient tells you how each embedding should move. Finally run the encoder again, one microbatch at a time, with saved activations, and push each embedding's gradient back through it.
-
-Let $z_i=f_\theta(x_i)$ be the embedding of example $i$, and let the loss $L(z_1,\dots,z_B)$ mix all of them. The chain rule gives
+To see that this is exact, let $z_i=f_\theta(x_i)$ be the embedding of input $i$, an image or a caption, and let the loss $L$ depend on all the $z_i$. The chain rule gives
 
 $$
-\frac{dL}{d\theta}=\sum_{i=1}^{B}\Big(\frac{\partial z_i}{\partial\theta}\Big)^{\!\top}\underbrace{\frac{\partial L}{\partial z_i}}_{g_i}.
+\frac{dL}{d\theta}=\sum_{i}\Big(\frac{\partial z_i}{\partial\theta}\Big)^{\!\top}\underbrace{\frac{\partial L}{\partial z_i}}_{g_i}.
 $$
 
-Everything that mixes examples sits in $g_i$. Once the $g_i$ are known, the sum runs over single examples again, and a sum can be accumulated. For a microbatch $M$, use the stand-in loss $\sum_{i\in M}g_i^\top z_i$ with $g_i$ held constant. Its gradient is exactly that microbatch's part of the sum.
+All the coupling between examples sits in the vectors $g_i$. Once they are known, each term of the sum involves the encoder on a single input, so the sum can be accumulated microbatch by microbatch. For a microbatch $M$, backward on the surrogate loss $\sum_{i\in M}g_i^\top z_i$, with $g_i$ held constant, produces exactly the terms of $M$.
 
 ~~~text
 Z = [f(m) for m in microbatches], no activations kept
@@ -44,15 +46,15 @@ for each microbatch m:
 optimiser step
 ~~~
 
-[Gao and colleagues (2021, Section 3.3)](https://arxiv.org/pdf/2101.06983) published this as GradCache. OpenCLIP's accum-freq option reaches the same encoder gradient by another route. Its [README (2.32)](https://raw.githubusercontent.com/mlfoundations/open_clip/v2.32.0/README.md) says that each example takes two forward passes, the first without gradients, and its training loop then replays one microbatch at a time inside the full loss, with the cached embeddings of the others held constant. In [release 2.32](https://github.com/mlfoundations/open_clip/blob/v2.32.0/src/open_clip_train/train.py) each of those $k$ replays also adds the full temperature gradient, so the temperature receives $k$ times its share. The [main branch](https://github.com/mlfoundations/open_clip/blob/ae8a58aaefcf99658824f966f134acf355ec19dd/src/open_clip_train/utils.py) differentiates it only once.
+[Gao and colleagues (2021, Section 3.3)](https://arxiv.org/pdf/2101.06983) published this as **GradCache**. OpenCLIP's accum-freq option reaches the same encoder gradient by another route. Its [README (2.32)](https://raw.githubusercontent.com/mlfoundations/open_clip/v2.32.0/README.md) says that each example takes two forward passes, the first without gradients, and its training loop then replays one microbatch at a time inside the full loss, with the cached embeddings of the others held constant. Replaying microbatch $M$ yields exactly the $g_i$ for $i\in M$, because the whole loss is evaluated each time. The <Link id="temperature">temperature</Link>, however, takes part in every replay. In [release 2.32](https://github.com/mlfoundations/open_clip/blob/v2.32.0/src/open_clip_train/train.py) each of the $k$ replays adds the full temperature gradient, so the temperature receives $k$ times its share. The [main branch, as of December 2026,](https://github.com/mlfoundations/open_clip/blob/ae8a58aaefcf99658824f966f134acf355ec19dd/src/open_clip_train/utils.py) differentiates it only once.
 
 </Section>
 
-<Section id="price" title="Pay with time">
+<Section id="price" title="Computational cost">
 
-You run the encoder forward twice and backward once. With the backward pass counted as two forward passes, that is four units instead of three, so up to a third more time. [Gao and colleagues (Section 4.2)](https://arxiv.org/pdf/2101.06983) report about $20\%$ in their setting. Activation memory follows the microbatch.
+Gradient caching runs each encoder forward twice and backward once. If a backward pass costs about two forward passes, this is four units of work in place of three, up to a third more. [Gao and colleagues (Section 4.2)](https://arxiv.org/pdf/2101.06983) report about $20\%$ more time in their setting. Encoder activation memory follows the microbatch, while the embeddings and the $B$ by $B$ grid still grow with the batch.
 
-This is checkpointing, with the whole encoder as one group and the batch cut into slices. The replay has to match the first pass, so dropout needs the same random state both times. Batch norm would still see microbatches.
+The method is <Link id="checkpointing">activation checkpointing</Link> with each encoder as one segment and the batch cut into slices. As there, the replay must reproduce the first pass, so dropout needs the same random state both times. Batch normalisation would still compute its statistics within each microbatch, so the result can differ from that of one large batch.
 
 <CodeOnly>
 
@@ -88,23 +90,25 @@ cached_step(f, h, x, t, 8)
 print(torch.allclose(full, f[0].weight.grad))
 ~~~
 
-The towers are toys and the temperature is fixed. A trainable temperature gets its gradient from the full loss in the middle step.
+The towers are toys and the temperature is fixed. A trainable temperature would take its gradient from the full loss in the middle step, once.
 
 </CodeOnly>
 
 </Section>
 
-<Section id="choose" title="Do you need it?">
+<Section id="choose" title="Alternatives and when to use them">
 
-Try the cheap options first. Mixed precision and checkpointing enlarge the real batch and leave the loss alone. OpenCLIP's README gives similar advice and recommends other memory savings before raising accum-freq.
+<Link id="precision">Mixed precision</Link> and checkpointing let a larger physical batch fit and leave the loss as it is, so they are the first things to try. OpenCLIP's 2.32 README likewise recommends other memory savings before raising accum-freq.
 
-Then ask whether more negatives help your task. A larger grid contains more hard wrong answers, and also more false ones, since two photographs of a ferry may share a fitting caption. Compare runs by retrieval on held-out data and not by the training loss.
+Then ask whether more negatives help the task. Gao and colleagues trained a dense passage retriever, a two-encoder model with a contrastive loss, on Natural Questions ([Section 4.1, Table 1](https://arxiv.org/pdf/2101.06983)). Top-5 hit accuracy was $59.3$ with batches of $8$, $64.3$ with $16$ such microbatches accumulated under separate losses, and $68.6$ with gradient caching at batch $128$. The comparison separates negatives from examples per step, but it is one text retrieval task and does not tell you the gain for image-caption training. A larger grid also tends to contain more <Link id="noise">false negatives</Link>, since two photographs of a ferry may share a fitting caption. Compare settings by retrieval on held-out data, since the training loss changes scale with the number of candidates.
 
-Distillation adds a twist. If a teacher's affinities are computed on the same grid, a smaller grid also shrinks what the student can copy.
+<Link id="affinity">Affinity distillation</Link>, in which a student copies a teacher's softmax over the batch, has the same dependence. A teacher's affinities computed on a smaller grid describe fewer candidates, so the student has less to copy.
+
+### Check yourself
 
 <details>
 <summary>Eight GPUs each hold 8 pairs and average their gradients. How many wrong answers does each image see?</summary>
-Seven, unless the GPUs exchange embeddings. [OpenCLIP's loss](https://github.com/mlfoundations/open_clip/blob/v2.32.0/src/open_clip/loss.py) gathers the embeddings from all GPUs, so that each GPU's images and captions are scored against all 64 candidates.
+Seven, unless the GPUs exchange embeddings. <a href="https://github.com/mlfoundations/open_clip/blob/v2.32.0/src/open_clip/loss.py">OpenCLIP's loss</a> gathers the embeddings from all GPUs, so that each GPU's images and captions are scored against all 64 candidates.
 </details>
 
 <details>
@@ -114,7 +118,7 @@ No, although every softmax has all its wrong answers. An image is also a wrong a
 
 <details>
 <summary>Would a loss that scores each pair by itself, as yes or no, need this trick?</summary>
-Its terms add over cells of the grid, so no softmax couples a row. But a microbatch still sees only its own cells. To cover the missing cells you need the other embeddings all the same.
+Such a <Link id="siglip">sigmoid loss</Link> is a sum of independent terms over the cells of the grid, so no softmax couples a row. A microbatch loss still contains only its own cells. Covering the others needs the embeddings of the other microbatches all the same.
 </details>
 
 </Section>

@@ -1,13 +1,11 @@
-DRAFTED (needs Astra verification): Tier full.
+PASS. Every remaining claim is derived on the page, checked by script or cited.
 
-Sources opened on 2026-12-29 with a web fetch tool, which returns summaries and short quotes: Gao et al. (abstract, method, equations 5 and 6), OpenCLIP README 2.32 (Gradient accumulation).
+Checked: GradCache (arXiv 2101.06983, Sections 3.3, 4.1, 4.2, Table 1; full text read), OpenCLIP README 2.32 and train.py and loss.py at v2.32.0, main-branch utils.py at ae8a58a (read 2026-12-30), grid counts, log 8, log 32, 131 KB, the sample. Script passes and now simulates the replay with cached embeddings.
 
-Checks run: python3 checks/effective-batch.py passed, npm run check passed. The script checks that cached gradients equal full-batch gradients for four slice sizes and that plain accumulation differs.
+Fixed: OpenCLIP 2.32 gives the temperature k times its gradient (the chapter had called it equivalent without qualification); the second hidden question was ambiguous and its answer false for a replay that evaluates the whole loss, so the scenario is now stated exactly; batch-norm sentence now states the consequence; abstract, core statement and headings added.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks.
+Added claims: GradCache Table 1 retrieval numbers, with their limit (one text retrieval task); temperature behaviour in 2.32 and main (cited, and in the script).
 
-Double-check:
+Unverified: OpenCLIP was read, not run.
 
-- OpenCLIP recomputes one microbatch at a time inside the full loss with the other embeddings held constant, and it computes the loss once per microbatch. We call it equivalent because each full loss gives one microbatch its complete embedding gradient. We read the README and not the training code.
-- The 20 percent overhead is their measurement. A third is our count.
-- The sample does not touch the TinyCLIP code. It is a general technique, not a starter task solution.
+Where to look: the choose section; the tier is "full" but the body is about 1,000 words, with no padding added.

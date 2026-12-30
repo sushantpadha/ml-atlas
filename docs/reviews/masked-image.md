@@ -1,14 +1,9 @@
-DRAFTED (awaiting review): Short tier, satellite of `representation`. The main explanation fits the satellite length. Additional experiments and derivations are in the appendices.
+PASS. Rechecked the masked-image length cut at 2683290 against 919d2fe.
 
-Numbers checked against `.sources/packs/masked-image.md` on 2026-12-30. The cited papers were not reopened.
+Checked the conditional-mean decomposition and its position-only baseline, and ran the Python chapter check for the shuffle, losses, mask probabilities and operation counts. Compared restored source claims with the source pack and the relevant extracted pages from Vincent et al., Pathak et al., BERT, ViT, MAE, SimMIM and Zhang et al.
 
-Checks run: `checks/masked-image.py` recomputes the operation counts, the neighbour probabilities, the bit example, the permutation and the grid figure.
+Clarified that the least-risk argument applies to raw or normalised targets and that a strict gain requires an attainable predictor. Restored the early ViT experiment, the mask-token and loss ablations, the signed-bit table and the supervised baseline comparison. The transfer appendix also restores the augmentation and frozen ViT-B evidence.
 
-Double-check:
+Minor points. The 1987 work is credited through Vincent et al. The colour and spectrogram examples are predictions from the objectives. No training was run.
 
-- The colour comparison with two-view methods, the advice for spectrograms and the working rule are reasoning without an experiment.
-- LeCun (1987) and Gallinari et al. (1987) are credited through Vincent et al. BYOL and SimCLR cropping results are quoted through He et al.
-- That a constant encoder is not optimal does not show that features are useful. No source read here proves that step.
-- The pack's optional masking slider was not built. The grid figure is one seeded draw.
-
-Style check (issue #9, 2026-12-30): the abstract said a constant encoder loses whenever visible patches are informative, which the appendix disproves. It now names the conditional mean. The symbol m had three meanings and keeps one. Removed a trivial gradient example.
+See the chapter's target section, the conditional-mean appendix and the transfer appendix.

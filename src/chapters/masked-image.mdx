@@ -8,7 +8,9 @@ Asking two views of an image to agree requires a mechanism that prevents a const
 
 ### From denoising to masked autoencoders
 
-Denoising autoencoders trained on corrupted inputs and reconstructed the clean originals. Context encoders applied that idea to missing image regions and observed that squared error produced blurred fillings. Masked prediction in BERT and BEiT classified hidden tokens using their surrounding context. He et al. and Xie et al. showed in 2021 that image pixels themselves suffice as targets. [Vincent et al. 2008, pp. 2-3](https://www.cs.toronto.edu/~larocheh/publications/icml-2008-denoising-autoencoders.pdf#page=2), [Pathak et al. 2016, pp. 1-4](https://arxiv.org/pdf/1604.07379#page=1), [BERT](#/bert/corrupt), [Bao et al. 2021, pp. 2-4](https://arxiv.org/pdf/2106.08254#page=2), [He et al. 2021](https://arxiv.org/pdf/2111.06377), [Xie et al. 2021](https://arxiv.org/pdf/2111.09886).
+[Vincent et al. 2008, pp. 2-3](https://www.cs.toronto.edu/~larocheh/publications/icml-2008-denoising-autoencoders.pdf#page=2) trained denoising autoencoders to recover clean inputs after setting some coordinates to zero, crediting earlier work by LeCun and by Gallinari et al. in 1987. [Pathak et al. 2016, pp. 1-4](https://arxiv.org/pdf/1604.07379#page=1) applied reconstruction to missing image regions and observed that squared error produced blurred fillings. [BERT](#/bert/corrupt) selected $15\%$ of its positions for prediction. [Dosovitskiy et al. 2020, p. 14](https://arxiv.org/pdf/2010.11929#page=14) adapted that objective to ViT, corrupting half the patch embeddings and classifying their quantised mean colours. [Bao et al. 2021, pp. 2-4](https://arxiv.org/pdf/2106.08254#page=2) trained BEiT to predict discrete codes from a separate image tokeniser. [He et al. 2021](https://arxiv.org/pdf/2111.06377) and [Xie et al. 2021](https://arxiv.org/pdf/2111.09886) showed that the pixels can supply the targets directly.
+
+The ViT sequence also makes it possible to drop a patch from the encoder entirely. Because neighbouring patches often share colour and texture, He et al. argue for removing enough patches that local interpolation has fewer observations to use ([pp. 1-2](https://arxiv.org/pdf/2111.06377#page=1)).
 
 Where do the hidden positions return, and when does predicting them reward the encoder for retaining image content? How does that reward compare with learning from two crops?
 
@@ -50,7 +52,7 @@ loss = ((pred - target) ** 2).mean(-1)[order[49:]].mean()
 
 </CodeOnly>
 
-On a four-patch grid, suppose the shuffle is `[2,0,3,1]` and only patch $2$ survives. Gathering the rows $[h_2,e,e,e]$ by the inverse permutation $[1,3,0,2]$ places $h_2$ back in slot $2$. The decoder then adds positions so that the identical mask vectors $e$ can give different outputs. A decoder with shared maps and no source of positional information must map identical rows to identical outputs. See [ViT's permutation property](#/vit/permutation).
+On a four-patch grid, suppose the shuffle is `[2,0,3,1]` and only patch $2$ survives. Gathering the rows $[h_2,e,e,e]$ by the inverse permutation $[1,3,0,2]$ places $h_2$ back in slot $2$. Gathering by the original shuffle again would put $h_2$ in slot $1$ without changing the tensor shape. The decoder then adds positions so that the identical mask vectors $e$ can give different outputs. A decoder with shared maps and no source of positional information must map identical rows to identical outputs. See [ViT's permutation property](#/vit/permutation).
 
 For a batch of $B$ images let $M_b$ be the hidden positions of image $b$, $t_{bi}$ the target pixels and $\hat x_{bi}$ the prediction. The loss is
 
@@ -62,7 +64,7 @@ an average over $112{,}896$ scalars per image. A prediction at a visible positio
 
 The loss also works with pixels normalised by their patch mean and standard deviation. Those statistics stay on the target side. Sending them to the decoder reveals part of the answer. [He et al., p. 4](https://arxiv.org/pdf/2111.06377#page=4).
 
-Encoding only visible patches reduces the block operation count by a factor of about $3.3$ including the decoder. In recognition the encoder sees every patch. <Ref id="costs" /> gives the counts and timings.
+The encoder sees every patch in recognition. Giving it mask tokens during pre-training reduced ImageNet accuracy from $73.5$ to $59.6$ with a linear probe and from $84.9$ to $84.2$ after fine-tuning. The ablation changes the encoder input during training, so it measures the effect of that design choice without isolating its cause. <Ref id="costs" /> gives the associated operation counts and timings. [He et al., p. 5, Table 1c](https://arxiv.org/pdf/2111.06377#page=5).
 
 </Section>
 
@@ -81,7 +83,18 @@ since the cross term has conditional mean zero. The first term does not involve 
 <figcaption>Masked input, reconstruction and original for validation images, here with 80% masked, so 39 of 196 patches are visible. The visible patches in the reconstruction are also network output, and look worse because they carry no loss. He et al., <a href="https://arxiv.org/pdf/2111.06377#page=2">Figure 2, p. 2</a>, cropped.</figcaption>
 </figure>
 
-Suppose one visible bit and one hidden bit are each equally likely to be $+1$ or $-1$, with probability $q$ that they agree. The conditional mean is $(2q-1)$ times the visible bit. Its risk is $1-(2q-1)^2$, so at $q=0.9$ seeing the visible bit lowers the risk from $1$ to $0.36$. In general, the gain over knowing only the positions is the mean squared change in the conditional mean (<Ref id="collapse" />). A constant encoder loses when the means vary and the network can express a predictor that exploits that variation. A repeated watermark could supply such a signal, so the result alone gives no guarantee of useful features.
+Let the visible bit $V$ and hidden bit $Y$ each be a fair sign, with probability $q$ that they agree. After seeing $V=+1$, the decoder assigns probability $q$ to $Y=+1$, giving the conditional mean $2q-1$. By symmetry the prediction is $(2q-1)V$ for either sign. Since $Y^2=1$, the least squared error is $1-(2q-1)^2$.
+
+| Agreement $q$ | Prediction given $V=+1$ | Least squared error |
+| ---: | ---: | ---: |
+| 0.50 | 0 | 1 |
+| 0.75 | 0.5 | 0.75 |
+| 0.90 | 0.8 | 0.36 |
+| 1.00 | 1 | 0 |
+
+The decoder that knows only the positions predicts zero and incurs risk $1$. In general, the gain over knowing only the positions is the mean squared change in the conditional mean (<Ref id="collapse" />). A constant encoder loses when the means vary and the network can express a predictor that exploits that variation. A repeated watermark could supply such a signal, so the result alone gives no guarantee of useful features.
+
+The loss scores hidden patches because visible patches are available to copy. If their error is zero, a mean hidden error of $0.8$ at $75\%$ masking becomes $0.6$ when averaged over the whole image. When He et al. trained with a loss on all patches, they reported an accuracy decrease of about half a point ([p. 4](https://arxiv.org/pdf/2111.06377#page=4)).
 
 </Section>
 
@@ -129,7 +142,7 @@ The linear probe rises by $19$ points from $10\%$ to $75\%$, while fine-tuned ac
 | Invariance | defined by the pair of views | none stated between views |
 | Discarded after training | projection head or teacher | decoder |
 
-In SimCLR each of $2B$ crops chooses its sibling among $2B-1$ candidates. With $B=1$ the candidate is certain whatever the representation. The masked loss still scores $112{,}896$ pixel components from a single image. [Chen et al., pp. 2-3](https://arxiv.org/pdf/2002.05709#page=3).
+In SimCLR each of $2B$ crops chooses its sibling among $2B-1$ candidates. With $B=1$ the candidate is certain whatever the representation. With $B=2$ and identical features, each candidate has probability $1/3$ and the loss per crop is $\log 3$. The masked loss still scores $112{,}896$ pixel components from a single image, and those components can be correlated. [Chen et al., pp. 2-3](https://arxiv.org/pdf/2002.05709#page=3).
 
 When two crops share a shape and differ in colour, agreement rewards discarding colour. Masked prediction rewards keeping it when the visible patches tell the decoder the colour of the missing ones. Which incentive helps depends on the task. See [invariance from pairs of views](#/representation/nuisance).
 
@@ -137,7 +150,7 @@ When two crops share a shape and differ in colour, agreement rewards discarding 
 
 <Section id="evidence" title="Frozen and fine-tuned results">
 
-Two evaluations answer different questions. The [linear probe](#/representation/probe) freezes the encoder and asks whether the classes are already linearly separable. **Fine-tuning** updates all the weights with labels and asks how good a starting point the encoder is. On ImageNet with ViT-L after $800$ epochs, MAE gave $73.5$ by linear probe, $81.0$ with only the last block tuned and $84.9$ with all $24$ tuned ([He et al., p. 7, Figure 9](https://arxiv.org/pdf/2111.06377#page=7)).
+Two evaluations answer different questions. The [linear probe](#/representation/probe) freezes the encoder and asks whether the classes are already linearly separable. **Fine-tuning** updates all the weights with labels and asks how good a starting point the encoder is. On ImageNet with ViT-L after $800$ epochs, MAE gave $73.5$ by linear probe, $81.0$ with only the last block tuned and $84.9$ with all $24$ tuned ([He et al., p. 7, Figure 9](https://arxiv.org/pdf/2111.06377#page=7)). Updating even one block with labels can teach new features as well as expose information already present.
 
 In the longer $1600$-epoch run with normalised targets, MAE on ViT-L reached $85.9$ after fine-tuning, compared with $82.6$ with the authors' supervised recipe and $84.1$ after MoCo v3 pre-training. The frozen comparison ran the other way. MAE scored $75.1$ by linear probe compared with $77.6$ for MoCo v3. The choice depends on whether the downstream task can update the encoder. <Ref id="further" /> gives results for detection, segmentation and other frozen encoders. [He et al., pp. 6-7, Figures 7 and 9 and Table 3](https://arxiv.org/pdf/2111.06377#page=7).
 
@@ -236,6 +249,22 @@ Better pictures are not better features. Replacing SimMIM's linear head by an in
 </Section>
 
 <Section id="further" title="Appendix: Transfer, learned behaviour and hybrids">
+
+**Fine-tuning across model sizes.** The following ImageNet-1K results use $224$-pixel inputs. The MAE row uses normalised targets and $1600$ pre-training epochs. BEiT uses external data to train its tokeniser.
+
+| Pre-training | ViT-B | ViT-L | ViT-H |
+| --- | ---: | ---: | ---: |
+| None, He et al.'s recipe | 82.3 | 82.6 | 83.1 |
+| DINO | 82.8 | | |
+| MoCo v3 | 83.2 | 84.1 | |
+| BEiT | 83.2 | 85.2 | |
+| MAE | 83.6 | 85.9 | 86.9 |
+
+A separate ViT-L ablation in the same paper increased the accuracy from scratch from $76.5$ to $82.5$ by strengthening the supervised recipe. The choice of baseline therefore changes the apparent gain from pre-training. [He et al., p. 4 and Table 3, p. 7](https://arxiv.org/pdf/2111.06377#page=7).
+
+**Augmentation.** In the MAE ablation, centre cropping reached $84.0$ fine-tuned and $65.7$ linear. Random resized crops raised the scores to $84.9$ and $73.5$. Adding colour jitter then reduced them to $84.3$ and $71.9$. A fresh mask already varies the prediction task across presentations of a crop. The ablation measures the effect of augmentation for this training recipe. [He et al., p. 5, Table 1e](https://arxiv.org/pdf/2111.06377#page=5).
+
+**Frozen ViT-B.** SimMIM's comparison gives $56.7$ for SimMIM, $76.7$ for MoCo v3 and $78.2$ for DINO by linear probe. A separate study added a uniformity objective to MAE and raised its ViT-B probe from $55.4$ to $58.5$, with fine-tuned accuracy changing from $82.9$ to $83.0$. The studies use their own training recipes. [Xie et al., p. 7, Table 6](https://arxiv.org/pdf/2111.09886#page=7), [Zhang et al., p. 9, Table 1](https://arxiv.org/pdf/2210.08344#page=9).
 
 **Other tasks.** With the encoder fine-tuned, both masked methods lead. With ViT-L, box AP on COCO detection was $49.3$ after supervised pre-training and after MoCo v3, and $53.3$ after BEiT and MAE. Mean IoU on ADE20K segmentation was $49.9$, $49.1$, $53.3$ and $53.6$ in the same order ([He et al., p. 8, Tables 4 and 5](https://arxiv.org/pdf/2111.06377#page=8)).
 

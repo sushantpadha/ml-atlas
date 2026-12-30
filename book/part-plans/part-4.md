@@ -40,7 +40,7 @@ When the negatives are drawn independently from the marginal, log K minus the ex
 
 ## simclr: SimCLR
 
-Two random crops of one image supply a pair, while views of other images compete with it.
+SimCLR learns image features without labels by asking each augmented view of an image to pick out its other view among all the views in a batch. The augmentations decide what the features may ignore, and without colour distortion crops can be matched by their colours alone, which gives much weaker features.
 - standard, reviewed. Has text.
 - teaches: Data augmentation, Projection head, SimCLR.
 - graph-edges: needs infonce; covered by representation; trades off with moco, dino.
@@ -54,17 +54,17 @@ MoCo compares each query with a queue of keys from recent batches, so the number
 
 ## dino: Self-distillation and DINO
 
-A moving average of the student provides targets across different views.
+DINO trains a network, without labels or negatives, to match from one view of an image the output that a moving average of its own past weights gives for another view. Centring and sharpening that target work against the two kinds of constant output, though nothing proves that training will not collapse.
 - standard, reviewed. Has text.
 - teaches: Self-distillation, DINO.
-- graph-edges: needs moco, vit, cross-entropy; covered by representation; trades off with simclr.
+- graph-edges: needs moco, cross-entropy; covered by representation; trades off with simclr, masked-image.
 
 ## masked-image: Masked image modelling
 
-Encode visible patches and score the decoder on the pixels the encoder could not see.
+A masked autoencoder hides most patches of an image, encodes only the visible ones and trains a small decoder to predict the pixels of the hidden ones. Under squared error the best prediction is their mean given what is visible, so the visible patches lower the loss only where they change that mean.
 - short, reviewed. Has pack, text.
 - teaches: Masked autoencoder.
-- graph-edges: needs representation, vit, bert; covered by representation; same idea as bert.
+- graph-edges: needs representation, vit; covered by representation; same idea as autoencoders, bert; trades off with dino.
 
 ## clip: CLIP and its two towers
 

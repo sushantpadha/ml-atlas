@@ -5,12 +5,15 @@ tier: short
 status: reviewed
 map-parent: representation
 question: "What can hidden patches teach an encoder without labels?"
-essence: "Encode visible patches and score the decoder on the pixels the encoder could not see."
+essence: "A masked autoencoder hides most patches of an image, encodes only the visible ones and trains a small decoder to predict the pixels of the hidden ones. Under squared error the best prediction is their mean given what is visible, so the visible patches lower the loss only where they change that mean."
 graph-edges:
-  needs: [representation, vit, bert]
+  needs: [representation, vit]
   coveredBy: [representation]
   sameIdea:
-    - { to: bert, why: "Both use the visible input to predict withheld parts, with different target spaces and masking ratios." }
+    - { to: autoencoders, why: "Both train an encoder and a decoder to reconstruct an input. A masked autoencoder shows the encoder only a quarter of the patches, so copying cannot solve the task." }
+    - { to: bert, why: "Both hide part of the input and train the model to predict it from the rest. BERT selects about 15 percent of the tokens and classifies each, while a masked autoencoder hides 75 percent of the patches and regresses their pixels." }
+  tradesOff:
+    - { to: dino, why: "With ViT-B on ImageNet, hiding patches gave a slightly better start for fine-tuning than DINO, and masked methods gave much weaker features for a frozen linear classifier.", source: mae }
 research:
   pack: true
   sources: [mae, simmim, beit, contextenc, dae, vit, bert, simclr, ibot, park23-ssl, zhang22-mask, dinov2, bishop]
@@ -20,7 +23,7 @@ research:
 
 - hide: Learning from hidden patches
 - pipeline: The encoder and the decoder
-- target: What the loss rewards
+- target: What the loss rewards (main result)
 - ratio: Why three quarters are hidden
 - agreement: Compared with two agreeing crops
 - evidence: Frozen and fine-tuned results
@@ -31,3 +34,12 @@ research:
 - alternatives: Other targets and decoders
 - costs: Operations and training time
 - further: Transfer, learned behaviour and hybrids
+
+## Left to other chapters
+
+- representation: linear probing and collapse under plain agreement
+- vit: patches, positions and the class token
+- bert: masked prediction on text
+- simclr: the two-view contrastive loss
+- dino: the moving-average teacher
+- autoencoders: reconstruction through a compressed code

@@ -71,14 +71,14 @@ A pre-LN block applies layer norm before attention and before its MLP, adding ea
 ViT projects image patches into tokens, runs transformer blocks and uses a readout token or pooled features for classification.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Vision Transformer, Convolution, Inductive bias, Class token.
-- graph-edges: needs block, embeddings, positions; needed by dino, masked-image, clip, deit, a0; covers deit; same idea as bert; replaced convolution.
+- graph-edges: needs block, embeddings, positions; needed by masked-image, clip, deit, a0; covers deit; same idea as bert; replaced convolution.
 
 ## bert: BERT
 
 BERT trains a bidirectional encoder with masked-token prediction and uses its contextual token representations downstream.
 - standard, reviewed. Has text, exercises.
 - teaches: BERT, Masked language modelling.
-- graph-edges: needs block, tokens, embeddings; needed by masked-image; covered by gpt; same idea as autoencoders, vit, masked-image; trades off with gpt.
+- graph-edges: needs block, tokens, embeddings; covered by gpt; same idea as autoencoders, vit, masked-image; trades off with gpt.
 
 ## gpt: GPT
 

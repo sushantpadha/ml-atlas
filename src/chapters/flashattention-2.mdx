@@ -33,7 +33,7 @@ This is our own estimate. The paper gives no such formula.
 
 So a tile's $2\%$ of odd jobs can cost a quarter of the time. The first version did more of them than it had to. After every tile it divided the partial output by the new total, then multiplied it back at the next one. The second version carries the plain sum and divides once at the end, as we did.
 
-The estimate also says something about the limit. Even with nothing else wrong, a kernel that alternates between products and softmax stays below about three quarters. The paper reports $50$ to $73\%$ of the peak. Getting past that needs overlap, which is the subject of the third version.
+The estimate also says something about the limit. Under these counts, a kernel that alternates between products and softmax at width 64 stays below about three quarters of the peak. In the paper's forward benchmarks without a causal mask, width 64 reaches about $193$ TFLOPS, or $62\%$, and width 128 reaches $227$, or $73\%$ (Figure 5 of [Dao, 2023](https://arxiv.org/pdf/2307.08691)). Overlapping the two kinds of work is the subject of the third version.
 
 </Section>
 
@@ -43,7 +43,7 @@ The first version used one thread block for each head of each example. An A100 h
 
 But a head does not have to be one job. Output rows belong to queries, and different tiles of queries do not need each other. For $8192$ tokens there are $64$ tiles of $128$ queries. Splitting along queries gives $64\times64=4096$ independent blocks. Now every SM has work.
 
-This also explains the loop order you saw. Queries on the outside means that a block starts and finishes its own output rows. It keeps the running sums in registers and writes once.
+The paper credits Phil Tillet's Triton implementation with first suggesting and implementing both this split and the swapped loop order (Section 3.2). The backward pass splits along keys instead, and its blocks add into the shared $dQ$ atomically. The split also explains the loop order you saw. Queries on the outside means that a block starts and finishes its own output rows. It keeps the running sums in registers and writes once.
 
 </Section>
 
@@ -63,13 +63,13 @@ Inside a block, several warps share the patch. You can cut it in two ways. Which
 
 If each warp takes some of the keys, every output row is spread over four warps. They have to add their parts through shared memory and wait for each other. That was the first version. If each warp takes some of the queries, it owns its rows from start to finish. The maximum, the mass and the partial output stay in that warp's registers.
 
-It is the same decision as for the SMs, one level down. Cut along the axis on which the outputs are independent.
+The backward pass also avoids splitting keys among warps, but its dependencies still require some synchronisation (Section 3.3). The forward choice is the same decision as for the SMs, one level down. Cut along the axis on which the outputs are independent.
 
 </Section>
 
 <Section id="result" title="What it added up to">
 
-The paper reports a speedup between $1.7$ and $3$ over the first version in its attention benchmarks. Training a GPT model with 2.7 billion weights on contexts of 8K reached $225$ TFLOPS per A100. The first version reached $175$ and ordinary attention $80$. Out of a peak of $312$, that is $72\%$.
+The paper reports a speedup between $1.7$ and $3$ over the first version in its attention benchmarks. Training a GPT model with 2.7 billion weights on contexts of 8K reached $225$ TFLOPS per A100. The first version reached $175$ and ordinary attention $80$. Out of a peak of $312$, that is $72\%$. The operation count behind these three numbers charges attention for all $N^2$ scores, although a causal mask needs only about half of them (Section 4.2).
 
 Notice the order of the two papers. The first removed traffic, and only then did the slow cores and idle SMs become visible. Fixing one limit shows you the next.
 

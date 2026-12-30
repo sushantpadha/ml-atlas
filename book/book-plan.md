@@ -140,10 +140,10 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 5. Model compression (28)
 
-- redundancy: Where the parameters go [reviewed, tour 49] text
+- structured: Structured pruning [reviewed, tour 50] pack text
+  - redundancy: Where the parameters go [reviewed, tour 49] text
   - magnitude: Magnitude pruning [reviewed] text
   - lottery: Lottery tickets [reviewed] text
-  - structured: Structured pruning [reviewed, tour 50] pack text
   - learned-masks: Learnable masks [reviewed, tour 51] text
   - factorisation: Factoring a deployed layer [reviewed] pack text
 - soft-labels: Soft labels [reviewed, tour 52] pack text

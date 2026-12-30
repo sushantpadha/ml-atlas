@@ -64,7 +64,7 @@ Keep the largest singular values and their vectors to get the best rank-k approx
 The negative gradient is the direction of steepest local decrease under Euclidean distance.
 - full, reviewed. Has pack, text.
 - teaches: Gradient, Steepest descent, Subgradient, Newton's method, Descent lemma, Gradient clipping.
-- graph-edges: needs shapes, dot, matmul; needed by chain, curvature, sgd, logistic, ntk, metric-learning, boosting, backprop, activations, accumulation, policy-gradients; covers curvature; same idea as ppo.
+- graph-edges: needs shapes, dot, matmul; needed by chain, curvature, sgd, logistic, ntk, metric-learning, boosting, backprop, activations, magnitude, accumulation, policy-gradients; covers curvature; same idea as ppo.
 
 ## chain: Chain rule and Jacobian-vector products
 

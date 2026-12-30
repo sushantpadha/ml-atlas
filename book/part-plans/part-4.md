@@ -22,14 +22,14 @@ The triplet loss asks that an anchor be closer to an example of its own identity
 InfoNCE places the true partner of a query among K candidates and trains a score to identify its position by softmax cross-entropy. When the other candidates are independent draws from the marginal, the best score is the log ratio of the partner's probability given the query to its probability in general, plus any function of the query.
 - full, done. Has text.
 - teaches: InfoNCE, Contrastive loss.
-- graph-edges: needs representation, softmax, cross-entropy; needed by temperature, infonce-bound, simclr, moco, crd, rag; covers infonce-bound, noise; same idea as softmax; fixes triplet.
+- graph-edges: needs representation, softmax, cross-entropy; needed by temperature, infonce-bound, simclr, moco, rag; covers infonce-bound, noise; same idea as softmax, crd; fixes triplet.
 
 ## temperature: Temperature
 
 Dividing the scores by a temperature before a softmax keeps their ranking and changes both the probabilities and the gradient. As the temperature falls towards zero, the gradient vanishes when the target alone scores highest and grows without bound when another candidate outscores it.
 - full, reviewed. Has text.
 - teaches: Temperature.
-- graph-edges: needs infonce; needed by clip; same idea as kernel-regression, scaling, decoder-sampling, rlhf.
+- graph-edges: needs infonce; needed by clip; same idea as kernel-regression, scaling, decoder-sampling, t-squared, rlhf.
 
 ## infonce-bound: What does the InfoNCE bound measure?
 
@@ -57,7 +57,7 @@ MoCo compares each query with a queue of keys from recent batches, so the number
 DINO trains a network, without labels or negatives, to match from one view of an image the output that a moving average of its own past weights gives for another view. Centring and sharpening that target work against the two kinds of constant output, though nothing proves that training will not collapse.
 - standard, reviewed. Has text.
 - teaches: Self-distillation, DINO.
-- graph-edges: needs moco, cross-entropy; covered by representation; trades off with simclr, masked-image.
+- graph-edges: needs moco, cross-entropy; covered by representation; same idea as soft-labels; trades off with simclr, masked-image.
 
 ## masked-image: Masked image modelling
 
@@ -71,7 +71,7 @@ A masked autoencoder hides most patches of an image, encodes only the visible on
 CLIP scores an image and a caption by the scaled dot product of two separately computed unit vectors, and trains both encoders to pick the true partner in each row and column of the batch.
 - full, reviewed. Has pack, text.
 - teaches: Logit scale, CLIP.
-- graph-edges: needs temperature, vit, block; needed by zero-shot, noise, siglip, vlm, affinity, mobileclip, effective-batch; covers zero-shot, metrics, noise, siglip; same idea as softmax, discriminative-generative, metric-learning, rag; fixed by siglip; made practical by paper.
+- graph-edges: needs temperature, vit, block; needed by zero-shot, noise, siglip, vlm, affinity, mobileclip, effective-batch; covers zero-shot, metrics, noise, siglip; same idea as softmax, discriminative-generative, metric-learning, rag; fixed by siglip, affinity; made practical by paper.
 
 ## zero-shot: Zero-shot classification
 

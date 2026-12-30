@@ -64,9 +64,9 @@ Broadcasting lets all $h$ queries read the same cached table.
 
 <Section id="price" title="Measured speed and quality">
 
-In [Shazeer (2019), sections 4.2 and 4.3 and Tables 1–2](https://arxiv.org/pdf/1911.02150), greedy decoder time fell from $46$ to $3.8$ microseconds per token. The MQA model had a wider feed-forward layer ($5440$ versus $4096$). Development perplexity and BLEU were slightly worse, while test BLEU with beam size four was $28.5$ versus $28.4$. The next chapter looks for a middle way.
+In [Shazeer (2019), sections 4.2 and 4.3 and Tables 1 and 2](https://arxiv.org/pdf/1911.02150), greedy decoder time fell from $46$ to $3.8$ microseconds per token on an eight-core TPUv2 with a batch of $1024$ sequences and source and target lengths of $128$. The MQA model had a wider feed-forward layer ($5440$ versus $4096$). Development perplexity and BLEU were slightly worse, while test BLEU with beam size four was $28.5$ versus $28.4$. The next chapter looks for a middle way.
 
-Every query head still scores every token, preserving the number of attention scores. What shrinks is the storage and the reading of keys and values, along with two of the projection matrices. In the fully parallel training experiment, step times were $13.2$ ms for multi-head and $13.0$ ms for multi-query [in Table 2](https://arxiv.org/pdf/1911.02150).
+Every query head still scores every token, preserving the number of attention scores. What shrinks is the storage and the reading of keys and values, along with two of the projection matrices. In the fully parallel training experiment, amortized training times were $13.2$ microseconds for multi-head and $13.0$ microseconds for multi-query per input-target token pair [in Table 2](https://arxiv.org/pdf/1911.02150).
 
 For a dense cache with uniform dimensions and precision across layers, multiply the number of layers, KV heads, coordinates per head, cached tokens and bytes per coordinate, then double for keys and values. Sum over sequences for a batch.
 

@@ -68,8 +68,8 @@ $$
 Since the teacher is frozen, $P_t$ and $R_t$ are fixed given the batch. The teacher provides the targets and the student the predictions. Wu et al. write the prediction as the first argument of $\mathrm{CE}$. Each direction averages $B$ cross-entropies $H(p,q)$ from teacher $p$ to student $q$. Equation 1 of the paper sums the two directional means to give $2L$. At its default directional weights, the released code takes their mean to give $L$. The code also weights (3) by $1-\alpha$, where `--distillation-alpha` defaults to $\alpha=1$. At that default the pair labels contribute no hard-loss term. [Wu et al. (2023, Eqs. 1-3)](https://arxiv.org/pdf/2309.12314#page=3), [released soft loss](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/clip_soft_loss.py#L34-L81), [released loss weighting](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/training/train.py#L173-L195).
 
 <figure>
-<img src="figures/affinity/tinyclip-fig2.webp" alt="Images and captions encoded by a large teacher and a smaller student, each giving a square score grid with one row and one column highlighted" />
-<figcaption>The upper encoders are the teacher and the lower pair is the student. A yellow row is one distribution of $P$ and a blue column one of $R$. The paper's $N$ is our $B$, and its loss sums the two directions. Wu et al. (2023), [TinyCLIP, figure 2](https://arxiv.org/pdf/2309.12314#page=3).</figcaption>
+<img src="figures/affinity/tinyclip-fig2.svg" alt="A frozen teacher and a smaller student encode the same batch of B images and captions into square score grids, matching one highlighted row distribution P and one highlighted column distribution R with cross-entropy." />
+<figcaption>Our schematic of affinity mimicking. The frozen teacher (top) and student (bottom) encode the same batch; the amber row is one distribution of $P$ and the teal column one of $R$. After Wu et al. (2023), [TinyCLIP, figure 2](https://arxiv.org/pdf/2309.12314#page=3).</figcaption>
 </figure>
 
 ### The candidate pool across devices

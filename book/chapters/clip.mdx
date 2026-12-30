@@ -64,8 +64,8 @@ where $S_{ij}$ compares image $i$ with caption $j$. Here $d$ is 512 for the ViT-
 Three related quantities should be kept apart. The **cosine** $U_i^\top V_j$ lies in $[-1,1]$. The **logit** $S_{ij}$ is the cosine times the **logit scale** $e^t=1/\tau$, where $\tau$ is called the temperature. The scalar $t$ is learned, its initial value corresponds to $\tau=0.07$ (scale 14.3), and the scale is clipped at 100 to keep training stable ([Radford et al., sections 2.4 and 2.5](https://arxiv.org/pdf/2103.00020)). <Link id="temperature" /> explains what the scale does to gradients.
 
 <figure>
-<img src="figures/clip/clip-fig1-training.webp" alt="A text encoder and an image encoder produce one vector per input, and all pairs of vectors fill an N by N grid with the matched pairs on the diagonal" />
-<figcaption>Follow the two encoders into the grid, whose shaded diagonal holds the real pairs. The paper's N is our B, and its I and T are rows of U and V. From Radford et al., <a href="https://arxiv.org/pdf/2103.00020">Learning Transferable Visual Models From Natural Language Supervision, Figure 1</a>, panel 1.</figcaption>
+<img src="figures/clip/clip-fig1-training.svg" alt="A text encoder maps B captions to V and an image encoder maps B images to U; their scaled product S forms a B by B grid with matched pairs shaded along the diagonal." />
+<figcaption>Our schematic of the two-tower training batch. The shaded diagonal holds the matched pairs. In the paper's notation N is our B, and I and T are rows of U and V. After Radford et al., <a href="https://arxiv.org/pdf/2103.00020">Learning Transferable Visual Models From Natural Language Supervision, Figure 1</a>, panel 1.</figcaption>
 </figure>
 
 Training used $B=32{,}768$ and 32 epochs of Adam with decoupled weight decay, a cosine schedule and mixed precision. The largest ResNet took 18 days on 592 V100 GPUs and the largest ViT 12 days on 256. Thirty-two epochs amount to 12.8 billion images, or 405 years at one image per second. Most results reported for "CLIP" use ViT-L/14 at 336 pixels, which received one further epoch at that resolution.

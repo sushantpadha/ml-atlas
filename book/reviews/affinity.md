@@ -21,3 +21,6 @@ Checked the cited cached PKT, ALBEF, DIME-FM v1, CLIP-KD and MobileCLIP passages
 The chapter credits the TinyCLIP repository illustration and links to its MIT licence, which names software and associated documentation. The pack found no reuse licence for the five crops from the TinyCLIP, CLIP-KD and MobileCLIP PDFs and the TinyCLIP supplement. The owner still needs to decide on reuse. The softmax-grid SVG is original to the atlas.
 
 Strict review (issue #9, 2026-12-30): repaired a formula that had lost its LaTeX commands and an answer that began with a stray "No". Defined the cross-space and contrastive objectives before the ablation table uses them.
+
+Figure audit (issue #5 pilot):
+- `tinyclip-fig2.svg`: original schematic replacing `tinyclip-fig2.webp` (Wu et al., 2023, TinyCLIP fig. 2, p. 3 — no reuse licence found in the PDF). Uses the TinyCLIP tour teal accent sparingly. No third-party artwork remains for this figure.

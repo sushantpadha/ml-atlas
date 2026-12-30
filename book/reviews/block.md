@@ -5,3 +5,6 @@ Fixed the fixed-weight attention and bias conditions, clarified when zero update
 Minor and unverified independently of the pack are the historical attribution of the rearrangement, the Mistral configuration, and visual estimates read off the gradient plot.
 
 Strict review for issue #9: Added the caveat that the layer norm formula of Dong et al. (section 3.3) takes its statistics over tokens for each column, so it does not directly cover the row-wise norm.
+
+Figure audit (issue #5 pilot):
+- `encoder-2017.svg`: original schematic replacing `encoder-2017.webp` (Vaswani et al., 2017, fig. 1 encoder half, arXiv non-exclusive licence — not open for republication). No third-party artwork remains.

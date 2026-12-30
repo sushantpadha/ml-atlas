@@ -48,6 +48,11 @@ near(q.grad, [0, 0], 1e-10)
 print("penalty 4", ridge(two, 4))
 near(ridge(two, 4), [0.51, 0.49])
 
+# Shrinking towards earlier weights w0.
+w0 = torch.tensor([0.5, 1.5])
+m = w0 + ridge(two - X @ w0, 0.04)
+near(2 * X.T @ (X @ m - two) + 2 * 0.04 * (m - w0), [0, 0], 1e-12)
+
 PX = lambda lam: 68 + 308 * (math.log10(lam) + 3) / 5
 PY = lambda s: 166 - 142 * s
 grid = [10 ** (-3 + 5 * i / 50) for i in range(51)]

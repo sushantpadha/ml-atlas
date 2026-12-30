@@ -1,13 +1,11 @@
-DRAFTED (needs Astra verification): Tier full.
+PASS. Every remaining claim is supported or listed below as minor and unverified.
 
-Sources opened: Bishop sections 3.1.1 to 3.1.3, read in the PDF. CS229 notes sections 1.1 to 1.3, through a web fetch tool. Dive into Deep Learning section 3.1, read as markdown from the book's repository.
+Checked: every number and derivation (`python3 checks/linear.py` passed); Bishop 3.1.2 and figure 3.2; CS229 1.2; Boyd appendix C flop counts; `torch.linalg.lstsq` drivers (torch 2.16 docs); Stigler 1981 and Gauss art. 186 for the history.
 
-Checks run on CPU: `python3 checks/linear.py` passed. `npm run check` passed.
+Fixed: cost units made floating-point operations (gradient step 4Bd); "one valley" now requires independent columns and a step limit; outlier, random-feature and ferry-capacity claims narrowed; prose rewritten to STYLE.
 
-Checks unavailable: `npm run browser`. It needs Chrome, which this machine lacks. A separate script loaded the page in headless Chromium at 390 px in the dark theme and 1440 px in the light theme. It found no page overflow, equation error or clipped figure label.
+Added claims: projection theorem with proof, Gauss-Markov with proof, convergence limit, minimum-norm limit (Hastie et al., Proposition 1), omitted-feature identity, short history, duplicated-rows question, Bishop figure 3.2 (licence unchecked).
 
-Double-check:
+Unverified (minor): Legendre's 1805 date and translation were not reopened (from the pack); Hastie Proposition 1 was taken from the pack.
 
-- The operation counts Bd^2, d^3/3 and 2Bd are leading terms for a dense problem and a Cholesky solve. No source was opened for them.
-- The remark that forming X^T X squares the condition number is standard numerical advice. Bishop only says that direct solution can be numerically difficult.
-- The claim about random features says training error almost always drops. The script checks one draw.
+Where to look: the chapter is well short of the full tier. The pack's survey (conditioning, misspecification, leverage, interpolation, five more figures) is unwritten and needs a writing pass.

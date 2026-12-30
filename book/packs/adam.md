@@ -466,3 +466,9 @@ No interactive figure exists. Worth building (not required): one coordinate, a u
 Under `library/papers/`: adam, amsgrad, adam-converge, adamw, radam, prenorm, kunstner24, adagrad, mcmahan10, rmsprop, adafactor, shampoo, wilson17, choi19, algoperf25, kosson24, mayarats19, gilmer21, tranphong19, kunstner-fisher, attention, goyal17, balles17 (unused), torch-adamw (`adam.py`, `adamw.py`). All added to `tools/sources.py`. Book: pml-book.
 
 Computation: `python3 book/packs/adam-check.py` (numpy, seed 0, a few minutes at most). The writer should turn it into `checks/adam.py`.
+
+## Textbook pages from the old plan
+
+PDF pages, as printed by `tools/sources.py page`.
+
+- Murphy `pml-book`, section 8.4.6, pp. 328-331, and warmup on p. 326: standard account.

@@ -5,10 +5,12 @@ tier: standard
 status: reviewed
 map-parent: families
 question: "Can we agree without sharing coordinates?"
-essence: "Compare distances or angles between examples in each representation."
+essence: "Relational distillation asks the student to reproduce the teacher's ratios of distances and cosines of angles among the examples of a batch, so feature widths may differ. A student that equals the teacher up to shift, rotation, reflection and uniform scale has zero loss, so the loss alone does not fix a classifier's outputs."
 graph-edges:
   needs: [families]
   coveredBy: [fitnets]
+  tradesOff:
+    - { to: fitnets, why: "Comparing distances and angles inside each network needs no map between widths, but it leaves the student's coordinates free, so this loss alone does not fix the student's outputs." }
 research:
   pack: false
   sources: [rkd]
@@ -17,21 +19,13 @@ research:
 ## Topics
 
 - widths: Comparisons within one network
-- distances: Normalised distances
+- distances: Normalised distances (main result)
 - angles: Angles between triples
 - invariance: Similarity transformations
 - cost: Cost and degenerate batches
 
-## Old plan, to trim
+## Left to other chapters
 
-**Core.** Different widths rule out direct coordinate comparisons. A batch still gives corresponding pairs and triples whose relative geometry the student can reproduce.
-
-**Form.** Heavy. Compare distance and angle losses on a rotated triangle.
-
-**Math.** Divide each pair distance by the network's mean over distinct pairs, assumed positive. For triples take the dot product of unit displacements from the middle example, excluding zero edges. Compare teacher and student statistics with Huber loss. Prove invariance to translation, orthogonal maps and positive uniform scale. Count quadratic pairs and cubic triples.
-
-**Resources.** [rkd](https://arxiv.org/pdf/1904.05068) pp. 3-4 secs. 3.2.1-3.2.2 Eqs. 5-10 for normalisers and penalties.
-
-**Figures.** Draw two similar triangles and a shear with one changed angle.
-
-**Boundaries.** Use families. Do not share a distance denominator across networks or assume a collapsed batch defines an angle.
+- families: which changes each kind of signal lets the student make
+- fitnets: matching coordinates through a learned map
+- soft-labels: matching output probabilities

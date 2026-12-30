@@ -18,3 +18,15 @@ These were checked on 28 Dec 2026 against `github.com/wkcn/TinyCLIP` and the ICC
 ## Starter tasks
 
 My starter tasks are A0 (multi-head attention and a pre-LN ViT block, checked against `torch.nn.MultiheadAttention`), A1 (zero-shot CIFAR-10 and CIFAR-100 with OpenCLIP ViT-B/32) and Data (a COCO and Flickr30k `Dataset`). I want to write these myself. Give me the spec, the shapes, the tests and graded hints. Keep any solution behind a reveal that asks me to confirm.
+
+## Notes for repository
+
+- Soft targets in `src/open_clip/clip_soft_loss.py` at commit ad981bf, lines 70 to 82. All four logit tables are scaled. The softmax of the teacher's table is the target of the student's cross-entropy. By default the two directions are averaged.
+
+## Notes for a1
+
+- torchvision 0.22.0 `cifar.py`, line 146 onward, is the CIFAR-100 subclass. Its metadata key is `fine_label_names` (lines 163 to 167). Checked 30 Dec 2026.
+
+## Notes for results
+
+- The chapter cites no paper itself. These pages hold the paper values behind a comparison of quality and cost: TinyCLIP p. 6, Table 1, for separate tower counts, compute and accuracy, and p. 8, Figure 6, for training cost. CLIP-KD p. 6, Table 3, for retrieval columns.

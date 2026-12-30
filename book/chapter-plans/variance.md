@@ -6,7 +6,7 @@ status: reviewed
 tour: true
 map-parent: expectation
 question: "How do we measure typical squared spread around an average?"
-essence: "Variance is the expected squared deviation from the mean."
+essence: "The variance of a random variable with a finite second moment is its expected squared distance from its mean. The variance of a sum is the sum of all pairwise covariances, so an average of B uncorrelated terms of equal variance has that variance divided by B, and correlated terms need not."
 graph-edges:
   needs: [expectation]
 research:
@@ -19,7 +19,7 @@ research:
 - history: Two laws with one mean
 - second-moment: The second central moment
 - covariance: Covariance and correlation
-- sums: Variance of sums and averages
+- sums: Variance of sums and averages (main result)
 - correlated: Correlated and finite-population averages
 - chebyshev: Chebyshev's inequality and error bars
 - total: Total variance
@@ -32,6 +32,10 @@ research:
 - appendix-sample: the sample variance
 - appendix-numerics: computing a variance in floating point
 
-## Old plan, to trim
+## Left to other chapters
 
-(packed). Define variance as a second central moment and identify the covariance terms in a sample mean. Use total variance to distinguish within-group spread from variation between conditional means. The TinyCLIP toy batch illustrates why shared negatives can invalidate the independent-row calculation. Leave the SGD noise-floor proof to `sgd`.
+- expectation: the mean and conditional expectation
+- monte-carlo: turning a standard deviation into an interval
+- statistical-bias-variance: the bias of an estimator beside its variance
+- sgd: the variance of a minibatch gradient and its effect on training
+- pca: directions of largest variance of a vector

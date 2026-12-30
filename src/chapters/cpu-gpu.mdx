@@ -1,20 +1,20 @@
-A CPU and a GPU are built from the same kind of transistors and divide them differently. A CPU spends much of its chip on making one thread finish soon, a GPU on arithmetic units and on the registers of threads that are waiting. The GPU's choice pays only when there is enough independent work to fill it. For any two machines described by a roofline, the ratio of their bounds lies between the ratio of their arithmetic peaks and the ratio of their bandwidths, which explains why careful comparisons find modest factors. The statement concerns bounds, and measured programs can fall far below them.
+A CPU and a GPU are built from the same kind of transistors and divide them differently. A CPU spends much of its chip on making one thread finish soon, a GPU on arithmetic units and on the registers of threads that are waiting. The GPU's choice pays only when there is enough independent work to fill it. For any two machines described by a roofline, the ratio of their bounds lies between the ratio of their arithmetic peaks and the ratio of their bandwidths, which gives a baseline for interpreting measured speedups. The statement concerns bounds, and measured programs can fall far below them.
 
-<Section id="designs" title="Two ways to deal with a wait">
+<Section id="designs" title="Reducing and hiding memory latency">
 
-For the $2^{20}$-reading reduction from <Link id="throughput" />, the CPU can work directly on the input while a discrete GPU first needs a 4 MiB transfer. Compare the latency of a single request, then ask whether independent batches can use the copy engine while the GPU reduces a different batch. A faster kernel alone cannot shorten a transfer that lies on the critical path.
+For the $2^{20}$-reading reduction from <Link id="throughput" />, the CPU can work directly on the input while a discrete GPU needs access to 4 MiB of host input. With an explicit copy to device memory, the transfer precedes the reduction. Compare the latency of a single request, then ask whether independent batches can use the copy engine while the GPU reduces a different batch. A faster kernel alone cannot shorten a transfer that lies on the critical path.
 
-A load from main memory takes hundreds of processor cycles, and a processor with one thread and nothing else to do spends them idle. There are two ways out. You can try to make the wait shorter or rarer, or you can find other work to do during it.
+A load that reaches main memory can stall its dependent instructions. A processor can reduce how often that happens, or it can issue independent instructions while the load completes.
 
-A CPU takes mostly the first way. Large caches keep recently used data close, hardware prefetchers fetch data before it is asked for, branch predictors guess which instructions come next, and out-of-order execution runs whatever in the instruction stream does not depend on the pending load. All of this lowers the latency of one thread, and all of it occupies chip area that does no arithmetic.
+A CPU takes mostly the first way. Large caches keep recently used data close, hardware prefetchers fetch data before it is asked for, branch predictors guess which instructions come next, and out-of-order execution runs whatever in the instruction stream does not depend on the pending load. These mechanisms reduce the completion time of one thread by avoiding or overlapping stalls, and they occupy chip area.
 
-A GPU takes mostly the second. By Little's law, from <Link id="throughput" />, a machine can sustain throughput $X$ against latency $L$ if it holds $XL$ operations in flight. So a GPU keeps thousands of threads resident, each with its own registers, and when one group waits for memory it issues instructions from another. The [CUDA Best Practices Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html) contrasts this with a CPU, where the operating system must swap a thread's state in and out, which is slow, while GPU threads keep their registers and need no swap. A GPU core also issues instructions in order, with no branch prediction or speculative execution ([Programming Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html), section 5).
+A GPU takes mostly the second. By Little's law, from <Link id="throughput" />, a machine sustaining throughput $X$ at mean latency $L$ has $XL$ operations in flight on average. So a GPU keeps thousands of threads resident, each with its own registers, and when one group waits for memory it issues instructions from another. The [CUDA Best Practices Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html) contrasts this with a CPU, where an operating-system context switch saves and restores thread state. Hardware threads already resident on a CPU core can also issue without such a switch. A GPU core also issues instructions in order, with no branch prediction or speculative execution ([Programming Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html), section 5).
 
-> **Two design goals.** A CPU is built to lower the latency of a few threads. A GPU is built to raise the throughput of many, accepting that each one is slower.
+> **Two design goals.** A CPU is built to lower the latency of a few threads. A GPU is built to raise the throughput of many, giving up some mechanisms that reduce single-thread latency.
 
 <figure>
 <img src="figures/cpu-gpu/nvidia-transistor-budget.webp" alt="Two schematics, a CPU with four cores, large control blocks and three cache levels, and a GPU with rows of many small compute cells and one shared L2 cache." />
-<figcaption>Compare the area for control and cache with the area for arithmetic. A schematic, not to scale. From NVIDIA, <a href="https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html">CUDA C++ Programming Guide 12.9, Figure 1</a>.</figcaption>
+<figcaption>Compare the area for control and cache with the area for arithmetic. The schematic shows the allocation qualitatively. From NVIDIA, <a href="https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html">CUDA C++ Programming Guide 12.9, Figure 1</a>.</figcaption>
 </figure>
 
 Neither description is absolute. GPUs have caches, which shorten the average wait and so reduce the number of threads needed. CPUs are not serial machines. The Core i7-960 of the study below has four cores, each able to run two threads and to operate on four float32 numbers with one instruction. A GPU's "CUDA cores" are also not cores in this sense. Each is one arithmetic lane, sharing its instruction stream with others, as <Link id="simt" /> explains.
@@ -23,7 +23,7 @@ How much faster should the second design be, how do measurements compare, and wh
 
 </Section>
 
-<Section id="bound" title="What the peaks allow">
+<Section id="bound" title="Ratio of roofline bounds">
 
 Describe each chip by the roofline of <Link id="roofline" />. A kernel with arithmetic intensity $I$, in FLOP per byte, runs at most at $\min(P,BI)$, where $P$ is the arithmetic peak and $B$ the memory bandwidth. Write subscripts $g$ and $c$ for the two chips and let $r=\max(P_g/P_c,\;B_g/B_c)$. Then $P_g\le rP_c$ and $B_gI\le rB_cI$, so
 
@@ -31,9 +31,9 @@ $$
 \min(P_g,\;B_gI)\le r\,\min(P_c,\;B_cI).
 $$
 
-The same argument with the smaller ratio gives the inequality in the other direction. Therefore, at every intensity, the ratio of the two bounds lies between $\min(P_g/P_c,\,B_g/B_c)$ and $r$. At low intensity it equals the bandwidth ratio, at high intensity the ratio of the peaks, and no choice of $I$ makes it larger than both.
+The same argument with the smaller ratio gives the inequality in the other direction. Therefore, at every common positive intensity, the ratio of the two bounds lies between $\min(P_g/P_c,\,B_g/B_c)$ and $r$. At low intensity it equals the bandwidth ratio, at high intensity the ratio of the peaks, and no choice of $I$ makes it larger than both.
 
-[Lee and colleagues](https://doi.org/10.1145/1815961.1816021) put this to the test in 2010. All of them worked at Intel. They tuned fourteen kernels on both a Core i7-960 and an NVIDIA GTX 280, with these data-sheet figures.
+[Lee and colleagues](https://doi.org/10.1145/1815961.1816021) measured how the speedup varied across kernels in 2010. All of them worked at Intel. They tuned fourteen kernels on both a Core i7-960 and an NVIDIA GTX 280, with these data-sheet figures.
 
 <figure>
 <table>
@@ -43,14 +43,14 @@ The same argument with the smaller ratio gives the inequality in the other direc
 <tr><td>GTX 280</td><td>30</td><td>1.4 billion</td><td>141 GB/s</td><td>311.1 GFLOP/s</td><td>77.8 GFLOP/s</td></tr>
 </tbody>
 </table>
-<figcaption>Lee et al. (2010), Table 2. The float32 peaks use vector instructions. The GPU figure rises to 933.1 when its special function units can be used as well, which the authors call rare.</figcaption>
+<figcaption>Lee et al. (2010), Table 2. The float32 peaks use vector instructions. Lee et al. give a higher peak of 933.1 GFLOP/s for the rare case in which the GPU can issue a fused multiply-add and an extra multiply together.</figcaption>
 </figure>
 
 The bandwidth ratio is $4.4$ and the usual float32 ratio about $3.0$. For float32 kernels without that rare case, the bound on the GPU is therefore between $3.0$ and $4.4$ times the bound on the CPU. In float64 the arithmetic ratio is only $1.5$.
 
 </Section>
 
-<Section id="evidence" title="What tuned code did">
+<Section id="evidence" title="Measured kernel speedups">
 
 The measured ratios have a geometric mean of $2.5$. They run from $0.5$ for a constraint solver and $0.8$ for radix sort, where the CPU wins, to $15.2$ for a collision detection kernel called GJK.
 
@@ -67,15 +67,15 @@ This is one old pair of chips, so none of these numbers is a ratio for current h
 
 </Section>
 
-<Section id="offload" title="The cost of getting there">
+<Section id="offload" title="Host-device transfer cost">
 
 Lee and colleagues left out the time to move data between the host and the GPU. Put it back. In float32 SAXPY each element costs $12$ bytes of memory traffic: read $x$, read $y$, write $y$. They measured $16.8$ GB/s on the CPU and $88.8$ GB/s on the GPU. Suppose the arrays start in host memory, the result must return, nothing overlaps, and the link between the two carries $b$ GB/s. Another $12$ bytes per element cross that link, so the GPU wins only if
 
 $$
-\frac{12}{88.8}+\frac{12}{b}<\frac{12}{16.8},\qquad\text{that is}\quad b>20.7.
+\frac{12}{88.8}+\frac{12}{b}<\frac{12}{16.8},\qquad\text{that is}\quad b>\left(1/16.8-1/88.8\right)^{-1}\approx20.7.
 $$
 
-At $16$ GB/s, the peak of a PCIe 3.0 slot with 16 lanes, the GPU path takes $0.885$ ns per element against $0.714$ ns on the CPU. The link and the measurements come from different machines, so treat this as an illustration. The conclusion does not depend on arithmetic speed at all. An infinitely fast GPU would still need $0.75$ ns to move the data.
+At $16$ GB/s, approximately the one-way peak for PCIe 3.0 x16 before packet overhead ([NVIDIA, 2025](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html#data-transfer-between-host-and-device)), the GPU path takes $0.885$ ns per element against $0.714$ ns on the CPU. The link and the measurements come from different machines, so treat this as an illustration. At this link rate, the transfer alone is slower than the CPU kernel. An infinitely fast GPU would still need $0.75$ ns to move the data.
 
 It changes when the data are used more than once on the device. With $k$ updates of the same arrays between the two copies, the GPU needs $12k/88.8+12/b$ against $12k/16.8$, and wins at $b=16$ from $k=2$. Keeping data resident is what makes the offload pay.
 
@@ -94,9 +94,9 @@ print(saxpy_times(2, 16))
 
 </Section>
 
-<Section id="limits" title="When the work does not fit">
+<Section id="limits" title="Limits of GPU acceleration">
 
-The GPU's advantage assumes independent work in quantity. A chain of dependent operations keeps one lane busy and leaves the rest idle, and there the CPU's short latency wins. Code with many data-dependent branches loses lanes, and code that synchronises often loses time waiting. A whole program is also limited by the part that stays serial: if a fraction $f$ of the running time can be accelerated, the speedup is at most $1/(1-f)$, which is Amdahl's law, however large the factor on that fraction.
+The GPU's advantage assumes independent work in quantity. A single chain of dependent scalar operations exposes no parallelism across lanes. Its runtime depends on the latency of the operations on that chain. Code with many data-dependent branches loses lanes, and code that synchronises often loses time waiting. A whole program is also limited by the part that stays serial: if a fraction $f$ of the running time can be accelerated, the speedup is at most $1/(1-f)$, which is Amdahl's law, however large the factor on that fraction.
 
 So the question to ask of a task is how much of it is independent, how many bytes it moves per operation, and where those bytes start.
 
@@ -107,7 +107,7 @@ So the question to ask of a task is how much of it is independent, how many byte
 <details>
 <summary>A float64 kernel moves 2 bytes per operation. Take the Core i7 920 at 42.66 GFLOP/s and 16.4 GB/s, and the GTX 280 at 78 GFLOP/s and 127 GB/s. What binds each, and what is the ratio of the bounds?</summary>
 
-The intensity is $0.5$. The bounds are $\min(42.66,8.2)=8.2$ and $\min(78,63.5)=63.5$ GFLOP/s, so memory binds both and the ratio is $7.7$, which is $127/16.4$. The figures are those used in Hennessy and Patterson's rooflines of the two chips.
+The intensity is $0.5$. The bounds are $\min(42.66,8.2)=8.2$ and $\min(78,63.5)=63.5$ GFLOP/s, so memory binds both and the ratio is $7.7$, which is $127/16.4$. The figures come from [Hennessy and Patterson](https://www.sciencedirect.com/book/9780128119051/computer-architecture) (2017), Figure 4.28.
 
 </details>
 
@@ -121,7 +121,7 @@ Even with the rare peak of $933.1$ GFLOP/s the hardware ratios are only $9.1$ an
 <details>
 <summary>You multiply two large square matrices that already live in host memory. Why is offloading this more attractive than offloading SAXPY?</summary>
 
-For side $n$ the copies move on the order of $n^2$ bytes and the multiplication does $2n^3$ operations. The transfer cost per operation therefore falls as $1/n$, while for SAXPY it is a constant.
+For side $n$ the copies move on the order of $n^2$ bytes and conventional multiplication uses $n^3$ multiplications and $n^2(n-1)$ additions. The transfer cost per operation therefore falls as $1/n$, while for SAXPY it is a constant.
 
 </details>
 

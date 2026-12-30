@@ -6,12 +6,12 @@ Read this first when resuming, then issue #12. Update it after every step.
 
 - The book thread finished at `36b0435`. That commit is pushed and tagged `pre-migration`, which is the backup.
 - `library/` has 10 linked books and 83 downloaded papers. Matches are in `library-matches.json`.
-- #13 is merged. #14 (plans script) and #15 (docs) are being built at the same time, each in its own worktree.
+- #13 and #14 are merged. #15 (docs) is being built in its own worktree.
 - For #27: `.sources/esl/esl.pdf` and `.sources/rhul/rhul.pdf` are HTML pages, and `.sources/minderer21/` holds the wrong paper (the right one is in `library/papers/`). `isl` is a different edition in the vault. Set these aside instead of deleting them.
 
 ## Next
 
-Issues in this order: #14 with #15, #16, #27, sources (6b), #17 with #18 to #26, #8, #28.
+Issues in this order: #15, #16, #27, sources (6b), #17 with #18 to #26, #8, #28.
 
 ## How to work
 

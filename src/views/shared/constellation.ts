@@ -1,20 +1,8 @@
 import { graph, relations, type Chapter, type Relation } from "../../core/graph";
 import { chapterStatus, type ChapterStatus } from "../../core/status";
+import { withAlpha, type CanvasPalette } from "../../theme/canvas";
 
 export type FieldMode = "attention" | "flow" | "geodesics";
-
-export interface CanvasPalette {
-  paper: string;
-  panel: string;
-  ink: string;
-  muted: string;
-  line: string;
-  link: string;
-  draftBd: string;
-  planBd: string;
-  parts: string[];
-  isDark: boolean;
-}
 
 export interface ConstellationNode {
   index: number;
@@ -56,54 +44,6 @@ export interface IncidentRelation {
   edge: ConstellationEdge;
   out: boolean;
   other: number;
-}
-
-export function readCanvasPalette(): CanvasPalette {
-  const cs = getComputedStyle(document.documentElement);
-  const get = (name: string, fallback: string) =>
-    cs.getPropertyValue(name).trim() || fallback;
-  const isDark = document.documentElement.dataset.theme === "dark";
-  return {
-    paper: get("--paper", isDark ? "#1c2227" : "#f6f3ec"),
-    panel: get("--panel", isDark ? "#252d34" : "#eeebe2"),
-    ink: get("--ink", isDark ? "#ddd9cf" : "#2d363c"),
-    muted: get("--muted", isDark ? "#a6b0b6" : "#565f65"),
-    line: get("--line", isDark ? "#374149" : "#ddd9ce"),
-    link: get("--link", isDark ? "#92b4db" : "#41607e"),
-    draftBd: get("--status-drafted-bd", isDark ? "#7c643b" : "#d5b47c"),
-    planBd: get("--status-planned-bd", isDark ? "#515e69" : "#b8b8ae"),
-    parts: [
-      get("--part-0", isDark ? "#8cb0e0" : "#3f5f8a"),
-      get("--part-1", isDark ? "#dbb26b" : "#8a611e"),
-      get("--part-2", isDark ? "#e08c75" : "#9c4430"),
-      get("--part-3", isDark ? "#c09ad9" : "#6b4585"),
-      get("--part-4", isDark ? "#a9be70" : "#55682a"),
-      get("--part-5", isDark ? "#db88a3" : "#8c3853"),
-      get("--part-6", isDark ? "#d39b74" : "#7c4c2d"),
-      get("--part-7", isDark ? "#9fa3e3" : "#494b8c"),
-      get("--part-8", isDark ? "#b6bbc0" : "#4d5156"),
-    ],
-    isDark,
-  };
-}
-
-export function hexToRgb(hex: string): [number, number, number] {
-  const clean = hex.replace("#", "").trim();
-  if (clean.length === 3) {
-    return [
-      parseInt(clean[0] + clean[0], 16),
-      parseInt(clean[1] + clean[1], 16),
-      parseInt(clean[2] + clean[2], 16),
-    ];
-  }
-  const n = parseInt(clean.slice(0, 6), 16);
-  if (Number.isNaN(n)) return [45, 54, 60];
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-export function rgba(hex: string, alpha: number): string {
-  const [r, g, b] = hexToRgb(hex);
-  return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
 }
 
 export function hash01(seed: number): number {
@@ -329,7 +269,7 @@ export function drawVectorFieldTicks(
       ctx.lineTo(gx + hx, gy + hy);
     }
   }
-  ctx.strokeStyle = rgba(palette.ink, alpha);
+  ctx.strokeStyle = withAlpha(palette.ink, alpha);
   ctx.stroke();
 }
 
@@ -390,7 +330,7 @@ export function drawHaloAndNode(
   if (weight > 0.04 || isHovered || isLead) {
     ctx.beginPath();
     ctx.arc(x, y, r + 5 + weight * 7, 0, Math.PI * 2);
-    ctx.fillStyle = rgba(
+    ctx.fillStyle = withAlpha(
       color,
       (palette.isDark ? 0.19 : 0.13) + weight * 0.25,
     );
@@ -401,7 +341,7 @@ export function drawHaloAndNode(
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fillStyle = isDone
-    ? rgba(color, isLead || isHovered ? 1 : Math.min(0.96, alpha + weight))
+    ? withAlpha(color, isLead || isHovered ? 1 : Math.min(0.96, alpha + weight))
     : palette.paper;
   ctx.fill();
   if (isWip) {
@@ -409,11 +349,11 @@ export function drawHaloAndNode(
     ctx.lineWidth = isLead || isHovered ? 2.1 : 1.5;
     ctx.strokeStyle = isDone
       ? palette.ink
-      : rgba(color, isLead || isHovered ? 1 : Math.max(alpha, 0.78));
+      : withAlpha(color, isLead || isHovered ? 1 : Math.max(alpha, 0.78));
     ctx.stroke();
   } else if (!isDone) {
     ctx.lineWidth = isLead || isHovered ? 2 : 1.35;
-    ctx.strokeStyle = rgba(color, isLead || isHovered ? 1 : Math.max(alpha, 0.78));
+    ctx.strokeStyle = withAlpha(color, isLead || isHovered ? 1 : Math.max(alpha, 0.78));
     ctx.stroke();
   }
   ctx.restore();
@@ -422,7 +362,7 @@ export function drawHaloAndNode(
     ctx.beginPath();
     ctx.arc(x, y, r + 3.2, 0, Math.PI * 2);
     ctx.lineWidth = 1.3;
-    ctx.strokeStyle = rgba(palette.ink, 0.88);
+    ctx.strokeStyle = withAlpha(palette.ink, 0.88);
     ctx.stroke();
   }
 }
@@ -442,7 +382,7 @@ export function drawClusterLabels(
   } = {},
 ): void {
   const {
-    font = '500 13px "IBM Plex Sans", sans-serif',
+    font = "500 13px " + palette.sans,
     minX = 0,
     maxX = Infinity,
     minY = 0,

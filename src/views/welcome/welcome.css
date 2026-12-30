@@ -4,7 +4,7 @@
 
 .welcome-root {
   position: relative;
-  min-height: calc(100dvh - 48px);
+  min-height: calc(100dvh - var(--header-height));
   width: 100%;
   overflow: hidden;
   display: flex;

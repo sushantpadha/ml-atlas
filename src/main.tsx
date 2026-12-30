@@ -39,11 +39,8 @@ import {
   IconTick,
 } from "./views/shared/icons";
 import { ShortcutsModal } from "./views/app/ShortcutsModal";
-import "@fontsource/source-serif-4/latin-400.css";
-import "@fontsource/source-serif-4/latin-600.css";
-import "@fontsource/ibm-plex-sans/latin-400.css";
-import "@fontsource/ibm-plex-sans/latin-600.css";
 import "katex/dist/katex.min.css";
+import "./theme/theme.css";
 import "./style.css";
 
 const NotationView = lazy(() => import("./views/notation/NotationView"));

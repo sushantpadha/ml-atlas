@@ -1,80 +1,3 @@
-:root {
-  --paper: #f6f3ec;
-  --panel: #eeebe2;
-  --ink: #2d363c;
-  --muted: #565f65;
-  --line: #ddd9ce;
-  --accent: #1d6b66;
-  --link: #41607e;
-  /* 9 distinct non-teal part colors (teal is reserved for the TinyCLIP tour). */
-  --part-0: #3f5f8a;
-  --part-1: #8a611e;
-  --part-2: #9c4430;
-  --part-3: #6b4585;
-  --part-4: #55682a;
-  --part-5: #8c3853;
-  --part-6: #7c4c2d;
-  --part-7: #494b8c;
-  --part-8: #4d5156;
-  /* Exclusive editorial chapter statuses (non-teal; WCAG AA+ in light/dark). */
-  --status-planned-fg: #4b5563;
-  --status-planned-bg: #eceae2;
-  --status-planned-bd: #b8b8ae;
-  --status-planned-dot: #6b7280;
-  --status-drafted-fg: #6f4a16;
-  --status-drafted-bg: #f6ecd7;
-  --status-drafted-bd: #d5b47c;
-  --status-drafted-dot: #a86b1e;
-  --status-reviewed-fg: #1d4e89;
-  --status-reviewed-bg: #e4eef9;
-  --status-reviewed-bd: #7ea3cc;
-  --status-reviewed-dot: #2b6cb0;
-  --status-done-fg: #1b5e38;
-  --status-done-bg: #e2f1e7;
-  --status-done-bd: #6ea884;
-  --status-done-dot: #277a4a;
-  --serif: "Source Serif 4", Georgia, serif;
-  color: var(--ink);
-  background: var(--paper);
-  font:
-    16px/1.5 "IBM Plex Sans",
-    sans-serif;
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --paper: #1c2227;
-  --panel: #252d34;
-  --ink: #ddd9cf;
-  --muted: #a6b0b6;
-  --line: #374149;
-  --accent: #73bdb3;
-  --link: #92b4db;
-  --part-0: #8cb0e0;
-  --part-1: #dbb26b;
-  --part-2: #e08c75;
-  --part-3: #c09ad9;
-  --part-4: #a9be70;
-  --part-5: #db88a3;
-  --part-6: #d39b74;
-  --part-7: #9fa3e3;
-  --part-8: #b6bbc0;
-  --status-planned-fg: #c2ccd4;
-  --status-planned-bg: #262f36;
-  --status-planned-bd: #515e69;
-  --status-planned-dot: #94a3b8;
-  --status-drafted-fg: #e2c287;
-  --status-drafted-bg: #30281c;
-  --status-drafted-bd: #7c643b;
-  --status-drafted-dot: #d6a453;
-  --status-reviewed-fg: #9ebfe4;
-  --status-reviewed-bg: #1d2b3b;
-  --status-reviewed-bd: #4b7099;
-  --status-reviewed-dot: #63a0e6;
-  --status-done-fg: #95cfa8;
-  --status-done-bg: #1b2e25;
-  --status-done-bd: #46785a;
-  --status-done-dot: #5ab87e;
-}
 * {
   box-sizing: border-box;
 }
@@ -157,7 +80,7 @@ nav,
   align-items: center;
 }
 #root > header {
-  height: 48px;
+  height: var(--header-height);
   padding: 0 3vw;
   gap: 2vw;
   border-bottom: 1px solid var(--line);
@@ -202,7 +125,7 @@ nav a[aria-current="page"] {
 .search-kbd {
   position: absolute;
   right: 2px;
-  font: 500 13px/1 "IBM Plex Sans", sans-serif;
+  font: 500 13px/1 var(--sans);
   color: var(--muted);
   border: 1px solid var(--line);
   border-radius: 2px;
@@ -242,7 +165,7 @@ nav a[aria-current="page"] {
       19vw,
       310px
     );
-  height: calc(100dvh - 48px);
+  height: calc(100dvh - var(--header-height));
   font-size: 14px;
 }
 .atlas aside,
@@ -311,7 +234,7 @@ article label {
   font-style: normal;
 }
 sup {
-  font: 600 13px "IBM Plex Sans";
+  font: 600 13px var(--sans);
   margin-left: 5px;
   font-variant-numeric: tabular-nums;
 }
@@ -477,7 +400,7 @@ sup {
   white-space: nowrap;
 }
 .kicker {
-  font: 600 13px "IBM Plex Sans";
+  font: 600 13px var(--sans);
   text-transform: uppercase;
   letter-spacing: 2px;
   margin-bottom: 18px;
@@ -499,13 +422,13 @@ sup {
   padding-left: 20px;
 }
 .readings {
-  font: 15px/1.5 "IBM Plex Sans";
+  font: 15px/1.5 var(--sans);
   margin: 32px 0 24px;
   padding-top: 8px;
 }
 .reader {
   display: grid;
-  grid-template-columns: 160px minmax(0, 74ch) 235px;
+  grid-template-columns: 160px minmax(0, var(--measure)) 235px;
   gap: clamp(24px, 3.2vw, 48px);
   max-width: 1450px;
   margin: 0 auto;
@@ -530,7 +453,7 @@ sup {
   max-height: 44vh;
   overflow-y: auto;
   padding-bottom: 8px;
-  font: 13px/1.4 "IBM Plex Sans", sans-serif;
+  font: 13px/1.4 var(--sans);
 }
 .minimap-head {
   display: flex;
@@ -538,7 +461,7 @@ sup {
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 8px;
-  font: 600 13px/1.2 "IBM Plex Sans", sans-serif;
+  font: 600 13px/1.2 var(--sans);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -627,13 +550,13 @@ sup {
   font-weight: 600;
 }
 .page {
-  max-width: calc(74ch + 36px);
+  max-width: calc(var(--measure) + 36px);
   margin: 45px auto;
   padding: 0 18px;
 }
 .reader > article {
   font: 400 17px/1.64 var(--serif);
-  max-width: 74ch;
+  max-width: var(--measure);
 }
 article.page {
   font: 400 17px/1.64 var(--serif);
@@ -664,7 +587,7 @@ article.page a:hover {
   align-items: center;
   gap: 7px;
   padding: 6px 2px;
-  font: 13px "IBM Plex Sans", sans-serif;
+  font: 13px var(--sans);
   color: var(--muted);
   cursor: pointer;
   user-select: none;
@@ -700,7 +623,7 @@ h1 {
   margin-bottom: 0.3em;
 }
 .reading-time {
-  font: 14px "IBM Plex Sans";
+  font: 14px var(--sans);
   color: var(--muted);
   margin: 0 0 2em;
 }
@@ -720,7 +643,7 @@ section {
 }
 summary,
 article label {
-  font: 14px "IBM Plex Sans";
+  font: 14px var(--sans);
   padding: 6px 0;
 }
 article label input {
@@ -732,7 +655,7 @@ pre,
   padding: 10px 0;
 }
 pre {
-  font: 14px/1.6 monospace;
+  font: 14px/1.6 var(--mono);
   padding: 16px;
   background: var(--panel);
 }
@@ -749,7 +672,7 @@ figure {
   padding: 20px 18px;
   border-radius: 6px;
   background: var(--panel);
-  font: 15px/1.5 "IBM Plex Sans";
+  font: 15px/1.5 var(--sans);
 }
 figure svg {
   width: 100%;
@@ -765,7 +688,7 @@ figure img {
   max-width: 100%;
   height: auto;
   margin: auto;
-  background: #fff;
+  background: var(--figure-paper);
 }
 figure input {
   width: 100%;
@@ -799,7 +722,7 @@ td {
     grid-template-columns: 1fr 250px;
   }
   .reader {
-    grid-template-columns: minmax(0, 74ch) 215px;
+    grid-template-columns: minmax(0, var(--measure)) 215px;
   }
   .reader > aside:first-child {
     position: static;
@@ -884,7 +807,7 @@ td {
     min-height: 44px;
     padding: 8px 0;
     text-align: left;
-    font: 600 13px/1.3 "IBM Plex Sans", sans-serif;
+    font: 600 13px/1.3 var(--sans);
     color: var(--ink);
   }
   .minimap-bar:hover,
@@ -990,7 +913,7 @@ td {
 .section-title h2::before {
   content: counter(section) "\2002";
   color: var(--muted);
-  font: 400 0.72em/1 "IBM Plex Sans", sans-serif;
+  font: 400 0.72em/1 var(--sans);
   font-variant-numeric: tabular-nums;
 }
 .reader article section h3 {
@@ -1099,7 +1022,7 @@ figure label {
   border-left: 2px solid var(--link);
   padding: 12px;
   margin: 8px 0;
-  font: 15px/1.5 "IBM Plex Sans";
+  font: 15px/1.5 var(--sans);
 }
 .hint[hidden] {
   display: none;
@@ -1211,9 +1134,7 @@ figure label {
 .prediction summary,
 .recall a {
   color: var(--link);
-  font:
-    15px "IBM Plex Sans",
-    sans-serif;
+  font: 15px var(--sans);
 }
 .recall ul {
   padding-left: 22px;
@@ -1292,7 +1213,7 @@ figure label {
   article details > table {
     display: block;
     overflow-x: auto;
-    font: 15px/1.5 "IBM Plex Sans";
+    font: 15px/1.5 var(--sans);
   }
   article details > table :is(th, td) {
     padding: 6px 4px;
@@ -1391,7 +1312,7 @@ figure label {
 /* Mega map: shared Welcome-style canvas with 2 kinds (Needs / Related) */
 .mega-map {
   padding: 10px 14px 20px;
-  font-family: "IBM Plex Sans", sans-serif;
+  font-family: var(--sans);
   color: var(--ink);
   min-width: 0;
   display: flex;
@@ -1646,7 +1567,7 @@ figure label {
   font-size: 20px;
 }
 .shortcuts-close {
-  font: 13px "IBM Plex Sans", sans-serif;
+  font: 13px var(--sans);
   color: var(--muted);
   border: 1px solid var(--line);
   border-radius: 2px;
@@ -1658,7 +1579,7 @@ figure label {
   box-shadow: none;
 }
 .shortcuts-group h3 {
-  font: 600 13px/1.2 "IBM Plex Sans", sans-serif;
+  font: 600 13px/1.2 var(--sans);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
@@ -1673,7 +1594,7 @@ figure label {
   justify-content: space-between;
   gap: 12px;
   padding: 7px 0;
-  font: 13.5px "IBM Plex Sans", sans-serif;
+  font: 13.5px var(--sans);
 }
 .shortcuts-row dt {
   white-space: nowrap;
@@ -1686,7 +1607,7 @@ figure label {
 .shortcuts-row kbd {
   display: inline-block;
   padding: 1px 6px;
-  font: 600 13px/1.45 "IBM Plex Sans", sans-serif;
+  font: 600 13px/1.45 var(--sans);
   color: var(--ink);
   background: var(--panel);
   border: 1px solid var(--line);
@@ -1769,7 +1690,7 @@ figure label {
   flex: 1 1 auto;
   min-width: 0;
   padding: 9px 0;
-  font: 14px "IBM Plex Sans", sans-serif;
+  font: 14px var(--sans);
   color: var(--ink);
 }
 .glossary-letters {
@@ -1779,7 +1700,7 @@ figure label {
 }
 .glossary-letters button {
   padding: 4px 8px;
-  font: 13px "IBM Plex Sans", sans-serif;
+  font: 13px var(--sans);
   border: 1px solid var(--line);
   border-radius: 2px;
   color: var(--muted);
@@ -1791,7 +1712,7 @@ figure label {
   box-shadow: none;
 }
 .glossary-count {
-  font: 13px "IBM Plex Sans", sans-serif;
+  font: 13px var(--sans);
   color: var(--muted);
   margin: 0 0 8px;
 }
@@ -1822,7 +1743,7 @@ figure label {
 }
 .glossary-aliases {
   margin: 4px 0 6px;
-  font: 13px "IBM Plex Sans", sans-serif;
+  font: 13px var(--sans);
   color: var(--muted);
 }
 .glossary-def {
@@ -1833,11 +1754,11 @@ figure label {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
-  font: 13px "IBM Plex Sans", sans-serif;
+  font: 13px var(--sans);
   margin-bottom: 8px;
 }
 .glossary-label {
-  font: 600 13px "IBM Plex Sans", sans-serif;
+  font: 600 13px var(--sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -1846,14 +1767,14 @@ figure label {
   font-weight: 600;
 }
 .glossary-occurrences summary {
-  font: 13px "IBM Plex Sans", sans-serif;
+  font: 13px var(--sans);
   color: var(--muted);
   cursor: pointer;
 }
 .glossary-occurrences ul {
   margin: 8px 0 0;
   padding-left: 18px;
-  font: 13.5px/1.6 "IBM Plex Sans", sans-serif;
+  font: 13.5px/1.6 var(--sans);
 }
 .glossary-hit-count {
   font-variant-numeric: tabular-nums;
@@ -1894,7 +1815,7 @@ figure label {
   gap: 10px 16px;
 }
 .bib-counts {
-  font: 13.5px/1.4 "IBM Plex Sans", sans-serif;
+  font: 13.5px/1.4 var(--sans);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   margin: 0;
@@ -1905,7 +1826,7 @@ figure label {
   gap: 8px;
 }
 .bib-btn {
-  font: 500 13px/1.2 "IBM Plex Sans", sans-serif;
+  font: 500 13px/1.2 var(--sans);
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 4%, transparent);
   border: 1px solid var(--line);
@@ -1922,8 +1843,8 @@ figure label {
   border-color: color-mix(in srgb, var(--link) 50%, var(--line));
 }
 .bib-btn[data-state="failed"] {
-  color: #b42318;
-  border-color: #b42318;
+  color: var(--danger);
+  border-color: var(--danger);
 }
 .bib-controls {
   margin: 0 0 32px;
@@ -1946,18 +1867,18 @@ figure label {
   flex: 1 1 auto;
   min-width: 0;
   padding: 10px 0;
-  font: 14px "IBM Plex Sans", sans-serif;
+  font: 14px var(--sans);
   color: var(--ink);
   background: transparent;
 }
 .bib-match {
-  font: 13px/1.4 "IBM Plex Sans", sans-serif;
+  font: 13px/1.4 var(--sans);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   margin: 8px 0 0;
 }
 .bib-empty {
-  font: 14px/1.5 "IBM Plex Sans", sans-serif;
+  font: 14px/1.5 var(--sans);
   color: var(--muted);
   margin: 16px 0;
 }
@@ -1977,13 +1898,13 @@ figure label {
   align-items: baseline;
   gap: 8px;
   margin: 0 0 14px;
-  font: 600 13px/1.3 "IBM Plex Sans", sans-serif;
+  font: 600 13px/1.3 var(--sans);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
 }
 .bib-tier-count {
-  font: 400 13px/1.3 "IBM Plex Sans", sans-serif;
+  font: 400 13px/1.3 var(--sans);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
@@ -1994,7 +1915,7 @@ figure label {
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
-  font: 600 13px/1.3 "IBM Plex Sans", sans-serif;
+  font: 600 13px/1.3 var(--sans);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
@@ -2035,7 +1956,7 @@ figure label {
   overflow-wrap: anywhere;
 }
 .bib-num {
-  font: 500 13px/1.6 "IBM Plex Sans", sans-serif;
+  font: 500 13px/1.6 var(--sans);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -2052,7 +1973,7 @@ figure label {
   line-height: 1.5;
 }
 .bib-tag {
-  font: 500 13px/1.2 "IBM Plex Sans", sans-serif;
+  font: 500 13px/1.2 var(--sans);
   letter-spacing: 0.02em;
   color: var(--muted);
   background: color-mix(in srgb, var(--ink) 6%, transparent);
@@ -2077,7 +1998,7 @@ figure label {
 }
 .bib-attr {
   color: var(--muted);
-  font: 400 13.5px/1.45 "IBM Plex Sans", sans-serif;
+  font: 400 13.5px/1.45 var(--sans);
 }
 .bib-copy-entry {
   margin-left: 6px;
@@ -2109,8 +2030,8 @@ figure label {
   border-color: color-mix(in srgb, var(--link) 45%, var(--line));
 }
 .bib-copy-entry[data-state="failed"] {
-  color: #b42318;
-  border-color: #b42318;
+  color: var(--danger);
+  border-color: var(--danger);
 }
 .bib-copy-tip {
   position: absolute;
@@ -2122,7 +2043,7 @@ figure label {
   border: 1px solid var(--line);
   background: var(--paper);
   color: var(--ink);
-  font: 500 13px/1.2 "IBM Plex Sans", sans-serif;
+  font: 500 13px/1.2 var(--sans);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -2141,7 +2062,7 @@ figure label {
   color: var(--link);
 }
 .bib-copy-entry[data-state="failed"] .bib-copy-tip {
-  color: #b42318;
+  color: var(--danger);
 }
 .bib-cites {
   list-style: none;
@@ -2150,7 +2071,7 @@ figure label {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 16px;
-  font: 13px/1.5 "IBM Plex Sans", sans-serif;
+  font: 13px/1.5 var(--sans);
 }
 .bib-cites a {
   color: var(--muted);
@@ -2167,7 +2088,7 @@ figure label {
 }
 .bib-cites-toggle {
   padding: 0;
-  font: 500 13px/1.5 "IBM Plex Sans", sans-serif;
+  font: 500 13px/1.5 var(--sans);
   color: var(--link);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent);
@@ -2220,7 +2141,7 @@ figure label {
   align-items: center;
   padding: 1px 6px;
   border-radius: 999px;
-  font: 600 13px/1.4 "IBM Plex Sans", sans-serif;
+  font: 600 13px/1.4 var(--sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   vertical-align: middle;
@@ -2322,7 +2243,7 @@ figure label {
   background: color-mix(in srgb, var(--accent) 14%, var(--paper));
   border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
   color: var(--accent);
-  font: 600 13px/1 "IBM Plex Sans", sans-serif;
+  font: 600 13px/1 var(--sans);
   vertical-align: middle;
 }
 .tour .stop sup.stop-done {
@@ -2339,7 +2260,7 @@ figure label {
   border-radius: 6px;
   border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
   background: color-mix(in srgb, var(--accent) 6%, var(--paper));
-  font: 13px/1.3 "IBM Plex Sans", sans-serif;
+  font: 13px/1.3 var(--sans);
 }
 .tour-strip-head {
   display: flex;
@@ -2375,7 +2296,7 @@ figure label {
   display: block;
   margin-top: 32px;
   padding-top: 8px;
-  font-family: "IBM Plex Sans", sans-serif;
+  font-family: var(--sans);
 }
 .tour-finish-banner {
   margin-bottom: 12px;
@@ -2482,7 +2403,7 @@ figure label {
 
 .matches-meta {
   margin: 0 0 10px;
-  font: 13px/1.4 "IBM Plex Sans", sans-serif;
+  font: 13px/1.4 var(--sans);
   color: var(--muted);
 }
 .matches-more {
@@ -2518,13 +2439,6 @@ figure label {
   }
 }
 
-/* Prototypes 1–5: dark SVG parity, opener, milestone squares, grouped Cmd+K search, WIP prereq return bar */
-:root[data-theme="dark"] figure img[src$=".svg"] {
-  background: transparent;
-  filter: invert(0.915) hue-rotate(180deg);
-  border-radius: 4px;
-}
-
 .chapter-opener {
   font: italic 18px/1.45 var(--serif);
   color: color-mix(in srgb, var(--ink) 86%, var(--muted));
@@ -2538,7 +2452,7 @@ figure label {
   border-radius: 8px;
   background: var(--paper);
   border: 1px solid var(--line);
-  font: 13px/1.4 "IBM Plex Sans", sans-serif;
+  font: 13px/1.4 var(--sans);
 }
 .prereq-dag-head {
   display: flex;
@@ -2687,7 +2601,7 @@ figure label {
   border-radius: 10px;
   background: var(--paper);
   border: 1px solid var(--line);
-  box-shadow: 0 22px 60px rgb(0 0 0 / 0.28);
+  box-shadow: 0 22px 60px var(--shadow-dialog);
 }
 .prereq-modal-head {
   display: flex;
@@ -2713,7 +2627,7 @@ figure label {
 
 /* Command palette & grouped search hits */
 .matches-group-title {
-  font: 600 13px/1.2 "IBM Plex Sans", sans-serif;
+  font: 600 13px/1.2 var(--sans);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -2762,7 +2676,7 @@ figure label {
   transform: translateX(-50%);
   width: min(94vw, 560px);
   max-height: 76vh;
-  box-shadow: 0 22px 60px -18px rgb(0 0 0 / 0.35);
+  box-shadow: 0 22px 60px -18px var(--shadow-palette);
   border-radius: 8px;
   z-index: 40;
 }
@@ -2775,7 +2689,7 @@ figure label {
   border: 1px dashed var(--status-drafted-bd);
   background: var(--status-drafted-bg);
   color: var(--status-drafted-fg);
-  font: 500 13.5px/1.4 "IBM Plex Sans", sans-serif;
+  font: 500 13.5px/1.4 var(--sans);
 }
 .xref[data-status="drafted"] > a,
 .xref[data-status="planned"] > a {
@@ -2818,7 +2732,7 @@ figure label {
 .pred-prereqs {
   margin-top: 12px;
   padding-top: 6px;
-  font: 13px/1.5 "IBM Plex Sans", sans-serif;
+  font: 13px/1.5 var(--sans);
   color: var(--muted);
 }
 .pred-prereqs a {
@@ -2836,7 +2750,7 @@ figure label {
   border-radius: 6px;
   border: 1px solid color-mix(in srgb, var(--link) 45%, var(--line));
   background: color-mix(in srgb, var(--link) 8%, var(--paper));
-  font: 13px/1.3 "IBM Plex Sans", sans-serif;
+  font: 13px/1.3 var(--sans);
 }
 .detour-return-bar a {
   font-weight: 600;
@@ -2881,7 +2795,7 @@ figure label {
   border: 1px solid var(--status-planned-bd);
   background: var(--status-planned-bg);
   color: var(--status-planned-fg);
-  font: 600 13px/1.3 "IBM Plex Sans", sans-serif;
+  font: 600 13px/1.3 var(--sans);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;

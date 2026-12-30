@@ -5,6 +5,7 @@ import {
   type Chapter,
 } from "../../core/graph";
 import { book } from "../../core/book";
+import { onThemeChange, readCanvasPalette, withAlpha } from "../../theme/canvas";
 import {
   buildConstellation,
   CLUSTER_CENTERS_COMPACT,
@@ -13,8 +14,6 @@ import {
   drawCurvedEdge,
   drawHaloAndNode,
   drawVectorFieldTicks,
-  readCanvasPalette,
-  rgba,
 } from "../shared/constellation";
 import { IconMinus, IconPlus } from "../shared/icons";
 
@@ -233,9 +232,9 @@ export function MegaMap({ selectedId, onSelect, done }: Props) {
 
       // Quiet baseline edges grouped by solid / drafted / planned / related so status never relies on colour alone.
       const buckets: Array<{ dash: number[]; color: string; lines: number[] }> = [
-        { dash: [], color: rgba(palette.line, palette.isDark ? 0.36 : 0.44), lines: [] },
-        { dash: [5, 3], color: rgba(palette.line, palette.isDark ? 0.42 : 0.5), lines: [] },
-        { dash: [2, 3], color: rgba(palette.line, palette.isDark ? 0.42 : 0.5), lines: [] },
+        { dash: [], color: withAlpha(palette.line, palette.isDark ? 0.36 : 0.44), lines: [] },
+        { dash: [5, 3], color: withAlpha(palette.line, palette.isDark ? 0.42 : 0.5), lines: [] },
+        { dash: [2, 3], color: withAlpha(palette.line, palette.isDark ? 0.42 : 0.5), lines: [] },
       ];
       for (let i = 0; i < edges.length; i++) {
         const e = edges[i];
@@ -293,7 +292,7 @@ export function MegaMap({ selectedId, onSelect, done }: Props) {
           nb.x,
           nb.y,
           bend,
-          rgba(leadColor, palette.isDark ? 0.7 : 0.62),
+          withAlpha(leadColor, palette.isDark ? 0.7 : 0.62),
           isNeeds ? 1.5 : 1.85,
           dash,
         );
@@ -312,7 +311,7 @@ export function MegaMap({ selectedId, onSelect, done }: Props) {
           n.x,
           n.y,
           bend,
-          rgba(palette.parts[n.part], Math.min(0.45, 0.1 + n.weight * 0.9)),
+          withAlpha(palette.parts[n.part], Math.min(0.45, 0.1 + n.weight * 0.9)),
           0.8 + n.weight * 2.6,
         );
       }
@@ -373,13 +372,9 @@ export function MegaMap({ selectedId, onSelect, done }: Props) {
     });
     ro.observe(stage);
 
-    const mo = new MutationObserver(() => {
+    const stopThemeWatch = onThemeChange(() => {
       palette = readCanvasPalette();
       renderOnce();
-    });
-    mo.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
     });
 
     const onMotion = (e: MediaQueryListEvent) => {
@@ -505,7 +500,7 @@ export function MegaMap({ selectedId, onSelect, done }: Props) {
       if (rafId) cancelAnimationFrame(rafId);
       drawRef.current = null;
       ro.disconnect();
-      mo.disconnect();
+      stopThemeWatch();
       motionQuery.removeEventListener("change", onMotion);
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointermove", onPointerMove);

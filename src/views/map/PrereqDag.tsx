@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { byId, type Chapter } from "../../core/graph";
-import { readCanvasPalette, rgba } from "../shared/constellation";
 import { chapterStatus } from "../../core/status";
+import { onThemeChange, readCanvasPalette, withAlpha } from "../../theme/canvas";
 import { IconArrowRight } from "../shared/icons";
 
 type Props = {
@@ -134,7 +134,7 @@ function DagCanvas({
       if (expanded) {
         for (const ch of dag.nodes) {
           const isBold = ch.id === targetId || ch.id === selectedId;
-          ctx.font = (isBold ? "600 " : "500 ") + '13px "IBM Plex Sans", sans-serif';
+          ctx.font = (isBold ? "600 " : "500 ") + "13px " + pal.sans;
           wrappedById.set(ch.id, wrapLabel(ctx, ch.title, labelMaxW));
         }
       }
@@ -165,7 +165,7 @@ function DagCanvas({
       ctx.fillRect(0, 0, w, h);
 
       // Quiet dot grid matching welcome aesthetic
-      ctx.fillStyle = rgba(pal.ink, pal.isDark ? 0.09 : 0.07);
+      ctx.fillStyle = withAlpha(pal.ink, pal.isDark ? 0.09 : 0.07);
       for (let gx = 18; gx < w; gx += 28) {
         for (let gy = 18; gy < h; gy += 28) {
           ctx.fillRect(gx, gy, 1.5, 1.5);
@@ -225,7 +225,7 @@ function DagCanvas({
         ctx.moveTo(pa.x, pa.y);
         ctx.bezierCurveTo(cx, pa.y, cx, pb.y, pb.x, pb.y);
         ctx.lineWidth = touchesSel ? 2.2 : bothDone ? 1.8 : 1.05;
-        ctx.strokeStyle = rgba(col, touchesSel ? 0.92 : bothDone ? 0.72 : 0.36);
+        ctx.strokeStyle = withAlpha(col, touchesSel ? 0.92 : bothDone ? 0.72 : 0.36);
         ctx.stroke();
         ctx.restore();
       }
@@ -244,7 +244,7 @@ function DagCanvas({
         if (isTarget || isSel || isHov) {
           ctx.beginPath();
           ctx.arc(n.x, n.y, n.r + 5, 0, Math.PI * 2);
-          ctx.fillStyle = rgba(col, isTarget ? 0.2 : 0.14);
+          ctx.fillStyle = withAlpha(col, isTarget ? 0.2 : 0.14);
           ctx.fill();
         }
 
@@ -276,8 +276,7 @@ function DagCanvas({
         if (expanded) {
           ctx.save();
           ctx.font =
-            (isTarget || isSel ? "600 " : "500 ") +
-            '13px "IBM Plex Sans", sans-serif';
+            (isTarget || isSel ? "600 " : "500 ") + "13px " + pal.sans;
           ctx.textAlign = "left";
           ctx.lineWidth = 4;
           ctx.lineJoin = "round";
@@ -298,14 +297,10 @@ function DagCanvas({
     render();
     const ro = new ResizeObserver(render);
     ro.observe(wrap);
-    const mo = new MutationObserver(render);
-    mo.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
+    const stopThemeWatch = onThemeChange(render);
     return () => {
       ro.disconnect();
-      mo.disconnect();
+      stopThemeWatch();
     };
   }, [dag, targetId, done, selectedId, expanded, hovered?.chapter.id]);
 

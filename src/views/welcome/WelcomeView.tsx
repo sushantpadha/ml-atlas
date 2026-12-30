@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { graph, parts } from "../../core/graph";
+import { onThemeChange, readCanvasPalette, withAlpha } from "../../theme/canvas";
 import {
   buildConstellation,
   CLUSTER_CENTERS_COMPACT,
@@ -9,8 +10,6 @@ import {
   drawCurvedEdge,
   drawHaloAndNode,
   drawVectorFieldTicks,
-  readCanvasPalette,
-  rgba,
   type ConstellationNode,
   type FieldMode,
 } from "../shared/constellation";
@@ -237,7 +236,7 @@ export default function WelcomeView() {
 
       if (activeMode === "geodesics") {
         ctx!.save();
-        ctx!.strokeStyle = rgba(palette.line, palette.isDark ? 0.28 : 0.42);
+        ctx!.strokeStyle = withAlpha(palette.line, palette.isDark ? 0.28 : 0.42);
         ctx!.setLineDash([3, 6]);
         ctx!.lineWidth = 1;
         for (let r = 64; r <= 256; r += 64) {
@@ -256,7 +255,7 @@ export default function WelcomeView() {
             x2,
             y2,
             0.14,
-            rgba(palette.ink, palette.isDark ? 0.09 : 0.065),
+            withAlpha(palette.ink, palette.isDark ? 0.09 : 0.065),
             1,
           );
         }
@@ -284,7 +283,7 @@ export default function WelcomeView() {
             sy += Math.sin(a) * 16;
             ctx!.lineTo(sx, sy);
           }
-          ctx!.strokeStyle = rgba(palette.link, palette.isDark ? 0.17 : 0.14);
+          ctx!.strokeStyle = withAlpha(palette.link, palette.isDark ? 0.17 : 0.14);
           ctx!.stroke();
         }
         ctx!.restore();
@@ -302,7 +301,7 @@ export default function WelcomeView() {
         ctx!.moveTo(na.x, na.y);
         ctx!.lineTo(nb.x, nb.y);
       }
-      ctx!.strokeStyle = rgba(
+      ctx!.strokeStyle = withAlpha(
         palette.line,
         activeMode === "geodesics"
           ? palette.isDark
@@ -331,7 +330,7 @@ export default function WelcomeView() {
             nb.x,
             nb.y,
             activeMode === "geodesics" ? 0.18 : 0,
-            rgba(
+            withAlpha(
               color,
               touchesLead ? (palette.isDark ? 0.58 : 0.48) : 0.28,
             ),
@@ -354,7 +353,7 @@ export default function WelcomeView() {
             n.x,
             n.y,
             bend,
-            rgba(
+            withAlpha(
               palette.parts[n.part],
               Math.min(0.78, 0.18 + w * (palette.isDark ? 1.7 : 1.5)),
             ),
@@ -381,14 +380,14 @@ export default function WelcomeView() {
       ctx!.beginPath();
       ctx!.arc(qx, qy, 11, 0, Math.PI * 2);
       ctx!.lineWidth = 1;
-      ctx!.strokeStyle = rgba(leadColor, palette.isDark ? 0.65 : 0.55);
+      ctx!.strokeStyle = withAlpha(leadColor, palette.isDark ? 0.65 : 0.55);
       ctx!.stroke();
       ctx!.beginPath();
       ctx!.arc(qx, qy, 2.5, 0, Math.PI * 2);
       ctx!.fillStyle = palette.ink;
       ctx!.fill();
-      ctx!.font = '500 13px "IBM Plex Sans", sans-serif';
-      ctx!.fillStyle = rgba(palette.ink, 0.78);
+      ctx!.font = "500 13px " + palette.sans;
+      ctx!.fillStyle = withAlpha(palette.ink, 0.78);
       ctx!.fillText("Q", qx + 15, qy + 4);
       ctx!.restore();
 
@@ -435,13 +434,9 @@ export default function WelcomeView() {
     });
     ro.observe(root);
 
-    const mo = new MutationObserver(() => {
+    const stopThemeWatch = onThemeChange(() => {
       palette = readCanvasPalette();
       drawFrame(performance.now(), false);
-    });
-    mo.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
     });
 
     const onMotionChange = (e: MediaQueryListEvent) => {
@@ -501,7 +496,7 @@ export default function WelcomeView() {
       stopLoop();
       triggerDrawRef.current = null;
       ro.disconnect();
-      mo.disconnect();
+      stopThemeWatch();
       motionQuery.removeEventListener("change", onMotionChange);
       root.removeEventListener("pointermove", onPointerMove);
       root.removeEventListener("pointerleave", onPointerLeave);

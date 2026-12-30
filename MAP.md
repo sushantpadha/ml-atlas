@@ -42,7 +42,7 @@ Start at the top and stop at the first level that answers the question. A chapte
 
 ## Find a source
 
-`book/sources.json` lists every source once, under an id such as `adamw`. `library/` holds our copies.
+`book/sources.json` lists every source once, under an id such as `adamw`. The build works out which chapters cite it. `library/` holds our copies.
 
 | Path | Holds |
 | --- | --- |

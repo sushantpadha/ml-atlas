@@ -43,7 +43,7 @@ The answer.
 
 - Paraphrase, and cite authors, year and link at the claim, with a section or page where possible. Every number, date, benchmark and recommended threshold has a citation or comes from `checks/<id>.py`.
 
-A citation is a Markdown link, as in `[Frome et al. (2013), section 3](https://...)`. The bibliography finds these links by their address. The check accepts `<Cite id="...">`, but the app has no such component, so do not use it.
+A citation is a Markdown link, as in `[Frome et al. (2013), section 3](https://...)`. The bibliography finds these links by their address, so each needs a record in `book/sources.json`. "Propose a source" in `docs/style/sources.md` says how to add one. The check accepts `<Cite id="...">`, but the app has no such component, so do not use it.
 
 ## Rules
 

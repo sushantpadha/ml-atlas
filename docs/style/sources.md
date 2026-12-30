@@ -8,7 +8,7 @@
 
 ## Find and read a source
 
-`book/sources.json` lists the sources by id, such as `adamw`. Search it for a title or id, since it is too long to read whole. Documentation and web pages need only their link there.
+`book/sources.json` lists every source once, under an id such as `adamw`. Plans, the library, the Bibliography page and BibTeX all use that id. Search the file for a title or id, since it is too long to read whole. Documentation and web pages need only their record there.
 
 The copies exist only in the main checkout, `/home/dietcoke/.t3/projects/ml2`, because git ignores them:
 
@@ -19,6 +19,8 @@ The copies exist only in the main checkout, `/home/dietcoke/.t3/projects/ml2`, b
 | `library/text/` | Extracted text with page numbers |
 | `library/other/` | Everything else that was saved, with bad copies in `bad/` |
 
+A record's `file` names a copy kept anywhere else under `library/`, such as `books/bishop.pdf`.
+
 Books are in `/mnt/data/vault/books/`, read-only. Already extracted: `bishop`, `pml-book` (Murphy), `islp_website`, `understanding-machine-learning-theory-algorithms`, `bv_cvxbook` and `caqa-6e` (Hennessy and Patterson).
 
 Read PDFs as text with `python3 /home/dietcoke/.t3/projects/ml2/tools/sources.py`:
@@ -26,7 +28,7 @@ Read PDFs as text with `python3 /home/dietcoke/.t3/projects/ml2/tools/sources.py
 - `find <regex> [name]` searches everything added. Search first, then read only the pages that match.
 - `page <name> <first> [last]` prints pages. Page numbers count PDF pages from 1.
 - `add <pdf>` extracts one with page numbers and runs OCR only on garbled pages.
-- `missing` lists the sources with no copy.
+- `missing` lists the sources that have `bestFor` and no copy.
 
 View a page image only for a figure, or for an equation on a page marked `[OCR]`.
 
@@ -34,7 +36,7 @@ If a source is missing, look for a free copy, save it and `add` it. If there is 
 
 ## Propose a source
 
-Check writes the exact `book/sources.json` entry in the chapter's review file. The key is a short new id, also used for the paper's folder.
+A chapter branch leaves `book/sources.json` as it is. Check writes the exact entry in the chapter's review file, and Publish adds it on `main`. Until then, cite the source by its link. The key is a short new id of lower case letters, digits and hyphens, also used for the paper's folder.
 
 ```json
 "mikolov10": {
@@ -42,12 +44,15 @@ Check writes the exact `book/sources.json` entry in the chapter's review file. T
   "authors": "Mikolov et al.",
   "year": 2010,
   "url": "https://www.isca-archive.org/interspeech_2010/mikolov10_interspeech.pdf",
-  "bestFor": "Section 2 for the recurrent state in place of a fixed input window",
-  "opened": "2026-12-30"
+  "tag": "paper",
+  "opened": "2026-12-30",
+  "bestFor": "Section 2 for the recurrent state in place of a fixed input window"
 }
 ```
 
 - **Title:** the document's real title. Never use a filename, URL slug, or bot-check message.
 - **Authors:** surnames only. One author (`Tibshirani`), two joined by `&` (`Rahimi & Recht`), three or more as the first surname plus `et al.` (`Zhang et al.`). Web pages and docs use the publisher name.
 - **Year:** four-digit publication year.
+- **Link:** no two records share one. When two records name different sections of one document, give each link its own `#` part, such as `#page=91`.
+- **Tag:** `paper`, `book`, `notes` (lectures, tutorials, guides), `docs`, `code`, `blog`, `data` (datasets, benchmarks) or `web` (anything else). `missing` skips `docs`, `code`, `blog`, `data` and `web`.
 - **Unknown values:** omit any author or year that cannot be verified from `book/sources.json`, the arXiv API, the PDF's first page, or the citation text next to the link in the repo. Never guess from memory.

@@ -6,7 +6,7 @@ Read this first when resuming, then issue #12. Update it after every step.
 
 - The book thread finished at `36b0435`. That commit is pushed and tagged `pre-migration`, which is the backup.
 - `library/` has 10 linked books and 83 downloaded papers. Matches are in `library-matches.json`.
-- #13 and #14 are merged. #15 (docs) is being built in its own worktree.
+- #13 and #14 are merged. #15 (docs) is built on `t3/15-rewrite-workflow-and-style-docs` (worktree `t3-88c14c92-c7304f28c0afcb6a`, head `5805386`) and Sol is reviewing it. Fix the findings, merge, then start #16.
 - For #27: `.sources/esl/esl.pdf` and `.sources/rhul/rhul.pdf` are HTML pages, and `.sources/minderer21/` holds the wrong paper (the right one is in `library/papers/`). `isl` is a different edition in the vault. Set these aside instead of deleting them.
 
 ## Next

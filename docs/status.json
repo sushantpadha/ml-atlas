@@ -720,28 +720,28 @@
     "commit": ":/Draft the stochastic gradient descent chapter"
   },
   "throughput": {
-    "status": "drafted",
-    "commit": ":/Tie latency to throughput by the number in flight"
+    "status": "reviewed",
+    "commit": ":/Rewrite throughput"
   },
   "cpu-gpu": {
-    "status": "drafted",
-    "commit": ":/Bound the GPU to CPU ratio by peaks and bandwidths"
+    "status": "reviewed",
+    "commit": ":/Rewrite cpu-gpu"
   },
   "simt": {
-    "status": "drafted",
-    "commit": ":/Count the lanes a divergent warp leaves idle"
+    "status": "reviewed",
+    "commit": ":/Rewrite simt"
   },
   "warps": {
-    "status": "drafted",
-    "commit": ":/Draft warps, CUDA kernels and CUDA blocks"
+    "status": "reviewed",
+    "commit": ":/Rewrite warps"
   },
   "cuda-kernel": {
-    "status": "drafted",
-    "commit": ":/Draft warps, CUDA kernels and CUDA blocks"
+    "status": "reviewed",
+    "commit": ":/Rewrite cuda-kernel"
   },
   "cuda-blocks": {
-    "status": "drafted",
-    "commit": ":/Draft warps, CUDA kernels and CUDA blocks"
+    "status": "reviewed",
+    "commit": ":/Rewrite cuda-blocks"
   },
   "shared-memory": {
     "status": "drafted",

@@ -4423,7 +4423,7 @@
    {
     "chapter": "cuda-blocks",
     "section": "why",
-    "title": "Why not one large group?"
+    "title": "Block residency and grid barriers"
    },
    {
     "chapter": "occupancy",
@@ -4443,7 +4443,7 @@
    {
     "chapter": "throughput",
     "section": "ceiling",
-    "title": "How much to keep in flight"
+    "title": "Concurrency bounds"
    },
    {
     "chapter": "warps",
@@ -16223,7 +16223,8 @@
    "occupancy",
    "roofline",
    "shared-memory",
-   "synchronisation"
+   "synchronisation",
+   "throughput"
   ],
   "tier": "core",
   "cited": true,
@@ -16246,7 +16247,12 @@
    {
     "chapter": "cpu-gpu",
     "section": "designs",
-    "title": "Two ways to deal with a wait"
+    "title": "Reducing and hiding memory latency"
+   },
+   {
+    "chapter": "cpu-gpu",
+    "section": "offload",
+    "title": "Host-device transfer cost"
    },
    {
     "chapter": "interconnects",
@@ -16287,6 +16293,11 @@
     "chapter": "memory",
     "section": "check",
     "title": "Caches and shared memory"
+   },
+   {
+    "chapter": "throughput",
+    "section": "ceiling",
+    "title": "Concurrency bounds"
    }
   ],
   "retired": [
@@ -16329,7 +16340,7 @@
    {
     "chapter": "cpu-gpu",
     "section": "designs",
-    "title": "Two ways to deal with a wait"
+    "title": "Reducing and hiding memory latency"
    },
    {
     "chapter": "cuda-blocks",
@@ -16349,12 +16360,12 @@
    {
     "chapter": "cuda-blocks",
     "section": "scope",
-    "title": "The block is the scope of reuse"
+    "title": "Tile reuse and block size"
    },
    {
     "chapter": "cuda-blocks",
     "section": "why",
-    "title": "Why not one large group?"
+    "title": "Block residency and grid barriers"
    },
    {
     "chapter": "cuda-kernel",
@@ -16384,7 +16395,12 @@
    {
     "chapter": "simt",
     "section": "avoid",
-    "title": "Writing for the warp"
+    "title": "Uniform branches and predication"
+   },
+   {
+    "chapter": "simt",
+    "section": "limits",
+    "title": "Performance limits and scheduling"
    },
    {
     "chapter": "simt",
@@ -16394,7 +16410,7 @@
    {
     "chapter": "throughput",
     "section": "ceiling",
-    "title": "How much to keep in flight"
+    "title": "Concurrency bounds"
    },
    {
     "chapter": "warps",
@@ -17344,7 +17360,7 @@
    {
     "chapter": "simt",
     "section": "one-instruction",
-    "title": "One program, many threads"
+    "title": "SIMT and SIMD"
    }
   ]
  },
@@ -17398,12 +17414,12 @@
    {
     "chapter": "cpu-gpu",
     "section": "bound",
-    "title": "What the peaks allow"
+    "title": "Ratio of roofline bounds"
    },
    {
     "chapter": "cpu-gpu",
     "section": "evidence",
-    "title": "What tuned code did"
+    "title": "Measured kernel speedups"
    }
   ]
  },
@@ -19068,7 +19084,7 @@
   ]
  },
  {
-  "id": "1.2.763",
+  "id": "1.1.175",
   "url": "https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf",
   "title": "NVIDIA Tesla V100 GPU Architecture",
   "authors": "NVIDIA",
@@ -19080,7 +19096,7 @@
    "roofline",
    "warps"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -19093,6 +19109,9 @@
     "section": "rejoin",
     "title": "Reconvergence before and after Volta"
    }
+  ],
+  "retired": [
+   "1.2.763"
   ]
  },
  {
@@ -20413,7 +20432,7 @@
    {
     "chapter": "simt",
     "section": "limits",
-    "title": "How much it matters"
+    "title": "Performance limits and scheduling"
    },
    {
     "chapter": "warps",
@@ -24033,6 +24052,39 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.960",
+  "url": "https://www.sciencedirect.com/book/9780128119051/computer-architecture",
+  "title": "Computer Architecture: A Quantitative Approach, 6th edition",
+  "authors": "Hennessy & Patterson",
+  "year": 2017,
+  "tag": "web",
+  "fetched": "2026-12-30",
+  "topics": [
+   "cpu-gpu",
+   "simt",
+   "throughput"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "cpu-gpu",
+    "section": "check",
+    "title": "Check yourself"
+   },
+   {
+    "chapter": "simt",
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "throughput",
+    "section": "little",
+    "title": "Derivation of Little's law"
+   }
+  ]
  },
  {
   "id": "1.2.542",

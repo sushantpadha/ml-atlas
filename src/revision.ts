@@ -2215,7 +2215,7 @@ export const revision: Record<string, Review> = {
     question:
       "One chip has 3 times the arithmetic peak and 4 times the bandwidth of another. How large can the ratio of their roofline bounds be?",
     answer:
-      "It lies between 3 and 4 at every arithmetic intensity. A measured ratio can fall outside if one program sits far below its bound.",
+      "At every common positive intensity, the ratio lies between 3 and 4. Measured speedups can fall outside that interval.",
     recall: [
       [
         "designs",
@@ -2232,7 +2232,7 @@ export const revision: Record<string, Review> = {
     question:
       "One lane of a warp takes one side of a branch and 31 take the other. Both sides have the same length. What is the lane efficiency?",
     answer:
-      "One half. Both paths are issued, and each lane is active in one of them.",
+      "One half when each path body is issued once. Each lane is active in just one body.",
     recall: [
       [
         "mapping",
@@ -2282,7 +2282,7 @@ export const revision: Record<string, Review> = {
     question:
       "Could a barrier across a whole grid be safe if every block were resident at once?",
     answer:
-      "Yes on that chip for that launch size, but the same program would hang once the grid no longer fitted. CUDA therefore makes blocks independent.",
+      "Yes, with a supported cooperative launch and a grid that fits the device's residency limits. An ordinary launch gives no guarantee that every block can reach a grid-wide barrier.",
     recall: [
       [
         "why",

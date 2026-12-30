@@ -191,17 +191,17 @@ Quantisation-aware training |  | reviewed | :/Justify the straight-through slope
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-Throughput and latency | 63 | drafted | :/Tie latency to throughput by the number in flight
-CPU and GPU | 64 | drafted | :/Bound the GPU to CPU ratio by peaks and bandwidths
-SIMT execution | 65 | drafted | :/Count the lanes a divergent warp leaves idle
-Warps and SMs | 66 | drafted | :/Draft warps, CUDA kernels and CUDA blocks
+Throughput and latency | 63 | reviewed | :/Rewrite throughput
+CPU and GPU | 64 | reviewed | :/Rewrite cpu-gpu
+SIMT execution | 65 | reviewed | :/Rewrite simt
+Warps and SMs | 66 | reviewed | :/Rewrite warps
 The GPU memory hierarchy | 67 | reviewed | :/Divide the A100 memory by thread and reorder passes to save traffic
 Bandwidth in numbers | 71 | reviewed | :/Turn bandwidth into a floor under run time and time a copy
 Arithmetic intensity | 72 | reviewed | :/Count operations per byte and let the tile size set the ratio
 The roofline model | 73 | reviewed | :/Bound a kernel by two limits and predict a measured knee
-CUDA kernels |  | drafted | :/Draft warps, CUDA kernels and CUDA blocks
+CUDA kernels |  | reviewed | :/Rewrite cuda-kernel
 Profiling GPU work |  | reviewed | :/Find the limit by asking three questions in order
-CUDA blocks and grids |  | drafted | :/Draft warps, CUDA kernels and CUDA blocks
+CUDA blocks and grids |  | reviewed | :/Rewrite cuda-blocks
 Shared memory |  | drafted | :/Stage a shared tile and count the reuse
 GPU synchronisation |  | drafted | :/Stage a shared tile and count the reuse
 Occupancy |  | reviewed | :/Count the warps that hide a trip to device memory

@@ -114,7 +114,7 @@ The 250 passage scores. The passages are the independent units, and since they h
 <details>
 <summary>All 1,000 sampled losses equal 0.5. Is the population mean 0.5?</summary>
 
-A loss with probability below about $3/1000$ is compatible with seeing none and can move the mean substantially if it is large enough (<Ref id="tails" />).
+Not necessarily. A loss with probability below about $3/1000$ is compatible with seeing none and can move the mean substantially if it is large enough (<Ref id="tails" />).
 
 </details>
 
@@ -124,11 +124,11 @@ A loss with probability below about $3/1000$ is compatible with seeing none and 
 
 TinyCLIP's ViT-45M/32 trained on LAION-400M reaches 61.4% top-1 accuracy on ImageNet-1K ([Wu et al., 2023, table 1](https://arxiv.org/pdf/2309.12314)). The standard validation set has 50,000 images ([Recht et al., 2019](https://arxiv.org/pdf/1902.10811)). Here $Y_i$ is 1 when image $i$ is classified correctly. **If** the images are modelled as i.i.d. draws, and the model and prompts were fixed without looking at them, then $s\approx\sqrt{0.614\times0.386}$, the standard error is $0.0022$, and the interval is $61.4\pm0.43$ percentage points. Table 1 reports point estimates. The interval here is conditional on the two assumptions above.
 
-The same number should not be used to compare the model with the 62.9% OpenCLIP baseline in the same table. Both are evaluated on the same images, so their errors are correlated. The comparison needs the standard error of the mean of the per-image **differences**, which the table does not give.
+The same number should not be used to compare the model with the 62.9% OpenCLIP baseline in the same table. Both are evaluated on the same images, so the two accuracies cannot be treated as independent. The comparison needs the standard error of the mean of the per-image **differences**, which the table does not give.
 
 For a bounded variable there is also a guarantee at finite $n$. Hoeffding's inequality says that for independent $Y_i\in[0,1]$ with mean $\mu$, $|\hat\mu_n-\mu|\lt\sqrt{\log(2/\delta)/(2n)}$ with probability at least $1-\delta$ ([Owen, theorem 2.2](https://artowen.su.domains/mc/Ch-intro.pdf)). At $n=50{,}000$ and $\delta=0.05$ the right side is $0.61$ points.
 
-Neither interval is a bound on the total error of an accuracy as a description of performance. [Recht et al.](https://arxiv.org/pdf/1902.10811) built new test sets by repeating the original collection procedure. The best ImageNet model fell from 83% to 72% top-1, far more than a sampling interval of about a point allows, and the authors propose that the new images are harder. The law had changed. No measurement of TinyCLIP on these sets is implied here.
+Neither interval is a bound on the total error of an accuracy as a description of performance. [Recht et al.](https://arxiv.org/pdf/1902.10811) built new test sets by repeating the original collection procedure. The best ImageNet model they tested fell from 83% to 72% top-1, far more than a sampling interval of about a point allows, and the authors propose that the new images are harder. The law had changed. No measurement of TinyCLIP on these sets is implied here.
 
 </Section>
 
@@ -146,7 +146,7 @@ Boundedness does not make $n$ large enough. Consider hypothetical i.i.d. losses,
 | 10,000 | 0.0045% | 92.6% | 0.0158 |
 
 <figure>
-<img src="figures/monte-carlo/rare-loss.webp" alt="Two bar charts of the distribution of the sample mean. With one thousand draws it is strongly skewed with a tall bar at 0.5. With ten thousand draws it is nearly symmetric about 0.55." />
+<img src="figures/monte-carlo/rare-loss.webp" alt="Two bar charts of the distribution of the sample mean. With one thousand draws it is strongly skewed, with equal tallest bars at 0.5 and 0.55 and a tail to the right. With ten thousand draws it is nearly symmetric about 0.55." />
 <figcaption>Exact distribution of the sample mean for the rare-loss law, with the true mean 0.55 dashed. With 1,000 draws the estimate is 0.5, with zero sample variance, 36.8% of the time.</figcaption>
 </figure>
 

@@ -1,42 +1,15 @@
-DRAFTED
+PASS. Every claim is supported, or listed below as minor and unverified.
 
-The finish pass checked the saved draft against the pack. Linearity gives unbiasedness, independent draws give the variance formula and the i.i.d. central limit theorem gives asymptotic interval coverage with positive finite variance. The two-row example uses the same sum of squared deviations twice and changes the sample variance denominator from n-1 to 2n-1. The eight-row example sums pairwise covariance in the variance of a batch mean.
+Checked: the variance, sample-variance, duplicated-row and Hoeffding derivations and the loss bound rederived; numbers run by `checks/monte-carlo.py` (passes); Owen's history, theorems 2.1 and 2.2, section 2.8, 3/n bound and antithetic pairs; Cauchy averages (Grinstead and Snell p. 303); TinyCLIP table 1 and temperature; Recht et al. set size and accuracy drop; both figures.
 
-The checks in `checks/monte-carlo.py` passed. They enumerate the exact binomial coverages, the eight-row loss distribution and the rare-loss example. They also verify the reported interval widths and loss bound. MDX compilation, math, image paths and chapter links passed.
+Fixed: the rare-loss alt text now describes the two equal tallest bars; the unmeasured correlation between the two models' errors is weakened to non-independence; the 83% to 72% result is scoped to the models Recht et al. tested; the last hidden answer now answers its question.
 
-Table 1 of TinyCLIP reports 61.4% for the ViT-45M/32 and 62.9% for the LAION-400M OpenCLIP baseline. Section 4.1 identifies a LAION-2B model as the distillation teacher. The ImageNet interval assumes independent images, a fixed evaluation procedure and the standard 50,000-image split. These assumptions were not verified for TinyCLIP. Actual row dependence and whether the published runs match the default temperature setting remain unknown. The early history follows Owen's secondary account. The plot layout has not been checked in the app at 390 px.
+Added claims: none.
 
-## Shared entries
+Voice: the chapter already meets `docs/STYLE.md`, so there is no rewrite commit.
 
-The spine calls for a short treatment. Keep the graph tier `full` for now because `checks/graph.ts` requires every on-route chapter to have that tier. The main chapter leaves the ImageNet calculation and rare-loss example in appendices.
+Unverified (minor): Owen's history is secondary; TinyCLIP's per-row correlation and the temperature used in its runs are not measured or checked against code; figures were not viewed in the app at 390 px.
 
-Add this entry to `src/sources.json`.
+Note: the body is far shorter than the `full` tier in `src/graph.ts`. The source pack records that the owner asked for a short page.
 
-~~~json
-{
-  "owen-mc": {"title":"Monte Carlo Theory, Methods and Examples","authors":"Owen","year":2013,"url":"https://artowen.su.domains/mc/","bestFor":"Chapters 2 and 8, standard errors, tail limitations and dependent pairs","opened":"2026-12-30"}
-}
-~~~
-
-Add this `specific` source list in `src/graph.ts`.
-
-~~~ts
-"monte-carlo": ["owen-mc", "grinstead-snell", "tiny", "tiny-supp", "recht"],
-~~~
-
-Add this entry in `src/revision.ts`.
-
-~~~ts
-"monte-carlo": {
-  after: "dependence",
-  question: "Every loss is stored twice. What changes when you use all rows to compute a mean and its standard error?",
-  answer: "The mean is the same. Counting copies as independent underestimates the standard error by a factor approaching the square root of two.",
-  recall: [
-    ["standard-error", "Derive the variance of the mean of independent draws and state the assumptions of the normal interval."],
-    ["dependence", "Identify the independent units in the toy contrastive loss."],
-    ["tails", "Explain how a finite-variance loss can give a zero estimated standard error."],
-  ],
-},
-~~~
-
-Add `"monte-carlo": {"status":"drafted","commit":":/Finish the recovered probability chapters"}` to `docs/status.json`.
+Where to look: the appendices of `src/chapters/monte-carlo.mdx`.

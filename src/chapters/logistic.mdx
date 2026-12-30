@@ -1,12 +1,14 @@
-<Section id="over" title="A probability of 1.4">
+A linear score $s=w^\top x$ can be any real number, while a probability lies between $0$ and $1$. Logistic regression lets the score be the **log odds** of a yes or no label and fits $w$ by maximum likelihood. The fit is a convex problem, with linearly independent columns it has a finite solution exactly when no hyperplane separates the labels, even weakly, and at that solution the fitted probabilities reproduce every feature-weighted count of the labels. The number it prints is the probability of the label only to the extent that the log odds really are linear and the data are plentiful for the number of features.
 
-The harbour writes down the wind force and whether the evening ferry was cancelled. At forces $1$ to $6$ the record reads no, no, yes, no, yes, yes. Will tomorrow's ferry run at force $4$?
+<Section id="over" title="Fitting a line to yes and no">
 
-Code a cancellation as $1$ and fit a line. Least squares gives $-0.2+0.2$ times the force. At force $4$ it says $0.6$, which you could read as a chance. At force $8$ it says $1.4$. At force $0$ it says $-0.2$. A line does not know that chances live between zero and one.
+The harbour writes down the wind force and whether the evening ferry was cancelled. At forces $1$ to $6$ the record reads no, no, yes, no, yes, yes. What is the chance that tomorrow's ferry is cancelled at force $4$?
 
-There is a second problem. Suppose you add a storm at force $12$ with a cancellation. Everyone expected that. The line would predict $2.2$, call this a large miss and tilt itself to reduce it. The easy example damages the fit for the hard ones.
+Code a cancellation as $1$ and fit a line by <Link id="linear" />. Least squares gives $-0.2+0.2$ times the force. At force $4$ it says $0.6$, which you could read as a chance. At force $8$ it says $1.4$, and at force $0$ it says $-0.2$. Nothing in the squared error keeps a prediction inside $[0,1]$.
 
-We want a curve that bends towards zero on one side and towards one on the other, and a loss that stays calm about obvious cases.
+There is a second problem. Add a storm at force $12$ with a cancellation, which everyone expected. The line already predicts $2.2$ there, counts the excess $1.2$ as an error and flattens to reduce it. An easy example damages the fit on the hard ones.
+
+We want a curve that approaches $0$ on one side and $1$ on the other, and a loss that does not object to a confident correct answer.
 
 <figure>
 <svg viewBox="0 0 390 216" role="img" aria-label="Cancellation chance against wind force. The straight fit passes one at force 6 and reaches 1.4 at force 8. The logistic curve stays between zero and one and crosses one half at 3.5.">
@@ -23,13 +25,23 @@ We want a curve that bends towards zero on one side and towards one on the other
 
 </Section>
 
-<Section id="odds" title="Keep the line and change its meaning">
+<Section id="history" title="Growth curves, probits and logits">
 
-The line is worth keeping. It is easy to fit and easy to read. We only need a quantity that may run from minus infinity to plus infinity.
+The curve was found before the regression. Exponential growth $\dot W=\beta W$ leads to impossible populations, and Quetelet asked his pupil Verhulst to study the problem. Verhulst added a resistance term, $\dot W=\beta W(\Omega-W)$ with saturation level $\Omega$, whose solution is $\Omega$ times the curve we are looking for. He published in three papers between 1838 and 1847 and named the curve *logistic* in 1845. He fitted it by passing it through three observed points, and his limiting populations were poor. Pearl and Reed derived it again for the United States population in 1920, unaware of him. A second root lies in autocatalytic chemical reactions. This account, and what follows, is from [Cramer's history](https://papers.tinbergen.nl/02119.pdf).
 
-Bookmakers have one. Instead of a chance of $0.8$ they say four to one. The odds are $p/(1-p)$, which run from zero to infinity. Take the logarithm and even chances become $0$, four to one becomes $1.39$ and one to four becomes $-1.39$. The log odds have no walls and treat yes and no alike.
+The statistical problem came from bio-assay, where one records the fraction of animals killed at each dose. The established model assumed that each animal has a normally distributed tolerance, so the fraction killed is a normal distribution function of the dose. Transforming fractions back to normal deviates goes back to Fechner. Gaddum (1933) and Bliss (1934) made it standard, Bliss named the transform the **probit**, and maximum likelihood fitting of the probit curve followed.
 
-So let the line predict the log odds. Call its output the score $s$. To get back to a chance, undo both steps.
+Wilson and Worcester were probably the first to use the logistic curve in bio-assay, in 1943. Joseph Berkson, who had worked with Reed on autocatalysis, argued for it from 1944 and coined **logit** by analogy with probit, for which he was at first much derided. His critics objected that the logit was tied to no distribution of tolerances, and his simultaneous attacks on maximum likelihood did not help his case. The logit was, however, much easier to compute by hand. It drew level with the probit between about 1960 and 1970, as its analytical properties came to be seen: links to discriminant analysis and log-linear models, and use with samples chosen by outcome. D. R. Cox was among the first to exploit them. In Cramer's count of statistical journals, 6 articles in 1935 to 1939 mention "probit" and none "logit". In 1990 to 1994 the numbers are 127 and 311.
+
+> **Logistic regression.** Assume $\log\dfrac{P(y=1\mid x)}{P(y=0\mid x)}=w^\top x$ and choose $w$ to maximise the probability of the observed labels. The **score** $w^\top x$ is a log odds, its sigmoid is a **predicted probability**, and a **decision** is a threshold on that probability chosen from the costs of the two errors.
+
+The questions are these. Why the log odds? When does a best $w$ exist, and how is it computed? What does the fitted number estimate, and when can it be trusted as a probability? What do the weights mean?
+
+</Section>
+
+<Section id="odds" title="Log odds as the linear quantity">
+
+The line is easy to fit and to read, so keep it and change what it predicts. We need a quantity built from a probability that runs over the whole real line. The **odds** $p/(1-p)$ run from $0$ to $\infty$: a chance of $0.8$ is odds of four to one. Their logarithm runs from $-\infty$ to $\infty$. Even chances give $0$, four to one gives $1.39$ and one to four gives $-1.39$, so yes and no are treated alike. Let the score be the log odds and undo both steps,
 
 $$
 \log\frac{p}{1-p}=s
@@ -37,17 +49,42 @@ $$
 p=\sigma(s)=\frac{1}{1+e^{-s}}.
 $$
 
-For our six evenings the fitted score is $-4.25+1.21$ times the force. It is zero at force $3.5$, where the two outcomes are equally likely. Each step in force adds $1.21$ to the score and so multiplies the odds by $e^{1.21}$, about $3.4$. That factor is the same at every force. The change in the chance is not. Near force $3.5$ one step moves it by almost $0.3$. At force $8$ one more step hardly matters, since the ferry is not sailing anyway.
+The function $\sigma$ is the **sigmoid**. It satisfies $\sigma(-s)=1-\sigma(s)$ and $\sigma'(s)=\sigma(s)\bigl(1-\sigma(s)\bigr)$.
+
+On the six evenings the maximum likelihood score is $-4.25+1.21$ times the force. It is zero at force $3.5$, where the two outcomes are equally likely. Each step in force adds $1.21$ to the score and so multiplies the odds by $e^{1.21}\approx3.4$. That factor is the same everywhere. The change in the chance is not: near force $3.5$ one step moves it by almost $0.3$, and from force $8$ to $9$ by less than $0.005$.
+
+Many functions map the line onto $(0,1)$. The log odds are special because Bayes' rule produces them. For two classes with densities $p(x\mid k)$ and priors $\pi_k$,
+
+$$
+P(1\mid x)=\sigma(a),\qquad a=\log\frac{p(x\mid 1)}{p(x\mid 0)}+\log\frac{\pi_1}{\pi_0}.
+$$
+
+Suppose the classes are Gaussian with means $\mu_k$ and a **shared** covariance $\Sigma$. The quadratic terms $x^\top\Sigma^{-1}x$ cancel in the ratio, and $a=w^\top x+w_0$ with
+
+$$
+w=\Sigma^{-1}(\mu_1-\mu_0),\qquad
+w_0=-\tfrac12\mu_1^\top\Sigma^{-1}\mu_1+\tfrac12\mu_0^\top\Sigma^{-1}\mu_0+\log\frac{\pi_1}{\pi_0}
+$$
+
+([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 4.2.1). The priors enter only through $w_0$, so changing them moves the boundary parallel to itself. With separate covariances the score is quadratic in $x$.
+
+<figure><img src="figures/logistic/bishop-gaussians.webp" alt="Left, two bell-shaped densities over a plane, one red and one blue. Right, the probability of the red class, a surface that falls from one to zero as a sigmoid across a straight line." /><figcaption>Two Gaussian classes with the same covariance (left) give a posterior that is a sigmoid of a linear function (right). Bishop, [Pattern Recognition and Machine Learning](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), fig. 4.10.</figcaption></figure>
+
+On the ferry record, the cancelled evenings have mean force $14/3$, the others $7/3$, and both groups have variance $14/9$ around their own means. Plugging these into the formulas with equal priors gives $a=-5.25+1.5$ times the force. The boundary is again $3.5$, but the slope, and hence every probability away from the boundary, differs from the logistic fit. The two methods fit the same family of curves by different criteria. <Link id="discriminative-generative" /> develops that difference, and <Link id="naive-bayes" /> is another generative model with a linear score.
+
+The Gaussian case is sufficient, not necessary. If both densities belong to one exponential family with a shared nuisance parameter, the log odds are still linear ([Efron, 1975](https://www.uio.no/studier/emner/matnat/math/STK9200/h21/efron_jasa1975.pdf), eq. 1.13). Linear log odds say nothing about the distribution of $x$ itself, and many non-Gaussian pairs of classes have them. Logistic regression models only $P(y\mid x)$ and so makes the weaker assumption.
 
 </Section>
 
-<Section id="loss" title="What should a wrong answer cost?">
+<Section id="loss" title="Maximum likelihood and the log loss">
 
-A model that says $0.99$ and is wrong should pay more than one that says $0.6$ and is wrong. How much more?
+Which weights? Judge a model by the probability it gave to what happened. Take the product over all evenings and prefer the larger, which is maximum likelihood (<Link id="mle" />). Its negative logarithm turns the product into a sum, so an event given probability $p$ costs $-\log p$. For a label $y\in\{0,1\}$ one expression covers both cases,
 
-Judge the model by the probability it gave to what happened. Multiply these probabilities over all evenings and prefer the model with the larger product. That is maximum likelihood. Take the negative logarithm, so that the product becomes a sum and smaller is better. An event that you gave probability $p$ costs $-\log p$.
+$$
+\ell=-y\log p-(1-y)\log(1-p)=\log(1+e^{s})-ys,\qquad p=\sigma(s),\quad s=w^\top x.
+$$
 
-Compare this with the squared miss $(1-p)^2$ for an evening that was cancelled. A model with score $-6$ gave cancellation a chance of $0.0025$. Which loss gives it the stronger push to improve?
+This is the <Link id="cross-entropy" /> with two classes. A first proposal might instead keep the squared error and apply it to the sigmoid, $(y-\sigma(s))^2$. Compare the two on an evening that was cancelled, for a model with score $-6$, which gave cancellation a chance of $0.0025$. Which loss pushes it harder to improve?
 
 <figure>
 <table>
@@ -62,30 +99,19 @@ Compare this with the squared miss $(1-p)^2$ for an evening that was cancelled. 
 <figcaption>The true answer is yes in every row. A slope says how strongly gradient descent pushes the score up.</figcaption>
 </figure>
 
-The square almost goes silent in the first row. The model is badly wrong and receives a push of $0.005$. The log loss pushes with nearly full force. It never pushes harder than $1$, so a single odd evening cannot shake the whole fit as it could with least squares.
-
-Let $y$ be $0$ or $1$. The loss for one example covers both cases at once.
-
-$$
-\ell=-y\log p-(1-y)\log(1-p),\qquad p=\sigma(s),\qquad s=w^\top x.
-$$
-
-The derivative of the sigmoid is $\sigma'(s)=p(1-p)$. Apply the chain rule.
+The slope of the log loss follows from the chain rule and $\sigma'=p(1-p)$,
 
 $$
 \frac{\partial\ell}{\partial s}
 =\left(-\frac{y}{p}+\frac{1-y}{1-p}\right)p(1-p)
-=-y(1-p)+(1-y)p
 =p-y.
 $$
 
-The factor $p(1-p)$, which silences the square, has cancelled. What remains is the miss. With $s=w^\top x$ the gradient for the weights is $(p-y)\,x$, and for a batch with $X$ of shape $[B,d]$ it is
+The squared error has slope $2(p-y)\,p(1-p)$. Its factor $p(1-p)$ vanishes when the model is confidently wrong, which is why the first row receives a push of only $0.005$. It is also not convex in $s$: for $y=1$ its second derivative is $-2p(1-p)^2(1-3p)$, negative whenever $p<1/3$. In the log loss the factor $p(1-p)$ has cancelled. The push on the score is the predicted chance minus the answer, at most $1$ in size, and the second derivative $p(1-p)$ lies in $(0,\tfrac14]$.
 
-$$
-\nabla L=\frac1B X^\top(p-y).
-$$
+The bound concerns the score. The push on the weights is $(p-y)\,x$, so an example with a large feature value on the wrong side can still move the fit a long way. The loss of a confident error is also unbounded, whereas the squared error never exceeds $1$.
 
-This is the gradient of linear regression with a different prediction inside. The second derivative of $\ell$ with respect to $s$ is $p(1-p)$, which is never negative, so the loss is a bowl in $w$. There is no formula for the bottom, because $p$ depends on $w$ through the sigmoid. We walk.
+For a data matrix $X$ of shape $[B,d]$, with a column of ones for the offset, the gradient of the mean loss is $\frac1B X^\top(p-y)$. This is the gradient of linear regression with a different prediction inside ([CS229 notes](https://cs229.stanford.edu/main_notes.pdf), section 2.1).
 
 ~~~text
 repeat:
@@ -121,23 +147,186 @@ The last two lines compute the same loss. The first gives $1000$. The second giv
 
 </Section>
 
+<Section id="existence" title="Existence, uniqueness and the score equations">
+
+Is there a best $w$, and what is true there? Let $X$ have full column rank and include the constant column. Write $\tilde y_b=2y_b-1\in\{-1,1\}$ and $L(w)=\sum_b\log(1+e^{-\tilde y_b w^\top x_b})$, the summed log loss.
+
+**Theorem.**
+(a) $\nabla L=X^\top(p-y)$, $\nabla^2L=X^\top RX$ with $R=\operatorname{diag}\bigl(p_b(1-p_b)\bigr)$, and $L$ is strictly convex.
+(b) $L$ has a minimiser exactly when no $v\ne0$ satisfies $\tilde y_b\,v^\top x_b\ge0$ for every example. The minimiser is then unique.
+(c) At the minimiser $X^\top p=X^\top y$.
+
+**Proof.** (a) The derivatives follow from the previous section. For any $u$, $u^\top X^\top RXu=\sum_b p_b(1-p_b)(x_b^\top u)^2\ge0$, with equality only if $Xu=0$, which forces $u=0$.
+
+(b) Suppose such a $v$ exists. By full rank $Xv\ne0$, so at least one inequality is strict. Moving from any $w$ to $w+tv$ with $t>0$ increases no term and decreases at least one, so no $w$ is a minimiser. Now suppose no such $v$ exists. For each unit vector $v$ the quantity $m(v)=\max_b(-\tilde y_b v^\top x_b)$ is positive. It is continuous on the unit sphere, which is compact, so $m(v)\ge m_0>0$. Since $\log(1+e^z)\ge z$, we get $L(w)\ge m_0\lVert w\rVert$. The loss grows in every direction, so it attains a minimum, and strict convexity makes it unique.
+
+(c) Set the gradient to zero. $\square$
+
+Part (c) is called the **score equations**. On the ferry record the fitted probabilities at forces $1$ to $6$ are $0.046$, $0.139$, $0.353$, $0.647$, $0.861$ and $0.954$. They sum to $3$, the number of cancellations, and weighted by force they sum to $14$, the total force of the cancelled evenings. The constant column always gives the first identity: at the best fit the mean predicted chance equals the share of positive labels in the training data. An indicator column for a group gives the same identity inside that group. A large discrepancy on new data is worth investigating, and one likely cause is that the share of positive labels has changed.
+
+A direction $v$ as in (b) says that a hyperplane has every example on its correct side or on it. Albert and Anderson (1984) called the data **completely separated** when the inequalities can all be strict, **quasi-completely separated** when they hold only with some equalities, and **overlapping** otherwise; a finite maximum likelihood estimate exists exactly in the overlapping case ([Candès and Sur](https://arxiv.org/pdf/1804.09753), section 1.1, which also credits earlier conditions of Silvapulle). Separation can be tested by linear programming.
+
+Our record has a no at force $4$ and a yes at force $3$. Swap those two evenings and the threshold $3.5$ separates all answers. With the score $k(\text{force}-3.5)$, the summed loss is $1.51$ at $k=1$, $0.74$ at $k=2$, $0.26$ at $k=4$ and $0.036$ at $k=8$. It falls towards zero and never gets there. The sigmoid turns into a step, every training point receives probability near $1$ for its own label, and many separating boundaries do equally well ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 4.3.2). This can happen however many examples there are, as long as they are separable.
+
+A penalty $\tfrac\lambda2\lVert w\rVert^2$ with $\lambda>0$, as in <Link id="ridge" />, restores a unique minimiser. If the offset is left out of the penalty, as usual, both labels must occur. The score equations become $X^\top(y-p)=\lambda w$ in the penalised coordinates, so the identity of (c) survives only for unpenalised columns. An <Link id="lasso" /> penalty can be used instead to set weights to zero.
+
+Full column rank matters for the weights and not for the predictions. If a column is duplicated, only the sum of the two weights is determined.
+
+The appendix gives a second reading of (c): among all sets of probabilities with these counts, the fitted one has the largest entropy.
+
+</Section>
+
+<Section id="newton" title="Newton's method as reweighted least squares">
+
+There is no closed form for the minimiser, since $p$ depends on $w$ through the sigmoid. Gradient descent works. Because $p(1-p)\le\tfrac14$, the Hessian of the summed loss is at most $X^\top X/4$, and any fixed step below $2$ divided by the largest eigenvalue of $X^\top X/4$ decreases it. It can be slow. On the ferry record, with step $0.1$ on the mean loss from zero, the weights are $(-1.02,\ 0.40)$ after $100$ steps, $(-3.65,\ 1.06)$ after $1000$, and reach $(-4.249,\ 1.214)$ to three decimals only by $10{,}000$.
+
+The curvature is cheap here, so use it. **Newton's method** minimises the local quadratic model,
+
+$$
+w_{\text{new}}=w-(X^\top RX)^{-1}X^\top(p-y)=(X^\top RX)^{-1}X^\top Rz,
+\qquad z=Xw-R^{-1}(p-y).
+$$
+
+The second form is a weighted least squares fit of a **working response** $z$, with weight $p(1-p)$, the variance of the Bernoulli label, on each example. The weights depend on $w$, so the fit is repeated. Hence the name **iteratively reweighted least squares** ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 4.3.3).
+
+~~~text
+repeat until the gradient is small:
+    p = sigmoid(X @ w)                  # [B]
+    r = p * (1 - p)                     # [B]
+    H = transpose(X) @ (r[:, None] * X) # [d, d]
+    w = w - solve(H, transpose(X) @ (p - y))  # [d]
+~~~
+
+On the ferry record Newton starts from zero, where the summed loss is $4.159$, and visits $(-2.8,\ 0.8)$, $(-3.884,\ 1.110)$ and $(-4.221,\ 1.206)$ before reaching $(-4.249,\ 1.214)$ on the fourth step, with loss $2.478$. The first step is a scaled least squares line, since at $w=0$ every weight $p(1-p)$ equals $\tfrac14$. Near the solution the gradient shrinks roughly quadratically.
+
+A Newton step costs of order $Bd^2$ operations to form the matrix and $d^3$ to solve, with $d^2$ memory, against $Bd$ for a gradient step. For large $d$, [Minka's comparison](https://tminka.github.io/papers/logreg/minka-logreg.pdf) of optimisers for penalised logistic regression found conjugate gradient and quasi-Newton methods fastest, far ahead of iterative scaling. Plain Newton steps can overshoot far from the solution, and confidently classified points have weights near zero, which makes the matrix ill-conditioned near separation.
+
+The same matrix gives the classical uncertainty of the weights. For fixed $d$ and growing $B$, with a correct model, the estimate is asymptotically normal with covariance near $(X^\top RX)^{-1}$. For six ferry evenings this formula gives standard errors of $3.39$ for the offset and $0.91$ for the slope. Six points say very little, and the approximation itself is not to be trusted at this size.
+
+</Section>
+
+<Section id="estimand" title="What the fit estimates">
+
+Let the data become plentiful. Fix an input $x$, let $\eta=P(y=1\mid x)$, and suppose a model predicts $q$. The expected loss is
+
+$$
+-\eta\log q-(1-\eta)\log(1-q)=H(\eta)+\mathrm{KL}(\eta\,\Vert\,q),
+$$
+
+where $H(\eta)$ is the entropy of the label and the <Link id="kl" /> term is zero only at $q=\eta$. So over all functions the best prediction is the true probability, and the best score is the true log odds (approached but not attained when $\eta$ is $0$ or $1$).
+
+A linear score is not all functions. The best weights $w^*$ minimise the average divergence $\mathbb E\,\mathrm{KL}\bigl(\eta(x)\,\Vert\,\sigma(w^\top x)\bigr)$ and satisfy $\mathbb E\bigl[x\,(\sigma(w^{*\top}x)-\eta(x))\bigr]=0$, the population form of the score equations. If the true log odds are linear, $\sigma(w^{*\top}x)=\eta(x)$. If not, the fit is the nearest member of the family, where "near" is weighted by how often each $x$ occurs. Changing the distribution of inputs then changes $w^*$ even though $\eta$ is unchanged.
+
+The miss can be total. Let $x$ take the values $-1,0,1$ equally often with $\eta=0.9,\,0.1,\,0.9$. By symmetry the best slope is zero, and every input receives $19/30\approx0.633$. Among inputs given $0.633$, exactly $63.3\%$ are positive, so the model is **calibrated**, yet it ignores everything $x$ says. Adding the feature $x^2$ makes the model exact, with log odds $-2.197+4.394x^2$. Calibration does not imply that the prediction is the probability given $x$.
+
+**Proper losses.** A loss on a predicted probability is **proper** if its expectation is minimised at the truth, and **strictly** proper if only there. The log loss and the squared error $(y-q)^2$, known as the Brier score, are both strictly proper ([Gneiting and Raftery, 2007](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf)). The absolute error is not: its expectation $\eta(1-q)+(1-\eta)q$ is linear in $q$ and is minimised at $0$ or $1$. The hinge loss of <Link id="svm" /> estimates the class with the larger probability and not the probability ([Buja, Stuetzle and Shen, 2005](https://sites.stat.washington.edu/wxs/Learning-papers/paper-proper-scoring.pdf), an unpublished draft).
+
+| Loss on a score $s$ | Best score with unlimited data | Recovers the probability? | Convex in $s$ |
+| --- | --- | --- | --- |
+| Log loss | log odds | yes, as $\sigma(s)$ | yes |
+| Squared error on $\sigma(s)$ | log odds | yes, as $\sigma(s)$ | no |
+| Squared error on $s$ | $\eta$ | only if $\eta$ is linear in $x$ | yes |
+| Hinge | sign of $\eta-\tfrac12$ | no | yes |
+
+So the case for the log loss over the Brier score is likelihood and convexity in the score, not honesty of the answer.
+
+**Deciding.** A probability becomes an action only through costs. If a false alarm costs $c_1$ and a missed cancellation costs $c_2$, predicting "cancel" has expected cost $(1-p)c_1$ and predicting "sail" has $pc_2$, so predict "cancel" when $p>c_1/(c_1+c_2)$. If you may also decline to answer at cost $r$, and any error costs $e$, then answering costs $e\,(1-\max(p,1-p))$ on average. Decline when the larger of $p$ and $1-p$ is below $1-r/e$. These rules are only as good as $p$.
+
+</Section>
+
+<Section id="calibration" title="Calibration and how to repair it">
+
+A predictor is calibrated if, among the cases where it says $q$, a fraction $q$ are positive, for every $q$. A **reliability diagram** groups predictions into bins and plots the positive fraction against the mean prediction. The **expected calibration error** (ECE) averages the gap between the two over bins $S_m$,
+
+$$
+\mathrm{ECE}=\sum_m\frac{\lvert S_m\rvert}{B}\,\bigl\lvert\mathrm{acc}(S_m)-\mathrm{conf}(S_m)\bigr\rvert
+$$
+
+([Guo et al., 2017](https://arxiv.org/pdf/1706.04599), eq. 3). For many classes, "confidence" is usually the probability of the top class. The value depends on the binning.
+
+Repairing a score is logistic regression again. **Platt scaling** passes the output $f$ of any classifier through $\sigma(Af+B)$ and fits the two constants by maximum likelihood on data not used to train the classifier, with slightly softened targets (Platt, 1999). **Isotonic regression** fits any monotone map instead. Fitting on training data fails, since a model that separates its training set would be turned into a step.
+
+[Niculescu-Mizil and Caruana (2005)](https://www.cs.cornell.edu/~alexn/papers/calibration.icml05.crc.rev3.pdf) compared ten learners on eight binary problems, with $4000$ training and $1000$ calibration examples. Support vector machines and boosted trees pushed probabilities away from $0$ and $1$, giving an S-shaped reliability curve, and naive Bayes pushed them towards $0$ and $1$. Logistic regression, neural networks and bagged trees were well calibrated as trained. Below about $200$ to $1000$ calibration cases Platt's two parameters did better than the more flexible isotonic map.
+
+<figure><img src="figures/logistic/calibration-shapes.webp" alt="Three rows for a support vector machine, logistic regression and naive Bayes. Histograms of predictions, then reliability points with a fitted sigmoid and with a monotone step fit. The top row bends in an S, the middle lies near the diagonal, the bottom bends the other way." /><figcaption>One physics problem. SVM scores rescaled to the unit interval (top) bend as an S, logistic regression (middle) lies near the diagonal, naive Bayes (bottom) bends the other way. The vertical tick labels belong to the histograms; the other two columns run from 0 to 1 on both axes. Niculescu-Mizil and Caruana, [Predicting good probabilities with supervised learning](https://www.cs.cornell.edu/~alexn/papers/calibration.icml05.crc.rev3.pdf), fig. 6, three rows of the original.</figcaption></figure>
+
+The learners there had at most $200$ features for $4000$ examples. Logistic regression is not calibrated in general when that ratio grows. Take data from a true logistic model with standard Gaussian features, fit without a penalty, and let $B$ and $d$ grow with $d/B\to\kappa$. For small $\kappa>0$, [Bai, Mei, Wang and Xiong (2021)](https://arxiv.org/pdf/2102.07856), Theorem 1, show that at every predicted level $q>\tfrac12$ the true fraction is below $q$, by an amount of order $\kappa$, and symmetrically below one half. The model is correct and has fewer parameters than examples, and it is still over-confident. The authors note that a penalty would generally reduce the gap, and that other link functions can give under-confidence.
+
+Deep classifiers are a second case. [Guo et al.](https://arxiv.org/pdf/1706.04599) found that on CIFAR-100 a $5$-layer LeNet had average confidence near its accuracy, while a more accurate $110$-layer ResNet was far more confident than it was right. In their experiments ECE rose with depth, width and batch normalisation and fell with more weight decay, though they claim no causal link. The test log loss could worsen while test error still improved, from $29\%$ to $27\%$. The network was overfitting its probabilities without overfitting its decisions.
+
+<figure><img src="figures/logistic/guo-reliability.webp" alt="Confidence histograms and reliability diagrams for LeNet and ResNet on CIFAR-100. LeNet's bars lie near the diagonal with error 44.9 percent. ResNet's bars fall well below it with error 30.6 percent, and most of its confidences are near one." /><figcaption>The deeper network makes fewer errors and is much more over-confident. Red areas are the gap to calibration. Guo, Pleiss, Sun and Weinberger, [On calibration of modern neural networks](https://arxiv.org/pdf/1706.04599), fig. 1.</figcaption></figure>
+
+Their repair, **temperature scaling**, divides all logits by one number $T$ fitted by log loss on validation data (<Link id="temperature" />). It cannot change which class scores highest, so accuracy is unchanged. With $15$ bins, ECE for a ResNet-110 fell from $16.53\%$ to $1.26\%$ on CIFAR-100 and from $4.6\%$ to $0.83\%$ on CIFAR-10. In the binary case it is Platt scaling with no offset.
+
+The pattern is not a law of size. In a study of later image models, [Minderer et al. (2021)](https://arxiv.org/pdf/2106.07998) found MLP-Mixer and vision transformers both accurate and well calibrated compared with older families. Within most families, larger models tended to be somewhat worse calibrated, but neither size nor amount of pretraining explained the differences between families, and the authors suggest architecture as an important factor.
+
+</Section>
+
+<Section id="dimension" title="When features are comparable in number to examples">
+
+Classical theory holds $d$ fixed and lets $B$ grow. Software standard errors and p-values come from it. A rule of thumb asks for about $10$ observations per feature. [Sur and Candès](https://arxiv.org/pdf/1803.06964) studied the limit $d/B\to\kappa$ for independent Gaussian features, with the variance $\gamma^2$ of the true score $w^\top x$ held fixed, and found that the classical picture fails.
+
+First, separation becomes likely long before $d$ reaches $B$. There is an explicit boundary in $(\kappa,\gamma)$ below which the maximum likelihood estimate exists with probability tending to one and above which it does not ([Candès and Sur](https://arxiv.org/pdf/1804.09753), Theorem 1). With no signal the threshold is $\kappa=\tfrac12$, two examples per feature, in agreement with Cover's results on separating random points from the 1960s. A stronger signal separates sooner.
+
+<figure><img src="figures/logistic/mle-phase.webp" alt="A plane with the ratio of features to examples on the horizontal axis and signal strength on the vertical axis. A decreasing curve reaching one half at zero signal divides the region where the estimate exists, below, from where it does not." /><figcaption>Below the curve a finite maximum likelihood estimate exists with probability tending to one; above it the data are separable. Sur and Candès, [A modern maximum-likelihood theory for high-dimensional logistic regression](https://arxiv.org/pdf/1803.06964), fig. 6(a).</figcaption></figure>
+
+Second, where the estimate exists, it is **inflated**. A fitted weight behaves like $\alpha w_j$ plus Gaussian noise with $\alpha>1$. With $4000$ examples, $800$ features and $\gamma^2=5$, the theory gives $\alpha=1.499$, and at $400$ features $\alpha=1.17$. Since the weights are too large, the predicted probabilities are pushed towards $0$ and $1$.
+
+<figure><img src="figures/logistic/sur-candes-bias.webp" alt="Top: fitted against true coefficients, scattered around a line of slope about 1.5, steeper than the diagonal. Bottom: fitted probabilities spread widely and crowd near zero and one around the curve of true probabilities." /><figcaption>4000 examples and 800 features. Above, the fitted weights scatter around a line (red) steeper than the diagonal (black). Below, the fitted probabilities (dots) crowd towards 0 and 1 compared with the true ones (black curve). Sur and Candès, same paper, fig. 3, panels stacked.</figcaption></figure>
+
+Third, the reported uncertainty is wrong. In one of their setups the classical standard deviation of a coefficient whose true value is zero is $2.66$ and the observed one is about $4.75$. In the corresponding test, a nominal $5\%$ p-value occurred $10.77\%$ of the time and a nominal $0.1\%$ one $0.627\%$ of the time. These results concern unpenalised fits with Gaussian features.
+
+</Section>
+
+<Section id="coefficients" title="Odds ratios, offsets and class imbalance">
+
+One more unit of feature $j$, with the others held fixed, adds $w_j$ to the log odds and multiplies the odds by the **odds ratio** $e^{w_j}$. It does not multiply the probability by anything fixed. With the ferry's ratio of $3.37$, a chance of $0.5$ becomes $0.771$, a chance of $0.01$ becomes $0.033$, and a chance of $0.99$ becomes $0.997$.
+
+The weight also depends on which other columns are present. In a data set on credit card default, [An Introduction to Statistical Learning](https://www.statlearning.com), section 4.3, reports a weight of $+0.40$ for being a student when that is the only feature, and $-0.65$ once balance and income are included. Students carry larger balances, and balance predicts default. Even a feature independent of $x_j$ changes $w_j$ when it is left out; the appendix shows an example. So weights from models with different features are not directly comparable. They also scale inversely with the units of their feature, and an odds ratio from observational data is an association, not a causal effect.
+
+**Sampling by outcome.** Suppose we keep positive examples with probability $r_1$ and negative ones with probability $r_0$, whatever their $x$. Bayes' rule multiplies the odds in the sample by $r_1/r_0$, so
+
+$$
+\text{log odds in the sample}=\text{log odds in the population}+\log\frac{r_1}{r_0}.
+$$
+
+If the model is correct, only the offset is affected. Keep all of a $1\%$ positive class and about $1$ in $99$ of the rest, fit on the balanced sample, and add $-\log99=-4.60$ to the score. In terms of the population share $\tau$ and sample share $\bar y$ of positives, subtract $\log\bigl[\tfrac{1-\tau}{\tau}\cdot\tfrac{\bar y}{1-\bar y}\bigr]$ from the fitted offset ([King and Zeng, 2001](https://gking.harvard.edu/files/0s.pdf), eq. 7, who note that with a misspecified model, weighting the likelihood is more robust). They also show that with rare events the finite-sample estimate tends to underestimate the event probability, a different effect from the inflation above, and give a correction.
+
+With zero feature weights the best constant score is $\log\bigl(\pi/(1-\pi)\bigr)$ for a positive share $\pi$, so it is a sensible starting offset. <Link id="siglip" /> faces exactly this, with one matching pair among many non-matching ones.
+
+In the limit where the number of positives is fixed and the negatives grow without bound, [Owen (2007)](https://jmlr.org/papers/volume8/owen07a/owen07a.pdf) shows that, under overlap and tail conditions, the offset goes to $-\infty$ while the slopes converge. In the limit the rare class enters only through its mean.
+
+**Judging rare-event classifiers.** A curve of true against false positive rates (ROC) does not depend on $\pi$, which hides what a user meets. The fraction of alarms that are correct, the precision, is $\pi T/(\pi T+(1-\pi)F)$ for true positive rate $T$ and false positive rate $F$. At $T=0.9$, $F=0.01$, which looks excellent on a ROC curve, and $\pi=0.001$, only $8\%$ of alarms are correct.
+
+</Section>
+
+<Section id="rivals" title="Generative fits, probit and hinge">
+
+**Fit the class densities instead.** If the classes really are Gaussian with a shared covariance, estimating means and covariance and applying Bayes' rule uses information that logistic regression ignores. [Efron (1975)](https://www.uio.no/studier/emner/matnat/math/STK9200/h21/efron_jasa1975.pdf) computed the asymptotic efficiency of logistic regression relative to this plug-in rule, in terms of error rate. At equal priors it is near $1$ when the class means are close and falls to $0.90$ at a Mahalanobis distance of $2$ and $0.34$ at $4$; he summarises it as between one half and two thirds for statistically interesting values. His reason to use logistic regression anyway is that it is valid under much weaker assumptions. It is also less sensitive to a point far on the correct side, which has $p-y\approx0$ but still moves a class mean and the covariance.
+
+With few examples the comparison can go the other way. [Ng and Jordan (2001)](https://proceedings.neurips.cc/paper_files/paper/2001/file/7b7a53e239400a13bd6be6c91c4f6c4e-Paper.pdf) paired naive Bayes with logistic regression. The logistic limit error is never larger, but it can take of order $d$ examples to approach it, while the parameters of naive Bayes converge with of order $\log d$, and under further conditions so does its error. On fifteen data sets two regimes mostly appeared, with exceptions where the data ran out. They used no regularisation, and Efron's slower gap concerns a full covariance and a true Gaussian model, so the two results do not conflict.
+
+<figure><img src="figures/logistic/ng-jordan.webp" alt="Test error against training set size on four data sets. On two, naive Bayes leads at first and logistic regression overtakes it. On liver disorders logistic regression is ahead almost from the start; on promoters naive Bayes stays ahead." /><figcaption>Naive Bayes (solid) and logistic regression (dashed) on four of fifteen data sets. Which leads, and whether they cross, depends on the problem. Ng and Jordan, [On discriminative vs. generative classifiers](https://proceedings.neurips.cc/paper_files/paper/2001/file/7b7a53e239400a13bd6be6c91c4f6c4e-Paper.pdf), fig. 1, four panels.</figcaption></figure>
+
+**Probit.** Use the normal distribution function $\Phi(s)$ in place of $\sigma(s)$, which follows from a normally distributed latent tolerance. After rescaling the weights the two curves nearly coincide over their central range ([Cramer](https://papers.tinbergen.nl/02119.pdf)). What favours the logit is algebraic: a closed form, the odds reading and the gradient $(p-y)\,x$.
+
+**Hinge loss.** It ignores examples beyond a margin and returns no probability, as the table above records. The two losses meet on separable data, where full-batch gradient descent on the unpenalised logistic loss, with a small enough step, grows the weights without bound while their direction turns towards the maximum-margin separator. <Link id="svm" /> states the theorem of Soudry and colleagues and its conditions.
+
+</Section>
+
 <Section id="limits" title="Where it stands and where it breaks">
 
-The boundary between yes and no is where the score is zero. That is a point for one feature, a line for two and a flat sheet in general. If the ferry stops both in calm and in storm, no single score can express it, and you must add a feature such as the squared force or learn one.
+The boundary between yes and no is where the score crosses the chosen threshold. It is a point for one feature, a line for two and a hyperplane in general. If the ferry stops both in calm and in storm, no score linear in the force can express it. Add a feature such as the squared force, or learn the features: a network with a sigmoid output is logistic regression on its last hidden layer. The loss is then no longer convex in all the weights, and the theorem applies only to the last layer with the features frozen, which is what a linear probe fits (<Link id="interpretability" />).
 
-Our record has a no at force $4$ and a yes at force $3$. Swap those two evenings and a single threshold would separate all answers. Then the best score is infinitely steep, since doubling the weights always lowers the loss a little more. The weights grow without end. A penalty from <Link id="ridge" /> or an early stop keeps them finite.
-
-At the best fit with an offset the misses $p-y$ add up to zero, as in linear regression. So the average predicted chance equals the share of cancellations in the training data. Check that first when somebody hands you a trained classifier. If the average is far off, the model was trained on data with a different share of yes.
+The questions worth carrying away are about the word "probability". How should calibration be analysed with finitely many examples and features that are not Gaussian? Why do some architectures calibrate better than others? A model calibrated on the whole population can be miscalibrated on a subgroup that no feature names, and calibration measured on one distribution need not hold after the inputs shift.
 
 </Section>
 
 <Section id="reuse" title="One yes or no question, asked everywhere">
 
-Much of modern training is this loss with an unusual score.
+Much of modern training is this loss with a different score. <Link id="reward-models" /> ask whether people preferred answer A, and the score is the difference of two learned rewards. <Link id="dpo" /> keeps the question and builds the score from log probabilities of the language model. <Link id="siglip" /> asks of every image and caption whether they belong together. In each the push on the score is $p-y$, so a pair already judged correctly with confidence contributes almost nothing. With more than two answers, the score becomes a vector and the sigmoid becomes the softmax (<Link id="softmax" />), and in a language model the word **logit** now names those raw scores.
 
-<Link id="reward-models" /> ask whether people preferred answer A, and the score is the difference of two learned numbers. <Link id="dpo" /> keeps the question and builds the score from log probabilities of the model itself. <Link id="siglip" /> asks of every image and caption whether they belong together. In all of them the push on the score is $p-y$, so pairs that are already judged correctly with confidence contribute almost nothing.
-
-People call $s$ a logit. In a language model that word names the raw scores before the softmax. It is the same idea, extended to many answers in the next chapter.
+**Check yourself**
 
 <details>
 <summary>What happens if you remove the sigmoid and train the raw score with squared error?</summary>
@@ -146,12 +335,12 @@ You are back at linear regression. Predictions leave the range from zero to one,
 
 <details>
 <summary>The model says 0.9 on a hundred evenings and is right on 90 of them. Is it wrong too often?</summary>
-No. That is what 0.9 should mean. A model like this is called calibrated.
+No. That is what 0.9 should mean. A model like this is called calibrated. It may still be unable to tell which ten evenings will differ.
 </details>
 
 <details>
 <summary>You rescale the force to half steps. What happens to the weight and to the chances?</summary>
-The weight halves and every predicted chance stays the same, as long as you use no penalty.
+With the force recorded as twice the number, the weight halves and every predicted chance stays the same, as long as you use no penalty.
 </details>
 
 <details>
@@ -159,6 +348,43 @@ The weight halves and every predicted chance stays the same, as long as you use 
 It gives each answer one half, and the negative logarithm of one half is 0.693. A balanced yes or no classifier that starts far above this value starts out confidently wrong.
 </details>
 
-Bishop section 4.3.2 derives the gradient in a few lines and explains the infinite weights. Chapter 2 of the CS229 notes gives the same update beside the one for linear regression.
+<details>
+<summary>You copy every evening in the record once more. What happens to the fitted weights and to the classical standard errors?</summary>
+With no penalty the weights are unchanged, since the loss is doubled and has the same minimiser. The matrix of curvature doubles, so the standard errors are divided by the square root of 2. The formula believes it has seen twice as much evidence, which is false for copies.
+</details>
+
+<details>
+<summary>A new column is 1 for a single cancelled evening and 0 elsewhere. Does a finite fit still exist?</summary>
+No. Raising its weight improves that one evening and changes no other, so the data are quasi-completely separated and the weight grows without bound. A penalty keeps it finite.
+</details>
+
+<details>
+<summary>A fraud model is trained on all frauds and 1 in 1000 of the honest payments. It gives a payment the chance 0.5. What is the chance in the live stream, if the model is correct?</summary>
+The sampling raised the odds by a factor of 1000. The score 0 becomes minus the logarithm of 1000, so the odds are 1 to 1000 and the chance is 1/1001, about 0.1 percent.
+</details>
+
+</Section>
+
+<Section id="appendix-entropy" title="Appendix: the maximum entropy form">
+
+Assume the minimiser of the theorem exists, with probabilities $\hat p$ and scores $\hat s$. Consider all $q\in[0,1]^B$ with the same counts, $X^\top q=X^\top y$, and let $H(q_b)=-q_b\log q_b-(1-q_b)\log(1-q_b)$. Then $\hat p$ uniquely maximises $\sum_bH(q_b)$.
+
+**Proof.** For each example,
+
+$$
+-q_b\log\hat p_b-(1-q_b)\log(1-\hat p_b)=\log(1+e^{\hat s_b})-q_b\hat s_b .
+$$
+
+The sum over $b$ of the right side depends on $q$ only through $q^\top X\hat w$, which is the same for every admissible $q$, including $\hat p$. The left side is $H(q_b)+\mathrm{KL}(q_b\Vert\hat p_b)$. Hence $\sum_b\mathrm{KL}(q_b\Vert\hat p_b)=\sum_bH(\hat p_b)-\sum_bH(q_b)$, and the left side of this identity is nonnegative and zero only at $q=\hat p$. $\square$
+
+The fit matches the chosen label counts and commits to nothing else. The choice of features is therefore the whole model. The duality itself is classical.
+
+</Section>
+
+<Section id="appendix-collapsibility" title="Appendix: an omitted independent feature">
+
+Let the log odds be $-1+2x+z$ with $x\in\{0,1\}$, and let $z=\pm2$ with equal chance, **independently of** $x$. Within each value of $z$ the odds ratio for $x$ is $e^2=7.39$. As $x$ goes from $0$ to $1$, the probability rises from $0.047$ to $0.269$ when $z=-2$ and from $0.731$ to $0.953$ when $z=2$.
+
+A model without $z$ sees the averages, $0.389$ and $0.611$, whose odds ratio is $2.46$. With $z=\pm4$ it falls to $1.18$. There is no confounding here; the odds ratio simply does not average. The difference of probabilities does: it is $0.222$ within each group and overall. This property of odds ratios is called **non-collapsibility**.
 
 </Section>

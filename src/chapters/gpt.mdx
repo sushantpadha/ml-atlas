@@ -13,7 +13,7 @@ p(x_1,\dots,x_N)=\prod_{n=1}^{N}p(x_n\mid x_{1:n-1}).
 \tag{1}
 $$
 
-For "the ferry left the pier", cut into words, the probability of the sentence is the probability of "the", times that of "ferry" after "the", and so on. No assumption has been made, so nothing is lost. What remains is to represent the factors, since there is one distribution for every possible prefix, and a model must share parameters among them.
+For "the ferry left the pier", cut into words, the probability of the sentence is the probability of "the", times that of "ferry" after "the", and so on. This decomposition requires no independence assumptions. It leaves one conditional distribution for each prefix, so a model shares parameters across prefixes to learn those distributions from finite data.
 
 > **A sequence model.** A probability for a whole text is a product of next-token probabilities, and a network whose row $n$ reads only tokens $1,\dots,n$ computes all the factors, exactly, in one pass.
 
@@ -65,7 +65,7 @@ q_\theta(x_{2:N+1}\mid x_1)=\prod_{n=1}^{N}q_\theta(x_{n+1}\mid x_{1:n}).
 \tag{2}
 $$
 
-**Theorem 1 (normalisation).** For every choice of the conditionals, (2) is a probability distribution on $\mathcal V^N$. Its marginal on the first $m$ tokens is the product of the first $m$ factors, and the factors are its conditionals.
+**Theorem 1 (normalisation).** For every choice of the conditionals, (2) is a probability distribution on $\mathcal V^N$. Its marginal on the first $m$ tokens is the product of the first $m$ factors, and the factors are its conditionals on prefixes of positive probability.
 
 *Proof.* The terms are nonnegative. Sum over the last token $x_{N+1}$ first. It appears in one factor only, so that
 
@@ -181,7 +181,7 @@ One masked layer is not the network, so it remains to check that the property su
 
 A pre-LN block (<Link id="block" />) is $H'=H+\mathrm{Attn}(\mathrm{LN}(H))$ followed by $H'+\mathrm{MLP}(\mathrm{LN}(H'))$, so it is causal by steps 2 to 5, and induction over the blocks completes the proof. $\square$
 
-Depth does not leak: $k$ causal layers in succession are causal. One non-causal layer anywhere is enough to destroy the property. Examples are batch normalisation in training mode, whose statistics pool all tokens, any normalisation or pooling across the token axis, a convolution centred on the current position and a single unmasked attention layer. Dropout noise drawn independently of the tokens preserves causality for each fixed draw, but two passes with different draws need not agree.
+A composition of $k$ causal layers remains causal. A non-causal layer can break this guarantee. Examples are batch normalisation in training mode, whose statistics pool all tokens, any normalisation or pooling across the token axis, a convolution centred on the current position and a single unmasked attention layer. Dropout noise drawn independently of the tokens preserves causality for each fixed draw, but two passes with different draws need not agree.
 
 It follows that row $n$ of one pass on $x_{1:N}$ equals row $n$ of a separate pass on $x_{1:n}$. The same fact allows generation to reuse earlier keys and values (<Link id="kv-cache" />), up to floating-point differences.
 
@@ -442,7 +442,7 @@ It remains open when in-context learning amounts to learning a new task and when
 
 <details>
 <summary>What happens if you remove the causal mask but keep the shift?</summary>
-Row n can read token n plus one, which is its target. The training loss can drop far below what the data allow, the product of the outputs is no longer normalised, and generation is poor because the next token is missing.
+Row n can read token n plus one, which is its target. Access to the target can drive the training loss towards zero, the product can fail to sum to one, and a model that relies on the target loses that signal at generation time.
 </details>
 
 <details>
@@ -484,7 +484,7 @@ The joint probability is proportional to $q(a\mid b)\,q(a\mid ba)=(1/5)(2/3)=2/1
 <details>
 <summary>The model stops at draw n with probability 1/(n+1)^2. What does sampling do?</summary>
 
-It runs forever with probability $1/2$, although EOS is possible at every step. A softmax model with a finite context window cannot behave like this, since its EOS probability is bounded away from zero.
+It runs forever with probability $1/2$, although EOS is possible at every step. A softmax model with a finite context window cannot behave like this, if its positions are numbered within the window, since then its EOS probability is bounded away from zero.
 
 </details>
 

@@ -1,18 +1,18 @@
-<Section id="there" title="There and back again">
+<Section id="there" title="Encoding and decoding text">
 
 A model reads integers and people write text. Something has to translate in both directions, and it has to do it before the first layer and after the last one. That program is the tokeniser. It is usually trained once and then frozen, and a model works only with the tokeniser it grew up with.
 
 The first requirement sounds trivial. Turn text into ids, turn the ids back, and you should get the same text. Splitting on spaces already fails. "left  the pier" with two spaces comes back with one. Was there a space before the full stop? You threw that away.
 
-SentencePiece fixes this by treating the space as an ordinary symbol. It replaces every space with a visible marker and cuts the result like any other string. Joining the pieces and turning markers back into spaces restores the text.
+[Kudo and Richardson (2018), section 2.1](https://aclanthology.org/D18-2012.pdf) describe how SentencePiece replaces spaces in the normalised text with a visible marker before segmentation. Joining the pieces and replacing the markers with spaces restores the normalised spacing. The [default normalisation](https://github.com/google/sentencepiece/blob/master/doc/normalization.md) collapses consecutive spaces before this step.
 
 </Section>
 
-<Section id="stages" title="Four stages">
+<Section id="stages" title="Normalisation and segmentation">
 
 Most tokenisers do the same four jobs. They clean the text, split it roughly, cut each part into pieces and look up the ids. The first stage can lose information on purpose. CLIP's text encoder lowercases everything, so its model can never tell "May" from "may".
 
-SentencePiece states the promise precisely. Decoding gives back the cleaned text, not the text you typed. Everything lost is lost in the first stage, where you can see it.
+When the vocabulary can represent every character of the normalised input, the pieces preserve its content. An unknown token can discard information during segmentation as well.
 
 The third stage is where methods differ. Given a list of pieces, a word can often be cut in several ways. Take "ferries" and a list where each piece has a probability. Which cut would you choose?
 
@@ -36,13 +36,13 @@ $$
 \operatorname{cost}(u_1,\dots,u_m)=-\log\prod_{j}p(u_j)=\sum_{j=1}^{m}-\log p(u_j).
 $$
 
-Costs add along the string. The best cut of the first $t$ characters therefore extends the best cut of some shorter prefix. Try every last piece that fits.
+Costs add along the string. The best cut of the first $t$ characters therefore extends the best cut of some shorter prefix. Minimise over last pieces in the vocabulary, with an empty minimum set to infinity.
 
 $$
 c_t=\min_{s<t}\big[c_s-\log p(x_{s+1:t})\big],\qquad c_0=0.
 $$
 
-This is the Viterbi algorithm. It looks at every cut without listing them.
+This is the Viterbi algorithm used by [Kudo (2018), section 3.1](https://aclanthology.org/P18-1007.pdf). It looks at every cut without listing them.
 
 ~~~text
 best[0] = 0
@@ -55,19 +55,19 @@ walk back from the end to read off the pieces
 
 </Section>
 
-<Section id="list" title="How long should the list be?">
+<Section id="list" title="Vocabulary size">
 
-A longer list gives shorter sequences, and attention pays for the square of the length. A longer list also costs weights. Each entry needs a row in the embedding table and a score at the output. Growing the list from $32000$ to $50257$ entries at width $4096$ adds about $75$ million numbers to each of those tables.
+A larger vocabulary can allow shorter segmentations. Dense self-attention computes a number of scores quadratic in the resulting sequence length. A longer list also costs weights. Each entry needs a row in the embedding table and a score at the output. Growing the list from $32000$ to $50257$ entries at width $4096$ adds about $75$ million numbers to each of those tables.
 
 Rare entries are the hidden cost. A piece that shows up a handful of times in training has a row that hardly moved from its starting value. The model has a name for it and no idea what it means.
 
-At the other end you need a floor that never fails. Bytes provide it. Any text is a string of bytes, so a list containing all $256$ values can spell everything. The spelling may be long. A letter of Hindi in the Devanagari script takes three bytes where a letter of English takes one. The same message then costs more tokens in one language than in another, unless the list has learned pieces for both.
+At the other end you need a floor that never fails. Bytes provide it. UTF-8 represents Unicode text as bytes, so a vocabulary containing all $256$ byte values can encode any such text. The spelling may be long. A letter of Hindi in the Devanagari script takes three bytes where a letter of English takes one. The same message then costs more tokens in one language than in another, unless the list has learned pieces for both.
 
 </Section>
 
-<Section id="blame" title="Suspect it early">
+<Section id="blame" title="Diagnosing segmentation errors">
 
-Think of the tokeniser as a lens in front of the model. The model cannot see anything the lens merges. Ask how many times the letter r appears in "ferry" and the model may receive two pieces, "ferr" and "y". The letters are not in its input. It can answer only if training taught it how pieces are spelled.
+When a tokeniser maps two strings to the same ids, the model receives identical inputs. Ask how many times the letter r appears in "ferry" and the model may receive two pieces, "ferr" and "y". The letters are not in its input. It can answer only if training taught it how pieces are spelled.
 
 Many strange failures start here. A leading space usually produces a different id, so "pier" and " pier" are different tokens. Long numbers may be cut at uneven places, which makes column addition awkward. A prompt that ends in a space can leave the model in a spot it rarely saw in training.
 
@@ -82,7 +82,7 @@ Some strings have no valid cut and become an unknown marker. Names, typing error
 
 <details>
 <summary>Two tokenisers have the same list of pieces but different ids. Can you exchange them?</summary>
-Not as they are. The cuts agree and the numbers do not. Reorder the embedding rows and output scores to match, and the exchange works.
+If they differ only by an id permutation, apply the same permutation to the embedding rows, output scores and special-token ids. The same vocabulary alone does not imply that they choose the same segmentation.
 </details>
 
 <details>

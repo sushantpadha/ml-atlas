@@ -1,10 +1,10 @@
-<Section id="merge" title="Let the text choose the pieces">
+<Section id="merge" title="Learning the merge list">
 
 A word list breaks on new words. A character list makes long sequences. You would like short codes for common strings and a way to spell the rest. Who decides what counts as common?
 
-Count. Start with every word cut into characters and find the pair of neighbours that occurs most often. Glue that pair into one symbol everywhere. Count again and repeat until the list is as long as you want.
+Start with each word split into characters and count adjacent pairs across the corpus. Choose the most frequent pair and replace its disjoint occurrences with a single symbol. Count again and repeat until the merge budget is exhausted or no adjacent pair remains.
 
-Here is a tiny corpus. "Low" appears $5$ times, "lowest" $2$, "newer" $6$ and "wider" $3$. A dot marks the end of each word. The pair e, r occurs in all six copies of "newer" and all three of "wider", so it goes first. Which pair would you merge second?
+Here is a tiny corpus. "low" appears $5$ times, "lowest" $2$, "newer" $6$ and "wider" $3$. A dot marks the end of each word. The pair e, r occurs in all six copies of "newer" and all three of "wider", so it goes first. Which pair would you merge second?
 
 <figure>
 <table>
@@ -17,10 +17,10 @@ Here is a tiny corpus. "Low" appears $5$ times, "lowest" $2$, "newer" $6$ and "w
 <tr><td>4</td><td>lo w</td><td>7</td><td>56</td></tr>
 </tbody>
 </table>
-<figcaption>Counts are weighted by how often each word appears. Ties go to the pair that comes first in the alphabet, with the dot last. The corpus is invented.</figcaption>
+<figcaption>Counts are weighted by how often each word appears. Ties go to the pair that comes first in the alphabet, with the dot last. The word types come from [Sennrich et al. (2016), Figure 1](https://aclanthology.org/P16-1162.pdf); the frequencies are chosen for this example.</figcaption>
 </figure>
 
-Each merge shortens the corpus by its count and adds one entry to the list. We began with $11$ different symbols and four merges bring us to $15$. The number of merges is the only setting.
+Each replacement shortens the corpus by one symbol. In this example the occurrences of each selected pair are disjoint, so the reduction equals the pair count. Overlapping pairs are different: in `aaa`, there are two occurrences of `aa` but only one can be replaced. The example begins with $11$ different symbols and each merge introduces a distinct new entry, giving
 
 $$
 |\text{list}|=|\text{starting symbols}|+\text{merges}.
@@ -28,19 +28,19 @@ $$
 
 </Section>
 
-<Section id="replay" title="Replay the merges on a new word">
+<Section id="replay" title="Applying the merge list">
 
-To cut a new word, spell it in characters and apply the recorded merges in the order they were learned. "Lower" never appeared in the corpus. The first two merges build its ending and the next two build "low". The result is two pieces, low and er with the dot. A word full of unseen pairs stays in characters, so nothing is lost.
+To cut a new word, spell it in characters and apply the recorded merges in the order they were learned. "Lower" never appeared in the corpus. The first two merges build its ending and the next two build "low". The result is two pieces, low and er with the dot. If no merge applies and all the input characters belong to the base vocabulary, the character sequence is unchanged.
 
 The order matters. The merges are not a dictionary from which you pick the longest match. Skip a merge or change the order and you can get different pieces, and different ids, for the same word.
 
-Sennrich, Haddow and Birch brought this old compression method to translation, so that rare words could be translated through their parts. GPT-2 runs it on bytes, which gives a starting list of $256$ and a spelling for any string.
+[Sennrich, Haddow and Birch (2016), section 3.2](https://aclanthology.org/P16-1162.pdf) adapted BPE from compression to represent rare words in translation. [Radford et al. (2019), section 2.2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4) describe GPT-2's use of all $256$ byte values as base symbols, so any UTF-8 text can be encoded.
 
-The pieces are frequent strings and nothing more. Sometimes they match real word parts, as "er" does here. The method never looks for meaning, and it never undoes a merge.
+Frequency can favour a linguistic unit such as the suffix "er", but the procedure uses only pair counts. Once it combines two symbols it does not split them in subsequent steps.
 
 <details>
 <summary>What happens if you remove the end of word mark?</summary>
-The ending "er" and the "er" inside another word become the same symbol. You also lose the place where one word stops and the next begins.
+A merge building `er` has no marker with which to distinguish a suffix from an internal occurrence. If the encoded words are concatenated, their original boundaries must be stored separately to recover them.
 </details>
 
 <details>

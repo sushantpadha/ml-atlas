@@ -2,7 +2,7 @@
 
 Greedy text is dull, so you decide to draw the next token at random with the model's own probabilities. Most draws are fine. Then, fifty tokens in, the story about a ferry mentions tax law and never recovers.
 
-Look at the list of probabilities. A handful of tokens are sensible. Behind them stand perhaps $50000$ others with about $0.000002$ each. Any one of them is negligible. Together they hold a tenth of the probability. If each step has a one in ten chance of leaving the sensible group, then over fifty steps you will leave it at least once with probability $0.995$. The odd token stays in the text, and the model carries on from it.
+Look at the list of probabilities. A handful of tokens are sensible. Behind them stand perhaps $50000$ others with about $0.000002$ each. Any one of them is negligible. Together they hold a tenth of the probability. If the conditional probability of a tail draw given no previous tail draw is $0.1$ at each step, the probability of at least one tail draw in fifty steps is $1-0.9^{50}\approx0.995$. The odd token stays in the text, and the model carries on from it.
 
 You want variety among the good options and nothing from the tail. There are two kinds of control. One changes the shape of the distribution. The other cuts part of it off.
 
@@ -10,7 +10,7 @@ You want variety among the good options and nothing from the tail. There are two
 
 <Section id="shape" title="Turn the temperature">
 
-Divide all scores by a number $T$ before the softmax. Below one the gaps grow and the favourite gains. Above one the gaps shrink and the others catch up. The order of the tokens never changes.
+Divide all scores by a positive number $T$ before the softmax. Below one the gaps grow and the favourite gains. Above one the gaps shrink and the others catch up. The order of the tokens never changes.
 
 Take five tokens with probabilities $0.5$, $0.25$, $0.125$ and twice $0.0625$. Predict what $T=0.5$ does to the first one.
 
@@ -28,7 +28,7 @@ Take five tokens with probabilities $0.5$, $0.25$, $0.125$ and twice $0.0625$. P
 <figcaption>Five invented token probabilities under each rule, computed and rounded to three places.</figcaption>
 </figure>
 
-At $T=0.5$ every probability is squared and the row is divided by its new sum. Squaring punishes small numbers more, so the favourite rises to $0.744$. At $T=2$ you take square roots. In the limit of very small $T$ only the favourite is left, and you are back to greedy decoding.
+At $T=0.5$ every probability is squared and the row is divided by its new sum. Squaring punishes small numbers more, so the favourite rises to $0.744$. At $T=2$ you take square roots. In the limit of very small $T$ a unique maximum receives all the mass. With tied maxima the limit is uniform over them.
 
 Let $s_i$ be the scores and $p_i$ their softmax. Then
 
@@ -44,15 +44,17 @@ The second form follows because $p_i$ is $e^{s_i}$ times a constant, and the con
 
 <Section id="cut" title="Cut the tail">
 
-Temperature alone never sets a probability to zero. To remove the tail, keep a set of tokens, drop the rest and divide by what remains.
+In exact arithmetic, positive temperature preserves the support. To remove the tail, keep a set of tokens, drop the rest and divide by what remains.
 
-Top-k keeps a fixed number. Fan and colleagues used the ten most likely tokens for writing stories. The weakness is the word fixed. After "the capital of France is" one token deserves nearly all the weight, and a fixed ten lets in nine bad ones. After "she opened the" hundreds of nouns make sense, and ten is stingy.
+Top-k keeps a fixed number. [Fan, Lewis and Dauphin (2018, sec. 5.4)](https://arxiv.org/abs/1805.04833) used the ten most likely tokens for writing stories. The weakness is the word fixed. After "the capital of France is" one token deserves nearly all the weight, and a fixed ten lets in nine bad ones. After "she opened the" hundreds of nouns make sense, and ten is stingy.
 
-Nucleus sampling, or top-p, fixes the probability and lets the count vary. Sort the tokens and keep the shortest list that holds at least a share $p$. In the table, A and B reach only $0.75$, so C joins to pass $0.8$. On a confident step the list may hold one token.
+[Nucleus sampling](https://arxiv.org/abs/1904.09751) (Holtzman et al., 2020, sec. 3.1), or top-p, fixes the probability and lets the count vary. Sort the tokens and keep the shortest list that holds at least a share $p$. In the table, A and B reach only $0.75$, so C joins to pass $0.8$. On a confident step the list may hold one token.
 
-Min-p uses a different yardstick. It keeps every token whose probability is at least some fraction of the favourite's. With a fraction of $0.2$ the bar in our example is $0.1$, which again keeps A, B and C.
+[Min-p sampling](https://arxiv.org/abs/2407.01082) (Nguyen et al., 2024, sec. 3.1) uses a different yardstick. It keeps every token whose probability is at least some fraction of the favourite's. With a fraction of $0.2$ the bar in our example is $0.1$, which again keeps A, B and C.
 
 Sort the tokens so that $p_1\ge p_2\ge\cdots$. The nucleus is the first $m$ tokens with the smallest $m$ such that $\sum_{i\le m}p_i\ge p$. Sample from $p_i/\sum_{j\le m}p_j$ on that set.
+
+<CodeOnly>
 
 ~~~text
 scores = model(prefix)[last]            # [V]
@@ -64,21 +66,23 @@ probs = probs / sum(probs)
 next = draw(probs)
 ~~~
 
+</CodeOnly>
+
 The order of the two controls matters. At $T=2$ the first three tokens hold only $0.757$, so top-p at $0.8$ now keeps four. If you cut first and heat afterwards, the set stays at three.
 
 </Section>
 
 <Section id="settle" title="Set the controls on purpose">
 
-Think of temperature as how bold the choice is among candidates, and the cut as who may be a candidate. For extraction or code you usually want a low temperature. For several different drafts, raise it a little and keep a cut. Neither control makes the model know more. If the right answer has a low score, a low temperature hides it further.
+Think of temperature as how bold the choice is among candidates, and the cut as who may be a candidate. Lower temperatures make the distribution concentrate around the highest-scoring tokens, while higher temperatures flatten the distribution before truncation. Neither control makes the model know more. If the right answer has a low score, a low temperature hides it further.
 
 You have met this division before. The scaling chapter divides scores to keep their spread steady during training. Here you divide after training to choose how much spread you want.
 
-When output looks wrong, log the size of the kept set at each step. A set that is always one token means your cut has turned sampling into greedy decoding. A set of thousands means that the cut does nothing.
+When output looks wrong, log the size of the kept set at each step. A set that is always one token means your cut has turned sampling into greedy decoding. To quantify the cut, log the discarded probability mass as well as the size of the retained set.
 
 <details>
 <summary>What happens if you remove the renormalisation after a cut?</summary>
-The kept probabilities no longer add up to one. Some sampling functions rescale for you and others return an error or a biased draw.
+The kept probabilities no longer add up to one. A sampler that accepts nonnegative weights can perform this normalization internally.
 </details>
 
 <details>
@@ -90,7 +94,5 @@ No. Dividing by a positive number keeps the order of the scores. It changes how 
 <summary>You set top-p to 1 and T to 1. What are you doing?</summary>
 Drawing from the model's own distribution with the full tail. The opening of this chapter shows why that can go wrong in long texts.
 </details>
-
-Section 3 of Holtzman et al. defines nucleus sampling and discusses fixed k. Fan et al. section 5.4 describes top-k for stories. The min-p paper gives the relative threshold.
 
 </Section>

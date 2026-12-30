@@ -8,37 +8,42 @@ The [Parts 0 to 3 proposals](https://github.com/sushantpadha/ml-atlas/issues/10)
 
 - **Yes** Teach KL before InfoNCE and soft labels. Both use it before its current tour stop.
 - **Yes** Keep the worked example of kernel regression on the tour. Make the full theory of kernels optional.
-- **Yes** Put the cache budget before the attention variants that shrink it. Check the prerequisite links as well as the fixed LLM path.
+- **Yes** Put the cache budget before the attention variants that shrink it. The plans for `mqa` and `mla` now require `kv-cache`.
 
 ## Chapters to merge or drop
 
 All of these are planned and unwritten.
 
 - **Yes** Drop `least-squares`. `linear` proves all of it.
-- **Yes** Drop `statistical-bias-variance`. Its main result is identity 4 at `variance.mdx:41`. `bias-variance-tradeoff` then needs `variance` instead, and the link at `variance.mdx:249` goes.
+- **Yes** Drop `statistical-bias-variance`. Its main result is identity 4 at `variance.mdx:41`. `bias-variance-tradeoff` now needs `variance` instead.
 - **Yes** Merge `bahdanau-attention` into `seq2seq`. `attention` already has the alignment, the additive score and its cost, and the experiment on sentence length. The annotations and the decoder update have no other home. The `sameIdea` edge of `attention` moves to `seq2seq`.
 - **Yes** Fold `projections` into `dot` and `linear`. Derive the closest point on a line in `dot`. In `linear`, link that argument and show what changes for a column space. Keep an example where the fitted values are unique and the coefficients are not.
 - **Yes** Introduce LeNet in `alexnet` as the earlier example of convolution and subsampling.
 - **Yes** Keep `vgg` and `inception` separate. Each has a separate calculation worth teaching. VGG compares stacks of small filters with one large filter. Inception shows how reducing the channel count changes the cost of several parallel filters.
 
-## Text changes that correct an error
+## First reading pass
 
-- **Yes** `flashattention.mdx:71-78`: the traffic Theta(N d_h + N^2) of standard attention needs M >= d_h^2, up to constants. Below that, with N much larger than d_h, ordinary matrix products need more than N^2 accesses. The text allows d_h <= M.
-- **Yes** `magnitude.mdx:18`: say "equal and positive". With equal negative curvatures the ranking reverses.
-- **Yes** `infonce.mdx:1`: the abstract promises two reasons why the gain falls short of mutual information, and experiments on the length of the list. `infonce-bound` now holds both. Cut the promise and link it.
-- **Yes** `representation.mdx:1`: say "so training needs a further mechanism, such as comparing different images or a slowly moving teacher." BYOL and SimSiam do not compare different images. Lines 20, 22 and 47 need the same limit to contrastive methods.
-- **Yes** `throughput.mdx:102`: link `sgd`, section `batch-size`, for the trade between batch size and progress towards a loss. `effective-batch` is about contrastive negatives.
-- **Yes** `sampling.mdx:171`: link `noise` for negatives that are in fact matches, not `infonce`.
-- **Yes** `sliding-window.mdx:70`: link only `long-context` for how far windows retrieve. `linear-attention` does not discuss it.
-- **Yes** `sparse-attention.mdx:59`: say only that `linear-attention` avoids pairwise scores. It has no comparison with sparse patterns.
-- **Yes** `naive-matmul.mdx:45`: write section 9.2.1 of the guide for 10.2.1. `coalescing` has it right.
-- **Yes** `reasoning-after-r1.mdx:13`: say that the nine experts are distilled on-policy (Kimi K3, section 4.1.3). The `sameIdea` edge to `on-policy` rests on this.
-- **Yes** `positions.mdx:113`: delete it. It repeats line 109, which belongs to the code block.
-- **Yes** `ppo.mdx:52`: name the sum as generalised advantage estimation and cite Schulman et al. (2015), p. 5.
-- **Yes** `clip.mdx:263`: call the section "Transfer accuracy". It holds no scaling results.
-- **Yes** `zero-shot.mdx:154`: call the appendix "Transfer, scaling, written words and the modality gap".
-- **Later** `ppo.mdx:9`: link Kakade and Langford (2002).
-- **Later** `reward-models.mdx:7`: open Bradley and Terry (1952) and link it. Nobody has opened it yet.
+The fast pass addressed the 14 corrections listed here, the token id warning in `embeddings` and the gradient of a mismatched caption in `noise`. The notes on conservative policy iteration and the history of paired comparisons cite the accounts in Schulman et al. and Hamilton et al. The pass checked references across the written chapters and read the affected passages. It did not rederive every chapter.
+
+<details>
+<summary>Corrections from the original review</summary>
+
+- [x] `flashattention.mdx:71-78`: the traffic Theta(N d_h + N^2) of standard attention needs M >= d_h^2, up to constants. Below that, with N much larger than d_h, ordinary matrix products need more than N^2 accesses. The text allows d_h <= M.
+- [x] `magnitude.mdx:18`: say "equal and positive". With equal negative curvatures the ranking reverses.
+- [x] `infonce.mdx:1`: the abstract promises two reasons why the gain falls short of mutual information, and experiments on the length of the list. `infonce-bound` now holds both. Cut the promise and link it.
+- [x] `representation.mdx:1`: say "so training needs a further mechanism, such as comparing different images or a slowly moving teacher." BYOL and SimSiam do not compare different images. Lines 20, 22 and 47 need the same limit to contrastive methods.
+- [x] `throughput.mdx:102`: link `sgd`, section `batch-size`, for the trade between batch size and progress towards a loss. `effective-batch` is about contrastive negatives.
+- [x] `sampling.mdx:171`: link `noise` for negatives that are in fact matches, not `infonce`.
+- [x] `sliding-window.mdx:70`: link only `long-context` for how far windows retrieve. `linear-attention` does not discuss it.
+- [x] `sparse-attention.mdx:59`: say only that `linear-attention` avoids pairwise scores. It has no comparison with sparse patterns.
+- [x] `naive-matmul.mdx:45`: write section 9.2.1 of the guide for 10.2.1. `coalescing` has it right.
+- [x] `reasoning-after-r1.mdx:13`: say that the nine experts are distilled on-policy (Kimi K3, section 4.1.3). The `sameIdea` edge to `on-policy` rests on this.
+- [x] `positions.mdx:113`: delete it. It repeats line 109, which belongs to the code block.
+- [x] `ppo.mdx:52`: name the sum as generalised advantage estimation and cite Schulman et al. (2015), p. 5.
+- [x] `clip.mdx:263`: call the section "Transfer accuracy". It holds no scaling results.
+- [x] `zero-shot.mdx:154`: call the appendix "Transfer, scaling, written words and the modality gap".
+
+</details>
 
 ## Text changes that cut a repeated proof
 
@@ -80,7 +85,6 @@ The chapter that keeps the proof is named in each item.
 ## Topics the text lacks
 
 - **Yes** `embeddings`: co-occurrence factorisation and PMI, which the old plan had as the main result. The planned `word2vec` could own them. Also analogies and geometry, symmetric scores under weight tying, unigram tokens, hierarchical softmax and GloVe. See `book/packs/part-2-notes.md`.
-- **Yes** `noise`: captions that do not describe their image. The text gives them one sentence, and `clip` sends the reader there for them.
 - **Yes** `gpu-tiled-matmul`: a proof of the lower bound on traffic, the schedule that attains it, and the history of blocked algorithms. `cache-tiled-matmul`, section `which`, states the bound without proof. See `book/packs/part-6-notes.md`.
 - **Yes** `moe`: the mixture likelihood and responsibilities, gradients through a discrete choice, design choices and communication cost.
 - **Yes** `policy-gradients`: the baseline of least variance, and the improvement bound behind a KL limit. See `book/packs/part-7-notes.md`. Also pathwise gradients and the discounted infinite horizon.
@@ -120,7 +124,4 @@ The chapter that keeps the proof is named in each item.
 - **Later** Verify the titles of 16 more records: `bsini142`, `homeplatt1999`, `ronan2006`, `suiflam`, `peoplebaur`, `gallicaf540`, `openreviewpdf`, `kexue8130`, `kexue8265`, `onlineonline`, `researchgate261667190`, `scholarshipviewcontent`, `x1864023344435380613`, `circinii`, `mcnprequest` and `openreviewverifying`. `link000` and `webwayback` are unverified too.
 - **Later** Some older files named `paper.pdf` in `library/papers/`, such as those of `amari98` and `cox58`, are saved web pages. `tools/sources.py missing` does not count them as copies.
 - **No** `cpu-gpu.mdx:28` is tour stop 69 and uses the bound that `roofline` teaches at 78. It states the bound itself, and a `needs` would make a cycle.
-
-## Two cuts from the rewrites
-
-A sample of eight of the 83 rewritten chapters found two omissions. Restore the warning in `embeddings` to check token ids against the training vocabulary. Leave the further reading in `gradients` for later. It pointed to OpenStax section 4.6 and Dive into Deep Learning.
+- **Later** Restore the further reading in `gradients` if useful. It pointed to OpenStax section 4.6 and Dive into Deep Learning.

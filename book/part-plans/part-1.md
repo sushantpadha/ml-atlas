@@ -162,7 +162,7 @@ A predictor chosen to fit a sample usually does better on that sample than on ne
 For squared loss, the expected error at a point, averaged over training sets, is the noise plus the squared bias of the average prediction plus the variance of the prediction around that average. The identity holds for every method but does not say how either term moves as a model grows.
 - standard, published. Has text, exercises.
 - teaches: Bias-variance tradeoff.
-- graph-edges: needs generalisation, statistical-bias-variance; needed by double-descent; same idea as chinchilla, policy-gradients, self-consistency.
+- graph-edges: needs generalisation, variance; needed by double-descent; same idea as chinchilla, policy-gradients, self-consistency.
 
 ## double-descent: Double descent
 

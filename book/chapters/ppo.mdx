@@ -1,4 +1,4 @@
-A policy gradient step is valid only for samples from the current model, yet for a language model the samples are the expensive part. Proximal policy optimisation (PPO) takes several steps on one batch. It reweights each old sample by the ratio of its new to its old probability, and it removes the gradient of a sample once that ratio has moved a set distance in the direction its advantage favours. The first step on a batch is the plain policy gradient. The clip removes an incentive and does not bound the change of the policy, and for pretrained language models with small learning rates it may rarely act.
+The plain on-policy gradient estimate assumes samples from the current model, yet for a language model the samples are the expensive part. Proximal policy optimisation (PPO) takes several steps on one batch. It reweights each old sample by the ratio of its new to its old probability, and it removes the gradient of a sample once that ratio has moved a set distance in the direction its advantage favours. The first step on a batch is the plain policy gradient. The clip removes an incentive and does not bound the change of the policy, and for pretrained language models with small learning rates it may rarely act.
 
 <Section id="stale" title="Reusing a batch of samples">
 
@@ -6,7 +6,7 @@ A policy gradient step is valid only for samples from the current model, yet for
 
 The direct attempt fails, and the way it fails shows what is needed. Take three possible answers with probability $1/3$ each, suppose A was drawn once, and give it advantage $1$. Maximise the ratio of A's current probability to its original probability by $400$ gradient ascent steps of size $0.1$ on the three scores. The probability of A rises from $0.33$ to $0.99$. The gradient was a correct estimate at the starting point, but later steps apply the same single observation again and again, and nothing in the objective records that it has been used up.
 
-Kakade and Langford (2002) had derived lower bounds on the improvement of a policy that is updated using advantages measured under an older one. Trust region policy optimisation (TRPO) extended these bounds and turned them into a method that ([Schulman et al., 2015, sections 2 and 3](https://arxiv.org/abs/1502.05477)) maximises the reweighted advantage subject to a limit on the KL divergence between the two policies. [Schulman and colleagues (2017)](https://arxiv.org/pdf/1707.06347) proposed PPO as a simpler replacement that needs only first-order gradients.
+In conservative policy iteration, Kakade and Langford (2002) bounded the improvement obtained by mixing a new policy with the old one. [Schulman et al. (2015, sections 2 and 3)](https://arxiv.org/abs/1502.05477) extended that bound to general policy updates. Their method, trust region policy optimisation (TRPO), maximises the reweighted advantage subject to a limit on the KL divergence between the two policies. [Schulman and colleagues (2017)](https://arxiv.org/pdf/1707.06347) proposed PPO as a simpler replacement that needs only first-order gradients.
 
 > **PPO.** Let $\rho$ be the probability of a sampled action under the current policy divided by its probability under the policy that drew it, and $A$ its advantage. Maximise the average of $\min\big(\rho A,\ \operatorname{clip}(\rho,1-\epsilon,1+\epsilon)A\big)$ for a few passes over the batch, then sample again.
 
@@ -46,13 +46,13 @@ A simpler proposal would clip the ratio and omit the minimum. It would also flat
 
 In the example, the $400$ steps now stop at probability $0.41$, just past the edge at $1.2/3=0.40$. The step that crossed the edge was a full step, and only the next one had zero gradient. The clip thus limits further incentive and not the distance travelled.
 
-**Tokens and the critic.** For a language model the action is usually a single token and the state is its prefix. The ratio compares the probabilities of that token given the same prefix, and does not reweight the distribution of prefixes. A second network, the **critic** $V$, estimates the remaining discounted reward from each prefix. With token reward $r_t$, discount $\gamma$ and $\delta_t=r_t+\gamma V_{t+1}-V_t$, the difference between what one step returned and what the critic expected, the advantage is
+**Tokens and the critic.** For a language model the action is usually a single token and the state is its prefix. The ratio compares the probabilities of that token given the same prefix, and does not reweight the distribution of prefixes. A second network, the **critic** $V$, estimates the remaining discounted reward from each prefix. With token reward $r_t$, discount $\gamma$ and $\delta_t=r_t+\gamma V_{t+1}-V_t$, the difference between what one step returned and what the critic expected, [generalised advantage estimation](https://arxiv.org/pdf/1506.02438#page=5) (Schulman et al., 2015) combines these errors into the estimate
 
 $$
 A_t=\delta_t+\gamma\lambda\,\delta_{t+1}+(\gamma\lambda)^2\delta_{t+2}+\dots
 $$
 
-At $\lambda=1$ the sum telescopes to the observed discounted return minus $V_t$, which has the variance of all later tokens. At $\lambda=0$ it is $\delta_t$ alone, which has little variance and inherits the critic's errors. Values between the two trade one for the other.
+With zero value at the end of the response, $\lambda=1$ makes the sum telescope to the observed discounted return minus $V_t$. All intermediate value estimates cancel. At $\lambda=0$ only $\delta_t$ remains. Replacing the later rewards by the critic's estimate can reduce variance, at the cost of bias if the critic is wrong.
 
 <CodeOnly>
 

@@ -7,7 +7,7 @@ map-parent: generalisation
 question: "Why can a more flexible model have lower training error yet worse test error?"
 essence: "For squared loss, the expected error at a point, averaged over training sets, is the noise plus the squared bias of the average prediction plus the variance of the prediction around that average. The identity holds for every method but does not say how either term moves as a model grows."
 graph-edges:
-  needs: [generalisation, statistical-bias-variance]
+  needs: [generalisation, variance]
 research:
   pack: false
   sources: [bishop, d2lgeneral, esl]
@@ -22,11 +22,10 @@ research:
 
 ## Left to other chapters
 
-- statistical-bias-variance: bias and variance of an estimator
 - generalisation: bounds for the one sample you have
 - double-descent: test error past interpolation
 - ridge: the shrinkage that a penalty causes
 - nearest-neighbours: the number of neighbours
 - kernel-regression: the bandwidth
 - policy-gradients: the variance of a gradient estimate
-- variance: the variance of an average of correlated predictors
+- variance: bias and variance of an estimator and the variance of an average of correlated predictors

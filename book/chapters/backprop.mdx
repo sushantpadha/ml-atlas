@@ -344,7 +344,7 @@ $$
 \nabla^2f(w)\,u=\nabla_w\big(\nabla f(w)^\top u\big),
 $$
 
-so a **Hessian-vector product** is the gradient of a scalar computed from the gradient. Applying the cheap gradient theorem twice shows that it costs a constant multiple of $f$, without ever forming the Hessian, whose construction would take one such product per input. <Link id="curvature" /> uses these products.
+so a **Hessian-vector product** is the gradient of a scalar computed from the gradient. Applying the cheap gradient theorem twice shows that it costs a constant multiple of $f$, without ever forming the Hessian, whose construction would take one such product per input. For instance, one more dot product gives the curvature $u^\top\nabla^2 f(w)u$ when $u$ has unit length.
 
 </Section>
 

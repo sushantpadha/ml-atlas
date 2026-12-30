@@ -36,6 +36,5 @@ research:
 
 - expectation: the mean and conditional expectation
 - monte-carlo: turning a standard deviation into an interval
-- statistical-bias-variance: the bias of an estimator beside its variance
 - sgd: the variance of a minibatch gradient and its effect on training
 - pca: directions of largest variance of a vector

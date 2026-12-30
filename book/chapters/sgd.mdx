@@ -227,7 +227,7 @@ The absence of an explicit $n$ in the SGD count follows from sampling the compon
 
 <Section id="momentum" title="Momentum and quadratic conditioning">
 
-The step size and batch size control the noise, but another difficulty remains when the gradients are exact. On a quadratic with a positive definite Hessian, stability is set by the largest eigenvalue, so a small step can be necessary. The same step can change the component along the smallest eigenvalue very slowly (<Link id="curvature" />). Momentum modifies this response to curvature by carrying part of the previous displacement into the next update. Since that displacement also contains past gradient errors, the extra state changes how errors persist across steps. We therefore take the two effects in turn, first the rate without noise and then the stationary error with it.
+The step size and batch size control the noise, but another difficulty remains when the gradients are exact. On a quadratic with a positive definite Hessian, stability is set by the largest eigenvalue, so a small step can be necessary. The same step can change the component along the smallest eigenvalue very slowly. Momentum modifies this response to curvature by carrying part of the previous displacement into the next update. Since that displacement also contains past gradient errors, the extra state changes how errors persist across steps. We therefore take the two effects in turn, first the rate without noise and then the stationary error with it.
 
 ### Heavy ball and Nesterov updates
 

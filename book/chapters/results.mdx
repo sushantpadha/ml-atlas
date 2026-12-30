@@ -6,7 +6,7 @@ This experiment informs two decisions. Compare the two student arms by seed to e
 
 <Section id="record" title="Fill one column per run">
 
-Fix the split, gallery and prompts before the first run, and write them beside the numbers, since recall at K changes with the gallery and top-1 with the prompts (<Link id="metrics" />). For the two arms of <Link id="experiment" />, call the hard-label arm A and the affinity arm B. Give each run an ID made of arm and seed, such as B-s2. Before training, name a primary quality metric and the largest loss you would tolerate relative to the teacher, in percentage points. Evaluate the frozen teacher on the same split, gallery, prompts and preprocessing. Record its checkpoint and measure its serving cost under the same conditions.
+The blank table and plot are for your own runs. Fix the split, gallery and prompts before the first run, and write them beside the numbers, since recall at K changes with the gallery and top-1 with the prompts (<Link id="metrics" />). For the two arms of <Link id="experiment" />, call the hard-label arm A and the affinity arm B. Give each run an ID made of arm and seed, such as B-s2. Before training, name a primary quality metric and the largest loss you would tolerate relative to the teacher, in percentage points. Evaluate the frozen teacher on the same split, gallery, prompts and preprocessing. Record its checkpoint and measure its serving cost under the same conditions.
 
 <table>
 <thead><tr><th>Quantity</th><th>A-s1</th><th>B-s1</th><th>Frozen teacher</th></tr></thead>

@@ -28,7 +28,7 @@ $$
 p(x\mid k)=\prod_{j}\theta_{jk}^{x_j}(1-\theta_{jk})^{1-x_j}.
 $$
 
-This is the posterior mean of $\theta_{jk}$ under a uniform prior, which is the predictive probability that the next message of the class contains the word ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 2.1.1, eq. 2.20). The correction matters for rare words and fades as $B_k$ grows. <Link id="priors-map" /> treats such prior beliefs in general.
+This is the posterior mean of $\theta_{jk}$ under a uniform prior, which is the predictive probability that the next message of the class contains the word ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 2.1.1, eq. 2.20). The correction matters for rare words and fades as $B_k$ grows.
 
 Now weigh the evidence. "Refund" now has probability $6/12$ among complaints and $1/12$ among questions, a ratio of $6$. "Late" has $9/12$ against $3/12$, a ratio of $3$. "When" is $3$ times as probable among questions. "Ticket" is absent from the message, and its absence has probability $1/2$ in both classes, so it says nothing. The two classes are equally frequent. Which side wins?
 

@@ -1,4 +1,4 @@
-Magnitude pruning trains a network, sets the weights nearest zero to zero, and trains the rest again. A second-order expansion shows what the rule assumes, namely that the gradient is near zero, that the diagonal curvatures are nearly equal, and that weights are removed one at a time. A ReLU network can violate the ranking without changing its function, because scale can move between layers. Retraining recovers much of the damage, and the zeros save memory or time only with a storage format and a kernel that use them.
+Magnitude pruning trains a network, sets the weights nearest zero to zero, and trains the rest again. A second-order expansion shows what the rule assumes, namely that the gradient is near zero, that the diagonal curvatures are positive and nearly equal, and that weights are removed one at a time. A ReLU network can violate the ranking without changing its function, because scale can move between layers. Retraining recovers much of the damage, and the zeros save memory or time only with a storage format and a kernel that use them.
 
 <Section id="question" title="Choosing weights to remove">
 
@@ -15,7 +15,7 @@ A small change in the parameters need not be a small change in the loss. The los
 
 The idea is old. [Blalock and colleagues (2020)](https://arxiv.org/pdf/2003.03033#page=4) trace magnitude and sensitivity criteria to work around 1989 and 1990. [LeCun, Denker and Solla (1989)](https://proceedings.neurips.cc/paper/1989/file/6c9882bbac1c7093bd25041881277658-Paper.pdf) argued against magnitude alone and ranked weights by an estimate of the loss change that includes curvature. [Han and colleagues (2015)](https://arxiv.org/pdf/1506.02626) returned to magnitude, and showed that with retraining it removes most of the weights of large image classifiers.
 
-> **Magnitude pruning.** Train, set the weights of smallest absolute value to zero, and retrain the others with the mask fixed. For a single deletion near a stationary point, this ranking agrees with the ranking by loss increase when the diagonal curvatures are equal and higher-order terms are negligible.
+> **Magnitude pruning.** Train, set the weights of smallest absolute value to zero, and retrain the others with the mask fixed. For a single deletion at a stationary point, this ranking agrees to second order with the ranking by loss increase when the diagonal curvatures are equal and positive.
 
 What does one deletion cost, when does the size of a weight fail to predict that cost, and what do retraining and storage change?
 

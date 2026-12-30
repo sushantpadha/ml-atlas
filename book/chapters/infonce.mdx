@@ -1,4 +1,4 @@
-A paired observation supplies its own classification problem. Given the first member and a list of possible partners, which position contains the one that came with it? Under independent sampling of the alternatives, the optimal InfoNCE score is a log density ratio, determined as much by the distribution of the alternatives as by the true pairs. We derive the minimum loss and ask what two encoders can represent. The [InfoNCE bound](#/infonce-bound) separates the shortfall below mutual information and covers the experiments on list length.
+A paired observation supplies its own classification problem. Given the first member and a list of possible partners, which position contains the one that came with it? Under independent sampling of the alternatives, the optimal InfoNCE score is a log density ratio, determined as much by the distribution of the alternatives as by the true pairs. We derive the minimum loss and ask what two encoders can represent. The [InfoNCE bound](#/infonce-bound) explains why the gain can fall short of mutual information and how it varies with list length.
 
 <Section id="origins" title="Contrastive predictive coding and its precedents">
 
@@ -117,7 +117,7 @@ $$
 \tag{4}
 $$
 
-Here $H(\pi)=-\sum_i\pi_i\log\pi_i$ and the divergence is $\sum_i\pi_i\log(\pi_i/q_i)$. Its nonnegativity proves the lower bound on loss, and equality requires $q=\pi$ on every list of positive probability. Taking scores (2) attains it. Conversely the probability ratio for two slots fixes the difference of their scores. Since any two candidates can occur together, all score differences at a given $x$ are fixed. A common shift is the entire ambiguity.
+Here $H(\pi)=-\sum_i\pi_i\log\pi_i$ and the divergence is $\sum_i\pi_i\log(\pi_i/q_i)$. Its [nonnegativity](#/cross-entropy/decomposition) proves the lower bound on loss, and equality requires $q=\pi$ on every list of positive probability. Taking scores (2) attains it. Conversely the probability ratio for two slots fixes the difference of their scores. Since any two candidates can occur together, all score differences at a given $x$ are fixed. A common shift is the entire ambiguity.
 
 The same likelihood calculation works for densities when the conditional law is absolutely continuous with respect to the marginal for almost every query. Equalities then hold up to sets of probability zero. If a ratio is zero, an exact posterior zero requires a score of $-\infty$. On a finite alphabet the conditional entropy is still the infimum over finite scores, approached by sending those scores down without bound. A noiseless copy of a continuous query is a different case. Its conditional distribution is concentrated on a point of marginal probability zero, so the density-ratio assumption itself fails.
 

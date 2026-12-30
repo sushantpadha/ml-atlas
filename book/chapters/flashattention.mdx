@@ -68,14 +68,16 @@ The ratio of the two times does not depend on the number of keys in a tile, sinc
 
 <Section id="measured" title="Traffic, time and memory">
 
-**Traffic.** Let fast memory hold $M$ words with $d_h\le M\le Nd_h$. Theorem 2 of Dao et al. gives
+**Traffic.** Let fast memory hold $M$ words with $d_h^2\le M\le Nd_h$, up to constant factors. In this range the comparison in Theorem 2 of Dao et al. gives
 
 $$
 \Theta(Nd_h+N^2)\ \text{for standard attention},\qquad
 \Theta\!\Big(\frac{N^2d_h^2}{M}\Big)\ \text{for FlashAttention}
 $$
 
-words of traffic. The second follows from the count of passes. Order $M/d_h$ tokens fit on the chip, so there are order $Nd_h/M$ passes, and each moves order $Nd_h$ words. [The tiling chapter](#/attention-tiling/count) carries out this count with constants and discusses the matching lower bound. FlashAttention moves fewer words when $d_h^2$ is well below $M$. Here $d_h^2=4096$, while the 192 KB of one SM hold about $98000$ float16 numbers.
+words of traffic. Why the lower limit on $M$? A square tile of $d_h$ queries by $d_h$ keys needs order $d_h^2$ words. When it fits, loading the queries and keys costs only a constant number of words per score. The same tiling works for the product of the weights and values. With much less fast memory, reloading inputs for smaller tiles can cost more than storing the scores.
+
+The FlashAttention count follows from the number of passes. Order $M/d_h$ tokens fit on the chip, so there are order $Nd_h/M$ passes, and each moves order $Nd_h$ words. [The tiling chapter](#/attention-tiling/count) carries out this count with constants and discusses the matching lower bound. FlashAttention moves fewer words when $d_h^2$ is well below $M$. Here $d_h^2=4096$, while the 192 KB of one SM hold about $98000$ float16 numbers.
 
 **Time.** The paper measured one setting of GPT-2 medium on an A100, forward and backward together.
 

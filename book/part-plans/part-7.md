@@ -225,7 +225,7 @@ Later reasoning models let a mode, effort level or token budget set how long the
 In a causal model a new token leaves the keys and values of earlier tokens unchanged, so generation can store them and compute only the new row, as long as old positions keep their numbers. The store grows with every token and is read at every step, so this memory traffic, more than arithmetic, often limits decoding speed.
 - standard, published. Has text, exercises.
 - teaches: KV cache.
-- graph-edges: needs attention, masks; needed by prefill-decode, paged-attention, long-context; covers prefill-decode; same idea as mqa, state-space-models, agents-tools; fixed by paged-attention; makes practical decoding.
+- graph-edges: needed by mqa, mla, prefill-decode, paged-attention, long-context; needs attention, masks; covers prefill-decode; same idea as mqa, state-space-models, agents-tools; fixed by paged-attention; makes practical decoding.
 
 ## prefill-decode: Prefill and decode
 

@@ -2,7 +2,7 @@ During decoding, attention reads the keys and values of all earlier tokens from 
 
 <Section id="latent" title="A shared latent for keys and values">
 
-With $h$ heads of width $d_h$, a <Link id="kv-cache" /> holds $2hd_h$ numbers per token and layer. <Link id="mqa" /> and <Link id="gqa" /> reduce this by letting heads share keys and values. Then heads in the same group can no longer look for different things in the same token. The DeepSeek-V2 report measures the loss on dense 7B models, where MMLU accuracy is 45.2% with full multi-head attention, 41.2% with eight groups and 37.9% with one ([DeepSeek-AI (2024), table 8](https://arxiv.org/pdf/2405.04434#page=32)).
+With $h$ heads of width $d_h$, a <Link id="kv-cache" /> holds $2hd_h$ numbers per token and layer. <Link id="mqa" /> and <Link id="gqa" /> reduce this by letting heads share keys and values. Heads in a group must use the same key and value features, but their [different queries](#/mqa/share) can still select different tokens. The DeepSeek-V2 report measures the loss on dense 7B models, where MMLU accuracy is 45.2% with full multi-head attention, 41.2% with eight groups and 37.9% with one ([DeepSeek-AI (2024), table 8](https://arxiv.org/pdf/2405.04434#page=32)).
 
 All the keys and values of a token are linear functions of the same hidden state, so they are redundant even when no head shares with another. MLA makes this explicit. Write $x_t\in\mathbb R^d$ for the hidden state of token $t$ as a column, and let
 

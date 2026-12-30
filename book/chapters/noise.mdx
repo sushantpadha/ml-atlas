@@ -4,7 +4,7 @@ Training on image-caption pairs from the web treats the recorded caption as corr
 
 <Link id="clip">CLIP</Link> takes its labels from the web. Image $i$ goes with caption $i$ because they were found together, and every caption $j\ne i$ counts as wrong. CLIP's 400 million pairs came from web searches for 500,000 queries, with up to 20,000 pairs kept per query ([Radford et al., section 2.2](https://arxiv.org/pdf/2103.00020)), and that section reports no rate of mismatched captions.
 
-Two kinds of labelling error can result. A caption such as "IMG_2041" says nothing about its image, yet the loss pulls the two together. And a second caption that fits, say "ferry leaving the harbour" beside "white boat at sea", is marked wrong. The second error is the subject here, because its penalty grows with how well the model has learned the match.
+Two kinds of labelling error can result. A caption such as "IMG_2041" says nothing about its image, yet the loss pulls the two together. And a second caption that fits, say "ferry leaving the harbour" beside "white boat at sea", is marked wrong. We will spend more time on the second error, because its penalty grows with how well the model has learned the match.
 
 > **The false-negative gradient.** Under a one-hot target, the derivative of the row loss with respect to the score of an unmarked caption is its predicted probability, whether or not the caption fits the image.
 
@@ -16,7 +16,9 @@ Which targets repair this when several captions are known to fit, which losses r
 
 Take one row of logits $s$, with $p=\operatorname{softmax}(s)$ over the captions, and a one-hot target $y$ for the diagonal index. The gradient is $\partial\ell/\partial s_j=p_j-y_j$. For an unmarked $j$, $y_j=0$, so the derivative is $p_j$ and descent lowers $s_j$ in proportion to the probability the model gave it. A caption the model rightly scores high is pushed down the most.
 
-This derivative concerns one draw. Suppose the same two captions are the only candidates and each is marked half the time. The derivative for the second is $p_2$ on one draw and $p_2-1$ on the other. Its expectation vanishes at $p_2=1/2$. A penalty on one draw need not imply a low score on average.
+Now suppose the recorded caption $i$ does not describe the image. Its derivative is $p_i-1$, so the less probability the model gives the mismatch, the more strongly descent raises its logit. If a different caption $j$ fits, the same update lowers $s_j$. To stop rewarding the mismatch, we must leave it out of the set of valid captions when we construct the target.
+
+The penalty on an unmarked match concerns one draw. Suppose the same two captions are the only candidates and each is marked half the time. The derivative for the second is $p_2$ on one draw and $p_2-1$ on the other. Its expectation vanishes at $p_2=1/2$. A penalty on one draw need not imply a low score on average.
 
 If we know that captions in a set $\mathcal{P}$ of $m$ indices are valid, there are two natural targets. The first spreads the target evenly,
 

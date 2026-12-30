@@ -141,7 +141,7 @@ SwiGLU replaces the MLP's hidden layer by the product of two linear projections,
 Multi-query attention keeps a query projection per head but lets all heads read one shared key and value projection. At fixed head width this divides the key-value cache by the number of heads, which speeds token-by-token decoding far more than training.
 - standard, published. Has text, exercises.
 - teaches: Multi-query attention.
-- graph-edges: needs heads, attention; needed by gqa; same idea as kv-cache; fixed by gqa; trades off with heads.
+- graph-edges: needs heads, attention, kv-cache; needed by gqa; same idea as kv-cache; fixed by gqa; trades off with heads.
 
 ## gqa: Grouped-query attention
 
@@ -155,7 +155,7 @@ Grouped-query attention splits the query heads into groups and gives each group 
 Multi-head latent attention caches one short vector per token and lets each head derive its keys and values from it by learned matrices, scoring against the vector directly. This shrinks the cache many times at the cost of more arithmetic per cached token.
 - short, published. Has text, exercises.
 - teaches: Multi-head latent attention.
-- graph-edges: needs heads, attention, rope; same idea as low-rank, pca; trades off with gqa.
+- graph-edges: needs heads, attention, kv-cache, rope; same idea as low-rank, pca; trades off with gqa.
 
 ## sliding-window: Sliding-window attention
 

@@ -12,7 +12,7 @@ graph-edges:
     - { to: gradients, why: "A gradient is only right near the point where it was measured. PPO meets the same limit with samples, and stops crediting one once its probability has moved a set distance." }
 research:
   pack: false
-  sources: [ppo, backtobasics, deepseekmath]
+  sources: [ppo, backtobasics, deepseekmath, schulman2015high, schulman2015trust]
 ---
 
 ## Topics

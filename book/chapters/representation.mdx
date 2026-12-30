@@ -1,4 +1,4 @@
-A representation should keep the differences between inputs that a later task needs and ignore the others. Without labels, pairs of augmented views of one image can specify what to ignore. Agreement between paired views is not sufficient, since a constant output agrees perfectly, so the training objective must also compare different images. Whether the result is useful is measured on another task, commonly by fitting a linear classifier to the frozen features. No pairing objective can by itself exclude shortcuts such as a watermark that both views share.
+A representation should keep the differences between inputs that a later task needs and ignore the others. Without labels, pairs of augmented views of one image can specify what to ignore. Agreement between paired views is not sufficient, since a constant output agrees perfectly, so training needs a further mechanism to prevent collapse. Contrastive methods compare different images. [DINO](#/dino/moving) instead uses a slowly moving teacher with centred and sharpened targets. Whether the result is useful is measured on another task, commonly by fitting a linear classifier to the frozen features. No pairing objective can by itself exclude shortcuts such as a watermark that both views share.
 
 <Section id="nuisance" title="Invariance from pairs of views">
 
@@ -17,9 +17,9 @@ Code colour and shape separately as $-1$ or $+1$. Choose a dashed group uniforml
 
 Learning from pairs is older than the current methods. [Bromley and colleagues (1993)](https://proceedings.neurips.cc/paper_files/paper/1993/file/288cc0ff022877bd3df94bc9360b9c5d-Paper.pdf) compared two signatures with two copies of one network, which they called Siamese. [Hadsell, Chopra and LeCun (2006)](http://yann.lecun.com/exdb/publis/pdf/hadsell-chopra-lecun-06.pdf) trained such a pair to bring similar inputs together, observed that this alone usually leads to a collapsed solution, and added a term that pushes dissimilar inputs apart up to a margin.
 
-> **Learning from views.** Choose random transformations that should not change the answer. Train an encoder so that two transformed views of one input have closer outputs than views of different inputs.
+> **Contrastive learning from views.** Choose random transformations that should not change the answer. Train an encoder so that two transformed views of one input have closer outputs than views of different inputs.
 
-Why is the comparison with other inputs needed, what does it fail to guarantee, and how can we test what the encoder has kept?
+How does the comparison with other inputs discourage collapse, what does it fail to guarantee, and how can we test what the encoder has kept?
 
 </Section>
 
@@ -27,7 +27,7 @@ Why is the comparison with other inputs needed, what does it fail to guarantee, 
 
 For an image $x$ and a random augmentation $A$, an encoder $f$ produces a representation $h=f(A(x))$, and a second map $g$, the projection head, turns that into $z=g(h)$, which is what training compares. Draw two augmentations independently for one image and call the results $z$ and $z'$. The obvious score is the expected squared distance $\mathbb{E}\lVert z-z'\rVert^2$, taken over images and augmentations.
 
-Set every output to the same constant vector. The score is zero, the best possible, but the constant $z$ carries no information about the image. So we have to compare the distance within an image with the distance between images. Let $\tilde z$ come from a view of an independently drawn image.
+Set every output to the same constant vector. The score is zero, the best possible, but the constant $z$ carries no information about the image. One way to expose the collapse is to compare the distance within an image with the distance between images. Let $\tilde z$ come from a view of an independently drawn image.
 
 | Encoder | Within a colour group | Between independent items |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ $$
 =2\,\operatorname{tr}\operatorname{Cov}\bigl(\mathbb{E}[z\mid x]\bigr).
 $$
 
-The gap measures how much the image means vary. A constant representation gives zero, but maximising the gap alone fails too. Doubling every vector quadruples the gap without adding information. SimCLR fixes the vector length at one and rewards agreement relative to views of other images. In <Link id="infonce" />, a high similarity to other images increases the denominator and reduces the probability assigned to the paired view.
+The gap measures how much the image means vary. A constant representation gives zero, but maximising the gap alone fails too. Doubling every vector quadruples the gap without adding information. The contrastive method [SimCLR](#/simclr) fixes the vector length at one and rewards agreement relative to views of other images. In <Link id="infonce" />, a high similarity to other images increases the denominator and reduces the probability assigned to the paired view.
 
 The identity does not say which features produce the spread. A watermark that differs between sources gives a positive gap too.
 

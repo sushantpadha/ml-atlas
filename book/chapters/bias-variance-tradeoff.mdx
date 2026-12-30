@@ -1,4 +1,4 @@
-A more flexible model always attains a lower training error on the same data, yet past some point its error on new data rises. For squared loss there is an exact account of this. Averaged over training sets, the expected error at a point is the sum of the noise, the squared bias of the average prediction and the variance of the prediction around that average. The identity holds for every method, but it does not say how either term moves as a model grows.
+Enlarging a model class cannot raise the minimum training error, since the old fits are still available. The error on new data can rise even as the training error falls. For squared loss there is an exact account of this. Averaged over training sets, the expected error at a point is the sum of the noise, the squared bias of the average prediction and the variance of the prediction around that average. The identity holds for every method, but it does not say how either term moves as a model grows.
 
 <Section id="crews" title="Variation across training sets">
 

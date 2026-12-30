@@ -99,7 +99,7 @@ The expectation of a quantity weights each of its values by its probability, and
 The variance of a random variable with a finite second moment is its expected squared distance from its mean. The variance of a sum is the sum of all pairwise covariances, so an average of B uncorrelated terms of equal variance has that variance divided by B, and correlated terms need not.
 - full, published. Has pack, text.
 - teaches: Variance, Correlation, Covariance.
-- graph-edges: needs expectation; needed by gaussians, monte-carlo, mle, statistical-bias-variance, sgd, adam, linear, pca, initialisation, batchnorm, layernorm, diffusion, scaling, rmsnorm, representation, results; same idea as evaluation.
+- graph-edges: needs expectation; needed by gaussians, monte-carlo, mle, statistical-bias-variance, sgd, adam, linear, pca, bias-variance-tradeoff, initialisation, batchnorm, layernorm, diffusion, scaling, rmsnorm, representation, results; same idea as evaluation.
 
 ## gaussians: Gaussians
 
@@ -169,7 +169,7 @@ A prior is a probability law for a parameter, and Bayes' rule turns it and the l
 The bias of an estimator is the gap between its expected value and the quantity it estimates, and its variance measures its spread around that expected value. When the second moment is finite, the mean squared error is the squared bias plus the variance, so a biased estimator can have a smaller error than an unbiased one.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs expectation, variance; needed by bias-variance-tradeoff.
+- graph-edges: needs expectation, variance.
 
 ## sgd: Gradient descent and SGD
 

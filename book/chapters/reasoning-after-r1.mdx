@@ -10,7 +10,7 @@ Three open reports show different ways to build the control. The simplest has tw
 
 The dated model reports and their settings are [collected in Frontier](#/frontier-today/effort-settings).
 
-To have several effort levels that each use their tokens well, the budget can enter the reward. [Kimi K3, section 4.1.2](https://arxiv.org/pdf/2607.24653) (August 2026) estimates an initial budget for each problem and, when a trajectory exceeds a multiple $\tau$ of it, replaces the task reward with $-1$, even if the answer is right. Training starts with a relatively large $\tau$ for the max level and then lowers it to obtain high and low levels. Nine experts, three task domains at three efforts, are then distilled into one model.
+To have several effort levels that each use their tokens well, the budget can enter the reward. [Kimi K3, section 4.1.2](https://arxiv.org/pdf/2607.24653) (August 2026) estimates an initial budget for each problem and, when a trajectory exceeds a multiple $\tau$ of it, replaces the task reward with $-1$, even if the answer is right. Training starts with a relatively large $\tau$ for the max level and then lowers it to obtain high and low levels. The nine experts, one for each combination of three domains and three effort levels, then teach a single student by [on-policy distillation](#/on-policy). The student generates the prefixes and the corresponding expert supplies the target distribution for each next token (section 4.1.3).
 
 <CodeOnly>
 

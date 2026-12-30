@@ -2,7 +2,7 @@ Gradient descent on an ill-conditioned quadratic takes a step small enough for i
 
 <Section id="valley" title="One step size for two curvatures">
 
-Consider $f(w)=\tfrac12(w_1^2+100w_2^2)$. Gradient descent with step $\eta$ multiplies $w_1$ by $1-\eta$ and $w_2$ by $1-100\eta$. Convergence in $w_2$ requires $0\lt\eta\lt0.02$, and with such a step $w_1$ loses at most 2 per cent of its value per update. The best single step is $\eta=2/101$, which takes $(1,1)$ to $(0.980,-0.980)$. The two multipliers have equal size and opposite signs. The gradient component along $w_1$ then keeps its sign from step to step, while the component along $w_2$ changes sign at every step. This alternation is the zigzag of <Link id="curvature" />.
+Consider $f(w)=\tfrac12(w_1^2+100w_2^2)$. Gradient descent with step $\eta$ multiplies $w_1$ by $1-\eta$ and $w_2$ by $1-100\eta$. Convergence in $w_2$ requires $0\lt\eta\lt0.02$, and with such a step $w_1$ loses at most 2 per cent of its value per update. The best single step is $\eta=2/101$, which takes $(1,1)$ to $(0.980,-0.980)$. The two multipliers have equal size and opposite signs. The gradient component along $w_1$ then keeps its sign from step to step, while the component along $w_2$ changes sign at every step. The path therefore zigzags across the narrow valley as it moves along it.
 
 A step above $0.02$ and below $1$ would accelerate the shallow direction and make $w_2$ diverge. What we want is an update that enlarges the response to a persistent gradient without enlarging the response to an alternating one. A rule that looks only at the current gradient cannot distinguish the two, so it must keep some state from earlier steps.
 

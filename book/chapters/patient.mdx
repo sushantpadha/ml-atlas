@@ -16,7 +16,7 @@ What does the student learn when the views differ, which further inputs can be u
 
 <Section id="consistent" title="The target under independent views">
 
-Treat augmentation as <Link id="augmentation" /> does, as drawing a random transformation and applying it to the image $x$. Let $a$ be the student's view, $p_T$ the teacher's probabilities and $q_S$ the student's. The consistent loss is
+To augment an image $x$, draw a random transformation and apply it to $x$. Let $a$ be the student's view, $p_T$ the teacher's probabilities and $q_S$ the student's. The consistent loss is
 
 $$
 L=\mathbb E_a\,\operatorname{CE}\big(p_T(a(x)),\,q_S(a(x))\big),

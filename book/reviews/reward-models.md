@@ -13,3 +13,5 @@ Unverified, minor: Bradley and Terry (1952) not opened; cited as Christiano et a
 Where to look: the table at 390 px (npm run browser not run).
 
 Strict review (issue #9, 2026-12-30): opening example shortened.
+
+First reading pass (2026-12-31). Hamilton et al. (2023), p. 2, describe Bradley and Terry as rediscovering the model in 1952. The chapter cites that account.

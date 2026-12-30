@@ -41,7 +41,7 @@ Five identities follow from <Link id="expectation">linearity</Link>.
    \mathbb{E}(X-c)^2=\operatorname{Var}X+(\mu-c)^2.
    $$
 
-   The left side is smallest at $c=\mu$, where it equals the variance.
+   The left side is smallest at $c=\mu$, where it equals the variance. If $X$ estimates a fixed quantity $c$, then $\mu-c$ is its bias. The identity says that mean squared error is variance plus squared bias.
 5. If $X'$ is an independent copy of $X$, then $\operatorname{Var}X=\tfrac12\mathbb{E}(X-X')^2$. The variance is half the mean squared distance between two draws.
 
 A fair die has $\mathbb{E}X=7/2$ and $\mathbb{E}X^2=91/6$, hence variance $35/12$ and standard deviation about 1.71. A Bernoulli variable, equal to 1 with probability $p$ and 0 otherwise, has $X^2=X$, so its variance is $p-p^2=p(1-p)$, which is at most $1/4$.
@@ -246,7 +246,7 @@ $$
 \frac Vk+\frac{k-1}{k}\,\rho V,
 $$
 
-where $V$ is the variance of one measurement given the choice and $\rho$ is the average correlation (eq. 7). This is Theorem 2 with their $k$ as our $B$. The cheaper estimator is also biased for the unconditional mean, so variance, bias and mean squared error have to be considered separately, as in <Link id="statistical-bias-variance">statistical bias and variance</Link>.
+where $V$ is the variance of one measurement given the choice and $\rho$ is the average correlation (eq. 7). This is Theorem 2 with their $k$ as our $B$. The cheaper estimator is also biased for the unconditional mean, so a smaller variance need not give a smaller mean squared error. By [identity 4](#/variance/second-moment), the mean squared error is the variance plus the square of the bias.
 
 <figure><img src="figures/variance/bouthillier-standard-error.webp" alt="Two panels of standard deviation against the number of samples k: curves for estimators with fixed hyperparameters flatten at a floor, while the ideal estimator keeps falling." /><figcaption>The standard deviation of a mean of k performance measurements on two tasks. Curves that flatten are correlated repetitions, and the ideal estimator keeps falling; the bands show the uncertainty of the standard deviation. Bouthillier et al., <a href="https://arxiv.org/pdf/2103.03098">Accounting for variance in machine learning benchmarks</a>, Figure 5, CC BY 4.0.</figcaption></figure>
 

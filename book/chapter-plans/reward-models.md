@@ -13,7 +13,7 @@ graph-edges:
     - { to: logistic, why: "A comparison is a yes or no label on the difference between two scores." }
 research:
   pack: false
-  sources: [instructgpt, christiano17, lengthbias]
+  sources: [instructgpt, christiano17, lengthbias, hamilton2023many]
 ---
 
 ## Topics

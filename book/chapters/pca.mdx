@@ -53,7 +53,7 @@ X^\top X=\begin{pmatrix}10&8\\8&10\end{pmatrix},\qquad
 \lambda_2=2,\ v_2=\tfrac{1}{\sqrt2}(1,-1).
 $$
 
-With the singular value decomposition $X=USV^\top$ we have $X^\top X=VS^2V^\top$. The eigenvectors are the columns $v_j$ of $V$, and the sum kept along $v_j$ is the squared singular value $s_j^2$.
+Write the full singular value decomposition as $X=USV^\top$, where $U$ and $V$ are orthogonal and $S$ is a $B\times d$ rectangular diagonal matrix. Since $U^\top U=I$, we have $X^\top X=VS^\top S V^\top$. The eigenvectors are the columns $v_j$ of $V$, and the sum kept along $v_j$ is the corresponding diagonal entry of $S^\top S$, the squared singular value $s_j^2$ or zero.
 
 For $r$ directions, maximising one direction at a time does not by itself show that the first $r$ together are best. Let the columns of $Q$, shape $[d,r]$, be any orthonormal set. The kept sum is
 
@@ -61,14 +61,14 @@ $$
 \lVert XQ\rVert^2=\sum_{j=1}^{d}s_j^2\,w_j,\qquad w_j=\lVert Q^\top v_j\rVert^2,
 $$
 
-where $s_j=0$ beyond the rank of $X$ and matrix norms sum the squares of all entries. Each weight satisfies $0\le w_j\le1$, because projection cannot lengthen a unit vector, and the weights add up to $r$, because the $v_j$ form an orthonormal basis and $Q$ has $r$ unit columns. With $s_1\ge s_2\ge\cdots$, the sum is largest when the whole budget $r$ sits on the first $r$ terms, which $Q=V_r=(v_1,\ldots,v_r)$ achieves. Therefore
+where $s_j=0$ beyond the rank of $X$ and squared matrix norms sum the squares of all entries. Each weight satisfies $0\le w_j\le1$, because projection cannot lengthen a unit vector, and the weights add up to $r$, because the $v_j$ form an orthonormal basis and $Q$ has $r$ unit columns. With $s_1\ge s_2\ge\cdots$, the sum is largest when the whole budget $r$ sits on the first $r$ terms, which $Q=V_r=(v_1,\ldots,v_r)$ achieves. Therefore
 
 $$
 Z=XV_r\ \ [B,r],\qquad \hat X=ZV_r^\top\ \ [B,d],\qquad
 \lVert X-\hat X\rVert^2=\sum_{j>r}s_j^2.
 $$
 
-This also covers every matrix of rank at most $r$. Its rows lie in some $r$-dimensional subspace, and within that subspace the closest rows to those of $X$ are the projections. So no rank-$r$ matrix has a smaller sum of squared differences from $X$. This is the theorem of Eckart and Young, which <Link id="low-rank" /> treats alone.
+This also covers every matrix of rank at most $r$. Its rows lie in some $r$-dimensional subspace, and within that subspace the closest rows to those of $X$ are the projections. So no rank-$r$ matrix has a smaller sum of squared differences from $X$. This is the Eckart-Young theorem for squared reconstruction error.
 
 Centring is part of the result. If the points are approximated by $m$ plus a vector in a subspace with projector $P$, the error splits as
 

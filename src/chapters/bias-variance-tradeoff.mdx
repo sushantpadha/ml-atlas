@@ -2,7 +2,7 @@
 
 The sea floor along a quay follows a smooth curve. A crew takes $15$ depth soundings at fixed places, each with some error, and fits a curve. Now imagine that hundreds of crews do the same on different days. The floor is the same, the places are the same and only the errors differ.
 
-If every crew fits a straight line, the crews agree with each other and are all wrong in the same way. A line cannot bend. If every crew fits a wiggly polynomial of degree $10$, each curve chases its own errors. Average all the curves and you get the true floor. Pick one crew and you may be far off.
+If every crew fits a straight line, the crews nearly agree with each other and are all wrong in much the same way. A line cannot bend. If every crew fits a wiggly polynomial of degree $10$, each curve chases its own errors. Average all the curves and you get the true floor. Pick one crew and you may be far off.
 
 There are two ways to be wrong. You can be wrong together, which is bias. You can be wrong each in your own way, which is variance. A single crew suffers from both and cannot see which is which.
 
@@ -56,7 +56,7 @@ variance = mean((curve - m)^2)
 
 <Section id="which" title="Which one do you have?">
 
-You cannot measure either from one training set, but you can look at the signs. If training and validation error are both high and close together, bias rules. More data will not help. Use a richer model, better features or a weaker penalty. If the training error is low and the validation error much higher, variance rules. More data, a penalty, an earlier stop or a simpler model will help.
+You cannot measure either from one training set, but you can look at the signs. If training and validation error are both close together and well above the level the noise alone would give, bias rules. More data will not help. Use a richer model, better features or a weaker penalty. If the training error is low and the validation error much higher, variance rules. More data, a penalty, an earlier stop or a simpler model will help.
 
 You have already met several dials that trade one for the other. The width in <Link id="kernel-regression" />, the number of voters in <Link id="nearest-neighbours" />, the penalty in <Link id="ridge" /> and the depth of a tree all do it. Ridge accepts a little bias on purpose because it buys a large drop in variance.
 
@@ -68,7 +68,7 @@ One move reduces variance and leaves bias alone. Average several models. If thei
 
 The same split helps far away from polynomials. In <Link id="self-consistency" />, a language model answers a question many times and the majority wins. That removes the scatter between samples. If the model misunderstands the question, all samples share the mistake and the vote only confirms it. Votes cure variance and not bias.
 
-In <Link id="policy-gradients" />, the gradient is right on average and very noisy, so most of the engineering goes into reducing variance without adding much bias.
+In <Link id="policy-gradients" />, the basic gradient estimate is right on average and noisy, and subtracting a baseline can reduce its variance without introducing bias.
 
 Then there is a puzzle. By the figure above, a network with far more weights than examples should be a disaster of variance. In practice such networks do well. The split is not wrong, because it is an identity and holds for every method. What fails is the assumption that variance must keep rising with the number of weights. The next chapter looks past the right edge of the figure.
 

@@ -1,12 +1,10 @@
-<Section id="crews" title="Fifteen soundings, many crews">
+A more flexible model always attains a lower training error on the same data, yet past some point its error on new data rises. For squared loss there is an exact account of this. Averaged over training sets, the expected error at a point is the sum of the noise, the squared bias of the average prediction and the variance of the prediction around that average. The identity holds for every method, but it does not say how either term moves as a model grows.
 
-The sea floor along a quay follows a smooth curve. A crew takes $15$ depth soundings at fixed places, each with some error, and fits a curve. Now imagine that hundreds of crews do the same on different days. The floor is the same, the places are the same and only the errors differ.
+<Section id="crews" title="Variation across training sets">
 
-If every crew fits a straight line, the crews nearly agree with each other and are all wrong in much the same way. A line cannot bend. If every crew fits a wiggly polynomial of degree $10$, each curve chases its own errors. Average all the curves and you get the true floor. Pick one crew and you may be far off.
+Take a smooth curve, $f(x)=\sin x$ on $[0,6]$, and observe it at $15$ fixed inputs with independent noise of standard deviation $0.4$. Fitting a polynomial to these observations gives one predictor. A second set of observations at the same inputs, differing only in the noise, gives another. To judge the *method* rather than one lucky or unlucky fit, we ask what the fits do on average over many such training sets, and how far a single one strays from that average.
 
-There are two ways to be wrong. You can be wrong together, which is bias. You can be wrong each in your own way, which is variance. A single crew suffers from both and cannot see which is which.
-
-Guess how the two change as the curves become more flexible, and where their sum is smallest.
+A straight line cannot follow the curve. The lines fitted to different training sets are nearly alike, and their average is still far from $\sin x$. A polynomial of degree $10$ can follow it closely, so the average of many fits is nearly correct, but each fit chases its own noise and may be far from the average. The first kind of error is called **bias** and the second **variance**. A single training set gives one fit and cannot show which of the two it suffers from. As the degree grows, how do you expect each to change, and where will their sum be smallest?
 
 <figure>
 <svg viewBox="0 0 390 226" role="img" aria-label="Error against polynomial degree. Squared bias falls from 0.18 at degree 1 to almost zero at degree 3. Variance rises from 0.01 at degree 0 to 0.15 at degree 10. Their sum is lowest at degree 3.">
@@ -16,77 +14,81 @@ Guess how the two change as the curves become more flexible, and where their sum
 <g textAnchor="middle"><text x="80" y="194">1</text><text x="140" y="194">3</text><text x="200" y="194">5</text><text x="260" y="194">7</text><text x="320" y="194">9</text><text x="206" y="216">Degree of the polynomial</text></g>
 <text x="110" y="60">sum</text><text x="72" y="104">bias</text><text x="274" y="164">variance</text>
 </svg>
-<figcaption>Measured over 20000 simulated crews. The dashed line is squared bias, the thin line variance and the thick line their sum.</figcaption>
+<figcaption>Squared bias (dashed), variance (thin) and their sum (thick) against polynomial degree, over 20000 simulated training sets. The noise variance of 0.16, which adds to every point of the sum, is not drawn.</figcaption>
 </figure>
-
-A line has a squared bias of $0.184$ and a variance of $0.020$. At degree $3$ the bias has almost vanished and the variance is $0.038$. From there on, more freedom only adds variance. The training error meanwhile falls at every degree, from $0.35$ to $0.12$ to $0.04$, and gives no hint of the turn.
+A line has a squared bias of $0.184$ and a variance of $0.020$, both averaged over a grid on $[0,6]$. At degree $3$ the squared bias is below $0.005$, the variance is $0.038$ and their sum is the smallest of all degrees. From there on, more freedom mostly adds variance, which reaches $0.15$ at degree $10$. The training error meanwhile falls at every degree. It is $0.35$, $0.12$ and $0.04$ at degrees $1$, $3$ and $10$, and it gives no sign of the turn.
 
 </Section>
 
-<Section id="split" title="Where the split comes from">
+<Section id="split" title="The decomposition of squared error">
 
-Think of darts. One player's darts land in a tight group, a hand's width left of the centre. Another's land all over the board, centred on the bull's eye. Both have the same average squared distance to the centre. You would tell the first to aim differently and the second to hold still.
-
-In the picture, a dart is the prediction of one crew at one place and the centre is the true depth. The analogy ends in one respect. A player can throw many darts, and you have a single training set. You see one dart and no board.
-
-Fix a place $x$. Let $f$ be the true value there, $\hat f$ the prediction of a random crew and $m=\mathbb E[\hat f]$ the average over crews. A new sounding is $y=f+\varepsilon$ with noise variance $\sigma^2$. Add and subtract $m$.
+Fix an input $x$. Let $f$ be the true value there, $\hat f$ the prediction of a model trained on a random training set and $m=\mathbb E[\hat f]$ its average over training sets. A new observation is $y=f+\varepsilon$, where $\varepsilon$ has mean zero, variance $\sigma^2$ and is independent of the training set. Adding and subtracting $m$,
 
 $$
 y-\hat f=\underbrace{\varepsilon}_{\text{noise}}+\underbrace{(f-m)}_{\text{fixed number}}+\underbrace{(m-\hat f)}_{\text{mean zero}}.
 $$
 
-Square and average. The three cross terms vanish, because $\varepsilon$ and $m-\hat f$ have mean zero and are independent of each other, and $f-m$ is a constant.
+Square and take expectations. The cross term of the two random parts vanishes because they are independent with mean zero, and the two cross terms with $f-m$ vanish because $f-m$ is a constant multiplying a quantity of mean zero. What remains is
 
-$$
-\mathbb E[(y-\hat f)^2]=\sigma^2+(f-m)^2+\operatorname{Var}(\hat f).
-$$
+> **The bias-variance decomposition.** $\mathbb E\big[(y-\hat f)^2\big]=\sigma^2+(f-m)^2+\operatorname{Var}(\hat f)$.
 
-For least squares with $d$ weights on $B$ soundings, the variance averaged over the measured places is $\sigma^2d/B$. A line has two weights, and $0.16\times2/15=0.021$, close to the measured value. So each new weight costs the same variance. It pays off only if it removes more bias than that.
+The last term can be computed exactly for least squares with $d\le n$ linearly independent feature columns at $n$ observations. The fitted values are $Hy$, with $H$ the projection onto the columns, so their random part is $H\varepsilon$. The sum of their variances is $\sigma^2\operatorname{tr}(HH^\top)=\sigma^2d$, and the average over the observed inputs is $\sigma^2d/n$. A line has two weights and there are $15$ observations, which gives $0.16\times2/15=0.021$, close to the $0.020$ measured on the grid. Each new weight therefore adds the same variance at the observed inputs, $\sigma^2/n$, and it pays for itself only if it removes more squared bias than that.
+
+The same accounting works for methods that are not polynomials. In $k$-nearest-neighbour regression with fixed inputs, the prediction is the mean of $k$ noisy targets. Its variance is $\sigma^2/k$, and its bias is the gap between $f(x)$ and the average of $f$ at those $k$ inputs, which tends to grow as farther neighbours join ([Hastie, Tibshirani and Friedman, equation 7.10](https://hastie.su.domains/ElemStatLearn/)). For ridge regression, penalty $\lambda$ replaces the variance $\sigma^2/s^2$ of the weight along a direction with singular value $s$ by $\sigma^2s^2/(s^2+\lambda)^2$, and adds a bias of $-\lambda w/(s^2+\lambda)$, where $w$ is the true weight there. At $s=0.2$ and $\lambda=0.04$ the variance falls from $25\sigma^2$ to $6.25\sigma^2$, while half of the true weight is lost. <Link id="ridge" /> derives the shrinkage.
+
+<figure><img src="figures/generalisation/bias-variance.webp" alt="Curves against the logarithm of the ridge penalty. Squared bias rises and variance falls as the penalty grows. Their sum has a minimum in between, and the test error follows the same shape shifted upwards." /><figcaption>The same split with flexibility set by a penalty, for 24 Gaussian basis functions and 100 data sets of 25 points. Flexibility increases to the left. The test error is the sum plus noise. C. Bishop, <a href="https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf">Pattern recognition and machine learning</a>, 2006, figure 3.6, p. 151.</figcaption></figure>
+
+The simulation behind our own figure is short.
 
 ~~~text
-for r in 1 .. R:                    # crews
-    y = f(places) + noise           # [B]
+for r in 1 .. R:                    # training sets
+    y = f(places) + noise           # [n]
     curve[r] = fit(places, y) on a grid     # [R,G]
-m = mean(curve, crews)              # [G]
+m = mean(curve, training sets)      # [G]
 bias2 = mean((m - f(grid))^2)
 variance = mean((curve - m)^2)
 ~~~
 
 </Section>
 
-<Section id="which" title="Which one do you have?">
+<Section id="which" title="Diagnosing bias and variance">
 
-You cannot measure either from one training set, but you can look at the signs. If training and validation error are both close together and well above the level the noise alone would give, bias rules. More data will not help. Use a richer model, better features or a weaker penalty. If the training error is low and the validation error much higher, variance rules. More data, a penalty, an earlier stop or a simpler model will help.
+With one training set neither term can be measured, but the training and validation errors give signs. If both are close together and well above the level that noise alone would give, bias dominates. More data will then help little, and the remedy is a richer model, better features or a weaker penalty. If the training error is far below the validation error, variance dominates, and more data, a penalty, an earlier stop or a simpler model should help. The noise level is rarely known, so treat these as heuristics.
 
-You have already met several dials that trade one for the other. The width in <Link id="kernel-regression" />, the number of voters in <Link id="nearest-neighbours" />, the penalty in <Link id="ridge" /> and the depth of a tree all do it. Ridge accepts a little bias on purpose because it buys a large drop in variance.
+Many settings move a method along this scale, among them the bandwidth in <Link id="kernel-regression" />, the number of neighbours in <Link id="nearest-neighbours" />, the penalty in <Link id="ridge" /> and the depth of a tree. Ridge accepts some bias on purpose, and the trade is worthwhile when the variance it removes is larger.
 
-One move reduces variance and leaves bias alone. Average several models. If their errors are independent, the variance of the average of $M$ models is that of one divided by $M$. Real models share training data, so their errors are related and the gain is smaller. Random forests work hard to make their trees differ for this reason.
+Averaging is the move that reduces variance and leaves bias alone. If $M$ predictors have the same mean and variance $v$ and their errors are independent, the variance of their average is $v/M$. Models trained on overlapping data have correlated errors. With correlation $\rho$ between every pair, the variance of the average is $\rho v+(1-\rho)v/M$, which does not fall below $\rho v$ however many models are added. Random forests make their trees differ in order to lower $\rho$.
 
 </Section>
 
-<Section id="modern" title="Votes, gradients and a missing curve">
+<Section id="modern" title="The decomposition beyond polynomials">
 
-The same split helps far away from polynomials. In <Link id="self-consistency" />, a language model answers a question many times and the majority wins. That removes the scatter between samples. If the model misunderstands the question, all samples share the mistake and the vote only confirms it. Votes cure variance and not bias.
+In <Link id="self-consistency" />, a language model answers a question many times and the majority wins. The vote removes much of the scatter between samples. If the model misunderstands the question, however, the samples share the mistake and the vote only confirms it. In <Link id="policy-gradients" />, the basic gradient estimate is right on average and noisy, and subtracting a baseline can reduce its variance without introducing bias. In both cases the two-way split is an analogy where the loss is not squared. For the $0$-$1$ loss the error is not a sum of squared bias and variance, since an estimate may err considerably and still land on the correct side of the decision boundary ([Hastie et al., section 7.3.1](https://hastie.su.domains/ElemStatLearn/)).
 
-In <Link id="policy-gradients" />, the basic gradient estimate is right on average and noisy, and subtracting a baseline can reduce its variance without introducing bias.
+The picture above also suggests that a network with far more weights than examples should suffer enormous variance, and in practice such networks often do well. The identity is not at fault. What fails is the assumption that variance must keep rising with the number of weights. <Link id="double-descent" /> looks past the right edge of the figure. The identity averages over training sets; bounds that hold for the one sample you have are the subject of <Link id="generalisation" />.
 
-Then there is a puzzle. By the figure above, a network with far more weights than examples should be a disaster of variance. In practice such networks do well. The split is not wrong, because it is an identity and holds for every method. What fails is the assumption that variance must keep rising with the number of weights. The next chapter looks past the right edge of the figure.
+Bishop, section 3.2, derives the split and plots it for a hundred data sets. He also remarks that it has limited practical value, since it rests on averages over many data sets while we have one, and with many we would pool them.
 
 <details>
-<summary>What happens to bias and variance if every crew takes four times as many soundings?</summary>
-The variance falls to about a quarter. The bias of a line stays, because a line still cannot bend. The best degree moves up or stays.
+<summary>What happens to bias and variance if every training set has four times as many observations?</summary>
+The variance falls to about a quarter. The bias of a line stays, because a line still cannot bend. The best degree stays or moves up.
 </details>
 
 <details>
 <summary>A model ignores its data and always predicts zero. Describe its bias and variance.</summary>
-The variance is zero, since all crews get the same answer. The bias is as large as the thing it should predict.
+The variance is zero, since every training set gives the same answer. The bias is minus the true value, so the squared bias is as large as the square of what it should predict.
 </details>
 
 <details>
 <summary>Can you reduce the noise term with a better model?</summary>
-No. It belongs to the new measurement. Better instruments or additional features can lower it.
+No. It belongs to the new observation. Better instruments or additional input features can lower it.
 </details>
 
-Bishop section 3.2 derives the split and plots it for a hundred data sets. He also remarks that it has limited practical value, since it needs many data sets.
+<details>
+<summary>You average 100 models with v = 1 and pairwise correlation 0.3. What variance do you get, and what would ten models give?</summary>
+
+A hundred give $0.3+0.7/100=0.307$ and ten give $0.37$. Past ten models, lowering the correlation matters far more than adding members.
+
+</details>
 
 </Section>

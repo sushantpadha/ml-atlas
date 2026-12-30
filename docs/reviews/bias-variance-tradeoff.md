@@ -6,6 +6,8 @@ Fixed: lines agree only nearly; the diagnosis heuristic now allows for noise; th
 
 Added: abstract, core statement, least squares variance derivation, nearest-neighbour and ridge terms, correlated averaging (the last two asserted in the script), the 0-1 loss caveat, Bishop's figure and one question.
 
-Unverified (minor): Hastie et al. equation 7.10 and section 7.3.1 are cited from memory of the standard text and the pack. The random forest remark has no source. Figure licence unchecked.
+Also checked: Hastie et al. equation 7.10 and section 7.3.1.
+
+Unverified (minor): The random forest remark has no source. Figure licence unchecked.
 
 Where to look: `split`, the new figure at 390 px (no browser check, no build). `src/revision.ts` still says "crews" and "soundings".

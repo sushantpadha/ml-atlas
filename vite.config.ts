@@ -82,11 +82,20 @@ export default defineConfig({
       enforce: "pre",
       load(id) {
         if (id !== resolve("src/book.ts")) return;
-        this.addWatchFile(resolve(orderFile));
-        for (const dir of [plansDir, exercisesDir])
-          for (const file of readdirSync(dir))
-            this.addWatchFile(resolve(dir, file));
         return "export const book = " + JSON.stringify(readBook());
+      },
+      // Reload when a plan or exercise file is added, changed or removed.
+      hotUpdate({ file }) {
+        if (
+          ![orderFile, plansDir, exercisesDir].some((path) =>
+            file.startsWith(resolve(path)),
+          )
+        )
+          return;
+        const module = this.environment.moduleGraph.getModuleById(
+          resolve("src/book.ts"),
+        );
+        return module && [module];
       },
     },
     {

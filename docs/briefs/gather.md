@@ -1,6 +1,6 @@
 # Gather
 
-**Goal.** Collect everything a cheap model needs to write an excellent chapter, so that writing takes no research and no decisions about scope. Two steps, for the anchor chapters, which other plans name under `coveredBy`.
+**Goal.** Collect everything a cheap model needs to write an excellent chapter, so that writing takes no research and no decisions about scope. Two steps, for every chapter without a `coveredBy` edge.
 
 ## 1. Frame (Opus or Astra, one cluster per session)
 

@@ -1229,7 +1229,7 @@ const Reader = memo(function Reader({
             <p>{n.idea}</p>
           </div>
         )}
-        {recall && (
+        {!!recall?.length && (
           <div className="recall">
             <h2>Quick revision</h2>
             <ul>

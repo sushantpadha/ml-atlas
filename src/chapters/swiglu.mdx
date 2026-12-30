@@ -28,19 +28,19 @@ The word gate suggests a value between zero and one. Here it can exceed one and 
 
 <Section id="budget" title="Three matrices for the price of two">
 
-A gated layer has three matrices. To compare fairly you must make it narrower. The usual MLP has two matrices of $4d^2$ numbers. Give the gated one a hidden width of two thirds of $4d$ and its three matrices add up to the same $8d^2$. Shazeer did this in the experiments, and LLaMA uses the same factor.
+A gated layer has three matrices. To compare fairly you must make it narrower. The usual MLP has two matrices of $4d^2$ numbers. Give the gated one a hidden width of two thirds of $4d$ and its three matrices add up to the same $8d^2$. [Shazeer (2020), section 3.1](https://arxiv.org/pdf/2002.05202), uses hidden widths $3072$ and $2048$. [Touvron et al. (2023), section 2.2](https://arxiv.org/pdf/2302.13971), report a nominal width of $2(4d)/3$ for LLaMA.
 
-At equal size, the gated versions came out ahead. After $524288$ training steps the log perplexity was $1.677$ with ReLU and $1.636$ with SwiGLU. Lower is better. The paper gives no explanation. Its closing line credits divine benevolence.
+In [Shazeer (2020), Table 1](https://arxiv.org/pdf/2002.05202), held-out log perplexity after $524288$ training steps was $1.677$ with ReLU and $1.636$ with SwiGLU at equal feed-forward parameter count. Lower is better. The paper gives no explanation. Its closing line credits divine benevolence.
 
 The product lets two features of a token interact directly. In a plain layer each unit is a bent sum. Here a unit can compute something like one feature times another. That is a reading of the formula and not a proof that it causes the improvement.
 
-Not every model keeps the two thirds. Mistral 7B uses width $4096$ and hidden width $14336$, a factor of $3.5$. Read the config before you estimate a size.
+[Jiang et al. (2023), Table 1](https://arxiv.org/pdf/2310.06825), report model width $4096$ and hidden width $14336$ for Mistral 7B, a factor of $3.5$. Use the actual hidden width when counting parameters.
 
 If an MLP loads without errors and behaves badly, check the roles of the two input matrices. They have the same shape. Swapping gate and content changes the output and raises no complaint.
 
 <details>
 <summary>What happens if you remove the SiLU and keep the product?</summary>
-You get a bilinear layer. It is still not linear in the token, because two linear maps of it are multiplied. The paper tests this and finds it better than plain ReLU.
+You get a bilinear layer. It is still not linear in the token, because two linear maps of it are multiplied. Its held-out log perplexity was $1.648$ after $524288$ steps in [Shazeer (2020), Table 1](https://arxiv.org/pdf/2002.05202).
 </details>
 
 <details>
@@ -48,6 +48,6 @@ You get a bilinear layer. It is still not linear in the token, because two linea
 Three matrices of 4096 by 14336 give 176160768, about 31 percent more than a plain layer with four times the width.
 </details>
 
-Section 2 of Shazeer's paper lists the gated variants and Table 1 compares them.
+[Shazeer (2020), section 2](https://arxiv.org/pdf/2002.05202), defines SwiGLU and the other gated variants.
 
 </Section>

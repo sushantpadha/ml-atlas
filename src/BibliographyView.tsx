@@ -163,7 +163,10 @@ function EntryRow({
   copyState?: CopyState;
   onCopy: (id: string) => void;
 }) {
+  const [showAllCites, setShowAllCites] = useState(false);
   const trimmed = entry.shortTitle !== entry.title;
+  const shownCites = showAllCites ? entry.cites : entry.cites.slice(0, 3);
+  const extraCount = Math.max(0, entry.cites.length - 3);
   const copyLabel =
     copyState === "copied"
       ? "Copied"
@@ -208,7 +211,7 @@ function EntryRow({
         </div>
         {entry.cited && entry.cites.length > 0 && (
           <ul className="bib-cites" aria-label="Cited in">
-            {entry.cites.map((c) => {
+            {shownCites.map((c) => {
               const ch = byId.get(c.chapter);
               const chTitle = ch?.title ?? c.chapter;
               return (
@@ -225,6 +228,18 @@ function EntryRow({
                 </li>
               );
             })}
+            {extraCount > 0 && (
+              <li>
+                <button
+                  type="button"
+                  className="bib-cites-toggle"
+                  aria-expanded={showAllCites}
+                  onClick={() => setShowAllCites((v) => !v)}
+                >
+                  {showAllCites ? "Show fewer" : `+${extraCount} more`}
+                </button>
+              </li>
+            )}
           </ul>
         )}
       </div>

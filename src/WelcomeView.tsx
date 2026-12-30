@@ -546,7 +546,7 @@ export default function WelcomeView() {
               Explore the map
               <IconArrowRight width={14} height={14} />
             </a>
-            <a href="#/tour" className="welcome-tour-link">
+            <a href="#/map?view=tour" className="welcome-tour-link">
               TinyCLIP tour
             </a>
           </div>

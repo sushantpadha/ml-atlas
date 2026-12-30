@@ -145,15 +145,25 @@ function App() {
   const matchesBox = useRef<HTMLDivElement>(null);
   const pendingFocusIdx = useRef<number | null>(null);
   const paletteReturnFocus = useRef<HTMLElement | null>(null);
+  const paletteOpenRef = useRef(paletteOpen);
+  const queryRef = useRef(query);
+  paletteOpenRef.current = paletteOpen;
+  queryRef.current = query;
   const closePalette = (restore = true) => {
     find("");
     setPaletteOpen(false);
-    if (restore) {
-      const target = paletteReturnFocus.current;
-      paletteReturnFocus.current = null;
-      if (target && document.contains(target)) target.focus();
-    } else {
-      paletteReturnFocus.current = null;
+    const target = paletteReturnFocus.current;
+    paletteReturnFocus.current = null;
+    if (
+      restore &&
+      target &&
+      target !== searchInput.current &&
+      document.contains(target) &&
+      !/INPUT|TEXTAREA|SELECT/.test(target.tagName)
+    ) {
+      target.focus();
+    } else if (document.activeElement === searchInput.current) {
+      searchInput.current?.blur();
     }
   };
   const [prose, setProse] = useState<Record<string, string>>();
@@ -196,7 +206,13 @@ function App() {
         return;
       }
       if (e.key === "Escape") {
-        if (paletteOpen || query) closePalette(true);
+        if (
+          paletteOpenRef.current ||
+          queryRef.current ||
+          document.activeElement === searchInput.current
+        ) {
+          closePalette(true);
+        }
         setShortcutsOpen(false);
       }
       const target = e.target as HTMLElement | null;
@@ -1200,7 +1216,6 @@ const Reader = memo(function Reader({
           <p role="alert">This chapter did not load. Reload the page.</p>
         ) : (
           <div className="planned-callout">
-            <StatusBadge status="planned" />
             <p>
               <strong>Not written yet.</strong> {n.question}
             </p>

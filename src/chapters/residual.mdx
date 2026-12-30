@@ -4,7 +4,7 @@ A deeper network can represent everything a shallower one can if the added layer
 
 Take a trained network and insert further layers that compute the identity. The deeper network makes the same predictions, so its best achievable training error is no higher. On ImageNet, however, [He et al. (2015)](https://arxiv.org/pdf/1512.03385#page=5) found that their plain network of $34$ layers had higher training and validation error than the one of $18$. They called this **degradation**. The increase in training error indicates an optimisation difficulty. Their plain networks already used variance-scaled initialisation and <Link id="batchnorm">batch normalisation</Link>, and the authors reported healthy backward gradient norms.
 
-Their change was to stop asking a group of layers to produce the desired output $H(x)$ from nothing, and to ask it for the difference $H(x)-x$.
+If a group of layers should compute a map $H$ that is close to the identity, fitting $H$ directly requires the weights to reproduce $x$ as well as the small change to it. He et al. therefore let the layers fit the difference $H(x)-x$, the **residual**, and added $x$ to their output.
 
 > **The residual block.** A block returns $x^l=x^{l-1}+F_l(x^{l-1})$, where the **branch** $F_l$ is a small network. If $F_l=0$ the block is the identity, and its Jacobian is in general $I+F_l'$.
 
@@ -53,7 +53,7 @@ Let every layer act on one number with slope $w$, so that a plain block is $x\ma
 | $-1$ | $1$ | $0$ |
 | $1$ | $1$ | $1.0\times10^{6}$ |
 
-To represent the identity, the plain stack needs the product of its weights to be one, and the residual stack is the identity when every weight is zero. The first two rows show small weights, which a residual stack tolerates. The last two show what it does not tolerate, cancellation and growth. The last row is the forward problem too, since the signal doubles in every block. How small a branch must be to prevent this, and what normalisation changes, is treated in [the anchor](#/initialisation/residual).
+To represent the identity, the plain stack needs the product of its weights to be one, and the residual stack is the identity when every weight is zero. The first two rows show small weights, which a residual stack tolerates. The last two show what it does not tolerate, cancellation and growth. With $w=1$ the growth also affects the forward pass, since the signal doubles in every block. How small a branch must be to prevent this, and what normalisation changes, is treated in [the anchor](#/initialisation/residual).
 
 Expanding $\prod_l(1+w_l)$ gives one term for every subset of blocks, that is $2^L$ paths, and $\binom{L}{k}$ of them pass through $k$ branches. The same expansion holds for matrix Jacobians if the order of the factors is kept. In a $110$-layer network of $54$ blocks trained on CIFAR-10, [Veit, Wilber and Belongie (2016)](https://arxiv.org/pdf/1605.06431#page=7) sampled paths at each length, measured the gradient norms reaching the first layer and weighted those norms by the number of paths of each length. Paths of $5$ to $17$ blocks dominated that estimate. The estimate adds norms and so ignores cancellation between paths, and it describes one trained network.
 

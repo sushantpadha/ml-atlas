@@ -73,9 +73,8 @@ export function Atlas({
   progress: Progress;
   noted: Set<string>;
 }) {
-  const [storedFocus, setStoredFocus] = useStored("focus", "scaling");
   const nodeParam = params.get("node");
-  const focus = nodeParam && byId.has(nodeParam) ? nodeParam : storedFocus;
+  const focus = nodeParam && byId.has(nodeParam) ? nodeParam : "scaling";
   const selected = byId.get(focus) ?? graph[0];
   const partParam = params.get("part");
   const parsedPart = partParam !== null ? Number(partParam) : NaN;
@@ -112,14 +111,6 @@ export function Atlas({
     if (tr) next.set("trace", "1");
     const target = "#/map?" + next.toString();
     if (location.hash !== target) location.hash = target;
-  };
-  useEffect(() => {
-    if (nodeParam && byId.has(nodeParam) && nodeParam !== storedFocus) {
-      setStoredFocus(nodeParam);
-    }
-  }, [nodeParam]);
-  const setFocus = (id: string) => {
-    setStoredFocus(id);
   };
   const setMega = (val: boolean | ((prev: boolean) => boolean)) => {
     const nextMega = typeof val === "function" ? val(mega) : val;
@@ -192,7 +183,6 @@ export function Atlas({
   }
   const nodes = local.filter(visible);
   function select(n: Chapter) {
-    setFocus(n.id);
     fold(closed.filter((k) => !descendants(byId.get(k)!).slice(1).includes(n)));
     pushMapUrl({ node: n.id, part: n.part });
   }
@@ -220,7 +210,7 @@ export function Atlas({
   }
   function toggle(n: Chapter) {
     if (!closed.includes(n.id) && descendants(n).includes(selected))
-      setFocus(n.id);
+      pushMapUrl({ node: n.id, part: n.part });
     fold(
       closed.includes(n.id)
         ? closed.filter((k) => k !== n.id)
@@ -571,17 +561,7 @@ export function Atlas({
           <MegaMap
             selectedId={selected.id}
             onSelect={(ch) => {
-              setFocus(ch.id);
               pushMapUrl({ node: ch.id, part: ch.part });
-            }}
-            onOpenPart={(p) => {
-              const first = graph.find((n) => n.part === p);
-              if (first) setFocus(first.id);
-              pushMapUrl({
-                mega: false,
-                part: p,
-                node: first?.id ?? selected.id,
-              });
             }}
             done={done}
           />

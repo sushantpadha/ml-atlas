@@ -400,16 +400,21 @@ export function drawHaloAndNode(
   ctx.save();
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
-  if (isWip && !isDone) {
-    ctx.fillStyle = palette.paper;
-    ctx.fill();
+  ctx.fillStyle = isDone
+    ? rgba(color, isLead || isHovered ? 1 : Math.min(0.96, alpha + weight))
+    : palette.paper;
+  ctx.fill();
+  if (isWip) {
     ctx.setLineDash(status === "planned" ? [1.8, 1.8] : [3, 2]);
-    ctx.lineWidth = isLead || isHovered ? 2 : 1.35;
-    ctx.strokeStyle = rgba(color, isLead || isHovered ? 1 : Math.max(alpha, 0.72));
+    ctx.lineWidth = isLead || isHovered ? 2.1 : 1.5;
+    ctx.strokeStyle = isDone
+      ? palette.ink
+      : rgba(color, isLead || isHovered ? 1 : Math.max(alpha, 0.78));
     ctx.stroke();
-  } else {
-    ctx.fillStyle = rgba(color, isLead || isHovered ? 1 : Math.min(0.96, alpha + weight));
-    ctx.fill();
+  } else if (!isDone) {
+    ctx.lineWidth = isLead || isHovered ? 2 : 1.35;
+    ctx.strokeStyle = rgba(color, isLead || isHovered ? 1 : Math.max(alpha, 0.78));
+    ctx.stroke();
   }
   ctx.restore();
 

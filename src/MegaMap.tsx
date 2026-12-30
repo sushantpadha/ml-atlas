@@ -21,7 +21,6 @@ import { IconMinus, IconPlus } from "./icons";
 type Props = {
   selectedId: string;
   onSelect: (chapter: Chapter) => void;
-  onOpenPart: (part: number) => void;
   done: ReadonlySet<string>;
 };
 
@@ -221,9 +220,12 @@ export function MegaMap({ selectedId, onSelect, done }: Props) {
         maxRadius: 190,
       });
 
-      // Quiet baseline edges
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
+      // Quiet baseline edges grouped by solid / drafted / planned / related so status never relies on colour alone.
+      const buckets: Array<{ dash: number[]; color: string; lines: number[] }> = [
+        { dash: [], color: rgba(palette.line, palette.isDark ? 0.36 : 0.44), lines: [] },
+        { dash: [5, 3], color: rgba(palette.line, palette.isDark ? 0.42 : 0.5), lines: [] },
+        { dash: [2, 3], color: rgba(palette.line, palette.isDark ? 0.42 : 0.5), lines: [] },
+      ];
       for (let i = 0; i < edges.length; i++) {
         const e = edges[i];
         if (!edgeVisible(e.relation.kind)) continue;
@@ -231,11 +233,30 @@ export function MegaMap({ selectedId, onSelect, done }: Props) {
         if (e.a === leadIdx || e.b === leadIdx) continue;
         const na = nodes[e.a];
         const nb = nodes[e.b];
-        ctx.moveTo(na.x, na.y);
-        ctx.lineTo(nb.x, nb.y);
+        const bucketIdx =
+          e.relation.kind !== "needs"
+            ? 1
+            : nb.status === "planned"
+              ? 2
+              : nb.status === "drafted"
+                ? 1
+                : 0;
+        buckets[bucketIdx].lines.push(na.x, na.y, nb.x, nb.y);
       }
-      ctx.strokeStyle = rgba(palette.line, palette.isDark ? 0.34 : 0.42);
-      ctx.stroke();
+      ctx.lineWidth = 0.85;
+      for (const bucket of buckets) {
+        if (!bucket.lines.length) continue;
+        ctx.save();
+        ctx.setLineDash(bucket.dash);
+        ctx.beginPath();
+        for (let i = 0; i < bucket.lines.length; i += 4) {
+          ctx.moveTo(bucket.lines[i], bucket.lines[i + 1]);
+          ctx.lineTo(bucket.lines[i + 2], bucket.lines[i + 3]);
+        }
+        ctx.strokeStyle = bucket.color;
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Highlighted curved edges touching the active node
       const inc = incident[leadIdx] ?? [];

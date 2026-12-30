@@ -79,17 +79,75 @@ async function read(width, colorScheme) {
   );
   assert.equal(await page.locator(".map-tour-dock").count(), 0);
   assert.equal(await page.locator(".tour-banner").count(), 0);
+  // Teal (--accent) must not appear outside the TinyCLIP tour.
+  const colours = await page.evaluate(() => {
+    const colour = (s) => {
+      const el = document.querySelector(s);
+      return el ? getComputedStyle(el).color : null;
+    };
+    const probe = document.createElement("i");
+    probe.style.color = "var(--accent)";
+    document.body.append(probe);
+    const teal = getComputedStyle(probe).color;
+    probe.remove();
+    return [
+      teal,
+      colour(".views a"),
+      colour(".outline sup"),
+      colour(".preview h2"),
+      colour(".node .label"),
+    ];
+  });
+  assert(
+    !colours.slice(1).filter(Boolean).includes(colours[0]),
+    "teal outside the tour",
+  );
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: ".test-output/view-" + name + ".png" });
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
 
-  // Prerequisite DAG: compact canvas in preview + expanded labelled dialog.
+  // Browser Back restores node selection on #/map and #/map?view=tour.
+  if (width === 1440) {
+    for (const startHash of ["#/map", "#/map?view=tour"]) {
+      await page.evaluate((h) => (location.hash = h), startHash);
+      await page.locator(".preview h2").waitFor();
+      const before = await page.locator(".preview h2").innerText();
+      await page.locator(".parts button").nth(1).click();
+      await page.waitForFunction(
+        (prev) => document.querySelector(".preview h2")?.textContent !== prev,
+        before,
+      );
+      await page.goBack();
+      await page.waitForFunction(
+        (prev) => document.querySelector(".preview h2")?.textContent === prev,
+        before,
+      );
+    }
+  }
+
+  // Prerequisite DAG: compact canvas in preview + focus-trapped expanded dialog.
+  await page.evaluate(() => (location.hash = "#/map?view=llm&part=3&node=scaling"));
+  await page.locator(".preview h2", { hasText: "square root" }).waitFor();
   await page.getByRole("button", { name: /How do I get there\?/ }).click();
   await page.locator(".prereq-canvas").waitFor();
   assert(page.url().includes("trace=1"), "trace=1 should be in URL");
-  await page.getByRole("button", { name: "Expand", exact: true }).click();
-  await page.getByRole("dialog", { name: /Prerequisite graph/ }).waitFor();
+  const expandBtn = page.getByRole("button", { name: "Expand", exact: true });
+  await expandBtn.focus();
+  await expandBtn.click();
+  const dialog = page.getByRole("dialog", { name: /Prerequisite graph/ });
+  await dialog.waitFor();
+  assert(
+    await page.evaluate(() =>
+      document.querySelector('[role="dialog"]')?.contains(document.activeElement),
+    ),
+    "DAG dialog should take focus when opened",
+  );
   await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert(
+    await page.evaluate(() => document.activeElement?.textContent === "Expand"),
+    "Closing DAG dialog should restore focus to Expand button",
+  );
   await page.getByRole("button", { name: /How do I get there\?/ }).click();
 
   // Mega map: shared canvas with 2 kinds (Needs, Related), no legend or bottom inspector.

@@ -476,17 +476,6 @@ sup {
   padding: 5px;
   white-space: nowrap;
 }
-.overview {
-  display: grid;
-  padding: 5%;
-  gap: 12px;
-}
-.overview button {
-  text-align: left;
-  background: var(--panel);
-  border-radius: 6px;
-  font: 22px var(--serif);
-}
 .kicker {
   font: 600 13px "IBM Plex Sans";
   text-transform: uppercase;
@@ -2414,30 +2403,10 @@ figure label {
   transform: translateX(3px);
 }
 
-/* Mobile outline & banner tweaks */
+/* Mobile outline tweaks */
 @media (max-width: 760px) {
   .reader {
     position: relative;
-  }
-  .tour-rail-top {
-    position: absolute;
-    top: 0;
-  }
-  .tour-banner {
-    flex-wrap: wrap;
-    padding: 8px;
-    gap: 8px;
-  }
-  .tour-banner-progress {
-    order: 3;
-    flex-basis: 100%;
-    max-width: none;
-  }
-  .tour-endpoint {
-    min-height: 44px;
-  }
-  .tour-endpoint-title {
-    max-width: 115px;
   }
   .tour .outline li.stop > .branch {
     border-left: 3px solid var(--accent);
@@ -2464,7 +2433,6 @@ figure label {
   .tour .node,
   .views a.continue-cta,
   .tour-progress-fill,
-  .tour-rail-top > div,
   .tour-step-card,
   .tour-step-card .arrow {
     transition: none;
@@ -2903,12 +2871,6 @@ figure label {
   background: var(--status-reviewed-bg);
   border-color: var(--status-reviewed-bd);
 }
-.status-badge.status-done {
-  --status-dot-color: var(--status-done-dot);
-  color: var(--status-done-fg);
-  background: var(--status-done-bg);
-  border-color: var(--status-done-bd);
-}
 .status-dot {
   display: inline-block;
   width: 7px;
@@ -2950,14 +2912,6 @@ figure label {
 }
 .planned-callout p {
   margin: 10px 0 0;
-}
-.node .label[data-status="planned"] {
-  border-left: 3px solid var(--status-planned-dot);
-  padding-left: 6px;
-}
-.node .label[data-status="drafted"] {
-  border-left: 3px solid var(--status-drafted-dot);
-  padding-left: 6px;
 }
 .node .label[data-status="reviewed"] {
   border-left: 3px solid var(--status-reviewed-dot);

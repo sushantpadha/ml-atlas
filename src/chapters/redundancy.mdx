@@ -1,12 +1,18 @@
-<Section id="two" title="Two budgets, two answers">
+The weights of a transformer block and the multiplications it performs are distributed differently. At the usual feed-forward width $f=4d$, two thirds of the block's matrix weights sit in the multilayer perceptron (MLP) at every sequence length. The arithmetic depends on the number of tokens $N$. Attention costs more than the MLP above $N=2d$, and its score and value products cost more than all the projections above $N=6d$. The counts show where a saving is possible. They do not show which parts the model can do without, and a count of multiplications is not a running time.
+
+<Section id="two" title="Weights and multiplications">
 
 We want a smaller <Link id="block" /> that loses as little accuracy as possible, and we have to choose what to remove: heads, MLP width, depth or features. The obstacle is that "smaller" has two meanings. The number of weights sets what a checkpoint occupies, and the number of multiplications sets part of what a forward pass costs, and the largest contributor to one need not be the largest contributor to the other.
 
 They separate for one reason. A weight is applied once to every token, so the work it causes grows in proportion to the number of tokens. Attention also compares every token with every other, which involves no weight and grows with the square of that number. The part of the block that dominates the arithmetic therefore depends on the sequence length, and the part that dominates the storage does not.
 
+> **The ledger.** A block of width $d$ and MLP width $f$ has $4d^2+2df$ matrix weights. On $B$ sequences of $N$ tokens it performs $BN(4d^2+2df)+2BN^2d$ multiply-accumulates, and only the last term grows faster than $N$.
+
+We derive the two counts, find the lengths at which their largest terms change, test them against a published total, and then ask which entries each compression method can lower.
+
 </Section>
 
-<Section id="ledger" title="Count one block">
+<Section id="ledger" title="Counting one block">
 
 Take ordinary full <Link id="heads">multi-head attention</Link> of total width $d$, a two-layer MLP of hidden width $f$, and a batch of $B$ sequences of $N$ tokens each. Ignore norms and biases, and count one multiply-accumulate (MAC) per product that is added into a sum.
 
@@ -18,22 +24,7 @@ With $d=512$, $f=2048$ and $N=77$, attention holds 1,048,576 weights and the MLP
 
 </Section>
 
-<Section id="decisions" title="What changes when you compress a block?">
-
-Use the $d=512$, $f=2048$, $N=77$ block at batch one. Keep the numerical precision, hardware and input shape beside the ledger so that bytes and measured latency describe the same workload.
-
-| Choice | Deployed weight bytes | Trainable parameters | Forward MACs | Warmed latency at batch 1 |
-| --- | --- | --- | --- | --- |
-| Dense FP32 baseline | 12,582,912 | 3,145,728 if all are updated | 248,292,352 | Measure |
-| Change the shape | Count the compact matrices | Count the parameters updated during recovery | Count products of the new shapes | Measure |
-| Teach a fixed student | Count its matrices | Count the parameters its objective updates | Count the same student operations for each loss | Measure |
-| Change storage precision | Count packed values and scale metadata | Depends on the training method | Dense product count is unchanged for fixed shapes | Measure |
-
-To change the shape, start with <Link id="magnitude" /> and its <Link id="lottery" /> control, then compare compact <Link id="structured" />, <Link id="learned-masks" /> and <Link id="factorisation" />. To choose a target for a fixed student, start with <Link id="soft-labels" /> and the [rotation test](#/families/rotate). For storage and execution, follow <Link id="formats" />, <Link id="ptq" /> and <Link id="qat" />. TinyCLIP combines the choices through <Link id="affinity" />, <Link id="inheritance" /> and <Link id="stages" />. <Link id="lora" /> instead reduces how many parameters you update during fine-tuning.
-
-</Section>
-
-<Section id="cross" title="Length decides which part costs more">
+<Section id="cross" title="Sequence length and the dominant cost">
 
 The projections grow linearly in $N$ and the products grow as $N^2$, so a long enough sequence moves the arithmetic into attention while the weight counts stay fixed.
 
@@ -50,7 +41,7 @@ So at $f=4d$ a text encoder reading 77 tokens spends most of its MACs in the pro
 
 </Section>
 
-<Section id="towers" title="Check it on two real towers">
+<Section id="towers" title="Checking the count on OpenCLIP ViT-B/32">
 
 A ledger is worth trusting when it reproduces a published total. OpenCLIP ViT-B/32 has a 12-block image tower ($d=768$, $f=3072$, $N=50$) and a 12-block text tower ($d=512$, $f=2048$, $N=77$). The blocks hold 85 million and 38 million weights. The image tower also has a patch map of 2.4 million weights used on 49 patches, and its position table, norms, biases and output projection bring it to 87.8 million.
 
@@ -60,19 +51,51 @@ The image tower reads $N=50$ tokens, far below $2d=1536$, and its score and valu
 
 The ledger measures what a part costs. Whether the model can do without that part is a separate question, which only an accuracy measurement after removing it can answer.
 
+</Section>
+
+<Section id="decisions" title="What each compression method changes">
+
+The methods in this part lower different entries of the ledger. Take the $d=512$, $f=2048$, $N=77$ block at batch one. Keep the numerical precision, hardware and input shape beside the ledger so that bytes and measured latency describe the same workload.
+
+| Choice | Deployed weight bytes | Trainable parameters | Forward MACs | Warmed latency at batch 1 |
+| --- | --- | --- | --- | --- |
+| Dense FP32 baseline | 12,582,912 | 3,145,728 if all are updated | 248,292,352 | Measure |
+| Change the shape | Count the compact matrices | Count the parameters updated during recovery | Count products of the new shapes | Measure |
+| Teach a fixed student | Count its matrices | Count the parameters its objective updates | Count the same student operations for each loss | Measure |
+| Change storage precision | Count packed values and scale metadata | Depends on the training method | Dense product count is unchanged for fixed shapes | Measure |
+
+To change the shape, start with <Link id="magnitude" /> and its <Link id="lottery" /> control, then compare compact <Link id="structured" />, <Link id="learned-masks" /> and <Link id="factorisation" />. To choose a target for a fixed student, start with <Link id="soft-labels" /> and the [rotation test](#/families/rotate). For storage and execution, follow <Link id="formats" />, <Link id="ptq" /> and <Link id="qat" />. TinyCLIP combines the choices through <Link id="affinity" />, <Link id="inheritance" /> and <Link id="stages" />. <Link id="lora" /> instead reduces how many parameters you update during fine-tuning.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>Halve the MLP width f from 4d to 2d. What fraction of the block's weights remain?</summary>
+
 The block had 4d squared in attention and 8d squared in the MLP. The MLP now has 4d squared, so 8 of the original 12 parts remain, two thirds.
+
 </details>
 
 <details>
 <summary>Halve the number of tokens in the image tower. Which costs change?</summary>
+
 The projections halve and the score and value products fall to a quarter. The weights of the blocks stay the same.
+
 </details>
 
 <details>
 <summary>Remove the MLP from the ledger. Where is the crossover between products and projections now?</summary>
+
 The projections cost 4BNd squared, so they equal the products at N = 2d.
+
+</details>
+
+<details>
+<summary>Grouped-query attention keeps h query heads and shares each key and value head among h/g of them, so there are g key-value heads. Which entries of the ledger fall?</summary>
+
+The key and value maps shrink from $d\times d$ to $d\times gd/h$, so attention holds $2d^2+2d^2g/h$ weights. With $h=8$ and $g=2$ that is $2.5d^2$ in place of $4d^2$, and the projection MACs fall in proportion. Each query still compares with every key and averages every value, so the $2BN^2d$ products remain.
+
 </details>
 
 </Section>

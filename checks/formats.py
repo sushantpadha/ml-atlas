@@ -67,3 +67,9 @@ if "--figures" in sys.argv:
     path.write_text(svg)
 assert path.read_text() == svg, f"rerun with --figures: {path}"
 print("formats ok")
+
+# BFloat16 keeps 7 fraction bits and the FP32 exponent range.
+assert torch.tensor(1 + 2**-9, dtype=torch.bfloat16).item() == 1
+assert torch.tensor(1 + 2**-9, dtype=torch.float16).item() == 1 + 2**-9
+assert torch.tensor(1e-30, dtype=torch.bfloat16).item() > 0
+assert torch.tensor(1e-30, dtype=torch.float16).item() == 0

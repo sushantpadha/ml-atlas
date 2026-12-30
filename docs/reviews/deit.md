@@ -7,3 +7,5 @@ Source figure: `fig2-token.webp`, Figure 2, from https://arxiv.org/abs/2012.1287
 Final edit: unslop and technical-writing passes done.
 
 Checks: `checks/deit.py` verifies the worked logits, the one-half optimum of a single head and which parameters each loss reaches.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones.  Status moved from done to reviewed, because the sign-off covered the old text.

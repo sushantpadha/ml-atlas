@@ -7,3 +7,5 @@ Figure: none; the spine asks for a table.
 Final edit: unslop and technical-writing passes done.
 
 Checks: `checks/t-squared.py` compares the gradient with autograd, verifies the table, the orders of the expansion errors and the squared-error limit.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added a question on changing the temperature without the factor, computed in the check script. Status moved from done to reviewed, because the sign-off covered the old text.

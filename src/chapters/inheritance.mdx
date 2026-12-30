@@ -1,4 +1,6 @@
-<Section id="problem" title="Why start from nothing?">
+A student whose architecture is a cut-down copy of its teacher can start from the teacher's surviving weights. TinyCLIP selects them in two ways, by a fixed rule that keeps some layers or leading channels, and by gates trained under a size constraint. Every cut on the residual stream must be the same throughout a tower, whereas heads and feed-forward channels can be cut block by block. The copied model does not compute the teacher's function. Depending on the cut, it can score close to zero before further training. In one ablation a half-size copy was nevertheless 16 points ahead of a random start after one epoch.
+
+<Section id="problem" title="Initialising from the teacher">
 
 We want a student with half the teacher's parameters. Trained from random weights, it has to learn edge detectors, token interactions and a shared image-text space. The teacher has these already, and learning them was expensive. TinyCLIP's teacher, an OpenCLIP ViT-B/32, was trained on LAION-2B, about two billion pairs ([section 4.1](https://arxiv.org/pdf/2309.12314)). If the student's architecture is the teacher's with some layers or channels removed, we can copy the weights that survive and let <Link id="affinity">affinity mimicking</Link> repair what the cut disturbed.
 
@@ -11,9 +13,13 @@ The scheme below copies weights from a large model into a smaller one through bi
 
 In TinyCLIP's ablation the effect is large at one epoch of training. A half-size student reaches 37.8% zero-shot ImageNet top-1 from random weights, 54.0% with manually inherited weights and 54.9% with automatic selection ([Table 3](https://arxiv.org/pdf/2309.12314)). Longer training could narrow these gaps, and the table does not test that.
 
+> **Weight inheritance.** Build the student from a subset of the teacher's layers, heads, channels and residual coordinates, and initialise each of its weights with the teacher's weight at the same retained indices.
+
+Which subsets can be cut consistently, how do a fixed rule and a learned one choose among them, and what does the copy preserve?
+
 </Section>
 
-<Section id="manual" title="Choose layers and channels by rule">
+<Section id="manual" title="Fixed selection rules">
 
 To copy weights we must first decide which layers or channels to keep, and the two towers tolerate different cuts. The plots below remove one layer at a time. Without any one text layer except the first, top-1 stays near 0.6. Without one image layer it falls to between 0 and 0.5, depending on the layer.
 
@@ -45,7 +51,7 @@ Widths also enter the count quadratically. A block with FFN width $4d$ has about
 
 </Section>
 
-<Section id="automatic" title="Let gates choose">
+<Section id="automatic" title="Learned selection">
 
 A fixed rule assumes we know which channels matter. Automatic inheritance instead <Link id="learned-masks">learns gates</Link> for three things: attention heads, FFN hidden neurons, and embedding coordinates of the residual stream ([section 3.2, Eqs. 4-5](https://arxiv.org/pdf/2309.12314)). The embedding mask is shared by all layers of a tower for the reason above, and each tower learns its own. A penalty that pushes the removed fraction toward a target is added to the affinity loss, and after training the gates the closed units are physically removed ([`model.py` 139-206 and 648-649](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/model.py)).
 
@@ -53,7 +59,7 @@ The result need not look like a standard model. Heads keep width 64, so the numb
 
 </Section>
 
-<Section id="limits" title="A sliced model is a starting point">
+<Section id="limits" title="Effects of slicing">
 
 Copying preserves weights, not outputs, which is why the 8-layer image tower above scored 0.0% before training. A width cut changes outputs too. LayerNorm computes its mean and variance over the channels it receives. Ignoring the stabilising epsilon and learned affine transform, for $x=(3,1,-1,-3)$, normalising and then keeping two channels gives $(1.34,0.45)$, but keeping two channels first gives $(1,-1)$. Later layers see inputs they were not trained on, and distillation has to recover from that.
 
@@ -65,22 +71,37 @@ The choice of teacher also matters. With inheritance alone and no distillation, 
 
 <details>
 <summary>Which layers survive 12 to 9, and why does the rule miss the end of the network?</summary>
+
 Layers 0 to 8. The step is the floor of 12/9, which is 1.
+
 </details>
 
 <details>
 <summary>Why can the FFN width be cut per block but the embedding width usually cannot?</summary>
+
 The FFN hidden channels exist only between two matrices inside one block. The embedding channels are added to the residual stream, so every block reading or writing that stream must agree on them.
+
 </details>
 
 <details>
 <summary>Why not slice the stacked QKV matrix with one front slice?</summary>
+
 Its rows are ordered Q, then K, then V. From 12 heads to 8, a front slice keeps all 12 Q blocks and all 12 K blocks. The student would read the last 4 Q blocks and the first 4 K blocks as its K, and the last 8 K blocks as its V.
+
 </details>
 
 <details>
 <summary>Does an inherited student match the teacher before training?</summary>
+
 Generally not. Removed channels change normalisation statistics and every later layer's input.
+
+</details>
+
+<details>
+<summary>You halve the width of the text tower but leave the image tower alone. What must still agree between the two, and which matrix makes it so?</summary>
+
+Only the width of the final embeddings, since the two towers meet in a dot product. The text tower's output projection reads the smaller residual stream and still writes vectors of the original embedding width. It loses input coordinates and keeps all its output coordinates.
+
 </details>
 
 </Section>

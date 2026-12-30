@@ -1,4 +1,6 @@
-<Section id="modes" title="Many acceptable strings">
+A model that generates text defines a distribution over whole strings, and the number of strings grows exponentially with their length. The cross-entropy between a teacher's and a student's string distributions decomposes into next-token cross-entropies at every prefix, weighted by how often the teacher reaches the prefix. Sequence-level distillation replaces that sum by one string, found by beam search in the teacher, and trains on it as if it were data. The target is biased, because its optimum is a single string and not the teacher's distribution, yet in the original translation experiments it improved greedy decoding more than word-level targets did.
+
+<Section id="modes" title="The distribution over strings">
 
 A translation teacher receives a source sentence $x$ and can render it in many ways. "The boat", "the ship" and "a ferry" may all be acceptable, and the teacher assigns a probability to each. We want a smaller student to learn what the teacher knows about whole sentences, but the number of sentences grows exponentially with length, so we cannot list the teacher's distribution and train on it.
 
@@ -10,9 +12,15 @@ $$
 
 Here $p$ is the teacher. The student $q_\theta$ factors the same way with its own parameters $\theta$, over the same vocabulary.
 
+Distillation for classifiers matches one distribution per input (<Link id="soft-labels" />). [Kim and Rush (2016)](https://arxiv.org/pdf/1606.07947) asked what the corresponding object is for a sequence model.
+
+> **Sequence-level distillation.** Train the student by maximum likelihood on the string that the teacher's beam search returns for each input. This replaces the teacher's distribution over strings by a point mass near its mode.
+
+Which string does a search find, what does matching all strings require, and what is lost by keeping one?
+
 </Section>
 
-<Section id="tree" title="A tree with two steps">
+<Section id="tree" title="Greedy decoding and beam search">
 
 Take a teacher with two first words and two second words after each, and let EOS follow every second word with probability one. Multiply along a path to get the probability of a string.
 
@@ -27,7 +35,7 @@ A beam of fixed width can still miss the mode, meaning the most probable string,
 
 </Section>
 
-<Section id="factor" title="Matching the whole distribution">
+<Section id="factor" title="Decomposition over prefixes">
 
 Suppose we could afford the ideal objective, the expected negative log likelihood of strings drawn from the teacher. It is a cross-entropy over strings, and it is smallest when $q_\theta=p$ (<Link id="kl" />). Assume the teacher terminates almost surely. The log of a string probability is a sum over positions through EOS, and we let every later position contribute zero. Each summand $-\log q_\theta(y_t\mid x,y_{<t})$ is nonnegative, so the sum over positions and the expectation can be exchanged. With $h$ a prefix and $H(p,q)=-\sum_v p(v)\log q(v)$ the cross-entropy over next tokens $v$,
 
@@ -43,7 +51,7 @@ In the tree, the teacher's own entropy splits this way. The first step contribut
 
 </Section>
 
-<Section id="collapse" title="Keep one string">
+<Section id="collapse" title="Sequence-level and word-level distillation">
 
 The sum over prefixes has one term for each internal node of the tree, and their number grows exponentially with $N$. The objective is an expectation, however, so it can be approximated from a few strings without visiting the rest. A string sampled from the teacher would give an unbiased estimate. Kim and Rush choose a biased one that makes the student's task simpler. They replace the teacher's distribution by a point mass on $\hat y$, the string of highest teacher probability that a beam search finds. Only the path through $\hat y$ then has nonzero weight, and each next-token target puts all its probability on one token,
 
@@ -78,7 +86,7 @@ Kim and Rush draw the last two rows side by side.
 
 </Section>
 
-<Section id="evidence" title="What one string achieved">
+<Section id="evidence" title="Translation results">
 
 On English to German translation, Kim and Rush trained a two-layer LSTM with 500 units per layer to imitate a four-layer teacher with 1000. Their word-level student gives equal weight to the word-level loss and to the ordinary loss on the data. BLEU, a word-overlap score against reference translations, was as follows ([Table 1](https://arxiv.org/pdf/1606.07947), page 7).
 
@@ -92,21 +100,31 @@ Sequence-level KD raised greedy BLEU by 4.2 points, and a beam of 5 then added o
 
 The approximation is coarse, since the teacher's greedy output held 1.3% of its probability on average. The sequence-KD student also had a higher perplexity on the reference translations, 22.7 against 8.2, so better BLEU here did not mean better probabilities for held-out sentences. The figures above refer to the English-to-German test set and this particular pair of LSTMs.
 
+A small student may be unable to match even a single next-token distribution of the teacher. Which of its errors should then cost the most? <Link id="reverse-kl" /> takes up that choice.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>In the tree, what does beam width one return, and how much teacher probability does it hold?</summary>
+
 It returns "the boat", which holds 0.33. Width one is greedy decoding.
+
 </details>
 
 <details>
 <summary>A student fits sequence-level targets perfectly. What can you say about its distribution after the prefix "the"?</summary>
+
 The training example gives no target there, so what it predicts depends on the other examples and on how the network generalises.
+
 </details>
 
 <details>
 <summary>Why are the cross-entropies weighted by the teacher's prefix probabilities?</summary>
-Strings are drawn from the teacher, so a prefix appears in the average as often as the teacher produces it.
-</details>
 
-A small student may be unable to match even a single next-token distribution of the teacher. Which of its errors should then cost the most? <Link id="reverse-kl" /> takes up that choice.
+Strings are drawn from the teacher, so a prefix appears in the average as often as the teacher produces it.
+
+</details>
 
 </Section>

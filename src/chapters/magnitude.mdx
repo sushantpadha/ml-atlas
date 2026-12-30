@@ -1,4 +1,6 @@
-<Section id="question" title="Which weights can go?">
+Magnitude pruning trains a network, sets the weights nearest zero to zero, and trains the rest again. A second-order expansion shows what the rule assumes, namely that the gradient is near zero, that the diagonal curvatures are nearly equal, and that weights are removed one at a time. A ReLU network can violate the ranking without changing its function, because scale can move between layers. Retraining recovers much of the damage, and the zeros save memory or time only with a storage format and a kernel that use them.
+
+<Section id="question" title="Choosing weights to remove">
 
 Suppose a trained network must fit in a tenth of the memory and you cannot design a new one. Storing fewer weights means choosing which of them to set to zero. The obvious candidates are the weights nearest zero, since zeroing them changes the parameters least.
 
@@ -11,9 +13,15 @@ In a network diagram, each zeroed weight removes one connection, and a unit left
 
 A small change in the parameters need not be a small change in the loss. The loss depends on how sensitive it is to each weight, which the size of the weight does not record. So the ranking is a heuristic. You should measure the loss right after masking, and again after training the surviving weights.
 
+The idea is old. [Blalock and colleagues (2020)](https://arxiv.org/pdf/2003.03033#page=4) trace magnitude and sensitivity criteria to work around 1989 and 1990. [LeCun, Denker and Solla (1989)](https://proceedings.neurips.cc/paper/1989/file/6c9882bbac1c7093bd25041881277658-Paper.pdf) argued against magnitude alone and ranked weights by an estimate of the loss change that includes curvature. [Han and colleagues (2015)](https://arxiv.org/pdf/1506.02626) returned to magnitude, and showed that with retraining it removes most of the weights of large image classifiers.
+
+> **Magnitude pruning.** Train, set the weights of smallest absolute value to zero, and retrain the others with the mask fixed. For a single deletion near a stationary point, this ranking agrees with the ranking by loss increase when the diagonal curvatures are equal and higher-order terms are negligible.
+
+What does one deletion cost, when does the size of a weight fail to predict that cost, and what do retraining and storage change?
+
 </Section>
 
-<Section id="taylor" title="What one deletion costs">
+<Section id="taylor" title="The loss change from one deletion">
 
 Let $L(w)$ be a twice differentiable loss, and let $e_i$ be the unit vector for coordinate $i$. Removing weight $i$ moves the parameters by $-w_ie_i$. Write $g_i=\partial L/\partial w_i$ and $H_{ii}=\partial^2 L/\partial w_i^2$, both at $w$. Taylor's theorem gives
 
@@ -27,7 +35,7 @@ Each step of that chain can fail. Take a quadratic loss with a minimum at $w=(0.
 
 </Section>
 
-<Section id="scale" title="The same function, a different ranking">
+<Section id="scale" title="Dependence on parameterisation">
 
 Curvature is one gap. A ReLU network has another, because different weights can compute the same function. For $c\gt 0$, $\mathrm{ReLU}(cz)=c\,\mathrm{ReLU}(z)$. In a layer pair without biases, multiplying a unit's incoming weight by $c$ and its outgoing weight by $1/c$ leaves every output unchanged while the magnitudes move.
 
@@ -39,7 +47,7 @@ Training influences that split. An L2 penalty adds $u^2+v^2$ for each unit, and 
 
 </Section>
 
-<Section id="retrain" title="Train the survivors">
+<Section id="retrain" title="Retraining with a fixed mask">
 
 Masking changes the function, and the remaining weights were fitted alongside the ones now gone. In the first ranking above, holding $v_1=0$ and training the other weights against the original outputs raises $u_2v_2$ from $0.5$ to $1.3$, and the fit is exact. It is exact because both units are multiples of $\mathrm{ReLU}(x)$. In a real network the survivors may not be able to reproduce what was removed.
 
@@ -49,6 +57,8 @@ Masking changes the function, and the remaining weights were fitted alongside th
 </figure>
 
 Han and colleagues used this order, which is to train, delete the weights below a threshold, then retrain the rest with the mask fixed. They kept the surviving values for retraining and did not draw new ones ([Han et al., section 3 and Figure 2](https://arxiv.org/pdf/1506.02626)).
+
+<CodeOnly>
 
 ~~~text
 w = train(initial_weights)                     # all weights
@@ -60,6 +70,8 @@ repeat:
     record loss(w)
 return w, mask
 ~~~
+
+</CodeOnly>
 
 The loop above fixes how many weights survive in the whole network. Han and colleagues instead set a threshold for each layer, proportional to the standard deviation of that layer's weights (section 4), which removes some of the dependence on scale between layers. They report the following for their reference and pruned networks ([Table 1](https://arxiv.org/pdf/1506.02626)). LeNet-300-100 on MNIST went from $267$K to $22$K parameters, with top-1 error $1.64\%$ before and $1.59\%$ after. AlexNet on ImageNet went from $61$M to $6.7$M, with top-1 error $42.78\%$ before and $42.77\%$ after. Repeating the prune and retrain cycle raised AlexNet's compression from $5\times$ to $9\times$ compared with one aggressive step (section 3.4). The price is training time. Retraining the pruned AlexNet took $173$ hours against $75$ for the original (section 4.2).
 
@@ -89,18 +101,33 @@ The stable sort makes the retained count exact and ties repeatable.
 
 </Section>
 
-<Section id="limits" title="Zeros are not yet savings">
+<Section id="limits" title="Sparse storage and dense arithmetic">
 
 A $1000$ by $1000$ layer with $90\%$ of its entries zeroed at scattered positions is still a $1000$ by $1000$ matrix. A dense multiply performs the same million multiply-adds. Memory and time are saved separately. A sparse format stores only the nonzero values, but it must also store their positions. With a column index as large as each value and one offset per row, this layer needs about $201{,}000$ numbers in place of a million, a factor of 5 and not 10. Saving time needs a kernel that skips the zeros, since one that expands the matrix before multiplying does the dense work again. <Link id="structured">Structured pruning</Link> removes whole rows and columns so that the matrices themselves shrink. <Link id="redundancy">Where the parameters go</Link> says which matrices are worth shrinking.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>The loss jumps after masking and recovers after retraining. Which number should you report?</summary>
+
 Both. The first says how good the ranking was as a selection rule, and the second says what the sparse network can reach with that much extra training.
+
 </details>
 
 <details>
 <summary>Every H_ii is equal and the gradient is zero. Is magnitude ranking now optimal for removing many weights?</summary>
+
 Not necessarily. Equal positive curvatures justify the ranking for one deletion in the quadratic approximation. Deleting several weights brings in the off-diagonal terms, and even a single deletion is a finite step with higher-order costs. For $L=\tfrac12[(x-1)^2+(y-2)^2]+10(x-1)^4$ at its minimum $(1,2)$ both curvatures are 1, yet deleting $x$ costs 10.5 and deleting $y$, which is twice as large, costs 2.
+
+</details>
+
+<details>
+<summary>A layer normalisation with gain vector gamma feeds a linear map. Multiply one gain by c and divide the matching weights of the map by c. What happens to the function and to a global magnitude ranking?</summary>
+
+Ignoring the shift, which must be scaled along with the gain, the product seen by the map is unchanged, so the function is the same. The gain and the weights move in opposite directions, so a global threshold can now remove different weights. The dependence on parameterisation is not special to ReLU. It appears wherever one factor can be traded against another.
+
 </details>
 
 </Section>

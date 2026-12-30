@@ -12,3 +12,5 @@ Source figures:
 
 - `ste.webp`: Nagel et al., Figure 10, https://arxiv.org/abs/2106.08295. CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/).
 - `simulated.webp`: Jacob et al., Figure 1.1(a,b), https://arxiv.org/abs/1712.05877. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added the origin of the straight-through estimator (Bengio et al., 2013, section 4). Status moved from done to reviewed, because the sign-off covered the old text.

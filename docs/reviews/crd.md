@@ -9,3 +9,5 @@ Final edit: unslop and technical-writing passes done.
 Checks: `checks/crd.py` verifies the pointwise maximiser numerically, the worked critic values and the bank sample.
 
 Source figure: `fig1a-compression.webp`, Figure 1a, from https://arxiv.org/abs/1910.10699. Licence: CC BY-NC-SA 4.0.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones.  Status moved from done to reviewed, because the sign-off covered the old text.

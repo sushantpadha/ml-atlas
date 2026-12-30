@@ -9,3 +9,5 @@ Final edit: unslop and technical-writing passes done.
 Checks: `checks/decoupled.py` verifies the identity, the three-class numbers and that alpha=1, beta=1-p_t recovers KL.
 
 Source figure: `fig1-dkd.webp`, Figure 1, from https://arxiv.org/abs/2203.08679. Licence: CC BY 4.0.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Removed a repeated comparison. Status moved from done to reviewed, because the sign-off covered the old text.

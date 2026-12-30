@@ -7,3 +7,5 @@ Figure: `graphs.svg` is ours, computed by `checks/traces.py`. Original artwork, 
 Checks: `checks/traces.py` verifies the worked arithmetic, the token counts and the Table 2 differences. `npm run check` passes. The browser checks passed at 390 and 1440 px in both themes.
 
 Source figure: `fig2-two-tasks.webp`, Figure 2, lower half, rearranged, from https://arxiv.org/abs/2305.02301. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones.  Status moved from done to reviewed, because the sign-off covered the old text.

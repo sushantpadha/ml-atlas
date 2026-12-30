@@ -1,4 +1,6 @@
-<Section id="what" title="What can a student copy?">
+A distillation loss copies a teacher's outputs, its hidden features, or the relations between examples within a batch. The three differ in which changes of the student's representation they ignore. A rotation of the features leaves every inner product between examples unchanged, can be undone by the output head, and is penalised by direct feature matching unless a learned adapter absorbs it. Choosing a loss therefore means choosing which differences from the teacher are allowed. The analysis does not rank the losses by the accuracy they give.
+
+<Section id="what" title="Responses, features and relations">
 
 Two networks can give the same predictions while representing inputs in different coordinates. A student need not imitate everything about a teacher, so before choosing a loss we should ask which differences between them we are willing to allow. For a batch of $B$ inputs there are three common objects to copy.
 
@@ -13,9 +15,13 @@ The survey's figure places the three sources on one teacher. Its hint layers are
 <figcaption>Follow the arrows out of the network: responses leave the output layer, features leave the hint layers, and relations draw on several layers. From Gou et al., <a href="https://arxiv.org/pdf/2006.05525">Knowledge Distillation: A Survey, Figure 3</a>.</figcaption>
 </figure>
 
+> **Invariance of a loss.** A distillation loss cannot detect any change of the student that leaves its compared object fixed. Output losses ignore every change that the head undoes, inner-product losses ignore rotations and reflections, and direct feature losses ignore nothing, unless an adapter is trained.
+
+Which changes does each object ignore exactly, and which of them do we want to ignore?
+
 </Section>
 
-<Section id="rotate" title="Rotate the representation">
+<Section id="rotate" title="Invariance under rotation">
 
 To see what each loss tolerates, suppose a student has learned the teacher's features exactly and then rotates them. The features hold the same information as before, so any penalty comes from the choice of coordinates. Let $H$ have width $d$ and let $R\in\mathbb R^{d\times d}$ be orthogonal, $RR^\top=I$, which allows rotations and reflections. The new features are $HR$.
 
@@ -36,7 +42,7 @@ The feature residual $\lVert HR-H\rVert_F^2$ is 14 while the Gram residual is 0.
 
 </Section>
 
-<Section id="choose" title="Choose the freedom">
+<Section id="choose" title="Choosing the invariances">
 
 A fitted adapter changes the second test. Choosing $A=R^\top$ gives $(HR)A=H$, so feature matching through a free linear adapter also tolerates any rotation, and more generally any invertible linear change of coordinates. Freezing $A$ to the identity, where widths agree, demands the teacher's coordinates.
 
@@ -46,19 +52,36 @@ Published methods differ in exactly this freedom. FitNets matches a hidden layer
 
 Group the tests by what they require of the coordinates. <Link id="fitnets" /> learns a map before matching coordinates. <Link id="transfer" /> aggregates channel energy before comparison. <Link id="relational" /> works with the geometry across examples, and <Link id="crd" /> learns a critic to distinguish matched teacher and student features from mismatches. For responses, <Link id="decoupled" /> reweights the output loss, <Link id="patient" /> tests whether teacher and student see the same input, and <Link id="deit" /> gives the teacher its own readout. <Link id="dino" /> uses a moving teacher with the same architecture as the student. When outputs are sequences, start at <Link id="sequence-kd" /> and vary the source of the prefix separately from the direction of KL.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>Which losses still work if the teacher has 512 features and the student 128?</summary>
+
 The Gram loss directly. Feature matching needs an adapter. Response matching depends only on the outputs having the same classes.
+
 </details>
 
 <details>
 <summary>The batch is shuffled for the teacher but not the student. What breaks?</summary>
+
 All three, since rows then describe different inputs. Shuffling both the same way is harmless.
+
 </details>
 
 <details>
 <summary>Does a zero Gram residual mean the student predicts like the teacher?</summary>
+
 Not by itself. At equal widths it says the representations agree up to an orthogonal change of coordinates. The student's head must also compensate.
+
+</details>
+
+<details>
+<summary>Add one constant vector to every student feature. Which of the three losses can remain at its minimum?</summary>
+
+The response loss can, if the head has a bias that subtracts the shift. The Gram loss generally cannot, since inner products are measured from the origin. Feature matching cannot unless its adapter has a bias. A loss on distances between examples would not change, which is one reason to prefer distances to inner products.
+
 </details>
 
 </Section>

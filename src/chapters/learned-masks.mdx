@@ -1,12 +1,18 @@
-<Section id="together" title="Usefulness depends on the other units">
+Scoring units one at a time ignores how the others adapt after a removal. Learned masks instead multiply each head, channel or width coordinate by a random gate in $[0,1]$ and train the gates together with the weights. The hard-concrete gate is exactly zero with positive probability, and that probability is a smooth function of its parameter, so the expected size of the network can be constrained by gradient descent. The expected size is not the final one, because a deployed model keeps or removes each unit and the counts are rounded.
+
+<Section id="together" title="Interactions between units">
 
 We want to shrink a network to a given size by removing the units whose removal raises the loss least. That cost is not a property of one unit. Two identical units each add $0.5$ to an output whose target is $1$. Delete one and keep the weights, and the output is $0.5$ with squared error $0.25$. Delete one and let the other's weight double, and the error is zero. Delete both and no weight can help. Scoring each unit with everything else frozen, as in <Link id="structured">structured pruning</Link>, measures only the first case. It predicts neither the recovery after training nor the effect of removing both.
 
 So let the choice of units train together with the weights, under a limit on size. Give each removable unit a gate $z\in[0,1]$ that multiplies its output, train the gates to satisfy a size target, then cut the units whose gates are closed. The difficulty is that a choice between kept and removed is discrete and has no useful gradient.
 
+> **Learned masks.** Give each removable unit a random gate that is zero with probability $1-\pi(a)$, where $a$ is trained and $\pi$ is smooth. Minimise the task loss under sampled gates subject to a target for the expected number of surviving weights, then delete the units whose gates are closed.
+
+We first need a gate with these properties, then the expected size as a function of the gate probabilities, and finally a rule that turns probabilities into a smaller model.
+
 </Section>
 
-<Section id="gate" title="A gate with a gradient">
+<Section id="gate" title="The hard-concrete gate">
 
 We need a gate that is exactly $0$ often enough to remove a unit, and that still responds smoothly to a parameter. A random variable strictly between $0$ and $1$ is smooth in its parameter but never reaches either end. Suppose we stretch its range a little past both ends and clip the result back to $[0,1]$. Every value that landed below $0$ becomes exactly $0$, every value above $1$ becomes exactly $1$, and the values in between are untouched and keep their gradient.
 
@@ -40,33 +46,28 @@ The authors' own plot shows the same construction at $b=0.5$ and $a=0$, where ea
 
 </Section>
 
-<Section id="count" title="Price the whole network">
+<Section id="count" title="The expected parameter count">
 
-The size penalty needs the expected number of weights that survive, and a unit's weights depend on which other units survive. In a feed-forward block with hidden gates $e_k$ on the $d$ coordinates and channel gates $m_j$ on the $f$ channels, a weight in $W_1$ or $W_2$ survives when both its gates are open. Sampled independently,
+The size penalty needs the expected number of weights that survive. A weight in a transformer block belongs to two units at once, since one of its axes is the residual stream and the other a head or a feed-forward channel, and it survives only if both are kept.
 
-$$
-\mathbb{E}\Bigl[2\sum_{j=1}^{f}\sum_{k=1}^{d}\mathbf{1}[m_j\gt 0]\,\mathbf{1}[e_k\gt 0]\Bigr]=2\Bigl(\sum_j P(m_j\gt 0)\Bigr)\Bigl(\sum_k P(e_k\gt 0)\Bigr).
-$$
-
-The product of probabilities is valid because these two gates are independent. A gate shared by many weights counts once per weight but is one random variable. Heads are priced the same way with $4d_h$ in place of $2$, and a gate on a whole layer multiplies the terms inside it. Biases add a few more terms. The version of this sum in Louizos et al., with one gate per group, is equation 16 ([section 2.4](https://arxiv.org/pdf/1712.01312)).
-
-Let $\pi_k^{\mathrm{res}}$, $\pi_m^{\mathrm{head}}$ and $\pi_j^{\mathrm{ffn}}$ be the probabilities that a residual coordinate, a head and a feed-forward channel survive. Each attention weight needs residual coordinate $k$ and head $m$. Each such pair indexes $4d_h$ weights. Each pair of a residual coordinate and a feed-forward channel indexes two. Linearity of expectation lets us add the survival indicators over weights. With independent draws for distinct gates, each pair survives with the product of its two probabilities. Thus
+Let $\pi_k^{\mathrm{res}}$, $\pi_m^{\mathrm{head}}$ and $\pi_j^{\mathrm{ffn}}$ be the probabilities that residual coordinate $k$, head $m$ of width $d_h$ and feed-forward channel $j$ survive. A residual coordinate and a head share $4d_h$ weights, one for each of the $d_h$ columns or rows of the query, key, value and output maps. A residual coordinate and a feed-forward channel share two, one in each feed-forward map. The expected count is the sum over weights of the probability that both gates are open, by linearity of expectation. The gates are drawn independently, so that probability is a product, and the double sum over pairs factors,
 
 $$
 \mathbb E[P]
 =\sum_{\text{blocks of both encoders}}
 \left(\sum_k\pi_k^{\mathrm{res}}\right)
 \left(4d_h\sum_m\pi_m^{\mathrm{head}}+2\sum_j\pi_j^{\mathrm{ffn}}\right).
-\tag{8}
 $$
 
-The head width and each sum use the dimensions of the block being counted. Each layer in a tower uses the same residual gates, so its count and the counts of other layers are correlated. The sum requires only linearity across layers. The factorisation requires independence of the two distinct gates on a weight. A weight whose two axes were controlled by the same gate would have survival probability $\pi$, since one binary indicator squared equals itself.
+The head width and each sum use the dimensions of the block being counted, and biases are left out. All layers of a tower share the same residual gates, so their counts are correlated, but adding their expectations needs no independence. Only the factorisation does, and only between the two gates on one weight. Louizos et al. give the version with one gate per group ([section 2.4, equation 16](https://arxiv.org/pdf/1712.01312)). A weight whose two axes were controlled by the same gate would have survival probability $\pi$, since one binary indicator squared equals itself.
 
-Consider the $d=512$, $h=8$, $f=2048$ block with independent survival probability $1/2$ for every gate. Its expected count is $4\cdot64\cdot256\cdot4+2\cdot256\cdot1024=786{,}432$, a quarter of the original matrix weights. Each weight needs two survivors. A particular compact model has the [integer count of the compact model](#/structured/cost). For example, the released code rounds the expected number of closed gates in each layer. With 12 heads each open with probability $0.775$, the expectation is 9.3 retained and the deterministic cut keeps nine. Across 12 such layers the expected total is $111.6$ and the actual total is $108$. [TinyCLIP's deterministic gate selection](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/l0module.py#L241).
+Consider the $d=512$, $h=8$, $f=2048$ block with independent survival probability $1/2$ for every gate. Its expected count is $4\cdot64\cdot256\cdot4+2\cdot256\cdot1024=786{,}432$, a quarter of the original matrix weights. Halving each axis on average quarters the count, because each weight needs two survivors.
+
+A compact model has an [integer count](#/structured/cost), which can differ from the expectation. [TinyCLIP's released code](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/l0module.py#L241) rounds the expected number of closed gates in each layer. With 12 heads each open with probability $0.775$, the expectation is $9.3$ heads and the cut keeps nine. Over 12 such layers the expected total is $111.6$ heads and the actual total is $108$.
 
 </Section>
 
-<Section id="target" title="Aim at a size">
+<Section id="target" title="The size constraint">
 
 Let $p$ be the expected fraction of parameters removed and $q$ the target. Equation 8 in the paper sums the retained terms, so treating that sum as a removed fraction requires taking its complement. TinyCLIP masks heads, feed-forward channels and a shared embedding dimension in both encoders, and adds to its distillation loss ([Wu et al., section 3.2, equations 6 to 8](https://arxiv.org/pdf/2309.12314))
 
@@ -84,6 +85,8 @@ $$
 
 so pruning more than $q$ costs nothing. Its multipliers start at $10$ and are trained with a negative learning rate, so gradient descent on them ascends and they grow while the shortfall persists. The paper states an initial multiplier of $0.01$. The [optimiser](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/training/optimizer.py#L72-L96) also uses a gate learning rate of $0.02$, twice the paper's $0.01$. When both encoders are pruned, the code computes one $p$ against their combined attention and feed-forward parameters, so one encoder may be cut harder than the other. With embedding gates its count of surviving weights leaves out the feed-forward biases, which shifts $p$ by about $0.06\%$ for ViT-B/32. The target can also rise linearly from a start value during a warm-up.
 
+<CodeOnly>
+
 ~~~text
 for each step:
     z = sample_gates(a)                  # one per head, channel, width
@@ -94,6 +97,8 @@ for each step:
     update w and a to lower loss
     update l1, l2 to raise it
 ~~~
+
+</CodeOnly>
 
 <CodeOnly>
 
@@ -117,7 +122,7 @@ The penalty differentiates the probability, which is smooth, while the task loss
 
 </Section>
 
-<Section id="cut" title="Turn gates into smaller matrices">
+<Section id="cut" title="Compaction after training the gates">
 
 After mask training the code makes one deterministic pass. For each mask type, layer by layer where the mask is per layer, it computes a soft value $\sigma(0.8\,a/b)$, rounds the expected number of closed gates, and sets that many smallest values to zero ([l0module.py](https://github.com/wkcn/TinyCLIP/blob/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/l0module.py)). It slices the matrices as in <Link id="structured" />, multiplies the surviving soft values into the outgoing weights, discards the gates and builds a new optimiser. The code also multiplies the residual gate values into the input of each final projection, which the masked forward pass never did, so fractional values make the compact output differ from the masked one (<Link id="structured">structured pruning</Link>). Training then continues on the smaller dense model. The paper describes 3,000 mask training iterations per compression stage ([section 4.1](https://arxiv.org/pdf/2309.12314)).
 
@@ -125,19 +130,29 @@ The final size need not match the expected one. Four gates each open with probab
 
 In TinyCLIP's comparison on LAION-400M, the automatic ViT-63M/32 reached $63.9\%$ ImageNet zero-shot top-1 accuracy and the manually inherited ViT-61M/32 reached $62.1\%$ ([Table 1](https://arxiv.org/pdf/2309.12314)). The two models differ in size, $63+31$ against $61+29$ million parameters for image and text, so part of the gap may be size rather than selection. <Link id="inheritance">Weight inheritance</Link> takes up how these masks are used.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>A gate's probability of being open is 0.5. Is its sampled value usually 0.5?</summary>
+
 No. Half the draws are exactly zero, and the other half may take different positive values. P(open) says how often the gate is positive, not how large it is.
+
 </details>
 
 <details>
 <summary>Why price the network with probabilities rather than with the sampled gates?</summary>
+
 The count of nonzero sampled gates is a step function of a, so it has no useful gradient. Its expectation is a smooth function of a.
+
 </details>
 
 <details>
 <summary>The expected pruned fraction equals the target. Is the sliced model at the target?</summary>
+
 It may not be. Rounding each layer's closed count and the products between mask types can move the real size away from the expectation.
+
 </details>
 
 </Section>

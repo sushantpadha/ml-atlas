@@ -9,3 +9,5 @@ Final edit: unslop and technical-writing passes done.
 Checks: `checks/relational.py` verifies similarity invariance, the worked triangle, both Huber sums, pair and triple counts and the sample.
 
 Source figure: `fig1-relational.webp`, Figure 1, from https://arxiv.org/abs/1904.05068. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones.  Status moved from done to reviewed, because the sign-off covered the old text.

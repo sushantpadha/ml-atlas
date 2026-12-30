@@ -70,3 +70,7 @@ for row, (order, title) in enumerate((((0, 1), "original order"), ((1, 0), "chan
     body += grid(250, y, B.pow(2).sum(0).tolist(), "sum of squares")
 figure("channel-swap.svg", 258, body)
 print("transfer ok")
+
+# One token with 100 times the energy of each of 49 others.
+norm = (100**2 + 49) ** .5
+assert round(100 / norm, 3) == .998 and round(1 / norm, 3) == .010

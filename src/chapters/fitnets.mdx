@@ -1,4 +1,6 @@
-<Section id="hint" title="Give a middle layer its own target">
+FitNets trains a student that is deeper and thinner than its teacher. Losses at the output could train at most 7 layers within a fixed budget of multiplications, and adding a target for a middle layer made 13 trainable. The student's features pass through a learned map before they are compared with the teacher's, so the two layers may differ in width and in coordinates. The method needs layers whose spatial sites correspond, and its evidence comes from small image datasets.
+
+<Section id="hint" title="A target for a middle layer">
 
 FitNets asks for a student that is **thinner and deeper** than its teacher. Thin layers keep the parameter count low, and depth can buy accuracy per parameter. The obstacle is optimisation. Within a budget of 30 million multiplications on CIFAR-10, Romero and coauthors could train at most 5 layers from the labels, and at most 7 when they added the teacher's softened outputs ([section 4.1](https://arxiv.org/pdf/1412.6550)).
 
@@ -12,9 +14,13 @@ $$
 
 The regressor absorbs the difference in coordinates, so channel $k$ of the student need not correspond to channel $k$ of the teacher ([section 2.2 and equation 3](https://arxiv.org/pdf/1412.6550)). The paper's regressor also ends in the same nonlinearity as the hint, so the two outputs are comparable. We write the linear part.
 
+> **The hint loss.** With student features $S$ and teacher features $H$ at matching sites, minimise $\tfrac12\lVert SA-H\rVert_F^2$ over the student's lower layers and the map $A$. The loss can reach zero exactly when some linear map recovers the teacher's features from the student's.
+
+Which gradient do the student's layers receive, in what order should the two targets be used, and what must hold before two sites can be compared?
+
 </Section>
 
-<Section id="gradient" title="Where the gradient goes">
+<Section id="gradient" title="Gradient of the hint loss">
 
 Let $E=SA-H$, so $L=\tfrac12\sum_{kj}E_{kj}^2$ and $dL=\sum_{kj}E_{kj}\,dE_{kj}$. Here $dE=dS\,A+S\,dA$. The entry $dS_{ki}$ enters $dE_{kj}$ with factor $A_{ij}$, so its coefficient in $dL$ is $\sum_j E_{kj}A_{ij}=(EA^\top)_{ki}$. Likewise $dA_{ij}$ enters $dE_{kj}$ with factor $S_{ki}$, and its coefficient is $(S^\top E)_{ij}$. Hence
 
@@ -34,9 +40,11 @@ Then $E$ has rows $(1,0,0)$ and $(-1,0,-1)$, the loss is $1.5$, and $\partial L/
 
 </Section>
 
-<Section id="stages" title="Train in two passes">
+<Section id="stages" title="Two-stage training">
 
 The hint concerns a prefix, so the first pass trains only the prefix. The teacher is frozen. The student's layers up to the guided layer $g$ and the regressor are fitted to the teacher's layer $h$, and the layers above $g$ are not run. The second pass discards the regressor and trains the whole student from those weights, with the label and the teacher's softened outputs. The authors tested the target of the first pass on a 19-layer student for CIFAR-10. When the middle layer was trained to predict the class labels in place of the teacher's features, the student failed to learn, both in two passes and when its loss was added to the second-pass loss. With the teacher's features as the hint and two passes it reached 91.61%. They report no run that optimises the feature hint and the second-pass loss together, so the comparison supports the choice of target and does not isolate the order of the passes ([section 3.1](https://arxiv.org/pdf/1412.6550)).
+
+<CodeOnly>
 
 ~~~text
 # pass 1: hint
@@ -53,6 +61,8 @@ for x, y in data:
     update student on CE(y, z) + lam * CE(softmax(v/T), softmax(z/T))
 ~~~
 
+</CodeOnly>
+
 <figure>
 <img src="figures/fitnets/fig1-stages.webp" alt="Three panels: nested teacher and student layers up to the hint and guided layers, hint training through a regressor, and distillation of the whole student" />
 <figcaption>Panel (a) marks the hint layer $h$ and the guided layer $g$, panel (b) is pass 1 and panel (c) is pass 2. The paper's $\mathbf W_r$ is our $A$, $\mathcal L_{HT}$ our hint loss $L$ and $\mathcal L_{DK}$ our pass 2 loss. Panels stacked from Romero et al., <a href="https://arxiv.org/pdf/1412.6550">FitNets: Hints for Thin Deep Nets, Figure 1</a>.</figcaption>
@@ -62,7 +72,7 @@ The second loss is the one from <Link id="soft-labels" />. The paper writes $\ta
 
 </Section>
 
-<Section id="align" title="Align the sites first">
+<Section id="align" title="Spatial alignment and evidence">
 
 The rows of $S$ and $H$ must describe the same part of the input. Equal tensor sizes alone do not guarantee that, since two layers with the same grid can have different receptive fields and strides. When the grids differ, a fully connected regressor between whole feature maps would fit any shapes, at the cost of one weight for every pair of entries. The paper instead uses a stride-one convolution without padding. For guided and hint grids of side $N_g\ge N_h$, its kernel size $k$ satisfies $N_g-k+1=N_h$. The aim is for each output site to see approximately the input region that the teacher's site sees, which requires that neighbouring sites be the same input distance apart in both layers.
 
@@ -70,19 +80,36 @@ With illustrative numbers, a $10\times10\times32$ guided layer and an $8\times8\
 
 The choice of $h$ and $g$ matters. A deeper guided layer constrains more of the student, which the authors warn can over-regularise it, and they used the middle layers of both networks. On MNIST, their student had about 30K parameters against the teacher's 361K and was twice as deep. Its test error was 1.9% with plain training, 0.65% with soft targets and 0.51% with hints followed by soft targets ([table 4](https://arxiv.org/pdf/1412.6550)). The teacher's own error was 0.55%, and the authors present this small benchmark as a sanity check. Training also pays for the teacher, up to the hint layer in pass 1 and in full in pass 2.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>Why can the hint loss be low while the student's channels look nothing like the teacher's?</summary>
+
 The regressor can mix and rescale student channels freely, so only the information it can read out linearly is constrained.
+
 </details>
 
 <details>
 <summary>Do the layers above the guided layer receive a gradient in pass 1?</summary>
+
 No. The hint loss does not depend on them.
+
 </details>
 
 <details>
 <summary>Two layers both have an 8 by 8 grid. Can you compare them site by site?</summary>
+
 Only if each pair of sites covers roughly the same input region. Check strides and receptive fields, not just the shape.
+
+</details>
+
+<details>
+<summary>The teacher is a vision transformer with 14-pixel patches and the student one with 16-pixel patches, both on 224-pixel images. Can the unpadded convolution align their token grids?</summary>
+
+No. The teacher has a $16\times16$ grid and the student $14\times14$, so $N_g\ge N_h$ fails. The spacing differs as well, 16 pixels between neighbouring student tokens against 14 in the teacher, so a stride-one convolution would drift out of alignment across the image even if the sizes allowed it. Resample one grid to the other's positions first.
+
 </details>
 
 </Section>

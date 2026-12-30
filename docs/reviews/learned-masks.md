@@ -13,3 +13,5 @@ Checks: `checks/learned-masks.py`, `npm run check` and `npm run browser` passed 
 Source figures:
 
 - `hard-concrete.webp`: Louizos et al., Figure 2, https://arxiv.org/abs/1712.01312. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. The expected count was derived twice with different symbols. It is now derived once, and the stray equation number is gone. Status moved from done to reviewed, because the sign-off covered the old text.

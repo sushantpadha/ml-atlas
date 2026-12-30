@@ -1,4 +1,6 @@
-<Section id="where" title="Where do the two networks respond?">
+Attention transfer compares where two networks respond in an image and ignores which channels respond. It sums the squared activations over channels at each location, normalises the resulting map and penalises the distance between the student's and the teacher's maps. The comparison needs no adapter and does not depend on the order or number of channels or on the overall scale. The price is that a perfect match says nothing about what the features at a location encode, so a task loss must supply that.
+
+<Section id="where" title="Spatial energy maps">
 
 We want a student to use what a teacher's hidden layer has learned without the adapter of <Link id="fitnets" />. The channels stand in the way. The two networks may have different numbers of them, and even at equal widths channel 5 of one need not correspond to channel 5 of the other. A location does correspond. When the two layers divide the image into the same grid, with matching strides and offsets, site $(x,y)$ is centred on approximately the same part of the image in both, so we can ask **where** each network responds strongly.
 
@@ -17,9 +19,13 @@ The overall size of the activations still differs between networks, so flatten $
 <figcaption>In (a) the map is high on the animal's face. In (b) the student is trained so that its map, our $q_S$, matches the teacher's $q_T$. Panels stacked from Zagoruyko and Komodakis, <a href="https://arxiv.org/pdf/1612.03928">Paying More Attention to Attention, Figure 1</a>.</figcaption>
 </figure>
 
+Squaring is one choice among several. The authors also consider the sum of $|A_{cxy}|^p$ for other powers and the maximum over channels. A larger $p$ gives more weight to the sites with the strongest activations, and the maximum counts only one channel per site ([section 3.1](https://arxiv.org/pdf/1612.03928)).
+
+> **Attention transfer.** Match the unit-normalised vector of squared channel norms, one entry per spatial site, between a student layer and a teacher layer with corresponding sites.
+
 </Section>
 
-<Section id="invariance" title="What the map ignores">
+<Section id="invariance" title="Invariances of the map">
 
 Since addition does not depend on order, **permuting channels** leaves $Q$ unchanged. Scaling all of $A$ by $\alpha\ne0$ multiplies $Q$ and $\lVert Q\rVert_2$ by $\alpha^2$, so $q$ is unchanged. The channel count drops out, because $q$ has length $HW$ whatever $C$ is.
 
@@ -34,25 +40,42 @@ A map with $\lVert Q\rVert_2=0$ has no direction. Either skip the pair and count
 
 </Section>
 
-<Section id="fails" title="Same energy, different content">
+<Section id="fails" title="Information the map discards">
 
 The map keeps only the length of each site's channel vector. Any rotation of that vector, chosen separately at every site, leaves $Q$ unchanged, as does flipping the sign of any single activation. A student can therefore match a teacher perfectly while encoding different features at each location, and this term gives no penalty. In the terms of <Link id="families" />, it matches the squared norms of the sites up to one common factor and discards directions. Reweighting one channel generally changes $Q$ unevenly across sites, so the normalised map changes too.
 
 The student has to learn from the task loss which features to place at those sites. On CIFAR-10, a WRN-16-1 student of a WRN-16-2 teacher had 8.77% test error, the median of 5 runs. Adding this map loss gave 7.93%, matching full activations through $1\times1$ convolutions gave 8.51%, and soft targets alone gave 7.41% ([table 1](https://arxiv.org/pdf/1612.03928)). The teacher had 6.31%. So matching only the map helped more here than matching every channel, and less than soft targets.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>Can a student with 64 channels be compared with a teacher with 256?</summary>
+
 Yes, once the grids agree in size and alignment. Each network is pooled to one value per site before the comparison.
+
 </details>
 
 <details>
 <summary>Does a zero loss mean the two layers detect the same things?</summary>
+
 No. It means their per-site energies are proportional. The channel content at each site can differ.
+
 </details>
 
 <details>
 <summary>Multiply one channel by 3. Is the loss unchanged?</summary>
+
 Generally not. It changes the sites unevenly, unless that channel's squared values are proportional to the total map.
+
+</details>
+
+<details>
+<summary>You apply the same map to a vision transformer, one entry per token, and one token has 100 times the energy of each of the other 49. What does the loss then measure?</summary>
+
+Almost only that token. If the other 49 energies are 1, the normalised entry of the large token is $100/\sqrt{100^2+49}\approx0.998$ and each other entry is about $0.010$. A student that reproduces this one token has nearly zero loss, whatever its map elsewhere. Inspect the maps, and exclude such a token or compare square roots of the energies if it carries no spatial information.
+
 </details>
 
 </Section>

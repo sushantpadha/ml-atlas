@@ -11,3 +11,5 @@ Checks: `checks/lottery.py`, `npm run check` and `npm run browser` passed on the
 Source figures:
 
 - `tickets.webp`: Frankle and Carbin, Figure 4(a), legend and first two panels, https://arxiv.org/abs/1803.03635. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added Frankle et al. (2020), read in section 4.3, for the ImageNet networks in which resetting to initialisation fails, and three questions, since the page had none. Status moved from done to reviewed, because the sign-off covered the old text.

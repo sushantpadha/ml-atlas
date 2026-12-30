@@ -9,3 +9,5 @@ Final edit: unslop and technical-writing passes done.
 Checks: `checks/redundancy.py` verifies the ledger, crossovers and the ViT-B/32 totals (151.3M weights, 7.4 GMACs). The browser checks passed at 390 and 1440 px in both themes.
 
 Second opinion (Astra, 2026-12-29), checked and corrected: TinyCLIP section 4.1 does say that text embeddings are not counted.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Moved the table of methods after the measured example and added a grouped-query question. Status moved from done to reviewed, because the sign-off covered the old text.

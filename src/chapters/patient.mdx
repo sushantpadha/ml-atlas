@@ -1,4 +1,6 @@
-<Section id="crop" title="The dog the teacher saw">
+Distillation compares two functions, so teacher and student should be evaluated on the same input. If they see independent random crops of an image, the student's optimal output is the teacher's average answer over crops, whatever crop it is shown. With shared crops every augmented image is a valid training point, and longer training supplies more of them. On ImageNet accuracy kept rising up to 9600 epochs. The cost is a teacher forward pass on every view, and the evidence comes from a few pairs of convolutional networks.
+
+<Section id="crop" title="Comparing functions at the same input">
 
 We want a student to copy its teacher closely, and a training set supplies only finitely many images on which to compare them. Random crops supply more inputs, but they raise the question of what the teacher should look at. Running it once per image, or on a crop of its own, seems harmless since the photograph is the same.
 
@@ -6,9 +8,13 @@ Suppose the photograph holds a dog on the left and a ball on the right. The teac
 
 Sharing a source file is therefore not enough. Distillation with soft targets asks the student to copy the teacher as a function, and two functions are compared at the same argument. If both networks receive the identical transformed input, every crop is a valid comparison, however distorted it is, because the target is whatever the teacher says about that crop. Beyer and co-authors build their recipe on this point and then train for thousands of epochs, so that the student sees many such inputs ([Beyer et al., section 3.1](https://arxiv.org/pdf/2106.05237)).
 
+> **Consistent teaching.** Apply one random transformation to an image, give the result to both networks and match the student's output to the teacher's. The unrestricted optimum is the teacher's function on every transformed input.
+
+What does the student learn when the views differ, which further inputs can be used, and what does a longer schedule add?
+
 </Section>
 
-<Section id="consistent" title="What a mismatched view teaches">
+<Section id="consistent" title="The target under independent views">
 
 Treat augmentation as <Link id="augmentation" /> does, as drawing a random transformation and applying it to the image $x$. Let $a$ be the student's view, $p_T$ the teacher's probabilities and $q_S$ the student's. The consistent loss is
 
@@ -37,13 +43,13 @@ Independent noise is our case of two views $a$ and $b$, and consistent teaching 
 
 </Section>
 
-<Section id="mixup" title="More inputs, same rule">
+<Section id="mixup" title="Mixup as additional inputs">
 
 Matching a function well needs samples spread across its inputs. Mixup makes new ones by blending two images, $\tilde x=\lambda x_i+(1-\lambda)x_j$, and the paper draws $\lambda$ uniformly from $[0,1]$. Both networks receive the same $\tilde x$, so the indices $i,j$ and the coefficient $\lambda$ are shared, and the target is $p_T(\tilde x)$, the teacher run on the blend. Blending the teacher's two outputs on $x_i$ and $x_j$ would give a different target, because $p_T$ is not linear in its input. The paper calls crops plus mixup "function matching" ([section 3.1.1](https://arxiv.org/pdf/2106.05237)).
 
 </Section>
 
-<Section id="patience" title="Patience is a separate variable">
+<Section id="patience" title="Training duration and evidence">
 
 Consistency fixes what the target says about an input. Duration fixes how many inputs the student visits, since each epoch draws new views. A longer run always gives the optimiser more steps on the targets it has, but only new inputs tell the student more about the teacher. With one stored target per image, the student can fit the stored targets without coming closer to the teacher elsewhere. With consistent views, each new crop brings the teacher's output at a new input.
 
@@ -61,14 +67,29 @@ Different resolutions remain consistent if one crop is taken from the high resol
 
 The cost is a teacher forward pass on each training view. Storing the targets avoids it only when a second student replays the same sequence of views, and the store is large. For 1.28 million images, 9600 epochs and 1000 classes it holds $1.2\times10^{13}$ probabilities, about 25 TB at two bytes each. <Link id="dino" /> also crops images, but shows teacher and student different crops on purpose. There the goal is agreement across views. Here it is imitation at the same input.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>Teacher and student get the same random seed but the teacher pipeline resizes before cropping. Are the views consistent?</summary>
+
 Only if the resulting pixels show the same region and transformation. Sharing a seed is a means, and the test is whether both inputs are the same view.
+
 </details>
 
 <details>
 <summary>A schedule of 300 epochs with independent views loses to one of 1200 epochs with shared views. What can you conclude?</summary>
+
 Little about either factor, because both changed. Compare the view designs at equal duration first.
+
+</details>
+
+<details>
+<summary>A long document is given to the teacher in full, while the student, with a shorter context, sees only its first part. What does the student learn at best?</summary>
+
+For a given visible part, the loss is linear in the target, so the optimum is the teacher's prediction averaged over the documents that begin with that part. This is the argument of $\bar p$ with the hidden remainder in place of the teacher's crop. It is a reasonable target if the aim is to predict with missing context, and a poor one if the aim is to copy the teacher's answer to the visible text.
+
 </details>
 
 </Section>

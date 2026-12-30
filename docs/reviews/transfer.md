@@ -11,3 +11,5 @@ Checks: `checks/transfer.py` verifies permutation, scale, per-site rotation inva
 Source figure: `fig1-attention.webp`, Figure 1, panels stacked, from https://arxiv.org/abs/1612.03928. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).
 
 Second opinion (Astra, 2026-12-29), checked and corrected: equal grids also need matching strides and offsets.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added the other channel statistics the paper considers (section 3.1) and a question on one dominant token. Status moved from done to reviewed, because the sign-off covered the old text.

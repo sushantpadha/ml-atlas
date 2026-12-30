@@ -13,3 +13,5 @@ Source figures:
 - `reinforced.webp`: Vasu et al., Figure 3, https://arxiv.org/abs/2311.17049. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).
 
 Second opinion (Astra, 2026-12-29), checked and corrected: five views cost 0.9 points on Flickr30k.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added a question on a third teacher. Status moved from done to reviewed, because the sign-off covered the old text.

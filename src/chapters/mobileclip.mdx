@@ -1,12 +1,18 @@
-<Section id="problem" title="The teacher can cost more than the student">
+Running a strong teacher at every step can cost more than training the student. A teacher's embedding depends on its own input alone, so if the augmented views and captions are fixed in advance, the embeddings can be computed once and stored. The teacher's probabilities cannot be stored, because they depend on the other examples in each batch. In MobileCLIP's timing the stored dataset makes an epoch about three times faster than running the teachers online. The saving must repay one pass of the teachers over all views, and a finite set of views limits how long it can be reused.
+
+<Section id="problem" title="The cost of an online teacher">
 
 We want the accuracy that a strong teacher gives a small CLIP without paying for the teacher at every step. Distillation runs the teacher on each training batch, and across epochs and experiments it embeds the same images and captions again. A teacher's embedding depends only on its own input and not on the rest of the batch. If the views of each image and the captions are fixed in advance, their teacher embeddings can therefore be computed once and stored with the data. [MobileCLIP](https://arxiv.org/pdf/2311.17049) calls this a reinforced dataset.
 
 In its timing for one epoch of 12.8 million samples on eight A100 GPUs, training that generates captions and runs teachers online takes 21.1 hours, training with stored captions and online teachers takes 4.1, and training with both stored takes 1.3 ([Table 4d](https://arxiv.org/pdf/2311.17049)). Here the captioner is the larger saving, and teacher inference still triples the epoch.
 
+> **A reinforced dataset.** Store with each example the parameters of several augmentations, generated captions, and the teachers' embeddings of these views and captions. During training, recreate a stored view for the student and form the teacher's scores from the stored embeddings of the sampled batch.
+
+What must be stored for the replay to be exact, and when does storing it save time?
+
 </Section>
 
-<Section id="cache" title="What to store and how to replay it">
+<Section id="cache" title="Storing and replaying teacher embeddings">
 
 For each image the dataset stores $m$ augmentation parameter sets $a$ (crop box, flip and so on), one image embedding per view and per teacher, and embeddings for the real and generated captions. The paper uses two ViT-L/14 teachers ([section 3.1 and Appendix D](https://arxiv.org/pdf/2311.17049)).
 
@@ -16,6 +22,8 @@ The pipeline runs once from left to right, and training later reads only what re
 <img src="figures/mobileclip/reinforced.webp" alt="An image and caption pass through augmentation and a caption generator, then through ensembles of image and text encoders, and the embeddings are stored with the data" />
 <figcaption>Follow each input from (a) into the teachers in (b) and the stored tuple in (c). Red marks what reinforcement adds to the pair. Their $a^{(i,j)}$ is our parameter set $a$ for view $j$ of image $i$. From Vasu et al., <a href="https://arxiv.org/pdf/2311.17049">MobileCLIP, Figure 3</a>, split after panel (a) and stacked.</figcaption>
 </figure>
+
+<CodeOnly>
 
 ~~~text
 offline, once per image:
@@ -31,6 +39,8 @@ online, per sample:
 build one batch per caption type
 for each batch, form the B x B teacher scores per teacher k
 ~~~
+
+</CodeOnly>
 
 The view must be replayed from the stored parameters. An unrelated new crop can remove content that the stored embedding describes, and <Link id="patient">consistent teaching</Link> identifies such mismatches as a source of target noise. The replay need not match pixel for pixel. The paper's students also receive a change of brightness, contrast and noise that the teacher never saw, and most of them take 256-pixel inputs where the teachers take 224 ([Appendix C and Table 12](https://arxiv.org/pdf/2311.17049)).
 
@@ -51,7 +61,7 @@ As in <Link id="affinity" />, only the embeddings are needed, and $\lambda=1$ dr
 
 </Section>
 
-<Section id="breakeven" title="When caching pays">
+<Section id="breakeven" title="Break-even and storage">
 
 Let $C$ be the one-time preprocessing cost, $A$ the cost of a run with online teachers and $R$ the cost with cached ones, in the same units. Over $n$ runs, caching saves money when
 
@@ -71,17 +81,30 @@ The cache is finite. Once a run takes more epochs than there are stored views, v
 
 <details>
 <summary>Why not store the teacher's row of probabilities with each image?</summary>
+
 Its entries refer to the other captions of one batch. With a new shuffle the candidates differ.
+
 </details>
 
 <details>
 <summary>What breaks if the loader applies a fresh crop to a cached view?</summary>
+
 The crop may cut out what the teacher saw, so the stored embedding is a target for different content.
+
 </details>
 
 <details>
 <summary>If one experiment trains for only one epoch, does caching help?</summary>
+
 Only if the preprocessing cost is below one epoch's saving. Otherwise online teaching is cheaper.
+
+</details>
+
+<details>
+<summary>You add a third teacher with the same embedding width to a stored dataset. What must be computed, and how much does the storage of embeddings grow?</summary>
+
+Only the new teacher's embeddings of the stored views and captions. The stored augmentation parameters make this possible, because the views can be recreated. The embeddings grow by half, from $110{,}592$ to $165{,}888$ bytes per sample. No existing embedding changes, and the batch scores are formed during training as before.
+
 </details>
 
 </Section>

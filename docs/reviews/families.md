@@ -9,3 +9,5 @@ Final edit: unslop and technical-writing passes done.
 Checks: `checks/families.py` verifies the Gram invariance, both residuals, the KL values and that a fitted adapter recovers R transpose.
 
 Source figure: `survey-fig3.webp`, Figure 3, from https://arxiv.org/abs/2006.05525. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added a question on translation. Status moved from done to reviewed, because the sign-off covered the old text.

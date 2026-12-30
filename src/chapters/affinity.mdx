@@ -149,7 +149,7 @@ To see what the column softmax detects, treat the logits as independent variable
 
 ### Stationarity and rank constraints
 
-Equation (5) allows the two errors at a cell to cancel. Can they cancel at every cell while the row or column probabilities still differ? Along a direction $w$ in one cross-entropy, the first directional derivative is $\sum_k(q_k-p_k)w_k$. Differentiating the softmax along $w$ gives $q_k(w_k-\sum_ell q_ell w_ell)$. The second derivative is therefore $\sum_k q_k w_k^2-(\sum_k q_k w_k)^2$, the variance of $w$ under $q$. Each row and column contributes such a nonnegative variance, so $L$ is convex in $S_s$. A zero of $G$ is a global minimum in that space, and the equality condition gives precisely the common shifts of $S_t$. A zero of $J^\top\operatorname{vec}(G)$ alone gives no such conclusion.
+Equation (5) allows the two errors at a cell to cancel. Can they cancel at every cell while the row or column probabilities still differ? Along a direction $w$ in one cross-entropy, the first directional derivative is $\sum_k(q_k-p_k)w_k$. Differentiating the softmax along $w$ gives $q_k(w_k-\sum_\ell q_\ell w_\ell)$. The second derivative is therefore $\sum_k q_k w_k^2-(\sum_k q_k w_k)^2$, the variance of $w$ under $q$. Each row and column contributes such a nonnegative variance, so $L$ is convex in $S_s$. A zero of $G$ is a global minimum in that space, and the equality condition gives precisely the common shifts of $S_t$. A zero of $J^\top\operatorname{vec}(G)$ alone gives no such conclusion.
 
 Even if the logits match exactly, the embeddings can vary. For any orthogonal matrix $Q$ of student width, $(U_sQ)(V_sQ)^\top=U_sQQ^\top V_s^\top=U_sV_s^\top$. Both sets of unit embeddings can therefore rotate together without altering the loss. To see when the student can realise an exact match, start from the equality condition. At shared scale $50$ an exact match requires $C_s=C_t+(c/50)\mathbf 1\mathbf 1^\top$. The added term has rank at most one, so $\operatorname{rank}(C_s)\ge\operatorname{rank}(C_t)-1$. Since $C_s=U_sV_s^\top$ has rank at most $d_s$, a teacher cosine matrix of rank at least $d_s+2$ rules out equality at that width. Unit row norms impose further constraints. The released manual TinyCLIP configurations keep the output width at $512$ while changing layers or internal widths. The relevant capacity question for those cuts is which output embeddings the reduced towers can realise. [Released model configurations](https://github.com/wkcn/TinyCLIP/tree/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/src/open_clip/model_configs).
 
@@ -167,7 +167,7 @@ A constant multiplier on (4) preserves its minimisers. With a fixed learning rat
 
 <Section id="alternatives" title="Feature regression and cached targets">
 
-Feature regression constrains coordinates and compares one student embedding with the teacher embedding for the same input. Affinity instead constrains the relative image-text scores within each model. Cross-space objectives use one student tower and one teacher tower, so their dot products require compatible coordinates. Same-modality contrast targets the matching input within the teacher's modality, and interactive contrast targets the recorded cross-modal partner.
+The affinity loss compares scores that each model computes in its own space. Other objectives compare the student with the teacher directly, and they then need compatible coordinates. **Feature regression** penalises the distance between the student's and the teacher's embedding of the same input. **Cross-space** objectives form an image-text score matrix from one student tower and one teacher tower. **Same-modality contrast** asks a student image embedding to pick out the teacher's embedding of the same image among those of the batch, and likewise for text. **Interactive contrast** asks it to pick out the teacher's embedding of the paired caption.
 
 <Link id="clip-kd" /> compares these objectives and distinguishes its contrastive distribution loss from <Link id="crd" />. For replay, embeddings can be cached before sampling a batch, whereas the probabilities in (2) depend on the candidate pool. <Link id="mobileclip" /> measures the storage, speed and validity of that replay.
 
@@ -201,7 +201,7 @@ The one-epoch loss ablation uses a manually inherited ViT-40M/32 on LAION-400M. 
 | Same-modality contrast | 19.2 | 38.2 / 23.4 | 20.5 / 10.0 |
 | Affinity and same-modality contrast | 55.2 | 73.1 / 55.5 | 46.9 / 30.1 |
 
-The same-modality row trains the image and text branches against separate hard targets in their respective teacher spaces. Its $19.2\%$ measures that contrastive objective. Feature regression, which compares one student vector directly to one teacher vector, was tested in CLIP-KD under the conditions of <Ref id="alternatives" />.
+The same-modality row trains the image and text branches against separate hard targets in their respective teacher spaces. Its $19.2\%$ measures that contrastive objective. Feature regression, which compares one student vector directly to one teacher vector, was tested in CLIP-KD, under the conditions that <Link id="clip-kd" /> compares.
 
 The [paper walk](#/paper/evidence) compares this target choice with the initialisation and schedule ablations and [reads the scale sweep](#/paper/temperature). The scale changes both the concentration of the teacher target and the magnitude of the student gradient.
 
@@ -241,7 +241,7 @@ Normalising over one GPU drops the higher-scoring caption from the denominator, 
 <details>
 <summary>Assume the hard-loss weight is zero and the teacher's highest score for one image is on an unrelated caption. Which probabilities minimise the row loss? How does adding a column loss use the same score?</summary>
 
-No. The row loss is minimised when the student's row probabilities equal the teacher's, including the high probability on the unrelated caption. The column loss normalises the same score against other images, and its target comes from the same teacher logit. A student that copies the teacher's logits minimises both.
+The row loss is minimised when the student's row probabilities equal the teacher's, including the high probability on the unrelated caption. The column loss normalises the same score against other images, and its target comes from the same teacher logit. A student that copies the teacher's logits minimises both.
 
 </details>
 

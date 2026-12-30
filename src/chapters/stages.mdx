@@ -1,12 +1,18 @@
-<Section id="problem" title="One large cut leaves too little to recover from">
+Removing three quarters of a model at once leaves weights that were fitted to neighbours that no longer exist. Progressive compression removes the same amount in several cuts and distils after each, always from the original teacher. In TinyCLIP's ablation two stages beat one by 2 points at an equal number of epochs, but the two-stage run spent an epoch on a larger student. On a simple cost model that is about a fifth more computation, so the ablation does not show an advantage at equal cost.
+
+<Section id="problem" title="Large single cuts">
 
 We want a student with 25% of the teacher's parameters that still starts from the teacher's weights. We could <Link id="inheritance">cut</Link> three quarters of them at once. Every layer then changes together, and the weights that remain were fitted to neighbours that are gone. The paper reports that cutting more than 70% in one step can lose much accuracy or fail to converge ([section 3.3](https://arxiv.org/pdf/2309.12314)).
 
 The alternative is to cut in moderate steps and distil after each, so that the model adapts before it loses more. TinyCLIP uses steps of about 25 points of the original size. The 25 is a schedule choice with no derivation behind it.
 
+> **Progressive compression.** Reach the target size through a sequence of intermediate sizes. At each one, start from the previous stage's weights, remove units, and train on the targets of the original teacher.
+
+What enters each stage, and how should a staged schedule be compared with a single cut?
+
 </Section>
 
-<Section id="schedule" title="Which checkpoint supplies the weights?">
+<Section id="schedule" title="Stages, checkpoints and teachers">
 
 Define retained size relative to the **original** prunable parameters, $100\%, 75\%, 50\%, 25\%$. Relative to the model being cut, the three steps remove $1/4$, then $1/3$, then $1/2$:
 
@@ -15,6 +21,8 @@ $$
 $$
 
 Two different models feed each stage. The **checkpoint** from the previous stage supplies the starting weights. The **teacher** that supplies targets stays the original model ([Algorithm 1](https://arxiv.org/pdf/2309.12314)). A stage therefore does two things:
+
+<CodeOnly>
 
 ~~~text
 for target in [0.75, 0.50, 0.25]:           # retained / original
@@ -25,6 +33,8 @@ for target in [0.75, 0.50, 0.25]:           # retained / original
     for the remaining steps:
         train weights on affinity            # recovery
 ~~~
+
+</CodeOnly>
 
 With manual inheritance the cut is a slice and happens at once. With <Link id="learned-masks">learned masks</Link> the target ramps over $L_M=3000$ iterations.
 
@@ -37,7 +47,7 @@ The later stages get more epochs, for a total of 38. Mask learning takes little 
 
 </Section>
 
-<Section id="cost" title="Compare at equal cost too">
+<Section id="cost" title="Comparison at equal cost">
 
 The paper's ablation trains to 25% for 2 epochs. One stage reaches 47.0% zero-shot ImageNet top-1. Two stages, one epoch at 50% and one at 25%, reach 49.0% ([Table 6](https://arxiv.org/pdf/2309.12314)).
 
@@ -60,7 +70,7 @@ So run both controls. The equal-epoch control isolates the schedule at matched d
 
 </Section>
 
-<Section id="released" title="The released scripts are not the paper's run">
+<Section id="released" title="Differences between the released scripts and the paper">
 
 The repository's automatic example scripts set target sparsity 0.25, 0.5 and 0.75, which is cumulative and relative to the original ([`auto_weight_inherit_*.sh`](https://github.com/wkcn/TinyCLIP/tree/ad981bf308f007c4a47c1b34786cc90bbfd2c43c/script), lines 8-36). Each runs 6 epochs on `--train-data synthetic`, ramps sparsity over 1000 steps and prunes at step 3000, 5000 or 8000. The paper reports LAION data, 6, 16 and 16 epochs and a 3000-step ramp. Running the scripts unchanged does not reproduce the paper's data or budget.
 
@@ -72,22 +82,30 @@ The batch differs too. The scripts use $8\times1024=8192$ pairs, a quarter of th
 
 <details>
 <summary>From 50% to 25% retained, what fraction of the current model is removed?</summary>
+
 One half.
+
 </details>
 
 <details>
 <summary>Which model provides targets in the third stage?</summary>
+
 The original teacher. The stage-two checkpoint provides the starting weights.
+
 </details>
 
 <details>
 <summary>Remove the recovery phase between cuts. What is left of the staging idea?</summary>
+
 Manual slices would follow one another without any adaptation. With automatic inheritance the weights could still adapt during mask learning, but there would be no training on the compact model between stages.
+
 </details>
 
 <details>
 <summary>Two stages beat one by 2 points at equal epochs. What does that not show?</summary>
+
 That staging wins at equal compute or with longer training. The two-stage run spent an epoch on a larger model.
+
 </details>
 
 </Section>

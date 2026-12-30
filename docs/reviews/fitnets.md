@@ -9,3 +9,5 @@ Final edit: unslop and technical-writing passes done.
 Checks: `checks/fitnets.py` checks both gradients against autograd and the regressor parameter counts.
 
 Second opinion (Astra, 2026-12-29), checked and corrected: the failed joint run used class labels as the middle target, not the teacher hint (Romero section 3.1).
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added a question on patch grids of different spacing. Status moved from done to reviewed, because the sign-off covered the old text.

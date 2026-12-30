@@ -11,3 +11,5 @@ Checks: `checks/inheritance.py` verifies the kept layer indices, QKV slicing, th
 Source figures added:
 - `tinyclip-fig3.webp`: Figure 3, Wu et al., https://arxiv.org/pdf/2309.12314. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit.
 - `tinyclip-fig4.webp`: Figure 4, Wu et al., https://arxiv.org/pdf/2309.12314. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit. Panels stacked for phone width.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added a question on cutting one tower. Status moved from done to reviewed, because the sign-off covered the old text.

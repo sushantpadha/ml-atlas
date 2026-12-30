@@ -74,3 +74,6 @@ for k, (label, others, row) in enumerate(zip(("batch 1", "batch 2"), (("cap. X",
         body += line(x - 4, top + 58, x + 64, top + 58) + text(x + 30, top + 72, name, size=11)
 figure("mobileclip", "two-batches.svg", 256, body)
 print("mobileclip ok")
+
+# A third teacher adds half of the embedding storage.
+assert 3 * (30 + 6) * 768 * 2 == 165888 == 1.5 * 110592

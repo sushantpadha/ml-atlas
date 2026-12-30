@@ -1,4 +1,6 @@
-<Section id="shrink" title="Softening shrinks the gradient">
+Distillation softens teacher and student logits by a temperature $T$ and often adds a loss on the true label at temperature one. For fixed logits the gradient of the softened loss falls as $1/T^2$ when $T$ is large, so the balance between the two losses drifts whenever $T$ is changed. Multiplying the softened loss by $T^2$ removes this leading dependence, and in the limit the softened loss becomes squared error between centred logits. At temperatures comparable to the logits the compensation is only partial.
+
+<Section id="shrink" title="Gradient of the softened loss">
 
 Distillation usually has two losses, one against the teacher at temperature $T$ and one against the true label at temperature 1. We would like their relative weight to mean the same thing as we try different $T$. It does not, because at high $T$ the soft gradient shrinks even when the logits stay fixed.
 
@@ -14,13 +16,15 @@ $$
 \frac{\partial L}{\partial z_i}=\frac{q_i-p_i}{T}.
 $$
 
-The chain rule accounts for one factor of $1/T$. The other depends on how quickly $q-p$ approaches zero.
+The chain rule accounts for one factor of $1/T$. The other depends on how quickly $q-p$ approaches zero, which we find next.
+
+> **The temperature factor.** For fixed logits over $C$ classes, the gradient of the softened cross-entropy is $(z-v)/(CT^2)+O(T^{-3})$ for centred student logits $z$ and teacher logits $v$. Multiplying the loss by $T^2$ gives it a finite, nonzero limit whenever $z\ne v$.
 
 </Section>
 
-<Section id="limit" title="Find the rate">
+<Section id="limit" title="The high-temperature limit">
 
-How fast does the gap close? Softmax ignores a constant added to all logits, so we may subtract each vector's mean and take $\sum_iz_i=\sum_iv_i=0$. Now fix $C$ and let $T$ be much larger than every $|z_i|$ and $|v_i|$. Then $e^{z_i/T}=1+z_i/T+O(T^{-2})$, and the sum over $C$ classes is $C+O(T^{-2})$ because the linear terms cancel. Dividing,
+Softmax ignores a constant added to all logits, so we may subtract each vector's mean and take $\sum_iz_i=\sum_iv_i=0$. Now fix $C$ and let $T$ be much larger than every $|z_i|$ and $|v_i|$. Then $e^{z_i/T}=1+z_i/T+O(T^{-2})$, and the sum over $C$ classes is $C+O(T^{-2})$ because the linear terms cancel. Dividing,
 
 $$
 q_i=\frac1C+\frac{z_i}{CT}+O(T^{-2}),
@@ -42,7 +46,7 @@ In this limit distillation is **matching centred logits** by squared error ([Hin
 
 </Section>
 
-<Section id="numbers" title="Check the rate">
+<Section id="numbers" title="Numerical check and low temperature">
 
 Take $v=(2,0,-2)$ and $z=(1,-1,0)$, both already centred. The limit of the scaled norm is $\lVert z-v\rVert/3\approx0.816$.
 
@@ -59,19 +63,36 @@ At low temperature the limit does not apply. A class far below the maximum in bo
 
 When the temperature is held fixed, $T^2$ is a constant that the soft loss weight can absorb. For example, TinyCLIP uses a fixed inverse temperature of 50 in <Link id="affinity" />, so there is no change of temperature to compensate for.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>Why may we centre the two logit vectors separately?</summary>
+
 Each softmax is unchanged by a constant shift of its own logits, so neither p nor q moves.
+
 </details>
 
 <details>
 <summary>Centred logits reach magnitude 20 and T is 4. Would you trust the squared-error reading?</summary>
+
 No. The expansion needs T much larger than the centred logits. The factor T squared can still be applied, but the loss is not yet close to logit matching.
+
 </details>
 
 <details>
 <summary>What changes if the loss averages over classes instead of summing over them?</summary>
+
 The loss and gradient gain another factor of 1/C. The dependence on T is unchanged.
+
+</details>
+
+<details>
+<summary>You tuned the weight of an uncompensated soft loss at T = 2 and now try T = 8 with the same weight. By what factor does the soft gradient change in the worked example?</summary>
+
+Its norm falls from $0.138$ to $0.0119$, a factor of about $11.6$, so the label loss dominates far more than before. With the $T^2$ factor the norm changes from $0.551$ to $0.760$, a factor of $1.4$. A comparison of temperatures without the factor is also a comparison of loss weights.
+
 </details>
 
 </Section>

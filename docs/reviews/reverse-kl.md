@@ -7,3 +7,5 @@ The table gives each token's contribution to both divergences. The MiniLLM figur
 Checks: `checks/reverse-kl.py` verifies every table entry, the entropy split and both support conditions. `npm run check` passes. The browser checks passed at 390 and 1440 px in both themes.
 
 Source figure: `minillm-fig2.webp`, Gu et al., MiniLLM, Figure 2, from https://arxiv.org/abs/2306.08543. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones.  Status moved from done to reviewed, because the sign-off covered the old text.

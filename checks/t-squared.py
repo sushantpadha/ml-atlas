@@ -42,3 +42,11 @@ assert abs(T * T * kl - (z - v).pow(2).sum().item() / 6) < 1e-2
 # Softmax ignores a constant shift, so centring is free
 torch.testing.assert_close(torch.softmax((z + 7) / 4, 0), torch.softmax(z / 4, 0))
 print("t-squared ok", limit)
+
+# Changing the temperature without the squared factor.
+import numpy as _np
+def _g(T, v=_np.array([2., 0, -2]), z=_np.array([1., -1, 0])):
+    s = lambda a: _np.exp(a) / _np.exp(a).sum()
+    return _np.linalg.norm((s(z / T) - s(v / T)) / T)
+assert abs(_g(2) / _g(8) - 11.6) < .1
+assert abs(64 * _g(8) / (4 * _g(2)) - 1.4) < .05

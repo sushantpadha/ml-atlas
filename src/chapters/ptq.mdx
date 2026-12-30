@@ -1,8 +1,14 @@
-<Section id="outlier" title="One value takes the grid">
+Post-training quantisation stores the numbers of a trained model on a coarse uniform grid without training it again. The grid's range trades two errors. A wide range covers outliers and rounds everything else coarsely, whereas a narrow range resolves the bulk and clips the outliers. At 4 bits the best range can lie below the largest value, while at 8 bits clipping gains almost nothing for the example here. Minimising the error of a tensor is only a proxy, because a layer may amplify exactly the values that were clipped.
+
+<Section id="outlier" title="Outliers and the grid">
 
 We have a trained model and want to store its numbers in 8 bits or 4, without the data or the budget to train it again. A uniform grid from <Link id="formats" /> has one gap for the whole tensor, so a single large value can set the gap for all the others. If 100 activations lie in $[-1,1]$ and one equals 8, a symmetric 4-bit grid with seven positive levels reaching 8 has a gap of $8/7\approx1.14$. The other 100 values are then stored as one of three levels, $-1.14$, 0 and $1.14$.
 
 We need not cover the large value. A narrower grid resolves the 100 and cuts off the one, so the range of the grid trades one kind of error against another. Post-training quantisation chooses that range without updating the weights, using at most a small calibration set.
+
+> **The range trade-off.** For a symmetric grid with largest level $Q$ and threshold $A$, a value inside the range has rounding error at most $A/(2Q)$, and a value outside it has error equal to its distance from the threshold. Choosing the range means balancing the two over the data.
+
+How is the best threshold found, does it also give the best outputs, and when is one range per tensor too few?
 
 </Section>
 
@@ -33,7 +39,7 @@ The first sum is rounding error, at most $s^2/4$ per value, and its bound grows 
 
 </Section>
 
-<Section id="sweep" title="Sweep the threshold">
+<Section id="sweep" title="Choosing the clipping threshold">
 
 Take $b=4$, so $Q=7$, with 100 values spaced evenly across $[-1,1]$ and one 8.
 
@@ -64,6 +70,8 @@ $$
 
 With $n_0=100$, $m=8$ and $Q=7$ this is 6.8, near the 6.5 of the sweep. The error is not spread evenly here, because the gap is as wide as the bulk. At 8 bits $Q=127$ and the formula gives 7.996, so there is almost nothing to gain from clipping. Clipping pays when the grid is coarse or when many values share the grid with few outliers.
 
+<CodeOnly>
+
 ~~~text
 x = calibration values of one tensor
 for A in candidate thresholds up to max|x|:
@@ -73,11 +81,13 @@ for A in candidate thresholds up to max|x|:
 keep A with the lowest score
 ~~~
 
+</CodeOnly>
+
 Weights are known in advance, so their ranges usually need no data. Activation ranges depend on the inputs and are set from calibration batches (Nagel et al., section 3.1).
 
 </Section>
 
-<Section id="heldout" title="Inspect a layer output">
+<Section id="heldout" title="Output error and validation">
 
 Tensor error is a stand-in for what we care about, the outputs. In a synthetic example we test both thresholds, chosen on the calibration values above, on 2000 new activation vectors with 100 entries uniform in $[-1,1]$ and one near 8, passed through a random linear layer with 16 outputs. The numbers are root mean squared output error relative to the root mean squared output.
 
@@ -100,7 +110,7 @@ Take two input channels of a transformer projection with one illustrative weight
 
 </Section>
 
-<Section id="channels" title="One scale or one per channel">
+<Section id="channels" title="Per-channel scales">
 
 Put the bulk values in one channel and eight times those values in another. A per-tensor grid that avoids clipping must use $A=8$ for both, giving the first channel an MSE of 0.122. Its own grid with $A=1$ gives 0.0017, about 70 times less, and the second channel is unchanged. In the same Table 1, per-channel ranges with MSE lift 4-bit MobileNetV2 from 13.77% to 27.17%, at the price of storing one scale per channel. Accuracy remains far below the 71.72% of FP32.
 
@@ -108,19 +118,29 @@ The [integer implementation](#/ptq/requantisation) applies these scales after ac
 
 When no range recovers the accuracy, the weights themselves must adapt, which is <Link id="qat" />.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>Four bits, s = 0.5, z = 4. Which reals are clipped, and what is stored for 1.3?</summary>
+
 The grid runs from -2 to 5.5. Values outside it are clipped. Round 2.6 to 3, add 4 to store 7, and reconstruct 1.5.
+
 </details>
 
 <details>
 <summary>Why does doubling A not simply double the error?</summary>
+
 The upper bound on squared rounding error quadruples for the values already inside, while the tail error falls. The net change depends on where the values lie.
+
 </details>
 
 <details>
 <summary>Lower MSE on a weight tensor, lower accuracy. Is that possible?</summary>
+
 Yes. MSE weighs every entry alike, but the loss depends on which entries the inputs and later layers amplify.
+
 </details>
 
 </Section>

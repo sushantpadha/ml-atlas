@@ -7,3 +7,5 @@ Figure: `visited.svg` is ours, computed by `checks/on-policy.py`. Original artwo
 Checks: `checks/on-policy.py` verifies the three KL terms, the logit gradients and the split of the exact derivative into kept and omitted terms. `npm run check` passes. The browser checks passed at 390 and 1440 px in both themes.
 
 Source figure: `minillm-fig3.webp`, Gu et al., MiniLLM, Figure 3, panels stacked, from https://arxiv.org/abs/2306.08543. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added the imitation-learning origin (Ross et al., 2011) and scheduled sampling (Bengio et al., 2015). The abstracts of both were read, and the comparison with Ross et al. is on page 4 of the GKD paper. Status moved from done to reviewed, because the sign-off covered the old text.

@@ -26,3 +26,5 @@ PASS: every remaining claim is supported by a source, a derivation or `checks/so
 
 - The body is shorter than the guide's 6,000-word figure for `full`. No length was added.
 - `menon-teacher-depth.webp` is CC BY-NC-SA 4.0 according to the source pack; the licence page was not reopened.
+
+Strict review (issue #9, 2026-12-30): marked the last stub as an appendix. No change to the argument.

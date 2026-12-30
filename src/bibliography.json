@@ -765,6 +765,25 @@
   ]
  },
  {
+  "id": "1.2.955",
+  "url": "https://arxiv.org/abs/1011.0686",
+  "title": "1011.0686 (arxiv.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "on-policy"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "on-policy",
+    "section": "drift",
+    "title": "Prefixes absent from training"
+   }
+  ]
+ },
+ {
   "id": "1.1.59",
   "url": "https://arxiv.org/abs/1101.5011",
   "title": "Proper local scoring rules",
@@ -958,6 +977,25 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.956",
+  "url": "https://arxiv.org/abs/1308.3432",
+  "title": "1308.3432 (arxiv.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "qat"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "qat",
+    "section": "flat",
+    "title": "The derivative of rounding"
+   }
+  ]
  },
  {
   "id": "1.2.232",
@@ -1402,22 +1440,22 @@
    {
     "chapter": "families",
     "section": "choose",
-    "title": "Choose the freedom"
+    "title": "Choosing the invariances"
    },
    {
     "chapter": "fitnets",
     "section": "align",
-    "title": "Align the sites first"
+    "title": "Spatial alignment and evidence"
    },
    {
     "chapter": "fitnets",
     "section": "hint",
-    "title": "Give a middle layer its own target"
+    "title": "A target for a middle layer"
    },
    {
     "chapter": "fitnets",
     "section": "stages",
-    "title": "Train in two passes"
+    "title": "Two-stage training"
    }
   ]
  },
@@ -1679,7 +1717,7 @@
    {
     "chapter": "t-squared",
     "section": "limit",
-    "title": "Find the rate"
+    "title": "The high-temperature limit"
    }
   ]
  },
@@ -1788,12 +1826,12 @@
    {
     "chapter": "magnitude",
     "section": "question",
-    "title": "Which weights can go?"
+    "title": "Choosing weights to remove"
    },
    {
     "chapter": "magnitude",
     "section": "retrain",
-    "title": "Train the survivors"
+    "title": "Retraining with a fixed mask"
    },
    {
     "chapter": "structured",
@@ -1847,7 +1885,8 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "gpt"
+   "gpt",
+   "on-policy"
   ],
   "tier": "supporting",
   "cited": true,
@@ -1856,6 +1895,11 @@
     "chapter": "gpt",
     "section": "write",
     "title": "Generation by ancestral sampling"
+   },
+   {
+    "chapter": "on-policy",
+    "section": "drift",
+    "title": "Prefixes absent from training"
    }
   ]
  },
@@ -2562,17 +2606,22 @@
    {
     "chapter": "sequence-kd",
     "section": "collapse",
-    "title": "Keep one string"
+    "title": "Sequence-level and word-level distillation"
    },
    {
     "chapter": "sequence-kd",
     "section": "evidence",
-    "title": "What one string achieved"
+    "title": "Translation results"
+   },
+   {
+    "chapter": "sequence-kd",
+    "section": "modes",
+    "title": "The distribution over strings"
    },
    {
     "chapter": "sequence-kd",
     "section": "tree",
-    "title": "A tree with two steps"
+    "title": "Greedy decoding and beam search"
    }
   ]
  },
@@ -2922,12 +2971,12 @@
    {
     "chapter": "transfer",
     "section": "fails",
-    "title": "Same energy, different content"
+    "title": "Information the map discards"
    },
    {
     "chapter": "transfer",
     "section": "where",
-    "title": "Where do the two networks respond?"
+    "title": "Spatial energy maps"
    }
   ]
  },
@@ -3461,7 +3510,7 @@
    {
     "chapter": "redundancy",
     "section": "cross",
-    "title": "Length decides which part costs more"
+    "title": "Sequence length and the dominant cost"
    },
    {
     "chapter": "scaling",
@@ -3606,7 +3655,7 @@
    {
     "chapter": "formats",
     "section": "round",
-    "title": "Round one update"
+    "title": "Rounding an update"
    },
    {
     "chapter": "experiment",
@@ -3881,12 +3930,12 @@
    {
     "chapter": "learned-masks",
     "section": "count",
-    "title": "Price the whole network"
+    "title": "The expected parameter count"
    },
    {
     "chapter": "learned-masks",
     "section": "gate",
-    "title": "A gate with a gradient"
+    "title": "The hard-concrete gate"
    },
    {
     "chapter": "structured",
@@ -3914,7 +3963,7 @@
    {
     "chapter": "formats",
     "section": "integer",
-    "title": "A grid with one gap"
+    "title": "Uniform integer grids"
    },
    {
     "chapter": "ptq",
@@ -3924,7 +3973,7 @@
    {
     "chapter": "qat",
     "section": "export",
-    "title": "Train what you will ship"
+    "title": "Matching the deployed kernel"
    }
   ]
  },
@@ -4147,13 +4196,18 @@
   "cites": [
    {
     "chapter": "lottery",
+    "section": "puzzle",
+    "title": "Sparse structure and starting values"
+   },
+   {
+    "chapter": "lottery",
     "section": "reset",
-    "title": "Reset the mask to two starts"
+    "title": "The reset experiment"
    },
    {
     "chapter": "lottery",
     "section": "result",
-    "title": "The start matters, within limits"
+    "title": "Evidence and limits"
    },
    {
     "chapter": "structured",
@@ -5466,27 +5520,27 @@
    {
     "chapter": "families",
     "section": "choose",
-    "title": "Choose the freedom"
+    "title": "Choosing the invariances"
    },
    {
     "chapter": "relational",
     "section": "angles",
-    "title": "Three examples make an angle"
+    "title": "Angles between triples"
    },
    {
     "chapter": "relational",
     "section": "distances",
-    "title": "Compare distances in each network's own units"
+    "title": "Normalised distances"
    },
    {
     "chapter": "relational",
     "section": "invariance",
-    "title": "Which students score zero"
+    "title": "Similarity transformations"
    },
    {
     "chapter": "relational",
     "section": "widths",
-    "title": "Nothing to subtract"
+    "title": "Comparisons within one network"
    }
   ]
  },
@@ -6571,12 +6625,12 @@
    {
     "chapter": "crd",
     "section": "bank",
-    "title": "Keep the negatives in memory"
+    "title": "The memory bank"
    },
    {
     "chapter": "crd",
     "section": "basis",
-    "title": "Same input, different coordinates"
+    "title": "Matching without coordinates"
    },
    {
     "chapter": "crd",
@@ -6586,22 +6640,22 @@
    {
     "chapter": "crd",
     "section": "limits",
-    "title": "What the result shows"
+    "title": "Evidence and limits"
    },
    {
     "chapter": "crd",
     "section": "optimum",
-    "title": "What the best critic reports"
+    "title": "The optimal critic"
    },
    {
     "chapter": "crd",
     "section": "pairs",
-    "title": "One question per pair"
+    "title": "The matched-pair classification problem"
    },
    {
     "chapter": "crd",
     "section": "student",
-    "title": "Why the critic's objective trains the student"
+    "title": "A lower bound on mutual information"
    }
   ]
  },
@@ -6829,11 +6883,18 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "lottery",
    "structured"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "lottery",
+    "section": "result",
+    "title": "Evidence and limits"
+   }
+  ]
  },
  {
   "id": "1.1.21",
@@ -7267,11 +7328,17 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "magnitude",
    "structured"
   ],
   "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "magnitude",
+    "section": "question",
+    "title": "Choosing weights to remove"
+   },
    {
     "chapter": "structured",
     "section": "limits",
@@ -7774,7 +7841,7 @@
    {
     "chapter": "families",
     "section": "what",
-    "title": "What can a student copy?"
+    "title": "Responses, features and relations"
    }
   ]
  },
@@ -8567,17 +8634,17 @@
    {
     "chapter": "deit",
     "section": "disagree",
-    "title": "Two targets for one image"
+    "title": "Conflicting targets on one output"
    },
    {
     "chapter": "deit",
     "section": "eval",
-    "title": "Two answers at test time"
+    "title": "Readout at test time"
    },
    {
     "chapter": "deit",
     "section": "tokens",
-    "title": "Add a second token"
+    "title": "The distillation token"
    },
    {
     "chapter": "vit",
@@ -9419,22 +9486,22 @@
    {
     "chapter": "patient",
     "section": "consistent",
-    "title": "What a mismatched view teaches"
+    "title": "The target under independent views"
    },
    {
     "chapter": "patient",
     "section": "crop",
-    "title": "The dog the teacher saw"
+    "title": "Comparing functions at the same input"
    },
    {
     "chapter": "patient",
     "section": "mixup",
-    "title": "More inputs, same rule"
+    "title": "Mixup as additional inputs"
    },
    {
     "chapter": "patient",
     "section": "patience",
-    "title": "Patience is a separate variable"
+    "title": "Training duration and evidence"
    }
   ]
  },
@@ -9542,17 +9609,17 @@
    {
     "chapter": "ptq",
     "section": "heldout",
-    "title": "Inspect a layer output"
+    "title": "Output error and validation"
    },
    {
     "chapter": "qat",
     "section": "export",
-    "title": "Train what you will ship"
+    "title": "Matching the deployed kernel"
    },
    {
     "chapter": "qat",
     "section": "surrogate",
-    "title": "Forward exact, backward substituted"
+    "title": "The straight-through estimator"
    }
   ]
  },
@@ -10550,22 +10617,22 @@
    {
     "chapter": "decoupled",
     "section": "decouple",
-    "title": "Choose the weights"
+    "title": "Independent weights"
    },
    {
     "chapter": "decoupled",
     "section": "partition",
-    "title": "Split the loss at the label"
+    "title": "Splitting the divergence at the label"
    },
    {
     "chapter": "decoupled",
     "section": "three",
-    "title": "Three classes"
+    "title": "A three-class example"
    },
    {
     "chapter": "decoupled",
     "section": "weight",
-    "title": "The wrong classes get a shrinking weight"
+    "title": "The weight on wrong classes"
    },
    {
     "chapter": "soft-labels",
@@ -11888,12 +11955,12 @@
    {
     "chapter": "traces",
     "section": "evidence",
-    "title": "What the comparison measured"
+    "title": "Benchmark results"
    },
    {
     "chapter": "traces",
     "section": "targets",
-    "title": "Three ways to use the text"
+    "title": "Multi-task and concatenated objectives"
    }
   ]
  },
@@ -12221,17 +12288,17 @@
    {
     "chapter": "reverse-kl",
     "section": "candidates",
-    "title": "Score two students"
+    "title": "A worked comparison"
    },
    {
     "chapter": "on-policy",
     "section": "objective",
-    "title": "Choose who supplies the prefix"
+    "title": "The mixed objective"
    }
   ]
  },
  {
-  "id": "1.2.528",
+  "id": "1.1.168",
   "url": "https://arxiv.org/abs/2306.13649",
   "title": "On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes",
   "authors": "Agarwal et al.",
@@ -12242,24 +12309,27 @@
    "on-policy",
    "reverse-kl"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "reverse-kl",
     "section": "limits",
-    "title": "A tendency, with conditions"
+    "title": "Evidence and limits"
    },
    {
     "chapter": "on-policy",
     "section": "drift",
-    "title": "One different choice"
+    "title": "Prefixes absent from training"
    },
    {
     "chapter": "on-policy",
     "section": "evidence",
-    "title": "What the experiments support"
+    "title": "Evidence and cost"
    }
+  ],
+  "retired": [
+   "1.2.528"
   ]
  },
  {
@@ -12438,22 +12508,22 @@
    {
     "chapter": "clip-kd",
     "section": "losses",
-    "title": "What is being matched"
+    "title": "Distribution and feature losses"
    },
    {
     "chapter": "clip-kd",
     "section": "problem",
-    "title": "Two papers, two winners"
+    "title": "Two rankings of the losses"
    },
    {
     "chapter": "clip-kd",
     "section": "table",
-    "title": "Read one table at a time"
+    "title": "The CLIP-KD comparison"
    },
    {
     "chapter": "crd",
     "section": "limits",
-    "title": "What the result shows"
+    "title": "Evidence and limits"
    },
    {
     "chapter": "results",
@@ -12657,7 +12727,7 @@
    {
     "chapter": "clip-kd",
     "section": "problem",
-    "title": "Two papers, two winners"
+    "title": "Two rankings of the losses"
    },
    {
     "chapter": "entropy",
@@ -12672,12 +12742,12 @@
    {
     "chapter": "learned-masks",
     "section": "cut",
-    "title": "Turn gates into smaller matrices"
+    "title": "Compaction after training the gates"
    },
    {
     "chapter": "learned-masks",
     "section": "target",
-    "title": "Aim at a size"
+    "title": "The size constraint"
    },
    {
     "chapter": "monte-carlo",
@@ -12692,17 +12762,17 @@
    {
     "chapter": "stages",
     "section": "cost",
-    "title": "Compare at equal cost too"
+    "title": "Comparison at equal cost"
    },
    {
     "chapter": "stages",
     "section": "problem",
-    "title": "One large cut leaves too little to recover from"
+    "title": "Large single cuts"
    },
    {
     "chapter": "stages",
     "section": "schedule",
-    "title": "Which checkpoint supplies the weights?"
+    "title": "Stages, checkpoints and teachers"
    },
    {
     "chapter": "results",
@@ -12777,27 +12847,27 @@
    {
     "chapter": "inheritance",
     "section": "automatic",
-    "title": "Let gates choose"
+    "title": "Learned selection"
    },
    {
     "chapter": "inheritance",
     "section": "limits",
-    "title": "A sliced model is a starting point"
+    "title": "Effects of slicing"
    },
    {
     "chapter": "inheritance",
     "section": "manual",
-    "title": "Choose layers and channels by rule"
+    "title": "Fixed selection rules"
    },
    {
     "chapter": "inheritance",
     "section": "problem",
-    "title": "Why start from nothing?"
+    "title": "Initialising from the teacher"
    },
    {
     "chapter": "redundancy",
     "section": "towers",
-    "title": "Check it on two real towers"
+    "title": "Checking the count on OpenCLIP ViT-B/32"
    }
   ]
  },
@@ -13031,12 +13101,12 @@
    {
     "chapter": "mobileclip",
     "section": "cache",
-    "title": "What to store and how to replay it"
+    "title": "Storing and replaying teacher embeddings"
    },
    {
     "chapter": "mobileclip",
     "section": "problem",
-    "title": "The teacher can cost more than the student"
+    "title": "The cost of an online teacher"
    }
   ]
  },
@@ -17689,7 +17759,7 @@
    {
     "chapter": "crd",
     "section": "bank",
-    "title": "Keep the negatives in memory"
+    "title": "The memory bank"
    }
   ]
  },
@@ -18004,7 +18074,7 @@
    {
     "chapter": "clip-kd",
     "section": "losses",
-    "title": "What is being matched"
+    "title": "Distribution and feature losses"
    }
   ]
  },
@@ -18062,7 +18132,7 @@
    {
     "chapter": "inheritance",
     "section": "manual",
-    "title": "Choose layers and channels by rule"
+    "title": "Fixed selection rules"
    },
    {
     "chapter": "redundancy",
@@ -18162,12 +18232,12 @@
    {
     "chapter": "learned-masks",
     "section": "count",
-    "title": "Price the whole network"
+    "title": "The expected parameter count"
    },
    {
     "chapter": "learned-masks",
     "section": "cut",
-    "title": "Turn gates into smaller matrices"
+    "title": "Compaction after training the gates"
    },
    {
     "chapter": "structured",
@@ -18208,7 +18278,7 @@
    {
     "chapter": "inheritance",
     "section": "automatic",
-    "title": "Let gates choose"
+    "title": "Learned selection"
    }
   ]
  },
@@ -18229,7 +18299,7 @@
    {
     "chapter": "inheritance",
     "section": "manual",
-    "title": "Choose layers and channels by rule"
+    "title": "Fixed selection rules"
    }
   ]
  },
@@ -18250,7 +18320,7 @@
    {
     "chapter": "learned-masks",
     "section": "target",
-    "title": "Aim at a size"
+    "title": "The size constraint"
    }
   ]
  },
@@ -18296,7 +18366,7 @@
    {
     "chapter": "learned-masks",
     "section": "target",
-    "title": "Aim at a size"
+    "title": "The size constraint"
    }
   ],
   "retired": [
@@ -18380,7 +18450,7 @@
    {
     "chapter": "stages",
     "section": "released",
-    "title": "The released scripts are not the paper's run"
+    "title": "Differences between the released scripts and the paper"
    }
   ]
  },
@@ -19844,7 +19914,7 @@
    {
     "chapter": "stages",
     "section": "schedule",
-    "title": "Which checkpoint supplies the weights?"
+    "title": "Stages, checkpoints and teachers"
    },
    {
     "chapter": "paper",
@@ -19869,12 +19939,12 @@
    {
     "chapter": "inheritance",
     "section": "automatic",
-    "title": "Let gates choose"
+    "title": "Learned selection"
    },
    {
     "chapter": "inheritance",
     "section": "manual",
-    "title": "Choose layers and channels by rule"
+    "title": "Fixed selection rules"
    }
   ]
  },
@@ -20835,11 +20905,17 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "magnitude",
    "structured"
   ],
   "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "magnitude",
+    "section": "question",
+    "title": "Choosing weights to remove"
+   },
    {
     "chapter": "structured",
     "section": "curvature",

@@ -1,4 +1,6 @@
-<Section id="forced" title="Two kinds of error">
+The Kullback-Leibler (KL) divergence between a teacher and a student can be averaged under either distribution. Averaged under the teacher, it penalises a student that misses tokens the teacher produces. Averaged under the student, it penalises a student that produces tokens the teacher avoids. Both are zero only when the distributions agree, so the choice matters for a student that cannot represent the teacher. It also changes training, because the reverse direction gives almost no gradient to a token the student has already abandoned.
+
+<Section id="forced" title="Two directions of KL">
 
 Let the teacher's next-token distribution at some prefix be $p=(0.49,0.02,0.49)$. The teacher favours the outer two tokens and rarely emits the middle one. A small student computes all its logits from a narrow hidden vector, so it cannot set each of them independently at every prefix, and raising both outer tokens may raise the middle one with them. Such a student has to choose. It can cover both good tokens and leak probability onto the middle one, or it can commit to one good token and miss the other. To train it we need a number that says which error is worse.
 
@@ -11,9 +13,13 @@ $$
 
 Forward KL weights each outcome by how often the teacher produces it. Reverse KL weights it by how often the student does.
 
+> **The two directions.** Forward KL, $D(p\,\|\,q)$, is infinite when the student gives zero probability to an outcome the teacher produces. Reverse KL, $D(q\,\|\,p)$, is infinite when the student produces an outcome to which the teacher gives zero probability.
+
+Which student does each direction prefer when neither can reach zero, and how do their gradients differ on the way?
+
 </Section>
 
-<Section id="support" title="Where each one is infinite">
+<Section id="support" title="Support conditions">
 
 The weights decide which mistake can cost an unbounded amount. A forward term $p_i\log(p_i/q_i)$ grows without bound as $q_i\to0$ while $p_i>0$, so a finite $D(p\|q)$ requires the student to put mass everywhere the teacher does. A reverse term $q_i\log(q_i/p_i)$ grows without bound as $p_i\to0$ while $q_i>0$, so a finite $D(q\|p)$ requires the student to stay where the teacher has mass. Terms with zero weight count as zero.
 
@@ -21,7 +27,7 @@ Both divergences are zero exactly when $q=p$. A student that can represent $p$ t
 
 </Section>
 
-<Section id="candidates" title="Score two students">
+<Section id="candidates" title="A worked comparison">
 
 Suppose the student can reach only two distributions, a spread one $(0.33,0.34,0.33)$ and a narrow one $(0.97,0.02,0.01)$. Each entry below is one outcome's term in nats, rounded separately from the total.
 
@@ -43,7 +49,7 @@ The same preference appears on a continuous axis in a toy experiment by Gu and c
 
 </Section>
 
-<Section id="entropy" title="Why reverse KL does not simply collapse">
+<Section id="entropy" title="The entropy term and logit gradients">
 
 It is tempting to read reverse KL as "put everything on the teacher's best token". Splitting the logarithm shows the term that resists this. With $H(q)=-\sum_i q_i\log q_i$ the student's entropy,
 
@@ -66,7 +72,7 @@ As $q_i\to0$ the forward gradient tends to $-p_i$, which keeps raising the logit
 
 </Section>
 
-<Section id="limits" title="A tendency, with conditions">
+<Section id="limits" title="Evidence and limits">
 
 The usual summary is that forward KL covers the teacher's modes and reverse KL seeks one of them. It describes restricted students in examples like this one. With other numbers or another family, both divergences may pick the same candidate.
 
@@ -74,19 +80,29 @@ Agarwal and coauthors argue that for distilling language models, forward KL can 
 
 Everything here compares distributions at one fixed prefix. Which prefixes the student is trained on is a separate choice, treated in <Link id="on-policy" />.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>The teacher gives a token probability zero and the student gives it 0.01. Which divergence is infinite?</summary>
+
 Reverse KL, since the student places weight 0.01 on a ratio with zero in the denominator. Forward KL gives the token zero weight.
+
 </details>
 
 <details>
 <summary>Your student can match the teacher exactly. Does the direction change the optimum?</summary>
+
 No. Both are zero at q equal to p and positive elsewhere. The gradients along the way still differ.
+
 </details>
 
 <details>
 <summary>Which single token would minimise only the first term of reverse KL here?</summary>
+
 Token 1 or token 3, which tie at 0.49. The entropy term then favours sharing mass between them.
+
 </details>
 
 </Section>

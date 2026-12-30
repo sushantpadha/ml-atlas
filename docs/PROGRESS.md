@@ -158,34 +158,34 @@ Vision-language models |  | done | :/Explain why LLaVA fits the projection first
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-Where the parameters go | 49 | done | :/Explain why weights and MACs separate before counting a block
-Magnitude pruning |  | done | :/Derive when magnitude tracks a unit's contribution and what sparse storage saves
-Lottery tickets |  | done | :/State how the lottery ticket mask, metric and training cost are defined
+Where the parameters go | 49 | reviewed | :/Explain why weights and MACs separate before counting a block
+Magnitude pruning |  | reviewed | :/Derive when magnitude tracks a unit's contribution and what sparse storage saves
+Lottery tickets |  | reviewed | :/State how the lottery ticket mask, metric and training cost are defined
 Structured pruning | 50 | reviewed | :/Integrate the second TinyCLIP survey batch
-Learnable masks | 51 | done | :/Explain why stretching and clipping gives a gate exact zeros and a gradient
+Learnable masks | 51 | reviewed | :/Explain why stretching and clipping gives a gate exact zeros and a gradient
 Factoring a deployed layer |  | drafted | :/Draft the factoring chapter
 Soft labels | 52 | reviewed | :/Integrate the second TinyCLIP survey batch
-The squared temperature factor | 55 | done | :/Draft Batch 5 of Part 5
-Distillation families | 53 | done | :/Give the reason each distillation loss does or does not see a rotation
-FitNets and feature matching | 59 | done | :/Open FitNets with the depth limit that output losses hit
-Attention transfer |  | done | :/Say why attention transfer drops the channel index before defining the map
-Relational distillation |  | done | :/Explain what the angle loss adds when distances already fix every angle
-Contrastive representation distillation |  | done | :/Derive the information bound that lets the CRD critic train the student
-Decoupled distillation |  | done | :/Explain the wrong-class weight as the second of two decisions
-The DeiT distillation token |  | done | :/Motivate the distillation token by the compromise one output forces
-Patient and consistent teachers |  | done | :/Explain why a shared view makes every crop a valid comparison
-Sequence distillation |  | done | :/Derive why one teacher string is a biased target for sequence distillation
-Forward and reverse KL |  | done | :/Show with logit gradients why reverse KL is slow to recover a missed mode
-On-policy distillation |  | done | :/Separate the gradient on-policy distillation follows from the coupled one
-Reasoning traces |  | done | :/Motivate rationales as a second target that is absent at test time
+The squared temperature factor | 55 | reviewed | :/Draft Batch 5 of Part 5
+Distillation families | 53 | reviewed | :/Give the reason each distillation loss does or does not see a rotation
+FitNets and feature matching | 59 | reviewed | :/Open FitNets with the depth limit that output losses hit
+Attention transfer |  | reviewed | :/Say why attention transfer drops the channel index before defining the map
+Relational distillation |  | reviewed | :/Explain what the angle loss adds when distances already fix every angle
+Contrastive representation distillation |  | reviewed | :/Derive the information bound that lets the CRD critic train the student
+Decoupled distillation |  | reviewed | :/Explain the wrong-class weight as the second of two decisions
+The DeiT distillation token |  | reviewed | :/Motivate the distillation token by the compromise one output forces
+Patient and consistent teachers |  | reviewed | :/Explain why a shared view makes every crop a valid comparison
+Sequence distillation |  | reviewed | :/Derive why one teacher string is a biased target for sequence distillation
+Forward and reverse KL |  | reviewed | :/Show with logit gradients why reverse KL is slow to recover a missed mode
+On-policy distillation |  | reviewed | :/Separate the gradient on-policy distillation follows from the coupled one
+Reasoning traces |  | reviewed | :/Motivate rationales as a second target that is absent at test time
 Affinity mimicking | 56 | reviewed | :/Integrate the second TinyCLIP survey batch
-Weight inheritance | 57 | done | :/Show why text loses depth and image loses width before stating the rule
-Progressive compression | 58 | done | :/Cost staged compression with the paper's batch and a forward-only teacher
-Comparing CLIP distillation methods | 60 | done | :/Explain why the two CLIP distillation rankings need not conflict
-MobileCLIP |  | done | :/Explain why teacher embeddings can be cached and what a replay must match
-Number formats |  | done | :/Motivate floating point spacing before deriving it
-Post-training quantisation |  | done | :/Derive when clipping an outlier pays and why bit width decides it
-Quantisation-aware training |  | done | :/Justify the straight-through slope and compare it with post-training results
+Weight inheritance | 57 | reviewed | :/Show why text loses depth and image loses width before stating the rule
+Progressive compression | 58 | reviewed | :/Cost staged compression with the paper's batch and a forward-only teacher
+Comparing CLIP distillation methods | 60 | reviewed | :/Explain why the two CLIP distillation rankings need not conflict
+MobileCLIP |  | reviewed | :/Explain why teacher embeddings can be cached and what a replay must match
+Number formats |  | reviewed | :/Motivate floating point spacing before deriving it
+Post-training quantisation |  | reviewed | :/Derive when clipping an outlier pays and why bit width decides it
+Quantisation-aware training |  | reviewed | :/Justify the straight-through slope and compare it with post-training results
 
 ## 6. GPUs and memory
 

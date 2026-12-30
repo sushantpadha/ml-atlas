@@ -1,4 +1,6 @@
-<Section id="widths" title="Nothing to subtract">
+Relational distillation asks the student to arrange a batch of examples as the teacher does. It compares the distances between pairs, each divided by the mean distance in its own network, and the angles formed by triples. No comparison crosses from one network to the other, so the feature widths may differ. A student that equals the teacher up to translation, rotation, reflection and uniform scale has zero loss. The same freedom means that the loss alone does not determine a classifier's outputs.
+
+<Section id="widths" title="Comparisons within one network">
 
 We want a student to organise examples as its teacher does, so that inputs the teacher places close together stay close. The teacher maps each example to 768 numbers and the student maps it to 512. A loss on coordinates needs the difference of the two vectors, which is undefined, and even at equal widths coordinate 5 of one network has no reason to mean what coordinate 5 of the other means. <Link id="fitnets" /> answers by learning a map between the two spaces.
 
@@ -9,9 +11,13 @@ No map is needed if every comparison stays inside one network. Both networks pro
 <figcaption>Compare the two lower boxes. The left one pulls each $s_i$ to its own $t_i$, and the right one matches the shape of the triangle $s_1s_2s_3$ to that of $t_1t_2t_3$. Both triangles are drawn in one plane for comparison, although the loss never measures from a teacher point to a student point. The paper's $f_T(x_i)$ and $f_S(x_i)$ are our $t_i$ and $s_i$. From Park et al., <a href="https://arxiv.org/pdf/1904.05068">Relational Knowledge Distillation, Figure 1</a>.</figcaption>
 </figure>
 
+> **Relational distillation.** Match, over the pairs and triples of a batch, the ratios of distances and the cosines of angles in the student's outputs to those in the teacher's.
+
+How should distances in different spaces be made comparable, what do angles add to them, and which students satisfy both losses exactly?
+
 </Section>
 
-<Section id="distances" title="Compare distances in each network's own units">
+<Section id="distances" title="Normalised distances">
 
 Raw distances are not yet comparable, because a 768-wide space and a 512-wide space can use different scales. Measure each network's distances in units of its own mean distance. For the teacher, with the mean taken over distinct pairs of the batch and assumed positive,
 
@@ -29,7 +35,7 @@ $$
 
 </Section>
 
-<Section id="angles" title="Three examples make an angle">
+<Section id="angles" title="Angles between triples">
 
 Distances already fix the triangle formed by any three examples, up to its position and orientation, so matching every distance ratio also matches every angle. A student that cannot match them all still has to divide its errors somehow, and a loss on angles divides them differently, since a displacement counts by its direction and not by its length. Stand at example $j$ and look toward $i$ and $k$. With unit displacements
 
@@ -50,7 +56,7 @@ Now shear it instead, sending $(x,y)$ to $(x+y/2,\,y)$. The sides become 4, 3.35
 
 </Section>
 
-<Section id="invariance" title="Which students score zero">
+<Section id="invariance" title="Similarity transformations">
 
 Suppose the student's outputs are a transformed copy of the teacher's, $s_i=\alpha R\,t_i+b$, where $\alpha>0$, $b$ is a fixed vector and $R$ has orthonormal columns, $R^\top R=I$. The matrix may be tall, so the student space may be wider than the teacher's.
 
@@ -60,7 +66,7 @@ So translation, rotation, reflection and uniform scale are free to the student. 
 
 </Section>
 
-<Section id="cost" title="Pairs, triples and collapsed batches">
+<Section id="cost" title="Cost and degenerate batches">
 
 A batch of $B$ has $B(B-1)/2$ pairs, and $B(B-1)(B-2)/2$ angles once we choose a middle point and two other ends. At $B=128$ that is 8128 distances and 1,024,128 angles. The pairwise loss grows quadratically with the batch and the triple loss cubically, although both use only the $B$ forward passes of each network.
 
@@ -92,19 +98,29 @@ The code averages over ordered pairs and triples, which rescales the sums above 
 
 If every student output in a batch is the same point, $\mu_s=0$ and no angle exists. Two coincident outputs are enough to leave some angles undefined, even when $\mu_s>0$. A small constant in a denominator keeps the program running, but the value it returns then depends on the constant. Monitoring $\mu_s$ and the smallest pair distance detects both cases.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>The student equals the teacher with its second coordinate doubled. Which invariance fails?</summary>
+
 The scale is not uniform, so distance ratios and angles generally change. A batch whose points all lie along one axis is an exception, because every difference is then scaled by the same factor.
+
 </details>
 
 <details>
 <summary>Only the teacher distances are multiplied by ten. What happens to the distance loss?</summary>
+
 Nothing. The teacher mean is multiplied by ten too, so each teacher ratio is unchanged.
+
 </details>
 
 <details>
 <summary>Both losses are zero on every batch. Does the student classify like the teacher?</summary>
+
 Not necessarily. A rotated copy of the teacher's features scores zero, yet the teacher's classifier applied to it gives different scores unless the classifier rotates too.
+
 </details>
 
 </Section>

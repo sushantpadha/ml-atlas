@@ -600,7 +600,7 @@
     "commit": ":/Derive paired noise and the break-even query count for a distilled student"
   },
   "redundancy": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Explain why weights and MACs separate before counting a block"
   },
   "soft-labels": {
@@ -608,39 +608,39 @@
     "commit": ":/Integrate the second TinyCLIP survey batch"
   },
   "t-squared": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Draft Batch 5 of Part 5"
   },
   "families": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Give the reason each distillation loss does or does not see a rotation"
   },
   "fitnets": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Open FitNets with the depth limit that output losses hit"
   },
   "transfer": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Say why attention transfer drops the channel index before defining the map"
   },
   "relational": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Explain what the angle loss adds when distances already fix every angle"
   },
   "crd": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Derive the information bound that lets the CRD critic train the student"
   },
   "decoupled": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Explain the wrong-class weight as the second of two decisions"
   },
   "deit": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Motivate the distillation token by the compromise one output forces"
   },
   "patient": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Explain why a shared view makes every crop a valid comparison"
   },
   "dino": {
@@ -648,23 +648,23 @@
     "commit": ":/Explain why DINO's averaged teacher helps and when its settings collapse"
   },
   "sequence-kd": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Derive why one teacher string is a biased target for sequence distillation"
   },
   "reverse-kl": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Show with logit gradients why reverse KL is slow to recover a missed mode"
   },
   "on-policy": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Separate the gradient on-policy distillation follows from the coupled one"
   },
   "traces": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Motivate rationales as a second target that is absent at test time"
   },
   "magnitude": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Derive when magnitude tracks a unit's contribution and what sparse storage saves"
   },
   "structured": {
@@ -672,11 +672,11 @@
     "commit": ":/Integrate the second TinyCLIP survey batch"
   },
   "learned-masks": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Explain why stretching and clipping gives a gate exact zeros and a gradient"
   },
   "lottery": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/State how the lottery ticket mask, metric and training cost are defined"
   },
   "affinity": {
@@ -684,31 +684,31 @@
     "commit": ":/Integrate the second TinyCLIP survey batch"
   },
   "inheritance": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Show why text loses depth and image loses width before stating the rule"
   },
   "stages": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Cost staged compression with the paper's batch and a forward-only teacher"
   },
   "clip-kd": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Explain why the two CLIP distillation rankings need not conflict"
   },
   "mobileclip": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Explain why teacher embeddings can be cached and what a replay must match"
   },
   "formats": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Motivate floating point spacing before deriving it"
   },
   "ptq": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Derive when clipping an outlier pays and why bit width decides it"
   },
   "qat": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Justify the straight-through slope and compare it with post-training results"
   },
   "lora": {

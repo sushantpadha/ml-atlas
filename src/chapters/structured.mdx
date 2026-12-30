@@ -64,18 +64,11 @@ The difference is $16{,}384=4\cdot64\cdot64$. These weights have an endpoint in 
 
 Deleting a small weight limits the size of the parameter perturbation. The loss change also depends on its direction. At weights $w$, let $g_i$ be the gradient entry and $H_{ii}$ the diagonal entry of the Hessian, the matrix of second derivatives. The second-order estimate of the loss change from setting $w_i$ to zero is $-g_i w_i+H_{ii}w_i^2/2$. A magnitude ranking therefore has a quadratic justification near a stationary point if the diagonal curvatures are nearly equal. <Link id="magnitude" /> develops the approximation, and <Ref id="curvature" /> treats several deletions together.
 
-Even for the same function, a change in parameterisation can change which weight a magnitude score deletes. In the bias-free model $y=v_1\mathrm{ReLU}(u_1x)+v_2\mathrm{ReLU}(u_2x)$, take $(u_1,v_1,u_2,v_2)=(2,0.4,0.5,1)$. For $x>0$, the first channel contributes $0.8x$ and the second $0.5x$. The smallest weight is $v_1$. Halve $u_1$ and double $v_1$. Positive homogeneity of ReLU preserves the function on all inputs, and the smallest weight is now $u_2$.
+Even for the same function, a change in parameterisation can change which weight a magnitude score deletes. Halving the weight into a ReLU unit and doubling the weight out of it leaves the function fixed and can hand the title of smallest weight to another unit, as a two-unit example in [the same chapter](#/magnitude/scale) shows.
 
 ### Initialisation controls for a fixed mask
 
-After a cut, the shape and the starting values both affect training. [Frankle and Carbin (2019), pp. 2-5](https://arxiv.org/pdf/1803.03635) isolated the values in an unstructured network. They trained, removed a fraction of surviving weights by magnitude, reset survivors to their original initial values and repeated. Seven rounds that each keep $0.8$ of the current weights leave about $0.8^7=0.21$. With the final mask fixed, they compared resetting to the original values with drawing fresh random values.
-
-At about $21\%$ remaining on LeNet-300-100 for MNIST, the original initialisation reached its minimum validation loss $2.51$ times sooner and was about half a percentage point more accurate than the fresh initialisation. The mask had been selected through runs starting at the original initialisation. See <Link id="lottery" /> for the reset control and its limits.
-
-<figure>
-<img src="figures/structured/lottery-reinit.webp" alt="LeNet test accuracy and early-stop iteration versus the fraction of remaining weights, for reset and freshly drawn initial weights" />
-<figcaption>$P_m$ is the fraction of weights retained. Blue resets the surviving weights to their original initial values and orange redraws those values under the same mask. Frankle and Carbin (2019), <a href="https://arxiv.org/pdf/1803.03635#page=5">Figure 4(a)</a>, panels stacked.</figcaption>
-</figure>
+After a cut, the shape and the starting values both affect training. [Frankle and Carbin (2019), pp. 2-5](https://arxiv.org/pdf/1803.03635) isolated the values in an unstructured network. With a mask found by repeated magnitude pruning held fixed, they compared resetting the survivors to their original initial values with drawing fresh ones. At about $21\%$ of the weights of a small network for MNIST, the original values trained $2.51$ times faster and ended about half a percentage point more accurate. <Link id="lottery" /> describes the procedure and the larger networks in which the advantage disappears.
 
 TinyCLIP starts a compact encoder with slices of **trained** weights. The corresponding control trains the same compact architecture from a fresh initialisation under a stated budget. In [Liu et al. (2019), Table 1](https://arxiv.org/pdf/1810.05270#page=5), a structured VGG-16 variant reached $93.41\%$ after fine-tuning, $93.62\%$ from scratch with the same number of epochs as training the original, and $93.78\%$ from scratch with the same compute as training the original. In [Voita et al. (2019), Table 2](https://arxiv.org/pdf/1905.09418#page=7), one pruned encoder reached $29.36$ BLEU, against $28.95$ for the same head layout trained from scratch. [Blalock et al. (2020), pp. 3-4](https://arxiv.org/pdf/2003.03033#page=3) also report benefits from inherited values at high pruning rates in comparisons holding the fine-tuning iteration count fixed. The results concern different architectures, pruning methods and training budgets.
 
@@ -263,7 +256,7 @@ The same reduction in head count has different measured benefits at different ba
 | Learned gates | Residual coordinates and local units | Joint training under an expected-size target | Select a discrete support and compact its tensors |
 | Manual inheritance | Predetermined layers and slices | Fixed architecture rule | Copy compatible weights into the chosen dense shapes |
 
-A sparse kernel can exploit an irregular pattern when its indexing and storage costs are justified. For a fixed pattern, [NVIDIA's A100 whitepaper, pp. 31-33](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf) reports up to $2$ times the tensor-core arithmetic throughput for its $2{:}4$ path, at unchanged matrix dimensions. That figure concerns the supported operation. Structured compaction uses smaller ordinary dense operations, so it is available even when the deployment has no sparse kernel. The group lasso provides a way to drive whole groups to zero during training, with the same penalty also shrinking the surviving groups. [Murphy (2012), equation 11.97](https://probml.github.io/pml-book/book1.html).
+A sparse kernel can exploit an irregular pattern when its indexing and storage costs are justified. For a fixed pattern, [NVIDIA's A100 whitepaper, pp. 31-33](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf) reports up to $2$ times the tensor-core arithmetic throughput for its $2{:}4$ path, at unchanged matrix dimensions. That figure concerns the supported operation. Structured compaction uses smaller ordinary dense operations, so it is available even when the deployment has no sparse kernel. The group lasso provides a way to drive whole groups to zero during training, with the same penalty also shrinking the surviving groups. [Murphy (2022), section 11.4.7](https://probml.github.io/pml-book/book1.html).
 
 </Section>
 
@@ -279,9 +272,26 @@ Cross-paper comparisons are constrained by the experimental controls. In their s
 
 <Section id="questions" title="Check yourself">
 
-1. Two query heads share one key projection and one value projection. If one query head is removed and the other is retained, which projection slices can be cut? How does the parameter saving compare with the count for private keys and values?
-2. A block with private keys and values halves its residual width and keeps its heads, head width and feed-forward width. At which sequence lengths will the relative arithmetic savings from this cut be largest? Use (1).
-3. A residual coordinate and a head use the same binary random gate with survival probability $1/2$. What happens to the corresponding term of the [expected count](#/learned-masks/count)?
+<details>
+<summary>Two query heads share one key projection and one value projection. One query head is removed. Which slices can be cut, and how does the saving compare with private keys and values?</summary>
+
+Only that head's query columns and output rows, $2dd_h$ weights. The key and value columns stay because the other head reads them. The saving is half of the $4dd_h$ for a private head.
+
+</details>
+
+<details>
+<summary>A block halves its residual width and keeps its heads, head width and feed-forward width. At which sequence lengths is the relative arithmetic saving largest?</summary>
+
+At short ones. By (1) the cut halves $BNP$ and leaves $2BN^2hd_h$ unchanged, so the saved fraction is $\tfrac12P/(P+2Nhd_h)$. It is close to one half when $2Nhd_h$ is small compared with $P$ and falls toward zero as $N$ grows.
+
+</details>
+
+<details>
+<summary>A residual coordinate and a head use the same binary random gate with survival probability 1/2. What happens to their term of the expected count?</summary>
+
+Their shared $4d_h$ weights survive with probability $1/2$, since both conditions are one event. The product formula of the [expected count](#/learned-masks/count) would give $1/4$ and is not valid for a shared gate.
+
+</details>
 
 <details>
 <summary>You remove half of a layer's feed-forward channels. Does the residual connection still type-check?</summary>
@@ -307,7 +317,7 @@ Optimal Brain Damage estimates the loss change of deleting weights using a Taylo
 $$
 \mathcal L(w+\delta)-\mathcal L(w)
 =g^\top\delta+\tfrac12\delta^\top H\delta+\text{higher-order terms}.
-\tag{9}
+\tag{6}
 $$
 
 Near a stationary point take $g\approx0$. For one deletion, $\delta=-w_i e_i$ with $e_i$ the $i$th coordinate vector, so the quadratic cost is $H_{ii}w_i^2/2$. For several deletions, Optimal Brain Damage sums these costs after dropping the quadratic cross terms. [LeCun, Denker and Solla (1989), pp. 600-603](https://proceedings.neurips.cc/paper/1989/file/6c9882bbac1c7093bd25041881277658-Paper.pdf).
@@ -319,7 +329,7 @@ For weights $0.1$ and $1.0$ and curvatures $100$ and $0.1$, the costs are $0.5$ 
 <figcaption>Read from right to left as parameters are removed. The curvature order's error rises later than the magnitude order's. The paper calls the weights $u$ and we call them $w$. LeCun, Denker and Solla (1989), <a href="https://proceedings.neurips.cc/paper/1989/file/6c9882bbac1c7093bd25041881277658-Paper.pdf#page=5">Figure 1(a)</a>.</figcaption>
 </figure>
 
-The authors report that summed saliencies predicted the error change until about 800 of the 2,578 weights were deleted before diverging. Retraining let them remove about 1,500 weights with almost unchanged error. Since (9) is local, deleting a large set can take the weights beyond the region where the expansion and the omitted cross terms give an accurate prediction. Retraining changes the point at which the loss is evaluated. [LeCun, Denker and Solla (1989), pp. 602-603](https://proceedings.neurips.cc/paper/1989/file/6c9882bbac1c7093bd25041881277658-Paper.pdf#page=5).
+The authors report that summed saliencies predicted the error change until about 800 of the 2,578 weights were deleted before diverging. Retraining let them remove about 1,500 weights with almost unchanged error. Since (6) is local, deleting a large set can take the weights beyond the region where the expansion and the omitted cross terms give an accurate prediction. Retraining changes the point at which the loss is evaluated. [LeCun, Denker and Solla (1989), pp. 602-603](https://proceedings.neurips.cc/paper/1989/file/6c9882bbac1c7093bd25041881277658-Paper.pdf#page=5).
 
 </Section>
 

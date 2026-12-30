@@ -7,3 +7,5 @@ Source figure: `fig2-designs.webp`, Figure 2, rearranged 2 by 2, from https://ar
 Checks: `checks/patient.py` verifies the linearity identity and the mean-target optimum.
 
 Second opinion (Astra, 2026-12-29), checked and corrected: longer training can also help on fixed targets.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added a question on hidden context. Status moved from done to reviewed, because the sign-off covered the old text.

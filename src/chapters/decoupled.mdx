@@ -1,12 +1,18 @@
-<Section id="weight" title="The wrong classes get a shrinking weight">
+The Kullback-Leibler (KL) divergence used in distillation is an exact sum of two parts. One compares the probability of the true class with the probability of all the others. The other compares the distributions over the wrong classes, and it is multiplied by the teacher's probability that the label is wrong. A confident teacher therefore transfers little of its ranking of the wrong classes. Decoupled distillation replaces the two coefficients by constants. That is a new objective, whose weights must be tuned and which also amplifies a teacher's mistakes.
+
+<Section id="weight" title="The weight on wrong classes">
 
 We distil to learn what the teacher knows beyond the label. A teacher shown a photograph of a husky puts 0.99 on "husky". The remaining 0.01 says how it ranks the other classes, perhaps wolf far above teapot, and that ranking is a large part of what <Link id="soft-labels" /> hopes to transfer. The hard label does not carry it.
 
 Under ordinary KL distillation, the more confident the teacher is in the true class, the less this ranking counts. To see why, read a prediction as two decisions. The first is whether the class is the label, and the second is which wrong class it is if not. The second decision matters only when the first one says "not the label", so its error is weighted by the teacher's probability of that event, here 0.01. The split is an exact identity, and once it is written down we can choose the weighting ourselves ([Zhao et al., section 3](https://arxiv.org/pdf/2203.08679)).
 
+> **The decoupling identity.** With $p_t$ the teacher's probability of the true class, KL divergence equals the KL divergence between the two binary distributions, label against the rest, plus $1-p_t$ times the KL divergence between the two distributions over the wrong classes.
+
+We prove the identity, evaluate its parts on an example, and ask what the experiments say about choosing the weights freely.
+
 </Section>
 
-<Section id="partition" title="Split the loss at the label">
+<Section id="partition" title="Splitting the divergence at the label">
 
 Let $p$ be the teacher's probabilities over $C$ classes, $q$ the student's, and $t$ the index of the true class. Assume $0<p_t<1$ and likewise for $q$, which softmax of finite logits guarantees when $C\ge2$. For a wrong class $i\ne t$, factor its probability into the probability of not being the label and the share of that probability it receives,
 
@@ -37,7 +43,7 @@ The paper calls the two parts target class and non-target class distillation ([E
 
 </Section>
 
-<Section id="three" title="Three classes">
+<Section id="three" title="A three-class example">
 
 Let the teacher give $p=(0.8,0.15,0.05)$ and the student $q=(0.6,0.1,0.3)$, with the first class true. Over the wrong classes $\hat p=(0.75,0.25)$ and $\hat q=(0.25,0.75)$, so the student has their order backwards.
 
@@ -52,7 +58,7 @@ Hold $\hat p$ and $\hat q$ fixed and raise $p_t$. The NCKD value stays at 0.549 
 
 </Section>
 
-<Section id="decouple" title="Choose the weights">
+<Section id="decouple" title="Independent weights">
 
 Decoupled knowledge distillation replaces the two coefficients by constants $\alpha$ and $\beta$ ([Eq. 7](https://arxiv.org/pdf/2203.08679)),
 
@@ -62,7 +68,7 @@ $$
 
 This is a different objective. To recover the coefficients of ordinary KL on an example, set $\alpha=1$ and $\beta=1-p_t$, and the second value changes from one example to the next. With constants, confidence in the label no longer sets how much the wrong classes count. Both $p$ and $q$ are computed at a distillation temperature $T$, and the paper's algorithm multiplies the loss by $T^2$, for the reason given in <Link id="t-squared" />.
 
-The authors' ablation motivates the change. On CIFAR-100 with a ResNet32x4 teacher and ResNet8x4 student, a student trained without distillation scored 72.50%, ordinary KD 73.63%, TCKD alone 68.63%, below the student trained without distillation, and NCKD alone 74.26% ([Table 1](https://arxiv.org/pdf/2203.08679), label cross-entropy kept and weights set to 1). They then applied NCKD to half the training examples, split by $p_t$. The more confident half gave 74.23% and the less confident half 73.96% ([Table 5](https://arxiv.org/pdf/2203.08679)).
+The authors' ablation motivates the change. On CIFAR-100 with a ResNet32x4 teacher and ResNet8x4 student, a student trained without distillation scored 72.50%, ordinary KD 73.63% and NCKD alone 74.26%, while TCKD alone gave 68.63%, below the student without distillation ([Table 1](https://arxiv.org/pdf/2203.08679), label cross-entropy kept and weights set to 1). They then applied NCKD to half the training examples, split by $p_t$. The more confident half gave 74.23% and the less confident half 73.96% ([Table 5](https://arxiv.org/pdf/2203.08679)).
 
 The first result suggests that the wrong-class ranking carries much of the benefit in that setting. The second is a gap of 0.27 points on one teacher and student pair, so it is weak support for the claim that confident examples rank wrong classes better. The direct test of the new weights is stronger. With $\alpha=1$ and the same pair, replacing $1-p_t$ by the constant $\beta=1$ raised accuracy from 73.63% to 74.79%, and $\beta=8$ gave 76.32% ([ablation in section 4.1](https://arxiv.org/pdf/2203.08679)).
 
@@ -103,19 +109,29 @@ With the per-example `beta` above the two printed numbers agree. The logarithms 
 
 A larger $\beta$ also amplifies the teacher's errors. If the teacher ranks wrong classes by an accident of its training data, that ranking now has a larger weight in the student's loss. The values of $\alpha$ and $\beta$ are tuning choices to validate on held-out data.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>The student matches the teacher's order and ratios among wrong classes but has a much lower label probability. Which term is nonzero?</summary>
+
 Only TCKD. The conditional distributions agree, so NCKD is zero.
+
 </details>
 
 <details>
 <summary>The teacher is wrong about a label and puts 0.9 on another class. What does its wrong-class distribution look like?</summary>
+
 The favoured wrong class takes at least 0.9 of the total probability, and since the label holds at most 0.1, its share among wrong classes is at least 0.9. NCKD then pushes the student toward the teacher's mistake relative to the other wrong classes.
+
 </details>
 
 <details>
 <summary>Can beta equal 1 - p_t for a whole dataset?</summary>
+
 Only if p_t is the same on each example. Otherwise the ordinary weight varies and a single constant cannot reproduce it.
+
 </details>
 
 </Section>

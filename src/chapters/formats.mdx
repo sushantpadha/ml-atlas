@@ -1,12 +1,18 @@
-<Section id="budget" title="A step that vanishes">
+A number format with a fixed number of bits must divide its values between range and precision. Floating point spaces its values in proportion to their magnitude, so whether an update survives rounding depends on the weight to which it is added. Near 1, FP16 values are about $10^{-3}$ apart, and a smaller step can vanish although FP16 can represent the step itself. An integer grid has one spacing throughout, which suits values of known range. The results here concern single rounding steps, and what they do to training is measured elsewhere.
+
+<Section id="budget" title="Range and precision">
 
 We want to store weights, gradients and updates in 16 bits instead of 32, which halves the memory they occupy and the traffic they cause. A format with $b$ bits names at most $2^b$ values, and those values must cover both the largest magnitude we store and the smallest change we want to keep. We cannot have both everywhere. Under <Link id="precision" /> a float16 weight equal to 1 ignored a step of $10^{-4}$, although float16 can store $10^{-4}$ itself.
 
 Floating point resolves the conflict by spacing its values in proportion to their size. A small number has near neighbours and a large one has distant neighbours, so whether a step survives depends on the weight it is added to. The bit layout gives the exact spacing.
 
+> **Spacing.** A binary format with $f$ fraction bits represents normal values in $[2^e,2^{e+1})$ with a gap of $2^{e-f}$. Rounding to nearest discards a change to a stored value whenever the change is smaller than half the gap on its side.
+
+What range and gaps does FP16 have, when does an update to a weight survive, and how does an integer grid differ?
+
 </Section>
 
-<Section id="grid" title="Where the values sit">
+<Section id="grid" title="Spacing of floating point values">
 
 A normal binary floating point number is a sign times $2^e(1+k/2^f)$, where the integer $k$ satisfies $0\le k<2^f$. The exponent $e$ picks an interval $[2^e,2^{e+1})$, and the $f$ fraction bits cut that interval into $2^f$ equal parts. The gap between neighbours is therefore
 
@@ -26,7 +32,7 @@ Below $2^{-14}$ the leading 1 is dropped and the number is $k\,2^{-24}$ with $1\
 
 </Section>
 
-<Section id="round" title="Round one update">
+<Section id="round" title="Rounding an update">
 
 Add $2^{-12}$ to 1 and round to nearest. Just above 1 the exponent is 0, so the gap is $2^{-10}$. The exact sum lies a quarter of the way to the next value and rounds back to 1. Just below 1 the exponent is $-1$ and the gap is $2^{-11}$.
 
@@ -50,25 +56,42 @@ The same paper measures the range problem. About 5% of the weight gradient value
 
 </Section>
 
-<Section id="integer" title="A grid with one gap">
+<Section id="integer" title="Uniform integer grids">
 
 Integer quantisation stores an integer $q$ and reconstructs $r=S(q-Z)$ with a shared scale $S>0$ and zero point $Z$ ([Jacob et al., equation 1](https://arxiv.org/pdf/1712.05877)). Its gap is $S$ everywhere. A change smaller than $S/2$ to a value already on the grid rounds away whether that value is near zero or near the largest magnitude, and an 8-bit grid that spreads all 256 codes over a range $R$ has $S=R/255$.
 
 Floating point suits values whose magnitudes span many powers of two. A uniform grid suits values with a known range, and <Link id="ptq" /> asks how to choose that range.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>What is the gap just above 2048 in FP16, and what happens to 2048 + 1?</summary>
+
 Here $e=11$, so the gap is $2^{1}=2$. The sum is a tie between 2048 and 2050 and rounds to 2048, whose stored fraction ends in a zero bit. Under this rounding, a counter adding ones stops at 2048.
+
 </details>
 
 <details>
 <summary>Would subnormals have saved the update at 1?</summary>
+
 No. They fill the interval below $2^{-14}$. The gap near 1 is set by $e$ and $f$.
+
 </details>
 
 <details>
 <summary>Why can 2 to the minus 24 be stored alone but not added to 1?</summary>
+
 Range and local precision differ. Near zero the gap is $2^{-24}$, while near 1 it is at least $2^{-11}$.
+
+</details>
+
+<details>
+<summary>BFloat16 has 8 exponent bits and 7 fraction bits. Which of 1 + 2^-9 and 10^-30 does it lose, and how does FP16 treat the same two?</summary>
+
+Just above 1 its gap is $2^{-7}$, so half a gap is $2^{-8}$ and the step $2^{-9}$ is lost. In FP16 the gap is $2^{-10}$ and $1+2^{-9}$ is exact. The 8 exponent bits, as in FP32, reach down to $2^{-126}\approx10^{-38}$, so $10^{-30}$ stays a normal number, while in FP16 it rounds to zero. BFloat16 gives up precision for range, so it needs a high-precision master copy more than it needs loss scaling.
+
 </details>
 
 </Section>

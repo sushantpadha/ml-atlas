@@ -14,3 +14,5 @@ Source figures:
 - `weights.webp`: Han et al., Figure 7, https://arxiv.org/abs/1506.02626. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).
 
 Second opinion (Astra, 2026-12-29), checked and corrected: biases of units without inputs, and L2 against decoupled decay.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added the history from 1989 and a question on normalisation gains. Status moved from done to reviewed, because the sign-off covered the old text.

@@ -1,4 +1,6 @@
-<Section id="drift" title="One different choice">
+A sequence model trained on fixed strings learns to predict after their prefixes, but at test time it continues prefixes it wrote itself. On-policy distillation samples strings from the current student and asks the teacher for its next-token distribution at each of their prefixes, so the student is corrected where it actually goes. The method differentiates the divergence at the sampled prefixes and not the sampling. It needs a student whose output is already sensible, and it pays for generating text at every step.
+
+<Section id="drift" title="Prefixes absent from training">
 
 A student trained on fixed target strings has learned what to predict after prefixes of those strings. At test time it generates its own prefixes, and after its first choice that differs from the target it is at a prefix for which training gave no direct target. The next prediction then starts from that prefix, so an early deviation can lead to further ones. Even rare deviations matter in long strings. If the student leaves the target's path with probability 0.01 at each token, independently, it is still on the path after 100 tokens with probability $0.99^{100}\approx0.37$.
 
@@ -9,9 +11,15 @@ Return to the translation tree of <Link id="sequence-kd" />, where the target is
 <figcaption>Ours, computed by <code>checks/on-policy.py</code>. The rings mark where the teacher is queried on the student's rollout, including after it has left the reference. The method is from Agarwal and coauthors, <a href="https://arxiv.org/pdf/2306.13649">On-Policy Distillation of Language Models</a>, section 3.1.</figcaption>
 </figure>
 
+The problem was known in imitation learning, where a learner's own actions change the states it meets later. [Ross, Gordon and Bagnell (2011)](https://arxiv.org/pdf/1011.0686) let the learner act, had an expert label the states it reached, and trained on the collected data. For recurrent sequence models, [Bengio and colleagues (2015)](https://arxiv.org/pdf/1506.03099) gradually replaced the correct previous token by one the model had generated, but kept the original next token as the target even when the prefix no longer matched it. Agarwal and colleagues take the first approach, with the teacher in the role of the expert ([page 4](https://arxiv.org/pdf/2306.13649)).
+
+> **On-policy distillation.** Sample a string from the student, and at every prefix of it move the student's next-token distribution toward the teacher's distribution at the same prefix, treating the string as fixed data.
+
+How are student and data prefixes mixed, what does one update teach, and which part of the full derivative is left out?
+
 </Section>
 
-<Section id="objective" title="Choose who supplies the prefix">
+<Section id="objective" title="The mixed objective">
 
 Sampling a complete string from the current student is called a rollout, and training on rollouts is called on-policy because the model being trained is the one that produced the data. For a sequence $y$ of length $N$, average a chosen divergence $D$ over its positions,
 
@@ -30,6 +38,8 @@ $$
 
 The symbol $\theta'$ is a copy of the current parameters that is held fixed for the update. At $\lambda=0$ this is token-level distillation on fixed strings. At $\lambda=1$ all prefixes come from the student. The teacher supplies a full distribution at every position in both cases, and the choice of $D$ is separate from the choice of $\lambda$ (<Link id="reverse-kl" />).
 
+<CodeOnly>
+
 ~~~text
 repeat
   draw u uniformly from [0, 1]
@@ -44,6 +54,8 @@ repeat
   update theta
 ~~~
 
+</CodeOnly>
+
 The argument $y$ at position $t$ supplies only the prefix $y_{<t}$, as in ordinary decoder training. The student never has to copy the sampled token. It is scored on the whole next-token distribution.
 
 MiniLLM, a related method by Gu and coauthors, draws the change of data source as a loop.
@@ -55,7 +67,7 @@ MiniLLM, a related method by Gu and coauthors, draws the change of data source a
 
 </Section>
 
-<Section id="branch" title="Follow one rollout">
+<Section id="branch" title="One rollout in full">
 
 Suppose the student samples "the ferry" followed by EOS, and use forward KL. The teacher and student distributions at the three positions are as follows. The third row puts "not EOS" in one column.
 
@@ -71,7 +83,7 @@ The gradient of forward KL with respect to the student's logits at one position 
 
 </Section>
 
-<Section id="sampling" title="The derivative left out">
+<Section id="sampling" title="The omitted sampling gradient">
 
 The student's parameters appear twice, in the divergence and in the sampling law. Writing $D_\theta(y)$ for $\bar D_\theta(x,y)$ and differentiating the sum over strings by the product rule,
 
@@ -87,25 +99,35 @@ The dropped term is a <Link id="policy-gradients">policy gradient</Link> with re
 
 </Section>
 
-<Section id="evidence" title="What the experiments support">
+<Section id="evidence" title="Evidence and cost">
 
 Agarwal and coauthors distilled a T5-XL teacher into T5 students of three sizes for summarisation, translation and arithmetic. All students first had ordinary supervised fine-tuning. Averaged over student sizes, they report that on-policy GKD's gains over the initial student were 2.1 times those of baseline distillation on summarisation, 1.7 times on translation and 1.9 times on arithmetic ([page 2](https://arxiv.org/pdf/2306.13649)). In their summarisation ablations, on-policy and mixed prefixes consistently beat fixed ones (page 6).
 
 The starting point matters, because the method relies on the teacher giving useful predictions after the student's prefixes. A randomly initialised student produces prefixes that are nearly noise, unlike the text the teacher was trained on. The authors assume a student that already generates sequences of adequate quality. Each step also has to generate with the student one token at a time, then run the teacher and student once over the result. The paper notes that this is cheaper than generating with the larger teacher, but it is more work than reading stored targets. The experiments do not isolate how long a warm-up is needed.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>Does the teacher need to generate any text at lambda equal to one?</summary>
+
 No. It only scores the student's strings, one forward pass over each.
+
 </details>
 
 <details>
 <summary>After the prefix "the", does the loss push the student toward the token "a"?</summary>
+
 No. The targets at that position are next-token probabilities for what follows "the". The first position is where mass moves toward "a".
+
 </details>
 
 <details>
 <summary>What changes if you include the derivative of the rollout distribution?</summary>
+
 You add the policy-gradient term, which rewards low-divergence strings. It is the full derivative of the expected divergence, and GKD does not use it.
+
 </details>
 
 </Section>

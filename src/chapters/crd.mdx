@@ -1,12 +1,18 @@
-<Section id="basis" title="Same input, different coordinates">
+Contrastive representation distillation trains a critic to decide whether a teacher feature and a student feature came from the same input, and trains the student to make the decision easy. The critic's expected log likelihood, plus the log of the number of negatives, is a lower bound on the mutual information between the two features, so the loss does not depend on the coordinates of either network. The bound is at least one nat loose. Mutual information also counts what the task does not need, so the method is used beside a loss on labels.
+
+<Section id="basis" title="Matching without coordinates">
 
 We want a narrow student to keep what a wide teacher's features say about an input. Regression onto those features asks for more. Rotate every teacher feature by one fixed rotation. A linear layer that follows can undo it, so the rotated features serve any later classifier as well as the originals did, yet a squared error now asks the student to reproduce the rotated coordinates. The loss depends on a basis that is irrelevant to the task. The learned regressor of <Link id="fitnets" /> removes this dependence, but it still asks for every teacher coordinate, and a linear map from $s$ student channels can only produce predictions in a subspace of dimension at most $s$ of the teacher's space.
 
 One correspondence between the networks needs no coordinates at all. We know which teacher feature and which student feature came from the same input. So show a judge one feature from each network and ask whether they share an input. The judge can beat guessing only if the student's feature carries information about the input that the teacher's also carries, in whatever basis either is written. Contrastive representation distillation trains such a judge, and trains the student to make its question answerable ([Tian et al., section 3.1](https://arxiv.org/pdf/1910.10699)).
 
+> **Contrastive representation distillation.** Let a critic $h$ classify pairs of teacher and student features as matched or mismatched, with $K$ mismatched pairs for each matched one, and let $\mathcal L(h)$ be its expected log likelihood per matched pair. Then $I(T;S)\ge\mathcal L(h)+\log K$ for every $h$, and both the critic and the student are trained to raise the right side.
+
+What does the best critic compute, why does its score bound the mutual information, and how can many negatives be supplied cheaply?
+
 </Section>
 
-<Section id="pairs" title="One question per pair">
+<Section id="pairs" title="The matched-pair classification problem">
 
 Write $T$ and $S$ for the features of an input at the last layer before the logits of the teacher and the student. Here $T$ is a random vector, not a temperature. Matched pairs $(T,S)$ from one input follow a joint distribution $P$. Pairing the teacher feature of one input with the student feature of an independently drawn one follows $Q$, the product of the two marginals.
 
@@ -25,7 +31,7 @@ This is a yes or no question asked of each pair separately. <Link id="infonce" /
 
 </Section>
 
-<Section id="optimum" title="What the best critic reports">
+<Section id="optimum" title="The optimal critic">
 
 A pair is evidence of a match to the extent that it occurs more often among matched pairs than among mismatched ones. To see that this ratio is all the critic needs, suppose $P$ and $Q$ have densities and let $h$ be any function into $(0,1)$. The objective is then an integral of $P\log h+KQ\log(1-h)$, and we can maximise it at each point $(t,s)$ separately. Setting the derivative in $h$ to zero gives
 
@@ -44,7 +50,7 @@ A pair with $r=1$ has equal likelihood under the two sampling rules, so the crit
 
 </Section>
 
-<Section id="student" title="Why the critic's objective trains the student">
+<Section id="student" title="A lower bound on mutual information">
 
 So far $P$ and $Q$ were fixed. The student determines both of them, so it can also raise the score of the best critic. If the student maps every input to one vector, then $T$ and $S$ are independent, $r=1$ everywhere, and even the best critic can only report the prior. The more $S$ says about the $T$ it came with, the further $r$ moves from 1. The mutual information measures this dependence,
 
@@ -92,9 +98,11 @@ The teacher network is frozen, while $g_T$, $g_S$ and the student are trained to
 
 </Section>
 
-<Section id="bank" title="Keep the negatives in memory">
+<Section id="bank" title="The memory bank">
 
 A large $K$ drawn from the current batch would need a large batch. A negative only has to supply a vector to compare against, so the paper keeps a memory with a projected feature for every training example, written in earlier steps ([section 3.1](https://arxiv.org/pdf/1910.10699)). One step for an anchor with index $i$ reads as follows.
+
+<CodeOnly>
 
 ~~~text
 t = g_T(teacher(x_i))              # [d_p], unit length
@@ -106,6 +114,8 @@ loss = -log(h_pos) - sum(log(1 - h_neg))
 bank_s[i] = s                      # stored without gradient
 # repeat with s as anchor against bank_t
 ~~~
+
+</CodeOnly>
 
 The bank approximates $Q$ in two respects. Excluding index $i$ conditions the draw on the anchor, whereas an independent uniform draw could repeat $i$ with probability $1/M$. The stored feature also comes from an earlier student. The [released code](https://github.com/HobbitLong/RepDistiller/blob/master/crd/memory.py) averages the new feature with the old row and renormalises, where we overwrite the row.
 
@@ -145,7 +155,7 @@ Random vectors stand in for the two encoders. The code runs one of the two ancho
 
 </Section>
 
-<Section id="limits" title="What the result shows">
+<Section id="limits" title="Evidence and limits">
 
 On CIFAR-100 with a WRN-40-2 teacher at 75.61% and a WRN-16-2 student, the paper reports 73.26% for the student alone, 74.92% with the soft targets of <Link id="soft-labels" />, 75.48% with this loss and 75.64% with both, averaged over 5 runs ([Table 1](https://arxiv.org/pdf/1910.10699)). Raising the number of negatives from 4096 to 16384 changed accuracy by under 0.1% in the authors' ablation.
 
@@ -153,24 +163,36 @@ Mutual information counts everything the two features share about the input, whe
 
 The initials recur in <Link id="clip-kd" />, where CRD means contrastive relational distillation. That loss makes the student's softmax distribution over batch candidates follow the teacher's, a distribution-matching task rather than the binary one here ([CLIP-KD, section 3.2.1](https://arxiv.org/pdf/2307.12732)).
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>The teacher features are all rotated by one fixed rotation. Can the critic reach the same loss?</summary>
+
 Yes. The linear map g_T can apply the inverse rotation first, so every score is reproduced.
+
 </details>
 
 <details>
 <summary>During training, L(h) + log K is negative. Does the student share nothing with the teacher?</summary>
+
 That does not follow. Mutual information is never negative, so a negative lower bound says nothing about it. The critic may be poor or K may be small, and even the best critic falls at least 1 nat short.
+
 </details>
 
 <details>
 <summary>Two training inputs are exact duplicates. What goes wrong?</summary>
+
 A draw of the duplicate's row is labelled mismatched although its features fit the anchor. The critic is asked to push apart a pair it cannot separate.
+
 </details>
 
 <details>
 <summary>K is doubled and the encoders are fixed. What happens to the optimal h for a given pair?</summary>
+
 It falls from r/(r+K) to r/(r+2K). The density ratio is a property of the data and features, while h also carries the prior odds.
+
 </details>
 
 </Section>

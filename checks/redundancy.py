@@ -93,3 +93,6 @@ if "--figures" in sys.argv:
     path.write_text(svg)
 assert path.read_text() == svg, f"rerun with --figures: {path}"
 print("redundancy ok")
+
+# Grouped-query attention with 8 query heads and 2 key-value heads, in units of d squared.
+assert 2 + 2 * 2 / 8 == 2.5

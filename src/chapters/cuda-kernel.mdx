@@ -1,8 +1,8 @@
-Launching a CUDA kernel creates a grid of thread blocks, and every thread in it runs the same function. The function decides which data each thread handles by computing an index from its block and thread coordinates. For an array of $n$ elements and blocks of $T$ threads, a grid of $\lceil n/T\rceil$ blocks with the guard $i<n$ visits each element exactly once. The guarantee concerns indices only. It says nothing about the order in which threads run, so a kernel whose threads depend on one another needs more than this mapping.
+Launching a CUDA kernel creates a grid of thread blocks, and every thread in it runs the same function. The function decides which data each thread handles by computing an index from its block and thread coordinates. For an array of $n\ge1$ elements and supported launch dimensions with $T$ threads per block, a grid of $\lceil n/T\rceil$ blocks with the guard $i<n$ visits each element exactly once. The guarantee concerns indices only. It says nothing about the order in which threads run, so a kernel whose threads depend on one another needs more than this mapping.
 
 <Section id="launch" title="One function, many threads">
 
-A sequential program computes $y\leftarrow ax+y$ with a loop over $i$. The body of each iteration reads $x_i$ and $y_i$ and writes $y_i$, so no iteration needs the result of another. A GPU can run them all as separate threads. In CUDA the body becomes a function marked `__global__`, called a kernel, and the call names how many threads to create with the syntax `<<<blocks, threads per block>>>` ([CUDA Programming Guide, section 3.1](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#kernels)). The kernel runs on the GPU, which has its own memory, so the pointers passed here refer to device memory that the host program allocated and filled ([section 3.4](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#heterogeneous-programming)).
+A sequential program computes $y\leftarrow ax+y$ with a loop over $i$. For disjoint input and output arrays, the body of each iteration reads $x_i$ and $y_i$ and writes $y_i$, so no iteration needs the result of another. A GPU can run them all as separate threads. In CUDA the body becomes a function marked `__global__`, called a kernel, and the call names how many threads to create with the syntax `<<<blocks, threads per block>>>` ([CUDA Programming Guide, section 3.1](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#kernels)). The kernel runs on the GPU, which has its own memory, so the pointers passed here refer to device memory that the host program allocated and filled ([section 3.4](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#heterogeneous-programming)).
 
 > **The kernel launch.** A launch creates a grid of $G$ blocks of $T$ threads each, all running one function; thread $t$ of block $b$ learns $b$ and $t$ from built-in variables and must compute from them what it is to do.
 
@@ -35,7 +35,7 @@ every thread:
     if i < n:  y[i] = a * x[i] + y[i]
 ~~~
 
-The usual shorthand `(n + T - 1) / T` gives the same $G$, but the sum can overflow a 32 bit integer when $n$ is within $T$ of $2^{31}$. So can `i` itself in that range, and very large arrays need 64 bit indices.
+The usual shorthand `(n + T - 1) / T` gives the same $G$, but the sum can overflow a 32 bit integer when $n$ is within $T$ of $2^{31}$. The largest index is $GT-1$, which can also exceed the signed 32-bit range for some block sizes. For larger index ranges, widen an operand before multiplying so the calculation itself uses 64 bits. With $T=256$ and positive signed 32-bit $n$, the largest index is at most $2^{31}-1$.
 
 </Section>
 
@@ -52,20 +52,21 @@ __global__ void saxpy(int n, float a, const float* x, float* y) {
   if (i < n) y[i] = a * x[i] + y[i];
 }
 
-void run(int n, float a, const float* x, float* y) {
+cudaError_t run(int n, float a, const float* x, float* y) {
   const int T = 256;
   int G = n / T + (n % T != 0);
   saxpy<<<G, T>>>(n, a, x, y);
-  cudaError_t launched = cudaGetLastError();     // was the launch accepted?
-  cudaError_t finished = cudaDeviceSynchronize(); // wait, then check the run
+  cudaError_t launched = cudaGetLastError();
+  if (launched != cudaSuccess) return launched;
+  return cudaDeviceSynchronize();
 }
 ~~~
 
 </CodeOnly>
 
-$T=256$ is a choice, not a requirement. The guide advises a multiple of $32$, so that warps are not left partly empty in every block.
+$T=256$ is a choice, not a requirement. [NVIDIA (2025), section 6.2.3](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#multiprocessor-level) advises a multiple of $32$, so that warps are not left partly empty in every block.
 
-A launch is asynchronous: the host continues while the GPU is still working, and the launch itself returns no error code. `cudaGetLastError` reports a launch that was rejected, for instance because a block is too large. Errors that arise during execution appear only after the host has synchronised ([section on error checking](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#error-checking)). A timer stopped before the synchronisation measures the launch and not the computation.
+A launch is asynchronous: the host continues while the GPU is still working, and the launch itself returns no error code. `cudaGetLastError` reports a launch that was rejected, for instance because a block is too large. The runtime may report an earlier asynchronous error as well. Synchronizing after a successful launch waits for the work to finish and lets the host check for execution errors ([section on error checking](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#error-checking)). To time completed device work from the host, wait for completion before stopping the timer.
 
 </Section>
 
@@ -94,7 +95,7 @@ print(set(launch(1000, 256, 4)), sum(launch(1000, 256, 3)))
 
 </CodeOnly>
 
-Now let every thread add $x_i$ to a single location `*s`. The index mapping is still a bijection, yet the result is wrong: two threads can read the same old value of `*s`, and one addition is lost. An atomic addition repairs the result but makes all threads queue for one address. Cooperation that is both correct and fast needs threads that can exchange partial results, which CUDA provides within a block.
+Now let every thread add $x_i$ to a single location `*s`. The index mapping is still a bijection, yet the result can be wrong: two threads can read the same old value of `*s`, and one addition is lost. An atomic addition repairs the result but makes all threads queue for one address. Cooperation that is both correct and fast needs threads that can exchange partial results, which CUDA provides within a block.
 
 A variant of the mapping decouples $G$ from $n$. Let $P=GT$ and let the thread with index $i_0=bT+t$ handle $i_0,i_0+P,i_0+2P,\dots$ while below $n$. Division by $P$ again shows that each element has one owner. This grid-stride loop suits a grid sized to the hardware rather than to the data.
 

@@ -53,7 +53,7 @@ $$
 \delta L=D\ell\; J_{f_K}\cdots J_{f_{k+1}}\;D_{W_k}f_k[E],
 $$
 
-to first order, where $D_{W_k}f_k$ is the derivative of layer $k$ in its weights with its input held fixed, and every factor is evaluated at the unperturbed forward values. This is the answer to the question of the chapter.
+to first order, where $D_{W_k}f_k$ is the derivative of layer $k$ in its weights with its input held fixed, and every factor is evaluated at the unperturbed forward values. This product is how a change in an early layer reaches the loss.
 
 </Section>
 
@@ -175,7 +175,7 @@ The order of multiplication matters in the same way. For a composition of $K$ de
 
 One JVP gives the change along one direction. It equals $\nabla L^\top v$ for a scalar loss, so recovering the whole gradient this way takes one pass for every parameter. Reversing the order of the product removes that factor at the price of storing forward values, which is the trade analysed in <Link id="backprop" />. Forward mode is the better choice when the inputs are few and the outputs many, or when only a directional derivative is wanted.
 
-The chain rule also shows what a long composition can do to a perturbation. To first order, its size is at most the size of the initial change at the next layer times the product of the operator norms of the later Jacobians, and such products can shrink or grow geometrically with depth. <Link id="initialisation" /> treats that problem.
+The chain rule also shows what a long composition can do to a perturbation. To first order, its size on leaving is at most its size on entering times the product of the operator norms of the Jacobians, and such products can shrink or grow geometrically with depth. <Link id="initialisation" /> treats that problem.
 
 </Section>
 

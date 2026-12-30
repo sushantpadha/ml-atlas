@@ -1,6 +1,6 @@
-A model trained to predict the next token must not read it, and no sentence in a batch should read the padding of another length. Adding $-\infty$ to the score of a forbidden key before the softmax makes the weights exactly a softmax over the allowed keys, with no gradient to the hidden score. Zeroing a score, or zeroing a weight after the softmax, does neither. A mask removes connections but does not by itself save computation.
+A model trained to predict the next token must not read it, and a sequence in a padded batch should ignore its padding keys. Adding $-\infty$ to the score of a forbidden key before the softmax makes the weights exactly a softmax over the allowed keys, with no gradient to the hidden score. Zeroing a score, or zeroing a weight after the softmax, does neither. A mask removes connections but does not by itself save computation.
 
-<Section id="leak" title="The answer is on the page">
+<Section id="leak" title="Causal masking in next-token prediction">
 
 You train a model to guess the next word. The training sentence is "the ferry left the pier". At the second word the model should predict "left". But you feed the whole sentence in at once, and attention lets every token read every other token. The token "ferry" can simply look one place to its right and copy.
 
@@ -12,7 +12,7 @@ A second case needs the same tool. Sentences in a batch have different lengths, 
 
 </Section>
 
-<Section id="zero" title="Three ways to hide a token">
+<Section id="zero" title="Masking before softmax">
 
 Look at one row of scores, $2$, $1$ and a third score that belongs to a future token. We want the weights we would have had without the third token. Those are the softmax of $2$ and $1$, about $0.731$ and $0.269$.
 
@@ -36,7 +36,7 @@ The second attempt is worse than it looks. The future value never enters the sum
 
 The third attempt removes the token from the numerator and the denominator together. The exponential of minus infinity is zero.
 
-Let $\mathcal A_i$ be the set of keys that query $i$ may read. Add a mask $M_{ij}$ equal to $0$ for allowed pairs and $-\infty$ otherwise.
+Let $\mathcal A_i$ be the nonempty set of keys that query $i$ may read, and assume finite raw scores. Add a mask $M_{ij}$ equal to $0$ for allowed pairs and $-\infty$ otherwise.
 
 $$
 a_{ij}=\frac{e^{s_{ij}+M_{ij}}}{\sum_m e^{s_{im}+M_{im}}}
@@ -47,11 +47,11 @@ Forbidden terms vanish from the sum, so the result is exactly a softmax over the
 
 </Section>
 
-<Section id="triangle" title="Draw the allowed square">
+<Section id="triangle" title="Combining causal and padding masks">
 
 Put queries down the side and keys across the top. For next word prediction, row one may read column one. Row two may read columns one and two. The allowed cells form a triangle that includes the diagonal.
 
-Padding cuts the square the other way. If the last key of a sentence is padding, its whole column goes dark, whoever is asking.
+Padding cuts the square the other way. If the last key of a sentence is padding, the key is forbidden in every query row.
 
 <figure>
 <svg viewBox="0 0 380 212" role="img" aria-label="Allowed query and key pairs for four tokens, the last of which is padding. Ferry reads the and ferry. Left reads the, ferry and left. The padding column is dark in every row.">
@@ -74,6 +74,8 @@ $$
 
 pairs. For $N=1024$ that is $524800$ of $1048576$, just over half.
 
+<CodeOnly>
+
 ~~~text
 causal = lower_triangle(N, N)            # [N,N], True means read
 real = ids != pad_id                     # [B,N]
@@ -82,11 +84,13 @@ scores = where(allowed, scores, -inf)    # [B,h,N,N]
 weights = softmax(scores, axis=keys)     # [B,h,N,N]
 ~~~
 
+</CodeOnly>
+
 </Section>
 
-<Section id="opposite" title="True can mean two opposite things">
+<Section id="opposite" title="Boolean mask conventions">
 
-PyTorch offers two common entry points and they disagree. In `scaled_dot_product_attention`, a boolean mask marks the pairs that take part. In `MultiheadAttention`, a boolean mask marks the pairs to ignore. Copy a mask from one to the other and the model reads only the future. The shapes match and nothing complains.
+PyTorch offers two common entry points and they disagree. In `scaled_dot_product_attention`, a boolean mask marks the pairs that take part. In `MultiheadAttention`, a boolean mask marks the pairs to ignore. Passing the inclusive lower triangle from scaled dot-product attention to the multi-head module admits only future keys and leaves the final query without any allowed key.
 
 <CodeOnly>
 
@@ -108,21 +112,21 @@ We changed the last token and only the last output moved. Run this on any causal
 
 </CodeOnly>
 
-One more failure is worth knowing. If a query may read nothing at all, every score in its row is minus infinity. The denominator is zero, and a plain softmax returns not-a-number values that then spread. PyTorch's built-in attention guards against this. In our CPU test it returned zeros for such a row. An empty row happens when padding sits on the left of a causal model. The first padded query can only see itself, and it is padding. Let such rows read themselves and skip them in the loss.
+One more failure is worth knowing. If a query may read nothing at all, every score in its row is minus infinity. The denominator is zero, and a plain softmax returns not-a-number values that then spread. In the CPU check, `scaled_dot_product_attention` returned zeros for such a row. An empty row happens when padding sits on the left of a causal model. The first padded query can only see itself, and it is padding. Let such rows read themselves and skip them in the loss.
 
 </Section>
 
-<Section id="hold" title="What the mask does and does not save">
+<Section id="hold" title="Computational cost and checks">
 
-Think of the mask as a choice of who is in the room before the vote. A softmax with a mask is an ordinary softmax over a smaller set. Everything you know about the row still holds for the keys that remain.
+Each nonempty masked row normalizes over its allowed keys. The decoder can construct all these rows at once because their key sets are known before it evaluates the scores.
 
-The mask buys parallel training. One pass over $N$ tokens produces $N$ predictions, each made from its own prefix. When the model writes, the future does not exist yet, so the triangle is satisfied automatically.
+The mask buys parallel training. One pass over $N$ tokens produces $N$ predictions, each made from its own prefix. In single-token decoding, the newest query can read all available real keys. Processing multiple prompt tokens together still requires the causal constraint.
 
 The mask alone does not make attention cheap. A plain implementation still computes the full square and throws half away. Kernels that know about the triangle can skip that half.
 
 <details>
 <summary>What happens if you remove the causal mask during training and keep everything else?</summary>
-The training loss drops far below what the task allows, because each position can read its own target. Generated text is poor, since that shortcut is missing when the model writes.
+Each position can read its target at the following input position, so the model can reduce the training loss by copying a token that will be unavailable during generation.
 </details>
 
 <details>
@@ -132,7 +136,7 @@ The first token may read nothing, so a plain softmax returns not-a-number values
 
 <details>
 <summary>Why use minus infinity and not a large negative number such as minus one billion?</summary>
-A finite number works if it is large compared with the scores. In 16 bit floats minus one billion does not fit and becomes minus infinity anyway. A number like minus ten would leak a little.
+A finite replacement gives positive weight in exact arithmetic, although it may round to zero. Converting minus one billion from float32 to float16 gives minus infinity in the CPU check.
 </details>
 
 <details>
@@ -140,6 +144,6 @@ A finite number works if it is large compared with the scores. In 16 bit floats 
 No. Nothing in classification depends on hiding later patches, and a fixed patch count means no padding either. Both masks drop out of a plain Vision Transformer.
 </details>
 
-Section 3.2.3 of the transformer paper describes the masked decoder. The two PyTorch reference pages state their opposite conventions.
+[Vaswani et al. (2017), §3.2.3](https://arxiv.org/abs/1706.03762) describe the decoder mask. PyTorch documents the two Boolean conventions in its [scaled dot-product attention](https://docs.pytorch.org/docs/main/generated/torch.nn.functional.scaled_dot_product_attention.html) and [multi-head attention](https://docs.pytorch.org/docs/stable/generated/torch.nn.MultiheadAttention.html) references.
 
 </Section>

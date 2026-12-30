@@ -87,18 +87,21 @@ assert round(word * n**3 * (L + 1) / 1e9) == 584
 assert round(word * n**3 / 1e9) == 34
 assert max(t for t in range(L, 200, L) if 3 * t * t <= S) == 48
 assert max(t for t in range(L, 200, L) if 4 * t * t <= S) == 32
-assert round(word * 2 * n**3 / 32 / 1e9, 1) == 2.1
+assert round(word * (2 * n**3 / 32 + n**2) / 1e9, 1) == 2.2
+assert round(word * n**2 / 1e9, 3) == 0.017
 assert max(t for t in range(L, 200, L) if t * t + 2 * t <= S) == 80
-assert round(word * 2 * n**3 / 80 / 1e9, 2) == 0.86
-assert round(word * n**3 / 80 / 1e9, 2) == 0.43
+q = (n + 80 - 1) // 80
+assert q == 26
+assert round(word * (2 * q + 1) * n**2 / 1e9, 2) == 0.89
+assert round(word * q * n**2 / 1e9, 2) == 0.44
 assert L + 1 == 17 and 32 / 2 == 16
 # 32 KiB, 8 ways, 64-byte lines: 64 sets. Rows of B sit n words apart.
 sets = 32 * 1024 // (8 * 64)
 assert sets == 64
 assert {(r * n * word // 64) % sets for r in range(32)} == {0}
 assert {(r * 32 * word // 64) % sets for r in range(32)} == set(range(0, 64, 2))
-# the Smith et al. leading term with M = S words
-assert round(word * 2 * n**3 / S**0.5 / 1e9, 2) == 0.76
+# Smith et al., Corollary 3.8, with M = S words
+assert round(word * (2 * n**3 / S**0.5 - n**2 - 2 * S) / 1e9, 2) == 0.74
 # a 32 x 32 tile of B at stride n has 64 lines in two sets, 16 ways in all
 lines = {(r * n + j) * word // 64 for r in range(32) for j in range(32)}
 assert len(lines) == 64 and {t % sets for t in lines} == {0, 1}

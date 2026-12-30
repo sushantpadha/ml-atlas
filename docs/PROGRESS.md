@@ -116,8 +116,8 @@ The transformer MLP | 30 | reviewed | :/Rewrite transformer-mlp
 The pre-LN transformer block | 35 | reviewed | :/Check block
 Vision Transformer | 36 | reviewed | :/Check vit
 BERT |  | reviewed | :/Rewrite bert
-GPT |  | drafted | :/Integrate the first survey batch for TinyCLIP and GPT
-Tokenisers |  | drafted | :/Cut text reversibly and search for the cheapest pieces
+GPT |  | reviewed | 3cdfc7a
+Tokenisers |  | reviewed | f313b03
 Byte pair encoding |  | reviewed | :/Rewrite bpe
 Decoding |  | reviewed | :/Rewrite decoding
 Sampling strategies |  | reviewed | :/Rewrite decoder-sampling

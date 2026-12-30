@@ -404,6 +404,25 @@
   "cites": []
  },
  {
+  "id": "1.2.969",
+  "url": "https://aclanthology.org/2023.acl-long.543/",
+  "title": "2023.acl-long.543 (aclanthology.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "gpt"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "gpt",
+    "section": "appendix-termination",
+    "title": "Appendix: termination of generated sequences"
+   }
+  ]
+ },
+ {
   "id": "1.2.351",
   "url": "https://aclanthology.org/C96-2141.pdf",
   "title": "HMM-Based Word Alignment in Statistical Translation",
@@ -462,6 +481,25 @@
   ]
  },
  {
+  "id": "1.2.970",
+  "url": "https://aclanthology.org/D19-1331/",
+  "title": "D19-1331 (aclanthology.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "gpt"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "gpt",
+    "section": "mode",
+    "title": "The most probable sequence"
+   }
+  ]
+ },
+ {
   "id": "1.2.687",
   "url": "https://aclanthology.org/J93-2003.pdf",
   "title": "The Mathematics of Statistical Machine Translation: Parameter Estimation",
@@ -492,6 +530,25 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.972",
+  "url": "https://aclanthology.org/N19-1423/",
+  "title": "N19-1423 (aclanthology.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "gpt"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "gpt",
+    "section": "masked-lm",
+    "title": "Masked language modelling"
+   }
+  ]
  },
  {
   "id": "1.2.964",
@@ -4118,6 +4175,27 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.971",
+  "url": "https://arxiv.org/abs/1801.10198",
+  "title": "Generating Wikipedia by Summarizing Long Sequences",
+  "authors": "Liu et al.",
+  "year": 2018,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "gpt"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "gpt",
+    "section": "history",
+    "title": "Markov sources, neural language models and GPT"
+   }
+  ]
  },
  {
   "id": "1.2.706",
@@ -7879,6 +7957,11 @@
     "chapter": "gpt",
     "section": "history",
     "title": "Markov sources, neural language models and GPT"
+   },
+   {
+    "chapter": "gpt",
+    "section": "limits",
+    "title": "Limits and open questions"
    },
    {
     "chapter": "gpt",
@@ -11677,7 +11760,7 @@
   ]
  },
  {
-  "id": "1.1.10",
+  "id": "1.2.968",
   "url": "https://arxiv.org/abs/2212.10502",
   "title": "A Measure-Theoretic Characterization of Tight Language Models",
   "authors": "Du et al.",
@@ -11687,7 +11770,7 @@
   "topics": [
    "gpt"
   ],
-  "tier": "core",
+  "tier": "supporting",
   "cited": true,
   "cites": [
    {
@@ -11700,6 +11783,9 @@
     "section": "likelihood",
     "title": "Autoregressive factorisation and maximum likelihood"
    }
+  ],
+  "retired": [
+   "1.1.10"
   ]
  },
  {
@@ -15634,6 +15720,11 @@
    },
    {
     "chapter": "gpt",
+    "section": "limits",
+    "title": "Limits and open questions"
+   },
+   {
+    "chapter": "gpt",
     "section": "prompting",
     "title": "Prompting and in-context learning"
    },
@@ -15695,6 +15786,11 @@
     "chapter": "embeddings",
     "section": "weigh",
     "title": "Parameter count and weight tying"
+   },
+   {
+    "chapter": "gpt",
+    "section": "appendix-data",
+    "title": "Appendix: training data of GPT-1 and GPT-3"
    },
    {
     "chapter": "gpt",
@@ -15843,6 +15939,35 @@
     "chapter": "soft-labels",
     "section": "evidence",
     "title": "Teacher accuracy, probability estimates and student fidelity"
+   }
+  ]
+ },
+ {
+  "id": "1.1.180",
+  "url": "https://creativecommons.org/licenses/by/4.0/",
+  "title": "4.0 (creativecommons.org)",
+  "tag": "web",
+  "fetched": "2026-12-30",
+  "topics": [
+   "gpt"
+  ],
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "gpt",
+    "section": "appendix-termination",
+    "title": "Appendix: termination of generated sequences"
+   },
+   {
+    "chapter": "gpt",
+    "section": "masked-lm",
+    "title": "Masked language modelling"
+   },
+   {
+    "chapter": "gpt",
+    "section": "mode",
+    "title": "The most probable sequence"
    }
   ]
  },
@@ -18321,6 +18446,27 @@
   ]
  },
  {
+  "id": "1.2.973",
+  "url": "https://github.com/openai/CLIP/blob/d05afc436d78f1c48dc0dbf8e5980a9d471f35f6/clip/simple_tokenizer.py",
+  "title": "OpenAI CLIP simple tokenizer",
+  "authors": "OpenAI",
+  "year": 2021,
+  "tag": "code",
+  "fetched": "2026-12-30",
+  "topics": [
+   "tokenisers"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "tokenisers",
+    "section": "stages",
+    "title": "Normalisation and segmentation"
+   }
+  ]
+ },
+ {
   "id": "1.2.328",
   "url": "https://github.com/openai/gpt-2",
   "title": "GPT-2 source code",
@@ -18338,6 +18484,27 @@
     "chapter": "gpt",
     "section": "size",
     "title": "The GPT architecture and its size"
+   }
+  ]
+ },
+ {
+  "id": "1.2.974",
+  "url": "https://github.com/openai/gpt-2/blob/9b63575ef42771a015060c964af2c3da4cf7c8ab/src/encoder.py",
+  "title": "OpenAI GPT-2 encoder",
+  "authors": "OpenAI",
+  "year": 2019,
+  "tag": "code",
+  "fetched": "2026-12-30",
+  "topics": [
+   "tokenisers"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "tokenisers",
+    "section": "blame",
+    "title": "Diagnosing segmentation errors"
    }
   ]
  },
@@ -23402,6 +23569,27 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.975",
+  "url": "https://www.isca-archive.org/interspeech_2010/mikolov10_interspeech.pdf",
+  "title": "Recurrent neural network based language model",
+  "authors": "Mikolov et al.",
+  "year": 2010,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "gpt"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "gpt",
+    "section": "history",
+    "title": "Markov sources, neural language models and GPT"
+   }
+  ]
  },
  {
   "id": "1.2.419",

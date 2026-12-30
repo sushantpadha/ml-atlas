@@ -1,4 +1,36 @@
 {
+  "mikolov10": {
+    "title": "Recurrent neural network based language model",
+    "authors": "Mikolov et al.",
+    "year": 2010,
+    "url": "https://www.isca-archive.org/interspeech_2010/mikolov10_interspeech.pdf",
+    "bestFor": "Section 2 for the recurrent state in place of a fixed input window",
+    "opened": "2026-12-30"
+  },
+  "liu-wikipedia": {
+    "title": "Generating Wikipedia by Summarizing Long Sequences",
+    "authors": "Liu et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/abs/1801.10198",
+    "bestFor": "The abstract for the decoder-only architecture",
+    "opened": "2026-12-30"
+  },
+  "clip-tokenizer": {
+    "title": "OpenAI CLIP simple tokenizer",
+    "authors": "OpenAI",
+    "year": 2021,
+    "url": "https://github.com/openai/CLIP/blob/d05afc436d78f1c48dc0dbf8e5980a9d471f35f6/clip/simple_tokenizer.py#L121-L129",
+    "bestFor": "SimpleTokenizer.encode lowercases text before segmentation",
+    "opened": "2026-12-30"
+  },
+  "gpt2-encoder": {
+    "title": "OpenAI GPT-2 encoder",
+    "authors": "OpenAI",
+    "year": 2019,
+    "url": "https://github.com/openai/gpt-2/blob/9b63575ef42771a015060c964af2c3da4cf7c8ab/src/encoder.py",
+    "bestFor": "Byte-pair segmentation of spaces and digits with the released vocabulary",
+    "opened": "2026-12-30"
+  },
   "nguyen19": {
     "title": "Transformers without Tears: Improving the Normalization of Self-Attention",
     "authors": "Nguyen and Salazar",

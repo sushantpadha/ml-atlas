@@ -8,7 +8,9 @@ A prompt over $21$ million passages of $100$ words each would contain roughly $2
 
 ### Where the parts came from
 
-Lexical ranking grew out of probabilistic models of word counts and relevance. The retrieve-then-read approach to question answering also predates neural networks. In 2020, REALM trained a retriever and a masked language model together by treating the selected passage as a latent variable. Lewis et al. used a related mixture with the Dense Passage Retriever (DPR) and the BART generator. A later variant supplies retrieved text in the prompt of a frozen model. [Robertson and Zaragoza 2009, p. 23](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf#page=23), [Ma et al. 2021, p. 2](https://arxiv.org/pdf/2104.05740#page=2), [Guu et al. 2020, pp. 1-2](https://arxiv.org/pdf/2002.08909#page=1), [Lewis et al. 2020, pp. 1-4](https://arxiv.org/pdf/2005.11401#page=2), [Mallen et al. 2023, p. 6](https://arxiv.org/pdf/2212.10511#page=6).
+BM25 grew out of probabilistic models of relevance and word counts ([Robertson and Zaragoza 2009, p. 23](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf#page=23)). Retrieve-then-read question answering also predates neural readers. [Ma et al. 2021, p. 2](https://arxiv.org/pdf/2104.05740#page=2) trace the task to Voorhees and Tice (1999) and the neural reader design they use to Chen et al. (2017).
+
+In 2020, REALM trained a retriever and a masked language model together by averaging over possible passages ([Guu et al., pp. 1-2](https://arxiv.org/pdf/2002.08909#page=1)). The Dense Passage Retriever (DPR) learned to rank passages from labelled question-passage pairs ([Karpukhin et al., pp. 2-4](https://arxiv.org/pdf/2004.04906#page=2)). [Lewis et al., pp. 1-4](https://arxiv.org/pdf/2005.11401#page=2) combined DPR with the BART generator, averaged its predictions over passages and called their system RAG. A later variant supplies the selected passages together in the prompt of a frozen model ([Mallen et al. 2023, p. 6](https://arxiv.org/pdf/2212.10511#page=6)).
 
 Which passages should be kept? How can we tell whether the answer depended on them? How does the original mixture combine evidence, and what does each extra passage cost?
 
@@ -36,9 +38,9 @@ $$
 s(q,z)=\sum_{t\in q}\operatorname{idf}(t)\,\frac{f_{t,z}}{k_1\big((1-b)+b\,|z|/\bar\ell\big)+f_{t,z}} .
 $$
 
-Here $f_{t,z}$ counts term $t$ in $z$, $|z|$ is the number of words and $\bar\ell$ is the mean length. The fraction approaches one as the count increases. At mean length with $k_1=1.2$, it grows from $0.455$ at one occurrence to $0.870$ at eight. The constant $k_1>0$ sets how quickly the fraction saturates, and $b\in[0,1]$ controls how much the denominator discounts counts in longer passages.
+Here $f_{t,z}$ counts term $t$ in $z$, $|z|$ is the number of words and $\bar\ell$ is the mean length. The fraction approaches one as the count increases. At mean length with $k_1=1.2$, it grows from $0.455$ at one occurrence to $0.870$ at eight. The constant $k_1>0$ sets how quickly the fraction saturates. At $b=0$ passage length has no effect. At $b=1$ the fraction depends on the count per word, since dividing numerator and denominator by $|z|$ gives $f_{t,z}/|z|$ over $k_1/\bar\ell+f_{t,z}/|z|$. Intermediate values discount length partially, since a long passage can also cover more ground.
 
-Let $n_t$ count passages containing $t$. The original rarity weight $\log[(M-n_t+0.5)/(n_t+0.5)]$ becomes negative when the term appears in more than half the passages. For the example we use Lucene's positive variant
+Let $n_t$ count passages containing $t$. The original rarity weight $\log[(M-n_t+0.5)/(n_t+0.5)]$ becomes negative when the term appears in more than half the passages. In our collection it would give both "tay" and "bridge" weight $-0.511$, so matching either word would lower a passage's score. We use Lucene's positive variant
 
 $$
 \operatorname{idf}(t)=\log\Big(1+\frac{M-n_t+0.5}{n_t+0.5}\Big).
@@ -72,9 +74,9 @@ $$
 s(q,z)=E_Q(q)^\top E_P(z).
 $$
 
-This is the architecture of <Link id="clip" /> with passages in place of images. DPR uses two BERT-base networks and takes the class-token output, of width $768$ ([p. 3, Eq. 1](https://arxiv.org/pdf/2004.04906#page=3)). The separation is what makes it affordable. All $M$ passage vectors can be computed once, before any question arrives. A network that reads the question and passage together can score them more accurately, but it would have to run on every pair.
+This is the architecture of <Link id="clip" /> with passages in place of images. DPR uses two BERT-base networks and takes the class-token output, of width $768$ ([p. 3, Eq. 1](https://arxiv.org/pdf/2004.04906#page=3)). The separation is what makes it affordable. All $M$ passage vectors can be computed once, before any question arrives. A network that reads the question and passage together can use interactions between their tokens, but exhaustive scoring would require running it for every pair.
 
-DPR trains with <Link id="infonce" />. Each question has one positive passage, $B-1$ negatives from other pairs in a batch of $B$, and additional negatives that BM25 ranks highly. On Natural Questions development data, adding $128$ such negatives to $127$ in-batch negatives raised the top-$20$ answer-string hit rate from $73.0\%$ to $78.0\%$. Passage B is a hard negative of this kind. An unlabelled passage that also answers the question would be a false negative. [Karpukhin et al., pp. 3, 6, Table 3](https://arxiv.org/pdf/2004.04906#page=6).
+DPR trains with <Link id="infonce" />. Each question has one positive passage, $B-1$ negatives from other pairs in a batch of $B$, and additional negatives that BM25 ranks highly. On Natural Questions development data, increasing the number of in-batch negatives from $7$ to $127$ raised the top-$20$ answer-string hit rate from $69.1\%$ to $73.0\%$. Adding one BM25 negative per question raised it to $78.0\%$. Passage B is a hard negative of this kind. An unlabelled passage that also answers the question would be a false negative. [Karpukhin et al., pp. 3, 6, Table 3](https://arxiv.org/pdf/2004.04906#page=6).
 
 ### Ranking the three passages
 
@@ -131,7 +133,7 @@ Correctness requires the year 1879, and support requires an emitted id whose pas
 
 Only A or A followed by C produced the correct year. Both B A and A B contained the supporting passage and gave the distractor's year. Replacing B with C while leaving A first changed the answer. The model emitted no citations in any run. A hypothetical `1879 [B]` would earn correctness alone, while `1879 [A]` with A in the prompt would pass all three tests. These runs probe one question.
 
-A source can support a false claim if the source itself is wrong. To test reliance on the passage, vary the fact in the passage and check whether the answer changes. [Rashkin et al. 2021, p. 10](https://arxiv.org/pdf/2112.12870#page=10), <Ref id="distractors" />.
+For an attribution judgement, Rashkin et al. ask whether a reader would accept the claim when prefaced with "According to the passage." A source can support a false claim if the source itself is wrong. To test reliance on the passage, vary the fact in the passage and check whether the answer changes. [Rashkin et al. 2021, p. 10](https://arxiv.org/pdf/2112.12870#page=10), <Ref id="distractors" />.
 
 ### The accuracy identity
 
@@ -189,7 +191,7 @@ $$
 p_{\text{seq}}(y_i\mid x,y_{\lt i})=\sum_z p(z\mid x,y_{\lt i})\,p(y_i\mid x,z,y_{\lt i}),
 $$
 
-where $p(z\mid x,y_{\lt i})$ is the **posterior** weight of the passage given the tokens so far. The token model keeps the **prior** weight $p(z\mid x)$ at every step. So the sequence model increasingly favours passages that explain the start of its answer, and the token model is free to switch.
+where $p(z\mid x,y_{\lt i})$ is the **posterior** weight of the passage given the tokens so far. The token model keeps the **prior** weight $p(z\mid x)$ at every step. So the sequence model favours passages that explain the start of its answer, and the token model is free to switch.
 
 Let two passages have prior weights $0.6$ and $0.4$, and let a two-token answer have first-token probabilities $0.9$ and $0.1$ under them and second-token probabilities $0.1$ and $0.9$. The sequence model gives $0.6(0.09)+0.4(0.09)=0.09$. The token model mixes at each step and gives $0.58\times0.42=0.2436$. The posterior form checks the first figure: after one token the first passage has weight $0.54/0.58=0.931$, the second token has probability $0.931(0.1)+0.069(0.9)=0.155$, and $0.58\times0.155=0.09$. The token mixture gives more weight to this combination, which could join two relevant facts or attach one bridge's date to another.
 
@@ -205,7 +207,7 @@ $$
 
 proved in <Ref id="latent-gradient" />. Ascent on the log-likelihood raises the score of a passage exactly when it makes the correct answer more likely than the mixture does. It is the responsibility minus the mixing weight of <Link id="em" />, and [Guu et al., p. 5](https://arxiv.org/pdf/2002.08909#page=5) give the same coefficient for REALM. With prior $(0.6,0.4)$ and likelihoods $(0.02,0.5)$, the marginal is $0.212$, the posterior is $(0.057,0.943)$ and the gradient is $(-0.543,0.543)$. Within a shortlist the gradients sum to zero, so at $K=1$ there is no signal, and a passage outside the shortlist receives no direct gradient. Changes of the top-$K$ set at a tie are not covered by this derivative.
 
-Equal passage likelihoods make the posterior equal the prior and give zero score gradient. Lewis et al. report that their generator learned to ignore the retrieved documents on story generation. Fine-tuning updated the question encoder and BART, with the passage encoder and index fixed. DPR supplied the initial retriever, trained on labelled examples. [Lewis et al., pp. 3-4 and Appendix H](https://arxiv.org/pdf/2005.11401#page=4).
+Equal passage likelihoods make the posterior equal the prior and give zero score gradient. This explains why a retriever can lose its learning signal once the generator ignores the passages. On story generation, Lewis et al. observed that the retriever returned the same documents for every input and that the generator then learned to ignore them. They suggest that some tasks need fewer facts or that longer targets weaken the learning signal ([Appendix H](https://arxiv.org/pdf/2005.11401#page=19)).
 
 </Section>
 
@@ -243,7 +245,9 @@ Keep the log: without the retrieved ids, the answer and the citations we cannot 
 
 ### What retrieval gained
 
-On open Natural Questions, [Lewis et al., p. 6, Table 1](https://arxiv.org/pdf/2005.11401#page=6) report exact match of $44.5$ for the sequence model, against $41.5$ for DPR with a reader that extracts a span and $36.6$ for a closed-book T5-11B with extra pre-training. Their strongest argument concerns facts that change. They asked about $82$ world leaders who had changed between 2016 and 2018. With the index of the matching year the model answered $70\%$ and $68\%$ correctly, and with the indices exchanged $12\%$ and $4\%$ (pp. 7-8). The weights never changed, so the index alone moved the distribution of answers, though this does not attribute any individual answer to a passage.
+On open Natural Questions, [Lewis et al., p. 6, Table 1](https://arxiv.org/pdf/2005.11401#page=6) report exact match of $44.5$ for the sequence model and $44.1$ for the token model, against $41.5$ for DPR with a reader that extracts a span and $36.6$ for a closed-book T5-11B with extra pre-training. The models can answer from their weights too. The paper reports $11.8\%$ accuracy when the answer string is absent from the retrieved documents, though the text could still support a paraphrase or an inference (p. 6).
+
+To test whether changing the index changes answers, the authors queried the same model with two versions of Wikipedia. They asked about $82$ world leaders who had changed between 2016 and 2018. With the index of the matching year the model answered $70\%$ and $68\%$ correctly, and with the indices exchanged $12\%$ and $4\%$ (pp. 7-8). The weights never changed, so the index alone moved the distribution of answers, though this does not attribute any individual answer to a passage.
 
 Retrieval also matters for rare facts. On the $4{,}000$ least popular PopQA questions, three models from GPT-Neo 6B to GPT-3 davinci-003 answered only $15\%$ to $19\%$ correctly without it, so greater scale helped little there ([Mallen et al., p. 5](https://arxiv.org/pdf/2212.10511#page=5)). It helped most for unpopular entities and gave no improvement, or did harm, for popular ones (p. 7).
 
@@ -262,7 +266,7 @@ On the ASQA question set, ChatGPT given $5$ passages had exact-match recall of $
 
 ### Better retrieval, same answers
 
-[Karpukhin et al., p. 8, Table 4](https://arxiv.org/pdf/2004.04906#page=8) found that higher retrieval accuracy usually gave better answers. Yet in an independent replication, adding BM25 to DPR raised the hit rate at $20$ on Natural Questions by three points and left the answer score at $41.2$ ([Ma et al., p. 6, Table 3](https://arxiv.org/pdf/2104.05740#page=6)). A gain in $R$ passes through to accuracy only if the reader uses the new hits.
+[Karpukhin et al., p. 8, Table 4](https://arxiv.org/pdf/2004.04906#page=8) found that higher retrieval accuracy usually gave better answers. Yet in an independent replication, adding BM25 to DPR raised the hit rate at $20$ on Natural Questions by three points and left the answer score at $41.2$ ([Ma et al., p. 6, Table 3](https://arxiv.org/pdf/2104.05740#page=6)). With existing hits and remaining misses unchanged, accuracy rises only if the reader answers more of the converted questions correctly.
 
 </Section>
 

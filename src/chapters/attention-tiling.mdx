@@ -36,7 +36,7 @@ Ordinary attention moves about $4N^2$ words. Tiling wins as soon as $2d_h/b<4$, 
 
 The fast memory needed is one tile each of $Q$, $K$, $V$ and $Y$ plus the patch, $4bd_h+b^2$ words. For $b=128$ in float16 that is $96$ KB, which one SM can hold.
 
-If you have $M$ words of fast memory and tiles proportional to $M/d_h$, the traffic becomes a constant times $N^2d_h^2/M$. That is the order Dao and colleagues prove for FlashAttention, and they show that no exact method does better over the whole range of $M$.
+Square tiles cannot use a large fast memory well, because the patch grows as $b^2$. With $M$ words, take rectangular tiles of $b_q=M/(8d_h)$ queries and $b_k=\min(b_q,d_h)$ keys. The space $2d_h(b_q+b_k)+b_qb_k$ then stays below $M$, and the traffic $2N^2d_h/b_q+2Nd_h$ is a constant times $N^2d_h^2/M$ for $d_h\le M\le Nd_h$. That is the order [Dao and colleagues (2022, Theorem 2)](https://arxiv.org/abs/2205.14135) prove for FlashAttention. Their Proposition 3 says that no exact method can have a lower order for every $M$ in that range.
 
 ~~~text
 parallel for each tile of b queries:        # one SM each
@@ -49,7 +49,7 @@ parallel for each tile of b queries:        # one SM each
     store y
 ~~~
 
-The L2 cache makes it better still. All keys and values of this head take $1$ MB, and the L2 holds $40$. The first SM that asks for a tile brings it in from device memory and the others find it there. The repeated loads then run at L2 speed, which is over four times faster on an A100.
+The L2 cache can make it better still. All keys and values of this head take $1$ MiB, and the A100's L2 holds $40$ MB. If they stay resident there, only the first load of a tile comes from device memory. The repeated loads then run at L2 speed, and the L2 read bandwidth of $5120$ bytes per clock at $1410$ MHz is over four times the $1555$ GB/s of device memory ([NVIDIA, 2020, A100 whitepaper](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf)).
 
 You have seen this shape before. The tiled matrix product loaded two tiles, combined them on chip and kept a running sum. Attention chains two products, and the tile of the middle matrix is born and dies between them.
 

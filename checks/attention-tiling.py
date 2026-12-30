@@ -28,8 +28,13 @@ space = lambda b: (4 * b * d + b * b) * 2 / 1024
 assert space(128) == 96 and space(256) == 256
 assert 2 * N * d * 2 / 2**20 == 1
 assert 5120 * 1.41e9 / 1.555e12 > 4.6
-# traffic of order N^2 d^2 / M when b = M / (4 d)
-for M in (4096, 16384, 65536):
-    b2 = M // (4 * d)
-    assert 2 * N * N * d / b2 == 8 * N * N * d * d / M
+# traffic of order N^2 d^2 / M with rectangular tiles that fit in M words
+for N, d, M in ((4096, 64, 4096), (4096, 64, 65536), (65536, 64, 2**20)):
+    bq = M // (8 * d)
+    bk = min(bq, d)
+    assert 2 * d * (bq + bk) + bq * bk <= M <= N * d
+    assert 2 * N * N * d / bq == 16 * N * N * d * d / M
+    assert 2 * N * d <= 2 * N * N * d * d / M
+# square tiles of side M/(4d) do not fit once M is much larger than d^2
+assert (65536 // (4 * 64)) ** 2 == 65536 and 4 * (65536 // (4 * 64)) * 64 + 65536 > 65536
 print("ok")

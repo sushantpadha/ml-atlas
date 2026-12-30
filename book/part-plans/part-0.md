@@ -99,7 +99,7 @@ The expectation of a quantity weights each of its values by its probability, and
 The variance of a random variable with a finite second moment is its expected squared distance from its mean. The variance of a sum is the sum of all pairwise covariances, so an average of B uncorrelated terms of equal variance has that variance divided by B, and correlated terms need not.
 - full, reviewed. Has pack, text.
 - teaches: Variance, Correlation, Covariance.
-- graph-edges: needs expectation; needed by gaussians, monte-carlo, statistical-bias-variance, adam, linear, pca, initialisation, batchnorm, layernorm, vae, diffusion, scaling, rmsnorm, representation; same idea as evaluation.
+- graph-edges: needs expectation; needed by gaussians, monte-carlo, mle, statistical-bias-variance, sgd, adam, linear, pca, initialisation, batchnorm, layernorm, vae, diffusion, scaling, rmsnorm, representation; same idea as evaluation.
 
 ## gaussians: Gaussians
 
@@ -155,7 +155,7 @@ The KL divergence from p to q is the extra log loss that the forecast q pays on 
 Maximum likelihood takes the parameter under which the observed data have the largest probability or density. In a regular model with independent draws it approaches the member of the family closest to the data in KL divergence with errors like those of a sample mean, and when the model is correct no regular estimator has a smaller large-sample variance.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Maximum likelihood, Likelihood, Fisher information, Natural gradient.
-- graph-edges: needs cross-entropy, sampling; needed by priors-map, recipe, logistic, em; same idea as gpt, policy-gradients.
+- graph-edges: needs cross-entropy, sampling, variance; needed by priors-map, recipe, logistic, em; same idea as gpt, policy-gradients.
 
 ## priors-map: Priors and MAP
 
@@ -173,42 +173,42 @@ The bias of an estimator is the gap between its expected value and the quantity 
 
 ## sgd: Gradient descent and SGD
 
-SGD updates parameters using a gradient estimated from a sampled batch.
+Stochastic gradient descent steps against a gradient averaged over a sampled batch, which is right on average and whose cost does not grow with the dataset. For a smooth, strongly convex loss, gradient noise of bounded variance and a small constant step, the expected error is bounded by a geometrically decaying term plus a floor proportional to the step size divided by the batch size.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Convexity, Gradient descent, Stochastic gradient descent, Learning rate.
-- graph-edges: needs gradients, sampling; needed by momentum, warmup, decay, recipe, alexnet, word2vec, accumulation; covers momentum, decay; same idea as boosting.
+- graph-edges: needs gradients, sampling, variance; needed by momentum, warmup, decay, recipe, alexnet, word2vec, accumulation; covers momentum, decay; same idea as boosting.
 
 ## momentum: Momentum
 
-It adds a geometrically weighted sum of past gradients to each update.
+Momentum adds a fraction of the previous step to each new one, so gradients that keep their sign accumulate and gradients that alternate largely cancel. On a quadratic with exact gradients a tuned step and fraction improve the dependence on the condition number to its square root, but they do not remove the error floor caused by sampling noise.
 - full, reviewed. Has text.
 - teaches: Momentum.
 - graph-edges: needs sgd; needed by adam; covered by sgd; same idea as state-space-models.
 
 ## adam: Adam
 
-Adam divides a bias-corrected first-moment estimate by the square root of a bias-corrected second-moment estimate.
+Adam divides an average of recent gradients by their recent root mean square, coordinate by coordinate, after correcting both for their start at zero. Without the small constant in the denominator, rescaling a coordinate's gradients leaves its updates unchanged, but for some choices of the averaging rates there are convex problems on which Adam does not converge.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Hessian, Adam.
-- graph-edges: needs momentum, variance; needed by adamw; covers adamw, warmup; same idea as moco; fixed by adamw.
+- graph-edges: needs momentum, variance; needed by adamw, warmup; covers adamw, warmup; same idea as moco; fixed by adamw.
 
 ## adamw: AdamW
 
-AdamW shrinks parameters outside the adaptive gradient step, so decay does not depend on Adam's per-parameter scaling.
+Under Adam, a squared penalty added to the loss is divided by the same scale as the gradient, so weights with large gradients are decayed less. AdamW instead shrinks the weights outside that ratio, removing the same fraction from every weight of a parameter group at each step.
 - full, reviewed. Has text.
 - teaches: AdamW, Weight decay.
 - graph-edges: needs adam; needed by experiment; covered by adam; same idea as ridge; fixes adam.
 
 ## warmup: Learning rate warmup
 
-Warmup raises the rate over early steps while optimizer statistics and activations settle.
+Warmup raises the step size from a small value to its planned value over the first steps, because a rate that is safe later can do damage at the start, both in large batch SGD and under Adam. Several explanations have evidence, none is established, and the length of the ramp is chosen by experiment or by a rule of thumb.
 - full, reviewed. Has text.
 - teaches: Warmup.
-- graph-edges: needs sgd; needed by decay; covered by adam.
+- graph-edges: needs sgd, adam; needed by decay; covered by adam.
 
 ## decay: Learning rate decay
 
-Smaller late steps let parameters refine a solution after larger steps made initial progress.
+Stochastic gradient descent with a constant step on a smooth, strongly convex loss with bounded noise is held at a floor proportional to the step size, so large steps early and small steps later keep the fast progress and lower the floor. For a one-dimensional noisy quadratic, the best sequence of steps fixed in advance decays as one over the step number.
 - full, reviewed. Has text.
 - teaches: Learning rate decay.
 - graph-edges: needs sgd, warmup; needed by experiment; covered by sgd.

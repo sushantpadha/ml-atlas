@@ -8,7 +8,7 @@ map-parent: cross-entropy
 question: "How close to the truth does the parameter that best fits the data come, and can another method come closer?"
 essence: "Maximum likelihood takes the parameter under which the observed data have the largest probability or density. In a regular model with independent draws it approaches the member of the family closest to the data in KL divergence with errors like those of a sample mean, and when the model is correct no regular estimator has a smaller large-sample variance."
 graph-edges:
-  needs: [cross-entropy, sampling]
+  needs: [cross-entropy, sampling, variance]
 research:
   pack: true
   sources: [fisher-mle, stigler-mle, bishop, freedman-mle-sandwich, kunstner-fisher]

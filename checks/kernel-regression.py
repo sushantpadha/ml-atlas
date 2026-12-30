@@ -1,3 +1,4 @@
+import math
 import torch
 
 depth = torch.tensor([0.0, 0.6, 0.2, 1.0, 1.4, 0.7, 1.6, -0.6,
@@ -58,6 +59,43 @@ x, q = torch.rand(200, 1000, dtype=torch.double), torch.rand(1000, dtype=torch.d
 D = (x - q).square().sum(1)
 assert (-D / (2 * D.mean())).softmax(0).max() < 2 / 200
 assert (-D / (2 * 0.5**2)).softmax(0).max() > 0.5
+
+# Leave-one-out shortcut for a linear smoother.
+for h in (0.6, 1.2):
+    a = (-gaps.double() / (2 * h * h)).softmax(1)
+    hidden = a.clone().fill_diagonal_(0)
+    hidden /= hidden.sum(1, keepdim=True)
+    y = depth.double()
+    near(y - hidden @ y, (y - a @ y) / (1 - a.diag()), 1e-9)
+
+# Effective number of examples in the middle of the quay.
+neff = [1 / (-(place[8] - place).double().square() / (2 * h * h)).softmax(0).square().sum().item() for h in (0.1, 0.6, 3)]
+print("effective examples", neff)
+assert [round(n, 1) for n in neff] == [1.0, 5.3, 15.6]
+
+# Small-width bias and variance. Inputs with density f(z) = 0.5 + z on [0, 1], placed at quantiles.
+n, h, x0 = 400000, 0.02, 0.5
+z = (-0.5 + (0.25 + 2 * (torch.arange(n, dtype=torch.double) + 0.5) / n).sqrt())
+a = (-(x0 - z) ** 2 / (2 * h * h)).softmax(0)
+C = 0.5 * -math.sin(x0) + math.cos(x0) * 1.0  # m = sin, f'/f = 1 at x0
+near((a @ z.sin()).item() - math.sin(x0), C * h * h, 0.01 * C * h * h)
+near(a.square().sum().item(), 1 / (2 * math.sqrt(math.pi) * n * h * 1.0), 1e-3 * a.square().sum().item())
+V, B = 0.3, 1000
+hs = (V / (4 * C * C * B)) ** 0.2
+assert all(C**2 * hs**4 + V / (B * hs) < C**2 * t**4 + V / (B * t) for t in (0.9 * hs, 1.1 * hs))
+assert math.isclose(32 ** -0.2, 0.5) and math.isclose(32 ** -0.8, 1 / 16)
+
+# Left edge: mean displacement of uniform inputs on [0, inf) under Gaussian weights.
+u = torch.linspace(0, 12, 120001, dtype=torch.double)
+w = (-u * u / 2).exp()
+near(torch.trapezoid(u * w, u) / torch.trapezoid(w, u), math.sqrt(2 / math.pi), 1e-6)
+
+def local_line(q):
+    w = (-(q - km.double()) ** 2 / 2).softmax(0)
+    X = torch.stack([torch.ones(3, dtype=torch.double), km.double() - q], 1)
+    return torch.linalg.solve(X.T @ (w[:, None] * X), X.T @ (w * minutes.double()))[0].item()
+print("local linear", local_line(2.5), local_line(8))
+near(local_line(2.5), 31.4, 0.05); near(local_line(8), 140.0, 0.05); near(ask(8, 1)[0], 60.0, 0.05)
 
 # Prediction prompt: ask exactly at the mooring at 2 km.
 print("at 2 km", ask(2., 1)[0])

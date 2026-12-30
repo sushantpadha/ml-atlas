@@ -10,5 +10,5 @@
     "jsx": "react-jsx",
     "types": ["node", "vite/client", "mdx"]
   },
-  "include": ["src", "checks", "vite.config.ts"]
+  "include": ["src", "checks", "vite.config.ts", "glossary-hits.ts"]
 }

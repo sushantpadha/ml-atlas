@@ -3,22 +3,9 @@ import rawEntries from "./glossary.json";
 import occurrences from "virtual:glossary";
 import { byId, parts } from "./graph";
 import { IconSearch } from "./icons";
+import type { GlossaryEntry } from "../glossary-hits";
 
-type Entry = {
-  id: string;
-  term: string;
-  symbol?: string;
-  aliases: string[];
-  definition: string;
-  keyChapters: string[];
-};
-
-function cleanDefinition(text: string): string {
-  const stripped = text.replace(/^Draft placeholder\s*\([^)]*\):\s*/i, "");
-  return stripped ? stripped[0].toUpperCase() + stripped.slice(1) : text;
-}
-
-const entries = rawEntries as Entry[];
+const entries: GlossaryEntry[] = rawEntries;
 
 export default function GlossaryView() {
   const [query, setQuery] = useState("");
@@ -97,7 +84,7 @@ export default function GlossaryView() {
                     Also: {entry.aliases.join(", ")}
                   </p>
                 )}
-                <p className="glossary-def">{cleanDefinition(entry.definition)}</p>
+                <p className="glossary-def">{entry.definition}</p>
                 <div className="glossary-keys">
                   <span className="glossary-label">Key chapters</span>
                   {entry.keyChapters
@@ -133,7 +120,9 @@ export default function GlossaryView() {
                         const ch = byId.get(h.chapter);
                         return (
                           <li key={h.chapter + "/" + h.section}>
-                            <a href={`#/${h.chapter}/${h.section}`}>
+                            <a
+                              href={`#/${h.chapter}${h.section && "/" + h.section}`}
+                            >
                               {ch?.title ?? h.chapter} — {h.title}
                             </a>{" "}
                             <span className="glossary-hit-count">

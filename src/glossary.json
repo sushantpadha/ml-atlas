@@ -1,153 +1,1994 @@
 [
   {
-    "id": "attention",
-    "term": "Attention",
-    "symbol": "Attn(Q, K, V)",
-    "aliases": ["self-attention", "scaled dot-product attention", "cross-attention"],
-    "definition": "Draft placeholder (final definition after #4): weighted combination of value vectors using normalised query-key similarity scores.",
-    "keyChapters": ["attention", "scaling", "heads"],
-    "draft": true
+    "id": "broadcasting",
+    "term": "Broadcasting",
+    "aliases": [],
+    "definition": "The rule that aligns array axes from the right and lets an axis of size one be reused along the matching axis of the other array.",
+    "keyChapters": ["shapes"]
   },
   {
-    "id": "softmax",
-    "term": "Softmax",
-    "symbol": "softmax(z)",
-    "aliases": ["Boltzmann distribution", "Gibbs distribution"],
-    "definition": "Draft placeholder (final definition after #4): maps a vector of real logits to a probability distribution proportional to their exponentials.",
-    "keyChapters": ["softmax", "temperature", "online-softmax"],
-    "draft": true
+    "id": "dot-product",
+    "term": "Dot product",
+    "symbol": "a · b",
+    "aliases": ["inner product"],
+    "definition": "The sum of the products of matching coordinates of two vectors, which for a unit query measures how far the other vector reaches along it.",
+    "keyChapters": ["dot", "matmul"]
   },
   {
-    "id": "softmax-bottleneck",
-    "term": "Softmax bottleneck",
-    "aliases": ["rank bottleneck"],
-    "definition": "Draft placeholder (final definition after #4): limit on representable log-probability matrices imposed by the hidden-dimension rank of the output projection.",
-    "keyChapters": ["softmax", "heads"],
-    "draft": true
+    "id": "cosine-similarity",
+    "term": "Cosine similarity",
+    "symbol": "cos θ",
+    "aliases": ["cosine score"],
+    "definition": "The dot product of two vectors after each is scaled to unit length, equal to the cosine of the angle between them.",
+    "keyChapters": ["dot", "simclr", "clip", "relational"]
   },
   {
-    "id": "svm",
-    "term": "Support vector machine",
-    "aliases": ["SVM", "margin classifier"],
-    "definition": "Draft placeholder (final definition after #4): linear classifier that maximises the margin between classes while penalising margin violations.",
-    "keyChapters": ["svm", "kernels"],
-    "draft": true
+    "id": "matmul",
+    "term": "Matrix multiplication",
+    "symbol": "AB",
+    "aliases": ["matmul", "matrix product"],
+    "definition": "The linear operation whose entry in row i and column j is the dot product of row i of the left matrix and column j of the right matrix.",
+    "keyChapters": ["matmul", "naive-matmul"]
   },
   {
-    "id": "kv-cache",
-    "term": "KV cache",
-    "aliases": ["key-value cache", "prefix cache"],
-    "definition": "Draft placeholder (final definition after #4): stored past key and value tensors reused across autoregressive decoding steps.",
-    "keyChapters": ["kv-cache", "mqa", "gqa", "mla", "paged-attention"],
-    "draft": true
+    "id": "least-squares",
+    "term": "Least squares",
+    "aliases": ["ordinary least squares"],
+    "definition": "Fitting parameters by minimising the sum of squared differences between predictions and targets.",
+    "keyChapters": ["linear", "ridge"]
   },
   {
-    "id": "rope",
-    "term": "Rotary position embedding",
-    "aliases": ["RoPE", "rotary embedding"],
-    "definition": "Draft placeholder (final definition after #4): encodes relative token offsets by rotating query and key pairs according to token position.",
-    "keyChapters": ["rope", "positions", "long-context"],
-    "draft": true
+    "id": "eigenvector",
+    "term": "Eigenvector",
+    "symbol": "Av = λv",
+    "aliases": [],
+    "definition": "A nonzero vector that a square matrix only rescales, with the scale factor λ called its eigenvalue.",
+    "keyChapters": ["eigenvectors", "pca", "kernels"]
   },
   {
-    "id": "layernorm",
-    "term": "Layer normalisation",
-    "symbol": "LN(x)",
-    "aliases": ["layer norm", "LayerNorm"],
-    "definition": "Draft placeholder (final definition after #4): standardises activations across the feature dimension of each example independently.",
-    "keyChapters": ["layernorm", "rmsnorm", "batchnorm"],
-    "draft": true
-  },
-  {
-    "id": "rmsnorm",
-    "term": "RMSNorm",
-    "aliases": ["root mean square normalisation", "RMS normalisation"],
-    "definition": "Draft placeholder (final definition after #4): rescales activations by their root mean square without subtracting the mean.",
-    "keyChapters": ["rmsnorm", "layernorm"],
-    "draft": true
-  },
-  {
-    "id": "infonce",
-    "term": "InfoNCE",
-    "aliases": ["contrastive loss", "NT-Xent"],
-    "definition": "Draft placeholder (final definition after #4): cross-entropy objective over scaled similarities contrasting positive pairs against in-batch or queued negatives.",
-    "keyChapters": ["infonce", "clip", "simclr", "moco"],
-    "draft": true
-  },
-  {
-    "id": "temperature",
-    "term": "Temperature",
-    "symbol": "τ",
-    "aliases": ["logit scale", "inverse temperature"],
-    "definition": "Draft placeholder (final definition after #4): positive scalar dividing logits before softmax to sharpen or flatten the resulting distribution.",
-    "keyChapters": ["temperature", "soft-labels", "softmax"],
-    "draft": true
-  },
-  {
-    "id": "gradient",
-    "term": "Gradient",
-    "symbol": "∇L",
-    "aliases": ["partial derivative", "steepest ascent"],
-    "definition": "Draft placeholder (final definition after #4): vector of partial derivatives of a scalar objective with respect to model parameters.",
-    "keyChapters": ["gradients", "chain", "backprop"],
-    "draft": true
-  },
-  {
-    "id": "backprop",
-    "term": "Backpropagation",
-    "aliases": ["backprop", "reverse-mode autodiff", "reverse-mode differentiation"],
-    "definition": "Draft placeholder (final definition after #4): reverse-mode automatic differentiation that computes all parameter gradients in one backward pass.",
-    "keyChapters": ["backprop", "chain"],
-    "draft": true
+    "id": "eigenvalue",
+    "term": "Eigenvalue",
+    "symbol": "λ",
+    "aliases": [],
+    "definition": "The factor λ by which a square matrix scales one of its eigenvectors.",
+    "keyChapters": ["eigenvectors", "pca", "sgd"]
   },
   {
     "id": "svd",
     "term": "Singular value decomposition",
     "symbol": "UΣVᵀ",
-    "aliases": ["SVD", "singular values"],
-    "definition": "Draft placeholder (final definition after #4): factorisation of any matrix into orthogonal input/output directions and nonnegative scaling factors.",
-    "keyChapters": ["svd", "low-rank", "pca"],
-    "draft": true
+    "aliases": ["SVD"],
+    "definition": "A factorisation of any real matrix into orthonormal output directions, nonnegative singular values and orthonormal input directions.",
+    "keyChapters": ["svd", "factorisation", "initialisation"]
+  },
+  {
+    "id": "singular-value",
+    "term": "Singular value",
+    "symbol": "σ",
+    "aliases": [],
+    "definition": "One of the nonnegative scale factors of a singular value decomposition.",
+    "keyChapters": ["svd", "factorisation", "initialisation"]
+  },
+  {
+    "id": "low-rank",
+    "term": "Low-rank approximation",
+    "aliases": ["rank-k approximation"],
+    "definition": "Replacing a matrix by a product of two thinner matrices so that its rank is at most a chosen small number.",
+    "keyChapters": ["low-rank", "kernel-approximation", "factorisation"]
+  },
+  {
+    "id": "gradient",
+    "term": "Gradient",
+    "symbol": "∇L",
+    "aliases": [],
+    "definition": "The vector of partial derivatives of a scalar function with respect to its parameters, pointing in the direction of steepest local increase.",
+    "keyChapters": ["gradients", "chain", "backprop"]
+  },
+  {
+    "id": "jacobian",
+    "term": "Jacobian",
+    "symbol": "J_f(x)",
+    "aliases": ["Jacobian matrix"],
+    "definition": "The matrix of partial derivatives of every output of a function with respect to every input.",
+    "keyChapters": ["chain", "backprop"]
+  },
+  {
+    "id": "jvp",
+    "term": "Jacobian-vector product",
+    "symbol": "J_f(x) v",
+    "aliases": ["JVP"],
+    "definition": "The change in a function's outputs, to first order, along one input direction, computed without forming the Jacobian.",
+    "keyChapters": ["chain", "backprop"]
+  },
+  {
+    "id": "forward-mode",
+    "term": "Forward mode",
+    "aliases": ["forward-mode automatic differentiation", "forward-mode AD"],
+    "definition": "Automatic differentiation that carries a derivative beside each value from inputs to outputs, one pass per input direction.",
+    "keyChapters": ["chain", "backprop"]
+  },
+  {
+    "id": "vjp",
+    "term": "Vector-Jacobian product",
+    "symbol": "uᵀJ_f(x)",
+    "aliases": ["VJP"],
+    "definition": "The gradient of a chosen weighted sum of a function's outputs with respect to its inputs, computed without forming the Jacobian.",
+    "keyChapters": ["backprop"]
+  },
+  {
+    "id": "chain-rule",
+    "term": "Chain rule",
+    "aliases": [],
+    "definition": "The rule that the derivative of a composition is the product of the derivatives of its maps, each taken at the value the unperturbed computation produces there.",
+    "keyChapters": ["chain", "backprop"]
+  },
+  {
+    "id": "hessian",
+    "term": "Hessian",
+    "symbol": "∇²L",
+    "aliases": ["Hessian matrix"],
+    "definition": "The matrix of second partial derivatives of a scalar function, which describes how its gradient changes.",
+    "keyChapters": ["adam", "structured", "softmax"]
+  },
+  {
+    "id": "convexity",
+    "term": "Convexity",
+    "aliases": ["convex"],
+    "definition": "The property of a set that contains the segment between any two of its points, or of a function whose graph never rises above the chord between two points, so that every local minimum is global.",
+    "keyChapters": ["sgd", "softmax"]
+  },
+  {
+    "id": "condition-number",
+    "term": "Condition number",
+    "symbol": "κ",
+    "aliases": ["ill-conditioned"],
+    "definition": "The ratio of the largest to the smallest curvature of an objective, which limits how fast gradient descent with one step size can converge.",
+    "keyChapters": ["curvature", "sgd", "momentum"]
+  },
+  {
+    "id": "random-variable",
+    "term": "Random variable",
+    "symbol": "X",
+    "aliases": [],
+    "definition": "A fixed function from a set of outcomes to values, random only because the outcome it is applied to is random.",
+    "keyChapters": ["random-variables", "expectation"]
+  },
+  {
+    "id": "expectation",
+    "term": "Expectation",
+    "symbol": "E[X]",
+    "aliases": ["expected value"],
+    "definition": "The average of a random variable's values weighted by their probabilities.",
+    "keyChapters": ["expectation", "monte-carlo"]
+  },
+  {
+    "id": "conditional-expectation",
+    "term": "Conditional expectation",
+    "symbol": "E[Y | X]",
+    "aliases": [],
+    "definition": "The average of Y given the value of X, itself a random variable because it depends on X.",
+    "keyChapters": ["expectation"]
+  },
+  {
+    "id": "variance",
+    "term": "Variance",
+    "symbol": "Var(X)",
+    "aliases": [],
+    "definition": "The expected squared deviation of a random variable from its mean.",
+    "keyChapters": ["variance", "monte-carlo"]
+  },
+  {
+    "id": "correlation",
+    "term": "Correlation",
+    "symbol": "ρ",
+    "aliases": [],
+    "definition": "The covariance of two variables divided by the product of their standard deviations, a number between −1 and 1.",
+    "keyChapters": ["variance"],
+    "skipChapters": ["vit"]
+  },
+  {
+    "id": "covariance",
+    "term": "Covariance",
+    "symbol": "Cov(X, Y)",
+    "aliases": ["covariance matrix"],
+    "definition": "The expected product of the deviations of two random variables from their means.",
+    "keyChapters": ["variance", "mle"]
+  },
+  {
+    "id": "standard-error",
+    "term": "Standard error",
+    "symbol": "σ/√n",
+    "aliases": [],
+    "definition": "The standard deviation of an estimator over repeated samples, equal to σ/√n for the mean of n independent draws with standard deviation σ.",
+    "keyChapters": ["monte-carlo", "mle", "evaluation"]
+  },
+  {
+    "id": "gaussian",
+    "term": "Gaussian",
+    "symbol": "N(μ, Σ)",
+    "aliases": ["normal distribution"],
+    "definition": "The probability distribution whose log density is a concave quadratic, fixed entirely by its mean and covariance.",
+    "keyChapters": ["gaussians", "mle", "initialisation", "kernels"]
+  },
+  {
+    "id": "bayes-rule",
+    "term": "Bayes' rule",
+    "symbol": "p(y|x) ∝ p(x|y) p(y)",
+    "aliases": ["Bayes' theorem"],
+    "definition": "The identity that the probability of a hypothesis after an observation is proportional to the likelihood of the observation times the prior probability of the hypothesis.",
+    "keyChapters": ["bayes", "discriminative-generative", "infonce"]
+  },
+  {
+    "id": "monte-carlo",
+    "term": "Monte Carlo method",
+    "aliases": ["Monte Carlo estimate", "Monte Carlo"],
+    "definition": "Estimating a quantity, such as an expectation, by averaging over random draws.",
+    "keyChapters": ["monte-carlo", "sampling"],
+    "skipChapters": ["o1-generation", "search"]
+  },
+  {
+    "id": "entropy",
+    "term": "Entropy",
+    "symbol": "H(X)",
+    "aliases": ["Shannon entropy"],
+    "definition": "The expected negative log probability of an outcome under its own distribution, a measure of its uncertainty.",
+    "keyChapters": ["entropy", "cross-entropy"]
+  },
+  {
+    "id": "mutual-information",
+    "term": "Mutual information",
+    "symbol": "I(X; Y)",
+    "aliases": [],
+    "definition": "The reduction in the entropy of one variable from knowing another, zero exactly when the two are independent.",
+    "keyChapters": ["entropy", "infonce-bound", "crd"]
+  },
+  {
+    "id": "perplexity",
+    "term": "Perplexity",
+    "symbol": "e^H",
+    "aliases": [],
+    "definition": "The exponential of an entropy or average log loss, read as the size of a uniform choice that would be equally uncertain.",
+    "keyChapters": ["entropy", "cross-entropy", "gpt"]
+  },
+  {
+    "id": "cross-entropy",
+    "term": "Cross-entropy",
+    "symbol": "H(p, q)",
+    "aliases": ["log loss", "negative log likelihood"],
+    "definition": "The expected value of −log q(x) when outcomes are drawn from p, equal to the entropy of p plus the KL divergence from p to q.",
+    "keyChapters": ["cross-entropy", "softmax"]
   },
   {
     "id": "kl",
     "term": "KL divergence",
     "symbol": "D_KL(p ‖ q)",
     "aliases": ["Kullback-Leibler divergence", "relative entropy"],
-    "definition": "Draft placeholder (final definition after #4): expected extra log loss incurred by coding outcomes from distribution p using distribution q.",
-    "keyChapters": ["kl", "cross-entropy", "entropy"],
-    "draft": true
+    "definition": "The mean of log(p/q) under p, which is nonnegative and zero only when the two distributions agree.",
+    "keyChapters": ["kl", "cross-entropy", "entropy"]
   },
   {
-    "id": "flashattention",
-    "term": "FlashAttention",
-    "aliases": ["tiled attention", "online attention"],
-    "definition": "Draft placeholder (final definition after #4): IO-aware exact attention algorithm that tiles Q, K, and V in SRAM using online softmax.",
-    "keyChapters": ["flashattention", "online-softmax", "flashattention-2", "flashattention-3"],
-    "draft": true
+    "id": "total-variation",
+    "term": "Total variation distance",
+    "symbol": "TV(p, q)",
+    "aliases": ["total variation"],
+    "definition": "The largest difference in the probability that two distributions give to any one event.",
+    "keyChapters": ["kl"]
   },
   {
-    "id": "lora",
-    "term": "LoRA",
-    "aliases": ["low-rank adaptation", "low-rank adapter"],
-    "definition": "Draft placeholder (final definition after #4): parameter-efficient fine-tuning that freezes base weights and trains low-rank matrix updates.",
-    "keyChapters": ["lora", "low-rank", "sft"],
-    "draft": true
+    "id": "proper-scoring-rule",
+    "term": "Proper scoring rule",
+    "aliases": ["proper loss"],
+    "definition": "A loss on forecasts whose expected value is smallest at the true distribution, and is called strictly proper when no other forecast reaches that minimum.",
+    "keyChapters": ["cross-entropy", "softmax"]
   },
   {
-    "id": "dpo",
-    "term": "Direct preference optimisation",
-    "aliases": ["DPO", "preference optimisation"],
-    "definition": "Draft placeholder (final definition after #4): trains a policy directly on preferred versus rejected response pairs without fitting a separate reward model.",
-    "keyChapters": ["dpo", "rlhf"],
-    "draft": true
+    "id": "reverse-kl",
+    "term": "Forward and reverse KL",
+    "symbol": "D_KL(q ‖ p)",
+    "aliases": ["reverse KL", "forward KL"],
+    "definition": "The two orders of KL divergence in distillation, where forward KL averages over the teacher's outcomes and reverse KL averages over the student's.",
+    "keyChapters": ["reverse-kl", "on-policy"]
+  },
+  {
+    "id": "mle",
+    "term": "Maximum likelihood",
+    "aliases": ["MLE", "maximum likelihood estimate", "maximum likelihood estimation"],
+    "definition": "The choice of parameters that gives the observed data the highest probability or density under the model.",
+    "keyChapters": ["mle", "cross-entropy"]
+  },
+  {
+    "id": "likelihood",
+    "term": "Likelihood",
+    "symbol": "L(θ)",
+    "aliases": [],
+    "definition": "The probability or density of the observed data, read as a function of the model's parameters.",
+    "keyChapters": ["mle"]
+  },
+  {
+    "id": "map-estimate",
+    "term": "Maximum a posteriori",
+    "aliases": ["MAP estimate", "MAP estimation"],
+    "definition": "The choice of parameters with the highest posterior density, which weighs the likelihood by a prior.",
+    "keyChapters": ["cross-entropy", "mle"]
+  },
+  {
+    "id": "fisher",
+    "term": "Fisher information",
+    "symbol": "I(θ)",
+    "aliases": ["Fisher information matrix"],
+    "definition": "The covariance of the gradient of the log likelihood under the model itself, which sets how precisely the parameters can be estimated.",
+    "keyChapters": ["mle", "adam"]
+  },
+  {
+    "id": "natural-gradient",
+    "term": "Natural gradient",
+    "symbol": "I⁻¹∇L",
+    "aliases": [],
+    "definition": "The gradient multiplied by the inverse Fisher information, so that steps are measured by how much the model's distribution changes.",
+    "keyChapters": ["mle", "adam"]
+  },
+  {
+    "id": "gradient-descent",
+    "term": "Gradient descent",
+    "aliases": [],
+    "definition": "Repeatedly moving parameters a step against the gradient of the loss.",
+    "keyChapters": ["sgd", "momentum"]
+  },
+  {
+    "id": "sgd",
+    "term": "Stochastic gradient descent",
+    "aliases": ["SGD"],
+    "definition": "Gradient descent that estimates each gradient from a random batch of examples.",
+    "keyChapters": ["sgd", "momentum"]
+  },
+  {
+    "id": "learning-rate",
+    "term": "Learning rate",
+    "symbol": "η",
+    "aliases": ["step size"],
+    "definition": "The positive factor that multiplies an update direction before it is applied to the parameters.",
+    "keyChapters": ["sgd", "warmup", "decay"],
+    "skipChapters": ["gradients", "state-space-models"]
+  },
+  {
+    "id": "momentum",
+    "term": "Momentum",
+    "symbol": "β",
+    "aliases": ["heavy ball"],
+    "definition": "An update that adds a fraction β of the previous step, so that the step direction becomes a geometrically weighted sum of past gradients.",
+    "keyChapters": ["momentum", "adam"]
+  },
+  {
+    "id": "adam",
+    "term": "Adam",
+    "aliases": ["Adam optimiser"],
+    "definition": "An optimiser that divides a running mean of each weight's gradient by its running root mean square, with a correction for starting both averages at zero.",
+    "keyChapters": ["adam", "adamw"]
+  },
+  {
+    "id": "adamw",
+    "term": "AdamW",
+    "aliases": ["decoupled weight decay"],
+    "definition": "Adam with weight decay applied directly to the weights, outside the gradient averages.",
+    "keyChapters": ["adamw", "adam"]
+  },
+  {
+    "id": "weight-decay",
+    "term": "Weight decay",
+    "symbol": "λ",
+    "aliases": [],
+    "definition": "Shrinking weights towards zero at each step, which for plain gradient descent equals adding a squared-norm penalty to the loss.",
+    "keyChapters": ["adamw", "ridge"]
+  },
+  {
+    "id": "warmup",
+    "term": "Warmup",
+    "aliases": ["learning rate warmup", "warm-up"],
+    "definition": "Raising the learning rate gradually from near zero over the first training steps.",
+    "keyChapters": ["warmup", "adam"]
+  },
+  {
+    "id": "lr-decay",
+    "term": "Learning rate decay",
+    "aliases": ["step decay", "cosine schedule"],
+    "definition": "Lowering the learning rate as training proceeds to reduce the gradient noise that remains near the end.",
+    "keyChapters": ["decay", "warmup"]
+  },
+  {
+    "id": "linear-regression",
+    "term": "Linear regression",
+    "aliases": [],
+    "definition": "Predicting a real target as a weighted sum of features plus a bias, usually fitted by least squares.",
+    "keyChapters": ["linear", "ridge"]
+  },
+  {
+    "id": "ridge",
+    "term": "Ridge regression",
+    "aliases": [],
+    "definition": "Linear regression with an added penalty of λ times the sum of squared weights.",
+    "keyChapters": ["ridge", "kernels"]
+  },
+  {
+    "id": "lasso",
+    "term": "Lasso",
+    "aliases": [],
+    "definition": "Linear regression with an added penalty on the sum of absolute weights, which sets some weights exactly to zero.",
+    "keyChapters": ["lasso", "ridge"]
+  },
+  {
+    "id": "logistic-regression",
+    "term": "Logistic regression",
+    "aliases": [],
+    "definition": "A two-class classifier that models the log odds of a class as a linear function of the features and is fitted by log loss.",
+    "keyChapters": ["logistic", "softmax", "discriminative-generative"]
+  },
+  {
+    "id": "logistic-loss",
+    "term": "Logistic loss",
+    "aliases": [],
+    "definition": "The log loss of a two-class prediction whose probability is the sigmoid of a score.",
+    "keyChapters": ["logistic", "siglip"]
+  },
+  {
+    "id": "softmax",
+    "term": "Softmax",
+    "symbol": "softmax(z)",
+    "aliases": ["Boltzmann distribution", "Gibbs distribution"],
+    "definition": "The map from a vector of real scores to probabilities proportional to their exponentials.",
+    "keyChapters": ["softmax", "temperature", "online-softmax"]
+  },
+  {
+    "id": "softmax-regression",
+    "term": "Softmax regression",
+    "aliases": ["multinomial logistic regression"],
+    "definition": "A classifier over several exclusive classes that applies softmax to linear scores and is fitted by cross-entropy.",
+    "keyChapters": ["softmax", "logistic"]
+  },
+  {
+    "id": "softmax-bottleneck",
+    "term": "Softmax bottleneck",
+    "aliases": ["rank bottleneck", "low-rank softmax"],
+    "definition": "The limit that a hidden width d places on an output layer, whose score matrix has rank at most d and so cannot match some families of log probabilities.",
+    "keyChapters": ["softmax", "attention"]
+  },
+  {
+    "id": "one-hot",
+    "term": "One-hot vector",
+    "aliases": ["one-hot"],
+    "definition": "A vector with a one at the position of one item and zeros elsewhere.",
+    "keyChapters": ["softmax", "embeddings"]
+  },
+  {
+    "id": "exponential-family",
+    "term": "Exponential family",
+    "symbol": "p(x) ∝ exp⟨θ, φ(x)⟩",
+    "aliases": ["exponential families"],
+    "definition": "A set of distributions whose log density is linear in the parameters through fixed features of the outcome, up to normalisation.",
+    "keyChapters": ["softmax"]
+  },
+  {
+    "id": "negative-sampling",
+    "term": "Negative sampling",
+    "aliases": [],
+    "definition": "Learning by telling observed items from sampled noise items without correcting for how often each is sampled, which gives embeddings but no probability estimates.",
+    "keyChapters": ["softmax"],
+    "skipChapters": ["infonce", "noise"]
+  },
+  {
+    "id": "sampled-softmax",
+    "term": "Sampled softmax",
+    "aliases": [],
+    "definition": "A softmax over the true class and a few sampled ones, with each sampled score corrected for its chance of being drawn, used to approximate training with the full softmax.",
+    "keyChapters": ["softmax"]
+  },
+  {
+    "id": "neural-collapse",
+    "term": "Neural collapse",
+    "aliases": [],
+    "definition": "The pattern, seen late in classifier training, in which each class's features contract to their mean and the class means become symmetrically spread.",
+    "keyChapters": ["softmax"]
+  },
+  {
+    "id": "logit",
+    "term": "Logit",
+    "symbol": "z",
+    "aliases": [],
+    "definition": "A real-valued score before it is turned into a probability by a sigmoid or a softmax.",
+    "keyChapters": ["soft-labels", "clip"]
+  },
+  {
+    "id": "calibration",
+    "term": "Calibration",
+    "aliases": ["calibrated"],
+    "definition": "The property that among predictions made with probability p, a fraction p are correct.",
+    "keyChapters": ["softmax", "cross-entropy"],
+    "skipChapters": ["factorisation", "ptq", "simt"]
+  },
+  {
+    "id": "label-smoothing",
+    "term": "Label smoothing",
+    "aliases": [],
+    "definition": "Replacing a one-hot target by a mixture of it and the uniform distribution over classes.",
+    "keyChapters": ["softmax"]
+  },
+  {
+    "id": "discriminative-model",
+    "term": "Discriminative model",
+    "symbol": "p(y|x)",
+    "aliases": ["discriminative classifier"],
+    "definition": "A model of the target given the input, which does not describe how inputs arise.",
+    "keyChapters": ["discriminative-generative", "logistic"]
+  },
+  {
+    "id": "generative-model",
+    "term": "Generative model",
+    "symbol": "p(x|y) p(y)",
+    "aliases": ["generative classifier"],
+    "definition": "A model of how inputs arise, for classification by class together with the class frequencies.",
+    "keyChapters": ["discriminative-generative", "naive-bayes", "gda"]
+  },
+  {
+    "id": "naive-bayes",
+    "term": "Naive Bayes",
+    "aliases": [],
+    "definition": "A generative classifier that treats the features as independent given the class.",
+    "keyChapters": ["naive-bayes", "discriminative-generative"]
+  },
+  {
+    "id": "gda",
+    "term": "Gaussian discriminant analysis",
+    "aliases": ["GDA", "linear discriminant analysis"],
+    "definition": "A generative classifier that models each class as a Gaussian, giving a linear boundary when the classes share a covariance.",
+    "keyChapters": ["gda", "discriminative-generative"]
+  },
+  {
+    "id": "svm",
+    "term": "Support vector machine",
+    "aliases": ["SVM"],
+    "definition": "A linear classifier that maximises the margin between classes, penalising violations when the classes overlap.",
+    "keyChapters": ["svm", "kernels"]
+  },
+  {
+    "id": "support-vector",
+    "term": "Support vector",
+    "aliases": [],
+    "definition": "A training point that enters the SVM solution with a nonzero coefficient.",
+    "keyChapters": ["svm"]
+  },
+  {
+    "id": "kernel",
+    "term": "Kernel function",
+    "symbol": "k(x, x′)",
+    "aliases": ["positive semidefinite kernel"],
+    "definition": "A symmetric positive semidefinite function that equals a dot product in some feature space, so that the features need not be computed.",
+    "keyChapters": ["kernels", "kernel-approximation", "ntk"]
+  },
+  {
+    "id": "kernel-method",
+    "term": "Kernel method",
+    "aliases": [],
+    "definition": "A learning algorithm that uses its inputs only through kernel values.",
+    "keyChapters": ["kernels", "mlp"]
+  },
+  {
+    "id": "kernel-trick",
+    "term": "Kernel trick",
+    "aliases": [],
+    "definition": "Replacing every dot product in an algorithm by a kernel, so that it works in a feature space without computing the features.",
+    "keyChapters": ["kernels"]
+  },
+  {
+    "id": "rkhs",
+    "term": "Reproducing kernel Hilbert space",
+    "symbol": "H_k",
+    "aliases": ["RKHS"],
+    "definition": "The Hilbert space of functions belonging to a kernel, in which evaluating f at x is the inner product of f with k(x, ·).",
+    "keyChapters": ["kernels"]
+  },
+  {
+    "id": "representer-theorem",
+    "term": "Representer theorem",
+    "symbol": "f(x) = Σ αᵢ k(xᵢ, x)",
+    "aliases": [],
+    "definition": "The result that a kernel fit with a strictly increasing norm penalty is a weighted sum of kernels centred on the training inputs.",
+    "keyChapters": ["kernels"]
+  },
+  {
+    "id": "kernel-approximation",
+    "term": "Kernel approximation",
+    "aliases": ["approximating kernel matrices"],
+    "definition": "Replacing a kernel's implicit features by a few explicit ones or its Gram matrix by one of low rank, so that cost grows linearly in the number of examples.",
+    "keyChapters": ["kernel-approximation", "kernels"]
+  },
+  {
+    "id": "nystrom",
+    "term": "Nyström method",
+    "aliases": ["Nyström"],
+    "definition": "A kernel approximation that represents every point through its kernel values with a few landmark points.",
+    "keyChapters": ["kernel-approximation"]
+  },
+  {
+    "id": "random-features",
+    "term": "Random features",
+    "aliases": ["random Fourier features"],
+    "definition": "Features drawn at random, independently of the data, whose dot products estimate a kernel.",
+    "keyChapters": ["kernel-approximation", "linear-attention"]
+  },
+  {
+    "id": "ntk",
+    "term": "Neural tangent kernel",
+    "symbol": "Θ",
+    "aliases": ["NTK"],
+    "definition": "The kernel formed by dot products of a network's parameter gradients at two inputs, which stays nearly constant in a suitably scaled infinitely wide network.",
+    "keyChapters": ["ntk", "initialisation"]
+  },
+  {
+    "id": "lazy-training",
+    "term": "Lazy training",
+    "aliases": [],
+    "definition": "A regime in which a network's features barely move during training, so that it behaves as a linear model in its parameters.",
+    "keyChapters": ["ntk"]
+  },
+  {
+    "id": "kernel-regression",
+    "term": "Kernel regression",
+    "aliases": ["Nadaraya-Watson"],
+    "definition": "Predicting at a point by an average of training targets weighted by a kernel of their distance to it.",
+    "keyChapters": ["kernel-regression", "nearest-neighbours"],
+    "skipChapters": ["ntk"]
+  },
+  {
+    "id": "nearest-neighbours",
+    "term": "Nearest neighbours",
+    "aliases": ["nearest neighbour", "kNN"],
+    "definition": "Predicting from the labels of the training examples closest to the query under a chosen distance.",
+    "keyChapters": ["nearest-neighbours", "kernel-regression"]
+  },
+  {
+    "id": "metric-learning",
+    "term": "Metric learning",
+    "aliases": [],
+    "definition": "Learning a distance or embedding under which examples that belong together are close and others are far apart.",
+    "keyChapters": ["metric-learning", "triplet"]
+  },
+  {
+    "id": "k-means",
+    "term": "K-means",
+    "aliases": [],
+    "definition": "Clustering that alternates between assigning each point to its nearest centre and moving each centre to the mean of its points.",
+    "keyChapters": ["k-means", "em"]
+  },
+  {
+    "id": "em",
+    "term": "Expectation-maximisation",
+    "aliases": ["EM algorithm", "expectation maximisation", "expectation-maximization"],
+    "definition": "Fitting a model with hidden variables by alternating between computing their posterior probabilities and refitting the parameters with those weights.",
+    "keyChapters": ["em", "k-means"]
+  },
+  {
+    "id": "pca",
+    "term": "Principal component analysis",
+    "aliases": ["PCA", "principal component"],
+    "definition": "Projecting centred data onto the orthogonal directions of largest variance, the top eigenvectors of XᵀX.",
+    "keyChapters": ["pca"]
+  },
+  {
+    "id": "decision-tree",
+    "term": "Decision tree",
+    "aliases": [],
+    "definition": "A predictor that routes an input through a sequence of threshold questions to a leaf holding a constant prediction.",
+    "keyChapters": ["trees", "boosting"]
+  },
+  {
+    "id": "boosting",
+    "term": "Boosting",
+    "aliases": ["gradient boosting", "AdaBoost"],
+    "definition": "Building a predictor as a sum of weak models, each fitted to what the sum so far gets wrong.",
+    "keyChapters": ["boosting", "trees"]
+  },
+  {
+    "id": "generalisation",
+    "term": "Generalisation",
+    "aliases": ["generalise"],
+    "definition": "How well a fitted model performs on new data from the same source, as opposed to its training data.",
+    "keyChapters": ["generalisation", "double-descent"],
+    "skipPhrases": ["differentiable generalisation"]
+  },
+  {
+    "id": "test-error",
+    "term": "Test error",
+    "aliases": [],
+    "definition": "The average loss or error rate on data that was not used to fit the model.",
+    "keyChapters": ["generalisation"]
+  },
+  {
+    "id": "empirical-risk",
+    "term": "Empirical risk",
+    "aliases": [],
+    "definition": "The average loss over a finite sample, the computable stand-in for the population risk.",
+    "keyChapters": ["expectation"]
+  },
+  {
+    "id": "population-risk",
+    "term": "Population risk",
+    "symbol": "R(θ)",
+    "aliases": [],
+    "definition": "The expected loss over the data distribution.",
+    "keyChapters": ["expectation"]
+  },
+  {
+    "id": "bias-variance",
+    "term": "Bias-variance tradeoff",
+    "aliases": ["bias and variance"],
+    "definition": "The split of expected squared error into noise, squared bias of the average fit and variance across training sets, where added flexibility usually lowers bias and raises variance.",
+    "keyChapters": ["bias-variance-tradeoff", "double-descent"]
+  },
+  {
+    "id": "double-descent",
+    "term": "Double descent",
+    "aliases": [],
+    "definition": "A test error curve that rises near the point where a model can first fit the training data exactly and falls again as the model grows further.",
+    "keyChapters": ["double-descent", "generalisation"]
+  },
+  {
+    "id": "mlp",
+    "term": "Multilayer perceptron",
+    "aliases": ["MLP"],
+    "definition": "A network that alternates learned affine maps with a fixed elementwise nonlinearity.",
+    "keyChapters": ["mlp", "transformer-mlp"]
+  },
+  {
+    "id": "universal-approximation",
+    "term": "Universal approximation",
+    "aliases": [],
+    "definition": "The property that a network with enough hidden units can approximate any continuous function on a compact domain to any accuracy.",
+    "keyChapters": ["mlp"]
+  },
+  {
+    "id": "computational-graph",
+    "term": "Computational graph",
+    "aliases": [],
+    "definition": "The acyclic graph with one node per value in a computation and an edge from each input of an operation to its result.",
+    "keyChapters": ["backprop"]
+  },
+  {
+    "id": "backprop",
+    "term": "Backpropagation",
+    "aliases": ["backprop"],
+    "definition": "One backward sweep through a computation that gives the derivative of a scalar output with respect to every earlier value at a cost proportional to the forward pass.",
+    "keyChapters": ["backprop", "chain"]
+  },
+  {
+    "id": "autodiff",
+    "term": "Automatic differentiation",
+    "aliases": ["autodiff", "autograd"],
+    "definition": "Computing exact derivatives of a program, up to rounding, by applying the chain rule to the elementary operations it executes.",
+    "keyChapters": ["backprop", "chain"]
+  },
+  {
+    "id": "reverse-mode",
+    "term": "Reverse mode",
+    "aliases": ["reverse-mode automatic differentiation", "reverse-mode autodiff", "reverse-mode differentiation"],
+    "definition": "Automatic differentiation that sweeps from an output back to the inputs, one pass per output.",
+    "keyChapters": ["backprop", "chain"]
+  },
+  {
+    "id": "activation-function",
+    "term": "Activation function",
+    "symbol": "φ",
+    "aliases": ["nonlinearity", "nonlinear function"],
+    "definition": "The fixed nonlinear function applied between affine layers, without which a stack of layers is itself affine.",
+    "keyChapters": ["activations", "mlp", "initialisation"]
+  },
+  {
+    "id": "relu",
+    "term": "ReLU",
+    "symbol": "max(0, z)",
+    "aliases": ["rectified linear unit"],
+    "definition": "The activation function that passes positive inputs unchanged and maps negative inputs to zero.",
+    "keyChapters": ["activations", "initialisation"]
+  },
+  {
+    "id": "saturation",
+    "term": "Saturation",
+    "symbol": "φ′(z) ≈ 0",
+    "aliases": [],
+    "definition": "The state of a unit whose activation derivative is close to zero, so that little gradient passes through it.",
+    "keyChapters": ["activations", "initialisation"],
+    "skipChapters": ["sgd"]
+  },
+  {
+    "id": "initialisation",
+    "term": "Initialisation",
+    "aliases": ["He initialisation", "critical initialisation", "Xavier initialisation"],
+    "definition": "The choice of random starting weights, usually scaled so that signals and gradients neither grow nor shrink with depth.",
+    "keyChapters": ["initialisation", "activations"]
+  },
+  {
+    "id": "residual",
+    "term": "Residual connection",
+    "symbol": "x + F(x)",
+    "aliases": ["skip connection", "residual block"],
+    "definition": "A path that adds a block's input to its output, so that the block only has to learn a correction.",
+    "keyChapters": ["residual", "block"]
+  },
+  {
+    "id": "residual-stream",
+    "term": "Residual stream",
+    "aliases": [],
+    "definition": "The running token table that each block of a transformer reads and adds its output to.",
+    "keyChapters": ["block", "layernorm"]
+  },
+  {
+    "id": "batchnorm",
+    "term": "Batch normalisation",
+    "aliases": ["batch norm", "BatchNorm"],
+    "definition": "Normalising each feature by its mean and variance over a batch of examples, then applying a learned scale and shift.",
+    "keyChapters": ["layernorm", "initialisation"]
+  },
+  {
+    "id": "layernorm",
+    "term": "Layer normalisation",
+    "symbol": "LN(x)",
+    "aliases": ["layer norm", "LayerNorm"],
+    "definition": "Normalising each row by the mean and variance of its own features, then applying a learned gain and bias.",
+    "keyChapters": ["layernorm", "rmsnorm", "block"]
+  },
+  {
+    "id": "rmsnorm",
+    "term": "RMSNorm",
+    "aliases": ["root mean square normalisation", "RMS normalisation"],
+    "definition": "Dividing each row by the root mean square of its features, without subtracting the mean, then applying a learned gain.",
+    "keyChapters": ["rmsnorm", "layernorm"]
+  },
+  {
+    "id": "token",
+    "term": "Token",
+    "aliases": [],
+    "definition": "One unit of the input sequence, such as a piece of text or an image patch, which the model represents as one row.",
+    "keyChapters": ["tokens", "tokenisers"]
+  },
+  {
+    "id": "tokeniser",
+    "term": "Tokeniser",
+    "aliases": ["tokenizer", "tokenisation"],
+    "definition": "The program that converts text to a sequence of integer token ids and back.",
+    "keyChapters": ["tokenisers", "bpe", "tokens"]
+  },
+  {
+    "id": "bpe",
+    "term": "Byte pair encoding",
+    "aliases": ["BPE"],
+    "definition": "A tokenisation method that builds a vocabulary by repeatedly merging the most frequent adjacent pair of symbols.",
+    "keyChapters": ["bpe", "tokenisers"]
+  },
+  {
+    "id": "embedding",
+    "term": "Embedding",
+    "symbol": "E",
+    "aliases": ["embedding table", "embedding lookup"],
+    "definition": "A learned vector that stands for a discrete item or an input, such as the table row selected by a token id.",
+    "keyChapters": ["embeddings", "tokens"]
+  },
+  {
+    "id": "attention",
+    "term": "Attention",
+    "symbol": "Attn(Q, K, V)",
+    "aliases": ["self-attention", "scaled dot-product attention", "cross-attention"],
+    "definition": "An operation that scores a query against every key, turns the scores into weights by softmax and returns the weighted average of the values.",
+    "keyChapters": ["attention", "scaling", "heads"]
+  },
+  {
+    "id": "multi-head",
+    "term": "Multi-head attention",
+    "aliases": ["MHA"],
+    "definition": "Attention run several times in parallel with separate learned projections, whose outputs are concatenated and projected.",
+    "keyChapters": ["heads", "attention"]
+  },
+  {
+    "id": "attention-mask",
+    "term": "Attention mask",
+    "aliases": ["causal mask", "padding mask", "causal masking"],
+    "definition": "A term of −∞ added to the scores of forbidden keys before the softmax, so that they receive zero weight.",
+    "keyChapters": ["masks", "gpt"]
+  },
+  {
+    "id": "permutation-equivariance",
+    "term": "Permutation equivariance",
+    "symbol": "F(PX) = PF(X)",
+    "aliases": ["permutation equivariant"],
+    "definition": "The property that reordering the input rows reorders the output rows in the same way and changes nothing else.",
+    "keyChapters": ["block", "positions"]
+  },
+  {
+    "id": "positional-encoding",
+    "term": "Positional encoding",
+    "aliases": ["position embedding", "positional embedding", "position encoding", "sinusoidal encoding"],
+    "definition": "Information about each token's index added to the input or to attention, without which unmasked attention cannot tell orderings apart.",
+    "keyChapters": ["positions", "rope"]
+  },
+  {
+    "id": "rope",
+    "term": "Rotary position embedding",
+    "aliases": ["RoPE", "rotary embedding"],
+    "definition": "Rotating each pair of query and key coordinates by an angle proportional to position, so that their dot product depends on position only through the offset.",
+    "keyChapters": ["rope", "positions", "long-context"]
+  },
+  {
+    "id": "transformer",
+    "term": "Transformer",
+    "aliases": [],
+    "definition": "A network built from repeated blocks, each with an attention layer that mixes rows and a feedforward network applied to each row.",
+    "keyChapters": ["block", "transformer-mlp"]
+  },
+  {
+    "id": "pre-ln",
+    "term": "Pre-LN block",
+    "aliases": ["pre-LN", "pre-norm"],
+    "definition": "A transformer block that normalises the input of each sublayer and leaves the residual path unnormalised, unlike post-LN, which normalises after the addition.",
+    "keyChapters": ["block", "layernorm"]
+  },
+  {
+    "id": "swiglu",
+    "term": "SwiGLU",
+    "aliases": [],
+    "definition": "A feedforward layer that multiplies a SiLU of one projection elementwise by a second projection, then projects back to the model width.",
+    "keyChapters": ["swiglu", "transformer-mlp"]
+  },
+  {
+    "id": "language-model",
+    "term": "Language model",
+    "symbol": "p(x₁, …, x_N)",
+    "aliases": ["LLM", "large language model"],
+    "definition": "A model that assigns a probability to every sequence of tokens, usually as a product of next-token probabilities.",
+    "keyChapters": ["gpt", "cross-entropy"]
+  },
+  {
+    "id": "gpt",
+    "term": "GPT",
+    "aliases": [],
+    "definition": "A decoder-only transformer trained to predict each next token from the ones before it.",
+    "keyChapters": ["gpt", "decoding"]
+  },
+  {
+    "id": "bert",
+    "term": "BERT",
+    "aliases": [],
+    "definition": "A bidirectional transformer encoder pretrained by predicting tokens at selected positions whose identities have been corrupted.",
+    "keyChapters": ["bert", "masked-image"]
+  },
+  {
+    "id": "mlm",
+    "term": "Masked language modelling",
+    "aliases": ["masked language model"],
+    "definition": "Pretraining that predicts the tokens at selected positions after corrupting them, using context on both sides.",
+    "keyChapters": ["bert", "masked-image"]
+  },
+  {
+    "id": "context-window",
+    "term": "Context window",
+    "symbol": "C",
+    "aliases": [],
+    "definition": "The maximum number of tokens a model can condition on at once.",
+    "keyChapters": ["gpt", "long-context"]
+  },
+  {
+    "id": "teacher-forcing",
+    "term": "Teacher forcing",
+    "aliases": [],
+    "definition": "Training a sequence model to predict each token from the observed prefix, not from tokens the model produced itself.",
+    "keyChapters": ["gpt", "sequence-kd"]
+  },
+  {
+    "id": "in-context-learning",
+    "term": "In-context learning",
+    "aliases": ["few-shot"],
+    "definition": "Specifying a task through examples or instructions in the prompt, with no gradient step.",
+    "keyChapters": ["gpt"]
+  },
+  {
+    "id": "greedy-decoding",
+    "term": "Greedy decoding",
+    "aliases": [],
+    "definition": "Generating text by taking a most probable next token at every step.",
+    "keyChapters": ["decoding", "decoder-sampling"]
+  },
+  {
+    "id": "ancestral-sampling",
+    "term": "Ancestral sampling",
+    "aliases": [],
+    "definition": "Sampling a joint distribution one variable at a time, each from its distribution given those already drawn.",
+    "keyChapters": ["sampling", "gpt"]
+  },
+  {
+    "id": "beam-search",
+    "term": "Beam search",
+    "aliases": [],
+    "definition": "Decoding that keeps the few highest-scoring prefixes at each step and extends all of them.",
+    "keyChapters": ["decoding", "sequence-kd"]
+  },
+  {
+    "id": "nucleus-sampling",
+    "term": "Nucleus sampling",
+    "aliases": ["top-p"],
+    "definition": "Sampling the next token from the smallest set of most probable tokens whose total probability reaches p.",
+    "keyChapters": ["decoder-sampling", "decoding"]
+  },
+  {
+    "id": "probability-truncation",
+    "term": "Probability truncation",
+    "aliases": [],
+    "definition": "Restricting sampling to a subset of tokens and renormalising by the subset's total probability, as top-k and nucleus sampling do.",
+    "keyChapters": ["decoder-sampling"]
+  },
+  {
+    "id": "top-k-sampling",
+    "term": "Top-k sampling",
+    "symbol": "k",
+    "aliases": ["top-k"],
+    "definition": "Sampling the next token from only the k most probable tokens, with their probabilities renormalised.",
+    "keyChapters": ["decoder-sampling", "gpt"],
+    "skipChapters": ["rag"]
+  },
+  {
+    "id": "temperature",
+    "term": "Temperature",
+    "symbol": "τ",
+    "aliases": [],
+    "definition": "A positive number that divides the scores before a softmax, concentrating the probabilities when small and flattening them when large.",
+    "keyChapters": ["temperature", "soft-labels", "softmax"]
+  },
+  {
+    "id": "logit-scale",
+    "term": "Logit scale",
+    "symbol": "1/τ",
+    "aliases": ["inverse temperature"],
+    "definition": "The factor that multiplies scores before a softmax, equal to one over the temperature, which CLIP learns during training.",
+    "keyChapters": ["clip", "temperature"]
+  },
+  {
+    "id": "vit",
+    "term": "Vision Transformer",
+    "aliases": ["ViT"],
+    "definition": "A transformer encoder applied to a sequence of image patches, with a learned class token and position vectors.",
+    "keyChapters": ["vit", "clip"]
+  },
+  {
+    "id": "convolution",
+    "term": "Convolution",
+    "aliases": ["convolutional"],
+    "definition": "A layer that computes each output from a local neighbourhood of the input with weights shared across positions.",
+    "keyChapters": ["vit"],
+    "skipChapters": ["mle"]
+  },
+  {
+    "id": "inductive-bias",
+    "term": "Inductive bias",
+    "aliases": [],
+    "definition": "The preference that an architecture and training rule have among the functions that fit the observations.",
+    "keyChapters": ["vit"]
+  },
+  {
+    "id": "class-token",
+    "term": "Class token",
+    "aliases": ["CLS token"],
+    "definition": "A learned extra row prepended to the sequence, whose final state represents the whole input.",
+    "keyChapters": ["vit", "deit"]
+  },
+  {
+    "id": "kv-cache",
+    "term": "KV cache",
+    "aliases": ["key-value cache"],
+    "definition": "The stored keys and values of earlier tokens, reused at each decoding step because appending a token does not change them.",
+    "keyChapters": ["kv-cache", "mqa", "gqa", "mla", "paged-attention"]
+  },
+  {
+    "id": "mqa",
+    "term": "Multi-query attention",
+    "aliases": ["MQA"],
+    "definition": "Attention in which every query head reads one shared key head and value head.",
+    "keyChapters": ["mqa", "gqa"]
+  },
+  {
+    "id": "gqa",
+    "term": "Grouped-query attention",
+    "aliases": ["GQA"],
+    "definition": "Attention in which the query heads are divided into groups that each share one key head and value head.",
+    "keyChapters": ["gqa", "mqa"]
+  },
+  {
+    "id": "mla",
+    "term": "Multi-head latent attention",
+    "aliases": ["MLA", "latent attention"],
+    "definition": "Attention that caches one narrow latent vector per token and lets each head compute its keys and values from it by learned projections.",
+    "keyChapters": ["mla", "gqa"]
+  },
+  {
+    "id": "sliding-window",
+    "term": "Sliding-window attention",
+    "symbol": "W",
+    "aliases": ["sliding window"],
+    "definition": "Attention in which each position reads only itself and the W − 1 positions before it.",
+    "keyChapters": ["sliding-window", "sparse-attention"]
+  },
+  {
+    "id": "sparse-attention",
+    "term": "Sparse attention",
+    "aliases": ["strided attention", "strided sparse attention"],
+    "definition": "Attention that lets each query read only a chosen subset of keys, such as nearby positions and positions at regular strides.",
+    "keyChapters": ["sparse-attention", "sliding-window"]
+  },
+  {
+    "id": "linear-attention",
+    "term": "Linear attention",
+    "symbol": "φ(q)ᵀφ(k)",
+    "aliases": [],
+    "definition": "Attention with weights of the form φ(q)ᵀφ(k), so that all queries can read shared running sums at a cost linear in sequence length.",
+    "keyChapters": ["linear-attention", "state-space-models"]
+  },
+  {
+    "id": "ssm",
+    "term": "State space model",
+    "aliases": ["SSM", "Mamba", "state space layer"],
+    "definition": "A sequence layer that carries a fixed-size state updated by a linear rule at each step.",
+    "keyChapters": ["state-space-models", "hybrids"]
+  },
+  {
+    "id": "moe",
+    "term": "Mixture of experts",
+    "aliases": ["MoE"],
+    "definition": "A layer in which a router sends each token to a few of many feedforward networks and combines their outputs.",
+    "keyChapters": ["moe", "expert-parallel"]
+  },
+  {
+    "id": "representation-learning",
+    "term": "Representation learning",
+    "aliases": [],
+    "definition": "Learning a map from inputs to vectors that keeps the differences later tasks need and ignores the others.",
+    "keyChapters": ["representation", "simclr"]
+  },
+  {
+    "id": "contrastive-learning",
+    "term": "Contrastive learning",
+    "aliases": [],
+    "definition": "Training that makes matched pairs score higher than mismatched pairs.",
+    "keyChapters": ["representation", "infonce", "clip"]
+  },
+  {
+    "id": "augmentation",
+    "term": "Data augmentation",
+    "aliases": ["augmentation"],
+    "definition": "Random transformations of training inputs that are meant to leave the right answer unchanged.",
+    "keyChapters": ["simclr", "patient"]
+  },
+  {
+    "id": "projection-head",
+    "term": "Projection head",
+    "symbol": "g",
+    "aliases": [],
+    "definition": "A small network placed after the encoder for the contrastive loss and discarded after training.",
+    "keyChapters": ["simclr"]
+  },
+  {
+    "id": "triplet-loss",
+    "term": "Triplet loss",
+    "aliases": [],
+    "definition": "A loss that asks an anchor to be closer to its positive than to a negative by at least a margin.",
+    "keyChapters": ["triplet", "metric-learning"]
+  },
+  {
+    "id": "hard-negative",
+    "term": "Hard negative",
+    "aliases": ["hard-negative mining", "semi-hard negative"],
+    "definition": "A non-matching example that the model scores close to, or above, the true match.",
+    "keyChapters": ["triplet", "rag"]
+  },
+  {
+    "id": "infonce",
+    "term": "InfoNCE",
+    "aliases": ["NT-Xent"],
+    "definition": "The softmax cross-entropy of picking a query's true partner out of a list that also holds negatives.",
+    "keyChapters": ["infonce", "clip", "simclr", "moco"]
+  },
+  {
+    "id": "contrastive-loss",
+    "term": "Contrastive loss",
+    "aliases": [],
+    "definition": "A loss that falls as matched pairs score higher, or lie closer, than mismatched ones.",
+    "keyChapters": ["infonce", "simclr"]
+  },
+  {
+    "id": "simclr",
+    "term": "SimCLR",
+    "aliases": [],
+    "definition": "A contrastive method that matches two augmented views of each image against all other views in the batch.",
+    "keyChapters": ["simclr", "infonce"]
+  },
+  {
+    "id": "moco",
+    "term": "MoCo",
+    "aliases": ["momentum contrast"],
+    "definition": "A contrastive method that draws negatives from a queue of past keys produced by a slowly updated momentum encoder.",
+    "keyChapters": ["moco", "simclr"]
+  },
+  {
+    "id": "momentum-encoder",
+    "term": "Momentum encoder",
+    "aliases": [],
+    "definition": "An encoder whose weights are an exponential moving average of the trained encoder's weights.",
+    "keyChapters": ["moco", "dino"]
+  },
+  {
+    "id": "ema",
+    "term": "Exponential moving average",
+    "aliases": ["EMA"],
+    "definition": "A running average that keeps a fraction of its previous value and adds the rest from the newest one, so older values count geometrically less.",
+    "keyChapters": ["moco", "dino", "adam"]
+  },
+  {
+    "id": "dino",
+    "term": "Self-distillation",
+    "aliases": [],
+    "definition": "Distillation in which the teacher has the student's architecture, such as an earlier copy or a moving average of the student.",
+    "keyChapters": ["dino", "soft-labels"]
+  },
+  {
+    "id": "dino-method",
+    "term": "DINO",
+    "aliases": ["DINOv2"],
+    "definition": "A self-distillation method that trains a student to match, on one view of an image, the centred and sharpened output of a moving average of itself on another view.",
+    "keyChapters": ["dino", "moco"]
+  },
+  {
+    "id": "masked-image",
+    "term": "Masked autoencoder",
+    "aliases": ["MAE"],
+    "definition": "A masked image modelling method whose encoder sees only the visible patches and whose small decoder predicts the hidden pixels.",
+    "keyChapters": ["masked-image", "bert"]
+  },
+  {
+    "id": "clip",
+    "term": "CLIP",
+    "aliases": [],
+    "definition": "A pair of image and text encoders trained so that each image and its own caption score highest against each other within a batch.",
+    "keyChapters": ["clip", "zero-shot", "siglip"]
+  },
+  {
+    "id": "zero-shot",
+    "term": "Zero-shot classification",
+    "aliases": [],
+    "definition": "Classifying images with classes described only by text, choosing the class whose text embedding scores highest against the image embedding.",
+    "keyChapters": ["zero-shot", "clip", "a1"]
+  },
+  {
+    "id": "recall-at-k",
+    "term": "Recall at K",
+    "symbol": "R@K",
+    "aliases": ["recall@K"],
+    "definition": "The fraction of queries with at least one relevant item among the first K results.",
+    "keyChapters": ["metrics", "rag"]
+  },
+  {
+    "id": "false-negative",
+    "term": "False negative",
+    "aliases": [],
+    "definition": "A pair that the loss treats as a mismatch although the two items do belong together.",
+    "keyChapters": ["noise", "simclr"]
+  },
+  {
+    "id": "siglip",
+    "term": "SigLIP",
+    "aliases": [],
+    "definition": "A CLIP variant trained with the sigmoid loss in place of a softmax over the batch.",
+    "keyChapters": ["siglip", "clip"]
+  },
+  {
+    "id": "sigmoid-loss",
+    "term": "Sigmoid loss",
+    "aliases": [],
+    "definition": "An independent logistic loss on every image-caption pair of a batch, labelled as a match or not.",
+    "keyChapters": ["siglip"]
+  },
+  {
+    "id": "vlm",
+    "term": "Vision-language model",
+    "aliases": ["VLM"],
+    "definition": "A model that conditions a text decoder on an image, for example by placing projected vision features in its input sequence.",
+    "keyChapters": ["vlm", "clip"]
+  },
+  {
+    "id": "pruning",
+    "term": "Pruning",
+    "aliases": ["magnitude pruning"],
+    "definition": "Removing weights or whole units from a network, for example those of smallest magnitude, usually followed by further training.",
+    "keyChapters": ["magnitude", "structured", "lottery"]
+  },
+  {
+    "id": "structured-pruning",
+    "term": "Structured pruning",
+    "aliases": [],
+    "definition": "Removing whole channels, heads or layers, so that the dense matrix multiplications themselves shrink.",
+    "keyChapters": ["structured", "learned-masks"]
+  },
+  {
+    "id": "lottery-ticket",
+    "term": "Lottery ticket hypothesis",
+    "aliases": ["lottery ticket"],
+    "definition": "The conjecture that a dense random network contains a sparse subnetwork that, trained alone from the same initial values, matches its accuracy in no more iterations.",
+    "keyChapters": ["lottery", "magnitude"]
+  },
+  {
+    "id": "low-rank-factorisation",
+    "term": "Low-rank factorisation",
+    "symbol": "W ≈ PA",
+    "aliases": ["factored layer"],
+    "definition": "Replacing one linear layer by two thinner ones whose product approximates its weight matrix.",
+    "keyChapters": ["factorisation"]
   },
   {
     "id": "distillation",
     "term": "Knowledge distillation",
-    "aliases": ["distillation", "soft labels", "affinity mimicking"],
-    "definition": "Draft placeholder (final definition after #4): transfers behaviour from a larger teacher model to a smaller student using soft targets or intermediate representations.",
-    "keyChapters": ["soft-labels", "crd", "decoupled", "affinity"],
-    "draft": true
+    "aliases": ["distillation"],
+    "definition": "Training a student model to reproduce outputs or internal quantities of a teacher model.",
+    "keyChapters": ["soft-labels", "t-squared", "families"]
+  },
+  {
+    "id": "soft-targets",
+    "term": "Soft targets",
+    "aliases": ["soft labels"],
+    "definition": "A teacher's probability distribution over classes, used as the student's target in place of a single correct class.",
+    "keyChapters": ["soft-labels", "t-squared"]
+  },
+  {
+    "id": "feature-distillation",
+    "term": "Feature distillation",
+    "aliases": ["feature matching"],
+    "definition": "Distillation that trains the student's intermediate features to predict the teacher's, often through a learned linear map.",
+    "keyChapters": ["fitnets", "families"]
+  },
+  {
+    "id": "hint-loss",
+    "term": "Hint loss",
+    "aliases": ["FitNets"],
+    "definition": "The squared error between the teacher's features and a learned linear map of the student's features at matching layers.",
+    "keyChapters": ["fitnets"]
+  },
+  {
+    "id": "attention-transfer",
+    "term": "Attention transfer",
+    "aliases": [],
+    "definition": "Distillation that matches, between teacher and student layers, normalised maps of how strongly each spatial site is activated.",
+    "keyChapters": ["transfer", "families"]
+  },
+  {
+    "id": "relational-distillation",
+    "term": "Relational distillation",
+    "aliases": [],
+    "definition": "Distillation that matches distances and angles among the outputs for a batch, not the outputs themselves.",
+    "keyChapters": ["relational", "families"]
+  },
+  {
+    "id": "crd",
+    "term": "Contrastive representation distillation",
+    "aliases": ["CRD"],
+    "definition": "Distillation that trains a critic and the student to tell matched teacher and student features from mismatched ones, raising a lower bound on their mutual information.",
+    "keyChapters": ["crd", "clip-kd"]
+  },
+  {
+    "id": "decoupled-distillation",
+    "term": "Decoupled distillation",
+    "aliases": ["decoupled knowledge distillation", "DKD"],
+    "definition": "Distillation that splits the KL loss into a true-class-against-rest term and a term over the wrong classes and weights the two separately.",
+    "keyChapters": ["decoupled"]
+  },
+  {
+    "id": "distillation-token",
+    "term": "Distillation token",
+    "aliases": [],
+    "definition": "A second learned token whose output is trained on the teacher's predicted class while the class token is trained on the label.",
+    "keyChapters": ["deit", "vit"]
+  },
+  {
+    "id": "sequence-kd",
+    "term": "Sequence-level distillation",
+    "aliases": ["sequence distillation"],
+    "definition": "Training a student by maximum likelihood on the output strings that the teacher decodes for each input.",
+    "keyChapters": ["sequence-kd", "on-policy"]
+  },
+  {
+    "id": "on-policy-distillation",
+    "term": "On-policy distillation",
+    "aliases": [],
+    "definition": "Distillation on strings sampled from the student, matching the teacher's next-token distribution at each prefix the student reached.",
+    "keyChapters": ["on-policy", "reverse-kl"]
+  },
+  {
+    "id": "affinity-mimicking",
+    "term": "Affinity mimicking",
+    "aliases": ["affinity loss"],
+    "definition": "Distillation that matches the teacher's softmax distributions of each image over the batch's captions and of each caption over its images.",
+    "keyChapters": ["affinity", "paper"]
+  },
+  {
+    "id": "weight-inheritance",
+    "term": "Weight inheritance",
+    "aliases": [],
+    "definition": "Initialising a smaller student with the teacher's weights at the layers, heads and channels that are retained.",
+    "keyChapters": ["inheritance", "paper"]
+  },
+  {
+    "id": "progressive-compression",
+    "term": "Progressive compression",
+    "aliases": ["progressive stages"],
+    "definition": "Reaching a target size through a sequence of intermediate students, each initialised from the previous one and trained against the original teacher.",
+    "keyChapters": ["stages", "paper"]
+  },
+  {
+    "id": "tinyclip",
+    "term": "TinyCLIP",
+    "aliases": [],
+    "definition": "A method that compresses CLIP by combining affinity mimicking, weight inheritance and progressive compression.",
+    "keyChapters": ["paper", "tour", "repository"]
+  },
+  {
+    "id": "quantisation",
+    "term": "Quantisation",
+    "symbol": "w ≈ s(q − z)",
+    "aliases": ["quantization", "quantised"],
+    "definition": "Storing and computing numbers on a small set of levels, such as 8-bit integers with a scale, to save memory and arithmetic.",
+    "keyChapters": ["ptq", "qat", "formats"]
+  },
+  {
+    "id": "ptq",
+    "term": "Post-training quantisation",
+    "aliases": ["PTQ"],
+    "definition": "Quantising an already trained model without training it again.",
+    "keyChapters": ["ptq"]
+  },
+  {
+    "id": "qat",
+    "term": "Quantisation-aware training",
+    "aliases": ["QAT"],
+    "definition": "Training with the quantised weights in the forward pass while updating full-precision copies of them.",
+    "keyChapters": ["qat", "ptq"]
+  },
+  {
+    "id": "ste",
+    "term": "Straight-through estimator",
+    "aliases": ["straight-through surrogate"],
+    "definition": "A surrogate gradient that treats a non-differentiable step such as rounding as the identity in the backward pass.",
+    "keyChapters": ["qat", "learned-masks"]
+  },
+  {
+    "id": "latency",
+    "term": "Latency",
+    "aliases": [],
+    "definition": "The time from the start of one item to its completion.",
+    "keyChapters": ["throughput", "memory"]
+  },
+  {
+    "id": "throughput",
+    "term": "Throughput",
+    "aliases": [],
+    "definition": "The number of items completed per unit time.",
+    "keyChapters": ["throughput", "cpu-gpu"]
+  },
+  {
+    "id": "littles-law",
+    "term": "Little's law",
+    "symbol": "n = XL",
+    "aliases": [],
+    "definition": "In a system in equilibrium, the mean number of tasks inside equals their completion rate times the mean time each spends inside.",
+    "keyChapters": ["throughput", "occupancy"]
+  },
+  {
+    "id": "simt",
+    "term": "SIMT",
+    "aliases": ["single instruction, multiple threads"],
+    "definition": "The GPU execution model in which the programmer writes one thread and each issued instruction acts on the active threads of a group.",
+    "keyChapters": ["simt", "warps"]
+  },
+  {
+    "id": "warp",
+    "term": "Warp",
+    "aliases": [],
+    "definition": "A group of 32 GPU threads for which one instruction is issued at a time, each thread keeping its own registers.",
+    "keyChapters": ["simt", "warps", "coalescing"]
+  },
+  {
+    "id": "lane",
+    "term": "Lane",
+    "aliases": [],
+    "definition": "The position of a thread within its warp, which maps to the execution hardware.",
+    "keyChapters": ["simt", "coalescing"],
+    "skipChapters": ["bandwidth", "interconnects"]
+  },
+  {
+    "id": "warp-divergence",
+    "term": "Warp divergence",
+    "aliases": ["branch divergence", "thread divergence"],
+    "definition": "The lost issue slots when threads of one warp take different branches and each path must be issued with a mask.",
+    "keyChapters": ["simt", "warps"]
+  },
+  {
+    "id": "sm",
+    "term": "Streaming multiprocessor",
+    "symbol": "SM",
+    "aliases": [],
+    "definition": "The GPU unit that keeps many warps resident and issues instructions from whichever is ready.",
+    "keyChapters": ["warps", "cuda-blocks"]
+  },
+  {
+    "id": "hbm",
+    "term": "High-bandwidth memory",
+    "aliases": ["HBM", "device memory", "global memory"],
+    "definition": "The large memory beside a GPU chip, shared by all streaming multiprocessors and far slower than on-chip memory.",
+    "keyChapters": ["memory", "bandwidth"]
+  },
+  {
+    "id": "arithmetic-intensity",
+    "term": "Arithmetic intensity",
+    "symbol": "I = F/W",
+    "aliases": ["operational intensity"],
+    "definition": "The number of floating-point operations a kernel performs per byte it moves across a chosen link.",
+    "keyChapters": ["arithmetic-intensity", "roofline"]
+  },
+  {
+    "id": "roofline",
+    "term": "Roofline model",
+    "symbol": "min(P, BI)",
+    "aliases": ["roofline bound"],
+    "definition": "A bound on a kernel's speed by the smaller of the peak arithmetic rate and the bandwidth times the arithmetic intensity.",
+    "keyChapters": ["roofline", "arithmetic-intensity"]
+  },
+  {
+    "id": "cuda-kernel",
+    "term": "CUDA kernel",
+    "aliases": ["GPU kernel"],
+    "definition": "A function launched on the GPU and run by every thread of a grid of blocks.",
+    "keyChapters": ["cuda-kernel", "cuda-blocks"]
+  },
+  {
+    "id": "thread-block",
+    "term": "Thread block",
+    "aliases": [],
+    "definition": "A set of CUDA threads resident together on one streaming multiprocessor, which can synchronise and share memory.",
+    "keyChapters": ["cuda-blocks", "shared-memory"]
+  },
+  {
+    "id": "shared-memory",
+    "term": "Shared memory",
+    "symbol": "__shared__",
+    "aliases": [],
+    "definition": "Fast on-chip memory with one copy per thread block, readable and writable by every thread of that block.",
+    "keyChapters": ["shared-memory", "cuda-blocks"]
+  },
+  {
+    "id": "occupancy",
+    "term": "Occupancy",
+    "aliases": [],
+    "definition": "The number of warps a streaming multiprocessor keeps resident, limited by their use of registers and shared memory.",
+    "keyChapters": ["occupancy", "warps"]
+  },
+  {
+    "id": "coalescing",
+    "term": "Coalescing",
+    "aliases": ["coalesced access", "coalesced"],
+    "definition": "The merging of accesses by lanes of one warp instruction that fall in the same aligned segment into one memory transaction.",
+    "keyChapters": ["coalescing", "memory"]
+  },
+  {
+    "id": "tiling",
+    "term": "Tiling",
+    "aliases": ["tiled matrix multiplication", "blocked matrix multiplication"],
+    "definition": "Reordering a computation into small blocks held in fast memory, so that each loaded value is reused several times.",
+    "keyChapters": ["cache-tiled-matmul", "gpu-tiled-matmul", "attention-tiling"]
+  },
+  {
+    "id": "tensor-core",
+    "term": "Tensor core",
+    "aliases": [],
+    "definition": "A GPU unit that multiplies two small matrix tiles and adds the product to a third in one operation.",
+    "keyChapters": ["tensor-cores", "precision"]
+  },
+  {
+    "id": "mac",
+    "term": "Multiply-accumulate",
+    "aliases": ["MAC"],
+    "definition": "The operation of multiplying two numbers and adding the product to a running sum, counted as two floating-point operations.",
+    "keyChapters": ["tensor-cores", "redundancy"]
+  },
+  {
+    "id": "floating-point",
+    "term": "Floating-point format",
+    "aliases": ["float16", "FP16", "BF16", "bfloat16"],
+    "definition": "A way of storing a number as a sign, an exponent and fraction bits, which trades range against the spacing between neighbouring values.",
+    "keyChapters": ["formats", "precision"]
+  },
+  {
+    "id": "mixed-precision",
+    "term": "Mixed precision",
+    "aliases": [],
+    "definition": "Computing large matrix products with 16-bit inputs while keeping accumulations and sensitive quantities in 32 bits.",
+    "keyChapters": ["precision", "loss-scaling"]
+  },
+  {
+    "id": "loss-scaling",
+    "term": "Loss scaling",
+    "aliases": [],
+    "definition": "Multiplying the loss before differentiation so that small gradients survive 16-bit rounding, then dividing the gradients before the update.",
+    "keyChapters": ["loss-scaling", "precision"]
+  },
+  {
+    "id": "checkpointing",
+    "term": "Activation checkpointing",
+    "aliases": ["gradient checkpointing"],
+    "definition": "Saving only selected activations in the forward pass and recomputing the others during the backward pass to save memory.",
+    "keyChapters": ["checkpointing", "backprop"]
+  },
+  {
+    "id": "grad-accumulation",
+    "term": "Gradient accumulation",
+    "aliases": [],
+    "definition": "Summing the gradients of several small batches at the same weights before taking one optimiser step.",
+    "keyChapters": ["accumulation", "effective-batch"]
+  },
+  {
+    "id": "effective-batch",
+    "term": "Effective batch size",
+    "aliases": [],
+    "definition": "The number of examples that contribute to one optimiser step, which for a contrastive loss can exceed the number each example is compared against.",
+    "keyChapters": ["effective-batch", "accumulation"]
+  },
+  {
+    "id": "online-softmax",
+    "term": "Online softmax",
+    "aliases": [],
+    "definition": "Computing a softmax over blocks seen one at a time by keeping the running maximum and the sum of exponentials relative to it.",
+    "keyChapters": ["online-softmax", "flashattention"]
+  },
+  {
+    "id": "flashattention",
+    "term": "FlashAttention",
+    "aliases": [],
+    "definition": "An exact attention kernel that computes scores tile by tile in on-chip memory and combines them by online softmax, never writing the score matrix to device memory.",
+    "keyChapters": ["flashattention", "online-softmax", "flashattention-2", "flashattention-3"]
+  },
+  {
+    "id": "triton",
+    "term": "Triton",
+    "aliases": [],
+    "definition": "A language and compiler in which a GPU kernel is a program that operates on whole tiles of data.",
+    "keyChapters": ["triton", "flashattention-2"]
+  },
+  {
+    "id": "torch-compile",
+    "term": "torch.compile",
+    "aliases": [],
+    "definition": "The PyTorch compiler that records the tensor operations of a Python function, guarded by conditions, and reuses the compiled code while they hold.",
+    "keyChapters": ["torch-compile"]
+  },
+  {
+    "id": "all-reduce",
+    "term": "All-reduce",
+    "aliases": ["allreduce"],
+    "definition": "A collective operation after which every GPU holds the sum, or another reduction, of the vectors from all GPUs.",
+    "keyChapters": ["collectives", "data-parallel"]
+  },
+  {
+    "id": "collective-communication",
+    "term": "Collective communication",
+    "aliases": ["collective operation"],
+    "definition": "Operations in which a whole group of GPUs moves or combines tensors at once, such as all-reduce.",
+    "keyChapters": ["collectives"]
+  },
+  {
+    "id": "data-parallel",
+    "term": "Data parallelism",
+    "aliases": ["DDP", "data parallel"],
+    "definition": "Giving every GPU the same weights and different examples and averaging their gradients before each step.",
+    "keyChapters": ["data-parallel", "zero"]
+  },
+  {
+    "id": "zero-opt",
+    "term": "ZeRO",
+    "aliases": [],
+    "definition": "Data parallelism in which each part of the model state is stored by one GPU and sent to the others when needed.",
+    "keyChapters": ["zero", "fsdp"]
+  },
+  {
+    "id": "fsdp",
+    "term": "Fully sharded data parallelism",
+    "aliases": ["FSDP"],
+    "definition": "PyTorch's form of the third ZeRO stage, which shards weights, gradients and optimiser state and gathers one unit of the model at a time.",
+    "keyChapters": ["fsdp", "zero"]
+  },
+  {
+    "id": "tensor-parallel",
+    "term": "Tensor parallelism",
+    "aliases": ["tensor parallel"],
+    "definition": "Splitting the matrices of each layer across GPUs that each process the same batch and combine their results with collectives.",
+    "keyChapters": ["tensor-parallel", "expert-parallel"]
+  },
+  {
+    "id": "pipeline-parallel",
+    "term": "Pipeline parallelism",
+    "aliases": ["pipeline parallel"],
+    "definition": "Assigning consecutive layers to different GPUs and passing microbatches through them as a stream.",
+    "keyChapters": ["pipeline-parallel"]
+  },
+  {
+    "id": "expert-parallel",
+    "term": "Expert parallelism",
+    "aliases": ["expert parallel"],
+    "definition": "Keeping each expert's weights on one GPU and sending the routed tokens to it.",
+    "keyChapters": ["expert-parallel", "moe"]
+  },
+  {
+    "id": "pretraining",
+    "term": "Pretraining",
+    "aliases": ["pretrained"],
+    "definition": "The first and largest training stage, which fits a model to a broad corpus before any task-specific training.",
+    "keyChapters": ["pretraining-data", "gpt"]
+  },
+  {
+    "id": "fine-tuning",
+    "term": "Fine-tuning",
+    "aliases": [],
+    "definition": "Continuing to train a pretrained model on new data or a new objective.",
+    "keyChapters": ["sft", "lora"]
+  },
+  {
+    "id": "sft",
+    "term": "Supervised fine-tuning",
+    "aliases": ["SFT"],
+    "definition": "Fine-tuning that maximises the likelihood of demonstrated responses to their prompts.",
+    "keyChapters": ["sft", "lora"]
+  },
+  {
+    "id": "lora",
+    "term": "LoRA",
+    "symbol": "W + BA",
+    "aliases": ["low-rank adaptation", "low-rank adapter"],
+    "definition": "Fine-tuning that freezes a layer's weights and trains only an added product of two thin matrices.",
+    "keyChapters": ["lora"]
+  },
+  {
+    "id": "scaling-laws",
+    "term": "Scaling law",
+    "aliases": ["Kaplan scaling"],
+    "definition": "An empirical power law relating a model's loss to its parameters, training tokens or compute when the other resources are plentiful.",
+    "keyChapters": ["kaplan-scaling", "chinchilla"]
+  },
+  {
+    "id": "chinchilla",
+    "term": "Chinchilla",
+    "aliases": [],
+    "definition": "The 2022 study and model showing that, at a fixed training compute, parameters and training tokens should both grow roughly as its square root.",
+    "keyChapters": ["chinchilla", "scaling-after-chinchilla"]
+  },
+  {
+    "id": "compute-optimal",
+    "term": "Compute-optimal",
+    "aliases": [],
+    "definition": "Said of a model size and token count that give the lowest loss for a fixed training compute.",
+    "keyChapters": ["chinchilla", "scaling-after-chinchilla"]
+  },
+  {
+    "id": "flops",
+    "term": "FLOP",
+    "aliases": ["floating-point operation"],
+    "definition": "One floating-point addition or multiplication, the unit in which arithmetic work is counted.",
+    "keyChapters": ["training-compute", "flops-dollar"]
+  },
+  {
+    "id": "training-compute",
+    "term": "Training compute",
+    "symbol": "C",
+    "aliases": [],
+    "definition": "The total number of floating-point additions and multiplications performed by a training run.",
+    "keyChapters": ["training-compute", "compute-milestones"]
+  },
+  {
+    "id": "contamination",
+    "term": "Benchmark contamination",
+    "aliases": ["contamination"],
+    "definition": "The presence in a model's training data of test questions, or text close enough to reveal their answers.",
+    "keyChapters": ["contamination", "evaluation"]
+  },
+  {
+    "id": "emergence",
+    "term": "Emergent ability",
+    "aliases": ["emergent abilities"],
+    "definition": "An ability that appears absent in smaller models and present in larger ones, a jump that can come partly from the choice of metric.",
+    "keyChapters": ["emergence"]
+  },
+  {
+    "id": "reward-model",
+    "term": "Reward model",
+    "symbol": "r(x, y)",
+    "aliases": [],
+    "definition": "A model that scores a response to a prompt, fitted so that score differences predict recorded preferences.",
+    "keyChapters": ["reward-models", "rlhf"]
+  },
+  {
+    "id": "policy-gradient",
+    "term": "Policy gradient",
+    "symbol": "∇J",
+    "aliases": ["REINFORCE"],
+    "definition": "An estimate of the gradient of expected reward that weights the log-probability gradient of a sampled action by its reward minus a baseline.",
+    "keyChapters": ["policy-gradients", "ppo", "rlvr"]
+  },
+  {
+    "id": "policy",
+    "term": "Policy",
+    "symbol": "π(y | x)",
+    "aliases": [],
+    "definition": "In reinforcement learning, the conditional distribution over actions, such as a language model's distribution over responses to a prompt.",
+    "keyChapters": ["policy-gradients", "ppo", "rlhf"],
+    "skipChapters": ["cache-tiled-matmul", "checkpointing", "data", "fsdp", "lottery", "memory", "simclr", "warps"]
+  },
+  {
+    "id": "ppo",
+    "term": "PPO",
+    "aliases": ["proximal policy optimisation"],
+    "definition": "A policy gradient method that reuses each batch for several updates and clips the probability ratio to limit how far the policy moves.",
+    "keyChapters": ["ppo", "rlhf"]
+  },
+  {
+    "id": "rlhf",
+    "term": "RLHF",
+    "aliases": ["reinforcement learning from human feedback"],
+    "definition": "Fitting a reward to human comparisons of answers, then optimising the model for it with a KL penalty towards a reference model.",
+    "keyChapters": ["rlhf", "reward-models", "ppo"]
+  },
+  {
+    "id": "dpo",
+    "term": "Direct preference optimisation",
+    "aliases": ["DPO", "direct preference optimization"],
+    "definition": "Fine-tuning directly on preference pairs by treating a scaled log ratio to a reference model as the reward, with no separate reward model or sampling loop.",
+    "keyChapters": ["dpo", "rlhf"]
+  },
+  {
+    "id": "constitutional-ai",
+    "term": "Constitutional AI",
+    "aliases": [],
+    "definition": "A method in which a model revises and judges its own answers under written principles to produce training data and preference labels.",
+    "keyChapters": ["constitutional", "rlhf"]
+  },
+  {
+    "id": "chain-of-thought",
+    "term": "Chain of thought",
+    "aliases": ["chain-of-thought", "CoT"],
+    "definition": "Intermediate reasoning steps that a model writes before its final answer and can condition on.",
+    "keyChapters": ["chain-of-thought", "self-consistency"]
+  },
+  {
+    "id": "self-consistency",
+    "term": "Self-consistency",
+    "aliases": [],
+    "definition": "Sampling several solutions to one question and returning the most frequent final answer.",
+    "keyChapters": ["self-consistency", "test-time-compute"]
+  },
+  {
+    "id": "verifier",
+    "term": "Verifier",
+    "aliases": [],
+    "definition": "A checker or trained model that judges candidate solutions so that the best can be chosen.",
+    "keyChapters": ["verifiers", "search"]
+  },
+  {
+    "id": "process-reward",
+    "term": "Process reward model",
+    "aliases": ["process reward", "PRM"],
+    "definition": "A model that scores each step of a solution for correctness, not only the final answer.",
+    "keyChapters": ["process-rewards", "verifiers"]
+  },
+  {
+    "id": "rlvr",
+    "term": "RLVR",
+    "aliases": [],
+    "definition": "Reinforcement learning with rewards from a program that checks the answer exactly.",
+    "keyChapters": ["rlvr", "grpo"]
+  },
+  {
+    "id": "verifiable-reward",
+    "term": "Verifiable reward",
+    "aliases": [],
+    "definition": "A reward computed by a program that checks an answer exactly.",
+    "keyChapters": ["rlvr"]
+  },
+  {
+    "id": "grpo",
+    "term": "GRPO",
+    "aliases": ["group relative policy optimisation"],
+    "definition": "A variant of PPO without a critic that scores each sampled response against the mean and spread of its group.",
+    "keyChapters": ["grpo", "r1-generation"]
+  },
+  {
+    "id": "test-time-compute",
+    "term": "Test-time compute",
+    "aliases": ["inference-time compute"],
+    "definition": "Extra computation spent when answering, such as longer reasoning or many sampled solutions, to raise accuracy.",
+    "keyChapters": ["test-time-compute", "o1-generation"]
+  },
+  {
+    "id": "prefill-decode",
+    "term": "Prefill and decode",
+    "aliases": ["prefill", "prefill pass", "decode pass", "decode phase"],
+    "definition": "The two phases of generation: processing all prompt tokens in one pass, then producing output tokens one per pass.",
+    "keyChapters": ["prefill-decode", "continuous-batching"]
+  },
+  {
+    "id": "continuous-batching",
+    "term": "Continuous batching",
+    "aliases": ["iteration-level scheduling"],
+    "definition": "Choosing the set of requests in a batch anew before every decoding step, so that finished requests leave and waiting ones join at once.",
+    "keyChapters": ["continuous-batching", "paged-attention"]
+  },
+  {
+    "id": "paged-attention",
+    "term": "Paged attention",
+    "aliases": ["PagedAttention"],
+    "definition": "Storing each sequence's KV cache in fixed-size blocks from a shared pool, located through a table.",
+    "keyChapters": ["paged-attention", "kv-cache"]
+  },
+  {
+    "id": "fragmentation",
+    "term": "Fragmentation",
+    "aliases": ["internal fragmentation", "external fragmentation"],
+    "definition": "Memory wasted either inside an allocation that is never filled or in free gaps too small to use.",
+    "keyChapters": ["paged-attention"]
+  },
+  {
+    "id": "speculative-decoding",
+    "term": "Speculative decoding",
+    "aliases": ["speculative sampling"],
+    "definition": "Proposing tokens with a cheap draft model and checking them with the target model in one pass, with an acceptance rule that preserves the target distribution.",
+    "keyChapters": ["speculative-decoding", "prefill-decode"]
+  },
+  {
+    "id": "rag",
+    "term": "Retrieval-augmented generation",
+    "aliases": ["RAG"],
+    "definition": "Retrieving passages relevant to an input and generating from the input together with them.",
+    "keyChapters": ["rag"]
+  },
+  {
+    "id": "dual-encoder",
+    "term": "Dual encoder",
+    "aliases": ["bi-encoder", "two-tower model", "two-tower"],
+    "definition": "A model that embeds two inputs, such as a query and a passage or an image and its caption, with separate encoders and scores them by a dot product.",
+    "keyChapters": ["rag", "clip"]
+  },
+  {
+    "id": "cross-encoder",
+    "term": "Cross-encoder",
+    "aliases": [],
+    "definition": "A scorer that reads the query and one passage jointly, usually to rescore a shortlist.",
+    "keyChapters": ["rag"]
+  },
+  {
+    "id": "minhash",
+    "term": "MinHash",
+    "aliases": [],
+    "definition": "A method that summarises each document by a short signature whose agreement estimates the overlap of two documents' word sequences.",
+    "keyChapters": ["pretraining-data"]
+  },
+  {
+    "id": "agent",
+    "term": "Agent",
+    "aliases": ["agent loop"],
+    "definition": "A program that repeatedly asks a model for an action, executes it if permitted and appends the result to the model's context.",
+    "keyChapters": ["agents-tools"],
+    "skipChapters": ["rlhf"]
+  },
+  {
+    "id": "probe",
+    "term": "Probe",
+    "aliases": ["linear probe", "probing"],
+    "definition": "A small model fitted to frozen activations to test whether a property can be read from them.",
+    "keyChapters": ["interpretability"],
+    "skipChapters": ["gradients", "loss-scaling", "rag"]
   }
 ]

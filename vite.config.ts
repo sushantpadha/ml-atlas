@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { offline } from "./offline.ts";
+import { collectOccurrences } from "./glossary-hits.ts";
 import { defineConfig } from "vite";
 import mdx from "@mdx-js/rollup";
 import math from "remark-math";
@@ -70,58 +71,6 @@ function lazyImages() {
   };
 }
 
-// Collect build-time section occurrences for every glossary entry and alias.
-function escapeRegex(s: string) {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-function collectGlossary(
-  files: string[],
-  chaptersDir: string,
-  addWatchFile: (p: string) => void,
-) {
-  const glossaryPath = resolve("src/glossary.json");
-  addWatchFile(glossaryPath);
-  const entries = JSON.parse(readFileSync(glossaryPath, "utf8")) as {
-    id: string;
-    term: string;
-    aliases: string[];
-  }[];
-  const matchers = entries.map((e) => {
-    const terms = [e.term, ...e.aliases]
-      .filter(Boolean)
-      .sort((a, b) => b.length - a.length)
-      .map(escapeRegex);
-    return {
-      id: e.id,
-      re: new RegExp(`\\b(?:${terms.join("|")})\\b`, "gi"),
-    };
-  });
-  const result: Record<
-    string,
-    { chapter: string; section: string; title: string; count: number }[]
-  > = Object.fromEntries(entries.map((e) => [e.id, []]));
-  for (const file of files) {
-    const chapter = file.slice(0, -4);
-    const raw = readFileSync(resolve(chaptersDir, file), "utf8");
-    const sections = Array.from(
-      raw.matchAll(/<Section id="([^"]+)" title="([^"]+)"[^>]*>([\s\S]*?)<\/Section>/g),
-    );
-    for (const [, section, title, body] of sections) {
-      const cleaned = body
-        .replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1/gm, " ")
-        .replace(/<svg\b[\s\S]*?<\/svg>/g, " ")
-        .replace(/<\/?[A-Za-z][^>]*>/g, " ");
-      for (const m of matchers) {
-        const hits = cleaned.match(m.re);
-        if (hits && hits.length > 0) {
-          result[m.id].push({ chapter, section, title, count: hits.length });
-        }
-      }
-    }
-  }
-  return result;
-}
-
 export default defineConfig({
   base: "./",
   plugins: [
@@ -154,12 +103,17 @@ export default defineConfig({
           file.endsWith(".mdx"),
         );
         if (kind === "glossary") {
-          for (const file of files) this.addWatchFile(resolve(chaptersDir, file));
+          const glossaryPath = resolve("src/glossary.json");
+          this.addWatchFile(glossaryPath);
+          const chapters = files.map((file): [string, string] => {
+            const path = resolve(chaptersDir, file);
+            this.addWatchFile(path);
+            return [file.slice(0, -4), readFileSync(path, "utf8")];
+          });
+          const entries = JSON.parse(readFileSync(glossaryPath, "utf8"));
           return (
             "export default " +
-            JSON.stringify(
-              collectGlossary(files, chaptersDir, (p) => this.addWatchFile(p)),
-            )
+            JSON.stringify(collectOccurrences(entries, chapters))
           );
         }
         const chapters = files.map((file) => {

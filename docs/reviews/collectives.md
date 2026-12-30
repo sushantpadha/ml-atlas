@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS, with minor unverified items listed below.
 
-Sources opened on 2026-12-29: Patarasuk and Yuan (web fetch, short quotes of Lemma 5, section 4.1 and Theorem 1), the Scaling Book GPU chapter on collectives (read from its repository, dated 2026-12-13).
+Checked (2026-12-30): Patarasuk and Yuan (sections 2 to 4, lower bound and Theorem 1), Scaling Book GPU chapter on collectives and SHARP, ZeRO section 7.2, PyTorch timeout documentation (read in the 2.15 docstring). checks/collectives.py passed, including the ring against the table and the all-gather gradient.
 
-Checks run: python3 checks/collectives.py passed, npm run check passed. The script simulates the ring and compares each state with the table.
+Fixed: the bound now says at least one machine and no compression; 54 ms is marked as peak rate; a skipped call ends by timeout in PyTorch, not "hangs without an error"; "ZeRO is built on this" weakened.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks. Both tables have four columns. Check them at 390 px.
+Added: argument for the bound, Rabenseifner credit (as reported by Patarasuk and Yuan), tree against ring start-up count (check script), butterfly remark.
 
-Untested: no NCCL or multi-process run.
+Unverified: L = 5 microseconds is assumed. No NCCL or multi-process run. The online PyTorch page was not rendered. npm checks and layout not run.
 
-Double-check:
-
-- The all-to-all row counts V as the size of the array spread over all GPUs, as in the Scaling Book. Each GPU then holds V / N and sends nearly all of it.
-- The statement that NCCL picks trees for small messages follows the Scaling Book's remarks on tree reductions.
-- The 54 ms uses the peak NVLink rate. Measured rates are lower.
+Where to look: the bound argument in the ring section.

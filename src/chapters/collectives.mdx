@@ -1,18 +1,16 @@
-<Section id="root" title="Everybody needs the sum">
+A collective operation moves or combines tensors across a whole group of GPUs at once. The most important one in training is the all-reduce, after which every GPU holds the sum of all their vectors. Passing pieces of the vectors around a ring achieves it with about $2V$ bytes sent per GPU for a vector of $V$ bytes, however large the group, and no all-reduce without compression can make the busiest GPU send less. This count covers bandwidth only. For short vectors the start-up time of each message dominates, and other algorithms are faster.
 
-Four GPUs each hold a vector of a billion numbers. Every one of them must end up with the sum of all four. Try the obvious plan. Send everything to GPU 0, let it add, then let it send the result back.
+<Section id="root" title="The cost of summing on one GPU">
 
-GPU 0 now has to receive three full vectors and send three. The other GPUs mostly wait. With a hundred GPUs it would receive $99$. The link into one machine becomes the limit, and it gets worse with every GPU you add.
+Take $N$ GPUs, each holding a vector of $V$ bytes, perhaps the gradients it computed from its own batch. Every one of them must end up with the sum. The first plan that suggests itself is to send everything to GPU 0, let it add, and have it send the result back.
 
-Look at how the links are used. GPU 0 is swamped while the links of the others are idle. Can you share the job so that every link is busy all the time?
+GPU 0 then receives $N-1$ full vectors and sends $N-1$ copies of the result, so $(N-1)V$ bytes cross its [link](#/interconnects) in each direction. The other links each carry only $V$ and stand idle most of the time. With $100$ GPUs the root moves $99$ vectors each way, and every added GPU makes the step longer. An arrangement in which all links are busy at once would do better.
 
 </Section>
 
-<Section id="ring" title="Give everyone a piece to finish">
+<Section id="ring" title="The ring all-reduce">
 
-Cut each vector into as many pieces as there are GPUs. Make each GPU responsible for the final sum of one piece. Then nobody is special.
-
-Arrange three GPUs in a ring. In every step, each GPU passes one piece to its neighbour, and the neighbour adds it to its own. Watch the pieces below. How many steps until each GPU owns one complete piece?
+Cut every vector into $N$ pieces and make each GPU responsible for the final sum of one piece, so that no GPU is special. Arrange the GPUs in a ring. In every step each GPU sends one piece to its right neighbour and receives one from its left, and during the first phase the receiver adds what arrives to its own copy of that piece. Follow the three GPUs below and count the steps until each owns one complete piece.
 
 <figure>
 <table>
@@ -25,24 +23,10 @@ Arrange three GPUs in a ring. In every step, each GPU passes one piece to its ne
 <tr><td>Step 4</td><td>111, 222, <strong>333</strong></td><td><strong>111</strong>, 222, 333</td><td>111, <strong>222</strong>, 333</td></tr>
 </tbody>
 </table>
-<figcaption>A ring of three GPUs, each sending to the next. Bold numbers have just arrived. The first two steps add, the last two copy.</figcaption>
+<figcaption>A ring of three GPUs, each sending to the next. Bold numbers have just arrived. The first two steps add and the last two copy.</figcaption>
 </figure>
 
-Two. With $N$ GPUs it takes $N-1$ steps to finish the sums and $N-1$ more to pass the finished pieces around. Every GPU sends in every step.
-
-Each step moves a piece of $V/N$ bytes per GPU. Over $2(N-1)$ steps, one GPU sends
-
-$$
-2\,\frac{N-1}{N}\,V
-$$
-
-bytes. For large $N$ that is $2V$, however many GPUs take part. With one-way bandwidth $W$ the time is
-
-$$
-t\approx\frac{2V}{W}\cdot\frac{N-1}{N}.
-$$
-
-[Patarasuk and Yuan](https://www.cs.fsu.edu/~xyuan/paper/09jpdc.pdf) (2009, section 3) prove that in any all-reduce that does not compress the data, at least one machine must send this many bytes. Gradients of $7$ billion weights in bfloat16 fill $14$ GB. On eight H100s with $450$ GB/s that takes $54$ ms at the peak rate.
+After two steps each GPU owns one complete sum. With $N$ GPUs a piece has to visit all the others, which takes $N-1$ steps, and another $N-1$ steps pass the finished pieces around. Every GPU sends in every step.
 
 ~~~text
 split my vector into N pieces
@@ -54,13 +38,27 @@ for step in 1 .. N-1:                 # copies
     store what arrived
 ~~~
 
-The ring is a picture for counting. Libraries such as NCCL choose among several algorithms, and small messages use trees with fewer steps, because each step pays the start-up time.
+Each step moves $V/N$ bytes from each GPU, so over $2(N-1)$ steps one GPU sends $2\frac{N-1}{N}V$ bytes, which approaches $2V$ as $N$ grows. Suppose that every link carries $W$ bytes per second in each direction, that sending and receiving overlap, and that start-up and addition cost nothing. Then
+
+$$
+t\approx\frac{2V}{W}\cdot\frac{N-1}{N}.
+$$
+
+The gradients of $7$ billion weights in bfloat16 fill $14$ GB. On eight H100s with NVLink at $450$ GB/s this takes $54$ ms at the peak rate.
+
+> **The all-reduce bound.** If $N$ machines must each obtain the sum of their $V$-byte vectors, and the data cannot be compressed, then some machine has to send at least $2\frac{N-1}{N}V$ bytes, and the ring meets this bound.
+
+The reason can be seen on a vector with a single entry. Before any machine can hold the full sum, the other $N-1$ contributions must have been sent, and the finished sum must then be sent to the $N-1$ machines which lack it, $2(N-1)$ messages in all. Turning this count into a proof takes care, since partial sums may travel by any route, and [Patarasuk and Yuan](https://www.cs.fsu.edu/~xyuan/paper/09jpdc.pdf) (2009, section 3) do it by induction on $N$. Entries of a longer vector are independent, so they need $2(N-1)$ messages each, and if these are shared among $N$ machines, one of them sends at least the average.
+
+The ring is not new in its parts. Patarasuk and Yuan credit Rabenseifner with forming an all-reduce from the two phases, a reduction that scatters the pieces and a gather, and earlier work with the ring forms of each. Their contribution is the combination, arranged so that messages do not contend for links on networks as sparse as a tree of switches.
+
+The ring pays for its bandwidth in latency. If every step also costs a start-up time $L$, the ring takes $2(N-1)L$ before any byte is counted. A tree, which adds within pairs, then pairs of pairs, and sends the result back down, needs a number of rounds that grows only as $\log_2N$. For a few numbers on eight GPUs, where start-up is nearly the whole cost, and with $L=5$ microseconds, an assumed value, the ring's $14$ steps take $70$ microseconds and a tree's $6$ rounds take $30$. A butterfly pattern of exchanges can be optimal in both latency and bandwidth, provided that the network carries its messages without contention ([Patarasuk and Yuan](https://www.cs.fsu.edu/~xyuan/paper/09jpdc.pdf), section 1). NVIDIA's collective library, NCCL, therefore chooses among implementations according to the message size and the network ([Scaling Book](https://jax-ml.github.io/scaling-book/gpus/)).
 
 </Section>
 
-<Section id="family" title="Two halves with names of their own">
+<Section id="family" title="Reduce-scatter, all-gather and all-to-all">
 
-You just built two operations and glued them together. The first half leaves every GPU with one finished piece of the sum. It is called reduce-scatter. The second half starts with one piece per GPU and gives everyone the whole. It is called all-gather. Together they form an all-reduce.
+The two phases of the ring are useful operations on their own. The first, which leaves every GPU with one finished piece of the sum, is called reduce-scatter. The second, which starts from one piece per GPU and gives everyone the whole, is called all-gather. In the table, all-to-all is a third operation, in which every GPU has a different block for every other.
 
 <figure>
 <table>
@@ -75,33 +73,33 @@ You just built two operations and glued them together. The first half leaves eve
 <figcaption>V is the size of the full vector. Entries leave out the factor (N - 1) / N, which is close to one for many GPUs.</figcaption>
 </figure>
 
-Learn to see the halves. Sometimes you need only one. If each GPU updates only its own piece of the weights, the reduce-scatter is all it needs before the update. [ZeRO](#/zero/middle) does this with the gradients.
+Seeing the two halves separately saves work. If each GPU updates only its own piece of the weights, a reduce-scatter gives it the gradients it needs, and an all-gather of the updated weights can follow. [ZeRO](#/zero/middle) does this with the gradients and optimiser state, and the traffic is still $2V$ ([Rajbhandari et al.](https://arxiv.org/pdf/1910.02054), 2020, section 7.2).
 
-The all-to-all is the odd one out. Each GPU has something different for every other GPU, like letters in a sorting office. It sends little, but it needs a direct path between every pair. Inside a server that is available. Across servers the letters all go through the narrow network cards.
+In an all-to-all, $V$ again means the size of the whole array, which is spread over the group, so each GPU holds $V/N$ and sends all of it but its own block. The traffic is small, but every pair of GPUs needs a path. Inside a server NVLink switches provide one. Between servers the blocks cannot be combined on the way, as sums can, and everything bound for another server leaves through the network cards ([Scaling Book](https://jax-ml.github.io/scaling-book/gpus/)).
 
-They also undo each other during training. The backward pass of an all-gather is a reduce-scatter, and the other way round. A copy in the forward direction becomes a sum in the backward direction, as the chain rule asks.
+All-gather and reduce-scatter are also each other's derivatives. Let every GPU compute a loss from the gathered vector, and let the training loss be the sum of these. The gradient with respect to one GPU's piece is then the sum, over all GPUs, of their gradients for that piece, and that is a reduce-scatter. A copy in the forward pass becomes a sum in the backward pass, as the chain rule requires.
 
 </Section>
 
-<Section id="wait" title="The slowest one sets the time">
+<Section id="wait" title="Waiting, stragglers and in-network reduction">
 
-A collective is a meeting. It starts when the last GPU arrives and nobody leaves early. If one GPU gets a longer batch than the others, all of them wait. If one program skips a call that the others make, they wait for it until a timeout, if one is set, ends the job.
+The time formula assumes that all GPUs start together. A collective cannot finish until the last participant has contributed, so a GPU with a longer batch delays all the others. The members of a group must also make the same calls in the same order. If one program skips a call, the others wait for it. In PyTorch the wait ends when a timeout expires and the process crashes, by default after $10$ minutes with NCCL ([PyTorch documentation](https://docs.pytorch.org/docs/stable/distributed.html)). We therefore give the GPUs equal work, keep the calls identical, and overlap communication with computation where the program allows it.
 
-So keep the work equal, make the same calls in the same order everywhere, and overlap the meeting with computation when you can. Some network switches can add up data themselves. In theory that nearly halves an all-reduce. The Scaling Book reports a gain of about $30\%$ in practice.
+The bound counts what machines send, and it can be beaten by letting the network do some of the adding. NVIDIA's switches can add the vectors on their way and return the result to every GPU, a protocol called SHARP, so that each GPU sends its vector once. In theory this halves the time of an all-reduce. The Scaling Book's measurements inside a server show a gain in bandwidth of only about $30\%$ ([Scaling Book](https://jax-ml.github.io/scaling-book/gpus/)).
 
 <details>
 <summary>You double the number of GPUs in the all-reduce and keep the vector. How does the time change?</summary>
-Hardly at all. The bytes per GPU go from slightly below 2V to a little closer to it. The number of steps doubles, so the start-up cost does grow.
+By the bandwidth formula, hardly at all, since the bytes per GPU go from slightly below 2V to a little closer to it. The number of steps of a ring roughly doubles, so the start-up cost does grow, which matters for short vectors.
 </details>
 
 <details>
-<summary>What is the cheapest way to give everyone the maximum of one number per GPU?</summary>
-An all-reduce with the maximum instead of the sum. The vector has one entry, so only the start-up time counts. A tree needs about log N rounds.
+<summary>What is a cheap way to give everyone the maximum of one number per GPU?</summary>
+An all-reduce with the maximum in place of the sum. The vector has one entry, so the start-up time decides, and a tree with about log N rounds beats a ring with 2(N - 1) steps.
 </details>
 
 <details>
 <summary>Do all GPUs end up with bit-identical sums?</summary>
-In this scheme yes, since each piece is finished in one place and then copied. Another run with a different order of additions can round differently.
+In the ring they do, since each piece is finished in one place and then copied. Different pieces are added in different orders, and floating point addition is not associative, so another arrangement of the ring can round differently.
 </details>
 
 </Section>

@@ -43,4 +43,6 @@ weights = torch.randn(4, 12, dtype=torch.double)
 sum((w * torch.cat(pieces)).sum() for w in weights).backward()   # every GPU uses the whole vector
 for p, s in zip(pieces, weights.sum(0).chunk(4)):
     torch.testing.assert_close(p.grad, s)
+# a very short vector on 8 GPUs, 5 us start-up: ring steps against a reduce and broadcast tree
+assert round(2 * (8 - 1) * 5e-6 * 1e6) == 70 and round(2 * 3 * 5e-6 * 1e6) == 30
 print("ok")

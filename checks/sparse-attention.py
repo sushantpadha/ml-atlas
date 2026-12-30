@@ -28,6 +28,8 @@ assert page.split('opacity="0.35">')[1].split("</g>")[0].count("<rect") == local
 a, b = masks(1024, 32)
 print("last row", (a | b)[-1].sum().item(), "total share", ((a | b).sum() / (1024 * 1025 / 2)).item())
 assert (a | b)[-1].sum() == 63
+a, b = masks(4096, 64)
+assert (a | b)[-1].sum() == 127
 cost = {l: l + 1024 / l for l in range(1, 1025)}
 assert min(cost, key=cost.get) == 32 and cost[32] == 64 and 2 * 4096**0.5 == 128
 assert 1 + 32 * 31 < 1000 < 1 + 33 * 31

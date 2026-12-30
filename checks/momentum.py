@@ -42,7 +42,6 @@ for g, limit in (((lambda j: 1.0), 10.0), ((lambda j: (-1.0) ** j), 1 / 1.9)):
     assert np.isclose(abs(m), limit)
 assert np.isclose(1.9 / 0.1, 19)
 assert round(np.log(0.5) / np.log(0.9), 1) == 6.6
-assert round(1 / np.sqrt(1 - 0.9**2), 2) == 2.29
 
 # One gradient sample moves w by eta / (1 - beta) in total.
 m, moved = 0.0, 0.0
@@ -53,13 +52,6 @@ assert np.isclose(moved, 0.1)
 
 
 # Check-yourself: a gradient held for two steps and then reversed.
-def amplitude(beta):
-    m = 0.0
-    for j in range(4000):
-        m = beta * m + (1.0 if j % 4 < 2 else -1.0)
-    return abs(m), m
-
-
 m = 0.0
 seen = []
 for j in range(4000):
@@ -67,6 +59,33 @@ for j in range(4000):
     seen.append(abs(m))
 assert np.isclose(max(seen[-4:]), (1 + 0.9) / (1 + 0.9**2))
 assert round(max(seen[-4:]), 2) == 1.05
+
+# With zero dampening, the normalised buffer matches PyTorch starting at step one.
+beta = 0.9
+w = torch.ones(2, dtype=torch.float64, requires_grad=True)
+opt = torch.optim.SGD([w], lr=0.01, momentum=beta)
+average = torch.zeros_like(w)
+expected = w.detach().clone()
+for gradient in torch.tensor([[1., -2.], [-3., 1.], [2., 4.]], dtype=w.dtype):
+    average = beta * average + (1 - beta) * gradient
+    expected = expected - 0.1 * average
+    w.grad = gradient
+    opt.step()
+    torch.testing.assert_close(w, expected)
+
+# Stationary covariance of the scalar heavy-ball recurrence.
+eta, beta, curvature, noise_variance = 0.001, 0.9, 2.0, 0.25
+transition = np.array([[1 + beta - eta * curvature, -beta], [1., 0.]])
+noise = np.diag([eta**2 * noise_variance, 0.])
+covariance = np.linalg.solve(
+    np.eye(4) - np.kron(transition, transition), noise.ravel()
+).reshape(2, 2)
+loss = curvature * covariance[0, 0] / 2
+exact = eta * noise_variance * (1 + beta) / (
+    2 * (1 - beta) * (2 * (1 + beta) - eta * curvature)
+)
+assert np.isclose(loss, exact, rtol=1e-10, atol=0)
+assert abs(loss / (eta * noise_variance / (4 * (1 - beta))) - 1) < 0.001
 
 # PyTorch's Nesterov update is the look-ahead recurrence in shifted variables.
 eta, beta = 0.01, 0.9

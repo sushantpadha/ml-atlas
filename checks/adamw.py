@@ -1,6 +1,5 @@
 """Checks the numbers and claims of the adamw chapter. Needs numpy and torch."""
 import numpy as np
-import torch
 
 print("== sample: unused weight under Adam with a penalty and under AdamW")
 import torch
@@ -38,19 +37,23 @@ for lt, want in ((0.01, np.exp(-1)), (0.1, np.exp(-10))):
     assert abs(exact / want - 1) < 1e-2
 assert np.isclose(1e-5 / 2e-4, 0.05)
 
-print("== resting point: g/(|g|+eps) = -lambda w, full batch quadratic h(w-a)^2/2")
-h, a, lt, eps = 1.0, 2.0, 0.1, 1.0
-w = torch.tensor([0.0], dtype=torch.float64, requires_grad=True)
+print("== resting point: g/(|g|+eps) = -lambda w, full-batch quadratic")
+lt, eps = 0.1, 1.0
+resting_point = torch.tensor([1.0, 2.0], dtype=torch.float64)
+a = resting_point + eps * lt * resting_point / (1 - lt * resting_point.abs())
+w = resting_point.clone().requires_grad_()
 opt = torch.optim.AdamW([w], lr=1e-2, eps=eps, weight_decay=lt)
-for _ in range(100000):
-    w.grad = h * (w.detach() - a)
+for _ in range(100):
+    w.grad = w.detach() - a
     opt.step()
-x = w.item()
-g = h * (x - a)
-print(f"   w={x:.6f}, g/(|g|+eps)={g / (abs(g) + eps):.6f}, -lambda w={-lt * x:.6f}")
-assert abs(g / (abs(g) + eps) + lt * x) < 1e-6 and abs(x) < 1 / lt
-# not the ridge minimiser with coefficient lambda
-assert abs(x - h * a / (h + lt)) > 1e-2
+x = w.detach()
+torch.testing.assert_close(x, resting_point, atol=1e-12, rtol=0)
+g = x - a
+torch.testing.assert_close(g / (g.abs() + eps), -lt * x, atol=1e-6, rtol=0)
+assert torch.all(x.abs() < 1 / lt)
+ridge_coefficients = -g / x
+torch.testing.assert_close(ridge_coefficients, eps * lt / (1 - lt * x.abs()))
+assert abs(ridge_coefficients[0] - ridge_coefficients[1]) > 0.01
 assert 1 / 0.01 == 100
 
 print("== SGD with decoupled decay is gradient descent with a penalty")

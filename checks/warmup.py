@@ -1,6 +1,5 @@
 """Checks the numbers and claims of the warmup chapter. Needs numpy and torch."""
 import numpy as np
-import torch
 
 print("== sample")
 import torch
@@ -26,7 +25,7 @@ T_w = 2000
 ramp = sum(k / T_w for k in range(1, T_w + 1))
 assert np.isclose(ramp, (T_w + 1) / 2) and np.isclose(T_w - ramp, 999.5)
 assert round((T_w - ramp) / 1e5, 2) == 0.01 and round(999.5 / 1e4, 1) == 0.1
-assert 2 / (1 - 0.999) - 2000 < 1e-6 and round(2 / (1 - 0.95)) == 40
+assert np.isclose(2 / (1 - 0.999), 2000) and np.isclose(2 / (1 - 0.95), 40)
 
 print("== rms of the normalised step on noise, times the ramp")
 rng = np.random.default_rng(0)
@@ -40,8 +39,18 @@ for k in range(1, T_w + 1):
         step = (m / (1 - 0.9**k)) / np.sqrt(v / (1 - 0.999**k))
         rms[k] = np.sqrt(np.mean(step**2))
         print(f"   k={k}: rms {rms[k]:.3f}, move {rms[k] * k / T_w:.4f}")
-for k, r, move in ((1, 1.00, 0.0005), (10, 0.33, 0.0017), (100, 0.23, 0.012), (2000, 0.23, 0.23)):
-    assert abs(rms[k] - r) < 0.006 and abs(rms[k] * k / T_w / move - 1) < 0.04
+for k, r, move, places in (
+    (1, 1.00, 0.0005, 4),
+    (10, 0.33, 0.0016, 4),
+    (100, 0.23, 0.012, 3),
+    (2000, 0.23, 0.23, 2),
+):
+    assert round(rms[k], 2) == r
+    assert round(rms[k] * k / T_w, places) == move
+
+beta1, beta2 = 0.9, 0.999
+step_bound = (1 - beta1) / np.sqrt((1 - beta2) * (1 - beta1**2 / beta2))
+assert round(step_bound, 2) == 7.27
 
 print("== quadratic stability at eta = 0.1")
 assert abs(1 - 0.1 * 100) == 9 and 1 - 0.1 * 10 == 0

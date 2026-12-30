@@ -1,4 +1,4 @@
-With a constant step, stochastic gradient descent approaches the minimum quickly and then fluctuates around it, at an error proportional to the step. Learning rate decay uses large steps while the error is large and small steps later. For a one-dimensional noisy quadratic we find the best sequence of steps exactly; it decays as $1/k$. Schedules used for neural networks, such as cosine decay, are chosen by experiment.
+Under strong convexity and bounded gradient variance, small constant steps give stochastic gradient descent an error bound that decreases geometrically to a floor proportional to the step size. Learning rate decay uses large steps while the error is large and small steps later. For a one-dimensional noisy quadratic we find the sequence of steps fixed in advance that minimises the expected loss gap at each horizon. Its step size decays as $1/k$. Schedules used for neural networks, such as cosine decay, are chosen by experiment.
 
 <Section id="floor" title="The floor left by a constant step">
 
@@ -11,7 +11,7 @@ e_{k+1}=(1-\eta_k)^2e_k+\eta_k^2c.
 \tag{1}
 $$
 
-The first term is the remaining initial error and the second is the noise admitted by this step. We take $w_0=3$, $\sigma^2=B=1$, so $e_0=4.5$ and $c=0.5$. To reach the gap $0.00503$, a constant step of 0.01 takes 373 updates, while 0.1 followed by 0.01 takes 171 (<a href="#/sgd/decay">comparison</a>).
+The first term is the part of the previous error that remains and the second is the noise admitted by this step. We take $w_0=3$, $\sigma^2=B=1$, so $e_0=4.5$ and $c=0.5$. To reach twice the limiting gap at step size 0.01, about $0.00503$, a constant step of 0.01 takes 373 updates. Starting with step size 0.1 until the gap is twice its limiting value at that step size, then switching to 0.01, takes 171 (<a href="#/sgd/decay">comparison</a>).
 
 > **Step decay.** Lowering the step after the error has fallen keeps the fast early contraction and reduces the noise admitted late in training.
 
@@ -23,7 +23,7 @@ The first term is the remaining initial error and the second is the noise admitt
 
 If small steps admit little noise, a natural proposal is to shrink them quickly, for instance $\eta_k=0.1\times0.9^k$. Remove the noise to isolate what this costs. Then $w_k=w_0\prod_{j\lt k}(1-\eta_j)$. The steps add up to 1 over the whole run, and the product tends to about $0.358$. The iterate stops more than a third of the way from the minimum, with a gap of about $0.58$, however long we train.
 
-The sum of the steps bounds the total distance that the schedule can correct. Reaching a minimiser from an arbitrary start requires $\sum_k\eta_k=\infty$, and summable noise penalties require $\sum_k\eta_k^2\lt\infty$. These are the Robbins-Monro conditions. Under strong convexity, unbiasedness, bounded variance and $\eta_k\le1/L$, where $L$ is the smoothness constant of $f$, they imply $e_k\to0$ (<a href="#/sgd/diminishing">proof</a>). Steps proportional to $1/(k+1)$ satisfy both.
+For this noiseless quadratic with $0\lt\eta_k\le\eta_0\lt1$, the product can vanish only if $\sum_k\eta_k=\infty$, since $-\log(1-\eta_k)\le\eta_k/(1-\eta_0)$. The second condition, $\sum_k\eta_k^2\lt\infty$, makes the additive noise penalties in (1) summable. These are the Robbins-Monro conditions. Under strong convexity, conditional unbiasedness, bounded variance and $\eta_k\le1/L$, where $L$ is the smoothness constant of $f$, they imply $e_k\to0$ (<a href="#/sgd/diminishing">proof</a>). Steps proportional to $1/(k+1)$ satisfy both.
 
 <details>
 <summary>Do the steps proportional to one over the square root of k + 1 satisfy the Robbins-Monro conditions?</summary>
@@ -36,7 +36,7 @@ The sum of the steps diverges, but the sum of their squares is the harmonic seri
 
 <Section id="best-schedule" title="The best schedule for a noisy quadratic">
 
-The conditions leave many sequences open. In (1) we can choose the best one. For a given $e_k$, the right side is a quadratic in $\eta_k$ with minimum at
+For the scalar model with $e_0,c>0$, (1) lets us choose the best sequence fixed in advance. For a given $e_k$, the right side is a quadratic in $\eta_k$ with minimum at
 
 $$
 \eta_k=\frac{e_k}{e_k+c},\qquad e_{k+1}=\frac{e_kc}{e_k+c}.
@@ -62,7 +62,7 @@ The constant $c$ doubles. The step $e_0/(c+(k+1)e_0)$ becomes smaller, mainly ea
 
 <Section id="schedules" title="Schedules for a fixed horizon">
 
-In practice $e_0$, $\sigma^2$ and the curvature are unknown, but the number of updates $T$ is often fixed. A schedule then chooses an initial step $\eta_0$ and a shape that reaches a small step by the end. Cosine decay sets $\eta_k=\eta_0(1+\cos(\pi k/T))/2$ for a zero final step, and linear decay sets $\eta_k=\eta_0(1-k/T)$. (<a href="#/sgd/decay">The anchor</a> lists these with their sources.) Recursion (1) evaluates each exactly, here with $T=100$ and $\eta_0=0.5$.
+In practice $e_0$, $\sigma^2$ and the curvature are unknown, but the number of updates $T$ is often fixed. A schedule then chooses an initial step $\eta_0$ and a shape that reaches a small step by the end. Cosine decay sets $\eta_k=\eta_0(1+\cos(\pi k/T))/2$ for a zero final step, and linear decay sets $\eta_k=\eta_0(1-k/T)$. (<a href="#/sgd/decay">The anchor</a> lists these with their sources.) Recursion (1) evaluates each exactly. In the example the updates use $k=0,\ldots,99$, with $T=100$ and $\eta_0=0.5$ for step, linear, cosine and exponential decay. For linear and cosine decay the rate reaches zero at $k=T$, after the last update in the table.
 
 | Schedule | Gap after 100 updates |
 | --- | --- |
@@ -74,13 +74,15 @@ In practice $e_0$, $\sigma^2$ and the curvature are unknown, but the number of u
 | Exponential, factor 0.97 per update | 0.0100 |
 | Optimal sequence of <Ref id="best-schedule" /> | 0.0050 |
 
-The large constant step ends at its floor, and the small one has not yet covered the distance. All the decaying schedules do much better, and each remains at least twice the optimum. Their order belongs to this problem and these settings, and says nothing about networks. Exponential decay ranks well here because its steps still add up to about 17, unlike the sequence in <Ref id="too-fast" />.
+The large constant step ends at its floor, and the small one has not yet covered the distance. All the decaying schedules do much better, and each remains at least twice the optimum. Their order belongs to this problem and these settings, and says nothing about networks. Exponential decay ranks well here because its first 100 steps add up to about 16, enough to suppress the initial error before the steps become small.
 
-In PyTorch a scheduler changes the learning rate after the optimiser step. The sample applies the cosine rates to recursion (1).
+In PyTorch, call [the cosine scheduler](https://docs.pytorch.org/docs/2.15/generated/torch.optim.lr_scheduler.CosineAnnealingLR.html) after the optimiser step to set the next learning rate. The sample applies the cosine rates to recursion (1).
 
 <CodeOnly>
 
 ~~~python
+import torch
+
 w = torch.zeros(1, requires_grad=True)
 opt = torch.optim.SGD([w], lr=0.5)
 schedule = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=100)
@@ -95,6 +97,13 @@ assert round(e, 4) == 0.0146
 ~~~
 
 </CodeOnly>
+
+<details>
+<summary>Does the last update in the linear schedule in the table admit any noise?</summary>
+
+Yes. The last update uses $k=99$ and step $0.005$. With $c=0.5$, it adds $0.5(0.005)^2=1.25\times10^{-5}$ to the expected gap. The scheduler reaches zero for the next update.
+
+</details>
 
 </Section>
 

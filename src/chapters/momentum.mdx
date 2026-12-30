@@ -2,11 +2,11 @@ Gradient descent on an ill-conditioned quadratic takes a step small enough for i
 
 <Section id="valley" title="One step size for two curvatures">
 
-Consider $f(w)=\tfrac12(w_1^2+100w_2^2)$. Gradient descent with step $\eta$ multiplies $w_1$ by $1-\eta$ and $w_2$ by $1-100\eta$. Convergence in $w_2$ requires $\eta\lt0.02$, and with such a step $w_1$ loses at most 2 per cent of its value per update. The best single step is $\eta=2/101$, which takes $(1,1)$ to $(0.980,-0.980)$. The two multipliers have equal size and opposite signs. The gradient component along $w_1$ then keeps its sign from step to step, while the component along $w_2$ changes sign at every step. This alternation is the zigzag of <Link id="curvature" />.
+Consider $f(w)=\tfrac12(w_1^2+100w_2^2)$. Gradient descent with step $\eta$ multiplies $w_1$ by $1-\eta$ and $w_2$ by $1-100\eta$. Convergence in $w_2$ requires $0\lt\eta\lt0.02$, and with such a step $w_1$ loses at most 2 per cent of its value per update. The best single step is $\eta=2/101$, which takes $(1,1)$ to $(0.980,-0.980)$. The two multipliers have equal size and opposite signs. The gradient component along $w_1$ then keeps its sign from step to step, while the component along $w_2$ changes sign at every step. This alternation is the zigzag of <Link id="curvature" />.
 
-A larger step would help $w_1$ and make $w_2$ diverge. What we want is an update that enlarges the response to a persistent gradient without enlarging the response to an alternating one. A rule that looks only at the current gradient cannot distinguish the two, so it must keep some state from earlier steps.
+A step between $0.02$ and $1$ would accelerate the shallow direction and make $w_2$ diverge. What we want is an update that enlarges the response to a persistent gradient without enlarging the response to an alternating one. A rule that looks only at the current gradient cannot distinguish the two, so it must keep some state from earlier steps.
 
-> **The heavy ball.** Adding $\beta(w_k-w_{k-1})$, with $0\le\beta\lt1$, to the gradient step turns the step direction into a geometrically weighted sum of past gradients, which grows along directions where gradients agree and stays small where they alternate.
+> **The heavy ball.** With a constant step size, adding $\beta(w_k-w_{k-1})$, with $0\le\beta\lt1$, to the gradient step turns the step direction into a geometrically weighted sum of past gradients, which grows along directions where gradients agree and stays small where they alternate.
 
 [Polyak's heavy-ball method](https://arxiv.org/pdf/1606.04838#page=68) dates to 1964 and Nesterov's accelerated gradient to 1983; both attributions follow [Sutskever et al. (2013), p. 2](https://proceedings.mlr.press/v28/sutskever13.pdf#page=2). The same paper showed that momentum with a slowly increasing coefficient, together with a well chosen initialisation, could train deep and recurrent networks that had appeared to need second-order methods.
 
@@ -38,7 +38,7 @@ $$
 u_{k+1}=(1+\beta-\eta\lambda)u_k-\beta u_{k-1}.
 $$
 
-The error tends to zero exactly when $0\lt\eta\lambda\lt2(1+\beta)$, a wider range than the $0\lt\eta\lambda\lt2$ of gradient descent. The two roots of $r^2-(1+\beta-\eta\lambda)r+\beta=0$ have product $\beta$. When
+The error tends to zero from every initial state exactly when $0\lt\eta\lambda\lt2(1+\beta)$, a wider range than the $0\lt\eta\lambda\lt2$ of gradient descent. The two roots of $r^2-(1+\beta-\eta\lambda)r+\beta=0$ have product $\beta$. When
 
 $$
 (1-\sqrt\beta)^2\lt\eta\lambda\lt(1+\sqrt\beta)^2,
@@ -59,7 +59,7 @@ The argument uses a fixed Hessian. Smoothness and strong convexity alone do not 
 <details>
 <summary>A gradient component repeats the pattern +g, +g, -g, -g. At beta = 0.9, does the buffer damp it as it damps a sign change at every step?</summary>
 
-No. Once the response repeats, the largest magnitude is $(1+\beta)g/(1+\beta^2)$, about $1.05g$, against $0.53g$ for alternation at every step. Cancellation depends on how soon the sign changes compared with the memory of the buffer, and two steps of agreement are enough to lose half of it.
+No. Once the response repeats, the largest magnitude is $(1+\beta)g/(1+\beta^2)$, about $1.05g$, against $0.53g$ for alternation at every step. Cancellation depends on how soon the sign changes compared with the memory of the buffer, and two steps of agreement almost double the peak response here.
 
 </details>
 
@@ -69,7 +69,9 @@ No. Once the response repeats, the largest magnitude is $(1+\beta)g/(1+\beta^2)$
 
 The same $\eta$ and $\beta$ mean different updates in different formulations. An exponential average $m_{k+1}=\beta m_k+(1-\beta)g_k$ is the buffer above multiplied by $1-\beta$, so it needs step $\eta/(1-\beta)$ to produce the same trajectory. A second choice stores the step itself, $v_{k+1}=\beta v_k+\eta_kg_k$ and $w_{k+1}=w_k-v_{k+1}$. It agrees with our buffer while $\eta$ is constant. When the step changes from $\eta$ to $\eta'$, our form rescales the whole history at once, while the second form keeps old gradients at the old step. [Goyal et al. (2017), p. 4](https://arxiv.org/pdf/1706.02677#page=4) point out that code storing $v$ needs a momentum correction at such a change.
 
-[`torch.optim.SGD`](https://docs.pytorch.org/docs/2.15/generated/torch.optim.SGD.html) uses $m_{k+1}=\beta m_k+(1-\tau)g_k$ and multiplies by the current learning rate at the update. Here $\tau$ is its `dampening` argument, zero by default, and the first buffer is set to the first gradient without the factor $1-\tau$. With `nesterov=True` it steps along $g_k+\beta m_{k+1}$:
+[`torch.optim.SGD`](https://docs.pytorch.org/docs/2.15/generated/torch.optim.SGD.html) uses $m_{k+1}=\beta m_k+(1-\tau)g_k$ and multiplies by the current learning rate at the update. Here $\tau$ is its `dampening` argument, zero by default, and the first buffer is set to the first gradient without the factor $1-\tau$. With `nesterov=True` it steps along $g_k+\beta m_{k+1}$. The pseudocode assumes nonzero momentum, zero dampening and zero weight decay.
+
+<CodeOnly>
 
 ~~~text
 g = grad(w)                      # [d]
@@ -78,12 +80,14 @@ d = g + beta * m if nesterov else m
 w = w - eta * d
 ~~~
 
-Nesterov's method is usually written with the gradient taken at a look-ahead point, $v_{k+1}=\beta v_k-\eta\nabla f(\theta_k+\beta v_k)$ and $\theta_{k+1}=\theta_k+v_{k+1}$. For constant $\eta$ and $\beta$, storing $w_k=\theta_k+\beta v_k$ gives the update in the code, so the gradient is taken at the stored parameters. On a quadratic the look-ahead replaces $\beta$ by $\beta(1-\eta\lambda)$ in the displacement term, which damps steep directions more strongly ([Sutskever et al., theorem 2.1](https://proceedings.mlr.press/v28/sutskever13.pdf#page=4)).
+</CodeOnly>
+
+Nesterov's method is usually written with the gradient taken at a look-ahead point, $v_{k+1}=\beta v_k-\eta\nabla f(\theta_k+\beta v_k)$ and $\theta_{k+1}=\theta_k+v_{k+1}$. For constant $\eta$ and $\beta$, storing $w_k=\theta_k+\beta v_k$ gives the update in the code, so the gradient is taken at the stored parameters. On a quadratic the look-ahead replaces $\beta$ by $\beta(1-\eta\lambda)$ in the displacement term, whose magnitude is below $\beta$ for $0\lt\eta\lambda\lt2$ ([Sutskever et al., theorem 2.1](https://proceedings.mlr.press/v28/sutskever13.pdf#page=4)).
 
 <details>
 <summary>A run uses the exponential-average buffer with step 0.1 and beta 0.9. Which step gives the same trajectory in torch.optim.SGD with dampening 0?</summary>
 
-With both buffers starting at zero, the unnormalised buffer is ten times the average, so the step is 0.01. PyTorch sets its first buffer to the full gradient, so the match is exact when the exponential average is also initialised to the first gradient divided by $1-\beta$. Otherwise the early steps differ.
+With both buffers starting at zero, the unnormalised buffer is ten times the average, so the step is 0.01. The first PyTorch buffer is $g_0$ and the first exponential-average buffer is $(1-\beta)g_0$, so the factor of ten applies from the first step.
 
 </details>
 
@@ -93,14 +97,14 @@ With both buffers starting at zero, the unnormalised buffer is ten times the ave
 
 Averaging many gradients suggests that momentum should reduce the noise floor of <Link id="sgd" />. Follow one sampling error $\xi_j$ through the buffer. It enters the displacement at step $j$ with weight 1, at the next step with weight $\beta$, then $\beta^2$. Before the gradients respond, its total effect on $w$ is $-\eta\xi_j/(1-\beta)$. A plain step of size $\eta/(1-\beta)$ moves by the same amount at once. Momentum spreads each error over several updates, and a persistent gradient is amplified by exactly the same factor.
 
-The stationary calculation confirms this picture for small steps. On a scalar quadratic with curvature $h$, additive independent noise of variance $\sigma^2/B$ and $\eta h$ small, the heavy-ball floor is approximately $\eta\sigma^2/[4B(1-\beta)]$, the floor of plain SGD with step $\eta/(1-\beta)$. The exact formula is <a href="#/sgd/momentum">equation (8) of the anchor</a>. Keeping $\eta$ fixed and adding $\beta=0.9$ therefore raises the floor about tenfold. With the exponential-average buffer the same nominal $\eta$ is ten times smaller in our units, and this comparison changes accordingly.
+The stationary calculation confirms this picture for small steps. On a scalar quadratic with curvature $h$, additive independent noise of variance $\sigma^2/B$ and $\eta h$ small, the heavy-ball floor is approximately $\eta\sigma^2/[4B(1-\beta)]$. This is also the leading term for plain SGD with step $\eta/(1-\beta)$ when that step times $h$ is small. The exact formula is <a href="#/sgd/momentum">equation (8) of the anchor</a>. Keeping $\eta$ fixed and adding $\beta=0.9$ therefore raises the floor about tenfold. With the exponential-average buffer the same nominal $\eta$ is ten times smaller in our units, and this comparison changes accordingly.
 
-The gain measured in practice comes from the early phase, when the mean gradient is large compared with its noise. [Sutskever et al., pp. 2-3](https://proceedings.mlr.press/v28/sutskever13.pdf#page=2) separate that phase from the later one dominated by noise. [Kidambi et al. (2018)](https://arxiv.org/pdf/1803.05591) construct linear regression problems on which stochastic heavy ball is no better than SGD for any choice of its parameters. In the workloads of [Shallue et al. (2019)](https://arxiv.org/pdf/1811.03600), momentum matched SGD at small batches and extended the range over which a larger batch saves updates (<a href="#/sgd/evidence">evidence</a>).
+Momentum can help in the early phase, when the mean gradient is large compared with its noise. [Sutskever et al., pp. 2-3](https://proceedings.mlr.press/v28/sutskever13.pdf#page=2) separate that phase from the later one dominated by noise. [Kidambi et al. (2018)](https://arxiv.org/pdf/1803.05591) construct linear regression problems on which stochastic heavy ball is no better than SGD for any choice of its parameters. In the workloads of [Shallue et al. (2019)](https://arxiv.org/pdf/1811.03600), momentum matched SGD at small batches and extended the range over which a larger batch saves updates (<a href="#/sgd/evidence">evidence</a>).
 
 <details>
 <summary>A training loss has levelled off under SGD. You add momentum 0.9 to torch.optim.SGD and keep the learning rate. What do you expect, and what would you do instead?</summary>
 
-If the plateau is a noise floor and the quadratic model applies, the floor rises, by about ten times for small $\eta h$. A plateau is lowered by reducing $\eta/B$ (<Link id="decay" /> or a larger batch). Momentum helps when the slow progress comes from conditioning, which a longer run of consistently signed gradients would indicate.
+If the plateau is a noise floor and the quadratic model applies, the floor rises, by about ten times for small $\eta h$. A plateau is lowered by reducing $\eta/B$ (<Link id="decay" /> or a larger batch). Momentum helps when the slow progress comes from conditioning, as in the quadratic of <Ref id="quadratic" />.
 
 </details>
 

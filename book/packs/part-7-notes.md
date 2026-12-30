@@ -73,3 +73,9 @@ From the test-time-compute plan.
 - The power law needs only the behaviour near zero: if the density of success rates behaves as `K p^(b-1)` there, `1 - c(n)` behaves as `K Gamma(b) n^-b`. It is asymptotic, and a benchmark is a finite set of questions, so it holds only over a range of `n`.
 - Over questions of mixed difficulty, majority-vote accuracy need not be monotone in the number of samples: `chen2024are` pp. 5-7.
 - Sampling as posterior inference: `murphy2024reinforcement` 6.2.3.1 p. 149 and 6.2.4.11 pp. 155-156. Textbook: `rl` 5.2-5.3 pp. 44-49, 7 pp. 101-111, 9.3 p. 130.
+
+## kv-cache
+
+- `mqa` p. 6, sec. 3.1: for incremental multi-query decoding the ratio of memory accesses to arithmetic is Theta(1/d + n/(dh) + 1/b), against Theta(n/d + 1/b) for multi-head (in the text). Here d is the model width, h the head count, n the length and b the batch.
+- `mqa` p. 8, table 1: on WMT14 English-German the development BLEU was 26.7 with multi-head and 26.5 with multi-query attention.
+- Open search: the bound b beta / (W + bC) is simple and is probably published, perhaps in the JAX scaling book. It was not found. It ignores overlap, on-chip caches and communication.

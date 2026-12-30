@@ -222,63 +222,63 @@ Later reasoning models let a mode, effort level or token budget set how long the
 
 ## kv-cache: KV cache
 
-Store past keys and values and append new ones so decoding attends to the history without rebuilding it.
+In a causal model a new token leaves the keys and values of earlier tokens unchanged, so generation can store them and compute only the new row, as long as old positions keep their numbers. The store grows with every token and is read at every step, so this memory traffic, more than arithmetic, often limits decoding speed.
 - standard, reviewed. Has text, exercises.
 - teaches: KV cache.
 - graph-edges: needs attention, masks; needed by prefill-decode, paged-attention, long-context; covers mqa, gqa, mla, sliding-window, prefill-decode; same idea as mqa, state-space-models, agents-tools; fixed by paged-attention; makes practical decoding.
 
 ## prefill-decode: Prefill and decode
 
-Prefill processes many tokens in parallel. Decode adds tokens one at a time and repeatedly reads cached state.
+Prefill passes all prompt tokens through the model at once, and decode passes one new token per request. A decode pass rereads the weights and cache to do little arithmetic, so at rated chip speeds a long prompt is limited by arithmetic and a small decode batch by memory bandwidth.
 - standard, reviewed. Has text, exercises.
 - teaches: Prefill and decode.
 - graph-edges: needs kv-cache; needed by continuous-batching, speculative-decoding; covered by kv-cache; same idea as roofline.
 
 ## continuous-batching: Continuous batching
 
-Admit and remove sequences between decoding steps instead of waiting for a fixed batch to finish.
+Continuous batching chooses the requests in the batch anew before every decoding step, so a finished answer leaves at once and a waiting request takes its place. If all requests are present from the start, every step takes the same time and prompts and memory cost nothing, it finishes them all within twice the shortest possible time.
 - standard, reviewed. Has text, exercises.
 - teaches: Continuous batching.
 - graph-edges: needs prefill-decode; needed by paged-attention; same idea as warps.
 
 ## paged-attention: Paged attention
 
-Store cache in fixed-size blocks and map logical token positions to physical blocks.
+Paged attention stores each key and value cache in small blocks of equal size, taken as the text grows and found through a table, so a sequence wastes less than one block and equal prefixes can share blocks. The attention result is the same in exact arithmetic, and one long sequence still needs just as much cache.
 - standard, reviewed. Has text, exercises.
 - teaches: Paged attention, Fragmentation.
 - graph-edges: needs kv-cache, continuous-batching; same idea as memory; fixes kv-cache.
 
 ## speculative-decoding: Speculative decoding
 
-A draft proposes tokens that the target checks in parallel while preserving the target distribution under the acceptance rule.
+A small draft model proposes several tokens and the large model checks them in one pass, accepting or replacing them so that the output has exactly the distribution of the large model. It saves time only if the draft is cheap and often accepted and the large model would otherwise leave arithmetic units idle.
 - standard, reviewed. Has text, exercises.
 - teaches: Speculative decoding.
 - graph-edges: needs prefill-decode; same idea as monte-carlo; makes practical decoding.
 
 ## long-context: Long context
 
-Prefill attention and stored KV state grow with context length, while usable recall requires separate evaluation.
+With full attention, the cache of a prompt grows in proportion to its length and the arithmetic of reading it with the square of the length. A model that accepts a long prompt may still fail far beyond its training length or miss facts inside it, so the window size alone promises neither.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs kv-cache, positions, memory; needed by rag; covers rag, agents-tools; same idea as rope, hybrids; trades off with rag.
+- graph-edges: needs kv-cache, positions; needed by rag; covers rag, agents-tools; same idea as rope, hybrids; trades off with rag.
 
 ## rag: Retrieval-augmented generation
 
-Rank passages against the question and test retrieval, correctness and support separately.
+Retrieval-augmented generation ranks passages against a question and gives only the best few to a language model. The model can still answer from its weights, so whether a supporting passage was found, whether the answer is correct and whether the cited text supports it are measured separately.
 - standard, reviewed. Has pack, text.
 - teaches: Retrieval-augmented generation, Dual encoder, Cross-encoder.
-- graph-edges: needs long-context, infonce, metrics; covered by long-context; same idea as clip; trades off with long-context.
+- graph-edges: needs long-context, infonce; covered by long-context; same idea as clip, metrics; trades off with long-context.
 
 ## agents-tools: Agents and tool use
 
-A controller lets the model select tools, observe results and decide subsequent actions within a task loop.
+An agent is a loop in which a program runs the actions that a language model writes and appends the results to the model input. A task of n steps that fail independently and unnoticed, each succeeding with probability p, succeeds with probability p to the power n, and text returned by a tool may carry instructions that the model obeys.
 - standard, reviewed. Has text, exercises.
 - teaches: Agent.
 - graph-edges: needs gpt; covered by long-context; same idea as kv-cache.
 
 ## interpretability: Interpretability
 
-Probes and interventions can test hypotheses about internal features, but correlation alone does not establish cause.
+A probe shows that a property can be computed from the activations of a network, and an intervention shows that the output depends on what was changed, on the inputs that were tried. Neither proves an explanation complete, and nor do the directions that a sparse autoencoder proposes for testing.
 - standard, reviewed. Has text, exercises.
 - teaches: Probe.
 - graph-edges: needs mlp, attention; same idea as linear, lasso, autoencoders.

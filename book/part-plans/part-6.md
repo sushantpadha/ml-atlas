@@ -36,7 +36,7 @@ A streaming multiprocessor schedules instructions for groups of CUDA threads cal
 Registers and shared memory are small and fast. Device memory is larger but costly to access.
 - full, reviewed. Has text, exercises.
 - teaches: High-bandwidth memory.
-- graph-edges: needs warps; needed by bandwidth, shared-memory, coalescing, cache-tiled-matmul, precision, checkpointing, attention-io, interconnects, long-context; covered by profiling; same idea as attention-tiling, paged-attention.
+- graph-edges: needs warps; needed by bandwidth, shared-memory, coalescing, cache-tiled-matmul, precision, checkpointing, attention-io, interconnects; covered by profiling; same idea as attention-tiling, paged-attention.
 
 ## bandwidth: Bandwidth in numbers
 

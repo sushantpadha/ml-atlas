@@ -8,7 +8,6 @@ question: "How can a high-capacity network fit training data without relying on 
 essence: "Regularisation is a change to training that aims at a lower error on held-out data, such as a penalty on the weights, random removal of units or stopping early. It can raise the training loss, and only held-out data can show whether it helped."
 graph-edges:
   needs: [generalisation, mlp]
-  coveredBy: [generalisation]
 research:
   pack: false
   sources: [d2l]

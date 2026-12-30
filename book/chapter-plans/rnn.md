@@ -10,7 +10,7 @@ graph-edges:
   needs: [mlp, backprop]
 research:
   pack: false
-  sources: [d2l]
+  sources: [d2l, pascanu2012difficulty]
 ---
 
 ## Topics

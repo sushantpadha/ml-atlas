@@ -5,12 +5,12 @@ tier: full
 status: planned
 map-parent: convolution
 question: "Why did AlexNet outperform earlier ImageNet systems in 2012?"
-essence: "AlexNet, a convolutional network with ReLU units, was trained with augmentation and dropout on two GPUs and 1.2 million labelled images, and won the 2012 ImageNet competition by a wide margin. Architecture, data and computing speed all changed at once, so the competition result alone does not say how much each one contributed."
+essence: "AlexNet, a convolutional network with ReLU units, was trained on GPUs with augmentation and dropout on 1.2 million labelled images. An average of seven such networks, two pretrained on more images, won the 2012 ImageNet competition by a wide margin. Architecture, data and computing speed all changed at once, so the competition result alone does not say how much each one contributed."
 graph-edges:
   needs: [convolution, activations, sgd]
 research:
   pack: false
-  sources: [d2l]
+  sources: [d2l, alexnet]
 ---
 
 ## Topics

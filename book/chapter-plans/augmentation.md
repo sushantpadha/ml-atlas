@@ -8,7 +8,6 @@ question: "How can known image invariances become extra training examples?"
 essence: "Data augmentation trains on randomly transformed copies of each input while keeping its target. This tells the model which changes to ignore, and it is safe only for transformations that leave the correct answer unchanged."
 graph-edges:
   needs: [generalisation]
-  coveredBy: [representation]
 research:
   pack: false
   sources: [d2l]

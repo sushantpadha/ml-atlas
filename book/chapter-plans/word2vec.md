@@ -5,13 +5,12 @@ tier: standard
 status: planned
 map-parent: null
 question: "How can word vectors encode context from raw text?"
-essence: "Word2vec learns a vector for each word by training it to predict, or be predicted by, the words around it. If negatives are drawn in proportion to word frequency and the vectors have enough dimensions, the best dot product of a word vector and a context vector is their pointwise mutual information minus the logarithm of the number of negatives."
+essence: "Word2vec learns a vector for each word by training it to predict, or be predicted by, the words around it. In the version that predicts context words by telling true pairs from k random ones, if the random words follow word frequency and the vectors have enough dimensions, the best dot product of a word and a context vector is their pointwise mutual information minus log k."
 graph-edges:
   needs: [matmul, sgd, softmax]
-  coveredBy: [embeddings]
 research:
   pack: false
-  sources: [d2l]
+  sources: [d2l, mikolov2013distributed, proceedingsneural]
 ---
 
 ## Topics

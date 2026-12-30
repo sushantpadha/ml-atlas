@@ -10,7 +10,7 @@ graph-edges:
   needs: [convolution, mlp]
 research:
   pack: false
-  sources: [d2l]
+  sources: [d2l, visionlecun98]
 ---
 
 ## Topics

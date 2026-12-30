@@ -9,24 +9,21 @@ None. The topics of the six written chapters come from their headings, and no ol
 ## Proposed text changes
 
 - `transformer-mlp.mdx:7`: keep the example of two flags, but cut the proof that no affine function computes XOR and link `#/mlp/affine`. `mlp` owns it.
-- `initialisation.mdx:152-162`: cut the "Use and cost" column and link `#/activations/choice`, which compares the same activations. Keep the weight variances, which `initialisation` owns.
+- `initialisation.mdx:152-162`: move the ELU and SELU rows to the table of `activations.mdx`, section `choice`, since their costs appear nowhere else. Then cut the "Use and cost" column and link `#/activations/choice`. Keep the weight variances, which `initialisation` owns.
 - `initialisation.mdx:166`: cut the soft threshold of the lasso. `activations` owns it (`activations.mdx:69`).
 
 ## Planned chapters to merge or drop
 
-- `bahdanau-attention`: `attention` already has the alignment, the additive score and its cost, and the experiment on sentence length (sections `pronoun`, `use` and `evidence`). Only the equations of the encoder and decoder are left.
+- `bahdanau-attention`: merge it into `seq2seq` and do not drop it. `attention` already has the alignment, the additive score and its cost, and the experiment on sentence length (sections `pronoun`, `use` and `evidence`). The annotations and the decoder update have no other home. The `sameIdea` edge of `attention` then moves to `seq2seq`.
+- `lenet`, `vgg` and `inception`: no chapter needs or links them, so they could become sections of `alexnet`.
 
 ## Plans outside this part
 
-- `vit`: its `replaced` edge to `convolution` says too much. `vit.mdx:229-244` still offers convolutional stems and ConvNeXt as choices.
+None. Part-plans of other parts change only because of new `needs`.
 
 ## Open doubts
 
-- `initialisation` and `activations` use backpropagation, but the tour has `backprop` after them, at stop 32 against 18 for `initialisation`. `backprop.mdx:404` also treats initialisation as later. A `needs` from `initialisation` to `backprop` would move `backprop` and the chapters it needs forward. No edge was added.
-- `layernorm` is `coveredBy` `batchnorm`, but `layernorm.mdx` already proves the Jacobian of standardisation and the invariances of a weight matrix. The `batchnorm` plan leaves both to `layernorm`. The survey edge may be wrong now.
-- `vae` takes its bound from `em`. This is a `needs`, though `coveredBy` could also fit.
-- `convolution` leaves translation equivariance to `vit`, because `vit.mdx:134` already proves that a linear equivariant map is a circular convolution. Once `convolution` is written, the owner may prefer the proof there.
-- Several planned chapters have no paper in `book/sources.json`, among them `lstm`, `gan`, `diffusion`, `vgg` and `inception`. Their essences and topics are not checked against a source. Research should do that.
+None. The review settled them.
 
 ## Faults in cleaning.md
 

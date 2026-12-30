@@ -155,7 +155,7 @@ Gradient boosting builds a predictor as a sum of small regression trees, each fi
 A predictor chosen to fit a sample usually does better on that sample than on new data from the same source. The gap can be bounded by how many predictors the choice could have produced, or by how much it depends on any one example, and neither bound covers data from a changed distribution.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Generalisation, Test error.
-- graph-edges: needs recipe, sampling; needed by bias-variance-tradeoff, regularisation, augmentation, metrics, evaluation; covers regularisation; same idea as pretraining-data, evaluation, contamination.
+- graph-edges: needs recipe, sampling; needed by bias-variance-tradeoff, regularisation, augmentation, metrics, evaluation; same idea as pretraining-data, evaluation, contamination.
 
 ## bias-variance-tradeoff: Bias-variance tradeoff
 

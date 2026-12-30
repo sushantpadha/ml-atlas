@@ -12,7 +12,7 @@ graph-edges:
     - { to: pca, why: "With a linear encoder and decoder, biases and squared error, the best reconstruction projects the data onto the subspace of the leading principal components. The weights span that subspace but need not be the components.", source: bishop }
 research:
   pack: false
-  sources: [d2l]
+  sources: [d2l, bishop, dae]
 ---
 
 ## Topics

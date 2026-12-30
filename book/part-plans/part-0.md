@@ -99,7 +99,7 @@ The expectation of a quantity weights each of its values by its probability, and
 The variance of a random variable with a finite second moment is its expected squared distance from its mean. The variance of a sum is the sum of all pairwise covariances, so an average of B uncorrelated terms of equal variance has that variance divided by B, and correlated terms need not.
 - full, reviewed. Has pack, text.
 - teaches: Variance, Correlation, Covariance.
-- graph-edges: needs expectation; needed by gaussians, monte-carlo, mle, statistical-bias-variance, sgd, adam, linear, pca, initialisation, batchnorm, layernorm, vae, diffusion, scaling, rmsnorm, representation, results; same idea as evaluation.
+- graph-edges: needs expectation; needed by gaussians, monte-carlo, mle, statistical-bias-variance, sgd, adam, linear, pca, initialisation, batchnorm, layernorm, diffusion, scaling, rmsnorm, representation, results; same idea as evaluation.
 
 ## gaussians: Gaussians
 

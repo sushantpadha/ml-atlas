@@ -7,12 +7,12 @@ map-parent: autoencoders
 question: "How can an autoencoder generate new samples from a usable latent space?"
 essence: "A variational autoencoder models data as decoded from a random code with a fixed prior, and trains the decoder and an encoder that guesses the code by raising one lower bound on the log likelihood. The bound is a reconstruction term minus the divergence of each guessed code distribution from the prior, and new samples come from decoding draws from the prior."
 graph-edges:
-  needs: [autoencoders, variance, kl, em, gaussians]
+  needs: [autoencoders, kl, em, gaussians]
   sameIdea:
     - { to: em, why: "Both raise a lower bound on the likelihood of data with a hidden cause." }
 research:
   pack: false
-  sources: [d2l]
+  sources: [d2l, kingma-welling]
 ---
 
 ## Topics

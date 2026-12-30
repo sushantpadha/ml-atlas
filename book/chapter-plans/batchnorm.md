@@ -10,7 +10,7 @@ graph-edges:
   needs: [mlp, variance, backprop]
 research:
   pack: true
-  sources: [d2l]
+  sources: [d2l, ioffe2015batch, arora2018theoretical, santurkar18]
 ---
 
 ## Topics

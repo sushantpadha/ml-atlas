@@ -8,7 +8,7 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 A multilayer perceptron alternates learned affine maps with a fixed nonlinear function applied to each entry, so its last affine map reads features that were learned with it. Without the nonlinearity the whole stack is one affine map, which cannot compute exclusive or.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Multilayer perceptron, Universal approximation.
-- graph-edges: needs matmul, shapes, linear; needed by backprop, activations, initialisation, lenet, residual, batchnorm, layernorm, regularisation, rnn, autoencoders, gan, transformer-mlp, fitnets, interpretability; same idea as kernels, ntk.
+- graph-edges: needs matmul, shapes, linear; needed by backprop, activations, initialisation, lenet, residual, batchnorm, regularisation, rnn, autoencoders, gan, transformer-mlp, fitnets, interpretability; same idea as kernels, ntk.
 
 ## backprop: Backprop and autodiff
 
@@ -47,7 +47,7 @@ LeNet-5 alternates convolutional layers with subsampling and feeds the result to
 
 ## alexnet: AlexNet and the 2012 shift
 
-AlexNet, a convolutional network with ReLU units, was trained with augmentation and dropout on two GPUs and 1.2 million labelled images, and won the 2012 ImageNet competition by a wide margin. Architecture, data and computing speed all changed at once, so the competition result alone does not say how much each one contributed.
+AlexNet, a convolutional network with ReLU units, was trained on GPUs with augmentation and dropout on 1.2 million labelled images. An average of seven such networks, two pretrained on more images, won the 2012 ImageNet competition by a wide margin. Architecture, data and computing speed all changed at once, so the competition result alone does not say how much each one contributed.
 - full, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs convolution, activations, sgd; needed by vgg, inception; same idea as compute-milestones.
@@ -78,35 +78,35 @@ A residual block returns its input plus the output of a small network, so a zero
 Batch norm standardises each feature with the mean and variance of the current batch and then applies a learned scale and offset. With the small constant epsilon set to zero, the loss ignores the length of each weight vector that feeds a normaliser, and that length only sets how far a plain gradient step turns the vector.
 - standard, planned. Has pack.
 - teaches: no glossary terms.
-- graph-edges: needs mlp, variance, backprop; covers layernorm; same idea as grpo; trades off with layernorm.
+- graph-edges: needs mlp, variance, backprop; same idea as grpo; trades off with layernorm.
 
 ## layernorm: Layer norm
 
 Layer norm subtracts the mean of one token's features, divides by their standard deviation and applies a learned gain and offset. No statistic is shared between tokens or examples, so a token is normalised the same way alone or in a batch, during training and after it.
 - full, reviewed. Has text, exercises.
 - teaches: Batch normalisation, Layer normalisation.
-- graph-edges: needs mlp, variance, backprop; needed by block, rmsnorm; covered by batchnorm; trades off with batchnorm, rmsnorm.
+- graph-edges: needs variance, backprop; needed by block, rmsnorm; trades off with batchnorm, rmsnorm.
 
 ## regularisation: Regularisation
 
 Regularisation is a change to training that aims at a lower error on held-out data, such as a penalty on the weights, random removal of units or stopping early. It can raise the training loss, and only held-out data can show whether it helped.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs generalisation, mlp; covered by generalisation.
+- graph-edges: needs generalisation, mlp.
 
 ## augmentation: Data augmentation
 
 Data augmentation trains on randomly transformed copies of each input while keeping its target. This tells the model which changes to ignore, and it is safe only for transformations that leave the correct answer unchanged.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs generalisation; needed by patient; covered by representation.
+- graph-edges: needs generalisation; needed by patient.
 
 ## word2vec: Word2vec
 
-Word2vec learns a vector for each word by training it to predict, or be predicted by, the words around it. If negatives are drawn in proportion to word frequency and the vectors have enough dimensions, the best dot product of a word vector and a context vector is their pointwise mutual information minus the logarithm of the number of negatives.
+Word2vec learns a vector for each word by training it to predict, or be predicted by, the words around it. In the version that predicts context words by telling true pairs from k random ones, if the random words follow word frequency and the vectors have enough dimensions, the best dot product of a word and a context vector is their pointwise mutual information minus log k.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs matmul, sgd, softmax; covered by embeddings; same idea as embeddings.
+- graph-edges: needs matmul, sgd, softmax; same idea as embeddings.
 
 ## rnn: RNNs
 
@@ -148,7 +148,7 @@ An autoencoder trains an encoder and a decoder to reconstruct each input through
 A variational autoencoder models data as decoded from a random code with a fixed prior, and trains the decoder and an encoder that guesses the code by raising one lower bound on the log likelihood. The bound is a reconstruction term minus the divergence of each guessed code distribution from the prior, and new samples come from decoding draws from the prior.
 - short, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs autoencoders, variance, kl, em, gaussians; same idea as em.
+- graph-edges: needs autoencoders, kl, em, gaussians; same idea as em.
 
 ## gan: GANs
 

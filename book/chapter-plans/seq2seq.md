@@ -10,20 +10,19 @@ graph-edges:
   needs: [rnn, lstm]
 research:
   pack: false
-  sources: [d2l]
+  sources: [d2l, seqvec]
 ---
 
 ## Topics
 
 - introduction: Translation between sequences of different lengths
 - model: The encoder state and the conditional decoder (main result)
-- training: Training on the true previous token and generating from the model's own
 - evidence: Deep LSTMs and reversed input order in translation
 - limits: The single state as a bottleneck
 
 ## Left to other chapters
 
 - lstm: the gated cells that encode and decode
-- gpt: the product of next-token probabilities, and errors from a model's own prefixes
+- gpt: the product of next-token probabilities, teacher forcing, and errors from a model's own prefixes
 - decoding: searching over output sequences
 - attention: the fixed-vector problem measured against sentence length

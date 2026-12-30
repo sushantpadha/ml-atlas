@@ -11,7 +11,7 @@ graph-edges:
   coveredBy: [attention]
 research:
   pack: false
-  sources: [d2l]
+  sources: [d2l, bahdanau]
 ---
 
 ## Topics

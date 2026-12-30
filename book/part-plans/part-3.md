@@ -15,7 +15,7 @@ Text is cut into pieces from a fixed list and an image into square patches of a 
 An embedding table gives every token its own learned row of numbers, so no token's vector constrains another's. Reading a row is a product with a one-hot vector, so through the lookup a row receives the sum of the gradients at every position that holds its token.
 - full, reviewed. Has text, exercises.
 - teaches: Embedding, Weight tying.
-- graph-edges: needs tokens, matmul, shapes; needed by attention, positions, vit, bert, gpt; covers word2vec; same idea as matmul, word2vec.
+- graph-edges: needs tokens, matmul, shapes; needed by attention, positions, vit, bert, gpt; same idea as matmul, word2vec.
 
 ## attention: Attention as a soft lookup
 

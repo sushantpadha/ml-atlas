@@ -11,6 +11,9 @@ assert math.isclose(direct, 2 / 3) and math.isclose(bayes(0.2), direct) and roun
 a = math.log(0.8 / 0.1) + math.log(0.2 / 0.8)
 assert math.isclose(1 / (1 + math.exp(-a)), direct)
 assert 2**20 == 1_048_576
+# A probability model can be moved to a new class share if the old share is known.
+odds = direct / (1 - direct) / (0.2 / 0.8) * (0.5 / 0.5)
+assert math.isclose(odds, 8) and math.isclose(odds / (1 + odds), bayes(0.5))
 
 # The race. Twelve clues agree with the class 62 percent of the time. Two of them appear three more times.
 torch.manual_seed(0)
@@ -54,6 +57,11 @@ print("discriminative", [round(e, 3) for e in dis])
 votes = (2 * Xt[:, :clues] - 1).sum(1)
 floor = torch.where(votes == 0, 0.5, ((votes > 0).float() != Yt).float()).mean().item()
 print("best possible", floor)
+# x, y are the largest sets. Columns 0, 12, 14 and 16 are one clue.
+w = discriminative(x, y)[0].mean(0)
+same = w[[0, 12, 14, 16]]
+assert (same - same[0]).abs().max() < 1e-3
+assert abs(same.sum().item() - w[2:12].mean().item()) < 0.1
 assert gen[0] < dis[0] and gen[1] < dis[1] and gen[2] < dis[2]
 assert all(g > e + 0.03 for g, e in zip(gen[4:], dis[4:]))
 assert round(100 * gen[0]) == 36 and round(100 * dis[0]) in (43, 44) and gen[-1] > 0.24 and 0.2 <= dis[-1] < 0.21 and 0.2 <= floor < 0.21

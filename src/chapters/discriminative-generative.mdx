@@ -26,11 +26,11 @@ The first person built a discriminative model. It learns the target given the in
 
 Both got the same answer, so why would anyone do more work?
 
-Suppose winter comes and half of all evenings are late. The fog itself has not changed its habits. The second person swaps one number, $20\%$ for $50\%$, and gets a new answer of $0.89$. The first person has only two thirds and needs new counts.
+Suppose winter comes and half of all evenings are late. The fog itself has not changed its habits. The second person swaps one number, $20\%$ for $50\%$, and gets a new answer of $0.89$. The first person holds no separate prior. To get the same answer they must know the old share, divide the odds of $2$ by the old prior odds of $1/4$ and multiply by the new prior odds of $1$, which gives $8$ to $1$.
 
 The second model can also run forwards. Draw late or punctual, then draw the weather, and you have a believable evening that never happened. That is what the word generative promises. And it can notice an odd input. If some reading is improbable under both kinds of evening, the model can say so, where the first one would answer with its usual confidence.
 
-The price is that you must describe the inputs, and inputs are complicated. With one weather flag this was easy. With $20$ yes or no measurements there are $2^{20}$ combinations, about a million, and a full table needs a count for each of them in each class. A discriminative model with one weight per measurement needs $21$ numbers. Bishop makes the same point. The inputs may have a great deal of structure that has no effect on the answer.
+The price is that you must describe the inputs, and inputs are complicated. With one weather flag this was easy. With $20$ yes or no measurements there are $2^{20}$ combinations, about a million, and a full table has $2^{20}-1$ free probabilities in each class. A discriminative model with one weight per measurement needs $21$ numbers. Bishop makes the same point. The inputs may have a great deal of structure that has no effect on the answer.
 
 Bayes' rule joins the two roads.
 
@@ -79,7 +79,7 @@ Here is a race that shows both. There are $12$ honest clues, each pointing to th
 
 The generative model leads while data are scarce and then gets stuck. It keeps counting the repeated clues as fresh evidence. Logistic regression needs more examples, learns to share weight among the copies and ends lower.
 
-Ng and Jordan found this pattern in 2001. They compared naive Bayes with logistic regression, a pair that shares one family of curves. The discriminative member never has the higher error once data are unlimited, and the generative one can approach its own limit with a number of examples that grows like the logarithm of the number of features, instead of in proportion to it. In most of their fifteen datasets both regimes showed up.
+Ng and Jordan found this pattern in 2001. They compared naive Bayes with logistic regression, a pair that shares one family of curves. When the discriminative member is fitted to minimise classification error, it never has the higher error once data are unlimited. Under further conditions the generative one can approach its own limit with a number of examples that grows like the logarithm of the number of features, while the bound for the discriminative one grows in proportion to it. In most of their fifteen datasets both regimes showed up.
 
 </Section>
 
@@ -87,9 +87,9 @@ Ng and Jordan found this pattern in 2001. They compared naive Bayes with logisti
 
 Both, and the pair of words helps you see why. As a model of text it is generative. The chain rule splits the probability of a whole text into one factor per token, and <Link id="gpt" /> learns all the factors, so you can sample new text. Each factor by itself is a softmax classifier that predicts the next token given the text so far. The hard problem of describing $p(x)$ became a long list of easy discriminative ones.
 
-<Link id="clip" /> goes the other way. It learns which caption belongs to an image among those in the batch and never learns to draw. That is cheaper, and it is enough for search and classification.
+<Link id="clip" /> goes the other way. It learns which caption belongs to an image among those in the batch and never learns to draw. That is enough for search and classification.
 
-You can also turn a generative model back into a classifier. Ask a language model how probable the text is after "complaint" and after "question", and compare. That is the second person's road with a very good model of the inputs.
+You can also turn a generative model back into a classifier. Ask a language model how probable the text is after "complaint" and after "question", weigh each by how common that class is, and compare. That is the second person's road with a very good model of the inputs.
 
 <details>
 <summary>What happens if you remove the prior and compare only how well each class explains the fog?</summary>
@@ -103,7 +103,7 @@ No. It knows how to judge an evening that you describe. It holds no numbers abou
 
 <details>
 <summary>Some records have no weather entry. Which model copes better?</summary>
-The generative one. It can sum over the two possible values with their probabilities. The other needs a rule for missing inputs.
+The generative one, provided the entry is missing for reasons unrelated to the weather or the outcome. It can sum over the two possible values with their probabilities. The other needs a rule for missing inputs.
 </details>
 
 Bishop section 1.5.4 lists the options and their merits in three pages. Ng and Jordan state the two regimes in the introduction and prove them in section 3.

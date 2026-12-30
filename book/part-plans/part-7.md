@@ -5,87 +5,87 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 
 ## pretraining-data: Pretraining data
 
-Coverage, duplication, quality, licensing and contamination change what training can teach and how results should be read.
+A pretraining corpus is whatever a selection rule keeps, so its quality can only be judged for a stated model, number of training tokens and set of tests. MinHash finds near copies among billions of pages without comparing every pair, because under a random hash two pages share their smallest value with probability equal to the overlap of their sets of short word runs.
 - standard, reviewed. Has text, exercises.
 - teaches: Pretraining, MinHash.
-- graph-edges: needed by kaplan-scaling, contamination; covered by chinchilla; same idea as generalisation, noise.
+- graph-edges: covered by chinchilla; same idea as generalisation, noise, contamination.
 
 ## kaplan-scaling: Kaplan scaling laws
 
-Empirical power laws described loss trends over the studied ranges and suggested compute allocations.
+Kaplan and colleagues found that a language model's loss follows a power law in model size or in data when the other is plentiful, and in compute when size and data are both chosen well, over the range they measured. Their fits advised spending most extra compute on a larger model, an allocation that Chinchilla later revised.
 - standard, reviewed. Has text, exercises.
 - teaches: Scaling law.
-- graph-edges: needs pretraining-data; needed by chinchilla; covered by chinchilla; same idea as least-squares, training-compute; replaced by chinchilla.
+- graph-edges: needs gpt; needed by chinchilla, emergence; covered by chinchilla; same idea as least-squares, training-compute; replaced by chinchilla.
 
 ## chinchilla: Chinchilla compute allocation
 
-Under its compute budget and assumptions, a smaller model trained on more tokens achieved lower loss.
+Under a fixed training compute budget and the recipe of Hoffmann and colleagues, loss is lowest when the number of parameters and the number of training tokens both grow roughly as the square root of the compute. This favours smaller models trained on more tokens than earlier practice used, although the best ratio of tokens to parameters depends on the data and the fit.
 - standard, reviewed. Has text, exercises.
 - teaches: Chinchilla, Compute-optimal.
 - graph-edges: needs kaplan-scaling; needed by scaling-after-chinchilla; covers pretraining-data, kaplan-scaling, scaling-after-chinchilla; same idea as bias-variance-tradeoff, double-descent; replaced kaplan-scaling.
 
 ## scaling-after-chinchilla: Scaling after Chinchilla
 
-Inference demand, data limits and hardware costs change the objective beyond training loss at fixed compute.
+A deployed model also costs compute for every token it processes, so at a fixed target loss a smaller model trained on more tokens has the lower total once enough tokens will be served. The extra tokens can come from further passes over the same text, each worth less than the one before.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs chinchilla; needed by evaluation, algorithmic-progress; covered by chinchilla; same idea as mobileclip, test-time-compute.
+- graph-edges: needs chinchilla; covered by chinchilla; same idea as mobileclip, test-time-compute.
 
 ## evaluation: Model evaluation
 
-Specify dataset, prompt, sampling, tools, compute budget and scoring procedure.
+A benchmark score belongs to a model together with its prompt, inference settings, tools and scoring rule, so two scores compare models only when these are held fixed. A finite set of independent questions still leaves sampling error, which for two models tested on the same questions comes from their differences question by question.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs scaling-after-chinchilla, generalisation; needed by contamination, frontier-today; covers contamination, emergence, frontier-today; same idea as variance, generalisation.
+- graph-edges: needs generalisation; needed by contamination, frontier-today; covers contamination, emergence, frontier-today; same idea as variance, generalisation.
 
 ## contamination: Benchmark contamination
 
-Training data may contain test items or near duplicates, so audit overlap and use fresh evaluations.
+A benchmark score can overstate performance on new questions when test questions leaked into training, and the score alone cannot say by how much. A search for copied runs of words misses paraphrases, while newly written or later-dated questions of matched difficulty test the model without access to its training data.
 - standard, reviewed. Has text, exercises.
 - teaches: Benchmark contamination.
-- graph-edges: needs evaluation, pretraining-data; needed by emergence; covered by evaluation; same idea as generalisation.
+- graph-edges: needs evaluation; covered by evaluation; same idea as generalisation, pretraining-data.
 
 ## emergence: Emergent abilities debate
 
-A thresholded metric can look abrupt even when an underlying score improves smoothly. Test with multiple metrics.
+If each token of an answer is right independently with probability p, a score that requires every token is p raised to the answer length, so it can stay near zero and then jump while p improves smoothly. This explains many reported emergent abilities, but it does not show that every one comes from the scoring rule.
 - standard, reviewed. Has text, exercises.
 - teaches: Emergent ability.
-- graph-edges: needs contamination; covered by evaluation; same idea as metrics.
+- graph-edges: needs kaplan-scaling; covered by evaluation; same idea as metrics.
 
 ## training-compute: Training compute by year
 
-It estimates total arithmetic used in selected training runs and must state its estimation method and uncertainty.
+Training compute is the number of arithmetic operations a training run performs, which lets runs on different hardware be compared. When unpublished it is estimated from active weights times training tokens, or from chips, time, peak speed and the share of the peak achieved, and neither estimate says what the model can do.
 - standard, reviewed. Has text, exercises.
 - teaches: FLOP, Training compute.
-- graph-edges: needs roofline; needed by flops-dollar, power, algorithmic-progress, compute-milestones; covers flops-dollar, power, algorithmic-progress, compute-milestones; same idea as kaplan-scaling.
+- graph-edges: needed by flops-dollar, power, algorithmic-progress, compute-milestones; covers flops-dollar, power, algorithmic-progress, compute-milestones; same idea as kaplan-scaling.
 
 ## flops-dollar: FLOPs per dollar
 
-Falling cost per usable operation can raise affordable training compute, subject to utilisation and system costs.
+A run costs its operation count divided by the operations bought per dollar, which depends on the chip's peak speed, the share of it the run achieves and the hourly price. Spending rises when compute grows faster than work per dollar, and two costs compare only if they count the same items in the same number format.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs training-compute; covered by training-compute; same idea as roofline.
 
 ## power: Power and energy
 
-Training energy depends on device power, run duration and supporting infrastructure.
+A training run's energy is the number of chips times the run time times the average power of each chip, times an overhead for the building. The shorter the time over which that energy is spent, the more power is needed, so a site can limit a large run even when electricity is a small part of its cost.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs training-compute; covered by training-compute; same idea as bandwidth.
 
 ## algorithmic-progress: Algorithmic progress
 
-Better algorithms, data and training recipes can reduce compute needed for a fixed measured result.
+Algorithmic progress is the fall over time in the compute needed to reach a fixed score on a fixed test, estimated for language modelling as a halving about every eight months from 2012 to 2023. The rate depends on the task and score held fixed, includes changes in data and is hard to separate from the effect of scale.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs training-compute, scaling-after-chinchilla; needed by compute-milestones; covered by training-compute; same idea as patient.
+- graph-edges: needs training-compute; covered by training-compute; same idea as patient, compute-milestones.
 
 ## compute-milestones: What compute jumps enabled
 
-Compare dated systems and evaluations while separating compute effects from data and algorithm changes.
+A new system usually differs from an older one in data, architecture, recipe and test as well as in compute, so the gap between their scores does not measure what compute did. It does so only for two runs in which nothing else that affects the score changed, and then only for that setup.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs training-compute, algorithmic-progress; covered by training-compute; same idea as alexnet, frontier-today.
+- graph-edges: needs training-compute; covered by training-compute; same idea as alexnet, algorithmic-progress, frontier-today.
 
 ## sft: Supervised fine-tuning
 
@@ -218,7 +218,7 @@ Published recipes and weights exposed parts of the reasoning training and distil
 Date each system and compare documented training, inference budget, tool use and evaluation conditions.
 - short, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs r1-generation; needed by frontier-today; same idea as on-policy.
+- graph-edges: needs r1-generation; same idea as on-policy, frontier-today.
 
 ## kv-cache: KV cache
 
@@ -285,7 +285,7 @@ Probes and interventions can test hypotheses about internal features, but correl
 
 ## frontier-today: The frontier today
 
-Use dated primary reports for published facts and label outside estimates as inferences.
+On 29 December 2026 the leading closed models published no weight or training token counts in the documents opened, while some open models published enough for a rough estimate of pretraining compute. A claim that one model leads needs the model version, date, benchmark version, reasoning effort and tester, and several gaps between leaders are small.
 - short, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs evaluation, reasoning-after-r1; covered by evaluation; same idea as compute-milestones.
+- graph-edges: needs evaluation; covered by evaluation; same idea as compute-milestones, reasoning-after-r1.

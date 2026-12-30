@@ -57,7 +57,7 @@ Arithmetic intensity is useful FLOPs divided by bytes transferred from the memor
 Attainable FLOPs per second cannot exceed the lower of peak compute and bandwidth times arithmetic intensity.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Roofline model.
-- graph-edges: needs arithmetic-intensity; needed by profiling, training-compute, experiment; covered by profiling; same idea as occupancy, flops-dollar, prefill-decode.
+- graph-edges: needs arithmetic-intensity; needed by profiling, experiment; covered by profiling; same idea as occupancy, flops-dollar, prefill-decode.
 
 ## cuda-kernel: CUDA kernels
 

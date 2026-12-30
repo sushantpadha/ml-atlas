@@ -16,17 +16,17 @@ Suppose we want to regularise a model trained with Adam. The design that suggest
 
 <Section id="penalty" title="A penalty is preconditioned with the gradient">
 
-Under gradient descent the two views agree, since $w-\eta(g+\lambda'w)=(1-\eta\lambda')w-\eta g$. Here $\eta$ is the step size and $g$ the loss gradient. Now replace the step by $-\eta M(g+\lambda'w)$ for a positive definite matrix $M$. The result is $w-\eta\lambda'Mw-\eta Mg$, in which the shrinkage passes through $M$. It equals $(1-\lambda)w-\eta Mg$ for every $w$ only if $\eta\lambda'M=\lambda I$, so no penalty coefficient reproduces decay unless $M$ is a multiple of the identity ([Proposition 2](https://arxiv.org/pdf/1711.05101)).
+Under gradient descent the two views agree, since $w-\eta(g+\lambda'w)=(1-\eta\lambda')w-\eta g$. Here $\eta$ is the step size and $g$ the loss gradient. Now replace the step by $-\eta M(g+\lambda'w)$ for a positive definite matrix $M$. The result is $w-\eta\lambda'Mw-\eta Mg$, in which the shrinkage passes through $M$. It equals $(1-\lambda)w-\eta Mg$ for every $w$ only if $\eta\lambda'M=\lambda I$, so no penalty coefficient reproduces decay unless $M$ is a multiple of the identity ([Proposition 2](https://arxiv.org/pdf/1711.05101#page=3)).
 
-A two-weight example shows the size of the effect. Freeze $M=\mathrm{diag}(1/s_1,1/s_2)$ with gradient scales $s_1=100$ and $s_2=0.01$, and take $\eta=0.001$ and $\lambda'=0.01$. The penalty removes the fraction $\eta\lambda'/s_j$ of weight $j$ per step, which is $10^{-7}$ for the first weight and $10^{-3}$ for the second. The weight with the large gradient scale is regularised ten thousand times more weakly. Decay at rate $\lambda=10^{-5}$ removes the same fraction, $10^{-5}$, from both.
+A two-weight example, with $M$ held fixed, shows the size of the effect. Freeze $M=\mathrm{diag}(1/s_1,1/s_2)$ with gradient scales $s_1=100$ and $s_2=0.01$, and take $\eta=0.001$ and $\lambda'=0.01$. The penalty removes the fraction $\eta\lambda'/s_j$ of weight $j$ per step, which is $10^{-7}$ for the first weight and $10^{-3}$ for the second. The weight with the large gradient scale is regularised ten thousand times more weakly. Decay at rate $\lambda=10^{-5}$ removes the same fraction, $10^{-5}$, from both.
 
-For such a fixed $M$ one can still write decay as a penalty. Decay at rate $\lambda$ is the penalty $(\lambda/(2\eta))\sum_js_jw_j^2$, since its gradient times $\eta/s_j$ is $\lambda w_j$ (Proposition 3 of the same paper). Decoupled decay therefore corresponds to an $L_2$ penalty that weighs coordinates with a large gradient scale more heavily. Adam's matrix changes at every step and depends on the penalty itself when the penalty is inside it, so this identity gives intuition only.
+For such a fixed $M$ one can still write decay as a penalty. Decay at rate $\lambda$ is the penalty $(\lambda/(2\eta))\sum_js_jw_j^2$, since its gradient times $\eta/s_j$ is $\lambda w_j$ ([Proposition 3](https://arxiv.org/pdf/1711.05101#page=4) of the same paper). Decoupled decay therefore corresponds to an $L_2$ penalty that weighs coordinates with a large gradient scale more heavily. Adam's matrix changes at every step and depends on the penalty itself when the penalty is inside it, so this identity gives intuition only.
 
 </Section>
 
 <Section id="update" title="The update and two conventions for the coefficient">
 
-Let $\hat m_k$ and $\hat v_k$ be Adam's bias-corrected averages of the loss gradient and of its square, and $\varepsilon$ its small denominator constant. [Algorithm 2](https://arxiv.org/pdf/1711.05101) of the paper is
+Let $\hat m_k$ and $\hat v_k$ be Adam's bias-corrected averages of the loss gradient and of its square, and $\varepsilon$ its small denominator constant. [Algorithm 2](https://arxiv.org/pdf/1711.05101#page=3) of the paper is
 $$
 w_k=w_{k-1}-s_k\Bigl(\eta\,\frac{\hat m_k}{\sqrt{\hat v_k}+\varepsilon}+\lambda w_{k-1}\Bigr),
 $$
@@ -36,7 +36,7 @@ In PyTorch the learning rate therefore sets the decay per step as well as the le
 $$
 \prod_{k\le T}(1-\eta_k\lambda_{\rm torch})\approx\exp\Bigl(-\lambda_{\rm torch}\sum_{k\le T}\eta_k\Bigr),
 $$
-an approximation whose error in the exponent is of order $\sum_{k\le T}(\eta_k\lambda_{\rm torch})^2$ when each $\eta_k\lambda_{\rm torch}$ is small. With $\eta_k=10^{-3}$ held for $T=10^5$ steps, $\lambda_{\rm torch}=0.01$ gives a factor of $e^{-1}\approx0.37$, and $\lambda_{\rm torch}=0.1$ gives $e^{-10}\approx4.5\times10^{-5}$. These factors isolate the shrinkage from the adaptive move. They illustrate why more steps with the same coefficient can increase the cumulative shrinkage, consistent with the authors' observation that longer runs favoured smaller coefficients (Appendix D). A <Link id="warmup" /> or <Link id="decay" /> schedule changes the total too, through $\sum_k\eta_k$.
+an approximation whose error in the exponent is of order $\sum_{k\le T}(\eta_k\lambda_{\rm torch})^2$ when each $\eta_k\lambda_{\rm torch}$ is small. With $\eta_k=10^{-3}$ held for $T=10^5$ steps, $\lambda_{\rm torch}=0.01$ gives a factor of $e^{-1}\approx0.37$, and $\lambda_{\rm torch}=0.1$ gives $e^{-10}\approx4.5\times10^{-5}$. These factors isolate the shrinkage from the adaptive move. They illustrate why more steps with the same coefficient can increase the cumulative shrinkage, consistent with the authors' observation that longer runs favoured smaller coefficients ([Appendix D](https://arxiv.org/pdf/1711.05101#page=14)). A <Link id="warmup" /> or <Link id="decay" /> schedule changes the total too, through $\sum_k\eta_k$.
 
 The argument called `weight_decay` means different things in two PyTorch classes. In `torch.optim.Adam` it is by default the $L_2$ penalty, and in `torch.optim.AdamW` it is $\lambda_{\rm torch}$. The sample gives both a weight with no data gradient.
 
@@ -68,15 +68,15 @@ $$
 $$
 The left side has magnitude below one, so every resting point has $\lvert w_j\rvert\lt1/\lambda_{\rm torch}$. For $\lvert g_j\rvert$ much smaller than $\varepsilon$ the condition is close to $g_j+\varepsilon\lambda_{\rm torch}w_j=0$, a ridge condition with the much smaller coefficient $\varepsilon\lambda_{\rm torch}$. For $\lvert g_j\rvert$ much larger than $\varepsilon$ it asks for $\lvert w_j\rvert$ close to $1/\lambda_{\rm torch}$, which is 100 at PyTorch's default $0.01$. Rearranging the condition gives $g_j=-\varepsilon\lambda_{\rm torch}w_j/(1-\lambda_{\rm torch}\lvert w_j\rvert)$. Two nonzero weights with different magnitudes therefore require different ridge coefficients, so no single coefficient can reproduce that resting point.
 
-Two limits apply to this argument. It describes fixed points and does not show that the iteration reaches one, and near a minimum Adam's steps need not become small ([noise and limits](#/adam/limits)). It also concerns full-batch gradients, while with minibatches the ratio responds to the noise. What it does establish is that decay under Adam is no hidden $L_2$ penalty with coefficient $\lambda_{\rm torch}$. Its effect lies in the path that training takes under a finite schedule.
+Two limits apply to this argument. It describes fixed points and does not show that the iteration reaches one, and near a minimum Adam's steps need not become small ([noise and limits](#/adam/limits)). It also concerns full-batch gradients, while with minibatches the ratio responds to the noise. What it does establish is that AdamW's decay is no hidden $L_2$ penalty with coefficient $\lambda_{\rm torch}$. A finite schedule usually stops away from any resting point, so this argument does not say what the coefficient does to the trained weights.
 
 </Section>
 
 <Section id="evidence" title="Evidence and scope">
 
-Loshchilov and Hutter trained a 26-layer Shake-Shake residual network on CIFAR-10 over a grid of learning rates and decay coefficients. With decoupled decay the region of low test error was nearly separable in the two, so they could be tuned one at a time, and with the penalty inside Adam it was tilted. [The Adam chapter](#/adam/decoupled-decay) shows the grid from Figure 2, measured after 100 epochs. The evidence is for image classification, as the authors say (p. 9), and does not show that decoupling helps every model or that one coefficient transfers between runs of different length.
+Loshchilov and Hutter trained a 26-layer Shake-Shake residual network on CIFAR-10 over a grid of learning rates and decay coefficients. With decoupled decay the region of low test error was nearly separable in the two, so they could be tuned one at a time, and with the penalty inside Adam it was tilted. The best settings of AdamW also had substantially lower test error than the best settings of Adam with the penalty ([p. 7](https://arxiv.org/pdf/1711.05101#page=7)). [The Adam chapter](#/adam/decoupled-decay) shows the grid from Figure 2, measured after 100 epochs. The evidence is for image classification, as the authors say ([p. 9](https://arxiv.org/pdf/1711.05101#page=9)), and does not show that decoupling helps every model or that one coefficient transfers between runs of different length.
 
-For weights that feed a normalisation layer the loss does not depend on the weight's length, and decay then acts chiefly by setting an effective step size (<Link id="batchnorm" />).
+When a normalisation layer makes the data loss independent of a weight vector's length, shrinking that vector does not change what the network computes, and decay acts instead through the effective step size (<Link id="batchnorm" />). [Van Laarhoven (2017)](https://arxiv.org/pdf/1706.05350) derives this for an $L_2$ penalty, not for decoupled decay, and finds that under Adam the effective step size still depends on the length, as $\eta/\lVert w\rVert$ where SGD has $\eta/\lVert w\rVert^2$ (pp. 4-5).
 
 </Section>
 
@@ -104,7 +104,7 @@ With the penalty, the penalty gradient is the whole gradient, and the weight mov
 </details>
 
 <details>
-<summary>New setting: you replace Adam by plain SGD with learning rate 0.1 but keep AdamW's decoupled rule with coefficient 0.01. Which penalty are you now minimising?</summary>
+<summary>New setting: you replace Adam by plain SGD with learning rate 0.1 but keep AdamW's decoupled rule with PyTorch's coefficient 0.01. Which penalty are you now minimising?</summary>
 
 The step is $(1-\eta\lambda_{\rm torch})w-\eta g=w-\eta(g+\lambda_{\rm torch}w)$, so it is gradient descent on the loss plus $(\lambda_{\rm torch}/2)\lVert w\rVert^2=0.005\lVert w\rVert^2$. With SGD the two views coincide.
 

@@ -105,4 +105,17 @@ for _ in range(20):
 # Tuned heavy ball: the steep coordinate grows before it decays.
 steep = path(4 / 121, (9 / 11) ** 2, 100)[:, 1]
 assert round(float(np.abs(steep).max()), 1) == 3.7
+# Lessard, Recht and Packard: quadratic tuning for mu=1, L=25 need not converge.
+def gradient(x):
+    return 25 * x if x < 1 else x + 24 if x < 2 else 25 * x - 24
+
+
+x = previous = 3.3
+orbit = []
+for _ in range(3000):
+    x, previous = x - gradient(x) / 9 + (4 / 9) * (x - previous), x
+    orbit.append(x)
+assert np.allclose(orbit[-3:], orbit[-6:-3])
+assert np.allclose(sorted(orbit[-3:]), [-1.802, 0.647, 2.116], atol=1e-3)
+
 print("momentum checks passed")

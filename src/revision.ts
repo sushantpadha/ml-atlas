@@ -807,7 +807,7 @@ export const revision: Record<string, Review> = {
       ],
       [
         "twice",
-        "Correlated words are counted as separate evidence. Trust the ranking more than the size of the probability.",
+        "Correlated words are counted as separate evidence. The probabilities move towards zero and one, and the decision can change.",
       ],
     ],
   },
@@ -933,9 +933,9 @@ export const revision: Record<string, Review> = {
   "k-means": {
     after: "down",
     question:
-      "The last boat moves out from 14 to 32. Starting from the buoys at 1 and 11, where do they end up?",
+      "The last point moves from 14 to 32. Starting from the centres at 1 and 11, where do they end up?",
     answer:
-      "At 4.4 and 32. The lost boat keeps a buoy for itself and the other five share one, because its squared distance dominates the cost.",
+      "At 4.4 and 32. The distant point keeps a centre for itself and the other five share one, because its squared distance dominates the cost.",
     recall: [
       [
         "down",
@@ -950,9 +950,9 @@ export const revision: Record<string, Review> = {
   em: {
     after: "shares",
     question:
-      "A fifth bird of wingspan 3.5 joins, exactly in the middle. What share does it get, and which way do the two averages move?",
+      "A fifth observation at 3.5 joins, exactly in the middle. What responsibility does it get, and which way do the two means move?",
     answer:
-      "It stays at one half in each species. It pulls both averages towards the middle, to about 2.41 and 4.59.",
+      "One half for each component. It pulls both means towards the middle, to about 2.41 and 4.59.",
     recall: [
       [
         "shares",
@@ -967,13 +967,13 @@ export const revision: Record<string, Review> = {
   pca: {
     after: "shadow",
     question:
-      "The lock gauge is recorded in units half as large, so all its numbers double. Does the best direction stay on the diagonal?",
+      "The second coordinate is recorded in units half as large, so all its numbers double. Does the best direction stay on the diagonal?",
     answer:
-      "No. It turns towards the lock axis, to about (0.40, 0.92). More variation now sits in the lock numbers, and nothing about the water changed.",
+      "No. It turns towards the second axis, to about (0.40, 0.92). More variance now sits in that coordinate, although nothing about the data changed.",
     recall: [
       [
         "same",
-        "Spread kept plus squared error made is constant. The direction with the longest shadows is the one with the smallest misses.",
+        "Kept variance plus squared error is constant. The direction with the longest projections has the smallest residuals.",
       ],
       [
         "lora",

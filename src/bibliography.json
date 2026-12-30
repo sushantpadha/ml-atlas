@@ -284,14 +284,22 @@
   "id": "1.2.401",
   "url": "http://yann.lecun.com/exdb/publis/pdf/chopra-05.pdf",
   "title": "Learning a Similarity Metric Discriminatively, with Application to Face Verification",
+  "authors": "Chopra et al.",
+  "year": 2005,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "infonce"
+   "metric-learning"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "metric-learning",
+    "section": "history",
+    "title": "From side information to embeddings"
+   }
+  ]
  },
  {
   "id": "1.2.226",
@@ -1164,11 +1172,17 @@
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
+   "em",
    "kl"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
+   {
+    "chapter": "em",
+    "section": "hidden",
+    "title": "Intractable and sampled posteriors"
+   },
    {
     "chapter": "kl",
     "section": "gaussians",
@@ -1875,8 +1889,8 @@
   "cites": [
    {
     "chapter": "metric-learning",
-    "section": "",
-    "title": "Sources"
+    "section": "history",
+    "title": "From side information to embeddings"
    },
    {
     "chapter": "triplet",
@@ -3331,6 +3345,27 @@
   ]
  },
  {
+  "id": "1.2.984",
+  "url": "https://arxiv.org/abs/1703.07737",
+  "title": "In Defense of the Triplet Loss for Person Re-Identification",
+  "authors": "Hermans et al.",
+  "year": 2017,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "metric-learning"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "metric-learning",
+    "section": "deep",
+    "title": "Learned networks as embeddings"
+   }
+  ]
+ },
+ {
   "id": "1.2.180",
   "url": "https://arxiv.org/abs/1703.11008",
   "title": "Computing Nonvacuous Generalization Bounds for Deep (Stochastic) Neural Networks with Many More Parameters than Training Data",
@@ -3907,8 +3942,8 @@
   "cites": [
    {
     "chapter": "k-means",
-    "section": "",
-    "title": "Sources"
+    "section": "codebook",
+    "title": "Vector quantisation and codebooks"
    }
   ]
  },
@@ -6982,8 +7017,8 @@
   "cites": [
    {
     "chapter": "nearest-neighbours",
-    "section": "",
-    "title": "Sources"
+    "section": "memory",
+    "title": "An external memory for a language model"
    }
   ]
  },
@@ -7693,6 +7728,27 @@
   ]
  },
  {
+  "id": "1.2.982",
+  "url": "https://arxiv.org/abs/2003.08505",
+  "title": "A Metric Learning Reality Check",
+  "authors": "Musgrave et al.",
+  "year": 2020,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "metric-learning"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "metric-learning",
+    "section": "evaluate",
+    "title": "Testing a learned space"
+   }
+  ]
+ },
+ {
   "id": "1.2.75",
   "url": "https://arxiv.org/abs/2004.04328",
   "title": "A Brief Prehistory of Double Descent",
@@ -7868,6 +7924,27 @@
     "chapter": "zero",
     "section": "copies",
     "title": "Redundancy in data parallelism"
+   }
+  ]
+ },
+ {
+  "id": "1.2.985",
+  "url": "https://arxiv.org/abs/2005.00341",
+  "title": "Jukebox: A Generative Model for Music",
+  "authors": "Dhariwal et al.",
+  "year": 2020,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "k-means"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "k-means",
+    "section": "check",
+    "title": "Check yourself"
    }
   ]
  },
@@ -10029,7 +10106,7 @@
   ]
  },
  {
-  "id": "1.2.434",
+  "id": "1.1.188",
   "url": "https://arxiv.org/abs/2106.09685",
   "title": "LoRA: Low-Rank Adaptation of Large Language Models",
   "authors": "Hu et al.",
@@ -10041,7 +10118,7 @@
    "lora",
    "pca"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -10061,9 +10138,12 @@
    },
    {
     "chapter": "pca",
-    "section": "",
-    "title": "Sources"
+    "section": "lora",
+    "title": "Low rank in large models"
    }
+  ],
+  "retired": [
+   "1.2.434"
   ]
  },
  {
@@ -13701,8 +13781,8 @@
   "cites": [
    {
     "chapter": "em",
-    "section": "",
-    "title": "Sources"
+    "section": "hidden",
+    "title": "Intractable and sampled posteriors"
    }
   ]
  },
@@ -16149,7 +16229,7 @@
   ]
  },
  {
-  "id": "1.2.192",
+  "id": "1.1.187",
   "url": "https://cs229.stanford.edu/main_notes.pdf",
   "title": "CS229 Lecture Notes",
   "authors": "Ng & Ma",
@@ -16163,7 +16243,7 @@
    "logistic",
    "naive-bayes"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -16173,8 +16253,13 @@
    },
    {
     "chapter": "gda",
-    "section": "",
-    "title": "Sources"
+    "section": "compare",
+    "title": "Comparison with logistic regression"
+   },
+   {
+    "chapter": "gda",
+    "section": "linear",
+    "title": "Shared covariance gives a linear boundary"
    },
    {
     "chapter": "linear",
@@ -16188,9 +16273,12 @@
    },
    {
     "chapter": "naive-bayes",
-    "section": "",
-    "title": "Sources"
+    "section": "next",
+    "title": "Event models and word order"
    }
+  ],
+  "retired": [
+   "1.2.192"
   ]
  },
  {
@@ -16242,8 +16330,8 @@
    },
    {
     "chapter": "kernel-regression",
-    "section": "",
-    "title": "Sources"
+    "section": "attention",
+    "title": "Relation to attention"
    }
   ]
  },
@@ -19244,13 +19332,25 @@
   "fetched": "2026-12-29",
   "topics": [
    "generalisation",
+   "kernel-regression",
    "lasso",
+   "nearest-neighbours",
    "ridge",
    "variance"
   ],
   "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "kernel-regression",
+    "section": "edges",
+    "title": "Error at the edges and local linear regression"
+   },
+   {
+    "chapter": "kernel-regression",
+    "section": "history",
+    "title": "Local averages before attention"
+   },
    {
     "chapter": "lasso",
     "section": "compute",
@@ -19275,6 +19375,11 @@
     "chapter": "lasso",
     "section": "useless",
     "title": "Why ridge keeps every feature"
+   },
+   {
+    "chapter": "nearest-neighbours",
+    "section": "distance",
+    "title": "The choice of distance"
    },
    {
     "chapter": "ridge",
@@ -19714,6 +19819,27 @@
   ],
   "retired": [
    "1.2.763"
+  ]
+ },
+ {
+  "id": "1.2.986",
+  "url": "https://inria.hal.science/inria-00514462v2/document",
+  "title": "Product Quantization for Nearest Neighbor Search",
+  "authors": "Jegou et al.",
+  "year": 2011,
+  "tag": "web",
+  "fetched": "2026-12-30",
+  "topics": [
+   "k-means"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "k-means",
+    "section": "codebook",
+    "title": "Vector quantisation and codebooks"
+   }
   ]
  },
  {
@@ -20555,6 +20681,33 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.987",
+  "url": "https://members.loria.fr/MOBerger/Enseignement/Master2/Exposes/beyer.pdf",
+  "title": "When Is \"Nearest Neighbor\" Meaningful?",
+  "authors": "Beyer et al.",
+  "year": 1999,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "kernel-regression",
+   "nearest-neighbours"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "kernel-regression",
+    "section": "space",
+    "title": "High dimensions and computational cost"
+   },
+   {
+    "chapter": "nearest-neighbours",
+    "section": "cost",
+    "title": "Cost and high dimensions"
+   }
+  ]
  },
  {
   "id": "1.2.532",
@@ -21858,6 +22011,27 @@
   ]
  },
  {
+  "id": "1.2.983",
+  "url": "https://proceedings.neurips.cc/paper/2002/file/c3e4035af2a1cde9f21e1ae1951ac80b-Paper.pdf",
+  "title": "Distance Metric Learning, with Application to Clustering with Side-Information",
+  "authors": "Xing et al.",
+  "year": 2002,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "metric-learning"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "metric-learning",
+    "section": "history",
+    "title": "From side information to embeddings"
+   }
+  ]
+ },
+ {
   "id": "1.2.35",
   "url": "https://proceedings.neurips.cc/paper/2003/file/0fe473396242072e84af286632d3f0ff-Paper.pdf",
   "title": "0fe473396242072e84af286632d3f0ff-Paper.pdf (proceedings.neurips.cc)",
@@ -22064,8 +22238,8 @@
   "cites": [
    {
     "chapter": "discriminative-generative",
-    "section": "",
-    "title": "Sources"
+    "section": "race",
+    "title": "Sample efficiency against asymptotic error"
    },
    {
     "chapter": "logistic",
@@ -22862,8 +23036,13 @@
   "cites": [
    {
     "chapter": "k-means",
-    "section": "",
-    "title": "Sources"
+    "section": "buoys",
+    "title": "Assignments and centres"
+   },
+   {
+    "chapter": "k-means",
+    "section": "down",
+    "title": "Monotonicity, termination and initialisation"
    }
   ]
  },
@@ -23413,7 +23592,8 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "logistic"
+   "logistic",
+   "naive-bayes"
   ],
   "tier": "supporting",
   "cited": true,
@@ -23422,6 +23602,11 @@
     "chapter": "logistic",
     "section": "calibration",
     "title": "Calibration and how to repair it"
+   },
+   {
+    "chapter": "naive-bayes",
+    "section": "twice",
+    "title": "Correlated features are counted twice"
    }
   ]
  },
@@ -23871,15 +24056,21 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "kernel-regression",
    "nearest-neighbours"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
    {
+    "chapter": "kernel-regression",
+    "section": "history",
+    "title": "Local averages before attention"
+   },
+   {
     "chapter": "nearest-neighbours",
-    "section": "",
-    "title": "Sources"
+    "section": "history",
+    "title": "From a vote to an error bound"
    }
   ]
  },
@@ -23965,8 +24156,8 @@
   "cites": [
    {
     "chapter": "metric-learning",
-    "section": "",
-    "title": "Sources"
+    "section": "history",
+    "title": "From side information to embeddings"
    }
   ]
  },
@@ -24250,8 +24441,8 @@
    },
    {
     "chapter": "discriminative-generative",
-    "section": "",
-    "title": "Sources"
+    "section": "fog",
+    "title": "Two routes to one posterior"
    },
    {
     "chapter": "entropy",
@@ -24260,23 +24451,38 @@
    },
    {
     "chapter": "em",
-    "section": "",
-    "title": "Sources"
+    "section": "album",
+    "title": "Mixtures with unknown assignments"
    },
    {
     "chapter": "gda",
-    "section": "",
-    "title": "Sources"
+    "section": "compare",
+    "title": "Comparison with logistic regression"
+   },
+   {
+    "chapter": "gda",
+    "section": "linear",
+    "title": "Shared covariance gives a linear boundary"
    },
    {
     "chapter": "k-means",
-    "section": "",
-    "title": "Sources"
+    "section": "buoys",
+    "title": "Assignments and centres"
+   },
+   {
+    "chapter": "k-means",
+    "section": "count",
+    "title": "Choosing K and the shape of a cluster"
    },
    {
     "chapter": "kernel-regression",
-    "section": "",
-    "title": "Sources"
+    "section": "history",
+    "title": "Local averages before attention"
+   },
+   {
+    "chapter": "kernel-regression",
+    "section": "why",
+    "title": "The locally weighted mean"
    },
    {
     "chapter": "kernels",
@@ -24355,13 +24561,13 @@
    },
    {
     "chapter": "naive-bayes",
-    "section": "",
-    "title": "Sources"
+    "section": "zero",
+    "title": "Smoothing and the linear score"
    },
    {
     "chapter": "nearest-neighbours",
-    "section": "",
-    "title": "Sources"
+    "section": "vote",
+    "title": "The nearest neighbour rule"
    },
    {
     "chapter": "ntk",
@@ -24370,8 +24576,13 @@
    },
    {
     "chapter": "pca",
-    "section": "",
-    "title": "Sources"
+    "section": "lora",
+    "title": "Low rank in large models"
+   },
+   {
+    "chapter": "pca",
+    "section": "shadow",
+    "title": "Projection onto a direction"
    },
    {
     "chapter": "ridge",
@@ -25091,11 +25302,17 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "discriminative-generative",
    "logistic"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
+   {
+    "chapter": "discriminative-generative",
+    "section": "race",
+    "title": "Sample efficiency against asymptotic error"
+   },
    {
     "chapter": "logistic",
     "section": "odds",

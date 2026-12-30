@@ -54,19 +54,19 @@ Ridge regression |  | reviewed | :/Charge for large weights and shrink the weak 
 Lasso regression |  | reviewed | :/Put a corner in the penalty and let weights reach zero
 Logistic regression | 21 | reviewed | :/Let a line predict log odds and charge for confident mistakes
 Softmax regression | 22 | reviewed | :/Integrate the first survey batch for TinyCLIP and GPT
-Discriminative and generative models |  | drafted | :/Guess a late ferry by two roads and race them on little data
-Naive Bayes |  | drafted | :/Add up the evidence of single words and see it counted twice
-Gaussian discriminant analysis |  | drafted | :/Draw a bell for each class and find a straight border
+Discriminative and generative models |  | reviewed | :/Guess a late ferry by two roads and race them on little data
+Naive Bayes |  | reviewed | :/Add up the evidence of single words and see it counted twice
+Gaussian discriminant analysis |  | reviewed | :/Draw a bell for each class and find a straight border
 SVMs and margins |  | reviewed | :/Derive the SVM margin from the distance between class hulls
 Kernels | 23 | done | :/Complete the kernels survey chapter
 Kernel approximation |  | done | :/Complete the kernel approximation and tangent kernel chapters
 Neural tangent kernels |  | done | :/Complete the kernel approximation and tangent kernel chapters
-Kernel regression, Nadaraya-Watson | 24 | drafted | :/Average the neighbours by distance and recognise attention
-Nearest neighbours |  | drafted | :/Classify by asking the closest examples and count what one vote costs
-Metric learning |  | drafted | :/Squeeze the brightness axis until the right photo is closest
-K-means |  | drafted | :/Move two buoys to the average of their boats until nobody switches
-Expectation-maximization |  | drafted | :/Split each bird between two species and refit until it settles
-Principal component analysis |  | drafted | :/Keep the direction that spreads the shadows and lose the least
+Kernel regression, Nadaraya-Watson | 24 | reviewed | :/Average the neighbours by distance and recognise attention
+Nearest neighbours |  | reviewed | :/Classify by asking the closest examples and count what one vote costs
+Metric learning |  | reviewed | :/Squeeze the brightness axis until the right photo is closest
+K-means |  | reviewed | :/Move two buoys to the average of their boats until nobody switches
+Expectation-maximization |  | reviewed | :/Split each bird between two species and refit until it settles
+Principal component analysis |  | reviewed | :/Keep the direction that spreads the shadows and lose the least
 Decision trees |  | drafted | :/Try every first question about the wind and keep the best
 Boosting |  | drafted | :/Fit each new stump to the mistakes and stop in time
 Train and test error | 43 | drafted | :/Judge a model on questions it has never helped to choose

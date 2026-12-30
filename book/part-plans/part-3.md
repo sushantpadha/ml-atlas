@@ -22,7 +22,7 @@ An embedding table gives every token its own learned row of numbers, so no token
 Attention scores each key against a query, turns the scores into weights with a softmax and returns the weighted average of the values. These weights alone maximise expected score plus entropy, so if the scores stay in a fixed range, even the best key's weight shrinks towards zero as keys are added.
 - full, reviewed. Has text, exercises.
 - teaches: Attention.
-- graph-edges: needs embeddings, dot, matmul, softmax; needed by scaling, heads, masks, positions, transformer-mlp, block, rope, mqa, mla, sliding-window, sparse-attention, linear-attention, hybrids, attention-io, kv-cache, interpretability; covers kernel-regression, bahdanau-attention, scaling; same idea as softmax, kernels, kernel-regression, trees, bahdanau-attention, transformer-mlp, moe; trades off with linear-attention; made practical by flashattention.
+- graph-edges: needs embeddings, dot, matmul, softmax; needed by scaling, heads, masks, positions, transformer-mlp, block, rope, mqa, mla, sliding-window, sparse-attention, linear-attention, hybrids, attention-io, kv-cache, interpretability; covers bahdanau-attention, scaling; same idea as softmax, kernels, kernel-regression, trees, bahdanau-attention, transformer-mlp, moe; trades off with linear-attention; made practical by flashattention.
 
 ## scaling: Why we divide by the square root of d_h
 

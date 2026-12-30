@@ -8,7 +8,6 @@ question: "Why can a more flexible model have lower training error yet worse tes
 essence: "For squared loss, the expected error at a point, averaged over training sets, is the noise plus the squared bias of the average prediction plus the variance of the prediction around that average. The identity holds for every method but does not say how either term moves as a model grows."
 graph-edges:
   needs: [generalisation, statistical-bias-variance]
-  coveredBy: [generalisation]
 research:
   pack: false
   sources: [bishop, d2lgeneral, esl]
@@ -30,4 +29,4 @@ research:
 - nearest-neighbours: the number of neighbours
 - kernel-regression: the bandwidth
 - policy-gradients: the variance of a gradient estimate
-- self-consistency: a majority vote over many answers
+- variance: the variance of an average of correlated predictors

@@ -7,7 +7,7 @@ map-parent: linear
 question: "Why prefer one separating hyperplane over another?"
 essence: "On separable data a support vector machine takes the hyperplane whose smallest distance to a training point is largest, which is half the distance between the convex hulls of the two classes, and only points at that distance can fix it. The soft margin lets points violate the margin at a cost, a hinge loss beside a penalty on the squared weights."
 graph-edges:
-  needs: [linear]
+  needs: [dot]
   sameIdea:
     - { to: ridge, why: "Maximising the margin means minimising the squared norm of the weights, the quantity that ridge penalises." }
 research:

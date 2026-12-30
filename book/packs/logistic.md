@@ -188,7 +188,3 @@ Existing: `bishop`, `cs229`, `ngjordan`. New ids needed for: Cramer 2002, Candè
 - Proofs of Sur-Candès, Bai, Owen and Ng-Jordan were not checked; theorem statements and summaries were read.
 - Efron's scan is a university course copy of the JSTOR article.
 - Berkson's dates (1899-1982) and role are from Cramer.
-
-## 15. Kept from the old plan
-
-**Reject option.** The owner's notes ask for it beside section 6. Let a wrong class cost c_e, abstaining cost c_r < c_e and a right answer cost 0. The expected loss of predicting the more probable class is (1 - p_max) c_e, so the Bayes rule predicts when p_max > 1 - c_r/c_e and abstains when p_max < 1 - c_r/c_e (ours; Bishop section 1.5.3 and exercise 1.24 pose it). With two classes and c_r >= c_e/2 it never abstains.

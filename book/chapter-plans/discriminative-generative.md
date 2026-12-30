@@ -7,8 +7,7 @@ map-parent: recipe
 question: "What does each type of classifier learn?"
 essence: "A discriminative model learns the label given the input, and a generative one models inputs and labels together and obtains the label by Bayes' rule. When both can express the same conditionals, direct fitting has the lower or equal conditional log loss with unlimited data, but need not be ahead on a small sample."
 graph-edges:
-  needs: [recipe, random-variables]
-  coveredBy: [logistic]
+  needs: [recipe, logistic, bayes]
 research:
   pack: false
   sources: [bishop, ngjordan, cs229, efron75]

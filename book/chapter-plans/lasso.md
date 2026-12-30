@@ -5,10 +5,9 @@ tier: standard
 status: reviewed
 map-parent: linear
 question: "How can a linear model set some coefficients exactly to zero?"
-essence: "The lasso adds a penalty on the sum of the absolute weights to half the squared error, so a feature has weight zero whenever its inner product with the residual is smaller in size than the penalty, and a large enough penalty gives exact zeros. The selected features need not be the ones that generated the target, and the penalty biases the weights that remain towards zero."
+essence: "The lasso adds the sum of the absolute weights, times a penalty strength, to half the squared error. A feature has weight zero whenever its inner product with the residual is smaller in size than that strength, so a large enough strength gives exact zeros. The selected features need not be the ones that generated the target, and the penalty biases the weights that remain towards zero."
 graph-edges:
   needs: [linear]
-  coveredBy: [linear]
   tradesOff:
     - { to: ridge, why: "The lasso sets some weights exactly to zero, which ridge does not. In Tibshirani's simulations it predicted better than ridge with a few large or moderate true weights, and worse with many small ones.", source: lasso }
 research:

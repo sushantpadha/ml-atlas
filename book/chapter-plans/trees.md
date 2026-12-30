@@ -24,6 +24,7 @@ research:
 
 - boosting: sums of small trees
 - bias-variance-tradeoff: what tree size trades
+- variance: the variance of an average of correlated predictors
 - nearest-neighbours: predicting from close stored examples
 - attention: a lookup that weights every entry smoothly
 - moe: a learned router to a few experts

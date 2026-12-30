@@ -7,7 +7,7 @@ map-parent: k-means
 question: "How can we fit a latent-variable model when assignments are unknown?"
 essence: "Expectation-maximization fits a model with hidden variables by alternately computing the posterior of the hidden values under the current parameters and refitting the parameters with those probabilities as weights. No exact iteration lowers the likelihood of the observed data, but the limit can be a poor local maximum or a saddle point, and some mixture likelihoods have no maximum."
 graph-edges:
-  needs: [mle, expectation]
+  needs: [mle, expectation, kl]
   sameIdea:
     - { to: kl, why: "The gap between the bound and the likelihood is a KL divergence." }
   generalises:

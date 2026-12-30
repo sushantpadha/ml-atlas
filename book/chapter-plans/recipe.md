@@ -9,7 +9,6 @@ question: "What must a training loop specify before it can learn?"
 essence: "A training loop needs a model, which fixes the possible predictions, a loss, which scores them against targets, and an optimiser, which searches for parameters with a small average loss. The loss decides which prediction is best, and a small training loss shows neither that the loss measures what we want nor that new data will be predicted well."
 graph-edges:
   needs: [sgd, mle]
-  coveredBy: [generalisation]
 research:
   pack: false
   sources: [bishop, linreg, gpt2, karpathy-recipe, christiano17]

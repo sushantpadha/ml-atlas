@@ -7,7 +7,7 @@ map-parent: kernels
 question: "How can we predict without fitting model parameters?"
 essence: "A nearest neighbour method predicts from the stored examples closest to a query under a distance chosen in advance, and fits no parameters. With unlimited data the error of copying the single closest label is at most twice the smallest error any classifier can achieve, but with finitely many examples the result depends on the distance and grows costly in high dimensions."
 graph-edges:
-  needs: [dot]
+  needs: [dot, expectation]
   sameIdea:
     - { to: kernel-regression, why: "One fixes the number of voters and the other fixes the width of the window." }
 research:

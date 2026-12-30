@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: discriminative-generative
 question: "How can we classify using simple class-conditional feature counts?"
-essence: "Naive Bayes assumes that the features are independent given the class, so every probability it needs can be estimated by counting, and for binary features its log odds are linear. Correlated features are then counted as separate evidence, which pushes its probabilities towards 0 and 1."
+essence: "Naive Bayes assumes that the features are independent given the class, so every probability it needs can be estimated by counting, and for binary features its log odds are linear. Features that repeat one another are then counted as separate evidence, which pushes its probabilities towards 0 and 1."
 graph-edges:
   needs: [discriminative-generative, bayes]
   sameIdea:

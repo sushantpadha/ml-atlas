@@ -15,7 +15,7 @@ Broadcasting matches the axes of two arrays by position, counting from the last,
 The dot product of two nonzero vectors is the product of their lengths and the cosine of the angle between them, so as a similarity score it mixes direction with length. On vectors of unit length, ranking by dot product, by cosine and by Euclidean distance gives the same order.
 - full, reviewed. Has text, exercises.
 - teaches: Dot product, Cosine similarity, Cauchy-Schwarz inequality.
-- graph-edges: needed by matmul, projections, gradients, kernels, nearest-neighbours, attention, representation; same idea as rope, rmsnorm.
+- graph-edges: needed by matmul, projections, gradients, svm, kernels, nearest-neighbours, attention, representation; same idea as rope, rmsnorm.
 
 ## matmul: Matrices as maps and matmul as many dot products
 
@@ -85,14 +85,14 @@ The eigenvalues of the Hessian are the curvatures of a loss along its eigenvecto
 A random variable is a fixed function on a set of outcomes, so the probability on the outcomes gives it a distribution over its values. That distribution answers every question about the number alone, but does not record how the number depends on any other quantity.
 - full, reviewed. Has pack, text.
 - teaches: Random variable.
-- graph-edges: needed by expectation, bayes, sampling, entropy, discriminative-generative.
+- graph-edges: needed by expectation, bayes, sampling, entropy.
 
 ## expectation: Expectation
 
 The expectation of a quantity weights each of its values by its probability, and is finite when the absolute values have a finite weighted sum. It is linear however strongly the terms depend on each other, but it does not in general commute with a nonlinear function.
 - full, reviewed. Has pack, text.
 - teaches: Expectation, Conditional expectation, Empirical risk, Population risk.
-- graph-edges: needs random-variables; needed by variance, sampling, monte-carlo, entropy, statistical-bias-variance, kernel-regression, k-means, em.
+- graph-edges: needs random-variables; needed by variance, sampling, monte-carlo, entropy, statistical-bias-variance, kernel-regression, nearest-neighbours, k-means, em.
 
 ## variance: Variance
 
@@ -113,7 +113,7 @@ A Gaussian with a positive definite covariance matrix has a density fixed entire
 Bayes' rule gives the probability of a hypothesis after an observation of positive probability: its prior probability times the probability of the observation under it, divided by the total probability of the observation. When the hypothesis is rare, even accurate evidence can leave it improbable.
 - standard, planned. Has nothing yet.
 - teaches: Bayes' rule.
-- graph-edges: needs random-variables; needed by priors-map, naive-bayes, gda; same idea as verifiers.
+- graph-edges: needs random-variables; needed by priors-map, discriminative-generative, naive-bayes, gda; same idea as verifiers.
 
 ## sampling: Sampling
 
@@ -148,7 +148,7 @@ The log loss charges a forecast the negative logarithm of the probability it gav
 The KL divergence from p to q is the extra log loss that the forecast q pays on average when outcomes follow p. It is zero only when the two laws agree and cannot grow when both pass through the same random map, but it is not symmetric and is not a distance.
 - full, reviewed. Has text, exercises.
 - teaches: KL divergence, Total variation distance.
-- graph-edges: needs cross-entropy, entropy; needed by infonce-bound, t-squared, reverse-kl; covered by cross-entropy; same idea as em.
+- graph-edges: needs cross-entropy, entropy; needed by em, infonce-bound, t-squared, reverse-kl; covered by cross-entropy; same idea as em.
 
 ## mle: Maximum likelihood
 

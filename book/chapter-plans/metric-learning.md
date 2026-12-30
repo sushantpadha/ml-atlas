@@ -8,7 +8,6 @@ question: "How can a model learn which examples should count as close?"
 essence: "Metric learning fits a map of the inputs so that distance after the map is smaller for pairs that should be alike than for pairs that should not, usually by asking for a margin between the two. The distance reflects only the distinctions present in the chosen pairs, and training can fail by mapping every input to one point or on pairs that carry no information."
 graph-edges:
   needs: [nearest-neighbours, gradients]
-  coveredBy: [representation]
 research:
   pack: false
   sources: [lmnn, facenet, xing02, chopra05, hermans17, musgrave20]

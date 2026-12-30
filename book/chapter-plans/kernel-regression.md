@@ -9,7 +9,6 @@ question: "How can nearby training targets predict a new target?"
 essence: "Kernel regression predicts the target at a query as the average of the stored targets, each weighted by a nonnegative function of its closeness, which is the least squares fit of one constant around the query. Only the width of the weighting function is fitted, and the number of examples needed grows exponentially with the input dimension."
 graph-edges:
   needs: [expectation]
-  coveredBy: [attention]
 research:
   pack: false
   sources: [bishop, pooling, esl, coverhart, beyer99]

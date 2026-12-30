@@ -50,6 +50,9 @@ torch.testing.assert_close(m, torch.tensor([2., 5.]))
 same = torch.tensor([3.5, 3.5])
 torch.testing.assert_close((share(same) * x[:, None]).sum(0) / share(same).sum(0), same)
 
+# The equal start is a saddle: separating the two averages raises the likelihood.
+assert likelihood(torch.tensor([3.4, 3.6])) > likelihood(same)
+
 # Prediction prompt: a fifth bird of wingspan 3.5 joins.
 x = torch.tensor([1., 3., 3.5, 4., 6.])
 m = torch.tensor([3., 4.])

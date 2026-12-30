@@ -22,7 +22,7 @@ Now compute new averages, and let each bird count in both species, weighted by i
 <g fill="var(--link)"><rect x="92" y="42" width="6.8" height="16" /><rect x="92" y="84" width="34.0" height="16" /><rect x="92" y="126" width="56.0" height="16" /><rect x="92" y="168" width="83.2" height="16" /><rect x="246" y="42" width="0.1" height="16" /><rect x="246" y="84" width="17.8" height="16" /><rect x="246" y="126" width="72.2" height="16" /><rect x="246" y="168" width="89.9" height="16" /></g>
 <g><text x="188" y="55">8%</text><text x="188" y="97">38%</text><text x="188" y="139">62%</text><text x="188" y="181">92%</text><text x="342" y="55">0%</text><text x="342" y="97">20%</text><text x="342" y="139">80%</text><text x="342" y="181">100%</text></g>
 </svg>
-<figcaption>Computed shares for the first guess and after the averages have settled. The rest of each bar belongs to the terns.</figcaption>
+<figcaption>Computed shares, rounded to whole percents, for the first guess and after the averages have settled. The rest of each bar belongs to the terns.</figcaption>
 </figure>
 
 <figure>
@@ -50,7 +50,7 @@ We want parameters under which the observed wingspans are likely. The trouble is
 
 The loop avoids the hard function by working with a lower one that touches it. Think of a bumpy ceiling and a smooth board held underneath. Lift the board until it touches the ceiling at your present position. Walk along the board to its highest point. The ceiling there is at least as high as the board, so you have risen. Lift the board again and repeat.
 
-The shares hold the board. The refit walks along it. Like k-means, the walk can end on a small hill, so the start matters.
+The shares hold the board. The refit walks along it. Like k-means, the loop can stop short of the best parameters, so the start matters.
 
 Let $z$ be the hidden species of one bird and $q(z)$ any set of shares. For parameters $\theta$, multiply and divide inside the logarithm and split it.
 
@@ -83,11 +83,11 @@ repeat:
 
 The recipe needs only a hidden cause, a way to guess it from the data and a way to refit once it is guessed.
 
-A variational autoencoder raises the same board. Its hidden cause is a code with many coordinates, for which the exact shares cannot be computed, so a network learns to guess them. The gap no longer closes completely.
+A variational autoencoder raises the same board. Its hidden cause is a code with many coordinates, for which the exact shares cannot be computed, so a network learns to guess them. The gap then generally does not close ([Kingma and Welling, 2013](https://arxiv.org/pdf/1312.6114)).
 
 A layer in <Link id="moe" /> mixes experts with weights that are a softmax, as our shares are. There the weights come from a trained router and are learned by gradient descent along with everything else.
 
-Reasoning models offer a recent case. The question and the final answer are known. The working between them is hidden. In a method by Singh and colleagues, the model writes several solutions for each problem, a program keeps those that end in the right answer, and the model is trained on what was kept. Then it repeats. The authors describe it as expectation-maximization for reinforcement learning. Guess the hidden part with the present model, then refit as if the guess were data. <Link id="rlvr" /> covers the reward and <Link id="sft" /> the refit.
+Reasoning models offer a recent case. The question and the final answer are known. The working between them is hidden. In a method by Singh and colleagues, the model writes several solutions for each problem, a program keeps those that end in the right answer, and the pretrained model is fine-tuned on what was kept. Then the loop repeats with the new model as the writer, each time fine-tuning from the pretrained weights. The authors describe it as expectation-maximization for reinforcement learning. Guess the hidden part with the present model, then refit as if the guess were data. <Link id="rlvr" /> covers the reward and <Link id="sft" /> the refit.
 
 The family has a common weakness. The second step trusts guesses made by the first. A wrong belief that explains the data well enough confirms itself in every round.
 
@@ -103,7 +103,7 @@ It grows without limit, because an ever narrower bell is ever higher at its cent
 
 <details>
 <summary>Does a higher likelihood prove that there are two species?</summary>
-No. The number was your assumption. More components always fit at least as well, as with k-means.
+No. The number was your assumption. When the proportions are fitted too, adding a component never lowers the best likelihood.
 </details>
 
 Bishop section 9.2.2 lists the steps for bells and section 9.3.2 shows the limit to k-means. Section 9.4 contains the argument with the board in general form.

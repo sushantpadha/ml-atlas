@@ -72,7 +72,7 @@ $$
 s(q,z)=E_Q(q)^\top E_P(z).
 $$
 
-This is the architecture of <Link id="clip" /> with passages in place of images. DPR uses two BERT-base networks and takes the class-token output, of width $768$ ([p. 3, Eq. 1](https://arxiv.org/pdf/2004.04906#page=3)). The separation is what makes it affordable. All $M$ passage vectors can be computed once, before any question arrives. A network that reads the question and passage together can score them more accurately, but it would have to run on every pair.
+This is the architecture of <Link id="clip" /> with passages in place of images. DPR uses two BERT-base networks and takes the class-token output, of width $768$ ([p. 3, Eq. 1](https://arxiv.org/pdf/2004.04906#page=3)). The separation is what makes it affordable. All $M$ passage vectors can be computed once, before any question arrives. A network that reads the question and passage together can use interactions between their tokens, but exhaustive scoring would require running it for every pair.
 
 DPR trains with <Link id="infonce" />. Each question has one positive passage, $B-1$ negatives from other pairs in a batch of $B$, and additional negatives that BM25 ranks highly. On Natural Questions development data, adding $128$ such negatives to $127$ in-batch negatives raised the top-$20$ answer-string hit rate from $73.0\%$ to $78.0\%$. Passage B is a hard negative of this kind. An unlabelled passage that also answers the question would be a false negative. [Karpukhin et al., pp. 3, 6, Table 3](https://arxiv.org/pdf/2004.04906#page=6).
 
@@ -189,7 +189,7 @@ $$
 p_{\text{seq}}(y_i\mid x,y_{\lt i})=\sum_z p(z\mid x,y_{\lt i})\,p(y_i\mid x,z,y_{\lt i}),
 $$
 
-where $p(z\mid x,y_{\lt i})$ is the **posterior** weight of the passage given the tokens so far. The token model keeps the **prior** weight $p(z\mid x)$ at every step. So the sequence model increasingly favours passages that explain the start of its answer, and the token model is free to switch.
+where $p(z\mid x,y_{\lt i})$ is the **posterior** weight of the passage given the tokens so far. The token model keeps the **prior** weight $p(z\mid x)$ at every step. So the sequence model favours passages that explain the start of its answer, and the token model is free to switch.
 
 Let two passages have prior weights $0.6$ and $0.4$, and let a two-token answer have first-token probabilities $0.9$ and $0.1$ under them and second-token probabilities $0.1$ and $0.9$. The sequence model gives $0.6(0.09)+0.4(0.09)=0.09$. The token model mixes at each step and gives $0.58\times0.42=0.2436$. The posterior form checks the first figure: after one token the first passage has weight $0.54/0.58=0.931$, the second token has probability $0.931(0.1)+0.069(0.9)=0.155$, and $0.58\times0.155=0.09$. The token mixture gives more weight to this combination, which could join two relevant facts or attach one bridge's date to another.
 
@@ -262,7 +262,7 @@ On the ASQA question set, ChatGPT given $5$ passages had exact-match recall of $
 
 ### Better retrieval, same answers
 
-[Karpukhin et al., p. 8, Table 4](https://arxiv.org/pdf/2004.04906#page=8) found that higher retrieval accuracy usually gave better answers. Yet in an independent replication, adding BM25 to DPR raised the hit rate at $20$ on Natural Questions by three points and left the answer score at $41.2$ ([Ma et al., p. 6, Table 3](https://arxiv.org/pdf/2104.05740#page=6)). A gain in $R$ passes through to accuracy only if the reader uses the new hits.
+[Karpukhin et al., p. 8, Table 4](https://arxiv.org/pdf/2004.04906#page=8) found that higher retrieval accuracy usually gave better answers. Yet in an independent replication, adding BM25 to DPR raised the hit rate at $20$ on Natural Questions by three points and left the answer score at $41.2$ ([Ma et al., p. 6, Table 3](https://arxiv.org/pdf/2104.05740#page=6)). With existing hits and remaining misses unchanged, accuracy rises only if the reader answers more of the converted questions correctly.
 
 </Section>
 

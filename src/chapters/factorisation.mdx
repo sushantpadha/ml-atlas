@@ -2,7 +2,7 @@ A trained dense layer $W$ with $m$ outputs and $n$ inputs can be replaced by two
 
 <Section id="replacement" title="Replacing a trained layer">
 
-A rank-$8$ adapter and a rank-$8$ replacement for a $512\times512$ weight each hold $8192$ numbers. The adapter produces $Wx+PAx$, so the original weight still contributes even if the update is merged into it. The replacement produces $PAx$, and the two factors must now approximate the entire map. [Hu et al. 2021, pp. 4-5](https://arxiv.org/pdf/2106.09685#page=4).
+A rank-$8$ adapter and a rank-$8$ replacement for a $512\times512$ weight each hold $8192$ numbers. The <Link id="lora">LoRA</Link> adapter produces $Wx+PAx$, so the original weight still contributes even if the update is merged into it. The replacement produces $PAx$, and the two factors must now approximate the entire map. [Hu et al. 2021, pp. 4-5](https://arxiv.org/pdf/2106.09685#page=4).
 
 Write $x\in\mathbb R^n$ for one input column, $b\in\mathbb R^m$ for the bias and $y=Wx+b$ for the trained layer. The replacement is
 
@@ -10,7 +10,7 @@ $$
 u=Ax,\qquad \widehat y=Pu+b,\qquad A\in\mathbb R^{r\times n},\ P\in\mathbb R^{m\times r}.
 $$
 
-Apply the bias and any original activation after the second product. Inserting an activation between the factors changes the function being approximated.
+Apply the bias and any original activation after the second product. Inserting a ReLU between scalar factors $P=A=1$, for example, sends $-1$ to $0$, although their product is the identity.
 
 > **A factored layer.** Replacing $W$ by $PA$ with intermediate width $r$ confines the outputs before the bias to a subspace of dimension at most $r$. Below the break-even rank it has fewer weights and fewer multiply-accumulates. Its accuracy depends on the inputs and its latency on how the two products run.
 
@@ -45,7 +45,7 @@ $$
 r(m+n)<mn \quad\Longleftrightarrow\quad r<\frac{mn}{m+n}.
 $$
 
-For a $512\times512$ projection the threshold is $256$. At rank $8$ the factors hold $4096$ weights each, or $1/32$ of the dense count. A $2048\times512$ map has a threshold of $409.6$, so its largest saving rank is $409$. Batch size multiplies both operation counts by the same amount. One bias adds $m$ numbers to both storage counts.
+For a $512\times512$ projection rank $256$ exactly matches the dense weight count. At rank $8$ the factors hold $4096$ weights each, or $1/32$ of the dense count. A $2048\times512$ map has a threshold of $409.6$, so its largest saving rank is $409$. Rank $410$ requires $1{,}049{,}600$ weights against $1{,}048{,}576$ for the dense map. Batch size multiplies both operation counts by the same amount. One bias adds $m$ numbers to both storage counts.
 
 With weights of two bytes the alternatives for our $512\times512$ layer compare as follows. The last column counts multiply-accumulates for one input, before biases.
 
@@ -56,7 +56,7 @@ With weights of two bytes the alternatives for our $512\times512$ layer compare 
 | LoRA, separate paths | 540,672 | 8,192 | 270,336 |
 | LoRA, merged after training | 524,288 | 8,192, then merged | 262,144 |
 
-Truncation by itself requires no training. A merged rank-$8$ update can leave a weight at full rank. For instance, adding a projection onto eight coordinates to $I_{512}$ gives a diagonal matrix with eight entries equal to $2$ and the rest equal to $1$.
+Truncation by itself requires no training. A merged rank-$8$ update can leave a weight at full rank. For instance, adding a projection onto eight coordinates to $I_{512}$ gives a diagonal matrix with eight entries equal to $2$ and the rest equal to $1$, so the merged weight still has rank $512$.
 
 Why does width $r$ limit the function at all? Every value of $\widehat y-b$ is a combination of the $r$ columns of $P$. So the pair can reproduce $W$ on every input only if $\operatorname{rank}W\le r$. That is also enough: writing the singular value decomposition $W=U\Sigma V^\top$, take $P=U\Sigma$ and $A=V^\top$ over the nonzero singular values ([Deisenroth et al., pp. 135-138](https://mml-book.github.io/book/mml-book.pdf#page=135)). Low rank limits the number of independent output directions. It does not force any particular entry to be zero, unlike <Link id="structured">pruning</Link> of weights or units.
 
@@ -82,7 +82,7 @@ $$
 
 This needs no Gaussian assumption. It uses the second moment about zero, $M=\operatorname{Cov}(x)+\mu\mu^\top$ for mean $\mu$, and replacing it by the covariance would ignore the error on the mean. Now let the second coordinate carry most of the energy, $M=\operatorname{diag}(0.001,1)$. Keeping the first coordinate of our example costs an expected squared error of $1$. Keeping the second costs $100(0.001)=0.1$, ten times less, though it discards the singular value $10$. If the first second moment is $a$ instead of $0.001$, the two losses are $1$ and $100a$, so the preferred coordinate switches at $a=0.01$.
 
-If calibration gives $a=0.001$ and deployment gives $a=1$, the input-weighted fit incurs error $100$ where plain truncation incurs $1$. Check the error on held-out inputs and measure task performance after replacing the layer.
+If calibration gives $a=0.001$ and deployment gives $a=1$, the input-weighted fit incurs error $100$ where plain truncation incurs $1$. A small layer error can also erase the information the task needs. Suppose the inputs are $(1,\pm\epsilon)$ with equal probability and the label is the sign of the second coordinate. A classifier that reads the sign of the second output, treating zero as positive, is always correct with $W$. With only the first coordinate retained it is correct half the time, even though the squared layer error is only $\epsilon^2$.
 
 </Section>
 
@@ -106,9 +106,9 @@ torch.testing.assert_close(y, x @ (P @ A).T + b)
 
 </CodeOnly>
 
-With the weights alone, truncate the SVD of $W$. The discarded squared singular values give the error. With calibration data, ASVD scales the columns by a power of their mean absolute activations before truncation and undoes that scale in $A$. The full second moment also accounts for correlations and gives the optimum for one input law (<Ref id="weighted" />). Storing it costs $O(n^2)$ numbers, or 64 MiB in FP32 at $n=4096$. [Yuan et al., pp. 5-6](https://arxiv.org/pdf/2312.05821#page=5), [Wang et al., pp. 4-5](https://arxiv.org/pdf/2403.07378#page=4).
+With the weights alone, truncate the SVD of $W$. The squared Frobenius error is the sum of the discarded squared singular values. If all singular values are equal, truncation loses a fraction $1-r/\min(m,n)$ of the squared norm. For $I_{512}$ at rank $8$ that fraction is $504/512$. With calibration data, ASVD scales the columns by a power of their mean absolute activations before truncation and undoes that scale in $A$. The full second moment also accounts for correlations and gives the optimum for one input law (<Ref id="weighted" />). Storing it costs $O(n^2)$ numbers, or 64 MiB in FP32 at $n=4096$. SVD-LLM uses a Cholesky factor for whitening, then updates layers in sequence so each update sees the effects of the earlier replacements. [Yuan et al., pp. 5-6](https://arxiv.org/pdf/2312.05821#page=5), [Wang et al., pp. 4-5](https://arxiv.org/pdf/2403.07378#page=4).
 
-Structured pruning removes existing hidden units. Factoring adds an internal width to a single map with the same input and output shapes. At a fixed byte budget, also compare lower precision, which can retain full rank. Use fresh samples for the layer error, then test the modified network since each later layer receives changed inputs. See [structured pruning](#/structured) and the [held-out check for quantisation](#/ptq/heldout).
+Structured pruning removes existing hidden units and keeps the nonlinearity between the two altered layers. Factoring adds an internal width to a single map with the same input and output shapes. At a fixed byte budget, also compare lower precision, which can retain full rank. Fit on calibration samples and use fresh samples to measure relative squared layer error $\sum_i\lVert (W-PA)x_i\rVert^2/\sum_i\lVert Wx_i\rVert^2$ when the denominator is positive. Then test the modified network on the task, since each later layer receives changed inputs. See [structured pruning](#/structured) and the [held-out check for quantisation](#/ptq/heldout).
 
 </Section>
 

@@ -80,6 +80,19 @@ for a in (.001, .01, .02):
 ridge = .9 / 99
 assert abs(100 * (.001 + ridge) - (1 + ridge)) < 1e-12
 
+# A small squared layer error can erase the classification signal.
+epsilon = 0.01
+inputs = torch.tensor([[1., epsilon], [1., -epsilon]], dtype=F)
+dense_outputs = inputs @ W.T
+rank_one_outputs = inputs @ torch.diag(torch.tensor([10., 0.], dtype=F))
+labels = inputs[:, 1] >= 0
+assert ((dense_outputs[:, 1] >= 0) == labels).sum().item() == 2
+assert ((rank_one_outputs[:, 1] >= 0) == labels).sum().item() == 1
+torch.testing.assert_close(
+    (dense_outputs - rank_one_outputs).square().sum(dim=1),
+    torch.full((2,), epsilon**2, dtype=F),
+)
+
 # Further numbers printed in the chapter.
 assert 512 * 512 * 2 == 524288 and (512 * 512 + 8192) * 2 == 540672
 assert 512 * 512 + 8192 == 270336 and 409 * 2560 < 2048 * 512 < 410 * 2560 == 1049600

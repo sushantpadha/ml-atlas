@@ -31,3 +31,4 @@ research:
 - lasso: why an absolute penalty sets coefficients to zero
 - autoencoders: codes learned by reconstructing the input
 - attention: what attention weights do and do not identify
+- chain-of-thought: whether a written explanation shows what decided the answer

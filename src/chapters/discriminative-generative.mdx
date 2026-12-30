@@ -1,10 +1,18 @@
-<Section id="fog" title="Two ways to guess the evening ferry">
+A classifier needs the probability $p(y\mid x)$ of a label $y$ given an input $x$. A **discriminative** model fits this conditional directly. A **generative** model fits how inputs and labels arise together, $p(x,y)$, and obtains the conditional by Bayes' rule. The generative route must describe the inputs, which costs assumptions, and in return gives a density for $x$ and, when the assumptions hold, needs less data. When both can express the same conditionals, direct fitting has the lower or equal conditional log loss in the limit of infinite data, but it need not be ahead on a small sample.
 
-Out of a hundred evenings, the ferry was late on $20$. Fog lay over the harbour on $16$ of those late evenings and on $8$ of the punctual ones. Tonight there is fog. How likely is a late ferry?
+<Section id="fog" title="Two routes to one posterior">
 
-Count the foggy evenings only. There were $24$ and the ferry was late on $16$ of them, so the answer is two thirds. That is the whole calculation, and you never had to ask how common fog is.
+Take a binary label, whether the evening ferry is late, and a binary input, whether there is fog over the harbour. Out of a hundred evenings the ferry was late on $20$. Fog was present on $16$ of the late evenings and on $8$ of the punctual ones. Tonight there is fog. What is the chance of a late ferry?
 
-A second person takes a longer road. First, how do late evenings look? They are foggy $80\%$ of the time. How do punctual evenings look? They are foggy $10\%$ of the time. How common are late evenings at all? $20\%$. Then combine the three numbers and arrive at two thirds as well.
+The direct route conditions on the input. Fog occurred on $24$ evenings and the ferry was late on $16$ of them, so $p(\text{late}\mid\text{fog})=2/3$. The share of foggy evenings never has to be modelled.
+
+The other route estimates two other things first. The **class-conditional** probability of fog is $80\%$ on late evenings and $10\%$ on punctual ones, and the **class prior** of a late evening is $20\%$. Bayes' rule
+
+$$
+p(y\mid x)=\frac{p(x\mid y)\,p(y)}{\sum_{y'}p(x\mid y')\,p(y')}
+$$
+
+then gives $0.8\times0.2/(0.8\times0.2+0.1\times0.8)=0.16/0.24=2/3$.
 
 <figure>
 <table>
@@ -15,39 +23,33 @@ A second person takes a longer road. First, how do late evenings look? They are 
 <tr><td>Chance of late</td><td>16 / 24</td><td>4 / 76</td><td>20 / 100</td></tr>
 </tbody>
 </table>
-<figcaption>Invented counts for a hundred evenings. The first person reads the last row. The second person models the two rows above it.</figcaption>
+<figcaption>Invented counts for a hundred evenings. The discriminative model needs only the last row. The generative model describes the two rows above it and the share of each in all evenings.</figcaption>
 </figure>
 
-The first person built a discriminative model. It learns the target given the input, $p(y\mid x)$. The second built a generative model. It learns how inputs of each kind come about, $p(x\mid y)$, together with how common each kind is, $p(y)$.
+The first route is a discriminative model and the second a generative one. The answers agree here because a two by two table has no structure to impose: either route reproduces the observed frequencies. They differ once the model is smaller than the table.
+
+> **The two classifiers.** A discriminative model parameterises $p(y\mid x)$ and leaves $p(x)$ unspecified. A generative model parameterises $p(x\mid y)$ and $p(y)$, and therefore also $p(x)=\sum_y p(x\mid y)\,p(y)$.
+
+[Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf) (section 1.5.4) adds a third kind, a **discriminant function**, which maps $x$ straight to a label and gives no probability at all. The rest of this chapter asks what the extra model of the inputs buys, what it costs, and which classifier has the lower error at a given sample size.
 
 </Section>
 
-<Section id="extra" title="What the longer road buys">
+<Section id="extra" title="What a model of the inputs adds">
 
-Both got the same answer, so why would anyone do more work?
+Suppose winter comes and half of all evenings are late, while late and punctual evenings remain as foggy as before. The generative model replaces one number, the prior $0.2$, by $0.5$ and obtains $0.4/0.45=0.89$. A conditional model that holds only the value $2/3$ can be moved to the new prior too, provided the old prior is recorded: divide the odds $2$ by the old prior odds $1/4$ and multiply by the new prior odds $1$, which gives $8$ to $1$. Bishop (section 1.5.4) makes this correction for classifiers trained on artificially balanced data, and notes that a bare discriminant function cannot be corrected this way.
 
-Suppose winter comes and half of all evenings are late. The fog itself has not changed its habits. The second person swaps one number, $20\%$ for $50\%$, and gets a new answer of $0.89$. The first person holds no separate prior. To get the same answer they must know the old share, divide the odds of $2$ by the old prior odds of $1/4$ and multiply by the new prior odds of $1$, which gives $8$ to $1$.
+The generative model can do two further things. It can be sampled, by drawing $y$ from the prior and then $x$ from $p(x\mid y)$, which produces an evening that never happened. It also assigns a density $p(x)$ to each input, so an input that is improbable under every class can be flagged, as far as the fitted densities can be trusted (Bishop, section 1.5.4).
 
-The second model can also run forwards. Draw late or punctual, then draw the weather, and you have a believable evening that never happened. That is what the word generative promises. And it can notice an odd input. If some reading is improbable under both kinds of evening, the model can say so, where the first one would answer with its usual confidence.
+The price is the description of the inputs. With $20$ binary measurements there are $2^{20}$, about a million, input patterns, and an unrestricted class-conditional table has $2^{20}-1$ free probabilities in each class. A logistic model with one weight per measurement and an offset has $21$ numbers. A generative model therefore has to assume structure in $p(x\mid y)$, and much of the true structure may have no effect on $p(y\mid x)$.
 
-The price is that you must describe the inputs, and inputs are complicated. With one weather flag this was easy. With $20$ yes or no measurements there are $2^{20}$ combinations, about a million, and a full table has $2^{20}-1$ free probabilities in each class. A discriminative model with one weight per measurement needs $21$ numbers. Bishop makes the same point. The inputs may have a great deal of structure that has no effect on the answer.
-
-Bayes' rule joins the two roads.
-
-$$
-p(y\mid x)=\frac{p(x\mid y)\,p(y)}{\sum_{y'}p(x\mid y')\,p(y')}.
-$$
-
-For the ferry, $0.8\times0.2=0.16$ and $0.1\times0.8=0.08$, so the chance is $0.16/0.24=2/3$. With the winter share it is $0.4/0.45=0.89$.
-
-Take two classes and write $a$ for the log of the ratio of the two numerators. Divide top and bottom by the first one.
+For two classes, Bayes' rule always has the same shape. Divide numerator and denominator by $p(x\mid 1)\,p(1)$:
 
 $$
 p(y{=}1\mid x)=\frac{1}{1+e^{-a}}=\sigma(a),\qquad
 a=\log\frac{p(x\mid 1)}{p(x\mid 0)}+\log\frac{p(1)}{p(0)}.
 $$
 
-So every two-class generative model is a sigmoid of some score. The models differ in the score they allow. If $a$ turns out linear in $x$, the generative model and logistic regression describe the same family of curves. They still find different curves from the same data, because one maximises $\sum_b\log p(x_b,y_b)$ and the other $\sum_b\log p(y_b\mid x_b)$.
+Every two-class generative model with positive densities is thus a sigmoid of a score, its log odds $a$, and the assumption about $p(x\mid y)$ decides which scores are possible. When $a$ is linear in $x$, as for <Link id="naive-bayes">naive Bayes</Link> and for <Link id="gda">Gaussian classes with a shared covariance</Link>, every conditional the generative model can express is also a logistic regression. The two still fit different members of that family from the same data, because one maximises $\sum_b\log p(x_b,y_b)$ and the other $\sum_b\log p(y_b\mid x_b)$ over examples $b$.
 
 ~~~text
 generative:                         discriminative:
@@ -60,11 +62,25 @@ generative:                         discriminative:
 
 </Section>
 
-<Section id="race" title="Who wins with little data?">
+<Section id="race" title="Sample efficiency against asymptotic error">
 
-The generative model makes a strong assumption about the inputs. An assumption is a kind of knowledge. When it is roughly right, you need less data. When it is wrong, more data will not repair it.
+The two objectives differ by one term. Since $p(x,y)=p(y\mid x)\,p(x)$, the expected joint log loss of parameters $\theta$ is
 
-Here is a race that shows both. There are $12$ honest clues, each pointing to the right answer $62\%$ of the time. Two of them appear in the data three more times under other names. The generative model assumes that all $18$ columns are independent within a class, which is false. Logistic regression assumes nothing about the columns. Which one do you expect ahead at $16$ examples, and which at $1000$?
+$$
+\mathbb E\bigl[-\log p_\theta(x,y)\bigr]
+=\underbrace{\mathbb E\bigl[-\log p_\theta(y\mid x)\bigr]}_{L(\theta)}
++\mathbb E\bigl[-\log p_\theta(x)\bigr].
+$$
+
+A discriminative fit minimises $L$ alone. A generative fit minimises the sum, so it may accept a larger $L$ to explain the inputs better. This gives the comparison with unlimited data.
+
+**Proposition.** Suppose every conditional of the generative family belongs to the discriminative family, and both population minimisers exist. Then the discriminative limit has $L$ no larger than the generative limit.
+
+**Proof.** The conditional of the generative limit is one of the candidates over which the discriminative fit minimises $L$. $\square$
+
+If the generative model is correct, so that the data come from some $p_{\theta^*}(x,y)$ in its family, its population fit recovers that distribution and with it the true $p(y\mid x)$, and the two limits tie. The term in $p(x)$ then carries true information about $\theta$. If the model is wrong, the same term pulls the fit away from the best conditional, and more data do not remove the gap. The proposition concerns log loss. It does not order the classification error of two maximum likelihood fits.
+
+On a small sample the order can reverse. Consider $12$ binary clues, independent given the class, each pointing to the right label $62\%$ of the time. Two of them appear in the data three more times under other names, so there are $18$ columns. The generative model assumes that all $18$ are independent within a class, which is false. Logistic regression assumes nothing about $p(x)$. Which one do you expect ahead at $16$ examples, and which at $1000$?
 
 <figure>
 <svg viewBox="0 0 390 216" role="img" aria-label="Test error against the number of training examples. The generative model starts at 36 percent and levels off near 25. Logistic regression starts at 43 percent, crosses near 40 examples and reaches 20 percent.">
@@ -74,22 +90,40 @@ Here is a race that shows both. There are $12$ honest clues, each pointing to th
 <g textAnchor="middle"><text x="56" y="194">8</text><text x="143" y="194">32</text><text x="230" y="194">128</text><text x="317" y="194">512</text><text x="210" y="212">Training examples, on a log axis</text></g>
 <text x="130" y="42">discriminative</text><text x="262" y="110">generative</text>
 </svg>
-<figcaption>Average test error over 200 training sets of each size, on simulated data. The best possible error is about 20 percent.</figcaption>
+<figcaption>Test error on 20,000 examples, averaged over 200 training sets of each size, on simulated data. The generative model is naive Bayes with Laplace smoothing; the discriminative one is logistic regression with a squared penalty of 0.01 on its weights. The Bayes error is about 20 percent.</figcaption>
 </figure>
 
-The generative model leads while data are scarce and then gets stuck. It keeps counting the repeated clues as fresh evidence. Logistic regression needs more examples, learns to share weight among the copies and ends lower.
+The generative model leads while data are scarce and then levels off. With unlimited data it still counts each repeated clue four times: its error tends to $0.246$, against a Bayes error of $0.204$. Logistic regression needs more examples, divides one clue's weight among its four copies and ends near the Bayes error.
 
-Ng and Jordan found this pattern in 2001. They compared naive Bayes with logistic regression, a pair that shares one family of curves. When the discriminative member is fitted to minimise classification error, it never has the higher error once data are unlimited. Under further conditions the generative one can approach its own limit with a number of examples that grows like the logarithm of the number of features, while the bound for the discriminative one grows in proportion to it. In most of their fifteen datasets both regimes showed up.
+Why can the generative fit settle so quickly? Each naive Bayes parameter is a frequency, estimated separately. If each class has at least $n$ examples, Hoeffding's inequality and a union bound over the $2d$ frequencies of $d$ binary features show that without smoothing every one is within $\varepsilon$ of its limit with probability at least $1-\delta$ once
+
+$$
+n\ge\frac{\log(4d/\delta)}{2\varepsilon^2}.
+$$
+
+The number of features enters only through a logarithm. With $\varepsilon=\delta=0.05$, going from $20$ features to $20{,}000$ raises the bound from $1476$ to $2858$. [Ng and Jordan (2001)](https://proceedings.neurips.cc/paper_files/paper/2001/file/7b7a53e239400a13bd6be6c91c4f6c4e-Paper.pdf) stated this for the smoothed estimates (lemma 3). Accurate parameters do not yet give an accurate classifier, because the score adds $d$ estimated terms. It can differ from its limit by order $d\sqrt{(\log d)/n}$, so the error follows only when few inputs have a limiting score that close to zero, on the scale of $d$ (theorem 4, which also assumes probabilities bounded away from $0$ and $1$). Under such a condition a number of examples of order $\log d$ suffices (corollary 6). For logistic regression fitted to minimise classification error, the bound they quote for reaching its limit is of order $d$, and that limit is never worse than the naive Bayes one (propositions 1 and 2). In experiments on fifteen data sets the two regimes mostly appeared, with some cases, mainly small sets, where logistic regression had not caught up (section 4).
+
+The opposite case, a correct generative model, was analysed earlier. [Efron (1975)](https://www.uio.no/studier/emner/matnat/math/STK9200/h21/efron_jasa1975.pdf) took two Gaussian classes with a shared covariance and compared the expected error in excess of the Bayes error for the plug-in Gaussian rule and for logistic regression, as the sample grows. Let $\Delta$ be the distance between the class means in standard deviations (the Mahalanobis distance). At equal priors the **relative efficiency** of logistic regression, the ratio of the two excess errors, is
+
+| $\Delta$ | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| efficiency | 0.995 | 0.899 | 0.641 | 0.343 |
+
+Both excesses fall as $1/B$ with sample size $B$, so an efficiency of $1/3$ means logistic regression needs about three times the examples for the same excess. The loss is negligible when the classes overlap heavily and large when they are well separated. Efron's reason to use logistic regression nonetheless is robustness: its conditional model remains valid for a wider class of exponential family densities. Ng and Jordan (section 5) explain why Efron's gap is mild beside theirs: a full covariance matrix has to be estimated from a number of examples that grows with $d$, unlike the diagonal model behind naive Bayes, and Efron assumed the Gaussian model true.
 
 </Section>
 
 <Section id="modern" title="Which kind is a language model?">
 
-Both, and the pair of words helps you see why. As a model of text it is generative. The chain rule splits the probability of a whole text into one factor per token, and <Link id="gpt" /> learns all the factors, so you can sample new text. Each factor by itself is a softmax classifier that predicts the next token given the text so far. The hard problem of describing $p(x)$ became a long list of easy discriminative ones.
+As a model of text, a language model is generative. The chain rule writes the probability of a whole text as one factor per token, <Link id="gpt" /> learns all the factors, and so new text can be sampled. Each factor taken alone is a <Link id="softmax">softmax classifier</Link> of the next token given the text so far, hence discriminative with respect to that token. The hard problem of describing $p(\text{text})$ becomes a sequence of classification problems.
 
-<Link id="clip" /> goes the other way. It learns which caption belongs to an image among those in the batch and never learns to draw. That is enough for search and classification.
+<Link id="clip" /> makes the other choice. It learns which caption belongs to an image among those in the batch, a conditional model, and does not learn to draw images. That is enough for search and classification.
 
-You can also turn a generative model back into a classifier. Ask a language model how probable the text is after "complaint" and after "question", weigh each by how common that class is, and compare. That is the second person's road with a very good model of the inputs.
+A generative model can be turned back into a classifier. To sort a message, ask a language model how probable its text is after the heading "complaint" and after "question", weigh each by how common that class is, and apply Bayes' rule. This is the generative route with a much richer model of the inputs.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the prior and compare only how well each class explains the fog?</summary>
@@ -98,14 +132,17 @@ You act as if both classes were equally common. The chance of a late ferry becom
 
 <details>
 <summary>Can the discriminative model produce a typical late evening?</summary>
-No. It knows how to judge an evening that you describe. It holds no numbers about how common fog is.
+No. It gives the chance of a late ferry for an input you supply. It holds no numbers about how the input is distributed.
 </details>
 
 <details>
 <summary>Some records have no weather entry. Which model copes better?</summary>
-The generative one, provided the entry is missing for reasons unrelated to the weather or the outcome. It can sum over the two possible values with their probabilities. The other needs a rule for missing inputs.
+The generative one, provided the entry is missing for reasons unrelated to the weather or the outcome. It can sum over the two possible values with their probabilities. The other needs a separate rule for missing inputs.
 </details>
 
-Bishop section 1.5.4 lists the options and their merits in three pages. Ng and Jordan state the two regimes in the introduction and prove them in section 3.
+<details>
+<summary>The only input is one binary feature. With unlimited data, can naive Bayes and logistic regression with an offset disagree?</summary>
+No. With one feature the independence assumption is empty, so the generative model contains the true joint distribution. Logistic regression with an offset and one weight can take any two probabilities strictly between 0 and 1, so it contains the true conditional. Both limits equal the truth, provided no probability is exactly 0 or 1.
+</details>
 
 </Section>

@@ -1054,8 +1054,27 @@ section:hover .permalink,
 }
 .steps {
   display: flex;
-  gap: 10px;
-  margin-bottom: 18px;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.steps button {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 13.5px;
+  box-shadow: none;
+}
+.steps button:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, var(--paper));
+  box-shadow: none;
+}
+.steps button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
 }
 figure input[type="checkbox"] {
   width: auto;
@@ -1133,7 +1152,8 @@ figure label {
   margin: 15px 0;
 }
 .cells button {
-  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 4px;
   padding: 13px 0;
 }
 .cells button.shared {
@@ -1158,16 +1178,18 @@ figure label {
 }
 .numbers {
   display: grid;
-  border-inline: 1px solid var(--muted);
+  gap: 4px;
   margin-top: 9px;
   font-size: 17px;
   font-variant-numeric: tabular-nums;
 }
 .numbers > * {
   padding: 10px 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--paper) 65%, transparent);
 }
 .numbers button {
-  border: 1px solid var(--line);
+  background: var(--paper);
 }
 .numbers .chosen,
 .numbers button[aria-pressed="true"] {

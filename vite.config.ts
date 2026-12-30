@@ -123,7 +123,8 @@ export default defineConfig({
       load(id) {
         if (!/^\0virtual:(bibliography|bibtex)$/.test(id)) return;
         const book = readBook();
-        for (const file of [sourcesFile, ...bookFiles()])
+        const plans = book.chapters.map((c) => `${plansDir}/${c.id}.md`);
+        for (const file of [sourcesFile, ...plans, ...bookFiles()])
           this.addWatchFile(resolve(file));
         if (id.endsWith("bibtex")) {
           const entries = Object.keys(book.sources)

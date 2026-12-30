@@ -4,7 +4,7 @@ The owner decides on the first two lists.
 
 ## Topics the text lacks
 
-- `embeddings`: co-occurrence factorisation and PMI, which the old plan had as the main result. Also analogies and geometry, symmetric scores under weight tying, and unigram tokens, hierarchical softmax and GloVe. See `book/packs/part-3-notes.md`.
+- `embeddings`: co-occurrence factorisation and PMI, which the old plan had as the main result. Also analogies and geometry, symmetric scores under weight tying, and unigram tokens, hierarchical softmax and GloVe. See `book/packs/part-2-notes.md`.
 - `positions`: that scores depending only on the offset force rotations (in `positions.md`). Also how to choose frequencies, length generalisation, relative biases beyond one sentence, and 2D positions.
 - `linear-attention`: restricting which pairs are scored, the choice of feature map and the variance of random features, forgetting, and the hardness of approximating softmax.
 - `decoding`: typical sequences, the hardness of finding the best string, the sampling error of Bayes risk, and exact depth-first search.

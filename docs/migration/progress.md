@@ -12,11 +12,11 @@ Read this first when resuming, then issue #12. Update it after every step.
 
 ## Next
 
-Part 4 (#18) is merged. Part 8 (#26) is merged. Part 5 (#23) is merged. Part 0 (#19) is merged. Part 3 (#22) is merged. Part 7 (#25) is merged. Part 1 (#20) is merged. Part 6 (#24) is merged. Part 2 is reviewed, and its builder is applying the fixes on `21-part-2-plans`. After it comes one Opus pass over all nine part-plans (#17). An Opus review follows each, and the coordinator applies its fixes. Findings for the owner go in `docs/migration/findings/`. `library-missing.md` lists the six cited works we still lack.
+All nine parts (#18 to #26) are merged. One Opus session reads the nine part-plans together and fixes problems between them, on `17-across-parts`. Findings for the owner go in `docs/migration/findings/`. `library-missing.md` lists the six cited works we still lack.
 
 #8 is being built on `8-split-app` in its own worktree (Sonnet high). Two Sol reviewers follow.
 
-Issues in this order: #17 with #18 to #26, #8, #28.
+Issues in this order: #17, #8, #28.
 
 ## How to work
 

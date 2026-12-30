@@ -10,4 +10,4 @@ Unverified (minor): statements read only from the pack (Vapnik and Chervonenkis 
 
 Where to look: `reuse` (the counting bound (4) is assembled from Blum and Hardt and Dwork et al.), `appendix-sauer`, the three figures at 390 px (no browser check, no build).
 
-Strict review for issue #9 (2026-12-30): second read of the whole chapter. Rederived (1) to (8), the least squares identity, the Rademacher, stability and Sauer proofs, and the values in the tables. No error found. The four figures (Dwork, Recht, Zhang) come from papers under the arXiv non-exclusive licence.
+Strict review for issue #9 (2026-12-30): second read of the whole chapter. Rederived (1) to (8), the least squares identity, the Rademacher, stability and Sauer proofs, and the values in the tables. No error found. The three figures (Dwork, Recht, Zhang) come from papers under the arXiv non-exclusive licence.

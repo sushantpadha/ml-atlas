@@ -2635,7 +2635,7 @@
   ]
  },
  {
-  "id": "1.2.315",
+  "id": "1.1.176",
   "url": "https://arxiv.org/abs/1606.08415",
   "title": "Gaussian Error Linear Units",
   "authors": "Hendrycks & Gimpel",
@@ -2647,7 +2647,7 @@
    "initialisation",
    "transformer-mlp"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -2662,9 +2662,12 @@
    },
    {
     "chapter": "transformer-mlp",
-    "section": "",
-    "title": "Sources"
+    "section": "alone",
+    "title": "Sharing the MLP across tokens"
    }
+  ],
+  "retired": [
+   "1.2.315"
   ]
  },
  {
@@ -3469,8 +3472,8 @@
    },
    {
     "chapter": "masks",
-    "section": "",
-    "title": "Sources"
+    "section": "hold",
+    "title": "Computational cost and checks"
    },
    {
     "chapter": "gpt",
@@ -3494,8 +3497,8 @@
    },
    {
     "chapter": "positions",
-    "section": "",
-    "title": "Sources"
+    "section": "limits",
+    "title": "Limits of additive position encodings"
    },
    {
     "chapter": "block",
@@ -3519,8 +3522,8 @@
    },
    {
     "chapter": "transformer-mlp",
-    "section": "",
-    "title": "Sources"
+    "section": "bend",
+    "title": "A two-unit ReLU network for XOR"
    },
    {
     "chapter": "redundancy",
@@ -4840,7 +4843,9 @@
   "topics": [
    "bert",
    "gpt",
-   "masked-image"
+   "masked-image",
+   "positions",
+   "transformer-mlp"
   ],
   "tier": "core",
   "cited": true,
@@ -4874,6 +4879,16 @@
     "chapter": "masked-image",
     "section": "",
     "title": "Sources"
+   },
+   {
+    "chapter": "positions",
+    "section": "limits",
+    "title": "Limits of additive position encodings"
+   },
+   {
+    "chapter": "transformer-mlp",
+    "section": "alone",
+    "title": "Sharing the MLP across tokens"
    }
   ]
  },
@@ -8481,6 +8496,7 @@
    "masked-image",
    "positions",
    "tokens",
+   "transformer-mlp",
    "vit"
   ],
   "tier": "core",
@@ -8513,8 +8529,8 @@
    },
    {
     "chapter": "positions",
-    "section": "",
-    "title": "Sources"
+    "section": "limits",
+    "title": "Limits of additive position encodings"
    },
    {
     "chapter": "deit",
@@ -8525,6 +8541,11 @@
     "chapter": "block",
     "section": "count",
     "title": "Parameters, operations and activation memory"
+   },
+   {
+    "chapter": "transformer-mlp",
+    "section": "alone",
+    "title": "Sharing the MLP across tokens"
    },
    {
     "chapter": "tokens",
@@ -8758,8 +8779,8 @@
    },
    {
     "chapter": "transformer-mlp",
-    "section": "",
-    "title": "Sources"
+    "section": "memory",
+    "title": "The key-value interpretation"
    }
   ]
  },
@@ -9313,6 +9334,11 @@
   "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "positions",
+    "section": "",
+    "title": "Sources"
+   },
    {
     "chapter": "rope",
     "section": "hold",
@@ -15561,7 +15587,7 @@
   ]
  },
  {
-  "id": "1.2.368",
+  "id": "1.1.177",
   "url": "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf",
   "title": "Improving Language Understanding by Generative Pre-Training",
   "authors": "Radford et al.",
@@ -15571,9 +15597,10 @@
   "topics": [
    "embeddings",
    "gpt",
-   "positions"
+   "positions",
+   "transformer-mlp"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -15593,9 +15620,17 @@
    },
    {
     "chapter": "positions",
-    "section": "",
-    "title": "Sources"
+    "section": "limits",
+    "title": "Limits of additive position encodings"
+   },
+   {
+    "chapter": "transformer-mlp",
+    "section": "alone",
+    "title": "Sharing the MLP across tokens"
    }
+  ],
+  "retired": [
+   "1.2.368"
   ]
  },
  {
@@ -16997,6 +17032,25 @@
   ]
  },
  {
+  "id": "1.2.963",
+  "url": "https://docs.pytorch.org/docs/main/generated/torch.nn.functional.scaled_dot_product_attention.html",
+  "title": "torch.nn.functional.scaled_dot_product_attention.html (docs.pytorch.org)",
+  "tag": "docs",
+  "fetched": "2026-12-30",
+  "topics": [
+   "masks"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "masks",
+    "section": "hold",
+    "title": "Computational cost and checks"
+   }
+  ]
+ },
+ {
   "id": "1.2.800",
   "url": "https://docs.pytorch.org/docs/main/generated/torch.optim.AdamW.html",
   "title": "torch.optim.AdamW",
@@ -17082,7 +17136,7 @@
   ]
  },
  {
-  "id": "1.2.709",
+  "id": "1.1.178",
   "url": "https://docs.pytorch.org/docs/stable/generated/torch.nn.MultiheadAttention.html",
   "title": "torch.nn.MultiheadAttention",
   "authors": "PyTorch",
@@ -17090,11 +17144,17 @@
   "fetched": "2026-12-29",
   "topics": [
    "flashattention",
-   "gpt"
+   "gpt",
+   "masks"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "masks",
+    "section": "hold",
+    "title": "Computational cost and checks"
+   },
    {
     "chapter": "flashattention",
     "section": "run",
@@ -17105,6 +17165,9 @@
     "section": "shift",
     "title": "Causal masking and shifted targets"
    }
+  ],
+  "retired": [
+   "1.2.709"
   ]
  },
  {

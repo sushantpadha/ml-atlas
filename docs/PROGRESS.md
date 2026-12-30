@@ -110,9 +110,9 @@ Embeddings | 20 | reviewed | :/Rewrite embeddings
 Attention as a soft lookup | 25 | reviewed | :/Complete the attention survey chapter
 Why we divide by the square root of d_h | 26 | reviewed | e754ce5
 Multi-head attention | 27 | reviewed | :/Rewrite heads
-Causal and padding masks | 28 | drafted | :/Hide future and padded tokens before the softmax
-Position information | 29 | drafted | :/Give attention an order with learned and wave positions
-The transformer MLP | 30 | drafted | :/Bend each token with the transformer MLP and count its weights
+Causal and padding masks | 28 | reviewed | :/Rewrite masks
+Position information | 29 | reviewed | :/Rewrite positions
+The transformer MLP | 30 | reviewed | :/Rewrite transformer-mlp
 The pre-LN transformer block | 35 | drafted | :/Integrate the first survey batch for TinyCLIP and GPT
 Vision Transformer | 36 | drafted | :/Integrate the second TinyCLIP survey batch
 BERT |  | drafted | :/Train on both sides of a gap with masked tokens

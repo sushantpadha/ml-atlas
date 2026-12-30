@@ -276,16 +276,16 @@
     "commit": ":/Rewrite heads"
   },
   "masks": {
-    "status": "drafted",
-    "commit": ":/Hide future and padded tokens before the softmax"
+    "status": "reviewed",
+    "commit": ":/Rewrite masks"
   },
   "positions": {
-    "status": "drafted",
-    "commit": ":/Give attention an order with learned and wave positions"
+    "status": "reviewed",
+    "commit": ":/Rewrite positions"
   },
   "transformer-mlp": {
-    "status": "drafted",
-    "commit": ":/Bend each token with the transformer MLP and count its weights"
+    "status": "reviewed",
+    "commit": ":/Rewrite transformer-mlp"
   },
   "block": {
     "status": "drafted",

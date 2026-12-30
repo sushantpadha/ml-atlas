@@ -1177,7 +1177,7 @@ export const revision: Record<string, Review> = {
       ],
       [
         "budget",
-        "At four times the width the MLP holds two thirds of a layer. Attention overtakes its arithmetic when the sequence is longer than twice the width.",
+        "At four times the model width, the MLP holds two thirds of the projection matrix weights. For dense attention over all token pairs, attention exceeds the MLP's matrix multiplication count when the sequence is longer than twice the model width.",
       ],
     ],
   },

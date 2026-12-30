@@ -8,7 +8,7 @@ $$
 \tfrac58\cdot1+\tfrac28\cdot3+\tfrac18\cdot5=2,
 $$
 
-which weights each distinct value by the fraction of the list equal to it (Blitzstein and Hwang, *Introduction to Probability*, PDF pp. 169-170). Replacing fractions by probabilities gives $\sum_x x\,P(X=x)$ for a discrete <Link id="random-variables">random variable</Link> $X$. This formula has nothing to say when $X$ has a density or a mixed law, and it does not yet say how to average a function $f(Z)$ of a complicated object, such as the loss on a random image and caption pair. One definition should cover all of these.
+which weights each distinct value by the fraction of the list equal to it (Blitzstein and Hwang, *Introduction to Probability*, PDF pp. 169-170). Replacing fractions by probabilities gives $\sum_x x\,P(X=x)$ for a discrete <Link id="random-variables">random variable</Link> $X$. This formula does not apply when $X$ has a density or a mixed law, and it does not yet say how to average a function $f(Z)$ of a complicated object, such as the loss on a random image and caption pair. One definition should cover all of these.
 
 > **Expectation.** $\mathbb{E}f(Z)=\int f(z)\,P_Z(dz)$ weights each value of $f$ by how much probability sits where $f$ takes it. Sums pass through this integral whether or not the terms are independent; nonlinear functions, in general, do not.
 
@@ -187,7 +187,7 @@ If $\theta$ is fixed before $S$ is seen and every $z_i$ has law $D$, then linear
 
 The argument fails when $\theta$ is chosen using $S$. Linearity still holds, but the term $\ell(\hat\theta(S),z_i)$ no longer has the law of $\ell(\hat\theta,Z)$ on a fresh example. Take two classifiers, each with risk $1/2$, whose errors on a single example are independent, and choose whichever errs less on that one example. The chosen classifier errs on it only if both do, so the expected empirical error is $1/4$, while each true risk is $1/2$. In general $\mathbb{E}\min_\theta\hat R_S(\theta)\le\min_\theta\mathbb{E}\hat R_S(\theta)=\min_\theta R(\theta)$. The size of this gap is the subject of <Link id="generalisation">generalisation</Link>.
 
-The risk also depends on $D$. A filtered dataset or a class-balanced sampler defines a different law and therefore a different number. An expectation written without its law is a common source of confusion.
+The risk also depends on $D$. A filtered dataset or a class-balanced sampler defines a different law and therefore a different number. An expectation written without its law therefore does not say which number is meant.
 
 The tower property tells us what the best predictor is. Since $R(h)=\mathbb{E}\big[\mathbb{E}[\ell(h(X),Y)\mid X]\big]$, a predictor free to take any value at each input can be chosen separately for each $x$. For squared loss this gives $h(x)=\mathbb{E}[Y\mid X=x]$ by Theorem 4. For 0-1 loss it gives the most probable label, the Bayes predictor (Shalev-Shwartz and Ben-David, PDF p. 46, treat binary labels).
 

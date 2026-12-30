@@ -1,10 +1,12 @@
-<Section id="bells" title="Two bells and a border">
+**Gaussian discriminant analysis** models the inputs of each class by a Gaussian density and classifies by Bayes' rule. If the classes share a covariance matrix, the log odds are linear in the input, so the classifier has the form of logistic regression with weights computed from class means and a covariance. With separate covariances the boundary is quadratic. The gain over logistic regression depends on the Gaussian assumption, and the fitted means are sensitive to outliers.
 
-Terns and gulls fly past the pier. You cannot see their colours at dusk, but you can judge the wingspan. Terns measure about $3$ units and gulls about $5$, each with a spread of $1$. Where would you draw the border between them?
+<Section id="bells" title="Two Gaussian classes">
 
-Describe each species with a bell curve, using its average and its spread. Then ask which curve is higher at the wingspan you see. Halfway between the averages both are equal, so the border is at $4$.
+Classify a bird as a tern or a gull from one measurement, its wingspan $x$. Suppose terns have mean $\mu_0=3$, gulls have mean $\mu_1=5$, and both have standard deviation $\sigma=1$. Where is the boundary?
 
-What happens if there are three terns for every gull? Each tern sighting should count more, so scale its curve by three. The border moves towards the gulls.
+A <Link id="discriminative-generative">generative classifier</Link> needs a class prior $p(k)$ and a class-conditional density $p(x\mid k)$, and predicts the class with the larger product $p(x\mid k)\,p(k)$. Here the density is $\mathcal N(x;\mu_k,\sigma^2)$. With equally common species the two densities decide, and they are equal halfway between the means, at $x=4$.
+
+If there are three terns for every gull, the tern density is multiplied by a prior three times as large, and the boundary moves towards the gull mean.
 
 <figure>
 <svg viewBox="0 0 390 204" role="img" aria-label="Two bell curves centred at 3 and 5 with equal spread. They cross at 4. With three terns per gull the crossing moves to 4.55.">
@@ -13,14 +15,16 @@ What happens if there are three terns for every gull? Each tern sighting should 
 <path d="M195 160V48" stroke="var(--ink)" strokeDasharray="3 4" /><path d="M225.2 160V48" stroke="var(--link)" strokeDasharray="3 4" />
 <g textAnchor="middle"><text x="141" y="24">tern</text><text x="250" y="24">gull</text><text x="140" y="178">3</text><text x="195" y="178">4</text><text x="250" y="178">5</text><text x="225.2" y="178">4.55</text><text x="195" y="198">Wingspan</text></g>
 </svg>
-<figcaption>Fitted densities of the two species. The dashed lines are the borders. At 4 both species are equally common. At 4.55 there are three terns per gull.</figcaption>
+<figcaption>Class-conditional densities of wingspan for the two species, unscaled. The dashed lines are decision boundaries. The border at 4 is for equally common species, the border at 4.55 for three terns per gull.</figcaption>
 </figure>
+
+> **Gaussian discriminant analysis.** Model $p(y{=}k)=\pi_k$ and $x\mid y{=}k\sim\mathcal N(\mu_k,\Sigma_k)$, and classify by the posterior. With the constraint $\Sigma_k=\Sigma$ it is **linear discriminant analysis**; without it, **quadratic discriminant analysis**.
 
 </Section>
 
-<Section id="linear" title="Why the border is straight">
+<Section id="linear" title="Shared covariance gives a linear boundary">
 
-Take the logarithm of the ratio of the two curves. Each contains a square of the distance to its average. When the spreads are equal, the $x^2$ parts cancel and a straight line in $x$ remains.
+Take the logarithm of the ratio of the two products. Each Gaussian contributes a squared distance to its mean. With equal variances the two terms in $x^2$ cancel:
 
 $$
 \log\frac{p(\text{gull}\mid x)}{p(\text{tern}\mid x)}
@@ -28,19 +32,46 @@ $$
 =2x-8+\log\frac{p(1)}{p(0)}.
 $$
 
-At wingspan $5$ with equal numbers the score is $2$ and the chance of a gull is $0.88$. With three terns per gull the last term is $-1.10$ and the border moves to $4.55$.
+At wingspan $5$ with equal numbers the score is $2$, and the probability of a gull is $1/(1+e^{-2})=0.88$. With three terns per gull the last term is $-\log3=-1.10$ and the boundary, where the score is zero, moves to $4.55$.
 
-With several measurements the averages become vectors $\mu_k$ and the spread becomes a covariance matrix $\Sigma$. The score of class $k$ is again linear in $x$, with weights $\Sigma^{-1}\mu_k$. This is linear discriminant analysis. Give each class its own covariance and the squares no longer cancel. The border becomes a curve, and you must estimate many more numbers.
+The same cancellation occurs for vectors $x\in\mathbb R^d$. The logarithm of $\pi_k\,\mathcal N(x;\mu_k,\Sigma)$ is, apart from terms common to all classes,
 
-The result has the form of logistic regression, and the weights come from averages instead of descent. If the inputs really are bell shaped, this uses the data better. If they are not, one distant outlier shifts an average and drags the border with it, while logistic regression hardly notices a point far on the correct side.
+$$
+a_k(x)=\mu_k^\top\Sigma^{-1}x-\tfrac12\mu_k^\top\Sigma^{-1}\mu_k+\log\pi_k ,
+$$
 
-The idea lives on in feature spaces. Average the embeddings of each class and assign a new input to the best matching average. If the spread is the same in all directions and all averages have the same length, only the dot product with $\mu_k$ matters. <Link id="zero-shot" /> does this with encoded sentences in place of averages. The density also tells you when an input lies far from every class, which a softmax cannot.
+which is linear in $x$ with weights $\Sigma^{-1}\mu_k$, and the posterior is the softmax of the $a_k$ ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 4.2.1). The boundary between two classes is a hyperplane. Changing the priors changes only the offsets and shifts it parallel to itself. If each class has its own $\Sigma_k$, the terms $-\tfrac12x^\top\Sigma_k^{-1}x$ and $\log\det\Sigma_k$ no longer cancel, and the boundary is a quadric.
+
+The parameters are fitted by maximum likelihood of the pairs $(x_b,y_b)$, $b=1,\ldots,B$, and the solution is closed. $\pi_k$ is the share of class $k$, $\mu_k$ is the mean of its inputs, and the shared covariance pools the deviations of every example from its own class mean ([CS229 notes](https://cs229.stanford.edu/main_notes.pdf), section 4.1.2):
+
+$$
+\Sigma=\frac1B\sum_{b=1}^{B}(x_b-\mu_{y_b})(x_b-\mu_{y_b})^\top .
+$$
+
+A shared covariance has $d(d+1)/2$ free entries, $5050$ at $d=100$, and separate covariances have that many per class. With $K$ classes the pooled matrix has rank at most $B-K$, so it cannot be inverted when $B<d+K$. A common remedy adds a small multiple of the identity.
+
+</Section>
+
+<Section id="compare" title="Comparison with logistic regression">
+
+The posterior has exactly the form of <Link id="logistic">logistic regression</Link>, but the two are fitted differently: one from means and a covariance, the other by maximising the conditional likelihood. The converse of the result above is false. A logistic posterior does not imply Gaussian classes; two Poisson class-conditionals give one too. The Gaussian model therefore assumes more. When the assumption holds it is asymptotically efficient, and when it fails logistic regression is the more robust choice ([CS229 notes](https://cs229.stanford.edu/main_notes.pdf), section 4.1.3). <Link id="discriminative-generative" /> quantifies the difference.
+
+One failure is easy to see. The mean and covariance estimates are not robust to outliers ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 4.2.2). A single distant point shifts a class mean, enlarges the covariance and moves the boundary. Logistic regression is hardly affected by a distant point that is on the correct side, since its predicted probability there is already close to the label.
+
+The rule also survives in learned feature spaces. With a shared covariance and equal priors, it assigns $x$ to the class mean nearest in the distance $(x-\mu)^\top\Sigma^{-1}(x-\mu)$, the Mahalanobis distance. If in addition $\Sigma=\sigma^2I$ and all means have the same length, this is the class with the largest dot product $\mu_k^\top x$. <Link id="zero-shot" /> classifies embeddings by the same kind of dot product, with encoded prompts naming each class in place of class means. The fitted model also has a density $p(x)$, which can flag an input far from every class, while $p(y\mid x)$ alone cannot.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if the gulls have twice the spread of the terns?</summary>
-The squares do not cancel. The gull curve is higher at both ends, so very small birds are called gulls as well. The gull region has two parts.
+The squares do not cancel. The gull density is higher at both ends, so very small birds are called gulls as well. The gull region has two parts.
 </details>
 
-Bishop section 4.2.1 gives the linear and the curved case. Section 4.1.3 of the CS229 notes compares the method with logistic regression.
+<details>
+<summary>How many terns per gull would move the boundary to a wingspan of 5, with equal spreads?</summary>
+The score at 5 is 2 plus the log ratio of the priors. It vanishes when the gull to tern ratio is exp(-2), about 7.4 terns per gull.
+</details>
 
 </Section>

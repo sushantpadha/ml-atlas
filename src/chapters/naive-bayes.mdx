@@ -1,22 +1,36 @@
-<Section id="words" title="Sort the harbour's mail by counting">
+Classifying a message by its words requires the probability of a whole combination of words in each class, and there are too many combinations to count. **Naive Bayes** assumes that the words are conditionally independent given the class. The class-conditional probability then factorises, every factor is a smoothed frequency, and for binary features the log odds are linear in the features. The assumption is usually false. Correlated features are counted as separate evidence, which distorts the probabilities and can change the decision.
 
-The office gets messages. Some are complaints and some are questions. You have read ten of each and noted which words appear. Can you sort the next one with nothing but those notes?
+<Section id="words" title="Classification by counting words">
 
-"Late" was in $8$ complaints and $2$ questions. "Refund" was in $5$ complaints and in no question. "When" was in $2$ complaints and $8$ questions. "Ticket" was in $5$ of each.
+An office receives messages, and some are complaints and some are questions. It has ten labelled examples of each. "Late" appears in $8$ of the complaints and $2$ of the questions, "refund" in $5$ complaints and no question, "when" in $2$ complaints and $8$ questions, and "ticket" in $5$ of each. A new message reads "When do I get my refund? The ferry was late." Which kind is it?
 
-A new message reads "When do I get my refund? The ferry was late." Each word is a small piece of evidence. The simplest thing you could do is to weigh each piece alone and add the weights. That is naive Bayes.
+Let the label be $y=k$ and let $x_j\in\{0,1\}$ record whether vocabulary word $j$ appears, for $j=1,\ldots,d$. A <Link id="discriminative-generative">generative classifier</Link> estimates the prior $p(k)$ and the class-conditional $p(x\mid k)$, and then applies Bayes' rule. The difficulty is $p(x\mid k)$. An unrestricted table over $x$ has $2^d-1$ free probabilities per class, $15$ for our four words and far more than the number of messages for a vocabulary of thousands.
 
-To be exact, you would want the chance of this combination of words among complaints. With four words there are $16$ combinations, and with a thousand words more than you could ever count. So we make an assumption. Within one class, the presence of one word says nothing about the others. Then the chance of the combination is the product of single chances, and those we have counted.
+The smallest useful assumption is that, within a class, the presence of one word says nothing about the presence of another.
+
+> **Naive Bayes.** Assume $p(x\mid k)=\prod_{j=1}^d p(x_j\mid k)$, and predict the class that maximises $p(k)\prod_jp(x_j\mid k)$.
+
+This is conditional independence given the class, which is weaker than independence. "Refund" and "late" may well occur together over all messages, because both are frequent in complaints. The assumption says only that once the message is known to be a complaint, seeing one does not change the chance of the other. The number of parameters falls from $2^d-1$ to $d$ per class, and each can be estimated from all the messages of its class.
+
+The questions are how to estimate the factors, what kind of boundary the rule draws, and what goes wrong when the assumption is false.
 
 </Section>
 
-<Section id="zero" title="Never let one zero decide">
+<Section id="zero" title="Smoothing and the linear score">
 
-Multiply the raw counts and something odd happens. No question contained "refund", so the chance of any question with that word is $0$. The product is zero whatever the other words say. One missing count has overruled everything.
+Write $B_k$ for the number of training messages in class $k$ and $B_{jk}$ for the number of them that contain word $j$, and let $\theta_{jk}=p(x_j{=}1\mid k)$. The likelihood of the training set factorises over words and classes, and each factor $\theta_{jk}^{B_{jk}}(1-\theta_{jk})^{B_k-B_{jk}}$ is maximised at the observed frequency $B_{jk}/B_k$ (the maximum likelihood estimate). That estimate has a defect here. No question contained "refund", so its frequency among questions is $0$, and the product for "question" is zero whatever the other words say. One missing count overrules all the rest of the evidence.
 
-You saw ten questions. That is not enough to call a word impossible. So pretend that you had seen two more messages in each class, one with the word and one without. "Refund" now has a chance of $6/12$ in complaints and $1/12$ in questions. This is Laplace smoothing. It matters for rare words and fades as counts grow.
+Ten messages are too few to call a word impossible. **Laplace smoothing** adds one imagined message with the word and one without it to each class:
 
-Now weigh the evidence. "Refund" is $6$ times as common in complaints and "late" is $9/12$ against $3/12$, which is $3$ times. "When" is $3$ times as common in questions. "Ticket" is absent here, and it was equally common in both, so it says nothing. The two classes are equally frequent. Which side wins?
+$$
+\theta_{jk}=\frac{B_{jk}+1}{B_k+2},
+\qquad
+p(x\mid k)=\prod_{j}\theta_{jk}^{x_j}(1-\theta_{jk})^{1-x_j}.
+$$
+
+This is the posterior mean of $\theta_{jk}$ under a uniform prior, which is the predictive probability that the next message of the class contains the word ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 2.1.1, eq. 2.20). The correction matters for rare words and fades as $B_k$ grows. <Link id="priors-map" /> treats such prior beliefs in general.
+
+Now weigh the evidence. "Refund" now has probability $6/12$ among complaints and $1/12$ among questions, a ratio of $6$. "Late" has $9/12$ against $3/12$, a ratio of $3$. "When" is $3$ times as probable among questions. "Ticket" is absent from the message, and its absence has probability $1/2$ in both classes, so it says nothing. The two classes are equally frequent. Which side wins?
 
 <figure>
 <svg viewBox="0 0 390 186" role="img" aria-label="Log evidence for a complaint. Late adds 1.10, refund adds 1.79, when subtracts 1.10 and ticket adds nothing. The total is 1.79, a chance of 0.86.">
@@ -26,20 +40,12 @@ Now weigh the evidence. "Refund" is $6$ times as common in complaints and "late"
 <text x="270.1" y="47">+1.10</text><text x="313.1" y="75">+1.79</text><text x="121.9" y="103" textAnchor="end">−1.10</text><text x="204" y="131">0</text><text x="313.1" y="163">+1.79</text>
 <g textAnchor="middle"><text x="128" y="16">question</text><text x="270" y="16">complaint</text></g><path d="M0 141H380" stroke="var(--line)" />
 </svg>
-<figcaption>The logarithm of each word's ratio, after smoothing. Bars to the right speak for a complaint.</figcaption>
+<figcaption>Each term of the log odds after smoothing: the log ratio of the two probabilities of what was observed. Terms to the right favour a complaint.</figcaption>
 </figure>
 
-The odds are $3\times6\times\frac13=6$ to one for a complaint, a chance of $0.86$.
+The odds are $3\times6\times\frac13=6$ to one for a complaint, a probability of $0.86$.
 
-Let $x_j$ be $1$ if word $j$ appears and $0$ otherwise. Write $\theta_{jk}$ for its smoothed chance in class $k$.
-
-$$
-\theta_{jk}=\frac{1+\text{messages of class }k\text{ with word }j}{2+\text{messages of class }k},
-\qquad
-p(x\mid k)=\prod_{j}\theta_{jk}^{x_j}(1-\theta_{jk})^{1-x_j}.
-$$
-
-Take the log odds of class $1$ against class $0$ and collect the terms with $x_j$.
+The same calculation in symbols shows the form of the rule. Take the log odds of class $1$ against class $0$ and collect the terms with $x_j$:
 
 $$
 \log\frac{p(1\mid x)}{p(0\mid x)}
@@ -47,7 +53,9 @@ $$
 +\sum_j x_j\underbrace{\log\frac{\theta_{j1}(1-\theta_{j0})}{\theta_{j0}(1-\theta_{j1})}}_{\text{weight of word }j}.
 $$
 
-This is a linear score. Naive Bayes and logistic regression draw the same kind of boundary. One gets its weights by counting, in a single pass and without a learning rate. The other gets them by descent, and lets the weights take each other into account.
+The log odds are linear in $x$ ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 4.2.3), so the boundary is a hyperplane, and every conditional that this model can express is also a <Link id="logistic">logistic regression</Link>. The offset contains the absence of every word, and a weight is the change from absent to present. Naive Bayes obtains the weights by counting, in a single pass and without a learning rate. Logistic regression obtains them by iterative optimisation, and lets the weights take each other into account. <Link id="discriminative-generative" /> compares their errors: naive Bayes can approach its own limit with fewer examples, and that limit can be worse.
+
+With $K$ classes the same scores go through a <Link id="softmax">softmax</Link>:
 
 ~~~text
 for each class k:
@@ -58,11 +66,13 @@ score[k] = log prior[k] + sum over j of
 answer = softmax(score)                                             # [K]
 ~~~
 
+Training reads each word of each message once and fills a table of $Kd$ entries. A new labelled message updates the counts in place. Prediction as written costs order $Kd$. Storing the offset and weights of each class reduces it to order $Km$ for a message with $m$ distinct words. The computation is done with logarithms, since a product of a thousand small factors can underflow to zero in floating point.
+
 </Section>
 
-<Section id="twice" title="The same evidence, heard twice">
+<Section id="twice" title="Correlated features are counted twice">
 
-The assumption is plainly false. "Delayed" and "late" travel together. Suppose every message with one also has the other. You learned nothing new from the second word, yet naive Bayes multiplies by $3$ again.
+The assumption is plainly false, because some words travel together. In the extreme case every message that contains "late" also contains "delayed", and conversely. The second word then adds no information, yet its estimated probabilities equal those of the first, and naive Bayes multiplies the odds by $3$ again.
 
 <figure>
 <table>
@@ -74,38 +84,45 @@ The assumption is plainly false. "Delayed" and "late" travel together. Suppose e
 <tr><td>5</td><td>486 to 1</td><td>0.998</td></tr>
 </tbody>
 </table>
-<figcaption>Every row holds the same information. Only the number of repeated columns differs.</figcaption>
+<figcaption>Odds that the message is a complaint when the column for "late" appears once or several times. Every row holds the same information.</figcaption>
 </figure>
 
-So do not trust the size of its probabilities. They crowd towards zero and one, because real words repeat each other's message. The ranking is often still useful. The method needs the right side of one half and not the right number.
+With $c$ copies the odds are $6\cdot3^{c-1}$ to one. Words that repeat each other in this way push the probabilities towards $0$ and $1$. The effect is visible in practice: in a comparison of ten learners on eight binary problems, [Niculescu-Mizil and Caruana (2005)](https://www.cs.cornell.edu/~alexn/papers/calibration.icml05.crc.rev3.pdf) found that naive Bayes tends to push its predicted values towards $0$ and $1$, and attribute this to the independence assumption. So the number it reports should not be read as a probability until its <Link id="logistic">calibration</Link> has been checked.
 
-It is cheap enough to try before anything else. One pass over the data fills a table of counts, new messages update it in place, and you can read out why a message was sorted as it was. If your large model does not beat it, look at your large model again.
+The decision is more tolerant than the probability. With two classes and equal error costs it depends only on which side of one half the posterior lies, so it can be right while the probability is badly wrong. It can also be changed by the repetition. A message with "late" and "when" but not "refund" has negative log odds and is classed as a question. Add a copy of "late" and the same message becomes a complaint.
+
+Because it costs one pass over the data and each decision splits into one term per word, naive Bayes is a useful first baseline. The <Link id="discriminative-generative">discriminative alternative</Link> can divide the weight of a repeated word among its copies.
 
 </Section>
 
-<Section id="next" title="From a bag of words to a model of language">
+<Section id="next" title="Event models and word order">
 
-The method treats a message as a bag. "The ferry was late, not cancelled" and "the ferry was cancelled, not late" get the same score. Everything about order and grammar is lost in the assumption that words are independent within a class.
+The model above is called the **Bernoulli event model**. Read generatively, it first draws the class and then flips one coin per vocabulary word to decide whether the word appears. It ignores how often a word occurs. The **multinomial event model** instead draws each of the $m$ word positions of a message from one distribution over the vocabulary for its class, with the positions independent. Its factors are word frequencies, smoothed by adding $1$ to each word count and the vocabulary size to the total number of words in the class. The [CS229 notes](https://cs229.stanford.edu/main_notes.pdf) (section 4.2.2) describe both and report that the second does even better for text classification.
 
-Read as a generative model, it writes a message by flipping one coin per word. <Link id="gpt" /> repairs exactly this. It also multiplies one factor per word, and each factor depends on all the words before it. No independence is assumed. Repeated evidence costs nothing there, since once "late" has been read, "delayed" is hardly a surprise.
+Both treat a message as a bag. "The ferry was late, not cancelled" and "The ferry was cancelled, not late" receive the same scores, because the input records which words occur and how often, but not where. A language model such as <Link id="gpt" /> writes the probability of a text by the chain rule, one factor per token, and each factor is conditioned on the tokens before it. It assumes no independence between tokens. A word that is predictable from earlier ones, as "delayed" may be after "late", then adds little.
 
-Adding one to every count is a belief as well. It says that before looking you thought of every word as neither certain nor impossible. <Link id="priors-map" /> treats such beliefs in general.
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the smoothing?</summary>
-A word that one class never used sends that class to probability zero. If each class has such a word in the message, you divide zero by zero.
+A word in the message that one class never used sends that class to probability zero. If each class has such a word in the message, you divide zero by zero.
 </details>
 
 <details>
 <summary>The office receives nine questions for every complaint. What changes for our message?</summary>
-Only the prior. The odds become 6 divided by 9, so the message is now a question with chance 0.6.
+Only the prior. The odds become 6 divided by 9, so the message is now a question with probability 0.6. The word probabilities are estimated within each class and stay as they are, provided the messages of each class have not changed.
 </details>
 
 <details>
-<summary>Why add logarithms instead of multiplying chances?</summary>
-A thousand factors below one underflow to zero in floating point. Their logarithms add up to an ordinary number.
+<summary>Why add logarithms instead of multiplying probabilities?</summary>
+Many factors below one can underflow to zero in floating point. Their logarithms add up to an ordinary number.
 </details>
 
-The CS229 notes, section 4.2, build a spam filter this way and explain smoothing. Bishop section 4.2.3 shows in a few lines that the score is linear.
+<details>
+<summary>A message says "refund" three times. What do the two event models do with the repetitions?</summary>
+The Bernoulli model records only presence, so nothing changes. The multinomial model has one factor per position, so the ratio for "refund" enters three times. It treats the three occurrences as independent evidence.
+</details>
 
 </Section>

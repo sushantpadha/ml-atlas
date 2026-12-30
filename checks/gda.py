@@ -52,6 +52,14 @@ assert abs(shared(x2, y2) - shared(x, y)) > 5 * abs(logistic(x2, y2) - logistic(
 s2 = lambda x: (5 - 3) / 4 * x - (25 - 9) / 8
 assert s2(4) == 0 and round(1 / (1 + math.exp(-s2(5))), 2) == 0.62
 
+# Terns per gull that put the boundary at 5, the parameter count and the rank of the pooled scatter.
+assert math.isclose(score(5, math.exp(-2)), 0, abs_tol=1e-12) and round(math.exp(2), 1) == 7.4
+assert 100 * 101 // 2 == 5050
+Z = torch.randn(6, 10, dtype=torch.double)
+k = torch.tensor([0, 0, 0, 1, 1, 1])
+D = Z - torch.stack([Z[k == c].mean(0) for c in (0, 1)])[k]
+assert torch.linalg.matrix_rank(D.T @ D).item() == 6 - 2
+
 PX = lambda u: 195 + 55 * (u - 4)
 pts = [0.7 + 0.1 * i for i in range(67)]
 path = lambda m: "M" + "L".join(f"{PX(u):.1f} {160 - 310 * N(u, m):.1f}" for u in pts)

@@ -1,5 +1,7 @@
 # Adding a chapter
 
+If the owner names a field and leaves the chapters open, start with [Planning a field](fields.md) before Scope.
+
 Work top-down. Settle what the chapter covers, then its structure, then its facts, then its prose.
 
 | | Step | Reads | Produces | Done when |
@@ -47,7 +49,7 @@ Use the first model in each row by default. Pick the lowest level that can do th
 | L2 | GPT-6.2 Sol, Sonnet 5.6 | Handle well-scoped work that needs judgement and coordinate small tasks. |
 | L3 | Sonnet 5.6 high, Opus 5.6 medium | Coordinate a medium-sized project with a clear scope. |
 | L4 | Opus 5.6, GPT-6.3 Astra | Coordinate open-ended work and decide what the book should teach when the owner is unsure. |
-| L5 | GPT-6.3 Astra medium, Opus 5.6 medium | Work through the arguments of related chapters and distil the intuition that determines how to organise them. |
+| L5 | GPT-6.3 Astra medium, Opus 5.6 medium | [Plan a field](fields.md) when the owner has yet to choose chapters. Work through the arguments of related chapters and distil the intuition that determines how to organise them. |
 
 Give a full survey its own session. Start Check and Review in fresh sessions. Use L1 for mechanical checks and L2 or above for judgements.
 

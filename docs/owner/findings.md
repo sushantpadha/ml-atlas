@@ -1,6 +1,6 @@
 # Findings from cleaning the chapter-plans
 
-The owner put corrections first. Each list puts the most important first. **Yes** means I recommend it, **Later** means it can wait, and **No** means I advise against it. Line numbers are those of the text on 2026-12-30. A path such as `variance.mdx:41` is in `book/chapters/`.
+The owner put corrections first. The reading order, chapter mergers and proof locations below are editorial decisions awaiting implementation. Elsewhere the labels give recommendations. **Yes** means do it, **Later** means it can wait, and **No** means leave it out. Line numbers are those of the text on 2026-12-30. A path such as `variance.mdx:41` is in `book/chapters/`.
 
 ## Reading order
 
@@ -17,9 +17,9 @@ All of these are planned and unwritten.
 - **Yes** Drop `least-squares`. `linear` proves all of it.
 - **Yes** Drop `statistical-bias-variance`. Its main result is identity 4 at `variance.mdx:41`. `bias-variance-tradeoff` then needs `variance` instead, and the link at `variance.mdx:249` goes.
 - **Yes** Merge `bahdanau-attention` into `seq2seq`. `attention` already has the alignment, the additive score and its cost, and the experiment on sentence length. The annotations and the decoder update have no other home. The `sameIdea` edge of `attention` moves to `seq2seq`.
-- **Yes** Drop `projections` with `least-squares`, the only chapter that needs it. `dot` and `linear` nearly cover it.
+- **Yes** Fold `projections` into `dot` and `linear`. Derive the closest point on a line in `dot`. In `linear`, link that argument and show what changes for a column space. Keep an example where the fitted values are unique and the coefficients are not.
 - **Yes** Introduce LeNet in `alexnet` as the earlier example of convolution and subsampling.
-- **No** Fold `vgg` and `inception` into `alexnet`. Each has a separate calculation worth teaching. VGG compares stacks of small filters with one large filter. Inception shows how reducing the channel count changes the cost of several parallel filters.
+- **Yes** Keep `vgg` and `inception` separate. Each has a separate calculation worth teaching. VGG compares stacks of small filters with one large filter. Inception shows how reducing the channel count changes the cost of several parallel filters.
 
 ## Text changes that correct an error
 

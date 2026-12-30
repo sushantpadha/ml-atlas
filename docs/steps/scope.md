@@ -1,12 +1,12 @@
 # Scope
 
-Decide what a group of related chapters covers, so that writing them takes no more decisions about scope. Chapters that share an argument go through Scope together, so that each fact has one home.
+Decide what a group of related chapters covers, so that writing them takes no more decisions about scope. Chapters that share an argument go through Scope together, so that each fact has one home. Settle merges, proof locations and prerequisites here. Ask the owner only when the choice changes what the book promises to teach.
 
 **Read:** `book/book-plan.md`, the part's file in `book/part-plans/`, the `book/chapter-plans/<id>.md` of each chapter and its neighbours, and `docs/style/graph-edges.md`.
 
 **Write:** `book/chapter-plans/<id>.md` for each chapter. Use [the CLIP plan](../../book/chapter-plans/clip.md) as an example.
 
-1. Think first about what the idea is really about and which result deserves the centre. Use the textbooks to check the framing, as `docs/style/sources.md` describes. Leave detailed reading to Research.
+1. Ask what the student can do after this chapter that the prerequisites have yet to teach. Give a distinct idea, derivation or way of thinking its own chapter. For a familiar argument in a new setting, [link the proof idea](../style/writing.md#reusing-a-proof-idea) and teach the application where it arises. Use the textbooks to check the framing, as `docs/style/sources.md` describes. Leave detailed reading to Research.
 2. Fill in the front matter:
    - `question`: what the student cannot do before this chapter. It ends with a question mark.
    - `essence`: the idea in one or two exact sentences, which can become the chapter's core statement.

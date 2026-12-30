@@ -57,6 +57,7 @@ Search the text with `python3 tools/sources.py find <regex> [name]`, then read t
 
 | Task | Read |
 | --- | --- |
+| Plan a field before choosing chapters | [Planning a field](docs/fields.md) |
 | Add, write or review a chapter | `docs/workflow.md`, then the file for your step |
 | Choose what to do next | `docs/next.md` |
 | Continue a drafted chapter | [Chapter status](docs/workflow.md#status) |

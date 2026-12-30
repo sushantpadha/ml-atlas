@@ -29,7 +29,7 @@ The owner approved this correction, which replaces loose, choppy claims with con
 Let the idea decide the form. A light idea may need only an observation, its derivation, the result and its limits. A full survey usually runs in this order:
 
 1. An abstract before the first section, with the problem, the main result and its most important limit.
-2. Introduction and history, in the first one or two sections, as long as the context needs. Include the core statement, which gives the essence of the idea in one or two exact sentences, set as `> **The log loss.** ...`. End with the questions the chapter answers.
+2. Introduction and history, in the first one or two sections, as long as the context needs. Start with the problem and the idea that solves it. Use chronology to teach the idea when each attempt reveals the next problem. Let the student see what the researchers knew at the time and try the next step before you give it away. Include the core statement, which gives the essence of the idea in one or two exact sentences, set as `> **The log loss.** ...`. End with the questions the chapter answers.
 3. Definitions, the main result with its proof, and worked examples. Where possible, carry one small numerical example through the chapter and change it to motivate each new idea.
 4. Alternatives and when to use each, then evidence for and against.
 5. Limits and open questions, then **Check yourself** with hidden answers, including one that applies the main result in a new setting.
@@ -40,7 +40,13 @@ Body length by tier:
 - **`full`**: about 6,000 words, or 30 minutes. **`standard`**: from 1,800. **`short`**: from 800.
 - **Satellite**, a chapter whose plan has a `coveredBy` edge, any tier: 800 to 1,800 words on what is specific to it, with a link to its anchor for the shared argument and proof.
 
-Add length only through content. When a body runs long, move material to an appendix or propose a separate chapter, and keep the density and rigour. Each fact has one home. When another chapter owns a result, state what is needed, link to it, and say what carries over and what differs.
+Treat these lengths as guides. Cut repetition first. Keep the difficult argument, its intuition, a worked example and the case where it breaks. Let a chapter run long when the student needs all of that to follow the idea.
+
+## Reusing a proof idea
+
+Think like a professor writing lecture notes for students who know the prerequisites. Help them recognise a familiar proof in a new setting. Link the simpler argument at the point where it applies, name what plays each role here and give the short derivation that follows. Prove any new step, especially where an assumption changes.
+
+For example, a forest averages the predictions of its trees. This is the [variance of a correlated average](../../book/chapters/variance.mdx#correlated), with one prediction per tree at a fixed input. If the trees have equal variance and a common positive pairwise correlation, adding trees reduces the part of the variance they do not share. The shared part remains. That gives the student a reason to ask how to make the trees less alike.
 
 ## Accuracy
 

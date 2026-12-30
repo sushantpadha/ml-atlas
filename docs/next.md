@@ -2,10 +2,12 @@
 
 [The book-plan](../book/book-plan.md) lists every chapter with its status and tour stop.
 
+When the owner names a field without choosing chapters, track it in [Planning a field](fields.md).
+
 ## In order
 
 1. **Correctness.** Fix the [errors in the text](owner/findings.md#text-changes-that-correct-an-error) first. Check which [academic review findings](https://github.com/sushantpadha/ml-atlas/issues/9) still apply.
-2. **Structure.** Reconcile the [Parts 0 to 3 proposals](https://github.com/sushantpadha/ml-atlas/issues/10) with the current plans. Keep each proof where the reader first needs it.
+2. **Structure.** Apply the [reading order and chapter decisions](owner/findings.md#reading-order). Check the remaining [Parts 0 to 3 proposals](https://github.com/sushantpadha/ml-atlas/issues/10) against the current plans.
 3. **Depth.** Fill the [gaps in the text](owner/findings.md#topics-the-text-lacks). Every TinyCLIP tour stop has text.
 4. **Exercises.** Run Connect on Parts 4 and 5 where prediction or recall would help.
 5. **On request.** Other unwritten chapters.

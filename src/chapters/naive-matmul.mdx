@@ -15,22 +15,22 @@ and none depends on another. This suggests launching one thread per entry, with 
 ~~~cpp
 // UNTESTED GPU CODE. Row-major storage. Grid of ceil(n/32) by ceil(n/32) blocks.
 __global__ void matmul(const float* A, const float* B, float* C, int n) {
-  int row = blockIdx.y * 32 + threadIdx.y;
-  int col = blockIdx.x * 32 + threadIdx.x;
+  size_t row = size_t(blockIdx.y) * 32 + threadIdx.y;
+  size_t col = size_t(blockIdx.x) * 32 + threadIdx.x;
   if (row >= n || col >= n) return;   // the last blocks overhang
   float sum = 0;
-  for (int k = 0; k < n; ++k) sum += A[row * n + k] * B[k * n + col];
+  for (int k = 0; k < n; ++k) sum += A[row * n + k] * B[size_t(k) * n + col];
   C[row * n + col] = sum;
 }
 ~~~
 
 </CodeOnly>
 
-The code is correct and easy to check. The bounds test handles a side that is not a multiple of $32$. What it costs is set by the two loads inside the loop. How many words do they request, how many bytes does the hardware fetch for them, and what is the first way to fetch fewer?
+When the side is not a multiple of $32$, the bounds test discards the threads outside $C$. The two loads inside the loop determine the input traffic. How many words do they request, how many bytes does the hardware fetch for them, and what is the first way to fetch fewer?
 
 </Section>
 
-<Section id="requests" title="Count the words requested">
+<Section id="requests" title="Input word requests">
 
 Each thread reads $n$ words of $A$ and $n$ words of $B$. With $n^2$ threads that is $2n^3$ words, or $8n^3$ bytes in float32. The inputs hold $2n^2$ words, so each word is requested $n$ times. $A_{ik}$ is read by every thread that computes row $i$ of $C$, and $B_{kj}$ by every thread that computes column $j$.
 
@@ -42,7 +42,7 @@ For $n=4096$ this is about $550$ GB of requests against $134$ MB of inputs.
 
 <Section id="warps" title="What each warp fetches">
 
-A request is not yet a transfer. A block's threads are grouped into warps of $32$ consecutive thread IDs ([CUDA programming guide](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html)), and in a two-dimensional block the ID is $x+32y$ ([section 3.2 of the 12.9 guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html)). So one warp is one row $y$ of the block. For a load by a warp, the hardware fetches each distinct aligned $32$-byte segment once. This is [coalescing](#/coalescing).
+A request is not yet a transfer. A block's threads are grouped into warps of $32$ consecutive thread IDs ([CUDA programming guide](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html)), and in a two-dimensional block the ID is $x+32y$ ([section 3.2 of the 12.9 guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html)). So one warp is one row $y$ of the block. On the A100, a warp load requests one transaction per distinct aligned $32$-byte segment it touches ([NVIDIA, CUDA Best Practices Guide 12.9, §10.2.1](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html#coalesced-access-to-global-memory)). This is [coalescing](#/coalescing).
 
 At a fixed step $k$, all $32$ threads ask for the same word $A_{ik}$, which is one segment. They ask for $B_{kj}$ at $32$ neighbouring $j$, which is four full segments. A warp step therefore fetches $160$ bytes for $32$ multiply-adds, assuming $n$ is a multiple of $32$ and aligned arrays. Over the whole product that is $5n^3$ bytes, about $344$ GB.
 
@@ -81,9 +81,9 @@ These counts are what the warps ask of the memory system. Caches sit in between.
 
 </Section>
 
-<Section id="time" title="The time the traffic takes">
+<Section id="time" title="Time bounds from arithmetic and input traffic">
 
-Take an A100 with $19.5$ TFLOPS on its ordinary cores and $1555$ GB/s of device memory, the figures used in the [roofline chapter](#/roofline). The arithmetic, $2n^3$ operations, needs at least $7$ ms at $n=4096$. Suppose no cache helped. Moving $5n^3$ bytes would then take $221$ ms, or $354$ ms if not even the warp merged its requests. The [intensity](#/arithmetic-intensity) is $2n^3/5n^3=0.4$ operations per byte, which would bound the kernel at $0.62$ TFLOPS, far below the machine's balance of $12.5$.
+Take an A100 with $19.5$ TFLOPS on its ordinary cores and $1555$ GB/s of device memory, the peak figures for the 40 GB configuration ([NVIDIA, 2020, pp. 15–16](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf)). The arithmetic, $2n^3$ operations, needs at least $7$ ms at $n=4096$. Suppose every coalesced input request reached device memory, and consider input traffic only. Moving $5n^3$ bytes would then take $221$ ms, or $354$ ms if not even the warp merged its requests. The [intensity](#/arithmetic-intensity) is $2n^3/5n^3=0.4$ operations per byte, which would bound the kernel at $0.62$ TFLOPS, far below the machine's balance of $12.5$.
 
 This is a model of the kernel without cache reuse, not a measured time. A real run can be faster by whatever the caches recover. The point is that the kernel leaves that recovery to chance, although you know in advance which words will be needed again.
 
@@ -100,9 +100,9 @@ for k in 0 .. n-1:
     for p, q: sum[p, q] += a[p] * b[q]
 ~~~
 
-There are $(n/r)^2$ threads and each requests $2rn$ words, so the total is $2n^3/r$ words. At $r=4$ that is $137$ GB of requests, a quarter of the first kernel's $550$. The index pattern has changed too, so the warp's segments must be counted afresh.
+If $r$ divides $n$, there are $(n/r)^2$ threads and each requests $2rn$ words, so the total is $2n^3/r$ words. At $r=4$ that is $137$ GB of requests, a quarter of the first kernel's $550$. The index pattern has changed too, so the warp's segments must be counted afresh.
 
-The limit is room. The thread holds $r^2$ partial sums, and on an A100 with every warp slot filled a thread has $32$ four-byte [registers](#/memory). Four by four already uses $16$ for sums. But the tile of inputs that one thread loads is wanted by many others. Loading it once into memory that a whole block can read lets many threads use each entry, at the price of coordination. That is the [tiled GPU product](#/gpu-tiled-matmul). The same idea on a CPU, where a cache holds the tile, is [matmul tiled for caches](#/cache-tiled-matmul).
+The limit is room. The thread holds $r^2$ partial sums, and an A100 has 65,536 four-byte [registers](#/memory) per streaming multiprocessor and room for 64 warps ([NVIDIA, Ampere Tuning Guide, §1.4.1.1](https://docs.nvidia.com/cuda/ampere-tuning-guide/index.html#occupancy)). Filling all warp slots gives a budget of at most $65{,}536/(64\cdot32)=32$ registers per thread. Four by four already uses $16$ for sums. But the tile of inputs that one thread loads is wanted by many others. Loading it once into memory that a whole block can read lets many threads use each entry, at the price of coordination. That is the [tiled GPU product](#/gpu-tiled-matmul). The same idea on a CPU, where a cache holds the tile, is [matmul tiled for caches](#/cache-tiled-matmul).
 
 </Section>
 
@@ -119,7 +119,7 @@ Independence removes waiting on each other, but each thread then fetches for its
 </details>
 
 <details>
-<summary>$B$ is stored column by column, and $x$ still picks the column of $C$. What does a warp fetch per step?</summary>
+<summary>$B$ is stored column by column, and $x$ still picks the column of $C$. What does a warp request per step under the same alignment and size assumptions?</summary>
 $B_{kj}$ is now at address $jn+k$, so the 32 lanes are $n$ words apart and touch 32 segments. With one for $A$ that is 1056 bytes, as bad as the swapped mapping.
 </details>
 

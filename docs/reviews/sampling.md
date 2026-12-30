@@ -1,44 +1,13 @@
-DRAFTED
+PASS. Every claim is supported, or listed below as minor and unverified.
 
-The recovered draft is in `c38d6c0`. The finish pass checked each change against that draft and the source pack. The quantile proof uses the right continuity of the CDF to include the left endpoint of its upper level set. The replacement proof conditions on the event of distinct indices and uses the union bound over pairs. The appendix conditions on the coincidence of the two indices and distinguishes independence given a fixed dataset from dependence after averaging over datasets.
+Checked: both theorems and the proposition rederived; every number run by `checks/sampling.py` (passes); history and definition 4.5 (Grinstead and Snell pp. 17-19, 152), i.i.d. assumption (SSBD section 2.1), ancestral sampling (Bishop 8.1.2), Blitzstein and Hwang theorems 1.4.7, 1.4.8, 3.9.3, 5.3.1, Ross 10.3, Murphy 4.7.3 and 8.4.1, LAION-400M filters and count, TinyCLIP supplement settings, training-code sampling paths, both figures.
 
-The PyTorch example and exact enumeration in `checks/sampling.py` passed. They cover the inverse CDF, the batch and count laws, the collision probabilities, data construction and the random dataset example. MDX compilation, math, image paths and chapter links passed.
+Fixed: the abstract now says a dataset operation can change the one-draw law, not that it always does; the minibatch practice claim now cites Murphy 8.4.1.
 
-I checked the cited Ross passage in the eighth edition and corrected its section number. I checked Grinstead and Snell's account, LAION's filters, TinyCLIP's supplement and the pinned training code. The historical account is secondary. TinyCLIP's source allocation, actual record counts and sampling flags for the combined run remain unknown. The chapter labels the mixture arithmetic as conditional on its reading of the 2:1 ratio. The cited Blitzstein and Hwang theorems and the remaining textbook claims follow the pack. The figures have not been checked in the app at 390 px.
+Added claims: none.
 
-## Shared entries
+Voice: the chapter already meets `docs/STYLE.md`, so there is no rewrite commit.
 
-Add these entries to `src/sources.json`.
+Unverified (minor): the history rests on a textbook account; how TinyCLIP's combined run split and drew its 2:1 batches is unpublished, and the chapter says so; the figures were not viewed in the app at 390 px.
 
-~~~json
-{
-  "grinstead-snell": {"title":"Introduction to Probability","authors":"Grinstead and Snell","year":2006,"url":"https://math.dartmouth.edu/~prob/prob/prob.pdf","bestFor":"Random number generation, independent trials and Cauchy averages","opened":"2026-12-30"},
-  "ross-probability": {"title":"A First Course in Probability, 8th ed.","authors":"Ross","year":2010,"url":"https://www.pearson.com/en-us/subject-catalog/p/first-course-in-probability-a/P200000006334","bestFor":"Section 10.3, discrete simulation by cumulative probabilities","opened":"2026-12-30"},
-  "blitzstein-hwang": {"title":"Introduction to Probability, 2nd ed.","authors":"Blitzstein and Hwang","year":2019,"url":"https://projects.iq.harvard.edu/stat110/home","bestFor":"Ordered sampling, the hypergeometric law and the probability integral transform","opened":"2026-12-29"},
-  "laion400m": {"title":"LAION-400M: Open Dataset of CLIP-Filtered 400 Million Image-Text Pairs","authors":"Schuhmann et al.","year":2021,"url":"https://arxiv.org/abs/2111.02114","bestFor":"Section 3, data collection, filtering and deduplication","opened":"2026-12-30"},
-  "tinyclip-loader": {"title":"TinyCLIP training data loader","authors":"Microsoft Cream contributors","url":"https://github.com/microsoft/Cream/blob/a9e4359984d47924e588a12e5316ffccb095b98a/TinyCLIP/src/training/data.py","bestFor":"Shard resampling and buffered shuffling","opened":"2026-12-30"}
-}
-~~~
-
-Add this `specific` source list in `src/graph.ts`.
-
-~~~ts
-sampling: ["grinstead-snell", "ross-probability", "blitzstein-hwang", "bishop", "ssbd", "murphy", "laion400m", "tiny", "tiny-supp", "tinyclip-loader"],
-~~~
-
-Add this entry in `src/revision.ts`.
-
-~~~ts
-sampling: {
-  after: "replacement",
-  question: "Every position of a batch is uniform over the records. What event distinguishes a batch drawn with replacement from a batch drawn without replacement?",
-  answer: "There is a repeated index. Its probability is zero without replacement and equals one minus the product of the successive probabilities of drawing a fresh index with replacement. This difference is the total variation distance.",
-  recall: [
-    ["inverse", "Derive the CDF of the quantile transform applied to a uniform draw."],
-    ["replacement", "Explain why the two replacement rules have uniform marginals."],
-    ["construction", "Write the law of a record after source weighting and filtering."],
-  ],
-},
-~~~
-
-Add `"sampling": {"status":"drafted","commit":":/Finish the recovered probability chapters"}` to `docs/status.json`.
+Where to look: the TinyCLIP section of `src/chapters/sampling.mdx`.

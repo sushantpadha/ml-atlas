@@ -1,8 +1,8 @@
 One row of attention weights mixes every value feature in the same proportions, so a single head returns a point in the convex hull of its visible values before output projection. Multi-head attention runs $h$ heads of width $d_h=d/h$ side by side, each with its own weights, and mixes their outputs with a matrix $W_O$. At fixed $d$, the projection matrices have $4d^2$ entries, excluding biases. Materialising dense attention weights takes $hN^2$ entries per sequence. A trained model need not use all of its heads.
 
-<Section id="corner" title="One row of weights for every feature">
+<Section id="corner" title="Convex mixtures of fixed values">
 
-<Link id="attention">Attention</Link> gave "it" a blend of the visible tokens, itself included. Suppose you now want two different things for two different reasons. From "ferry" you want the kind of object. From "late" you want its state. One softmax row has to serve both.
+<Link id="attention">Attention</Link> gave the query at "it" a weighted sum of the visible values, including its own. Suppose we want the feature identifying the object from "ferry" and the feature identifying its state from "late". A single row of attention weights constrains both features to the same mixture.
 
 Give each token a value with two features. The first token holds $(3,1)$ and the second holds $(5,7)$. You would like the first feature of the first token and the second feature of the second token. That is $(3,7)$. Can any choice of weights produce it?
 
@@ -27,19 +27,21 @@ Try a few. In the limiting case, all the weight on the first token gives $(3,1)$
 <figcaption>One head uses a shared mixture and stays on the segment. Two scalar heads with independently selectable finite score gaps span the interior of the shaded rectangle. The square uses a score gap of two in each head.</figcaption>
 </figure>
 
-The closest the line gets to the target is $(4.8,6.4)$, which misses by about $1.9$. The problem is not the scores. A single row of weights applies to every feature at once.
+The closest the line gets to the target is $(4.8,6.4)$, which misses by about $1.9$. Every possible score row leads to a single mixture coefficient shared by both coordinates.
+
+> **Multi-head attention.** Separate query and key projections let each head compute its own mixture of projected values. How does splitting a fixed width change the computation, and when does a trained model depend on more than one mixture?
 
 Now give each feature its own row of weights. Let the first head prefer the first token by a score gap of $2$ and the second head prefer the second token by the same gap. Each head puts about $88\%$ on its favourite. The result is about $(3.24,6.28)$, inside the box and $0.75$ away. Raise both gaps to $4$ and the miss falls to about $0.11$.
 
 </Section>
 
-<Section id="split" title="Split the width and keep the bill">
+<Section id="split" title="Head dimensions and computational cost">
 
-Two heads sound twice as expensive. [Vaswani et al. (2017, section 3.2.2)](https://arxiv.org/abs/1706.03762) keep the combined head width fixed by making each head narrower. Their base model has width $512$ and eight heads, so each head works with $64$ features. The heads run side by side. Their outputs are placed next to each other, which brings the width back to $512$.
+Duplicating a full-width head would double the projection parameters. [Vaswani et al. (2017, section 3.2.2)](https://arxiv.org/abs/1706.03762) keep the combined head width fixed by making each head narrower. Their base model has width $512$ and eight heads, so each head works with $64$ features. The heads run side by side. Their outputs are placed next to each other, which brings the width back to $512$.
 
 Count the learned numbers. The matrices that produce queries, keys and values are each $512\times512$, whether you read them as one wide head or eight narrow ones. The count does not mention the number of heads.
 
-Now count the multiplications for the scores. Eight times as many tables, each with one eighth of the products per entry. That cancels too. What does grow is the number of weights you hold. An implementation that materialises all weights for eight heads stores eight tables of size $N\times N$ per sequence.
+Now count the multiplications for the scores. Eight heads produce eight times as many score entries, each requiring one eighth as many multiplications. An implementation that materialises all weights for eight heads stores eight tables of size $N\times N$ per sequence.
 
 Let $d=h\,d_h$. Head $m$ has its own matrices $W_Q^m,W_K^m,W_V^m$ of shape $[d,d_h]$, so its values also have width $d_h$, and produces
 
@@ -70,7 +72,7 @@ Y = joined @ W_O                       # [B,N,d]
 
 </CodeOnly>
 
-There is a trap in the split. You have a table of $N$ tokens by $d$ features and you want $h$ tables of $N$ tokens by $d_h$ features. Ask for the final shape directly and the numbers get dealt out in memory order. In the example below, head zero then receives all features of the first two tokens and none from the last two.
+The split must preserve the alignment between tokens and features. You have a table of $N$ tokens by $d$ features and you want $h$ tables of $N$ tokens by $d_h$ features. Ask for the final shape directly and the numbers get dealt out in memory order. In the example below, head zero then receives all features of the first two tokens and none from the last two.
 
 <CodeOnly>
 
@@ -91,11 +93,11 @@ In the correct split, head zero holds the first two features of all four tokens.
 
 </Section>
 
-<Section id="mix" title="Why there is a matrix at the end">
+<Section id="mix" title="Output projection and rank">
 
-After the heads are placed side by side, head one always occupies the first slots and head two the next. If a later layer wants the sum of two heads, or wants a head's finding written along a different direction, it needs a mixing step. The output matrix does that.
+Concatenation places each head in a disjoint block of coordinates. The output projection lets multiple heads contribute to the same coordinate or rotates a head's contribution into a different direction.
 
-You can also read it head by head. Split the output matrix into horizontal strips, one per head. The final answer is the sum of each head's output times its own strip. So a layer with eight heads adds eight separate contributions to each token. 
+You can also read it head by head. Split the output matrix into horizontal strips, one per head. The final answer is the sum of each head's output times its own strip. So a layer with eight heads adds eight separate contributions to each token.
 
 Write $W_O$ as strips $W_O^1,\dots,W_O^h$, each $[d_h,d]$, stacked from top to bottom. Block multiplication gives
 
@@ -107,13 +109,13 @@ Each term passes through a space of width $d_h$, so its rank is at most $d_h$. E
 
 </Section>
 
-<Section id="need" title="Do we need all of them?">
+<Section id="need" title="Evidence from head ablation">
 
 It is tempting to picture one head for grammar, one for pronouns and one for dates. Training never asks for that. Head ablations can measure how much a trained model depends on particular heads.
 
 [Michel, Levy and Neubig (2019, Tables 2, 3 and 5)](https://arxiv.org/abs/1905.10650) ablated heads at inference time without retraining. Some layers could use one head without a statistically significant loss at the authors' $p<0.01$ threshold. In their translation model, retaining even the best single head in the final encoder-decoder attention layer reduced BLEU by $13.56$ on newstest2013 and $18.89$ on newstest2014.
 
-Hold two ideas together. Several heads make a layer able to read different places for different features. A finished model may still carry heads it hardly uses. <Link id="structured">Structured pruning</Link> can remove heads when the measured degradation is acceptable.
+Separate attention weights make different retrieval patterns possible. The ablation results show that dependence on those patterns varies across layers in a trained model. <Link id="structured">Structured pruning</Link> can remove heads when the measured degradation is acceptable.
 
 For a quick check of your own layer, permute the heads. Reorder the head outputs and the strips of the output matrix in the same way, and the output is invariant in exact arithmetic. A discrepancy larger than floating-point roundoff indicates an inconsistency in the permutation or concatenation.
 

@@ -32,4 +32,8 @@ assert 2 * 12 > 10
 # overlapped CPU and GPU work: t = max(h, g n) breaks the two-point fit
 over = lambda n: max(80, 1.5 * n)
 assert (over(32), over(64)) == (80, 96) and fit(32, 80, 96) == (64, .5)
+# y = 2x on a billion float32 values, A100 40 GB at 1555 GB/s
+floor = 8e9 / 1555e9
+assert round(floor * 1e3, 1) == 5.1 and round(floor / 6e-3 * 100) == 86
+assert max(80, 1.5 * 32) == 80 and 2 * 12 == 24
 print("ok")

@@ -56,7 +56,7 @@ class PageBoundary extends Component<
   }
   render() {
     return this.state.failed ? (
-      <p role="alert">The notation guide did not load. Reload to try again.</p>
+      <p role="alert">This page did not load. Reload to try again.</p>
     ) : (
       this.props.children
     );

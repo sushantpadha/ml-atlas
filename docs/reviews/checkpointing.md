@@ -9,3 +9,5 @@ Added claims: history (Griewank and Walther, Chen, Gruslys), measured 30 percent
 Unverified, minor: the revolve paper was not opened, and only its title and Chen's citation support the sentence. 20 tables per block is the Scaling Book's rough count. No GPU memory measurement, npm check or browser check.
 
 Where to look: abstract, end of section kept, section limits, section check.
+
+Strict review (issue #9, 2026-12-30): no change to the argument.

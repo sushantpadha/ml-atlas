@@ -70,6 +70,8 @@ The same scheduling argument applies to arithmetic dependencies. A dependent cor
 
 If a profiler shows idle issue slots with no eligible warp, increasing occupancy is one option. Independent instructions within each warp can also hide latency (NVIDIA, 2025, [§10.3](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html#thread-and-block-heuristics)).
 
+### Check yourself
+
 <details>
 <summary>A kernel uses 64 registers per thread and runs at half the roofline. Will reducing them to 32 help?</summary>
 

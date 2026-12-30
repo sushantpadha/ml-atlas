@@ -59,3 +59,4 @@ assert d * d == 4096 < 192 * 1024 // 2
 print("ok")
 
 assert round(2 * 64 * 16 * 1024**2 * 64 / 1e9) == 137
+assert round(17024 / 1184) == 14 and 836 == 4 * 209 and round(50.44 / 30.09, 1) == 1.7

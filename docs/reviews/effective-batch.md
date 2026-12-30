@@ -9,3 +9,5 @@ Added claims: GradCache Table 1 retrieval numbers, with their limit (one text re
 Unverified: OpenCLIP was read, not run.
 
 Where to look: the choose section; the tier is "full" but the body is about 1,000 words, with no padding added.
+
+Strict review (issue #9, 2026-12-30): no change to the argument.

@@ -80,6 +80,8 @@ Pipelining has a cost for data parallelism between copies of the model. Gradient
 
 Large training runs combine the methods. In one configuration Llama 3 405B used $8$-way tensor parallelism, $16$ pipeline stages and $128$-way <Link id="fsdp">fully sharded data parallelism</Link>, which makes $16384$ GPUs ([Grattafiori et al. 2024, table 4](https://arxiv.org/pdf/2407.21783#page=10)).
 
+### Check yourself
+
 <details>
 <summary>You have a batch of 8 microbatches and go from 4 to 8 stages. How does the time for the forward pass change?</summary>
 Each stage has half the layers, so a time unit is half as long, assuming arithmetic dominates. The count rises from 11 units to 15, which is 7.5 old units instead of 11. Twice the GPUs give 1.47 times the speed.

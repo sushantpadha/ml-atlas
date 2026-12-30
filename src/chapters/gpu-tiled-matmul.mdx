@@ -44,7 +44,7 @@ $$
 W=\Big(\frac nb\Big)^2\cdot\frac nb\cdot2b^2=\frac{2n^3}{b}.
 $$
 
-The naive lane-load count for the whole product is $8n^3$, about 550 GB. Using the aligned sector count above and assuming every sector request misses cache gives about 344 GB of input traffic. The $b=32$ tiled reads are aligned and each tile accounts for $8n^3/b$, about 17.2 GB. Add $4n^2=67.1$ MB of output stores to each. At the A100 40 GB peaks of 1555 GB/s and 19.5 TFLOP/s, the cold-sector totals give transfer times of about 221 ms and 11.1 ms, respectively, while $2n^3$ operations take 7 ms (NVIDIA, 2020, [Table 4](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf#page=36)). These times apply to the stated model. Tiling trades cache reuse and repeated sector requests for explicit sharing inside a block. Estimate its actual gain by measuring DRAM bytes read and written for each kernel, alongside the global load sector count and elapsed time. Which counter changes if the naive warp loads mostly hit in L2?
+The naive lane-load count for the whole product is $8n^3$, about 550 GB. Using the aligned sector count above and assuming every sector request misses cache gives about 344 GB of input traffic. The $b=32$ tiled reads are aligned and each tile accounts for $8n^3/b$, about 17.2 GB. Add $4n^2=67.1$ MB of output stores to each. At the A100 40 GB peaks of 1555 GB/s and 19.5 TFLOP/s, the cold-sector totals give transfer times of about 221 ms and 11.1 ms, respectively, while $2n^3$ operations take 7 ms (NVIDIA, 2020, [Table 4](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf#page=36)). These times apply to the stated model. Tiling trades cache reuse and repeated sector requests for explicit sharing inside a block. Estimate its actual gain by measuring DRAM bytes read and written for each kernel, alongside the global load sector count and elapsed time. If the naive loads mostly hit in L2, the global load sector count stays the same while the DRAM bytes fall, and tiling then gains less time than the model predicts.
 
 The shared memory per block is $2b^2$ words, or $8b^2$ bytes. Modeled input traffic falls as $1/b$ while shared memory grows as $b^2$. At $b=64$ the two tiles take $32$ KiB and the modeled input time is $5.5$ ms, below the arithmetic bound. At $b=128$ the tiles take $128$ KiB, and the arithmetic bound still dominates this model. Actual timing depends on cache reuse, instruction issue, occupancy and synchronization.
 
@@ -100,6 +100,8 @@ __global__ void matmul(const float* A, const float* B, float* C, int n) {
 </CodeOnly>
 
 The chapter check evaluates the same block and summation loops on a CPU, verifies the result against PyTorch matrix multiplication and checks the input load count.
+
+### Check yourself
 
 <details>
 <summary>Why does each thread keep its sum in a register instead of shared memory?</summary>

@@ -219,9 +219,9 @@ Attention reads and writes |  | reviewed | :/Count every trip that ordinary atte
 The matrix that does not fit |  | reviewed | :/Show that the score matrix outgrows every fast memory
 Tile attention |  | reviewed | :/Tile the two products of attention and leave the softmax out
 The softmax obstacle |  | reviewed | :/Reduce the softmax obstacle to one missing number per tile
-Online softmax |  | done | c71ff2b
-FlashAttention |  | done | :/Assemble FlashAttention and time one tile against the hardware
-FlashAttention backward |  | done | :/Rebuild attention patches in the backward pass from two numbers
+Online softmax |  | reviewed | c71ff2b
+FlashAttention |  | reviewed | :/Assemble FlashAttention and time one tile against the hardware
+FlashAttention backward |  | reviewed | :/Rebuild attention patches in the backward pass from two numbers
 FlashAttention-2 |  | reviewed | :/Find the three gaps left after the traffic was gone
 FlashAttention-3 |  | reviewed | :/Overlap softmax with products and rotate before rounding to 8 bits
 After FlashAttention-3 |  | reviewed | :/Count cycles per unit to compare attention kernels after version 3

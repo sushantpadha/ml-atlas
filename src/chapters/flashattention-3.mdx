@@ -75,7 +75,7 @@ $$
 (QM)(KM)^\top=QMM^\top K^\top=QK^\top.
 $$
 
-In exact arithmetic nothing changes. With rounding, the authors' explanation is that each large entry is spread over all coordinates, which reduces the quantisation error (Section 3.3). They take $M$ to be a product of random $\pm1$ diagonal matrices and a Hadamard matrix, which costs $O(d\log d)$ per row instead of $O(d^2)$. A second remedy gives every tile its own scale, so that one large entry does not set the scale of the whole tensor.
+In exact arithmetic nothing changes. With rounding, the authors' explanation is that each large entry is spread over all coordinates, which reduces the quantisation error (Section 3.3). They take $M$ to be a product of random $\pm1$ diagonal matrices and a Hadamard matrix, which costs $O(d_h\log d_h)$ per row instead of $O(d_h^2)$. A second remedy gives every tile its own scale, so that one large entry does not set the scale of the whole tensor.
 
 <CodeOnly>
 
@@ -91,6 +91,8 @@ products in 8 bits, sums in higher precision
 On synthetic data with rare large entries, the root mean squared error of the output against an FP64 reference fell from $0.024$ with one scale per tensor to $0.0091$ with both remedies, a factor of $2.6$ (Section 4.3, Table 3). Removing the rotation returned the error to $0.024$, whereas removing only the tile scales raised it to $0.0093$. The FP16 kernel on the same data had error $1.9\times10^{-4}$, about fifty times smaller. FP8 attention, which the paper reports at close to $1.2$ PFLOPS, is therefore a separate numerical choice to be checked on your model. A test on synthetic outliers does not establish its effect on a trained model's loss.
 
 The kernel relies on the TMA and on asynchronous matrix products. The authors expect the algorithm to carry over to other GPUs with enough asynchrony and low-precision support, but the instructions and measurements here are for the H100.
+
+### Check yourself
 
 <details>
 <summary>In the figure, make the softmax as long as the products. How long do four tiles take with one and with two teams?</summary>

@@ -4342,7 +4342,7 @@
    {
     "chapter": "bandwidth",
     "section": "measured",
-    "title": "Believe the clock, not the box"
+    "title": "Measured bandwidth"
    },
    {
     "chapter": "cuda-blocks",
@@ -4362,7 +4362,7 @@
    {
     "chapter": "memory",
     "section": "distance",
-    "title": "What distance costs"
+    "title": "Latency and traffic"
    },
    {
     "chapter": "throughput",
@@ -4459,8 +4459,8 @@
    },
    {
     "chapter": "online-softmax",
-    "section": "",
-    "title": "Sources"
+    "section": "late",
+    "title": "Softmax in one, two and three passes"
    },
    {
     "chapter": "softmax-tiling-problem",
@@ -10812,22 +10812,27 @@
    {
     "chapter": "bandwidth",
     "section": "sweep",
-    "title": "Read the whole card once"
+    "title": "The bandwidth bound"
+   },
+   {
+    "chapter": "flashattention",
+    "section": "assemble",
+    "title": "One kernel for scores, softmax and values"
    },
    {
     "chapter": "flashattention",
     "section": "measured",
-    "title": "More arithmetic, less time"
+    "title": "Traffic, time and memory"
    },
    {
     "chapter": "flashattention-backward",
     "section": "price",
-    "title": "Count the products"
+    "title": "Cost of recomputation"
    },
    {
     "chapter": "online-softmax",
-    "section": "",
-    "title": "Sources"
+    "section": "test",
+    "title": "Evidence, related algorithms and limits"
    },
    {
     "chapter": "attention-matrix",
@@ -12351,6 +12356,7 @@
    "flashattention-2",
    "flashattention-3",
    "flashattention-backward",
+   "online-softmax",
    "tensor-cores"
   ],
   "tier": "core",
@@ -12358,13 +12364,18 @@
   "cites": [
    {
     "chapter": "flashattention",
-    "section": "assemble",
-    "title": "Put the pieces on the table"
+    "section": "",
+    "title": "Sources"
    },
    {
     "chapter": "flashattention-backward",
     "section": "again",
-    "title": "Backprop asks for the square again"
+    "title": "The weights in the backward pass"
+   },
+   {
+    "chapter": "flashattention-backward",
+    "section": "share",
+    "title": "Blocks that share an output"
    },
    {
     "chapter": "flashattention-2",
@@ -12380,6 +12391,11 @@
     "chapter": "flashattention-3",
     "section": "",
     "title": "Sources"
+   },
+   {
+    "chapter": "online-softmax",
+    "section": "test",
+    "title": "Evidence, related algorithms and limits"
    },
    {
     "chapter": "tensor-cores",
@@ -15985,7 +16001,7 @@
    {
     "chapter": "bandwidth",
     "section": "sweep",
-    "title": "Read the whole card once"
+    "title": "The bandwidth bound"
    },
    {
     "chapter": "coalescing",
@@ -16040,7 +16056,7 @@
    {
     "chapter": "memory",
     "section": "check",
-    "title": "Who moves the data?"
+    "title": "Caches and shared memory"
    }
   ],
   "retired": [
@@ -16294,7 +16310,7 @@
    {
     "chapter": "memory",
     "section": "budget",
-    "title": "How much room does a thread have?"
+    "title": "Capacity per thread"
    }
   ]
  },
@@ -16709,7 +16725,7 @@
    {
     "chapter": "bandwidth",
     "section": "measured",
-    "title": "Believe the clock, not the box"
+    "title": "Measured bandwidth"
    }
   ]
  },
@@ -16787,11 +16803,17 @@
   "tag": "docs",
   "fetched": "2026-12-29",
   "topics": [
+   "flashattention",
    "gpt"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
+   {
+    "chapter": "flashattention",
+    "section": "run",
+    "title": "Exactness, masks and limits"
+   },
    {
     "chapter": "gpt",
     "section": "shift",
@@ -16807,11 +16829,17 @@
   "tag": "docs",
   "fetched": "2026-12-30",
   "topics": [
+   "flashattention",
    "gpt"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
+   {
+    "chapter": "flashattention",
+    "section": "run",
+    "title": "Exactness, masks and limits"
+   },
    {
     "chapter": "gpt",
     "section": "shift",
@@ -18712,7 +18740,7 @@
    {
     "chapter": "arithmetic-intensity",
     "section": "balance",
-    "title": "Compare it with the machine"
+    "title": "The balance point of the machine"
    },
    {
     "chapter": "attention-io",
@@ -18722,17 +18750,17 @@
    {
     "chapter": "bandwidth",
     "section": "feed",
-    "title": "Can the memory feed the arithmetic?"
+    "title": "Bandwidth relative to arithmetic"
    },
    {
     "chapter": "bandwidth",
     "section": "pins",
-    "title": "Where the number comes from"
+    "title": "Peak bandwidth from width and clock"
    },
    {
     "chapter": "bandwidth",
     "section": "sweep",
-    "title": "Read the whole card once"
+    "title": "The bandwidth bound"
    },
    {
     "chapter": "coalescing",
@@ -18742,7 +18770,7 @@
    {
     "chapter": "flashattention",
     "section": "budget",
-    "title": "Is one SM kept busy?"
+    "title": "Loading and arithmetic within one step"
    },
    {
     "chapter": "flashattention-2",
@@ -18777,12 +18805,12 @@
    {
     "chapter": "memory",
     "section": "budget",
-    "title": "How much room does a thread have?"
+    "title": "Capacity per thread"
    },
    {
     "chapter": "memory",
     "section": "check",
-    "title": "Who moves the data?"
+    "title": "Caches and shared memory"
    },
    {
     "chapter": "attention-matrix",
@@ -19014,7 +19042,7 @@
    {
     "chapter": "arithmetic-intensity",
     "section": "ratio",
-    "title": "How hard does each byte work?"
+    "title": "Operations per byte"
    },
    {
     "chapter": "roofline",
@@ -19744,7 +19772,7 @@
    {
     "chapter": "bandwidth",
     "section": "pins",
-    "title": "Where the number comes from"
+    "title": "Peak bandwidth from width and clock"
    }
   ]
  },
@@ -23583,7 +23611,7 @@
    {
     "chapter": "bandwidth",
     "section": "sweep",
-    "title": "Read the whole card once"
+    "title": "The bandwidth bound"
    },
    {
     "chapter": "interconnects",
@@ -23621,12 +23649,12 @@
    {
     "chapter": "arithmetic-intensity",
     "section": "balance",
-    "title": "Compare it with the machine"
+    "title": "The balance point of the machine"
    },
    {
     "chapter": "bandwidth",
     "section": "sweep",
-    "title": "Read the whole card once"
+    "title": "The bandwidth bound"
    },
    {
     "chapter": "flashattention-3",
@@ -24139,7 +24167,7 @@
    {
     "chapter": "arithmetic-intensity",
     "section": "ratio",
-    "title": "How hard does each byte work?"
+    "title": "Operations per byte"
    },
    {
     "chapter": "attention-io",

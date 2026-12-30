@@ -9,3 +9,5 @@ Added claims: traffic jumps eightfold when the array exceeds the scratch space b
 Unverified, minor: the pseudocode is not run and counts no write-back.
 
 Where to look: tier is full but the body is far below 6,000 words and has no history section. No pack exists, so none was added.
+
+Strict review (issue #9, 2026-12-30): renamed clever section titles.

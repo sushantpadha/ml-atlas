@@ -9,3 +9,5 @@ Added claims: Tillet's priority for the loop swap and sequence split (Section 3.
 Unverified: no GPU kernel ran. The 76% and 84% shares are our estimate, with the exponential counted as one operation and no overlap.
 
 Where to look: src/chapters/flashattention-2.mdx, sections slow and blocks.
+
+Strict review (issue #9, 2026-12-30): head width is now d_h, as in the notation page.

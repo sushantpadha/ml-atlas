@@ -1,4 +1,4 @@
-[Tiled attention](/chapter/attention-tiling) computes $(QK^\top)V$ one block of keys at a time. The softmax does not split in the same way, because the weight of each key depends on every score in its row. A softmax taken within a tile has the right ratios between its weights but the wrong total, and the factor that corrects it is known only once all tiles have been seen. Running sums of raw exponentials remove this dependence in exact arithmetic but overflow in floating point.
+[Tiled attention](#/attention-tiling) computes $(QK^\top)V$ one block of keys at a time. The softmax does not split in the same way, because the weight of each key depends on every score in its row. A softmax taken within a tile has the right ratios between its weights but the wrong total, and the factor that corrects it is known only once all tiles have been seen. Running sums of raw exponentials remove this dependence in exact arithmetic but overflow in floating point.
 
 <Section id="local" title="Softmax within a tile">
 
@@ -67,7 +67,7 @@ The usual protection against overflow subtracts the largest score of the row bef
 
 The third remedy nevertheless comes very close. Subtract the largest score seen **so far**. When a larger score arrives, the accumulated sums are expressed relative to an outdated maximum. Can you convert them without revisiting the old scores? Try it on the two tiles above, where the maximum rises from $3$ to $5$, and find the factor by which the old sum must be multiplied.
 
-[Milakov and Gimelshein (2018, Sections 3 and 3.1)](https://arxiv.org/abs/1805.02867) derive this rescaling for the softmax normaliser, and [Dao et al. (2022, Section 3.1)](https://arxiv.org/abs/2205.14135) use per-tile statistics to combine the contributions of tiles in FlashAttention. [Online softmax](/chapter/online-softmax) applies the rescaling to both sums.
+[Milakov and Gimelshein (2018, Sections 3 and 3.1)](https://arxiv.org/abs/1805.02867) derive this rescaling for the softmax normaliser, and [Dao et al. (2022, Section 3.1)](https://arxiv.org/abs/2205.14135) use per-tile statistics to combine the contributions of tiles in FlashAttention. [Online softmax](#/online-softmax) applies the rescaling to both sums.
 
 ### Check yourself
 

@@ -91,6 +91,8 @@ The batch also grows with the number of GPUs. At $2200$ tokens on each of $1000$
 
 In PyTorch you wrap the model in DistributedDataParallel and give each process its own share of the data. The wrapper copies the parameters of the first process to the others when it is built and averages the gradients, with equal weight per process, but it does not split the data. If every process receives the same share and the model draws no random numbers, all local gradients are equal, the average changes nothing, and eight GPUs do the work of one while the loss curve looks normal.
 
+### Check yourself
+
 <details>
 <summary>One GPU uses a different random seed when it creates the weights. What happens?</summary>
 Without an initial copy, it applies the same updates from a different starting point. Its local gradient is then taken at different weights, so the average is not the gradient of any one model, and nothing makes the copies agree. DistributedDataParallel prevents this by copying the first process's parameters to all others when it is built.

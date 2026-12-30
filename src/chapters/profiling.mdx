@@ -54,9 +54,9 @@ else:
 
 Gaps have a few common causes. With the default `num_workers=0`, a PyTorch data loader prepares each batch in the training process, which launches no kernels in the meantime. Worker processes let loading overlap with training ([PyTorch tuning guide](https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html)). The same guide warns that printing a GPU tensor or calling `.item()` on it forces the CPU to wait for the GPU, which empties the queue of launched work. A model may also consist of very many small operations, each with its own launch and its own trip through device memory. A compiler can fuse some of them into one kernel.
 
-Compare two schedules for moving the next batch from host memory. Suppose a copy takes 2 ms and the reduction takes 4 ms. The entries below show start and end times in milliseconds for two batches after allocation.
+Compare two schedules for moving the next batch from host memory. Suppose a copy takes 2 ms and the kernel that processes a batch takes 4 ms. The entries below show start and end times in milliseconds for two batches after allocation.
 
-| Schedule | Copy batch 0 | Reduce batch 0 | Copy batch 1 | Reduce batch 1 |
+| Schedule | Copy batch 0 | Compute batch 0 | Copy batch 1 | Compute batch 1 |
 | --- | --- | --- | --- | --- |
 | One stream | 0 to 2 | 2 to 6 | 6 to 8 | 8 to 12 |
 | Copy and compute streams | 0 to 2 | 2 to 6 | 2 to 4 | 6 to 10 |
@@ -125,6 +125,8 @@ NVIDIA's [Nsight Compute](https://docs.nvidia.com/nsight-compute/ProfilingGuide/
 The measurement changes the thing measured. When the requested counters do not fit into one pass, Nsight Compute runs the kernel several times. By default it also locks the SM clock, flushes the GPU caches between passes and runs kernels one after another ([profiling guide](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html)). Its durations can therefore differ from those in a timeline collected by Nsight Systems, which does none of these. Use Nsight Compute to study one kernel and a timeline to study the whole step.
 
 Then change one thing and measure again, after writing down the predicted time. If the bound says $3$ ms and the kernel takes $9$, the gap is the next question. If halving the bytes does not move the time, the bytes were not the limit.
+
+### Check yourself
 
 <details>
 <summary><code>nvidia-smi</code> shows 98 percent. Can the program still be limited by overhead?</summary>

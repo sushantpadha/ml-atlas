@@ -9,3 +9,5 @@ Added claims: Kung's balance and the alpha squared memory growth; tiled intensit
 Unverified, minor: Callahan, Cocke and Kennedy (1988) was not opened and is attributed through Williams's reference 8. npm run check and the browser check were not run.
 
 Where to look: opening example, table after the figure, section "limits", new section ids balance, limits, check.
+
+Strict review (issue #9, 2026-12-30): no change to the argument.

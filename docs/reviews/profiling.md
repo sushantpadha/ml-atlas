@@ -9,3 +9,5 @@ Added: overlapped model t = max(h, g n) and its misfit (check script); y = 2x bo
 Unverified: the symptom table is our summary, untested on hardware. CUDA branch of the sample not run (CUDA did not initialise here). The 100/60/8 ms and 6 ms figures are illustrative. Amdahl attribution is by name only. npm checks and layout not run.
 
 Where to look: the busy section.
+
+Strict review (issue #9, 2026-12-30): named the second operation in the copy and compute schedule, which appeared without introduction.

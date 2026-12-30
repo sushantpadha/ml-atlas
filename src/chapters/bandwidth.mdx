@@ -1,6 +1,6 @@
 Every kernel must move its inputs and outputs through memory, and each link in a machine carries only so many bytes per second. Dividing the bytes by that rate, the bandwidth, gives a lower bound on the run time that no amount of arithmetic hardware can lower. This chapter computes the bound at several levels of a GPU system, derives the peak rate from the width and clock of a memory interface and compares it with the rate at which the arithmetic units consume numbers. The bound uses a peak, so a real kernel takes longer, and it applies only to bytes that actually cross the link in question.
 
-<Section id="sweep" title="Read the whole card once">
+<Section id="sweep" title="The bandwidth bound">
 
 How long does it take to read every byte of a 40 GB A100 once? Its device memory delivers at most $1555$ GB each second, so the answer is at least about $26$ milliseconds. A kernel that has to fetch the whole memory cannot finish sooner, however fast its arithmetic.
 
@@ -29,7 +29,7 @@ The H100 has about twice the device memory rate of the A100, and the A100 about 
 
 </Section>
 
-<Section id="pins" title="Where the number comes from">
+<Section id="pins" title="Peak bandwidth from width and clock">
 
 The rates in the table follow from the hardware, so they can be checked and, for an unlisted device, estimated. A memory interface is a set of parallel data wires, each carrying a fixed number of bits per second. Let the interface be $w$ bits wide and let each wire carry $r$ bits per second. The peak in bytes per second is
 
@@ -54,7 +54,7 @@ The same formula applies to a laptop. [NVIDIA lists](https://nvidia.com/en-us/ge
 
 </Section>
 
-<Section id="measured" title="Believe the clock, not the box">
+<Section id="measured" title="Measured bandwidth">
 
 A peak is a rate the memory cannot exceed. [Jia and colleagues](https://arxiv.org/pdf/1804.06826) measured 750 on a V100 whose peak they list as 900 in the same units (Table 3.1), so their microbenchmark reached $83\%$ of it. Be suspicious of a measurement above the peak.
 
@@ -88,11 +88,13 @@ The CPU run was tested. Pass "cuda" and a tensor much larger than your L2 cache 
 
 </Section>
 
-<Section id="feed" title="Can the memory feed the arithmetic?">
+<Section id="feed" title="Bandwidth relative to arithmetic">
 
 The [A100](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf) has a peak of $19.5\times10^{12}$ float32 operations per second on its ordinary cores, while its memory delivers at most $1555/4$, or about $389$ billion floats per second. The ratio of the two rates is about $50$. A kernel that performs fewer than about $50$ operations for each float it loads cannot reach the arithmetic peak, because the memory limits its rate first.
 
 The matrix units peak at $312\times10^{12}$ with half precision numbers of two bytes. Each loaded number then has to take part in about $400$ operations. Squaring a tensor performs one operation per number loaded, far short of either figure. <Link id="arithmetic-intensity">Arithmetic intensity</Link> turns this comparison into a ratio that can be computed for any kernel.
+
+### Check yourself
 
 <details>
 <summary>A new card doubles the arithmetic rate and keeps the memory. Does a tensor copy get faster?</summary>

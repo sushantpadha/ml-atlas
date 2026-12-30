@@ -1,6 +1,6 @@
 A kernel's run time depends on where its data lives as well as on how much arithmetic it does. A GPU has a hierarchy of memories, from registers beside the arithmetic units to device memory off the chip, and each step outward offers more room and takes longer to reach. This chapter computes the room and the latency at each level, then shows that reordering a computation can reduce its device traffic by the number of times it reuses each word. The result is derived for a simple model of one cache level, and it gains nothing for a kernel that uses each word once.
 
-<Section id="budget" title="How much room does a thread have?">
+<Section id="budget" title="Capacity per thread">
 
 Consider a kernel that squares numbers. Whether an operand waits in a register or in device memory changes nothing in the arithmetic, yet it can change the run time greatly. The fast levels would settle the matter if they could hold everything, so we first compute how much room each has.
 
@@ -23,7 +23,7 @@ At this occupancy a thread gets 128 B, or 32 registers of four bytes, which must
 
 </Section>
 
-<Section id="distance" title="What distance costs">
+<Section id="distance" title="Latency and traffic">
 
 The latency of an access is the number of clock cycles between issuing it and having the value. [Jia and colleagues](https://arxiv.org/pdf/1804.06826) (2018) measured it on the V100, the generation before the A100 (Table 3.1 and Figure 3.2). Shared memory without bank conflicts took 19 cycles, an L1 hit 28, an L2 hit about 193 and a read from device memory about 375. A float multiply takes 4 cycles (Table 4.1).
 
@@ -35,7 +35,7 @@ Can the same arithmetic be arranged to move fewer bytes, and by what factor? The
 
 </Section>
 
-<Section id="reuse" title="Change the order, keep the answer">
+<Section id="reuse" title="Reuse by reordering">
 
 Suppose that a computation makes 8 passes over an array of 4096 floats, which takes 16 KB, and that the fast scratch space holds 4 KB. The natural order finishes one pass before starting the next. If the scratch space keeps the most recently used words, then by the time the second pass returns to the first element, later elements have pushed it out. Nothing survives until its next use, and all 16 KB are fetched eight times.
 
@@ -90,11 +90,13 @@ This reordering is called tiling, or blocking, and the rest of this part returns
 
 </Section>
 
-<Section id="check" title="Who moves the data?">
+<Section id="check" title="Caches and shared memory">
 
 The blocked order relies on a block staying put while it is reused. The L1 cache and shared memory use the same physical storage on each SM, and they differ in who decides what stays. The hardware fills the cache as addresses are touched and evicts lines by its own replacement policy. The program fills <Link id="shared-memory">shared memory</Link> with explicit copies, and the data stays there until the thread block ends or the program overwrites it. On the A100 a kernel can request up to 164 KB of the 192 KB as shared memory ([A100 whitepaper](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf)).
 
 One name is misleading. CUDA's **local memory** is private to one thread, but it lives off chip, in device memory, and is cached in L1 and L2. When a kernel needs more registers than it has, the compiler can spill values there ([CUDA Best Practices Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html)). The code looks the same, and reads that miss the caches now make the long trip.
+
+### Check yourself
 
 <details>
 <summary>Your scratch space doubles to 8 KB. How many bytes does the first order fetch now?</summary>

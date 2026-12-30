@@ -1,6 +1,6 @@
 A kernel can be slow because it has much arithmetic to do or because it has many bytes to move, and the remedy differs. The ratio of the two counts, operations per byte, is the arithmetic intensity, and comparing it with the corresponding ratio of the hardware indicates which of the two limits the kernel. This chapter computes intensities for elementwise kernels and matrix products and shows that for a tiled product the tile size sets the ratio. The comparison uses peak rates, so it bounds the speed of a kernel without predicting it.
 
-<Section id="ratio" title="How hard does each byte work?">
+<Section id="ratio" title="Operations per byte">
 
 Consider two kernels that read the same tensor. One doubles each float, and the other evaluates a polynomial at each float with $16$ multiply-adds. If both run on a GPU with faster memory and unchanged arithmetic units, which one is sure to gain?
 
@@ -29,7 +29,7 @@ Three rows have a constant in the last column, so a larger tensor does not chang
 
 </Section>
 
-<Section id="traffic" title="Count the bytes that cross">
+<Section id="traffic" title="Traffic of a tiled matrix product">
 
 The table assumed that each input crosses the link once, which is the best case. The true intensity depends on the link being watched and on what actually crosses it. Consider first a matrix product with no reuse, in which each multiply-add fetches one entry of $A$ and one of $B$ from device memory and keeps the running sum in a register. It performs $2$ operations for $8$ bytes, or $0.25$. The arithmetic is that of the ideal version and only the traffic has changed.
 
@@ -79,13 +79,15 @@ The loop counts words and does no arithmetic on real matrices.
 
 </Section>
 
-<Section id="balance" title="Compare it with the machine">
+<Section id="balance" title="The balance point of the machine">
 
 The intensity alone does not say whether $8$ or $32$ operations per byte is enough. The hardware has a ratio of its own, its peak operations per second divided by its peak bytes per second, which we call the **balance point**. The [A100](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf) has a peak of $19.5\times10^{12}$ float32 operations per second on its ordinary cores and $1.555\times10^{12}$ bytes per second of memory bandwidth. Their ratio is about $12.5$ operations per byte. A kernel below that intensity cannot reach the arithmetic peak, because memory limits it, while a kernel above it is limited at best by arithmetic. <Link id="roofline">The roofline model</Link> draws this bound. The polynomial, at $4$, is below the balance point, so on this machine it gains from faster memory as the doubling kernel does.
 
 The matrix units are faster, so they demand more reuse. At their peak of $312\times10^{12}$ operations per second on half precision, the balance point is about $201$. An H100 needs about $295$, taking half of the $1979$ TFLOPS that [NVIDIA lists with sparsity](https://www.nvidia.com/en-us/data-center/h100/) over $3.35$ TB/s. From the A100 to the H100, peak matrix arithmetic grew by a factor of $3.2$ and memory bandwidth by $2.2$, so the newer card asks for more reuse.
 
 Now compare the tiled product in float32 with $12.5$. At $b=32$ its intensity is $8$, and memory still limits it. At $b=128$ its intensity is $32$, so memory no longer prevents it from reaching the peak of the ordinary cores. Three float32 tiles of that size take $192$ KB, more than the $164$ KB of shared memory on an A100 SM, so either the tile must shrink or the sums for $C$ must live in registers. You can make this estimate before writing a line of CUDA.
+
+### Check yourself
 
 <details>
 <summary>You switch the matrix product to float16. What happens to its intensity?</summary>

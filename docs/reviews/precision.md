@@ -9,3 +9,5 @@ Added claims: history (Gupta, Micikevicius, Kalamkar), memory formula 2A - 2W (s
 Unverified, minor: the MNIST and CIFAR-10 datasets for Gupta rest on Micikevicius's related work. That Kaggle offers T4s is general knowledge. The memory table uses invented counts. No GPU run, npm check or browser check.
 
 Where to look: abstract, sections history, saves and limits.
+
+Strict review (issue #9, 2026-12-30): no change to the argument.

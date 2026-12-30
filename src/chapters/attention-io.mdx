@@ -73,6 +73,8 @@ In [Figure 2 (left)](https://arxiv.org/pdf/2205.14135#page=6), they measured the
 
 To remove those transfers, first ask whether the matrix can stay on chip. If it exceeds the available capacity, the products can operate on tiles. The difficulty is that each softmax denominator spans the entire row, so independently normalized tiles need a rule for combining their contributions.
 
+### Check yourself
+
 <details>
 <summary>A compiler fuses the softmax into the first kernel. How much traffic goes away?</summary>
 

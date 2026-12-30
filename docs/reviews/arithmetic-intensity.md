@@ -9,3 +9,5 @@ Added claims: terminology history (Williams et al.), intensity grows as sqrt(M) 
 Unverified, minor: the tile count is for one loop order, stated as such.
 
 Where to look: tier is full but the body is far below 6,000 words.
+
+Strict review (issue #9, 2026-12-30): renamed clever section titles.

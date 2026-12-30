@@ -87,6 +87,8 @@ The time formula assumes that all GPUs start together. A collective cannot finis
 
 The bound counts what machines send, and it can be beaten by letting the network do some of the adding. NVIDIA's switches can add the vectors on their way and return the result to every GPU, a protocol called SHARP, so that each GPU sends its vector once. In theory this halves the time of an all-reduce. The Scaling Book's measurements inside a server show a gain in bandwidth of only about $30\%$ ([Scaling Book](https://jax-ml.github.io/scaling-book/gpus/)).
 
+### Check yourself
+
 <details>
 <summary>You double the number of GPUs in the all-reduce and keep the vector. How does the time change?</summary>
 By the bandwidth formula, hardly at all, since the bytes per GPU go from slightly below 2V to a little closer to it. The number of steps of a ring roughly doubles, so the start-up cost does grow, which matters for short vectors.

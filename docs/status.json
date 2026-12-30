@@ -4,7 +4,7 @@
     "commit": "e754ce5"
   },
   "online-softmax": {
-    "status": "done",
+    "status": "reviewed",
     "commit": "c71ff2b"
   },
   "memory": {
@@ -76,11 +76,11 @@
     "commit": ":/Reduce the softmax obstacle to one missing number per tile"
   },
   "flashattention": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Assemble FlashAttention and time one tile against the hardware"
   },
   "flashattention-backward": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Rebuild attention patches in the backward pass from two numbers"
   },
   "flashattention-2": {

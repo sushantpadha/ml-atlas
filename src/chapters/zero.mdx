@@ -118,6 +118,8 @@ The evaluation implements stages 1 and 2 together with ZeRO-R, a configuration t
 
 The throughput gains have more than one source. Freed memory admits larger batches, which raise the arithmetic per byte communicated, and the baseline's model parallelism across nodes used a much slower network. The results date from 2019 and 2020 and do not show what the stages gain on a model and cluster where plain data parallelism already fits with a large batch. There stages 1 and 2 are a way to free memory, not to go faster.
 
+### Check yourself
+
 <details>
 <summary>You train with plain SGD without momentum, with weights and gradients in float32. What does stage 1 save?</summary>
 

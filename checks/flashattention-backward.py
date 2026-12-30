@@ -46,3 +46,16 @@ assert round(N * N * 2 / 1e6, 1) == 33.6 and round(2 * N * 4 / 1e3) == 33
 assert 900 < N * N * 2 / (2 * N * 4) < 1100
 assert round(7 / 6 * 100) == 117 and round(75.2 / 66.6 * 100) == 113
 print("ok")
+
+# rebuilding a float16 block beats reading it when d < pi / beta
+b, d, sms = 128, 64, 108
+assert round(312e12 / 1.555e12) == 201
+assert round(2 * b * b / (1.555e12 / sms) * 1e6, 1) == 2.3
+assert round(2 * b * b * d / (312e12 / sms) * 1e6, 1) == .7
+
+# with dropout the row sum still equals the output row dotted with its gradient
+Z = (torch.rand(24, 24) > .2).double() / .8
+s = (q @ k.T).requires_grad_()
+y = (s.softmax(1) * Z) @ v
+want, = torch.autograd.grad((y * dY).sum(), s)
+torch.testing.assert_close(P * ((dY @ v.T) * Z - (dY * y).sum(1, keepdim=True)), want)

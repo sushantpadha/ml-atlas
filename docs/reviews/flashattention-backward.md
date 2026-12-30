@@ -1,1 +1,3 @@
 PASS. Verified Dao appendices B.2 and B.4, Algorithm 4, FlashAttention-2 Algorithm 2 lines 7 to 18 and Figure 2 in the first paper. Re-derived the row dot product and checked all gradients against CPU autograd. Distinguished one log normaliser from two saved vectors, and removed the unsupported peak comparison. Checked the phone table. No GPU kernel ran.
+
+Strict review (issue #9, 2026-12-30): rewritten to STYLE.md with an abstract. Added the condition under which rebuilding a block beats reading it, d_h < pi/beta, which is our estimate, and a test of the dropout case. Opened Dao et al. appendices B.2, B.4 and B.5. Status moved from done to reviewed.

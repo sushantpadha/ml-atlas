@@ -1,4 +1,4 @@
-[The score matrix](/chapter/attention-matrix) of one attention head is too large for fast memory. We first remove the softmax and show that the remaining product $(QK^\top)V$ can be computed block by block, holding only one small block of scores at a time. With square tiles of side $b$, the leading term of the memory traffic falls from about $4N^2$ words to $2N^2d_h/b$. The softmax does not yet fit this scheme, because it needs a whole row of scores at once.
+[The score matrix](#/attention-matrix) of one attention head is too large for fast memory. We first remove the softmax and show that the remaining product $(QK^\top)V$ can be computed block by block, holding only one small block of scores at a time. With square tiles of side $b$, the leading term of the memory traffic falls from about $4N^2$ words to $2N^2d_h/b$. The softmax does not yet fit this scheme, because it needs a whole row of scores at once.
 
 <Section id="patch" title="Tiling without the softmax">
 
@@ -38,7 +38,7 @@ $$
 W=\Big(\frac Nb\Big)^2 2b\,d_h+2Nd_h=\frac{2N^2d_h}{b}+2Nd_h.
 $$
 
-A standard implementation writes and reads both $N\times N$ matrices, about $4N^2$ words before the inputs and outputs are counted ([memory traffic in attention](/chapter/attention-io)). Comparing the quadratic terms, tiling wins whenever $2d_h/b<4$, that is, whenever $b>d_h/2$. With $b=128$ and $d_h=64$ the quadratic term is smaller by a factor of $4$, even if no load is served by a cache.
+A standard implementation writes and reads both $N\times N$ matrices, about $4N^2$ words before the inputs and outputs are counted ([memory traffic in attention](#/attention-io)). Comparing the quadratic terms, tiling wins whenever $2d_h/b<4$, that is, whenever $b>d_h/2$. With $b=128$ and $d_h=64$ the quadratic term is smaller by a factor of $4$, even if no load is served by a cache.
 
 The fast memory required is one tile each of $Q$, $K$, $V$ and $Y$ together with the patch, $4bd_h+b^2$ words. For $b=128$ in float16 this is $96$ KB, which one SM can hold.
 
@@ -67,7 +67,7 @@ This is the order that [Dao et al. (2022, Theorem 2)](https://arxiv.org/abs/2205
 
 The count above charges every load to device memory, and the L2 cache can do better. All keys and values of this head take $1$ MiB, while the A100's L2 holds $40$ MB. If they stay resident there while the SMs work through them, only the first load of each tile comes from device memory. Repeated loads then run at L2 speed. The L2 read bandwidth of $5120$ bytes per clock at $1410$ MHz is over four times the $1555$ GB/s of device memory ([NVIDIA, 2020, A100 whitepaper](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf)).
 
-The scheme is that of [tiled matrix multiplication](/chapter/cache-tiled-matmul), which loads two tiles, combines them on the chip and keeps a running sum. Here two products are chained, and each tile of the intermediate matrix is created and consumed between them.
+The scheme is that of [tiled matrix multiplication](#/cache-tiled-matmul), which loads two tiles, combines them on the chip and keeps a running sum. Here two products are chained, and each tile of the intermediate matrix is created and consumed between them.
 
 </Section>
 
@@ -75,7 +75,9 @@ The scheme is that of [tiled matrix multiplication](/chapter/cache-tiled-matmul)
 
 Now restore the softmax. The weight of a key is its exponential divided by the sum of the exponentials over all keys. After its first tile of $128$ keys, the SM has seen none of the other $3968$.
 
-The first product tiles because each score depends on one query and one key. The second tiles because a sum can be split. The softmax lies between them and divides by a quantity that depends on the entire row. The [next chapter](/chapter/softmax-tiling-problem) works out exactly what goes wrong and which quantity is missing.
+The first product tiles because each score depends on one query and one key. The second tiles because a sum can be split. The softmax lies between them and divides by a quantity that depends on the entire row. The [next chapter](#/softmax-tiling-problem) works out exactly what goes wrong and which quantity is missing.
+
+### Check yourself
 
 <details>
 <summary>Why give each SM a tile of queries and not a tile of keys?</summary>
@@ -94,7 +96,7 @@ The repeated loads halve. The four strips held in fast memory double and the pat
 <details>
 <summary>With no softmax at all, is there an even better order?</summary>
 
-Yes. Form $K^\top V$ first. It is a small $d_h\times d_h$ matrix, and the square never appears. The softmax forbids this regrouping, and [linear attention](/chapter/linear-attention) replaces the softmax in order to recover it.
+Yes. Form $K^\top V$ first. It is a small $d_h\times d_h$ matrix, and the square never appears. The softmax forbids this regrouping, and [linear attention](#/linear-attention) replaces the softmax in order to recover it.
 
 </details>
 

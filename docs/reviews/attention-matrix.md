@@ -9,3 +9,5 @@ Added claims: 289, 8.6 GB, 137 GB (check script).
 Unverified (minor): no browser render. The body is near the low end of the satellite range.
 
 Where to look: src/chapters/attention-matrix.mdx, figure labels near the two capacity lines.
+
+Strict review (issue #9, 2026-12-30): repaired chapter links that pointed outside the app.

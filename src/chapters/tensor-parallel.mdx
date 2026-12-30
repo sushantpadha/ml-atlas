@@ -95,6 +95,8 @@ Layer normalisation and the residual stream are repeated whole on every GPU. The
 
 Tensor and data parallelism combine. The GPUs of one server hold one split model, many servers hold copies of it, and gradients are averaged only among GPUs that hold the same slice. <Link id="pipeline-parallel">Pipeline parallelism</Link>, which splits the model between layers, communicates far less and is the usual companion across servers. <Link id="zero">ZeRO</Link> takes the other route to the same memory problem, by sharding the training state instead of the computation.
 
+### Check yourself
+
 <details>
 <summary>You split the first matrix by inputs and the second by outputs. How many all-reduces do you need, and of what width?</summary>
 One all-reduce, of width F, before the nonlinearity. It leaves all F features on every GPU, so the second matrix, split by outputs, produces separate pieces of width d, which need an all-gather. The forward pass now has two collectives, and the first is F/d times as large as the single one of the paired split.

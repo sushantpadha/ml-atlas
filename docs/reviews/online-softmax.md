@@ -1,1 +1,3 @@
 PASS after correction. The technical reviewer checked both papers, the recurrence and the CPU comparisons against direct softmax and autograd. Added a second value coordinate and verified its invariant. The teaching reviewer requested the case where the maximum stays fixed. The chapter and script now cover it.
+
+Strict review (issue #9, 2026-12-30): rewritten to STYLE.md with an abstract, history and citations. Added the bound on z, a proof that merging is associative (the paper states it without proof), the V100 measurements and the two-worker question. The script tests the merge. Opened Milakov and Gimelshein, sections 2 to 5. Status moved from done to reviewed. The tier says full, but the body has about 2,000 words.

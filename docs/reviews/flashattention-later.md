@@ -9,3 +9,5 @@ Added claims: shared-memory row (Table 1); bounds ratio d/128 (check script); 10
 Unverified: no B200 timing was reproduced. Section 5 says B200 while Appendix A.1 says B100 and gives a conflicting software date. The paper states about 71% utilisation; its rounded 1613 TFLOPS over 2250 gives about 72%.
 
 Where to look: src/chapters/flashattention-later.mdx, section tilt.
+
+Strict review (issue #9, 2026-12-30): head width is now d_h, as in the notation page.

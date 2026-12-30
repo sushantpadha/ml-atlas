@@ -1,3 +1,5 @@
+A GPU serves global memory in aligned segments of 32 bytes, and the threads of a warp share a request when their addresses fall in the same segment. The number of distinct segments touched by a load therefore determines how much of the transferred data the warp uses. This chapter computes that number from the index expression and shows that a load of 32 floats with stride $s$ uses a share $1/s$ of its bytes up to $s=8$ and one eighth beyond. The count describes requests, so cache reuse between warps can make the device traffic smaller than it predicts.
+
 <Section id="segment" title="Global memory segments">
 
 For a single global load instruction on NVIDIA GPUs of compute capability 6.0 or later, a warp requests each aligned 32-byte segment touched by an active lane (NVIDIA, 2025, [§9.2.1](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html#coalesced-access-to-global-memory)). A request can be served from cache.
@@ -62,6 +64,8 @@ The per-warp segment count is exact for the stated access model. It does not det
 Cache reuse depends on when the remaining words are requested. If adjacent columns of a large matrix are processed far apart in time, their overlapping segments may have been evicted in the interim.
 
 A block can make reuse explicit by loading a rectangular tile with consecutive lanes reading consecutive elements. After synchronising the block, threads can traverse the tile in a different order from the one used to load it. This replaces the strided global access with a shared memory access and shifts the performance question to the shared memory layout. Shared memory has banks that can service distinct addresses in parallel when those addresses map to different banks. Distinct words in one bank serialize, while reads of the same word can be broadcast (NVIDIA, 2025, [§9.2.3.1](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html#shared-memory-and-memory-banks)).
+
+### Check yourself
 
 <details>
 <summary>One warp has all 32 threads read the same float. How many segments?</summary>

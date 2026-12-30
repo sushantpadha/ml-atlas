@@ -54,6 +54,8 @@ The boundary moves with the hardware. NVIDIA's GB200 NVL72 joins $72$ GPUs over 
 
 A smaller case is a machine with two T4 cards, such as the two-GPU option on Kaggle. A T4 connects through PCIe generation 3 and has no NVLink ([datasheet](https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet.pdf)), and such a link peaks at $16$ GB/s in each direction ([CUDA Best Practices Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html)). Sending a gigabyte from one card to the other then takes at least $62$ ms. We have not measured such a pair. It suits work that communicates seldom.
 
+### Check yourself
+
 <details>
 <summary>A tensor of 2 GB must reach another server. One GPU sends it, or all eight send an eighth each. Which is faster?</summary>
 All eight. A single GPU uses one network card at 50 GB/s and needs 40 ms. Together they use 400 GB/s and spend 5 ms on the network. Handing out the eighths and collecting them again each take about 3.9 ms on NVLink, so the total is about 13 ms if the three stages do not overlap.

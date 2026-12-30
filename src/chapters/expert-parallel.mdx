@@ -93,6 +93,8 @@ The three cuts differ in which tensor moves.
 
 Both forms of model splitting ask for a wide hidden layer, but they scale differently. Under tensor parallelism each added GPU does a smaller share of the same rows' arithmetic and still handles those rows, so the ratio of computation to traffic falls like $1/Y$. Under expert parallelism each GPU brings its own tokens and receives about as many rows as it sends, and the ratio settles at $FW/C$ as $Z$ grows. Within one level of the network, a mixture with sufficiently wide experts can thus be spread over as many GPUs as there are experts. Crossing to a slower level changes $W$, as computed above, and the two methods can also be combined by splitting a single large expert with tensor parallelism inside a node.
 
+### Check yourself
+
 <details>
 <summary>All tokens of one GPU are about chemistry and pick the same expert. What happens to the step?</summary>
 

@@ -9,3 +9,5 @@ Added claims: the output as a sum of tile outputs weighted by Z_t/Z (follows fro
 Unverified (minor): no browser render.
 
 Where to look: src/chapters/softmax-tiling-problem.mdx. The next chapter, online-softmax, opens on a similar example with scores 2, 1 and 4.
+
+Strict review (issue #9, 2026-12-30): repaired chapter links that pointed outside the app.

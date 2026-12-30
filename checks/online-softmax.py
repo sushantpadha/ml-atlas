@@ -36,3 +36,15 @@ late_low = torch.tensor([2., 1., 0.])
 print((late_low - 2).exp().sum())
 torch.testing.assert_close(attend(late_low, values, 2), late_low.softmax(0) @ values)
 torch.testing.assert_close(attend(scores, values, 2)[1], torch.tensor(1.))
+
+# merging two summaries is associative and gives the state of the union
+def merge(a, b):
+    m = torch.maximum(a[0], b[0])
+    return m, a[1] * (a[0] - m).exp() + b[1] * (b[0] - m).exp()
+
+x = 50 * torch.randn(3, 6, dtype=torch.double)
+a, b, c = [(r.max(), (r - r.max()).exp().sum()) for r in x]
+for got in (merge(merge(a, b), c), merge(a, merge(b, c)), merge(merge(c, a), b)):
+    torch.testing.assert_close(got[0], x.max())
+    torch.testing.assert_close(got[1], (x - x.max()).exp().sum())
+    torch.testing.assert_close(got[0] + got[1].log(), x.flatten().logsumexp(0))

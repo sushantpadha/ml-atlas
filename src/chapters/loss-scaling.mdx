@@ -2,7 +2,7 @@ In mixed-precision training, a backward operation can round a small gradient to 
 
 <Section id="small" title="Gradient underflow in float16">
 
-Suppose a backward operation multiplies an incoming gradient of $10^{-4}$ by a local derivative of $10^{-4}$. Both operands are individually within the range of float16, but the product is $10^{-8}$, which rounds to zero. In particular, the smallest positive float16 value is $2^{-24}approx 6	imes10^{-8}$. It is a *subnormal*, a number represented without the leading significant bit used for normal values. When subnormals are supported and results are rounded to nearest with ties to even, magnitudes at or below half that spacing, $2^{-25}$, round to zero. Converting the result to float32 afterwards still gives zero. The stored result has already lost the contribution from this path.
+Suppose a backward operation multiplies an incoming gradient of $10^{-4}$ by a local derivative of $10^{-4}$. Both operands are individually within the range of float16, but the product is $10^{-8}$, which rounds to zero. In particular, the smallest positive float16 value is $2^{-24}\approx 6\times10^{-8}$. It is a *subnormal*, a number represented without the leading significant bit used for normal values. When subnormals are supported and results are rounded to nearest with ties to even, magnitudes at or below half that spacing, $2^{-25}$, round to zero. Converting the result to float32 afterwards still gives zero. The stored result has already lost the contribution from this path.
 
 [Micikevicius et al. (2018, Fig. 3 and section 3.2)](https://arxiv.org/abs/1710.03740) plotted activation-gradient magnitudes collected during float32 training of Multibox SSD. Many gradients fell below the float16 range while much of its upper range was unused. In that experiment, mixed-precision training diverged without scaling, while a factor of $8$ recovered the float32 accuracy. The result concerns one detector and does not specify a scale for another model. It suggests that the format has room for the small gradients if we can shift their magnitudes before they are produced. What single scalar in the computation would shift every backward gradient together?
 
@@ -22,15 +22,15 @@ $$
 
 This also holds when $\theta$ is replaced by any intermediate activation. In backpropagation the multiplication changes the seed derivative at the scalar loss from $1$ to $S$. At each earlier operation, the chain rule multiplies the incoming derivative by a local Jacobian or sums contributions from multiple outgoing paths. Both operations are linear in the incoming derivatives, so each propagates the same factor. Scaling only the final parameter gradients would occur too late to preserve the intermediate products that have already rounded.
 
-In the opening example, set $S=1024$. The incoming derivative becomes approximately $0.1024$, and the product becomes approximately $1.024	imes10^{-5}$. Float16 can store a rounded value of this magnitude. Conversion to float32 followed by division by $1024$ gives an approximation to $10^{-8}$. Dividing in float16 would round the product back to zero. The division in float32 restores the intended magnitude, with the rounding error of the scaled computation still present.
+In the opening example, set $S=1024$. The incoming derivative becomes approximately $0.1024$, and the product becomes approximately $1.024\times10^{-5}$. Float16 can store a rounded value of this magnitude. Conversion to float32 followed by division by $1024$ gives an approximation to $10^{-8}$. Dividing in float16 would round the product back to zero. The division in float32 restores the intended magnitude, with the rounding error of the scaled computation still present.
 
 For an isolated conversion of a nonzero gradient $g$, a conservative range for a finite, nonzero result is
 
 $$
-2^{-24}le S|g|le65504.
+2^{-24}\le S|g|\le65504.
 $$
 
-If $g_{min}$ and $g_{max}$ denote the smallest and largest nonzero absolute gradients through float16 storage, respectively, this gives $Sge 2^{-24}/g_{min}$ and $Sle 65504/g_{max}$. Such a scale exists under these bounds only when $g_{max}/g_{min}le 65504/2^{-24}$, about $1.1	imes10^{12}$. Figure below shows how scaling translates an interval of exponents without changing its width. The inequalities control the magnitudes at conversion. They give neither exact representation within the interval nor a bound on rounding error accumulated across the backward pass.
+If $g_{\min}$ and $g_{\max}$ denote the smallest and largest nonzero absolute gradients through float16 storage, respectively, this gives $S\ge 2^{-24}/g_{\min}$ and $S\le 65504/g_{\max}$. Such a scale exists under these bounds only when $g_{\max}/g_{\min}\le 65504/2^{-24}$, about $1.1\times10^{12}$. The figure below shows how scaling translates an interval of exponents without changing its width. The inequalities control the magnitudes at conversion. They give neither exact representation within the interval nor a bound on rounding error accumulated across the backward pass.
 
 <figure>
 <svg viewBox="0 0 390 176" role="img" aria-label="A scale of powers of two. The float16 nonzero magnitude range starts at 2 to the minus 24 and ends just below 2 to the 16. Scaling the example gradients by 1024 shifts the whole interval inside this range.">
@@ -85,14 +85,11 @@ else:
 
 <Section id="order" title="Unscaling before clipping">
 
-Norm clipping at threshold $c>0$ multiplies a gradient $g$ by $min(1,c/lVert g
-Vert)$ when $g
-e0$. If it receives $Sg$, it instead uses $min(1,c/(SlVert g
-Vert))$. Dividing its output by $S$ is therefore equivalent to clipping the unscaled gradient at $c/S$. At $S=4096$, that changes the norm threshold by a factor of $4096$. Unscale before clipping to keep the threshold in the units in which it was chosen. In the [PyTorch 2.16 AMP example](https://docs.pytorch.org/docs/2.16/notes/amp_examples.html#gradient-clipping), `scaler.unscale_(optimizer)` precedes clipping, followed by `scaler.step(optimizer)` and `scaler.update()`.
+Norm clipping at threshold $c>0$ multiplies a gradient $g$ by $\min(1,c/\lVert g\rVert)$ when $g\ne0$. If it receives $Sg$, it instead uses $\min(1,c/(S\lVert g\rVert))$. Dividing its output by $S$ is therefore equivalent to clipping the unscaled gradient at $c/S$. At $S=4096$, that changes the norm threshold by a factor of $4096$. Unscale before clipping to keep the threshold in the units in which it was chosen. In the [PyTorch 2.16 AMP example](https://docs.pytorch.org/docs/2.16/notes/amp_examples.html#gradient-clipping), `scaler.unscale_(optimizer)` precedes clipping, followed by `scaler.step(optimizer)` and `scaler.update()`.
 
-With gradient accumulation, the same logic applies to the completed sum. If each microbatch produces $Sg_j$, then the accumulated gradient is $Ssum_j g_j$ in exact arithmetic. A single division recovers the unscaled sum. If each microbatch instead uses $S_j$, one division generally leaves different weights on different microbatches. [PyTorch's accumulation example](https://docs.pytorch.org/docs/2.16/notes/amp_examples.html#gradient-accumulation) therefore holds the scale fixed through the window and checks gradients and updates the scale once the optimiser step has been attempted.
+With gradient accumulation, the same logic applies to the completed sum. If each microbatch produces $Sg_j$, then the accumulated gradient is $S\sum_j g_j$ in exact arithmetic. A single division recovers the unscaled sum. If each microbatch instead uses $S_j$, one division generally leaves different weights on different microbatches. [PyTorch's accumulation example](https://docs.pytorch.org/docs/2.16/notes/amp_examples.html#gradient-accumulation) therefore holds the scale fixed through the window and checks gradients and updates the scale once the optimiser step has been attempted.
 
-**Check yourself**
+### Check yourself
 
 <details>
 <summary>Can you scale the loss without changing the learning rate?</summary>

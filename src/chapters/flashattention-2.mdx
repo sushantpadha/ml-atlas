@@ -2,7 +2,7 @@ FlashAttention-2 ([Dao, 2023](https://arxiv.org/pdf/2307.08691)) computes the sa
 
 <Section id="gap" title="Where the remaining time goes">
 
-Let $Q,K,V$ be $N\times d$ arrays for one head, with sequence length $N$ and head width $d$. FlashAttention computes $O=\operatorname{softmax}(QK^\top)V$ in tiles, without writing the $N\times N$ scores to device memory, and Dao reports it as two to four times faster than optimised baselines. Yet it reaches only $25$ to $40\%$ of the A100's peak, whereas optimised matrix multiplication reaches $80$ to $90\%$ (Section 1). Memory traffic for the scores is gone, so the loss must lie in how the chip is used.
+Let $Q,K,V$ be $N\times d_h$ arrays for one head, with sequence length $N$ and head width $d_h$. FlashAttention computes $O=\operatorname{softmax}(QK^\top)V$ in tiles, without writing the $N\times N$ scores to device memory, and Dao reports it as two to four times faster than optimised baselines. Yet it reaches only $25$ to $40\%$ of the A100's peak, whereas optimised matrix multiplication reaches $80$ to $90\%$ (Section 1). Memory traffic for the scores is gone, so the loss must lie in how the chip is used.
 
 Recall the units involved. An A100 has $108$ streaming multiprocessors (SMs). A kernel divides its work into thread blocks, each of which runs on one SM with its own shared memory, and each block consists of warps of $32$ threads. Matrix products run on specialised tensor cores. Dao identifies three losses: arithmetic that tensor cores cannot do, SMs that receive no block, and warps that must exchange partial results through shared memory.
 
@@ -14,9 +14,9 @@ How much can each change matter, and why does none of them alter the result?
 
 <Section id="slow" title="Arithmetic outside the matrix products">
 
-An A100 performs $312$ TFLOPS of FP16 or BF16 matrix products but $19.5$ TFLOPS of FP32 arithmetic outside them, a ratio of $16$ ([Dao, 2023](https://arxiv.org/pdf/2307.08691), Section 3.1). A few scalar operations can therefore cost as much time as many in the products. To see how much, take a tile of $b=128$ queries and $b=128$ keys with $d=64$.
+An A100 performs $312$ TFLOPS of FP16 or BF16 matrix products but $19.5$ TFLOPS of FP32 arithmetic outside them, a ratio of $16$ ([Dao, 2023](https://arxiv.org/pdf/2307.08691), Section 3.1). A few scalar operations can therefore cost as much time as many in the products. To see how much, take a tile of $b=128$ queries and $b=128$ keys with $d_h=64$.
 
-For each query, the products $QK^\top$ and $PV$ take $4bd=32768$ operations. Online softmax subtracts a maximum from each of the $b$ scores, exponentiates, sums and compares them. Counting one operation per score for each of the four, which is generous to the exponential, gives $4b=512$. Rescaling the old partial output and adding the new contribution takes $2d=128$ more. In units of tensor-core time the cost per query is
+For each query, the products $QK^\top$ and $PV$ take $4bd_h=32768$ operations. Online softmax subtracts a maximum from each of the $b$ scores, exponentiates, sums and compares them. Counting one operation per score for each of the four, which is generous to the exponential, gives $4b=512$. Rescaling the old partial output and adding the new contribution takes $2d_h=128$ more. In units of tensor-core time the cost per query is
 
 $$
 32768+16\,(512+128)=43008.
@@ -83,17 +83,19 @@ Dao reports a speedup of $1.7$ to $3$ times over the first version in attention 
 
 The order of the two papers is instructive. While the scores travelled to device memory, traffic set the running time. Once tiling removed that traffic, idle SMs, scalar arithmetic and communication between warps became the limits worth attacking.
 
+### Check yourself
+
 <details>
 <summary>Would a larger tile reduce the share of time outside the products?</summary>
 
-Barely. Products and softmax both grow with the number of keys in the tile, and only the $2d$ operations on the partial output are spread over more of them. Doubling $b$ in the estimate raises the share from $76$ to $78\%$. Larger tiles also need more registers, and Dao warns that spilling them slows the kernel (Section 3.3).
+Barely. Products and softmax both grow with the number of keys in the tile, and only the $2d_h$ operations on the partial output are spread over more of them. Doubling $b$ in the estimate raises the share from $76$ to $78\%$. Larger tiles also need more registers, and Dao warns that spilling them slows the kernel (Section 3.3).
 
 </details>
 
 <details>
 <summary>Would a wider head help?</summary>
 
-Yes. The products grow with $d$ and the softmax does not. Width 128 raises the estimated share to about $84\%$.
+Yes. The products grow with $d_h$ and the softmax does not. Width 128 raises the estimated share to about $84\%$.
 
 </details>
 

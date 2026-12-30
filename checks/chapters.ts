@@ -56,7 +56,14 @@ for (const file of readdirSync("src/chapters").filter((name) =>
         anchor,
       );
   }
-  assert(!/\]\(#(?!\/)/.test(text), id + " links need #/ before the chapter id");
+  assert(
+    !/\]\((?:#(?!\/)|\/)/.test(text),
+    id + " links need #/ before the chapter id",
+  );
+  assert(
+    !/[\x00-\x09\x0b-\x1f]/.test(text),
+    id + " has a control character, often a LaTeX backslash lost to an escape",
+  );
   for (const [, key] of text.matchAll(/<Ref id="([^"]+)"/g))
     assert(
       sections.some((m) => m[1] === key),

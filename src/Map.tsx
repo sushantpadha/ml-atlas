@@ -478,10 +478,17 @@ export function Atlas({
         q.x +
         " " +
         end;
+    const targetStatus = chapterStatus(b.id);
+    const wipEdge = targetStatus === "drafted" || targetStatus === "planned";
     return (
       <path
         key={a.id + b.id + cross}
-        className={cross ? "cross" : isTour && a.onRoute && b.onRoute ? "route" : ""}
+        className={[
+          cross ? "cross" : isTour && a.onRoute && b.onRoute ? "route" : "",
+          wipEdge ? `is-${targetStatus}` : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         d={d}
       />
     );
@@ -784,6 +791,7 @@ export function Atlas({
                       trace && path.includes(n) ? "lit" : "",
                       n === selected ? "selected" : "",
                     ].join(" ")}
+                    data-status={chapterStatus(n.id)}
                     onMouseEnter={() => point(n.id)}
                     onMouseLeave={() => point("")}
                   >

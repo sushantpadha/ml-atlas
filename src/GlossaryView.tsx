@@ -11,8 +11,12 @@ type Entry = {
   aliases: string[];
   definition: string;
   keyChapters: string[];
-  draft?: boolean;
 };
+
+function cleanDefinition(text: string): string {
+  const stripped = text.replace(/^Draft placeholder\s*\([^)]*\):\s*/i, "");
+  return stripped ? stripped[0].toUpperCase() + stripped.slice(1) : text;
+}
 
 const entries = rawEntries as Entry[];
 
@@ -43,9 +47,8 @@ export default function GlossaryView() {
     <section className="glossary" aria-label="Glossary">
       <h1>Glossary</h1>
       <p className="glossary-note">
-        Draft UI shell with build-time section occurrences collected across
-        written chapters. Final definitions and terminology are deferred until
-        after the chapter rewrite (#4).
+        Definitions are drafts until after the chapter rewrite (#4). Section
+        occurrences are collected across written chapters at build time.
       </p>
 
       <div className="glossary-controls">
@@ -92,14 +95,13 @@ export default function GlossaryView() {
                   {entry.symbol && (
                     <span className="glossary-symbol">{entry.symbol}</span>
                   )}
-                  {entry.draft && <span className="glossary-draft">Draft</span>}
                 </div>
                 {entry.aliases.length > 0 && (
                   <p className="glossary-aliases">
                     Also: {entry.aliases.join(", ")}
                   </p>
                 )}
-                <p className="glossary-def">{entry.definition}</p>
+                <p className="glossary-def">{cleanDefinition(entry.definition)}</p>
                 <div className="glossary-keys">
                   <span className="glossary-label">Key chapters</span>
                   {entry.keyChapters

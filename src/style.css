@@ -1995,15 +1995,6 @@ figure label {
   font: 15px var(--serif);
   color: var(--muted);
 }
-.glossary-draft {
-  font: 600 13px/1.3 "IBM Plex Sans", sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 1px 6px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  color: var(--muted);
-}
 .glossary-aliases {
   margin: 4px 0 6px;
   font: 13px "IBM Plex Sans", sans-serif;
@@ -2965,18 +2956,53 @@ figure label {
   z-index: 40;
 }
 
-/* WIP Prediction prereq bridge + session return bar */
-.wip-badge {
-  display: inline-block;
-  padding: 1px 5px;
-  margin-right: 6px;
-  border-radius: 4px;
-  font: 600 13px/1.3 "IBM Plex Sans", sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  border: 1px dashed var(--muted);
-  color: var(--muted);
-  vertical-align: middle;
+/* Draft strip and dashed/hatched WIP treatment (does not rely on colour alone) */
+.wip-strip {
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px dashed var(--status-drafted-bd);
+  background: var(--status-drafted-bg);
+  color: var(--status-drafted-fg);
+  font: 500 13.5px/1.4 "IBM Plex Sans", sans-serif;
+}
+.xref[data-status="drafted"] > a,
+.xref[data-status="planned"] > a {
+  text-decoration-style: dashed;
+}
+.canvas path.is-drafted {
+  stroke-dasharray: 5 3;
+}
+.canvas path.is-planned {
+  stroke-dasharray: 2 3;
+}
+.node[data-status="drafted"],
+.outline .label[data-status="drafted"] {
+  border-style: dashed;
+  border-color: var(--status-drafted-bd);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    color-mix(in srgb, var(--status-drafted-bd) 14%, transparent) 6px,
+    color-mix(in srgb, var(--status-drafted-bd) 14%, transparent) 10px
+  );
+}
+.node[data-status="planned"],
+.outline .label[data-status="planned"] {
+  border-style: dashed;
+  border-color: var(--status-planned-bd);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    color-mix(in srgb, var(--status-planned-bd) 20%, transparent) 6px,
+    color-mix(in srgb, var(--status-planned-bd) 20%, transparent) 10px
+  );
+}
+.node[data-status="drafted"] .label,
+.node[data-status="planned"] .label {
+  border-left: 0;
 }
 .pred-prereqs {
   margin-top: 12px;
@@ -3055,17 +3081,19 @@ figure label {
   gap: 5px;
   font-size: 13px;
 }
-.status-badge.status-planned {
-  --status-dot-color: var(--status-planned-dot);
-  color: var(--status-planned-fg);
-  background: var(--status-planned-bg);
-  border-color: var(--status-planned-bd);
-}
 .status-badge.status-drafted {
   --status-dot-color: var(--status-drafted-dot);
   color: var(--status-drafted-fg);
   background: var(--status-drafted-bg);
   border-color: var(--status-drafted-bd);
+  border-style: dashed;
+}
+.status-badge.status-planned {
+  --status-dot-color: var(--status-planned-dot);
+  color: var(--status-planned-fg);
+  background: var(--status-planned-bg);
+  border-color: var(--status-planned-bd);
+  border-style: dashed;
 }
 .status-badge.status-reviewed {
   --status-dot-color: var(--status-reviewed-dot);

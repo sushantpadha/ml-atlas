@@ -938,7 +938,6 @@ function Section({
               <p>{review.answer}</p>
               {(byId.get(chapter)?.needs.length ?? 0) > 0 && (
                 <div className="pred-prereqs">
-                  <span className="wip-badge">WIP</span>
                   Need a refresher?{" "}
                   {byId
                     .get(chapter)!
@@ -1162,13 +1161,21 @@ const Reader = memo(function Reader({
             </div>
           </nav>
         )}
+        {chapterStatus(n.id) === "drafted" && (
+          <div className="wip-strip" role="status">
+            <strong>Draft, not yet reviewed</strong> — equations and wording may
+            still change.
+          </div>
+        )}
         <div className="chapter-meta-row">
           <div className="kicker">
             Part 0{n.part}
             {stop >= 0 ? "　/　" + path.short + " " + (stop + 1) : ""}
           </div>
           <div className="chapter-meta-controls">
-            <StatusBadge status={chapterStatus(n.id)} />
+            {chapterStatus(n.id) !== "drafted" && (
+              <StatusBadge status={chapterStatus(n.id)} />
+            )}
           </div>
         </div>
         <h1>

@@ -13,7 +13,7 @@ p(x_1,\dots,x_N)=\prod_{n=1}^{N}p(x_n\mid x_{1:n-1}).
 \tag{1}
 $$
 
-For "the ferry left the pier", cut into words, the probability of the sentence is the probability of "the", times that of "ferry" after "the", and so on. No assumption has been made, so nothing is lost. What remains is to represent the factors, since there is one distribution for every possible prefix, and a model must share parameters among them.
+For "the ferry left the pier", cut into words, the probability of the sentence is the probability of "the", times that of "ferry" after "the", and so on. This decomposition requires no independence assumptions. It leaves one conditional distribution for each prefix, so a model shares parameters across prefixes to learn those distributions from finite data.
 
 > **A sequence model.** A probability for a whole text is a product of next-token probabilities, and a network whose row $n$ reads only tokens $1,\dots,n$ computes all the factors, exactly, in one pass.
 
@@ -181,7 +181,7 @@ One masked layer is not the network, so it remains to check that the property su
 
 A pre-LN block (<Link id="block" />) is $H'=H+\mathrm{Attn}(\mathrm{LN}(H))$ followed by $H'+\mathrm{MLP}(\mathrm{LN}(H'))$, so it is causal by steps 2 to 5, and induction over the blocks completes the proof. $\square$
 
-Depth does not leak: $k$ causal layers in succession are causal. A non-causal layer can break this guarantee. Examples are batch normalisation in training mode, whose statistics pool all tokens, any normalisation or pooling across the token axis, a convolution centred on the current position and a single unmasked attention layer. Dropout noise drawn independently of the tokens preserves causality for each fixed draw, but two passes with different draws need not agree.
+A composition of $k$ causal layers remains causal. A non-causal layer can break this guarantee. Examples are batch normalisation in training mode, whose statistics pool all tokens, any normalisation or pooling across the token axis, a convolution centred on the current position and a single unmasked attention layer. Dropout noise drawn independently of the tokens preserves causality for each fixed draw, but two passes with different draws need not agree.
 
 It follows that row $n$ of one pass on $x_{1:N}$ equals row $n$ of a separate pass on $x_{1:n}$. The same fact allows generation to reuse earlier keys and values (<Link id="kv-cache" />), up to floating-point differences.
 
@@ -442,7 +442,7 @@ It remains open when in-context learning amounts to learning a new task and when
 
 <details>
 <summary>What happens if you remove the causal mask but keep the shift?</summary>
-Row n can read token n plus one, which is its target. The training loss can drop far below what the data allow, the product can fail to sum to one, and a model that relies on the target loses that signal at generation time.
+Row n can read token n plus one, which is its target. Access to the target can drive the training loss towards zero, the product can fail to sum to one, and a model that relies on the target loses that signal at generation time.
 </details>
 
 <details>

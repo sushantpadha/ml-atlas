@@ -32,4 +32,5 @@ torch.testing.assert_close(o1, u / z2)
 # Figure 5 of the paper, forward, no causal mask, A100: best bars at widths 64 and 128
 assert round(193 / 312 * 100) == 62 and round(227 / 312 * 100) == 73
 assert 193 / 312 < share(128, 64) and 227 / 312 < share(128, 128)
+assert 64 * 16 == 1024 and round(share(256, 64) * 100) == 78
 print("ok")

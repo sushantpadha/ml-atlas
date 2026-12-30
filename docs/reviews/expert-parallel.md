@@ -1,14 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every remaining claim is supported or listed below as minor and unverified.
 
-Sources opened on 2026-12-29: the Scaling Book GPU chapter (Data Parallelism for MoE, Expert Parallelism, AllToAll and Examples, read from its repository, dated 2026-12-13).
+Checked: Shazeer et al. 2017 (sections 3 and 4), GShard (p. 6 and pp. 11-12), Switch (section 2.2, figure 3), DeepSeek-V3 (sections 2.1.2, 3.2, 3.4, 4.2), Scaling Book GPU chapter (rooflines, expert parallelism, raw text). python3 checks/expert-parallel.py passes.
 
-Checks run: python3 checks/expert-parallel.py passed, npm run check passed. The script simulates the two exchanges and compares the output with direct evaluation.
+Fixed: a 50% overload slows the expert phase, not the whole step; the traffic formula is now labelled an upper bound; history and balancing claims now cite primary papers; the "many recent mixtures use narrow experts" generalisation replaced by DeepSeek-V3's width.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks.
+Added: data-parallel threshold (E/(Zk)) C/W; distinct-destination count; SwiGLU and cross-node thresholds (computed in the check).
 
-Untested: no multi-GPU run.
+Unverified: no multi-GPU run. npm run check left to the coordinator.
 
-Double-check:
-
-- Only one source backs this chapter. A primary paper such as GShard, Switch Transformers or DeepSeek-V3 should be opened for the claims on balancing. The Part 3 branch already cites Switch and DeepSeekMoE in its chapter on mixture of experts.
-- The condition F > C / W (Z - 1) / Z holds inside one server. The Scaling Book treats all-to-all across servers separately, where it is slower.
+Look at: the cross-node thresholds apply H100 rates to the Scaling Book's rule. DeepSeek-V3 trained on H800s, and the chapter does not compute its own ratio.

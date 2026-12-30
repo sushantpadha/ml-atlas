@@ -1,18 +1,28 @@
-<Section id="idle" title="Weights that mostly sit still">
+A mixture of experts replaces the MLP of a transformer block by $E$ expert MLPs and sends each token to $k$ of them. Its weights grow with $E$ while its arithmetic grows with $k$. Under plain data parallelism this raises the number of tokens that each GPU needs, to cover the gradient traffic of the experts, by a factor of $E/k$. Expert parallelism instead gives each of $Z$ GPUs $E/Z$ whole experts and moves each token's row to the GPUs that hold its experts and back. With even routing, the expert arithmetic takes longer than these two exchanges when the hidden width of an expert exceeds roughly the ratio of compute rate to link bandwidth. The condition says nothing about uneven routing, which leaves GPUs idle.
 
-A mixture of experts replaces one MLP by many and sends each token to only a few of them. The model stores a lot and computes little. That is good for the bill and awkward for the memory.
+<Section id="idle" title="Why replicating every expert is expensive">
 
-Say a layer has $64$ experts and each token visits $4$. Data parallelism would put all $64$ on every GPU. Each expert then sees a sixteenth of the tokens it would see as a dense layer, and its gradients still have to be sent around in full. The rule of $2200$ tokens per GPU becomes $64/4$ times larger, about $35000$. Few people can afford such a batch per GPU.
+Data parallelism gives every GPU a full copy of the model, lets each process its own tokens, and adds the gradients with an [all-reduce](#/collectives). It pays when each weight's gradient traffic is covered by enough arithmetic, which for a dense MLP needs about $C/W$ tokens per GPU, where $C$ is the peak rate in operations per second and $W$ the link bandwidth in bytes per second. On an H100 server, $C/W\approx 989.5\times10^{12}/450\times10^9\approx2200$ ([data parallelism](#/data-parallel/tokens) derives this).
 
-So give each GPU some of the experts. With eight GPUs, each holds eight. The weights now stay put. What has to move?
+A mixture breaks the balance. Suppose $E=64$ and $k=4$. An expert sees on average a fraction $k/E=1/16$ of the tokens, so it performs a sixteenth of the arithmetic of a dense MLP of the same shape, while its whole gradient must still be reduced. The token threshold rises to $(E/k)\,C/W\approx35{,}000$ per GPU ([Scaling Book, rooflines](https://jax-ml.github.io/scaling-book/gpus/)).
+
+The alternative is to replicate less. Give each GPU some of the experts and let the router and attention stay replicated as before. This design is as old as the sparsely gated mixture itself. [Shazeer et al. 2017](https://arxiv.org/pdf/1701.06538), section 3, ran the standard layers and the gating network data-parallel and distributed the experts across the same devices. They observed that $d$ devices with a batch of $b$ tokens each give every one of $n$ experts about $kbd/n$ tokens, in their notation, which is $d$ times more than a single device supplies. [GShard](https://arxiv.org/pdf/2006.16668) (Lepikhin et al. 2020, section 3) later expressed the dispatch as an all-to-all inside a compiler, and [Switch Transformer](https://arxiv.org/pdf/2101.03961) (Fedus et al. 2021, section 2.2 and figure 3) used the same placement with $k=1$. The arrangement is now usually called **expert parallelism**.
+
+> **Expert parallelism.** Keep each expert's weights in one place and move the tokens to it. The traffic is then proportional to the number of routed tokens and their width, not to the number of expert weights.
+
+The effect on the data-parallel threshold follows from the same count. Put $E/Z$ experts on each of $Z$ GPUs. Each expert now receives the tokens of all $Z$ GPUs, so if several such groups train in parallel, the gradient reduction between them needs
+
+$$
+n>\frac{E}{Zk}\,\frac{C}{W}
+$$
+
+tokens per GPU. For $E=64$, $k=4$ and $Z=8$ this is about $4400$, and at $Z=E/k=16$ it returns to the dense value. The router and the other replicated weights keep the dense threshold $C/W$. What remains is to find what the movement of tokens costs.
 
 </Section>
 
-<Section id="mail" title="Tokens travel to the experts">
+<Section id="mail" title="The all-to-all exchange">
 
-The tokens. Each GPU starts with its own share of them. The router looks at a token and names its experts, which may live anywhere. So every GPU sorts its tokens into eight piles, one per destination, and sends each pile off. It receives seven piles from the others, runs its experts on what arrived, and sends the answers back the same way.
-
-This is the all-to-all from the chapter on collectives, once going out and once coming home.
+Each GPU starts a block with its own tokens, on which it has just run attention. The router names $k$ experts for each token. The GPU sorts copies of the rows by destination and performs an [all-to-all](#/collectives/family), in which every GPU sends a different piece to every other. It runs its local experts on the rows that arrive, and a second all-to-all returns the outputs along the reversed routes. The token's home GPU forms the weighted sum.
 
 <figure>
 <svg viewBox="0 0 390 190" role="img" aria-label="Two GPUs hold tokens and experts. Tokens a and d go to experts on GPU 0, tokens b and c to experts on GPU 1. Two tokens cross to the other GPU and two stay.">
@@ -23,20 +33,10 @@ This is the all-to-all from the chapter on collectives, once going out and once 
 <g fill="none" strokeWidth="2"><path d="M72 44H230" stroke="var(--line)" /><path d="M72 124H230" stroke="var(--line)" /><path d="M72 70L230 118M72 150L230 60" stroke="var(--link)" /></g>
 <text x="195" y="184" fontSize="12" fill="var(--muted)" textAnchor="middle">Blue tokens cross the link, and so do their answers.</text>
 </svg>
-<figcaption>Two GPUs, four tokens and one expert per token. With random routing, a share of (Z - 1) / Z of the tokens has to cross between Z GPUs.</figcaption>
+<figcaption>Two GPUs, four tokens and one expert per token. Blue paths cross between GPUs. If each token's expert is uniformly random over Z GPUs, an expected share (Z - 1) / Z of the tokens crosses.</figcaption>
 </figure>
 
-Let each of $Z$ GPUs start with $n$ tokens of width $d$, let each token visit $k$ experts, and let an expert have hidden width $F$. If routing is even, each GPU also receives about $nk$ rows. Experts of one token that share a GPU can share one copy of its row, so the traffic below is an upper bound. Its experts do $4nkdF$ operations. Going out and coming back, it sends up to $2\cdot2nkd$ bytes in bfloat16.
-
-$$
-t_{\text{compute}}=\frac{4nkdF}{C},\qquad t_{\text{send}}=\frac{4nkd}{W}\cdot\frac{Z-1}{Z}.
-$$
-
-Tokens, width and $k$ all cancel. Computation covers the traffic when
-
-$$
-F>\frac CW\cdot\frac{Z-1}{Z}.
-$$
+<CodeOnly>
 
 ~~~text
 dest, weight = router(x)              # k experts per token
@@ -47,45 +47,78 @@ home = all_to_all(answers)            # same routes, reversed
 y = weighted sum of home over the k experts of each token
 ~~~
 
-On NVLink the hidden width of an expert has to exceed about $1900$ for eight GPUs. Many recent mixtures use a large number of narrow experts. So this condition is often tight, and across servers it fails unless the experts are wide. The Scaling Book points out that DeepSeek-V3, with small experts, needs care here.
+</CodeOnly>
+
+The pieces have unequal and data-dependent sizes, so an implementation must exchange the counts first or pad each piece to a fixed capacity.
+
+Now count. Let each of $Z$ GPUs hold $n$ tokens of width $d$, let each token visit $k$ experts, and let an expert consist of two matrices with hidden width $F$. If routing is even, each GPU receives about $nk$ rows, and its experts perform $4nkdF$ operations. In bfloat16 a row is $2d$ bytes. Going out and returning, a GPU sends up to $4nkd$ bytes, of which the fraction $(Z-1)/Z$ leaves it under uniformly random routing. Hence
+
+$$
+t_{\text{compute}}=\frac{4nkdF}{C},\qquad t_{\text{send}}=\frac{4nkd}{W}\cdot\frac{Z-1}{Z},
+$$
+
+and the arithmetic takes longer than the traffic when
+
+$$
+F>\frac CW\cdot\frac{Z-1}{Z}.
+$$
+
+The quantities $n$, $d$ and $k$ cancel. A larger batch or more experts per token raise both sides equally, so only the width of each expert and the hardware decide. Shazeer et al. stated this rule in section 3.2 of their paper: the ratio of an expert's computation to the size of its input and output, which for one hidden layer is the hidden size, must exceed the ratio of the device's computational to network capacity.
+
+The traffic bound is not tight. Two experts of one token that live on the same GPU need only one copy of the row. With $E=64$, $Z=8$, $k=4$ and four distinct experts drawn uniformly, a token visits about $2.95$ remote GPUs on average, compared with the $3.5$ that the bound counts. A gated expert of the SwiGLU form has three matrices and about $6dF$ operations per row, which lowers the threshold for $F$ by a third.
+
+For eight GPUs on NVLink the two-matrix threshold is about $1900$. [DeepSeek-V3](https://arxiv.org/pdf/2412.19437) (2024, section 4.2) has $256$ routed experts of hidden width $2048$, close to that value, and spreads its expert parallelism over eight nodes, where bandwidth per GPU is much lower. If eight GPUs share $400$ GB/s of network output, each has $50$ GB/s and $C/W$ grows to about $19{,}800$. Only the fraction $(Z-8)/Z$ of rows leaves a node, giving thresholds of about $9900$ for $Z=16$ and $17{,}300$ for $Z=64$ at these H100 rates ([Scaling Book, expert parallelism](https://jax-ml.github.io/scaling-book/gpus/), which states the rule; the numbers are computed from it). DeepSeek therefore restricts each token to a bounded number of nodes (section 2.1.2). The authors report a computation-to-communication ratio of about one to one, which they hide by overlapping the exchanges with other work in a pipeline (section 3.2.1).
+
+The analysis compares two durations. It assumes peak arithmetic and full link bandwidth, ignores latency, and does not say that the exchanges overlap with anything. Unless other work is scheduled beside them, the block takes at least $t_{\text{compute}}+t_{\text{send}}$.
 
 </Section>
 
-<Section id="uneven" title="The popular expert">
+<Section id="uneven" title="Load balance">
 
-The estimate assumed that every GPU gets the same number of tokens. The router does not know about GPUs. It sends tokens where the model learned to send them, and some experts are popular.
+The estimate gave every GPU $nk$ rows. The router knows nothing about GPUs, and it sends tokens wherever training has led it to send them. The second all-to-all cannot finish until the most loaded GPU has computed its share. If that GPU receives $50\%$ more rows than the average, the expert phase takes $50\%$ longer and an average GPU is idle for a third of it. The loaded GPU also receives more bytes.
 
-A collective waits for the slowest member. If one GPU receives $50\%$ more tokens than the average, the expert computation takes $50\%$ longer, and the others idle for a third of it. The all-to-all itself has the same problem, since the busy GPU also receives more bytes.
+Balance is therefore enforced, and each method pays for it somewhere. Shazeer et al. observed that the router tends to collapse onto a few experts, since favoured experts train faster and are then favoured further (section 4), and added an auxiliary loss. GShard and Switch keep such a loss and also give each expert a fixed capacity, so that a token whose chosen experts are full skips the layer through the residual connection. Switch reports that usually under $1\%$ of tokens are dropped (section 2.2). DeepSeek-V3 adds a bias to each expert's routing score, lowered when the expert is overloaded and raised when it is underloaded, which changes the choice of experts but not their gating weights, and keeps only a very small sequence-wise loss. It drops no tokens (section 2.1.2). [Mixture of experts](#/moe/balance) treats the effect of these devices on what the model learns.
 
-This is why mixtures train with something that pushes towards balance. Some add a loss that penalises uneven use. Some give each expert a capacity and drop or redirect what exceeds it. Others nudge the router's scores. The chapter on mixture of experts covers the learning side. Here the reason is plain. Imbalance is idle hardware.
-
-You can also choose which experts share a GPU. Place popular ones apart, or keep two copies of the most popular. That helps when serving a trained model, where popularity is known in advance.
+A trained model offers one more remedy, because the load of each expert can be measured. When serving, DeepSeek-V3 duplicates the busiest experts, chosen from recent statistics, and places them to even out the GPUs (section 3.4).
 
 </Section>
 
-<Section id="compare" title="Three things that can move">
+<Section id="compare" title="Comparison with data and tensor parallelism">
 
-You have now seen three ways to place a layer.
+The three cuts differ in which tensor moves.
 
-- **Data parallel:** every GPU has all weights, and gradients of the weights move. It needs many tokens per GPU.
-- **Tensor parallel:** every GPU has a slice of each matrix, and partial sums for all tokens move. It needs a wide hidden layer.
-- **Expert parallel:** every GPU has some whole experts, and only tokens routed elsewhere move. It needs a wide hidden layer in each expert and even routing.
+- **Data parallelism** puts all weights on every GPU and moves their gradients. It needs many tokens per weight.
+- **[Tensor parallelism](#/tensor-parallel/reach)** puts a slice of each matrix on every GPU and moves partial sums for all tokens. On $Y$ GPUs it pays while $Y<FW/C$.
+- **Expert parallelism** puts whole experts on each GPU and moves only the rows routed elsewhere. It pays while $F>(C/W)(Z-1)/Z$, and it needs even routing.
 
-The last two look alike in what they demand, but there is a difference when you add GPUs. Under tensor parallelism each GPU gets a thinner slice and still sends full rows, so the ratio gets worse. Under expert parallelism the ratio stops at $F\,W/C$ once most tokens leave home. You can spread many experts over many GPUs if each expert is wide enough.
+Both forms of model splitting ask for a wide hidden layer, but they scale differently. Under tensor parallelism each added GPU does a smaller share of the same rows' arithmetic and still handles those rows, so the ratio of computation to traffic falls like $1/Y$. Under expert parallelism each GPU brings its own tokens and receives about as many rows as it sends, and the ratio settles at $FW/C$ as $Z$ grows. Within one level of the network, a mixture with sufficiently wide experts can thus be spread over as many GPUs as there are experts. Crossing to a slower level changes $W$, as computed above, and the two methods can also be combined by splitting a single large expert with tensor parallelism inside a node.
 
 <details>
 <summary>All tokens of one GPU are about chemistry and pick the same expert. What happens to the step?</summary>
-The GPU with that expert receives far more than its share. All others finish and wait at the return all-to-all. Mixing the data across GPUs helps.
+
+The GPU holding that expert receives far more than its share. The others finish early and wait at the return all-to-all. Shuffling examples across GPUs helps, and so does a balance constraint computed over a large enough group of tokens.
+
 </details>
 
 <details>
 <summary>Does a token's query and key travel along with it?</summary>
-No. Only its row in the residual stream goes to the expert. Attention runs before or after, wherever the token lives.
+
+No. Only its row of width d, the input of the expert layer, goes to the expert. Attention runs before and after on the token's home GPU.
+
 </details>
 
 <details>
-<summary>What does the gradient of an expert's weights need?</summary>
-Nothing from other GPUs in the same group. All tokens that used the expert came to it, so its gradient is complete on the spot. Only copies of the whole group have to average.
+<summary>What does the gradient of an expert's weights need from the other GPUs of the group?</summary>
+
+Nothing. All tokens of the group that used the expert came to it, so its gradient is complete there. Only copies of the whole group, in data parallelism, have to add their gradients.
+
+</details>
+
+<details>
+<summary>A retrieval model splits a large embedding table across GPUs by rows and looks up a few rows per example. Which of the costs above carry over?</summary>
+
+Requests travel to the GPU that owns a row and the rows travel back, which is again a pair of all-to-all exchanges, and popular rows overload their owners. The condition on F does not carry over, because a lookup performs almost no arithmetic, so the exchange cannot be covered by the owner's computation.
+
 </details>
 
 </Section>

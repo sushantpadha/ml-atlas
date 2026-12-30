@@ -1,47 +1,54 @@
-<Section id="level" title="A thousand threads doing one job">
+Triton is a language and compiler in which a GPU kernel is a program on tiles, small arrays of power-of-two shape, instead of a program of one thread. The author fixes the tile shapes, the grid of programs and the order of the data, while the compiler assigns threads, coalesces loads and places shared memory and barriers. A fused softmax and a single-pass attention kernel then take a few lines each, and their traffic to device memory follows from the source. The limit is that a model without threads cannot express a schedule that gives different warps of one block different work.
 
-Look back at the CUDA kernel for matrix products. A block of $1024$ threads computes one tile. Yet you wrote the program of a single thread. You had to say which entry each thread copies, where it waits, and how the threads line up so that their loads share packets. The idea was "multiply these two tiles". The code was about everybody's place in line.
+<Section id="level" title="The tile as the unit of programming">
 
-Triton lets you write the program for the tile. One program loads a tile, multiplies tiles and stores a tile. The compiler decides which thread touches which entry. Before you look at the table, sort these decisions into yours and the compiler's. Tile size, shared memory, barriers, traffic to device memory.
+Consider the [CUDA matrix product](#/gpu-tiled-matmul/share). Its mathematical content is one line, namely load a tile of $A$ and a tile of $B$, multiply them, add the product to an accumulator and advance along the inner dimension. The code is nevertheless the program of one thread. It states which entry that thread copies into shared memory, at which barrier it waits, and how the 1024 threads of a block are arranged so that their loads fall in shared memory transactions. An error in any of these gives a kernel that is wrong or slow, although the mathematics is unchanged. Libraries such as cuBLAS and cuDNN hide this work, but only for the operations their authors chose to provide.
+
+[Tillet, Kung and Cox (2019)](https://www.eecs.harvard.edu/~htk/publication/2019-mapl-tillet-kung-cox.pdf) proposed to make the tile the unit of programming. Domain-specific languages such as TVM and Tensor Comprehensions already generated kernels from tensor expressions, but the paper found them often much slower than vendor libraries and unable to express some sparsity structures. Their Triton was a C-like language with an intermediate representation in which tiles are values, followed by compiler passes that split tiles into smaller ones, coalesce memory accesses, and allocate and synchronise shared memory, with an automatic tuner for the tile sizes. In 2021 [OpenAI](https://openai.com/index/triton/), which Tillet had joined, released Triton 1.0, embedded in Python. It reported FP16 matrix product kernels on par with cuBLAS in under 25 lines, and kernels of its researchers up to twice as efficient as equivalent PyTorch implementations. These are the developers' own measurements on selected operations.
+
+> **The tile program.** A Triton kernel is run by a grid of independent programs. Each program computes its addresses from its index, loads tiles of data, applies operations to whole tiles and stores the result, while the compiler decides how the threads of one block share each operation.
+
+Before reading the table, sort these decisions into those that remain with the author and those that pass to the compiler: tile size, shared memory, barriers, traffic to device memory.
 
 <figure>
 <table>
 <thead><tr><th>Decision</th><th>CUDA</th><th>Triton</th></tr></thead>
 <tbody>
-<tr><td>Tile size and loop order</td><td>You</td><td>You</td></tr>
-<tr><td>Which tile each program computes</td><td>You</td><td>You</td></tr>
-<tr><td>Which thread reads which entry</td><td>You</td><td>Compiler</td></tr>
-<tr><td>Coalescing, shared memory, barriers</td><td>You</td><td>Compiler</td></tr>
-<tr><td>When to use tensor cores</td><td>You</td><td>You ask for a tile product</td></tr>
+<tr><td>Tile size and loop order</td><td>Author</td><td>Author</td></tr>
+<tr><td>Which tile each program computes</td><td>Author</td><td>Author</td></tr>
+<tr><td>Which thread reads which entry</td><td>Author</td><td>Compiler</td></tr>
+<tr><td>Coalescing, shared memory, barriers within a block</td><td>Author</td><td>Compiler</td></tr>
+<tr><td>Use of tensor cores</td><td>Author</td><td>Compiler, when the author writes a tile product</td></tr>
+<tr><td>Synchronisation between blocks</td><td>Author</td><td>Author</td></tr>
 </tbody>
 </table>
-<figcaption>Division of labour, following OpenAI's introduction of Triton in 2021. Triton is embedded in Python and compiled to GPU code when the kernel first runs.</figcaption>
+<figcaption>Division of labour between author and compiler, following OpenAI's 2021 introduction of Triton.</figcaption>
 </figure>
 
-The top two rows are the ones that decide the traffic, and those stay with you. This is the useful part. You keep the choices that need an argument from the roofline, and you lose the ones that need patience.
+The traffic to device memory is set mainly by the first two rows, since they determine what each program loads and how often it loads it again. Those stay with the author. The compiler takes over the decisions inside one block, which need care but rarely change which data must cross to the chip. The rest of the chapter asks what a fused kernel looks like in this model, how much traffic it saves, and which choices the model cannot express.
 
 </Section>
 
-<Section id="fuse" title="A softmax that reads each number once">
+<Section id="fuse" title="A fused softmax over rows">
 
-Start with a kernel small enough to hold in your head. Take a matrix of $M$ rows and $N$ columns and compute a softmax over each row. With separate PyTorch operations you take the maximum, subtract it, exponentiate, sum and divide. Each operation reads its inputs from device memory and writes its result back. How many trips does each entry make?
-
-Count words read and written.
+Take a matrix $X$ with $M$ rows and $N$ columns and compute the softmax of each row. Written with separate PyTorch operations, one takes the row maximum, subtracts it, exponentiates, sums and divides. Each operation is a kernel of its own, so it reads its inputs from device memory and writes its output there. Counting words read and written gives
 
 $$
 \underbrace{MN+M}_{\max}+\underbrace{2MN+M}_{\text{subtract}}+\underbrace{2MN}_{\exp}+\underbrace{MN+M}_{\text{sum}}+\underbrace{2MN+M}_{\text{divide}}=8MN+4M.
 $$
 
-A fused kernel reads each entry once and writes it once, $2MN$ words. For long rows the ratio is $4$. The Triton tutorial expects this factor of four and measures about that, $1405$ against $338$ GB/s for rows of $4096$. PyTorch's built-in softmax, itself a single operation, reaches $1314$ GB/s in the same table, so the factor separates the fused kernel from the chain of five, not from the library.
+The subtraction, for instance, reads the $MN$ entries and the $M$ maxima and writes $MN$ differences. A fused kernel reads a row once, keeps the intermediate values on the chip and writes the result once, for $2MN$ words. The ratio is $4+2/N$. Both versions perform the same arithmetic.
 
 ~~~text
 program for one row:
-    s = load(row)                 # N numbers, one trip
-    e = exp(s - max(s))           # registers only
-    store(e / sum(e))             # one trip back
+    s = load(row)                 # N numbers, read once
+    e = exp(s - max(s))           # on chip
+    store(e / sum(e))             # written once
 ~~~
 
-Eight trips per entry become two. No operation was removed. In Triton the kernel looks like the sketch.
+If memory limits both versions, the time should fall by about that factor. The [Triton softmax tutorial](https://triton-lang.org/main/getting-started/tutorials/02-fused-softmax.html) measures $1405$ GB/s of useful throughput for its fused kernel against $338$ for the chain of five, on $4096$ rows of length $4096$, a factor of $4.2$. PyTorch's built-in softmax, itself a single operation, reaches $1314$ GB/s in the same table. The factor therefore measures the value of fusion against a chain of separate operations, not an advantage over the library's softmax.
+
+In Triton the kernel is the following.
 
 <CodeOnly>
 
@@ -56,19 +63,32 @@ def softmax(x, out, stride, n, WIDTH: tl.constexpr):
     s = tl.load(x + row * stride + cols, mask=inside, other=-float("inf"))
     e = tl.exp(s - tl.max(s, axis=0))
     tl.store(out + row * stride + cols, e / tl.sum(e, axis=0), mask=inside)
+
+# one program per row
+# softmax[(M,)](x, out, x.stride(0), N, WIDTH=triton.next_power_of_2(N))
 ~~~
 
-This kernel gave the right numbers in Triton's interpreter, which runs programs on a CPU. It has not run on a GPU. WIDTH must be a power of two, so the mask covers the unused end.
+This kernel gave the right numbers in Triton's interpreter, which runs programs on a CPU. It has not been run on a GPU.
 
 </CodeOnly>
 
-Read the first line of the body again. There is one program per row, and row is its number. The variables cols, s and e are whole tiles. A statement such as the exponential acts on every entry of the tile at once.
+The launch creates a grid of $M$ programs, and `tl.program_id(0)` tells a program which row it owns. The variables `cols`, `s` and `e` are not scalars but tiles of `WIDTH` entries, so the exponential acts on the whole tile and `tl.max` reduces it to one number. The arithmetic `x + row * stride + cols` acts on pointers and produces a tile of addresses.
+
+A tile dimension must be a power of two known at compile time, which the annotation `tl.constexpr` declares. A row of $n=50$ entries therefore uses `WIDTH=64`. The mask keeps the $14$ surplus positions from touching memory, and their value $-\infty$ changes neither the maximum nor the sum, because $e^{-\infty}=0$. One stride serves both matrices here, which assumes that `x` and `out` have the same layout.
 
 </Section>
 
-<Section id="attend" title="FlashAttention in twenty lines">
+<Section id="attend" title="FlashAttention as a tile program">
 
-Now you can write the kernel you derived. One program owns a tile of $B$ queries. It loops over tiles of keys and values, forms a patch of scores, and updates a maximum, a mass and a partial output per row. Compare it line by line with the pseudocode in the FlashAttention chapter.
+A softmax over one row holds the whole row on the chip. Attention cannot do that for long sequences, because it takes a softmax over the scores of a query against all $n$ keys and then averages all $n$ values. [FlashAttention](#/flashattention/assemble) avoids forming the $n\times n$ score matrix by using [online softmax](#/online-softmax). For one query, let $m$ be the largest score seen, $z=\sum_j e^{s_j-m}$ the sum of the unnormalised weights and $u=\sum_j e^{s_j-m}v_j$ the weighted sum of values. When a new block of scores $s_j$ arrives, set $m'=\max(m,\max_j s_j)$ and $c=e^{m-m'}$. Then
+
+$$
+z'=cz+\sum_j e^{s_j-m'},\qquad u'=cu+\sum_j e^{s_j-m'}v_j,
+$$
+
+where the sums run over the new block. The factor $c$ moves the old terms from the reference $m$ to $m'$. After the last block, $u/z$ is the softmax-weighted average. Starting from $m=-\infty$, $z=0$ and $u=0$ is correct, since the first $c$ is zero.
+
+In Triton, one program owns a tile of $B$ queries and loops over tiles of $B$ keys and values.
 
 <CodeOnly>
 
@@ -99,37 +119,50 @@ def attend(Q, K, V, Y, n, B: tl.constexpr, D: tl.constexpr):
 # attend[(triton.cdiv(n, B),)](Q, K, V, Y, n, B=128, D=64)
 ~~~
 
-Checked in the interpreter against ordinary attention for 50 tokens with tiles of 16. Untested on a GPU. The published kernels add 16-bit inputs, the scale, masks and a tuned number of warps.
+The interpreter's result agrees with ordinary attention for 50 tokens with tiles of 16. The kernel has not been run on a GPU. It assumes row-major float32 matrices of shape $[n,D]$ and omits what a library kernel needs, such as 16-bit inputs, the factor $1/\sqrt{D}$, attention masks and a tuned number of warps.
 
 </CodeOnly>
 
-Notice how the keys are loaded. The addresses form a tile of shape $[D,B]$, so the tile arrives transposed and is ready for the product. Triton has no separate notion of a matrix in memory. It has tiles of addresses, and you compute them.
+The variables `m`, `z` and `u` are the quantities above for all $B$ queries at once, with shapes $[B]$, $[B]$ and $[B,D]$. The keys are loaded transposed. Their address tile has shape $[D,B]$, with entry $(c,j)$ pointing to coordinate $c$ of key $j$, so `tl.dot(q, k)` is the $[B,B]$ tile of scores. There is no matrix type and no transpose operation here, only a different tile of addresses. Positions beyond $n$ receive score $-\infty$, hence weight zero. Rows beyond $n$ are computed from zero queries and then discarded by the store mask.
 
 The program names no barrier and no shared memory. Placing them, and coalescing the loads, is the compiler's task ([OpenAI, 2021](https://openai.com/index/triton/)). We have not inspected what it generates for this kernel.
 
+The source does determine the traffic requested from global memory, apart from what caches absorb. There are $\lceil n/B\rceil$ programs. Each loads its own query rows and all keys and values, and stores its own outputs, so the total is $2nD$ words for $Q$ and $Y$ plus $2nD\lceil n/B\rceil$ for $K$ and $V$. With $n=4096$, $D=64$ and $B=128$ this is about $17.3$ million words. Writing the $n^2\approx16.8$ million scores to memory once and reading them back would already cost $33.6$ million. Doubling $B$ nearly halves the traffic of the keys and values.
+
 </Section>
 
-<Section id="limits" title="What you still have to choose">
+<Section id="limits" title="Choices left to the author">
 
-You still pick $B$. Too small and the keys are loaded too often. Too large and the tile needs more registers than there are, so values spill to device memory. Triton comes with a tool that times a list of settings and keeps the best one for each input size.
+**Tile size.** The last count favours a large $B$. A small $B$ loads the keys many times, but the program holds `u` with $BD$ entries and score tiles with $B^2$ entries, and when these exceed the registers available, values spill to memory and the advantage is lost. No formula in the source gives the best value. Triton provides an auto-tuner, `triton.autotune`, which times a list of configurations and keeps the fastest for each value of the chosen input sizes ([matrix multiplication tutorial](https://triton-lang.org/main/getting-started/tutorials/03-matrix-multiplication.html)).
 
-You also choose the order in which programs run. The matmul tutorial groups output tiles so that neighbouring programs share input tiles in the L2 cache. With $9$ by $9$ tiles, the first $9$ output blocks need $90$ input blocks in row-major order and $54$ in grouped order. The tutorial reports more than $10\%$ gain on some hardware. The kernel itself does not change.
+**Program order.** Programs that run near each other in time can share tiles in the L2 cache. Take a matrix product of $9\times9$ output tiles with $9$ tiles along the inner dimension, and count the input tiles needed by the first nine programs. In row-major order they compute one row of output tiles, which uses $9$ tiles of $A$ and $81$ of $B$, or $90$ in all. If they compute a $3\times3$ square instead, they use $27$ of each, or $54$. The tutorial launches programs in grouped order for this reason and reports more than $10\%$ gain on some hardware, for example from $220$ to $245$ TFLOPS on an A100. The body of the kernel is the same, apart from how it derives its tile indices from its program index.
 
-And there is a ceiling. The third FlashAttention lets one group of warps run matrix products while another computes a softmax, and is written with NVIDIA's CUTLASS primitives ([Shah et al., 2024](https://arxiv.org/pdf/2407.08608), sections 3 and 4). A program of one tile has no name for a group of warps. The authors of the fourth report a forward pass $2.1$ to $2.7$ times faster than a Triton version on a B200 in BF16 ([Dao et al., 2026](https://tridao.me/blog/2026/flash4/)). Use Triton for the first kernel that proves the idea. Go lower when you know which unit is idle.
+**Schedules within a block.** [FlashAttention-3](#/flashattention-3/pingpong) lets one group of warps run matrix products while another computes a softmax, and it is written with NVIDIA's CUTLASS primitives ([Shah et al., 2024](https://arxiv.org/pdf/2407.08608), sections 3 and 4). A program on tiles has no name for a group of warps, so it cannot state such a schedule, although a compiler may overlap work on its own. The authors of FlashAttention-4 report a forward pass $2.1$ to $2.7$ times faster than a Triton version on a B200 in BF16, using a lower-level Python language ([Dao et al., 2026](https://tridao.me/blog/2026/flash4/)). This is one operation on one GPU, tuned intensively by its authors. It shows that the gap can be large for a kernel of this kind, not that it is large for a fused softmax or an ordinary matrix product.
+
+A reasonable practice is therefore to write the first fused kernel in Triton, measure which unit limits it, and move to a lower level only when the missing control concerns that unit.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>Why must a tile dimension be fixed when the kernel is compiled?</summary>
-The compiler assigns entries to threads and registers in advance. It needs the shape for that. The number of programs can change with every launch.
+The compiler assigns the entries of a tile to threads and registers when it generates code, so it needs the shape then. The number of programs is not part of the tile and can change with every launch.
 </details>
 
 <details>
 <summary>You apply the fused softmax to rows of one million entries. What goes wrong?</summary>
-One program must hold a whole row in registers. That does not fit. You need tiles within the row and a running maximum and sum, which is online softmax again.
+One program must hold a whole row on the chip, here $4$ MB of float32, which does not fit. OpenAI's introduction puts the range where rows stay on the chip at about $32$ thousand columns. Longer rows need tiles within the row and a running maximum and sum, which is online softmax again.
 </details>
 
 <details>
 <summary>Two programs store to the same address. Does Triton protect you?</summary>
-No. Programs in a launch run in any order. Give each its own output, or use an atomic addition.
+No. Programs in a launch run in no guaranteed order, so the result is one of the writes. Give each program its own output, or combine them with an atomic addition.
+</details>
+
+<details>
+<summary>You normalise each row by its root mean square, using separate operations for square, mean, square root and division. How much traffic does one fused kernel save?</summary>
+The square reads and writes $MN$ words. The mean reads $MN$ and writes $M$. The root reads and writes $M$. The division reads $MN+M$ and writes $MN$. The total is $5MN+4M$ against $2MN$ for the fused kernel, a ratio near $2.5$. The kernel is the softmax program with the maximum, exponential and sum replaced by the sum of squares, the root and a division.
 </details>
 
 </Section>

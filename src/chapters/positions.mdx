@@ -14,11 +14,11 @@ A recurrent network never had this problem. It read words one after another, so 
 
 <Section id="shuffle" title="What a shuffle does to a layer">
 
-Say it precisely. Shuffle the input rows and the output rows come out shuffled in the same way, with the same contents. Nothing else changes. The layer treats its input as a set.
+Say it precisely. Shuffle the input rows and the output rows come out shuffled in the same way, with the same contents. Nothing else changes. Each output row depends on the corresponding input row and on the multiset of key-value rows.
 
 The feature-by-feature network that follows attention works on one token at a time, so it has the same property. Stack a hundred such layers and the property survives.
 
-A causal mask breaks this symmetry a little. The second token can read one earlier token and the tenth can read nine, so a causal model gets some hint of order from the size of each prefix. The two sentences above do give different rows for "dog" once you add the triangle. An encoder without a mask gets no hint at all.
+A causal mask breaks this symmetry a little. The second token can read one earlier token and the tenth can read nine, so a causal model gets some hint of order from the size of each prefix. The two sentences above do give different rows for "dog" once you add the triangle. Identical value rows illustrate the limit of prefix size as a signal: every weighted average equals the common value, regardless of the number of terms. An encoder with unmasked attention and no other position signal retains the permutation symmetry.
 
 Let $\Pi$ be a permutation matrix of shape $[N,N]$. Shuffling the rows of $X$ gives $\Pi X$, so $Q$, $K$ and $V$ are shuffled in the same way. Follow the shuffle through the layer.
 
@@ -66,7 +66,7 @@ The figure compares two fixed positions, $10$ and $30$, with all positions up to
 
 The curves have the same shape around their peaks. The second is the first moved twenty places to the right.
 
-For hand $i=0,\dots,d/2-1$ use the rate $\omega_i=10000^{-2i/d}$ and set
+For even width $d$ and pair $i=0,\dots,d/2-1$ use the rate $\omega_i=10000^{-2i/d}$ and set
 
 $$
 P_{p,2i}=\sin(\omega_i p),\qquad P_{p,2i+1}=\cos(\omega_i p).
@@ -116,18 +116,18 @@ Both printed numbers belong to an offset of three, so they agree.
 
 The neat offset property belongs to the position rows alone. In a real layer the query and key see content plus position, passed through two learned matrices. The score then contains four products. Content meets content, position meets position, and each meets the other. The two mixed terms depend on where a token stands and what it says.
 
-If you want a score that depends on relative offset by construction, you have to put position into the comparison itself. Rotary position embedding (<Link id="rope">RoPE</Link>) does that by rotating queries and keys, with the same clock hands.
+Even the position-position term can depend on the two absolute indices after projection. Rotary position embedding (<Link id="rope">RoPE</Link>) instead rotates queries and keys so that, for fixed content vectors, the positional factor in their dot product depends only on their offset.
 
-Keep one test ready for any position scheme. Swap two tokens and see whether the third changes its output. If it never does, the position signal is missing or arrives after the last attention layer.
+Keep one test ready for any position scheme. Swap two tokens and see whether the third changes its output. An unchanged output is consistent with a missing position signal, but the test cannot distinguish that case from weights that ignore the signal on the tested inputs.
 
 <details>
 <summary>What happens if you remove the position table from a trained Vision Transformer and shuffle the patches?</summary>
-The class prediction no longer depends on the shuffle, because the class token reads the patches as a set. Accuracy would suffer, since the trained weights expect the table.
+The class prediction no longer depends on the shuffle, because the class token reads the patches as a set. Removing the table also changes the input to the trained weights, so permutation equivariance alone does not predict the resulting accuracy.
 </details>
 
 <details>
 <summary>Why not feed the position in as a single number from 0 to N minus 1?</summary>
-Late positions would dwarf the other features, and one direction would have to carry every distance. Waves stay between minus one and one and offer many scales.
+An unscaled index can dominate the other features as positions grow. Rescaling would address magnitude, while the sinusoidal table supplies bounded coordinates at multiple frequencies.
 </details>
 
 <details>
@@ -140,6 +140,6 @@ You can compute the row. Whether the rest of the model does something sensible w
 Hardly. You add one row to each token once, before the first layer. The number of scores stays the same.
 </details>
 
-Read section 3.5 of the transformer paper for the wave table. The GPT paper and section 3.1 of the Vision Transformer paper use learned tables.
+[Vaswani et al. (2017), §3.5](https://arxiv.org/abs/1706.03762) give the sinusoidal construction. Learned tables appear in [Radford et al. (2018), §4.1](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf), [Devlin et al. (2019), §3](https://arxiv.org/abs/1810.04805), and [Dosovitskiy et al. (2021), §3.1](https://arxiv.org/abs/2010.11929).
 
 </Section>

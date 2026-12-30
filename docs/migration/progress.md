@@ -8,11 +8,11 @@ Read this first when resuming, then issue #12. Update it after every step.
 - `library/` has 10 linked books and 83 downloaded papers. A record's `file` in `book/sources.json` names a copy that is not in `library/papers/<id>/`.
 - #13, #14, #15, #16, #27 and #29 are merged. The library move has run: 2350 files before and after, `.sources/` is gone, and bad copies are in `library/other/bad/`.
 - `tools/chapters.ts` runs the chapter scripts in four processes, about two minutes. `initialisation.py` alone takes 90 seconds, so more processes do not help.
-- `book/sources.json` has 989 records, one for each work. 18 titles are unverified, and 13 records are likely wrong links from old searches. `findings/sources.md` lists both.
+- `book/sources.json` has 989 records, one for each work. 18 titles are unverified, and 13 records are likely wrong links from old searches. `findings.md` lists both.
 
 ## Next
 
-All nine parts (#18 to #26) are merged. One Opus session reads the nine part-plans together and fixes problems between them, on `17-across-parts`. Findings for the owner go in `docs/migration/findings/`. `library-missing.md` lists the six cited works we still lack.
+All nine parts (#18 to #26) are merged. One Opus session reads the nine part-plans together and fixes problems between them, on `17-across-parts`. Findings for the owner are in `docs/migration/findings.md`. `library-missing.md` lists the six cited works we still lack.
 
 #8 is being built on `8-split-app` in its own worktree (Sonnet high). Two Sol reviewers follow.
 

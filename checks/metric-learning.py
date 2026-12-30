@@ -31,6 +31,21 @@ u, v = (t / t.norm() for t in (x, z))
 torch.testing.assert_close((u - v).square().sum(), 2 - 2 * u @ v)
 assert 1000 * 9 * 990 == 8_910_000  # ordered triplets, 100 people with 10 photos each
 
+# Margin scaling, and the softmax loss tending to the hardest-negative hinge.
+L1, av, pv, nv = torch.randn(2, 4, dtype=torch.double), *torch.randn(3, 4, dtype=torch.double)
+hinge = lambda L, m: torch.relu((L @ (av - pv)).square().sum() - (L @ (av - nv)).square().sum() + m)
+for m in (0.2, 5.0):
+    torch.testing.assert_close(hinge(L1, m), m * hinge(L1 / math.sqrt(m), 1.0))
+neg = torch.tensor([0.1, 0.7, -0.3], dtype=torch.double)
+for sp in (0.5, 0.9):
+    tau = 1e-3
+    soft = tau * torch.log1p(((neg - sp) / tau).exp().sum())
+    assert abs(soft.item() - max(0.0, neg.max().item() - sp)) < 1e-2
+s_n = neg.clone().requires_grad_()
+torch.log1p(((s_n - 0.5) / 0.2).exp().sum()).backward()
+prob = (torch.cat([torch.tensor([0.5], dtype=torch.double), neg]) / 0.2).softmax(0)[1:]
+torch.testing.assert_close(s_n.grad, prob / 0.2)
+
 # Pull alone collapses both axes.
 a = torch.tensor([1., 1.], requires_grad=True)
 for _ in range(400):

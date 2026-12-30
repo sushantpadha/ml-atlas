@@ -1,13 +1,13 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS: every remaining claim is supported by an opened source, derived in the chapter or computed in `checks/metric-learning.py`, apart from the minor items under Unverified. Tier standard.
 
-Sources opened: Weinberger and Saul section 3 and Schroff et al. sections 3 and 5, through a web fetch tool.
+Checked: Weinberger and Saul sections 2 to 3 and the benchmark table; Schroff et al. sections 1, 3 and 5; Xing et al. 2002; Chopra et al. 2005, introduction; Hermans et al. 2017; Musgrave et al. 2020, abstract and conclusion; the figure. `python3 checks/metric-learning.py` passed.
 
-Checks run on CPU: `python3 checks/metric-learning.py` passed. `npm run check` passed.
+Fixed: FaceNet's 99.63% needs the extra face alignment (98.87% without); a thousand photos do not give almost a billion valid triplets; a softmax classifier's difficulty with new identities is in its output layer.
 
-Checks unavailable: `npm run browser`. It needs Chrome, which this machine lacks. A separate script loaded the page in headless Chromium at 390 px in the dark theme and 1440 px in the light theme. It found no page overflow, equation error or clipped figure label.
+Added claims: history, convexity in M, margin scaling, gradient directions, batch-hard sampling, softmax loss and its hinge limit, evaluation practice, one new question. The derivations are tested in the check script.
 
-Double-check:
+Unverified: Goldberger et al. is cited through Weinberger and Saul. The Chopra et al. text was read from the local copy; its URL did not answer on 2026-12-30.
 
-- The LFW figure of 99.63 percent used extra face alignment. Without it the paper reports 98.87 percent.
-- The remark on the size of the margin follows a statement in Weinberger and Saul that a margin c only rescales the solution.
-- The warning about hard triplets follows the FaceNet paper from memory of its section 3.2. The fetched quotes cover the semi-hard rule and not the collapse.
+Not run: `npm run check` and the browser check (build excluded from this task).
+
+Where to look: the new `history` and `evaluate` sections and the softmax limit in `today`.

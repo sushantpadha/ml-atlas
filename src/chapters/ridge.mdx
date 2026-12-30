@@ -1,24 +1,43 @@
-<Section id="twins" title="Two surveyors and one route">
+Least squares can change its weights greatly after a small change in the targets when features are nearly collinear. Ridge regression adds the squared norm of the weights to the loss, which shrinks most strongly the directions in weight space that the data determine poorly. The estimate is then biased, depends on the units of the features and in general sets no weight to zero.
 
-Two surveyors measure the same pair of routes. For the first route they report $1.1$ and $0.9$ kilometres. For the second they report $0.9$ and $1.1$. Each crossing takes $2$ minutes. Fit the time with both reports as features and least squares gives each surveyor a weight of $1$. That sounds fair.
+<Section id="twins" title="Instability under collinear features">
 
-The next day the crossings take $2.2$ and $1.8$ minutes. Nobody would call that a different ferry. How much do you expect the weights to move?
+Two surveyors measure the same pair of routes. For the first route they report $1.1$ and $0.9$ kilometres, and for the second $0.9$ and $1.1$. Each crossing takes $2$ minutes. We fit the time as a weighted sum of the two reports, without a constant term, and least squares gives each report the weight $1$.
 
-They become $2$ and $0$. A change of $0.2$ minutes in the data moved both weights by a whole unit. The model now trusts one surveyor completely and ignores the other.
+The next day the crossings take $2.2$ and $1.8$ minutes. How much do you expect the weights to move?
 
-The two columns are almost copies. Their sum says how long the route is, and the data settle its weight well. Their difference says how the surveyors disagree. That signal is ten times weaker, so the fit needs a large weight on it to explain even a small change in the times. Noise lands exactly there.
+They become $2$ and $0$. A change of $0.2$ minutes in each time moved each weight by a whole unit, and the model now uses one surveyor and ignores the other.
 
-We need a reason to prefer small weights when the data have little to say. Ridge regression charges for size. It minimises the squared misses plus $\lambda$ times the sum of squared weights.
+The reason is that the two columns are almost equal. The sum of the two weights multiplies what the reports share, the length of the route. Their difference multiplies the disagreement between the surveyors, a signal one tenth as large, so explaining even a small change in the times through it takes a large weight. Noise in this direction is amplified accordingly. When the data say little about a direction, we need a reason to prefer a small weight there.
 
-With $\lambda=0.04$ the second day gives $1.49$ and $0.49$. The sum hardly moved. The wild difference was cut in half.
+> **Ridge regression.** Minimise $\lVert Xw-y\rVert^2+\lambda\lVert w\rVert^2$ for a penalty $\lambda>0$. The minimiser is unique, and along each singular direction of $X$ it is the least squares weight multiplied by $s^2/(s^2+\lambda)$, where $s$ is the singular value.
+
+With $\lambda=0.04$ the second day gives weights $1.49$ and $0.49$. Their sum has hardly moved from $2$, and their difference has fallen from $2$ to $1$. According to [Hastie, Tibshirani and Friedman](https://hastie.su.domains/ElemStatLearn/) (section 3.4.1), Hoerl and Kennard introduced the method to statistics in 1970, to make $X^\top X$ invertible when $X$ lacks full column rank. Why does the penalty act on the difference so much more than on the sum, what assumption about the weights does it express, and how does it enter gradient descent?
 
 </Section>
 
-<Section id="shrink" title="Shrink the weak directions first">
+<Section id="shrink" title="Shrinkage along singular directions">
 
-Why did the penalty hit the difference and spare the sum? Each direction in weight space has a strength, which says how much the predictions move when you walk along it. A strong direction earns its keep. Giving it up would cost many misses. A weak direction costs as much in penalty and buys almost nothing.
+For $X$ of shape $[B,d]$, setting the gradient of the objective to zero gives
 
-Guess what fraction of each direction survives before you read the curves.
+$$
+2X^\top(Xw-y)+2\lambda w=0
+\quad\Longrightarrow\quad
+w=(X^\top X+\lambda I)^{-1}X^\top y.
+$$
+
+Adding $\lambda>0$ to the diagonal raises every eigenvalue of $X^\top X$ by $\lambda$, so all are positive. The inverse therefore exists even with identical columns or more features than examples.
+
+To see the effect on each direction, take the singular value decomposition $X=USV^\top$, where the columns $u_j$ of $U$ and $v_j$ of $V$ are orthonormal and the singular value $s_j$ measures how much the predictions change per unit step in weight space along $v_j$. Then $X^\top X=VS^2V^\top$ and, summing over the directions with $s_j>0$,
+
+$$
+w=\sum_j \frac{s_j}{s_j^2+\lambda}\,(u_j^\top y)\,v_j
+=\sum_j \underbrace{\frac{s_j^2}{s_j^2+\lambda}}_{\text{share kept}}\ \frac{u_j^\top y}{s_j}\,v_j.
+$$
+
+The last factor, $(u_j^\top y)/s_j$, is the least squares weight along $v_j$. It divides by $s_j$, which is why the singular value $0.2$ of the difference direction multiplies noise by five. A direction with large $s_j$ reduces the squared error a great deal per unit of penalty and keeps nearly all of its weight, while a direction with small $s_j$ costs as much penalty and reduces the error little.
+
+The two surveyors give $s=2$ for the sum and $s=0.2$ for the difference. Guess what share of each survives as $\lambda$ grows before you read the curves.
 
 <figure>
 <svg viewBox="0 0 390 212" role="img" aria-label="Fraction of the least squares solution that survives as the penalty grows. The strong direction keeps 99 percent at penalty 0.04 and half at 4. The weak direction keeps half at 0.04 and 1 percent at 4.">
@@ -30,31 +49,12 @@ Guess what fraction of each direction survives before you read the curves.
 <text x="268" y="48">sum, strength 2</text><text x="52" y="146">difference, 0.2</text>
 <g textAnchor="middle"><text x="68" y="184">0.001</text><text x="166.7" y="184">0.04</text><text x="289.9" y="184">4</text><text x="208" y="205">Penalty, on a log axis</text></g>
 </svg>
-<figcaption>Share of the least squares weight that ridge keeps in each of the two directions. Each curve crosses one half where the penalty equals the squared strength.</figcaption>
+<figcaption>Share of the least squares weight that ridge keeps along each of the two directions, whose singular values are labelled strength. Each curve crosses one half where the penalty equals the squared singular value.</figcaption>
 </figure>
 
-Read the crossing points. A direction loses half its weight when $\lambda$ equals its squared strength. For the difference that is $0.04$ and for the sum it is $4$. Any $\lambda$ between them removes at least half of the difference and keeps at least half of the sum. Near the lower end it keeps almost all of the sum.
+A direction keeps half of its weight when $\lambda=s^2$, which is $0.04$ for the difference and $4$ for the sum. Every $\lambda$ between these values removes at least half of the difference and keeps at least half of the sum. At $\lambda=0.04$ the shares are $4/4.04=0.990$ and $0.04/0.08=0.5$. The sum of the shares, here $1.49$ instead of $2$, is called the effective degrees of freedom of the fit.
 
-Write the objective with $X$ of shape $[B,d]$ and set the gradient to zero.
-
-$$
-\lVert Xw-y\rVert^2+\lambda\lVert w\rVert^2,
-\qquad
-2X^\top(Xw-y)+2\lambda w=0,
-\qquad
-w=(X^\top X+\lambda I)^{-1}X^\top y.
-$$
-
-Adding $\lambda>0$ to the diagonal lifts every eigenvalue of $X^\top X$ by $\lambda$. Even with identical columns or more features than examples, the inverse exists and the answer is unique.
-
-Now use the singular value decomposition $X=USV^\top$. Then $X^\top X=VS^2V^\top$, and each direction $v_j$ separates from the others.
-
-$$
-w=\sum_j \frac{s_j}{s_j^2+\lambda}\,(u_j^\top y)\,v_j
-=\sum_j \underbrace{\frac{s_j^2}{s_j^2+\lambda}}_{\text{share kept}}\ \frac{u_j^\top y}{s_j}\,v_j.
-$$
-
-The last factor is the least squares solution in that direction. It divides by $s_j$, which explains why a strength of $0.2$ multiplies noise by five. The share is $4/4.04=0.990$ for the sum and $0.04/0.08=0.5$ for the difference. Adding the shares gives the effective number of weights, here $1.49$ instead of $2$.
+In practice one standardises the features using the training rows and chooses $\lambda$ by the error on rows held out from the fit.
 
 ~~~text
 standardise each feature column        # [B,d]
@@ -67,45 +67,52 @@ refit with the best lam
 
 </Section>
 
-<Section id="belief" title="A penalty is a belief">
+<Section id="belief" title="Gaussian prior and feature scale">
 
-There is a second way to arrive at the same formula. Suppose you believe, before seeing data, that weights are probably near zero and rarely far away. Write that belief as a Gaussian with spread $\tau$, and let the noise have spread $\sigma$. The most probable weights after seeing the data are the ridge weights with $\lambda=\sigma^2/\tau^2$. Noisy data or a firm belief both ask for a larger penalty. With more data the squared misses grow and the penalty does not, so the belief fades.
+The same estimate follows from a probabilistic assumption. Suppose that $y=Xw+\varepsilon$ with Gaussian noise of variance $\sigma^2$, and that before seeing data each weight is independently Gaussian with mean zero and variance $\tau^2$. The most probable weights given the data are then the ridge weights with $\lambda=\sigma^2/\tau^2$. Noisier data or a tighter prior both call for a larger penalty. As examples accumulate, the sum of squared errors grows while the penalty stays fixed, so the prior matters less.
 
-The belief is about numbers with units. Record a distance in metres instead of kilometres and its weight must be a thousand times smaller, so its penalty almost vanishes. Least squares did not care about units. Ridge does. Put the features on a common scale first, and leave the offset out of the penalty, since a harbour with long waits is no less believable than one with short waits.
+The prior is a statement about numbers with units. If a distance is recorded in metres instead of kilometres, the weight that gives the same predictions is a thousand times smaller and its penalty a million times smaller. Least squares predictions do not change with units and ridge predictions do, so the features are usually standardised first. The constant term is normally left out of the penalty. Otherwise adding a constant to every target would not simply shift every prediction by that constant ([Hastie, Tibshirani and Friedman](https://hastie.su.domains/ElemStatLearn/), section 3.4.1).
 
 </Section>
 
 <Section id="decay" title="Weight decay">
 
-Take one gradient step on the ridge loss. The penalty adds $2\lambda w$ to the gradient, so the update is
+Let $L(w)=\lVert Xw-y\rVert^2$. The penalty adds $2\lambda w$ to the gradient, so one gradient step with learning rate $\eta$ is
 
 $$
 w\leftarrow(1-2\eta\lambda)\,w-\eta\,\nabla L(w).
 $$
 
-Every step first multiplies the weights by a number slightly below one. That is where the name weight decay comes from. A weight stays large only if the data keep pushing it back up.
+When $0<2\eta\lambda<1$, every step first multiplies the weights by a number between zero and one, and a weight stays large only if the data keep pushing it back. This is why the penalty is called weight decay in machine learning, and it is widely used in training neural networks.
 
-With plain gradient descent the two views are identical. With Adam they differ, because Adam rescales the gradient of each weight and would rescale the penalty along with it. <Link id="adamw" /> applies the shrinking separately. Dive into Deep Learning warns about the same mismatch.
+The equivalence between a squared penalty and this multiplication holds for plain gradient descent. Adam divides each coordinate of the gradient by a running estimate of its size, and a penalty added to the loss is divided along with it. <Link id="adamw" /> applies the decay separately ([Loshchilov and Hutter, 2019](https://arxiv.org/pdf/1711.05101)).
 
-The other end of the dial matters too. Let $\lambda$ go to zero in a model with more weights than examples. Many weights fit the data perfectly, and ridge walks to the smallest of them. <Link id="double-descent" /> depends on that choice.
+At the other extreme, let $\lambda$ tend to zero in a model with more weights than examples. If many weights fit the data exactly, the ridge solution tends to the one with the smallest norm, a choice that matters in <Link id="double-descent" />.
 
-People sometimes expect the penalty to remove useless features. It shrinks their weights, which in general do not become exactly zero. For that you need a penalty with a corner, which is the next chapter.
+Ridge is sometimes expected to remove useless features. It shrinks their weights, which in general do not become exactly zero. A penalty with a corner at zero can produce exact zeros, and <Link id="lasso" /> studies one.
 
 <details>
 <summary>What happens to the two weights as the penalty grows without limit?</summary>
-Both go to zero. With an unpenalised offset, every prediction then becomes the average wait, whatever the inputs.
+Both go to zero. In a model with an unpenalised offset, every prediction then becomes the average wait, whatever the inputs.
 </details>
 
 <details>
 <summary>Two columns are exact copies. How does ridge split their weight?</summary>
-Equally. For a fixed sum, the sum of squares is smallest when both parts are the same.
+Equally. The predictions depend only on the sum of the two weights, and for a fixed sum the sum of squares is smallest when the two are equal.
 </details>
 
 <details>
 <summary>Can ridge have a lower training error than least squares?</summary>
-No. Least squares is the minimum of the training error. Ridge gives some of it up to be less sensitive to noise, and hopes to win on new data.
+No. Least squares attains the minimum of the training error. Ridge accepts a larger training error in exchange for less sensitivity to noise, which may reduce the error on new data.
 </details>
 
-Bishop section 3.1.4 gives the closed form and the name weight decay. Equations 1.65 to 1.67 derive the penalty from a Gaussian belief. Dive into Deep Learning, section 3.7, shows the update rule.
+<details>
+<summary>You have weights w0 from an earlier model and want to shrink towards them instead of towards zero. What is the solution?</summary>
+
+Penalise $\lambda\lVert w-w_0\rVert^2$ and substitute $\delta=w-w_0$. The problem is ridge regression for the targets $y-Xw_0$, so $w=w_0+(X^\top X+\lambda I)^{-1}X^\top(y-Xw_0)$. Directions that the new data determine poorly stay close to $w_0$.
+
+</details>
+
+[Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf) gives the closed form and the name weight decay in section 3.1.4, and derives the penalty from a Gaussian prior in equations 1.65 to 1.67. [Dive into Deep Learning](https://d2l.ai/chapter_linear-regression/weight-decay.html), section 3.7, implements the update in neural network code.
 
 </Section>

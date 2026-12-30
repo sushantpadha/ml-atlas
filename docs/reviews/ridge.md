@@ -1,13 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every remaining claim is supported or listed below as minor and unverified.
 
-Sources opened: Bishop sections 1.2.5 and 3.1.4, read in the PDF. Web notes on section 3.4.1 of The Elements of Statistical Learning, through a web fetch tool. Dive into Deep Learning section 3.7, read as markdown from the book's repository.
+Checked: every number and derivation (`python3 checks/ridge.py` passed); Bishop 3.1.4 and equations 1.65 to 1.67; The Elements of Statistical Learning section 3.4.1, read in the book; Dive into Deep Learning 3.7, read from the repository; Loshchilov and Hutter cited for decoupled decay (not reopened).
 
-Checks run on CPU: `python3 checks/ridge.py` passed. `npm run check` passed.
+Fixed: "removes noise and leaves the signal nearly alone" replaced by the exact bounds; positivity of lambda and the unpenalised offset made explicit; "never exactly zero" narrowed; "every large model uses it" removed; prose rewritten to STYLE.
 
-Checks unavailable: `npm run browser`. It needs Chrome, which this machine lacks. A separate script loaded the page in headless Chromium at 390 px in the dark theme and 1440 px in the light theme. It found no page overflow, equation error or clipped figure label.
+Added claims: abstract and core statement; Hoerl and Kennard 1970 and their motivation, as reported by Hastie et al.; shrinking towards earlier weights (checked in the script).
 
-Double-check:
+Unverified (minor): "widely used in training neural networks" rests on d2l's remark.
 
-- The book The Elements of Statistical Learning itself could not be opened. The singular value form comes from third-party notes on it and is also derived in the chapter and checked numerically.
-- Bishop writes the penalty with a factor of one half on both terms, so his penalty equals the one used here. The loss here is a sum and not a mean over examples. In the decay section, the gradient of L is the gradient of that sum.
-- The section number 3.7 for weight decay follows the order of files in the repository.
+Where to look: the figure and the prediction on the two weights are unchanged.

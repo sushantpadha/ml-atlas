@@ -33,22 +33,27 @@ $$
 s(y)=\log p(y\mid c)=\sum_{t=1}^{m}\log p(y_t\mid c,y_{1:t-1}).
 $$
 
-Logs avoid multiplying many small numbers. Every term is at most zero, so a longer candidate can only lose score. To see the effect, compare a finished answer of two tokens at $-1.2$ with one of four tokens at $-1.5$. The raw score prefers the short one. Per token they cost $0.6$ and $0.375$, and the order flips. Google's translation system divides by a penalty that grows with length for this reason.
+Logs avoid multiplying many small numbers. Every term is at most zero, so extending a prefix can only decrease its score. To see the effect, compare a finished answer of two tokens at $-1.2$ with one of four tokens at $-1.5$. The raw score prefers the short one. Per token they cost $0.6$ and $0.375$, and the order flips. [Wu et al. (2016, sec. 7)](https://arxiv.org/abs/1609.08144) divide the log probability by $((5+m)/6)^\alpha$ and also add a coverage penalty for translation.
+
+<CodeOnly>
 
 ~~~text
 beams = [(prefix, 0)]
-repeat until every beam has ended:
+repeat until every beam has ended or the token budget is reached:
     extend each open beam by every token      # b * V candidates
     add log p(token | beam) to its score
-    keep the b best candidates
-return the beam with the best length-adjusted score
+    include ended beams unchanged among the candidates
+    keep the b best candidates by the chosen scoring rule
+return the best ended beam, or the best open beam if none ended
 ~~~
+
+</CodeOnly>
 
 </Section>
 
 <Section id="goal" title="Do you want the most probable text?">
 
-For translation there is a small set of good answers, and searching for a likely one makes sense. For a story it does not. Holtzman and colleagues measured the probability of human writing under a language model. People's words were on average much less probable than the text beam search produced. Real writing keeps surprising the model. Text that never surprises it tends to loop and repeat.
+For translation there is a small set of good answers, and searching for a likely one makes sense. For a story it does not. [Holtzman et al. (2020, sec. 4)](https://arxiv.org/abs/1904.09751) found that human continuations had higher perplexity under GPT-2 than continuations produced by beam search. Real writing keeps surprising the model. Text that never surprises it tends to loop and repeat.
 
 So decide what the model's distribution means for your task. If it describes doubt about one right answer, search near the top. If it describes many acceptable continuations, draw from it. The next chapter covers how to draw without falling into the unlikely tail.
 
@@ -56,25 +61,23 @@ So decide what the model's distribution means for your task. If it describes dou
 
 <Section id="cost" title="What the loop costs">
 
-Without care, each step reads the whole text again. To write $1000$ tokens you would process $500500$ token positions. Keep each layer's keys and values from earlier steps and you process each token once. That store is the KV cache. Beam search with four beams multiplies the work and the store by four.
+Without care, each step reads the whole text again. Starting from a one-token prompt, generating $1000$ tokens without caching processes $1+\cdots+1000=500500$ input positions. A KV cache stores each layer's keys and values, so each position is projected once per beam, while each new attention query still reads the past keys and values. Four independent beams of equal length require four times the per-beam cache storage if nothing is shared.
 
 It is a common mistake to blame the model for a decoding setting. Before judging a model, print the settings with the output. If it loops, check whether decoding is greedy. If it never stops, check that the end marker is the one used in training. If two runs of greedy decoding differ, look for small numerical differences between runs that break a near tie.
 
 <details>
 <summary>What happens if you remove the length adjustment from beam search?</summary>
-Short outputs win too often, because each extra token subtracts from the score. An empty answer may even come first.
+Every extension adds a nonpositive log probability. If the model assigns enough probability to the end token at the first step, even a continuation with no content tokens can win.
 </details>
 
 <details>
 <summary>Does a wider beam always give better text?</summary>
-It gives text the model considers at least as probable in most cases. Quality for readers can fall, because highly probable text can be bland and repetitive.
+No. A wider beam can explore paths whose intermediate scores displace a prefix retained by a narrower beam, so its final score need not improve. Even a higher model score does not guarantee better text for readers.
 </details>
 
 <details>
 <summary>Greedy decoding picks the top token at every step. Why does it still fail to pick the top sentence?</summary>
 It compares single steps and never sees how certain the model will be afterwards. The probability of a sentence is a product over all steps.
 </details>
-
-Read section 7 of the Google translation paper for length normalisation. Holtzman et al. compare beam search with human text in section 4.
 
 </Section>

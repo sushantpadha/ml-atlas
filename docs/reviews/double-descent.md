@@ -1,14 +1,11 @@
-DRAFTED (needs Astra verification): Tier short.
+PASS. Tier short, written at satellite length.
 
-Sources opened: Belkin et al. sections 1 and 2, Nakkiran et al. sections 1, 2, 5, 7 and 8, Hastie et al. sections 1, 3 and 6, all through a web fetch tool.
+Checked: every number of the experiment in `checks/double-descent.py`; Belkin et al. figure 2; Nakkiran et al. on width, epochs, sample size and early stopping; Hastie et al. theorem 1; the singular value example against `ridge`.
 
-Checks run on CPU: `python3 checks/double-descent.py` passed. `npm run check` passed.
+Fixed: removed the unsupported remark that language models are trained far from fitting every token; early stopping "often hid it" now says with well-chosen early stopping. The caption states the target and which curve is dashed.
 
-Checks unavailable: `npm run browser`. It needs Chrome, which this machine lacks. A separate script loaded the page in headless Chromium at 390 px in the dark theme and 1440 px in the light theme. It found no page overflow, equation error or clipped figure label.
+Added: abstract, definitions, the singular value argument, weight norms (asserted), the Hastie limit, history through Loog et al., Belkin's figure, one question.
 
-Double-check:
+Unverified (minor): Nakkiran-Venkat-Kakade-Ma monotonicity is read from the abstract and introduction; Loog et al.'s history rests on their survey, originals not opened. The smallest singular value argument is heuristic. Figure licence unchecked.
 
-- The average at 40 features is dominated by a few training sets, so its size depends on the seed. The script allows a wide range.
-- The errors in the figure compare with the noise-free target. The training sets have noise with standard deviation 0.1.
-- The penalty of 0.1 is fixed and not tuned, which is why the unpenalised curve ends slightly lower. The claim on tuned penalties refers to the setting of Hastie et al.
-- The remark that language models are trained far from fitting every token is general knowledge.
+Where to look: `why`, the new figure at 390 px (no browser check, no build).

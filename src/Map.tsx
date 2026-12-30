@@ -69,29 +69,75 @@ const views: [View, string][] = [
 export function Atlas({
   view,
   setView,
+  params,
   progress,
   noted,
 }: {
   view: View;
   setView: (view: View) => void;
+  params: URLSearchParams;
   progress: Progress;
   noted: Set<string>;
 }) {
-  const [focus, setFocus] = useStored("focus", "scaling");
+  const [storedFocus, setStoredFocus] = useStored("focus", "scaling");
+  const nodeParam = params.get("node");
+  const focus = nodeParam && byId.has(nodeParam) ? nodeParam : storedFocus;
   const selected = byId.get(focus) ?? graph[0];
-  const [part, setPart] = useState(selected.part);
+  const partParam = params.get("part");
+  const parsedPart = partParam !== null ? Number(partParam) : NaN;
+  const part =
+    Number.isInteger(parsedPart) && parsedPart >= 0 && parsedPart < parts.length
+      ? (parsedPart as Chapter["part"])
+      : selected.part;
   const { title, stages, stops } = paths[view];
   const guided = view !== "all";
   const [storedZoom, setZoom] = useStored("zoom", 1);
   const zoom = storedZoom === 2 ? 2 : 1; // Parts view removed; default to Chapters (1).
   const [mapScale, setMapScale] = useState(1);
-  const [mega, setMega] = useState(false);
+  const mega = params.get("mega") === "1";
+  const trace = params.get("trace") === "1";
   const [closed, fold] = useStored<string[]>("closed", []);
   const [hover, point] = useState("");
-  const [trace, tracePath] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
   const stagesRef = useRef<HTMLDivElement>(null);
   const drag = useRef<number[]>([]);
+  const pushMapUrl = (patch: {
+    view?: View;
+    mega?: boolean;
+    part?: number;
+    node?: string;
+    trace?: boolean;
+  }) => {
+    const next = new URLSearchParams();
+    const v = patch.view ?? view;
+    const m = patch.mega ?? mega;
+    const p = patch.part ?? part;
+    const nd = patch.node ?? selected.id;
+    const tr = patch.trace ?? trace;
+    next.set("view", v);
+    if (m) next.set("mega", "1");
+    next.set("part", String(p));
+    next.set("node", nd);
+    if (tr) next.set("trace", "1");
+    const target = "#/map?" + next.toString();
+    if (location.hash !== target) location.hash = target;
+  };
+  useEffect(() => {
+    if (nodeParam && byId.has(nodeParam) && nodeParam !== storedFocus) {
+      setStoredFocus(nodeParam);
+    }
+  }, [nodeParam]);
+  const setFocus = (id: string) => {
+    setStoredFocus(id);
+  };
+  const setMega = (val: boolean | ((prev: boolean) => boolean)) => {
+    const nextMega = typeof val === "function" ? val(mega) : val;
+    pushMapUrl({ mega: nextMega });
+  };
+  const tracePath = (val: boolean | ((prev: boolean) => boolean)) => {
+    const nextTrace = typeof val === "function" ? val(trace) : val;
+    pushMapUrl({ trace: nextTrace });
+  };
   const zoomMapBy = (factor: number) =>
     setMapScale((s) => Math.max(0.45, Math.min(2.2, Number((s * factor).toFixed(3)))));
   // Native non-passive wheel & Safari gesture listeners prevent browser page zoom.
@@ -175,9 +221,9 @@ export function Atlas({
   const nodes = local.filter(visible);
   function select(n: Chapter) {
     setFocus(n.id);
-    setPart(n.part);
     if (!zoom) setZoom(1);
     fold(closed.filter((k) => !descendants(byId.get(k)!).slice(1).includes(n)));
+    pushMapUrl({ node: n.id, part: n.part });
   }
   useEffect(() => {
     const p = positions.get(selected),
@@ -531,7 +577,10 @@ export function Atlas({
               <button
                 key={key}
                 aria-pressed={view === key}
-                onClick={() => setView(key)}
+                onClick={() => {
+                  setView(key);
+                  pushMapUrl({ view: key });
+                }}
               >
                 {label}
               </button>
@@ -657,14 +706,17 @@ export function Atlas({
             selectedId={selected.id}
             onSelect={(ch) => {
               setFocus(ch.id);
-              setPart(ch.part);
+              pushMapUrl({ node: ch.id, part: ch.part });
             }}
             onOpenPart={(p) => {
-              setMega(false);
-              setPart(p as Chapter["part"]);
               const first = graph.find((n) => n.part === p);
               if (first) setFocus(first.id);
               setZoom(1);
+              pushMapUrl({
+                mega: false,
+                part: p,
+                node: first?.id ?? selected.id,
+              });
             }}
             done={done}
           />

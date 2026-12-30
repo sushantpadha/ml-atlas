@@ -36,7 +36,7 @@ With independent, centred, unit-variance coordinates, the dot product has varian
 Separate learned projections let heads form different retrieval patterns. Their outputs are concatenated and projected.
 - full, reviewed. Has text, exercises.
 - teaches: Multi-head attention, Induction head.
-- graph-edges: needs attention, matmul, shapes; needed by block, mqa, gqa, structured; covered by block; same idea as low-rank; trades off with mqa.
+- graph-edges: needs attention, matmul, shapes; needed by block, mqa, gqa, structured, a0; covered by block; same idea as low-rank; trades off with mqa.
 
 ## masks: Causal and padding masks
 
@@ -71,7 +71,7 @@ A pre-LN block applies layer norm before attention and before its MLP, adding ea
 ViT projects image patches into tokens, runs transformer blocks and uses a readout token or pooled features for classification.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Vision Transformer, Convolution, Inductive bias, Class token.
-- graph-edges: needs block, embeddings, positions; needed by masked-image, clip, deit, a0; covers deit; same idea as bert; replaced convolution.
+- graph-edges: needs block, embeddings, positions; needed by masked-image, clip, deit; covers deit; same idea as bert; replaced convolution.
 
 ## bert: BERT
 

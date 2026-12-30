@@ -85,7 +85,7 @@ A zero-shot classifier takes the text embedding of a sentence about each class a
 Top-1 accuracy is the share of images whose highest-scored class is correct, and recall at K is the share of queries with at least one relevant item among their first K results. Recall figures can be compared only when the query direction, the gallery, the relevance labels and the tie rule all agree.
 - full, reviewed. Has text.
 - teaches: Recall at K.
-- graph-edges: needs generalisation; needed by noise, clip-kd, rag, a1, results; covered by clip; same idea as nearest-neighbours, emergence.
+- graph-edges: needs generalisation; needed by noise, clip-kd, rag, a1, data, results; covered by clip; same idea as nearest-neighbours, emergence.
 
 ## noise: Web pairs and false negatives
 

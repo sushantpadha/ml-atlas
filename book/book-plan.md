@@ -104,7 +104,7 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
   - transformer-mlp: The transformer MLP [reviewed, tour 30] text exercises
   - rmsnorm: RMSNorm [reviewed] text exercises
   - swiglu: SwiGLU [reviewed] text exercises
-- vit: Vision Transformer [reviewed, tour 36] pack text exercises
+- vit: Vision Transformer [reviewed, tour 40] pack text exercises
 - gpt: GPT [reviewed] pack text exercises
   - masks: Causal and padding masks [reviewed, tour 28] text exercises
   - bert: BERT [reviewed] text exercises
@@ -122,16 +122,16 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 4. Contrastive and multimodal learning (15)
 
-- representation: Representation learning [reviewed, tour 38] text
+- representation: Representation learning [reviewed, tour 37] text
   - triplet: Triplet loss [reviewed] text
   - simclr: SimCLR [reviewed] text
   - moco: MoCo [reviewed] text
   - dino: Self-distillation and DINO [reviewed] text
   - masked-image: Masked image modelling [reviewed] pack text
-- infonce: InfoNCE [done, tour 39] text
+- infonce: InfoNCE [done, tour 38] text
   - infonce-bound: What does the InfoNCE bound measure? [reviewed] text exercises
   - noise: Web pairs and false negatives [reviewed, tour 46] text
-- temperature: Temperature [reviewed, tour 40] text
+- temperature: Temperature [reviewed, tour 39] text
 - clip: CLIP and its two towers [reviewed, tour 41] pack text
   - zero-shot: Zero-shot classification [reviewed, tour 42] text
   - metrics: Top-1 and recall at K [reviewed, tour 44] text
@@ -265,7 +265,7 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - tour: A tour of TinyCLIP [done, tour 1] text exercises
 - paper: Read the TinyCLIP paper [done, tour 61] text
 - repository: Trace the official code [done, tour 62] text
-- a0: A0. Attention and a ViT block [done, tour 37] text
+- a0: A0. Attention and a ViT block [done, tour 36] text
 - a1: A1. Zero-shot CIFAR [done, tour 45] text
 - data: Data. COCO and Flickr30k [done, tour 47] text
 - experiment: Plan a small experiment [done, tour 80] text

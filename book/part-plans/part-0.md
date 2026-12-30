@@ -8,7 +8,7 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 Broadcasting aligns axes from the right. A singleton tells the operation which input to reuse.
 - full, reviewed. Has text, exercises.
 - teaches: Broadcasting.
-- graph-edges: needed by dot, matmul, gradients, mlp, convolution, tokens, embeddings, heads, transformer-mlp, data; same idea as tokens.
+- graph-edges: needed by dot, matmul, gradients, mlp, convolution, tokens, embeddings, heads, transformer-mlp; same idea as tokens.
 
 ## dot: Vectors and dot products as similarity
 
@@ -99,7 +99,7 @@ Expectation is the probability-weighted average of a random variable's values.
 Variance is the expected squared deviation from the mean.
 - full, reviewed. Has pack, text.
 - teaches: Variance, Correlation, Covariance.
-- graph-edges: needs expectation; needed by gaussians, monte-carlo, statistical-bias-variance, adam, linear, pca, initialisation, batchnorm, layernorm, vae, diffusion, scaling, rmsnorm, representation; same idea as evaluation.
+- graph-edges: needs expectation; needed by gaussians, monte-carlo, statistical-bias-variance, adam, linear, pca, initialisation, batchnorm, layernorm, vae, diffusion, scaling, rmsnorm, representation, results; same idea as evaluation.
 
 ## gaussians: Gaussians
 

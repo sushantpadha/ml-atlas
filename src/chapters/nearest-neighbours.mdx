@@ -27,7 +27,7 @@ Surprisingly good, and you can see why with one line of arithmetic. Suppose the 
 
 The closest photo is a random draw from the same mixture. You are wrong if the new bird and the photo disagree. That happens for gull and tern, or tern and gull, so with probability $0.9\times0.1+0.1\times0.9=0.18$.
 
-The error is less than twice the best possible one. Cover and Hart proved in 1967 that this always holds in the limit of unlimited data. They summed it up by saying that half of the classification information in an infinite sample is contained in the nearest neighbour.
+The error is less than twice the best possible one. Cover and Hart proved in 1967 that it is at most twice the best in the limit of unlimited data, for independent examples and under mild continuity conditions on the class distributions. They summed it up by saying that half of the classification information in an infinite sample is contained in the nearest neighbour.
 
 Let $p$ be the chance of the rarer class at the query, so the best possible error is $p\le\frac12$. With one neighbour from the same mixture,
 
@@ -56,11 +56,11 @@ answer = most common label per row    # [M]
 
 <Section id="distance" title="Everything hides in the word closest">
 
-There is no training, so every decision sits in the distance. Record wingspan in centimetres and weight in kilograms, and a difference of $5$ in wingspan outweighs any difference in weight. Change to grams and the ranking flips. The method cannot notice, because it never compares its answers with a target.
+There is no training, so every decision sits in the distance. Record wingspan in centimetres and weight in kilograms, and a difference of $5$ centimetres in wingspan outweighs a difference of a kilogram in weight. Change to grams and the ranking flips. The method cannot notice, because it never compares its answers with a target.
 
 Raw pixels are worse. Shift a photo by a few pixels and almost every number changes. The closest photo then shares a background and not a species.
 
-Move the whole problem into a learned embedding and the picture changes. There, distance follows meaning, and simple neighbours become a strong classifier again. Researchers use this as a quick exam for a new embedding. If its neighbours share labels, the space is well arranged. The next chapter trains the space for exactly that.
+Move the whole problem into a learned embedding and the picture changes. If related inputs lie close together there, simple neighbours become a strong classifier again. Researchers use this as a quick exam for a new embedding. If its neighbours share labels, the space is well arranged. The next chapter trains the space for exactly that.
 
 </Section>
 
@@ -68,7 +68,7 @@ Move the whole problem into a learned embedding and the picture changes. There, 
 
 A trained network keeps what it learned in its weights. A nearest neighbour method keeps the examples. The second kind of memory can be corrected in a second. Add a row, delete a row, and the behaviour changes with no training.
 
-Khandelwal and colleagues attached such a memory to a language model in 2019. They stored one entry for each of the $103$ million words of a Wikipedia training set. The key was the network's own summary of the text so far, and the value was the word that came next. At each step the model looked up $1024$ neighbours, turned their distances into weights with a softmax and mixed the result with its own prediction. Perplexity on the test set fell from $18.65$ to $16.12$. The network itself was not trained any further.
+Khandelwal and colleagues attached such a memory to a language model in 2019. They stored one entry for each of the $103$ million tokens of a Wikipedia training set. The key was the network's own summary of the text so far, and the value was the word that came next. At each step the model looked up $1024$ neighbours, turned their distances into weights with a softmax and mixed the result with its own prediction. Perplexity on the test set fell from $18.65$ to $16.12$. The network itself was not trained any further.
 
 Search over documents works the same way. Embed the question, find the closest passages and place them in the prompt. And when <Link id="metrics" /> reports recall at $K$, it asks whether the right caption is among the $K$ nearest.
 

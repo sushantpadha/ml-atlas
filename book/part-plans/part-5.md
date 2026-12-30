@@ -117,31 +117,31 @@ Teacher and student should see the same transformed image, because with independ
 
 ## sequence-kd: Sequence distillation
 
-Train on complete sequences selected by the teacher.
+Sequence-level distillation trains the student, as on ordinary data, on the one string that a beam search in the teacher returns for each input. The best fit to that target is the single string and not the teacher's distribution, yet in the original translation experiments it improved greedy decoding more than word-level targets did.
 - standard, reviewed. Has text.
 - teaches: Sequence-level distillation.
-- graph-edges: needs families, gpt; needed by reverse-kl, on-policy, traces; covered by on-policy; same idea as sft.
+- graph-edges: needs families, gpt; needed by on-policy; covered by on-policy; same idea as sft; fixed by on-policy.
 
 ## reverse-kl: Forward and reverse KL
 
-The first distribution in KL determines which outcomes contribute most often to the expectation.
+Forward KL averages the log ratio under the teacher and penalises a student that misses tokens the teacher produces, while reverse KL averages under the student and penalises tokens the teacher avoids. Both are zero only when the two distributions agree, so the direction matters when the student cannot represent the teacher.
 - standard, reviewed. Has text.
 - teaches: Forward and reverse KL.
-- graph-edges: needs kl, sequence-kd; covered by on-policy; same idea as rlhf.
+- graph-edges: needs kl, gpt; covered by on-policy; same idea as rlhf.
 
 ## on-policy: On-policy distillation
 
-Let the student generate prefixes and ask the teacher about the states the student visits.
+On-policy distillation samples strings from the current student and moves its next-token distribution toward the teacher's at every prefix of them, so the student is corrected where it actually goes. It needs a student whose output is already sensible, and it leaves out the part of the gradient that comes from how the sampling depends on the student.
 - standard, reviewed. Has text.
 - teaches: On-policy distillation.
-- graph-edges: needs sequence-kd; covers sequence-kd, reverse-kl, traces; same idea as reasoning-after-r1.
+- graph-edges: needs sequence-kd; covers sequence-kd, reverse-kl, traces; same idea as reasoning-after-r1; fixes sequence-kd.
 
 ## traces: Reasoning traces
 
-Training on worked steps supplies targets before the final answer, including any mistakes in the trace.
+A student can learn from a teacher's written reasoning as a second target, selected by its own prompt, so that it never has to generate the reasoning at test time. On four benchmarks this beat training on labels alone, which putting the reasoning before the answer did not do consistently, and neither method checks that the reasoning is correct.
 - standard, reviewed. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs sequence-kd; covered by on-policy; same idea as chain-of-thought, r1-generation.
+- graph-edges: needs gpt; covered by on-policy; same idea as chain-of-thought, r1-generation.
 
 ## affinity: Affinity mimicking
 

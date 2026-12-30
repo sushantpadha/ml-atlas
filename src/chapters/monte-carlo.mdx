@@ -1,0 +1,155 @@
+The average of a function over $n$ independent draws from one law is an estimate of its expectation. When the variance $\sigma^2$ is finite, the estimate has standard deviation $\sigma/\sqrt n$, and the data themselves estimate this error. The estimate of the error is only as good as the assumptions about the draws. If rows that depend on one another are counted as independent, the reported error can be too small by a factor that no amount of data removes.
+
+The standard error measures variation over redrawing from the same law. It covers neither dependence that was left out of the formula nor a change of law.
+
+<Section id="estimation" title="Sample-mean estimation">
+
+The population loss or accuracy of a model is an <Link id="expectation">expectation</Link> $\mu=\mathbb E f(Z)$ over inputs drawn from a law that we either do not know or cannot sum over. What we can often do is obtain draws $Z_1,\dots,Z_n$ (<Link id="sampling" />). The natural estimate is their average,
+
+$$
+\hat\mu_n=\frac1n\sum_{i=1}^n Y_i,\qquad Y_i=f(Z_i).
+$$
+
+The input $Z$ may be of any kind, an image for instance, as long as $f$ returns a number ([Owen, chapter 2, equation 2.1](https://artowen.su.domains/mc/Ch-intro.pdf)). Using random draws to compute such averages is called the **Monte Carlo method**. An estimate without a statement of its error is of little use, so the problem is to say how far $\hat\mu_n$ is likely to be from $\mu$, using only the draws.
+
+The idea of learning a distribution by simulating it is old. In the account of [Owen's chapter notes](https://artowen.su.domains/mc/Ch-intro.pdf), W. S. Gosset, writing as "Student", simulated with measurements written on cards in 1908, before he found the $t$ distribution analytically. The method became prominent in the 1940s and early 1950s in physics problems connected with atomic weapons, and took its name from the Monte Carlo casino. In 1953 Metropolis and coauthors introduced the first Markov chain Monte Carlo method, whose draws depend on one another.
+
+> **Standard error.** If $Y_1,\dots,Y_n$ are i.i.d. with mean $\mu$ and finite variance $\sigma^2$, their average has mean $\mu$ and standard deviation $\sigma/\sqrt n$, which $s/\sqrt n$ estimates, where $s^2$ is the sample variance.
+
+The questions are what each assumption buys, what counts as one independent draw in a training batch, and when $n$ is too small for the formula to mean what it appears to mean.
+
+</Section>
+
+<Section id="standard-error" title="Standard error and normal intervals">
+
+Add the assumptions one at a time ([Owen, chapter 2](https://artowen.su.domains/mc/Ch-intro.pdf)).
+
+**A common law with $\mathbb E|Y|\lt\infty$.** Then $\mu$ exists and, by linearity, $\mathbb E\hat\mu_n=\mu$. The estimate is unbiased, with or without independence.
+
+**Independence as well.** The laws of large numbers give $\hat\mu_n\to\mu$ in probability and almost surely. Neither says how large $n$ must be.
+
+**Finite variance $\sigma^2$.** Now the error has a size. The variance of a sum of independent terms is the sum of their variances (<Link id="variance" />), so
+
+$$
+\mathbb E(\hat\mu_n-\mu)^2=\operatorname{Var}\hat\mu_n=\frac1{n^2}\sum_{i=1}^n\operatorname{Var}Y_i=\frac{\sigma^2}n .
+$$
+
+The typical error is $\sigma/\sqrt n$. Reducing it tenfold takes a hundred times as many draws. The rate does not depend on the dimension of $Z$, although $\sigma$ does depend on $f$ and on the law.
+
+The standard error $\sigma/\sqrt n$ contains the unknown $\sigma$. For $n\ge2$ we estimate $\sigma^2$ by $s^2=\frac1{n-1}\sum_i(Y_i-\hat\mu_n)^2$. Expanding the sum about $\mu$ gives $\sum_i(Y_i-\mu)^2-n(\hat\mu_n-\mu)^2$, whose expectation is $n\sigma^2-\sigma^2$. Thus $s^2$ is unbiased for $\sigma^2$, and $\mathrm{SE}=s/\sqrt n$ estimates the **standard error**. To turn it into a statement about probability we need the shape of the error. If $0\lt\sigma^2\lt\infty$, the central limit theorem says that $\sqrt n(\hat\mu_n-\mu)/\sigma$ converges in law to a standard normal variable, also when $s$ replaces $\sigma$ ([Owen, theorem 2.1 and equation 2.12](https://artowen.su.domains/mc/Ch-intro.pdf)). Hence $\hat\mu_n\pm1.96\,\mathrm{SE}$ is an **approximate** 95% confidence interval. The word "approximate" matters, since the coverage is a limit. The 95% also describes the procedure over repeated samples; it is not a probability attached to the one interval we computed.
+
+For bounded independent observations, Hoeffding's inequality also gives a finite-sample guarantee. The ImageNet example in <Ref id="accuracy" /> compares this guarantee with the normal interval and with a change in the test distribution.
+
+</Section>
+
+<Section id="dependence" title="Dependent draws in batch losses">
+
+What is one draw? In a contrastive or distillation batch a loss is computed for every row, and it is tempting to treat the rows as the sample. A small model shows what goes wrong. It uses toy values and not TinyCLIP's data.
+
+Concept $a$ occurs with probability $3/4$ and concept $b$ with probability $1/4$. A batch holds $B=2$ i.i.d. image-caption pairs. The student's logit is $\log3$ for matching concepts and 0 otherwise, and the teacher's is $\log9$ or 0. We take the image-to-text <Link id="affinity">affinity loss</Link>, the cross-entropy from the teacher's row distribution to the student's. If the two pairs share a concept, both rows are uniform for both models, and each row loses $\log2\approx0.6931$. If they differ, the teacher's row is $(0.9,0.1)$, the student's is $(0.75,0.25)$, and each row loses $0.3975$. The first case has probability $5/8$. Hence the batch mean has expectation $0.5823$ and standard deviation $0.1431$.
+
+The two rows of a batch are **always equal**. We draw $n$ independent batches and obtain $2n$ row losses, and there are two ways to compute a standard error.
+
+- Over batches: $n$ i.i.d. batch means, with $\mathrm{SE}_{\rm batch}\approx0.1431/\sqrt n$.
+- Over rows, as if independent: $\mathrm{SE}_{\rm rows}\approx0.1431/\sqrt{2n}$.
+
+Both report the same unbiased mean. The second standard error is too small. Duplicating every value doubles the sum of squared deviations and changes the variance denominator from $n-1$ to $2n-1$. After division by the respective sample sizes and taking square roots, this gives $\mathrm{SE}_{\rm rows}=\mathrm{SE}_{\rm batch}\sqrt{(n-1)/(2n-1)}$, a factor that tends to $1/\sqrt2$. The nominal 95% interval built from rows therefore covers $\mu$ with a limiting probability of $2\Phi(1.96/\sqrt2)-1\approx83.4\%$, where $\Phi$ is the standard normal distribution function. For the exact coverages, the number $K$ of same-concept batches is binomial with parameters $n$ and $5/8$. Each possible $K$ fixes the sample mean and variance, so we sum its probability over the values for which the interval contains $\mu$.
+
+| batches $n$ | coverage, SE over batches | coverage, SE over rows |
+| --- | --- | --- |
+| 30 | 94.2% | 86.8% |
+| 100 | 95.0% | 81.8% |
+| 1,000 | 95.0% | 83.0% |
+| 10,000 | 95.0% | 83.4% |
+
+<figure>
+<img src="figures/monte-carlo/row-coverage.webp" alt="Coverage of a nominal 95 percent interval against the number of batches. The solid curve for the standard error over batches lies near 0.95 and the dashed curve for rows lies near 0.83." />
+<figcaption>Exact coverage of the nominal 95% interval in the two-pair toy. A standard error over batches stays near 95%; one over rows stays near 83% however many batches are drawn. The jagged shape arises because the mean takes values on a lattice.</figcaption>
+</figure>
+
+More batches do not repair the interval, because the error is a constant factor in the standard error. A larger batch can make it worse. With the same concepts and logits and $B=8$, rows are no longer identical, and the correlation between two rows of a batch falls to about $0.40$. Yet the variance of a batch mean is $1+(B-1)\rho$ times what independent rows would give, where $\rho$ is that correlation, and here the factor is $3.83$. For many batches the row-based interval then covers about 68%. We have measured no row correlation for TinyCLIP's batch of 32,768 and make no claim about it.
+
+**The rule** is to compute the standard error over units that are independent, here batches of freshly drawn pairs. Independent images are not sufficient, since each row's softmax also contains the other captions of its batch. The rule assumes fixed model parameters. Successive batch losses during training come from different models and are not draws of one variable.
+
+The same rule of averaging within a dependent group first applies when dependence is deliberate. Antithetic sampling produces correlated pairs to reduce variance, and its standard error is computed over pair averages ([Owen, chapter 8](https://artowen.su.domains/mc/Ch-var-basic.pdf)). Records read shard by shard or drawn from a finite pool without replacement are other dependent cases (<Link id="sampling" />). When all draws share a positive correlation, the variance of their mean does not even tend to zero (<Link id="variance" />).
+
+</Section>
+
+<Section id="limits" title="Limits and open questions">
+
+A standard error is not a bias. A biased sampler, or a law different from the one of interest, gives a precise wrong number. Reusing test data to choose a model breaks the requirement that $f$ be fixed independently of the draws. A rare loss can leave the observed variance at zero even when the true variance is positive (<Ref id="tails" />). A ratio of two sample means needs its own variance calculation, which we have not developed. Gradients of expectations, where the law itself depends on the parameters, belong to <Link id="policy-gradients" />, and the noise of minibatch gradients to <Link id="sgd" />.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
+<details>
+<summary>If the standard deviation is 2 and n = 400, what is the standard error, and how many draws give a quarter of it?</summary>
+
+It is $2/\sqrt{400}=0.1$. A quarter of it needs sixteen times the draws, 6,400.
+
+</details>
+
+<details>
+<summary>Each of 1,000 images is logged twice and the standard error is computed over 2,000 rows. What is wrong?</summary>
+
+There are only 1,000 independent values. The reported error is too small by a factor of about $\sqrt2$.
+
+</details>
+
+<details>
+<summary>A model answers 90% of 2,500 i.i.d. questions correctly. Give an approximate 95% interval for its accuracy on the law of questions.</summary>
+
+The standard error is $\sqrt{0.9\times0.1/2500}=0.006$, so the interval is $90\pm1.18$ points.
+
+</details>
+
+<details>
+<summary>The same 2,500 questions come in 250 i.i.d. passages of 10 questions each. What should be averaged to obtain the standard error?</summary>
+
+The 250 passage scores. The passages are the independent units, and since they have equal size their mean equals the overall accuracy. The standard error is the sample standard deviation of the passage scores divided by $\sqrt{250}$.
+
+</details>
+
+<details>
+<summary>All 1,000 sampled losses equal 0.5. Is the population mean 0.5?</summary>
+
+A loss with probability below about $3/1000$ is compatible with seeing none and can move the mean substantially if it is large enough (<Ref id="tails" />).
+
+</details>
+
+</Section>
+
+<Section id="accuracy" title="Appendix: Sampling error for zero-shot accuracy">
+
+TinyCLIP's ViT-45M/32 trained on LAION-400M reaches 61.4% top-1 accuracy on ImageNet-1K ([Wu et al., 2023, table 1](https://arxiv.org/pdf/2309.12314)). The standard validation set has 50,000 images ([Recht et al., 2019](https://arxiv.org/pdf/1902.10811)). Here $Y_i$ is 1 when image $i$ is classified correctly. **If** the images are modelled as i.i.d. draws, and the model and prompts were fixed without looking at them, then $s\approx\sqrt{0.614\times0.386}$, the standard error is $0.0022$, and the interval is $61.4\pm0.43$ percentage points. Table 1 reports point estimates. The interval here is conditional on the two assumptions above.
+
+The same number should not be used to compare the model with the 62.9% OpenCLIP baseline in the same table. Both are evaluated on the same images, so their errors are correlated. The comparison needs the standard error of the mean of the per-image **differences**, which the table does not give.
+
+For a bounded variable there is also a guarantee at finite $n$. Hoeffding's inequality says that for independent $Y_i\in[0,1]$ with mean $\mu$, $|\hat\mu_n-\mu|\lt\sqrt{\log(2/\delta)/(2n)}$ with probability at least $1-\delta$ ([Owen, theorem 2.2](https://artowen.su.domains/mc/Ch-intro.pdf)). At $n=50{,}000$ and $\delta=0.05$ the right side is $0.61$ points.
+
+Neither interval is a bound on the total error of an accuracy as a description of performance. [Recht et al.](https://arxiv.org/pdf/1902.10811) built new test sets by repeating the original collection procedure. The best ImageNet model fell from 83% to 72% top-1, far more than a sampling interval of about a point allows, and the authors propose that the new images are harder. The law had changed. No measurement of TinyCLIP on these sets is implied here.
+
+</Section>
+
+<Section id="tails" title="Appendix: Heavy tails and rare large losses">
+
+The formula $\sigma/\sqrt n$ presumes that $\sigma$ is finite ([Owen, section 2.8](https://artowen.su.domains/mc/Ch-intro.pdf)). If $\mathbb E|Y|$ is infinite there is no finite mean to estimate. If the mean is finite and the variance infinite, the i.i.d. law of large numbers still holds, but the finite-variance standard-error formula and normal approximation no longer apply. The extreme case is the standard Cauchy law: the average of $n$ independent standard Cauchy variables is again standard Cauchy, so averaging does not concentrate it at all ([Grinstead and Snell, p. 303](https://math.dartmouth.edu/~prob/prob/prob.pdf#page=303)). A finite sample cannot establish that a moment exists, so finiteness has to come from knowledge of $f$ and the law.
+
+Sometimes it does. For normalized embeddings the cosine similarities in TinyCLIP's distillation loss lie in $[-1,1]$. Take the paper's default inverse temperature of 50 ([supplement, appendix A](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf)). Two logits of a row therefore differ by at most 100, so every student probability is at least $e^{-100}/B$ and a row loss is at most $100+\log B\lt110.4$ for $B=32{,}768$. A bounded variable has all moments. Under this setting the affinity loss cannot have infinite variance.
+
+Boundedness does not make $n$ large enough. Consider hypothetical i.i.d. losses, not measured ones, that equal $0.5$ with probability $0.999$ and $50.5$ with probability $0.001$. Then $\mu=0.55$ and $\sigma\approx1.58$.
+
+| draws $n$ | probability of seeing no large value | coverage of $\hat\mu_n\pm1.96\,\mathrm{SE}$ | $\sigma/\sqrt n$ |
+| --- | --- | --- | --- |
+| 1,000 | 36.8% | 63.2% | 0.050 |
+| 10,000 | 0.0045% | 92.6% | 0.0158 |
+
+<figure>
+<img src="figures/monte-carlo/rare-loss.webp" alt="Two bar charts of the distribution of the sample mean. With one thousand draws it is strongly skewed with a tall bar at 0.5. With ten thousand draws it is nearly symmetric about 0.55." />
+<figcaption>Exact distribution of the sample mean for the rare-loss law, with the true mean 0.55 dashed. With 1,000 draws the estimate is 0.5, with zero sample variance, 36.8% of the time.</figcaption>
+</figure>
+
+When the sample contains no large value, every observation is $0.5$, so $s=0$ and the reported standard error is **zero**. Finite variance makes the central limit theorem true in the limit and says nothing about this $n$. A zero should not be reported as certainty. For zero occurrences of an event in $n$ i.i.d. trials, an approximate 95% upper bound on its probability is $3/n$ ([Owen, chapter 2](https://artowen.su.domains/mc/Ch-intro.pdf)).
+
+</Section>

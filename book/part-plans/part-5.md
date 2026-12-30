@@ -5,45 +5,45 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 
 ## redundancy: Where the parameters go
 
-Count the matrix entries and their uses separately before choosing a width or depth.
+Weights and arithmetic have to be counted separately in a transformer block. When the MLP is four times as wide as the model, it holds two thirds of the matrix weights at any sequence length, while attention does more multiply-accumulates than the MLP once there are more than twice as many tokens as the model width.
 - full, reviewed. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs block; needed by magnitude, structured, factorisation; covers magnitude, lottery, structured, learned-masks, factorisation.
+- graph-edges: needs block; needed by structured; covers magnitude, lottery, structured, learned-masks, factorisation.
 
 ## magnitude: Magnitude pruning
 
-Rank weights by size and test the loss after zeroing the smallest.
+Magnitude pruning zeroes the weights of smallest absolute value and retrains the rest with those zeros fixed. When the gradient is near zero and every weight has the same positive curvature, the smallest weight is, to second order, also the one whose removal alone raises the loss least.
 - standard, reviewed. Has text.
 - teaches: Pruning.
-- graph-edges: needs redundancy; needed by lottery; covered by redundancy.
+- graph-edges: needed by lottery; covered by redundancy; fixed by structured.
 
 ## lottery: Lottery tickets
 
-Reset surviving weights and compare their training with a fresh random start.
+In small networks for MNIST and CIFAR-10, the weights that survive magnitude pruning train faster and to higher accuracy from their original starting values than from a new random draw. In larger networks the advantage disappears unless the weights are reset to their values from early in training.
 - short, reviewed. Has text.
 - teaches: Lottery ticket hypothesis.
 - graph-edges: needs magnitude, initialisation; covered by redundancy.
 
 ## structured: Structured pruning
 
-Removing whole heads or channels shrinks the dense operations themselves.
+Removing a feed-forward channel or attention head, with the matrix rows and columns that write and read it, leaves smaller dense matrices that compute exactly what the network with that unit switched off computed, given an elementwise activation and heads with private query, key and value maps. Cutting a coordinate of the residual stream also needs layer norm over the coordinates that remain.
 - full, reviewed. Has pack, text.
 - teaches: Structured pruning.
-- graph-edges: needs redundancy, heads; needed by learned-masks; covered by redundancy.
+- graph-edges: needs redundancy, heads; needed by learned-masks; covered by redundancy; fixes magnitude.
 
 ## learned-masks: Learnable masks
 
-Optimise gates under a size constraint, then remove the gated units.
+Give each head, channel or width coordinate a random gate that is zero with a probability set by a trained parameter, and train gates and weights together towards a target expected size. Each gate is then rounded to keep or cut its unit, so the final size can differ from the expected one.
 - full, reviewed. Has text.
 - teaches: no glossary terms.
 - graph-edges: needs structured, backprop; needed by inheritance; covered by redundancy.
 
 ## factorisation: Factoring a deployed layer
 
-Replace a dense map by two smaller products and test which input directions the replacement preserves.
+A dense layer with m outputs and n inputs can be replaced by two narrow maps of inner width r, which saves weights and multiply-accumulates exactly when r is below mn/(m+n). Its outputs before the bias then lie in at most r directions, so judge the replacement on the inputs the layer sees and measure its time.
 - short, reviewed. Has pack, text.
 - teaches: Low-rank factorisation.
-- graph-edges: needs redundancy, low-rank; covered by redundancy; same idea as lora.
+- graph-edges: needs low-rank; covered by redundancy; same idea as lora.
 
 ## soft-labels: Soft labels
 

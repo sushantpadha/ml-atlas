@@ -1,0 +1,9 @@
+prediction:
+  - after: warps
+    question: "Thread x now picks the row instead of the column. What happens to the bytes each warp fetches?"
+    answer: "With aligned arrays and n divisible by 32, a warp step requests 33 segments instead of 5."
+recall:
+  - section: requests
+    text: "One thread per output requests 2n^3 words from inputs of 2n^2 words."
+  - section: warps
+    text: "On the A100, a warp load requests one transaction per distinct aligned 32-byte segment touched."

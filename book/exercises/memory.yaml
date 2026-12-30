@@ -1,0 +1,9 @@
+prediction:
+  - after: reuse
+    question: "The computation now makes 16 passes instead of 8. By what factor does the blocked order beat the plain one?"
+    answer: "By 16. The plain order fetches the array once per pass. The blocked order still fetches it once."
+recall:
+  - section: distance
+    text: "Ask two questions of each access. How long does the thread wait, and how many bytes cross the shared connection?"
+  - section: reuse
+    text: "Finish all work on a block while it is close. The traffic falls by the number of reuses."

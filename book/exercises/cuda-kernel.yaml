@@ -1,0 +1,9 @@
+prediction:
+  - after: index
+    question: "You have 5000 elements and blocks of 128 threads. How many blocks, and how many threads stay idle?"
+    answer: "40 blocks, which is 5120 threads, so 120 are idle."
+recall:
+  - section: index
+    text: "Element i = block times block size plus thread. Round the grid up and guard the tail."
+  - section: order
+    text: "Blocks run in any order, so no block may rely on another having run."

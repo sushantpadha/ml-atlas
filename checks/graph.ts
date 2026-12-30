@@ -9,6 +9,7 @@ import {
   relations,
   relationKinds,
 } from "../src/graph";
+import { book, edgeKey } from "../src/book";
 import { paths } from "../src/views";
 import sources from "../src/sources.json";
 assert.equal(graph.length, byId.size, "duplicate id");
@@ -70,31 +71,28 @@ stops.forEach((n, i) => {
 const path = "docs/PROGRESS.md",
   previous = readFileSync(path, "utf8"),
   marker = "<!-- generated -->";
-const state: Record<
-  string,
-  { status: "drafted" | "reviewed" | "done"; commit: string }
-> = JSON.parse(readFileSync("docs/status.json", "utf8"));
-for (const [id, entry] of Object.entries(state)) {
-  assert(
-    byId.has(id) &&
-      ["drafted", "reviewed", "done"].includes(entry.status) &&
-      existsSync("src/chapters/" + id + ".mdx"),
-    id,
+for (const { id, part, tier, status, coveredBy, pack } of book.chapters) {
+  assert(parts[part] && ["full", "standard", "short"].includes(tier), id);
+  assert(["planned", "drafted", "reviewed", "done"].includes(status), id);
+  assert.equal(
+    existsSync("src/chapters/" + id + ".mdx"),
+    status !== "planned",
+    `${id} is ${status}, which disagrees with src/chapters/`,
   );
-  if (entry.status !== "drafted")
+  if (status === "reviewed" || status === "done")
     assert(
       /^PASS\b/.test(readFileSync("docs/reviews/" + id + ".md", "utf8")),
       id,
     );
+  assert.equal(pack, existsSync(".sources/packs/" + id + ".md"), id + " pack");
+  assert.equal(new Set(coveredBy).size, coveredBy.length, id + " coveredBy");
+  for (const survey of coveredBy)
+    assert(byId.has(survey) && survey !== id, `${id} coveredBy ${survey}`);
 }
-for (const file of readdirSync("src/chapters")) {
-  if (!file.endsWith(".mdx")) continue;
-  const id = file.slice(0, -4);
-  assert(
-    Object.hasOwn(state, id),
-    `chapter file src/chapters/${file} is missing from docs/status.json`,
-  );
-}
+for (const file of readdirSync("src/chapters"))
+  if (file.endsWith(".mdx"))
+    assert(byId.has(file.slice(0, -4)), file + " has no chapter-plan");
+const statuses = new Map(book.chapters.map((c) => [c.id, c.status]));
 const table = parts
   .map(
     (p, i) =>
@@ -102,16 +100,11 @@ const table = parts
       i +
       ". " +
       p +
-      "\n\nChapter | Tour | Status | Commit\n---|---|---|---\n" +
+      "\n\nChapter | Tour | Status\n---|---|---\n" +
       graph
         .filter((n) => n.part === i)
         .map((n) =>
-          [
-            n.title,
-            route.indexOf(n) + 1 || "",
-            state[n.id]?.status ?? "planned",
-            state[n.id]?.commit ?? "-",
-          ].join(" | "),
+          [n.title, route.indexOf(n) + 1 || "", statuses.get(n.id)].join(" | "),
         )
         .join("\n"),
   )
@@ -119,19 +112,29 @@ const table = parts
 const next = previous.split(marker)[0] + marker + "\n" + table + "\n";
 if (process.argv.includes("--write")) writeFileSync(path, next);
 else assert(previous === next, "Run npm run progress");
-const kindSet = new Set<string>(relationKinds);
-for (const rel of relations) {
-  assert(byId.has(rel.from), "relation missing from: " + rel.from);
-  assert(byId.has(rel.to), "relation missing to: " + rel.to);
-  assert(kindSet.has(rel.kind), "unknown relation kind: " + rel.kind);
+const position = new Map(graph.map((n, i) => [n.id, i]));
+const edgeKeys = new Set<string>();
+for (const edge of book.edges) {
+  const key = edgeKey(edge);
+  assert(!edgeKeys.has(key), "repeated edge: " + key);
+  edgeKeys.add(key);
+  assert(byId.has(edge.to) && edge.to !== edge.from, "unknown chapter: " + key);
   assert(
-    typeof rel.why === "string" && rel.why.trim().length > 0,
-    `relation missing reason: ${rel.from} -> ${rel.to} (${rel.kind})`,
+    (relationKinds as readonly string[]).includes(edge.kind),
+    "unknown kind: " + key,
   );
-  if (rel.source !== undefined)
+  assert(
+    typeof edge.why === "string" && edge.why.trim(),
+    "missing reason: " + key,
+  );
+  assert(
+    edge.source === undefined || Object.hasOwn(sources, edge.source),
+    "unknown source: " + key,
+  );
+  if (edge.kind === "sameIdea")
     assert(
-      Object.hasOwn(sources, rel.source),
-      `relation unknown source: ${rel.source} (${rel.from} -> ${rel.to})`,
+      position.get(edge.from)! > position.get(edge.to)!,
+      "sameIdea belongs in the later chapter's plan: " + key,
     );
 }
 console.log(

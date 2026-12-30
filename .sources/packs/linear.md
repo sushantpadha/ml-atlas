@@ -6,7 +6,7 @@
 
 - Tier **full** (3,000+ words, all six depth moves of STYLE.md). `src/graph.ts`: title "Linear regression", question "How do we predict a continuous target from measured features?", idea "Fit a weighted sum of features by minimizing squared prediction error."
 - Needs `recipe`, `matmul`, `variance`. `ridge`, `lasso`, `logistic`, `svm`, `mlp` need `linear`. Links: `projections` ("The fitted values are the shadow of the targets on the sheet spanned by the features."), `interpretability` ("A linear probe is this model fitted on frozen network features."), `pca` ("Regression measures misses along the target and PCA at a right angle.").
-- `docs/SPINE.md` has no entry.
+- `book/chapter-plans/linear.md` has no entry.
 
 ### The one question
 
@@ -50,7 +50,7 @@ History should carry the opening (Galton can sit in it or beside item 4, since r
 
 ### From the old chapter
 
-- Keep section ids: `line`, `right-angle`, `meaning`, `two-ways`, `everywhere` (titles may change; notes and links depend on ids). `src/revision.ts` anchors a prediction prompt after `right-angle`: "The crossing with 2 wagons is measured again and takes 9 minutes instead of 6. Predict the new line..." answer "0 plus 4 per wagon". Recall items point at `right-angle` (normal equations) and `meaning` (weight holds other features fixed). So keep the ferry example where `right-angle` follows it.
+- Keep section ids: `line`, `right-angle`, `meaning`, `two-ways`, `everywhere` (titles may change; notes and links depend on ids). `book/exercises/linear.yaml` anchors a prediction prompt after `right-angle`: "The crossing with 2 wagons is measured again and takes 9 minutes instead of 6. Predict the new line..." answer "0 plus 4 per wagon". Recall items point at `right-angle` (normal equations) and `meaning` (weight holds other features fixed). So keep the ferry example where `right-angle` follows it.
 - Ferry data: wagons 0,1,2; waits 1,2,6 minutes. Fit 0.5 + 2.5·wagons; residuals 0.5, −1, 0.5; squared sum 1.5; prediction at 3 is 8. XᵀX = [[3,3],[3,5]], Xᵀy = (9,14). Without offset slope 2.8, squared sum 1.8. Wagons in dozens: slope ×12.
 - Stops example: km 1,2,3,4; stops 0,1,1,2; times 2,7,9,14 = 2·km + 3·stops. Distance alone gives slope 3.8.
 - The old inline SVG (the line and its three misses, in `line`) is worth keeping. `checks/linear.py` asserts its y coordinates appear in the mdx (`190 − 20·minutes`: 180, 130, 40, 30, 170, 150, 70), so the finisher must update the check if it goes.

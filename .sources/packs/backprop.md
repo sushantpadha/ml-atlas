@@ -6,7 +6,7 @@
 
 - `src/graph.ts`: tier 2, **full**, after `mlp`. Title "Backprop and autodiff". Question "How do we find every weight gradient without repeating the whole calculation?" Needs `gradients`, `chain`, `mlp`. `residual`, `batchnorm`, `layernorm`, `rnn`, `lstm`, `autoencoders`, `gan`, `diffusion`, `learned-masks`, `lora`, `checkpointing` build on it.
 - There is no `src/chapters/backprop.mdx` yet.
-- SPINE: `backprop` covers satellites `chain` and `checkpointing`.
+- The old plan: `backprop` covers satellites `chain` and `checkpointing`.
 
 ### The entry, corrected
 
@@ -325,8 +325,8 @@ Logarithmic checkpointing (section 7). NP-hardness of optimal accumulation (sect
 
 - **No old `backprop.mdx`, no interactive figure.**
 - `src/chapters/gradients.mdx` ends a section by posing this chapter's question ("Computing all those derivatives without a separate experiment for each weight is the question that leads to backpropagation"). Answer it at the opening.
-- `src/chapters/checkpointing.mdx` exists (tier 6 in `graph.ts`), with section ids `kept`, `segments`, `blocks`, `limits`. `src/revision.ts` (`checkpointing`) places a prompt after `segments`: "You have 36 equal layers. How many groups give the smallest peak..." answer "6 groups ... 11 in total instead of 36", with recall items on `segments` and `blocks`. `checks/checkpointing.py` asserts the block-replay code, m(k) for n = 16, 100, and the numbers 7, 16, 120, 19. SPINE lists `checkpointing` as a satellite of this chapter: **do not delete or rename that page's ids**. This chapter gives the √n argument and links there for the ViT memory estimate (64×197×768 float16 ≈ 19 MB per table, about 4.6 GB saved without checkpointing against about 0.6 GB with it, using the Scaling Book's 20 tables per block; the pack did not reopen that source), transformer block placement, and the dropout trap.
-- There is no `chain.mdx`. So matrix chain rule, JVP and VJP belong here (sections 3-4). The SPINE table also lists `chain` under `gradients`: assigned here as the entry says, and the coordinator should remove it from `gradients`.
+- `src/chapters/checkpointing.mdx` exists (tier 6 in `graph.ts`), with section ids `kept`, `segments`, `blocks`, `limits`. `book/exercises/backprop.yaml` (`checkpointing`) places a prompt after `segments`: "You have 36 equal layers. How many groups give the smallest peak..." answer "6 groups ... 11 in total instead of 36", with recall items on `segments` and `blocks`. `checks/checkpointing.py` asserts the block-replay code, m(k) for n = 16, 100, and the numbers 7, 16, 120, 19. The old plan lists `checkpointing` as a satellite of this chapter: **do not delete or rename that page's ids**. This chapter gives the √n argument and links there for the ViT memory estimate (64×197×768 float16 ≈ 19 MB per table, about 4.6 GB saved without checkpointing against about 0.6 GB with it, using the Scaling Book's 20 tables per block; the pack did not reopen that source), transformer block placement, and the dropout trap.
+- There is no `chain.mdx`. So matrix chain rule, JVP and VJP belong here (sections 3-4). The old plan table also lists `chain` under `gradients`: assigned here as the entry says, and the coordinator should remove it from `gradients`.
 - `src/notation.md`: B batch size; do not use d for both model width and input count without saying so. This pack uses d for the number of inputs only in sections 2 and 6.
 - Exercises: leave A0, A1, Data unsolved.
 

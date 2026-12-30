@@ -55,7 +55,7 @@ Then Limits, Check yourself, Appendix.
 ## 2. What must survive from the old chapter
 
 `src/chapters/structured.mdx`, about 700 words. Keep:
-- Section ids `why`, `channel`, `head`, `shared`, `choose` (titles may change). No `src/revision.ts` entry and no browser test names this chapter. No link elsewhere targets one of its sections.
+- Section ids `why`, `channel`, `head`, `shared`, `choose` (titles may change). No `book/exercises/structured.yaml` entry and no browser test names this chapter. No link elsewhere targets one of its sections.
 - **Python snippet** in `head` (d=8, h=4, d_h=2, m=1): `checks/chapters.ts` requires every `~~~python` block to appear verbatim in `checks/structured.py`. Change both together.
 - **`figures/structured/cuts.svg`**: written by `checks/structured.py` (d=512, d_h=64, one of eight heads). Our schematic.
 - **`figures/structured/heads.webp`**: Michel et al. Figure 3, stacked, with its caption.

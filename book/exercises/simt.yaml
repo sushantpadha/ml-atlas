@@ -1,0 +1,9 @@
+prediction:
+  - after: divergence
+    question: "One lane of a warp takes one side of a branch and 31 take the other. Both sides have the same length. What is the lane efficiency?"
+    answer: "One half when each path body is issued once. Each lane is active in just one body."
+recall:
+  - section: mapping
+    text: "In a one-dimensional block, divide the thread number by 32 for the warp and take the remainder for the lane."
+  - section: divergence
+    text: "Divide active lane-instructions by 32 times the instructions issued."

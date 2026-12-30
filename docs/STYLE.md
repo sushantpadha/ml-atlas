@@ -38,7 +38,7 @@ Let the idea decide the form. A light idea may need only an observation, its der
 Body length by tier:
 
 - **`full`**: about 6,000 words, or 30 minutes. **`standard`**: from 1,800. **`short`**: from 800.
-- **Satellite** in `docs/SPINE.md`, any tier: 800 to 1,800 words on what is specific to it, with a link to its anchor for the shared argument and proof.
+- **Satellite**, a chapter whose plan has a `coveredBy` edge, any tier: 800 to 1,800 words on what is specific to it, with a link to its anchor for the shared argument and proof.
 
 Add length only through content. When a body runs long, move material to an appendix or propose a separate chapter, and keep the density and rigour. Each fact has one home. When another chapter owns a result, state what is needed, link to it, and say what carries over and what differs.
 

@@ -1,0 +1,9 @@
+prediction:
+  - after: trap
+    question: "You halve the rate at which wrong solutions fool the judge. Should you now draw more or fewer samples?"
+    answer: "More. Traps appear later, so the best number of samples moves to the right."
+recall:
+  - section: spot
+    text: "A verifier needs the right answer to appear once. A vote needs it to be the most common."
+  - section: trap
+    text: "Taking the highest score among many samples also searches for solutions that fool the judge."

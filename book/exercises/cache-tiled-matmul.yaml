@@ -1,0 +1,9 @@
+prediction:
+  - after: tiles
+    question: "You double the tile side and the tiles still stay cached. What happens to the traffic?"
+    answer: "The leading term 2n^3/b halves, while the space the tiles need grows four times."
+recall:
+  - section: lines
+    text: "Loop interchange uses whole lines but still fetches B once per row of A."
+  - section: limits
+    text: "Rows with strides that map to the same sets can cause conflict misses. Packing can reduce these conflicts."

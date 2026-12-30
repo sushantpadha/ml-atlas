@@ -1,0 +1,9 @@
+prediction:
+  - after: harbour
+    question: "A fourth caption arrives, but no new photograph. Does the ferry image get another caption to choose from, or does the ferry caption get another image?"
+    answer: "The row gains a caption. The ferry column still compares the same photographs, so its probabilities stay fixed if the old scores stay fixed."
+recall:
+  - section: harbour
+    text: "Draw the image tower and the text tower separately. Join them at the comparison grid."
+  - section: square
+    text: "Cover the other rows to rank captions for one image. Cover the other columns to rank images for one caption."

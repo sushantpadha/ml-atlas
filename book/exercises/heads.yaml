@@ -1,0 +1,9 @@
+prediction:
+  - after: corner
+    question: "The two tokens hold (3, 1) and (5, 1) instead, and you want (3, 1). How many heads do you need?"
+    answer: "One head can approach (3, 1) arbitrarily closely. Exact recovery requires giving the second token zero weight, for example by masking it."
+recall:
+  - section: corner
+    text: "One head moves every feature with the same weights. Another head adds another row of weights."
+  - section: split
+    text: "At fixed width, splitting into heads preserves the projection weight count. If the attention weights are materialised, storage grows in proportion to the number of heads."

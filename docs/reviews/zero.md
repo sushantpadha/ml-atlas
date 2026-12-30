@@ -8,6 +8,6 @@ Added: history, the coordinate-wise condition with its argument, the momentum ex
 
 Unverified: no multi-process run. The remark about when the stage 1 all-gather can be hidden is our reasoning. npm run check left to the coordinator.
 
-Look at: docs/SPINE.md plans zero as an anchor covering collectives, tensor and pipeline parallelism ("Distributed training and ZeRO"). This review kept the chapter on ZeRO and did not write that survey.
+Look at: book/chapter-plans/zero.md plans zero as an anchor covering collectives, tensor and pipeline parallelism ("Distributed training and ZeRO"). This review kept the chapter on ZeRO and did not write that survey.
 
 Strict review (issue #9, 2026-12-30): replaced a question that repeated the text with one that applies the memory formulas. The script checks it.

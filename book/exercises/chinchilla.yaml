@@ -1,0 +1,9 @@
+prediction:
+  - after: valley
+    question: "At the best point of the valley someone gives you a corpus that is twice as informative per token. Which way should the size move for the same compute?"
+    answer: "Up. The data penalty shrinks, so the size penalty now dominates and budget should move from tokens to weights."
+recall:
+  - section: valley
+    text: "At fixed compute the loss is a valley. At its bottom both weighted penalties are equal."
+  - section: why
+    text: "Short runs read from a longer schedule look too weak. Later work also blames parameter counting, warmup and tuning."

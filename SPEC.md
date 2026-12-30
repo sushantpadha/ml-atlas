@@ -1,6 +1,6 @@
 # App and project spec
 
-`docs/STYLE.md` and `docs/briefs/` set how chapters are written. `src/graph.ts` holds the map's contents.
+`docs/STYLE.md` and `docs/briefs/` set how chapters are written. `book/chapter-plans/` holds the map's contents.
 
 ## The book
 
@@ -27,7 +27,7 @@ I want to end up knowing this field as if I had always known it. Every chapter s
 
 ## The map
 
-The map is a prerequisite graph drawn as a stable left-to-right tree. Each node has one primary parent, which gives the tree. Extra links appear as thin cross-links when I hover over or select a node. Navigation, reading order, search and progress are generated from `src/graph.ts`.
+The map is a prerequisite graph drawn as a stable left-to-right tree. Each node has one primary parent, which gives the tree. Extra links appear as thin cross-links when I hover over or select a node. Navigation, reading order, search and progress are generated from `book/chapter-plans/` by `src/graph.ts`.
 
 - **TinyCLIP tour.** An optional view with its own numbered order. Every prerequisite of a tour node is also on the tour.
 - **How do I get there?** I pick any node and a small prerequisite DAG in the side panel shows its prerequisites (done vs unread without relying on colour alone), with an Expand button for a labelled full view.

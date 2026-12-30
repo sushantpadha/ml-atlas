@@ -1,0 +1,9 @@
+prediction:
+  - after: mass
+    question: "Two tiles have the same maximum. Can you add their shifted sums directly? Can you add their probabilities directly?"
+    answer: "Their masses already share a reference, so add the sums. Each tile divided by its own total to get probabilities. You still need the combined denominator."
+recall:
+  - section: merge
+    text: "A common shift preserves softmax ratios. When the maximum rises, put the old mass in the new units."
+  - section: values
+    text: "Carry the weighted sum in those same units. Divide only after the last tile."

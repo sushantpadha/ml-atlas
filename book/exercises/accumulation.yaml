@@ -1,0 +1,9 @@
+prediction:
+  - after: exact
+    question: "Three microbatches have 10, 10 and 4 examples. What weights do their mean losses need?"
+    answer: "10/24, 10/24 and 4/24. Each example then counts once."
+recall:
+  - section: exact
+    text: "Gradients of a sum over examples add. Weight each microbatch by its share of the examples."
+  - section: breaks
+    text: "A contrastive loss on one pair is zero. Accumulating pieces cannot restore the missing comparisons."

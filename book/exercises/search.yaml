@@ -1,0 +1,9 @@
+prediction:
+  - after: tree
+    question: "You double the tries per step from 10 to 20 and keep the perfect judge. Good steps still come one time in five. What limits the success now?"
+    answer: "Almost nothing. Each level finds a good step with probability 0.99, so three levels succeed 97 percent of the time. With a real judge its errors are the limit."
+recall:
+  - section: tree
+    text: "Judging partial solutions turns several hard things at once into one hard thing at a time."
+  - section: limits
+    text: "The gain comes from the judge. With a weak one, sampling full solutions is the better use of compute."

@@ -1,0 +1,9 @@
+prediction:
+  - after: cell
+    question: "Change only the second column of the weights. Which output entries could change?"
+    answer: "Every token could change its second output feature. The first feature uses the untouched first column."
+recall:
+  - section: cell
+    text: "A single cell is the dot product of one input row and one output rule."
+  - section: pairs
+    text: "To compare images with captions, the captions take the place of the output rules. Transpose their table to put one caption in each column."

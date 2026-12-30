@@ -1,0 +1,9 @@
+prediction:
+  - after: grow
+    question: "You train like R1-Zero but reward only the format and not the answer. What will the model learn?"
+    answer: "To put any text between the tags. Accuracy has no reason to change, because the reward cannot see it."
+recall:
+  - section: grow
+    text: "R1-Zero's answers grew long and reflective under outcome rewards, though the length limit also doubled during training."
+  - section: spread
+    text: "Open weights let others distil and test the claims. The training data and training code were not released."

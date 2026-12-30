@@ -8,6 +8,6 @@ Added claims: Pearson 1901 and Hotelling 1933 (as Bishop reports them), a proof 
 
 Unverified: Eckart and Young, Pearson and Hotelling were not opened.
 
-Where to look: the harbour gauges were replaced by four points, so the pca entry in src/revision.ts needs matching wording. npm run check and the browser were not run.
+Where to look: the harbour gauges were replaced by four points, so the pca entry in book/exercises/pca.yaml needs matching wording. npm run check and the browser were not run.
 
 Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

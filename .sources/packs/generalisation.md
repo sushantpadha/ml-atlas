@@ -310,17 +310,17 @@ Priority if five: 1, 2, 4, 5, 6 (the old chapters already draw a bias-variance f
 ## 12. What must survive, sources, gaps
 
 ### From the existing chapters
-The satellites `recipe`, `bias-variance-tradeoff`, `double-descent` keep their pages (SPINE, "A satellite keeps its page"), so their ids, prompts and figures stay there. `regularisation` has no `.mdx` file.
+The satellites `recipe`, `bias-variance-tradeoff`, `double-descent` keep their pages (the old plan, "A satellite keeps its page"), so their ids, prompts and figures stay there. `regularisation` has no `.mdx` file.
 
 `generalisation.mdx`:
 - **Section ids to keep:** `exam`, `noise`, `choose`, `same`, `modern` (titles may change).
-- `src/revision.ts` (`generalisation`): prompt `after: "choose"`: "You try only ten guessing models on the same 100 questions. How high do you expect the best score to be?" answer "About 58 percent...". Recall items point at `noise` (held-out average honest only if model fixed; error falls as 1/sqrt n) and `choose` (three piles). So the coin-toss example must stay in `choose`.
+- `book/exercises/generalisation.yaml` (`generalisation`): prompt `after: "choose"`: "You try only ten guessing models on the same 100 questions. How high do you expect the best score to be?" answer "About 58 percent...". Recall items point at `noise` (held-out average honest only if model fixed; error falls as 1/sqrt n) and `choose` (three piles). So the coin-toss example must stay in `choose`.
 - **Figure:** inline SVG in `choose`, "Expected best accuracy among coin tossing models" (n = 100, 1,000, 10,000). `checks/generalisation.py` asserts its three path strings appear in the mdx. Keep the SVG verbatim or update the check.
 - **Code:** `<CodeOnly>` PyTorch snippet in `choose` (seed 0; 100 guessing models on 100 questions; winner tested on 100,000 fresh). The same check runs it. The pseudocode "split the rows once: train, validation, test" in `noise`.
 - Examples worth keeping: the B = 20, d = 10 train/new error (formula (2)); the "400 questions, one point" check; "validation loss below training loss".
 - `src/graph.ts`: needs `recipe`, `sampling`; links to `evaluation` ("A test score is a sample mean and needs an error bar.") and `pretraining-data` ("Near copies across a split turn a new question into an old one."); source ids `randomlabels`, `recht`, `d2lgeneral`. Keep `<Link id="contamination">` and `<Link id="evaluation">`. Single-pass language-model training (training loss is measured on unseen text if no copies) is in `modern`; keep.
 
-Satellite material the anchor reuses: `recipe` three crossings 4, 5, 15 (mean 8, median 5); its ids `one`, `three`, `loop`, `modern`, `trap`. `bias-variance-tradeoff` ids `crews`, `split`, `which`, `modern` (SVG path strings asserted by its check). `double-descent` ids `peak`, `why` (same). `revision.ts` has prompts for all three; other entries cite a `split` id, leave those pages' ids alone.
+Satellite material the anchor reuses: `recipe` three crossings 4, 5, 15 (mean 8, median 5); its ids `one`, `three`, `loop`, `modern`, `trap`. `bias-variance-tradeoff` ids `crews`, `split`, `which`, `modern` (SVG path strings asserted by its check). `double-descent` ids `peak`, `why` (same). `book/exercises/generalisation.yaml` has prompts for all three; other entries cite a `split` id, leave those pages' ids alone.
 
 ### Source ids for `src/sources.json`
 Existing: `randomlabels`, `recht`, `d2lgeneral`, `belkin`, `nakkiran` (arXiv 1912.02292), `ridgeless`, `bishop`, `linreg`. Likely new (check for existing ids first): SSBD, ESL, ISLP, Murphy, vc71, valiant84, bartlett-mendelson02, bousquet02, hardt-sgd16, feldman-vondrak19, dwork-stoc15, dwork-holdout, blum-hardt15, hardt-ullman14, steinke-ullman15, nagarajan19, negrea20, dziugaite17, roelofs19, mania19, neal18, yang20, nakkiran-opt.

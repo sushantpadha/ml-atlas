@@ -1,0 +1,9 @@
+prediction:
+  - after: lines
+    question: "Two solutions have the same product of step scores. One has 4 steps and the other 12. Which has better single steps?"
+    answer: "The one with 12. To reach the same product over more steps, each step must score higher on average."
+recall:
+  - section: lines
+    text: "A process reward scores each step. The product estimates the chance that all of them are right."
+  - section: labels
+    text: "Automatic step labels count how often a model still reaches the answer, which is close to correctness and depends on the model."

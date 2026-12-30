@@ -5,7 +5,7 @@
 ## 0. Assignment, entry and corrections
 
 - Chapter id `soft-labels`, tier `full`, parent `part5`, needs `softmax` and `entropy` (`src/graph.ts`). Title "Soft labels". Question "What does a teacher know beyond the right answer?" Gist "Its probabilities tell the student which wrong answers resemble the right one." Treat "resemble" as the teacher's assessment, which may be wrong.
-- Anchor. It covers the core of `t-squared`, `decoupled` and `families`, which keep their pages (`docs/SPINE.md`, "How the book is organised"). Feature alignment belongs to `fitnets`, changing candidate lists to `affinity`, softmax calculus to `softmax`, temperature in contrastive losses to `temperature`.
+- Anchor. It covers the core of `t-squared`, `decoupled` and `families`, which keep their pages (`book/chapter-plans/soft-labels.md`, "How the book is organised"). Feature alignment belongs to `fitnets`, changing candidate lists to `affinity`, softmax calculus to `softmax`, temperature in contrastive losses to `temperature`.
 
 **Entry.**
 
@@ -15,13 +15,13 @@
 $$T^2D_{\rm KL}(p\Vert q)\longrightarrow\frac{\lVert\tilde z-\tilde v\rVert^2}{2C}\qquad(T\to\infty),$$
 where a tilde subtracts the vector's mean.
 
-**Corrections and sharpenings of the SPINE entry.**
+**Corrections and sharpenings of the old plan entry.**
 
 1. The limit has a shorter and stronger proof than "expand each softmax around uniform". An exact integral identity holds at every $T$, and gives a two-sided bound (Theorem 3).
 2. The characterisation "optimum iff logit differences agree" is for the soft term alone. With a labelled term the optimum moves away from the teacher (Theorem 4).
 3. History: regression on **logits** is explicit in Ba and Caruana (2014). Hinton et al. attribute it to their reference [1], Bucila et al. 2006 ([Hinton, p. 2](https://arxiv.org/pdf/1503.02531)). A text search of the 2006 PDF finds no mention of logits. Say "Ba and Caruana regressed logits", and do not say the 2006 paper did.
 4. The MNIST counts and the DKD decomposition are verified (sections 6 and 5).
-5. SPINE's Bishop and Murphy pages are PDF pages. Printed: Bishop pp. 209-210, Murphy pp. 54-55 and 352.
+5. The old plan's Bishop and Murphy pages are PDF pages. Printed: Bishop pp. 209-210, Murphy pp. 54-55 and 352.
 
 **Notation.** `src/notation.md` fixes $T$ for distillation temperature and natural $\log$. Use $v,z,p,q$ as above, $y$ for the labelled class (Zhao et al. write $t$), $q^{(1)}=\mathrm{softmax}(z)$, $\lambda\ge0$ for the labelled-loss weight. The old chapter writes $\alpha,\beta$ for soft and hard weights. Those letters mean something else in DKD, so keep $\alpha,\beta$ for DKD only.
 
@@ -190,7 +190,7 @@ The classical weight $\beta=\alpha(1-p_y)$ sits on the boundary, as it must, sin
 
 **MNIST, verified** ([Hinton, pp. 3-4](https://arxiv.org/pdf/1503.02531)). Large net: two hidden layers of 1200 ReLU, dropout, weight constraints, inputs jittered by up to 2 pixels, 67 test errors. Small net: two layers of 800, no regularisation, 146. The same small net "regularized solely by adding the additional task of matching the soft targets" at $T=20$: **74**. The transfer set contains no translations.
 
-Read it exactly. The 146 and 74 compare the small net without and with the auxiliary soft task, so the SPINE sentence is correct. Not reported: loss weights, repeated seeds, or the small net with dropout or jitter instead of soft targets. So the experiment does not show that soft targets beat ordinary regularisation. On 10,000 test images a binomial standard deviation near 70 errors is about 8 (ours, a rough guide), so 146 against 74 is large and 74 against 67 is not resolved. Müller, Kornblith and Hinton report a replication: teacher 0.67%, student 0.74%; with label smoothing in place of dropout the teacher improves to 0.59% and the student worsens to 0.91% ([p. 6](https://arxiv.org/pdf/1906.02629)). It is from an overlapping group, not independent.
+Read it exactly. The 146 and 74 compare the small net without and with the auxiliary soft task, so the old plan sentence is correct. Not reported: loss weights, repeated seeds, or the small net with dropout or jitter instead of soft targets. So the experiment does not show that soft targets beat ordinary regularisation. On 10,000 test images a binomial standard deviation near 70 errors is about 8 (ours, a rough guide), so 146 against 74 is large and 74 against 67 is not resolved. Müller, Kornblith and Hinton report a replication: teacher 0.67%, student 0.74%; with label smoothing in place of dropout the teacher improves to 0.59% and the student worsens to 0.91% ([p. 6](https://arxiv.org/pdf/1906.02629)). It is from an overlapping group, not independent.
 
 **Other experiments in the same paper.**
 
@@ -208,7 +208,7 @@ Read it exactly. The 146 and 74 compare the small net without and with the auxil
 
 **Does the student reproduce the teacher?** Theorem 2 says where the minimum is, not that training reaches it. Stanton et al. distinguish fidelity (agreement with the teacher) from generalisation (accuracy) and use no labels in the student loss ([pp. 1-3](https://arxiv.org/pdf/2106.05945)). CIFAR-100: adding GAN images to the distillation set raises test agreement while self-distilled accuracy falls (p. 2, Figure 1, 3 trials). On the training data itself, with combined heavy augmentation, ResNet-56 self-distillation agrees on about 60% (p. 8). ResNet-20 with LayerNorm: 78.95% train agreement after 300 epochs, 83.3% after 5,000 (p. 9). Initialising near the teacher's weights restores agreement, so they blame optimisation (pp. 9-10).
 
-**What confidence suppresses** (the question SPINE asks). By Theorem 5 the conditional distribution is weighted by $1-p_y$; at $T=1$ teacher A has $1-p_1=0.054$, at $T=4$, 0.431. Raising $T$ raises the weight and flattens $r$ at once (table of section 3: $D_{\rm KL}(r\Vert u)$ falls from 0.328 to 0.030).
+**What confidence suppresses** (the question the old plan asks). By Theorem 5 the conditional distribution is weighted by $1-p_y$; at $T=1$ teacher A has $1-p_1=0.054$, at $T=4$, 0.431. Raising $T$ raises the weight and flattens $r$ at once (table of section 3: $D_{\rm KL}(r\Vert u)$ falls from 0.328 to 0.030).
 
 **Limits and open questions.**
 
@@ -271,7 +271,7 @@ The limit is $-\tilde v/3$ with $\tilde v=(2.667,-0.333,-2.333)$.
 - Figure `figures/soft-labels/wrong-classes.svg` (ours, tracked) with caption naming `checks/soft-labels.py`. The check asserts the SVG byte for byte, the probabilities for $T=1,4$, mass 5% and 43%, gaps 0.041 and 0.106, $H+{\rm KL}$, and the limits. Extend it for new numbers; rerun with `--figures` only if the figure changes.
 - Examples: teachers $(5,2,0)$ and $(5,0,2)$; MNIST 67, 146, 74 at $T=20$; the three `<details>` questions (items 1-3 above).
 - Links: `#/kl`, `<Link id="t-squared" />`. Incoming: `affinity`, `families`, `decoupled`, `deit`, `fitnets`, `crd`.
-- `src/revision.ts` has no entry for `soft-labels`. No browser test visits this chapter. `checks/browser.mjs` visits `#/t-squared` and asserts a 4-row table ending 0.803; do not move that table.
+- `book/exercises/soft-labels.yaml` has no entry for `soft-labels`. No browser test visits this chapter. `checks/browser.mjs` visits `#/t-squared` and asserts a 4-row table ending 0.803; do not move that table.
 - `src/sources.json`: `kd` and `dkd` exist. Add entries for Bucila 2006, Ba-Caruana 2014, Müller 2019, Phuong-Lampert 2019, Cho-Hariharan 2019, Menon 2020, Stanton 2021 as cited, and list them under `"soft-labels"`.
 - Old review `docs/reviews/soft-labels.md` records the earlier pass and "0.9465 rounds to 0.946".
 

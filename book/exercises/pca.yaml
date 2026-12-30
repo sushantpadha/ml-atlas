@@ -1,0 +1,9 @@
+prediction:
+  - after: shadow
+    question: "The second coordinate is recorded in units half as large, so all its numbers double. Does the best direction stay on the diagonal?"
+    answer: "No. It turns towards the second axis, to about (0.40, 0.92). More variance now sits in that coordinate, although nothing about the data changed."
+recall:
+  - section: same
+    text: "Kept variance plus squared error is constant. The direction with the longest projections has the smallest residuals."
+  - section: lora
+    text: "A product of two thin matrices has low rank. PCA computes it from a table, LoRA trains it."

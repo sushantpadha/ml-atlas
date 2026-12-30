@@ -1,0 +1,9 @@
+prediction:
+  - after: mixed
+    question: "A model solves a problem 99 percent of the time. How useful is this problem compared with one it solves 1 percent of the time?"
+    answer: "Equally useful by this measure. The chance of a mixed group is the same for a success rate and its mirror image."
+recall:
+  - section: mixed
+    text: "Only groups with both right and wrong answers teach. That needs a success rate away from zero and one."
+  - section: holes
+    text: "A checker is exact about what it checks. Parse answers with care and look for ways around the tests."

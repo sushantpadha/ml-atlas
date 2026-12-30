@@ -1,0 +1,9 @@
+prediction:
+  - after: hide
+    question: "A scheduler's warps issue 15 instructions between waits of 375 cycles. How many warps keep it busy?"
+    answer: "26, from 1 + 375/15. Four schedulers would then need 104, more than the 64 an SM of a V100 holds."
+recall:
+  - section: hide
+    text: "Each warp issues at most m instructions in every m + L cycles, so full use needs n of at least 1 + L/m."
+  - section: branch
+    text: "Lanes of one warp that take different paths share the issue slots. Different warps do not."

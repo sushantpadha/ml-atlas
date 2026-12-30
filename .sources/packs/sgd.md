@@ -17,7 +17,7 @@
 **Main result** (full statement in section 4). L-smooth, μ-strongly convex f, conditionally unbiased gradients with variance at most σ²/B, constant 0 < η ≤ 1/L:
 E[f(w_k) − f*] ≤ ηLσ²/(2μB) + (1 − ημ)^k (f(w_0) − f* − ηLσ²/(2μB)).
 
-Where the sources or the computation disagree with `docs/SPINE.md`:
+Where the sources or the computation disagree with `book/chapter-plans/sgd.md`:
 
 1. **Momentum.** "With noise handled, the remaining cost is conditioning" is wrong as a bridge. Momentum does not handle noise: with small steps it raises the noise floor as a step of η/(1−β) would (section 8.4). The √κ speed-up is a statement about noiseless quadratics.
 2. **"The floor is about half the bound"** holds for small η only. On the quadratic the ratio is 1/(2 − η), so the bound is exact at η = 1/L (section 4.3).
@@ -55,7 +55,7 @@ Where the sources or the computation disagree with `docs/SPINE.md`:
 
 ### What must survive from an old chapter
 
-Nothing. There is no `sgd`, `momentum` or `decay` mdx file in `src/chapters`, and no match in `src/revision.ts`. `src/graph.ts` links: `boosting`→`sgd` ("Boosting is descent on the predictions, with a tree that carries each step to new inputs.") and `state-space-models`→`momentum` ("A leaky running sum with a fixed share kept per step."). If the chapter replaces `momentum` and `decay`, keep their ids reachable.
+Nothing. There is no `sgd`, `momentum` or `decay` mdx file in `src/chapters`, and no match in `book/exercises/sgd.yaml`. `src/graph.ts` links: `boosting`→`sgd` ("Boosting is descent on the predictions, with a tree that carries each step to new inputs.") and `state-space-models`→`momentum` ("A leaky running sum with a fixed share kept per step."). If the chapter replaces `momentum` and `decay`, keep their ids reachable.
 
 ### Notation
 

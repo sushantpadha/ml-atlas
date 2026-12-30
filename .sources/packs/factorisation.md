@@ -1,6 +1,6 @@
 # When does factoring a weight save work?
 
-Research pack for `factorisation`, Part 5. The [Part 5 proposal](https://github.com/sushantpadha/ml-atlas/issues/10#issuecomment-8198097499) fixes the question, size, comparison with adapters and timing test. The [Part 0 follow-up](https://github.com/sushantpadha/ml-atlas/issues/10#issuecomment-8199190974) supplies the two-dimensional example. No earlier chapter or SPINE entry bears this id. The proofs below give the calculations in full. Page numbers refer to the linked PDFs. A calculation labelled "worked" follows from the stated inputs, and the timing in section 6 is a local measurement.
+Research pack for `factorisation`, Part 5. The [Part 5 proposal](https://github.com/sushantpadha/ml-atlas/issues/10#issuecomment-8198097499) fixes the question, size, comparison with adapters and timing test. The [Part 0 follow-up](https://github.com/sushantpadha/ml-atlas/issues/10#issuecomment-8199190974) supplies the two-dimensional example. No earlier chapter or old plan entry bears this id. The proofs below give the calculations in full. Page numbers refer to the linked PDFs. A calculation labelled "worked" follows from the stated inputs, and the timing in section 6 is a local measurement.
 
 ## Entry for the book
 
@@ -13,7 +13,7 @@ connect("factorisation", "lora", "The same two shapes can replace the whole weig
 connect("factorisation", "ptq", "Both approximations can be graded on the same held-out layer inputs.");
 ~~~
 
-In [SPINE](../../docs/SPINE.md) append `factorisation` to the satellites of `structured`, whose anchor owns the distinction between removing a parameter and making the dense computation smaller. Add these lines after the `learned-masks` entry. The satellite links to the Part 0 theorem. It needs no change to the TinyCLIP route or move of `lora` to work.
+In [the old plan](../../book/chapter-plans/factorisation.md) append `factorisation` to the satellites of `structured`, whose anchor owns the distinction between removing a parameter and making the dense computation smaller. Add these lines after the `learned-masks` entry. The satellite links to the Part 0 theorem. It needs no change to the TinyCLIP route or move of `lora` to work.
 
 ### factorisation
 
@@ -33,7 +33,7 @@ In [SPINE](../../docs/SPINE.md) append `factorisation` to the satellites of `str
 
 Use a short main page, about 1,300 to 1,700 words. Start with the count in [LoRA, count and merge](../../src/chapters/lora.mdx#L71-L85), then remove the base path. The central question is whether the *same* 8,192 numbers now suffice to serve the whole function. End the introduction with two tests. What must be true about the directions the input uses? How much of the original time can these smaller products save? Show the strict inequality, the direction that is lost, the timing and one published result before the checks. Keep the general solution with calibrated inputs and the longer experiments in an appendix.
 
-This page is absent from the graph and chapter directory at fbddabb. There are no section ids, interactive components, snippets, revision quotations or browser assertions to port. Checked [revision](../../src/revision.ts), [browser checks](../../checks/browser.mjs), [graph](../../src/graph.ts) and the chapter directory. Suggested ids in order are `replacement`, `count`, `inputs`, `alternatives`, `evidence`, `timing`, `questions` and optional `weighted`. Preserve the original examples at their homes. Link [Where the parameters go, ledger](../../src/chapters/redundancy.mdx), [LoRA, factors](../../src/chapters/lora.mdx), [PTQ, heldout](../../src/chapters/ptq.mdx) and [Structured pruning](../../src/chapters/structured.mdx). The downstream reader should be able to do this without reading about the training of adapters.
+This page is absent from the graph and chapter directory at fbddabb. There are no section ids, interactive components, snippets, revision quotations or browser assertions to port. Checked [revision](../../book/exercises/factorisation.yaml), [browser checks](../../checks/browser.mjs), [graph](../../src/graph.ts) and the chapter directory. Suggested ids in order are `replacement`, `count`, `inputs`, `alternatives`, `evidence`, `timing`, `questions` and optional `weighted`. Preserve the original examples at their homes. Link [Where the parameters go, ledger](../../src/chapters/redundancy.mdx), [LoRA, factors](../../src/chapters/lora.mdx), [PTQ, heldout](../../src/chapters/ptq.mdx) and [Structured pruning](../../src/chapters/structured.mdx). The downstream reader should be able to do this without reading about the training of adapters.
 
 ## 1. Replacing one trained map
 

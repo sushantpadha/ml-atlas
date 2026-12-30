@@ -1,0 +1,9 @@
+prediction:
+  - after: stage
+    question: "A block of g threads computes g moving sums of radius r. You halve g. What happens to the reuse per loaded word?"
+    answer: "It falls. The reuse is (2r+1)g/(g+2r), and the border of 2r words becomes a larger share of each load."
+recall:
+  - section: stage
+    text: "Staging reduces global load requests when a block reads a staged word more than once."
+  - section: banks
+    text: "A warp reading with stride s words needs gcd(s, 32) passes over the banks."

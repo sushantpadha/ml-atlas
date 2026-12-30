@@ -16,7 +16,7 @@ relate("masked-image", "simclr", "tradesOff", "MAE predicts pixels within one vi
 
 Keep nothing dependent on it, so that it stays optional. `vit` and `bert` are earlier in Part 3. The pipeline assumes ViT. The BERT comparison supplies its own corruption rule. `dino` in Part 5 may link back. The link to `autoencoders` is a `connect` and not a need, since the student can follow the page without it.
 
-## SPINE lines
+## Old plan lines
 
 In the anchor table append `masked-image` to the satellites of `representation`, which then reads `triplet`, `metric-learning`, `simclr`, `moco`, `masked-image`, `augmentation`, `dino`. Add as an entry after `moco`:
 

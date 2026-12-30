@@ -8,4 +8,4 @@ Added claims: tree with a perfect judge never does worse than as many chains (gr
 
 Unverified (minor): Newell, Shaw and Simon are cited through Yao et al.
 
-Where to look: npm run check and browser not run; figure boxes nearly touch the edges at 390 px. The revision.ts entry still agrees with the chapter.
+Where to look: npm run check and browser not run; figure boxes nearly touch the edges at 390 px. The book/exercises/search.yaml entry still agrees with the chapter.

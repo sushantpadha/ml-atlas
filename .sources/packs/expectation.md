@@ -5,7 +5,7 @@
 ## 0. Assignment
 
 - Tier full, on route (`src/graph.ts`): needs `random-variables`; question "What single number averages outcomes according to their probabilities?"; idea "Expectation is the probability-weighted average of a random variable's values."
-- `docs/SPINE.md` has only one line: "Weight possible values by probability. Monte-carlo estimates the result." This pack supplies the frame.
+- `book/chapter-plans/expectation.md` has only one line: "Weight possible values by probability. Monte-carlo estimates the result." This pack supplies the frame.
 - No `src/chapters/expectation.mdx` exists, so there are no section ids, figures or interactive code to preserve. No `id="expectation"` link was found in `src/chapters`.
 - **Owns:** the definition, existence, linearity, transforms (LOTUS as a computing rule, Jensen), conditional expectation and the tower property to the depth below, and the bridge to population risk.
 - **Leaves:** random variables, laws and pushforwards to `random-variables`; variance and when variances add to `variance`; drawing to `sampling`; estimator error and standard errors to `monte-carlo`; the train-test gap to `generalisation`; entropy and cross-entropy to `entropy`, `cross-entropy`; affinity mimicking to `affinity`.

@@ -19,7 +19,7 @@ Pages are printed pages unless marked "PDF p.". **Ours** marks a derivation or n
 9. Kinks and what frameworks return there. *And if the derivative is exact, is it useful?*
 10. Long products of Jacobians vanish or explode. Limits.
 
-**Metadata.** Tier **full** (3,000+ words, all six depth moves). `src/graph.ts`: title "Gradients"; question "Which change to a parameter lowers a scalar loss fastest locally?"; gist "The negative gradient is the direction of steepest local decrease under Euclidean distance."; needs `shapes`, `dot`, `matmul`; in `part0`. Needed by `chain`, `curvature`, `sgd`, `logistic`, `metric-learning`, `boosting`, `backprop`, `activations`, `accumulation`, `policy-gradients`. `docs/SPINE.md` line 727: "Connect directional slopes to steepest ascent. Chain composes derivatives."
+**Metadata.** Tier **full** (3,000+ words, all six depth moves). `src/graph.ts`: title "Gradients"; question "Which change to a parameter lowers a scalar loss fastest locally?"; gist "The negative gradient is the direction of steepest local decrease under Euclidean distance."; needs `shapes`, `dot`, `matmul`; in `part0`. Needed by `chain`, `curvature`, `sgd`, `logistic`, `metric-learning`, `boosting`, `backprop`, `activations`, `accumulation`, `policy-gradients`. `book/chapter-plans/gradients.md` line 727: "Connect directional slopes to steepest ascent. Chain composes derivatives."
 
 **Neighbours own these; give only the result needed and link.** Of these only `dot`, `matmul`, `precision`, `loss-scaling`, `checkpointing` have chapter files today; the rest are graph entries, so link by id and promise nothing about their content beyond the graph gist.
 - `dot`: length against alignment. `matmul`: matrix shapes and cost.
@@ -34,7 +34,7 @@ Pages are printed pages unless marked "PDF p.". **Ours** marks a derivation or n
 - Section ids `hill`, `map`, `bill`, `probe`, `check` (titles may change). New sections may be added.
 - Interactive `<Contours />` (`import Contours from "../Contours"`, file `src/Contours.tsx`; do not edit). It shows contours of L = x² + 2y², start (2,1), a slider subtracting a ∈ [0,3] in steps of 0.25 from **each** coordinate, predicted loss 6 − 8a, actual loss. Its caption says the line keeps the starting direction. `checks/browser.mjs` waits for "4.1875" at the initial a = 0.25 and "Actual loss 9" at a = 3, and captures `.contours`, so keep the component.
 - `checks/gradients.py` asserts the worked numbers below (the finisher extends it).
-- Source ids in use: `direction` (OpenStax Calculus 3 §4.6), `calculus` (D2L calculus). No prompt or recall item in `src/revision.ts` depends on this chapter's text.
+- Source ids in use: `direction` (OpenStax Calculus 3 §4.6), `calculus` (D2L calculus). No prompt or recall item in `book/exercises/gradients.yaml` depends on this chapter's text.
 
 Worked example (verified by that script):
 - L = x² + 2y² at (2,1): L = 6, gradient (4,4). Move (−.25, 0): predicted −1, actual −0.9375. Move (−.25,−.25): predicted −2, actual −1.8125 (L = 4.1875). Move (−3,−3): predicted −24, actual +3 (L = 9 at (−1,−2)).

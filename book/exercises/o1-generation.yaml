@@ -1,0 +1,9 @@
+prediction:
+  - after: known
+    question: "A new closed model reports 90 percent on a maths exam. The post does not say how many samples it used. Which row of the table could you compare it with?"
+    answer: "None safely. The same o1 model spans 74 to 93 percent depending on samples and selection."
+recall:
+  - section: known
+    text: "The table's first step compares two models with undisclosed differences. Voting and a learned scorer then added accuracy to o1."
+  - section: price
+    text: "A score needs its sample count, thinking budget, date and source. In the o3 preview, halving the error took about 170 times the tokens."

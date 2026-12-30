@@ -1,0 +1,9 @@
+prediction:
+  - after: corner
+    question: "Least squares now wants (2, 1.5) with the same penalty of 1. Which point does the lasso return?"
+    answer: "(1, 0.5). Both weights are larger than the penalty, so both survive and each loses 1."
+recall:
+  - section: corner
+    text: "The lasso subtracts the penalty from each weight and stops at zero. Ridge divides and never arrives."
+  - section: read
+    text: "A zero weight says the feature added too little beside the others. It does not say the feature is unrelated."

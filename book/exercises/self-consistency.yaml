@@ -1,0 +1,9 @@
+prediction:
+  - after: vote
+    question: "A question has a right answer at 35 percent and wrong answers at 33 and 32 percent. Will ten votes settle it?"
+    answer: "Hardly. The right answer leads by two points, so you need on the order of 1 over 0.02 squared, about 2500 samples."
+recall:
+  - section: vote
+    text: "A vote converges to the model's most common answer, which is right only if mistakes scatter."
+  - section: share
+    text: "The share of votes tells you how far to trust the winner. A rare right answer still loses."

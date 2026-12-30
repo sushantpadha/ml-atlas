@@ -2,295 +2,295 @@
 
 1. **Review.** Take the `drafted` chapters through the [review brief](briefs/review.md), from Part 7 down to Part 1.
 2. **Strict review.** Work through [issue #9](https://github.com/sushantpadha/ml-atlas/issues/9) in the same order.
-3. **TinyCLIP prerequisites, alongside.** Write the `planned` chapters that have a tour number, from their packs or the [spine](SPINE.md). Then expand the short pages for gradients, linear regression, logistic regression, generalisation and position information into the surveys their packs plan.
+3. **TinyCLIP prerequisites, alongside.** Write the `planned` chapters that have a tour number, from their packs or [plans](../book/chapter-plans/). Then expand the short pages for gradients, linear regression, logistic regression, generalisation and position information into the surveys their packs plan.
 4. **On request.** Other planned chapters, and the [practice brief](briefs/practice.md).
 
-The table below comes from [the chapter ledger](status.json). Run `npm run progress` after changing the ledger.
+The table below comes from the [chapter-plans](../book/chapter-plans/). Run `npm run progress` after changing a status.
 
 <!-- generated -->
 
 ## 0. Mathematics
 
-Chapter | Tour | Status | Commit
----|---|---|---
-Shapes, batching and broadcasting | 2 | reviewed | :/Rewrite shapes, dot, matmul and gradients as surveys
-Vectors and dot products as similarity | 3 | reviewed | :/Rewrite shapes, dot, matmul and gradients as surveys
-Matrices as maps and matmul as many dot products | 4 | reviewed | :/Rewrite shapes, dot, matmul and gradients as surveys
-Projections |  | planned | -
-Least squares |  | planned | -
-Eigenvectors |  | planned | -
-Singular value decomposition |  | planned | -
-Low-rank approximation |  | planned | -
-Gradients | 5 | reviewed | :/Rewrite shapes, dot, matmul and gradients as surveys
-Chain rule and Jacobian-vector products | 31 | reviewed | :/Carry a perturbation through a network by the chain rule
-Curvature and conditioning |  | planned | -
-Random variables | 6 | reviewed | :/Draft the chapters on random variables, expectation and variance
-Expectation | 7 | reviewed | :/Draft the chapters on random variables, expectation and variance
-Variance | 14 | reviewed | :/Draft the chapters on random variables, expectation and variance
-Gaussians |  | planned | -
-Bayes' rule |  | planned | -
-Sampling | 8 | reviewed | :/Save recovered probability drafts
-Monte Carlo estimates | 48 | reviewed | :/Save recovered probability drafts
-Entropy | 10 | reviewed | :/Save recovered probability drafts
-Cross-entropy | 11 | reviewed | :/Draft the cross-entropy chapter
-KL divergence | 54 | reviewed | :/Draft the KL divergence chapter
-Maximum likelihood | 12 | reviewed | :/Draft the maximum likelihood chapter
-Priors and MAP |  | planned | -
-Statistical bias and variance |  | planned | -
-Gradient descent and SGD | 9 | reviewed | :/Draft the stochastic gradient descent chapter
-Momentum | 74 | reviewed | :/Save recovered momentum and decay drafts
-Adam | 75 | reviewed | :/Draft the Adam chapter
-AdamW | 76 | reviewed | :/Save recovered AdamW and warmup drafts
-Learning rate warmup | 77 | reviewed | :/Save recovered AdamW and warmup drafts
-Learning rate decay | 78 | reviewed | :/Save recovered momentum and decay drafts
+Chapter | Tour | Status
+---|---|---
+Shapes, batching and broadcasting | 2 | reviewed
+Vectors and dot products as similarity | 3 | reviewed
+Matrices as maps and matmul as many dot products | 4 | reviewed
+Projections |  | planned
+Least squares |  | planned
+Eigenvectors |  | planned
+Singular value decomposition |  | planned
+Low-rank approximation |  | planned
+Gradients | 5 | reviewed
+Chain rule and Jacobian-vector products | 31 | reviewed
+Curvature and conditioning |  | planned
+Random variables | 6 | reviewed
+Expectation | 7 | reviewed
+Variance | 14 | reviewed
+Gaussians |  | planned
+Bayes' rule |  | planned
+Sampling | 8 | reviewed
+Monte Carlo estimates | 48 | reviewed
+Entropy | 10 | reviewed
+Cross-entropy | 11 | reviewed
+KL divergence | 54 | reviewed
+Maximum likelihood | 12 | reviewed
+Priors and MAP |  | planned
+Statistical bias and variance |  | planned
+Gradient descent and SGD | 9 | reviewed
+Momentum | 74 | reviewed
+Adam | 75 | reviewed
+AdamW | 76 | reviewed
+Learning rate warmup | 77 | reviewed
+Learning rate decay | 78 | reviewed
 
 ## 1. Classical ML
 
-Chapter | Tour | Status | Commit
----|---|---|---
-The model, loss and optimizer recipe | 13 | reviewed | :/Name the three decisions behind every training loop
-Linear regression | 15 | reviewed | :/Fit a line and see why the leftover stands at a right angle
-Ridge regression |  | reviewed | :/Charge for large weights and shrink the weak directions first
-Lasso regression |  | reviewed | :/Put a corner in the penalty and let weights reach zero
-Logistic regression | 21 | reviewed | :/Let a line predict log odds and charge for confident mistakes
-Softmax regression | 22 | reviewed | :/Integrate the first survey batch for TinyCLIP and GPT
-Discriminative and generative models |  | reviewed | :/Guess a late ferry by two roads and race them on little data
-Naive Bayes |  | reviewed | :/Add up the evidence of single words and see it counted twice
-Gaussian discriminant analysis |  | reviewed | :/Draw a bell for each class and find a straight border
-SVMs and margins |  | reviewed | :/Derive the SVM margin from the distance between class hulls
-Kernels | 23 | done | :/Complete the kernels survey chapter
-Kernel approximation |  | done | :/Complete the kernel approximation and tangent kernel chapters
-Neural tangent kernels |  | done | :/Complete the kernel approximation and tangent kernel chapters
-Kernel regression, Nadaraya-Watson | 24 | reviewed | :/Average the neighbours by distance and recognise attention
-Nearest neighbours |  | reviewed | :/Classify by asking the closest examples and count what one vote costs
-Metric learning |  | reviewed | :/Squeeze the brightness axis until the right photo is closest
-K-means |  | reviewed | :/Move two buoys to the average of their boats until nobody switches
-Expectation-maximization |  | reviewed | :/Split each bird between two species and refit until it settles
-Principal component analysis |  | reviewed | :/Keep the direction that spreads the shadows and lose the least
-Decision trees |  | reviewed | :/Try every first question about the wind and keep the best
-Boosting |  | reviewed | :/Fit each new stump to the mistakes and stop in time
-Train and test error | 43 | reviewed | :/Judge a model on questions it has never helped to choose
-Bias-variance tradeoff |  | reviewed | :/Send many crews to one sea floor and split their error in two
-Double descent |  | reviewed | :/Walk past the point of perfect fit and watch the error fall again
+Chapter | Tour | Status
+---|---|---
+The model, loss and optimizer recipe | 13 | reviewed
+Linear regression | 15 | reviewed
+Ridge regression |  | reviewed
+Lasso regression |  | reviewed
+Logistic regression | 21 | reviewed
+Softmax regression | 22 | reviewed
+Discriminative and generative models |  | reviewed
+Naive Bayes |  | reviewed
+Gaussian discriminant analysis |  | reviewed
+SVMs and margins |  | reviewed
+Kernels | 23 | done
+Kernel approximation |  | done
+Neural tangent kernels |  | done
+Kernel regression, Nadaraya-Watson | 24 | reviewed
+Nearest neighbours |  | reviewed
+Metric learning |  | reviewed
+K-means |  | reviewed
+Expectation-maximization |  | reviewed
+Principal component analysis |  | reviewed
+Decision trees |  | reviewed
+Boosting |  | reviewed
+Train and test error | 43 | reviewed
+Bias-variance tradeoff |  | reviewed
+Double descent |  | reviewed
 
 ## 2. Deep networks
 
-Chapter | Tour | Status | Commit
----|---|---|---
-MLPs as learned features | 16 | reviewed | :/Leave out the MLP figure until its file is committed
-Backprop and autodiff | 32 | reviewed | :/Derive the adjoint recursion and bound the cost of a gradient
-Activations and saturation | 17 | reviewed | :/Save partly finished activation and residual chapters
-Initialisation and variance | 18 | reviewed | :/Derive the scale that keeps signals and gradients through depth
-Convolution |  | planned | -
-LeNet |  | planned | -
-AlexNet and the 2012 shift |  | planned | -
-VGG |  | planned | -
-Inception |  | planned | -
-Residual connections | 33 | reviewed | :/Save partly finished activation and residual chapters
-Batch norm |  | planned | -
-Layer norm | 34 | reviewed | :/Draft layernorm
-Regularisation |  | planned | -
-Data augmentation |  | planned | -
-Word2vec |  | planned | -
-RNNs |  | planned | -
-LSTMs |  | planned | -
-Sequence to sequence models |  | planned | -
-Bahdanau attention |  | planned | -
-Autoencoders |  | planned | -
-VAEs |  | planned | -
-GANs |  | planned | -
-Diffusion models |  | planned | -
+Chapter | Tour | Status
+---|---|---
+MLPs as learned features | 16 | reviewed
+Backprop and autodiff | 32 | reviewed
+Activations and saturation | 17 | reviewed
+Initialisation and variance | 18 | reviewed
+Convolution |  | planned
+LeNet |  | planned
+AlexNet and the 2012 shift |  | planned
+VGG |  | planned
+Inception |  | planned
+Residual connections | 33 | reviewed
+Batch norm |  | planned
+Layer norm | 34 | reviewed
+Regularisation |  | planned
+Data augmentation |  | planned
+Word2vec |  | planned
+RNNs |  | planned
+LSTMs |  | planned
+Sequence to sequence models |  | planned
+Bahdanau attention |  | planned
+Autoencoders |  | planned
+VAEs |  | planned
+GANs |  | planned
+Diffusion models |  | planned
 
 ## 3. Attention and transformers
 
-Chapter | Tour | Status | Commit
----|---|---|---
-Tokens | 19 | reviewed | :/Rewrite tokens
-Embeddings | 20 | reviewed | :/Rewrite embeddings
-Attention as a soft lookup | 25 | reviewed | :/Complete the attention survey chapter
-Why we divide by the square root of d_h | 26 | reviewed | e754ce5
-Multi-head attention | 27 | reviewed | :/Rewrite heads
-Causal and padding masks | 28 | reviewed | :/Rewrite masks
-Position information | 29 | reviewed | :/Rewrite positions
-The transformer MLP | 30 | reviewed | :/Rewrite transformer-mlp
-The pre-LN transformer block | 35 | reviewed | :/Check block
-Vision Transformer | 36 | reviewed | :/Check vit
-BERT |  | reviewed | :/Rewrite bert
-GPT |  | reviewed | 3cdfc7a
-Tokenisers |  | reviewed | f313b03
-Byte pair encoding |  | reviewed | :/Rewrite bpe
-Decoding |  | reviewed | :/Rewrite decoding
-Sampling strategies |  | reviewed | :/Rewrite decoder-sampling
-RoPE |  | reviewed | :/Rotate queries and keys so scores see only the offset
-RMSNorm |  | reviewed | :/Rewrite rmsnorm
-SwiGLU |  | reviewed | :/Rewrite swiglu
-Multi-query attention |  | reviewed | :/Rewrite mqa
-Grouped-query attention |  | reviewed | :/Rewrite gqa
-Multi-head latent attention |  | reviewed | :/Cache one latent vector and absorb the key rebuild
-Sliding-window attention |  | reviewed | :/Rewrite sliding-window
-Sparse attention |  | reviewed | :/Rewrite sparse-attention
-Linear attention |  | reviewed | :/Regroup attention sums with a kernel that factors
-State space models |  | reviewed | :/Carry history in a linear state and merge its steps
-Attention and state space hybrids |  | reviewed | :/Mix a few attention layers into a state space stack
-Mixture of experts |  | reviewed | :/Route tokens to a few experts and count what they cost
+Chapter | Tour | Status
+---|---|---
+Tokens | 19 | reviewed
+Embeddings | 20 | reviewed
+Attention as a soft lookup | 25 | reviewed
+Why we divide by the square root of d_h | 26 | reviewed
+Multi-head attention | 27 | reviewed
+Causal and padding masks | 28 | reviewed
+Position information | 29 | reviewed
+The transformer MLP | 30 | reviewed
+The pre-LN transformer block | 35 | reviewed
+Vision Transformer | 36 | reviewed
+BERT |  | reviewed
+GPT |  | reviewed
+Tokenisers |  | reviewed
+Byte pair encoding |  | reviewed
+Decoding |  | reviewed
+Sampling strategies |  | reviewed
+RoPE |  | reviewed
+RMSNorm |  | reviewed
+SwiGLU |  | reviewed
+Multi-query attention |  | reviewed
+Grouped-query attention |  | reviewed
+Multi-head latent attention |  | reviewed
+Sliding-window attention |  | reviewed
+Sparse attention |  | reviewed
+Linear attention |  | reviewed
+State space models |  | reviewed
+Attention and state space hybrids |  | reviewed
+Mixture of experts |  | reviewed
 
 ## 4. Contrastive and multimodal learning
 
-Chapter | Tour | Status | Commit
----|---|---|---
-Representation learning | 38 | reviewed | :/Draft Batch 1 of Part 4
-Triplet loss |  | reviewed | :/Draft Batch 1 of Part 4
-InfoNCE | 39 | done | :/Complete the InfoNCE survey chapter
-Temperature | 40 | reviewed | :/Draft Batch 1 of Part 4
-What does the InfoNCE bound measure? |  | reviewed | :/Rewrite infonce-bound
-SimCLR |  | reviewed | :/Draft Batch 1 of Part 4
-MoCo |  | reviewed | :/Draft Batch 1 of Part 4
-Self-distillation and DINO |  | reviewed | :/Explain why DINO's averaged teacher helps and when its settings collapse
-Masked image modelling |  | reviewed | :/Rewrite masked-image
-CLIP and its two towers | 41 | reviewed | :/Integrate the first survey batch for TinyCLIP and GPT
-Zero-shot classification | 42 | reviewed | :/Draft Batch 2 of Part 4
-Top-1 and recall at K | 44 | reviewed | :/Draft Batch 2 of Part 4
-Web pairs and false negatives | 46 | reviewed | :/Draft Batch 2 of Part 4
-SigLIP |  | reviewed | :/Show that SigLIP's bias helps only when it starts near the prior odds
-Vision-language models |  | reviewed | :/Explain why LLaVA fits the projection first and when the image goes unused
+Chapter | Tour | Status
+---|---|---
+Representation learning | 38 | reviewed
+Triplet loss |  | reviewed
+InfoNCE | 39 | done
+Temperature | 40 | reviewed
+What does the InfoNCE bound measure? |  | reviewed
+SimCLR |  | reviewed
+MoCo |  | reviewed
+Self-distillation and DINO |  | reviewed
+Masked image modelling |  | reviewed
+CLIP and its two towers | 41 | reviewed
+Zero-shot classification | 42 | reviewed
+Top-1 and recall at K | 44 | reviewed
+Web pairs and false negatives | 46 | reviewed
+SigLIP |  | reviewed
+Vision-language models |  | reviewed
 
 ## 5. Model compression
 
-Chapter | Tour | Status | Commit
----|---|---|---
-Where the parameters go | 49 | reviewed | :/Explain why weights and MACs separate before counting a block
-Magnitude pruning |  | reviewed | :/Derive when magnitude tracks a unit's contribution and what sparse storage saves
-Lottery tickets |  | reviewed | :/State how the lottery ticket mask, metric and training cost are defined
-Structured pruning | 50 | reviewed | :/Integrate the second TinyCLIP survey batch
-Learnable masks | 51 | reviewed | :/Explain why stretching and clipping gives a gate exact zeros and a gradient
-Factoring a deployed layer |  | reviewed | :/Check factorisation
-Soft labels | 52 | reviewed | :/Integrate the second TinyCLIP survey batch
-The squared temperature factor | 55 | reviewed | :/Draft Batch 5 of Part 5
-Distillation families | 53 | reviewed | :/Give the reason each distillation loss does or does not see a rotation
-FitNets and feature matching | 59 | reviewed | :/Open FitNets with the depth limit that output losses hit
-Attention transfer |  | reviewed | :/Say why attention transfer drops the channel index before defining the map
-Relational distillation |  | reviewed | :/Explain what the angle loss adds when distances already fix every angle
-Contrastive representation distillation |  | reviewed | :/Derive the information bound that lets the CRD critic train the student
-Decoupled distillation |  | reviewed | :/Explain the wrong-class weight as the second of two decisions
-The DeiT distillation token |  | reviewed | :/Motivate the distillation token by the compromise one output forces
-Patient and consistent teachers |  | reviewed | :/Explain why a shared view makes every crop a valid comparison
-Sequence distillation |  | reviewed | :/Derive why one teacher string is a biased target for sequence distillation
-Forward and reverse KL |  | reviewed | :/Show with logit gradients why reverse KL is slow to recover a missed mode
-On-policy distillation |  | reviewed | :/Separate the gradient on-policy distillation follows from the coupled one
-Reasoning traces |  | reviewed | :/Motivate rationales as a second target that is absent at test time
-Affinity mimicking | 56 | reviewed | :/Integrate the second TinyCLIP survey batch
-Weight inheritance | 57 | reviewed | :/Show why text loses depth and image loses width before stating the rule
-Progressive compression | 58 | reviewed | :/Cost staged compression with the paper's batch and a forward-only teacher
-Comparing CLIP distillation methods | 60 | reviewed | :/Explain why the two CLIP distillation rankings need not conflict
-MobileCLIP |  | reviewed | :/Explain why teacher embeddings can be cached and what a replay must match
-Number formats |  | reviewed | :/Motivate floating point spacing before deriving it
-Post-training quantisation |  | reviewed | :/Derive when clipping an outlier pays and why bit width decides it
-Quantisation-aware training |  | reviewed | :/Justify the straight-through slope and compare it with post-training results
+Chapter | Tour | Status
+---|---|---
+Where the parameters go | 49 | reviewed
+Magnitude pruning |  | reviewed
+Lottery tickets |  | reviewed
+Structured pruning | 50 | reviewed
+Learnable masks | 51 | reviewed
+Factoring a deployed layer |  | reviewed
+Soft labels | 52 | reviewed
+The squared temperature factor | 55 | reviewed
+Distillation families | 53 | reviewed
+FitNets and feature matching | 59 | reviewed
+Attention transfer |  | reviewed
+Relational distillation |  | reviewed
+Contrastive representation distillation |  | reviewed
+Decoupled distillation |  | reviewed
+The DeiT distillation token |  | reviewed
+Patient and consistent teachers |  | reviewed
+Sequence distillation |  | reviewed
+Forward and reverse KL |  | reviewed
+On-policy distillation |  | reviewed
+Reasoning traces |  | reviewed
+Affinity mimicking | 56 | reviewed
+Weight inheritance | 57 | reviewed
+Progressive compression | 58 | reviewed
+Comparing CLIP distillation methods | 60 | reviewed
+MobileCLIP |  | reviewed
+Number formats |  | reviewed
+Post-training quantisation |  | reviewed
+Quantisation-aware training |  | reviewed
 
 ## 6. GPUs and memory
 
-Chapter | Tour | Status | Commit
----|---|---|---
-Throughput and latency | 63 | reviewed | :/Rewrite throughput
-CPU and GPU | 64 | reviewed | :/Rewrite cpu-gpu
-SIMT execution | 65 | reviewed | :/Rewrite simt
-Warps and SMs | 66 | reviewed | :/Rewrite warps
-The GPU memory hierarchy | 67 | reviewed | :/Divide the A100 memory by thread and reorder passes to save traffic
-Bandwidth in numbers | 71 | reviewed | :/Turn bandwidth into a floor under run time and time a copy
-Arithmetic intensity | 72 | reviewed | :/Count operations per byte and let the tile size set the ratio
-The roofline model | 73 | reviewed | :/Bound a kernel by two limits and predict a measured knee
-CUDA kernels |  | reviewed | :/Rewrite cuda-kernel
-Profiling GPU work |  | reviewed | :/Find the limit by asking three questions in order
-CUDA blocks and grids |  | reviewed | :/Rewrite cuda-blocks
-Shared memory |  | reviewed | :/Rewrite shared-memory
-GPU synchronisation |  | reviewed | :/Rewrite synchronisation
-Occupancy |  | reviewed | :/Count the warps that hide a trip to device memory
-Coalesced access |  | reviewed | :/Count the packets a warp fetches for each index pattern
-Naive matmul |  | reviewed | :/Rewrite naive-matmul
-Matmul tiled for caches |  | reviewed | :/Rewrite cache-tiled-matmul
-Matmul tiled for GPUs |  | reviewed | :/Share matrix tiles inside a thread block and choose the tile width
-Tensor cores |  | reviewed | :/Explain matrix units by the inputs they reuse
-Mixed precision | 68 | reviewed | :/Freeze a float16 weight and keep a master copy
-Loss scaling |  | reviewed | :/Slide float16 gradients into range by scaling the loss
-Activation checkpointing | 69 | reviewed | :/Replay groups of layers to shrink the activation peak
-Gradient accumulation | 70 | reviewed | :/Build one optimiser step from several microbatches
-Effective batch and contrastive negatives | 79 | reviewed | :/Recover the missing negatives from cached embedding gradients
-Attention reads and writes |  | reviewed | :/Count every trip that ordinary attention makes to memory
-The matrix that does not fit |  | reviewed | :/Show that the score matrix outgrows every fast memory
-Tile attention |  | reviewed | :/Tile the two products of attention and leave the softmax out
-The softmax obstacle |  | reviewed | :/Reduce the softmax obstacle to one missing number per tile
-Online softmax |  | reviewed | c71ff2b
-FlashAttention |  | reviewed | :/Assemble FlashAttention and time one tile against the hardware
-FlashAttention backward |  | reviewed | :/Rebuild attention patches in the backward pass from two numbers
-FlashAttention-2 |  | reviewed | :/Find the three gaps left after the traffic was gone
-FlashAttention-3 |  | reviewed | :/Overlap softmax with products and rotate before rounding to 8 bits
-After FlashAttention-3 |  | reviewed | :/Count cycles per unit to compare attention kernels after version 3
-Triton |  | reviewed | :/Write a fused softmax and a tiled attention kernel in Triton
-torch.compile |  | reviewed | :/Fuse a chain of operations and count the graph breaks
-GPU interconnects |  | reviewed | :/Price each path out of a GPU in missed operations
-Collective communication |  | reviewed | :/Follow a sum around a ring and split it into two halves
-Data parallelism |  | reviewed | :/Average gradients across copies and count tokens per GPU
-ZeRO |  | reviewed | :/Put the optimiser between the two halves of an all-reduce
-Fully sharded data parallelism |  | reviewed | :/Gather one layer at a time from slices on eight GPUs
-Tensor parallelism |  | reviewed | :/Cut an MLP across GPUs so that one sum closes the block
-Pipeline parallelism |  | reviewed | :/Count the empty slots in a pipeline of layers
-Expert parallelism |  | reviewed | :/Send tokens to the GPUs that hold their experts
+Chapter | Tour | Status
+---|---|---
+Throughput and latency | 63 | reviewed
+CPU and GPU | 64 | reviewed
+SIMT execution | 65 | reviewed
+Warps and SMs | 66 | reviewed
+The GPU memory hierarchy | 67 | reviewed
+Bandwidth in numbers | 71 | reviewed
+Arithmetic intensity | 72 | reviewed
+The roofline model | 73 | reviewed
+CUDA kernels |  | reviewed
+Profiling GPU work |  | reviewed
+CUDA blocks and grids |  | reviewed
+Shared memory |  | reviewed
+GPU synchronisation |  | reviewed
+Occupancy |  | reviewed
+Coalesced access |  | reviewed
+Naive matmul |  | reviewed
+Matmul tiled for caches |  | reviewed
+Matmul tiled for GPUs |  | reviewed
+Tensor cores |  | reviewed
+Mixed precision | 68 | reviewed
+Loss scaling |  | reviewed
+Activation checkpointing | 69 | reviewed
+Gradient accumulation | 70 | reviewed
+Effective batch and contrastive negatives | 79 | reviewed
+Attention reads and writes |  | reviewed
+The matrix that does not fit |  | reviewed
+Tile attention |  | reviewed
+The softmax obstacle |  | reviewed
+Online softmax |  | reviewed
+FlashAttention |  | reviewed
+FlashAttention backward |  | reviewed
+FlashAttention-2 |  | reviewed
+FlashAttention-3 |  | reviewed
+After FlashAttention-3 |  | reviewed
+Triton |  | reviewed
+torch.compile |  | reviewed
+GPU interconnects |  | reviewed
+Collective communication |  | reviewed
+Data parallelism |  | reviewed
+ZeRO |  | reviewed
+Fully sharded data parallelism |  | reviewed
+Tensor parallelism |  | reviewed
+Pipeline parallelism |  | reviewed
+Expert parallelism |  | reviewed
 
 ## 7. Scale and frontier models
 
-Chapter | Tour | Status | Commit
----|---|---|---
-Pretraining data |  | reviewed | :/Follow web text through its filters and find near copies
-Kaplan scaling laws |  | reviewed | :/Fit a straight line to loss and predict a model nobody trained
-Chinchilla compute allocation |  | reviewed | :/Slide along a fixed budget and find the Chinchilla valley
-Scaling after Chinchilla |  | reviewed | :/Count the served tokens and train a smaller model for longer
-Model evaluation |  | reviewed | :/Ask how a score was computed and how much of it is luck
-Benchmark contamination |  | reviewed | :/Ask whether the model has seen the exam
-Emergent abilities debate |  | reviewed | :/Grade one smooth model twice and make a skill appear to jump
-Training compute by year |  | reviewed | :/Weigh a training run by its arithmetic in two independent ways
-FLOPs per dollar |  | reviewed | :/Turn a training bill into work per dollar and follow the budgets
-Power and energy |  | reviewed | :/Turn GPU hours into gigawatt hours and separate power from energy
-Algorithmic progress |  | reviewed | :/Shift the loss curve left and call the distance algorithmic progress
-What compute jumps enabled |  | reviewed | :/Split a compute jump into chips, time and speed before crediting it
-Supervised fine-tuning |  | reviewed | :/Grade the answer tokens and teach a model to reply
-LoRA |  | done | :/Show what the rank limit does to the first LoRA step
-Reward models |  | reviewed | :/Fit one score per answer from who beat whom
-Policy gradients |  | reviewed | :/Push sampled answers by their advantage and climb the average reward
-PPO |  | reviewed | :/Reuse a batch of samples and stop when it is used up
-RLHF |  | reviewed | :/Chase a learned score on a leash and watch the true score turn
-DPO |  | reviewed | :/Read the reward out of the policy and drop the reward model
-Constitutional methods |  | reviewed | :/Let a model judge under written rules and cap its confidence
-Chain of thought |  | reviewed | :/Give a model scratch paper and count the layers it buys
-Self-consistency |  | reviewed | :/Let forty samples vote and see when the crowd is wrong
-Verifiers |  | reviewed | :/Pick one right answer out of many and meet the traps
-Process rewards |  | reviewed | :/Mark every line of a solution and find the weak step
-Search over reasoning |  | reviewed | :/Explore partial solutions and cut the branches that cannot win
-RL on verifiable rewards |  | reviewed | :/Reward answers with a program and find the problems that teach
-GRPO |  | reviewed | :/Grade each answer against its siblings and drop the critic
-Test-time compute |  | reviewed | :/Spend compute on the answer and ask when a bigger model is cheaper
-The o1 generation |  | reviewed | :/Separate what was published about o1 from what was guessed
-The R1 generation |  | reviewed | :/Read an open reasoning recipe and price it
-Reasoning after R1 |  | reviewed | :/Compare later reasoning models by score, effort and tools
-KV cache |  | reviewed | :/Keep old keys and values because the past does not change
-Prefill and decode |  | reviewed | :/Time one pass against two limits and split serving into two phases
-Continuous batching |  | reviewed | :/Swap requests between decoding steps and fill the idle slots
-Paged attention |  | reviewed | :/Give the cache out in small blocks and let answers share them
-Speculative decoding |  | reviewed | :/Let a small model guess ahead and repair what the target rejects
-Long context |  | reviewed | :/Pay for long prompts in memory, squared work and recall
-Retrieval-augmented generation |  | reviewed | :/Rewrite rag
-Agents and tool use |  | reviewed | :/Put a model in a loop that acts, and count what each step risks
-Interpretability |  | reviewed | :/Separate what a network contains from what it uses
-The frontier today |  | reviewed | :/Date the frontier and mark what nobody has published
+Chapter | Tour | Status
+---|---|---
+Pretraining data |  | reviewed
+Kaplan scaling laws |  | reviewed
+Chinchilla compute allocation |  | reviewed
+Scaling after Chinchilla |  | reviewed
+Model evaluation |  | reviewed
+Benchmark contamination |  | reviewed
+Emergent abilities debate |  | reviewed
+Training compute by year |  | reviewed
+FLOPs per dollar |  | reviewed
+Power and energy |  | reviewed
+Algorithmic progress |  | reviewed
+What compute jumps enabled |  | reviewed
+Supervised fine-tuning |  | reviewed
+LoRA |  | done
+Reward models |  | reviewed
+Policy gradients |  | reviewed
+PPO |  | reviewed
+RLHF |  | reviewed
+DPO |  | reviewed
+Constitutional methods |  | reviewed
+Chain of thought |  | reviewed
+Self-consistency |  | reviewed
+Verifiers |  | reviewed
+Process rewards |  | reviewed
+Search over reasoning |  | reviewed
+RL on verifiable rewards |  | reviewed
+GRPO |  | reviewed
+Test-time compute |  | reviewed
+The o1 generation |  | reviewed
+The R1 generation |  | reviewed
+Reasoning after R1 |  | reviewed
+KV cache |  | reviewed
+Prefill and decode |  | reviewed
+Continuous batching |  | reviewed
+Paged attention |  | reviewed
+Speculative decoding |  | reviewed
+Long context |  | reviewed
+Retrieval-augmented generation |  | reviewed
+Agents and tool use |  | reviewed
+Interpretability |  | reviewed
+The frontier today |  | reviewed
 
 ## 8. TinyCLIP
 
-Chapter | Tour | Status | Commit
----|---|---|---
-A tour of TinyCLIP | 1 | done | 64d21f0
-Read the TinyCLIP paper | 61 | done | :/State what TinyCLIP's tables hold fixed and where its weights come from
-Trace the official code | 62 | done | :/Explain what the soft loss charges for when teacher and student share a checkpoint
-A0. Attention and a ViT block | 37 | done | :/Show a wrong axis order that keeps the A0 output shape
-A1. Zero-shot CIFAR | 45 | done | :/Bound how little one exchanged class name moves accuracy in A1
-Data. COCO and Flickr30k | 47 | done | :/Quantify the split leak and the gallery effect in the Data task
-Plan a small experiment | 80 | done | :/Correct the memory ledger and name the shared scale as a confound
-Read the results | 81 | done | :/Derive paired noise and the break-even query count for a distilled student
+Chapter | Tour | Status
+---|---|---
+A tour of TinyCLIP | 1 | done
+Read the TinyCLIP paper | 61 | done
+Trace the official code | 62 | done
+A0. Attention and a ViT block | 37 | done
+A1. Zero-shot CIFAR | 45 | done
+Data. COCO and Flickr30k | 47 | done
+Plan a small experiment | 80 | done
+Read the results | 81 | done

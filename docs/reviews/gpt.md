@@ -6,7 +6,7 @@ Fixed the historical attribution, contamination metric, scope of the masked-mode
 
 Matched the six retained crops to the source figures. BERT fig. 3, Stahlberg and Byrne fig. 3, and Du et al. fig. 1 have CC BY 4.0 proceedings editions linked in the captions. Reuse permission remains unverified for Bengio et al. fig. 1, Holtzman et al. fig. 2 and Brown et al. fig. 2.1. The Bengio paper carries an author copyright notice, and the two arXiv records list a nonexclusive distribution licence to arXiv.
 
-Metadata for integration. Keep the GPT graph entry unchanged. In revision.ts, replace the size recall text with "Compare the first loss with the logarithm of the vocabulary size. A much lower value can suggest a leak." Add these source records to sources.json if absent.
+Metadata for integration. Keep the GPT graph entry unchanged. In book/exercises/gpt.yaml, replace the size recall text with "Compare the first loss with the logarithm of the vocabulary size. A much lower value can suggest a leak." Add these source records to sources.json if absent.
 
 ```json
 {

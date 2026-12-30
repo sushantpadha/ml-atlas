@@ -328,12 +328,12 @@ The ViT paper's 2-4× advantage was against BiT ResNets, an older ConvNet; ConvN
 ## 12. What must survive from the old page
 
 - **Section ids** `borrow`, `reader`, `shapes`, `habits`, `resize` (add new ids around them; suggested: `borrow` intro, `habits` locality or inductive bias, `shapes` the model, `reader` readout, `resize` position and resolution). The old titles ("Hire a reader") must become technical.
-- **`src/revision.ts` `vit`:** the prompt follows section `reader` (two gulls, one sky, scores 2, 2, 0 → about 47% each, 94% together). Recall anchors: `reader` ("class token is a learned query…"), `resize` ("A new image size breaks only the position table. Interpolate its grid."). Keep a gull example in `reader`.
+- **`book/exercises/vit.yaml` `vit`:** the prompt follows section `reader` (two gulls, one sky, scores 2, 2, 0 → about 47% each, 94% together). Recall anchors: `reader` ("class token is a learned query…"), `resize` ("A new image size breaks only the position table. Interpolate its grid."). Keep a gull example in `reader`.
 - **`checks/vit.py`** asserts `vit_size(...)` = 86,567,656 and the bare counts. Keep that function and its sample inside `<CodeOnly>`; move the check if the sample moves.
 - **Keep:** the static SVG shapes figure (224 → 196×768 → 197×768 → 12 blocks → 1000; may stay beside `vit-model.webp`), the 12d² estimate, 86M, 197 and 577 rows and the factor 8.6, B/16 vs B/32 factor 15.5, the Check yourself items (no position table; read a patch row instead; B/32 speed; no causal mask), CLIP's extra layer norm, TinyCLIP's 197 rows × 768.
 - **Old code sample** `x = blocks(x)` pseudocode: it has no block internals and no head reshape; it may stay as is.
 - **Fix in the old text:** "With 14 to 300 million images the order changes" (at 14M ViT roughly matches BiT; it leads at JFT scale); "Attention then treats every pair of patches alike" (alike up to what contents and position vectors say).
-- Browser tests: no `vit`-specific string found by grep in `checks/*.mjs` or `src/revision.ts` beyond the above.
+- Browser tests: no `vit`-specific string found by grep in `checks/*.mjs` or `book/exercises/vit.yaml` beyond the above.
 
 ## 13. Figures (`public/figures/vit/`, all under 50 KB, checked at 390 px)
 

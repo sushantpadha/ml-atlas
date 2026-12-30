@@ -1,0 +1,11 @@
+prediction:
+  - after: processing
+    question: "Two classes of a teacher and a student are merged into one. When does the divergence between them stay the same?"
+    answer: "When the two have the same conditional distribution within the merged pair, among cases where the teacher reaches it. Otherwise it falls, given that it was finite."
+recall:
+  - section: chain
+    text: "State the chain rule and say which law averages the conditional term."
+  - section: processing
+    text: "Derive data processing by factoring one joint law in two orders."
+  - section: pinsker
+    text: "Reduce Pinsker's inequality to two outcomes and say why the converse fails."

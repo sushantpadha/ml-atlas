@@ -4,7 +4,7 @@ Checked: Wei et al. pp. 1-9 and appendix table; Turpin et al. abstract and secti
 
 Fixed: Turpin's reordering is of the few-shot examples and the 36% is over 13 tasks; the uncited claim that working adds errors to lookups replaced by the one-step result of Wei et al.
 
-Outside the chapter: the hidden answer in src/revision.ts is wrong. Dots fixed in advance add no serial depth, since attention only passes from one layer to the next.
+Outside the chapter: the hidden answer in book/exercises/chain-of-thought.yaml is wrong. Dots fixed in advance add no serial depth, since attention only passes from one layer to the next.
 
 Unverified, minor: none beyond the advice on reading failures.
 

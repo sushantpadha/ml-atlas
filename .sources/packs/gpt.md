@@ -390,10 +390,10 @@ One-shot below zero-shot on LAMBADA: the one- and few-shot prompts use a differe
 
 ## From the old chapters
 
-- Ids in `gpt.mdx`: `chain`, `shift`, `score`, `write`, `size`. Keep all (titles may change). `src/revision.ts` (`gpt`, about line 1205): prediction prompt after `score` ("one word in a thousand probability zero": answer, loss infinite); recall items point at `shift` and `size` (first loss against log |𝒱|). So the loss material stays at `score` and the parameter counts or checks at `size`.
+- Ids in `gpt.mdx`: `chain`, `shift`, `score`, `write`, `size`. Keep all (titles may change). `book/exercises/gpt.yaml` (`gpt`, about line 1205): prediction prompt after `score` ("one word in a thousand probability zero": answer, loss infinite); recall items point at `shift` and `size` (first loss against log |𝒱|). So the loss material stays at `score` and the parameter counts or checks at `size`.
 - Keep the inline SVG in `shift` (inputs "the ferry left the", targets "ferry left the pier"), the 0.5/0.25/0.8 example, the counts, both code tests (late-token change, first-batch loss), the BERT comparison "154 of 1023" (15% of 1024).
 - `checks/gpt.py` asserts 0.693, 1.386, 0.223, 2.303, 0.768, 2.15, 10.8, 85.1/38.6/124.4M, 154, 20.1, 10.0. Extend it with the worked example above.
-- `masks` ids `leak`, `zero`, `triangle`, `opposite`, `hold`; `bert` ids `blank`, `corrupt`, `loss`, `use`. Both are still separate pages with their own `revision.ts` entries and checks (`checks/masks.py`, `checks/bert.py`); leave them unless the coordinator redirects the pages. Take `masks` core (the table above, triangle, padding) into section 3.
+- `masks` ids `leak`, `zero`, `triangle`, `opposite`, `hold`; `bert` ids `blank`, `corrupt`, `loss`, `use`. Both are still separate pages with their own `book/exercises/gpt.yaml` entries and checks (`checks/masks.py`, `checks/bert.py`); leave them unless the coordinator redirects the pages. Take `masks` core (the table above, triangle, padding) into section 3.
 - Fix or drop from old text: "A model that is good at one small question ... is a model of complete texts" needs the EOS condition; "GPT uses almost the same design" is fine for GPT-3.
 - `src/sources.json` has `gpt1`, `gpt2`, `gpt3`, `gpt2code`, `bert`, `nucleus`, `gnmt`, `transformer`, `instructgpt`. New: shannon48, bengio03, tight (Du et al. 2023), welleck-consist, sched, huszar-ss, he-exposure, schmidt-exposure, catemptytongue, wang-cho, cho-erratum, goyal-mlmebm, mlm-incons, rethink-demo, theis, reversal, ordermatters. Check for existing ids first.
 

@@ -1,13 +1,11 @@
 # Working in the repo
 
 - **One source per rule.** Your brief in `docs/briefs/` sets the task, and `docs/STYLE.md` sets the writing, figures and sources. `SPEC.md` covers the app and the TinyCLIP facts.
-- **Status.** `docs/status.json` holds each chapter's status. The app and the table in `docs/PROGRESS.md` read it, so run `npm run progress` after a change.
-  - `planned`: no `.mdx` file and no entry in `docs/status.json`.
+- **Status.** The `status` key in `book/chapter-plans/<id>.md` holds the chapter's status. The app and the table in `docs/PROGRESS.md` read it, so run `npm run progress` after a change.
+  - `planned`: no `.mdx` file.
   - `drafted`: written, awaiting `docs/briefs/review.md`.
   - `reviewed`: `docs/reviews/<id>.md` starts with `PASS`.
   - `done`: the owner signed it off.
-
-  In its `commit` field, a unique subject search such as `:/Draft the InfoNCE chapter` survives rebasing.
 - **Models.** Sonnet or Sol writes, reviews and makes simple structural changes. Helium does light style review. Astra does heavy research and deep technical review only. Codex usage is scarce and shared by Astra and Sol, so a Codex session does one task from a prepared context, uses plain `rtk` commands and starts no subagents.
 - **Checks.** Run `npm run check` after each batch. Run `npm run browser` (390 px and 1440 px) once per 5 to 10 chapters, or after adding an interactive figure.
 - **Worktrees.** Only agents that run in parallel get one. A lone session works on `main`.
@@ -21,8 +19,8 @@
 
 Each stage has a brief or a file that owns its rules.
 
-1. **Topic.** Pick a node in `src/graph.ts`, following `docs/PROGRESS.md` unless the owner says otherwise.
-2. **Spine.** Frame the chapter's cluster into `docs/SPINE.md`: `docs/briefs/gather.md`, step 1.
+1. **Topic.** Pick a chapter in `book/chapter-plans/`, following `docs/PROGRESS.md` unless the owner says otherwise.
+2. **Plan.** Frame the chapter's cluster into `book/chapter-plans/<id>.md`: `docs/briefs/gather.md`, step 1.
 3. **Pack.** Build the chapter's details in `.sources/packs/<id>.md`: `docs/briefs/gather.md`, step 2.
 4. **Write.** `docs/briefs/write.md`.
 5. **Integrate**, as below.
@@ -36,7 +34,7 @@ Each stage has a brief or a file that owns its rules.
 Only the coordinator edits the shared files.
 
 1. Merge the branches.
-2. Apply the proposed entries to `src/sources.json`, `src/graph.ts` and `src/revision.ts` with targeted edits. In `docs/status.json`, set new pages to `drafted` and each `PASS` to `reviewed`.
+2. Apply the proposed entries to `src/sources.json`, `book/chapter-plans/<id>.md` and `book/exercises/<id>.yaml` with targeted edits. Add a new chapter to `book/order.yaml`. In the plans, set the `status` of new pages to `drafted` and of each `PASS` to `reviewed`.
 3. Run `npm run progress`, `npm run bib` and the checks above.
 4. Commit, run `rtk git push atlas main`, and remove the merged worktrees and branches. Leave other people's untracked files alone.
 

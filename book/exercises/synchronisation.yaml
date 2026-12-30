@@ -1,0 +1,9 @@
+prediction:
+  - after: barrier
+    question: "A tiled loop keeps the barrier after the writes and drops the one after the reads. What can go wrong?"
+    answer: "A fast thread can overwrite the tile for the next step while a slow thread is still reading the current one."
+recall:
+  - section: barrier
+    text: "One barrier separates writes from reads, the other separates reads from the next writes."
+  - section: everyone
+    text: "All non-exited threads in the block must reach the same block barrier."

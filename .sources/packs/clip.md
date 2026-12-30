@@ -4,7 +4,7 @@ Page numbers are PDF pages of the linked version. Everything marked **[ours]** i
 
 ## 1. Brief
 
-- **Entry** (docs/SPINE.md). Core: "A caption can describe several attributes without a fixed class list. Two encoders can score every pairing after one pass per input, and training in both directions asks each modality to distinguish its alternatives." Math: project pooled image and end-of-text features to width d, normalise, S = exp(t) U V^T in O(B^2 d), average cross-entropies on S and its transpose, derive dL/dS. Boundaries: recall ViT and block pooling; unlike SimCLR the diagonal is the target; transpose before normalising.
+- **Entry** (book/chapter-plans/clip.md). Core: "A caption can describe several attributes without a fixed class list. Two encoders can score every pairing after one pass per input, and training in both directions asks each modality to distinguish its alternatives." Math: project pooled image and end-of-text features to width d, normalise, S = exp(t) U V^T in O(B^2 d), average cross-entropies on S and its transpose, derive dL/dS. Boundaries: recall ViT and block pooling; unlike SimCLR the diagonal is the target; transpose before normalising.
 - **Tier** full (3,000+ words, all six depth moves). Part 4, parent `infonce`, needs `temperature`, `vit`, `block`. Question: "How can images and sentences share a classifier?"
 - **Children:** `zero-shot`, `noise`, `siglip`, `vlm`. Also used by `affinity`, `mobileclip`, `effective-batch`, `softmax`, `simclr`, `metric-learning`.
 
@@ -19,7 +19,7 @@ Page numbers are PDF pages of the linked version. Everything marked **[ours]** i
 
 ### What must survive from src/chapters/clip.mdx
 
-- Section ids `problem`, `towers`, `loss`, `cost`, `limits` (titles may change). No `src/revision.ts` entry and no interactive figure for this chapter.
+- Section ids `problem`, `towers`, `loss`, `cost`, `limits` (titles may change). No `book/exercises/clip.yaml` entry and no interactive figure for this chapter.
 - Figure `figures/clip/clip-fig1-training.webp` and ours `figures/clip/grid.svg`. `checks/clip.py` regenerates `grid.svg` and asserts it, so keep this example exactly:
   - cosines C (image by text) = [[.30,.20,.10],[.10,.25,.15],[.28,.05,.20]], S = 10C.
   - cell (image 3, text 1): logit 2.8, not a pair; probability 0.645 along row 3 and 0.419 down column 1. So image 3 ranks text 1 above its own text, while image 1 still ranks first for text 1.

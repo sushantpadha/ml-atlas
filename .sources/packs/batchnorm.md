@@ -8,7 +8,7 @@ Symbols follow `src/notation.md`: rows are examples or tokens, the last axis hol
 
 - `src/graph.ts:108`: `batchnorm`, tier 2, **standard**, needs `mlp`, `variance`, `backprop`. Question "How can a layer keep its activation scale manageable during training?" Answer "Batch norm standardises each feature using batch statistics, then learns a scale and offset." Connection from `grpo` (graph.ts:1342).
 - `src/graph.ts:109`: `layernorm`, tier 2, **full**. Question "How can each token control its own feature scale without batch statistics?" `block` needs it, `rmsnorm` needs it.
-- No `batchnorm.mdx` or `layernorm.mdx` exists, and `src/revision.ts` has no card for either. Nothing has to survive except the two ids and graph strings.
+- No `batchnorm.mdx` or `layernorm.mdx` exists, and `book/exercises/batchnorm.yaml` has no card for either. Nothing has to survive except the two ids and graph strings.
 - The spine anchors one survey at `batchnorm` covering `layernorm`. The graph gives `layernorm` its own `full` page. Section 13 is written to stand alone as that page; the shared theory (sections 3 and 4) should be linked, not repeated.
 - Owned elsewhere: signal scale at step zero, residual downscaling and Yang et al.'s gradient explosion (`initialisation`); pre-LN versus post-LN, RMSNorm (`block`); Adam, decoupled decay, warmup (`adam`); shuffled and synchronised batch statistics in contrastive training (`moco`, `simclr`, `data-parallel`).
 

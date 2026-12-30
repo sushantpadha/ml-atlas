@@ -1,4 +1,4 @@
-import { revision } from "../src/revision";
+import { book } from "../src/book";
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -25,15 +25,15 @@ for (const file of readdirSync("src/chapters").filter((name) =>
       new Set(sections.map((m) => m[1])).size === sections.length,
     id,
   );
-  const review = revision[id];
+  const review = book.exercises[id];
   if (review)
     for (const key of [
-      review.after,
-      ...review.recall.map(([anchor]) => anchor),
+      ...review.prediction.map((p) => p.after),
+      ...review.recall.map((r) => r.section),
     ]) {
       assert(
         sections.some((m) => m[1] === key),
-        id + " invalid revision target " + key,
+        id + " invalid exercise target " + key,
       );
     }
   const withoutMath = text.replace(/(\$\$?)([\s\S]*?)(?<!\\)\1/g, "");
@@ -102,6 +102,8 @@ for (const file of readdirSync("src/chapters").filter((name) =>
   examples.push({ script, samples });
   ids.add(id);
 }
+for (const id of Object.keys(book.exercises))
+  assert(ids.has(id), id + " has exercises but no text");
 const result = spawnSync(python, ["checks/examples.py"], {
   input: JSON.stringify(examples),
   encoding: "utf8",

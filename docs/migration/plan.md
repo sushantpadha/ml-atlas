@@ -30,6 +30,8 @@ The target is `target-chapter-plan.md`.
 | A few lines of scope | 156 | Add topics. Written chapters take theirs from their section headings. |
 | No plan | 6 | Write one from the finished chapter. |
 
+Read `docs/migration/dropped.md` first. It holds the page-number and source conventions of the older plans for Parts 4, 5 and 8, and the rule for which survey proves a shared result. The old anchor table named some chapters only in words, so Part 6 needs `coveredBy` edges for the attention tiling, `triton` and later FlashAttention chapters.
+
 Work from the top down within each part:
 
 1. The Opus reviewer reads the book-plan and part-plan, and applies any reorganisation you accepted in issue #10. This avoids cleaning a plan for a chapter that will be merged away.

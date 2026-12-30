@@ -387,7 +387,7 @@ No interactive figures. Static SVGs and tables only. Code samples and numbers ha
 | `swiglu` | `gate`, `budget` |
 | `masks` (moving to `gpt`) | `leak`, `zero`, `triangle`, `opposite`, `hold` |
 
-**`src/revision.ts` anchors and what they assume:**
+**`book/exercises/block.yaml` anchors and what they assume:**
 
 - `block`: after `trace` ("Attention returns zeros... What does the MLP receive?" answer (1, −1, 1, −1)); recall `wires` (keep the stream free of norms), `count` (about 12d²).
 - `heads`: after `corner` (values (3,1), (5,1)); recall `corner`, `split`.

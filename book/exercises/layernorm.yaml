@@ -1,0 +1,11 @@
+prediction:
+  - after: invariance
+    question: "Multiply only the last column of the example matrix by ten. Does layer norm change only the last output?"
+    answer: "No. The mean and spread are shared by all three neurons, so all the normalised values can change."
+recall:
+  - section: axis
+    text: "Say which entries share one mean and variance in a batch of sequences."
+  - section: backward
+    text: "Name the two projections and the directions of the input that receive no gradient."
+  - section: stream
+    text: "List the writers that must be scaled together for the logits to stay the same."

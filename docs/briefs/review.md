@@ -1,6 +1,6 @@
 # Review
 
-Make each listed chapter one a reader can trust and follow. Read `docs/STYLE.md`, then only the current chapter's files: `src/chapters/<id>.mdx`, `checks/<id>.py`, `docs/reviews/<id>.md` and `.sources/packs/<id>.md` if present. Get its graph entry with `rtk grep '"<id>"' src/graph.ts`. Never read `graph.ts`, `sources.json`, `revision.ts` or `SPINE.md` whole. Do not open the model chapters, GitHub issues or writing skills.
+Make each listed chapter one a reader can trust and follow. Read `docs/STYLE.md`, then only the current chapter's files: `src/chapters/<id>.mdx`, `checks/<id>.py`, `docs/reviews/<id>.md` and `.sources/packs/<id>.md` if present. Its links are in the front matter of `book/chapter-plans/<id>.md`. Never read `sources.json` whole. Do not open the model chapters, GitHub issues or writing skills.
 
 Finish and commit each chapter before the next:
 
@@ -14,4 +14,4 @@ Keep section and chapter ids, correct equations, values, citations and code, fig
 
 Replace `docs/reviews/<id>.md`. The first line starts with `PASS` if every remaining claim is supported or listed as minor and unverified, else `FAIL` and why. Then, briefly: checked, fixed, added claims, unverified, where to look.
 
-Return under 300 words: commit SHAs, verdicts, main fixes as `file:line`, and exact entries for `src/sources.json`, `src/graph.ts` and `src/revision.ts`. Do not edit those or `docs/status.json`. Do not push.
+Return under 300 words: commit SHAs, verdicts, main fixes as `file:line`, and exact entries for `src/sources.json`, `book/chapter-plans/<id>.md` and `book/exercises/<id>.yaml`. Do not edit those. Do not push.

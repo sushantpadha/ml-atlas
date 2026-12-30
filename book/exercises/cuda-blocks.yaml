@@ -1,0 +1,9 @@
+prediction:
+  - after: why
+    question: "Could a barrier across a whole grid be safe if every block were resident at once?"
+    answer: "Yes, with a supported cooperative launch and a grid that fits the device's residency limits. An ordinary launch gives no guarantee that every block can reach a grid-wide barrier."
+recall:
+  - section: why
+    text: "A block is resident on one SM, so it can wait for itself. A grid need not be resident at once."
+  - section: cooperate
+    text: "Every thread of the block must reach the same barrier."

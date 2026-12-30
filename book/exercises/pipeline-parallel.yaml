@@ -1,0 +1,9 @@
+prediction:
+  - after: micro
+    question: "You keep four stages and want the bubble below 5% of the time. How many microbatches do you need?"
+    answer: "At least 58. The idle share is 3 / (M + 3), so M + 3 has to exceed 60."
+recall:
+  - section: micro
+    text: "The line takes M + S - 1 steps. The share of idle slots falls as you add microbatches."
+  - section: mix
+    text: "Pipelining sends one row per token between stages. It is the split that crosses between servers."

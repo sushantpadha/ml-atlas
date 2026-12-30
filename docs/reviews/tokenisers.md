@@ -6,7 +6,7 @@ Ran OpenAI CLIP's SimpleTokenizer with its released vocabulary. "May" and "may" 
 
 Fixed the attribution of lowercasing to the tokeniser. Added exact pieces and removed the claim about the frequency of standalone trailing spaces in training. The numbers illustrate place-value alignment across pieces. See the stages and blame sections.
 
-Metadata for integration. Keep the tokenisers graph entry unchanged. In revision.ts, replace the there recall text with "Treat the space as a symbol and the pieces join back into the normalised text." Add these source records to sources.json.
+Metadata for integration. Keep the tokenisers graph entry unchanged. In book/exercises/tokenisers.yaml, replace the there recall text with "Treat the space as a symbol and the pieces join back into the normalised text." Add these source records to sources.json.
 
 ```json
 {

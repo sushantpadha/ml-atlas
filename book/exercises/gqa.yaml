@@ -1,0 +1,9 @@
+prediction:
+  - after: convert
+    question: "Two heads in a group have learned nearly identical keys. How much does averaging them hurt?"
+    answer: "The mean is close to both keys, so the scaled dot-product scores change little for bounded queries. Task quality also depends on the values and downstream layers."
+recall:
+  - section: between
+    text: "The number of key and value heads sets the cache. One is multi-query and all is standard attention."
+  - section: use
+    text: "Repeat each group in place. The order 0, 0, 1, 1 is right and 0, 1, 0, 1 loads without an error."

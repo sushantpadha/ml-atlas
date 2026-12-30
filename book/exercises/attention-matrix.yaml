@@ -1,0 +1,9 @@
+prediction:
+  - after: grow
+    question: "You move from float16 to float32. At what length does the matrix now fill one SM?"
+    answer: "At about 221 tokens. Half as many numbers fit, and the side of the square shrinks by the square root of two."
+recall:
+  - section: fit
+    text: "The square of a few hundred tokens fills an SM. A few thousand tokens fill the chip."
+  - section: need
+    text: "The scores are dot products of short rows. Rebuild a patch when you need it instead of storing the square."

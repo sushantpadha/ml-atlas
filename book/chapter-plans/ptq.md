@@ -21,7 +21,10 @@ research:
 - heldout: Output error and validation
 - transformer: Weight error and projection output error
 - channels: Per-channel scales
-- requantisation: Appendix: Integer requantisation
+
+## Appendix
+
+- requantisation: Integer requantisation
 
 ## Old plan, to trim
 

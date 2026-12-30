@@ -27,16 +27,19 @@ research:
 - evidence: Empirical comparisons of update rules and batch sizes
 - variants: Optimisation regimes and method selection
 - limits: Limits of the stochastic gradient model
-- sampling-order: Appendix: Sampling without replacement and reshuffling
-- iterate-noise: Appendix: Gradient noise that depends on the iterate
-- diminishing: Appendix: Convergence with diminishing steps
-- inverse-time: Appendix: The inverse-time convergence bound
-- noise-scale: Appendix: A local gradient noise scale
-- averaging: Appendix: Iterate averaging
-- spectral: Appendix: Heavy-ball roots and stationary covariance
-- nonconvex: Appendix: Expected gradient norms for nonconvex objectives
-- generalisation-budgets: Appendix: Generalisation at different budgets
-- variance-reduction: Appendix: Variance reduction for finite sums
+
+## Appendix
+
+- sampling-order: Sampling without replacement and reshuffling
+- iterate-noise: Gradient noise that depends on the iterate
+- diminishing: Convergence with diminishing steps
+- inverse-time: The inverse-time convergence bound
+- noise-scale: A local gradient noise scale
+- averaging: Iterate averaging
+- spectral: Heavy-ball roots and stationary covariance
+- nonconvex: Expected gradient norms for nonconvex objectives
+- generalisation-budgets: Generalisation at different budgets
+- variance-reduction: Variance reduction for finite sums
 
 ## Old plan, to trim
 

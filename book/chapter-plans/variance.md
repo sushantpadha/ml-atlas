@@ -26,8 +26,11 @@ research:
 - batch: Batch losses with shared negatives
 - evidence: Correlated repetitions in benchmarks
 - limits: What variance does not measure
-- appendix-sample: Appendix: the sample variance
-- appendix-numerics: Appendix: computing a variance in floating point
+
+## Appendix
+
+- appendix-sample: the sample variance
+- appendix-numerics: computing a variance in floating point
 
 ## Old plan, to trim
 

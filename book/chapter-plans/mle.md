@@ -27,10 +27,13 @@ research:
 - failures: Failures of the regularity conditions
 - evidence: Coverage and standard errors in practice
 - limits: Limits and open questions
-- metric: Appendix: Fisher information as a metric
-- convex: Appendix: Consistency for convex losses
-- matrix: Appendix: The matrix information bound
-- quadratic: Appendix: Quadratic log likelihoods
+
+## Appendix
+
+- metric: Fisher information as a metric
+- convex: Consistency for convex losses
+- matrix: The matrix information bound
+- quadratic: Quadratic log likelihoods
 
 ## Old plan, to trim
 

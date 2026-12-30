@@ -26,9 +26,12 @@ research:
 - resize: Position information and image resolution
 - evidence: Data, training recipes and architectural alternatives
 - limits: Limits of the comparisons
-- finite-scores: Appendix: Error and exactness at finite scores
-- patch-convolution: Appendix: Convolution on patch tokens
-- permutation: Appendix: Relabelling a patch grid
+
+## Appendix
+
+- finite-scores: Error and exactness at finite scores
+- patch-convolution: Convolution on patch tokens
+- permutation: Relabelling a patch grid
 
 ## Old plan, to trim
 

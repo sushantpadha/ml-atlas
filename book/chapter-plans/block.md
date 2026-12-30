@@ -30,9 +30,12 @@ research:
 - variants: RMSNorm, gated MLPs and parallel sublayers
 - evidence: Experimental evidence
 - limits: Limits and open questions
-- initial-gradient-bounds: Appendix: Gradient bounds at initialisation
-- selective-shift: Appendix: The selective shift in Yun's construction
-- memory: Appendix: The MLP as a key-value memory
+
+## Appendix
+
+- initial-gradient-bounds: Gradient bounds at initialisation
+- selective-shift: The selective shift in Yun's construction
+- memory: The MLP as a key-value memory
 
 ## Old plan, to trim
 

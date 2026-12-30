@@ -33,10 +33,13 @@ research:
 - shift: Robustness under natural distribution shift
 - failures: Word order and attribute binding
 - limits: Limits and open questions
-- expansion: Appendix: First-order expansion for linear towers
-- simplex: Appendix: The regular-simplex construction
-- sharding: Appendix: Sharded computation of the loss
-- bias: Appendix: Demographic probes
+
+## Appendix
+
+- expansion: First-order expansion for linear towers
+- simplex: The regular-simplex construction
+- sharding: Sharded computation of the loss
+- bias: Demographic probes
 
 ## Old plan, to trim
 

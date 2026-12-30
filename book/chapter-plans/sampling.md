@@ -23,7 +23,10 @@ research:
 - construction: The law of a constructed dataset
 - tinyclip: Image-caption batches in TinyCLIP
 - limits: Limits and open questions
-- random-dataset: Appendix: The empirical law of a random dataset
+
+## Appendix
+
+- random-dataset: The empirical law of a random dataset
 
 ## Old plan, to trim
 

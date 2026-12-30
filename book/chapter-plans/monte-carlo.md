@@ -20,8 +20,11 @@ research:
 - standard-error: Standard error and normal intervals
 - dependence: Dependent draws in batch losses
 - limits: Limits and open questions
-- accuracy: Appendix: Sampling error for zero-shot accuracy
-- tails: Appendix: Heavy tails and rare large losses
+
+## Appendix
+
+- accuracy: Sampling error for zero-shot accuracy
+- tails: Heavy tails and rare large losses
 
 ## Old plan, to trim
 

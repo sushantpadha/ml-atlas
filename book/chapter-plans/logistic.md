@@ -31,8 +31,11 @@ research:
 - rivals: Generative fits, probit and hinge
 - limits: Limits and open questions
 - reuse: The log loss with other scores
-- appendix-entropy: Appendix: the maximum entropy form
-- appendix-collapsibility: Appendix: an omitted independent feature
+
+## Appendix
+
+- appendix-entropy: the maximum entropy form
+- appendix-collapsibility: an omitted independent feature
 
 ## Old plan, to trim
 

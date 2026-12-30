@@ -26,11 +26,14 @@ research:
 - normalisation: Normalisation
 - evidence: Evidence
 - limits: Limits and open questions
-- appendix-correlation: Appendix: The correlation map
-- appendix-orthogonal: Appendix: Orthogonal weights
-- appendix-convolution: Appendix: Convolutional fan counts
-- appendix-fluctuation: Appendix: The general fluctuation theorem
-- appendix-scaling: Appendix: Learning rates and width
+
+## Appendix
+
+- appendix-correlation: The correlation map
+- appendix-orthogonal: Orthogonal weights
+- appendix-convolution: Convolutional fan counts
+- appendix-fluctuation: The general fluctuation theorem
+- appendix-scaling: Learning rates and width
 
 ## Old plan, to trim
 

@@ -24,7 +24,10 @@ research:
 - edges: Error at the edges and local linear regression
 - attention: Relation to attention
 - space: High dimensions and computational cost
-- appendix-rate: Appendix: bias and variance for small widths
+
+## Appendix
+
+- appendix-rate: bias and variance for small widths
 
 ## Old plan, to trim
 

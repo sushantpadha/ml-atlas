@@ -22,4 +22,7 @@ research:
 - alternatives: Choosing the factors
 - evidence: Measurements
 - timing: Fewer operations and less time
-- weighted: Appendix: The best map of rank r for given inputs
+
+## Appendix
+
+- weighted: The best map of rank r for given inputs

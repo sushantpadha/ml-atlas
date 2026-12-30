@@ -1,24 +1,26 @@
-Threads that share an array run at their own pace, so a thread can read a word before its owner has written it, or overwrite a word that another thread still needs. A block barrier rules out both, if every thread of the block takes part. This chapter derives where the barriers of a tiled loop must go and states what they do not cover.
+A thread reading a shared tile depends on the threads that fill it. If the block reuses the same array for the next tile, those writers also depend on the threads still reading it. Block barriers order both dependencies when placed between the conflicting accesses and reached by all participating threads.
 
-<Section id="hazard" title="A correct program that is sometimes wrong">
+<Section id="hazard" title="Dependencies in a shared tile">
 
 A <Link id="shared-memory">staged tile</Link> is filled cooperatively: each thread copies one word into shared memory and then reads words that other threads copied. Reduce this to two threads. Thread $0$ writes $s_0$ and then reads $s_1$; thread $1$ writes $s_1$ and then reads $s_0$.
 
-Each thread runs its own instructions in order, but nothing relates the order across threads. Keeping each pair in order, four instructions can interleave in $\binom{4}{2}=6$ ways. In four of them both writes come before both reads. In the other two, one thread finishes before the other starts, and it reads a word that has not been written. The result depends on timing, so a test can pass many times and then fail.
+To expose the hazard, consider a model that preserves each thread's program order and makes each write immediately visible. Without a barrier, this model can interleave instructions from different threads freely. Keeping each pair in order, four instructions can interleave in $\binom{4}{2}=6$ ways. In four of them both writes come before both reads. In the other two, one thread finishes before the other starts, and it reads a word that has not been written. The result depends on timing, so a test can pass many times and then fail.
 
-This is a read-after-write hazard. A loop over tiles adds its mirror image. After reading tile $k$, a fast thread starts writing tile $k+1$ into the same array while a slow thread is still reading tile $k$, which is a write-after-read hazard.
+This is a read-after-write dependency: a read must wait for the write that supplies its value. A loop over tiles adds its mirror image. After reading tile $k$, a fast thread starts writing tile $k+1$ into the same array while a slow thread is still reading tile $k$, which is a write-after-read hazard.
 
-> **The sharing rule.** Two accesses by different threads to the same shared word, at least one of them a write, must be ordered by synchronisation between them.
+> **The sharing rule.** Two accesses by different threads to the same shared word, at least one of them a write, must have a happens-before order, for example through a barrier between the accesses.
 
 A program that breaks this rule has a data race. Which synchronisation is needed, and how many of them does a tiled loop require?
 
 </Section>
 
-<Section id="barrier" title="What the block barrier promises">
+<Section id="barrier" title="Barrier placement in a tiled loop">
 
-The call `__syncthreads()` promises two things. Every thread waits there until all threads of the block that have not exited have reached it, and memory accesses made before it are ordered against accesses made after it ([CUDA C++ language extensions](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html)). The first promise is about time and the second about visibility: a write made before the barrier is seen by reads made after it. A loop that merely waited on a counter would not, by itself, give the second.
+The call `__syncthreads()` promises two things. Every thread waits there until all threads of the block that have not exited have reached it, and memory accesses made before it are ordered against accesses made after it ([CUDA C++ language extensions](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html)). The first promise is about time and the second about visibility: a participating thread can read another participant's pre-barrier write after the barrier, provided that no intervening write replaces it. A loop that merely waited on a counter would not, by itself, give the second.
 
 Now place barriers in the loop of a <Link id="gpu-tiled-matmul">tiled matrix product</Link>. In step $k$ each thread writes its cell of the tile and then reads cells written by others.
+
+<CodeOnly>
 
 ~~~text
 for each tile step k:
@@ -27,6 +29,8 @@ for each tile step k:
     read the cells I need
     barrier                  # B2: reads of step k before writes of k+1
 ~~~
+
+</CodeOnly>
 
 The conflicting pairs can be listed in full. A write and a read in the same step are separated by B1. A read in step $k$ and a write in step $k+1$ are separated by B2. Each cell has one writer in each step, and two writes to it in different steps have both barriers between them. A write in one step and a read in a later step have a barrier between them as well. So the loop is free of races on the tile, for any number of threads and steps. The thread's running sum lives in a register and is shared with nobody.
 
@@ -42,7 +46,7 @@ Neither barrier can replace the other. We can count this on the two-thread progr
 <tr><td>B1 and B2</td><td>16</td><td>16</td></tr>
 </tbody>
 </table>
-<figcaption>Two threads and two tile steps, counted by the script for this chapter. The counts are orders, not probabilities: hardware does not choose among them uniformly.</figcaption>
+<figcaption>Two threads and two tile steps, counted by the script for this chapter. Each count enumerates possible instruction orders. The model assigns no probabilities to those orders.</figcaption>
 </figure>
 
 <CodeOnly>
@@ -81,23 +85,23 @@ def orders(steps, first, second):
 The model assumes that a write is visible to the other thread at once, which real memory need not do. It can exhibit a bug, but a program that passes it is not thereby proved correct on a GPU; the argument from the sharing rule does that work.
 
 <details>
-<summary>A loop has a single barrier, placed between the writes and the reads. Why is the second step unsafe when the first is fine?</summary>
-The first step has nothing before it. From the second step on, one thread can write the next tile before another has read the current one, because only the back edge of the loop separates them.
+<summary>A loop has a single barrier between the writes and reads of each step. Can a read of the first tile return a value from the second tile?</summary>
+Yes. After the first barrier, a fast thread can read and then write its cell of the second tile. A slow thread can then read that cell while it is still processing the first tile. The barrier in the second step comes after the premature write.
 </details>
 
 </Section>
 
-<Section id="warp" title="Lockstep is not a barrier">
+<Section id="warp" title="Warp-level synchronisation">
 
-The 32 threads of a warp execute together, so it is tempting to skip synchronisation among them. The programming model does not promise this. Code whose lanes diverge, or that depends on one lane's write being seen by another, should synchronise explicitly with `__syncwarp()`, which orders memory among the lanes named in its mask ([CUDA C++ language extensions](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html), [advanced kernel programming](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html)).
+A warp groups 32 lanes for instruction execution. On GPUs with independent thread scheduling, lanes can diverge and make progress separately. When a lane consumes another lane's shared-memory write, use `__syncwarp(mask)` between the write and the read. Every non-exited lane named in the mask must call the corresponding intrinsic with the same mask ([CUDA C++ language extensions](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html), [advanced kernel programming](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html)).
 
-It covers one warp. NVIDIA notes that in a tiled product which stages only the tile of $A$, each warp reads what it loaded itself, so `__syncwarp()` suffices ([CUDA Best Practices Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html)). A block of $32\times32$ threads that stages both tiles has $32$ warps, and each reads rows of $B$ written by the others. It needs `__syncthreads()`.
+The intrinsic orders memory accesses among the participating lanes in one warp. NVIDIA notes that in a tiled product which stages only the tile of $A$, each warp reads what it loaded itself, so `__syncwarp()` suffices ([CUDA Best Practices Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html)). A block of $32\times32$ threads that stages both tiles has $32$ warps, and each reads rows of $B$ written by the others. It needs `__syncthreads()`.
 
 </Section>
 
-<Section id="everyone" title="Every thread has to arrive">
+<Section id="everyone" title="Block-uniform barrier calls">
 
-A block barrier in a conditional branch is allowed only if the condition has the same value in every thread of the block. Otherwise execution may hang or have unintended effects ([CUDA C++ language extensions](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html)). A loop bound that is the same for all threads is safe. A test on `threadIdx` around a barrier is not.
+A block barrier in a conditional branch is allowed only if the condition has the same value in every thread of the block. Otherwise execution may hang or have unintended effects ([CUDA C++ language extensions](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html)). A loop with a block-uniform trip count can include a barrier on every iteration. A predicate on `threadIdx` that excludes some live threads from the barrier is unsafe.
 
 The tail of an array invites exactly this mistake. Suppose the last tile is only partly inside the matrix. Put the bounds test around the load, and leave the barrier outside it.
 
@@ -115,11 +119,11 @@ Returning early is a different failure. The barrier stops waiting for a thread t
 
 </Section>
 
-<Section id="limits" title="What a barrier does not cover">
+<Section id="limits" title="Barrier scope and cost">
 
-`__syncthreads()` orders the threads of one block. It says nothing about two blocks, which may run at different times or on different SMs, so results passed between blocks need another mechanism, most simply the end of one kernel launch and the start of the next. It also does not make an update atomic: two threads that both execute `s[0] += v` between barriers still race, and need an atomic operation or separate slots.
+`__syncthreads()` orders the threads of one block. It says nothing about two blocks, which may run at different times or on different SMs, so results passed between blocks need another mechanism, for example, two kernels queued in the same stream so that the producing kernel completes before the consumer starts. It also does not make an update atomic: two threads that both execute `s[0] += v` between barriers still race, and need an atomic operation or separate slots.
 
-The price is waiting. A step cannot begin its reads until the slowest load of the block has returned. CUDA also offers a barrier object whose arrival and wait are separate calls, `cuda::barrier`, which lets a thread do independent work in between ([advanced kernel programming](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html)).
+The barrier delays the start of the read phase until the last participating thread has loaded its cell. CUDA also offers a barrier object whose arrival and wait are separate calls, `cuda::barrier`, which lets a thread do independent work in between ([advanced kernel programming](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html)).
 
 **Check yourself**
 

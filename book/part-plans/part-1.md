@@ -5,7 +5,7 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 
 ## recipe: The model, loss and optimizer recipe
 
-A model makes predictions, a loss scores them against targets, and an optimizer changes parameters using gradients.
+A training loop needs a model, which fixes the possible predictions, a loss, which scores them against targets, and an optimiser, which searches for parameters with a small average loss. The loss decides which prediction is best, and a small training loss shows neither that the loss measures what we want nor that new data will be predicted well.
 - full, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs sgd, mle; needed by linear, discriminative-generative, kernels, trees, generalisation; covered by generalisation; same idea as gpt, rlhf.
@@ -15,7 +15,7 @@ A model makes predictions, a loss scores them against targets, and an optimizer 
 Linear regression predicts with a weighted sum of features, and least squares chooses the weights whose predictions are the orthogonal projection of the targets onto the span of the features. The fitted values are always unique, and the weights are unique exactly when the features are linearly independent.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Least squares, Linear regression.
-- graph-edges: needs recipe, matmul, variance; needed by ridge, lasso, logistic, svm, mlp; covers projections, least-squares, ridge, lasso; same idea as projections, pca, interpretability; fixed by ridge; generalised by logistic.
+- graph-edges: needs recipe, matmul, variance; needed by ridge, lasso, logistic, svm, mlp; covers projections, least-squares, ridge, lasso; same idea as projections, pca, interpretability; fixed by ridge, logistic.
 
 ## ridge: Ridge regression
 
@@ -26,49 +26,49 @@ Ridge regression adds a positive multiple of the squared weight norm to the squa
 
 ## lasso: Lasso regression
 
-Add the absolute coefficient norm to the fit loss.
+The lasso adds a penalty on the sum of the absolute weights to half the squared error, so a feature has weight zero whenever its inner product with the residual is smaller in size than the penalty, and a large enough penalty gives exact zeros. The selected features need not be the ones that generated the target, and the penalty biases the weights that remain towards zero.
 - standard, reviewed. Has text, exercises.
 - teaches: Lasso, Coordinate descent, Shrinkage, Sparse autoencoder.
 - graph-edges: needs linear; covered by linear; same idea as activations, interpretability; trades off with ridge.
 
 ## logistic: Logistic regression
 
-Pass the score through a sigmoid and fit it with Bernoulli negative log likelihood.
+Logistic regression takes a linear score of the features to be the log odds of a yes or no label and fits it by maximum likelihood. Its output is a probability only to the extent that the log odds really are linear and the data are plentiful for the number of features.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Logistic regression, Logistic loss, Log odds, Sigmoid, Expected calibration error.
-- graph-edges: needs linear, mle, gradients; needed by softmax, siglip; covers discriminative-generative, gda; same idea as naive-bayes, gda, siglip, reward-models, dpo, verifiers; generalises linear; generalised by softmax.
+- graph-edges: needs linear, mle, gradients; needed by softmax, siglip; covers discriminative-generative, gda; same idea as naive-bayes, gda, siglip, reward-models, dpo, verifiers; fixes linear; generalised by softmax.
 
 ## softmax: Softmax regression
 
-Compute one score per class, normalize their exponentials, and fit with cross-entropy.
+Softmax regression gives K exclusive classes probabilities proportional to the exponentials of their linear scores and fits them by cross-entropy, a convex problem whose gradient in each score is the predicted probability minus the target. Only differences between scores matter, and the probabilities compare only the classes that were listed.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Probit model, Softmax, Softmax regression, Softmax bottleneck, One-hot vector, Exponential family, Negative sampling, Sampled softmax, Neural collapse, Calibration, Label smoothing.
 - graph-edges: needs logistic, cross-entropy, matmul; needed by bahdanau-attention, attention, scaling, masks, decoding, decoder-sampling, moe, infonce, soft-labels, softmax-tiling-problem; same idea as attention, infonce, clip, zero-shot, flashattention-backward; generalises logistic.
 
 ## discriminative-generative: Discriminative and generative models
 
-A discriminative model learns a target given input. A generative model learns a joint distribution or class-conditioned inputs.
+A discriminative model learns the label given the input, and a generative one models inputs and labels together and obtains the label by Bayes' rule. When both can express the same conditionals, direct fitting has the lower or equal conditional log loss with unlimited data, but need not be ahead on a small sample.
 - standard, reviewed. Has text, exercises.
 - teaches: Discriminative model, Generative model, Class prior.
 - graph-edges: needs recipe, random-variables; needed by naive-bayes, gda; covered by logistic; same idea as gpt, clip.
 
 ## naive-bayes: Naive Bayes
 
-Assume features are conditionally independent given the class and compare class posterior probabilities.
+Naive Bayes assumes that the features are independent given the class, so every probability it needs can be estimated by counting, and for binary features its log odds are linear. Correlated features are then counted as separate evidence, which pushes its probabilities towards 0 and 1.
 - standard, reviewed. Has text, exercises.
 - teaches: Naive Bayes, Laplace smoothing.
 - graph-edges: needs discriminative-generative, bayes; same idea as logistic, tokens.
 
 ## gda: Gaussian discriminant analysis
 
-Fit a Gaussian density for each class and compare prior-weighted class likelihoods.
+Gaussian discriminant analysis fits a Gaussian density to the inputs of each class and classifies by Bayes' rule. With a shared covariance the boundary is a hyperplane and the posterior has the form of logistic regression, and with separate covariances the boundary is in general quadratic.
 - short, reviewed. Has text, exercises.
 - teaches: Gaussian discriminant analysis.
 - graph-edges: needs discriminative-generative, gaussians, bayes; covered by logistic; same idea as logistic, zero-shot.
 
 ## svm: SVMs and margins
 
-An SVM seeks a wide margin while penalizing margin violations.
+On separable data a support vector machine takes the hyperplane whose smallest distance to a training point is largest, which is half the distance between the convex hulls of the two classes, and only points at that distance can fix it. The soft margin lets points violate the margin at a cost, a hinge loss beside a penalty on the squared weights.
 - standard, reviewed. Has text, exercises.
 - teaches: Support vector machine, Hinge loss, Support vector.
 - graph-edges: needs linear; same idea as ridge, kernels, triplet.

@@ -16,7 +16,7 @@ The router is one matrix that gives each expert a score. Suppose a token gets $2
 
 The weighted sum resembles attention, but here each term is the output of an expert network evaluated on the current token. The router weights determine which networks to evaluate and how to combine their outputs. Different tokens can select different pairs.
 
-Jiang et al. ([Mixtral, 2024, Section 2](https://arxiv.org/abs/2401.04088)) the Mistral 7B architecture with $8$ experts per layer and select $2$ per token.
+Jiang et al. ([Mixtral, 2024, Section 2](https://arxiv.org/abs/2401.04088)) use the Mistral 7B architecture with $8$ experts per layer and select $2$ per token.
 
 <figure>
 <table>

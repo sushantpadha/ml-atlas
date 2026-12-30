@@ -77,8 +77,8 @@ Double descent |  | drafted | :/Walk past the point of perfect fit and watch the
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-MLPs as learned features | 16 | drafted | :/Leave out the MLP figure until its file is committed
-Backprop and autodiff | 32 | drafted | :/Derive the adjoint recursion and bound the cost of a gradient
+MLPs as learned features | 16 | reviewed | :/Leave out the MLP figure until its file is committed
+Backprop and autodiff | 32 | reviewed | :/Derive the adjoint recursion and bound the cost of a gradient
 Activations and saturation | 17 | drafted | :/Save partly finished activation and residual chapters
 Initialisation and variance | 18 | drafted | :/Derive the scale that keeps signals and gradients through depth
 Convolution |  | planned | -
@@ -130,9 +130,9 @@ Multi-head latent attention |  | reviewed | :/Cache one latent vector and absorb
 Sliding-window attention |  | reviewed | :/Rewrite sliding-window
 Sparse attention |  | reviewed | :/Rewrite sparse-attention
 Linear attention |  | reviewed | :/Regroup attention sums with a kernel that factors
-State space models |  | drafted | :/Carry history in a linear state and merge its steps
-Attention and state space hybrids |  | drafted | :/Mix a few attention layers into a state space stack
-Mixture of experts |  | drafted | :/Route tokens to a few experts and count what they cost
+State space models |  | reviewed | :/Carry history in a linear state and merge its steps
+Attention and state space hybrids |  | reviewed | :/Mix a few attention layers into a state space stack
+Mixture of experts |  | reviewed | :/Route tokens to a few experts and count what they cost
 
 ## 4. Contrastive and multimodal learning
 

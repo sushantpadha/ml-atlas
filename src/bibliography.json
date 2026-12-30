@@ -3156,8 +3156,8 @@
    },
    {
     "chapter": "moe",
-    "section": "",
-    "title": "Sources"
+    "section": "balance",
+    "title": "Load balancing and capacity"
    }
   ]
  },
@@ -10350,8 +10350,8 @@
   "cites": [
    {
     "chapter": "state-space-models",
-    "section": "",
-    "title": "Sources"
+    "section": "tank",
+    "title": "The recurrence and its convolution"
    }
   ]
  },
@@ -13540,8 +13540,8 @@
    },
    {
     "chapter": "state-space-models",
-    "section": "",
-    "title": "Sources"
+    "section": "select",
+    "title": "Input-dependent updates and parallel scan"
    }
   ]
  },
@@ -13724,8 +13724,8 @@
   "cites": [
    {
     "chapter": "moe",
-    "section": "",
-    "title": "Sources"
+    "section": "route",
+    "title": "Top-k routing"
    }
   ]
  },
@@ -13745,8 +13745,8 @@
   "cites": [
    {
     "chapter": "moe",
-    "section": "",
-    "title": "Sources"
+    "section": "bill",
+    "title": "Parameter storage and routing behaviour"
    }
   ]
  },
@@ -14119,8 +14119,8 @@
   "cites": [
    {
     "chapter": "hybrids",
-    "section": "",
-    "title": "Sources"
+    "section": "mix",
+    "title": "KV cache size"
    }
   ]
  },
@@ -15256,8 +15256,8 @@
   "cites": [
    {
     "chapter": "hybrids",
-    "section": "",
-    "title": "Sources"
+    "section": "why",
+    "title": "Retrieval and evaluation"
    }
   ]
  },
@@ -19730,6 +19730,25 @@
     "chapter": "checkpointing",
     "section": "kept",
     "title": "Why training keeps activations"
+   }
+  ]
+ },
+ {
+  "id": "1.2.976",
+  "url": "https://jmlr.org/papers/v23/21-0998.html",
+  "title": "21-0998.html (jmlr.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "moe"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "moe",
+    "section": "balance",
+    "title": "Load balancing and capacity"
    }
   ]
  },

@@ -356,15 +356,15 @@
     "commit": ":/Regroup attention sums with a kernel that factors"
   },
   "state-space-models": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Carry history in a linear state and merge its steps"
   },
   "hybrids": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Mix a few attention layers into a state space stack"
   },
   "moe": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Route tokens to a few experts and count what they cost"
   },
   "pretraining-data": {
@@ -752,7 +752,7 @@
     "commit": ":/Rewrite synchronisation"
   },
   "mlp": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Leave out the MLP figure until its file is committed"
   },
   "naive-matmul": {
@@ -788,7 +788,7 @@
     "commit": ":/Draft the maximum likelihood chapter"
   },
   "backprop": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Derive the adjoint recursion and bound the cost of a gradient"
   },
   "activations": {

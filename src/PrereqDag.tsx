@@ -17,9 +17,9 @@ type LayoutNode = {
   r: number;
 };
 
-function shortTitle(title: string): string {
-  if (title.length <= 24) return title;
-  return title.slice(0, 22).trimEnd() + "…";
+function shortTitle(title: string, max = 20): string {
+  if (title.length <= max) return title;
+  return title.slice(0, max - 1).trimEnd() + "…";
 }
 
 /** Build the full prerequisite DAG leading to `targetId` (including already-done chapters). */
@@ -96,9 +96,12 @@ function DagCanvas({
     const render = () => {
       const pal = readCanvasPalette();
       const maxLayerSize = Math.max(1, ...dag.layers.map((l) => l.length));
-      const w = Math.max(expanded ? 640 : 220, wrap.clientWidth || (expanded ? 860 : 240));
+      const baseW = wrap.clientWidth || (expanded ? 860 : 240);
+      const w = expanded
+        ? Math.max(baseW, (dag.maxDepth + 1) * 195 + 60)
+        : Math.max(220, baseW);
       const h = expanded
-        ? Math.max(420, Math.min(680, maxLayerSize * 48 + 72))
+        ? Math.max(420, Math.min(720, maxLayerSize * 54 + 80))
         : Math.max(220, Math.min(340, maxLayerSize * 34 + 52));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -120,10 +123,10 @@ function DagCanvas({
         }
       }
 
-      const padL = expanded ? 36 : 18;
-      const padR = expanded ? 180 : 18;
-      const padT = 26;
-      const padB = 26;
+      const padL = expanded ? 28 : 18;
+      const padR = expanded ? 190 : 18;
+      const padT = 28;
+      const padB = 28;
       const colSpan = Math.max(1, dag.maxDepth);
 
       const posMap = new Map<string, LayoutNode>();

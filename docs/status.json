@@ -24,15 +24,15 @@
     "commit": ":/Bound a kernel by two limits and predict a measured knee"
   },
   "occupancy": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Count the warps that hide a trip to device memory"
   },
   "coalescing": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Count the packets a warp fetches for each index pattern"
   },
   "gpu-tiled-matmul": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Share matrix tiles inside a thread block and choose the tile width"
   },
   "tensor-cores": {
@@ -44,7 +44,7 @@
     "commit": ":/Freeze a float16 weight and keep a master copy"
   },
   "loss-scaling": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Slide float16 gradients into range by scaling the loss"
   },
   "checkpointing": {
@@ -60,7 +60,7 @@
     "commit": ":/Build one optimiser step from several microbatches"
   },
   "attention-io": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Count every trip that ordinary attention makes to memory"
   },
   "attention-matrix": {
@@ -790,5 +790,41 @@
   "backprop": {
     "status": "drafted",
     "commit": ":/Derive the adjoint recursion and bound the cost of a gradient"
+  },
+  "activations": {
+    "status": "drafted",
+    "commit": ":/Save partly finished activation and residual chapters"
+  },
+  "residual": {
+    "status": "drafted",
+    "commit": ":/Save partly finished activation and residual chapters"
+  },
+  "momentum": {
+    "status": "drafted",
+    "commit": ":/Save recovered momentum and decay drafts"
+  },
+  "decay": {
+    "status": "drafted",
+    "commit": ":/Save recovered momentum and decay drafts"
+  },
+  "adamw": {
+    "status": "drafted",
+    "commit": ":/Save recovered AdamW and warmup drafts"
+  },
+  "warmup": {
+    "status": "drafted",
+    "commit": ":/Save recovered AdamW and warmup drafts"
+  },
+  "entropy": {
+    "status": "drafted",
+    "commit": ":/Save recovered probability drafts"
+  },
+  "sampling": {
+    "status": "drafted",
+    "commit": ":/Save recovered probability drafts"
+  },
+  "monte-carlo": {
+    "status": "drafted",
+    "commit": ":/Save recovered probability drafts"
   }
 }

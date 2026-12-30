@@ -313,11 +313,17 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "activations",
    "initialisation"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
+   {
+    "chapter": "activations",
+    "section": "introduction",
+    "title": "Introduction and history"
+   },
    {
     "chapter": "initialisation",
     "section": "introduction",
@@ -575,10 +581,10 @@
   ]
  },
  {
-  "id": "1.2.806",
-  "url": "https://artowen.su.domains/mc/Ch-intro.pdf",
-  "title": "Ch-intro.pdf (artowen.su.domains)",
-  "tag": "paper",
+  "id": "1.2.891",
+  "url": "https://artowen.su.domains/mc/",
+  "title": "mc (artowen.su.domains)",
+  "tag": "web",
   "fetched": "2026-12-30",
   "topics": [
    "monte-carlo"
@@ -586,6 +592,43 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.1.138",
+  "url": "https://artowen.su.domains/mc/Ch-intro.pdf",
+  "title": "Ch-intro.pdf (artowen.su.domains)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "monte-carlo"
+  ],
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "monte-carlo",
+    "section": "accuracy",
+    "title": "Appendix: Sampling error for zero-shot accuracy"
+   },
+   {
+    "chapter": "monte-carlo",
+    "section": "estimation",
+    "title": "Sample-mean estimation"
+   },
+   {
+    "chapter": "monte-carlo",
+    "section": "standard-error",
+    "title": "Standard error and normal intervals"
+   },
+   {
+    "chapter": "monte-carlo",
+    "section": "tails",
+    "title": "Appendix: Heavy tails and rare large losses"
+   }
+  ],
+  "retired": [
+   "1.2.806"
+  ]
  },
  {
   "id": "1.2.807",
@@ -597,8 +640,14 @@
    "monte-carlo"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "monte-carlo",
+    "section": "dependence",
+    "title": "Dependent draws in batch losses"
+   }
+  ]
  },
  {
   "id": "1.1.128",
@@ -1346,11 +1395,17 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "activations",
    "initialisation"
   ],
   "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "activations",
+    "section": "dead",
+    "title": "Dead units"
+   },
    {
     "chapter": "initialisation",
     "section": "activations",
@@ -1594,10 +1649,18 @@
   "year": 2015,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "residual"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "residual",
+    "section": "introduction",
+    "title": "Introduction and history"
+   }
+  ]
  },
  {
   "id": "1.2.348",
@@ -1915,7 +1978,8 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "initialisation"
+   "initialisation",
+   "residual"
   ],
   "tier": "core",
   "cited": true,
@@ -1929,6 +1993,16 @@
     "chapter": "initialisation",
     "section": "introduction",
     "title": "Introduction and history"
+   },
+   {
+    "chapter": "residual",
+    "section": "introduction",
+    "title": "Introduction and history"
+   },
+   {
+    "chapter": "residual",
+    "section": "shortcut",
+    "title": "Changing the shortcut"
    }
   ],
   "retired": [
@@ -2071,7 +2145,7 @@
   "cites": []
  },
  {
-  "id": "1.2.362",
+  "id": "1.1.133",
   "url": "https://arxiv.org/abs/1603.05027",
   "title": "Identity Mappings in Deep Residual Networks",
   "authors": "He et al.",
@@ -2079,16 +2153,30 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "initialisation"
+   "initialisation",
+   "residual"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "initialisation",
     "section": "residual",
     "title": "Residual connections"
+   },
+   {
+    "chapter": "residual",
+    "section": "paths",
+    "title": "The identity path"
+   },
+   {
+    "chapter": "residual",
+    "section": "shortcut",
+    "title": "Changing the shortcut"
    }
+  ],
+  "retired": [
+   "1.2.362"
   ]
  },
  {
@@ -2136,7 +2224,8 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "initialisation"
+   "initialisation",
+   "residual"
   ],
   "tier": "supporting",
   "cited": true,
@@ -2145,6 +2234,11 @@
     "chapter": "initialisation",
     "section": "evidence",
     "title": "Evidence"
+   },
+   {
+    "chapter": "residual",
+    "section": "paths",
+    "title": "The identity path"
    }
   ]
  },
@@ -2226,6 +2320,7 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "momentum",
    "sgd"
   ],
   "tier": "core",
@@ -2300,6 +2395,11 @@
     "chapter": "sgd",
     "section": "variants",
     "title": "Optimisation regimes and method selection"
+   },
+   {
+    "chapter": "momentum",
+    "section": "valley",
+    "title": "One step size for two curvatures"
    }
   ]
  },
@@ -2369,12 +2469,18 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "activations",
    "initialisation",
    "transformer-mlp"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
+   {
+    "chapter": "activations",
+    "section": "introduction",
+    "title": "Introduction and history"
+   },
    {
     "chapter": "initialisation",
     "section": "activations",
@@ -2438,6 +2544,7 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "decay",
    "sgd"
   ],
   "tier": "supporting",
@@ -2452,6 +2559,11 @@
     "chapter": "sgd",
     "section": "evidence",
     "title": "Empirical comparisons of update rules and batch sizes"
+   },
+   {
+    "chapter": "decay",
+    "section": "practice",
+    "title": "Scope and interactions"
    }
   ]
  },
@@ -3022,7 +3134,9 @@
   "fetched": "2026-12-29",
   "topics": [
    "adam",
-   "sgd"
+   "momentum",
+   "sgd",
+   "warmup"
   ],
   "tier": "core",
   "cited": true,
@@ -3046,6 +3160,21 @@
     "chapter": "sgd",
     "section": "momentum",
     "title": "Momentum and quadratic conditioning"
+   },
+   {
+    "chapter": "warmup",
+    "section": "introduction",
+    "title": "A step size that is safe later but not at the start"
+   },
+   {
+    "chapter": "warmup",
+    "section": "large-batch",
+    "title": "Large-batch SGD"
+   },
+   {
+    "chapter": "momentum",
+    "section": "conventions",
+    "title": "Buffer conventions in code"
    }
   ]
  },
@@ -3094,7 +3223,8 @@
    "positions",
    "redundancy",
    "scaling",
-   "transformer-mlp"
+   "transformer-mlp",
+   "warmup"
   ],
   "tier": "core",
   "cited": true,
@@ -3128,6 +3258,11 @@
     "chapter": "gpt",
     "section": "history",
     "title": "Markov sources, neural language models and GPT"
+   },
+   {
+    "chapter": "warmup",
+    "section": "introduction",
+    "title": "A step size that is safe later but not at the start"
    },
    {
     "chapter": "heads",
@@ -3288,8 +3423,13 @@
   "cites": [
    {
     "chapter": "loss-scaling",
-    "section": "",
-    "title": "Sources"
+    "section": "search",
+    "title": "Dynamic scale selection"
+   },
+   {
+    "chapter": "loss-scaling",
+    "section": "small",
+    "title": "Gradient underflow in float16"
    },
    {
     "chapter": "precision",
@@ -3444,7 +3584,8 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "adam"
+   "adam",
+   "adamw"
   ],
   "tier": "core",
   "cited": true,
@@ -3453,6 +3594,21 @@
     "chapter": "adam",
     "section": "decoupled-decay",
     "title": "Decoupled weight decay"
+   },
+   {
+    "chapter": "adamw",
+    "section": "introduction",
+    "title": "Weight decay under an adaptive step"
+   },
+   {
+    "chapter": "adamw",
+    "section": "penalty",
+    "title": "A penalty is preconditioned with the gradient"
+   },
+   {
+    "chapter": "adamw",
+    "section": "update",
+    "title": "The update and two conventions for the coefficient"
    }
   ],
   "retired": [
@@ -3853,6 +4009,7 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "momentum",
    "sgd"
   ],
   "tier": "supporting",
@@ -3867,6 +4024,11 @@
     "chapter": "sgd",
     "section": "momentum",
     "title": "Momentum and quadratic conditioning"
+   },
+   {
+    "chapter": "momentum",
+    "section": "noise",
+    "title": "Momentum and sampling noise"
    }
   ]
  },
@@ -4012,8 +4174,8 @@
    },
    {
     "chapter": "occupancy",
-    "section": "",
-    "title": "Sources"
+    "section": "flight",
+    "title": "Memory latency and bytes in flight"
    },
    {
     "chapter": "shared-memory",
@@ -4125,8 +4287,8 @@
    },
    {
     "chapter": "softmax-tiling-problem",
-    "section": "",
-    "title": "Sources"
+    "section": "escapes",
+    "title": "Three ways out that fail"
    }
   ]
  },
@@ -4530,6 +4692,8 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "decay",
+   "momentum",
    "sgd"
   ],
   "tier": "core",
@@ -4544,6 +4708,16 @@
     "chapter": "sgd",
     "section": "evidence",
     "title": "Empirical comparisons of update rules and batch sizes"
+   },
+   {
+    "chapter": "decay",
+    "section": "practice",
+    "title": "Scope and interactions"
+   },
+   {
+    "chapter": "momentum",
+    "section": "noise",
+    "title": "Momentum and sampling noise"
    }
   ]
  },
@@ -4951,6 +5125,11 @@
   "tier": "supporting",
   "cited": true,
   "cites": [
+   {
+    "chapter": "monte-carlo",
+    "section": "accuracy",
+    "title": "Appendix: Sampling error for zero-shot accuracy"
+   },
    {
     "chapter": "generalisation",
     "section": "",
@@ -5623,7 +5802,8 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "adam"
+   "adam",
+   "warmup"
   ],
   "tier": "supporting",
   "cited": true,
@@ -5637,6 +5817,11 @@
     "chapter": "adam",
     "section": "warmup",
     "title": "Learning rate warmup"
+   },
+   {
+    "chapter": "warmup",
+    "section": "explanations",
+    "title": "Why the ramp helps"
    }
   ]
  },
@@ -5907,7 +6092,8 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "adam"
+   "adam",
+   "warmup"
   ],
   "tier": "supporting",
   "cited": true,
@@ -5921,6 +6107,11 @@
     "chapter": "adam",
     "section": "warmup",
     "title": "Learning rate warmup"
+   },
+   {
+    "chapter": "warmup",
+    "section": "adam-steps",
+    "title": "The first Adam steps"
    }
   ]
  },
@@ -6467,7 +6658,8 @@
   "topics": [
    "adam",
    "batchnorm",
-   "block"
+   "block",
+   "warmup"
   ],
   "tier": "core",
   "cited": true,
@@ -6476,6 +6668,11 @@
     "chapter": "adam",
     "section": "warmup",
     "title": "Learning rate warmup"
+   },
+   {
+    "chapter": "warmup",
+    "section": "explanations",
+    "title": "Why the ramp helps"
    },
    {
     "chapter": "block",
@@ -8888,7 +9085,8 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "adam"
+   "adam",
+   "warmup"
   ],
   "tier": "supporting",
   "cited": true,
@@ -8897,6 +9095,11 @@
     "chapter": "adam",
     "section": "warmup",
     "title": "Learning rate warmup"
+   },
+   {
+    "chapter": "warmup",
+    "section": "explanations",
+    "title": "Why the ramp helps"
    }
   ]
  },
@@ -9015,8 +9218,14 @@
    "sampling"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "sampling",
+    "section": "construction",
+    "title": "The law of a constructed dataset"
+   }
+  ]
  },
  {
   "id": "1.2.442",
@@ -9692,8 +9901,8 @@
    },
    {
     "chapter": "attention-io",
-    "section": "",
-    "title": "Sources"
+    "section": "flops",
+    "title": "Measured traffic and runtime"
    },
    {
     "chapter": "bandwidth",
@@ -9722,8 +9931,8 @@
    },
    {
     "chapter": "softmax-tiling-problem",
-    "section": "",
-    "title": "Sources"
+    "section": "escapes",
+    "title": "Three ways out that fail"
    },
    {
     "chapter": "attention-tiling",
@@ -11240,6 +11449,7 @@
    "repository",
    "results",
    "sampling",
+   "soft-labels",
    "stages",
    "structured",
    "tour",
@@ -11295,6 +11505,11 @@
     "title": "Two papers, two winners"
    },
    {
+    "chapter": "entropy",
+    "section": "teacher",
+    "title": "The teacher target of a two-pair batch"
+   },
+   {
     "chapter": "expectation",
     "section": "batch",
     "title": "The expected loss of a batch"
@@ -11308,6 +11523,11 @@
     "chapter": "learned-masks",
     "section": "target",
     "title": "Aim at a size"
+   },
+   {
+    "chapter": "monte-carlo",
+    "section": "accuracy",
+    "title": "Appendix: Sampling error for zero-shot accuracy"
    },
    {
     "chapter": "experiment",
@@ -11363,6 +11583,16 @@
     "chapter": "paper",
     "section": "recipe",
     "title": "What the three ingredients are"
+   },
+   {
+    "chapter": "sampling",
+    "section": "tinyclip",
+    "title": "Image-caption batches in TinyCLIP"
+   },
+   {
+    "chapter": "soft-labels",
+    "section": "limits",
+    "title": "Limits and open questions"
    },
    {
     "chapter": "structured",
@@ -12555,7 +12785,8 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "chinchilla"
+   "chinchilla",
+   "warmup"
   ],
   "tier": "supporting",
   "cited": true,
@@ -12564,6 +12795,11 @@
     "chapter": "chinchilla",
     "section": "why",
     "title": "Why the two studies disagreed"
+   },
+   {
+    "chapter": "warmup",
+    "section": "explanations",
+    "title": "Why the ramp helps"
    }
   ]
  },
@@ -12807,7 +13043,8 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "adam"
+   "adam",
+   "warmup"
   ],
   "tier": "supporting",
   "cited": true,
@@ -12816,6 +13053,11 @@
     "chapter": "adam",
     "section": "warmup",
     "title": "Learning rate warmup"
+   },
+   {
+    "chapter": "warmup",
+    "section": "explanations",
+    "title": "Why the ramp helps"
    }
   ]
  },
@@ -13469,6 +13711,30 @@
   ]
  },
  {
+  "id": "1.1.137",
+  "url": "https://arxiv.org/abs/2603.05451",
+  "title": "2603.05451 (arxiv.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "flashattention-later"
+  ],
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "flashattention-later",
+    "section": "compare",
+    "title": "How to read the next one"
+   },
+   {
+    "chapter": "flashattention-later",
+    "section": "tilt",
+    "title": "When one unit doubles and the others do not"
+   }
+  ]
+ },
+ {
   "id": "1.2.216",
   "url": "https://arxiv.org/abs/2606.19348",
   "title": "DeepSeek-V4",
@@ -13994,10 +14260,24 @@
   "year": 2023,
   "tag": "book",
   "fetched": "2026-12-28",
-  "topics": [],
+  "topics": [
+   "activations",
+   "residual"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "activations",
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "residual",
+    "section": "",
+    "title": "Sources"
+   }
+  ]
  },
  {
   "id": "1.2.235",
@@ -14407,8 +14687,13 @@
    },
    {
     "chapter": "coalescing",
-    "section": "",
-    "title": "Sources"
+    "section": "caches",
+    "title": "Cache reuse and shared memory"
+   },
+   {
+    "chapter": "coalescing",
+    "section": "segment",
+    "title": "Global memory segments"
    },
    {
     "chapter": "cpu-gpu",
@@ -14427,8 +14712,8 @@
    },
    {
     "chapter": "gpu-tiled-matmul",
-    "section": "",
-    "title": "Sources"
+    "section": "barriers",
+    "title": "Block synchronization and implementation"
    },
    {
     "chapter": "naive-matmul",
@@ -14437,8 +14722,13 @@
    },
    {
     "chapter": "occupancy",
-    "section": "",
-    "title": "Sources"
+    "section": "fix",
+    "title": "Independent work within a warp"
+   },
+   {
+    "chapter": "occupancy",
+    "section": "room",
+    "title": "Register and shared memory limits"
    },
    {
     "chapter": "shared-memory",
@@ -14478,6 +14768,7 @@
    "cpu-gpu",
    "cuda-blocks",
    "cuda-kernel",
+   "gpu-tiled-matmul",
    "naive-matmul",
    "roofline",
    "simt",
@@ -14533,6 +14824,11 @@
     "title": "No order between blocks"
    },
    {
+    "chapter": "gpu-tiled-matmul",
+    "section": "share",
+    "title": "Input tiles and traffic"
+   },
+   {
     "chapter": "naive-matmul",
     "section": "warps",
     "title": "What each warp fetches"
@@ -14575,6 +14871,30 @@
   ],
   "retired": [
    "1.2.37"
+  ]
+ },
+ {
+  "id": "1.2.890",
+  "url": "https://docs.nvidia.com/cuda/archive/9.1/volta-tuning-guide/index.html",
+  "title": "index.html (docs.nvidia.com)",
+  "tag": "docs",
+  "fetched": "2026-12-30",
+  "topics": [
+   "occupancy"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "occupancy",
+    "section": "fix",
+    "title": "Independent work within a warp"
+   },
+   {
+    "chapter": "occupancy",
+    "section": "room",
+    "title": "Register and shared memory limits"
+   }
   ]
  },
  {
@@ -14731,6 +15051,44 @@
   ]
  },
  {
+  "id": "1.2.895",
+  "url": "https://docs.pytorch.org/docs/2.15/generated/torch.optim.SGD.html",
+  "title": "torch.optim.SGD.html (docs.pytorch.org)",
+  "tag": "docs",
+  "fetched": "2026-12-30",
+  "topics": [
+   "momentum"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "momentum",
+    "section": "conventions",
+    "title": "Buffer conventions in code"
+   }
+  ]
+ },
+ {
+  "id": "1.2.894",
+  "url": "https://docs.pytorch.org/docs/2.15/generated/torch.optim.lr_scheduler.CosineAnnealingLR.html",
+  "title": "torch.optim.lr_scheduler.CosineAnnealingLR.html (docs.pytorch.org)",
+  "tag": "docs",
+  "fetched": "2026-12-30",
+  "topics": [
+   "decay"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "decay",
+    "section": "schedules",
+    "title": "Schedules for a fixed horizon"
+   }
+  ]
+ },
+ {
   "id": "1.2.22",
   "url": "https://docs.pytorch.org/docs/2.16/",
   "title": "PyTorch documentation — PyTorch 2.16 documentation",
@@ -14758,8 +15116,8 @@
   "cites": [
    {
     "chapter": "loss-scaling",
-    "section": "",
-    "title": "Sources"
+    "section": "search",
+    "title": "Dynamic scale selection"
    },
    {
     "chapter": "precision",
@@ -14888,7 +15246,8 @@
   "tag": "docs",
   "fetched": "2026-12-29",
   "topics": [
-   "accumulation"
+   "accumulation",
+   "loss-scaling"
   ],
   "tier": "supporting",
   "cited": true,
@@ -14897,6 +15256,11 @@
     "chapter": "accumulation",
     "section": "",
     "title": "Sources"
+   },
+   {
+    "chapter": "loss-scaling",
+    "section": "order",
+    "title": "Unscaling before clipping"
    }
   ]
  },
@@ -15303,6 +15667,25 @@
   "cites": []
  },
  {
+  "id": "1.2.888",
+  "url": "https://doi.org/10.1145/1498765.1498785",
+  "title": "1498765.1498785 (doi.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "attention-io"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "attention-io",
+    "section": "limit",
+    "title": "Operational intensity and the Roofline bound"
+   }
+  ]
+ },
+ {
   "id": "1.2.796",
   "url": "https://doi.org/10.1145/1815961.1816021",
   "title": "Debunking the 100X GPU vs. CPU Myth",
@@ -15410,8 +15793,19 @@
    "entropy"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "entropy",
+    "section": "introduction",
+    "title": "Uncertainty of a law over unordered outcomes"
+   },
+   {
+    "chapter": "entropy",
+    "section": "uniqueness",
+    "title": "Appendix: Shannon's axioms and counting sequences"
+   }
+  ]
  },
  {
   "id": "1.2.310",
@@ -15874,6 +16268,25 @@
   "cites": []
  },
  {
+  "id": "1.2.889",
+  "url": "https://github.com/microsoft/Cream/blob/a9e4359984d47924e588a12e5316ffccb095b98a/TinyCLIP/src/training/data.py",
+  "title": "data.py (github.com)",
+  "tag": "code",
+  "fetched": "2026-12-30",
+  "topics": [
+   "sampling"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "sampling",
+    "section": "tinyclip",
+    "title": "Image-caption batches in TinyCLIP"
+   }
+  ]
+ },
+ {
   "id": "1.2.812",
   "url": "https://github.com/microsoft/Cream/blob/main/TinyCLIP/src/training/data.py",
   "title": "Cream/TinyCLIP/src/training/data.py at main · microsoft/Cream · GitHub",
@@ -15949,7 +16362,8 @@
   "tag": "code",
   "fetched": "2026-12-29",
   "topics": [
-   "adam"
+   "adam",
+   "adamw"
   ],
   "tier": "supporting",
   "cited": true,
@@ -15958,6 +16372,11 @@
     "chapter": "adam",
     "section": "decoupled-decay",
     "title": "Decoupled weight decay"
+   },
+   {
+    "chapter": "adamw",
+    "section": "update",
+    "title": "The update and two conventions for the coefficient"
    }
   ]
  },
@@ -16735,8 +17154,8 @@
    },
    {
     "chapter": "attention-io",
-    "section": "",
-    "title": "Sources"
+    "section": "limit",
+    "title": "Operational intensity and the Roofline bound"
    },
    {
     "chapter": "bandwidth",
@@ -16755,8 +17174,8 @@
    },
    {
     "chapter": "coalescing",
-    "section": "",
-    "title": "Sources"
+    "section": "segment",
+    "title": "Global memory segments"
    },
    {
     "chapter": "flashattention",
@@ -16770,8 +17189,8 @@
    },
    {
     "chapter": "gpu-tiled-matmul",
-    "section": "",
-    "title": "Sources"
+    "section": "waste",
+    "title": "Repeated loads in a matrix product"
    },
    {
     "chapter": "precision",
@@ -16832,12 +17251,18 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "occupancy",
    "roofline",
    "warps"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
+   {
+    "chapter": "occupancy",
+    "section": "flight",
+    "title": "Memory latency and bytes in flight"
+   },
    {
     "chapter": "warps",
     "section": "rejoin",
@@ -17451,6 +17876,11 @@
     "title": "Linearity and what it ignores"
    },
    {
+    "chapter": "monte-carlo",
+    "section": "tails",
+    "title": "Appendix: Heavy tails and rare large losses"
+   },
+   {
     "chapter": "random-variables",
     "section": "descriptions",
     "title": "Mass, density and cumulative distribution functions"
@@ -17459,6 +17889,16 @@
     "chapter": "random-variables",
     "section": "functions",
     "title": "Functions of a random variable"
+   },
+   {
+    "chapter": "sampling",
+    "section": "independence",
+    "title": "Independent and identically distributed draws"
+   },
+   {
+    "chapter": "sampling",
+    "section": "introduction",
+    "title": "From a probability law to data"
    },
    {
     "chapter": "variance",
@@ -17592,10 +18032,54 @@
   "year": 2020,
   "tag": "book",
   "fetched": "2026-12-28",
-  "topics": [],
+  "topics": [
+   "adamw",
+   "decay",
+   "entropy",
+   "momentum",
+   "monte-carlo",
+   "sampling",
+   "warmup"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adamw",
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "entropy",
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "decay",
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "warmup",
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "momentum",
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "monte-carlo",
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "sampling",
+    "section": "",
+    "title": "Sources"
+   }
+  ]
  },
  {
   "id": "1.2.19",
@@ -17618,8 +18102,14 @@
    "entropy"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "entropy",
+    "section": "introduction",
+    "title": "Uncertainty of a law over unordered outcomes"
+   }
+  ]
  },
  {
   "id": "1.2.175",
@@ -17674,11 +18164,13 @@
   "fetched": "2026-12-28",
   "topics": [
    "affinity",
+   "entropy",
    "experiment",
    "inheritance",
    "monte-carlo",
    "paper",
    "repository",
+   "sampling",
    "stages",
    "structured"
   ],
@@ -17689,6 +18181,16 @@
     "chapter": "affinity",
     "section": "evidence",
     "title": "Loss and compression ablations"
+   },
+   {
+    "chapter": "entropy",
+    "section": "teacher",
+    "title": "The teacher target of a two-pair batch"
+   },
+   {
+    "chapter": "monte-carlo",
+    "section": "tails",
+    "title": "Appendix: Heavy tails and rare large losses"
    },
    {
     "chapter": "experiment",
@@ -17704,6 +18206,11 @@
     "chapter": "paper",
     "section": "temperature",
     "title": "Where the factor 50 came from"
+   },
+   {
+    "chapter": "sampling",
+    "section": "tinyclip",
+    "title": "Image-caption batches in TinyCLIP"
    },
    {
     "chapter": "structured",
@@ -18124,7 +18631,7 @@
   "cites": []
  },
  {
-  "id": "1.2.372",
+  "id": "1.1.134",
   "url": "https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf",
   "title": "Information Theory",
   "tag": "paper",
@@ -18132,9 +18639,28 @@
   "topics": [
    "entropy"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "entropy",
+    "section": "entropy",
+    "title": "Entropy of a random variable"
+   },
+   {
+    "chapter": "entropy",
+    "section": "uniqueness",
+    "title": "Appendix: Shannon's axioms and counting sequences"
+   },
+   {
+    "chapter": "entropy",
+    "section": "variants",
+    "title": "Other measures of uncertainty"
+   }
+  ],
+  "retired": [
+   "1.2.372"
+  ]
  },
  {
   "id": "1.1.9",
@@ -18171,6 +18697,26 @@
     "chapter": "cross-entropy",
     "section": "information",
     "title": "Appendix: Mutual information"
+   },
+   {
+    "chapter": "entropy",
+    "section": "chain-rule",
+    "title": "Joint and conditional entropy"
+   },
+   {
+    "chapter": "entropy",
+    "section": "entropy",
+    "title": "Entropy of a random variable"
+   },
+   {
+    "chapter": "entropy",
+    "section": "introduction",
+    "title": "Uncertainty of a law over unordered outcomes"
+   },
+   {
+    "chapter": "entropy",
+    "section": "uniqueness",
+    "title": "Appendix: Shannon's axioms and counting sequences"
    },
    {
     "chapter": "gpt",
@@ -18285,6 +18831,11 @@
     "title": "Limits and open questions"
    },
    {
+    "chapter": "entropy",
+    "section": "conditioning",
+    "title": "Conditioning reduces entropy on average"
+   },
+   {
     "chapter": "gpt",
     "section": "score",
     "title": "Training on shifted sequences"
@@ -18338,6 +18889,16 @@
     "chapter": "random-variables",
     "section": "joint",
     "title": "Equality in distribution and joint distributions"
+   },
+   {
+    "chapter": "sampling",
+    "section": "random-dataset",
+    "title": "Appendix: The empirical law of a random dataset"
+   },
+   {
+    "chapter": "sampling",
+    "section": "replacement",
+    "title": "Sampling with and without replacement"
    },
    {
     "chapter": "softmax",
@@ -18405,11 +18966,17 @@
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
+   "activations",
    "initialisation"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
+   {
+    "chapter": "activations",
+    "section": "introduction",
+    "title": "Introduction and history"
+   },
    {
     "chapter": "initialisation",
     "section": "activations",
@@ -18418,7 +18985,7 @@
   ]
  },
  {
-  "id": "1.2.517",
+  "id": "1.1.135",
   "url": "https://proceedings.mlr.press/v28/sutskever13.pdf",
   "title": "On the Importance of Initialization and Momentum in Deep Learning",
   "authors": "Sutskever et al.",
@@ -18426,16 +18993,35 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "momentum",
    "sgd"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "sgd",
     "section": "momentum",
     "title": "Momentum and quadratic conditioning"
+   },
+   {
+    "chapter": "momentum",
+    "section": "conventions",
+    "title": "Buffer conventions in code"
+   },
+   {
+    "chapter": "momentum",
+    "section": "noise",
+    "title": "Momentum and sampling noise"
+   },
+   {
+    "chapter": "momentum",
+    "section": "valley",
+    "title": "One step size for two curvatures"
    }
+  ],
+  "retired": [
+   "1.2.517"
   ]
  },
  {
@@ -18447,12 +19033,18 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "activations",
    "gradients",
    "initialisation"
   ],
   "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "activations",
+    "section": "introduction",
+    "title": "Introduction and history"
+   },
    {
     "chapter": "initialisation",
     "section": "activations",
@@ -19085,18 +19677,33 @@
   "cites": []
  },
  {
-  "id": "1.2.820",
+  "id": "1.1.139",
   "url": "https://projects.iq.harvard.edu/stat110/home",
   "title": "home (projects.iq.harvard.edu)",
   "tag": "web",
   "fetched": "2026-12-30",
   "topics": [
    "monte-carlo",
+   "sampling",
    "variance"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "sampling",
+    "section": "inverse",
+    "title": "Inverse transform sampling"
+   },
+   {
+    "chapter": "sampling",
+    "section": "replacement",
+    "title": "Sampling with and without replacement"
+   }
+  ],
+  "retired": [
+   "1.2.820"
+  ]
  },
  {
   "id": "1.2.10",
@@ -19397,6 +20004,25 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.893",
+  "url": "https://sites.socsci.uci.edu/~rfutrell/teaching/itl-davis/readings/shannon1951prediction.pdf",
+  "title": "shannon1951prediction.pdf (sites.socsci.uci.edu)",
+  "tag": "notes",
+  "fetched": "2026-12-30",
+  "topics": [
+   "entropy"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "entropy",
+    "section": "sequences",
+    "title": "Entropy per symbol of a sequence"
+   }
+  ]
  },
  {
   "id": "1.2.583",
@@ -20002,6 +20628,7 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "decay",
    "gradients",
    "sgd"
   ],
@@ -20012,6 +20639,11 @@
     "chapter": "sgd",
     "section": "introduction",
     "title": "Finite-sum minimisation and stochastic approximation"
+   },
+   {
+    "chapter": "decay",
+    "section": "floor",
+    "title": "The floor left by a constant step"
    }
   ]
  },
@@ -20132,7 +20764,7 @@
   ]
  },
  {
-  "id": "1.2.747",
+  "id": "1.1.136",
   "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning",
   "title": "Understanding Machine Learning: From Theory to Algorithms",
   "authors": "Shalev-Shwartz & Ben-David",
@@ -20144,9 +20776,10 @@
    "generalisation",
    "kernels",
    "linear",
+   "sampling",
    "sgd"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -20163,7 +20796,15 @@
     "chapter": "kernels",
     "section": "valid",
     "title": "Positive semidefinite kernels"
+   },
+   {
+    "chapter": "sampling",
+    "section": "independence",
+    "title": "Independent and identically distributed draws"
    }
+  ],
+  "retired": [
+   "1.2.747"
   ]
  },
  {
@@ -20284,10 +20925,18 @@
   "title": "Rectified Linear Units Improve Restricted Boltzmann Machines",
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "activations"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "activations",
+    "section": "introduction",
+    "title": "Introduction and history"
+   }
+  ]
  },
  {
   "id": "1.2.413",
@@ -20492,8 +21141,14 @@
    "entropy"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "entropy",
+    "section": "self-information",
+    "title": "Self-information"
+   }
+  ]
  },
  {
   "id": "1.2.139",
@@ -20733,6 +21388,7 @@
    "cross-entropy",
    "discriminative-generative",
    "em",
+   "entropy",
    "gda",
    "generalisation",
    "k-means",
@@ -20798,6 +21454,11 @@
     "chapter": "discriminative-generative",
     "section": "",
     "title": "Sources"
+   },
+   {
+    "chapter": "entropy",
+    "section": "self-information",
+    "title": "Self-information"
    },
    {
     "chapter": "em",
@@ -20893,6 +21554,11 @@
     "chapter": "ridge",
     "section": "",
     "title": "Sources"
+   },
+   {
+    "chapter": "sampling",
+    "section": "inverse",
+    "title": "Inverse transform sampling"
    },
    {
     "chapter": "softmax",
@@ -21235,6 +21901,25 @@
   ]
  },
  {
+  "id": "1.2.892",
+  "url": "https://www.pearson.com/en-us/subject-catalog/p/first-course-in-probability-a/P200000006334",
+  "title": "P200000006334 (www.pearson.com)",
+  "tag": "web",
+  "fetched": "2026-12-30",
+  "topics": [
+   "sampling"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "sampling",
+    "section": "inverse",
+    "title": "Inverse transform sampling"
+   }
+  ]
+ },
+ {
   "id": "1.2.552",
   "url": "https://www.princeton.edu/~wbialek/rome/refs/shannon_51.pdf",
   "title": "Prediction and Entropy of Printed English",
@@ -21374,7 +22059,7 @@
   "cites": []
  },
  {
-  "id": "1.2.277",
+  "id": "1.1.132",
   "url": "https://www.stat.columbia.edu/~liam/research/pubs/info_est-nc.pdf",
   "title": "Estimation of Entropy and Mutual Information",
   "tag": "paper",
@@ -21382,9 +22067,18 @@
   "topics": [
    "entropy"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "entropy",
+    "section": "estimation",
+    "title": "Estimating entropy from samples"
+   }
+  ],
+  "retired": [
+   "1.2.277"
+  ]
  },
  {
   "id": "1.2.801",

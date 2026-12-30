@@ -14,13 +14,13 @@ Which values constrain the scale, how can an implementation choose it during tra
 
 <Section id="slide" title="Scaling the backward pass">
 
-Let $L$ be the scalar loss, $	heta$ the parameters, and $S>0$ a scale held constant during differentiation. Linearity in the differentiated loss gives
+Let $L$ be the scalar loss, $\theta$ the parameters, and $S>0$ a scale held constant during differentiation. Linearity in the differentiated loss gives
 
 $$
-rac{partial(SL)}{partial	heta}=Srac{partial L}{partial	heta}.
+\frac{\partial(SL)}{\partial\theta}=S\frac{\partial L}{\partial\theta}.
 $$
 
-This also holds when $	heta$ is replaced by any intermediate activation. In backpropagation the multiplication changes the seed derivative at the scalar loss from $1$ to $S$. At each earlier operation, the chain rule multiplies the incoming derivative by a local Jacobian or sums contributions from multiple outgoing paths. Both operations are linear in the incoming derivatives, so each propagates the same factor. Scaling only the final parameter gradients would occur too late to preserve the intermediate products that have already rounded.
+This also holds when $\theta$ is replaced by any intermediate activation. In backpropagation the multiplication changes the seed derivative at the scalar loss from $1$ to $S$. At each earlier operation, the chain rule multiplies the incoming derivative by a local Jacobian or sums contributions from multiple outgoing paths. Both operations are linear in the incoming derivatives, so each propagates the same factor. Scaling only the final parameter gradients would occur too late to preserve the intermediate products that have already rounded.
 
 In the opening example, set $S=1024$. The incoming derivative becomes approximately $0.1024$, and the product becomes approximately $1.024	imes10^{-5}$. Float16 can store a rounded value of this magnitude. Conversion to float32 followed by division by $1024$ gives an approximation to $10^{-8}$. Dividing in float16 would round the product back to zero. The division in float32 restores the intended magnitude, with the rounding error of the scaled computation still present.
 

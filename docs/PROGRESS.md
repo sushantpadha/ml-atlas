@@ -29,20 +29,20 @@ Expectation | 7 | drafted | :/Draft the chapters on random variables, expectatio
 Variance | 14 | drafted | :/Draft the chapters on random variables, expectation and variance
 Gaussians |  | planned | -
 Bayes' rule |  | planned | -
-Sampling | 8 | planned | -
-Monte Carlo estimates | 48 | planned | -
-Entropy | 10 | planned | -
+Sampling | 8 | drafted | :/Save recovered probability drafts
+Monte Carlo estimates | 48 | drafted | :/Save recovered probability drafts
+Entropy | 10 | drafted | :/Save recovered probability drafts
 Cross-entropy | 11 | drafted | :/Draft the cross-entropy chapter
 KL divergence | 54 | planned | -
 Maximum likelihood | 12 | drafted | :/Draft the maximum likelihood chapter
 Priors and MAP |  | planned | -
 Statistical bias and variance |  | planned | -
 Gradient descent and SGD | 9 | drafted | :/Draft the stochastic gradient descent chapter
-Momentum | 74 | planned | -
+Momentum | 74 | drafted | :/Save recovered momentum and decay drafts
 Adam | 75 | drafted | :/Draft the Adam chapter
-AdamW | 76 | planned | -
-Learning rate warmup | 77 | planned | -
-Learning rate decay | 78 | planned | -
+AdamW | 76 | drafted | :/Save recovered AdamW and warmup drafts
+Learning rate warmup | 77 | drafted | :/Save recovered AdamW and warmup drafts
+Learning rate decay | 78 | drafted | :/Save recovered momentum and decay drafts
 
 ## 1. Classical ML
 
@@ -79,14 +79,14 @@ Chapter | Tour | Status | Commit
 ---|---|---|---
 MLPs as learned features | 16 | drafted | :/Leave out the MLP figure until its file is committed
 Backprop and autodiff | 32 | drafted | :/Derive the adjoint recursion and bound the cost of a gradient
-Activations and saturation | 17 | planned | -
+Activations and saturation | 17 | drafted | :/Save partly finished activation and residual chapters
 Initialisation and variance | 18 | drafted | :/Derive the scale that keeps signals and gradients through depth
 Convolution |  | planned | -
 LeNet |  | planned | -
 AlexNet and the 2012 shift |  | planned | -
 VGG |  | planned | -
 Inception |  | planned | -
-Residual connections | 33 | planned | -
+Residual connections | 33 | drafted | :/Save partly finished activation and residual chapters
 Batch norm |  | planned | -
 Layer norm | 34 | planned | -
 Regularisation |  | planned | -
@@ -201,18 +201,18 @@ CUDA kernels |  | drafted | :/Draft warps, CUDA kernels and CUDA blocks
 CUDA blocks and grids |  | drafted | :/Draft warps, CUDA kernels and CUDA blocks
 Shared memory |  | drafted | :/Stage a shared tile and count the reuse
 GPU synchronisation |  | drafted | :/Stage a shared tile and count the reuse
-Occupancy |  | drafted | :/Count the warps that hide a trip to device memory
-Coalesced access |  | drafted | :/Count the packets a warp fetches for each index pattern
+Occupancy |  | reviewed | :/Count the warps that hide a trip to device memory
+Coalesced access |  | reviewed | :/Count the packets a warp fetches for each index pattern
 Naive matmul |  | drafted | :/Write the threadwise and cache-tiled matrix products
 Matmul tiled for caches |  | drafted | :/Write the threadwise and cache-tiled matrix products
-Matmul tiled for GPUs |  | drafted | :/Share matrix tiles inside a thread block and choose the tile width
+Matmul tiled for GPUs |  | reviewed | :/Share matrix tiles inside a thread block and choose the tile width
 Tensor cores |  | drafted | :/Explain matrix units by the inputs they reuse
 Mixed precision | 68 | reviewed | :/Freeze a float16 weight and keep a master copy
-Loss scaling |  | drafted | :/Slide float16 gradients into range by scaling the loss
+Loss scaling |  | reviewed | :/Slide float16 gradients into range by scaling the loss
 Activation checkpointing | 69 | reviewed | :/Replay groups of layers to shrink the activation peak
 Gradient accumulation | 70 | drafted | :/Build one optimiser step from several microbatches
 Effective batch and contrastive negatives | 79 | drafted | :/Recover the missing negatives from cached embedding gradients
-Attention reads and writes |  | drafted | :/Count every trip that ordinary attention makes to memory
+Attention reads and writes |  | reviewed | :/Count every trip that ordinary attention makes to memory
 The matrix that does not fit |  | drafted | :/Show that the score matrix outgrows every fast memory
 Tile attention |  | drafted | :/Tile the two products of attention and leave the softmax out
 The softmax obstacle |  | drafted | :/Reduce the softmax obstacle to one missing number per tile

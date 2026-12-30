@@ -105,11 +105,11 @@ Diffusion models |  | planned | -
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-Tokens | 19 | drafted | :/Draft tokens as the rows a transformer compares
-Embeddings | 20 | drafted | :/Turn token ids into learned rows and trace their gradients
+Tokens | 19 | reviewed | :/Rewrite tokens
+Embeddings | 20 | reviewed | :/Rewrite embeddings
 Attention as a soft lookup | 25 | reviewed | :/Complete the attention survey chapter
 Why we divide by the square root of d_h | 26 | reviewed | e754ce5
-Multi-head attention | 27 | drafted | :/Show what a second attention head can reach that one cannot
+Multi-head attention | 27 | reviewed | :/Rewrite heads
 Causal and padding masks | 28 | drafted | :/Hide future and padded tokens before the softmax
 Position information | 29 | drafted | :/Give attention an order with learned and wave positions
 The transformer MLP | 30 | drafted | :/Bend each token with the transformer MLP and count its weights

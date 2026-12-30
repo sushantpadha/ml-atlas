@@ -2777,8 +2777,8 @@
   "cites": [
    {
     "chapter": "embeddings",
-    "section": "",
-    "title": "Sources"
+    "section": "weigh",
+    "title": "Parameter count and weight tying"
    },
    {
     "chapter": "softmax",
@@ -3489,8 +3489,8 @@
    },
    {
     "chapter": "heads",
-    "section": "",
-    "title": "Sources"
+    "section": "split",
+    "title": "Head dimensions and computational cost"
    },
    {
     "chapter": "positions",
@@ -5898,8 +5898,8 @@
   "cites": [
    {
     "chapter": "heads",
-    "section": "",
-    "title": "Sources"
+    "section": "need",
+    "title": "Evidence from head ablation"
    },
    {
     "chapter": "structured",
@@ -8498,8 +8498,8 @@
    },
    {
     "chapter": "embeddings",
-    "section": "",
-    "title": "Sources"
+    "section": "patches",
+    "title": "Linear patch projection"
    },
    {
     "chapter": "masked-image",
@@ -8528,8 +8528,8 @@
    },
    {
     "chapter": "tokens",
-    "section": "",
-    "title": "Sources"
+    "section": "patches",
+    "title": "Image patchification"
    },
    {
     "chapter": "vit",
@@ -15510,8 +15510,8 @@
    },
    {
     "chapter": "embeddings",
-    "section": "",
-    "title": "Sources"
+    "section": "weigh",
+    "title": "Parameter count and weight tying"
    },
    {
     "chapter": "gpt",
@@ -15555,8 +15555,8 @@
    },
    {
     "chapter": "tokens",
-    "section": "",
-    "title": "Sources"
+    "section": "pieces",
+    "title": "Character, word and subword tokenisation"
    }
   ]
  },
@@ -15578,8 +15578,8 @@
   "cites": [
    {
     "chapter": "embeddings",
-    "section": "",
-    "title": "Sources"
+    "section": "weigh",
+    "title": "Parameter count and weight tying"
    },
    {
     "chapter": "gpt",
@@ -17061,6 +17061,25 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.962",
+  "url": "https://docs.pytorch.org/docs/stable/generated/torch.nn.Embedding.html",
+  "title": "torch.nn.Embedding.html (docs.pytorch.org)",
+  "tag": "docs",
+  "fetched": "2026-12-30",
+  "topics": [
+   "embeddings"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "embeddings",
+    "section": "product",
+    "title": "One-hot multiplication and gradients"
+   }
+  ]
  },
  {
   "id": "1.2.709",

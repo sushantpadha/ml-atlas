@@ -738,7 +738,7 @@
   "tying": {
     "title": "Using the Output Embedding to Improve Language Models",
     "authors": "Press and Wolf",
-    "year": 2016,
+    "year": 2017,
     "url": "https://arxiv.org/pdf/1608.05859",
     "bestFor": "Sharing one table between the input lookup and the output scores",
     "opened": "2026-12-29"
@@ -780,7 +780,7 @@
     "authors": "Michel, Levy and Neubig",
     "year": 2019,
     "url": "https://arxiv.org/pdf/1905.10650",
-    "bestFor": "Tables 2 and 3 on keeping one head per layer",
+    "bestFor": "Tables 2, 3 and 5 for single-head ablations",
     "opened": "2026-12-29"
   },
   "sdpa": {

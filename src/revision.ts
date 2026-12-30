@@ -1085,7 +1085,7 @@ export const revision: Record<string, Review> = {
   embeddings: {
     after: "product",
     question:
-      'Two sentences in a batch both contain "ferry", and their gradients at that position are [1,0] and [-1,0]. How far does the row for "ferry" move under plain gradient descent?',
+      'Two sentences in a batch both contain "ferry", and their gradients at that position are [1,0] and [-1,0]. Assume the row receives only lookup gradients. How far does the row for "ferry" move under plain gradient descent?',
     answer:
       "It stays put. The row adds the gradients from every position that used it, and these two cancel. Two sentences can disagree about a token without leaving a trace in its row.",
     recall: [
@@ -1118,7 +1118,7 @@ export const revision: Record<string, Review> = {
     question:
       "The two tokens hold (3, 1) and (5, 1) instead, and you want (3, 1). How many heads do you need?",
     answer:
-      "One. The first token already holds the answer. Extra heads help when different features should come from different places.",
+      "One head can approach (3, 1) arbitrarily closely. Exact recovery requires giving the second token zero weight, for example by masking it.",
     recall: [
       [
         "corner",
@@ -1126,7 +1126,7 @@ export const revision: Record<string, Review> = {
       ],
       [
         "split",
-        "Splitting a fixed width into heads keeps the parameter count and multiplies the attention tables.",
+        "At fixed width, splitting into heads preserves the projection weight count. If the attention weights are materialised, storage grows in proportion to the number of heads.",
       ],
     ],
   },

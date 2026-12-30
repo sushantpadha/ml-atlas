@@ -260,20 +260,20 @@
     "commit": ":/Walk past the point of perfect fit and watch the error fall again"
   },
   "tokens": {
-    "status": "drafted",
-    "commit": ":/Draft tokens as the rows a transformer compares"
+    "status": "reviewed",
+    "commit": ":/Rewrite tokens"
   },
   "embeddings": {
-    "status": "drafted",
-    "commit": ":/Turn token ids into learned rows and trace their gradients"
+    "status": "reviewed",
+    "commit": ":/Rewrite embeddings"
   },
   "attention": {
     "status": "reviewed",
     "commit": ":/Complete the attention survey chapter"
   },
   "heads": {
-    "status": "drafted",
-    "commit": ":/Show what a second attention head can reach that one cannot"
+    "status": "reviewed",
+    "commit": ":/Rewrite heads"
   },
   "masks": {
     "status": "drafted",

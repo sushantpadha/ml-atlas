@@ -2,19 +2,19 @@
 
 Collect everything the writer needs, so that Draft takes no research. One chapter per session. A chapter with a `coveredBy` edge skips this step and uses that survey's pack.
 
-**Read:** `book/chapter-plans/<id>.md`, the old text `book/chapters/<id>.mdx` if there is one, `src/notation.md`, `docs/style/sources.md` and `docs/style/figures.md`. Part 8 chapters also have `book/packs/tinyclip.md`.
+**Read:** `book/chapter-plans/<id>.md`, the old text `book/chapters/<id>.mdx` if there is one, `book/notation.md`, `docs/style/sources.md` and `docs/style/figures.md`. Part 8 chapters also have `book/packs/tinyclip.md`.
 
 **Write:** `book/packs/<id>.md`, about 6,000 words, in the order of the plan's topics:
 
 - corrections to the plan, where the sources disagree with it
 - dated history with credit
-- definitions, theorems with conditions, and complete proofs or proof ideas, in the symbols of `src/notation.md`
+- definitions, theorems with conditions, and complete proofs or proof ideas, in the symbols of `book/notation.md`
 - worked examples with computed numbers
 - evidence for and against, with exact numbers, and variants with their costs and the conditions under which each is the right choice
 - what must survive from the old text: section ids, interactive figures with their code, examples, and text that `book/exercises/<id>.yaml` or a browser test uses
 - the source figures, each with a caption
 - for each derivation of ours, whether a search found a published version
-- sources that `src/sources.json` lacks, with links
+- sources that `book/sources.json` lacks, with links
 - what could not be opened or verified
 
 Give every fact a link and page. Mark material for the appendix. Set `pack: true` in the plan and run `npm run plans`. Commit `Research <id>`.

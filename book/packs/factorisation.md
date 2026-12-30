@@ -45,7 +45,7 @@ In 2013 [Sainath et al., ICASSP abstract](https://research.ibm.com/publications/
 
 [Denton et al. (2014), pp. 3-5 and 8](https://arxiv.org/pdf/1404.0736#page=3) took a trained convolutional network, studied different distances for approximating its weights, and used matrix SVD for the fully connected layers. Their spatial and channel decompositions needed different algorithms. [Hu et al. (2021 preprint), pp. 4-5](https://arxiv.org/pdf/2106.09685#page=4) later exploited a low-rank change to keep adaptation cheap. [Yuan et al., ASVD, pp. 4-6](https://arxiv.org/pdf/2312.05821#page=5) and [Wang et al., SVD-LLM, ICLR 2025, pp. 3-5](https://arxiv.org/pdf/2403.07378#page=4) return to replacing trained maps in language models. They give input activations a role in choosing the approximation. Wang et al., p. 5, credit DRONE (Chen et al., 2021) with an earlier method that reaches the same optimal loss under the input data. Their own contribution there is the incremental second moment, which avoids storing every activation. Do not credit SVD-LLM with the weighted optimum. Denton's Eq. 3 already motivates an input-dependent metric.
 
-Follow [the book's axis convention](../../src/notation.md) and [LoRA's column convention](../../book/chapters/lora.mdx#L9-L17) together. Write $x\in\mathbb R^n$ for one input column, $W\in\mathbb R^{m\times n}$ for the trained weight, $b\in\mathbb R^m$ for its bias and $y=Wx+b$. Use $A\in\mathbb R^{r\times n}$ and $P\in\mathbb R^{m\times r}$ so that $B$ stays free for the batch. Define
+Follow [the book's axis convention](../../book/notation.md) and [LoRA's column convention](../../book/chapters/lora.mdx#L9-L17) together. Write $x\in\mathbb R^n$ for one input column, $W\in\mathbb R^{m\times n}$ for the trained weight, $b\in\mathbb R^m$ for its bias and $y=Wx+b$. Use $A\in\mathbb R^{r\times n}$ and $P\in\mathbb R^{m\times r}$ so that $B$ stays free for the batch. Define
 
 $$
 u=Ax,\qquad \widehat y=Pu+b,\qquad \widehat W=PA .
@@ -243,7 +243,7 @@ Draw one figure ourselves for `replacement`: three forward paths side by side wi
 
 ## 11. New source keys
 
-Register these in `src/sources.json` with an `opened` date. `lora`, `mml` and `murphy` exist.
+Register these in `book/sources.json` with an `opened` date. `lora`, `mml` and `murphy` exist.
 
 ~~~json
 "denton14": {"title": "Exploiting Linear Structure Within Convolutional Networks for Efficient Evaluation", "authors": "Denton et al.", "year": 2014, "url": "https://arxiv.org/pdf/1404.0736", "bestFor": "Factoring trained layers, with a data-dependent metric and layer timings"},

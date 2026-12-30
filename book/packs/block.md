@@ -1,6 +1,6 @@
 # Source pack: `block` (The transformer block)
 
-"Ours" marks a derivation, computation or counterexample made for this pack. None is claimed as new mathematics; the finisher should check it. Page numbers are PDF pages unless marked. Symbols follow `src/notation.md`: rows are tokens, `X` is N×d for one sequence, h heads, head width d_h, d = h·d_h.
+"Ours" marks a derivation, computation or counterexample made for this pack. None is claimed as new mathematics; the finisher should check it. Page numbers are PDF pages unless marked. Symbols follow `book/notation.md`: rows are tokens, `X` is N×d for one sequence, h heads, head width d_h, d = h·d_h.
 
 ## 0. Assignment
 

@@ -40,7 +40,7 @@ Corrections, with the section that gives the detail:
 
 ### Notation
 
-Layers l = 1..L, width n (n_l when widths differ), W^l of shape n_l x n_{l-1}. Preactivation h^l = W^l x^{l-1} + b^l, activation x^l = phi(h^l), input x^0. Weights have variance sigma_w^2/n_{l-1}. z is a standard normal variable. `src/notation.md` reserves h for the number of attention heads, so the chapter must say once that h^l is a vector of preactivations here. Schoenholz et al. write z for our h, and Poole et al. write h as we do.
+Layers l = 1..L, width n (n_l when widths differ), W^l of shape n_l x n_{l-1}. Preactivation h^l = W^l x^{l-1} + b^l, activation x^l = phi(h^l), input x^0. Weights have variance sigma_w^2/n_{l-1}. z is a standard normal variable. `book/notation.md` reserves h for the number of attention heads, so the chapter must say once that h^l is a vector of preactivations here. Schoenholz et al. write z for our h, and Poole et al. write h as we do.
 
 ### Reading budget
 

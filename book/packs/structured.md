@@ -349,7 +349,7 @@ Keep section 7.4's last paragraph here (bias terms, clamp bounds, pooled target)
 
 **Missing figure.** No source draws the four matched cuts across W_Q, W_K, W_V, W_O better than `cuts.svg`. The `learned-masks` entry asks for a gate-against-u plot; it already exists as `learned-masks/gate.svg`. No FFN-channel diagram was found; draw one if wanted.
 
-## 12. Sources to add to `src/sources.json` if cited
+## 12. Sources to add to `book/sources.json` if cited
 
 Present: `han`, `lottery`, `concrete`, `prunedheads`, `tiny`, `repo`, `bishop`, `murphy`, `ampere`. Missing: OBD, Li et al. filters, Liu et al., Voita et al., Frankle et al. 2020, Blalock et al., CoFi, the TinyCLIP supplement. Local copies: `.sources/{obd,li-filters,liu-rethink,voita19,frankle-lmc,blalock20,cofi,tiny-supp}/paper.pdf`.
 

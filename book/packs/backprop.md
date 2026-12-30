@@ -133,7 +133,7 @@ assert (b[1], b[2], b[3], b[4]) == (48, 28, 14, 6)
 
 ## 5. Backpropagation in a multilayer network
 
-Rows are examples, last axis features (`src/notation.md`). B examples, H_0 = X of shape B×n_0, weights W_l of shape n_l×n_{l−1}, bias b_l ∈ R^{n_l}.
+Rows are examples, last axis features (`book/notation.md`). B examples, H_0 = X of shape B×n_0, weights W_l of shape n_l×n_{l−1}, bias b_l ∈ R^{n_l}.
 
 Forward: Z_l = H_{l−1} W_l^⊤ + 1 b_l^⊤ (B×n_l), H_l = φ(Z_l). The loss L is a scalar function of Z_K and the targets.
 
@@ -327,7 +327,7 @@ Logarithmic checkpointing (section 7). NP-hardness of optimal accumulation (sect
 - `book/chapters/gradients.mdx` ends a section by posing this chapter's question ("Computing all those derivatives without a separate experiment for each weight is the question that leads to backpropagation"). Answer it at the opening.
 - `book/chapters/checkpointing.mdx` exists (tier 6 in `graph.ts`), with section ids `kept`, `segments`, `blocks`, `limits`. `book/exercises/backprop.yaml` (`checkpointing`) places a prompt after `segments`: "You have 36 equal layers. How many groups give the smallest peak..." answer "6 groups ... 11 in total instead of 36", with recall items on `segments` and `blocks`. `checks/checkpointing.py` asserts the block-replay code, m(k) for n = 16, 100, and the numbers 7, 16, 120, 19. The old plan lists `checkpointing` as a satellite of this chapter: **do not delete or rename that page's ids**. This chapter gives the √n argument and links there for the ViT memory estimate (64×197×768 float16 ≈ 19 MB per table, about 4.6 GB saved without checkpointing against about 0.6 GB with it, using the Scaling Book's 20 tables per block; the pack did not reopen that source), transformer block placement, and the dropout trap.
 - There is no `chain.mdx`. So matrix chain rule, JVP and VJP belong here (sections 3-4). The old plan table also lists `chain` under `gradients`: assigned here as the entry says, and the coordinator should remove it from `gradients`.
-- `src/notation.md`: B batch size; do not use d for both model width and input count without saying so. This pack uses d for the number of inputs only in sections 2 and 6.
+- `book/notation.md`: B batch size; do not use d for both model width and input count without saying so. This pack uses d for the number of inputs only in sections 2 and 6.
 - Exercises: leave A0, A1, Data unsolved.
 
 **Check-yourself ideas (ours).** (1) A weight matrix is used twice (tied embeddings): what is its gradient? (2) Adjoint of s = Σ_i x_i followed by y = x ⊙ s, using the graph rule. (3) A program has 1 input and 10⁶ outputs: which mode? (4) Which values does the backward pass of `x + y`, `x * y`, `exp(x)` need? (5) Use (1) on a fixed point or on a residual block x + F(x): the adjoint is x̄ = ȳ + J_F^⊤ȳ.

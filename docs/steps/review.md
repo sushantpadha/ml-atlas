@@ -2,7 +2,7 @@
 
 Make the chapter one a reader can trust and follow. This step makes judgements, and Check has already settled the facts. Start in a fresh session, and finish and commit each chapter before the next.
 
-**Read:** every file in `docs/style/`, `src/notation.md`, `book/chapter-plans/<id>.md`, `book/chapters/<id>.mdx`, `book/exercises/<id>.yaml` if there is one, `checks/<id>.py` and `book/reviews/<id>.md`. Open the pack only to settle a doubt. The style docs are enough, so leave the model chapters, GitHub issues and general writing skills closed.
+**Read:** every file in `docs/style/`, `book/notation.md`, `book/chapter-plans/<id>.md`, `book/chapters/<id>.mdx`, `book/exercises/<id>.yaml` if there is one, `checks/<id>.py` and `book/reviews/<id>.md`. Open the pack only to settle a doubt. The style docs are enough, so leave the model chapters, GitHub issues and general writing skills closed.
 
 1. **Goal.** Does the chapter answer its question and serve the book's path? Then judge the text and its structure, then its links, questions and exercises.
 2. **Voice.** Rewrite to `docs/style/writing.md`, including figures, captions, labels and questions. A chapter that already meets it stays as it is. Commit `Rewrite <id>`.

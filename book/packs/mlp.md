@@ -1,6 +1,6 @@
 # Source pack: `mlp` (MLPs as learned features)
 
-"Ours" marks a computation or short proof made for this pack. None is new mathematics. Page numbers are printed pages, with PDF pages where they differ. Symbols follow `src/notation.md`: an example is a row.
+"Ours" marks a computation or short proof made for this pack. None is new mathematics. Page numbers are printed pages, with PDF pages where they differ. Symbols follow `book/notation.md`: an example is a row.
 
 ## 0. Assignment
 

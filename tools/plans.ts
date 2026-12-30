@@ -11,7 +11,7 @@ const header =
 const files = new Map<string, string>();
 
 const glossary: { term: string; keyChapters: string[] }[] = JSON.parse(
-  readFileSync("src/glossary.json", "utf8"),
+  readFileSync("book/glossary.json", "utf8"),
 );
 const chapters = new Map(book.chapters.map((c) => [c.id, c]));
 const stop = new Map(route.map((n, i) => [n.id, i + 1]));

@@ -287,7 +287,7 @@ For a short page use the first three. Draw one ourselves: a 14 by 14 grid with a
 
 ## 10. New source keys
 
-`bert`, `vit`, `simclr` and `dino` exist. Register the others in `src/sources.json` with an `opened` date.
+`bert`, `vit`, `simclr` and `dino` exist. Register the others in `book/sources.json` with an `opened` date.
 
 | Key | Title, authors, year | URL |
 | --- | --- | --- |

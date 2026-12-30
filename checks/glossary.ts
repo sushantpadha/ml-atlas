@@ -1,4 +1,4 @@
-// Validates src/glossary.json and lists candidate terms. See docs/style/glossary.md.
+// Validates book/glossary.json and lists candidate terms. See docs/style/glossary.md.
 //   npm run glossary                 validate, then candidates from unswept chapters
 //   npm run glossary -- ID...        validate, then candidates from these chapters
 //   npm run glossary -- --swept ID... record these chapters as swept
@@ -15,7 +15,7 @@ import {
 } from "../glossary-hits.ts";
 import { byId } from "../src/graph.ts";
 
-const sweptPath = "docs/glossary-swept.txt";
+const sweptPath = "book/glossary-swept.txt";
 const args = process.argv.slice(2);
 const named = args.filter((a) => !a.startsWith("--"));
 
@@ -38,7 +38,7 @@ const swept = new Set(
 );
 
 const entries: GlossaryEntry[] = JSON.parse(
-  readFileSync("src/glossary.json", "utf8"),
+  readFileSync("book/glossary.json", "utf8"),
 );
 const errors: string[] = [];
 const fields = [

@@ -38,7 +38,7 @@ Start at the top and stop at the first level that answers the question. A chapte
 
 `rg <word> book/chapter-plans` searches every plan. After editing one, run `npm run plans`.
 
-`book/order.yaml` sets the order of chapters. The shared lists are `src/sources.json`, `src/glossary.json` and `src/notation.md`, and only Publish edits them. `npm run glossary -- --hits <entry id>` shows where a term occurs.
+`book/order.yaml` sets the order of chapters. The shared lists are `book/sources.json`, `book/glossary.json` and `book/notation.md`, and only Publish edits them. `npm run glossary -- --hits <entry id>` shows where a term occurs.
 
 ## Do something
 

@@ -59,7 +59,7 @@ Proof [A] (ours, standard): set g(t) = I(e^{-t}) for t >= 0. Then g(s + t) = g(s
 
 Separate three things: h(x) is a number attached to one outcome; H is its mean; neither says anything about usefulness or meaning. Shannon's scope is uncertainty of selection.
 
-**Units.** log_2 gives bits, ln gives nats. H_2 = H / ln 2; 1 nat = 1.4427 bits, 1 bit = 0.6931 nat (Polyanskiy and Wu, PDF p. 33; Bishop, PDF p. 70). This project's `log` is natural (`src/notation.md`); print the unit with every number. Probability 0.001 is 10.0 bits, probability 0.5 is 1 bit (MacKay figure 4.1, PDF p. 79).
+**Units.** log_2 gives bits, ln gives nats. H_2 = H / ln 2; 1 nat = 1.4427 bits, 1 bit = 0.6931 nat (Polyanskiy and Wu, PDF p. 33; Bishop, PDF p. 70). This project's `log` is natural (`book/notation.md`); print the unit with every number. Probability 0.001 is 10.0 bits, probability 0.5 is 1 bit (MacKay figure 4.1, PDF p. 79).
 
 ## 4. Entropy of a random variable
 

@@ -23,7 +23,7 @@ where a tilde subtracts the vector's mean.
 4. The MNIST counts and the DKD decomposition are verified (sections 6 and 5).
 5. The old plan's Bishop and Murphy pages are PDF pages. Printed: Bishop pp. 209-210, Murphy pp. 54-55 and 352.
 
-**Notation.** `src/notation.md` fixes $T$ for distillation temperature and natural $\log$. Use $v,z,p,q$ as above, $y$ for the labelled class (Zhao et al. write $t$), $q^{(1)}=\mathrm{softmax}(z)$, $\lambda\ge0$ for the labelled-loss weight. The old chapter writes $\alpha,\beta$ for soft and hard weights. Those letters mean something else in DKD, so keep $\alpha,\beta$ for DKD only.
+**Notation.** `book/notation.md` fixes $T$ for distillation temperature and natural $\log$. Use $v,z,p,q$ as above, $y$ for the labelled class (Zhao et al. write $t$), $q^{(1)}=\mathrm{softmax}(z)$, $\lambda\ge0$ for the labelled-loss weight. The old chapter writes $\alpha,\beta$ for soft and hard weights. Those letters mean something else in DKD, so keep $\alpha,\beta$ for DKD only.
 
 ## 1. Introduction and history of model compression
 
@@ -272,7 +272,7 @@ The limit is $-\tilde v/3$ with $\tilde v=(2.667,-0.333,-2.333)$.
 - Examples: teachers $(5,2,0)$ and $(5,0,2)$; MNIST 67, 146, 74 at $T=20$; the three `<details>` questions (items 1-3 above).
 - Links: `#/kl`, `<Link id="t-squared" />`. Incoming: `affinity`, `families`, `decoupled`, `deit`, `fitnets`, `crd`.
 - `book/exercises/soft-labels.yaml` has no entry for `soft-labels`. No browser test visits this chapter. `checks/browser.mjs` visits `#/t-squared` and asserts a 4-row table ending 0.803; do not move that table.
-- `src/sources.json`: `kd` and `dkd` exist. Add entries for Bucila 2006, Ba-Caruana 2014, Müller 2019, Phuong-Lampert 2019, Cho-Hariharan 2019, Menon 2020, Stanton 2021 as cited, and list them under `"soft-labels"`.
+- `book/sources.json`: `kd` and `dkd` exist. Add entries for Bucila 2006, Ba-Caruana 2014, Müller 2019, Phuong-Lampert 2019, Cho-Hariharan 2019, Menon 2020, Stanton 2021 as cited, and list them under `"soft-labels"`.
 - Old review `book/reviews/soft-labels.md` records the earlier pass and "0.9465 rounds to 0.946".
 
 ## Source figures (`public/figures/soft-labels/`)

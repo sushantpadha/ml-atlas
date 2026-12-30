@@ -43,7 +43,7 @@ Appendices: termination and distributions over all finite strings; BERT corrupti
 
 Suggested core statement (ours): **A sequence model.** A probability for a whole text is a product of next-token probabilities, and a network whose row n reads only tokens 1..n computes all the factors, exactly, in one pass.
 
-## Notation (`src/notation.md`)
+## Notation (`book/notation.md`)
 
 B batch, N predicted tokens per sequence, d width, h heads, d_h head width. `notation.md` has no vocabulary symbol and uses V for values: write the vocabulary as 𝒱 with size |𝒱|. Tokens x_n; x_{1:n} = (x_1..x_n); x_1 = BOS. E ∈ R^{|𝒱|×d} token table. z_n ∈ R^{|𝒱|} scores (logits) of row n; p_θ(· | x_{1:n}) = softmax(z_n). Data distribution p, model p_θ. log natural. C = context window (define it).
 
@@ -395,7 +395,7 @@ One-shot below zero-shot on LAMBADA: the one- and few-shot prompts use a differe
 - `checks/gpt.py` asserts 0.693, 1.386, 0.223, 2.303, 0.768, 2.15, 10.8, 85.1/38.6/124.4M, 154, 20.1, 10.0. Extend it with the worked example above.
 - `masks` ids `leak`, `zero`, `triangle`, `opposite`, `hold`; `bert` ids `blank`, `corrupt`, `loss`, `use`. Both are still separate pages with their own `book/exercises/gpt.yaml` entries and checks (`checks/masks.py`, `checks/bert.py`); leave them unless the coordinator redirects the pages. Take `masks` core (the table above, triangle, padding) into section 3.
 - Fix or drop from old text: "A model that is good at one small question ... is a model of complete texts" needs the EOS condition; "GPT uses almost the same design" is fine for GPT-3.
-- `src/sources.json` has `gpt1`, `gpt2`, `gpt3`, `gpt2code`, `bert`, `nucleus`, `gnmt`, `transformer`, `instructgpt`. New: shannon48, bengio03, tight (Du et al. 2023), welleck-consist, sched, huszar-ss, he-exposure, schmidt-exposure, catemptytongue, wang-cho, cho-erratum, goyal-mlmebm, mlm-incons, rethink-demo, theis, reversal, ordermatters. Check for existing ids first.
+- `book/sources.json` has `gpt1`, `gpt2`, `gpt3`, `gpt2code`, `bert`, `nucleus`, `gnmt`, `transformer`, `instructgpt`. New: shannon48, bengio03, tight (Du et al. 2023), welleck-consist, sched, huszar-ss, he-exposure, schmidt-exposure, catemptytongue, wang-cho, cho-erratum, goyal-mlmebm, mlm-incons, rethink-demo, theis, reversal, ordermatters. Check for existing ids first.
 
 ## Figures (`public/figures/gpt/`, cropped and viewed; licences unchecked: record in `book/reviews/gpt.md`)
 

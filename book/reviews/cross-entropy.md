@@ -27,7 +27,7 @@ PASS. Every remaining claim is supported or listed below as minor and unverified
 - Bernardo (1979), Good (1952), Brier (1950), Kullback and Leibler (1951), McCarthy (1956), Savage (1971), Selten (1998) and Hyvarinen (2005) were not opened. They are cited through the surveys and papers named.
 - No published proof of the locality theorem without regularity assumptions is recorded in the source pack. The appendix gives our own.
 - Deletang's abstract gives 43.4% and 16.4% for ImageNet and LibriSpeech, Table 1 gives 48.0% and 21.0%. The chapter uses Table 1 and says they differ.
-- The Bishop link returns 403 to `curl`, as does the address in `src/sources.json`. The text was checked in the local copy.
+- The Bishop link returns 403 to `curl`, as does the address in `book/sources.json`. The text was checked in the local copy.
 
 ## Where to look
 

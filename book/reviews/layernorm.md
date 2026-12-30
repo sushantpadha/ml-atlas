@@ -8,6 +8,6 @@ Added claims: gradient scaling under weight rescaling (checked); equal rows stay
 
 Unverified (minor): PyTorch defaults were checked by the script for epsilon and train/eval agreement only. The radial-projection derivation and writer-scaling proposition are our own.
 
-Where to look: links to `batchnorm` point to an unwritten chapter. Sources for Wu and He, Zhu et al. and Santurkar et al. are missing from `src/sources.json`. Both figures are credited quotations without obtained permission.
+Where to look: links to `batchnorm` point to an unwritten chapter. Sources for Wu and He, Zhu et al. and Santurkar et al. are missing from `book/sources.json`. Both figures are credited quotations without obtained permission.
 
 Strict review for issue #9 (2026-12-30): read in full. The hidden questions now have their own "Check yourself" section. No claims changed.

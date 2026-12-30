@@ -1,4 +1,4 @@
-"""Fill in missing titles, authors and years in src/bibliography.json.
+"""Fill in missing titles, authors and years in book/bibliography.json.
 
 Reads arXiv's API for arXiv links (title, authors, year) and the page's
 <title> for untitled web pages. PDFs are left alone. Follows the naming
@@ -13,7 +13,7 @@ import time
 import urllib.parse
 import urllib.request
 
-PATH = "src/bibliography.json"
+PATH = "book/bibliography.json"
 # Titles of bot checks, error pages and placeholders.
 BLOCKED = r"(?i)just a moment|not a bot|robot|not found|access denied|forbidden|redirect|client challenge|sign in|^dspace$"
 AGENT = {"User-Agent": "Mozilla/5.0 bibliography-titles"}

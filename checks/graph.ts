@@ -11,7 +11,7 @@ import {
 } from "../src/graph";
 import { book, edgeKey } from "../src/book";
 import { paths } from "../src/views";
-import sources from "../src/sources.json";
+import sources from "../book/sources.json";
 assert.equal(graph.length, byId.size, "duplicate id");
 const completed = new Set<string>();
 function visit(id: string, stack: string[] = []) {

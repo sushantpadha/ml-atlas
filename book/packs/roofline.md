@@ -13,7 +13,7 @@ Gathered 2026-12-29 for the TinyCLIP path. "Ours" marks a derivation, computatio
 | `simt` | How does one instruction run across many data elements? | thread → warp → lane, SIMD against SIMT, what divergence costs | masks over time, scheduling → `warps` |
 | `warps` | Where do GPU threads actually execute? | SMs, warp schedulers, ready warps, mask traces, reconvergence | register limits → `occupancy`; addresses → `coalescing` |
 
-Symbols. `src/notation.md` has none for hardware. Use the drafted roofline chapter's: W operations (FLOP), D bytes moved, P peak (FLOP/s), B bandwidth (byte/s), I = W/D (FLOP/byte). `book/chapter-plans/roofline.md` writes β for bandwidth; do not mix them. New here: L latency (seconds or clock cycles, say which), X throughput (items/s), n items in flight, η lane efficiency. B is the batch size in `src/notation.md`, so say once that it is bandwidth in these chapters and write b for a batch.
+Symbols. `book/notation.md` has none for hardware. Use the drafted roofline chapter's: W operations (FLOP), D bytes moved, P peak (FLOP/s), B bandwidth (byte/s), I = W/D (FLOP/byte). `book/chapter-plans/roofline.md` writes β for bandwidth; do not mix them. New here: L latency (seconds or clock cycles, say which), X throughput (items/s), n items in flight, η lane efficiency. B is the batch size in `book/notation.md`, so say once that it is bandwidth in these chapters and write b for a batch.
 
 Units. 1 GB = 10⁹ bytes and 1 KB = 10³ bytes in rates; register files and caches are binary (64 K registers = 65,536). A fused multiply-add (FMA) counts as 2 FLOP.
 
@@ -285,4 +285,4 @@ No roofline paper figure was added: its notice forbids republishing without perm
 - Hennessy and Patterson, Figure 4.28 caption (PDF p. 381), says "512 DP" for the GTX 280 where single precision is meant.
 - Copies used: Lindholm and Lee from university course mirrors (UMass, Maryland); cite the DOIs. CAQA is the local book, so it has no link.
 - Saved sources: `.sources/{volta-wp,volta-latency,fung07,lindholm08,lee10,cuda-pg,brrr}/`; `roofline-paper`, `ampere` and `caqa` were already present.
-- `src/sources.json` has no entry yet for the Programming Guide, the Volta whitepaper, Lindholm, Lee, Fung or Hennessy and Patterson. Whoever drafts must add them.
+- `book/sources.json` has no entry yet for the Programming Guide, the Volta whitepaper, Lindholm, Lee, Fung or Hennessy and Patterson. Whoever drafts must add them.

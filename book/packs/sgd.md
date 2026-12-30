@@ -59,7 +59,7 @@ Nothing. There is no `sgd`, `momentum` or `decay` mdx file in `book/chapters`, a
 
 ### Notation
 
-`src/notation.md`: B is the physical batch size. Here: n training examples; w ∈ R^d; f the objective, f* its minimum, w* a minimiser; g_k the stochastic gradient; η or η_k step size; L smoothness; μ strong convexity; κ = L/μ; σ² the per-example gradient variance summed over coordinates; β momentum coefficient; k step index, starting at w_0. Define each at first use. `gradients.md` calls the smoothness constant M: use L here and say it is the same constant.
+`book/notation.md`: B is the physical batch size. Here: n training examples; w ∈ R^d; f the objective, f* its minimum, w* a minimiser; g_k the stochastic gradient; η or η_k step size; L smoothness; μ strong convexity; κ = L/μ; σ² the per-example gradient variance summed over coordinates; β momentum coefficient; k step index, starting at w_0. Define each at first use. `gradients.md` calls the smoothness constant M: use L here and say it is the same constant.
 
 ## 1. History and credit
 

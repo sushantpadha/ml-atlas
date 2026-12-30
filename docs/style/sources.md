@@ -8,7 +8,7 @@
 
 ## Find and read a source
 
-`src/sources.json` lists the sources by id, such as `adamw`. Search it for a title or id, since it is too long to read whole. Documentation and web pages need only their link there.
+`book/sources.json` lists the sources by id, such as `adamw`. Search it for a title or id, since it is too long to read whole. Documentation and web pages need only their link there.
 
 The copies exist only in the main checkout, `/home/dietcoke/.t3/projects/ml2`, because git ignores them:
 
@@ -32,7 +32,7 @@ If a source is missing, look for a free copy, save it and `add` it. If there is 
 
 ## Propose a source
 
-Check writes the exact `src/sources.json` entry in the chapter's review file. The key is a short new id, also used for the paper's folder.
+Check writes the exact `book/sources.json` entry in the chapter's review file. The key is a short new id, also used for the paper's folder.
 
 ```json
 "mikolov10": {
@@ -48,4 +48,4 @@ Check writes the exact `src/sources.json` entry in the chapter's review file. Th
 - **Title:** the document's real title. Never use a filename, URL slug, or bot-check message.
 - **Authors:** surnames only. One author (`Tibshirani`), two joined by `&` (`Rahimi & Recht`), three or more as the first surname plus `et al.` (`Zhang et al.`). Web pages and docs use the publisher name.
 - **Year:** four-digit publication year.
-- **Unknown values:** omit any author or year that cannot be verified from `src/sources.json`, the arXiv API, the PDF's first page, or the citation text next to the link in the repo. Never guess from memory.
+- **Unknown values:** omit any author or year that cannot be verified from `book/sources.json`, the arXiv API, the PDF's first page, or the citation text next to the link in the repo. Never guess from memory.

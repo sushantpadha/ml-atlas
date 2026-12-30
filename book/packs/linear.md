@@ -59,7 +59,7 @@ History should carry the opening (Galton can sit in it or beside item 4, since r
 
 ### Notation
 
-`src/notation.md`: B examples, d width. Use X ∈ R^{B×d} with rows x_bᵀ (a column of ones is one of the d), y ∈ R^B, w ∈ R^d, residual r = y − Xw, noise ε with variance σ², X⁺ pseudoinverse, P = XX⁺ the projection ("hat matrix"), h_b = P_bb leverage, s_1 ≥ s_2 ≥ … singular values, κ = s_max/s_min, λ ridge penalty, η step size, γ = d/B (Hastie's p/n). Define each at first use.
+`book/notation.md`: B examples, d width. Use X ∈ R^{B×d} with rows x_bᵀ (a column of ones is one of the d), y ∈ R^B, w ∈ R^d, residual r = y − Xw, noise ε with variance σ², X⁺ pseudoinverse, P = XX⁺ the projection ("hat matrix"), h_b = P_bb leverage, s_1 ≥ s_2 ≥ … singular values, κ = s_max/s_min, λ ridge penalty, η step size, γ = d/B (Hastie's p/n). Define each at first use.
 
 ## 1. History and credit
 
@@ -203,7 +203,7 @@ Var(r_b) = σ²(1 − h_b): high-leverage points pull the line to themselves and
 
 Priority if five: 2, 5, 3, 1, 6, then 4.
 
-### Source ids for `src/sources.json`
+### Source ids for `book/sources.json`
 Existing: `bishop`, `cs229` (chapter 1, normal equations), `linreg` (d2l section 3.1). New: Legendre 1805, Gauss 1809, Stigler 1981, Galton 1886, Corielli 2025, Hansen 2022, Portnoy 2022, Pötscher-Preinerstorfer, Buja et al., LAPACK guide, Murphy, ISLP, SSBD (`kernels` may add these two), Boyd (`convexbook` exists), Hastie et al., Bartlett et al., Belkin et al., Loog et al., Gunasekar et al., Ali et al., Nakkiran et al. Check for existing ids first.
 Folders: legendre05, gauss09 (OCR text `davis.txt`), stigler81, galton86, yule-betas, hansen-gm, portnoy-gm, potscher-gm, buja-models, lapack-lls, hastie-ridgeless, bartlett-benign, belkin-dd, loog-prehistory, gunasekar18, ali-earlystop, nakkiran-opt. Books in `/mnt/data/vault/books/`.
 

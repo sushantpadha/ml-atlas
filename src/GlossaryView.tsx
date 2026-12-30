@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import rawEntries from "./glossary.json";
+import rawEntries from "../book/glossary.json";
 import occurrences from "virtual:glossary";
 import { byId, parts } from "./graph";
 import { IconSearch } from "./icons";

@@ -1,4 +1,4 @@
-// Keeps src/bibliography.json in step with every link the book's files mention.
+// Keeps book/bibliography.json in step with every link the book's files mention.
 // `--write` adds new links and recomputes topics, tiers, section citations,
 // tags (only when missing), and hierarchical numbers. Without it, the run fails
 // if the file is stale or malformed. Entries are never dropped, so a source
@@ -7,7 +7,7 @@ import { strict as assert } from "node:assert";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { graph, byId } from "../src/graph";
-import ledger from "../src/sources.json";
+import ledger from "../book/sources.json";
 
 export const TAGS = [
   "paper",
@@ -52,8 +52,8 @@ type LedgerSource = {
   opened?: string;
 };
 
-const path = "src/bibliography.json";
-const bibPath = "src/bibliography.bib";
+const path = "book/bibliography.json";
+const bibPath = "book/bibliography.bib";
 const TAG_SET = new Set<string>(TAGS);
 const ID_RE = /^(\d+)\.([12])\.(\d+)$/;
 

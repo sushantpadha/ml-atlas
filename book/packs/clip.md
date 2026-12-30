@@ -72,7 +72,7 @@ A change of belief worth telling: R's first approach was VirTex-like caption gen
 
 ## 3. Setup and architecture
 
-Symbols (src/notation.md): B batch, d common width, tau temperature, scale e^t = 1/tau. Images x, texts y. U, V in R^{B x d} with unit rows; S = e^t U V^T; P^r row softmax, P^c column softmax.
+Symbols (book/notation.md): B batch, d common width, tau temperature, scale e^t = 1/tau. Images x, texts y. U, V in R^{B x d} with unit rows; S = e^t U V^T; P^r row softmax, P^c column softmax.
 
 R sections 2.2-2.5, pp.3-6, pseudocode Figure 3 p.5:
 

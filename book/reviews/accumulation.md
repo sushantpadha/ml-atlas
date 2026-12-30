@@ -8,6 +8,6 @@ Added claims: float16 loss-scale handling (PyTorch); total-token-count denominat
 
 Unverified: that small microbatches are slower in wall-clock time is not measured; the page says "can be".
 
-Where to look: src/sources.json needs tulu3 and goyal17 listed under this chapter in graph reading. The tier is "full" but the body is about 1,100 words; no padding added.
+Where to look: book/sources.json needs tulu3 and goyal17 listed under this chapter in graph reading. The tier is "full" but the body is about 1,100 words; no padding added.
 
 Strict review (issue #9, 2026-12-30): one symbol k stood for both microbatches and an output width. The width is now c.

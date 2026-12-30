@@ -49,7 +49,7 @@
 
 ## 3. Definitions and assumptions
 
-Symbols (not in `src/notation.md`; introduce them here): Ω set of outcomes, ω an outcome, A an event, P a probability, X, Y random variables, x, y values, P_X law, F_X CDF, p_X pmf or density.
+Symbols (not in `book/notation.md`; introduce them here): Ω set of outcomes, ω an outcome, A an event, P a probability, X, Y random variables, x, y values, P_X law, F_X CDF, p_X pmf or density.
 
 1. **Probability space.** A set Ω of outcomes, a collection 𝓕 of subsets called events (closed under complement and countable union), and P on 𝓕 with P(A) ≥ 0, P(Ω) = 1 and countable additivity over disjoint events. Kolmogorov's six axioms use a field plus a continuity axiom VI, which gives countable additivity (Shafer and Vovk PDF p. 45; translation PDF p. 12 for axiom VI).
 2. **Standing assumption.** For a finite or countable Ω take 𝓕 to be all subsets; then every function on Ω is a random variable. Say this early so the measurability condition does not obstruct the reader.
@@ -154,7 +154,7 @@ Murphy Figures 2.19 and 2.20 show transformed densities but the book is CC-BY-NC
 
 ## 10. Survival and app obligations
 
-No `book/chapters/random-variables.mdx` exists, so there are no section ids, widgets, examples or `book/exercises/random-variables.yaml` text to preserve (grep found none). Suggested ids: `history`, `definition`, `law`, `descriptions`, `functions`, `relu`, `joint`, `limits`, `check`, `appendix-measure`. Add `src/sources.json` ledger entries at drafting time for any source not already there. `docs/CHAPTER-TRACKER.md` lists the chapter as Pending; `docs/FEEDBACK.md` (2026-12-29) had deferred Part 0 basic maths, which the coordinator should reconcile. Not edited.
+No `book/chapters/random-variables.mdx` exists, so there are no section ids, widgets, examples or `book/exercises/random-variables.yaml` text to preserve (grep found none). Suggested ids: `history`, `definition`, `law`, `descriptions`, `functions`, `relu`, `joint`, `limits`, `check`, `appendix-measure`. Add `book/sources.json` ledger entries at drafting time for any source not already there. `docs/CHAPTER-TRACKER.md` lists the chapter as Pending; `docs/FEEDBACK.md` (2026-12-29) had deferred Part 0 basic maths, which the coordinator should reconcile. Not edited.
 
 Suggested revision points: X is fixed, ω is random; P_X(B) = P(X⁻¹(B)); density is not probability; the CDF always exists; ReLU gives a mixed law; equal in law is not equal.
 

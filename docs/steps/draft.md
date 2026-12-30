@@ -2,7 +2,7 @@
 
 Turn the pack into a chapter. A full survey gets its own session. Up to three short pages can share one.
 
-**Read:** `book/chapter-plans/<id>.md`, `book/packs/<id>.md`, `docs/style/writing.md`, `docs/style/figures.md`, `docs/style/mdx.md` and `src/notation.md`. When rewriting, also read the old `book/chapters/<id>.mdx`. For a satellite, read the relevant part of its survey's pack. The style docs are enough, so leave the model chapters closed.
+**Read:** `book/chapter-plans/<id>.md`, `book/packs/<id>.md`, `docs/style/writing.md`, `docs/style/figures.md`, `docs/style/mdx.md` and `book/notation.md`. When rewriting, also read the old `book/chapters/<id>.mdx`. For a satellite, read the relevant part of its survey's pack. The style docs are enough, so leave the model chapters closed.
 
 **Write:** `book/chapters/<id>.mdx`.
 

@@ -114,7 +114,7 @@ export default defineConfig({
           file.endsWith(".mdx"),
         );
         if (kind === "glossary") {
-          const glossaryPath = resolve("src/glossary.json");
+          const glossaryPath = resolve("book/glossary.json");
           this.addWatchFile(glossaryPath);
           const chapters = files.map((file): [string, string] => {
             const path = resolve(chaptersDir, file);

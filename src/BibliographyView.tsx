@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import rawEntries from "./bibliography.json";
+import rawEntries from "../book/bibliography.json";
 import { byId, parts } from "./graph";
 import { IconCheck, IconCopy, IconSearch } from "./icons";
 
@@ -35,7 +35,7 @@ let bibPromise: Promise<{ raw: string; byId: Map<string, string> }> | null =
 function loadBibtex(): Promise<{ raw: string; byId: Map<string, string> }> {
   if (bibCache) return Promise.resolve(bibCache);
   if (!bibPromise) {
-    bibPromise = import("./bibliography.bib?raw").then((mod) => {
+    bibPromise = import("../book/bibliography.bib?raw").then((mod) => {
       const raw = mod.default;
       const byIdMap = new Map<string, string>();
       for (const block of raw.trim().split(/\n\n+/)) {

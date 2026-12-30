@@ -4,7 +4,7 @@ import {
   relationLabels,
   type Chapter,
 } from "./graph";
-import sources from "./sources.json";
+import sources from "../book/sources.json";
 import {
   buildConstellation,
   CLUSTER_CENTERS_COMPACT,

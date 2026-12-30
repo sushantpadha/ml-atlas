@@ -8,4 +8,4 @@ Added claims: resistance by training (Wallace, Nasr), training on tool use (Tool
 
 Unverified, minor: METR's success-criteria limit is read from the paper's discussion; Search-R1 is one example of rewards.
 
-Where to look: new sources need entries in src/sources.json. Body is below the 1800-word guide for the standard tier; nothing was padded. The figure needs a check at 390 px.
+Where to look: new sources need entries in book/sources.json. Body is below the 1800-word guide for the standard tier; nothing was padded. The figure needs a check at 390 px.

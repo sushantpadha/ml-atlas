@@ -66,7 +66,7 @@ Do not claim: that backpropagation was invented in 1986; that any single person 
 
 ## 2. Setup and theory
 
-Notation: parameters w ∈ ℝⁿ (n is the parameter count here; `src/notation.md` reserves B, N, d for batch, tokens, width, so say what n is). Loss L: ℝⁿ → ℝ. Gradient g = ∇L(w) = (∂L/∂w_1, …, ∂L/∂w_n). Move Δ. Step size η. Unit direction v.
+Notation: parameters w ∈ ℝⁿ (n is the parameter count here; `book/notation.md` reserves B, N, d for batch, tokens, width, so say what n is). Loss L: ℝⁿ → ℝ. Gradient g = ∇L(w) = (∂L/∂w_1, …, ∂L/∂w_n). Move Δ. Step size η. Unit direction v.
 
 **Differentiable at w** means there is g with L(w+Δ) = L(w) + gᵀΔ + o(‖Δ‖). All norms on ℝⁿ are equivalent, so this does not depend on the norm. The directional derivative along v is D_vL = lim_{t→0} [L(w+tv) − L(w)]/t = gᵀv. Warn: existence of all partial derivatives is weaker than differentiability. Example (standard): f = xy/(x²+y²), f(0,0)=0 has both partials 0 at the origin but equals ½ along the diagonal, so it is not even continuous.
 
@@ -249,7 +249,7 @@ All in `public/figures/gradients/`, cropped from the sources and viewed once. Li
 
 Priority if fewer: 2, 1, 3, 6; then 5, 4. Keep `<Contours />` in addition.
 
-## 8. Source ids for `src/sources.json`
+## 8. Source ids for `book/sources.json`
 
 Existing: `direction`, `calculus`. Check the file for others before adding. PDFs under `.sources/<folder>/paper.pdf`: baydin-ad, griewank-who, lemarechal-cauchy, robbins-monro, rhw86, speelpenning80, boyd-cvx, martens-ng, schmidhuber15, kakade-lee, bolte-pauwels, bertoin-relu0, torch-autograd (`notes.md`), forward-grad, ren-localfg, chen-sublinear, gomez-revnet, pascanu13, glorot10. (`hochreiter91` downloaded, unread.)
 

@@ -198,7 +198,7 @@ In `public/figures/softmax/`. Licences not checked: record URL and "licence unch
 
 ## 14. Source files
 
-Add each cited work to `src/sources.json`. PDFs are in `.sources/<folder>/`, one folder per source, named by author and year or topic.
+Add each cited work to `book/sources.json`. PDFs are in `.sources/<folder>/`, one folder per source, named by author and year or topic.
 
 ## 15. Not opened or not verified
 

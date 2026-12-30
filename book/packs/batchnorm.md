@@ -2,7 +2,7 @@
 
 Collected 2026-12-29. "Ours" marks a derivation or computation made for this pack. None is claimed as new mathematics. Every "ours" number and identity is reproduced by `book/packs/batchnorm-check.py` (CPU, float64). Page numbers are PDF pages. Saved PDFs are `.sources/<id>/paper.pdf`, extracted text `.sources/text/<id>.txt`.
 
-Symbols follow `src/notation.md`: rows are examples or tokens, the last axis holds features, `B` is the physical batch, `N` tokens, `d` width. Here `m` is the number of entries that share one statistic.
+Symbols follow `book/notation.md`: rows are examples or tokens, the last axis holds features, `B` is the physical batch, `N` tokens, `d` width. Here `m` is the number of entries that share one statistic.
 
 ## 0. Assignment
 

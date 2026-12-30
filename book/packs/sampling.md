@@ -10,7 +10,7 @@
 - **Owns:** drawing from a given law (inverse CDF, discrete and continuous), ancestral two-stage draws, independent draws and what breaks independence, sampling with and without replacement, how mixing, repetition and filtering change the law of a draw.
 - **Leaves:** sample averages, the law of large numbers, standard errors to `monte-carlo`; gradient estimators, their variance and reshuffling in optimisation to `sgd`; choosing tokens to `decoding` and `decoder-sampling`; negatives in the contrastive loss to `infonce`; the train-test gap to `generalisation`; likelihood to `mle`.
 - **Uses:** law, CDF, pmf from `random-variables`; E f(Z) from `expectation`.
-- New symbols (not in `src/notation.md`): D the law we want, S = (z_1..z_n) the stored records, n their number, I a drawn index, B the batch size (as in notation), U uniform on (0,1), Q the quantile function.
+- New symbols (not in `book/notation.md`): D the law we want, S = (z_1..z_n) the stored records, n their number, I a drawn index, B the batch size (as in notation), U uniform on (0,1), Q the quantile function.
 
 ## 1. Frame
 

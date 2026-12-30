@@ -2,7 +2,7 @@
 
 "Ours" marks a derivation or computed example made for this pack. None is new mathematics, so present it as standard and have the finisher check it. Page numbers are printed pages unless marked "PDF p.". Saved PDFs are under `.sources/<folder>/` (section 12).
 
-Symbols: n examples, z = (x, y), S = (z_1..z_n) i.i.d. from D, predictor h, class H, loss ℓ(h, z) ∈ [0,1], risk R(h) = E ℓ(h, z), empirical risk R̂_S(h) = (1/n) Σ ℓ(h, z_i), gap R − R̂, algorithm A, δ failure probability, ln natural. `src/notation.md` only has B for the physical batch, so n follows the entry and `svm`/`kernels`. The `linear` pack uses B for sample size: when linking, say "n here".
+Symbols: n examples, z = (x, y), S = (z_1..z_n) i.i.d. from D, predictor h, class H, loss ℓ(h, z) ∈ [0,1], risk R(h) = E ℓ(h, z), empirical risk R̂_S(h) = (1/n) Σ ℓ(h, z_i), gap R − R̂, algorithm A, δ failure probability, ln natural. `book/notation.md` only has B for the physical batch, so n follows the entry and `svm`/`kernels`. The `linear` pack uses B for sample size: when linking, say "n here".
 
 ## 0. The entry, corrected
 
@@ -322,7 +322,7 @@ The satellites `recipe`, `bias-variance-tradeoff`, `double-descent` keep their p
 
 Satellite material the anchor reuses: `recipe` three crossings 4, 5, 15 (mean 8, median 5); its ids `one`, `three`, `loop`, `modern`, `trap`. `bias-variance-tradeoff` ids `crews`, `split`, `which`, `modern` (SVG path strings asserted by its check). `double-descent` ids `peak`, `why` (same). `book/exercises/generalisation.yaml` has prompts for all three; other entries cite a `split` id, leave those pages' ids alone.
 
-### Source ids for `src/sources.json`
+### Source ids for `book/sources.json`
 Existing: `randomlabels`, `recht`, `d2lgeneral`, `belkin`, `nakkiran` (arXiv 1912.02292), `ridgeless`, `bishop`, `linreg`. Likely new (check for existing ids first): SSBD, ESL, ISLP, Murphy, vc71, valiant84, bartlett-mendelson02, bousquet02, hardt-sgd16, feldman-vondrak19, dwork-stoc15, dwork-holdout, blum-hardt15, hardt-ullman14, steinke-ullman15, nagarajan19, negrea20, dziugaite17, roelofs19, mania19, neal18, yang20, nakkiran-opt.
 Folders under `.sources/`: esl-book, vc71, valiant84, bartlett-mendelson02, bousquet02, hardt-sgd16, feldman-vondrak19, dwork-stoc15, dwork-holdout, blum-hardt15, hardt-ullman14, steinke-ullman15, zhang17, nagarajan19, negrea20, dziugaite17, recht19, roelofs19, mania19, neal18, yang20, belkin-dd, nakkiran19, nakkiran-opt, hastie-ridgeless. Books in `/mnt/data/vault/books/`.
 

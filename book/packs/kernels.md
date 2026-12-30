@@ -50,7 +50,7 @@ Do not claim: that SVMs invented the kernel trick; that Mercer's theorem is need
 
 ## 2. Setup and theory
 
-Symbols: n training examples (x_i, y_i), x in any set X; φ: X → H a feature map into a Hilbert space; K the n×n Gram matrix K_ij = k(x_i,x_j); k_x = (k(x_1,x),…,k(x_n,x))ᵀ; λ ridge penalty; D number of random features; m number of Nyström landmarks. (`src/notation.md` reserves B for batch size and d for width, K also for attention keys, so say which K is meant.)
+Symbols: n training examples (x_i, y_i), x in any set X; φ: X → H a feature map into a Hilbert space; K the n×n Gram matrix K_ij = k(x_i,x_j); k_x = (k(x_1,x),…,k(x_n,x))ᵀ; λ ridge penalty; D number of random features; m number of Nyström landmarks. (`book/notation.md` reserves B for batch size and d for width, K also for attention keys, so say which K is meant.)
 
 ### 2.1 Validity
 
@@ -197,7 +197,7 @@ All in `public/figures/kernels/`, cropped from the papers, viewed at ≤390 px. 
 
 Suggested priority: 1, 4, 5, 3; then 2, 6.
 
-## 9. Source ids for `src/sources.json`
+## 9. Source ids for `book/sources.json`
 
 Existing: `bishop`, `randomfeatures` (its URL is the NeurIPS copy). New ones need ids for: SHS 2001, Aizerman 1964, Mercer 1909, Kimeldorf-Wahba 1971, KPCA 1998, Boser 1992 (check whether present), Williams-Seeger, Bengio et al. 2005, Jacot, Chizat, Arora, Lee, Ghorbani, Yang-Hu, SSBD, Murphy, Rudi-Rosasco. PDFs are under `.sources/<folder>/`: aizerman64, mercer09, kimeldorf71, shs01, kpca, rahimi07, nystrom01, bengio-curse, ntk, arora-cntk, chizat-lazy, lee-finite, ghorbani-outperform, yang-hu, fort-kernel, shankar-kernels, hofmann08, rudi-rosasco, yang-nystrom, belkin18, allenzhu-li, boser92.
 

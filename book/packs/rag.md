@@ -339,7 +339,7 @@ Use the first three. The fourth repeats what `long-context` already plots, so ke
 
 ## 13. New source keys
 
-`lostmiddle` exists. Register the rest in `src/sources.json` with an `opened` date.
+`lostmiddle` exists. Register the rest in `book/sources.json` with an `opened` date.
 
 | Key | Title, authors, year | URL |
 | --- | --- | --- |

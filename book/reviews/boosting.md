@@ -6,7 +6,7 @@ Fixed: the algorithm omitted the initial best constant and the per-leaf refit; "
 
 Added claims: history (Schapire 1990, AdaBoost, Friedman-Hastie-Tibshirani 2000, Mason et al.), the training-error identity, loss table, absolute-loss and log-loss worked rounds, XGBoost split score, AdaBoost reweighting, tree size and interaction order, subsampling, quantile-loss question.
 
-Unverified (minor): Friedman 2001 was not reopened: the URL in `src/sources.json` returns a 404 page, so its statements are cited through Hastie et al. Schapire, Freund and Schapire, Friedman-Hastie-Tibshirani and Mason are also cited through Hastie et al. Bishop section 14.3 is carried over from the draft. The curves come from one simulated training set. `npm run check` and the browser check were not run.
+Unverified (minor): Friedman 2001 was not reopened: the URL in `book/sources.json` returns a 404 page, so its statements are cited through Hastie et al. Schapire, Freund and Schapire, Friedman-Hastie-Tibshirani and Mason are also cited through Hastie et al. Bishop section 14.3 is carried over from the draft. The curves come from one simulated training set. `npm run check` and the browser check were not run.
 
 Where to look: the log-loss round and the second-order paragraph in section `slope`.
 

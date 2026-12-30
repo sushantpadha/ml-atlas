@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { byId } from "../src/graph";
 import katex from "katex";
-import ledger from "../src/sources.json";
+import ledger from "../book/sources.json";
 const python = process.env.AIML_VENV_PATH
   ? process.env.AIML_VENV_PATH + "/bin/python"
   : existsSync(".venv/bin/python")

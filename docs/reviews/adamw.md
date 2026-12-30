@@ -1,5 +1,11 @@
-Finishing checks passed. Independent review is pending. Commit f69b1f0 contains the recovered draft and check. The chapter history has no separate style pass to compare.
+PASS. Every claim is supported or listed below as unverified.
 
-I checked the fixed-metric identities, the conversion between decay coefficients and the first-order expansion of cumulative shrinkage. The Python check reproduces the sample and verifies a two-coordinate AdamW resting point where the coordinates would require different ridge coefficients. This example checks stationarity. Convergence to a resting point remains outside the argument.
+Checked: fixed-metric identities, both coefficient conventions, cumulative shrinkage, the resting-point condition, the sample and the hidden answers, by hand and in `checks/adamw.py`. AdamW paper pp. 1-9 and 14 (Propositions 2 and 3, Algorithm 2, Figure 2), PyTorch 2.15 `adam.py` and van Laarhoven pp. 1, 4-5 were read.
 
-I checked the AdamW paper's Figure 2 and the default decay coefficient in the PyTorch 2.15 documentation. Figure 2 supports the claim about greater separability. I removed the draft's broader 15% figure. Hanson and Pratt's priority rests on the AdamW paper's attribution. The original 1988 work remains unchecked.
+Fixed: removed the unsupported statement that the effect of AdamW decay "lies in the path that training takes"; the resting-point argument says nothing about a finite run. The normalisation claim now has its condition and a source. Page links added.
+
+Added claims: AdamW's best settings had lower test error than Adam's with the penalty (paper p. 7). Van Laarhoven (2017) analyses the L2 penalty under normalisation, SGD and Adam.
+
+Unverified: Hanson and Pratt (1988) rests on the AdamW paper's attribution. Applying van Laarhoven's effective-step argument to decoupled decay is not proved in a source.
+
+Where to look: `src/chapters/adam.mdx` section `decoupled-decay` repeats most of this chapter and still states the normalisation claim without a source. `<Link id="batchnorm" />` points to a chapter that is not yet written.

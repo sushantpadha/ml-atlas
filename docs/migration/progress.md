@@ -11,6 +11,8 @@ Read this first when resuming, then issue #12. Update it after every step.
 
 ## Next
 
+#29 is being built in a worktree on branch `29-one-source-list` (Sonnet high), then Sol medium reviews it.
+
 Issues in this order: #29, #17 with #18 to #26, #8, #28.
 
 ## How to work

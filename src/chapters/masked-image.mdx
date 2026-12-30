@@ -68,7 +68,7 @@ Encoding only visible patches reduces the block operation count by a factor of a
 
 <Section id="target" title="What the loss rewards">
 
-Write $x_V$ for the visible patches and $x_M$ for the hidden ones. Among all predictions computed from $x_V$ and the positions, which has the least expected squared error? Let $m=\mathbb E[x_M\mid x_V,M]$, with finite second moments. Then for any prediction $\hat x$,
+Write $x_V$ for the visible patches and $x_M$ for the hidden targets, raw or normalised as in the loss. Among all predictions computed from $x_V$ and the positions, which has the least expected squared error? Let $m=\mathbb E[x_M\mid x_V,M]$, with finite second moments. Then for any prediction $\hat x$,
 
 $$
 \mathbb E\lVert x_M-\hat x\rVert^2=\mathbb E\lVert x_M-m\rVert^2+\mathbb E\lVert m-\hat x\rVert^2,
@@ -197,7 +197,7 @@ $$
 R(M)-R(H,M)=\mathbb E\lVert m_H-m_0\rVert^2 .
 $$
 
-An encoder that is constant across images attains only $R(M)$. It is optimal only if the content never moves a conditional mean.
+With an unrestricted decoder, an encoder that is constant across images gives risk $R(M)$. It matches the best predictor with visible pixels exactly when the visible pixels leave the conditional mean unchanged. In a restricted network class, a strict gain requires an attainable predictor that improves on the position-only baseline.
 
 **Dependence is not enough.** Show a fair bit $U\in\{0,1\}$ and hide $Y=(1+U)S$, with $S$ an independent fair sign. The visible bit fixes the magnitude of the hidden value, yet the conditional mean is zero either way. Predicting zero costs $(1+4)/2=2.5$ with or without $U$. Squared error rewards only what shifts the mean.
 

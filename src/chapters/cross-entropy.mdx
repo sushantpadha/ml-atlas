@@ -173,7 +173,7 @@ Sufficiency follows at once from the main theorem. For a loss of the form (4) th
 
 The third outcome is essential. It absorbs the probability $1-p_1-p_2$, so that the probabilities of two other outcomes can be varied independently. With only two outcomes, $q$ of the other outcome is $1-q(x)$, so *every* loss is local, the Brier loss included, and the theorem has no analogue. The family of proper losses for binary events is large (<Link id="logistic" />).
 
-On a finite set of at least three outcomes, a local loss is proper only if it has the form (4). The term $a_x$ can depend on the outcome, and the logarithmic term can vanish. The losses $-q(x)$ and $\big(1-q(x)\big)^2$ are two tempting examples. In a numerical test over 100,000 random pairs $(p,q)$ on three outcomes, misreporting lowered their expected values by as much as $0.15$ and $0.03$ respectively, whereas it never lowered the expected log loss.
+The theorem therefore rules out tempting local losses such as $-q(x)$ and $\big(1-q(x)\big)^2$, neither of which has the form (4). In a numerical test over 100,000 random pairs $(p,q)$ on three outcomes, misreporting lowered their expected values by as much as $0.15$ and $0.03$ respectively, whereas it never lowered the expected log loss.
 
 It settles a design question as well. Since (4) with $\lambda>0$ is unbounded as $v\to0$, no loss is at once bounded, local and strictly proper when there are three or more outcomes. A bounded loss must give up one of the other two properties.
 
@@ -468,9 +468,9 @@ These results bear on the theory only in a limited way. The metric in these expe
 
 **A local score ignores distance.** Probability placed close to the observed outcome earns nothing unless it is placed on it ([Gneiting and Raftery, p. 8](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf#page=8)). This matters when outcomes are ordered or numerical, and it is one of the points taken up in <Ref id="densities" />.
 
-**A proper loss does not certify a model.** A low log loss does not imply calibration of a fitted model, and a training loss is not an estimate of the entropy of the data. The divergence should not be treated as a distance, and values in bits and nats should not be mixed.
+**A proper loss does not certify a model.** A low log loss does not imply calibration of a fitted model, and a training loss is not an estimate of the entropy of the data.
 
-The question left open for the reader is which projection to use. When the model is wrong, the answer depends on what the model is for, and the experiments above do not settle which training loss gives the lowest classification error.
+Two questions remain open in this chapter. When the model is wrong, the choice of projection depends on what the model is for, and the experiments above do not settle which training loss gives the lowest classification error.
 
 </Section>
 

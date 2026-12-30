@@ -350,7 +350,9 @@
  {
   "id": "1.2.168",
   "url": "https://1siecledefisher.sciencesconf.org/data/pages/Charlesworth_et_Edwards_2018_Significance_A_century_of_variance.pdf",
-  "title": "Charlesworth_et_Edwards_2018_Significance_A_century_of_variance.pdf (1siecledefisher.sciencesconf.org)",
+  "title": "A Century of Variance",
+  "authors": "Charlesworth & Edwards",
+  "year": 2018,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
@@ -1358,8 +1360,14 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "reuse",
+    "title": "Adaptive reuse of a validation set"
+   }
+  ]
  },
  {
   "id": "1.2.122",
@@ -1464,8 +1472,14 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "reuse",
+    "title": "Adaptive reuse of a validation set"
+   }
+  ]
  },
  {
   "id": "1.2.449",
@@ -1534,8 +1548,14 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "reuse",
+    "title": "Adaptive reuse of a validation set"
+   }
+  ]
  },
  {
   "id": "1.2.487",
@@ -1749,8 +1769,14 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "reuse",
+    "title": "Adaptive reuse of a validation set"
+   }
+  ]
  },
  {
   "id": "1.2.740",
@@ -2006,8 +2032,14 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "reuse",
+    "title": "Adaptive reuse of a validation set"
+   }
+  ]
  },
  {
   "id": "1.2.515",
@@ -2099,8 +2131,14 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "stability",
+    "title": "Stability and regularisation"
+   }
+  ]
  },
  {
   "id": "1.2.93",
@@ -2409,7 +2447,7 @@
   "cites": []
  },
  {
-  "id": "1.2.785",
+  "id": "1.1.192",
   "url": "https://arxiv.org/abs/1603.02754",
   "title": "XGBoost: A Scalable Tree Boosting System",
   "authors": "Chen & Guestrin",
@@ -2419,14 +2457,27 @@
   "topics": [
    "boosting"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "boosting",
-    "section": "",
-    "title": "Sources"
+    "section": "check",
+    "title": "Check yourself"
+   },
+   {
+    "chapter": "boosting",
+    "section": "slope",
+    "title": "Gradient descent on predictions"
+   },
+   {
+    "chapter": "boosting",
+    "section": "stack",
+    "title": "Additive corrections and neural networks"
    }
+  ],
+  "retired": [
+   "1.2.785"
   ]
  },
  {
@@ -3101,7 +3152,7 @@
   ]
  },
  {
-  "id": "1.2.746",
+  "id": "1.1.191",
   "url": "https://arxiv.org/abs/1611.03530",
   "title": "Understanding Deep Learning Requires Rethinking Generalization",
   "authors": "Zhang et al.",
@@ -3111,14 +3162,27 @@
   "topics": [
    "generalisation"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "generalisation",
-    "section": "",
-    "title": "Sources"
+    "section": "check",
+    "title": "Check yourself"
+   },
+   {
+    "chapter": "generalisation",
+    "section": "exam",
+    "title": "Training error and held-out error"
+   },
+   {
+    "chapter": "generalisation",
+    "section": "modern",
+    "title": "Interpolation, random labels and language models"
    }
+  ],
+  "retired": [
+   "1.2.746"
   ]
  },
  {
@@ -3377,8 +3441,14 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "modern",
+    "title": "Interpolation, random labels and language models"
+   }
+  ]
  },
  {
   "id": "1.2.521",
@@ -4305,7 +4375,7 @@
  {
   "id": "1.2.688",
   "url": "https://arxiv.org/abs/1802.06071",
-  "title": "The origins and legacy of Kolmogorov's Grundbegriffe",
+  "title": "The Sources of Kolmogorov's Grundbegriffe",
   "authors": "Shafer & Vovk",
   "year": 2018,
   "tag": "paper",
@@ -5195,8 +5265,14 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "decomposition",
+    "title": "Bias and variance across training sets"
+   }
+  ]
  },
  {
   "id": "1.2.77",
@@ -5523,8 +5599,8 @@
   "cites": [
    {
     "chapter": "double-descent",
-    "section": "",
-    "title": "Sources"
+    "section": "peak",
+    "title": "Beyond the interpolation threshold"
    }
   ]
  },
@@ -5622,8 +5698,14 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "modern",
+    "title": "Interpolation, random labels and language models"
+   }
+  ]
  },
  {
   "id": "1.2.626",
@@ -5741,8 +5823,19 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "classes",
+    "title": "Infinite classes"
+   },
+   {
+    "chapter": "generalisation",
+    "section": "stability",
+    "title": "Stability and regularisation"
+   }
+  ]
  },
  {
   "id": "1.2.241",
@@ -5766,8 +5859,8 @@
    },
    {
     "chapter": "generalisation",
-    "section": "",
-    "title": "Sources"
+    "section": "same",
+    "title": "New data from a different distribution"
    }
   ]
  },
@@ -5793,7 +5886,7 @@
   ]
  },
  {
-  "id": "1.2.664",
+  "id": "1.1.190",
   "url": "https://arxiv.org/abs/1903.08560",
   "title": "Surprises in High-Dimensional Ridgeless Least Squares Interpolation",
   "authors": "Hastie et al.",
@@ -5805,19 +5898,27 @@
    "generalisation",
    "linear"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "double-descent",
-    "section": "",
-    "title": "Sources"
+    "section": "why",
+    "title": "Why the peak sits at the threshold"
    },
    {
     "chapter": "linear",
     "section": "two-ways",
     "title": "Direct and iterative solution"
+   },
+   {
+    "chapter": "generalisation",
+    "section": "modern",
+    "title": "Interpolation, random labels and language models"
    }
+  ],
+  "retired": [
+   "1.2.664"
   ]
  },
  {
@@ -6282,8 +6383,14 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "reuse",
+    "title": "Adaptive reuse of a validation set"
+   }
+  ]
  },
  {
   "id": "1.2.771",
@@ -7162,8 +7269,8 @@
   "cites": [
    {
     "chapter": "double-descent",
-    "section": "",
-    "title": "Sources"
+    "section": "why",
+    "title": "Why the peak sits at the threshold"
    }
   ]
  },
@@ -7221,8 +7328,14 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "modern",
+    "title": "Interpolation, random labels and language models"
+   }
+  ]
  },
  {
   "id": "1.2.424",
@@ -7592,8 +7705,14 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "decomposition",
+    "title": "Bias and variance across training sets"
+   }
+  ]
  },
  {
   "id": "1.2.144",
@@ -7619,12 +7738,19 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "double-descent",
    "generalisation",
    "linear"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "double-descent",
+    "section": "why",
+    "title": "Why the peak sits at the threshold"
+   }
+  ]
  },
  {
   "id": "1.2.683",
@@ -7757,12 +7883,19 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "double-descent",
    "generalisation",
    "linear"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "double-descent",
+    "section": "peak",
+    "title": "Beyond the interpolation threshold"
+   }
+  ]
  },
  {
   "id": "1.1.154",
@@ -11575,8 +11708,8 @@
   "cites": [
    {
     "chapter": "trees",
-    "section": "",
-    "title": "Sources"
+    "section": "modern",
+    "title": "Hard splits, soft routing and tabular data"
    }
   ]
  },
@@ -16142,8 +16275,14 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "exam",
+    "title": "Training error and held-out error"
+   }
+  ]
  },
  {
   "id": "1.2.718",
@@ -16378,8 +16517,8 @@
    },
    {
     "chapter": "generalisation",
-    "section": "",
-    "title": "Sources"
+    "section": "check",
+    "title": "Check yourself"
    }
   ]
  },
@@ -18018,6 +18157,32 @@
   "cites": []
  },
  {
+  "id": "1.2.988",
+  "url": "https://doi.org/10.1214/aos/1013203451",
+  "title": "Greedy Function Approximation: A Gradient Boosting Machine",
+  "authors": "Friedman",
+  "year": 2001,
+  "tag": "paper",
+  "fetched": "2026-12-29",
+  "topics": [
+   "boosting"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "boosting",
+    "section": "check",
+    "title": "Check yourself"
+   },
+   {
+    "chapter": "boosting",
+    "section": "second",
+    "title": "Fitting the residuals"
+   }
+  ]
+ },
+ {
   "id": "1.2.793",
   "url": "https://doi.org/10.1214/aos/1176344689",
   "title": "1176344689 (doi.org)",
@@ -19331,16 +19496,74 @@
   "tag": "book",
   "fetched": "2026-12-29",
   "topics": [
+   "bias-variance-tradeoff",
+   "boosting",
    "generalisation",
    "kernel-regression",
    "lasso",
    "nearest-neighbours",
    "ridge",
+   "trees",
    "variance"
   ],
   "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "bias-variance-tradeoff",
+    "section": "modern",
+    "title": "The decomposition beyond polynomials"
+   },
+   {
+    "chapter": "bias-variance-tradeoff",
+    "section": "split",
+    "title": "The decomposition of squared error"
+   },
+   {
+    "chapter": "boosting",
+    "section": "check",
+    "title": "Check yourself"
+   },
+   {
+    "chapter": "boosting",
+    "section": "patience",
+    "title": "Learning rate, tree size and stopping"
+   },
+   {
+    "chapter": "boosting",
+    "section": "second",
+    "title": "Fitting the residuals"
+   },
+   {
+    "chapter": "boosting",
+    "section": "slope",
+    "title": "Gradient descent on predictions"
+   },
+   {
+    "chapter": "trees",
+    "section": "check",
+    "title": "Check yourself"
+   },
+   {
+    "chapter": "trees",
+    "section": "greedy",
+    "title": "Greedy growth and pruning"
+   },
+   {
+    "chapter": "trees",
+    "section": "modern",
+    "title": "Hard splits, soft routing and tabular data"
+   },
+   {
+    "chapter": "trees",
+    "section": "question",
+    "title": "Splitting on a single feature"
+   },
+   {
+    "chapter": "trees",
+    "section": "shape",
+    "title": "Expressiveness, invariance and variance"
+   },
    {
     "chapter": "kernel-regression",
     "section": "edges",
@@ -19390,6 +19613,16 @@
     "chapter": "ridge",
     "section": "twins",
     "title": "Instability under collinear features"
+   },
+   {
+    "chapter": "generalisation",
+    "section": "choose",
+    "title": "Selecting among models"
+   },
+   {
+    "chapter": "generalisation",
+    "section": "noise",
+    "title": "The error of a fixed predictor"
    },
    {
     "chapter": "variance",
@@ -20605,7 +20838,9 @@
  {
   "id": "1.2.254",
   "url": "https://mathshistory.st-andrews.ac.uk/Miller/mathword/r/",
-  "title": "Earliest Known Uses of Some of the Words of Mathematics (R) - MacTutor History of Mathematics",
+  "title": "Earliest Known Uses of Some of the Words of Mathematics (R)",
+  "authors": "Miller",
+  "year": 2026,
   "tag": "web",
   "fetched": "2026-12-29",
   "topics": [
@@ -21477,8 +21712,14 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "exam",
+    "title": "Training error and held-out error"
+   }
+  ]
  },
  {
   "id": "1.1.58",
@@ -21949,6 +22190,8 @@
   "id": "1.2.555",
   "url": "https://proceedings.neurips.cc/paper/1991/file/ff4d5fbbafdf976cfdc032e3bde78de5-Paper.pdf",
   "title": "Principles of Risk Minimization for Learning Theory",
+  "authors": "Vapnik",
+  "year": 1991,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
@@ -22331,8 +22574,14 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "reuse",
+    "title": "Adaptive reuse of a validation set"
+   }
+  ]
  },
  {
   "id": "1.2.252",
@@ -22500,6 +22749,7 @@
   "tag": "web",
   "fetched": "2026-12-29",
   "topics": [
+   "expectation",
    "monte-carlo",
    "sampling",
    "variance"
@@ -22507,6 +22757,11 @@
   "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "expectation",
+    "section": "",
+    "title": "Sources"
+   },
    {
     "chapter": "sampling",
     "section": "inverse",
@@ -22516,6 +22771,11 @@
     "chapter": "sampling",
     "section": "replacement",
     "title": "Sampling with and without replacement"
+   },
+   {
+    "chapter": "variance",
+    "section": "",
+    "title": "Sources"
    }
   ],
   "retired": [
@@ -22797,7 +23057,7 @@
   "cites": []
  },
  {
-  "id": "1.2.556",
+  "id": "1.1.189",
   "url": "https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf",
   "title": "Probability: Theory and Examples",
   "authors": "Durrett",
@@ -22806,9 +23066,10 @@
   "fetched": "2026-12-29",
   "topics": [
    "expectation",
+   "random-variables",
    "variance"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -22822,10 +23083,18 @@
     "title": "Functions of random variables and Jensen's inequality"
    },
    {
+    "chapter": "random-variables",
+    "section": "appendix-measure",
+    "title": "Appendix: measurability"
+   },
+   {
     "chapter": "variance",
     "section": "sums",
     "title": "Variance of sums and averages"
    }
+  ],
+  "retired": [
+   "1.2.556"
   ]
  },
  {
@@ -23662,6 +23931,7 @@
   "fetched": "2026-12-29",
   "topics": [
    "cross-entropy",
+   "expectation",
    "generalisation",
    "kernels",
    "linear",
@@ -23673,6 +23943,11 @@
   "cites": [
    {
     "chapter": "cross-entropy",
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "expectation",
     "section": "",
     "title": "Sources"
    },
@@ -23690,6 +23965,46 @@
     "chapter": "sampling",
     "section": "independence",
     "title": "Independent and identically distributed draws"
+   },
+   {
+    "chapter": "generalisation",
+    "section": "appendix-mcdiarmid",
+    "title": "Appendix: McDiarmid's inequality"
+   },
+   {
+    "chapter": "generalisation",
+    "section": "appendix-other",
+    "title": "Appendix: no free lunch and PAC-Bayes"
+   },
+   {
+    "chapter": "generalisation",
+    "section": "appendix-sauer",
+    "title": "Appendix: the Sauer-Shelah-Perles lemma"
+   },
+   {
+    "chapter": "generalisation",
+    "section": "check",
+    "title": "Check yourself"
+   },
+   {
+    "chapter": "generalisation",
+    "section": "choose",
+    "title": "Selecting among models"
+   },
+   {
+    "chapter": "generalisation",
+    "section": "classes",
+    "title": "Infinite classes"
+   },
+   {
+    "chapter": "generalisation",
+    "section": "noise",
+    "title": "The error of a fixed predictor"
+   },
+   {
+    "chapter": "generalisation",
+    "section": "stability",
+    "title": "Stability and regularisation"
    }
   ],
   "retired": [
@@ -23926,14 +24241,8 @@
    "boosting"
   ],
   "tier": "supporting",
-  "cited": true,
-  "cites": [
-   {
-    "chapter": "boosting",
-    "section": "",
-    "title": "Sources"
-   }
-  ]
+  "cited": false,
+  "cites": []
  },
  {
   "id": "1.2.473",
@@ -24223,8 +24532,19 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "exam",
+    "title": "Training error and held-out error"
+   },
+   {
+    "chapter": "generalisation",
+    "section": "stability",
+    "title": "Stability and regularisation"
+   }
+  ]
  },
  {
   "id": "1.2.570",
@@ -24236,8 +24556,14 @@
    "generalisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "generalisation",
+    "section": "exam",
+    "title": "Training error and held-out error"
+   }
+  ]
  },
  {
   "id": "1.1.11",
@@ -24421,13 +24747,13 @@
    },
    {
     "chapter": "bias-variance-tradeoff",
-    "section": "",
-    "title": "Sources"
+    "section": "split",
+    "title": "The decomposition of squared error"
    },
    {
     "chapter": "boosting",
-    "section": "",
-    "title": "Sources"
+    "section": "check",
+    "title": "Check yourself"
    },
    {
     "chapter": "cross-entropy",
@@ -24436,8 +24762,8 @@
    },
    {
     "chapter": "trees",
-    "section": "",
-    "title": "Sources"
+    "section": "check",
+    "title": "Check yourself"
    },
    {
     "chapter": "discriminative-generative",
@@ -24979,11 +25305,17 @@
   "tag": "web",
   "fetched": "2026-12-30",
   "topics": [
+   "random-variables",
    "sampling"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
+   {
+    "chapter": "random-variables",
+    "section": "",
+    "title": "Sources"
+   },
    {
     "chapter": "sampling",
     "section": "inverse",

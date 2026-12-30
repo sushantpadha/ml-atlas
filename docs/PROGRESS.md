@@ -24,9 +24,9 @@ Low-rank approximation |  | planned | -
 Gradients | 5 | done | :/Derive steepest descent and test where a gradient step overshoots
 Chain rule and Jacobian-vector products | 31 | drafted | :/Carry a perturbation through a network by the chain rule
 Curvature and conditioning |  | planned | -
-Random variables | 6 | drafted | :/Draft the chapters on random variables, expectation and variance
-Expectation | 7 | drafted | :/Draft the chapters on random variables, expectation and variance
-Variance | 14 | drafted | :/Draft the chapters on random variables, expectation and variance
+Random variables | 6 | reviewed | :/Draft the chapters on random variables, expectation and variance
+Expectation | 7 | reviewed | :/Draft the chapters on random variables, expectation and variance
+Variance | 14 | reviewed | :/Draft the chapters on random variables, expectation and variance
 Gaussians |  | planned | -
 Bayes' rule |  | planned | -
 Sampling | 8 | drafted | :/Save recovered probability drafts
@@ -67,11 +67,11 @@ Metric learning |  | reviewed | :/Squeeze the brightness axis until the right ph
 K-means |  | reviewed | :/Move two buoys to the average of their boats until nobody switches
 Expectation-maximization |  | reviewed | :/Split each bird between two species and refit until it settles
 Principal component analysis |  | reviewed | :/Keep the direction that spreads the shadows and lose the least
-Decision trees |  | drafted | :/Try every first question about the wind and keep the best
-Boosting |  | drafted | :/Fit each new stump to the mistakes and stop in time
-Train and test error | 43 | drafted | :/Judge a model on questions it has never helped to choose
-Bias-variance tradeoff |  | drafted | :/Send many crews to one sea floor and split their error in two
-Double descent |  | drafted | :/Walk past the point of perfect fit and watch the error fall again
+Decision trees |  | reviewed | :/Try every first question about the wind and keep the best
+Boosting |  | reviewed | :/Fit each new stump to the mistakes and stop in time
+Train and test error | 43 | reviewed | :/Judge a model on questions it has never helped to choose
+Bias-variance tradeoff |  | reviewed | :/Send many crews to one sea floor and split their error in two
+Double descent |  | reviewed | :/Walk past the point of perfect fit and watch the error fall again
 
 ## 2. Deep networks
 

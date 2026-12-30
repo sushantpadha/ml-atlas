@@ -1010,7 +1010,7 @@ export const revision: Record<string, Review> = {
       ],
       [
         "patience",
-        "Training error falls with every round. Watch held-out error, take small steps and stop at its lowest point.",
+        "For squared error, training error never rises with a step of at most one. Watch held-out error, take small steps and stop at its lowest point.",
       ],
     ],
   },
@@ -1034,7 +1034,7 @@ export const revision: Record<string, Review> = {
   "bias-variance-tradeoff": {
     after: "split",
     question:
-      "Every crew now takes 60 soundings instead of 15 and still fits a straight line. Which part of the error shrinks, and does the line become a good choice?",
+      "Every training set now has 60 observations instead of 15, and you still fit a straight line. Which part of the error shrinks, and does the line become a good choice?",
     answer:
       "The variance falls to about a quarter. The squared bias stays near 0.18, so the line remains a poor choice. The extra data pay off only for a curve that can bend.",
     recall: [

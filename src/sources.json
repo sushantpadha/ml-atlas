@@ -322,7 +322,7 @@
     "title": "Greedy Function Approximation: A Gradient Boosting Machine",
     "authors": "Friedman",
     "year": 2001,
-    "url": "https://www.cse.cuhk.edu.hk/irwin.king/_media/presentations/2001_greedy_function_approximation_a_gradient_boosting_machine.pdf",
+    "url": "https://doi.org/10.1214/aos/1013203451",
     "bestFor": "Boosting as descent on predictions, with the effect of the learning rate",
     "opened": "2026-12-29"
   },
@@ -4231,7 +4231,7 @@
     "authors": "Hastie, Tibshirani and Friedman",
     "year": 2009,
     "url": "https://hastie.su.domains/ElemStatLearn/",
-    "bestFor": "Sections 3.4.1 and 3.4.2, ridge and lasso",
+    "bestFor": "Sections 3.4, 9.2, chapter 10 and section 15.3.4: ridge and lasso, trees, boosting, random forests",
     "opened": "2026-12-30"
   },
   "zouhastie": {
@@ -4432,6 +4432,70 @@
     "year": 2020,
     "url": "https://arxiv.org/pdf/2005.00341",
     "bestFor": "Section 3.1, codebook collapse and random restarts",
+    "opened": "2026-12-30"
+  },
+  "blumhardt": {
+    "title": "The Ladder: A Reliable Leaderboard for Machine Learning Competitions",
+    "authors": "Blum and Hardt",
+    "year": 2015,
+    "url": "https://arxiv.org/pdf/1502.04585",
+    "bestFor": "Adaptive reuse of a holdout set",
+    "opened": "2026-12-30"
+  },
+  "dworkholdout": {
+    "title": "Generalization in Adaptive Data Analysis and Holdout Reuse",
+    "authors": "Dwork et al.",
+    "year": 2015,
+    "url": "https://arxiv.org/pdf/1506.02629",
+    "bestFor": "Thresholdout",
+    "opened": "2026-12-30"
+  },
+  "loog": {
+    "title": "A Brief Prehistory of Double Descent",
+    "authors": "Loog et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2004.04328",
+    "bestFor": "Earlier double descent results",
+    "opened": "2026-12-30"
+  },
+  "shafer-vovk06": {
+    "title": "The Sources of Kolmogorov's Grundbegriffe",
+    "authors": "Shafer and Vovk",
+    "year": 2006,
+    "url": "https://arxiv.org/abs/1802.06071",
+    "bestFor": "History of measure-theoretic probability",
+    "opened": "2026-12-30"
+  },
+  "miller-mathword": {
+    "title": "Earliest Known Uses of Some of the Words of Mathematics (R)",
+    "authors": "Miller",
+    "year": 2026,
+    "url": "https://mathshistory.st-andrews.ac.uk/Miller/mathword/r/",
+    "bestFor": "Early uses of 'random variable'",
+    "opened": "2026-12-30"
+  },
+  "vapnik91": {
+    "title": "Principles of Risk Minimization for Learning Theory",
+    "authors": "Vapnik",
+    "year": 1991,
+    "url": "https://proceedings.neurips.cc/paper/1991/file/ff4d5fbbafdf976cfdc032e3bde78de5-Paper.pdf",
+    "bestFor": "Risk and empirical risk",
+    "opened": "2026-12-30"
+  },
+  "bouthillier21": {
+    "title": "Accounting for Variance in Machine Learning Benchmarks",
+    "authors": "Bouthillier et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2103.03098",
+    "bestFor": "Correlated repetitions, eqs. 6-7",
+    "opened": "2026-12-30"
+  },
+  "charlesworth18": {
+    "title": "A Century of Variance",
+    "authors": "Charlesworth and Edwards",
+    "year": 2018,
+    "url": "https://1siecledefisher.sciencesconf.org/data/pages/Charlesworth_et_Edwards_2018_Significance_A_century_of_variance.pdf",
+    "bestFor": "Origin of the term variance",
     "opened": "2026-12-30"
   }
 }

@@ -148,7 +148,7 @@
    {
     "chapter": "expectation",
     "section": "linearity",
-    "title": "Linearity and what it ignores"
+    "title": "Linearity under dependence"
    },
    {
     "chapter": "variance",
@@ -1087,6 +1087,11 @@
   "cited": true,
   "cites": [
    {
+    "chapter": "gradients",
+    "section": "limits",
+    "title": "Limits of the gradient"
+   },
+   {
     "chapter": "initialisation",
     "section": "introduction",
     "title": "Introduction and history"
@@ -1537,6 +1542,25 @@
   ]
  },
  {
+  "id": "1.2.991",
+  "url": "https://arxiv.org/abs/1410.5518",
+  "title": "1410.5518 (arxiv.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "dot"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "dot",
+    "section": "circle",
+    "title": "Cosine similarity and Euclidean distance"
+   }
+  ]
+ },
+ {
   "id": "1.2.572",
   "url": "https://arxiv.org/abs/1411.0247",
   "title": "Random feedback weights support learning in deep neural networks",
@@ -1590,8 +1614,14 @@
    "gradients"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "gradients",
+    "section": "norms",
+    "title": "Steepest descent for a general norm"
+   }
+  ]
  },
  {
   "id": "1.2.527",
@@ -1860,6 +1890,11 @@
     "chapter": "chain",
     "section": "problem",
     "title": "Effect of an early change on a later loss"
+   },
+   {
+    "chapter": "gradients",
+    "section": "probe",
+    "title": "Estimating slopes from loss values"
    }
   ],
   "retired": [
@@ -5220,8 +5255,14 @@
    "gradients"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "gradients",
+    "section": "kinks",
+    "title": "Points without a derivative"
+   }
+  ]
  },
  {
   "id": "1.2.640",
@@ -6893,8 +6934,14 @@
    "gradients"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "gradients",
+    "section": "kinks",
+    "title": "Points without a derivative"
+   }
+  ]
  },
  {
   "id": "1.2.318",
@@ -9551,6 +9598,25 @@
   ]
  },
  {
+  "id": "1.2.993",
+  "url": "https://arxiv.org/abs/2102.13196",
+  "title": "2102.13196 (arxiv.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "shapes"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "shapes",
+    "section": "names",
+    "title": "Alternatives that name the axes"
+   }
+  ]
+ },
+ {
   "id": "1.1.5",
   "url": "https://arxiv.org/abs/2103.00020",
   "title": "Learning Transferable Visual Models From Natural Language Supervision",
@@ -9660,8 +9726,8 @@
    },
    {
     "chapter": "dot",
-    "section": "",
-    "title": "Sources"
+    "section": "circle",
+    "title": "Cosine similarity and Euclidean distance"
    },
    {
     "chapter": "vit",
@@ -10487,8 +10553,14 @@
    "gradients"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "gradients",
+    "section": "kinks",
+    "title": "Points without a derivative"
+   }
+  ]
  },
  {
   "id": "1.2.957",
@@ -11172,8 +11244,14 @@
    "gradients"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "gradients",
+    "section": "probe",
+    "title": "Estimating slopes from loss values"
+   }
+  ]
  },
  {
   "id": "1.2.537",
@@ -11950,8 +12028,14 @@
    "gradients"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "gradients",
+    "section": "probe",
+    "title": "Estimating slopes from loss values"
+   }
+  ]
  },
  {
   "id": "1.2.576",
@@ -14442,6 +14526,25 @@
   "cites": []
  },
  {
+  "id": "1.2.994",
+  "url": "https://arxiv.org/abs/2403.05440",
+  "title": "2403.05440 (arxiv.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "dot"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "dot",
+    "section": "zero",
+    "title": "When cosine and dot product mislead"
+   }
+  ]
+ },
+ {
   "id": "1.2.117",
   "url": "https://arxiv.org/abs/2403.05812",
   "title": "Algorithmic Progress in Language Models",
@@ -16583,8 +16686,8 @@
    },
    {
     "chapter": "linear",
-    "section": "everywhere",
-    "title": "Uses inside networks, and limits"
+    "section": "check",
+    "title": "Check yourself"
    },
    {
     "chapter": "logistic",
@@ -16720,13 +16823,13 @@
   "cites": [
    {
     "chapter": "linear",
-    "section": "everywhere",
-    "title": "Uses inside networks, and limits"
+    "section": "check",
+    "title": "Check yourself"
    },
    {
     "chapter": "recipe",
-    "section": "trap",
-    "title": "The training loss as a proxy"
+    "section": "check",
+    "title": "Check yourself"
    }
   ]
  },
@@ -16746,8 +16849,8 @@
   "cites": [
    {
     "chapter": "ridge",
-    "section": "decay",
-    "title": "Weight decay"
+    "section": "check",
+    "title": "Check yourself"
    }
   ]
  },
@@ -17625,8 +17728,8 @@
   "cites": [
    {
     "chapter": "matmul",
-    "section": "",
-    "title": "Sources"
+    "section": "pairs",
+    "title": "The product as a table of comparisons"
    }
   ]
  },
@@ -17727,6 +17830,25 @@
   ]
  },
  {
+  "id": "1.2.995",
+  "url": "https://docs.pytorch.org/docs/2.16/notes/autograd.html",
+  "title": "autograd.html (docs.pytorch.org)",
+  "tag": "docs",
+  "fetched": "2026-12-30",
+  "topics": [
+   "gradients"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "gradients",
+    "section": "kinks",
+    "title": "Points without a derivative"
+   }
+  ]
+ },
+ {
   "id": "1.2.4",
   "url": "https://docs.pytorch.org/docs/2.16/notes/broadcasting.html",
   "title": "Broadcasting semantics",
@@ -17742,8 +17864,8 @@
   "cites": [
    {
     "chapter": "shapes",
-    "section": "",
-    "title": "Sources"
+    "section": "coincidence",
+    "title": "Alignment by position"
    }
   ]
  },
@@ -18777,8 +18899,14 @@
    "gradients"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "gradients",
+    "section": "hill",
+    "title": "Choosing a change of many parameters"
+   }
+  ]
  },
  {
   "id": "1.2.775",
@@ -20487,6 +20615,25 @@
   ]
  },
  {
+  "id": "1.2.992",
+  "url": "https://jmlr.org/papers/v20/18-789.html",
+  "title": "18-789.html (jmlr.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "sgd"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "sgd",
+    "section": "evidence",
+    "title": "Empirical comparisons of update rules and batch sizes"
+   }
+  ]
+ },
+ {
   "id": "1.2.976",
   "url": "https://jmlr.org/papers/v23/21-0998.html",
   "title": "21-0998.html (jmlr.org)",
@@ -20988,7 +21135,7 @@
    {
     "chapter": "expectation",
     "section": "linearity",
-    "title": "Linearity and what it ignores"
+    "title": "Linearity under dependence"
    },
    {
     "chapter": "monte-carlo",
@@ -21033,6 +21180,25 @@
   ],
   "retired": [
    "1.2.829"
+  ]
+ },
+ {
+  "id": "1.2.996",
+  "url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Matrices_and_determinants/",
+  "title": "Matrices_and_determinants (mathshistory.st-andrews.ac.uk)",
+  "tag": "web",
+  "fetched": "2026-12-30",
+  "topics": [
+   "matmul"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "matmul",
+    "section": "two",
+    "title": "Maps and comparisons"
+   }
   ]
  },
  {
@@ -21250,6 +21416,25 @@
     "chapter": "entropy",
     "section": "introduction",
     "title": "Uncertainty of a law over unordered outcomes"
+   }
+  ]
+ },
+ {
+  "id": "1.2.997",
+  "url": "https://nlp.seas.harvard.edu/NamedTensor",
+  "title": "NamedTensor (nlp.seas.harvard.edu)",
+  "tag": "web",
+  "fetched": "2026-12-30",
+  "topics": [
+   "shapes"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "shapes",
+    "section": "names",
+    "title": "Alternatives that name the axes"
    }
   ]
  },
@@ -21497,8 +21682,8 @@
   "cites": [
    {
     "chapter": "dot",
-    "section": "",
-    "title": "Sources"
+    "section": "shadow",
+    "title": "The dot product as a signed projection"
    }
   ]
  },
@@ -22041,8 +22226,8 @@
    },
    {
     "chapter": "entropy",
-    "section": "conditioning",
-    "title": "Conditioning reduces entropy on average"
+    "section": "",
+    "title": "Sources"
    },
    {
     "chapter": "factorisation",
@@ -23858,7 +24043,7 @@
   ]
  },
  {
-  "id": "1.2.187",
+  "id": "1.1.197",
   "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
   "title": "Convex Optimization",
   "authors": "Boyd & Vandenberghe",
@@ -23871,7 +24056,7 @@
    "gradients",
    "linear"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -23885,10 +24070,18 @@
     "title": "Functions of random variables and Jensen's inequality"
    },
    {
+    "chapter": "gradients",
+    "section": "norms",
+    "title": "Steepest descent for a general norm"
+   },
+   {
     "chapter": "linear",
     "section": "",
     "title": "Sources"
    }
+  ],
+  "retired": [
+   "1.2.187"
   ]
  },
  {
@@ -25066,13 +25259,13 @@
    },
    {
     "chapter": "lasso",
-    "section": "limits",
-    "title": "Limits and questions"
+    "section": "check",
+    "title": "Check yourself"
    },
    {
     "chapter": "linear",
-    "section": "everywhere",
-    "title": "Uses inside networks, and limits"
+    "section": "check",
+    "title": "Check yourself"
    },
    {
     "chapter": "linear",
@@ -25146,8 +25339,8 @@
    },
    {
     "chapter": "ridge",
-    "section": "decay",
-    "title": "Weight decay"
+    "section": "check",
+    "title": "Check yourself"
    },
    {
     "chapter": "sampling",
@@ -25181,8 +25374,8 @@
    },
    {
     "chapter": "recipe",
-    "section": "trap",
-    "title": "The training loss as a proxy"
+    "section": "check",
+    "title": "Check yourself"
    },
    {
     "chapter": "vit",
@@ -25299,6 +25492,25 @@
     "chapter": "initialisation",
     "section": "introduction",
     "title": "Introduction and history"
+   }
+  ]
+ },
+ {
+  "id": "1.2.998",
+  "url": "https://www.nature.com/articles/s41586-020-2649-2",
+  "title": "s41586-020-2649-2 (www.nature.com)",
+  "tag": "blog",
+  "fetched": "2026-12-30",
+  "topics": [
+   "shapes"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "shapes",
+    "section": "coincidence",
+    "title": "Alignment by position"
    }
   ]
  },

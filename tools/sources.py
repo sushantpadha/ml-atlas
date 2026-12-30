@@ -9,9 +9,11 @@
 missing or garbled. Page numbers are PDF pages. Tesseract cannot read
 equations, so look at the page image before quoting one from an OCR page.
 
-`missing` lists the sources in book/sources.json that have `bestFor` and no local
-copy, leaving out web pages, blogs, docs, code and data. A copy is any file in
+`missing` lists the sources in book/sources.json that have no local copy, leaving
+out web pages, blogs, docs, code and data. A book or note whose url is not a PDF
+is a web page. A copy is any file in
 library/papers/<id>/, or the path under library/ that the record's `file` names.
+A .pdf that is not a PDF, such as a saved error page, is no copy.
 """
 
 import argparse
@@ -23,6 +25,7 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from urllib.parse import urlsplit
 
 REPO = Path(__file__).resolve().parent.parent
 ROOT = REPO / "library"
@@ -114,17 +117,26 @@ def show(part, first, last):
         print(f"== {file.stem} PDF p. {number}\n{pages[number - 1].strip()}\n")
 
 
+def is_copy(path):
+    return path.is_file() and (path.suffix != ".pdf" or b"%PDF" in path.open("rb").read(1024))
+
+
 def has_copy(key, source):
     if "file" in source:
-        return (ROOT / source["file"]).is_file()
-    return any(p.is_file() for p in (ROOT / "papers" / key).rglob("*"))
+        return is_copy(ROOT / source["file"])
+    return any(is_copy(p) for p in (ROOT / "papers" / key).rglob("*"))
+
+
+def read_online(source):
+    if source["tag"] in {"book", "notes"}:
+        return not urlsplit(source["url"]).path.endswith(".pdf")
+    return source["tag"] in ONLINE
 
 
 def missing():
     sources = json.loads((REPO / "book/sources.json").read_text())
     gone = [key for key, source in sources.items()
-            if "bestFor" in source and source["tag"] not in ONLINE
-            and not has_copy(key, source)]
+            if not read_online(source) and not has_copy(key, source)]
     for key in sorted(gone):
         print(f"{key}: {sources[key]['title']} <{sources[key]['url']}>")
     print(f"{len(gone)} missing", file=sys.stderr)

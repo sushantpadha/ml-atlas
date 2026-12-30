@@ -263,3 +263,10 @@
   border-radius: 2px;
   animation: atlas-passage-pulse 1.3s ease-out;
 }
+
+.atlas-note-fallback {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+}

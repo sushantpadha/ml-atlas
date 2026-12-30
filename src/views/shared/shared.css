@@ -1,0 +1,193 @@
+.kicker {
+  font: 600 13px var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 18px;
+}
+.readings {
+  font: 15px/1.5 var(--sans);
+  margin: 32px 0 24px;
+  padding-top: 8px;
+}
+.page {
+  max-width: calc(var(--measure) + 36px);
+  margin: 45px auto;
+  padding: 0 18px;
+}
+article.page {
+  font: 400 17px/1.64 var(--serif);
+}
+.reader > article a,
+article.page a {
+  text-decoration-color: color-mix(in srgb, var(--link) 38%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.reader > article a:hover,
+article.page a:hover {
+  text-decoration-color: var(--link);
+}
+article h2 {
+  font-size: 30px;
+  margin: 1.7em 0 0.45em;
+}
+.reader > article h2 {
+  font-size: 25px;
+}
+article h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+article label input {
+  accent-color: var(--ink);
+}
+pre,
+.katex-display {
+  overflow: auto;
+  padding: 10px 0;
+}
+pre {
+  font: 14px/1.6 var(--mono);
+  padding: 16px;
+  background: var(--panel);
+}
+.hljs-keyword,
+.hljs-built_in {
+  color: var(--link);
+  font-weight: bold;
+}
+.hljs-comment {
+  color: var(--muted);
+}
+figure {
+  margin: 28px 0;
+  padding: 20px 18px;
+  border-radius: 6px;
+  background: var(--panel);
+  font: 15px/1.5 var(--sans);
+}
+figure svg {
+  width: 100%;
+  fill: currentColor;
+}
+blockquote {
+  margin: 24px 0;
+  padding: 4px 0 4px 20px;
+  border-left: 3px solid var(--ink);
+}
+figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: auto;
+  background: var(--figure-paper);
+}
+figcaption {
+  color: var(--muted);
+  margin-top: 12px;
+}
+table {
+  border-collapse: collapse;
+}
+th {
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  padding: 8px 10px;
+}
+td {
+  text-align: left;
+  padding: 8px 10px;
+}
+@media (max-width: 760px) {
+  .reader > article h2 {
+    font-size: 22px;
+  }
+}
+.hint-toggle {
+  display: none;
+}
+.hint {
+  display: block;
+  background: var(--panel);
+  border-left: 2px solid var(--link);
+  padding: 12px;
+  margin: 8px 0;
+  font: 15px/1.5 var(--sans);
+}
+.hint[hidden] {
+  display: none;
+}
+.hint strong {
+  display: block;
+}
+@media (hover: none), (max-width: 760px) {
+  .hint-toggle {
+    display: inline;
+    color: var(--link);
+    text-decoration: underline;
+    padding: 4px 10px;
+  }
+}
+@media (max-width: 760px) {
+  article label {
+    padding-block: 12px;
+  }
+  article.page {
+    font-size: 16px;
+  }
+  article details > table {
+    display: block;
+    overflow-x: auto;
+    font: 15px/1.5 var(--sans);
+  }
+  article details > table :is(th, td) {
+    padding: 6px 4px;
+    overflow-wrap: normal;
+  }
+  article th {
+    overflow-wrap: normal;
+  }
+}
+/* TinyCLIP tour highlight & walkthrough effects (scoped so non-tour views stay ink-only) */
+.tour-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.tour-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font: 600 13px/1.4 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.tour-badge.start,
+.tour .route .label span.tour-badge.start {
+  background: var(--accent);
+  color: var(--paper);
+}
+.tour-badge.end,
+.tour .route .label span.tour-badge.end {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.tour-badge.next,
+.tour .route .label span.tour-badge.next {
+  background: color-mix(in srgb, var(--accent) 14%, var(--paper));
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-badge.start {
+    animation: none;
+  }
+}
+.xref[data-status="drafted"] > a,
+.xref[data-status="planned"] > a {
+  text-decoration-style: dashed;
+}

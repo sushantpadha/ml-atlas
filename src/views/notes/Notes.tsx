@@ -10,7 +10,6 @@ import {
 import { byId } from "../../core/graph";
 import { IconExternal } from "../shared/icons";
 import type { Note, Progress, SetProgress } from "../../core/storage";
-import "./notes.css";
 
 const MarkdownView = lazy(() => import("./MarkdownView"));
 

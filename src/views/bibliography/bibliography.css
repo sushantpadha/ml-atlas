@@ -1,0 +1,331 @@
+/* Bibliography page */
+.page-bib {
+  max-width: 1060px;
+}
+.bib-head {
+  margin-bottom: 24px;
+}
+.bib h1 {
+  margin: 0 0 10px;
+}
+.bib-subrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.bib-counts {
+  font: 13.5px/1.4 var(--sans);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.bib-export {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bib-btn {
+  font: 500 13px/1.2 var(--sans);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 6px 11px;
+  cursor: pointer;
+}
+.bib-btn:hover {
+  border-color: color-mix(in srgb, var(--ink) 30%, var(--line));
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.bib-btn[data-state="copied"] {
+  color: var(--link);
+  border-color: color-mix(in srgb, var(--link) 50%, var(--line));
+}
+.bib-btn[data-state="failed"] {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.bib-controls {
+  margin: 0 0 32px;
+  max-width: 560px;
+}
+.bib-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--ink) 2.5%, transparent);
+}
+.bib-search:focus-within {
+  border-color: color-mix(in srgb, var(--link) 60%, var(--line));
+}
+.bib-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 0;
+  font: 14px var(--sans);
+  color: var(--ink);
+  background: transparent;
+}
+.bib-match {
+  font: 13px/1.4 var(--sans);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin: 8px 0 0;
+}
+.bib-empty {
+  font: 14px/1.5 var(--sans);
+  color: var(--muted);
+  margin: 16px 0;
+}
+.bib-month {
+  margin-top: 40px;
+}
+.bib-month h2 {
+  margin: 0 0 20px;
+  font-size: 26px;
+  letter-spacing: -0.015em;
+}
+.bib-tier {
+  margin-bottom: 32px;
+}
+.bib-tier h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 14px;
+  font: 600 13px/1.3 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.bib-tier-count {
+  font: 400 13px/1.3 var(--sans);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 0.85;
+}
+.bib-supporting > summary {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font: 600 13px/1.3 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 0;
+  list-style: none;
+}
+.bib-supporting > summary::-webkit-details-marker {
+  display: none;
+}
+.bib-supporting > summary::before {
+  content: "▸";
+  font-size: 13px;
+  display: inline-block;
+  width: 10px;
+  transition: transform 0.15s ease;
+}
+.bib-supporting[open] > summary::before {
+  transform: rotate(90deg);
+}
+.bib-supporting > summary:hover {
+  color: var(--ink);
+}
+.bib-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.bib-entry {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: baseline;
+  padding: 2px 0;
+  overflow-wrap: anywhere;
+}
+.bib-num {
+  font: 500 13px/1.6 var(--sans);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  user-select: all;
+}
+.bib-body {
+  min-width: 0;
+}
+.bib-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  line-height: 1.5;
+}
+.bib-tag {
+  font: 500 13px/1.2 var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-radius: 3px;
+  padding: 2px 6px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.bib-citation {
+  font-size: 17.5px;
+  line-height: 1.45;
+  min-width: 0;
+}
+.bib-citation a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.bib-citation a:hover {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.bib-attr {
+  color: var(--muted);
+  font: 400 13.5px/1.45 var(--sans);
+}
+.bib-copy-entry {
+  margin-left: 6px;
+  vertical-align: middle;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  flex: 0 0 auto;
+  vertical-align: middle;
+  transition: color 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+.bib-copy-entry:hover,
+.bib-copy-entry:focus-visible {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-color: var(--line);
+}
+.bib-copy-entry[data-state="copied"] {
+  color: var(--link);
+  border-color: color-mix(in srgb, var(--link) 45%, var(--line));
+}
+.bib-copy-entry[data-state="failed"] {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.bib-copy-tip {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 13px/1.2 var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s ease;
+  z-index: 5;
+}
+.bib-copy-entry:hover .bib-copy-tip,
+.bib-copy-entry:focus-visible .bib-copy-tip,
+.bib-copy-entry[data-state="copied"] .bib-copy-tip,
+.bib-copy-entry[data-state="failed"] .bib-copy-tip {
+  opacity: 1;
+  visibility: visible;
+}
+.bib-copy-entry[data-state="copied"] .bib-copy-tip {
+  color: var(--link);
+}
+.bib-copy-entry[data-state="failed"] .bib-copy-tip {
+  color: var(--danger);
+}
+.bib-cites {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  font: 13px/1.5 var(--sans);
+}
+.bib-cites a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.bib-cites a:hover {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.bib-arrow {
+  opacity: 0.65;
+  margin-right: 1px;
+}
+.bib-cites-toggle {
+  padding: 0;
+  font: 500 13px/1.5 var(--sans);
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent);
+  text-underline-offset: 2px;
+}
+.bib-cites-toggle:hover {
+  background: transparent;
+  box-shadow: none;
+  text-decoration-color: var(--link);
+}
+@media (max-width: 760px) {
+  .bib-controls {
+    max-width: none;
+  }
+  .bib-search input {
+    font-size: 16px;
+  }
+  .bib-entry {
+    grid-template-columns: fit-content(6rem) minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  .bib-num {
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .bib-citation {
+    font-size: 16px;
+  }
+  .bib-copy-tip {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+  .bib-cites {
+    flex-direction: column;
+    gap: 3px;
+  }
+}

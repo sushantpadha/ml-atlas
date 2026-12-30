@@ -1,0 +1,107 @@
+figure input {
+  width: 100%;
+}
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.steps button {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 13.5px;
+  box-shadow: none;
+}
+.steps button:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, var(--paper));
+  box-shadow: none;
+}
+.steps button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+}
+figure input[type="checkbox"] {
+  width: auto;
+}
+figure label {
+  display: block;
+  margin: 10px 0;
+}
+.pairs select {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  margin: 6px;
+}
+.cells {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  text-align: center;
+  align-items: center;
+  gap: 5px;
+  margin: 15px 0;
+}
+.cells button {
+  background: var(--paper);
+  border-radius: 4px;
+  padding: 13px 0;
+}
+.cells button.shared {
+  background: color-mix(in srgb, var(--link) 19%, var(--paper));
+}
+.cells button[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+}
+.axes output {
+  display: block;
+  text-align: center;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.arrays {
+  display: grid;
+  grid-template-columns: 2fr 3fr 3fr;
+  gap: 10px;
+  margin: 22px 0;
+  text-align: center;
+  font-size: 14px;
+}
+.numbers {
+  display: grid;
+  gap: 4px;
+  margin-top: 9px;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.numbers > * {
+  padding: 10px 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--paper) 65%, transparent);
+}
+.numbers button {
+  background: var(--paper);
+}
+.numbers .chosen,
+.numbers button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--link) 20%, var(--paper));
+  font-weight: 600;
+}
+.product output {
+  display: block;
+  text-align: center;
+  font: 18px var(--serif);
+}
+@media (max-width: 760px) {
+  article label {
+    display: inline-block;
+  }
+  article label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    vertical-align: -3px;
+  }
+}

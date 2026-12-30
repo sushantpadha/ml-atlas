@@ -39,9 +39,21 @@ import {
   IconTick,
 } from "./views/shared/icons";
 import { ShortcutsModal } from "./views/app/ShortcutsModal";
+// Stylesheets apply in this order, and a later one wins over an earlier one.
+import "./views/notes/notes.css";
 import "katex/dist/katex.min.css";
 import "./theme/theme.css";
-import "./style.css";
+import "./views/shared/base.css";
+import "./views/shared/shared.css";
+import "./views/app/app.css";
+import "./views/map/map.css";
+import "./views/map/mega.css";
+import "./views/map/dag.css";
+import "./views/reader/reader.css";
+import "./figures/figures.css";
+import "./views/glossary/glossary.css";
+import "./views/bibliography/bibliography.css";
+import "./views/shared/status.css";
 
 const NotationView = lazy(() => import("./views/notation/NotationView"));
 const GlossaryView = lazy(() => import("./views/glossary/GlossaryView"));

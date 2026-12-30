@@ -146,7 +146,7 @@ What does the InfoNCE bound measure? |  | reviewed | :/Rewrite infonce-bound
 SimCLR |  | reviewed | :/Draft Batch 1 of Part 4
 MoCo |  | reviewed | :/Draft Batch 1 of Part 4
 Self-distillation and DINO |  | reviewed | :/Explain why DINO's averaged teacher helps and when its settings collapse
-Masked image modelling |  | drafted | :/Draft the masked image modelling chapter
+Masked image modelling |  | reviewed | :/Rewrite masked-image
 CLIP and its two towers | 41 | reviewed | :/Integrate the first survey batch for TinyCLIP and GPT
 Zero-shot classification | 42 | reviewed | :/Draft Batch 2 of Part 4
 Top-1 and recall at K | 44 | reviewed | :/Draft Batch 2 of Part 4
@@ -277,7 +277,7 @@ Continuous batching |  | reviewed | :/Swap requests between decoding steps and f
 Paged attention |  | reviewed | :/Give the cache out in small blocks and let answers share them
 Speculative decoding |  | reviewed | :/Let a small model guess ahead and repair what the target rejects
 Long context |  | reviewed | :/Pay for long prompts in memory, squared work and recall
-Retrieval-augmented generation |  | drafted | :/Draft the retrieval-augmented generation chapter
+Retrieval-augmented generation |  | reviewed | :/Rewrite rag
 Agents and tool use |  | reviewed | :/Put a model in a loop that acts, and count what each step risks
 Interpretability |  | reviewed | :/Separate what a network contains from what it uses
 The frontier today |  | reviewed | :/Date the frontier and mark what nobody has published

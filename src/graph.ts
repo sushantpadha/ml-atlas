@@ -1502,8 +1502,8 @@ relate("residual", "initialisation", "fixes", "Skip connections give gradients a
 relate("layernorm", "batchnorm", "tradesOff", "Layer norm normalises within each token instead of across the batch, removing batch-size dependence at the cost of ignoring batch statistics.");
 relate("rmsnorm", "layernorm", "tradesOff", "RMSNorm omits mean centering and uses one learned gain per feature.", "rmsnorm");
 relate("lstm", "rnn", "fixes", "Gated additive cell states mitigate the vanishing gradients that stop vanilla RNNs from carrying long-range memory.");
-relate("mqa", "heads", "tradesOff", "Sharing one key-value head across all query heads shrinks the KV cache sharply with a small quality cost.", "mqa");
-relate("gqa", "mqa", "fixes", "Grouped-query attention recovers most of multi-head quality by sharing keys and values within groups instead of globally.", "gqa");
+relate("mqa", "heads", "tradesOff", "Sharing one key-value head reduces cache size by the query-head count at fixed head width.", "mqa");
+relate("gqa", "mqa", "fixes", "In the T5-XXL comparison, eight groups approached multi-head quality at inference speed close to MQA.", "gqa");
 relate("mla", "gqa", "tradesOff", "Low-rank latent compression shrinks the KV cache further than GQA at the cost of extra projection math during attention.", "deepseekv2");
 relate("rope", "positions", "replaced", "Rotary position embeddings encode relative offsets directly in query-key dot products instead of adding fixed vectors once at the input.", "rope");
 relate("flashattention", "attention", "makesPractical", "Tiling Q, K, and V in fast SRAM avoids materialising the quadratic attention matrix in HBM so long sequences fit in memory.", "flash");

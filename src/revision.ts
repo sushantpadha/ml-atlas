@@ -1380,7 +1380,7 @@ export const revision: Record<string, Review> = {
     question:
       "Two heads in a group have learned nearly identical keys. How much does averaging them hurt?",
     answer:
-      "Hardly at all. The mean is close to both. The damage grows with how much the heads of a group disagree.",
+      "The mean is close to both keys, so the scaled dot-product scores change little for bounded queries. Task quality also depends on the values and downstream layers.",
     recall: [
       [
         "between",

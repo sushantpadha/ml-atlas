@@ -5898,8 +5898,8 @@
   "cites": [
    {
     "chapter": "sparse-attention",
-    "section": "",
-    "title": "Sources"
+    "section": "two",
+    "title": "Two-layer reach and pair count"
    }
   ]
  },
@@ -6905,7 +6905,7 @@
   ]
  },
  {
-  "id": "1.2.295",
+  "id": "1.1.181",
   "url": "https://arxiv.org/abs/1911.02150",
   "title": "Fast Transformer Decoding: One Write-Head is All You Need",
   "authors": "Shazeer",
@@ -6916,7 +6916,7 @@
    "kv-cache",
    "mqa"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -6931,9 +6931,17 @@
    },
    {
     "chapter": "mqa",
-    "section": "",
-    "title": "Sources"
+    "section": "price",
+    "title": "Measured speed and quality"
+   },
+   {
+    "chapter": "mqa",
+    "section": "share",
+    "title": "Shared key and value projections"
    }
+  ],
+  "retired": [
+   "1.2.295"
   ]
  },
  {
@@ -7307,8 +7315,8 @@
   "cites": [
    {
     "chapter": "swiglu",
-    "section": "",
-    "title": "Sources"
+    "section": "budget",
+    "title": "Parameter budget and evidence"
    },
    {
     "chapter": "block",
@@ -7688,13 +7696,13 @@
   "cites": [
    {
     "chapter": "sliding-window",
-    "section": "",
-    "title": "Sources"
+    "section": "far",
+    "title": "The causal window"
    },
    {
     "chapter": "sparse-attention",
-    "section": "",
-    "title": "Sources"
+    "section": "kinds",
+    "title": "Global tokens and content-dependent masks"
    }
   ]
  },
@@ -8401,8 +8409,8 @@
   "cites": [
    {
     "chapter": "sparse-attention",
-    "section": "",
-    "title": "Sources"
+    "section": "kinds",
+    "title": "Global tokens and content-dependent masks"
    }
   ]
  },
@@ -12037,8 +12045,8 @@
    },
    {
     "chapter": "swiglu",
-    "section": "",
-    "title": "Sources"
+    "section": "budget",
+    "title": "Parameter budget and evidence"
    },
    {
     "chapter": "block",
@@ -12386,7 +12394,7 @@
   ]
  },
  {
-  "id": "1.2.332",
+  "id": "1.1.182",
   "url": "https://arxiv.org/abs/2305.13245",
   "title": "GQA: Training Generalized Multi-Query Transformer Models",
   "authors": "Ainslie et al.",
@@ -12396,14 +12404,27 @@
   "topics": [
    "gqa"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "gqa",
-    "section": "",
-    "title": "Sources"
+    "section": "between",
+    "title": "Key-value heads and cache size"
+   },
+   {
+    "chapter": "gqa",
+    "section": "convert",
+    "title": "Checkpoint conversion"
+   },
+   {
+    "chapter": "gqa",
+    "section": "use",
+    "title": "Inference trade-offs and head order"
    }
+  ],
+  "retired": [
+   "1.2.332"
   ]
  },
  {
@@ -13298,7 +13319,7 @@
   ]
  },
  {
-  "id": "1.2.459",
+  "id": "1.1.183",
   "url": "https://arxiv.org/abs/2310.06825",
   "title": "Mistral 7B",
   "authors": "Jiang et al.",
@@ -13311,13 +13332,13 @@
    "sliding-window",
    "swiglu"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "gqa",
-    "section": "",
-    "title": "Sources"
+    "section": "between",
+    "title": "Key-value heads and cache size"
    },
    {
     "chapter": "kv-cache",
@@ -13326,14 +13347,22 @@
    },
    {
     "chapter": "sliding-window",
-    "section": "",
-    "title": "Sources"
+    "section": "reach",
+    "title": "Pair count and reach"
+   },
+   {
+    "chapter": "sliding-window",
+    "section": "ring",
+    "title": "Rolling key-value cache"
    },
    {
     "chapter": "swiglu",
-    "section": "",
-    "title": "Sources"
+    "section": "budget",
+    "title": "Parameter budget and evidence"
    }
+  ],
+  "retired": [
+   "1.2.459"
   ]
  },
  {
@@ -15005,8 +15034,8 @@
   "cites": [
    {
     "chapter": "sparse-attention",
-    "section": "",
-    "title": "Sources"
+    "section": "kinds",
+    "title": "Global tokens and content-dependent masks"
    }
   ]
  },

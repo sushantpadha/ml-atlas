@@ -328,28 +328,28 @@
     "commit": ":/Rewrite rmsnorm"
   },
   "swiglu": {
-    "status": "drafted",
-    "commit": ":/Gate the MLP and keep its size fixed"
+    "status": "reviewed",
+    "commit": ":/Rewrite swiglu"
   },
   "mqa": {
-    "status": "drafted",
-    "commit": ":/Shrink the decoding cache by sharing keys and values"
+    "status": "reviewed",
+    "commit": ":/Rewrite mqa"
   },
   "gqa": {
-    "status": "drafted",
-    "commit": ":/Group query heads and convert a trained model by averaging"
+    "status": "reviewed",
+    "commit": ":/Rewrite gqa"
   },
   "mla": {
     "status": "reviewed",
     "commit": ":/Cache one latent vector and absorb the key rebuild"
   },
   "sliding-window": {
-    "status": "drafted",
-    "commit": ":/Limit attention to a window and follow its reach"
+    "status": "reviewed",
+    "commit": ":/Rewrite sliding-window"
   },
   "sparse-attention": {
-    "status": "drafted",
-    "commit": ":/Connect distant tokens in two hops with sparse links"
+    "status": "reviewed",
+    "commit": ":/Rewrite sparse-attention"
   },
   "linear-attention": {
     "status": "reviewed",

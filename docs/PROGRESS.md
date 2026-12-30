@@ -123,12 +123,12 @@ Decoding |  | reviewed | :/Rewrite decoding
 Sampling strategies |  | reviewed | :/Rewrite decoder-sampling
 RoPE |  | reviewed | :/Rotate queries and keys so scores see only the offset
 RMSNorm |  | reviewed | :/Rewrite rmsnorm
-SwiGLU |  | drafted | :/Gate the MLP and keep its size fixed
-Multi-query attention |  | drafted | :/Shrink the decoding cache by sharing keys and values
-Grouped-query attention |  | drafted | :/Group query heads and convert a trained model by averaging
+SwiGLU |  | reviewed | :/Rewrite swiglu
+Multi-query attention |  | reviewed | :/Rewrite mqa
+Grouped-query attention |  | reviewed | :/Rewrite gqa
 Multi-head latent attention |  | reviewed | :/Cache one latent vector and absorb the key rebuild
-Sliding-window attention |  | drafted | :/Limit attention to a window and follow its reach
-Sparse attention |  | drafted | :/Connect distant tokens in two hops with sparse links
+Sliding-window attention |  | reviewed | :/Rewrite sliding-window
+Sparse attention |  | reviewed | :/Rewrite sparse-attention
 Linear attention |  | reviewed | :/Regroup attention sums with a kernel that factors
 State space models |  | drafted | :/Carry history in a linear state and merge its steps
 Attention and state space hybrids |  | drafted | :/Mix a few attention layers into a state space stack

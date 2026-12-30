@@ -38,13 +38,14 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 1. Classical ML (24)
 
+- recipe: The model, loss and optimizer recipe [reviewed, tour 14] text exercises
 - linear: Linear regression [reviewed, tour 15] pack text exercises
-  - ridge: Ridge regression [reviewed] text exercises
-  - lasso: Lasso regression [reviewed] text exercises
+- ridge: Ridge regression [reviewed] text exercises
+- lasso: Lasso regression [reviewed] text exercises
 - logistic: Logistic regression [reviewed, tour 21] pack text exercises
-  - discriminative-generative: Discriminative and generative models [reviewed] text exercises
   - gda: Gaussian discriminant analysis [reviewed] text exercises
 - softmax: Softmax regression [reviewed, tour 22] pack text exercises
+- discriminative-generative: Discriminative and generative models [reviewed] text exercises
 - naive-bayes: Naive Bayes [reviewed] text exercises
 - svm: SVMs and margins [reviewed] text exercises
 - kernels: Kernels [done, tour 23] pack text exercises
@@ -59,9 +60,8 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - trees: Decision trees [reviewed] text exercises
 - boosting: Boosting [reviewed] text exercises
 - generalisation: Train and test error [reviewed, tour 43] pack text exercises
-  - recipe: The model, loss and optimizer recipe [reviewed, tour 14] text exercises
-  - bias-variance-tradeoff: Bias-variance tradeoff [reviewed] text exercises
-  - double-descent: Double descent [reviewed] text exercises
+- bias-variance-tradeoff: Bias-variance tradeoff [reviewed] text exercises
+- double-descent: Double descent [reviewed] text exercises
 
 ## Part 2. Deep networks (23)
 

@@ -18,6 +18,11 @@ I made these while you slept. Each one can be reversed.
 
 Sources we could not find go in `library-missing.md` beside this file, for you to look up in your institute library.
 
+The fast review read eight of the 83 rewritten chapters and found no lost result or math error. It found two small cuts, which I left as they are:
+
+- `gradients` lost its further-reading pointers to OpenStax section 4.6 and Dive into Deep Learning.
+- `embeddings` lost the advice to check that token ids match those used in training.
+
 ## Stopped on this laptop
 
 On 30 Dec 2026 I stopped these idle background programs. Nothing was uninstalled or disabled.

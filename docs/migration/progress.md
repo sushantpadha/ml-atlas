@@ -6,7 +6,7 @@ Read this first when resuming, then issue #12. Update it after every step.
 
 - The book thread finished at `36b0435`. That commit is pushed and tagged `pre-migration`, which is the backup.
 - `library/` has 10 linked books and 83 downloaded papers. Matches are in `library-matches.json`.
-- A fast review of the book work is running. Fix what it finds, then start #13.
+- The fast review of the book work passed. #13 is being built.
 - For #27: `.sources/esl/esl.pdf` and `.sources/rhul/rhul.pdf` are HTML pages, and `.sources/minderer21/` holds the wrong paper (the right one is in `library/papers/`). `isl` is a different edition in the vault. Set these aside instead of deleting them.
 
 ## Next

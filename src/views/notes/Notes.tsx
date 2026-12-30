@@ -7,9 +7,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { byId } from "./graph";
-import { IconExternal } from "./icons";
-import type { SetProgress } from "./shared";
+import { byId } from "../../core/graph";
+import { IconExternal } from "../shared/icons";
+import type { Note, Progress, SetProgress } from "../../core/storage";
 import "./notes.css";
 
 const MarkdownView = lazy(() => import("./MarkdownView"));
@@ -31,21 +31,11 @@ class RenderBoundary extends Component<
   }
 }
 
-export type Note = {
-  id: string;
-  chapter: string;
-  block: string;
-  quote: string;
-  text: string;
-  prefix?: string;
-  suffix?: string;
-};
-
 type Props = {
   chapter: string;
   notes: Note[];
   setNotes: (notes: Note[]) => void;
-  progress: Record<string, string[]>;
+  progress: Progress;
   setProgress: SetProgress;
 };
 
@@ -550,7 +540,7 @@ function markdown(notes: Note[], chapter: string) {
   return lines.join("\n");
 }
 
-function isProgress(value: unknown): value is Record<string, string[]> {
+function isProgress(value: unknown): value is Progress {
   return (
     !!value &&
     typeof value === "object" &&

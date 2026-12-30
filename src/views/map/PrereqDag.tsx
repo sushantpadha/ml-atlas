@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { byId, type Chapter } from "./graph";
-import { readCanvasPalette, rgba } from "./graphCanvas";
-import { chapterStatus } from "./shared";
-import { IconArrowRight } from "./icons";
+import { byId, type Chapter } from "../../core/graph";
+import { readCanvasPalette, rgba } from "../shared/constellation";
+import { chapterStatus } from "../../core/status";
+import { IconArrowRight } from "../shared/icons";
 
 type Props = {
   targetId: string;

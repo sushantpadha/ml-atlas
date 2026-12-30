@@ -1,62 +1,8 @@
-import {
-  useState,
-  useEffect,
-  useId,
-  type Dispatch,
-  type ReactNode,
-  type SetStateAction,
-} from "react";
-import { book } from "./book";
-import { byId, type Chapter } from "./graph";
+import { useId, useState, type ReactNode } from "react";
+import { book } from "../../core/book";
+import { byId, type Chapter } from "../../core/graph";
+import { chapterStatus, statusInfo, written, type ChapterStatus } from "../../core/status";
 import { IconInfo } from "./icons";
-export type Progress = Record<string, string[]>;
-export type SetProgress = Dispatch<SetStateAction<Progress>>;
-export function useStored<T>(key: string, initial: T | (() => T)) {
-  const [value, set] = useState<T>(
-    () =>
-      JSON.parse(localStorage.getItem(key) ?? "null") ??
-      (initial instanceof Function ? initial() : initial),
-  );
-  useEffect(
-    () => localStorage.setItem(key, JSON.stringify(value)),
-    [value, key],
-  );
-  return [value, set] as const;
-}
-import outlines from "virtual:outlines";
-// The section list of a written chapter, or undefined for a planned one.
-export const written = (id: string) => outlines[id];
-export type ChapterStatus = "planned" | "drafted" | "reviewed" | "done";
-export const statusOrder: ChapterStatus[] = [
-  "planned",
-  "drafted",
-  "reviewed",
-  "done",
-];
-export const statusInfo: Record<
-  ChapterStatus,
-  { label: string; summary: string }
-> = {
-  planned: {
-    label: "Planned",
-    summary: "Not written yet — outline, question, and starting sources only",
-  },
-  drafted: {
-    label: "Drafted",
-    summary: "Written chapter awaiting verification and technical review",
-  },
-  reviewed: {
-    label: "Reviewed",
-    summary: "Checks passed in book/reviews/; awaiting final sign-off",
-  },
-  done: {
-    label: "Done",
-    summary: "Reviewed, verified, and signed off",
-  },
-};
-const statuses = new Map(book.chapters.map((c) => [c.id, c.status]));
-export const chapterStatus = (id: string): ChapterStatus =>
-  statuses.get(id) ?? "planned";
 export function StatusBadge({
   status,
   compact = false,

@@ -11,7 +11,7 @@ declare module "virtual:prose" {
   export default prose;
 }
 declare module "virtual:bibliography" {
-  const sources: import("../tools/citations").Listed[];
+  const sources: import("../../tools/citations").Listed[];
   export default sources;
 }
 declare module "virtual:bibtex" {

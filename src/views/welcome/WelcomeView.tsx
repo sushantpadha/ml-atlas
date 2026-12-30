@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { graph, parts } from "./graph";
+import { graph, parts } from "../../core/graph";
 import {
   buildConstellation,
   CLUSTER_CENTERS_COMPACT,
@@ -13,8 +13,8 @@ import {
   rgba,
   type ConstellationNode,
   type FieldMode,
-} from "./graphCanvas";
-import { IconArrowRight } from "./icons";
+} from "../shared/constellation";
+import { IconArrowRight } from "../shared/icons";
 import "./welcome.css";
 
 function layoutRestPositions(

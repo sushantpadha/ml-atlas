@@ -1,18 +1,9 @@
 import { useMemo, useState, useRef, useEffect } from "react";
-import { graph, parts, byId, pathTo, type Chapter } from "./graph";
-import {
-  Link,
-  Readings,
-  StatusBadge,
-  StatusDot,
-  chapterStatus,
-  statusInfo,
-  statusOrder,
-  written,
-  useStored,
-  type Progress,
-} from "./shared";
-import { paths, type View } from "./views";
+import { graph, parts, byId, pathTo, type Chapter } from "../../core/graph";
+import { Link, Readings, StatusBadge, StatusDot } from "../shared/components";
+import { chapterStatus, statusInfo, statusOrder, written } from "../../core/status";
+import { useStored, type Progress } from "../../core/storage";
+import { paths, type View } from "../../core/paths";
 import { MegaMap } from "./MegaMap";
 import { PrereqDag } from "./PrereqDag";
 import {
@@ -23,7 +14,7 @@ import {
   IconPlus,
   IconMinus,
   IconBook,
-} from "./icons";
+} from "../shared/icons";
 
 const childrenById = new Map<string, Chapter[]>();
 for (const n of graph) {

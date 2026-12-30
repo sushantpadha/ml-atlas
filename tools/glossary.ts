@@ -13,7 +13,7 @@ import {
   termMatcher,
   type GlossaryEntry,
 } from "./glossary-hits.ts";
-import { byId } from "../src/graph.ts";
+import { byId } from "../src/core/graph.ts";
 
 const sweptPath = "book/glossary-swept.txt";
 const args = process.argv.slice(2);

@@ -1,4 +1,4 @@
-import Axes from "../../src/Axes"
+import Axes from "../../src/figures/Axes"
 
 Array libraries match the axes of two tensors by position, counting from the last axis, and let an axis of size one take any size. This rule, called **broadcasting**, replaces nested loops by one operation, but it cannot see what an axis means. When two axes with different meanings have equal sizes, a wrong alignment is legal and returns an output of the correct shape. We derive the rule and the exact error of a wrong alignment, and construct tests that expose it. A shape check is therefore a necessary condition for a correct program and never a sufficient one.
 

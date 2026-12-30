@@ -1,4 +1,4 @@
-import { book } from "./book";
+import { book } from "./core/book";
 import { createRoot } from "react-dom/client";
 import {
   Component,
@@ -17,21 +17,14 @@ import {
   type ReactNode,
 } from "react";
 import words from "virtual:words";
-import { Atlas } from "./Map";
-import { graph, parts, byId, type Chapter } from "./graph";
-import {
-  Link,
-  Readings,
-  StatusBadge,
-  chapterStatus,
-  written,
-  useStored,
-  type Progress,
-  type SetProgress,
-} from "./shared";
-import { firstView, paths, type View } from "./views";
-import { symbols } from "./symbols";
-import { InlineNotes, Notebook, type Note } from "./Notes";
+import { Atlas } from "./views/map/Atlas";
+import { graph, parts, byId, type Chapter } from "./core/graph";
+import { Link, Readings, StatusBadge } from "./views/shared/components";
+import { chapterStatus, written } from "./core/status";
+import { useStored, type Note, type Progress, type SetProgress } from "./core/storage";
+import { firstView, paths, type View } from "./core/paths";
+import { symbols } from "./core/symbols";
+import { InlineNotes, Notebook } from "./views/notes/Notes";
 import {
   IconArrowLeft,
   IconArrowRight,
@@ -44,8 +37,8 @@ import {
   IconSearch,
   IconSun,
   IconTick,
-} from "./icons";
-import { ShortcutsModal } from "./ShortcutsModal";
+} from "./views/shared/icons";
+import { ShortcutsModal } from "./views/app/ShortcutsModal";
 import "@fontsource/source-serif-4/latin-400.css";
 import "@fontsource/source-serif-4/latin-600.css";
 import "@fontsource/ibm-plex-sans/latin-400.css";
@@ -53,10 +46,10 @@ import "@fontsource/ibm-plex-sans/latin-600.css";
 import "katex/dist/katex.min.css";
 import "./style.css";
 
-const NotationView = lazy(() => import("./NotationView"));
-const GlossaryView = lazy(() => import("./GlossaryView"));
-const BibliographyView = lazy(() => import("./BibliographyView"));
-const WelcomeView = lazy(() => import("./WelcomeView"));
+const NotationView = lazy(() => import("./views/notation/NotationView"));
+const GlossaryView = lazy(() => import("./views/glossary/GlossaryView"));
+const BibliographyView = lazy(() => import("./views/bibliography/BibliographyView"));
+const WelcomeView = lazy(() => import("./views/welcome/WelcomeView"));
 
 class NotationBoundary extends Component<
   { children: ReactNode },

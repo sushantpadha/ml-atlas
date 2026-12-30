@@ -1,5 +1,5 @@
-import { graph, relations, type Chapter, type Relation } from "./graph";
-import { chapterStatus, type ChapterStatus } from "./shared";
+import { graph, relations, type Chapter, type Relation } from "../../core/graph";
+import { chapterStatus, type ChapterStatus } from "../../core/status";
 
 export type FieldMode = "attention" | "flow" | "geodesics";
 

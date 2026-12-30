@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import entries from "virtual:bibliography";
-import type { Listed } from "../tools/citations";
-import { byId, parts } from "./graph";
-import { IconCheck, IconCopy, IconSearch } from "./icons";
+import type { Listed } from "../../../tools/citations";
+import { byId, parts } from "../../core/graph";
+import { IconCheck, IconCopy, IconSearch } from "../shared/icons";
 
 let bibPromise: Promise<Record<string, string>> | null = null;
 

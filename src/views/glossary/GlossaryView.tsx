@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import rawEntries from "../book/glossary.json";
+import rawEntries from "../../../book/glossary.json";
 import occurrences from "virtual:glossary";
-import { byId, parts } from "./graph";
-import { IconSearch } from "./icons";
-import type { GlossaryEntry } from "../tools/glossary-hits";
+import { byId, parts } from "../../core/graph";
+import { IconSearch } from "../shared/icons";
+import type { GlossaryEntry } from "../../../tools/glossary-hits";
 
 const entries: GlossaryEntry[] = rawEntries;
 

@@ -3,8 +3,8 @@ import {
   parts,
   relationLabels,
   type Chapter,
-} from "./graph";
-import { book } from "./book";
+} from "../../core/graph";
+import { book } from "../../core/book";
 import {
   buildConstellation,
   CLUSTER_CENTERS_COMPACT,
@@ -15,8 +15,8 @@ import {
   drawVectorFieldTicks,
   readCanvasPalette,
   rgba,
-} from "./graphCanvas";
-import { IconMinus, IconPlus } from "./icons";
+} from "../shared/constellation";
+import { IconMinus, IconPlus } from "../shared/icons";
 
 type Props = {
   selectedId: string;

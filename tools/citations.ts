@@ -8,7 +8,7 @@ import {
   linkFragment,
   type Book,
   type Source,
-} from "../src/book.ts";
+} from "../src/core/book.ts";
 
 export type Citation = { chapter: string; section: string; title: string };
 export type Listed = Source & {

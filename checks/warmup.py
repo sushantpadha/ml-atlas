@@ -57,10 +57,11 @@ assert abs(1 - 0.1 * 100) == 9 and 1 - 0.1 * 10 == 0
 
 print("== uncorrected burst after a silent start with a large step counter")
 m = v = 0.0
-peak = 0.0
+ratios = []
 for _ in range(60):
     m = 0.9 * m + 0.1
     v = 0.999 * v + 0.001
-    peak = max(peak, m / np.sqrt(v))
-assert round(float(peak), 2) == 6.57
+    ratios.append(m / np.sqrt(v))
+assert round(float(max(ratios)), 2) == 6.57
+assert int(np.argmax(ratios)) + 1 == 12  # "the first dozen steps"
 print("all assertions passed")

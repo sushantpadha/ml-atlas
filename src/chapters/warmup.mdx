@@ -1,10 +1,10 @@
-Learning rate warmup raises the step size from near zero to its planned value over the first $T_w$ steps of training. It is used because the first steps are the ones at which a large learning rate most often does damage, both in large-batch SGD and under <Link id="adam" />. Several mechanisms have evidence behind them, no single one is established, and the right length is still found by experiment or by a rule of thumb.
+Learning rate warmup raises the step size from a small value to its planned value over the first $T_w$ steps of training. It is used because a learning rate that is safe later in training can do damage in the first steps, both in large-batch SGD and under <Link id="adam" />. Several mechanisms have evidence behind them, no single one is established, and the right length is still found by experiment or by a rule of thumb.
 
 <Section id="introduction" title="A step size that is safe later but not at the start">
 
 Suppose we have found a learning rate $\eta$ at which training makes fast progress once it is under way, and using it from the first step raises the loss or leaves a gap that never closes. The first proposal is to use a smaller constant rate throughout. That avoids the early damage and pays for it at every later step, although the difficulty was only at the start. The second is to hold a small rate for a while and then jump to $\eta$. [Goyal et al. (2017)](https://arxiv.org/pdf/1706.02677) tried this *constant warmup* on ImageNet at batch size 8192 and saw the error spike at the jump. A ramp removes the jump.
 
-> **Warmup.** Multiply the planned learning rate by a factor that rises gradually from near zero to one, so that the first updates are short while the network and the optimiser's statistics are changing fastest.
+> **Warmup.** Multiply the planned learning rate by a factor that rises gradually from a small value to one, so that the first updates are short while the network and the optimiser's statistics are changing rapidly.
 
 Goyal et al. proposed the gradual form for large-batch SGD, as an alternative to the constant warmup of earlier residual networks. The Transformer of the same year built a ramp into its Adam schedule ([Vaswani et al., p. 7](https://arxiv.org/pdf/1706.03762)). We answer three questions.
 
@@ -77,7 +77,7 @@ For the length, [Ma and Yarats (2019)](https://arxiv.org/pdf/1910.04209) find th
 
 <Section id="explanations" title="Why the ramp helps">
 
-One account is curvature. On a quadratic with curvature $h$, gradient descent multiplies the error by $1-\eta h$ and contracts the error when $0\lt\eta\lt2/h$ (<Link id="gradients" />). At $\eta=0.1$, a direction with $h=100$ grows ninefold in size at every step, while one with $h=10$ is solved at once. On a fixed quadratic, holding the rate at $0.1$ after the ramp amplifies any remaining error in the first direction by nine at every step. On a changing loss, early short steps can carry the weights to a region where the planned rate is stable. [Gilmer et al. (2021)](https://arxiv.org/pdf/2110.04369) report that networks do start in such high-curvature regions and move to flatter ones, mostly in experiments with SGD and momentum.
+One account is curvature. On a quadratic with curvature $h$, gradient descent multiplies the error by $1-\eta h$ and contracts the error when $0\lt\eta\lt2/h$ (<Link id="gradients" />). At $\eta=0.1$, a direction with $h=100$ grows ninefold in size at every step, while one with $h=10$ is solved at once. On a fixed quadratic, holding the rate at $0.1$ after the ramp amplifies any remaining error in the first direction by nine at every step. On a changing loss, early short steps can carry the weights to a region where the planned rate is stable. [Gilmer et al. (2021)](https://arxiv.org/pdf/2110.04369) report that some networks start in such high-curvature regions and that warmup lets them move to flatter ones, mostly in experiments with SGD and momentum.
 
 Other accounts name other quantities.
 
@@ -85,7 +85,7 @@ Other accounts name other quantities.
 - **Post-layer normalisation.** [Xiong et al. (2020)](https://arxiv.org/pdf/2002.04745) find large expected gradients near the output of Post-LN Transformers at initialisation, and their Pre-LN model trains without warmup (<Link id="block" />).
 - **Early updates in language models.** [Kosson, Messmer and Jaggi (2024)](https://arxiv.org/pdf/2410.23922) find that early updates are large relative to the initial weights and that gradients across samples are highly correlated early in training. Correcting part of this reduces the benefit of warmup without removing it.
 
-These accounts are compatible, and each was tested in its own setting. [The Adam chapter](#/adam/warmup) sets out the evidence for each. The length also matters when runs are compared. [Porian et al. (2024), section 3.3](https://arxiv.org/pdf/2406.19146) found that shortening warmup moved their estimate of the compute-optimal scaling exponent. At small compute budgets, the optimal token count could be smaller than the warmup token count (<Link id="chinchilla" />). Choose $T_w$ relative to the whole run, and report it.
+These accounts are not exclusive, each was tested in its own setting, and none of the studies cited here measures how much each contributes in a single setting. [The Adam chapter](#/adam/warmup) sets out the evidence for each. The length also matters when runs are compared. [Porian et al. (2024), section 3.3](https://arxiv.org/pdf/2406.19146) found that shortening warmup moved their estimate of the compute-optimal scaling exponent. At small compute budgets, the optimal token count could be smaller than the warmup token count (<Link id="chinchilla" />). Choose $T_w$ relative to the whole run, and report it.
 
 </Section>
 
@@ -108,14 +108,14 @@ It is 40 steps. The rule was tested as a substitute for RAdam's correction, whic
 <details>
 <summary>On a fixed quadratic with largest curvature h, you warm up to a rate above 2/h. Does the ramp prevent divergence?</summary>
 
-If you hold the rate above $2/h$ after the ramp, any remaining error along a direction of curvature $h$ grows at every step. In exact arithmetic, a step of exactly $1/h$ during the ramp would already have eliminated that component.
+No, not in general. If you hold the rate above $2/h$ after the ramp, any remaining error along a direction of curvature $h$ grows at every step. The exception is that in exact arithmetic a step of exactly $1/h$ during the ramp eliminates that component, after which it stays at zero.
 
 </details>
 
 <details>
 <summary>New setting: you resume a finished run from a checkpoint but the optimiser averages were not saved. Would a short ramp be reasonable?</summary>
 
-Yes, as a precaution. The averages restart from zero. If the step counter restarts too, the first adaptive move before applying the ramp is nearly $\pm\eta$ in each coordinate with gradient magnitude well above $\varepsilon$. If the counter continues, bias correction is effectively absent and the uncorrected ratio reaches about $6.57$ under a steady gradient ([the Adam chapter](#/adam/step-size)). A ramp limits both, and saving the optimiser state avoids the problem.
+Yes, as a precaution. The averages restart from zero. If the step counter restarts too, the first adaptive move before applying the ramp is nearly $\pm\eta$ in each coordinate with gradient magnitude well above $\varepsilon$. If the counter continues, bias correction is effectively absent and the uncorrected ratio reaches about $6.57$ under a steady gradient ([the Adam chapter](#/adam/step-size)). A ramp reduces both, provided that it lasts well beyond the first dozen steps, where that uncorrected ratio peaks. Saving the optimiser state avoids the problem.
 
 </details>
 

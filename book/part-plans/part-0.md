@@ -190,7 +190,7 @@ Momentum adds a fraction of the previous step to each new one, so gradients that
 Adam divides an average of recent gradients by their recent root mean square, coordinate by coordinate, after correcting both for their start at zero. Without the small constant in the denominator, rescaling a coordinate's gradients leaves its updates unchanged, but for any averaging rates with the first below the square root of the second, there are convex problems on which Adam does not converge.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Hessian, Adam.
-- graph-edges: needs momentum, variance; needed by adamw, warmup; covers adamw, warmup; same idea as moco; fixed by adamw.
+- graph-edges: needs momentum, variance; needed by adamw, warmup, zero; covers adamw, warmup; same idea as moco; fixed by adamw.
 
 ## adamw: AdamW
 

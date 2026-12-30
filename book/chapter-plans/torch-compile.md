@@ -7,7 +7,7 @@ map-parent: triton
 question: "When can graph compilation reduce PyTorch overhead?"
 essence: "torch.compile records the tensor operations a Python function performs, guards the recording with checks on its assumptions and generates fused kernels from it. It helps when traffic or dispatch overhead that fusion removes limits the run, and graph breaks and new shapes cut the gain."
 graph-edges:
-  needs: [cuda-kernel]
+  needs: [cuda-kernel, roofline]
   sameIdea:
     - { to: arithmetic-intensity, why: "Fusing a chain raises its arithmetic intensity: the operations stay and the bytes written and read again between them disappear." }
     - { to: profiling, why: "A profiler shows launch overhead as gaps between small kernels, and compiling removes some of it by fusing them into fewer launches." }

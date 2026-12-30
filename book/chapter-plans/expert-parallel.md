@@ -5,10 +5,9 @@ tier: standard
 status: reviewed
 map-parent: collectives
 question: "How can a mixture of experts place different experts on different GPUs?"
-essence: "Expert parallelism gives each of Z GPUs whole experts of a mixture and moves each token's row to its experts and back, so traffic grows with the routed tokens and not with the expert weights. With even routing, expert arithmetic takes longer than these exchanges when the hidden width of a two-matrix expert exceeds about (C/W)(Z-1)/Z, for compute rate C and link bandwidth W; uneven routing leaves GPUs idle."
+essence: "Expert parallelism gives each of Z GPUs whole experts of a mixture and moves each token's row to its experts and back, so traffic grows with the routed tokens and not with the expert weights. With even routing and 16-bit rows, expert arithmetic takes longer than these exchanges when the hidden width of a two-matrix expert exceeds about (C/W)(Z-1)/Z, for compute rate C and link bandwidth W; uneven routing leaves GPUs idle."
 graph-edges:
-  needs: [collectives, moe]
-  coveredBy: [moe, zero]
+  needs: [collectives, moe, data-parallel]
   sameIdea:
     - { to: tensor-parallel, why: "Both pay only with a wide hidden layer, but tensor parallelism moves partial sums for every token, while experts receive only the rows routed to them." }
 research:

@@ -133,6 +133,7 @@ export const route = [
       "repository",
       "warmup",
       "decay",
+      "memory",
       "results",
       ...graph.filter((n) => n.onRoute).map((n) => n.id),
     ].flatMap((id) => pathTo(id)),

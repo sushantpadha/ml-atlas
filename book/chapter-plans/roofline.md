@@ -9,7 +9,6 @@ question: "When does moving bytes limit performance more than arithmetic?"
 essence: "A kernel that does W operations and moves D bytes, on a machine with peak rate P and bandwidth B, runs at most at min(P, BW/D) operations per second. Which of the two terms is smaller says whether to cut traffic or arithmetic, and a kernel may run far below both."
 graph-edges:
   needs: [arithmetic-intensity]
-  coveredBy: [profiling]
   sameIdea:
     - { to: simt, why: "Divergence adds a lower ceiling: when issuing arithmetic sets the run time, the reachable peak falls to about the lane efficiency times the peak." }
     - { to: cpu-gpu, why: "Rooflines compare two chips: at any one intensity the ratio of their bounds lies between the ratios of their peaks and of their bandwidths." }

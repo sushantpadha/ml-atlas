@@ -8,8 +8,7 @@ map-parent: null
 question: "How does reduced precision fit larger training runs on a small GPU?"
 essence: "Mixed precision runs large matrix products with 16-bit inputs and keeps in 32 bits what would be lost in 16, such as the small optimiser steps added to stored weights and long sums. It halves the bytes of whatever is shortened, so training memory nearly halves only when activations dominate it."
 graph-edges:
-  needs: [matmul, memory]
-  coveredBy: [ptq]
+  needs: [matmul]
 research:
   pack: false
   sources: [mixed, torchamp, ampere, t4]

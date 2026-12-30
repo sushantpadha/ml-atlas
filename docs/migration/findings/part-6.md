@@ -14,39 +14,19 @@ The results behind these are in `book/packs/part-6-notes.md` or `book/packs/roof
 
 - `naive-matmul.mdx:45`: the guide cited is right, the section is not. Write §9.2.1 for §10.2.1. `coalescing` already says §9.2.1.
 - `throughput.mdx:102`: the trade between batch size and progress towards a loss belongs to `sgd`, section `batch-size`. `effective-batch` is about contrastive negatives.
-- `flashattention.mdx:71-78`: the traffic Theta(N d_h + N^2) of standard attention needs M >= d_h^2. Below that, the matrix-product lower bound is larger than N^2. The text allows d_h <= M.
+- `flashattention.mdx:71-78`: the traffic Theta(N d_h + N^2) of standard attention needs M >= d_h^2, up to constants. Below that, with N much larger than d_h, ordinary matrix products need more than N^2 accesses. The text allows d_h <= M.
+- `checkpointing.mdx:38-46`: cut the second proof of the segment count and link `backprop`, which proves it (`backprop.mdx:310-312`).
+- `warps.mdx:5`: cut how a block's threads are numbered into warps and link `simt`, which owns it (`simt.mdx:27`).
+- `gpu-tiled-matmul.mdx:41-45`: cut the derivation of 2n^3/b and link `arithmetic-intensity`, which owns it.
+- `cuda-blocks.mdx:56`: shorten the barrier rule and link `synchronisation`, which owns it.
 
 ## Plans outside this part
 
-None. The part-plan of Part 3 changes because `tensor-parallel` now needs `block`.
+None. Part-plans of other parts change only because of new `needs`.
 
 ## Open doubts
 
-`coveredBy` edges that look wrong. I kept them, since step 6 of `cleaning.md` does not say to remove one.
-
-- `zero` covers `interconnects`, `collectives`, `data-parallel`, `tensor-parallel`, `pipeline-parallel` and `expert-parallel`. Its text holds none of their arguments. `collectives` proves the all-reduce bound itself, and `zero` cites it. The old plan meant `zero` to be a survey of distributed training. Only `fsdp` rests on it.
-- `profiling` covers nine hardware and CUDA chapters. Its text holds a method of measurement, not their arguments.
-- `gpu-tiled-matmul` covers the CUDA chapters. Its text uses their facts and does not prove them.
-- `moe` covers `expert-parallel`. The `moe` text mentions experts on different chips and capacity, and nothing about the exchange.
-- `precision` is covered by `ptq`, which it does not rely on. Check `accumulation` under `precision`, and `checkpointing` under `backprop` and `precision`.
-- I added no `coveredBy` for `attention-io` and `attention-matrix`. They make their own arguments, although the old `flashattention` plan listed them.
-
-`needs` and other edges to settle.
-
-- `interconnects` now needs nothing. Its use of the memory chapter was one comparison of rates.
-- `gpu-tiled-matmul` needs `naive-matmul` but restates its count.
-- `cuda-kernel` needs `warps` only for side remarks on lanes and block sizes.
-- `simt` needs `cpu-gpu` for motivation only.
-- `attention-io` uses the roofline without needing it.
-- `occupancy` with `profiling` is a weak `sameIdea`.
-
-Two owners.
-
-- `cuda-blocks` and `synchronisation` both state that every thread of a block must reach the same barrier.
-
-Numbers.
-
-- The `zero` notes hold two derived figures that nobody has checked: operations per byte for three ways of splitting, and 1466 tokens per GPU under full overlap.
+None. The review settled them.
 
 ## Faults in cleaning.md
 

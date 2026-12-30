@@ -9,7 +9,6 @@ question: "Why can the same computation be fast or slow depending on data placem
 essence: "A GPU's memories grow larger and slower with distance from the arithmetic units. When data do not fit close by and each word is used p times, reordering the work so that all p uses happen while the word stays close cuts the words fetched by a factor of p."
 graph-edges:
   needs: [warps]
-  coveredBy: [profiling]
 research:
   pack: false
   sources: [ampere, volta-latency, cudabest, gpu, cuda-capabilities]

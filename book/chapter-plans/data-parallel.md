@@ -5,10 +5,9 @@ tier: standard
 status: reviewed
 map-parent: collectives
 question: "How can GPUs train on different examples while sharing one model?"
-essence: "Each GPU holds a copy of the model, computes a gradient on its own examples and combines it with the others by an all-reduce; for a mean of per-example losses and weights by shard size, every GPU then takes the step of the whole batch. At peak rates the backward pass can hide this traffic only above about C/W tokens per GPU, for compute rate C and link bandwidth W, and every GPU holds the whole training state."
+essence: "Each GPU holds a copy of the model, computes a gradient on its own examples and combines it with the others by an all-reduce; for a mean of per-example losses and weights by shard size, every GPU then takes the step of the whole batch. At peak rates and with 16-bit gradients, the backward pass can hide this traffic only above about C/W tokens per GPU, for compute rate C and link bandwidth W, and every GPU holds the whole training state."
 graph-edges:
   needs: [collectives, accumulation]
-  coveredBy: [zero]
   sameIdea:
     - { to: arithmetic-intensity, why: "Both ask how much arithmetic each byte moved over a slow path pays for; here the number of tokens on a GPU sets it, as the tile size does in a matrix product." }
 research:

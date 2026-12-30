@@ -8,7 +8,6 @@ question: "Why group threads into blocks?"
 essence: "In an ordinary CUDA launch, the threads of one block are resident together on one SM, so they can share memory and wait for one another. Blocks are scheduled independently, so a grid may hold more blocks than the chip can at once, and a barrier across such a grid would never complete."
 graph-edges:
   needs: [cuda-kernel]
-  coveredBy: [gpu-tiled-matmul]
 research:
   pack: false
   sources: [cudapg, volta-latency]

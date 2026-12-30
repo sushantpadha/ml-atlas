@@ -9,7 +9,6 @@ question: "How can several microbatches make one optimiser update without adding
 essence: "If a batch loss is an average of per-example terms, the size-weighted sum of microbatch gradients taken at the same weights is the batch gradient, so one step can use a batch too large to hold at once. A loss that couples examples, such as CLIP's contrastive loss, breaks this."
 graph-edges:
   needs: [sgd, gradients]
-  coveredBy: [precision]
 research:
   pack: false
   sources: [torchamp-examples, openclip, clip, tulu3, goyal17]

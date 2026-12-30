@@ -9,7 +9,6 @@ question: "Which ratio connects a kernel's work to data movement?"
 essence: "Arithmetic intensity is a kernel's floating-point operations divided by the bytes it moves across a chosen link; below the machine's ratio of peak operations to peak bytes, that link keeps it from the arithmetic peak. For a matrix product in b by b float32 tiles it is about b/4 when the matrices are much larger than a tile."
 graph-edges:
   needs: [bandwidth]
-  coveredBy: [profiling]
 research:
   pack: false
   sources: [roofline-paper, scaling-roofline, ampere, h100]

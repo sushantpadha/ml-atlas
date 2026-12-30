@@ -8,7 +8,6 @@ question: "How can cooperating threads reuse data without returning to device me
 essence: "Threads of a CUDA block can copy data into shared memory once and then all read it there. This cuts global-memory requests when the block uses each staged word more than once and the tile fits, although a cache may already have served some of the repeats."
 graph-edges:
   needs: [cuda-blocks, memory]
-  coveredBy: [gpu-tiled-matmul]
 research:
   pack: false
   sources: [cuda-writing, cuda-capabilities, cudabest, volta-latency]

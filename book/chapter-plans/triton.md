@@ -8,7 +8,7 @@ question: "How can a kernel author express tiled GPU work above raw CUDA threads
 essence: "A Triton kernel is a program on tiles: the author chooses tile shapes, the grid and what each program loads, and the compiler assigns threads, coalesces loads and places shared memory and barriers. Traffic can then be counted from the source, apart from caching, but warps of one block cannot be given different jobs."
 graph-edges:
   needs: [cuda-kernel, gpu-tiled-matmul]
-  coveredBy: [gpu-tiled-matmul, flashattention]
+  coveredBy: [flashattention]
   sameIdea:
     - { to: flashattention, why: "The single-pass attention kernel is FlashAttention's loop written on tiles: each program keeps a maximum, a mass and a partial output for its queries." }
 research:

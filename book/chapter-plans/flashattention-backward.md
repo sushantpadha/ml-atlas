@@ -7,8 +7,7 @@ map-parent: flashattention
 question: "How can backward use less saved activation memory?"
 essence: "FlashAttention's backward pass saves one log normaliser per query and rebuilds the attention weights block by block from Q and K. The one term that couples a whole row equals an inner product of the output row and its gradient, so every gradient is a sum over blocks and no N by N matrix is stored."
 graph-edges:
-  needs: [flashattention]
-  coveredBy: [flashattention]
+  needs: [flashattention, backprop]
   sameIdea:
     - { to: checkpointing, why: "Both recompute in the backward pass what the forward pass did not keep: layer activations there, blocks of attention weights here." }
     - { to: softmax, why: "Both differentiate a softmax over a row, which couples its entries through one weighted average; here that average comes from the stored output." }

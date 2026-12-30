@@ -7,8 +7,7 @@ map-parent: null
 question: "How much data does a threadwise matrix product reread?"
 essence: "With one thread for each entry of an n by n product and no arranged reuse, the threads request 2n^3 input words although the inputs hold only 2n^2. Warps merge some requests and caches may serve others, but the program leaves that saving to chance."
 graph-edges:
-  needs: [matmul, cuda-kernel]
-  coveredBy: [gpu-tiled-matmul]
+  needs: [matmul, cuda-kernel, roofline]
 research:
   pack: false
   sources: [cudaguide, cudabest, ampere, ampere-tuning]

@@ -197,4 +197,4 @@ A hybrid keeps full attention in a few layers and fixed-size state space layers 
 A router sends each token to a few of many expert MLPs, so stored weights can grow while arithmetic per token stays fixed. This needs tokens spread evenly over experts, and all weights must still be held in memory.
 - standard, reviewed. Has text, exercises.
 - teaches: Mixture of experts.
-- graph-edges: needs transformer-mlp, softmax; needed by expert-parallel; covers expert-parallel; same idea as k-means, trees, attention, sparse-attention; generalises transformer-mlp.
+- graph-edges: needs transformer-mlp, softmax; needed by expert-parallel; same idea as k-means, trees, attention, sparse-attention; generalises transformer-mlp.

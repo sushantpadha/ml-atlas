@@ -8,7 +8,6 @@ question: "How can one row's softmax be updated after a new tile arrives?"
 essence: "Online softmax reads a row of scores in pieces, keeps the largest score so far and the sum of exponentials relative to it, and rescales that sum by one factor when the maximum rises. The same factor updates a weighted sum of values, so in exact arithmetic one pass gives an attention output from a state that does not grow with the row."
 graph-edges:
   needs: [softmax-tiling-problem]
-  coveredBy: [flashattention]
   sameIdea:
     - { to: masks, why: "A hidden key adds zero mass to the running denominator." }
     - { to: state-space-models, why: "Partial results merge in any grouping because the update is associative." }

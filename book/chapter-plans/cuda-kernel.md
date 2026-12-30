@@ -8,7 +8,6 @@ question: "What does launching a GPU function create?"
 essence: "A kernel launch creates a grid of thread blocks whose threads all run one function and compute from their coordinates which data to handle. With ceil(n/T) blocks of T threads and a guard i < n, every index below n is handled exactly once, in no guaranteed order."
 graph-edges:
   needs: [warps]
-  coveredBy: [profiling]
 research:
   pack: false
   sources: [cudapg]
@@ -23,7 +22,8 @@ research:
 
 ## Left to other chapters
 
-- warps: how threads are cut into warps and issued
+- simt: how threads are cut into warps
+- warps: which warp issues next
 - cuda-blocks: block shapes, residency and cooperation
 - synchronisation: waiting between threads
 - coalescing: which index patterns move fewer bytes

@@ -9,7 +9,7 @@ question: "How can training retain fewer intermediate activations?"
 essence: "Activation checkpointing saves the inputs of selected groups of layers and recomputes the rest in the backward pass, with unchanged gradients if the replay repeats the first run. For n equal layers, about sqrt(n) groups cut the stored layer inputs from n to about 2 sqrt(n) for at most one more forward pass."
 graph-edges:
   needs: [backprop]
-  coveredBy: [backprop, precision]
+  coveredBy: [backprop]
 research:
   pack: false
   sources: [sublinear, scaling-transformer, torchcheckpoint, gruslys-bptt]
@@ -24,7 +24,7 @@ research:
 
 ## Left to other chapters
 
-- backprop: why the backward pass needs saved inputs
+- backprop: why the backward pass needs saved inputs, and the proof of the segment count
 - flashattention-backward: recomputing attention scores inside one operation
 - effective-batch: gradient caching for a contrastive loss
 - accumulation: splitting a batch into microbatches

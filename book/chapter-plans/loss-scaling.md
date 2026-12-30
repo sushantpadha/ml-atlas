@@ -7,8 +7,7 @@ map-parent: precision
 question: "How can half precision preserve small gradients?"
 essence: "Multiplying the loss by a constant S before backpropagation multiplies every gradient by S, so small ones can survive float16 rounding, and dividing by S in float32 before the update restores their size. S must also keep the largest scaled gradient from overflowing."
 graph-edges:
-  needs: [precision]
-  coveredBy: [precision]
+  needs: [precision, backprop]
   sameIdea:
     - { to: t-squared, why: "Both multiply gradients by a known constant and have to account for it." }
 research:

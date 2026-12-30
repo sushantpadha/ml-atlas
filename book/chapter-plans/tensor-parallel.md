@@ -5,10 +5,9 @@ tier: standard
 status: reviewed
 map-parent: collectives
 question: "How can one layer span several GPUs?"
-essence: "Tensor parallelism splits each pair of matrices in a transformer layer across Y GPUs, the first by outputs and the second by inputs, so only the narrow result is all-reduced, once in each pass. Arithmetic outlasts these transfers only while Y is below about FW/C, for hidden width F, link bandwidth W and compute rate C, which usually keeps the split inside one server."
+essence: "Tensor parallelism splits each pair of matrices in a transformer layer across Y GPUs, the first by outputs and the second by inputs, so only the narrow result is all-reduced, once in each pass. With 16-bit activations, arithmetic outlasts these transfers only while Y is below about FW/C, for hidden width F, link bandwidth W and compute rate C, which usually keeps the split inside one server."
 graph-edges:
   needs: [collectives, matmul, block]
-  coveredBy: [zero]
   sameIdea:
     - { to: online-softmax, why: "A loss over a vocabulary split across GPUs combines each part's maximum and sum of exponentials as online softmax combines tiles, so no GPU gathers all the scores." }
 research:

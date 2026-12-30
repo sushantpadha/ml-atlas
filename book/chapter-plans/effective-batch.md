@@ -9,7 +9,6 @@ question: "When does a larger effective batch enlarge the CLIP similarity matrix
 essence: "Accumulating separate contrastive losses averages more pairs per step but gives each image no more wrong captions than its microbatch holds. Gradient caching computes the joint loss over all embeddings while holding encoder activations for one microbatch at a time, at the price of a second forward pass."
 graph-edges:
   needs: [accumulation, clip]
-  coveredBy: [precision]
   sameIdea:
     - { to: checkpointing, why: "Both run the encoder twice so that activations need not be stored for the whole batch." }
 research:

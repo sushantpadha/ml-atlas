@@ -15,7 +15,7 @@ Nonlinear hidden layers learn features that a single linear map cannot express.
 Reverse-mode differentiation reuses intermediate derivatives while passing gradients backward through the computation graph.
 - full, reviewed. Has pack, text.
 - teaches: Vector-Jacobian product, Computational graph, Backpropagation, Automatic differentiation, Reverse mode.
-- graph-edges: needs gradients, chain, mlp; needed by residual, batchnorm, layernorm, rnn, lstm, autoencoders, gan, diffusion, learned-masks, qat, checkpointing, lora; covers chain, checkpointing; special case of chain.
+- graph-edges: needs gradients, chain, mlp; needed by residual, batchnorm, layernorm, rnn, lstm, autoencoders, gan, diffusion, learned-masks, qat, loss-scaling, checkpointing, flashattention-backward, lora; covers chain, checkpointing; special case of chain.
 
 ## activations: Activations and saturation
 

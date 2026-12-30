@@ -8,7 +8,7 @@ Results, computed numbers and source pages that left a chapter-plan and are in n
 
 Proof in outline (Lemmas 3.4-3.6 and Theorem 3.7). Cut the run into segments of R reads. A segment can use at most M + R distinct entries of A, B and C. By the discrete Loomis-Whitney inequality, N_A, N_B and N_C entries allow at most sqrt(N_A N_B N_C) multiply-adds, at most ((M + R)/3)^(3/2) in a segment. Count the segments needed for n^3 multiply-adds, then take R = 2M.
 
-**Attaining it to leading order:** hold a b by b tile of C with b about sqrt(M), and stream one column of A and one row of B at a time.
+**Attaining it to leading order:** hold a b by b tile of C with b about sqrt(M), and stream one column of A and one row of B at a time. Holding three equal tiles instead (3b^2 = M) reads 2 sqrt(3) n^3/sqrt(M) words, a factor sqrt(3) over the bound.
 
 **Several SMs (our derivation, check it).** With p SMs, sum the bound over them, with M per SM. Loads may be served by L2, so it bounds traffic into the SMs and not device memory.
 
@@ -24,23 +24,19 @@ Sketch for ordinary matrix products, from the old plan; check it against the pap
 
 Attention beats the matrix-product bound N^2 d / sqrt(M) by a factor sqrt(M)/d, because the scores are never output.
 
-**Correction to `flash`, Theorem 2.** It gives standard attention Theta(Nd + N^2) accesses for all M >= d. For M < d^2 this conflicts with the matrix-product bound. State M >= d^2.
+**Correction to `flash`, Theorem 2.** It gives standard attention Theta(Nd + N^2) accesses for all M >= d. For M < d^2 and N >> d, ordinary matrix multiplication needs order N^2 d/sqrt(M) > N^2 accesses. State M >= d^2, up to constants.
 
 ## zero
 
 The old plan treated this chapter as a survey of distributed training. Its
 open points and numbers that the text does not have:
 
-- Operations per byte sent, derived by the plan's writer, not checked against
-  `scaling-gpus`. Assumptions: float16, an MLP width of 4d, d the model width,
+- Operations per byte sent, derived by the plan's writer and checked in
+  review. Assumptions: float16, an MLP width of 4d, d the model width,
   L layers, N GPUs, T tokens per GPU, all traffic overlapped with all
   arithmetic. Data parallel 1.5T. Tensor parallel 4.5d/N (two MLP matrices
   and attention). Pipeline 18dL/N. With the H100 balance on NVLink of about
   2200, width 4096 supports about 8 GPUs of tensor parallelism.
-- The `data-parallel` text needs about 2200 tokens per GPU, since it lets the
-  all-reduce overlap only the backward pass. Overlap with forward and backward
-  arithmetic would give about 1466 (two thirds of C/W). Synchronous training
-  has no gradient during its forward pass, so settle this before using 1466.
 - The all-reduce bound covers an all-reduce, not training. The plan's writer
   found no proof that 3P values is the least that stage 3 must send.
 - `caqa6` pp. 987-988 treat bisection bandwidth and p. 649 has an all-reduce

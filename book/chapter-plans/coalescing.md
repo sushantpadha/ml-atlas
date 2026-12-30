@@ -8,7 +8,6 @@ question: "Why does the address pattern of neighboring threads matter?"
 essence: "A warp load requests every aligned 32-byte segment that its lanes touch. Reading 4-byte words at a stride of s words from an aligned start, a full warp uses a share 1/s of the requested bytes up to s = 8 and one eighth beyond, although caches can make device traffic smaller."
 graph-edges:
   needs: [cuda-blocks, memory]
-  coveredBy: [gpu-tiled-matmul]
 research:
   pack: false
   sources: [cudabest, ampere]

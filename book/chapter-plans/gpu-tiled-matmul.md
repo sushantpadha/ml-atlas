@@ -31,4 +31,4 @@ research:
 - coalescing: counting the segments a warp requests
 - tensor-cores: the matrix unit and the tile sizes it needs
 - occupancy: how block resources limit resident warps
-- arithmetic-intensity: operations per byte and the balance point
+- arithmetic-intensity: the 2n^3/b input count, operations per byte and the balance point

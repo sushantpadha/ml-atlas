@@ -184,7 +184,7 @@ Rows of W need not be free parameters. CLIP makes the row for a class the text e
 
 ## 12. Figures
 
-In `public/figures/softmax/`. Licences not checked: record URL and "licence unchecked" in `docs/reviews/softmax.md`. Embed as `<figure><img src="figures/softmax/NAME.webp" alt="..." /><figcaption>...</figcaption></figure>`. Keep the ferry SVG too. Priority 1-5.
+In `public/figures/softmax/`. Licences not checked: record URL and "licence unchecked" in `book/reviews/softmax.md`. Embed as `<figure><img src="figures/softmax/NAME.webp" alt="..." /><figcaption>...</figcaption></figure>`. Keep the ferry SVG too. Priority 1-5.
 
 1. `unargmaxable.webp`: left, the plane of two features split into regions of classes 1, 2, 3 (class 4 has none); right, four probability surfaces, the fourth (boxed) always low. Caption: "Four classes, two features. Class 4's weight row lies inside the triangle of the others, so no input makes it the most probable. Grivas, Bogoychev and Lopez, [Low-rank softmax can have unargmaxable classes](https://arxiv.org/pdf/2203.06462), figure 1, PDF p. 1." Section 8.
 2. `sampled-softmax-bias.webp`: three loss curves against epoch (Penn Treebank perplexity on a log axis, two YouTube datasets cross-entropy). Red: uniform negatives; blue: softmax sampling; green: quadratic kernel. Caption: "Sampling negatives uniformly levels off far above softmax sampling, although each curve flattens at a similar speed. Blanc and Rendle, [Adaptive sampled softmax with kernel based sampling](https://arxiv.org/pdf/1712.00527), figure 4, PDF p. 7." Note m = 80, 80, 160.

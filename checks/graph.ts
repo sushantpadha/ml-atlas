@@ -78,7 +78,7 @@ for (const { id, part, tier, status, coveredBy, pack } of book.chapters) {
   );
   if (status === "reviewed" || status === "done")
     assert(
-      /^PASS\b/.test(readFileSync("docs/reviews/" + id + ".md", "utf8")),
+      /^PASS\b/.test(readFileSync("book/reviews/" + id + ".md", "utf8")),
       id,
     );
   assert.equal(pack, existsSync("book/packs/" + id + ".md"), id + " pack");

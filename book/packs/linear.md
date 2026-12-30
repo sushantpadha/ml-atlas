@@ -192,7 +192,7 @@ Var(r_b) = σ²(1 − h_b): high-leverage points pull the line to themselves and
 
 ## 11. Figures, sources, gaps
 
-### Figures (cropped, viewed; in `public/figures/linear/`; licences not checked except where stated: record URL and "licence unchecked" in `docs/reviews/linear.md`; Galton 1886 is out of copyright)
+### Figures (cropped, viewed; in `public/figures/linear/`; licences not checked except where stated: record URL and "licence unchecked" in `book/reviews/linear.md`; Galton 1886 is out of copyright)
 
 1. `galton-regression.webp`: Galton's Plate IX(a). Caption: "Galton's regression lines. Children's median heights (circles, line CD) deviate from the population level M by about two thirds as much as their parents' average (line AB). Francis Galton, [Regression towards mediocrity in hereditary stature](https://galton.org/essays/1880-1889/galton-1886-jaigi-regression-stature.pdf), 1886, plate IX, fig. a."
 2. `projection.webp`: plane S spanned by two feature columns, target t, projection y. Caption: "Least squares drops the target vector t at a right angle onto the plane spanned by the feature columns; the foot y is our Py and the black segment is the residual. Christopher Bishop, [Pattern recognition and machine learning](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), fig. 3.2, p. 143." His φ_1, φ_2 are columns of X, in B dimensions.

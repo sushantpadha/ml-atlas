@@ -48,7 +48,7 @@ export const statusInfo: Record<
   },
   reviewed: {
     label: "Reviewed",
-    summary: "Checks passed in docs/reviews/; awaiting final sign-off",
+    summary: "Checks passed in book/reviews/; awaiting final sign-off",
   },
   done: {
     label: "Done",

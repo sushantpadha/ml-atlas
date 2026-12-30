@@ -2,7 +2,7 @@
 
 The coordinating session does this for a batch, on `main`. It is the only step that edits the shared lists (`src/sources.json`, `src/glossary.json`, `src/notation.md`) and the only one that pushes.
 
-**Read:** `docs/reviews/<id>.md` of each chapter, and `docs/style/glossary.md`. Read "Propose a source" in `docs/style/sources.md` when a source entry needs correcting.
+**Read:** `book/reviews/<id>.md` of each chapter, and `docs/style/glossary.md`. Read "Propose a source" in `docs/style/sources.md` when a source entry needs correcting.
 
 1. **Confirm.** The first line of each review file starts with `PASS`. Spot-check one reported fix against its source.
 2. **Merge** the branches. If a generated plan conflicts, take either side and regenerate it in step 5.

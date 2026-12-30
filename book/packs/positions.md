@@ -286,7 +286,7 @@ So the evidence favours RoPE for convenience and relative structure more than fo
 - A head uses θ = 2π/8 only. Which offsets can it not separate? (Differences of multiples of 8.)
 - Design a score decaying with distance from the theorem (7.3).
 
-## Figures (`public/figures/positions/`, cropped from the PDFs, licences unchecked: record in `docs/reviews/positions.md`)
+## Figures (`public/figures/positions/`, cropped from the PDFs, licences unchecked: record in `book/reviews/positions.md`)
 
 - `alibi-extrapolation.webp`: Press et al. 2022, Figure 1, panels stacked. "Perplexity against evaluation length for models trained at 512 and 1024 tokens. Sinusoidal and rotary rise steeply, T5 bias later, ALiBi stays flat. Perplexity, not a task."
 - `alibi-bias.webp`: same paper, Figure 3. "The score matrix plus a fixed bias proportional to the distance." Map m to the head slope.

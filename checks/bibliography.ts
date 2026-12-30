@@ -474,7 +474,7 @@ const files = git(
   "ls-files",
   "book/chapters",
   "book/packs",
-  "docs/reviews",
+  "book/reviews",
   "checks",
 )
   .split("\n")

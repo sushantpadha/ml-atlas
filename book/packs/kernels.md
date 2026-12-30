@@ -186,7 +186,7 @@ Linearise f(x;θ) ≈ f(x;θ_0) + ∇_θf(x;θ_0)ᵀ(θ−θ_0): a linear model 
 
 ## 8. Figures
 
-All in `public/figures/kernels/`, cropped from the papers, viewed at ≤390 px. Licences: not checked; record URL and "licence unchecked" in `docs/reviews/kernels.md`.
+All in `public/figures/kernels/`, cropped from the papers, viewed at ≤390 px. Licences: not checked; record URL and "licence unchecked" in `book/reviews/kernels.md`.
 
 1. `kernel-pca.webp` — eight contour panels, three clusters, Gaussian kernel. Panels rearranged by us into 2 columns, reading left to right. Caption: "The first eight kernel principal components of three point clouds, in reading order. The first two tell the clusters apart and later ones split each cluster. A plane has only two linear components. Schölkopf, Smola and Müller, [Nonlinear component analysis as a kernel eigenvalue problem](https://www.mlpack.org/papers/kpca.pdf), fig. 4, p. 1311, panels rearranged." Kernel: exp(−‖x−y‖²/0.1).
 2. `random-fourier.webp` — points projected on a random direction ω, then wrapped onto a circle. Caption: "One random feature: project on a random direction, then wrap the line around a circle. Rahimi and Recht, [Random features for large-scale kernel machines](https://people.eecs.berkeley.edu/~brecht/papers/07.rah.rec.nips.pdf), fig. 1, p. 3 (diagram only)." The diagram labels input space R^D; it is the input dimension d, not the feature count D.

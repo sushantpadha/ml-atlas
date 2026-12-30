@@ -14,7 +14,7 @@ Work top-down. Settle what the chapter covers, then its structure, then its fact
 
 Related chapters go through Scope together. A chapter with a `coveredBy` edge skips Research and uses that survey's pack.
 
-Check answers questions that have a right answer. Review makes judgements. Both write to `docs/reviews/<id>.md`, whose first line gives the state: `CHECKED` after Check, `PASS` after Review, or `FAIL` from either. A chapter that fails goes back to the step that owns the fault.
+Check answers questions that have a right answer. Review makes judgements. Both write to `book/reviews/<id>.md`, whose first line gives the state: `CHECKED` after Check, `PASS` after Review, or `FAIL` from either. A chapter that fails goes back to the step that owns the fault.
 
 Commits end each step, and only Publish pushes. A step edits its own chapter's files, except that Connect may add an edge to another chapter's plan. Every other shared change waits in the review file for Publish.
 

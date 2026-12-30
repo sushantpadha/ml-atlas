@@ -32,7 +32,7 @@ Start at the top and stop at the first level that answers the question. A chapte
 | Its research | `book/packs/<id>.md`. Part 8 shares `tinyclip.md`, and `attention` and `infonce` have a `pilot-` prefix. | about 38 KB |
 | Its text | `book/chapters/<id>.mdx` | |
 | Its exercises | `book/exercises/<id>.yaml`. `apply` is in the text, under Check yourself. | |
-| Its last check and review | `docs/reviews/<id>.md` | |
+| Its last check and review | `book/reviews/<id>.md` | |
 | The script behind its numbers | `checks/<id>.py` | |
 | Its figures | `public/figures/<id>/` | |
 

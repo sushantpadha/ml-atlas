@@ -169,7 +169,7 @@ Consequence: inflated weights mean probabilities pushed toward 0 and 1 (fig. 3b)
 
 ## 12. Figures
 
-In `public/figures/logistic/`. Licences not checked; record URL and "licence unchecked" in `docs/reviews/logistic.md`. Embed as `<figure><img src="figures/logistic/NAME.webp" alt="..." /><figcaption>...</figcaption></figure>`. Priority: 1, 2, 3, 4, 5; 6 optional. Keep the old ferry SVG too if the writer can copy it (see section 2).
+In `public/figures/logistic/`. Licences not checked; record URL and "licence unchecked" in `book/reviews/logistic.md`. Embed as `<figure><img src="figures/logistic/NAME.webp" alt="..." /><figcaption>...</figcaption></figure>`. Priority: 1, 2, 3, 4, 5; 6 optional. Keep the old ferry SVG too if the writer can copy it (see section 2).
 
 1. `bishop-gaussians.webp`: two Gaussian class densities (red, blue) and the posterior surface, a sigmoid across a straight boundary. Caption: "Two Gaussian classes with the same covariance (left) give a posterior that is a sigmoid of a linear function (right). Bishop, [Pattern Recognition and Machine Learning](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), fig. 4.10, p. 199."
 2. `mle-phase.webp`: region in (κ = d/n, γ = signal strength) where the MLE exists. Caption: "Below the curve a finite maximum likelihood estimate exists with probability tending to one; above it the data are separable. With no signal the threshold is d/n = 1/2. Sur and Candès, [A modern maximum-likelihood theory for high-dimensional logistic regression](https://arxiv.org/pdf/1803.06964), fig. 6(a), PDF p. 9."

@@ -397,7 +397,7 @@ One-shot below zero-shot on LAMBADA: the one- and few-shot prompts use a differe
 - Fix or drop from old text: "A model that is good at one small question ... is a model of complete texts" needs the EOS condition; "GPT uses almost the same design" is fine for GPT-3.
 - `src/sources.json` has `gpt1`, `gpt2`, `gpt3`, `gpt2code`, `bert`, `nucleus`, `gnmt`, `transformer`, `instructgpt`. New: shannon48, bengio03, tight (Du et al. 2023), welleck-consist, sched, huszar-ss, he-exposure, schmidt-exposure, catemptytongue, wang-cho, cho-erratum, goyal-mlmebm, mlm-incons, rethink-demo, theis, reversal, ordermatters. Check for existing ids first.
 
-## Figures (`public/figures/gpt/`, cropped and viewed; licences unchecked: record in `docs/reviews/gpt.md`)
+## Figures (`public/figures/gpt/`, cropped and viewed; licences unchecked: record in `book/reviews/gpt.md`)
 
 1. `neural-lm.webp` (section 1): "A neural language model: each previous word is looked up in a shared table C, the vectors pass through a tanh layer, and a softmax gives the next word. Dashed arrows are optional direct connections. Bengio et al., [A neural probabilistic language model](https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf), 2003, fig. 1." Their w_t ↔ our x_n, C ↔ E, n ↔ window length.
 2. `termination.webp` (section 2 or appendix): "Two bigram models. Above, state b can never reach EOS, and the finite strings carry total probability 1/3. Below, b stops with probability 0.1 and the total is 1. Du et al., [A measure-theoretic characterization of tight language models](https://arxiv.org/pdf/2212.10502), 2023, fig. 1, panels stacked." Their p̄ ↔ our q.

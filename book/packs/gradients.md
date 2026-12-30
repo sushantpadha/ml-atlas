@@ -238,7 +238,7 @@ Also symbolic vs AD: AD applies the rules to *numbers* step by step and shares i
 
 ## 7. Figures
 
-All in `public/figures/gradients/`, cropped from the sources and viewed once. Licences: not checked; record URL and "licence unchecked" in `docs/reviews/gradients.md`.
+All in `public/figures/gradients/`, cropped from the sources and viewed once. Licences: not checked; record URL and "licence unchecked" in `book/reviews/gradients.md`.
 
 1. `finite-difference.webp`: log-log plot of derivative error against h, forward (solid) and central (dashed), with rounding and truncation regimes. Caption: "Error of two finite-difference estimates in double precision. Shrinking h removes truncation error until rounding takes over. Baydin, Pearlmutter, Radul and Siskind, [Automatic differentiation in machine learning: a survey](https://arxiv.org/pdf/1502.05767), fig. 3, p. 6."
 2. `steepest-norms.webp`: two panels, the same −∇f with an ellipse ball (left) and a diamond (right); the steepest direction is where a level line last touches the ball. Panels joined side by side by us. Caption: "The same gradient, two meanings of unit length, two steepest directions. Boyd and Vandenberghe, [Convex Optimization](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf), figs. 9.9 and 9.10, pp. 477-478." Their Δx_nsd is our v*.

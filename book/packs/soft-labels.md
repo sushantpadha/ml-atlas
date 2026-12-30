@@ -273,7 +273,7 @@ The limit is $-\tilde v/3$ with $\tilde v=(2.667,-0.333,-2.333)$.
 - Links: `#/kl`, `<Link id="t-squared" />`. Incoming: `affinity`, `families`, `decoupled`, `deit`, `fitnets`, `crd`.
 - `book/exercises/soft-labels.yaml` has no entry for `soft-labels`. No browser test visits this chapter. `checks/browser.mjs` visits `#/t-squared` and asserts a 4-row table ending 0.803; do not move that table.
 - `src/sources.json`: `kd` and `dkd` exist. Add entries for Bucila 2006, Ba-Caruana 2014, Müller 2019, Phuong-Lampert 2019, Cho-Hariharan 2019, Menon 2020, Stanton 2021 as cited, and list them under `"soft-labels"`.
-- Old review `docs/reviews/soft-labels.md` records the earlier pass and "0.9465 rounds to 0.946".
+- Old review `book/reviews/soft-labels.md` records the earlier pass and "0.9465 rounds to 0.946".
 
 ## Source figures (`public/figures/soft-labels/`)
 

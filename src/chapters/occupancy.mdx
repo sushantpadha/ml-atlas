@@ -1,83 +1,94 @@
-<Section id="flight" title="Fill the pipe">
+Occupancy measures how many warps an SM can keep resident. A kernel needs enough independent requests in flight to sustain its target memory bandwidth. Registers and shared memory limit the number of resident warps, but the amount of independent work per warp determines how much that limit matters.
 
-A load from device memory takes about $375$ clock cycles on a V100. During that time the warp that asked for it can do nothing that needs the answer. If it is the only warp on the SM, the SM waits too.
+<Section id="flight" title="Memory latency and bytes in flight">
 
-Think of a long pipe. Water enters at one end and comes out much later at the other. To get a full flow you have to keep the whole length filled. A GPU fills its memory pipe with requests from many warps. One waits, the next one issues.
+Jia et al. (2018, [Figure 3.2](https://arxiv.org/pdf/1804.06826#page=22)) measured about $375$ cycles on a V100 PCIe for a load that misses L2 and hits the translation lookaside buffer (TLB). A warp cannot issue an instruction that consumes the load until its result arrives. If it has no independent instructions to issue, the scheduler can issue from a different warp that already resides on the streaming multiprocessor (SM).
 
-How many warps does that take? The chip clocks at $1.38$ GHz, so $375$ cycles last $272$ ns. In that time a memory of $898$ GB/s can deliver $244$ KB. Spread over $80$ SMs, each must keep about $3$ KB of requests in flight. A warp that loads one float per thread asks for $128$ bytes. Divide and you need about $24$ warps per SM, each with a load under way.
+> **Occupancy and throughput.** To sustain bandwidth $B$ at latency $L$, the chip must keep $BL$ bytes in flight on average. The number of resident warps matters in proportion to the number of bytes each warp can request concurrently.
 
-The analogy breaks in one place. Water in a pipe comes out in order. Warps can finish their loads in any order, and the scheduler picks any that is ready.
+How many warps would sustain the nominal bandwidth in this example? At the measured card's maximum graphics clock of $1.38$ GHz, $375$ cycles last $272$ ns. At the nominal bandwidth of $900$ GB/s, memory can deliver about $245$ kB in that time (Jia et al., 2018, [§3 and Table 3.1](https://arxiv.org/pdf/1804.06826#page=19)). Spread over $80$ SMs (NVIDIA, 2017, [p. 11](https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf#page=13)), each must keep about $3$ KB of requests in flight. A warp of $32$ lanes loading adjacent, aligned 4-byte floats in one instruction requests $128$ bytes. Dividing the bytes in flight per SM by $128$ gives about $24$ warps per SM, each with a load in flight.
+
+This estimates the required concurrency under a fixed latency and balanced traffic across SMs. The loads may complete in a different order from the one in which they were issued. What limits the number of resident warps, and how can a kernel sustain throughput when it has fewer than this estimate?
 
 </Section>
 
-<Section id="room" title="Who takes up the space?">
+<Section id="room" title="Register and shared memory limits">
 
-An SM can hold $64$ warps. The share it actually holds is called occupancy. So why would a kernel ever run with fewer?
-
-Because a waiting warp keeps its registers. The hardware does not save them anywhere when it switches. That makes switching free, and it means all resident warps must fit in the register file together. The V100 has $65536$ registers per SM. Before reading the table, guess how many warps fit if each thread needs $128$ registers.
+A V100 SM can hold $64$ warps (NVIDIA, 2017, [§1.4.1.2](https://docs.nvidia.com/cuda/archive/9.1/volta-tuning-guide/index.html#occupancy)). Occupancy is the ratio of resident warps to this hardware maximum. A waiting warp still holds its registers, so warps that wait for memory compete for the same register capacity as warps ready to issue. Issuing an instruction from a different resident warp needs no register save or restore, so all resident warps must fit in the register file together. Registers are allocated to whole blocks (NVIDIA, 2025, [§10.1.1](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html#calculating-occupancy)). The V100 has $65536$ registers per SM. Before reading the table, guess how many warps fit if each thread needs $128$ registers.
 
 <figure>
 <table>
-<thead><tr><th>Registers per thread</th><th>Warps that fit</th><th>Occupancy</th><th>Share of bandwidth</th></tr></thead>
+<thead><tr><th>Registers per thread</th><th>Warps that fit</th><th>Occupancy</th><th>Model bandwidth ceiling</th></tr></thead>
 <tbody>
 <tr><td>32</td><td>64</td><td>100%</td><td>100%</td></tr>
 <tr><td>64</td><td>32</td><td>50%</td><td>100%</td></tr>
 <tr><td>128</td><td>16</td><td>25%</td><td>67%</td></tr>
-<tr><td>256</td><td>8</td><td>13%</td><td>34%</td></tr>
+<tr><td>192</td><td>8</td><td>12.5%</td><td>33%</td></tr>
 </tbody>
 </table>
-<figcaption>Warps that fit in the V100 register file. The last column is our estimate, assuming that each warp has a single load of 128 bytes in flight.</figcaption>
+<figcaption>Estimated residency in blocks of eight warps with no shared memory allocation. The last column gives the fraction of peak bandwidth allowed by the model when each warp keeps one 128-byte load in flight.</figcaption>
 </figure>
 
-At $64$ registers you lose half the warps and nothing else, since $32$ still exceeds $24$. At $128$ you starve the memory. This is why occupancy has a knee. NVIDIA's guide says that low occupancy always interferes with hiding latency, and that raising it past a certain point stops helping.
+At $64$ registers the estimate still allows peak bandwidth because $32$ exceeds $24$. At $128$ registers it allows roughly two thirds of peak. The point where further occupancy stops helping depends on how much work the resident warps can keep in flight.
 
-Let $L$ be the latency, $B$ the bandwidth and $q$ the bytes one warp keeps in flight. In a steady state, the bytes in flight equal the rate times the time each one spends in flight. This is Little's law. With $m$ SMs, each needs
+Let $L$ be the latency, $B$ the bandwidth and $q$ the bytes one warp keeps in flight. In a steady state, the bytes in flight equal the rate times the time each one spends in flight. This is Little's law applied to the average number of outstanding bytes. By counting the time each byte spends in flight and dividing the total by the observation time, we get the number of bytes present on average. With $m$ SMs, each needs
 
 $$
 w^\star=\frac{B\,L}{m\,q}
 $$
 
-warps. With $w<w^\star$ resident warps you get a fraction $w/w^\star$ of the bandwidth. The number that fits is set by the scarcest resource. For $r$ registers per thread and blocks of $g$ warps that each use $s$ bytes of shared memory,
+warps. With $w$ resident warps the model gives a bandwidth ceiling of $B\min(1,w/w^\star)$, assuming balanced work across SMs and a fixed latency. The number that fits is set by the scarcest resource. For $r$ registers per thread and blocks of $g$ warps that each use $s$ bytes of shared memory,
 
 $$
-w=\min\Big(64,\;\frac{65536}{32\,r},\;g\Big\lfloor\frac{S}{s}\Big\rfloor\Big).
+w\le g\min\left(\left\lfloor\frac{64}{g}\right\rfloor,\;\left\lfloor\frac{65536}{32\,r\,g}\right\rfloor,\;\left\lfloor\frac{S}{s}\right\rfloor,\;32\right).
 $$
 
-$S$ is the shared memory of the SM. Hardware allocates whole blocks and rounds registers up, so treat this as an upper estimate.
+$S$ is the configured shared memory per SM. Omit the shared memory term when $s=0$. The Volta block limit is $32$. Register allocation granularity and partitioning can lower this whole-block upper bound.
+
+<CodeOnly>
 
 ~~~text
-by_registers = register_file / (threads_per_warp * registers_per_thread)
-by_shared = warps_per_block * floor(shared_total / shared_per_block)
-resident = min(64, by_registers, by_shared)
+by_warps = floor(64 / warps_per_block)
+by_registers = floor(register_file / (32 * registers_per_thread * warps_per_block))
+by_shared = floor(shared_total / shared_per_block) if shared_per_block > 0 else infinity
+resident = warps_per_block * min(by_warps, by_registers, by_shared, 32)
 needed = bandwidth * latency / (SMs * bytes_per_warp)
 share = min(1, resident / needed)
 ~~~
 
-Shared memory can be the scarce resource as well. A block of $256$ threads holds $8$ warps. Let it reserve $32$ KB out of the $96$ KB available. Three blocks fit, so $24$ warps. One more kilobyte per block and only two blocks fit, with $16$ warps.
+</CodeOnly>
+
+Shared memory can be the scarce resource as well. A block of $256$ threads holds $8$ warps. Let it reserve $32$ KiB out of a $96$ KiB shared memory carveout. If registers permit it, three blocks fit, giving $24$ warps. Raising the allocation to $33$ KiB per block reduces the bound to two blocks, or $16$ warps.
 
 </Section>
 
-<Section id="fix" title="Fewer warps, more loads each">
+<Section id="fix" title="Independent work within a warp">
 
-The formula has another way out. Raise $q$ instead of $w$. If a thread issues four independent loads before it uses the first result, one warp keeps $512$ bytes in flight and $6$ warps are enough. Unrolling a loop does this, at the price of more registers per thread. You are spending the same register file in a different way.
+When registers limit residency, a kernel can also increase $q$. If each warp keeps four independent 128-byte loads in flight before using any of their results, then $q=512$ bytes and the model requires only $6$ warps per SM. Unrolling a loop can expose those independent loads, but retaining their results can raise the register count and lower the number of resident warps. The bandwidth estimate depends on the product $wq$, so the change helps when the increase in concurrent bytes per warp outweighs the loss of resident warps.
 
-Arithmetic has a small latency too. A dependent multiply on a V100 waits $4$ cycles, and an SM has $4$ schedulers. So $16$ warps keep the arithmetic busy even if every instruction depends on the one before. A compute-bound kernel needs far less occupancy than a memory-bound one.
+The same scheduling argument applies to arithmetic dependencies. A dependent core fused multiply-add (FMA) has an issue latency of $4$ cycles on Volta. Its $4$ warp schedulers can hide that latency with $4$ warps each when they are evenly distributed and issue in rotation (NVIDIA, 2017, [§1.4.1.1](https://docs.nvidia.com/cuda/archive/9.1/volta-tuning-guide/index.html#instruction-scheduling)).
 
-Do not chase the percentage. A kernel for matrix products may run at $13\%$ occupancy and reach its peak, because it seldom waits on device memory. Raise occupancy when a profiler shows SMs with no warp ready to issue.
+If a profiler shows idle issue slots with no eligible warp, increasing occupancy is one option. Independent instructions within each warp can also hide latency (NVIDIA, 2025, [§10.3](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html#thread-and-block-heuristics)).
 
 <details>
 <summary>A kernel uses 64 registers per thread and runs at half the roofline. Will reducing them to 32 help?</summary>
-By this estimate no. 32 warps already exceed the 24 that memory needs. Look at the access pattern or at gaps between launches.
+
+If all 32 warps can each keep an aligned 128-byte load in flight, the model already allows peak bandwidth. Measure the actual traffic and check whether warps wait for dependent instructions.
+
 </details>
 
 <details>
 <summary>Why does a CPU core get by with one or two threads?</summary>
-It hides latency with large caches, prefetching and reordering of instructions. A GPU spends that area on arithmetic and hides latency with more threads.
+
+Caches and prefetching can reduce the time a load takes, and out-of-order issue can let independent instructions proceed during a miss. Both reduce the need for other threads to supply work.
+
 </details>
 
 <details>
 <summary>Memory latency doubles on a new card at the same bandwidth. What does your kernel need?</summary>
-Twice the bytes in flight, so twice the warps or twice the loads per warp.
+
+At the same target bandwidth, the model requires twice the bytes in flight. If the bytes per load are unchanged, double the number of warps or the number of concurrent loads per warp.
+
 </details>
 
 </Section>

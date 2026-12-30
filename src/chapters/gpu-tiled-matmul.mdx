@@ -1,67 +1,77 @@
-<Section id="waste" title="A thousand threads fetch the same row">
+A thread can compute one entry of a matrix product using only its two input rows or columns, but nearby output threads repeatedly request overlapping inputs. Assigning an output tile to a thread block lets those threads load each input tile into shared memory and reuse its entries. The resulting reduction in input traffic trades against shared memory, registers and the barriers needed to reuse the buffers.
 
-Give each thread one entry of $C=AB$. It walks along a row of $A$ and down a column of $B$ and adds up the products. The code is short and it is right. Now look at two threads that sit next to each other in the output. They read the same row of $A$, entry by entry, from device memory.
+<Section id="waste" title="Repeated loads in a matrix product">
 
-For matrices of $4096$ by $4096$ floats, every thread reads $8192$ entries. All together they ask for about $550$ GB. At $1555$ GB/s that takes $354$ ms on an A100. The arithmetic needs only $7$ ms. The cores spend almost all of the time waiting for numbers they already had.
+Start with $C=AB$ for two square matrices $A$ and $B$. Assign thread $(i,j)$ the dot product between row $i$ of $A$ and column $j$ of $B$. This assignment needs no communication to evaluate an output, but threads computing adjacent columns of one output row request the same entries of $A$. Lanes in one warp can share a segment request, and later loads can hit in cache.
 
-A block of $32$ by $32$ threads computes a tile of $C$. What is the smallest set of inputs that this block needs for one step of $32$ along the shared dimension?
+For matrices of $4096$ by $4096$ floats, the dot product for each output requests $8192$ input entries. The logical input volume is about $550$ GB. If each logical input word were charged against HBM bandwidth with no reuse, $1555$ GB/s would give a memory time of $354$ ms. Counting a multiply-add as two operations gives an ideal arithmetic time of about $7$ ms at $19.5$ TFLOP/s. These are the peak rates for FP32 and HBM on the A100 40 GB (NVIDIA, 2020, [Table 4](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf#page=36)).
+
+> **Tiled matrix multiplication.** A block accumulates one output tile by staging a pair of input tiles at a time. For square tiles of width $b$, each staged input is reused in $b$ products within the block.
+
+Let a block of $32$ by $32$ threads compute a tile of $C$. What is the smallest set of inputs the block needs for a step of $32$ along the dimension summed in the dot products? We can use this count to ask how far tiling reduces traffic and what new resources it consumes.
 
 </Section>
 
-<Section id="share" title="Load once, use thirty-two times">
+<Section id="share" title="Input tiles and traffic">
 
-It needs one tile of $A$ and one tile of $B$, $1024$ entries each. Together the threads do $32768$ multiply-adds on them. So each loaded entry takes part in $32$ products.
+For a fixed range of summation indices, the block needs the tile from the corresponding rows of $A$ and the tile from the corresponding columns of $B$, each with $1024$ entries. All $32$ outputs in a row of the output tile use the same entry of $A$ at one summation index. All $32$ outputs in a column use the same entry of $B$. Thus the block performs $32768$ multiply-adds and uses each staged entry in $32$ products.
 
-Let the block fetch both tiles into shared memory. Each thread copies one entry of each, waits for the others, then reads whatever it needs from the copies. Then the block moves on to the next pair of tiles.
+Each thread copies one entry from each input into shared memory. A block barrier makes the complete pair of tiles available before the threads update their accumulators. A second barrier prevents overwriting those tiles before all threads have finished reading them. The block then advances to the next pair of tiles.
 
 <figure>
 <svg viewBox="0 0 390 190" role="img" aria-label="A block computes one tile of C. It loads one tile from the matching block row of A and one from the matching block column of B, step by step along the shared dimension.">
-<g textAnchor="middle" fontSize="13"><text x="59" y="16">A</text><text x="195" y="16">B</text><text x="331" y="16">C</text><text x="127" y="86" fontSize="18">×</text><text x="263" y="86" fontSize="18">=</text></g>
-<g fill="none" stroke="var(--muted)"><rect x="5" y="26" width="108" height="108" /><rect x="141" y="26" width="108" height="108" /><rect x="277" y="26" width="108" height="108" /></g>
+<g textAnchor="middle" fontSize="13" fill="var(--ink)"><text x="59" y="16">A</text><text x="195" y="16">B</text><text x="331" y="16">C</text><text x="127" y="86" fontSize="18">&times;</text><text x="263" y="86" fontSize="18">=</text></g>
+<g fill="none" stroke="var(--line)"><rect x="5" y="26" width="108" height="108" /><rect x="141" y="26" width="108" height="108" /><rect x="277" y="26" width="108" height="108" /></g>
 <g fill="var(--line)"><rect x="5" y="62" width="108" height="18" /><rect x="195" y="26" width="18" height="108" /></g>
 <g fill="var(--link)"><rect x="41" y="62" width="18" height="18" /><rect x="195" y="62" width="18" height="18" /></g>
 <rect x="331" y="62" width="18" height="18" fill="var(--ink)" />
-<g textAnchor="middle" fontSize="13"><text x="59" y="156">One tile</text><text x="59" y="174">in shared memory</text><text x="195" y="156">One tile</text><text x="195" y="174">in shared memory</text><text x="331" y="156">Kept in registers</text><text x="331" y="174">until the end</text></g>
+<g textAnchor="middle" fontSize="13" fill="var(--ink)"><text x="59" y="156">One tile</text><text x="59" y="174">in shared memory</text><text x="195" y="156">One tile</text><text x="195" y="174">in shared memory</text><text x="331" y="156">Kept in registers</text><text x="331" y="174">until the end</text></g>
 </svg>
-<figcaption>One thread block owns the dark tile of C. It steps through the shaded row of A and column of B, one pair of tiles at a time. The current pair is blue.</figcaption>
+<figcaption>The dark tile is the block's output. At each summation step, the block loads the two highlighted input tiles and multiplies them into its accumulators. The shaded bands show all input tiles the block visits.</figcaption>
 </figure>
 
-The traffic drops from $550$ GB to $17$ GB, or $11$ ms. That is still longer than the $7$ ms of arithmetic. The roofline chapter told you why. Tiles of $32$ give $8$ operations per byte and this machine wants $12.5$.
+Charging each staged input word once against HBM reduces the modeled input volume to $17$ GB, or $11$ ms at peak bandwidth. Output stores contribute another $4n^2$ bytes. Ignoring that smaller term, tiles of $32$ give $8$ operations per byte, below the roofline balance point of $19.5$ TFLOP/s divided by $1555$ GB/s, or about $12.5$ operations per byte.
 
-Use tiles of $b$ by $b$. The block makes $n/b$ steps and each step loads $2b^2$ words. There are $(n/b)^2$ blocks.
+Use tiles of $b$ by $b$ with $b$ dividing $n$. The block makes $n/b$ steps and each step loads $2b^2$ words. There are $(n/b)^2$ blocks, one per output tile, so the number of input words loaded is
 
 $$
 W=\Big(\frac nb\Big)^2\cdot\frac nb\cdot2b^2=\frac{2n^3}{b}.
 $$
 
-The shared memory it needs is $2b^2$ words, or $8b^2$ bytes. Traffic falls with $b$ while the space grows with $b^2$. At $b=64$ the two tiles take $32$ KB, the traffic takes $5.5$ ms and arithmetic becomes the limit. Going on to $b=128$ takes $128$ KB and gains nothing on this chip.
+The shared memory per block is $2b^2$ words, or $8b^2$ bytes. Modeled input traffic falls as $1/b$ while shared memory grows as $b^2$. At $b=64$ the two tiles take $32$ KiB and the modeled input time is $5.5$ ms, below the arithmetic bound. At $b=128$ the tiles take $128$ KiB, and the arithmetic bound still dominates this model. Actual timing depends on cache reuse, instruction issue, occupancy and synchronization.
 
-A tile of $64$ by $64$ has $4096$ outputs, so each thread has to own several of them.
+A tile of $64$ by $64$ has $4096$ outputs. With at most $1024$ threads per block on A100, each thread must accumulate multiple outputs on average (NVIDIA, 2025, [CUDA Programming Guide, Technical Specifications](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#features-and-technical-specifications-technical-specifications)).
+
+<CodeOnly>
 
 ~~~text
 for each block step k:                      # n / b steps
     copy A tile (i, k) to shared memory     # b*b words
     copy B tile (k, j) to shared memory     # b*b words
     barrier                                 # everyone sees the copies
-    each thread: add b products to its sum  # shared reads only
+    for each output entry assigned to the thread:
+        add b products to its sum           # shared reads only
     barrier                                 # before overwriting tiles
-each thread: write its sum to C
+each thread: write its assigned sums to C
 ~~~
+
+</CodeOnly>
 
 </Section>
 
-<Section id="barriers" title="Two barriers and an easy bug">
+<Section id="barriers" title="Block synchronization and implementation">
 
-Both barriers matter. Without the first, a thread can read a cell of shared memory that another thread has not filled. Without the second, a fast thread starts loading the next tile while a slow one still reads the current one. The result is wrong only sometimes, which makes it hard to find.
+The first barrier orders every write to the input buffers before any warp uses the values other warps wrote. The second orders the last reads of the current pair before the first writes of the next pair. These are separate dependencies because the same buffers hold different tiles over the course of the loop. Either race can make the result depend on warp scheduling.
 
-NVIDIA's guide follows the same steps on a V100 and reports the useful bandwidth. The plain version reaches $119.9$ GB/s. Staging the tile of $A$ gives $144.4$. Staging $B$ as well gives $195.5$. The guide points out that the last gain comes from fewer repeated loads. Coalescing was already fine.
+NVIDIA (2025, [CUDA Best Practices, §9.2.3.2, Table 2](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html#shared-memory-in-matrix-multiplication-c-ab)) reports effective bandwidth on V100 for a separate matrix multiply experiment. Its unoptimized version reaches $119.9$ GB/s. Staging $A$ gives $144.4$ GB/s, and staging both inputs gives $195.5$ GB/s. The loads of $B$ were already coalesced. Staging $B$ avoids redundant loads by different warps within the block.
 
-Here is the kernel in CUDA. It is a sketch that nobody has compiled or run on a GPU yet.
+The CUDA kernel below uses a $32\times32$ thread block and one output accumulator per thread. The listing has not been compiled or run on a GPU.
 
 <CodeOnly>
 
 ~~~cpp
-// UNTESTED GPU CODE. n is a multiple of T. Row-major storage.
+// UNTESTED GPU CODE. Row-major matrices; n is a positive multiple of T.
+// Launch with dim3(n / T, n / T) blocks of dim3(T, T) threads.
 constexpr int T = 32;
 __global__ void matmul(const float* A, const float* B, float* C, int n) {
   __shared__ float a[T][T], b[T][T];
@@ -81,21 +91,27 @@ __global__ void matmul(const float* A, const float* B, float* C, int n) {
 
 </CodeOnly>
 
-The script for this chapter runs the same loop on a CPU, one block at a time, and counts the loads.
+The chapter check evaluates the same block and summation loops on a CPU, verifies the result against PyTorch matrix multiplication and checks the input load count.
 
 <details>
 <summary>Why does each thread keep its sum in a register instead of shared memory?</summary>
-Nobody else needs it. A register is the closest place, and a tile of C in shared memory would take space from A and B.
+
+The running sum belongs to one thread. A register lets that thread update its accumulator without spending shared memory on an output tile.
+
 </details>
 
 <details>
-<summary>The inner loop reads b[t][x], a column. Is that a coalescing problem?</summary>
-No. Packets of 32 bytes belong to device memory. The copy into shared memory was row by row. Inside shared memory the threads of a warp read 32 different cells of one row at each t, which lie in different banks.
+<summary>The inner loop reads b[t][x]. Which addresses do lanes of one warp read at a fixed t?</summary>
+
+Each lane visits a column as t increases. At a fixed t, the lanes of one warp read 32 consecutive cells of one shared-memory row. These cells occupy distinct banks on A100 (NVIDIA, 2025, [§9.2.3.1](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html#shared-memory-and-memory-banks)).
+
 </details>
 
 <details>
 <summary>Would this tile size suit a card with twice the memory bandwidth and the same cores?</summary>
-Yes. The balance point falls to about 6.3 operations per byte and tiles of 32 give 8, so arithmetic would be the limit.
+
+In the model, the balance point falls to about 6.3 operations per byte and tiles of 32 give about 8. The arithmetic time is then the larger ideal bound. Actual performance also depends on whether the hardware sustains the assumed arithmetic rate.
+
 </details>
 
 </Section>

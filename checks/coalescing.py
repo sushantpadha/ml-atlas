@@ -10,6 +10,9 @@ for name, (f, p, used) in rows.items():
 for s in range(1, 9):
     assert packets(lambda k: 4 * s * k) == 4 * s
 assert packets(lambda k: 0) == 1
+assert packets(lambda k: 32 * (k // 2)) == 16
+assert 4 * len({0 for _ in range(32)}) / 32 == 1 / 8
+assert 4 / 5 == 0.8
 assert packets(lambda k: 4 * ((k * 7) % 32)) == 4
 assert 32 * 32 == 1024 and round(1555 / 8) == 194
 # float16 with stride two

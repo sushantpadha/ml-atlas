@@ -1,21 +1,21 @@
-One row of attention weights mixes every value feature in the same proportions, so a single head can only return a point in the convex hull of the values it sees. Multi-head attention runs $h$ heads of width $d_h=d/h$ side by side, each with its own weights, and mixes their outputs with a matrix $W_O$. The learned parameters number $4d^2$ whatever $h$ is, while the stored attention weights grow as $hN^2$. A trained model need not use all of its heads.
+One row of attention weights mixes every value feature in the same proportions, so a single head returns a point in the convex hull of its visible values before output projection. Multi-head attention runs $h$ heads of width $d_h=d/h$ side by side, each with its own weights, and mixes their outputs with a matrix $W_O$. At fixed $d$, the projection matrices have $4d^2$ entries, excluding biases. Materialising dense attention weights takes $hN^2$ entries per sequence. A trained model need not use all of its heads.
 
-<Section id="corner" title="One row of weights for every feature">
+<Section id="corner" title="Convex mixtures of fixed values">
 
-<Link id="attention">Attention</Link> gave "it" a blend of the visible tokens, itself included. Suppose you now want two different things for two different reasons. From "ferry" you want the kind of object. From "late" you want its state. One softmax row has to serve both.
+<Link id="attention">Attention</Link> gave the query at "it" a weighted sum of the visible values, including its own. Suppose we want the feature identifying the object from "ferry" and the feature identifying its state from "late". A single row of attention weights constrains both features to the same mixture.
 
 Give each token a value with two features. The first token holds $(3,1)$ and the second holds $(5,7)$. You would like the first feature of the first token and the second feature of the second token. That is $(3,7)$. Can any choice of weights produce it?
 
-Try a few. All the weight on the first token gives $(3,1)$. All on the second gives $(5,7)$. Half and half gives $(4,4)$. Every blend moves both features together, so the answers lie on the straight line between the two points.
+Try a few. In the limiting case, all the weight on the first token gives $(3,1)$. All on the second gives $(5,7)$. Half and half gives $(4,4)$. Every blend moves both features together, so the answers lie on the segment between the two points. With finite scores for both tokens, softmax gives strictly positive weights and reaches only the interior of the segment.
 
 <figure>
-<svg viewBox="0 0 380 236" role="img" aria-label="Two values at 3,1 and 5,7. One head reaches only the line between them. Its closest point to the target 3,7 is 4.8,6.4. Two heads reach the point 3.24,6.28 inside the box.">
+<svg viewBox="0 0 380 236" role="img" aria-label="Two values at 3,1 and 5,7. One head is confined to the segment between them. Its closest point to the target 3,7 is 4.8,6.4. Two heads reach the point 3.24,6.28 inside the box.">
 <rect x="120" y="42.5" width="140" height="135" fill="var(--link)" opacity="0.12" />
 <path d="M120 177.5L260 42.5" stroke="var(--ink)" strokeWidth="2" fill="none" />
-<path d="M120 42.5L246 56" stroke="var(--muted)" strokeDasharray="4 4" fill="none" />
+<path d="M120 42.5L246 56" stroke="var(--line)" strokeDasharray="4 4" fill="none" />
 <circle cx="120" cy="177.5" r="5" /><circle cx="260" cy="42.5" r="5" />
 <circle cx="120" cy="42.5" r="6" fill="none" stroke="var(--ink)" strokeWidth="2" />
-<circle cx="246" cy="56" r="4" fill="var(--muted)" />
+<circle cx="246" cy="56" r="4" fill="var(--line)" />
 <rect x="131.7" y="53.6" width="10" height="10" fill="var(--link)" />
 <text x="110" y="196" textAnchor="middle">First (3, 1)</text>
 <text x="272" y="42">Second (5, 7)</text>
@@ -24,22 +24,24 @@ Try a few. All the weight on the first token gives $(3,1)$. All on the second gi
 <text x="148" y="82">Two heads</text>
 <text x="190" y="226" textAnchor="middle">Feature one across, feature two up</text>
 </svg>
-<figcaption>One head reaches the line. Two heads, one per feature, reach anywhere inside the shaded box. The square uses a score gap of two in each head.</figcaption>
+<figcaption>One head uses a shared mixture and stays on the segment. Two scalar heads with independently selectable finite score gaps span the interior of the shaded rectangle. The square uses a score gap of two in each head.</figcaption>
 </figure>
 
-The closest the line gets to the target is $(4.8,6.4)$, which misses by about $1.9$. The problem is not the scores. A single row of weights applies to every feature at once.
+The closest the line gets to the target is $(4.8,6.4)$, which misses by about $1.9$. Every possible score row leads to a single mixture coefficient shared by both coordinates.
+
+> **Multi-head attention.** Separate query and key projections let each head compute its own mixture of projected values. How does splitting a fixed width change the computation, and when does a trained model depend on more than one mixture?
 
 Now give each feature its own row of weights. Let the first head prefer the first token by a score gap of $2$ and the second head prefer the second token by the same gap. Each head puts about $88\%$ on its favourite. The result is about $(3.24,6.28)$, inside the box and $0.75$ away. Raise both gaps to $4$ and the miss falls to about $0.11$.
 
 </Section>
 
-<Section id="split" title="Split the width and keep the bill">
+<Section id="split" title="Head dimensions and computational cost">
 
-Two heads sound twice as expensive. The transformer paper avoids that by making each head narrower. Its model has width $512$ and eight heads, so each head works with $64$ features. The heads run side by side. Their outputs are placed next to each other, which brings the width back to $512$.
+Duplicating a full-width head would double the projection parameters. [Vaswani et al. (2017, section 3.2.2)](https://arxiv.org/abs/1706.03762) keep the combined head width fixed by making each head narrower. Their base model has width $512$ and eight heads, so each head works with $64$ features. The heads run side by side. Their outputs are placed next to each other, which brings the width back to $512$.
 
 Count the learned numbers. The matrices that produce queries, keys and values are each $512\times512$, whether you read them as one wide head or eight narrow ones. The count does not mention the number of heads.
 
-Now count the multiplications for the scores. Eight times as many tables, each with one eighth of the products per entry. That cancels too. What does grow is the number of weights you hold. Eight heads keep eight tables of size $N\times N$.
+Now count the multiplications for the scores. Eight heads produce eight times as many score entries, each requiring one eighth as many multiplications. An implementation that materialises all weights for eight heads stores eight tables of size $N\times N$ per sequence.
 
 Let $d=h\,d_h$. Head $m$ has its own matrices $W_Q^m,W_K^m,W_V^m$ of shape $[d,d_h]$, so its values also have width $d_h$, and produces
 
@@ -53,9 +55,11 @@ $$
 3h\cdot d\,d_h=3d^2,
 $$
 
-because $h\,d_h=d$. The score products cost $h\cdot N^2d_h=N^2d$ multiplications by the same substitution, and blending the values costs the same again. The stored weights take $hN^2$ entries, which does depend on $h$.
+because $h\,d_h=d$. The score products cost $h\cdot N^2d_h=N^2d$ multiplications by the same substitution, and blending the values costs the same again. If materialised, the weights take $hN^2$ entries per sequence, which does depend on $h$.
 
-With an output matrix of shape $[d,d]$ the total is $4d^2$. For $d=512$ that is $1048576$ parameters, for one head or for sixteen.
+With an output matrix of shape $[d,d]$ the total is $4d^2$. For $d=512$ that is $1048576$ matrix entries excluding biases, for one head or for sixteen.
+
+<CodeOnly>
 
 ~~~text
 Q, K, V = three projections of X       # [B,N,d] each
@@ -66,7 +70,9 @@ undo the move, join the groups         # [B,N,d]
 Y = joined @ W_O                       # [B,N,d]
 ~~~
 
-There is a trap in the split. You have a table of $N$ tokens by $d$ features and you want $h$ tables of $N$ tokens by $d_h$ features. Ask for the final shape directly and the numbers get dealt out in memory order. Head zero then receives all the features of the first few tokens, and some tokens never reach it.
+</CodeOnly>
+
+The split must preserve the alignment between tokens and features. You have a table of $N$ tokens by $d$ features and you want $h$ tables of $N$ tokens by $d_h$ features. Ask for the final shape directly and the numbers get dealt out in memory order. In the example below, head zero then receives all features of the first two tokens and none from the last two.
 
 <CodeOnly>
 
@@ -87,11 +93,11 @@ In the correct split, head zero holds the first two features of all four tokens.
 
 </Section>
 
-<Section id="mix" title="Why there is a matrix at the end">
+<Section id="mix" title="Output projection and rank">
 
-After the heads are placed side by side, head one always occupies the first slots and head two the next. If a later layer wants the sum of two heads, or wants a head's finding written along a different direction, it needs a mixing step. The output matrix does that.
+Concatenation places each head in a disjoint block of coordinates. The output projection lets multiple heads contribute to the same coordinate or rotates a head's contribution into a different direction.
 
-You can also read it head by head. Split the output matrix into horizontal strips, one per head. The final answer is the sum of each head's output times its own strip. So a layer with eight heads adds eight separate contributions to each token. This is how people who study trained models usually take a layer apart.
+You can also read it head by head. Split the output matrix into horizontal strips, one per head. The final answer is the sum of each head's output times its own strip. So a layer with eight heads adds eight separate contributions to each token.
 
 Write $W_O$ as strips $W_O^1,\dots,W_O^h$, each $[d_h,d]$, stacked from top to bottom. Block multiplication gives
 
@@ -99,38 +105,46 @@ $$
 [H_1\;H_2\cdots H_h]\,W_O=\sum_{m=1}^{h}H_mW_O^m.
 $$
 
-Each term passes through a space of width $d_h$, so its rank is at most $d_h$. A single head can only write into a thin slice of the model's features, and the strip decides which slice.
+Each term passes through a space of width $d_h$, so its rank is at most $d_h$. Every output row from that head lies in the row space of its block of $W_O$. The subspace can involve every output coordinate.
 
 </Section>
 
-<Section id="need" title="Do we need all of them?">
+<Section id="need" title="Evidence from head ablation">
 
-It is tempting to picture one head for grammar, one for pronouns and one for dates. Training never asks for that. Some heads in trained models do show a clear pattern, and many do not.
+It is tempting to picture one head for grammar, one for pronouns and one for dates. Training never asks for that. Head ablations can measure how much a trained model depends on particular heads.
 
-Michel, Levy and Neubig tested this by switching heads off in trained models without retraining. A large share could go without a significant loss, and some layers got by with one head. The result was uneven. In their translation model, keeping one head in the last layer that reads the source sentence cost more than $13$ BLEU points.
+[Michel, Levy and Neubig (2019, Tables 2, 3 and 5)](https://arxiv.org/abs/1905.10650) ablated heads at inference time without retraining. Some layers could use one head without a statistically significant loss at the authors' $p<0.01$ threshold. In their translation model, retaining even the best single head in the final encoder-decoder attention layer reduced BLEU by $13.56$ on newstest2013 and $18.89$ on newstest2014.
 
-Hold two ideas together. Several heads make a layer able to read different places for different features. A finished model may still carry heads it hardly uses. That slack is what structured pruning removes, and TinyCLIP learns which heads to keep.
+Separate attention weights make different retrieval patterns possible. The ablation results show that dependence on those patterns varies across layers in a trained model. <Link id="structured">Structured pruning</Link> can remove heads when the measured degradation is acceptable.
 
-For a quick check of your own layer, permute the heads. Reorder the head outputs and the strips of the output matrix in the same way, and the answer must not move. If it does, the join is putting features in the wrong place.
+For a quick check of your own layer, permute the heads. Reorder the head outputs and the strips of the output matrix in the same way, and the output is invariant in exact arithmetic. A discrepancy larger than floating-point roundoff indicates an inconsistency in the permutation or concatenation.
 
 <details>
 <summary>What happens if you remove the output matrix?</summary>
+
 Each head can write only to its own fixed block of features. Two heads can no longer add to the same feature inside this layer.
+
 </details>
 
 <details>
 <summary>You go from 8 heads to 16 at the same width. What changes in the parameter count and in the memory for weights?</summary>
-The parameter count stays the same. The tables of weights double, because there is one N by N table per head.
+
+The projection matrix count stays the same. If all weights are materialised, their storage doubles, because there is one $N$ by $N$ table per head and sequence.
+
 </details>
 
 <details>
 <summary>If every head had identical projections, what would you gain?</summary>
-Nothing. All heads would read the same places and return copies. Random starting values break the tie.
+
+Given the same inputs and masks and no stochastic operations, the heads would produce identical outputs. Different initial projections allow the heads to learn different computations.
+
 </details>
 
 <details>
 <summary>Could one head reach the target point if its value vectors were free to change?</summary>
+
 Yes, for this one target. Training could move the values themselves. A layer has to serve many sentences with the same matrices, so it cannot rely on a special value for each case.
+
 </details>
 
 Read section 3.2.2 of the transformer paper for the construction and the argument about cost. Michel et al. report the pruning results in tables 2 and 3.

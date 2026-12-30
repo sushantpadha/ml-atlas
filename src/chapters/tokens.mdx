@@ -1,8 +1,8 @@
-A transformer reads a table with one row per unit of input, and attention scores every pair of rows. Choosing the unit therefore trades the number of rows against the size of the list of units. For text, subword pieces with a fallback to single characters or bytes spell any string without a long table of characters. For images, square patches of side $P$ turn an $H\times W$ image into $HW/P^2$ rows, so halving $P$ gives four times as many rows and sixteen times as many scores. A poor cut raises no error, since every later layer accepts any table of the right shape.
+A transformer reads a table with one row per unit of input, and dense self-attention has one score per ordered pair of rows. Choosing the unit therefore trades the number of rows against the size of the list of units. For text, subword pieces with a fallback covering the input alphabet can represent unseen words. For images, square patches of side $P$ turn an $H\times W$ image into $HW/P^2$ rows, so halving $P$ gives four times as many rows and sixteen times as many scores. A shape check alone cannot tell whether a patch contains the intended pixels.
 
-<Section id="rows" title="What should one row mean?">
+<Section id="rows" title="Input units and sequence length">
 
-A transformer takes a table. Each row describes one thing, and attention compares every row with every other row. The model never sees a sentence or a photograph. It sees whatever rows you chose to make.
+Dense self-attention operates on a sequence of vectors, with a score for each ordered pair of positions. Its cost therefore depends on how many positions the input representation assigns to a sentence or image.
 
 Take the sentence "the ferry left the pier". You could give the model one row per word. That makes five rows. You could give it one row per character, counting spaces. That makes $23$. Both tables carry the same sentence. Which would you rather pay for?
 
@@ -10,11 +10,11 @@ Attention scores every pair of rows. Five words need $25$ scores. The $23$ chara
 
 So words look like an easy win. Now hand the model the sentence "the ferries left". If "ferries" never appeared when you built the word list, it has no row to stand on. You have to replace it with a shared unknown marker, and the word is gone before the first layer runs.
 
-A token is the unit you settle on. The choice trades the number of rows against the size of the list of units.
+> **Input tokenisation.** Partitioning text into smaller units improves vocabulary coverage but may lengthen the sequence. For images, the corresponding choice is the spatial extent of a patch. How do these choices change the number of pairwise scores, and which errors can a shape check detect?
 
 </Section>
 
-<Section id="pieces" title="Cut the text three ways">
+<Section id="pieces" title="Character, word and subword tokenisation">
 
 Keep a small list of allowed pieces and cut each word into the longest pieces you can find. Suppose the list holds "the", "left", "pier", "ferr", "y" and "ies", plus every single character as a fallback. Then "ferry" becomes two pieces and so does "ferries". They share their first piece, so whatever the model learns about "ferr" helps with both.
 
@@ -32,29 +32,29 @@ Before you read the table, guess which row would survive a word nobody has seen.
 <figcaption>The sentence "the ferry left the pier" under three choices of unit. The piece list is invented for this example, and the piece row leaves spaces out.</figcaption>
 </figure>
 
-Pieces cost one extra row here and never fail, because any word can fall back to single characters. Modern language models use this middle option. The tokeniser chapters show how to learn the list from data.
+Pieces cost one extra row here and never fail, because any word can fall back to single characters. The tokenisers chapter develops methods for learning the vocabulary from data.
 
-You can push the fallback one step lower. A computer already stores text as bytes, and a byte takes one of $256$ values. The GPT-2 paper starts from bytes for this reason. Its base list has $256$ entries and can spell any string at all.
+You can push the fallback one step lower. A computer already stores text as bytes, and a byte takes one of $256$ values. [Radford et al. (2019, section 2.2)](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) use these $256$ values as the base vocabulary for byte-level BPE. A vocabulary that retains these entries can represent any UTF-8 byte sequence.
 
 </Section>
 
-<Section id="names" title="An id is a name">
+<Section id="names" title="Vocabulary indices">
 
 Once the list of pieces is fixed, number its entries. The model receives those numbers. Suppose "the" is $0$, "ferry" is $1$, "left" is $2$ and "pier" is $3$. The sentence becomes $[0,1,2,0,3]$.
 
-Look at that list as arithmetic for a moment. Is "left" really halfway between "ferry" and "pier"? The numbers say so, and the numbers mean nothing. You could shuffle the numbering, retrain, and get an equally good model. An id behaves like a locker number. It tells you where to look and nothing about what is inside.
+Although $2$ is midway between $1$ and $3$, this arithmetic relation says nothing about the corresponding words. A permutation of the ids preserves the lookup when the embedding rows undergo the same permutation.
 
-This is why no layer ever multiplies an id. The next chapter uses it to fetch a row of learned features instead.
+The next chapter uses an id as an index into a table of learned feature vectors.
 
-Let $V$ be the number of entries in the list. A batch of text is an integer table of shape $[B,N]$ whose entries lie between $0$ and $V-1$. The table has no feature axis yet. Shorter sentences in the batch need padding so that all rows reach length $N$, and the attention mask later hides that padding.
+Let $V$ be the number of entries in the list. A batch of text is an integer table of shape $[B,N]$ whose entries lie between $0$ and $V-1$. The table has no feature axis yet. In a rectangular batch with unequal sequence lengths, pad the shorter sequences to length $N$ and mask padded key positions in attention.
 
 </Section>
 
-<Section id="patches" title="Cut an image into tiles">
+<Section id="patches" title="Image patchification">
 
 An image is already a grid of numbers. Could each pixel be a token? A square image with $224$ pixels on a side has $50176$ of them. Every pair would need a score, which is about $2.5$ billion scores per head in every layer.
 
-The Vision Transformer paper cuts the image into square tiles instead and calls each one a patch. With tiles $16$ pixels wide, the same image gives $14$ tiles across and $14$ down. That makes $196$ tokens. The paper's title compares them to words.
+[Dosovitskiy et al. (2021, section 3.1)](https://arxiv.org/abs/2010.11929) split the image into nonoverlapping square patches and flatten each patch. With tiles $16$ pixels wide, the same image gives $14$ tiles across and $14$ down. That makes $196$ tokens. The paper's title compares them to words.
 
 Here is a version you can do on paper. Number the pixels of a $4\times4$ image in reading order and cut it into $2\times2$ tiles. What does the first token contain?
 
@@ -89,7 +89,7 @@ Here is a version you can do on paper. Number the pixels of a $4\times4$ image i
 <text x="214" y="162">3</text>
 </g>
 </svg>
-<figcaption>Each tile becomes one row. Shades match a tile to its row. Read the tiles left to right, then top to bottom.</figcaption>
+<figcaption>Each patch becomes one row. Matching shades identify the source patch for each row, in left-to-right and top-to-bottom order.</figcaption>
 </figure>
 
 The first token holds pixels $0,1,4,5$. They touch in the image, but pixels $1$ and $4$ are three apart in memory. Reading the first four numbers straight from memory gives $0,1,2,3$, which is a thin strip and not a tile. Both tables have the same shape. Only the contents tell them apart.
@@ -110,14 +110,14 @@ The first floor counts full rows of tiles above the pixel, and each such row hol
 
 For $H=W=224$, $P=16$ and $C=3$ we get $N=196$ tokens of $768$ numbers. Halve $P$ and each tile shrinks to a quarter. You get four times as many tokens and sixteen times as many scores.
 
+<CodeOnly>
+
 ~~~text
 image                                  # [B,C,H,W]
 split H into (H/P, P), W into (W/P, P) # [B,C,H/P,P,W/P,P]
 move both tile counts to the front     # [B,H/P,W/P,C,P,P]
 flatten tile counts, then contents     # [B,N,C*P*P]
 ~~~
-
-<CodeOnly>
 
 ~~~python
 import torch
@@ -139,32 +139,40 @@ The second print shows the tempting mistake. It has the right shape and holds st
 
 </Section>
 
-<Section id="check" title="Estimate before you run">
+<Section id="check" title="Check yourself">
 
 Start any shape estimate with $N$. Rows of the table set the memory of the activations. Pairs of rows set the number of attention scores. Doubling the tokens doubles the first and quadruples the second.
 
-When a model reads its input badly, print the tokens before you look at a single weight. Turn the ids back into text, or draw the patches in order. A cut in the wrong place can never raise an error, because every later layer accepts any table of the right shape.
+When a model reads its input badly, print the tokens before you look at a single weight. Turn the ids back into text, or draw the patches in order. A shape check alone cannot catch a patch that contains the wrong pixels.
 
 The usual misconception is that a token is a word. A token is whatever the list says it is. It may be a word, a word with its leading space, half a word, one byte or a square of pixels.
 
 <details>
 <summary>Why not use very large image patches and save the scores?</summary>
+
 A larger patch gives fewer tokens. Each token then has to summarise more pixels with the same feature width, and attention can only point at whole patches. Small objects may share one token with their background.
+
 </details>
 
 <details>
 <summary>What happens if you renumber the vocabulary after training?</summary>
-The ids now point at the wrong rows and the model reads nonsense. Move the rows of the learned table in the same way and the outputs come back exactly.
+
+The ids now point at the wrong rows and the model reads nonsense. Permuting the embedding rows with the ids restores the looked-up vectors exactly. For a model that predicts token ids, permute its output classes and update the decoder too.
+
 </details>
 
 <details>
 <summary>What if you remove the single character fallback from the piece list?</summary>
+
 A word with no matching piece has no valid cut. You are back to an unknown marker, and different unknown words become identical inputs.
+
 </details>
 
 <details>
 <summary>A 384 pixel image uses patches 16 pixels wide. How many tokens and how many scores per head?</summary>
+
 There are 24 tiles on a side, so 576 tokens and 331776 scores. The 224 pixel image has 38416 scores, about 8.6 times fewer.
+
 </details>
 
 Read section 2.2 of the GPT-2 paper for the case for bytes. Section 3.1 of the Vision Transformer paper defines the patches.

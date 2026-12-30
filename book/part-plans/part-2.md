@@ -15,7 +15,7 @@ Nonlinear hidden layers learn features that a single linear map cannot express.
 Reverse-mode differentiation reuses intermediate derivatives while passing gradients backward through the computation graph.
 - full, reviewed. Has pack, text.
 - teaches: Vector-Jacobian product, Computational graph, Backpropagation, Automatic differentiation, Reverse mode.
-- graph-edges: needs gradients, chain, mlp; needed by residual, batchnorm, layernorm, rnn, lstm, autoencoders, gan, diffusion, learned-masks, checkpointing, lora; covers chain, checkpointing; special case of chain.
+- graph-edges: needs gradients, chain, mlp; needed by residual, batchnorm, layernorm, rnn, lstm, autoencoders, gan, diffusion, learned-masks, qat, checkpointing, lora; covers chain, checkpointing; special case of chain.
 
 ## activations: Activations and saturation
 
@@ -113,7 +113,7 @@ Predicting nearby words or their contexts trains embeddings that reflect co-occu
 An RNN updates a shared hidden state using the current input and previous state.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs mlp, backprop; needed by lstm, seq2seq, state-space-models; same idea as linear-attention, chain-of-thought; fixed by lstm.
+- graph-edges: needs mlp, backprop; needed by lstm, seq2seq; same idea as linear-attention, chain-of-thought; fixed by lstm.
 
 ## lstm: LSTMs
 

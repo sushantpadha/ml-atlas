@@ -6,7 +6,7 @@ status: reviewed
 tour: true
 map-parent: cross-entropy
 question: "How much extra log loss does q incur relative to p?"
-essence: "KL divergence is cross-entropy of p against q minus entropy of p."
+essence: "The KL divergence from p to q is the extra log loss that the forecast q pays on average when outcomes follow p. It is zero only when the two laws agree and cannot grow when both pass through the same random map, but it is not symmetric and is not a distance."
 graph-edges:
   needs: [cross-entropy, entropy]
   coveredBy: [cross-entropy]
@@ -20,11 +20,16 @@ research:
 - excess: The excess log loss
 - separation: Asymmetry and support
 - chain: The chain rule
-- processing: The data processing inequality
+- processing: The data processing inequality (main result)
 - pinsker: Pinsker's inequality
 - gaussians: Gaussian and nearby laws
 - limits: Limits
 
-## Old plan, to trim
+## Left to other chapters
 
-Derive the directed excess and support condition. Reverse-kl compares constrained fits.
+- entropy: entropy and its chain rule
+- cross-entropy: the log loss, its decomposition and the direction of fitting
+- mle: the Fisher information as the local form of the divergence
+- reverse-kl: what each direction of fitting favours in a small model
+- sequence-kd: distillation over whole strings
+- em: the lower bound on a likelihood with hidden variables

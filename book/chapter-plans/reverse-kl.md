@@ -5,9 +5,9 @@ tier: standard
 status: reviewed
 map-parent: sequence-kd
 question: "Whose mistakes get the most weight?"
-essence: "The first distribution in KL determines which outcomes contribute most often to the expectation."
+essence: "Forward KL averages the log ratio under the teacher and penalises a student that misses tokens the teacher produces, while reverse KL averages under the student and penalises tokens the teacher avoids. Both are zero only when the two distributions agree, so the direction matters when the student cannot represent the teacher."
 graph-edges:
-  needs: [kl, sequence-kd]
+  needs: [kl, gpt]
   coveredBy: [on-policy]
 research:
   pack: false
@@ -17,21 +17,14 @@ research:
 ## Topics
 
 - forced: Two directions of KL
-- support: Support conditions
+- support: Support conditions (main result)
 - candidates: A worked comparison
 - entropy: The entropy term and logit gradients
 - limits: Evidence and limits
 
-## Old plan, to trim
+## Left to other chapters
 
-**Core.** With limited capacity a student may have to choose between missing teacher mass and putting mass where the teacher assigns almost none. Reversing KL changes which error dominates.
-
-**Form.** Light. Evaluate two restricted candidates on three outcomes.
-
-**Math.** Write forward KL as E_p log(p/q) and reverse as E_q log(q/p), with p the teacher. Compare p=(.49,.02,.49) with q=(.33,.34,.33) and (.97,.02,.01). Show the support condition for each finite divergence and the common optimum if q can equal p. Reverse KL includes student entropy.
-
-**Resources.** [gkd](https://arxiv.org/pdf/2306.13649) p. 3 sec. 2 before Eq. 1 and pp. 4-5 choice of divergence for orientation and capacity limits.
-
-**Figures.** Tabulate per-outcome contributions and totals for both candidates.
-
-**Boundaries.** Recall KL as excess expected log loss. Keep prefixes fixed. Mode seeking is a tendency under constraints, not a universal theorem.
+- kl: the divergence and its properties
+- cross-entropy: direction and support when fitting a model
+- on-policy: which prefixes the student is trained on
+- sequence-kd: matching distributions over whole strings

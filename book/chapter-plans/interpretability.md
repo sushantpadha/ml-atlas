@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: null
 question: "What can internal measurements tell us about model behavior?"
-essence: "Probes and interventions can test hypotheses about internal features, but correlation alone does not establish cause."
+essence: "A probe shows that a property can be computed from the activations of a network, and an intervention shows that the output depends on what was changed, on the inputs that were tried. Neither proves an explanation complete, and nor do the directions that a sparse autoencoder proposes for testing."
 graph-edges:
   needs: [mlp, attention]
   sameIdea:
@@ -21,10 +21,14 @@ research:
 
 - inside: What an explanation must establish
 - probe: Linear probes and control tasks
-- cause: Interventions and activation patching
+- cause: Interventions and activation patching (main result)
 - features: Superposition and sparse autoencoders
 - limits: What the evidence does not show
 
-## Old plan, to trim
+## Left to other chapters
 
-Separate probe evidence from intervention effects. Connect to linear classifiers.
+- linear: fitting a linear predictor
+- lasso: why an absolute penalty sets coefficients to zero
+- autoencoders: codes learned by reconstructing the input
+- attention: what attention weights do and do not identify
+- chain-of-thought: whether a written explanation shows what decided the answer

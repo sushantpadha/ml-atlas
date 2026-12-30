@@ -18,18 +18,18 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - chain: Chain rule and Jacobian-vector products [reviewed, tour 31] text exercises
 - random-variables: Random variables [reviewed, tour 6] pack text
 - expectation: Expectation [reviewed, tour 7] pack text
-- variance: Variance [reviewed, tour 14] pack text
+- variance: Variance [reviewed, tour 9] pack text
 - gaussians: Gaussians [planned]
 - bayes: Bayes' rule [planned]
 - sampling: Sampling [reviewed, tour 8] pack text exercises
 - monte-carlo: Monte Carlo estimates [reviewed, tour 48] pack text exercises
-- cross-entropy: Cross-entropy [reviewed, tour 11] pack text exercises
-  - entropy: Entropy [reviewed, tour 10] pack text exercises
+- cross-entropy: Cross-entropy [reviewed, tour 12] pack text exercises
+  - entropy: Entropy [reviewed, tour 11] pack text exercises
   - kl: KL divergence [reviewed, tour 54] text exercises
   - priors-map: Priors and MAP [planned]
-- mle: Maximum likelihood [reviewed, tour 12] pack text exercises
+- mle: Maximum likelihood [reviewed, tour 13] pack text exercises
 - statistical-bias-variance: Statistical bias and variance [planned]
-- sgd: Gradient descent and SGD [reviewed, tour 9] pack text exercises
+- sgd: Gradient descent and SGD [reviewed, tour 10] pack text exercises
   - momentum: Momentum [reviewed, tour 62] text
   - decay: Learning rate decay [reviewed, tour 67] text
 - adam: Adam [reviewed, tour 63] pack text exercises
@@ -59,7 +59,7 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - trees: Decision trees [reviewed] text exercises
 - boosting: Boosting [reviewed] text exercises
 - generalisation: Train and test error [reviewed, tour 43] pack text exercises
-  - recipe: The model, loss and optimizer recipe [reviewed, tour 13] text exercises
+  - recipe: The model, loss and optimizer recipe [reviewed, tour 14] text exercises
   - bias-variance-tradeoff: Bias-variance tradeoff [reviewed] text exercises
   - double-descent: Double descent [reviewed] text exercises
 
@@ -91,10 +91,8 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 3. Attention and transformers (28)
 
+- tokens: Tokens [reviewed, tour 19] text exercises
 - embeddings: Embeddings [reviewed, tour 20] text exercises
-  - tokens: Tokens [reviewed, tour 19] text exercises
-  - tokenisers: Tokenisers [reviewed] text exercises
-  - bpe: Byte pair encoding [reviewed] text exercises
 - attention: Attention as a soft lookup [reviewed, tour 25] text exercises
   - scaling: Why we divide by the square root of d_h [reviewed, tour 26] text exercises
 - positions: Position information [reviewed, tour 29] pack text exercises
@@ -108,16 +106,18 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - gpt: GPT [reviewed] pack text exercises
   - masks: Causal and padding masks [reviewed, tour 28] text exercises
   - bert: BERT [reviewed] text exercises
+- tokenisers: Tokenisers [reviewed] text exercises
+- bpe: Byte pair encoding [reviewed] text exercises
 - decoding: Decoding [reviewed] text exercises
   - decoder-sampling: Sampling strategies [reviewed] text exercises
 - mqa: Multi-query attention [reviewed] text exercises
 - gqa: Grouped-query attention [reviewed] text exercises
 - mla: Multi-head latent attention [reviewed] text exercises
+- sliding-window: Sliding-window attention [reviewed] text exercises
+- sparse-attention: Sparse attention [reviewed] text exercises
 - linear-attention: Linear attention [reviewed] text exercises
-  - sliding-window: Sliding-window attention [reviewed] text exercises
-  - sparse-attention: Sparse attention [reviewed] text exercises
-  - state-space-models: State space models [reviewed] text exercises
-  - hybrids: Attention and state space hybrids [reviewed] text exercises
+- state-space-models: State space models [reviewed] text exercises
+- hybrids: Attention and state space hybrids [reviewed] text exercises
 - moe: Mixture of experts [reviewed] text exercises
 
 ## Part 4. Contrastive and multimodal learning (15)
@@ -140,10 +140,10 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 5. Model compression (28)
 
-- redundancy: Where the parameters go [reviewed, tour 49] text
+- structured: Structured pruning [reviewed, tour 50] pack text
+  - redundancy: Where the parameters go [reviewed, tour 49] text
   - magnitude: Magnitude pruning [reviewed] text
   - lottery: Lottery tickets [reviewed] text
-  - structured: Structured pruning [reviewed, tour 50] pack text
   - learned-masks: Learnable masks [reviewed, tour 51] text
   - factorisation: Factoring a deployed layer [reviewed] pack text
 - soft-labels: Soft labels [reviewed, tour 52] pack text
@@ -218,8 +218,8 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 7. Scale and frontier models (41)
 
+- pretraining-data: Pretraining data [reviewed] text exercises
 - chinchilla: Chinchilla compute allocation [reviewed] text exercises
-  - pretraining-data: Pretraining data [reviewed] text exercises
   - kaplan-scaling: Kaplan scaling laws [reviewed] text exercises
   - scaling-after-chinchilla: Scaling after Chinchilla [reviewed] text exercises
 - evaluation: Model evaluation [reviewed] text exercises
@@ -229,16 +229,17 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - training-compute: Training compute by year [reviewed] text exercises
   - flops-dollar: FLOPs per dollar [reviewed] text exercises
   - power: Power and energy [reviewed] text exercises
-  - algorithmic-progress: Algorithmic progress [reviewed] text exercises
   - compute-milestones: What compute jumps enabled [reviewed] text exercises
+- algorithmic-progress: Algorithmic progress [reviewed] text exercises
+- lora: LoRA [done] text
 - policy-gradients: Policy gradients [reviewed] text exercises
   - ppo: PPO [reviewed] text exercises
 - rlhf: RLHF [reviewed] text exercises
   - sft: Supervised fine-tuning [reviewed] text exercises
-  - lora: LoRA [done] text
   - reward-models: Reward models [reviewed] text exercises
   - dpo: DPO [reviewed] text exercises
   - constitutional: Constitutional methods [reviewed] text exercises
+- process-rewards: Process rewards [reviewed] text exercises
 - grpo: GRPO [reviewed] text exercises
   - rlvr: RL on verifiable rewards [reviewed] text exercises
   - r1-generation: The R1 generation [reviewed] text exercises
@@ -246,7 +247,6 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
   - chain-of-thought: Chain of thought [reviewed] text exercises
   - self-consistency: Self-consistency [reviewed] text exercises
   - verifiers: Verifiers [reviewed] text exercises
-  - process-rewards: Process rewards [reviewed] text exercises
   - search: Search over reasoning [reviewed] text exercises
   - o1-generation: The o1 generation [reviewed] text exercises
 - reasoning-after-r1: Reasoning after R1 [reviewed] text exercises
@@ -256,8 +256,8 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - paged-attention: Paged attention [reviewed] text exercises
 - speculative-decoding: Speculative decoding [reviewed] text exercises
 - long-context: Long context [reviewed] text exercises
-  - rag: Retrieval-augmented generation [reviewed] pack text
-  - agents-tools: Agents and tool use [reviewed] text exercises
+- rag: Retrieval-augmented generation [reviewed] pack text
+- agents-tools: Agents and tool use [reviewed] text exercises
 - interpretability: Interpretability [reviewed] text exercises
 
 ## Part 8. TinyCLIP (8)

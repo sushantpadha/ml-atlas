@@ -36,7 +36,7 @@ A streaming multiprocessor keeps many warps of 32 threads on chip and issues fro
 A GPU's memories grow larger and slower with distance from the arithmetic units. When data do not fit close by and each word is used p times, reordering the work so that all p uses happen while the word stays close cuts the words fetched by a factor of p.
 - full, reviewed. Has text, exercises.
 - teaches: High-bandwidth memory.
-- graph-edges: needs warps; needed by bandwidth, shared-memory, coalescing, cache-tiled-matmul, precision, attention-io, long-context; covered by profiling; same idea as gpu-tiled-matmul, attention-tiling, paged-attention.
+- graph-edges: needs warps; needed by bandwidth, shared-memory, coalescing, cache-tiled-matmul, precision, attention-io; covered by profiling; same idea as gpu-tiled-matmul, attention-tiling.
 
 ## bandwidth: Bandwidth in numbers
 
@@ -57,7 +57,7 @@ Arithmetic intensity is a kernel's floating-point operations divided by the byte
 A kernel that does W operations and moves D bytes, on a machine with peak rate P and bandwidth B, runs at most at min(P, BW/D) operations per second. Which of the two terms is smaller says whether to cut traffic or arithmetic, and a kernel may run far below both.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Roofline model.
-- graph-edges: needs arithmetic-intensity; needed by profiling, gpu-tiled-matmul, training-compute, experiment; covered by profiling; same idea as throughput, cpu-gpu, simt, occupancy, interconnects, flops-dollar, prefill-decode.
+- graph-edges: needs arithmetic-intensity; needed by profiling, gpu-tiled-matmul, experiment; covered by profiling; same idea as throughput, cpu-gpu, simt, occupancy, interconnects, flops-dollar, prefill-decode.
 
 ## cuda-kernel: CUDA kernels
 

@@ -6,10 +6,12 @@ status: reviewed
 tour: true
 map-parent: soft-labels
 question: "Why do gradients shrink at high temperature?"
-essence: "For fixed logits, softening shrinks both the probability gap and the derivative of scaled logits."
+essence: "For fixed teacher and student logits and a temperature much larger than them, the gradient of the softened distillation loss falls as one over the temperature squared, so the loss is multiplied by the squared temperature. The factor removes only this leading dependence and does not set the balance with the loss on the true label."
 graph-edges:
   needs: [soft-labels, chain, kl]
   coveredBy: [soft-labels]
+  sameIdea:
+    - { to: temperature, why: "Both divide logits by a temperature before a softmax, which puts a factor of one over the temperature in the gradient. Distillation softens the target as well, so at high temperature its gradient shrinks by that factor a second time." }
 research:
   pack: false
   sources: [kd]
@@ -18,19 +20,12 @@ research:
 ## Topics
 
 - shrink: Gradient of the softened loss
-- limit: The high-temperature limit
+- limit: The high-temperature limit (main result)
 - numbers: Numerical check and low temperature
 
-## Old plan, to trim
+## Left to other chapters
 
-**Core.** Softening both distributions reduces their difference and also shrinks the derivative through the logits. A factor T squared keeps the leading soft gradient comparable to the hard gradient as T rises.
-
-**Form.** Light. Derive the limit and test the rate numerically.
-
-**Math.** Expand the log normaliser in CE and differentiate with teacher fixed to get (q_i-p_i)/T. Centre v and z separately. For fixed C classes and T much larger than both maximum absolute centred logits, expand exp(z_i/T) to obtain q_i=1/C+z_i/(CT)+O(T^-2). Subtract to get (z_i-v_i)/(CT^2)+O(T^-3). Integrate the leading gradient to identify centred squared error up to a constant.
-
-**Resources.** Hinton pp. 2-3 secs. 2 and 2.1 Eqs. 2-4 for the chain rule and limiting loss.
-
-**Figures.** Tabulate raw and scaled norms at T=1,2,8,32 for v=(2,0,-2), z=(1,-1,0).
-
-**Boundaries.** Recall chain rule and KL direction. Affinity uses a fixed inverse scale. The compensation is asymptotic.
+- soft-labels: what a softened distribution carries and the error bound at finite temperature
+- temperature: a single temperature on contrastive scores
+- affinity: the fixed temperature in TinyCLIP's loss
+- chain: the chain rule

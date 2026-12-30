@@ -5,10 +5,9 @@ tier: short
 status: reviewed
 map-parent: state-space-models
 question: "Why mix attention layers with state space layers?"
-essence: "Attention supplies direct content-based retrieval while state space layers carry history with bounded state size."
+essence: "A hybrid keeps full attention in a few layers and fixed-size state space layers in the rest, so its cache shrinks in proportion while some layers can still look up any earlier token. The saving is a constant factor, and the cache still grows with the text."
 graph-edges:
   needs: [state-space-models, attention]
-  coveredBy: [linear-attention]
 research:
   pack: false
   sources: [jamba, nemotronh, mamba]
@@ -16,9 +15,12 @@ research:
 
 ## Topics
 
-- mix: KV cache size
+- mix: KV cache size (main result)
 - why: Retrieval and evaluation
 
-## Old plan, to trim
+## Left to other chapters
 
-Account for cache and state by layer type. Keep quality claims separate from byte counts.
+- state-space-models: the state update and the limit of a finite state
+- sliding-window: attention restricted to recent positions
+- kv-cache: the size of the cache
+- long-context: whether a model uses what it has read

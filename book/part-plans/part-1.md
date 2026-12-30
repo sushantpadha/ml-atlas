@@ -43,7 +43,7 @@ Pass the score through a sigmoid and fit it with Bernoulli negative log likeliho
 Compute one score per class, normalize their exponentials, and fit with cross-entropy.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Probit model, Softmax, Softmax regression, Softmax bottleneck, One-hot vector, Exponential family, Negative sampling, Sampled softmax, Neural collapse, Calibration, Label smoothing.
-- graph-edges: needs logistic, cross-entropy, matmul; needed by bahdanau-attention, attention, scaling, masks, decoding, decoder-sampling, moe, infonce, soft-labels, softmax-tiling-problem; same idea as attention, infonce, clip, zero-shot, flashattention-backward; generalises logistic.
+- graph-edges: needs logistic, cross-entropy, matmul; needed by bahdanau-attention, attention, scaling, masks, decoder-sampling, moe, infonce, soft-labels, softmax-tiling-problem; same idea as attention, infonce, clip, zero-shot, flashattention-backward; generalises logistic.
 
 ## discriminative-generative: Discriminative and generative models
 
@@ -99,7 +99,7 @@ The gradients of the output define a kernel that governs training. In a certain 
 Take a nonnegative kernel-weighted average of training targets, normalized by the total weight.
 - full, reviewed. Has text, exercises.
 - teaches: Kernel regression, Leave-one-out.
-- graph-edges: needs kernels, expectation; needed by attention, linear-attention; covered by attention; same idea as nearest-neighbours, attention, masks, linear-attention, temperature.
+- graph-edges: needs kernels, expectation; covered by attention; same idea as nearest-neighbours, attention, masks, linear-attention, temperature.
 
 ## nearest-neighbours: Nearest neighbours
 

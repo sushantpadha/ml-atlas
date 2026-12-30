@@ -6,7 +6,7 @@ status: reviewed
 tour: true
 map-parent: gradients
 question: "How does a change in an early layer affect a later loss?"
-essence: "Compose local derivatives. A Jacobian-vector product propagates a perturbation without forming the full Jacobian."
+essence: "The derivative of a composition of maps is the composition of their derivatives, provided each map is differentiable at the point it receives. A small change early in a network can therefore be carried to the loss layer by layer without forming a Jacobian, but the result holds only to first order."
 graph-edges:
   needs: [gradients, matmul]
   coveredBy: [backprop]
@@ -19,11 +19,13 @@ research:
 
 - problem: Effect of an early change on a later loss
 - derivative: The derivative as a linear map
-- chain-rule: The chain rule for differentiable maps
+- chain-rule: The chain rule for differentiable maps (main result)
 - jvp: Jacobian-vector products
 - example: A perturbation through a two-layer network
 - cost: Cost of the full Jacobian and of its products
 
-## Old plan, to trim
+## Left to other chapters
 
-Propagate a perturbation through Jacobians. Backprop accumulates sensitivities in reverse.
+- gradients: the gradient of a scalar loss and steepest descent
+- backprop: applying the chain rule from the loss backwards, and its memory
+- initialisation: sensitivities that shrink or grow with depth

@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: null
 question: "Why can intermediate reasoning text change a model's answer?"
-essence: "Intermediate steps give the model more tokens to carry out a multi-step computation before answering."
+essence: "A direct answer gets a fixed amount of computation, while written intermediate steps are fed back as input, so a calculation can continue through them. In large models this raised accuracy on multi-step problems considerably, but the steps need not describe what decided the answer."
 graph-edges:
   needs: [gpt]
   coveredBy: [test-time-compute]
@@ -20,9 +20,13 @@ research:
 ## Topics
 
 - blurt: Answering with and without intermediate steps
-- tape: Written tokens as memory and depth
+- tape: Written tokens as memory and depth (main result)
 - trust: What the written reasons establish
 
-## Old plan, to trim
+## Left to other chapters
 
-Compare direct and worked answers. Traces covers training on generated steps.
+- self-consistency: sampling several chains and taking a vote
+- test-time-compute: dividing a compute budget
+- search: branching over partial solutions
+- o1-generation: models trained to reason at length
+- traces: training on written steps

@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: kv-cache
 question: "Why do prompt processing and token generation stress hardware differently?"
-essence: "Prefill processes many tokens in parallel. Decode adds tokens one at a time and repeatedly reads cached state."
+essence: "Prefill passes all prompt tokens through the model at once, and decode passes one new token per request. A decode pass rereads the weights and cache to do little arithmetic, so at rated chip speeds a long prompt is limited by arithmetic and a small decode batch by memory bandwidth."
 graph-edges:
   needs: [kv-cache]
   coveredBy: [kv-cache]
@@ -19,9 +19,13 @@ research:
 ## Topics
 
 - two: The two phases of generation
-- limits: Arithmetic time and memory time
+- limits: Arithmetic time and memory time (main result)
 - share: Consequences for serving
 
-## Old plan, to trim
+## Left to other chapters
 
-Compare arithmetic and bandwidth per phase. Continuous-batching schedules requests.
+- kv-cache: what is stored for reuse and the bound on decoding throughput
+- roofline: the bound from arithmetic and memory rates, for any kernel
+- continuous-batching: keeping the batch full as answers end at different times
+- paged-attention: where the caches of a batch are stored
+- speculative-decoding: checking several drafted tokens in one pass

@@ -46,4 +46,4 @@ Write `docs/migration/findings/part-<n>.md` with four lists: topics the text lac
 
 Parts are cleaned in parallel, and an edge changes the part-plans at both ends. After a merge, rerun `npm run plans` instead of resolving conflicts in generated files.
 
-Run `npm run plans`, `npx tsx tools/graph.ts` and `npm run plans -- --check`, then commit. Report topics the text lacks, details you kept and where, edges you added, and anything from steps 6 and 7 left open.
+Run `npm run plans`, `npx tsx tools/graph.ts` and `npm run plans -- --check`. Commit when each exits zero, and read the exit code itself, since a pipe hides it. Report topics the text lacks, details you kept and where, edges you added, and anything from steps 6 and 7 left open.

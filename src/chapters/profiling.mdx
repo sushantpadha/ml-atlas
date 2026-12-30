@@ -33,7 +33,7 @@ $$
 t(n)=a+bn,\qquad b=\frac{t(2n)-t(n)}{n},\qquad a=2t(n)-t(2n).
 $$
 
-Say $32$ examples take $80$ ms and $64$ take $88$ ms. Then $b=0.25$ ms and $a=72$ ms. At batch $32$, $90\%$ of the step does not depend on the data. No kernel will fix that.
+Say $32$ examples take $80$ ms and $64$ take $88$ ms. Then $b=0.25$ ms and $a=72$ ms. At batch $32$, $90\%$ of the step does not depend on the data. This assumes that the two parts run one after the other. The fixed part may also hold GPU work that ignores the batch, such as the optimiser update, so a timeline has to say what it is.
 
 The same arithmetic tells you what a fix is worth. If a part takes a share $f$ of the time and you make it $s$ times faster, the whole becomes faster by
 
@@ -41,7 +41,7 @@ $$
 \frac{1}{(1-f)+f/s}.
 $$
 
-With $f=0.08$ and $s=2$ that is $1.04$. This is Amdahl's law. Even an infinitely fast attention kernel would have given you $1.09$.
+With $f=0.08$ and $s=2$ that is $1.04$. This is Amdahl's law, and it assumes that the parts run one after another. Even an infinitely fast attention kernel would have given you $1.09$.
 
 ~~~text
 t1 = time(step, batch = n)
@@ -55,7 +55,7 @@ else:
 
 If the GPU has holes, look for the usual causes. The data loader may be slow. The model may launch thousands of tiny kernels, which compiling can merge. Something may force a wait, such as printing the loss at every step.
 
-One number misleads here. The utilisation that nvidia-smi prints is the share of time in which some kernel was running. A kernel that uses one SM out of $108$ counts as full. So a low value is bad news, and a high value tells you nothing about how well the kernels run.
+One number misleads here. The utilisation that nvidia-smi prints is the share of time in which some kernel was running. By its [definition](https://docs.nvidia.com/deploy/nvidia-smi/index.html), a kernel that uses one SM out of the $108$ on an A100 counts as full. So a low value is bad news, and a high value tells you nothing about how well the kernels run.
 
 </Section>
 
@@ -86,7 +86,7 @@ print(trace.key_averages().table(sort_by="self_cpu_time_total", row_limit=5))
 # trace.export_chrome_trace("trace.json")  # open it in a trace viewer
 ~~~
 
-The CPU path ran here. The GPU path is untested. On a GPU, sort by self_cuda_time_total or the name your version prints in its header.
+The CPU path ran here. The GPU path is untested. On a GPU, sort by self_device_time_total.
 
 </CodeOnly>
 

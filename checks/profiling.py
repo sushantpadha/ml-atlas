@@ -29,4 +29,7 @@ gain = lambda f, s: 1 / (1 - f + f / s)
 assert round(gain(.08, 2), 2) == 1.04 and round(1 / .92, 2) == 1.09
 assert isclose(100 / 96, gain(.08, 2))
 assert 2 * 12 > 10
+# overlapped CPU and GPU work: t = max(h, g n) breaks the two-point fit
+over = lambda n: max(80, 1.5 * n)
+assert (over(32), over(64)) == (80, 96) and fit(32, 80, 96) == (64, .5)
 print("ok")

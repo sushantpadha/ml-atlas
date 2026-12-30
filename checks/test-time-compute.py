@@ -32,7 +32,7 @@ Y = lambda v: 164 - 140 * v
 xs = [2 ** (i / 4) for i in range(33)]
 curve = lambda f: "M" + "L".join(f"{X(n):.1f} {Y(f(n)):.1f}" for n in xs)
 fig = {k: curve(lambda n, p=p: 1 - (1 - p) ** n) for k, p in kinds.items()} | {"mean": curve(cover)}
-page = open("src/chapters/test-time-compute.mdx").read()
+page = open("book/chapters/test-time-compute.mdx").read()
 assert all(s in page for s in fig.values())
 
 # Density b p^(b-1) of success rates: the uncovered share in closed form, against numeric integration.

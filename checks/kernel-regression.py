@@ -112,5 +112,5 @@ line = [i / 20 for i in range(121)]
 path = lambda h: "M" + "L".join(f"{PX(x):.1f} {PY(ask(x, h, place, depth)[0]):.1f}" for x in line)
 fig = {"narrow": path(0.1), "good": path(0.6), "wide": path(3),
        "dots": "[" + ",".join(f"[{PX(x):.1f},{PY(v):.0f}]" for x, v in zip(place.tolist(), depth.tolist())) + "]"}
-page = open("src/chapters/kernel-regression.mdx").read()
+page = open("book/chapters/kernel-regression.mdx").read()
 assert all(p in page for p in fig.values())

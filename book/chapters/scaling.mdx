@@ -1,0 +1,162 @@
+import Spread from "../../src/Spread"
+
+A softmax reads differences between scores, and a dot product of width $d_h$ adds $d_h$ terms. For independent coordinates with mean zero and variance one, the standard deviation of the score grows as $\sqrt{d_h}$, so a wider head gives sharper weights before it has learned anything. Dividing by $\sqrt{d_h}$ holds the variance at one, and at initialisation the weights then stay spread over a fixed fraction of the keys. The argument concerns the initial scores only. Training can align queries with keys and make the scores as large as before, and very large models have needed a further normalisation for that reason.
+
+<Section id="vote" title="Score gaps and the width of a head">
+
+Attention scores a query against each key with a dot product, turns the scores into weights $a_j$ with a softmax, and returns the weighted average of the values, as <Link id="attention" /> derives. The weights depend on the scores only through their differences, since $a_i/a_j=e^{s_i-s_j}$. A gap of 1 between two scores therefore means a ratio of 2.7, and a gap of 8 a ratio of 2,981. The size of a typical gap decides whether the output is an average or a copy of one value.
+
+A dot product $q^\top k=\sum_i q_ik_i$ has one term per coordinate. If we widen the head and leave the distribution of each coordinate alone, the sum has more terms and its fluctuations grow, even when the query and keys are unrelated. The slider shows three keys whose adjacent gaps equal the standard deviation $\sqrt{d_h}$ of such a noise score. Before you move it, predict whether the winning key changes.
+
+<Spread />
+
+The winner stays the same. At width 64 the unscaled scores are $(8,0,-8)$, and key A receives 99.97% of the weight. Dividing by $\sqrt{64}=8$ gives $(1,0,-1)$ and 66.52%. The ranking is unaffected by any positive divisor. What changes is how much the other two values contribute.
+
+[Vaswani et al. (2017), section 3.2.1](https://arxiv.org/pdf/1706.03762#page=4) introduced the divisor for this reason. They cite [Britz et al. (2017)](https://arxiv.org/pdf/1703.03906#page=6), who had found that a dot product falls behind an additive score in wide attention layers, and suspect that large dot products push the softmax into regions where its gradient is very small. Their footnote 4 gives the variance calculation below. They present the effect on training as a suspicion, and the paper has no experiment without the divisor.
+
+> **Scaled dot products.** If the coordinates of $q,k\in\mathbb R^{d_h}$ are independent with mean zero and variance one, then $q^\top k$ has variance $d_h$ and $q^\top k/\sqrt{d_h}$ has variance one, for every width.
+
+Why the square root and not $d_h$ itself, what does a variance of one imply about the weights, and what happens once training has made the coordinates dependent?
+
+</Section>
+
+<Section id="walk" title="A random walk with one step per coordinate">
+
+Suppose each product $q_ik_i$ is $+1$ or $-1$ with equal probability, independently across coordinates. The score is then the endpoint of a random walk with $d_h$ steps. After two steps the possible endpoints are $2,0,0,-2$. Their mean is zero and their mean square is $(4+0+0+4)/4=2$, so the root mean square distance from zero is $\sqrt2$. In general each new step adds one to the mean square, because the cross term between the step and the previous position averages to zero. After $d_h$ steps the typical distance is $\sqrt{d_h}$, although a walk that always goes right reaches $d_h$.
+
+The softmax depends on the gap between two scores that share a query. At each coordinate the gap changes by $q_i(k_i-k_i')$. With independent fair signs the two keys agree half the time, which gives a zero step, and otherwise the step is $+2$ or $-2$. The mean square of a step is 2, so the gap has typical size $\sqrt{2d_h}$. Sharing the query does not cancel the growth.
+
+This settles the choice of divisor. Dividing by $d_h$ would make the typical gap $\sqrt{2/d_h}$, which tends to zero, and the weights of a wide head would start out nearly uniform whatever the keys are. Dividing by $\sqrt{d_h}$ is the only power that leaves the typical gap independent of the width. A query that is aligned with one key gives a walk with a preferred direction, whose endpoint grows in proportion to $d_h$. After division it still grows as $\sqrt{d_h}$, so a trained head can make a decisive choice.
+
+</Section>
+
+<Section id="row" title="The variance of a dot product">
+
+Take $q=(1,1)$ and the keys $(1,1)$, $(1,-1)$ and $(-1,-1)$. The dot products are $2,0,-2$, and without scaling the weights are $0.867,0.117,0.016$. Dividing by $\sqrt2$ gives scores $\sqrt2,0,-\sqrt2$ and weights $0.768,0.187,0.045$. With scalar values $2,1,0$ the scaled lookup returns about $1.723$. The second key contributes although its dot product is zero, since a score of zero has exponential weight one before normalisation. Only a mask removes a key altogether.
+
+The random walk used signs. The general statement needs only two moments. Let all coordinates of $q$ and $k$ be mutually independent with mean zero and variance one, and write $X_i=q_ik_i$. Independence factors both moments of the product,
+
+$$
+\mathbb E[X_i]=\mathbb E[q_i]\,\mathbb E[k_i]=0,
+\qquad
+\operatorname{Var}(X_i)=\mathbb E[q_i^2]\,\mathbb E[k_i^2]-0^2=1 .
+$$
+
+The products $X_i$ use disjoint sets of independent coordinates, so they are independent and their variances add. A constant multiplier enters a variance squared. Therefore
+
+$$
+\operatorname{Var}(q^\top k)=\sum_i\operatorname{Var}(X_i)=d_h,
+\qquad
+\operatorname{Var}\left(\frac{q^\top k}{\sqrt{d_h}}\right)=\frac{d_h}{d_h}=1.
+$$
+
+For a second key $k'$, independent of both, the difference $k_i-k_i'$ has mean zero and variance 2. The same calculation gives the gap variance $2d_h$ before scaling and 2 afterwards. It does not assume that the two scores are independent of each other, and in general they are not, because they share $q$.
+
+### How many keys share the weight
+
+A variance of one says how far apart two scores lie. It leaves open how the weight divides among many keys. Hold the query fixed with $\lVert q\rVert^2=d_h$, its expected value, and let the $N$ keys be independent Gaussian vectors. Given $q$, the scaled scores $s_j$ are then independent standard normal variables. Measure the spread of the weights by $1/\sum_ja_j^2$, which equals $m$ when $m$ keys share the weight equally. Since $\mathbb E[e^{ts}]=e^{t^2/2}$ for a standard normal $s$, the law of large numbers gives, as $N$ grows,
+
+$$
+\frac1{\sum_ja_j^2}
+=\frac{\left(\sum_je^{s_j}\right)^2}{\sum_je^{2s_j}}
+\approx\frac{N^2e}{N e^{2}}=\frac Ne .
+\tag{1}
+$$
+
+At initialisation about 37% of the keys effectively share the weight, whatever the head width. Without the divisor the scores have variance $d_h$, and the same ratio of expectations is $Ne^{-d_h}$. For $d_h=64$ this is far below one for any practical $N$, although $1/\sum_ja_j^2$ can never be less than one. The sums are then dominated by their largest terms, the law of large numbers does not apply at that $N$, and a few keys take nearly all the weight. In a simulation with 1,024 keys at width 64, the median of $1/\sum_ja_j^2$ over 400 draws is 389 with scaling and 1.8 without.
+
+</Section>
+
+<Section id="gradient" title="Gradients of the scores and the values">
+
+Let $z$ be a row of scaled scores and $p=\operatorname{softmax}(z)$. As derived for <Link id="softmax" />,
+
+$$
+\frac{\partial p_i}{\partial z_i}=p_i(1-p_i),
+\qquad
+\frac{\partial p_i}{\partial z_j}=-p_ip_j\quad(j\ne i).
+$$
+
+All these derivatives approach zero when one weight approaches one. Then a small change in the query or the keys hardly alters the output, and the loss sends them almost no gradient. In the slider at width 64, the derivative of the winning weight with respect to its own logit is $0.000335$ without scaling and $0.223$ with it. The comparison with respect to the raw dot product includes the chain-rule factor $1/\sqrt{d_h}$, which leaves $0.0278$, still 83 times the unscaled value.
+
+The values are not affected in the same way. The derivative of the output with respect to $v_j$ is $a_j$, so a saturated row still trains the winning value. What it can no longer do is learn to read from somewhere else.
+
+For self-attention with $h$ <Link id="heads">heads</Link>, each with value width $d_h$, the arrays $Q,K,V$ have shape $[B,h,N,d_h]$. The transpose exchanges only the last two axes, so that each row holds one score per key.
+
+~~~text
+scores = Q @ transpose_last_two(K)    # [B,h,N,N]
+scores = scores / sqrt(width_of_Q)
+weights = softmax(scores, axis=keys)
+output = weights @ V                  # [B,h,N,d_h]
+~~~
+
+<CodeOnly>
+
+~~~python
+import math
+import torch
+
+def lookup(q, k, v):
+    scores = q @ k.transpose(-2, -1) / math.sqrt(q.size(-1))
+    return scores.softmax(-1) @ v
+
+q = torch.tensor([[1., 1.]])
+k = torch.tensor([[1., 1.], [1., -1.], [-1., -1.]])
+v = torch.tensor([[2.], [1.], [0.]])
+print(lookup(q, k, v))
+~~~
+
+The example keeps one query and one value channel. The last multiplication replaces the key axis with that single channel.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="diagnose" title="What the divisor does not control">
+
+**The width in the divisor.** The sum has one term per coordinate of a single head, so the divisor uses $d_h$. Dividing by $\sqrt d$ with $d=hd_h$ makes the scores smaller by a further factor $\sqrt h$, and the weights start out closer to uniform than intended. To diagnose a head whose weights are nearly one-hot at the first step, measure the standard deviation of its unmasked scores before and after scaling, and check the last dimension of the query after the heads are split.
+
+**Dependent coordinates.** Independence across coordinates is essential. If every coordinate repeats the first, the score is $d_hq_1k_1$, with standard deviation $d_h$. Trained projections produce dependent coordinates and change their variances, so after training the divisor guarantees nothing about the scores. [Dehghani et al. (2023), section 2](https://arxiv.org/pdf/2302.05442#page=2) saw this in vision transformers with about 8 billion parameters. After a few thousand steps the loss diverged, because very large attention logits had made the weights almost one-hot. They removed the divergence by applying layer normalisation to the queries and keys before the dot product. [Henry et al. (2020)](https://arxiv.org/pdf/2010.04245#page=2) had earlier given each query and key unit length and replaced the divisor by a learned multiplier. The scores are then bounded by the multiplier, at the price discussed under [bounded scores](#/attention/choice): with a fixed bound, the largest weight tends to zero as the number of keys grows.
+
+**The number of keys.** By (1), the scaled weights spread over a fixed fraction of the keys, so the weight of any one key falls as $1/N$ at initialisation. The divisor corrects for the width of a head and does nothing about the length of the sequence. Nor does it reduce the $BhN^2$ scores that have to be computed.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
+<details>
+<summary>What happens if you subtract the row maximum instead?</summary>
+
+Every exponential acquires the same factor, which cancels. Subtraction protects the arithmetic from overflow but leaves all the probability ratios unchanged.
+
+</details>
+
+<details>
+<summary>What if you remove scaling and quadruple the head width?</summary>
+
+Under the independent-coordinate model the variance quadruples and the standard deviation doubles. Typical gaps double, so each typical ratio of two weights is squared.
+
+</details>
+
+<details>
+<summary>Does the argument still work if every coordinate repeats the first?</summary>
+
+No. All the steps now agree. The sum is the first product times the width, so its standard deviation grows in proportion to the width.
+
+</details>
+
+<details>
+<summary>Why can two heads still choose different keys?</summary>
+
+Their learned projections produce different queries and keys. The common positive divisor preserves each head's own ranking.
+
+</details>
+
+<details>
+<summary>The coordinates of the queries have variance a and those of the keys variance b, all independent with mean zero. Which divisor restores unit variance, and which initialisation makes a divisor unnecessary?</summary>
+
+Each product has variance $ab$, so the divisor is $\sqrt{abd_h}$. If the projections are initialised so that $ab=1/d_h$, the initial scores have variance one without any divisor. The two choices agree at the first step. They then train differently, because the gradient with respect to the projections, and hence the relative size of an update, depends on where the factor sits.
+
+</details>
+
+</Section>

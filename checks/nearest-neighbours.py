@@ -59,5 +59,5 @@ S = 58
 P = lambda pts: "[" + ",".join(f"[{180 + S * x:.0f},{124 - S * y:.0f}]" for x, y in pts.tolist()) + "]"
 R = album.norm(dim=1).sort().values
 fig = {"terns": P(terns), "gulls": P(gulls), "r1": f"{S * R[0]:.1f}", "r3": f"{S * R[2]:.1f}"}
-page = open("src/chapters/nearest-neighbours.mdx").read()
+page = open("book/chapters/nearest-neighbours.mdx").read()
 assert all(p in page for p in fig.values())

@@ -86,7 +86,7 @@ for i in (1, 2, 4, 5):
     assert side[i] * (points[i] @ w + b) > 0
 certificate(points.repeat(2, 1), side.repeat(2), w, b, a.repeat(2) / 2)
 for path in ("M40 236V16M40 236H282", "M40 60L216 236", "M40 148L128 236M84 16L260 192"):
-    assert path in open("src/chapters/svm.mdx").read()
+    assert path in open("book/chapters/svm.mdx").read()
 torch.set_default_dtype(torch.float)
 
 scores = torch.linspace(-3., 3., 121, dtype=torch.double)

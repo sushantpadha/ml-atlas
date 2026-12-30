@@ -45,5 +45,5 @@ X = lambda s: 44 + 316 * s
 Y = lambda p: 164 - 140 * p
 curve = lambda f: "M" + "L".join(f"{X(i / 40):.1f} {Y(f(i / 40)):.1f}" for i in range(41))
 fig = {"flag": curve(both), "one": curve(lambda s: s)}
-page = open("src/chapters/pretraining-data.mdx").read()
+page = open("book/chapters/pretraining-data.mdx").read()
 assert all(p in page for p in fig.values())

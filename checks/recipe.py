@@ -58,5 +58,5 @@ pts = [i / 2 for i in range(33)]
 path = lambda f: "M" + "L".join(f"{X(c):.1f} {Y(f(c) / f(0)):.1f}" for c in pts)
 fig = {"square": path(square), "size": path(size), "c8": f"{X(8):.1f}", "s8": f"{Y(square(8) / square(0)):.1f}",
        "c5": f"{X(5):.1f}", "a5": f"{Y(size(5) / size(0)):.1f}"}
-page = open("src/chapters/recipe.mdx").read()
+page = open("book/chapters/recipe.mdx").read()
 assert all(p in page for p in fig.values())

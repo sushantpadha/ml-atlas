@@ -58,6 +58,6 @@ PY = lambda s: 166 - 142 * s
 grid = [10 ** (-3 + 5 * i / 50) for i in range(51)]
 path = lambda s: "M" + "L".join(f"{PX(l):.1f} {PY(share(s, l)):.1f}" for l in grid)
 fig = {"strong": path(2), "weak": path(0.2), "xa": f"{PX(0.04):.1f}", "xb": f"{PX(4):.1f}"}
-page = open("src/chapters/ridge.mdx").read()
+page = open("book/chapters/ridge.mdx").read()
 assert all(p in page for p in fig.values())
 torch.set_default_dtype(torch.float)

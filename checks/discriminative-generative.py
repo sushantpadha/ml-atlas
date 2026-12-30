@@ -100,5 +100,5 @@ PY = lambda e: 176 - 520 * (e - 0.15)
 path = lambda v: "M" + "L".join(f"{PX(n):.1f} {PY(e):.0f}" for n, e in zip(sizes, v))
 print([PX(n) for n in (8, 32, 128, 512)])
 fig = {"nb": path(gen), "lr": path(dis)}
-page = open("src/chapters/discriminative-generative.mdx").read()
+page = open("book/chapters/discriminative-generative.mdx").read()
 assert all(p in page for p in fig.values())

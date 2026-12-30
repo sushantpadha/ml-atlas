@@ -1,4 +1,4 @@
-// Canonical symbol table matching src/notation.md, with plain-ASCII search aliases.
+// Canonical symbol table matching book/notation.md, with plain-ASCII search aliases.
 export type SymbolEntry = {
   symbol: string;
   aliases: string[];

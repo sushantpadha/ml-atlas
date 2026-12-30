@@ -34,7 +34,7 @@ Y = lambda v: 164 - 140 * v
 curve = lambda f: "M" + "L".join(f"{X(n):.1f} {Y(f(n)):.1f}" for n in xs)
 fig = {"cover": curve(lambda n: cover(p, n)), "pick": curve(pick_right)}
 print(round(X(44), 1), round(Y(pick_right(44)), 1), round(pick_right(44), 2))
-page = open("src/chapters/verifiers.mdx").read()
+page = open("book/chapters/verifiers.mdx").read()
 assert all(s in page for s in fig.values())
 
 # Closed form of the trap model, its maximum, and the effect of halving the fooling rate.

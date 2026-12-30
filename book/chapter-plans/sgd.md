@@ -76,7 +76,7 @@ Proof: descent lemma in expectation, then ||grad f||^2 >= 2 mu (f - f*), then un
 - `goyal17`, pp. 2-3: linear scaling and warmup.
 - `shallue19`, pp. 1, 15-16: test of scaling and its limits.
 
-**Packed.** `.sources/packs/sgd.md` settles the open points, and `.sources/packs/sgd-check.py` reproduces its numbers.
+**Packed.** `book/packs/sgd.md` settles the open points, and `book/packs/sgd-check.py` reproduces its numbers.
 - The main bound matches `bcn18` Theorem 4.6, whose mu is an angle constant and whose c is our mu.
 - Bounded variance fails for least squares, so the more general assumption goes beside the theorem, with a smaller step cap.
 - On the quadratic the exact floor is 1/(2 - eta) of the bound: half for small steps, equal at eta = 1/L.

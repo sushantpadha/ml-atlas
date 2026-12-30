@@ -9,7 +9,7 @@ import {
 import { book } from "./book";
 import { byId, type Chapter } from "./graph";
 import { IconInfo } from "./icons";
-import sources from "./sources.json";
+import sources from "../book/sources.json";
 export type Progress = Record<string, string[]>;
 export type SetProgress = Dispatch<SetStateAction<Progress>>;
 export function useStored<T>(key: string, initial: T | (() => T)) {
@@ -48,7 +48,7 @@ export const statusInfo: Record<
   },
   reviewed: {
     label: "Reviewed",
-    summary: "Checks passed in docs/reviews/; awaiting final sign-off",
+    summary: "Checks passed in book/reviews/; awaiting final sign-off",
   },
   done: {
     label: "Done",

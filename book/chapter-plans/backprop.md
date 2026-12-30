@@ -69,7 +69,7 @@ research:
 - `baydin-ad`: survey of systems.
 - `chen-sublinear`, pp. 4-6, 8: checkpointing.
 
-**Packed.** `.sources/packs/backprop.md` settles the open points. Linnainmaa's reverse sweep (1976) served rounding-error analysis, Werbos's thesis (1974) served statistical models, and his application to networks dates from 1981. The normalisation VJP in the pack's appendix goes to `batchnorm`.
+**Packed.** `book/packs/backprop.md` settles the open points. Linnainmaa's reverse sweep (1976) served rounding-error analysis, Werbos's thesis (1974) served statistical models, and his application to networks dates from 1981. The normalisation VJP in the pack's appendix goes to `batchnorm`.
 
 ## Old frame lines that differ, to trim
 

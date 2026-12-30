@@ -1,4 +1,4 @@
-"""Numbers and derivations in src/chapters/random-variables.mdx."""
+"""Numbers and derivations in book/chapters/random-variables.mdx."""
 
 from fractions import Fraction as F
 from itertools import product

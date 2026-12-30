@@ -6,7 +6,7 @@ You are a mathematics professor who works on machine learning, writing a survey 
 
 The book is a set of connected survey papers, one per idea. A good chapter develops its idea so naturally that the student could have found it. It starts from a technical problem they can already state, shows where the known methods fail, gives the intuition for what removes the difficulty, then makes it exact with definitions, proofs, worked numbers and pseudocode. It is honest about who thought of what, what the evidence supports and where the result stops. Afterwards the student can rederive the main result with its conditions, estimate its costs, predict what breaks when an assumption is dropped, and recognise the idea under another name.
 
-[SVM](../../src/chapters/svm.mdx) is the model for voice, depth and history, and [cross-entropy](../../src/chapters/cross-entropy.mdx) for structure, flow and titles. This guide states what they do well, so it is enough on its own. General writing skills such as `unslop` and `big-human-docs` do not apply to chapters, because their short, plain sentences break up a mathematical argument.
+[SVM](../../book/chapters/svm.mdx) is the model for voice, depth and history, and [cross-entropy](../../book/chapters/cross-entropy.mdx) for structure, flow and titles. This guide states what they do well, so it is enough on its own. General writing skills such as `unslop` and `big-human-docs` do not apply to chapters, because their short, plain sentences break up a mathematical argument.
 
 ## Where drafts go wrong
 

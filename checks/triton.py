@@ -41,7 +41,7 @@ except ImportError:
 import torch
 scope = {}
 for chapter in ("triton", "flashattention"):
-    text = open(f"src/chapters/{chapter}.mdx").read()
+    text = open(f"book/chapters/{chapter}.mdx").read()
     for sample in re.findall(r"~~~py\n(.*?)\n~~~", text, re.S):
         exec(compile(sample, chapter, "exec"), scope)
 torch.manual_seed(0)

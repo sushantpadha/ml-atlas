@@ -1,6 +1,6 @@
 # MDX
 
-`src/chapters/<id>.mdx` starts with its imports, if any, then the abstract, then only `<Section>` blocks.
+`book/chapters/<id>.mdx` starts with its imports, if any, then the abstract, then only `<Section>` blocks.
 
 ```mdx
 <Section id="loss" title="The symmetric contrastive loss">
@@ -50,7 +50,7 @@ A citation is a Markdown link, as in `[Frome et al. (2013), section 3](https://.
 `npm run check` tests links, math, code samples and the number of hidden answers. A pseudocode block has at most 19 lines. A `full` chapter needs at least three `<details>` blocks and a `standard` one needs at least one. The check misses these:
 
 - Keep existing section ids, because the reader's notes depend on them. The app numbers the sections.
-- Follow the symbols in [notation](../../src/notation.md). Use ASCII prose, straight quotes and sentence case.
+- Follow the symbols in [notation](../../book/notation.md). Use ASCII prose, straight quotes and sentence case.
 - Write code in PyTorch, and GPU code in CUDA C++ or Triton. Say on the page when GPU code has not been run.
 - Fence pseudocode with `~~~text`, and samples with `~~~python`, copied verbatim from `checks/<id>.py`. The check skips other fences. Wrap both in `<CodeOnly>`.
 - Keep existing prediction prompts. Leave the A0, A1 and Data exercises unsolved.

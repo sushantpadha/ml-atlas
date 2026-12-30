@@ -64,7 +64,7 @@ def clipped(v):
     f = (v[first - 1] - 0.3) / (v[first - 1] - v[first])
     return f"M{PX(first - 1 + f):.0f} {PY(0.3):.0f}L" + path({k: e for k, e in v.items() if k >= first})[1:]
 fig = {"bias": clipped(b), "variance": path({k: r[1] for k, r in rows.items()}), "total": clipped(total)}
-page = open("src/chapters/bias-variance-tradeoff.mdx").read()
+page = open("book/chapters/bias-variance-tradeoff.mdx").read()
 assert all(p in page for p in fig.values())
 # Equicorrelated errors: the variance of an average stops at rho times one variance.
 M, rho = 10, 0.3

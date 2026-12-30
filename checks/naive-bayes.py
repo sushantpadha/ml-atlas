@@ -53,5 +53,5 @@ U = 62
 f = lambda v: f"{v:.1f}"
 fig = {"late": f(U * math.log(3)), "refund": f(U * math.log(6)), "total": f(U * math.log(6)), "when": f(U * math.log(3)),
        "wx": f(196 - U * math.log(3)), "lx": f(202 + U * math.log(3)), "rx": f(202 + U * math.log(6)), "tx": f(202 + U * math.log(6)), "wt": f(190 - U * math.log(3))}
-page = open("src/chapters/naive-bayes.mdx").read()
+page = open("book/chapters/naive-bayes.mdx").read()
 assert all(p in page for p in fig.values())

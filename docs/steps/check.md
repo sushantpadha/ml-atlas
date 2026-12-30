@@ -2,19 +2,19 @@
 
 Answer the questions that have a right answer. Start in a fresh session, and finish and commit each chapter before the next.
 
-**Read:** `book/chapter-plans/<id>.md`, `src/chapters/<id>.mdx`, `.sources/packs/<id>.md` (or its survey's), `docs/reviews/<id>.md` if there is one, `src/notation.md`, `docs/style/sources.md`, `docs/style/figures.md` and `docs/style/glossary.md`. Before you change code or a citation in the text, read `docs/style/mdx.md`.
+**Read:** `book/chapter-plans/<id>.md`, `book/chapters/<id>.mdx`, `book/packs/<id>.md` (or its survey's), `book/reviews/<id>.md` if there is one, `book/notation.md`, `docs/style/sources.md`, `docs/style/figures.md` and `docs/style/glossary.md`. Before you change code or a citation in the text, read `docs/style/mdx.md`.
 
-**Write:** `checks/<id>.py`, corrections in the text, and `docs/reviews/<id>.md`.
+**Write:** `checks/<id>.py`, corrections in the text, and `book/reviews/<id>.md`.
 
 1. **Structure.** The text covers the planned topics in an order where each follows from the last. It repeats nothing that another chapter owns. If this fails, record `FAIL` and send the chapter back to Draft before checking anything below.
 2. **Math.** Rederive every equation. Compute every number in `checks/<id>.py`, with an `assert` for each. The script runs on a CPU, and each `~~~python` sample in the text is an exact copy of lines in it that also runs alone.
-3. **Sources.** Look up the facts that Draft listed as missing. Open each cited page and confirm that it supports its claim or threshold. Every number, date and benchmark has a citation or comes from the script. Propose an entry for each cited source that `src/sources.json` lacks.
+3. **Sources.** Look up the facts that Draft listed as missing. Open each cited page and confirm that it supports its claim or threshold. Every number, date and benchmark has a citation or comes from the script. Propose an entry for each cited source that `book/sources.json` lacks.
 4. **Figures.** Each one shows what the text uses it for, and is credited.
 5. **Terms.** Run `npm run glossary -- <id>` for the candidates, and read the abstract, core statement and bold definitions. Each term is already in the glossary, proposed as a new entry or alias, or rejected. New symbols follow the notation.
 
 Fix what is wrong. Remove or weaken what you cannot support, and record it. If the plan says `reviewed` or `done`, set it back to `drafted` and run `npm run plans`. Commit `Check <id>`.
 
-Replace `docs/reviews/<id>.md` with:
+Replace `book/reviews/<id>.md` with:
 
 - a first line that starts with `CHECKED` if every remaining claim is supported or listed as minor and unverified, else `FAIL` and why. Review changes it to `PASS`.
 - briefly: checked, fixed, added claims, unverified, where to look

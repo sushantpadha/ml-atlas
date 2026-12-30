@@ -70,7 +70,7 @@ research:
 - `deletang23`, pp. 1-3: later test through compression.
 - `hui-belkin`, pp. 1-2: squared loss is competitive (22 of 28 tasks).
 
-**Packed.** `.sources/packs/cross-entropy.md` settles the open points.
+**Packed.** `book/packs/cross-entropy.md` settles the open points.
 - With three or more outcomes and positive forecasts, a finite local score is proper exactly when it is a_x - lambda log q(x) with lambda >= 0, and strictly proper when lambda > 0. The pack's proof assumes no smoothness, and the coordinator checked it. For countably many outcomes p and q differ in two places only, so the same proof applies when the expected losses are finite.
 - Cite Table 1 of `deletang23`, whose abstract gives different numbers.
 - "22 of 28" in `hui-belkin` means better or equal, with the loss rescaled at 42 or more classes.

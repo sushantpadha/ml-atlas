@@ -1,6 +1,6 @@
 """Recompute the numbers of the rag chapter with the standard library.
 
-The optional model run needs PyTorch and Transformers. Its snapshots are pinned in .sources/packs/rag.md, section 5.
+The optional model run needs PyTorch and Transformers. Its snapshots are pinned in book/packs/rag.md, section 5.
 """
 import math
 

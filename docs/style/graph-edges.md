@@ -26,7 +26,7 @@ graph-edges:
     - { to: mqa, why: "Eight groups approached multi-head quality at speed close to MQA.", source: gqa }
 ```
 
-- `needs` is required and may be empty. `needs` and `coveredBy` are lists of ids. Every other kind takes `to`, `why` and an optional `source`, an id in `src/sources.json`.
+- `needs` is required and may be empty. `needs` and `coveredBy` are lists of ids. Every other kind takes `to`, `why` and an optional `source`, an id in `book/sources.json`.
 - `why` is shown to the reader. It says what carries over and what differs. A `sameIdea` appears in the Connections of both chapters, and the other kinds with a `why` appear on the mega map.
 - `needs` alone sets reading order, and it may not form a cycle. Everything a tour chapter needs is also on the tour.
 - `coveredBy` is for planning, and the reader does not see it. A chapter may have two.

@@ -3,13 +3,18 @@
     python3 tools/sources.py add <file.pdf> [more.pdf ...]
     python3 tools/sources.py find <regex> [name part] [--context N]
     python3 tools/sources.py page <name part> <first> [last]
+    python3 tools/sources.py missing
 
 `add` reads the text layer and runs OCR only on pages where that layer is
 missing or garbled. Page numbers are PDF pages. Tesseract cannot read
 equations, so look at the page image before quoting one from an OCR page.
+
+`missing` lists ids in book/sources.json with no local copy, leaving out links
+to web pages, blogs, docs, code and data.
 """
 
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -17,8 +22,10 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from urllib.parse import urlsplit
 
-ROOT = Path(__file__).resolve().parent.parent / ".sources"
+REPO = Path(__file__).resolve().parent.parent
+ROOT = REPO / "library"
 TEXT = ROOT / "text"
 # Pages run in parallel, so each Tesseract process gets one thread.
 os.environ["OMP_THREAD_LIMIT"] = "1"
@@ -48,7 +55,7 @@ def ocr(pdf, number):
 
 
 def name_of(pdf):
-    # Papers are saved as .sources/<id>/paper.pdf, so the folder names them.
+    # Papers are saved as library/papers/<id>/paper.pdf, so the folder names them.
     raw = pdf.parent.name if pdf.stem == "paper" else pdf.stem
     return re.sub(r"[^\w.-]+", "-", raw).strip("-").lower()
 
@@ -105,6 +112,41 @@ def show(part, first, last):
         print(f"== {file.stem} PDF p. {number}\n{pages[number - 1].strip()}\n")
 
 
+def is_link(url, kind):
+    """A source that is read online. Matching recorded the kind of older ids."""
+    if kind:
+        return kind in {"web", "blog", "docs", "code", "data"}
+    parts = urlsplit(url)
+    return (parts.hostname in {"github.com", "huggingface.co"}
+            or (parts.hostname or "").startswith("docs.") or "/docs/" in parts.path)
+
+
+def has_copy(key, matched):
+    folder = ROOT / "papers" / key
+    if any(p.is_file() for p in folder.rglob("*")):
+        return True
+    if (ROOT / "books" / f"{key}.pdf").exists() or (TEXT / f"{key}.txt").exists():
+        return True
+    if not matched:
+        return False
+    # Some copies are filed under another name than the id.
+    path = Path(matched)
+    if path.parent.name in ("books", "text"):
+        return (ROOT / path.parent.name / path.name).exists()
+    return (ROOT / "papers" / path.parent.name / path.name).exists()
+
+
+def missing():
+    sources = json.loads((REPO / "book/sources.json").read_text())
+    matches = json.loads((REPO / "docs/migration/library-matches.json").read_text())
+    gone = [key for key, source in sources.items()
+            if not is_link(source["url"], matches.get(key, {}).get("kind"))
+            and not has_copy(key, matches.get(key, {}).get("path"))]
+    for key in sorted(gone):
+        print(f"{key}: {sources[key]['title']} <{sources[key]['url']}>")
+    print(f"{len(gone)} missing", file=sys.stderr)
+
+
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 commands = parser.add_subparsers(dest="command", required=True)
 c = commands.add_parser("add")
@@ -117,6 +159,7 @@ c = commands.add_parser("page")
 c.add_argument("name")
 c.add_argument("first", type=int)
 c.add_argument("last", type=int, nargs="?")
+commands.add_parser("missing")
 args = parser.parse_args()
 if args.command == "add":
     failed = []
@@ -127,6 +170,8 @@ if args.command == "add":
             failed.append(f"{item}: {problem}")
     if failed:
         sys.exit("\n".join(failed))
+elif args.command == "missing":
+    missing()
 elif args.command == "find":
     find(args.pattern, args.name, args.context)
 else:

@@ -1,6 +1,6 @@
 # Glossary
 
-`src/glossary.json` holds every term. Check proposes entries in the chapter's review file, and Publish applies them. The build collects each term's occurrences with `glossary-hits.ts`, so you write only the entries.
+`book/glossary.json` holds every term. Check proposes entries in the chapter's review file, and Publish applies them. The build collects each term's occurrences with `tools/glossary-hits.ts`, so you write only the entries.
 
 ## What counts as a term
 
@@ -9,7 +9,7 @@ Add a term when the chapter defines it and another chapter uses it, or when it n
 ## An entry
 
 - `id`: kebab-case. `term`: the name the defining chapter uses.
-- `symbol`: only if the chapters or `src/notation.md` use one.
+- `symbol`: only if the chapters or `book/notation.md` use one.
 - `aliases`: other names and word forms for the same thing, or a special case no reader would look up on its own. An opposite, a reciprocal, a broader idea or a different object, such as a loss beside its model, gets its own entry.
 - `definition`: one sentence in plain Unicode, checked against the defining chapter, and against its source when the claim is doubtful.
 - `keyChapters`: the chapter that teaches the term first, not one that only uses it. If no written chapter teaches it and a planned one will, that one comes first. The rest are written.

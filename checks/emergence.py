@@ -30,5 +30,5 @@ Y = lambda v: 164 - 140 * v
 curve = lambda f: "M" + "L".join(f"{X(19 + i * 7 / 56):.1f} {Y(f(19 + i * 7 / 56)):.1f}" for i in range(57))
 fig = {"token": curve(token), "answer": curve(lambda x: token(x) ** 20)}
 print([(k, round(X(k), 1)) for k in (20, 22, 24, 26)], Y(token(21)), Y(token(24) ** 20))
-page = open("src/chapters/emergence.mdx").read()
+page = open("book/chapters/emergence.mdx").read()
 assert all(p in page for p in fig.values())

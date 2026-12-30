@@ -75,7 +75,7 @@ PX = lambda m: 48 + 107 * math.log10(m)
 PY = lambda e: 176 - 520 * e
 path = lambda v: "M" + "L".join(f"{PX(m):.1f} {PY(v[m - 1]):.0f}" for m in marks if v[m - 1] <= 0.3)
 fig = {"train": path(seen), "fast": path(fast), "slow": path(slow)}
-page = open("src/chapters/boosting.mdx").read()
+page = open("book/chapters/boosting.mdx").read()
 assert all(p in page for p in fig.values())
 
 # A target typed as 900: squared error isolates it, absolute loss recovers 2 and 10.

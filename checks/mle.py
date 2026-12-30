@@ -1,4 +1,4 @@
-"""Numbers and derivations in src/chapters/mle.mdx. Entropy units are nats."""
+"""Numbers and derivations in book/chapters/mle.mdx. Entropy units are nats."""
 
 import itertools
 import math

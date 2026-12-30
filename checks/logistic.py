@@ -63,7 +63,7 @@ PX, PY = lambda f: 42 + 40 * f, lambda q: 156 - 90 * q
 pts = [i / 5 for i in range(42)]
 fig = {"curve": "M" + "L".join(f"{PX(f):.1f} {PY(chance(f)):.1f}" for f in pts),
        "line": f"M{PX(0):.1f} {PY(at(0)):.1f}L{PX(7.4):.1f} {PY(at(7.4)):.1f}"}
-page = open("src/chapters/logistic.mdx").read()
+page = open("book/chapters/logistic.mdx").read()
 assert all(p in page for p in fig.values())
 fig_paths = dict(fig)
 
@@ -141,7 +141,7 @@ for gap, want in ((2, 2.46), (4, 1.18)):
         near([lo, hi, hi - lo], [0.389, 0.611, 0.222])
         near([sig(-3), sig(-1), sig(1), sig(3)], [0.047, 0.269, 0.731, 0.953])
         near([sig(-1) - sig(-3), sig(3) - sig(1)], [0.222, 0.222])
-page = open("src/chapters/logistic.mdx").read()
+page = open("book/chapters/logistic.mdx").read()
 assert all(p_ in page for p_ in fig_paths.values()) and page.count("<summary>") == 7
 import re
 here = open("checks/logistic.py").read()

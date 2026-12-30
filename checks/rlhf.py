@@ -39,5 +39,5 @@ Y = lambda v: 164 - 140 * v / 4
 curve = lambda f: "M" + "L".join(f"{X(i / 4):.1f} {Y(f(i / 4)):.1f}" for i in range(37) if f(i / 4) <= 4)
 fig = {"proxy": curve(proxy), "gold": curve(gold)}
 print(X(5), Y(2.5))
-page = open("src/chapters/rlhf.mdx").read()
+page = open("book/chapters/rlhf.mdx").read()
 assert all(p in page for p in fig.values())

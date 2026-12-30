@@ -61,5 +61,5 @@ pts = [10 ** (9.5 + 3 * i / 60) for i in range(61)]
 pts = [p for p in pts if loss(p, C / 6 / p) < 2.1]
 fig = {"iso": "M" + "L".join(f"{X(p):.1f} {Y(loss(p, C / 6 / p)):.1f}" for p in pts)}
 print([(v, round(Y(v), 1)) for v in (2.0, 2.05)], [(p, round(X(p * 1e9), 1), round(Y(loss(p * 1e9, C / 6 / (p * 1e9))), 1)) for p in (10, 70, 100, 280, 1000)])
-page = open("src/chapters/chinchilla.mdx").read()
+page = open("book/chapters/chinchilla.mdx").read()
 assert all(p in page for p in fig.values())

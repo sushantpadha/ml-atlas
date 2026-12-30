@@ -68,7 +68,7 @@ research:
 - `prenorm` p. 5, theorem 1. `glu` pp. 2-3. `rmsnorm` pp. 3-4. `ffnmemory` pp. 2-6.
 - `prunedheads` pp. 3-7: heads after training.
 
-**Packed.** `.sources/packs/block.md` settles the open points.
+**Packed.** `book/packs/block.md` settles the open points.
 - The Kronecker form is credited to Elhage et al. (2021). The rank is exactly h when the token maps and the feature maps are each linearly independent.
 - Section 4 proves that attention with residuals is linear on identical tokens, so it cannot compute XOR there. Keep the condition, since one different token removes the limit.
 - Yun's construction has no normalisation, unbounded weights and exponential depth.

@@ -8,7 +8,7 @@ M = window(8, 3)
 print(M.int(), M.sum().item())
 assert M.sum() == 21 == 8 * 3 - 3 * 2 // 2 and torch.ones(8, 8).tril().sum() == 36
 assert M[7].nonzero().flatten().tolist() == [5, 6, 7]
-page = open("src/chapters/sliding-window.mdx").read()
+page = open("book/chapters/sliding-window.mdx").read()
 assert page.count('height="22" opacity="0.5"') == 21 and page.count('height="22" fill="none"') == 15
 
 reach = torch.eye(8, dtype=torch.long)

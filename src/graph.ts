@@ -1,5 +1,5 @@
 import { book } from "./book";
-import type ledger from "./sources.json";
+import type ledger from "../book/sources.json";
 export const parts = [
   "Mathematics",
   "Classical ML",

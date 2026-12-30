@@ -19,7 +19,7 @@ export type PlannedChapter = {
   pack: boolean;
   sources: string[];
 };
-// `kind` and the ids are plain strings here. checks/graph.ts validates them.
+// `kind` and the ids are plain strings here. tools/graph.ts validates them.
 export type Edge = {
   from: string;
   to: string;

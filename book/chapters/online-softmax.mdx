@@ -1,0 +1,185 @@
+import Tiles from "../../src/Tiles"
+
+[Tiled attention](#/attention-tiling) reads a row of scores in pieces, while softmax normalises by a sum over the whole row and stays in floating-point range only relative to the largest score of the row. Online softmax ([Milakov and Gimelshein, 2018](https://arxiv.org/abs/1805.02867)) computes both quantities in one pass. It keeps the largest score so far and the sum of exponentials relative to it, and multiplies the old sum by one factor whenever the maximum rises. The same factor updates a weighted sum of values, so an attention output needs a state whose size does not depend on the length of the row. The method is exact in real arithmetic. It returns the normaliser and the output, but not the individual probabilities, whose scores have been discarded.
+
+<Section id="late" title="Softmax in one, two and three passes">
+
+For scores $s_1,\dots,s_n$, softmax returns $p_i=e^{s_i}/\sum_je^{s_j}$. The direct method reads the row once for the sum and again to write the probabilities. It fails in floating point, because $e^{s}$ exceeds the range of float32 already at $s=89$. The standard remedy uses the fact that a common shift cancels. With $m=\max_js_j$,
+
+$$
+p_i=\frac{e^{s_i-m}}{\sum_je^{s_j-m}},
+$$
+
+and every exponential is now at most one. The cost is a further pass, since $m$ has to be known before the sum can begin. Milakov and Gimelshein count the accesses. The direct method makes two loads and one store per element, and the safe method makes three loads and one store ([2018, Section 2](https://arxiv.org/abs/1805.02867)).
+
+In attention an additional pass is worse than an additional load, because the scores are not stored. A kernel that computes them in tiles must either recompute them or write the square matrix to device memory ([the softmax obstacle](#/softmax-tiling-problem/escapes)). For the head of 4096 tokens and tiles of 128 keys used in this part, each query sees 32 tiles, and the maximum may lie in the last.
+
+A small row shows what goes wrong when a tile is normalised too early. The first tile contains the scores $2$ and $1$, and its own softmax gives the first score about $73\%$. The next tile contains the score $4$, after which the first score has only about $11\%$ of the row. Any probability written after the first tile would have to be corrected.
+
+> **Online softmax.** After each tile, store the maximum of the scores seen so far and the sum of their exponentials relative to that maximum. When the maximum rises from $m$ to $m'$, multiply the stored sum by $e^{m-m'}$ before adding the new terms.
+
+Three questions remain. Why is one factor enough, does the order of the tiles matter, and how does attention obtain its output without the probabilities?
+
+</Section>
+
+<Section id="mass" title="Changing the reference of a sum">
+
+Call $e^{s_i-m}$ the **mass** of score $i$ relative to the reference $m$. A probability is a mass divided by the total mass. In the first tile the reference is $2$, the masses are $e^0=1$ and $e^{-1}\approx0.368$, and their sum is about $1.368$.
+
+The score $4$ then becomes the new reference. Before you select the second step, predict what happens to the ratio of the two old bars.
+
+<Tiles />
+
+Both old scores are now two units farther below the reference, so both masses are multiplied by $e^{-2}$ and their ratio is unchanged. A factor common to every term of a sum can be applied to the sum itself, so the individual masses are not needed. The old total becomes $1.368\,e^{-2}\approx0.185$, the new score adds one, and its probability is $1/1.185\approx84.38\%$.
+
+Without the correction the last score receives only $42.23\%$. The first and the last score then have equal mass although they differ by two, because each was measured relative to itself.
+
+If the last score is $0$ instead of $4$, the reference stays at $2$ and the old sum is left alone. The new score still contributes $e^{0-2}\approx0.1353$, for a total of about $1.5032$. A tile that does not raise the maximum still adds mass.
+
+</Section>
+
+<Section id="merge" title="The recurrence and its associativity">
+
+For a nonempty set $A$ of positions already read, define
+
+$$
+m=\max_{i\in A}s_i,\qquad z=\sum_{i\in A}e^{s_i-m}.
+$$
+
+Let $C$ be the next nonempty tile, disjoint from $A$. The maximum of the union is $m'=\max(m,\max_{j\in C}s_j)$. In the new sum, write each old term as $e^{s_i-m'}=e^{s_i-m}e^{m-m'}$. The second factor does not depend on $i$, hence
+
+$$
+z'=\sum_{i\in A}e^{s_i-m'}+\sum_{j\in C}e^{s_j-m'}
+=e^{m-m'}z+\sum_{j\in C}e^{s_j-m'}.
+$$
+
+By induction over the tiles, $(m,z)$ is correct after every tile, in particular after the last. This is Theorem 1 of Milakov and Gimelshein, who state it for one score at a time.
+
+**Range.** Since $m'\ge m$, the factor $e^{m-m'}$ lies in $(0,1]$. The largest score has mass one and every other mass is at most one, so $1\le z\le n$ after $n$ scores. The sum can therefore neither overflow for any practical $n$ nor vanish as a divisor. A mass may underflow to zero, but as $z\ge1$, its probability was smaller than the smallest number the format represents.
+
+**Order.** Two tiles can also be summarised separately and then combined. Define
+
+$$
+(m_1,z_1)\oplus(m_2,z_2)=\big(M,\;z_1e^{m_1-M}+z_2e^{m_2-M}\big),\qquad M=\max(m_1,m_2).
+$$
+
+Milakov and Gimelshein state without proof that $\oplus$ is associative and commutative (Section 3.1). To see this, assign to a pair the number $T=ze^m$, the raw sum of exponentials. The operation takes the maximum of the first entries and adds the numbers $T$, since $e^M(z_1e^{m_1-M}+z_2e^{m_2-M})=T_1+T_2$. A pair is determined by $m$ and $T$, and maximum and addition are both associative and commutative, so $\oplus$ is too. The proof uses $T$ only as a device. The algorithm never computes it, because it is the quantity that overflows. Tiles may thus be processed in any order or reduced in a tree by parallel workers, and only the rounding changes.
+
+**Start and masks.** Begin with $m=-\infty$ and $z=0$. The first finite maximum gives the factor zero, which is correct. A masked score is $-\infty$ and has mass zero. A tile in which every score is masked must be skipped while $m=-\infty$, because the subtraction would otherwise form $-\infty-(-\infty)$. A row that is masked entirely has no softmax and needs a convention.
+
+After the pass we know the normaliser of the row, but the pair $(m,z)$ does not determine the individual scores. A caller who wants every probability must read the scores a second time. For softmax alone, one pass has therefore been saved out of three, and the accesses per element fall from four to three.
+
+</Section>
+
+<Section id="values" title="The weighted sum of values">
+
+Attention does not ask for the probabilities. It asks for $\sum_ip_iv_i$, with a value vector $v_i\in\mathbb R^{d_v}$ for each key. This is again a ratio of two sums with the same masses. Keep the numerator
+
+$$
+u=\sum_{i\in A}e^{s_i-m}v_i .
+$$
+
+A change of reference multiplies each of its terms by the same scalar $e^{m-m'}$, so
+
+$$
+u'=e^{m-m'}u+\sum_{j\in C}e^{s_j-m'}v_j,
+$$
+
+and after the last tile $u/z=\sum_ip_iv_i$. Each tile can be discarded once its contribution has been added, which removes the second pass as well.
+
+In the example let the values be $3$, $0$ and $6$. The first tile gives $u=1\cdot3+e^{-1}\cdot0=3$. After the second, $u=3e^{-2}+6\approx6.406$ and the output is $6.406/1.185\approx5.405$, computed from the unrounded numbers.
+
+Now give every value a second coordinate equal to one, so that the values are $(3,1)$, $(0,1)$ and $(6,1)$. The second coordinate of $u$ then accumulates the masses themselves and equals $z$ after every tile, here $1.368$ and then $1.185$, and the output is $(5.405,1)$. The normaliser is thus the numerator for a constant value of one, which explains why both sums obey the same recurrence.
+
+For one query the state has $d_v+2$ numbers, whatever the length of the row. The tile of $L$ keys being processed needs its $L$ scores and $L\times d_v$ values in addition.
+
+<CodeOnly>
+
+~~~text
+m, z = -infinity, 0
+u = zeros(value_width)                 # [d_v]
+for scores, values in tiles:           # [L], [L,d_v]
+    new = max(m, max(scores))
+    scale = exp(m - new)
+    w = exp(scores - new)              # [L]
+    z = scale * z + sum(w)             # scalar
+    u = scale * u + w @ values         # [d_v]
+    m = new
+return u / z                           # [d_v]
+~~~
+
+~~~python
+import torch
+
+def attend(scores, values, tile):
+    m = scores.new_tensor(-torch.inf)
+    z = scores.new_zeros(())
+    u = values.new_zeros(values.size(1))
+    for x, v in zip(scores.split(tile), values.split(tile)):
+        new = torch.maximum(m, x.max())
+        scale = (m - new).exp()
+        w = (x - new).exp()
+        z = scale * z + w.sum()
+        u = scale * u + w @ v
+        m = new
+    return u / z
+
+scores = torch.tensor([2., 1., 4.])
+values = torch.tensor([[3., 1.], [0., 1.], [6., 1.]])
+print(attend(scores, values, 2))
+~~~
+
+This CPU example uses finite, nonempty scores and a positive tile length. It starts from a stored row, so it tests the recurrence alone. A fused kernel computes each tile of scores when it needs it.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="test" title="Evidence, related algorithms and limits">
+
+Milakov and Gimelshein measured the softmax itself on a V100. Up to about 1000 elements the direct, safe and online versions ran at similar speed. For longer vectors in a batch of 4000, where device memory was the limit, the online version was about $1.3$ times as fast as the safe one, close to the ratio $4/3$ of their accesses. With only 10 vectors the GPU was not saturated and the gain was about $1.15$ (Section 5.1). The gain grows when the consumer does not need the probabilities. Fused with a search for the five largest entries, online softmax needs one access per element instead of five, and approached a fivefold speedup on long vectors. The authors attribute a factor of $2.5$ to the fusion and $2$ to the online normaliser (Section 5.2).
+
+The paper treats the normaliser and says that a numerically stable online variance suggested the idea. Attention is a fusion of the same kind, with a weighted sum in place of the top entries. [FlashAttention](#/flashattention) makes it, and stores the normalised partial output $u/z$, whereas the recurrence above stores $u$, as [FlashAttention-2](#/flashattention-2/slow) does ([Dao et al., 2022, Algorithm 1](https://arxiv.org/abs/2205.14135); [Dao, 2023, Section 3.1.1](https://arxiv.org/abs/2307.08691)). Multiplying by $z$ converts one into the other.
+
+The method saves memory traffic and storage. It does not save arithmetic, since every score is still computed and exponentiated once, and the maxima and rescalings are added.
+
+A test should be able to detect a missing factor. If every key has the same value, the output must equal that value, which fails when only one of the two sums is rescaled. When the factor is missing from both, this test passes, because the masses are wrong in the same way above and below. Use unequal values with the largest score in the last tile to detect that error.
+
+### Check yourself
+
+<details>
+<summary>What is wrong with taking the softmax of each tile and averaging the outputs?</summary>
+
+Every tile then receives equal total weight. The correct weight of tile $t$ is its share $Z_t/Z$ of the raw sum of exponentials, so a tile of poor matches would count as much as the tile with the best key.
+
+</details>
+
+<details>
+<summary>What happens if the next score ties the maximum?</summary>
+
+The factor is one. The new score adds one unit of mass to $z$ and one copy of its value to $u$.
+
+</details>
+
+<details>
+<summary>Can the first probability be written after the first tile?</summary>
+
+Only provisionally. Its denominator depends on scores that have not been read, and it can only fall as they add mass.
+
+</details>
+
+<details>
+<summary>Two GPUs each hold half of the keys and values. What must they exchange to compute one query's output?</summary>
+
+Each computes $(m,z,u)$ on its half and sends these $d_v+2$ numbers. The combination is $\oplus$ with $u$ treated like $z$, followed by one division. No scores are exchanged.
+
+</details>
+
+<details>
+<summary>Can log-sum-exp of a long row be computed in the same way?</summary>
+
+Yes. After the last tile $\log\sum_ie^{s_i}=m+\log z$, and $1\le z\le n$ keeps the logarithm between $0$ and $\log n$. [The backward pass](#/flashattention-backward) of FlashAttention uses this number.
+
+</details>
+
+</Section>

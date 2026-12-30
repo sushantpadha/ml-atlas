@@ -1,0 +1,174 @@
+import Axes from "../../src/Axes"
+
+Array libraries match the axes of two tensors by position, counting from the last axis, and let an axis of size one take any size. This rule, called **broadcasting**, replaces nested loops by one operation, but it cannot see what an axis means. When two axes with different meanings have equal sizes, a wrong alignment is legal and returns an output of the correct shape. We derive the rule and the exact error of a wrong alignment, and construct tests that expose it. A shape check is therefore a necessary condition for a correct program and never a sufficient one.
+
+<Section id="coincidence" title="Alignment by position">
+
+A batch of $B$ sentences with $N$ tokens each and $d$ features per token is stored as a tensor $X$ of shape $[B,N,d]$. Suppose that each sentence $b$ has an offset vector, row $b$ of a table $A$ of shape $[B,d]$, which must be added to all of its tokens. With loops, we fix $b$, look up $A[b]$ once, and run over $n$. The order of the loops states which index the lookup depends on.
+
+The vectorised form `X + A` has no loop, so something else must decide which index of $X$ the first axis of $A$ is matched with. Array libraries decide by position. If $B=N$, the expression `X + A` runs, returns shape $[B,N,d]$, and adds row $n$ of the table to token $n$ of every sentence. The first token of the first sentence is still correct, so inspecting it does not help.
+
+> **Broadcasting.** Align the shapes at their last axes and pad the shorter one with ones on the left. Two aligned sizes are compatible if they are equal or if one of them is one. Along an axis of size one, every output index reads the same input entry.
+
+The rule in this form comes from the Python array libraries. The first of these, Numeric, dates from the mid-1990s and was merged with its successor Numarray into NumPy in 2005 ([Harris et al., 2020](https://www.nature.com/articles/s41586-020-2649-2)). PyTorch adopted [NumPy's semantics](https://docs.pytorch.org/docs/2.16/notes/broadcasting.html) after its first releases. Earlier versions paired the entries of two tensors in storage order when the number of elements agreed, so adding shapes $[4,1]$ and $[4]$ used to give $[4,1]$ and now gives $[4,4]$. We return to that change in <Ref id="loss" />.
+
+We answer three questions. Which entry of each input does an output entry read? What does a wrong alignment compute? Which test distinguishes the two?
+
+</Section>
+
+<Section id="index" title="Indices and their meaning">
+
+Write $X[b,n,r]$ for feature $r$ of token $n$ in example $b$, counting from zero. Take $B=N=3$ and $d=2$, and fill $X$ with the integers $0,1,\dots,17$ in order, so that $X[1,0]=[6,7]$. Let the rows of $A$ be $[10,20]$, $[30,40]$ and $[50,60]$. The figure shows both alignments. Before you switch, predict which cells share an offset with example 1, token 0.
+
+<Axes />
+
+With one offset per example, all of example 1 receives $[30,40]$, and the selected cell becomes $[36,47]$. With one offset per token, token 0 receives $[10,20]$ in every example, and the same cell becomes $[16,27]$. Both outputs have shape $[3,3,2]$. They agree wherever $b=n$, since both then read row $b$ of $A$. A test that looks only at such cells passes for both programs.
+
+</Section>
+
+<Section id="right" title="The broadcasting rule and the error of a wrong alignment">
+
+Let the output have shape $[m_1,\dots,m_k]$, and let the input $U$, after padding on the left, have shape $[u_1,\dots,u_k]$ with each $u_j\in\{1,m_j\}$. The broadcast tensor $\tilde U$ is defined by
+
+$$
+\tilde U[i_1,\dots,i_k]=U[i_1',\dots,i_k'],\qquad
+i_j'=\begin{cases}i_j,&u_j=m_j,\\0,&u_j=1.\end{cases}
+$$
+
+An operation such as addition then acts entry by entry on tensors of equal shape. The definition uses the sizes $u_j$ and nothing else about the axes.
+
+For our table, padding gives $[1,B,d]$. The axis that indexes examples in $A$ now lies under the token axis of $X$. To place it under the example axis, insert an axis of size one in the middle, $U[b,0,r]=A[b,r]$, of shape $[B,1,d]$. The definition gives
+
+$$
+Y[b,n,r]=X[b,n,r]+U[b,0,r]=X[b,n,r]+A[b,r],
+$$
+
+which is the loop we wanted. Without the insertion, the sum is defined only if $B=N$, or if one of them is one, and for $B=N$ it is
+
+$$
+Z[b,n,r]=X[b,n,r]+A[n,r].
+$$
+
+The error is $Y[b,n,r]-Z[b,n,r]=A[b,r]-A[n,r]$. It does not depend on $X$ and vanishes on the diagonal $b=n$. Changing the input features therefore never exposes the mistake. Only unequal rows of $A$, read at a cell with $b\ne n$, do.
+
+**Gradients of a broadcast input.** One entry of $U$ is read by many outputs, and its gradient must collect all of them. If a scalar loss has gradient $G$ with respect to $\tilde U$, its first-order change is $\sum_iG[i]\,\delta\tilde U[i]$. Since $\delta\tilde U[i]=\delta U[i']$, grouping the terms by $i'$ shows that the gradient with respect to $U$ is $G$ summed over every axis that was expanded. For the offsets,
+
+$$
+\frac{\partial L}{\partial A[b,r]}=\sum_{n=0}^{N-1}G[b,n,r].
+$$
+
+This is why the gradient of a bias vector of shape $[d]$ is a sum over all examples and tokens. The wrong alignment sums over examples instead of tokens, so training would also move the wrong rows of the table.
+
+</Section>
+
+<Section id="test" title="Tests that expose a wrong alignment">
+
+Two tests follow from the formulas.
+
+**Unequal sizes.** Choose $B$, $N$ and $d$ different from each other and from one. Then $[1,B,d]$ does not fit $[B,N,d]$, and the operation raises an error. With three sentences of two tokens, the token axis compares 2 with 3 and fails.
+
+**Permutation of the examples.** Sometimes the sizes must be equal, as in a square similarity matrix. Let $\pi$ permute the examples, and apply it to $X$ and $A$ together. The correct output is permuted in the same way, since $X[\pi(b),n]+A[\pi(b)]=Y[\pi(b),n]$. The wrong program returns $X[\pi(b),n]+A[\pi(n)]$, which differs from $Z[\pi(b),n]=X[\pi(b),n]+A[n]$ at every token $n$ for which $A[\pi(n)]\ne A[n]$. If the rows of $A$ are distinct, any $\pi$ other than the identity therefore fails the wrong program. The test needs no reference output, and it applies to every operation that should treat the examples independently.
+
+<CodeOnly>
+
+~~~text
+X = stack(sentences)                    # [B,N,d]
+A = stack(offsets)                      # [B,d]
+U = insert_axis(A, position=1)          # [B,1,d]
+Y = X + U                               # [B,N,d]
+check Y[b,n,:] equals X[b,n,:] + A[b,:] # [d], at some b != n
+~~~
+
+In PyTorch, `None` inserts the axis of size one.
+
+~~~python
+import torch
+
+x = torch.arange(18).reshape(3, 3, 2)
+offset = torch.tensor([[10, 20], [30, 40], [50, 60]])
+per_example = x + offset[:, None, :]
+per_token = x + offset
+print(per_example[1, 0], per_token[1, 0])
+assert per_example.shape == per_token.shape
+assert not torch.equal(per_example, per_token)
+~~~
+
+It prints $[36,47]$ and $[16,27]$.
+
+</CodeOnly>
+
+</Section>
+
+<Section id="loss" title="A broadcast inside a loss">
+
+The most damaging alignment errors end in a scalar, because no shape is left to inspect. Suppose that a regression model returns predictions $p$ of shape $[B,1]$, one output feature per example, while the targets $y$ have shape $[B]$. Then $p-y$ has shape $[B,B]$, with entries $p_i-y_j$. The mean square of this matrix is
+
+$$
+\frac1{B^2}\sum_{i,j}(p_i-y_j)^2=\frac1B\sum_i(p_i-\bar y)^2+\frac1B\sum_j(y_j-\bar y)^2,
+$$
+
+where $\bar y$ is the mean target. To obtain the right side, write $p_i-y_j=(p_i-\bar y)-(y_j-\bar y)$ and expand; the cross term vanishes because $\sum_j(y_j-\bar y)=0$. The second term does not depend on the model, so the loss is minimised by predicting $\bar y$ for every input. The model trains without an error, its loss falls, and it learns to ignore its input.
+
+For predictions and targets $(1,2,3)$ the correct loss is 0. The broadcast loss is $\tfrac23+\tfrac23=\tfrac43$, and the constant prediction 2 achieves $\tfrac23$. The perfect model scores worse than the constant one. PyTorch's `mse_loss` still computes this value, but it warns that the target size differs from the input size. A loss written by hand gives no warning. Comparing shapes explicitly before the subtraction, `assert p.shape == y.shape`, removes the problem.
+
+</Section>
+
+<Section id="names" title="Alternatives that name the axes">
+
+The cause of all these errors is that the rule reads positions while the programmer thinks in names. Two alternatives put names into the program.
+
+- **Index notation.** In `einsum("bnd,bd->bnd", X, A)`, which multiplies instead of adding, each axis carries a letter, and equal letters are matched wherever they stand. The letters are local to one call, so a mistake can still be made between calls.
+- **Named axes.** The name is stored with the tensor. [Rush (2019)](https://nlp.seas.harvard.edu/NamedTensor) argues that alignment by absolute position is one of three habits that make tensor code fragile, and builds a library that aligns by name. [Chiang, Rush and Barak (2021)](https://arxiv.org/pdf/2102.13196) turn the idea into a notation for papers. They point out that $QK^\top$ in the formula for attention does not say whether the sum runs over features or over the sequence, and that a wrong reading might still run.
+
+Most code still aligns by position, so this book writes the shape beside each tensor and uses the letters in the <a href="#/notation">notation page</a>.
+
+</Section>
+
+<Section id="budget" title="Storage of the inputs and of the output">
+
+A broadcast input need not be copied. A tensor is stored as a block of memory with one **stride** per axis, the number of elements to advance when that index grows by one. A stride of zero along an expanded axis makes every index read the same address, which is exactly the definition of $\tilde U$. The $[3,1,2]$ table of the example holds 6 numbers, and its expanded view describes 18 positions with the same 6 numbers.
+
+The output has no such saving, because its entries differ. It needs one number per position: 18 entries, or 72 bytes in 32-bit floats, and 144 bytes in the 64-bit integers of the code. In general the memory of the result is the product of the output sizes, whatever the size of the inputs. Adding shapes $[B,1]$ and $[B]$ with $B=10^5$ asks for $10^{10}$ entries, 40 GB in 32-bit floats, from inputs of under 1 MB together. An unexpected out-of-memory error is often an accidental broadcast.
+
+A useful application is the mask in <Link id="masks" />. Attention scores of $h$ heads have shape $[B,h,N,N]$, with the query on the third axis and the key on the last. Whether key $k$ of example $b$ is padding does not depend on the head or the query. The mask therefore has shape $[B,1,1,N]$, and each size of one records an independence.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
+<details>
+<summary>What happens if you drop the axis of size one when the batch and token counts differ?</summary>
+
+If both exceed one, the sizes conflict and the addition fails. If $B=1$, the shape $[1,N,d]+[1,d]$ is legal and also correct, since only one row exists. If $N=1$ and $B>1$, then $[B,1,d]+[B,d]$ gives shape $[B,B,d]$: the operation runs, and the output shape is wrong.
+
+</details>
+
+<details>
+<summary>Which shape gives one offset per feature, shared by every token and example?</summary>
+
+A vector of shape $[d]$, which aligns as $[1,1,d]$. Its gradient sums over both leading axes.
+
+</details>
+
+<details>
+<summary>How do you subtract from each token the mean token vector of its sentence?</summary>
+
+Average over the token axis and keep that axis with size one. The mean has shape $[B,1,d]$ and aligns with $[B,N,d]$. Dropping the axis gives $[B,d]$, the error of this chapter.
+
+</details>
+
+<details>
+<summary>You compute all pairwise differences between the rows of P, shape [M,d], and Q, shape [N,d]. Which shapes do you subtract, and what does the result cost?</summary>
+
+Subtract $[1,N,d]$ from $[M,1,d]$. Entry $[i,j,r]$ is $P[i,r]-Q[j,r]$. The result holds $MNd$ numbers. If only squared distances are needed, $\lVert p\rVert^2+\lVert q\rVert^2-2p^\top q$ gives them from an $M\times N$ matrix product without storing the differences.
+
+</details>
+
+<details>
+<summary>All offsets are equal. Does the permutation test catch a wrong alignment?</summary>
+
+No. The error $A[b]-A[n]$ is then zero everywhere, and the two programs compute the same function. A test needs distinct rows.
+
+</details>
+
+</Section>

@@ -53,7 +53,7 @@ assert not torch.allclose(read(a, causal=True), read(b, causal=True))
 assert 1024 * 768 == 786_432 and 197 * 768 == 151_296
 for anchor in (10, 30):
     line = "M" + "L".join(f"{30 + 6.8 * q:.0f} {170 - 4.4 * S[anchor, q].item():.0f}" for q in range(50))
-    assert line in open("src/chapters/positions.mdx").read(), line
+    assert line in open("book/chapters/positions.mdx").read(), line
 
 # Same row everywhere leaves the ambiguity in place.
 same = torch.tensor([[0.3, -0.2]]).expand(3, 2)

@@ -28,5 +28,5 @@ Y = lambda v: 164 - 140 * (v - 1.2) / 1.0
 curve = lambda r: "M" + "L".join(f"{X(10 ** (20 + i / 10)):.1f} {Y(loss(10 ** (20 + i / 10), r)):.1f}" for i in range(51) if loss(10 ** (20 + i / 10), r) < 2.2)
 fig = {"old": curve(1), "new": curve(23)}
 print([round(v, 1) for v in (X(C), Y(loss(C)), X(same), Y(loss(C, 23)))])
-page = open("src/chapters/algorithmic-progress.mdx").read()
+page = open("book/chapters/algorithmic-progress.mdx").read()
 assert all(p in page for p in fig.values())

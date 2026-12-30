@@ -11,7 +11,7 @@ const header =
 const files = new Map<string, string>();
 
 const glossary: { term: string; keyChapters: string[] }[] = JSON.parse(
-  readFileSync("src/glossary.json", "utf8"),
+  readFileSync("book/glossary.json", "utf8"),
 );
 const chapters = new Map(book.chapters.map((c) => [c.id, c]));
 const stop = new Map(route.map((n, i) => [n.id, i + 1]));
@@ -106,7 +106,7 @@ for (const c of book.chapters.filter(written)) {
   const old = blocks.filter(generated).join("");
   const topics: string[] = [];
   const appendix: string[] = [];
-  const text = readFileSync(`src/chapters/${c.id}.mdx`, "utf8");
+  const text = readFileSync(`book/chapters/${c.id}.mdx`, "utf8");
   for (const [, id, title] of text.matchAll(
     /<Section\s+id="([^"]+)"\s+title="([^"]+)"/g,
   )) {

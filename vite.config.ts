@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { offline } from "./offline.ts";
-import { collectOccurrences } from "./glossary-hits.ts";
+import { collectOccurrences } from "./tools/glossary-hits.ts";
 import { exercisesDir, orderFile, plansDir, readBook } from "./src/book.ts";
 import { defineConfig } from "vite";
 import mdx from "@mdx-js/rollup";
@@ -109,12 +109,12 @@ export default defineConfig({
           id,
         )?.[1];
         if (!kind) return;
-        const chaptersDir = resolve("src/chapters");
+        const chaptersDir = resolve("book/chapters");
         const files = readdirSync(chaptersDir).filter((file) =>
           file.endsWith(".mdx"),
         );
         if (kind === "glossary") {
-          const glossaryPath = resolve("src/glossary.json");
+          const glossaryPath = resolve("book/glossary.json");
           this.addWatchFile(glossaryPath);
           const chapters = files.map((file): [string, string] => {
             const path = resolve(chaptersDir, file);

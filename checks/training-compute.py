@@ -36,5 +36,5 @@ assert 4 < g < 5
 X = lambda y: 48 + 312 * (y - 2012) / 13
 Y = lambda c: 164 - 140 * (math.log10(c) - 17) / 9
 print({n: (round(X(y), 1), round(Y(c), 1)) for n, (y, c) in models.items()}, [round(Y(10**e), 1) for e in (17, 20, 23, 26)], [round(X(y), 1) for y in (2012, 2016, 2020, 2024)])
-page = open("src/chapters/training-compute.mdx").read()
+page = open("book/chapters/training-compute.mdx").read()
 assert all(f'cx="{X(y):.1f}" cy="{Y(c):.1f}"' in page for y, c in models.values())

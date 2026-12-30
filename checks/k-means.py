@@ -63,5 +63,5 @@ assert (33 * 2 + 32) / 34 <= 8 * (math.log(2) + 2) and table[0] == 166 and table
 assert 24 * 43200 == 1036800 and 24 * 3 + 43200 * 2 == 86472 and round(100 * 86472 / 1036800, 1) == 8.3
 assert 24 * 16 + 43200 * 4 == 173184 and round(100 * 173184 / 1036800, 1) == 16.7
 
-page = open("src/chapters/k-means.mdx").read()
+page = open("book/chapters/k-means.mdx").read()
 assert all(p in page for p in fig.values())

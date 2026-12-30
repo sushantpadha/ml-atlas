@@ -64,5 +64,5 @@ PX = lambda u: 195 + 55 * (u - 4)
 pts = [0.7 + 0.1 * i for i in range(67)]
 path = lambda m: "M" + "L".join(f"{PX(u):.1f} {160 - 310 * N(u, m):.1f}" for u in pts)
 fig = {"tern": path(3), "gull": path(5), "bx": f"{PX(border):.1f}"}
-page = open("src/chapters/gda.mdx").read()
+page = open("book/chapters/gda.mdx").read()
 assert all(p in page for p in fig.values())

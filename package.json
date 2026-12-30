@@ -7,11 +7,11 @@
     "dev": "vite",
     "build": "vite build",
     "plans": "tsx tools/plans.ts",
-    "bib": "tsx checks/bibliography.ts --write",
-    "bib:check": "tsx checks/bibliography.ts",
-    "glossary": "tsx checks/glossary.ts",
-    "check": "tsc --noEmit && tsx checks/graph.ts && tsx checks/bibliography.ts && tsx checks/glossary.ts --check && tsx checks/chapters.ts && tsx tools/plans.ts --check && vite build",
-    "browser": "node checks/layout.mjs && node checks/browser.mjs && node checks/reader.mjs"
+    "bib": "tsx tools/bibliography.ts --write",
+    "bib:check": "tsx tools/bibliography.ts",
+    "glossary": "tsx tools/glossary.ts",
+    "check": "tsc --noEmit && tsx tools/graph.ts && tsx tools/bibliography.ts && tsx tools/glossary.ts --check && tsx tools/chapters.ts && tsx tools/plans.ts --check && vite build",
+    "browser": "node tools/layout.mjs && node tools/browser.mjs && node tools/reader.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans": "^6.0.1",

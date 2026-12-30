@@ -66,7 +66,7 @@ research:
 - `belkin-dd`, pp. 3-7: double descent.
 - Vapnik and Chervonenkis (1971), not opened: original.
 
-**Packed.** `.sources/packs/generalisation.md` settles the open points. Its second central statement goes beside the main result: when each model is chosen after seeing earlier scores, k is the number of models that could have been submitted over all score histories. With 1,000 one-bit replies at n = 10,000 the bound is 0.187 instead of 0.023. The pack recomputes the numbers marked as ours, and the finisher checks them again.
+**Packed.** `book/packs/generalisation.md` settles the open points. Its second central statement goes beside the main result: when each model is chosen after seeing earlier scores, k is the number of models that could have been submitted over all score histories. With 1,000 one-bit replies at n = 10,000 the bound is 0.187 instead of 0.023. The pack recomputes the numbers marked as ours, and the finisher checks them again.
 
 ## Old frame lines that differ, to trim
 
@@ -81,5 +81,5 @@ Pages are PDF pages, as printed by `tools/sources.py page`. Names in backticks a
 - Validation candidates must be fixed before the validation set is used. Under adaptive tuning k is not the number of trials, so the 0.023 example does not apply. Add the adaptive bound.
 - `nagarajan19` concerns two-sided bounds in constructed settings. Do not write that uniform convergence fails for all deep networks.
 - `recht19` attributes most of the drop to distribution shift, and this is an inference.
-- ESL is missing: `.sources/esl/esl.pdf` is a 404 page.
+- ESL is missing: `library/other/bad/esl/esl.pdf` is a 404 page.
 - Likely mistake: treating the bias-variance curve as a theorem.

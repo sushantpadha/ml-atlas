@@ -9,10 +9,10 @@ Bring `src/glossary.json` up to date after chapters are added or rewritten. It i
 3. **Write** each entry:
    - `id`: kebab-case. `term`: the name the defining chapter uses.
    - `symbol`: only if the chapters or `src/notation.md` use one.
-   - `aliases`: other names for the same thing. A narrower, broader or opposite idea gets its own entry.
+   - `aliases`: other names and word forms for the same thing, or a special case no reader would look up on its own. An opposite, a reciprocal, a broader idea or a different object, such as a loss beside its model, gets its own entry.
    - `definition`: one sentence in plain Unicode, checked against the defining chapter, and against its source when the claim is doubtful.
-   - `keyChapters`: written chapters, the defining one first.
-4. **Check the matches.** `rtk npm run glossary -- --hits <entry>...` for new or changed entries, and `-- --in <chapter>...` for new chapters, since a new chapter can use an old name in another sense. When an excerpt has the wrong sense, drop the alias, narrow the term, or add the chapter to the entry's `skipChapters`. Done when every excerpt has the entry's sense.
+   - `keyChapters`: the chapter that teaches the term first, not one that only uses it. If no written chapter teaches it and a planned one will, that one comes first. The rest are written.
+4. **Check the matches.** `rtk npm run glossary -- --hits <entry>...` for new or changed entries, and `-- --in <chapter>...` for new chapters, since a new chapter can use an old name in another sense. When an excerpt has the wrong sense, drop the alias, narrow the term, or add the chapter to the entry's `skipChapters`. If the chapter also has the right sense, put the wrong phrase in `skipPhrases` instead. Read every excerpt. Done when each has the entry's sense.
 5. **Record.** `rtk npm run glossary -- --swept <chapter>...`, then `rtk npm run check`. Commit `src/glossary.json` with `docs/glossary-swept.txt`.
 
 ## How names match

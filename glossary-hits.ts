@@ -9,6 +9,9 @@ export type GlossaryEntry = {
   keyChapters: string[];
   // Chapters where the name means something else.
   skipChapters?: string[];
+  // Longer phrases where it means something else, in a chapter that also uses
+  // the right sense.
+  skipPhrases?: string[];
 };
 
 export type GlossaryHit = {
@@ -56,7 +59,11 @@ export function sectionsOf(text: string) {
 // case, so that it does not catch an ordinary word.
 export function termMatcher(entries: GlossaryEntry[]) {
   const patterns = entries
-    .flatMap((e) => [e.term, ...e.aliases].map((name) => ({ id: e.id, name })))
+    .flatMap((e) => [
+      ...[e.term, ...e.aliases].map((name) => ({ id: e.id, name })),
+      // A null id blanks the phrase without counting it.
+      ...(e.skipPhrases ?? []).map((name) => ({ id: null, name })),
+    ])
     .sort((a, b) => b.name.length - a.name.length)
     .map(({ id, name }) => {
       const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -88,8 +95,10 @@ export function termMatcher(entries: GlossaryEntry[]) {
     for (const p of patterns) {
       if (!lower.includes(p.lower)) continue;
       rest = rest.replace(p.re, (match: string, at: number) => {
-        onMatch?.(p.id, at);
-        counts.set(p.id, (counts.get(p.id) ?? 0) + 1);
+        if (p.id) {
+          onMatch?.(p.id, at);
+          counts.set(p.id, (counts.get(p.id) ?? 0) + 1);
+        }
         return "\0".repeat(match.length);
       });
     }

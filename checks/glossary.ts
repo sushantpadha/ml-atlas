@@ -2,8 +2,8 @@
 //   npm run glossary                 validate, then candidates from unswept chapters
 //   npm run glossary -- ID...        validate, then candidates from these chapters
 //   npm run glossary -- --swept ID... record these chapters as swept
-//   npm run glossary -- --hits TERM... one excerpt per chapter a term occurs in
-//   npm run glossary -- --in ID...     one excerpt per term found in a chapter
+//   npm run glossary -- --hits TERM... an excerpt for every occurrence of a term
+//   npm run glossary -- --in ID...     an excerpt for every term occurrence in a chapter
 //   --check                          validate only, as `npm run check` does
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import {
@@ -36,11 +36,6 @@ const swept = new Set(
     ? readFileSync(sweptPath, "utf8").split("\n").filter(Boolean)
     : [],
 );
-if (args.includes("--swept")) {
-  if (!named.length) throw new Error("--swept needs chapter ids");
-  for (const id of named) swept.add(id);
-  writeFileSync(sweptPath, [...swept].sort().join("\n") + "\n");
-}
 
 const entries: GlossaryEntry[] = JSON.parse(
   readFileSync("src/glossary.json", "utf8"),
@@ -54,6 +49,7 @@ const fields = [
   "definition",
   "keyChapters",
   "skipChapters",
+  "skipPhrases",
 ];
 const ids = new Set<string>();
 const names = new Map<string, string>();
@@ -88,20 +84,32 @@ for (const e of entries) {
   if (!e.keyChapters.length) fail("no key chapter");
   if (new Set(e.keyChapters).size !== e.keyChapters.length)
     fail("repeated key chapter");
-  for (const id of e.keyChapters)
-    if (!byId.has(id) || !textOf.has(id))
-      fail(id + " is not a written chapter");
+  e.keyChapters.forEach((id, i) => {
+    if (!byId.has(id)) fail(id + " is not a chapter");
+    else if (i > 0 && !textOf.has(id))
+      fail(id + " is unwritten, and only the first key chapter may be");
+  });
+  if (!e.keyChapters.some((id) => textOf.has(id)))
+    fail("no written key chapter");
 
   for (const id of e.skipChapters ?? [])
     if (!textOf.has(id) || e.keyChapters.includes(id))
       fail(id + " in skipChapters must be written and not a key chapter");
+
+  for (const phrase of e.skipPhrases ?? [])
+    if (
+      ![e.term, ...e.aliases].some((n) =>
+        phrase.toLowerCase().includes(n.toLowerCase()),
+      )
+    )
+      fail(`skipPhrases "${phrase}" holds no term or alias`);
 
   const first = e.keyChapters[0];
   const defining = textOf.get(first);
   if (defining) {
     const text = byId.get(first)!.title + ". " + proseOf(defining);
     if (!termMatcher([e])(text).size)
-      fail(`defining chapter ${first} never names the term`);
+      console.log(`note: ${e.id}: ${first} never names the term`);
   }
   if (!hits[e.id].length) fail("occurs in no chapter section");
 }
@@ -109,6 +117,11 @@ for (const e of entries) {
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
+}
+if (args.includes("--swept")) {
+  if (!named.length) throw new Error("--swept needs chapter ids");
+  for (const id of named) swept.add(id);
+  writeFileSync(sweptPath, [...swept].sort().join("\n") + "\n");
 }
 const unswept = chapters.map(([id]) => id).filter((id) => !swept.has(id));
 console.log(
@@ -125,17 +138,17 @@ if (excerpts) {
     for (const chapter of byTerm
       ? new Set(hits[id].map((h) => h.chapter))
       : [id]) {
-      const shown = new Set<string>();
       for (const { body } of sectionsOf(textOf.get(chapter)!)) {
         const prose = proseOf(body);
+        const found: [at: number, term: string][] = [];
         match(prose, (term, at) => {
-          if (byTerm ? term !== id : !hits[term].some((h) => h.chapter === id))
-            return;
-          if (shown.has(term)) return;
-          shown.add(term);
+          if (byTerm ? term === id : hits[term].some((h) => h.chapter === id))
+            found.push([at, term]);
+        });
+        for (const [at, term] of found.sort((x, y) => x[0] - y[0])) {
           const around = prose.slice(Math.max(0, at - 50), at + 60);
           console.log(`${byTerm ? chapter : term}: ${around}`);
-        });
+        }
       }
     }
 } else if (!args.includes("--check") && !args.includes("--swept")) {

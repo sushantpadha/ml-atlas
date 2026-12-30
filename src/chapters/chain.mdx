@@ -47,7 +47,7 @@ The one-variable argument that cancels $\Delta y$ in $(\Delta z/\Delta y)(\Delta
 
 **Why partial derivatives are not enough.** Let $g(y_1,y_2)=y_1^2y_2/(y_1^2+y_2^2)$ with $g(0,0)=0$, and let $f(t)=(t,t)$. The function $g$ is continuous, and it vanishes on both axes, so both of its partial derivatives at the origin are zero. Multiplying them by $f'(0)=(1,1)$ predicts a derivative of zero. But $g(f(t))=t/2$, whose derivative is $1/2$. The hypothesis that fails is differentiability of $g$ at the origin: no linear map approximates it there.
 
-By induction, for a network whose layers are differentiable at the values they receive, a change $E$ in the weights $W_k$ of layer $k$ changes the loss by
+By induction, for a network whose layers and loss are differentiable at the values they receive, a change $E$ in the weights $W_k$ of layer $k$ changes the loss by
 
 $$
 \delta L=D\ell\; J_{f_K}\cdots J_{f_{k+1}}\;D_{W_k}f_k[E],
@@ -175,7 +175,7 @@ The order of multiplication matters in the same way. For a composition of $K$ de
 
 One JVP gives the change along one direction. It equals $\nabla L^\top v$ for a scalar loss, so recovering the whole gradient this way takes one pass for every parameter. Reversing the order of the product removes that factor at the price of storing forward values, which is the trade analysed in <Link id="backprop" />. Forward mode is the better choice when the inputs are few and the outputs many, or when only a directional derivative is wanted.
 
-The chain rule also shows what a long composition can do to a perturbation. Its size is bounded by the product of the operator norms of the Jacobians, and such products can shrink or grow geometrically with depth. <Link id="initialisation" /> treats that problem.
+The chain rule also shows what a long composition can do to a perturbation. To first order, its size is at most the size of the initial change at the next layer times the product of the operator norms of the later Jacobians, and such products can shrink or grow geometrically with depth. <Link id="initialisation" /> treats that problem.
 
 </Section>
 

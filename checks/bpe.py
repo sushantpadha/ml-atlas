@@ -14,6 +14,8 @@ def glue(symbols, pair):
             i += 1
     return tuple(out)
 
+assert glue(tuple("aaa"), ("a", "a")) == ("aa", "a")
+
 size = lambda: sum(len(w) * n for w, n in words.items())
 start = {s for w in words for s in w}
 merges, sizes = [], [size()]

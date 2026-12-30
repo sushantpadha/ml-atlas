@@ -242,4 +242,25 @@ for lo, shown in [(0, (-1 / 6, 1)), (1, (-13 / 6, 3))]:
                            [moment(2), moment(3)])
     assert np.allclose((a, b), shown)
 
+# H = J under a wrong model: N(theta, 1) fitted to Laplace data of variance one.
+lap = stats.laplace(scale=1 / math.sqrt(2)).pdf
+assert math.isclose(quad(lambda u: u * u * lap(u), -np.inf, 0) * 2, 1, rel_tol=1e-8)
+# No such example on {0, 1, 2}: total mass, mean and second moment fix the pmf.
+assert abs(np.linalg.det([[1, 1, 1], [0, 1, 2], [0, 1, 4]])) > 1
+
+# Natural gradient under theta = theta(phi) with Jacobian J: J h_phi = h_theta.
+jac = np.array([[2.0, 0.3], [-1.0, 1.5]])
+h_phi = np.linalg.solve(jac.T @ A @ jac, jac.T @ g)
+assert np.allclose(jac @ h_phi, np.linalg.solve(A, g))
+
+# Median of Laplace(0, b) samples: n Var tends to b^2, slowly. The median of
+# n = 2k + 1 uniforms is Beta(k + 1, k + 1), which gives the exact variance.
+ratios = []
+for n in (1001, 10001, 100001):
+    k, w = (n - 1) // 2, 8 / math.sqrt(n)
+    dens = stats.beta(k + 1, k + 1).pdf
+    v = quad(lambda u: dens(u) * stats.laplace.ppf(u, scale=2) ** 2, 0.5 - w, 0.5) * 2
+    ratios.append(n * v / 4)
+assert ratios[0] > ratios[1] > ratios[2] and abs(ratios[2] - 1) < 0.01
+
 print("mle checks passed")

@@ -1,42 +1,48 @@
-<Section id="line" title="Hand over at the thinnest point">
+Pipeline parallelism gives each GPU a contiguous group of layers and passes activations from one group to the next. Only one activation array crosses each boundary, far less traffic than splitting the layers themselves would cause. The price is idle time. If each batch is cut into $M$ microbatches that pass through $S$ equal stages, each stage is busy for a share $M/(M+S-1)$ of a pass. Larger $M$ reduces the idle share but shrinks each microbatch, and it costs activation memory unless the schedule turns to the backward pass early.
 
-Tensor parallelism cuts every layer, so the GPUs talk inside every layer. There is another way to cut a model that is too large. Leave the layers whole and deal them out. With $32$ layers and four GPUs, each GPU gets eight.
+<Section id="line" title="Splitting by layers">
 
-Between two blocks of a transformer, all that passes is one row of width $d$ per token. For $2048$ tokens of width $4096$ in bfloat16 that is $17$ MB. Even over the network between servers, at $50$ GB/s, it takes a third of a millisecond. The GPU that sends it has just spent about $7$ ms on its share of a model with $7$ billion weights.
+<Link id="tensor-parallel">Tensor parallelism</Link> splits every layer, so the GPUs communicate inside every layer. A model too large for one GPU can instead be split between layers. With $32$ layers and four GPUs, each GPU takes eight, and between two consecutive groups, called stages, only the activations pass.
 
-So communication is no longer the problem. Then why does nobody get four times the speed from this? Follow one batch through the line. While GPU 0 works, what are the other three doing?
+[PipeDream](https://arxiv.org/pdf/1806.03377) (Harlap and colleagues, 2018) overlapped forward and backward passes across such stages, with asynchronous updates. A microbatch then sees stale weights, and several weight versions are kept so that its forward and backward passes agree. [GPipe](https://arxiv.org/pdf/1811.06965) (Huang and colleagues, 2019) instead cut the batch into microbatches and applied one synchronous update after all of them, so that adding stages does not change the gradient. [Narayanan and colleagues (2021)](https://arxiv.org/pdf/2104.04473) combined pipelines with tensor and data parallelism and used a schedule that keeps fewer activations.
 
-They wait. The batch is in one place at a time. Four GPUs run at the speed of one, and all you have gained is memory.
+> **Pipeline parallelism.** Assign consecutive layers to different GPUs and feed them a stream of microbatches. Communication is small, and the idle share of a synchronous pipeline falls as the number of microbatches grows relative to the number of stages.
+
+How large is the traffic? Where does the idle time come from, what memory does the method really save, and when is it preferable to tensor parallelism?
+
+Between two blocks of a transformer, each token carries one row of width $d$. For $2048$ tokens of width $4096$ in bfloat16 that is $17$ MB. Even over an InfiniBand link of $50$ GB/s, the rate per H100 between servers in the [Scaling Book](https://jax-ml.github.io/scaling-book/gpus/), it takes $0.34$ ms. The forward pass of a quarter of a $7$ billion weight model on these tokens takes about $7$ ms at an H100's peak rate.
+
+So communication is small. Now follow one batch through four stages. While GPU 0 computes, the other three wait for its output, and when GPU 1 computes, GPU 0 has nothing left to do. The batch is in one place at a time, so four GPUs run at the speed of one and the only gain is memory.
 
 </Section>
 
-<Section id="micro" title="Send the next one before the first is done">
+<Section id="micro" title="Microbatches and the bubble">
 
-A car factory has the same layout, and it does not build one car at a time. Cut the batch into microbatches. As soon as GPU 0 has finished the first, it starts the second while GPU 1 takes over the first.
+The waiting comes from treating the batch as one piece. Cut it into $M$ microbatches. As soon as GPU 0 has finished the first, it starts the second while GPU 1 takes over the first.
 
 <figure>
 <svg viewBox="0 0 390 170" role="img" aria-label="Four GPUs process eight microbatches in eleven time steps. GPU 1 starts one step after GPU 0, and so on. Twelve of the 44 slots are empty, at the start and at the end.">
-<text x="52" y="14" fontSize="12" fill="var(--muted)">Time, one step per microbatch</text>
+<text x="52" y="14" fontSize="12" fill="var(--ink)">Time, one step per microbatch</text>
 <g fill="var(--link)" fillOpacity="0.35"><rect x="52" y="26" width="28" height="26" /><rect x="82" y="26" width="28" height="26" /><rect x="112" y="26" width="28" height="26" /><rect x="142" y="26" width="28" height="26" /><rect x="172" y="26" width="28" height="26" /><rect x="202" y="26" width="28" height="26" /><rect x="232" y="26" width="28" height="26" /><rect x="262" y="26" width="28" height="26" /><rect x="82" y="56" width="28" height="26" /><rect x="112" y="56" width="28" height="26" /><rect x="142" y="56" width="28" height="26" /><rect x="172" y="56" width="28" height="26" /><rect x="202" y="56" width="28" height="26" /><rect x="232" y="56" width="28" height="26" /><rect x="262" y="56" width="28" height="26" /><rect x="292" y="56" width="28" height="26" /><rect x="112" y="86" width="28" height="26" /><rect x="142" y="86" width="28" height="26" /><rect x="172" y="86" width="28" height="26" /><rect x="202" y="86" width="28" height="26" /><rect x="232" y="86" width="28" height="26" /><rect x="262" y="86" width="28" height="26" /><rect x="292" y="86" width="28" height="26" /><rect x="322" y="86" width="28" height="26" /><rect x="142" y="116" width="28" height="26" /><rect x="172" y="116" width="28" height="26" /><rect x="202" y="116" width="28" height="26" /><rect x="232" y="116" width="28" height="26" /><rect x="262" y="116" width="28" height="26" /><rect x="292" y="116" width="28" height="26" /><rect x="322" y="116" width="28" height="26" /><rect x="352" y="116" width="28" height="26" /></g>
-<g fill="none" stroke="var(--muted)" strokeDasharray="3 3"><rect x="292.5" y="26.5" width="27" height="25" /><rect x="322.5" y="26.5" width="27" height="25" /><rect x="352.5" y="26.5" width="27" height="25" /><rect x="52.5" y="56.5" width="27" height="25" /><rect x="322.5" y="56.5" width="27" height="25" /><rect x="352.5" y="56.5" width="27" height="25" /><rect x="52.5" y="86.5" width="27" height="25" /><rect x="82.5" y="86.5" width="27" height="25" /><rect x="352.5" y="86.5" width="27" height="25" /><rect x="52.5" y="116.5" width="27" height="25" /><rect x="82.5" y="116.5" width="27" height="25" /><rect x="112.5" y="116.5" width="27" height="25" /></g>
+<g fill="none" stroke="var(--line)" strokeDasharray="3 3"><rect x="292.5" y="26.5" width="27" height="25" /><rect x="322.5" y="26.5" width="27" height="25" /><rect x="352.5" y="26.5" width="27" height="25" /><rect x="52.5" y="56.5" width="27" height="25" /><rect x="322.5" y="56.5" width="27" height="25" /><rect x="352.5" y="56.5" width="27" height="25" /><rect x="52.5" y="86.5" width="27" height="25" /><rect x="82.5" y="86.5" width="27" height="25" /><rect x="352.5" y="86.5" width="27" height="25" /><rect x="52.5" y="116.5" width="27" height="25" /><rect x="82.5" y="116.5" width="27" height="25" /><rect x="112.5" y="116.5" width="27" height="25" /></g>
 <g fontSize="13" textAnchor="middle"><text x="66" y="44">1</text><text x="96" y="44">2</text><text x="126" y="44">3</text><text x="156" y="44">4</text><text x="186" y="44">5</text><text x="216" y="44">6</text><text x="246" y="44">7</text><text x="276" y="44">8</text><text x="96" y="74">1</text><text x="126" y="74">2</text><text x="156" y="74">3</text><text x="186" y="74">4</text><text x="216" y="74">5</text><text x="246" y="74">6</text><text x="276" y="74">7</text><text x="306" y="74">8</text><text x="126" y="104">1</text><text x="156" y="104">2</text><text x="186" y="104">3</text><text x="216" y="104">4</text><text x="246" y="104">5</text><text x="276" y="104">6</text><text x="306" y="104">7</text><text x="336" y="104">8</text><text x="156" y="134">1</text><text x="186" y="134">2</text><text x="216" y="134">3</text><text x="246" y="134">4</text><text x="276" y="134">5</text><text x="306" y="134">6</text><text x="336" y="134">7</text><text x="366" y="134">8</text></g>
 <g fontSize="13"><text x="0" y="44">GPU 0</text><text x="0" y="74">GPU 1</text><text x="0" y="104">GPU 2</text><text x="0" y="134">GPU 3</text></g>
-<text x="52" y="162" fontSize="12" fill="var(--muted)">Dashed slots are idle, 12 of 44</text>
+<text x="52" y="162" fontSize="12" fill="var(--ink)">Dashed slots are idle, 12 of 44</text>
 </svg>
-<figcaption>Forward pass of eight microbatches through four stages of equal length. Numbers are microbatches.</figcaption>
+<figcaption>Forward passes of eight microbatches through four stages of equal duration, computed from the schedule. Each number names a microbatch, and dashed slots are idle.</figcaption>
 </figure>
 
-The line needs time to fill and time to drain. Those empty slots are called the bubble. The factory picture fails in one respect. Cars leave for good, but in training each microbatch has to travel back through the line for its gradients. That gives a second bubble of the same kind in the other direction.
-
-Let there be $S$ stages and $M$ microbatches, each taking one time unit per stage. The last microbatch enters after $M-1$ units and needs $S$ more.
+The empty slots at the start and at the end are called the bubble. Let there be $S$ stages and $M$ microbatches, and let each microbatch take one time unit on each stage, with transfers neglected. The first microbatch starts at time zero, the last one enters after $M-1$ units, and it needs $S$ more to leave. Hence
 
 $$
 t=M+S-1,\qquad\text{busy share}=\frac{M}{M+S-1}.
 $$
 
-With $S=4$ and $M=8$ that is $8/11$, about $73\%$. With $M=32$ it is $91\%$. GPipe's authors found the bubble negligible in their experiments once $M$ was at least $4S$.
+With $S=4$ and $M=8$ the busy share is $8/11$, about $73\%$, and with $M=32$ it is $91\%$. GPipe's authors found the bubble negligible in their experiments once $M$ was at least $4S$ ([section 2.3](https://arxiv.org/pdf/1811.06965#page=4)).
 
-The gradients of all microbatches are added before the update. If no layer depends on the other examples of a batch, the result is the step of the full batch, as in accumulation.
+Training also needs a backward pass, in which each microbatch travels back through the stages and leaves a second bubble. The optimiser steps after the last microbatch, and the gradients of all microbatches are added with weights proportional to their sizes, as in <Link id="accumulation">gradient accumulation</Link>. If no layer depends on the other examples of a batch, the result is the gradient of the full batch. <Link id="batchnorm">Batch normalisation</Link> breaks this, and GPipe computes its statistics over each microbatch.
+
+<CodeOnly>
 
 ~~~text
 # stage s, forward
@@ -48,41 +54,45 @@ for each microbatch m:
 # one optimiser step after the last microbatch
 ~~~
 
-More microbatches make the bubble smaller. They also make each one smaller, and small matrix products use the GPU less well. For a fixed batch you cannot have both.
+</CodeOnly>
+
+Raising $M$ for a fixed batch makes each microbatch smaller, and small matrix products can use a GPU less well ([Narayanan and colleagues, section 3](https://arxiv.org/pdf/2104.04473#page=6)). The bubble and the efficiency of the arithmetic therefore pull in opposite directions.
+
+The formula also assumes equal stages. In a long stream the slowest stage sets the pace. If one stage holds ten layers and another seven, the second is idle $30\%$ of the time. GPipe reports that on TPUs, with eight devices and $32$ microbatches, a transformer with equal layers ran $6.3$ times as fast as on two devices with one microbatch, and a convolutional network with uneven layers only $3.5$ times ([table 2](https://arxiv.org/pdf/1811.06965#page=5)). With one microbatch only one device is active, so the ideal figure for either is $8$.
 
 </Section>
 
-<Section id="memory" title="What waits in the pipe">
+<Section id="memory" title="Memory and load balance">
 
-Each stage stores its own weights and optimiser state, so those shrink with the number of stages. Activations are a different matter. A stage runs microbatches forward long before their gradients come back. In the simple schedule, GPU 0 holds data for all eight microbatches at once.
+Each stage stores only its own weights and optimiser state, so these shrink roughly in proportion to the number of stages. Activations are harder. A stage runs microbatches forward long before their gradients return, and if all forward passes precede all backward passes, GPU 0 keeps data for every one of the $M$ microbatches at once.
 
-Two remedies are common. GPipe keeps only the input of each stage and recomputes the inside during the backward pass. That is activation checkpointing with the stages as groups. Other schedules start going backward as early as possible. As soon as the first microbatch reaches the end, it turns around, and stages alternate between forward and backward work. The number of microbatches in flight then depends on the number of stages and not on the size of the batch.
+One remedy is to keep less of each. GPipe stores only the input of each stage and recomputes the inside during the backward pass, which is <Link id="checkpointing">activation checkpointing</Link> with the stages as segments. The other is to keep fewer. In the schedule that [Narayanan and colleagues (section 2.2.1)](https://arxiv.org/pdf/2104.04473#page=4) call PipeDream-Flush, the pipeline warms up with forward passes and then each stage alternates one forward and one backward pass. At most $S$ microbatches are then in flight instead of $M$, the bubble is the same, and the update is still synchronous. With $S=4$ and $M=32$, this is $4$ microbatches instead of $32$.
 
-The slowest stage sets the pace. If one GPU got ten layers and the others seven, the others idle $30\%$ of the time. GPipe saw this. With eight devices and $32$ microbatches, a transformer with equal layers ran on TPUs $6.3$ times as fast as on two devices with one microbatch, and a convolutional network with uneven layers only $3.5$ times.
+The bubble itself can be shortened by giving each GPU several smaller, non-adjacent groups of layers. With $v$ groups per GPU the same authors reduce the bubble by a factor of $v$, at the cost of $v$ times the communication ([section 2.2.2](https://arxiv.org/pdf/2104.04473#page=4)).
 
 </Section>
 
-<Section id="mix" title="Where it fits">
+<Section id="mix" title="Comparison with tensor and data parallelism">
 
-Compare what crosses the wire. Tensor parallelism sends a row per token four times for every layer. Pipelining sends a row per token twice for every stage. For a stage of eight layers that is a factor of sixteen less, before counting that an all-reduce costs double. So pipelining is the method that crosses between servers.
+Compare what crosses a link for one row of width $d$ per token. Tensor parallelism performs four all-reduces for every layer in a training step. A pipeline sends one row forward and one back at every boundary. For a stage of eight layers that is $32$ collectives against $2$ transfers, and each all-reduce over several GPUs sends more bytes than a single transfer. This is why pipelines are the usual way to split a model across servers, with tensor parallelism inside each one. For inference, the Llama 3 authors split their 405B model in just this way, and note that the backward flush that causes trouble in training is absent ([Grattafiori et al. 2024, section 6.1](https://arxiv.org/pdf/2407.21783#page=51)).
 
-It has a price elsewhere. The weights of a stage serve one small microbatch at a time, so any scheme that fetches weights from other GPUs has to fetch them again and again or keep them. And gradients are complete only after the last microbatch, so there is less time to hide an all-reduce between copies of the model.
+Pipelining has a cost for data parallelism between copies of the model. Gradients at a stage are complete only after its last microbatch, which leaves less computation to hide their all-reduce behind. A scheme that gathers sharded weights before using them, as <Link id="zero">ZeRO</Link> stage 3 does, would have to gather them for every microbatch or keep them ([Scaling Book](https://jax-ml.github.io/scaling-book/gpus/)).
 
-Large training runs combine the methods. In one configuration Llama 3 405B used eight-way tensor parallelism, sixteen pipeline stages and $128$-way fully sharded data parallelism, which makes $16384$ GPUs ([Grattafiori et al. 2024, table 4](https://arxiv.org/pdf/2407.21783)).
+Large training runs combine the methods. In one configuration Llama 3 405B used $8$-way tensor parallelism, $16$ pipeline stages and $128$-way <Link id="fsdp">fully sharded data parallelism</Link>, which makes $16384$ GPUs ([Grattafiori et al. 2024, table 4](https://arxiv.org/pdf/2407.21783#page=10)).
 
 <details>
 <summary>You have a batch of 8 microbatches and go from 4 to 8 stages. How does the time for the forward pass change?</summary>
-Each stage has half the layers, so a unit is half as long. The count goes from 11 units to 15. In old units that is 7.5 instead of 11. Twice the GPUs give 1.47 times the speed.
+Each stage has half the layers, so a time unit is half as long, assuming arithmetic dominates. The count rises from 11 units to 15, which is 7.5 old units instead of 11. Twice the GPUs give 1.47 times the speed.
 </details>
 
 <details>
 <summary>Can each stage update its weights as soon as a microbatch has passed backward?</summary>
-Then later microbatches would use weights that differ from those of earlier ones, and forward and backward passes of one microbatch could see different weights. Some systems accept this. It is no longer the gradient of the full batch.
+Later microbatches would then use weights that differ from those of earlier ones, and the forward and backward passes of one microbatch could see different weights. The update is no longer the gradient of the full batch at one set of weights. Asynchronous pipelines accept such staleness or keep several versions of the weights to control it.
 </details>
 
 <details>
 <summary>Does pipelining help when you generate text for a single user?</summary>
-It lets a large model fit. It does not make a token appear sooner, because each token visits all stages in turn. With many users the stages can work on different requests at once.
+It lets a large model fit. It does not make a token appear sooner, because each token visits all stages in turn and each token depends on the one before. With many users the stages can work on different requests at once.
 </details>
 
 </Section>

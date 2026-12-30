@@ -8,7 +8,6 @@ question: "How can we train a large layer with fewer gradients?"
 essence: "LoRA freezes a pretrained weight matrix and trains a correction written as the product of two thin matrices, so the correction has rank at most their shared width. This trains far fewer numbers, but the frozen matrix must still be stored and a change of higher rank is out of reach."
 graph-edges:
   needs: [low-rank, backprop]
-  coveredBy: [rlhf]
   sameIdea:
     - { to: pca, why: "Both pass through a few directions. PCA finds them from a table and LoRA trains them on a task." }
     - { to: svd, why: "Both write a low-rank matrix as a product through a narrow middle. SVD finds the best factors for a known matrix, and LoRA trains them on a task's loss." }

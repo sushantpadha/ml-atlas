@@ -8,7 +8,6 @@ question: "How does a language model act beyond one text response?"
 essence: "An agent is a loop in which a program runs the actions that a language model writes and appends the results to the model input. A task of n steps that fail independently and unnoticed, each succeeding with probability p, succeeds with probability p to the power n, and text returned by a tool may carry instructions that the model obeys."
 graph-edges:
   needs: [gpt]
-  coveredBy: [long-context]
   sameIdea:
     - { to: kv-cache, why: "An agent reads its whole transcript before every step. The cache of the unchanged prefix makes that affordable." }
 research:

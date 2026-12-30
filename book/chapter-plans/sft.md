@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: null
 question: "What does a model learn from demonstration responses?"
-essence: "Supervised fine-tuning continues training a pretrained language model on chosen conversations with the next-token loss, counted only on the response tokens. Its best fit reproduces the responses in the data, weak ones included, and the loss never says that one response is better than another."
+essence: "Supervised fine-tuning continues training a pretrained language model on chosen conversations with the next-token loss, counted only on the response tokens. With token costs summed over the data, the best fit of an expressive enough model reproduces the mix of responses in the data, weak ones included, and the loss never says that one response is better than another."
 graph-edges:
   needs: [gpt]
   coveredBy: [rlhf]

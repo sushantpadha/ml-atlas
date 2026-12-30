@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: verifiers
 question: "How can a model explore alternatives before answering?"
-essence: "Search keeps several partial solutions, asks a judge which can still succeed and spends more computation on those. With a perfect judge and independent steps it succeeds at least as often as the same number of independent full attempts, but a judge that passes bad steps sets a ceiling that more proposals cannot raise."
+essence: "Search keeps several partial solutions, asks a judge which can still succeed and spends more computation on those. With a perfect judge and independent steps drawing b proposals at each step succeeds at least as often as b independent full attempts, but a judge that passes bad steps sets a ceiling that more proposals cannot raise."
 graph-edges:
   needs: [chain-of-thought]
   coveredBy: [test-time-compute]

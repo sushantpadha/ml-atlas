@@ -8,7 +8,6 @@ question: "How can a model answer from a text it was not trained on, and how do 
 essence: "Retrieval-augmented generation ranks passages against a question and gives only the best few to a language model. The model can still answer from its weights, so whether a supporting passage was found, whether the answer is correct and whether the cited text supports it are measured separately."
 graph-edges:
   needs: [long-context, infonce]
-  coveredBy: [long-context]
   sameIdea:
     - { to: clip, why: "Two encoders score passages against a question, so passages can be encoded before the question arrives." }
     - { to: metrics, why: "The hit rate at K is recall at K for retrieval, the share of questions with at least one supporting passage among the first K." }

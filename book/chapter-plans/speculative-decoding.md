@@ -9,7 +9,7 @@ essence: "A small draft model proposes several tokens and the large model checks
 graph-edges:
   needs: [prefill-decode]
   sameIdea:
-    - { to: monte-carlo, why: "Rejection sampling. Draw from an easy distribution and correct it so that the hard one comes out." }
+    - { to: sampling, why: "Both draw from an easier distribution. Rejection sampling redraws until a proposal is accepted, and here one rejection ends with a draw from what the target still lacks." }
   makesPractical:
     - { to: decoding, why: "Drafting several tokens with a small model and verifying in parallel cuts sequential decode steps without changing the target distribution.", source: speculative }
 research:

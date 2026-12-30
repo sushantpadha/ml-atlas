@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: policy-gradients
 question: "When can an objective checker replace human preference labels?"
-essence: "RL on verifiable rewards trains a model with a policy gradient whose reward a program computes, such as an answer match or unit tests. With the group mean as baseline, the reward moves the policy only for prompts whose samples include both right and wrong answers, and the policy can satisfy a faulty check without solving the problem."
+essence: "RL on verifiable rewards trains a model with a policy gradient whose reward a program computes, such as an answer match or unit tests. With a right-or-wrong reward and the group mean as baseline, the reward moves the policy only for prompts whose samples include both right and wrong answers, and the policy can satisfy a faulty check without solving the problem."
 graph-edges:
   needs: [policy-gradients]
   coveredBy: [grpo]

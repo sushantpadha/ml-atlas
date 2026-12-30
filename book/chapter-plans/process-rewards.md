@@ -8,7 +8,6 @@ question: "What changes when feedback scores intermediate steps?"
 essence: "A process reward model scores each step of a solution and so locates errors, and the product of the scores estimates the chance that every step is right when each score assumes the earlier steps are. Its labels are costly from people or only approximate when generated automatically, and it is no exact check."
 graph-edges:
   needs: [verifiers]
-  coveredBy: [test-time-compute]
   sameIdea:
     - { to: policy-gradients, why: "Step scores say which tokens earned the reward, which one final number cannot." }
 research:

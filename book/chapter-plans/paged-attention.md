@@ -8,8 +8,6 @@ question: "How can a server allocate KV cache without large contiguous blocks?"
 essence: "Paged attention stores each key and value cache in small blocks of equal size, taken as the text grows and found through a table, so a sequence wastes less than one block and equal prefixes can share blocks. The attention result is the same in exact arithmetic, and one long sequence still needs just as much cache."
 graph-edges:
   needs: [kv-cache, continuous-batching]
-  sameIdea:
-    - { to: memory, why: "Virtual memory for a GPU. A table maps places in the text to blocks that lie anywhere." }
   fixes:
     - { to: kv-cache, why: "A cache stored as one array per request reserves room for its longest text. Small blocks taken on demand leave fewer than one block unused per sequence and let equal prefixes be shared." }
 research:

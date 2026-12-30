@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: ppo
 question: "How can we train a model to give answers that people prefer, when no formula scores them?"
-essence: "RLHF fits a reward to human comparisons and trains the model to raise it while paying for its KL divergence from a reference model, under which price the best policy is the reference reweighted by the exponential of the reward. The reward is learned from a finite sample, so raising it far enough eventually lowers the quality it was meant to measure."
+essence: "RLHF fits a reward to human comparisons and trains the model to raise it while paying for its KL divergence from a reference model, and the best policy is then the reference reweighted by the exponential of the reward divided by the price of that divergence. The reward is learned from a finite sample, so raising it far enough eventually lowers the quality it was meant to measure."
 graph-edges:
   needs: [sft, reward-models, ppo]
   sameIdea:

@@ -218,8 +218,8 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 7. Scale and frontier models (41)
 
+- pretraining-data: Pretraining data [reviewed] text exercises
 - chinchilla: Chinchilla compute allocation [reviewed] text exercises
-  - pretraining-data: Pretraining data [reviewed] text exercises
   - kaplan-scaling: Kaplan scaling laws [reviewed] text exercises
   - scaling-after-chinchilla: Scaling after Chinchilla [reviewed] text exercises
 - evaluation: Model evaluation [reviewed] text exercises
@@ -229,16 +229,17 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - training-compute: Training compute by year [reviewed] text exercises
   - flops-dollar: FLOPs per dollar [reviewed] text exercises
   - power: Power and energy [reviewed] text exercises
-  - algorithmic-progress: Algorithmic progress [reviewed] text exercises
   - compute-milestones: What compute jumps enabled [reviewed] text exercises
+- algorithmic-progress: Algorithmic progress [reviewed] text exercises
+- lora: LoRA [done] text
 - policy-gradients: Policy gradients [reviewed] text exercises
   - ppo: PPO [reviewed] text exercises
 - rlhf: RLHF [reviewed] text exercises
   - sft: Supervised fine-tuning [reviewed] text exercises
-  - lora: LoRA [done] text
   - reward-models: Reward models [reviewed] text exercises
   - dpo: DPO [reviewed] text exercises
   - constitutional: Constitutional methods [reviewed] text exercises
+- process-rewards: Process rewards [reviewed] text exercises
 - grpo: GRPO [reviewed] text exercises
   - rlvr: RL on verifiable rewards [reviewed] text exercises
   - r1-generation: The R1 generation [reviewed] text exercises
@@ -246,7 +247,6 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
   - chain-of-thought: Chain of thought [reviewed] text exercises
   - self-consistency: Self-consistency [reviewed] text exercises
   - verifiers: Verifiers [reviewed] text exercises
-  - process-rewards: Process rewards [reviewed] text exercises
   - search: Search over reasoning [reviewed] text exercises
   - o1-generation: The o1 generation [reviewed] text exercises
 - reasoning-after-r1: Reasoning after R1 [reviewed] text exercises
@@ -256,8 +256,8 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - paged-attention: Paged attention [reviewed] text exercises
 - speculative-decoding: Speculative decoding [reviewed] text exercises
 - long-context: Long context [reviewed] text exercises
-  - rag: Retrieval-augmented generation [reviewed] pack text
-  - agents-tools: Agents and tool use [reviewed] text exercises
+- rag: Retrieval-augmented generation [reviewed] pack text
+- agents-tools: Agents and tool use [reviewed] text exercises
 - interpretability: Interpretability [reviewed] text exercises
 
 ## Part 8. TinyCLIP (8)

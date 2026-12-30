@@ -18,8 +18,8 @@ research:
 ## Topics
 
 - after: Computation after training
-- where: Coverage over questions of mixed difficulty (main result)
-- select: Choosing the answer
+- where: Coverage over questions of mixed difficulty
+- select: Choosing the answer (main result)
 - budget: Dividing a budget
 - effort-cost: Comparing effort settings
 - trade: Test-time compute against a larger model

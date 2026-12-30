@@ -42,7 +42,7 @@ Library text names are given where a source has no id in `book/sources.json`.
 
 ## rlhf
 
-- For small distances from the reference, the gain in the learned reward `r` is `sd(r) sqrt(2 KL)`, and the gain in a true reward `g` is `corr(r,g) sd(g) sqrt(2 KL)` (ours, second-order expansion of the tilted policy). The old plan wrote the second as the first times the correlation, which holds only when `r` and `g` have equal spread.
+- For small distances from the reference, the gain in the learned reward `r` is `sd(r) sqrt(2 KL)`, and the gain in a true reward `g` is `corr(r,g) sd(g) sqrt(2 KL)` (ours, second-order expansion for one prompt, along the optimal tilt, with moments under the reference). The old plan wrote the second as the first times the correlation, which holds only when `r` and `g` have equal spread.
 - For best-of-n, `KL <= log n - (n-1)/n`. `overopt` uses this value as exact. `beirami2024theoretical` Lemma 2.3 and Theorem 3.1 p. 3 prove it is an upper bound, nearly tight when every response is improbable.
 - With disagreeing labellers, a reward fitted to comparisons ranks by a Borda count: `siththaranjan2023distributional` Theorem 3.1 p. 6.
 - RL with a KL penalty as Bayesian inference (control as inference): `korbak2022rl` pp. 1-3. The tilted policy predates RLHF.
@@ -53,7 +53,7 @@ Library text names are given where a source has no id in `book/sources.json`.
 ## grpo
 
 - A checked answer gives one bit. Let `s = grad log pi(y|x)`, `p` the success rate and `D = E[s|right] - E[s|wrong]`. Then `grad p = p(1-p) D`.
-- For `G` independent answers with a fraction `q` right and `D^` the difference of the group means, the group update is `q(1-q) D^`, or `sqrt(q(1-q)) D^` after division by the spread. A uniform group gives zero. In expectation the first is `(G-1)/G grad p` (in the text). The second keeps the direction, reweights prompts and tends to `2 grad arcsin sqrt(p)` as `G` grows. Conditions: at the sampling policy, summed token scores, no KL term. Proof: `E[s] = 0` splits `grad p`, and given `q` both groups are independent conditional draws (ours, checked by enumeration at `G = 4`). A limited search found no published finite-group identity.
+- For `G` independent answers with a fraction `q` right and `D^` the difference of the group means, the group update is `q(1-q) D^`, or `sqrt(q(1-q)) D^` after division by the spread. A uniform group gives zero. In expectation the first is `(G-1)/G grad p` (in the text). The second keeps the direction, reweights prompts and tends to `2 grad arcsin sqrt(p)` as `G` grows. Conditions: `0 < p < 1`, independent samples, at the sampling policy, summed token scores, no KL term. Proof: `E[s] = 0` splits `grad p`, and given `q` both groups are independent conditional draws (ours, checked by enumeration at `G = 4`). A limited search found no published finite-group identity.
 - At `G = 16`, division by the spread multiplies the weight `p(1-p)` of a prompt by 3.7 at `p = 0.01` and 1.9 at `p = 0.5` (ours). Our weights never exceed `sqrt(G-1)`. `mroueh2025reinforcement` 2-5 pp. 2-9 derives weights from the exact `p`, which diverge near 0.
 - Length normalisation gives an effective reward `(r-p)/length`, which changes the direction and favours short right answers and long wrong ones.
 - Without a parametrisation, the `rlhf` tilt adds `1/beta` to the log-odds of `p` and keeps the proportions among right answers. Its limit is the starting model conditioned on success. A zero probability stays zero and coverage cannot fall.

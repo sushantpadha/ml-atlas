@@ -7,7 +7,7 @@ map-parent: null
 question: "How can we estimate the compute of a training run when its developer does not publish it?"
 essence: "Training compute is the number of arithmetic operations a training run performs, which lets runs on different hardware be compared. When unpublished it is estimated from active weights times training tokens, or from chips, time, peak speed and the share of the peak achieved, and neither estimate says what the model can do."
 graph-edges:
-  needs: []
+  needs: [kaplan-scaling]
   sameIdea:
     - { to: kaplan-scaling, why: "The same count of six operations per weight per token is the horizontal axis of a scaling law." }
 research:

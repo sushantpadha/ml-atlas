@@ -43,3 +43,8 @@ ones = torch.ones(10, 1, dtype=torch.double)
 masked = (ones @ ones.T).tril()
 assert torch.linalg.matrix_rank(masked / masked.sum(1, keepdim=True)) == 10
 assert round(100 * ((keys @ q) / 2**0.5).softmax(0)[0].item(), 2) == 99.83
+
+# With one feature every query reads the same average of its prefix.
+Q1, K1 = phi(Q[:, :1]), phi(K[:, :1])
+W = Q1 @ K1.T
+torch.testing.assert_close(W / W.sum(1, keepdim=True), (K1.T / K1.sum()).expand(10, 10))

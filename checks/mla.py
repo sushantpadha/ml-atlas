@@ -39,3 +39,9 @@ weights = (slow / q.size(-1)**0.5).softmax(-1)
 values = torch.einsum("hwr,nr->hnw", up_v, c)
 torch.testing.assert_close(torch.einsum("hn,hnw->hw", weights, values),
                            torch.einsum("hwr,hr->hw", up_v, weights @ c))
+
+# Multiply-accumulates per cached token, ordinary heads against the regrouped latent.
+plain, regrouped = 2 * heads * width, 2 * heads * latent + heads * position
+print("arithmetic", regrouped / plain, "per number read", regrouped / rows["latent"])
+assert (plain, regrouped) == (32_768, 139_264) and regrouped / plain == 4.25
+assert round(regrouped / rows["latent"]) == 242

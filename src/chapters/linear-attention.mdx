@@ -1,20 +1,26 @@
-<Section id="order" title="Do the same sum in another order">
+Attention evaluates a similarity for every pair of a query and a key, which takes time quadratic in the length $N$. If the similarity is an inner product of $C$ nonnegative features, the sum over keys can be taken once, before any query arrives, and the time becomes linear in $N$. For causal attention the sums form a recurrent state of fixed size, so generation needs no growing cache. The result is a different kernel from the softmax. A state of fixed size cannot keep arbitrarily many tokens apart, and the evidence for its quality is mixed.
 
-You run a shop with three suppliers and a million customers. For each customer you could visit all three suppliers and add up the order. Or you could collect everything in a warehouse once and serve each customer from there. The goods are the same. The walking is not.
+<Section id="order" title="Factorising the similarity">
 
-Attention visits every key for every query. Is there a warehouse? If each score were a plain product of something about the query and something about the key, you could add up the key side once, before any query arrives.
+For one query, attention returns $\sum_jw_jv_j/\sum_jw_j$ with $w_j=e^{q^\top k_j}$ up to scaling. The exponential couples the query to each key separately, so each of the $N$ queries has to visit all $N$ keys. Suppose instead that the weight is a product of something computed from the query and something computed from the key. Then the key factor can be summed in advance. A single product is a poor similarity, but a sum of $C$ products is an inner product of feature vectors, and the same argument applies to each term.
 
-Softmax stands in the way. It exponentiates the score of each pair, and that ties the query to each key separately. So replace it. Pass queries and keys through a function $\phi$ that returns nonnegative numbers, and use the plain dot product of the results as the weight. Then divide by the total, which must be positive for every query.
+So let $\phi$ map queries and keys to $\mathbb R^C$ with nonnegative entries, take $w_j=\phi(q)^\top\phi(k_j)$, and require the total to be positive for every query. In the terms of [attention as kernel regression](#/attention/kernel), this chooses a kernel with a finite feature map.
+
+[Shen et al. (2018)](https://arxiv.org/pdf/1812.01243#page=3) reordered the product in this way for images, with a softmax over the features of each query and another over the positions of each key feature. [Katharopoulos et al. (2020)](https://arxiv.org/pdf/2006.16236#page=3) used a nonnegative feature map with an explicit denominator, which extends to causal attention, and drew the consequence that such a transformer is a recurrent network. [Schlag et al. (2021)](https://arxiv.org/pdf/2102.11174#page=3) pointed out that its state is updated in the same way as the fast weights that Schmidhuber studied in the early 1990s.
+
+> **Linear attention.** If the weight of key $k_j$ for query $q$ is $\phi(q)^\top\phi(k_j)$, all queries can read the same two sums, $\sum_j\phi(k_j)v_j^\top$ and $\sum_j\phi(k_j)$. The cost is linear in the number of tokens.
+
+How much does this save, which weights can such a kernel express, and what does a causal model forget?
 
 </Section>
 
-<Section id="hand" title="Work it both ways">
+<Section id="hand" title="Two orders of summation">
 
-Take a query with features $(1,2)$ and three keys with features $(1,0)$, $(1,1)$ and $(0,2)$. The values are $3$, $0$ and $6$. We start from the features, so $\phi$ has already been applied.
+Take a query with features $(1,2)$ and three keys with features $(1,0)$, $(1,1)$ and $(0,2)$, so that $\phi$ has already been applied. The values are $3$, $0$ and $6$.
 
-The usual order comes first. The weights before division are $1$, $3$ and $4$, with a sum of $8$. The blend is $(1\times3+3\times0+4\times6)/8=3.375$.
+Summing over the keys for this query, the weights before division are $1$, $3$ and $4$, with total $8$. The average is $(1\times3+3\times0+4\times6)/8=3.375$.
 
-Now use the warehouse. Multiply each key by its value and add, which gives $S=(3,12)$. Add the keys themselves to get $Z=(2,3)$. Only now does the query appear. What do you get for $1\times3+2\times12$ over $1\times2+2\times3$?
+In the other order, multiply each key by its value and add, which gives $S=(3,12)$, and add the keys themselves to get $Z=(2,3)$. Only now does the query appear. What do you get for $1\times3+2\times12$ over $1\times2+2\times3$?
 
 <figure>
 <table>
@@ -29,24 +35,26 @@ Now use the warehouse. Multiply each key by its value and add, which gives $S=(3
 <figcaption>Our running sums after each key. The fourth key is (1, 1) with value 2. Each row needs only the row above it and the new key.</figcaption>
 </figure>
 
-It is $27/8$, the same number. When a fourth token arrives you add its contribution and forget it. The store never grows.
+It is $27/8$, the same number. When a fourth token arrives, its contribution is added to $S$ and $Z$ and the token itself can be discarded.
 
-Let $\phi$ map to $C$ nonnegative features and values have width $M$. Start from the weighted average and pull the query out of both sums. It does not depend on $j$.
+In general let the values have width $M$. The query does not depend on $j$, so it factors out of both sums,
 
 $$
 y_i=\frac{\sum_j\big(\phi(q_i)^\top\phi(k_j)\big)v_j^\top}{\sum_j\phi(q_i)^\top\phi(k_j)}
 =\frac{\phi(q_i)^\top\overbrace{\sum_j\phi(k_j)v_j^\top}^{S}}{\phi(q_i)^\top\underbrace{\sum_j\phi(k_j)}_{Z}}.
+\tag{1}
 $$
 
-$S$ has shape $[C,M]$ and $Z$ has shape $[C]$. Neither has a token axis. Counting just the main products, without the feature map, normalisation or masking, in the first form you do about $N^2(C+M)$ multiplications. In the second you do about $NCM$ to build $S$ and $NCM$ to read it. With $C=M=64$ and $N=4096$ the ratio is $64$, which is $N/C$.
+$S$ has shape $[C,M]$ and $Z$ has shape $[C]$. Neither has a token axis. Counting the main products only, without the feature map, normalisation or masking, the first form takes about $N^2(C+M)$ multiplications. The second takes about $NCM$ to build $S$ and $NCM$ to read it. The ratio is $N(C+M)/(2CM)$, which for $C=M$ is $N/C$. With $C=M=64$ and $N=4096$ it is 64. For $N\lt C$ the reordering costs more.
 
-For a causal model let the sums run to $j=i$. Then
+For a causal model the sums run to $j=i$, so
 
 $$
 S_i=S_{i-1}+\phi(k_i)v_i^\top,\qquad Z_i=Z_{i-1}+\phi(k_i).
+\tag{2}
 $$
 
-This is a recurrent network with a fixed state. Katharopoulos et al. use $\phi(x)=\operatorname{elu}(x)+1$, which is $x+1$ for positive $x$ and $e^x$ for the rest.
+This is a recurrent network whose state has $C(M+1)$ numbers at every length. Katharopoulos et al. use $\phi(x)=\operatorname{elu}(x)+1$ in each coordinate, which is $x+1$ for positive $x$ and $e^x$ otherwise. It is strictly positive, so the denominator cannot vanish.
 
 ~~~text
 S, Z = 0, 0                          # [C,M], [C]
@@ -59,35 +67,66 @@ for each token i:
 
 </Section>
 
-<Section id="price" title="What the shortcut gives up">
+<Section id="price" title="What a finite feature map gives up">
 
-This is a different kernel from softmax and not a faster way to compute softmax. You met that view in the attention chapter. Attention is kernel regression, and here you chose a kernel that splits into a query part and a key part. The exponential kernel does not split into finitely many features. The authors point this out as the reason that exact softmax cannot be treated this way.
+### The exponential kernel
 
-The new kernel can give less weight to a close match. Let the query be $(3,0)$ and two keys be $(3,0)$ and $(0,3)$. Softmax without scaling gives the matching key $99.99\%$. With the usual divisor $\sqrt{2}$ it gets $99.83\%$. The elu features give weights $17$ and $8$, so the matching key gets $68\%$ in this example.
+Equation (1) does not compute softmax attention faster. The kernel $e^{q^\top k}$ has no exact feature map with finitely many coordinates on $\mathbb R^{d_h}$. With equal queries and keys taken at $N$ distinct points its matrix has rank $N$, while $C$ features give rank at most $C$. It can be approximated. [Choromanski et al. (2021), section 2.3](https://arxiv.org/pdf/2009.14794#page=4) average random features whose expected product is $e^{q^\top k}$. They found that features built from sines and cosines, which can be negative, make training unstable because the estimated denominator can come close to zero or below it, and introduced positive random features for this reason. <Link id="kernel-approximation" /> derives such approximations and their error.
 
-For unmasked attention, all queries read the same table of $C\times M$ numbers. Suppose each of $N$ tokens should read exactly one place of its own. The table of weights would then be an identity matrix of rank $N$. The factored form has rank at most $C$. Once the text is longer than the feature count, some readings must blur into each other.
+### Selectivity
 
-This rank argument does not apply to the causal recurrence. Each query reads a different prefix. With strictly positive features the masked weight matrix is triangular with nonzero diagonal and has rank $N$, even for $C=1$.
+A simple feature map can also separate a close match from a poor one less sharply. Let the query be $(3,0)$ and two keys be $(3,0)$ and $(0,3)$. Softmax gives the matching key $99.99\%$ of the weight without scaling and $99.83\%$ with the divisor $\sqrt2$. The elu features give weights $17$ and $8$, so the matching key gets $68\%$.
 
-If results look wrong, check that all features are positive. A negative feature can push the denominator near zero, and the output explodes. Then test the reordering itself. Compute both forms on ten random tokens and compare.
+### Rank without a mask
 
-For unmasked attention the rank bound survives the division. The unnormalised weights are $\Phi_Q\Phi_K^\top$ with inner size $C$. Dividing each row by its sum multiplies from the left by a diagonal matrix, which cannot raise the rank.
+For attention without a mask, all queries read the same $S$ and $Z$. The unnormalised weights form the matrix $\Phi_Q\Phi_K^\top$ with inner dimension $C$, so their rank is at most $C$. Dividing each row by its sum multiplies from the left by an invertible diagonal matrix and leaves the rank unchanged. Suppose each of $N$ tokens should read exactly one place of its own. The weights would then be the identity matrix, of rank $N$, so for $N>C$ no choice of queries and keys achieves this.
+
+### Interference in the causal state
+
+The rank argument does not carry over to (2), since each query reads a different prefix. With strictly positive features the masked weight matrix is triangular with a nonzero diagonal and has rank $N$, even for $C=1$. That matrix can still be useless for retrieval. With $C=1$ the feature of the query cancels from (1), and every query reads the same weighted average of its prefix.
+
+The limit appears at a fixed step $i$. To return $v_j$ exactly for each of the keys in the prefix by a suitable query, the weights on all other keys must vanish. With nonnegative features this requires, for each $j$, a feature that is present in $\phi(k_j)$ and absent from every other key, so at most $C$ keys can be separated. Schlag et al. ([section 4.1](https://arxiv.org/pdf/2102.11174#page=3)) state the same capacity through orthogonal keys, of which $\mathbb R^C$ has at most $C$. A softmax has no such limit, because the exponential can make the ratio of two weights as large as the score gap requires. <Link id="hybrids" /> keep some softmax layers for this purpose.
+
+</Section>
+
+<Section id="evidence" title="Measured speed and quality">
+
+Katharopoulos et al. trained autoregressive models that generate images pixel by pixel ([tables 1 and 2](https://arxiv.org/pdf/2006.16236#page=7)). On MNIST, linear attention reached 0.644 bits per dimension against 0.621 for softmax, and generated images 317 times as fast. On CIFAR-10, with one week of training on one GPU for each method, it reached 3.40 against 3.47, but in that week it completed three times as many epochs, so the comparison is at equal time and not at equal training. The softmax baseline in these tables also recomputed the whole prefix at each step. The authors compare with a cached softmax model in their supplement.
+
+On speech recognition the order was reversed. The phoneme error rate was 8.08% with linear attention and lower with softmax, although an epoch took less than a third of the time ([table 3](https://arxiv.org/pdf/2006.16236#page=8)). These are small models from 2020. They show that the recurrence is fast and can be trained, and they do not establish equal quality on tasks that need exact recall from a long text.
+
+When an implementation gives wrong results, first check that all features are positive, since one negative feature can bring the denominator near zero. Then compute both forms of (1) on ten random tokens and compare them.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the denominator?</summary>
+
 The weights need no longer sum to one. Repeating an identical key and value doubles their contribution to the unnormalised sum.
+
 </details>
 
 <details>
 <summary>Can you keep the softmax and still regroup the sums?</summary>
+
 Not exactly. The softmax needs each pair's score before it exponentiates. Approximations with random features exist and trade accuracy for the regrouping.
+
 </details>
 
 <details>
 <summary>The state has 64 by 64 numbers plus 64 per head. When is it smaller than a cache of keys and values of width 64?</summary>
+
 The cache holds 128 numbers per token. It passes 4160 numbers at 33 tokens, and the state stays the same size after that.
+
 </details>
 
-Section 3.2 of Katharopoulos et al. gives the regrouping and section 3.3 the recurrent form.
+<details>
+<summary>Multiply S and Z by a factor 0.9 before each update. What does the model compute, and what happens to the capacity limit?</summary>
+
+A key that arrived $r$ steps ago now has weight $0.9^r\phi(q)^\top\phi(k)$, so recent tokens count more. The state still has $C$ feature rows, so at one step it separates at most $C$ keys. Old keys fade instead of interfering for ever, which helps when recent tokens matter most and makes distant recall impossible.
+
+</details>
 
 </Section>

@@ -26,3 +26,13 @@ for d in (1, 2, 4):
     q, a, b = signs.split(d, dim=1)
     gap = (q * (a - b)).sum(-1)
     assert gap.var(correction=0).item() == 2*d
+
+# Equation 1: with unit-variance Gaussian scores about N/e keys share the weight.
+torch.manual_seed(0)
+n, width, draws = 1024, 64, 400
+q = torch.randn(draws, 1, width, dtype=torch.double)
+raw = (q * torch.randn(draws, n, width, dtype=torch.double)).sum(-1)
+shared = lambda s: (1 / s.softmax(-1).square().sum(-1)).median().item()
+scaled, unscaled = shared(raw / width**0.5), shared(raw)
+print("keys sharing the weight", scaled, unscaled, n / math.e)
+assert abs(scaled / (n / math.e) - 1) < 0.1 and unscaled < 2.5

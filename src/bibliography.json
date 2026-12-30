@@ -433,7 +433,7 @@
    {
     "chapter": "attention",
     "section": "pronoun",
-    "title": "A different source for each output word"
+    "title": "Alignment and the fixed-vector encoding"
    },
    {
     "chapter": "attention",
@@ -459,7 +459,7 @@
    {
     "chapter": "attention",
     "section": "pronoun",
-    "title": "A different source for each output word"
+    "title": "Alignment and the fixed-vector encoding"
    }
   ]
  },
@@ -1259,12 +1259,12 @@
    {
     "chapter": "attention",
     "section": "evidence",
-    "title": "What the translation experiments establish"
+    "title": "Evidence from translation"
    },
    {
     "chapter": "attention",
     "section": "pronoun",
-    "title": "A different source for each output word"
+    "title": "Alignment and the fixed-vector encoding"
    },
    {
     "chapter": "attention",
@@ -1303,7 +1303,7 @@
    {
     "chapter": "attention",
     "section": "evidence",
-    "title": "What the translation experiments establish"
+    "title": "Evidence from translation"
    }
   ]
  },
@@ -1352,7 +1352,7 @@
    {
     "chapter": "attention",
     "section": "choice",
-    "title": "Why softmax averages the values"
+    "title": "Softmax as an entropy-regularised choice"
    }
   ]
  },
@@ -1779,7 +1779,7 @@
    {
     "chapter": "attention",
     "section": "pronoun",
-    "title": "A different source for each output word"
+    "title": "Alignment and the fixed-vector encoding"
    }
   ]
  },
@@ -2174,7 +2174,7 @@
    {
     "chapter": "attention",
     "section": "pronoun",
-    "title": "A different source for each output word"
+    "title": "Alignment and the fixed-vector encoding"
    }
   ]
  },
@@ -2428,7 +2428,7 @@
    {
     "chapter": "attention",
     "section": "pronoun",
-    "title": "A different source for each output word"
+    "title": "Alignment and the fixed-vector encoding"
    }
   ]
  },
@@ -2449,7 +2449,7 @@
    {
     "chapter": "attention",
     "section": "pronoun",
-    "title": "A different source for each output word"
+    "title": "Alignment and the fixed-vector encoding"
    }
   ]
  },
@@ -3142,7 +3142,8 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "attention"
+   "attention",
+   "scaling"
   ],
   "tier": "supporting",
   "cited": true,
@@ -3151,6 +3152,11 @@
     "chapter": "attention",
     "section": "limits",
     "title": "Limits and open questions"
+   },
+   {
+    "chapter": "scaling",
+    "section": "vote",
+    "title": "Score gaps and the width of a head"
    }
   ]
  },
@@ -3449,17 +3455,17 @@
    {
     "chapter": "attention",
     "section": "evidence",
-    "title": "What the translation experiments establish"
+    "title": "Evidence from translation"
    },
    {
     "chapter": "attention",
     "section": "pronoun",
-    "title": "A different source for each output word"
+    "title": "Alignment and the fixed-vector encoding"
    },
    {
     "chapter": "attention",
     "section": "roles",
-    "title": "The projections a transformer learns"
+    "title": "Query, key and value projections"
    },
    {
     "chapter": "masks",
@@ -3523,8 +3529,8 @@
    },
    {
     "chapter": "scaling",
-    "section": "",
-    "title": "Sources"
+    "section": "vote",
+    "title": "Score gaps and the width of a head"
    }
   ]
  },
@@ -3545,7 +3551,7 @@
    {
     "chapter": "attention",
     "section": "pronoun",
-    "title": "A different source for each output word"
+    "title": "Alignment and the fixed-vector encoding"
    }
   ]
  },
@@ -3757,7 +3763,7 @@
    {
     "chapter": "attention",
     "section": "roles",
-    "title": "The projections a transformer learns"
+    "title": "Query, key and value projections"
    },
    {
     "chapter": "softmax",
@@ -4182,11 +4188,18 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "positions"
+   "positions",
+   "rope"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rope",
+    "section": "mixed",
+    "title": "Absolute positions in a relative relation"
+   }
+  ]
  },
  {
   "id": "1.1.76",
@@ -5074,10 +5087,18 @@
   "year": 2018,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "linear-attention"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "linear-attention",
+    "section": "order",
+    "title": "Factorising the similarity"
+   }
+  ]
  },
  {
   "id": "1.2.698",
@@ -5244,6 +5265,25 @@
   ]
  },
  {
+  "id": "1.2.959",
+  "url": "https://arxiv.org/abs/1901.02860",
+  "title": "Transformer-XL: Attentive Language Models beyond a Fixed-Length Context",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "rope"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rope",
+    "section": "mixed",
+    "title": "Absolute positions in a relative relation"
+   }
+  ]
+ },
+ {
   "id": "1.2.301",
   "url": "https://arxiv.org/abs/1901.09321",
   "title": "Fixup Initialization: Residual Learning Without Normalization",
@@ -5400,7 +5440,7 @@
    {
     "chapter": "attention",
     "section": "interpret",
-    "title": "Can the output identify the weights?"
+    "title": "Identifiability of the weights"
    }
   ]
  },
@@ -6035,7 +6075,7 @@
    {
     "chapter": "attention",
     "section": "choice",
-    "title": "Why softmax averages the values"
+    "title": "Softmax as an entropy-regularised choice"
    }
   ]
  },
@@ -6163,7 +6203,7 @@
    {
     "chapter": "attention",
     "section": "interpret",
-    "title": "Can the output identify the weights?"
+    "title": "Identifiability of the weights"
    }
   ]
  },
@@ -6184,7 +6224,7 @@
    {
     "chapter": "attention",
     "section": "interpret",
-    "title": "Can the output identify the weights?"
+    "title": "Identifiability of the weights"
    }
   ]
  },
@@ -7179,7 +7219,7 @@
    {
     "chapter": "attention",
     "section": "roles",
-    "title": "The projections a transformer learns"
+    "title": "Query, key and value projections"
    }
   ]
  },
@@ -8049,7 +8089,7 @@
   ]
  },
  {
-  "id": "1.2.731",
+  "id": "1.1.172",
   "url": "https://arxiv.org/abs/2006.16236",
   "title": "Transformers are RNNs",
   "authors": "Katharopoulos et al.",
@@ -8060,7 +8100,7 @@
    "attention",
    "linear-attention"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -8070,9 +8110,17 @@
    },
    {
     "chapter": "linear-attention",
-    "section": "",
-    "title": "Sources"
+    "section": "evidence",
+    "title": "Measured speed and quality"
+   },
+   {
+    "chapter": "linear-attention",
+    "section": "order",
+    "title": "Factorising the similarity"
    }
+  ],
+  "retired": [
+   "1.2.731"
   ]
  },
  {
@@ -8238,7 +8286,7 @@
    {
     "chapter": "attention",
     "section": "choice",
-    "title": "Why softmax averages the values"
+    "title": "Softmax as an entropy-regularised choice"
    }
   ]
  },
@@ -8305,10 +8353,18 @@
   "year": 2020,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "linear-attention"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "linear-attention",
+    "section": "price",
+    "title": "What a finite feature map gives up"
+   }
+  ]
  },
  {
   "id": "1.2.184",
@@ -8367,10 +8423,18 @@
   "year": 2020,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "scaling"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "scaling",
+    "section": "diagnose",
+    "title": "What the divisor does not control"
+   }
+  ]
  },
  {
   "id": "1.2.185",
@@ -8837,10 +8901,23 @@
   "year": 2021,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "linear-attention"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "linear-attention",
+    "section": "order",
+    "title": "Factorising the similarity"
+   },
+   {
+    "chapter": "linear-attention",
+    "section": "price",
+    "title": "What a finite feature map gives up"
+   }
+  ]
  },
  {
   "id": "1.1.5",
@@ -9222,7 +9299,7 @@
   ]
  },
  {
-  "id": "1.2.611",
+  "id": "1.1.171",
   "url": "https://arxiv.org/abs/2104.09864",
   "title": "RoFormer",
   "authors": "Su et al.",
@@ -9233,14 +9310,27 @@
    "positions",
    "rope"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "rope",
-    "section": "",
-    "title": "Sources"
+    "section": "hold",
+    "title": "Distance, length and implementation"
+   },
+   {
+    "chapter": "rope",
+    "section": "mixed",
+    "title": "Absolute positions in a relative relation"
+   },
+   {
+    "chapter": "rope",
+    "section": "prove",
+    "title": "Scores depend only on the offset"
    }
+  ],
+  "retired": [
+   "1.2.611"
   ]
  },
  {
@@ -9420,12 +9510,12 @@
    {
     "chapter": "attention",
     "section": "interpret",
-    "title": "Can the output identify the weights?"
+    "title": "Identifiability of the weights"
    },
    {
     "chapter": "attention",
     "section": "roles",
-    "title": "The projections a transformer learns"
+    "title": "Query, key and value projections"
    }
   ]
  },
@@ -10440,7 +10530,7 @@
    {
     "chapter": "attention",
     "section": "choice",
-    "title": "Why softmax averages the values"
+    "title": "Softmax as an entropy-regularised choice"
    }
   ]
  },
@@ -11645,7 +11735,8 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "block"
+   "block",
+   "scaling"
   ],
   "tier": "supporting",
   "cited": true,
@@ -11654,6 +11745,11 @@
     "chapter": "block",
     "section": "variants",
     "title": "RMSNorm, gated MLPs and parallel sublayers"
+   },
+   {
+    "chapter": "scaling",
+    "section": "diagnose",
+    "title": "What the divisor does not control"
    }
   ]
  },
@@ -12410,7 +12506,8 @@
   "fetched": "2026-12-29",
   "topics": [
    "long-context",
-   "positions"
+   "positions",
+   "rope"
   ],
   "tier": "supporting",
   "cited": true,
@@ -12424,6 +12521,11 @@
     "chapter": "long-context",
     "section": "use",
     "title": "Long context or retrieval"
+   },
+   {
+    "chapter": "rope",
+    "section": "hold",
+    "title": "Distance, length and implementation"
    }
   ]
  },
@@ -13972,7 +14074,7 @@
   ]
  },
  {
-  "id": "1.2.214",
+  "id": "1.1.170",
   "url": "https://arxiv.org/abs/2405.04434",
   "title": "DeepSeek-V2",
   "authors": "DeepSeek-AI",
@@ -13982,14 +14084,27 @@
   "topics": [
    "mla"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "mla",
+    "section": "absorb",
+    "title": "Regrouping the score"
+   },
+   {
+    "chapter": "mla",
+    "section": "evidence",
+    "title": "Evidence and limits"
+   },
+   {
+    "chapter": "mla",
     "section": "latent",
-    "title": "Cache one summary for all heads"
+    "title": "A shared latent for keys and values"
    }
+  ],
+  "retired": [
+   "1.2.214"
   ]
  },
  {
@@ -14401,7 +14516,7 @@
    {
     "chapter": "attention",
     "section": "choice",
-    "title": "Why softmax averages the values"
+    "title": "Softmax as an entropy-regularised choice"
    }
   ]
  },
@@ -14657,7 +14772,7 @@
    {
     "chapter": "attention",
     "section": "choice",
-    "title": "Why softmax averages the values"
+    "title": "Softmax as an entropy-regularised choice"
    }
   ]
  },
@@ -22363,7 +22478,7 @@
    {
     "chapter": "attention",
     "section": "choice",
-    "title": "Why softmax averages the values"
+    "title": "Softmax as an entropy-regularised choice"
    },
    {
     "chapter": "expectation",

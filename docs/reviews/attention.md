@@ -11,3 +11,5 @@ Source figures:
 - `dispersion.webp`: https://arxiv.org/abs/2410.01104, CC BY 4.0.
 
 Browser tests and screenshots were not run.
+
+Strict review (issue #9, 2026-12-30): added a core statement and the questions the chapter answers, replaced question titles with technical ones, and renamed the constant in the rank-collapse bound, which clashed with the score gap. The mathematics is unchanged. Status moved from done to reviewed, because the sign-off covered the old text.

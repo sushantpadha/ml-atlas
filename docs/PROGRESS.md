@@ -107,8 +107,8 @@ Chapter | Tour | Status | Commit
 ---|---|---|---
 Tokens | 19 | drafted | :/Draft tokens as the rows a transformer compares
 Embeddings | 20 | drafted | :/Turn token ids into learned rows and trace their gradients
-Attention as a soft lookup | 25 | done | :/Complete the attention survey chapter
-Why we divide by the square root of d_h | 26 | done | e754ce5
+Attention as a soft lookup | 25 | reviewed | :/Complete the attention survey chapter
+Why we divide by the square root of d_h | 26 | reviewed | e754ce5
 Multi-head attention | 27 | drafted | :/Show what a second attention head can reach that one cannot
 Causal and padding masks | 28 | drafted | :/Hide future and padded tokens before the softmax
 Position information | 29 | drafted | :/Give attention an order with learned and wave positions
@@ -121,15 +121,15 @@ Tokenisers |  | drafted | :/Cut text reversibly and search for the cheapest piec
 Byte pair encoding |  | drafted | :/Learn subword pieces by merging frequent pairs
 Decoding |  | drafted | :/Show where greedy decoding misses the best sequence
 Sampling strategies |  | drafted | :/Reshape and cut the next token distribution
-RoPE |  | done | :/Rotate queries and keys so scores see only the offset
+RoPE |  | reviewed | :/Rotate queries and keys so scores see only the offset
 RMSNorm |  | drafted | :/Keep the scale and drop the mean with RMSNorm
 SwiGLU |  | drafted | :/Gate the MLP and keep its size fixed
 Multi-query attention |  | drafted | :/Shrink the decoding cache by sharing keys and values
 Grouped-query attention |  | drafted | :/Group query heads and convert a trained model by averaging
-Multi-head latent attention |  | done | :/Cache one latent vector and absorb the key rebuild
+Multi-head latent attention |  | reviewed | :/Cache one latent vector and absorb the key rebuild
 Sliding-window attention |  | drafted | :/Limit attention to a window and follow its reach
 Sparse attention |  | drafted | :/Connect distant tokens in two hops with sparse links
-Linear attention |  | done | :/Regroup attention sums with a kernel that factors
+Linear attention |  | reviewed | :/Regroup attention sums with a kernel that factors
 State space models |  | drafted | :/Carry history in a linear state and merge its steps
 Attention and state space hybrids |  | drafted | :/Mix a few attention layers into a state space stack
 Mixture of experts |  | drafted | :/Route tokens to a few experts and count what they cost

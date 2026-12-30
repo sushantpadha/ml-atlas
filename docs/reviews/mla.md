@@ -1,1 +1,3 @@
 PASS. Verified DeepSeek-V2 sections 2.1 and 3.1.2, equations 9 to 19 and Table 1. Checked the per-head regrouping on both sides, the shared rotary key and the joined score scale. The 1536-wide query compression adds no cache. The phone table fits. The 60-layer calculation is hypothetical.
+
+Strict review (issue #9, 2026-12-30): rewritten with an abstract, core statement, evidence and check section. The old title 'Why rebuilding costs little' hid a cost: scoring against a 512-wide latent takes 4.25 times the arithmetic of 128-wide heads. The count is in `checks/mla.py`. Added tables 8 and 9 of the DeepSeek-V2 report, opened. The hidden state is x_t, since h counts heads. Status moved from done to reviewed, because the sign-off covered the old text.

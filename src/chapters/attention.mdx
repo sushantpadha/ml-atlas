@@ -1,6 +1,6 @@
 Attention lets each output position choose a different weighted average of the available inputs. We derive the softmax weights as the unique compromise between a high match score and high entropy, then ask when this average can retrieve a particular value accurately. The answer depends on the scores of all the other keys. If the scores stay within fixed bounds, even a query that always ranks the right key first loses almost all its weight on that key as the sequence grows. This distinction helps explain the effects of score scaling, masking and multiple heads, and limits what we can infer from a plot of the weights. Sharpening the scores as the length grows can escape the dilution under a condition on the score gaps. Other limits concern stacked layers without skip connections, the weight that trained models park on their first tokens, and large inputs.
 
-<Section id="pronoun" title="A different source for each output word">
+<Section id="pronoun" title="Alignment and the fixed-vector encoding">
 
 In the English phrase "European Economic Area", the word a French translator needs first is the last one. After generating "zone" the translator needs "Economic", then "European". A model that encodes the whole English sentence in a single vector must preserve enough information in that vector to make all three choices. If it keeps a vector at each source position instead, the decoder can ask a narrower question at each step. Which source positions would help predict the next word, given what I have already translated?
 
@@ -20,6 +20,10 @@ The distinction is mathematical. Suppose two source vectors $v_1,v_2$ have equal
 Several lines of work led to today's formula. [Luong, Pham and Manning (2015)](https://aclanthology.org/D15-1166.pdf#page=3) studied dot products alongside other scores for translation. In question answering, [Sukhbaatar et al. (2015)](https://arxiv.org/pdf/1503.08895#page=2) embedded the same fact twice, once for matching a question and once for computing the answer. [Miller et al. (2016)](https://arxiv.org/pdf/1606.03126#page=3) made the distinction explicit as keys and values. Even attention within a sentence had precedents. [Cheng, Dong and Lapata (2016)](https://arxiv.org/pdf/1601.06733#page=4) let a recurrent reader attend over its own earlier states. [Parikh et al. (2016)](https://arxiv.org/pdf/1606.01933#page=3), crediting them, let each word attend within its sentence before comparing two sentences.
 
 [Vaswani et al. (2017)](https://arxiv.org/pdf/1706.03762#page=2) took the consequential step of using self-attention to communicate between positions throughout a translation model, dispensing with the recurrence and convolutions that had done this job. They scaled the dot products and ran several attention operations, called heads, in parallel. To see what these choices buy, it pays to understand exactly what one head can do with one query.
+
+> **Attention.** A query scores each key, a softmax over the keys turns the scores into weights $a_j\propto e^{s_j}$, and the output is the average $\sum_ja_jv_j$ of the values. These weights are the unique maximiser of expected score plus entropy.
+
+Why this average and not the single best match? How large must a score gap be to retrieve one value among many? How do the scores learn, what do the separate projections add, and what can we infer from the weights?
 
 </Section>
 
@@ -58,7 +62,7 @@ Every coordinate uses the same weights. In particular the head cannot take the f
 
 </Section>
 
-<Section id="choice" title="Why softmax averages the values">
+<Section id="choice" title="Softmax as an entropy-regularised choice">
 
 ### The entropy of a selection
 
@@ -83,7 +87,7 @@ This is the Kullback-Leibler divergence $D_{\rm KL}(p\Vert a)$, nonnegative and 
 
 If entropy has coefficient $\lambda>0$, divide the objective by $\lambda$ and use (2) with $s/\lambda$. As $\lambda$ grows without bound the weights become uniform. As it tends to zero only maxima survive, sharing mass equally in a tie. Adding a constant to every score adds the same amount to every candidate objective and changes no weight. Conversely any strictly positive probability vector is obtained from its logarithms, and the ratios $a_i/a_j=e^{s_i-s_j}$ fix every score difference. The only freedom in an unrestricted row is that common offset.
 
-### When a winner loses most of the weight
+### Retrieval accuracy and the number of keys
 
 A hard lookup needs just the sign of each gap. For soft retrieval the decisive quantity is the sum of the competitors' relative weights. Designate position $r$ and put $R=\sum_{j\ne r}\exp(s_j-s_r)$. Dividing through by the exponential for position $r$ in (1) gives $a_r=1/(1+R)$. Thus for $0\lt\epsilon\lt1$,
 
@@ -98,7 +102,7 @@ Suppose there are $N-1$ rivals and all trail by at least $\gamma$. Then $R\le(N-
 
 This calculation also explains how a head can fail on a longer sequence without ever ranking a single key incorrectly. If every score lies in $[-c,c]$ for fixed $c$, each rival contributes at least $e^{-2c}$ to $R$. Even the largest weight tends to zero as the number of visible positions grows. Unit-normalising queries and keys and using plain dot products gives $c=1$. A learned multiplier can change the useful range, and a mask changes how many positions compete.
 
-### Does dilution happen?
+### Dilution in trained models
 
 The argument assumes that the range $[-c,c]$ stays put while the sequence grows. A trained network could conceivably widen it for long inputs. [Veličković et al. (2025), theorem 2.2](https://arxiv.org/pdf/2410.01104#page=4) show that for a broad class it cannot: with a finite input vocabulary and continuous layers, every head that attends over the whole input disperses its weights, each falling as $\Theta(1/N)$. In outline, finitely many tokens supply a bounded set of inputs, continuous layers keep bounded sets bounded, and an average never leaves the convex hull of its values. The constant $c$ may be large, but the trained parameters fix it and the length does not enter.
 
@@ -138,7 +142,7 @@ This is our one-step retrieval bound for arbitrary fixed values. It is sharp if 
 
 </Section>
 
-<Section id="learning" title="How a head learns to change its selection">
+<Section id="learning" title="Gradients of the scores and values">
 
 If the third value is unhelpful, should training lower its score? It depends on what would replace it. Raising one score takes weight away from all the others in proportion to their current weights. The appropriate comparison is therefore with the current output. Differentiating (1) gives
 
@@ -157,7 +161,7 @@ There are two ways for a useful training signal to disappear. With a nearly cert
 
 </Section>
 
-<Section id="roles" title="The projections a transformer learns">
+<Section id="roles" title="Query, key and value projections">
 
 ### From one row to a matrix
 
@@ -279,9 +283,9 @@ If exact softmax matters, [Dao et al. (2022)](https://arxiv.org/pdf/2205.14135) 
 
 </Section>
 
-<Section id="evidence" title="What the translation experiments establish">
+<Section id="evidence" title="Evidence from translation">
 
-### Was the fixed vector too small?
+### Sentence length and the fixed vector
 
 If the decoder struggles to recover details of long inputs from one vector, access to every source position should help especially on long sentences. Bahdanau et al. (2014), in [figure 2](https://arxiv.org/pdf/1409.0473#page=5) and [table 1](https://arxiv.org/pdf/1409.0473#page=7), compared their attention model, RNNsearch, with the fixed-vector RNNencdec on English-to-French translation. The suffix gives the maximum training sentence length. BLEU measures agreement with reference translations through matching sequences of words and a penalty for excessive brevity. Higher is better.
 
@@ -292,13 +296,13 @@ If the decoder struggles to recover details of long inputs from one vector, acce
 
 On the full test set RNNsearch-50 scored 26.75 against 17.82 for RNNencdec-50. The length curves tell us more about the hypothesis than that aggregate difference does. Their separation widens as the fixed-vector model deteriorates. Attention alone did not secure this. RNNsearch-30, trained on sentences of at most 30 words, falls from about 27 BLEU at length 20 to about 8 at length 59, close to RNNencdec-50. At equal training length attention still wins, so both factors matter. But the attention system also used a bidirectional encoder, so this comparison changes more than the readout. [Sutskever, Vinyals and Le (2014)](https://arxiv.org/pdf/1409.3215) reported good performance on long sentences with a deep fixed-vector LSTM and reversed source order. The evidence identifies a difficulty for a particular encoder and training procedure. Fixed dimension alone supplies no universal length threshold.
 
-### How many selections help?
+### Number and width of heads
 
 The coordinate example in <Ref id="row" /> predicts a possible advantage for independent heads. [Vaswani et al. (2017), table 3A](https://arxiv.org/pdf/1706.03762#page=9) held total projected width fixed and divided it among different numbers of heads. On English-to-German development data one head scored 24.9 BLEU, eight and sixteen scored 25.8, and thirty-two scored 25.4. Splitting the width gives more independent averages but fewer coordinates with which to decide each one. The log-odds restriction in <Ref id="roles" /> explains why that trade can matter. A more direct test is table 3B, which changes only the key and query width and keeps eight heads with values of width 64. Widths 64, 32 and 16 scored 25.8, 25.4 and 25.1. The scores alone cannot establish that a rank limit caused the decline.
 
 </Section>
 
-<Section id="interpret" title="Can the output identify the weights?">
+<Section id="interpret" title="Identifiability of the weights">
 
 A plot like the alignment in <Ref id="pronoun" /> reports one computation accurately. Could we have inferred those weights from its result? Even observing the entire vector $y$ before the next layer may be insufficient. Stack the values as rows of $V$. Two probability vectors separated by $\delta$ return the same output precisely when $V^\top\delta=0$ and $\mathbf1^\top\delta=0$. For $N>d_v+1$ these homogeneous equations have a nonzero solution. Starting at a strictly positive softmax row we can move a short distance in either direction along $\delta$ without producing a negative weight.
 
@@ -310,17 +314,17 @@ A plot like the alignment in <Ref id="pronoun" /> reports one computation accura
 
 We have already met three limits. Bounded scores let a winner's weight vanish among enough rivals (<Ref id="choice" />), the log odds of a head have rank at most $d_h$ (<Ref id="roles" />), and a head's output need not identify its weights (<Ref id="interpret" />). Others appear when layers are stacked, when trained models are inspected and when inputs grow large.
 
-### Averaging layer after layer
+### Rank collapse without skip connections
 
 Each output row of a head is an average of values. What happens if we keep averaging? [Dong, Cordonnier and Loukas (2021), theorem 2.2](https://arxiv.org/pdf/2103.03404#page=4) study $L$ layers of single-head self-attention with no skip connections or feed-forward layers. Let $\operatorname{res}(X)$ be the difference between $X$ and the closest matrix whose rows are all identical, so that it measures how much the rows still differ. Suppose every layer satisfies $\lVert W_QW_K^\top\rVert_1\lVert W_V\rVert_{1,\infty}\le\beta$, where $\lVert\cdot\rVert_{1,\infty}$ is the geometric mean of the $\ell_1$ and $\ell_\infty$ operator norms. Then the output $\operatorname{SAN}(X)$ obeys
 
 $$
 \lVert\operatorname{res}(\operatorname{SAN}(X))\rVert_{1,\infty}
-\le\left(\frac{4\gamma\beta}{\sqrt{d_h}}\right)^{(3^L-1)/2}
+\le\left(\frac{4\rho\beta}{\sqrt{d_h}}\right)^{(3^L-1)/2}
 \lVert\operatorname{res}(X)\rVert_{1,\infty}^{3^L},
 $$
 
-where $\gamma$ is a constant that depends on the entries of the attention matrices. If $4\gamma\beta\lt\sqrt{d_h}$ and the initial differences are small, the rows become identical doubly exponentially fast in depth. Their theorem 2.3 (p. 5) extends the bound to several heads. This is collapse towards rank one.
+where $\rho$, the authors' $\gamma$, is a constant that depends on the entries of the attention matrices. If $4\rho\beta\lt\sqrt{d_h}$ and the initial differences are small, the rows become identical doubly exponentially fast in depth. Their theorem 2.3 (p. 5) extends the bound to several heads. This is collapse towards rank one.
 
 The surprising part is the power of three, and (1) shows where it comes from. Suppose all rows of $X$ lie within $\varepsilon$ of a common row and every query sees the same keys. Since each row of weights sums to one, the difference between output rows $i$ and $i'$ is
 
@@ -332,7 +336,7 @@ where $\bar v$ is the mean value. Likewise, subtracting the mean key from every 
 
 A transformer adds each layer's input to its output. The difference between two rows then contains their old difference as well as $y_i-y_{i'}$, and the argument no longer forces it to shrink. The authors show that some weights with skip connections avoid the collapse (claim 3.1, p. 6). Their claim leaves open which weights prevent it in general. The theorem therefore describes what attention does unaided, and says nothing about how fast rows converge in a complete <Link id="block">transformer block</Link>.
 
-### A row must sum to one
+### Attention sinks
 
 Softmax cannot give every key zero weight, even when none matches, as the second question below shows. Trained language models appear to work around this. [Xiao et al. (2024)](https://arxiv.org/pdf/2309.17453#page=2) found that they put much weight on the first few tokens whatever those tokens say. Their figure 2 (p. 3) shows this in Llama-2-7B from layer 2 upwards, averaged over 256 sentences of 16 tokens. The effect has practical force. When a model generating a long stream attends to a sliding window of recent tokens, keeping 4 initial tokens alongside the window keeps generation stable. The authors call such tokens attention sinks and propose that a head with nothing to select parks its spare weight on them, their position mattering more than their content (pp. 2 and 4). That explanation is a hypothesis. It does give a concrete reason to be careful with plots: a bright column over the first token need not mean that the token's content was wanted.
 
@@ -340,7 +344,7 @@ Softmax cannot give every key zero weight, even when none matches, as the second
 
 A function is Lipschitz if the change in its output is at most a fixed multiple of the change in its input, everywhere on its domain. [Kim, Papamakarios and Mnih (2021), theorem 3.1](https://arxiv.org/pdf/2006.04710#page=3) prove that dot-product multi-head self-attention with nonzero weights is not Lipschitz, in any $p$-norm, on unbounded inputs. It is Lipschitz on every compact set, so the difficulty is that no one constant serves all scales. The scores are quadratic in $X$, and their sensitivity to a nudge therefore grows with the size of $X$. Scoring by squared distance, with tied $W_Q=W_K$, does give a Lipschitz layer (theorem 3.2, p. 4). This is the Gaussian weighting of <Ref id="kernel" />, and it matters when a method needs a guaranteed bound on how far a layer can move its output.
 
-### Which score
+### Dot-product and additive scores
 
 Equation (2) turns any scores into weights and leaves open how to compute the scores. The dot product is cheap, but is it as good as the additive network of <Ref id="use" />? [Britz et al. (2017), table 5](https://arxiv.org/pdf/1703.03906#page=6) varied the width of the attention layer in one recurrent translation model with GRU units, and reported BLEU on the newstest2013 set over four runs.
 

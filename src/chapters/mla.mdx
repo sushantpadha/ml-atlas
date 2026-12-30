@@ -1,14 +1,17 @@
-<Section id="latent" title="Cache one summary for all heads">
+During decoding, attention reads the keys and values of all earlier tokens from a cache. Multi-head latent attention (MLA) caches one short vector per token, from which every head obtains its own keys and values through learned matrices. By regrouping the products, a head can score its query against the cached vectors directly, so the full keys are never rebuilt. In DeepSeek-V2 the cache is 57 times smaller than with full keys and values. The regrouping has a price. It multiplies the arithmetic per cached token by about 4, and it fails for rotated keys, so position needs a small separate key.
 
-Grouped-query attention makes the cache smaller by having fewer key heads. DeepSeek-V2 asks another question. The keys and values of all heads come from the same token. Do we need to store them all, or could one short summary stand in for the lot?
+<Section id="latent" title="A shared latent for keys and values">
 
-Multi-head latent attention compresses the content of each token into one cached vector. Position needs a separate key. Each head can rebuild its keys and values from it with a learned matrix.
+With $h$ heads of width $d_h$, a <Link id="kv-cache" /> holds $2hd_h$ numbers per token and layer. <Link id="mqa" /> and <Link id="gqa" /> reduce this by letting heads share keys and values. Then heads in the same group can no longer look for different things in the same token. The DeepSeek-V2 report measures the loss on dense 7B models, where MMLU accuracy is 45.2% with full multi-head attention, 41.2% with eight groups and 37.9% with one ([DeepSeek-AI (2024), table 8](https://arxiv.org/pdf/2405.04434#page=32)).
+
+All the keys and values of a token are linear functions of the same hidden state, so they are redundant even when no head shares with another. MLA makes this explicit. Write $x_t\in\mathbb R^d$ for the hidden state of token $t$ as a column, and let
 
 $$
-c_t=W_{D}\,h_t,\qquad k_t=W_{UK}\,c_t,\qquad v_t=W_{UV}\,c_t.
+c_t=W_{D}\,x_t\in\mathbb R^{d_c},\qquad k_t=W_{UK}\,c_t,\qquad v_t=W_{UV}\,c_t,
+\tag{1}
 $$
 
-Here $h_t$ is the token's hidden state written as a column, $c_t$ is the cached summary and the two up matrices produce the content keys and values of all heads together. In DeepSeek-V2 the row has $5120$ features and the summary has $512$. There are $128$ heads of width $128$. Which would you guess is smallest in the table below?
+where $k_t$ and $v_t$ stack the content keys and values of all heads. Only $c_t$ is cached. DeepSeek-V2 has $d=5120$, $d_c=512$ and 128 heads of width 128. Which would you guess is smallest in the table below?
 
 <figure>
 <table>
@@ -23,30 +26,68 @@ Here $h_t$ is the token's hidden state written as a column, $c_t$ is the cached 
 <figcaption>Our cache counts use 128 heads of width 128 and the formulas in <a href="https://arxiv.org/pdf/2405.04434">DeepSeek-AI, DeepSeek-V2, Table 1</a>. The extra 64 is a small key that carries position.</figcaption>
 </figure>
 
-The latent cache is about $57$ times smaller than the full one. Multi-query attention stores even less. The difference is in what the heads can do. In the latent design each head still gets its own keys and values.
+The latent cache is about 57 times smaller than the full one. Multi-query attention stores even less, but with a single key and value for all heads.
+
+> **Latent attention.** Cache a vector $c_t$ of width $d_c\ll hd_h$. Head $i$ scores its query $q$ against the key $W_{UK}^{(i)}c_t$ by computing $(W_{UK}^{(i)\top}q)^\top c_t$, so the key itself is never formed.
+
+Equation (1) limits what the heads can do together. The $hd_h=16{,}384$ content-key entries of a token lie in a subspace of dimension at most 512. This is a <Link id="low-rank">low-rank</Link> assumption about all heads jointly, and it leaves each head free to use its own 128 directions. The factors are trained from the start with the rest of the model. MLA is therefore an architecture, and does not say that the keys of an existing model could be truncated to rank 512 without loss.
 
 </Section>
 
-<Section id="absorb" title="Why rebuilding costs little">
+<Section id="absorb" title="Regrouping the score">
 
-Rebuilding $32768$ numbers for every old token at every step sounds like a bad trade. You can avoid it. For one head, let $W_{UK}$ and $W_{UV}$ now denote its own blocks of the up matrices. Its content score is $q^\top W_{UK}c$. Group the product the other way and it becomes $(W_{UK}^\top q)^\top c$. Multiply the new query once and compare it directly with the cached summaries. The old content keys never appear. The same trick works for the values. With attention weights $a_j$, compute $W_{UV}(\sum_j a_j c_j)$ once per head.
+If the keys had to be rebuilt, every step would produce $16{,}384$ keys and as many values for every old token. Associativity avoids this. For one head, let $W_{UK}$ and $W_{UV}$ now denote its own blocks, of shape $d_h\times d_c$. Then
 
-RoPE breaks this trick. It turns each key by its own position, and the rotation would stand between the two matrices. The regrouping then needs a different matrix for every token. DeepSeek-V2 therefore keeps position separate. A small extra key of $64$ features, shared by all heads, is rotated and cached. Each head has its own rotary query. Add the two dot products and divide by $\sqrt{128+64}$ before softmax. The queries also pass through a 1536-feature summary, which need not be cached.
+$$
+q^\top(W_{UK}c_j)=(W_{UK}^\top q)^\top c_j,
+\qquad
+\sum_ja_jW_{UV}c_j=W_{UV}\Big(\sum_ja_jc_j\Big).
+\tag{2}
+$$
 
-This is a low-rank idea. The content keys of all heads together have $16384$ entries but can vary in at most $512$ independent directions, because they pass through the summary. You are betting that the true keys have about that much variety. If the summary is too small, every head loses at once.
+The query is multiplied by $W_{UK}^\top$ once, and the values are formed once, after averaging.
 
-Do not read the method as compression after training. The summary is part of the model and is learned with it. Truncating the cache of an ordinary model is a different thing.
+### The arithmetic grows as the traffic falls
+
+In (2) a head compares vectors of width $d_c=512$ where an ordinary head compares vectors of width $d_h=128$. Per cached token, scoring and averaging take $2hd_h=32{,}768$ multiply-accumulates with ordinary heads. With the regrouping they take $2hd_c=131{,}072$, and the separate position key below adds another $128\times64=8{,}192$. The arithmetic is thus 4.25 times larger, while the number of cached values read falls by a factor of 57.
+
+Whether this is a good exchange depends on which resource limits the step. Decoding one token at a time is normally limited by <Link id="bandwidth">memory bandwidth</Link>, and ordinary attention does one multiply-accumulate per number read. MLA does about 242, because all 128 heads reuse the same cached vector. While the prompt is processed, many queries share each key, arithmetic is the limit, and forming the keys explicitly is cheaper.
+
+### Rotated keys
+
+<Link id="rope">RoPE</Link> rotates each key by an angle that depends on its position, so the score becomes $q^\top R_jW_{UK}c_j$ up to the query's own rotation. The matrix acting on the query is now $W_{UK}^\top R_j^\top$, a different one for every $j$, and (2) no longer applies. DeepSeek-V2 therefore separates position from content ([section 2.1.3](https://arxiv.org/pdf/2405.04434#page=8)). Each token also caches a rotated key of width 64, shared by all heads, and each head has its own rotated query of that width. The two dot products are added and divided by $\sqrt{128+64}$, the <Link id="scaling">scale</Link> for a sum of 192 terms. The queries are also computed through a vector of width 1,536, which saves parameters and is not cached.
+
+</Section>
+
+<Section id="evidence" title="Evidence and limits">
+
+DeepSeek-AI trained pairs of mixture-of-experts models that differ in their attention ([table 9](https://arxiv.org/pdf/2405.04434#page=32)). With about 250B parameters and 420B training tokens, MLA scored 59.0% on MMLU against 57.5% for full multi-head attention, with 4% of the cache. At about 16B parameters the scores were 50.0% and 48.7%, and MLA was slightly behind on one of the four benchmarks, C-Eval, at 50.9% against 51.6%. The comparison supports the claim that the bottleneck costs little at $d_c=512$. It does not explain why MLA should be better, the activated parameter counts differ slightly, and the report gives no variation between training runs.
+
+The width $d_c$ is a joint budget. If it is too small, every head loses at once. The method also ties the cache to the model, since it cannot be switched on for a model trained with ordinary keys.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the separate position key and rotate the rebuilt keys?</summary>
+
 The result is still valid attention. You lose the regrouping, so a single transformed query no longer suffices for all earlier positions.
+
 </details>
 
 <details>
 <summary>How large is the cache for 60 layers and 131072 tokens at two bytes per number?</summary>
+
 About 8.4 GiB with the latent design and 480 GiB with standard attention of the same shape.
+
 </details>
 
-Section 2.1 of the DeepSeek-V2 paper gives the equations and Table 1 compares the caches.
+<details>
+<summary>A model has 32 heads of width 128 and a latent of width 512. By what factor does the regrouping change the arithmetic per cached token, and the cache, if the position key is ignored?</summary>
+
+The arithmetic changes by $d_c/d_h=4$, as before, since the number of heads cancels. The cache shrinks from $2\times32\times128=8192$ numbers to 512, a factor of 16. With fewer heads the same latent saves less, because fewer heads share it.
+
+</details>
 
 </Section>

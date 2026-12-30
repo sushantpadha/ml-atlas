@@ -1,18 +1,30 @@
-<Section id="mixed" title="Position leaks into the content">
+Adding a position vector to a token embedding makes attention scores depend on where a phrase stands as well as on the distances inside it. Rotary position embedding (RoPE) instead rotates each query and key by an angle proportional to its position. The two rotations combine into one that depends only on the offset, so every score is unchanged when all positions shift together. The property is exact for any content and needs no parameters. It guarantees neither that nearby tokens receive more weight nor that a model works at offsets longer than those it was trained on.
 
-"The red ferry" on page one and "the red ferry" on page nine mean the same thing. The bond between "red" and "ferry" depends on their being neighbours. It has nothing to do with the page.
+<Section id="mixed" title="Absolute positions in a relative relation">
 
-Adding position rows to the tokens does not respect that. The query and key each contain content plus position, and their dot product has four parts. Two of those parts mix the content of one token with the absolute place of the other. Move the phrase and its score can change. The model has to learn, from examples, to treat all pages alike.
+In "the red ferry", the relation between "red" and "ferry" depends on their being neighbours. It is the same relation on page one and on page nine. With <Link id="positions">added positions</Link> the input rows are $x_m+p_m$, and the score between positions $m$ and $n$ expands, before scaling, into four terms,
 
-You want a score in which position enters only through the signed offset between two tokens. The wave table had that property on its own and lost it when content was added. Can position enter in a way that content cannot disturb?
+$$
+(x_m+p_m)^\top W(x_n+p_n)
+=x_m^\top Wx_n+x_m^\top Wp_n+p_m^\top Wx_n+p_m^\top Wp_n,
+\qquad W=W_QW_K^\top .
+$$
+
+The two middle terms combine the content of one token with the absolute position of the other, and the last is a function of the offset only for special $W$. If the phrase moves, its scores can change. A model may learn to be insensitive to the shift, but it has to learn it from examples.
+
+Earlier work put the offset into the score explicitly. [Shaw et al. (2018), section 3](https://arxiv.org/pdf/1803.02155#page=3) added a learned vector for each offset $n-m$ to the key, clipped at a maximum distance. On WMT 2014 English to German, relative positions raised their base model from 26.5 to 26.8 BLEU and their big model from 27.9 to 29.2 (table 1). [Dai et al. (2019), section 3.3](https://arxiv.org/pdf/1901.02860#page=4) started from the four terms above, replaced the absolute positions by sinusoids of the offset and the position-dependent queries by two learned vectors. Both methods need an extra term for each pair of positions. [Su et al. (2021)](https://arxiv.org/pdf/2104.09864#page=4) asked for a transformation $f(x,m)$ of a single vector such that the ordinary dot product $f(q,m)^\top f(k,n)$ depends on $m$ and $n$ through their offset alone. Then nothing in the attention computation has to change except its inputs.
+
+> **RoPE.** Rotate each pair of query and key coordinates by an angle $m\theta_i$ proportional to the position $m$. The dot product of a query at $m$ and a key at $n$ then depends on the positions only through $m-n$.
+
+Why does a rotation have this property, what does it cost, and what does it leave to training?
 
 </Section>
 
-<Section id="turn" title="Turn the arrows">
+<Section id="turn" title="Rotating queries and keys">
 
-A dot product of two arrows depends on their lengths and on the angle between them. Rotate both arrows by the same amount and nothing changes. So use rotation to encode position. Turn a query at position $m$ by $m$ steps and a key at position $n$ by $n$ steps. The query angle minus the key angle then changes by $m-n$ steps.
+The dot product of two vectors in the plane depends on their lengths and the angle between them, so it does not change when both are rotated by the same angle. If a query at position $m$ is rotated by $m\theta$ and a key at position $n$ by $n\theta$, the angle between them changes by $(m-n)\theta$.
 
-Let one step be $30$ degrees, and let a unit query and a unit key point the same way before turning. Put the query at position $3$ and the key at $1$. They end up $60$ degrees apart and score $0.5$. Now move both four places to the right. Will the score survive?
+Let $\theta$ be 30 degrees, and let a unit query and a unit key point the same way before rotation. With the query at position 3 and the key at position 1 they end up 60 degrees apart and score $0.5$. Now move both four places to the right. Will the score survive?
 
 <figure>
 <svg viewBox="0 0 380 224" role="img" aria-label="Left, a query turned 90 degrees and a key turned 30 degrees. Right, a query turned 210 degrees and a key turned 150 degrees. The angle between them is 60 degrees both times.">
@@ -24,35 +36,35 @@ Let one step be $30$ degrees, and let a unit query and a unit key point the same
 <figcaption>Our diagram uses unit vectors. One position turns an arrow by 30 degrees. Both pairs are two positions apart, so both pairs keep the same angle. The solid arrow is the query.</figcaption>
 </figure>
 
-The query now turns by $210$ degrees and the key by $150$. They are still $60$ degrees apart and the score is still $0.5$. This scheme is called rotary position embedding, or RoPE.
+The query is now rotated by 210 degrees and the key by 150. They are still 60 degrees apart, and the score is still $0.5$.
 
 </Section>
 
-<Section id="prove" title="Why only the offset survives">
+<Section id="prove" title="Scores depend only on the offset">
 
-One pair of features gives one hand of a clock. A head has many pairs, and each pair turns at its own speed. The fast ones notice a shift of one token. The slow ones barely move across a paragraph.
-
-Treat vectors as columns. Turning by angle $\alpha$ multiplies by
+Treat vectors as columns. Rotation by an angle $\alpha$ multiplies by
 
 $$
 R(\alpha)=\begin{bmatrix}\cos\alpha&-\sin\alpha\\\sin\alpha&\cos\alpha\end{bmatrix}.
 $$
 
-Two facts are enough. The transpose undoes the turn, so $R(\alpha)^\top=R(-\alpha)$. Turns add up, so $R(\alpha)R(\beta)=R(\alpha+\beta)$, which is the angle addition formula for sine and cosine. Apply them to a query at $m$ and a key at $n$.
+The transpose is the inverse rotation, $R(\alpha)^\top=R(-\alpha)$, and rotations compose by adding their angles, $R(\alpha)R(\beta)=R(\alpha+\beta)$. For a query at $m$ and a key at $n$ these two facts give
 
 $$
-(R(m\theta)q)^\top(R(n\theta)k)=q^\top R(-m\theta)R(n\theta)k=q^\top R\big((n-m)\theta\big)k.
+(R(m\theta)q)^\top(R(n\theta)k)=q^\top R(-m\theta)R(n\theta)k=q^\top R\big((n-m)\theta\big)k,
+\tag{1}
 $$
 
-Positions $m$ and $n$ appear only through $n-m$. The contents $q$ and $k$ can be anything. For arrows with lengths $|q|,|k|$ and starting angles $\varphi_q,\varphi_k$ this equals
+for every $q$ and $k$. With lengths $\lVert q\rVert,\lVert k\rVert$ and initial angles $\varphi_q,\varphi_k$ the score is
 
 $$
-|q|\,|k|\cos\big((m-n)\theta+\varphi_q-\varphi_k\big).
+\lVert q\rVert\,\lVert k\rVert\cos\big((m-n)\theta+\varphi_q-\varphi_k\big).
+\tag{2}
 $$
 
-A head of even width $d_h$ splits its features into $d_h/2$ pairs. Pair $i=0,\dots,d_h/2-1$ uses the speed $\theta_i=10000^{-2i/d_h}$, the same speeds as the wave table. The full score adds one such term per pair, so it also depends on the offset alone.
+One frequency would be ambiguous, since (2) is periodic in the offset with period $2\pi/\theta$. A head of even width $d_h$ therefore splits its features into $d_h/2$ pairs and rotates pair $i=0,\dots,d_h/2-1$ at its own rate $\theta_i=10000^{-2i/d_h}$, the rates of the sinusoidal table. The first pair turns by one radian per token, and later pairs turn more slowly. The full score is a sum of terms (2), one per pair, so it too depends on positions only through the offset.
 
-Building the large matrix is wasteful, since nearly all of it is zero. For a pair $(a,b)$ turned by $\alpha$ compute $(a\cos\alpha-b\sin\alpha,\;b\cos\alpha+a\sin\alpha)$ directly.
+The full rotation matrix is block diagonal and need not be formed. For a pair $(a,b)$ rotated by $\alpha$, compute $(a\cos\alpha-b\sin\alpha,\;b\cos\alpha+a\sin\alpha)$ directly ([Su et al., equation 34](https://arxiv.org/pdf/2104.09864#page=7)). This takes four multiplications per pair, or $2d_h$ per query or key, against $Nd_h$ for scoring one query against $N$ keys.
 
 ~~~text
 angle = outer(positions, theta)         # [N,d_h/2]
@@ -63,35 +75,54 @@ x = interleave(a2, b2)                  # [B,h,N,d_h]
 apply to Q and K, leave V alone
 ~~~
 
-Look at the starting angles for a moment. If training points the query and key in different directions, the best match is no longer at distance zero. With a step of $30$ degrees, let the key start $30$ degrees ahead of the query. The score then peaks when the query stands one place after the key. This pair has the same peak every twelve positions. Other pairs and the token content determine which key scores highest.
+The values are left alone. They carry the content that is copied into the output, and rotating them would write the absolute position of the source into it.
+
+The initial angles in (2) are functions of the content and are learned through $W_Q$ and $W_K$, so the best match need not be at offset zero. With $\theta$ at 30 degrees, let the key start 30 degrees ahead of the query. The score then peaks when the query stands one place after the key, and again every twelve positions. A head can in this way prefer the previous token, and the other pairs and the content decide among the repeats.
 
 </Section>
 
-<Section id="hold" title="What to keep in mind">
+<Section id="hold" title="Distance, length and implementation">
 
-RoPE turns queries and keys in every layer and adds nothing to the residual stream. Values stay as they are. A rotation keeps lengths but can change the spread of scores. Under the usual assumption of independent, isotropic queries and keys with unit variance per coordinate, the rotated dot product still has variance $d_h$, so the divisor remains $\sqrt{d_h}$. There are no weights to learn and no table that ends.
+**Scale.** A rotation preserves lengths. If queries and keys are independent and isotropic with unit variance per coordinate, a rotated key has the same distribution as before, so the dot product still has variance $d_h$ and the divisor remains <Link id="scaling">$\sqrt{d_h}$</Link>.
 
-The missing table does not mean the model handles any length. For a head of width $128$ the slowest pair needs about $54000$ tokens for one full turn. At an offset longer than anything in training, the pairs show combinations of angles the model has never seen. See <Link id="long-context" /> for the extrapolation problem.
+**Distance.** RoPE is sometimes said to make attention decay with distance. Su et al. bound the absolute score by a factor that depends on the offset, and their [figure 2](https://arxiv.org/pdf/2104.09864#page=8) shows that factor falling. A bound on the absolute value does not order the scores. By (2) each pair oscillates. The identical unit vectors of our example score $-1$ at an offset of 6 and $1$ at an offset of 12.
 
-Another common belief is that RoPE forces nearby tokens to matter more. Figure 2 of RoFormer shows a downward trend in a factor of an upper bound on the absolute score. Individual scores can oscillate. Even two identical unit vectors in our example score $-1$ six positions apart and $1$ twelve positions apart. The starting angles are learned, so a head can prefer distance one, or ten.
+**Length.** No table of positions runs out, so the computation is defined at any length. Whether the model works there is a separate question. For a head of width 128 the slowest pair needs about 54,000 tokens for one full turn. At an offset longer than any in training, that pair takes an angle the model has never seen. [Chen et al. (2023)](https://arxiv.org/pdf/2306.15595#page=1) report that direct extrapolation can fail badly, and compress the positions of a long input into the trained range instead. <Link id="long-context" /> compares the remedies.
 
-When you port weights between code bases, check how features are paired. Some pair neighbours and others pair the first half with the second half. Both are correct and each needs its own ordering of the weights. With fixed content and mask, shifting all positions together must leave the attention weights unchanged. Either pairing passes this test, so also compare the rotated vectors with the original implementation after reordering.
+**Evidence.** In the original translation experiment RoFormer scored 27.5 BLEU against 27.3 for the sinusoidal baseline ([table 1](https://arxiv.org/pdf/2104.09864#page=9)). That difference is small, and the authors give no variation between runs. The case for RoPE rests more on what (1) guarantees and on its fit with fast attention and caching than on this comparison.
+
+**Pairing.** Some implementations pair neighbouring features and others pair feature $i$ with feature $i+d_h/2$. Both are correct, but each needs its own ordering of the projection weights. Shifting all positions must leave the weights unchanged under either pairing, so that test does not detect a mismatch between a checkpoint and the code. Compare the rotated vectors with those of the original implementation as well.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you rotate the queries but not the keys?</summary>
-The score depends on the query's absolute position. The offsets no longer cancel, and the shift test fails.
+
+The score becomes $q^\top R(-m\theta)k$, which depends on the query's absolute position and ignores the key's. The shift test fails.
+
 </details>
 
 <details>
 <summary>What happens if you also rotate the values?</summary>
+
 The weights stay the same, but the output now carries the absolute position of each source token. That brings back the mixing you set out to avoid.
+
 </details>
 
 <details>
 <summary>Can keys in a KV cache be stored after rotation?</summary>
-Yes. A key's turn depends on its own position, which never changes while the text grows. Rotate it once and store it.
+
+Yes. A key's rotation depends on its own position, which does not change while the text grows. Rotate it once and store it. If a sliding window later renumbers the positions, a common shift is harmless by (1), but closing a gap in the middle is not.
+
 </details>
 
-Section 3.2 of the RoFormer paper derives the scheme. Equation 34 gives the direct computation and section 3.4.3 discusses decay with distance.
+<details>
+<summary>An image patch has a row and a column. How can rotations make its score depend only on the two offsets?</summary>
+
+Give some pairs of features angles proportional to the row and the others angles proportional to the column. Each pair then contributes a term (2) in one of the two offsets, and the sum is unchanged when all patches shift by the same vector.
+
+</details>
 
 </Section>

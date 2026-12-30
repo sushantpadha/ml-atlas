@@ -1,6 +1,6 @@
 {
   "scaling": {
-    "status": "done",
+    "status": "reviewed",
     "commit": "e754ce5"
   },
   "online-softmax": {
@@ -268,7 +268,7 @@
     "commit": ":/Turn token ids into learned rows and trace their gradients"
   },
   "attention": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Complete the attention survey chapter"
   },
   "heads": {
@@ -320,7 +320,7 @@
     "commit": ":/Reshape and cut the next token distribution"
   },
   "rope": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Rotate queries and keys so scores see only the offset"
   },
   "rmsnorm": {
@@ -340,7 +340,7 @@
     "commit": ":/Group query heads and convert a trained model by averaging"
   },
   "mla": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Cache one latent vector and absorb the key rebuild"
   },
   "sliding-window": {
@@ -352,7 +352,7 @@
     "commit": ":/Connect distant tokens in two hops with sparse links"
   },
   "linear-attention": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Regroup attention sums with a kernel that factors"
   },
   "state-space-models": {

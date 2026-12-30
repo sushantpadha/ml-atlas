@@ -24036,7 +24036,7 @@
   "cites": []
  },
  {
-  "id": "1.2.933",
+  "id": "1.1.173",
   "url": "https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf",
   "title": "The Probabilistic Relevance Framework: BM25 and Beyond",
   "authors": "Robertson & Zaragoza",
@@ -24046,7 +24046,7 @@
   "topics": [
    "rag"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -24059,6 +24059,9 @@
     "section": "library",
     "title": "From long prompts to retrieval"
    }
+  ],
+  "retired": [
+   "1.2.933"
   ]
  },
  {

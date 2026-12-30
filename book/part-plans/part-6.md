@@ -36,7 +36,7 @@ A streaming multiprocessor keeps many warps of 32 threads on chip and issues fro
 A GPU's memories grow larger and slower with distance from the arithmetic units. When data do not fit close by and each word is used p times, reordering the work so that all p uses happen while the word stays close cuts the words fetched by a factor of p.
 - full, reviewed. Has text, exercises.
 - teaches: High-bandwidth memory.
-- graph-edges: needs warps; needed by bandwidth, shared-memory, coalescing, cache-tiled-matmul, precision, checkpointing, attention-io, interconnects, long-context; covered by profiling; same idea as gpu-tiled-matmul, attention-tiling, paged-attention.
+- graph-edges: needs warps; needed by bandwidth, shared-memory, coalescing, cache-tiled-matmul, precision, attention-io, interconnects, long-context; covered by profiling; same idea as gpu-tiled-matmul, attention-tiling, paged-attention.
 
 ## bandwidth: Bandwidth in numbers
 
@@ -138,70 +138,70 @@ A tensor core computes D = C + AB on small matrix tiles as one operation and reu
 
 ## precision: Mixed precision
 
-Lower precision reduces storage and often speeds matrix arithmetic while sensitive operations keep enough range and accuracy.
+Mixed precision runs large matrix products with 16-bit inputs and keeps in 32 bits what would be lost in 16, such as the small optimiser steps added to stored weights and long sums. It halves the bytes of whatever is shortened, so training memory nearly halves only when activations dominate it.
 - full, reviewed. Has text, exercises.
 - teaches: Mixed precision.
 - graph-edges: needed by formats, loss-scaling, experiment; needs matmul, memory; covered by ptq; covers loss-scaling, checkpointing, accumulation, effective-batch.
 
 ## loss-scaling: Loss scaling
 
-Scale the loss before backpropagation and unscale gradients before the optimiser step.
+Multiplying the loss by a constant S before backpropagation multiplies every gradient by S, so small ones can survive float16 rounding, and dividing by S in float32 before the update restores their size. S must also keep the largest scaled gradient from overflowing.
 - standard, reviewed. Has text, exercises.
 - teaches: Loss scaling.
 - graph-edges: needs precision; covered by precision; same idea as t-squared.
 
 ## checkpointing: Activation checkpointing
 
-Save selected boundaries and recompute omitted activations during backward to trade compute for memory.
+Activation checkpointing saves the inputs of selected groups of layers and recomputes the rest in the backward pass, with unchanged gradients if the replay repeats the first run. For n equal layers, about sqrt(n) groups cut the stored layer inputs from n to about 2 sqrt(n) for at most one more forward pass.
 - full, reviewed. Has text, exercises.
 - teaches: Activation checkpointing.
-- graph-edges: needs backprop, memory; needed by flashattention-backward, experiment; covered by backprop, precision; same idea as effective-batch, attention-matrix, fsdp, pipeline-parallel.
+- graph-edges: needs backprop; needed by flashattention-backward, experiment; covered by backprop, precision; same idea as effective-batch, attention-matrix, fsdp, pipeline-parallel.
 
 ## accumulation: Gradient accumulation
 
-Sum or average microbatch gradients before stepping. Separate contrastive losses still see only their own negatives.
+If a batch loss is an average of per-example terms, the size-weighted sum of microbatch gradients taken at the same weights is the batch gradient, so one step can use a batch too large to hold at once. A loss that couples examples, such as CLIP's contrastive loss, breaks this.
 - full, reviewed. Has text, exercises.
 - teaches: Gradient accumulation.
 - graph-edges: needs sgd, gradients; needed by effective-batch, data-parallel, experiment; covered by precision.
 
 ## effective-batch: Effective batch and contrastive negatives
 
-Only a loss computed jointly across examples can use the extra cross-microbatch negatives.
+Accumulating separate contrastive losses averages more pairs per step but gives each image no more wrong captions than its microbatch holds. Gradient caching computes the joint loss over all embeddings while holding encoder activations for one microbatch at a time, at the price of a second forward pass.
 - full, reviewed. Has text, exercises.
 - teaches: Effective batch size.
 - graph-edges: needs accumulation, clip; needed by experiment; covered by precision; same idea as checkpointing.
 
 ## attention-io: Attention reads and writes
 
-Materialising scores and probabilities writes and rereads N by N values for each head.
+If dense self-attention runs as separate kernels that pass scores and weights through device memory, each head writes and rereads two N by N matrices. For float16 data the matrix products then do at most about d_h/2 operations per byte moved, where d_h is the head width, however long the sequence.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs attention, memory; needed by attention-matrix; same idea as arithmetic-intensity.
 
 ## attention-matrix: The matrix that does not fit
 
-The N by N score or probability matrix grows quadratically with sequence length.
+The N by N score matrix of one attention head outgrows the fast memory of one streaming multiprocessor at a few hundred tokens, and grows as N^2 while its inputs grow as N. It is only an intermediate, so exact attention can compute it block by block and never store it.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs attention-io; needed by attention-tiling; same idea as low-rank, checkpointing.
 
 ## attention-tiling: Tile attention
 
-Process query and key blocks in fast memory and accumulate output blocks incrementally.
+Without the softmax, (Q K^T) V can be computed one block of scores at a time, so fast memory holds nothing that grows with the sequence length N. With square tiles of b queries by b keys the leading traffic is 2 N^2 d_h / b words in place of about 4 N^2, a saving when b exceeds half the head width d_h.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs attention-matrix, shared-memory; needed by softmax-tiling-problem, flashattention; same idea as linear-attention, memory, gpu-tiled-matmul.
 
 ## softmax-tiling-problem: The softmax obstacle
 
-The denominator and maximum must cover all keys for each query row.
+A softmax taken within one tile of keys gives the right ratios between its weights but the wrong total, because a row's weights are divided by a sum over all its keys. Combining tiles by their own softmax outputs therefore needs the row total, which is known only after the last tile.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs attention-tiling, softmax; needed by online-softmax.
 
 ## online-softmax: Online softmax
 
-Maintain a running maximum and rescaled exponential sum, then update the weighted value sum with the same rescaling.
+Online softmax reads a row of scores in pieces, keeps the largest score so far and the sum of exponentials relative to it, and rescales that sum by one factor when the maximum rises. The same factor updates a weighted sum of values, so in exact arithmetic one pass gives an attention output from a state that does not grow with the row.
 - full, reviewed. Has text, exercises.
 - teaches: Online softmax.
 - graph-edges: needs softmax-tiling-problem; needed by flashattention; covered by flashattention; same idea as masks, state-space-models, flashattention, tensor-parallel; makes practical flashattention.

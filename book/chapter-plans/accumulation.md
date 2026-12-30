@@ -6,7 +6,7 @@ status: reviewed
 tour: true
 map-parent: null
 question: "How can several microbatches make one optimiser update without adding CLIP negatives?"
-essence: "Sum or average microbatch gradients before stepping. Separate contrastive losses still see only their own negatives."
+essence: "If a batch loss is an average of per-example terms, the size-weighted sum of microbatch gradients taken at the same weights is the batch gradient, so one step can use a batch too large to hold at once. A loss that couples examples, such as CLIP's contrastive loss, breaks this."
 graph-edges:
   needs: [sgd, gradients]
   coveredBy: [precision]
@@ -18,10 +18,14 @@ research:
 ## Topics
 
 - fit: Batch size and activation memory
-- exact: Exactness of the accumulated gradient
+- exact: Exactness of the accumulated gradient (main result)
 - cost: Memory, time and gradient noise
 - breaks: Losses that do not decompose
 
-## Old plan, to trim
+## Left to other chapters
 
-Weight microbatch gradients by example count. Effective-batch tests coupled losses.
+- effective-batch: what a contrastive loss loses and how to recover it
+- loss-scaling: one loss scale across the microbatches
+- sgd: batch size and learning rate
+- checkpointing: recomputing activations instead of splitting the batch
+- data-parallel: splitting a batch across GPUs

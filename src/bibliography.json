@@ -1276,7 +1276,7 @@
  {
   "id": "1.1.124",
   "url": "https://arxiv.org/abs/1404.1578",
-  "title": "Models as Approximations I: Consequences Illustrated with Linear Regression",
+  "title": "Models as Approximations",
   "authors": "Buja et al.",
   "year": 2014,
   "tag": "paper",
@@ -5373,6 +5373,11 @@
     "title": "Empirical comparisons of update rules and batch sizes"
    },
    {
+    "chapter": "sgd",
+    "section": "generalisation-budgets",
+    "title": "Appendix: Generalisation at different budgets"
+   },
+   {
     "chapter": "decay",
     "section": "practice",
     "title": "Scope and interactions"
@@ -6922,7 +6927,7 @@
   ]
  },
  {
-  "id": "1.2.505",
+  "id": "1.1.194",
   "url": "https://arxiv.org/abs/1910.05446",
   "title": "On Empirical Comparisons of Optimizers for Deep Learning",
   "authors": "Choi et al.",
@@ -6932,14 +6937,22 @@
   "topics": [
    "adam"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "adam",
     "section": "evidence",
     "title": "Evidence on language tasks and generalisation"
+   },
+   {
+    "chapter": "adam",
+    "section": "variants",
+    "title": "Variants and their memory costs"
    }
+  ],
+  "retired": [
+   "1.2.505"
   ]
  },
  {
@@ -11731,6 +11744,11 @@
     "chapter": "adam",
     "section": "convergence",
     "title": "Failure of convergence and its repairs"
+   },
+   {
+    "chapter": "adam",
+    "section": "variants",
+    "title": "Variants and their memory costs"
    }
   ]
  },
@@ -15109,7 +15127,7 @@
   ]
  },
  {
-  "id": "1.2.123",
+  "id": "1.1.193",
   "url": "https://arxiv.org/abs/2410.23922",
   "title": "Analyzing and Reducing the Need for Learning Rate Warmup in GPT Training",
   "authors": "Kosson et al.",
@@ -15120,9 +15138,14 @@
    "adam",
    "warmup"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "adam",
+    "section": "variants",
+    "title": "Variants and their memory costs"
+   },
    {
     "chapter": "adam",
     "section": "warmup",
@@ -15133,6 +15156,9 @@
     "section": "explanations",
     "title": "Why the ramp helps"
    }
+  ],
+  "retired": [
+   "1.2.123"
   ]
  },
  {
@@ -20609,7 +20635,9 @@
  {
   "id": "1.2.804",
   "url": "https://link.springer.com/content/pdf/10.1007/BF00533669.pdf",
-  "title": "BF00533669.pdf (link.springer.com)",
+  "title": "A characterization of limiting distributions of regular estimates",
+  "authors": "Hajek",
+  "year": 1970,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
@@ -21762,6 +21790,11 @@
     "chapter": "activations",
     "section": "choice",
     "title": "Choice of activation"
+   },
+   {
+    "chapter": "adam",
+    "section": "variants",
+    "title": "Variants and their memory costs"
    },
    {
     "chapter": "adam",
@@ -25484,11 +25517,6 @@
     "chapter": "mle",
     "section": "intervals",
     "title": "Standard errors and confidence intervals"
-   },
-   {
-    "chapter": "mle",
-    "section": "introduction",
-    "title": "Introduction and history"
    },
    {
     "chapter": "mle",

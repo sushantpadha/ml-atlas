@@ -2510,4 +2510,19 @@ export const revision: Record<string, Review> = {
       ]
     ]
   },
+  mle: {
+    "after": "misspecification",
+    "question": "The genotype counts become (60, 10, 30). What happens to the fitted theta and its two standard errors?",
+    "answer": "Theta stays 0.65. Both errors shrink by the square root of 10, to 0.034 (model) and 0.045 (sandwich).",
+    "recall": [
+      [
+        "asymptotics",
+        "The error behaves like a sample mean, with covariance H^-1 J H^-1 / n."
+      ],
+      [
+        "misspecification",
+        "H = J when the model is correct; otherwise use the sandwich."
+      ]
+    ]
+  },
 };

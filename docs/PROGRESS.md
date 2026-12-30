@@ -34,12 +34,12 @@ Monte Carlo estimates | 48 | reviewed | :/Save recovered probability drafts
 Entropy | 10 | reviewed | :/Save recovered probability drafts
 Cross-entropy | 11 | reviewed | :/Draft the cross-entropy chapter
 KL divergence | 54 | reviewed | :/Draft the KL divergence chapter
-Maximum likelihood | 12 | drafted | :/Draft the maximum likelihood chapter
+Maximum likelihood | 12 | reviewed | :/Draft the maximum likelihood chapter
 Priors and MAP |  | planned | -
 Statistical bias and variance |  | planned | -
-Gradient descent and SGD | 9 | drafted | :/Draft the stochastic gradient descent chapter
+Gradient descent and SGD | 9 | reviewed | :/Draft the stochastic gradient descent chapter
 Momentum | 74 | drafted | :/Save recovered momentum and decay drafts
-Adam | 75 | drafted | :/Draft the Adam chapter
+Adam | 75 | reviewed | :/Draft the Adam chapter
 AdamW | 76 | drafted | :/Save recovered AdamW and warmup drafts
 Learning rate warmup | 77 | drafted | :/Save recovered AdamW and warmup drafts
 Learning rate decay | 78 | drafted | :/Save recovered momentum and decay drafts

@@ -1702,14 +1702,6 @@ figure label {
 .glossary h1 {
   margin-bottom: 0.35em;
 }
-.glossary-note {
-  font: 14px/1.5 "IBM Plex Sans", sans-serif;
-  color: var(--ink);
-  background: var(--panel);
-  padding: 12px 14px;
-  border-radius: 6px;
-  margin: 0 0 22px;
-}
 .glossary-controls {
   display: grid;
   gap: 10px;

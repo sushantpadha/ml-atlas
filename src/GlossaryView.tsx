@@ -46,10 +46,6 @@ export default function GlossaryView() {
   return (
     <section className="glossary" aria-label="Glossary">
       <h1>Glossary</h1>
-      <p className="glossary-note">
-        Definitions are drafts until after the chapter rewrite (#4). Section
-        occurrences are collected across written chapters at build time.
-      </p>
 
       <div className="glossary-controls">
         <label className="glossary-search">

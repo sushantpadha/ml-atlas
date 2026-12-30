@@ -42,7 +42,7 @@ The map is a prerequisite graph drawn as a stable left-to-right tree. Each node 
 - **Reading.** A single comfortable `74ch` text column (matched on Notation and Glossary), margin notes, a chapter outline, keyboard navigation, and hover previews on links to other nodes. Math and code are always visible. Each chapter shows its word count and reading time. Drafted chapters show a "Draft, not yet reviewed" strip; reviewed chapters keep a small pill; done chapters show no badge.
 - **Ticking.** I can tick sections and chapters. Progress rolls up to the map.
 - **Tour chrome.** The map keeps the view switch with `Continue`. Chapters keep the top tour strip and bottom previous/next cards.
-- **Bibliography and Glossary.** Bibliography shows 3 citing chapters per source and collapses the rest. Glossary uses one "definitions are drafts" banner without per-card draft tags.
+- **Bibliography and Glossary.** Bibliography shows 3 citing chapters per source and collapses the rest. Glossary has no per-card draft tags.
 - **Notes.** I can highlight any passage and attach a note in Markdown with LaTeX. A notes page collects and searches them. Notes export to one Markdown file per chapter for my vault, and notes and progress export together to JSON for backup and import.
 - **Note anchors.** Notes must survive edits to the chapter text. Anchor each to its block id plus the quoted text and context. Reattach only unique matches, and list the rest for recovery.
 - **Search.** Full text over titles, prose and my notes, offline.

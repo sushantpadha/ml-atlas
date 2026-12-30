@@ -26,6 +26,12 @@ with torch.inference_mode():
             if j>=2: times[f].append(t)
     for t in times.values():
         print(statistics.median(t),statistics.quantiles(t,n=4,method="inclusive"))
+    # The same rank-eight factors lose the entire ninth output direction.
+    residual = W - P @ A
+    torch.testing.assert_close(residual.square().sum() / W.square().sum(), torch.tensor(1/285))
+    x = V[:, 8].reshape(1, -1)
+    torch.testing.assert_close(dense(), U[:, 8].reshape(1, -1))
+    torch.testing.assert_close(thin(), torch.zeros_like(x), atol=1e-5, rtol=0)
 
 torch.set_default_dtype(torch.float64)
 W = torch.diag(torch.tensor([10., 1.]))
@@ -48,3 +54,24 @@ print("correlated", [round(loss(W-Z, M), 4) for Z in (plain, diag, full)], "scal
 print("best map", full.tolist())
 w, Q = torch.linalg.eigh(M)
 print("same map from symmetric root", (weighted(W, Q @ torch.diag(w.sqrt()) @ Q.T, 1)-full).abs().max().item())
+
+# Check the threshold, including a rectangular layer where it is fractional.
+for m, n, last in ((512, 512, 255), (2048, 512, 409)):
+    assert last * (m+n) < m*n <= (last+1) * (m+n)
+assert 512 * 512 == 32 * (8 * (512 + 512))
+assert (torch.linalg.matrix_rank(full) == 1).item()
+assert abs(loss(W-full, M) - (5-(25-3.04)**.5)/2) < 1e-12
+torch.testing.assert_close(diag, plain)
+
+# A singular moment leaves one direction unconstrained.
+W = torch.diag(torch.tensor([10., 1.]))
+S = torch.diag(torch.tensor([0., 1.]))
+Z = W @ S @ torch.linalg.pinv(S)
+assert loss(W-Z, S @ S.T) == 0
+assert loss(W-Z, torch.eye(2)) == 100
+for a in (.001, .01, .02):
+    M = torch.diag(torch.tensor([a, 1.]))
+    Z = weighted(W, M.sqrt(), 1)
+    assert abs(loss(W-Z, M) - min(100*a, 1)) < 1e-12
+ridge = .9 / 99
+assert abs(100 * (.001 + ridge) - (1 + ridge)) < 1e-12

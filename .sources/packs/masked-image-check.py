@@ -22,3 +22,26 @@ for q in (.5, .75, .9, 1):
     print("agreement", q, "best prediction", round(m, 3), "best mse", round(1 - m * m, 4))
 # Masked and full averaging of the same errors.
 print("mean over masked", .8, "over all if visible error 0", .8 * 147 / 196)
+
+# Only patch 2 is visible. The inverse permutation restores the original grid.
+order = [2, 0, 3, 1]
+restore = sorted(range(4), key=order.__getitem__)
+shuffled = ["h2", "m", "m", "m"]
+assert restore == [1, 3, 0, 2]
+assert [shuffled[i] for i in restore] == ["m", "m", "h2", "m"]
+errors = [1, -2, 100, 2]
+assert sum(errors[i]**2 for i in order[1:]) / 3 == 3
+assert sum(e**2 for e in errors) / 4 == 2502.25
+assert 147 * 768 == 112896 and 147 * 8192 == 1204224
+assert 2 * 3 * (3 * 2 - 4) == 12
+
+# At a corner two neighbours suffice. Interior sites have four.
+p_isolated = sum(count * comb(146, j) / comb(195, j)
+                 for count, j in [(144, 4), (48, 3), (4, 2)]) / 196
+assert round(p_isolated, 4) == .3421
+print("whole grid, hidden and no side neighbour given hidden", p_isolated)
+
+# U predicts magnitude without moving the conditional mean.
+conditional = [[-(1 + u), 1 + u] for u in (0, 1)]
+assert all(sum(ys) == 0 for ys in conditional)
+assert sum(y*y for ys in conditional for y in ys) / 4 == 2.5

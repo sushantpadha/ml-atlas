@@ -1,4 +1,4 @@
-"""Recompute the numbers in rag.md. Standard library only."""
+"""Recompute rag.md with the standard library. The optional model run needs PyTorch and Transformers."""
 import math
 
 docs = {
@@ -50,3 +50,67 @@ for k in (5, 20, 100):
     print(k, "passages", n, "tokens", f"linear {2*P*n:.3g} quadratic {2*d*L*n*n:.3g}", "cache MiB", n * 128 / 1024)
 v = 21_015_324
 print("index GB", round(v * 768 * 4 / 1e9, 2), "exact MACs", f"{v*768:.3g}")
+assert [round(bm25(toks[k]), 4) for k in "ABC"] == [.4151, .8393, .2502]
+assert math.isclose(seq, .09) and math.isclose(tok, .2436)
+assert math.isclose(sum(post), 1)
+assert [round(x - p, 3) for x, p in zip(post, prior)] == [-.543, .543]
+n0, extra = 3000, 150
+assert 2 * P * extra == 2.4e12
+assert 2 * d * L * ((n0 + extra)**2 - n0**2) == 241827840000
+assert extra * 128 / 1024 == 18.75
+
+
+def run_models(root):
+    """Use the three local snapshots listed in section 5 of the pack."""
+    import torch
+    from transformers import (
+        AutoModelForSeq2SeqLM, AutoTokenizer, DPRContextEncoder,
+        DPRContextEncoderTokenizer, DPRQuestionEncoder, DPRQuestionEncoderTokenizer,
+    )
+
+    torch.set_num_threads(3)
+    question = "When did the Tay Bridge collapse?"
+    passages = {
+        "A": "The first Tay Bridge fell in a storm on 28 December 1879 while a train was crossing.",
+        "B": "The Tacoma Narrows bridge collapse of 7 November 1940 was filmed, and the film of the bridge collapse is shown to engineers.",
+        "C": "Dundee is a city on the north bank of the Firth of Tay.",
+    }
+
+    @torch.inference_mode()
+    def encode(folder, model_class, tokenizer_class, strings):
+        tokenizer = tokenizer_class.from_pretrained(root / folder, local_files_only=True)
+        model, info = model_class.from_pretrained(
+            root / folder, local_files_only=True, weights_only=True, output_loading_info=True
+        )
+        assert not info["missing_keys"] and not info["mismatched_keys"]
+        inputs = tokenizer(strings, padding=True, return_tensors="pt")
+        return model.eval()(**inputs).pooler_output
+
+    q = encode("question", DPRQuestionEncoder, DPRQuestionEncoderTokenizer, [question])
+    c = encode("ctx", DPRContextEncoder, DPRContextEncoderTokenizer, list(passages.values()))
+    assert q.shape == (1, 768) and c.shape == (3, 768)
+    scores = dict(zip(passages, (q @ c.T)[0].tolist()))
+    print("DPR", scores)
+    dense = "".join(sorted(scores, key=scores.get, reverse=True))
+    lexical = "".join(sorted(toks, key=lambda key: bm25(toks[key]), reverse=True))
+    assert (dense, lexical) == ("ACB", "BAC")
+
+    tokenizer = AutoTokenizer.from_pretrained(root / "flan", local_files_only=True)
+    model = AutoModelForSeq2SeqLM.from_pretrained(root / "flan", local_files_only=True).eval()
+    for ids in ("", lexical[:1], lexical[:2], "A", dense[:2], "AB", "C"):
+        evidence = "\n".join(f"[{k}] {passages[k]}" for k in ids)
+        prompt = f"Give the year and cite the passage in brackets.\n{evidence}\nQuestion: {question}\nAnswer:"
+        inputs = tokenizer(prompt, return_tensors="pt")
+        output = model.generate(**inputs, max_new_tokens=24, do_sample=False, num_beams=1)
+        print(ids or "none", repr(tokenizer.decode(output[0], skip_special_tokens=True)))
+
+
+if __name__ == "__main__":
+    from argparse import ArgumentParser
+    from pathlib import Path
+
+    parser = ArgumentParser()
+    parser.add_argument("--models", type=Path, help="Folder with question, ctx and flan snapshots")
+    args = parser.parse_args()
+    if args.models:
+        run_models(args.models)

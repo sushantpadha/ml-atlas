@@ -17,7 +17,7 @@ In [SPINE](../../docs/SPINE.md) append `factorisation` to the satellites of `str
 
 ### factorisation
 
-**Core.** Replacing a trained map by two factors constrains the rank of everything it can output before the bias. The parameter count and the multiply-add count fall together. Accuracy depends on the inputs and latency depends on how the two operations run.
+**Core.** A pair of linear maps with intermediate width r confines the outputs before bias to a subspace of dimension at most r. Below the break-even rank both the parameter count and the multiply-add count fall. Accuracy depends on the inputs and latency depends on how the two operations run.
 
 **Form.** Light. Work one 512 by 512 replacement at rank 8. Compare a merged adapter and measure at batch one.
 
@@ -33,7 +33,7 @@ In [SPINE](../../docs/SPINE.md) append `factorisation` to the satellites of `str
 
 Use a short main page, about 1,300 to 1,700 words. Start with the count in [LoRA, count and merge](../../src/chapters/lora.mdx#L71-L85), then remove the base path. The central question is whether the *same* 8,192 numbers now suffice to serve the whole function. End the introduction with two tests. What must be true about the directions the input uses? How much of the original time can these smaller products save? Show the strict inequality, the direction that is lost, the timing and one published result before the checks. Keep the general solution with calibrated inputs and the longer experiments in an appendix.
 
-This is a new page at a474607. There are no section ids, interactive components, snippets, revision quotations or browser assertions to port. Checked [revision](../../src/revision.ts), [browser checks](../../checks/browser.mjs), [graph](../../src/graph.ts) and the chapter directory. Suggested ids in order are `replacement`, `count`, `inputs`, `alternatives`, `evidence`, `timing`, `questions` and optional `weighted`. Preserve the original examples at their homes. Link [Where the parameters go, ledger](../../src/chapters/redundancy.mdx), [LoRA, factors](../../src/chapters/lora.mdx), [PTQ, heldout](../../src/chapters/ptq.mdx) and [Structured pruning](../../src/chapters/structured.mdx). The downstream reader should be able to do this without reading about the training of adapters.
+This page is absent from the graph and chapter directory at fbddabb. There are no section ids, interactive components, snippets, revision quotations or browser assertions to port. Checked [revision](../../src/revision.ts), [browser checks](../../checks/browser.mjs), [graph](../../src/graph.ts) and the chapter directory. Suggested ids in order are `replacement`, `count`, `inputs`, `alternatives`, `evidence`, `timing`, `questions` and optional `weighted`. Preserve the original examples at their homes. Link [Where the parameters go, ledger](../../src/chapters/redundancy.mdx), [LoRA, factors](../../src/chapters/lora.mdx), [PTQ, heldout](../../src/chapters/ptq.mdx) and [Structured pruning](../../src/chapters/structured.mdx). The downstream reader should be able to do this without reading about the training of adapters.
 
 ## 1. Replacing one trained map
 
@@ -96,7 +96,7 @@ Proof idea for optimality, for the writer. For any candidate $Z$ of rank at most
 
 Worked example from [Part 0](https://github.com/sushantpadha/ml-atlas/issues/10#issuecomment-8199190974). With $W=\operatorname{diag}(10,1)$ the rank-one SVD gives $P=(10,0)^\top$ and $A=(1,0)$. Relative squared weight error is $1/101$, about 0.99%. Relative weight error is $1/\sqrt{101}$, about 9.95%. On $e_1$ the output stays $(10,0)^\top$. On $e_2$ it changes from $(0,1)^\top$ to $(0,0)^\top$. The relative output error is one. Replacing 10 by a number tending to infinity drives the relative weight error to zero with the same complete failure at $e_2$. This two by two example saves zero parameters. It isolates the error criterion. The rank-8 construction in section 6 gives a version with actual savings.
 
-The second test uses a distribution, not just a single vector. Fix the bias and let $M=\mathbb E[xx^\top]$ exist. Expand the squared error, write the scalar as a trace, and move the expectation through a finite sum.
+The second test averages over the input distribution. Fix the bias and let $M=\mathbb E[xx^\top]$ exist. Expand the squared error, write the scalar as a trace, and move the expectation through a finite sum.
 
 $$
 \mathbb E\|Ex\|^2
@@ -205,9 +205,9 @@ Place hidden answers in `questions`. The last one applies the main result in a n
 
 **Proof.** By section 3 the loss is $\operatorname{tr}\big((W-Z)SS^\top(W-Z)^\top\big)=\|WS-ZS\|_F^2$. The matrix $ZS$ has rank at most $r$, so the truncation theorem gives the lower bound. When $S$ is invertible, $Z=[WS]_rS^{-1}$ has rank at most $r$ and satisfies $ZS=[WS]_r$, which attains the bound. $\square$
 
-**A singular second moment.** Every row of $[WS]_r$ lies in the row space of $S$, because its right singular vectors with nonzero singular value do. Hence $[WS]_rS^+S=[WS]_r$, and $Z=[WS]_rS^+$ attains the bound. The value of $Z$ on directions the calibration inputs never used does not affect the loss. The data say nothing about them. In practice a small multiple of the identity is often added to $M$ before factoring. That is a choice, and it changes the objective slightly.
+**A singular second moment.** Every row of $[WS]_r$ lies in the row space of $S$, because its right singular vectors with nonzero singular value do. Hence $[WS]_rS^+S=[WS]_r$, and $Z=[WS]_rS^+$ attains the bound. The value of $Z$ on directions the calibration inputs never used does not affect the loss. For $M=\operatorname{diag}(0,1)$ and $W=\operatorname{diag}(10,1)$ the construction gives $Z=\operatorname{diag}(0,1)$. The loss is zero on this law and 100 on a law with $M=I$. The check recomputes both. For $\lambda>0$ one can instead factor $M+\lambda I$. Expanding the trace shows exactly what changes. The new objective is $\mathbb E\|(W-Z)x\|^2+\lambda\|W-Z\|_F^2$. Every unseen direction now has some weight. In the earlier diagonal case with $a=0.001$, the weighted squared stretches are $100(0.001+\lambda)$ and $1+\lambda$. They tie at $\lambda=0.9/99$. Even a small regularisation term can reverse the choice.
 
-**Factors.** With $WS=U\Sigma V^\top$ take $P=U_r\Sigma_r$ and $A=V_r^\top S^{-1}$. Solve a triangular system when $S$ is a Cholesky factor. Any two square roots satisfy $S'=SQ$ with $Q$ orthogonal when $M$ is invertible, which leaves $U$ and $\Sigma$ unchanged and gives the same $Z$ if there is a gap at $r$. [Wang et al., pp. 4-5, Theorem 3.2 and Corollary 3.3](https://arxiv.org/pdf/2403.07378#page=4) prove the calibration-set version with $SS^\top=XX^\top$, without dividing by the number of inputs.
+**Factors.** With $WS=U\Sigma V^\top$ take $P=U_r\Sigma_r$ and $A=V_r^\top S^{-1}$. Solve a triangular system when $S$ is a Cholesky factor. Any two square roots satisfy $S'=SQ$ with $Q$ orthogonal when $M$ is invertible, so the singular values agree. The left singular vectors can rotate inside a tied subspace. With a gap at $r$ the leading projector is unique and the resulting $Z$ is unchanged. [Wang et al., pp. 4-5, Theorem 3.2 and Corollary 3.3](https://arxiv.org/pdf/2403.07378#page=4) prove the calibration-set version with $SS^\top=XX^\top$, without dividing by the number of inputs.
 
 **Diagonal case.** For $M=\operatorname{diag}(s_1^2,\ldots,s_n^2)$ with positive entries, $S=\operatorname{diag}(s_1,\ldots,s_n)$ is exact. This is scaling by the root mean square of each channel.
 
@@ -217,26 +217,26 @@ $$
 Z\approx\begin{pmatrix}1.640&0.384\\0.768&0.180\end{pmatrix}.
 $$
 
-The discarded second input is mostly predictable from the first, and the full method uses that. The closed form follows from $\det(WMW^\top)=4(1-0.81)=0.76$ and trace 5, so the smaller eigenvalue is $(5-\sqrt{25-3.04})/2\approx0.1569$. The script checks both cases and the switch at $a=0.01$.
+The full method mixes both inputs. Correlation makes the output lie close to a line, and projection onto that line preserves more output energy than projection onto the first axis. The closed form follows from $\det(WMW^\top)=4(1-0.81)=0.76$ and trace 5, so the smaller eigenvalue is $(5-\sqrt{25-3.04})/2\approx0.1569$. The script checks both cases and the switch at $a=0.01$.
 
 **What this does not prove.** The theorem concerns one linear layer and one input law. Replacing a layer changes the inputs of later layers. It says nothing about the loss after the final nonlinearity, about refitting, or about ranks chosen jointly across layers.
 
 ## 9. A comparison with structured pruning
 
-[Wang et al., p. 10, Table 7](https://arxiv.org/pdf/2403.07378#page=10) compare LLaMA-7B on WikiText-2 at equal weight memory. Perplexities at 10, 9, 8 and 7 GB are 9.88, 12.21, 18.94 and 21.68 for LLM-Pruner, 8.78, 12.73, 16.39 and 27.41 for SliceGPT, and 7.92, 8.18, 8.33 and 9.63 for SVD-LLM. The original has 13.5 GB and perplexity 5.68 (p. 6). These numbers favour factoring here. They come from the authors of the factoring method, use the calibration corpus as the test corpus, and include their parameter update. They do not show that factoring beats pruning in general or at equal latency.
+[Wang et al., p. 10, Table 7](https://arxiv.org/pdf/2403.07378#page=10) compare LLaMA-7B on WikiText-2 at equal weight memory. Perplexities at 10, 9, 8 and 7 GB are 9.88, 12.21, 18.94 and 21.68 for LLM-Pruner, 8.78, 12.73, 16.39 and 27.41 for SliceGPT, and 7.92, 8.18, 8.33 and 9.63 for SVD-LLM. The original has 13.5 GB and perplexity 5.68 (p. 6). These numbers favour factoring here. They come from the authors of the factoring method, use WikiText-2 for calibration and evaluation without establishing that the samples overlap, and include their parameter update. They do not show that factoring beats pruning in general or at equal latency.
 
 The paper has one internal mismatch to avoid. For whitening alone at 40%, Table 1 (p. 6) prints 13.73 and Table 4 (p. 9) prints 13.11. Quote Table 1 and name it, or use the 20% row, where both tables print 7.94.
 
 ## 10. Figures
 
-All are in `public/figures/factorisation/`, under 35 KB and checked at 390 px. Use two or three on a short page.
+All are in `public/figures/factorisation/`, under 46 KB and checked at 390 px. Use two or three on a short page.
 
 | File | Caption to use | Source |
 | --- | --- | --- |
-| `lora-fig1-reparametrisation.webp` | The adapter runs beside the dense weight and is added to its output. Deleting the blue block leaves the factored layer of this chapter, which has to do all the work. Their $B$ is our $P$. | [Hu et al., Figure 1, p. 1](https://arxiv.org/pdf/2106.09685#page=1) |
+| `lora-fig1-reparametrisation.webp` | The adapter runs beside the dense weight and is added to its output. The orange path has the shapes of our replacement. To serve without the blue path we must fit the factors to the whole weight. Their $B$ is our $P$. | [Hu et al., Figure 1, p. 1](https://arxiv.org/pdf/2106.09685#page=1) |
 | `denton14-fig1-decomposition.webp` | A first convolution split in two. RGB is mixed into a few intermediate channels at each pixel, then each output filter reads one of those channels. | [Denton et al., Figure 1(a), p. 4](https://arxiv.org/pdf/1404.0736#page=4) |
-| `denton14-fig3-speedup-loss.webp` | Measured CPU speedup against loss of accuracy for the first layer. Fewer intermediate channels $C'$ run faster. At equal $C'$, choosing the factors by the data metric and then fine-tuning moves points to the left. | [Denton et al., Figure 3, left, p. 7](https://arxiv.org/pdf/1404.0736#page=7) |
-| `svd-llm-fig2-whitening.webp` | After whitening, the squared loss of dropping singular terms is the sum of their squares. Dropping 0.9 and 0.1 costs less than dropping 2.4 and 0.1. | [Wang et al., Figure 2(b), p. 4](https://arxiv.org/pdf/2403.07378#page=4) |
+| `denton14-fig3-speedup-loss.webp` | Measured CPU speedup against loss of accuracy for the first layer. Fewer intermediate channels $C'$ run faster. Compare the three points at $C'=8$. The data metric and then fine-tuning reduce the measured loss. | [Denton et al., Figure 3, left, p. 7](https://arxiv.org/pdf/1404.0736#page=7) |
+| `svd-llm-fig2-whitening.webp` | The plot shows a Frobenius norm. After whitening, its square is the sum of the squared discarded singular values. Dropping 0.9 and 0.1 costs less than dropping 2.4 and 0.1. | [Wang et al., Figure 2(b), p. 4](https://arxiv.org/pdf/2403.07378#page=4) |
 | `svd-llm-fig3-throughput.webp` | Tokens per second for LLaMA-7B at sequence length 32. The ratio is the fraction of weights removed. The vertical axes start above zero, so read values and not bar heights. | [Wang et al., Figure 3(a) and (c), p. 8](https://arxiv.org/pdf/2403.07378#page=8), rearranged |
 
 Draw one figure ourselves for `replacement`: three forward paths side by side with widths 512, 8, 512. They are the dense layer, the factored layer and the dense layer plus adapter, each labelled with its row of the ledger.

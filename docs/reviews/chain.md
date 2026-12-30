@@ -1,13 +1,11 @@
-DRAFTED (needs Astra verification): Tier full, written at satellite length as a satellite of `backprop`.
+PASS. Every remaining claim is supported or listed below as minor and unverified.
 
-No `chain` pack exists. Written from the SPINE line, the `src/graph.ts` entry, `.sources/packs/backprop.md` and the `backprop` and `gradients` chapters. Opened for this chapter: Baydin et al. (arXiv 1502.05767; p. 11 for dual numbers and Clifford 1873, p. 14 for Wengert 1964) and the PyTorch 2.16 page for `torch.func.jvp`. The light style review (step 2 of `docs/briefs/write.md`) has not run.
+Checked: the chain rule proof, the counterexample, the two-layer example (both sides of t = 1, input direction (0, 1)), tangent rules, softmax JVP, Jacobian size, operation counts, figure polylines, and the code sample verbatim against `checks/chain.py` (which passes). Baydin et al. PDF pp. 11 and 14 (dual numbers, Clifford 1873, Wengert 1964) in the extracted text; the PyTorch 2.16 `torch.func.jvp` page.
 
-Checks run: `checks/chain.py` passed, and the chapter sample ran alone through `checks/examples.py`. Not run: `npm run check` and `npm run browser`, so links and layout are untested. The figure needs a look at 390 px.
+Fixed: the network formula now requires a differentiable loss as well as differentiable layers. The operator-norm bound on a perturbation is now stated as first order and relative to the change where it enters.
 
-Derivations and numbers in the script: the two-layer example, L(t) on both sides of t = 1 and the one-sided slopes 8 and 12, the input-direction answer, the chain rule and tangent rules against autograd, the softmax JVP, the partial-derivative counterexample, the Jacobian size and the ratio 960, the figure's polylines.
+Added claims: none.
 
-Double-check:
+Unverified (minor): continuity of the partial derivatives near a point implies differentiability there (standard textbook fact, no source opened).
 
-- The chain rule proof, in particular the remainder written as the norm of eta times rho(eta).
-- Unsourced standard facts: continuity of the partial derivatives near x implies differentiability.
-- The counterexample is a textbook function; no source was opened for it.
+Where to look: no `chain` pack exists. Links and layout were not tested (no `npm run check` or browser run); the figure has not been viewed at 390 px.

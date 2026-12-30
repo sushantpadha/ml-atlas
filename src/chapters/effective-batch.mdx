@@ -100,6 +100,16 @@ The towers are toys and the temperature is fixed. A trainable temperature would 
 
 <Link id="precision">Mixed precision</Link> and checkpointing let a larger physical batch fit and leave the loss as it is, so they are the first things to try. OpenCLIP's 2.32 README likewise recommends other memory savings before raising accum-freq.
 
+Compare the three methods by tracking what crosses a forward pass and what remains live until backward.
+
+| Method | What runs again | What stays live across the boundary | Which examples share a denominator |
+| --- | --- | --- | --- |
+| Activation checkpointing | The checkpointed forward region | Inputs needed to rerun it | All candidates in the physical pool |
+| Gradient accumulation | A new forward and backward for each microbatch | Accumulated parameter gradients | Candidates in each microbatch separately |
+| GradCache | Each encoder microbatch, replayed for backward | Embeddings and their gradients for the full pool | All candidates in the joint loss |
+
+If a full-pool loss is required but a single forward graph does not fit, which method preserves cross-microbatch negatives? Which tensors would you measure at the peak?
+
 Then ask whether more negatives help the task. Gao and colleagues trained a dense passage retriever, a two-encoder model with a contrastive loss, on Natural Questions ([Section 4.1, Table 1](https://arxiv.org/pdf/2101.06983)). Top-5 hit accuracy was $59.3$ with batches of $8$, $64.3$ with $16$ such microbatches accumulated under separate losses, and $68.6$ with gradient caching at batch $128$. The comparison separates negatives from examples per step, but it is one text retrieval task and does not tell you the gain for image-caption training. A larger grid also tends to contain more <Link id="noise">false negatives</Link>, since two photographs of a ferry may share a fitting caption. Compare settings by retrieval on held-out data, since the training loss changes scale with the number of candidates.
 
 <Link id="affinity">Affinity distillation</Link>, in which a student copies a teacher's softmax over the batch, has the same dependence. A teacher's affinities computed on a smaller grid describe fewer candidates, so the student has less to copy.

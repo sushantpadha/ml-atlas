@@ -39,10 +39,11 @@ try:
 except ImportError:
     sys.exit(print("triton is not installed, kernels skipped"))
 import torch
-text = open("src/chapters/triton.mdx").read()
 scope = {}
-for sample in re.findall(r"~~~py\n(.*?)\n~~~", text, re.S):
-    exec(compile(sample, "triton sample", "exec"), scope)
+for chapter in ("triton", "flashattention"):
+    text = open(f"src/chapters/{chapter}.mdx").read()
+    for sample in re.findall(r"~~~py\n(.*?)\n~~~", text, re.S):
+        exec(compile(sample, chapter, "exec"), scope)
 torch.manual_seed(0)
 x = torch.randn(7, 50)
 out = torch.empty_like(x)

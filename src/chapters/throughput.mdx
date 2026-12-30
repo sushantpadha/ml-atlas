@@ -2,6 +2,8 @@ A processor that takes longer over each example can still finish many more examp
 
 <Section id="two-times" title="Latency and throughput">
 
+Use one copy-and-reduction operation through the next four chapters. Copy $2^{20}$ float32 readings from host memory and sum them on the device, returning one scalar. Time one request including the result, then time a long stream of independent requests with a final wait. Predict which measurement includes the first launch and copy latency in every result and which can amortise those costs.
+
 A training step on a batch of $b$ examples produces nothing until the whole step ends. Suppose one processor shows the step times below. The numbers are invented to make the point.
 
 <figure>

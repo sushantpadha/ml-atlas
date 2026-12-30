@@ -2,6 +2,8 @@ A CPU and a GPU are built from the same kind of transistors and divide them diff
 
 <Section id="designs" title="Two ways to deal with a wait">
 
+For the $2^{20}$-reading reduction from <Link id="throughput" />, the CPU can work directly on the input while a discrete GPU first needs a 4 MiB transfer. Compare the latency of a single request, then ask whether independent batches can use the copy engine while the GPU reduces a different batch. A faster kernel alone cannot shorten a transfer that lies on the critical path.
+
 A load from main memory takes hundreds of processor cycles, and a processor with one thread and nothing else to do spends them idle. There are two ways out. You can try to make the wait shorter or rarer, or you can find other work to do during it.
 
 A CPU takes mostly the first way. Large caches keep recently used data close, hardware prefetchers fetch data before it is asked for, branch predictors guess which instructions come next, and out-of-order execution runs whatever in the instruction stream does not depend on the pending load. All of this lowers the latency of one thread, and all of it occupies chip area that does no arithmetic.

@@ -7762,6 +7762,25 @@
   ]
  },
  {
+  "id": "1.2.939",
+  "url": "https://arxiv.org/abs/2006.15704",
+  "title": "2006.15704 (arxiv.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "data-parallel"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "data-parallel",
+    "section": "tokens",
+    "title": "Tokens per GPU needed to hide the all-reduce"
+   }
+  ]
+ },
+ {
   "id": "1.2.731",
   "url": "https://arxiv.org/abs/2006.16236",
   "title": "Transformers are RNNs",
@@ -13457,8 +13476,8 @@
    },
    {
     "chapter": "triton",
-    "section": "limits",
-    "title": "Choices left to the author"
+    "section": "",
+    "title": "Sources"
    }
   ],
   "retired": [
@@ -15558,6 +15577,25 @@
   ]
  },
  {
+  "id": "1.2.940",
+  "url": "https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html",
+  "title": "index.html (docs.nvidia.com)",
+  "tag": "docs",
+  "fetched": "2026-12-30",
+  "topics": [
+   "gpu-tiled-matmul"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "gpu-tiled-matmul",
+    "section": "waste",
+    "title": "Repeated loads in a matrix product"
+   }
+  ]
+ },
+ {
   "id": "1.2.865",
   "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html",
   "title": "CUDA Programming Guide, Writing CUDA Kernels",
@@ -16627,6 +16665,19 @@
   "fetched": "2026-12-29",
   "topics": [
    "svm"
+  ],
+  "tier": "supporting",
+  "cited": false,
+  "cites": []
+ },
+ {
+  "id": "1.2.947",
+  "url": "https://dundeecity.gov.uk/sites/default/files/publications/publication_174.pdf",
+  "title": "publication_174.pdf (dundeecity.gov.uk)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "rag"
   ],
   "tier": "supporting",
   "cited": false,
@@ -17924,6 +17975,45 @@
   ]
  },
  {
+  "id": "1.2.943",
+  "url": "https://huggingface.co/facebook/dpr-ctx_encoder-single-nq-base/tree/bb21a3c2b1656d60c6a8e920283bc40dabddadb8",
+  "title": "bb21a3c2b1656d60c6a8e920283bc40dabddadb8 (huggingface.co)",
+  "tag": "code",
+  "fetched": "2026-12-30",
+  "topics": [
+   "rag"
+  ],
+  "tier": "supporting",
+  "cited": false,
+  "cites": []
+ },
+ {
+  "id": "1.2.945",
+  "url": "https://huggingface.co/facebook/dpr-question_encoder-single-nq-base/tree/d04a52f6d2f96c60117a925e8c24c4043a75f265",
+  "title": "d04a52f6d2f96c60117a925e8c24c4043a75f265 (huggingface.co)",
+  "tag": "code",
+  "fetched": "2026-12-30",
+  "topics": [
+   "rag"
+  ],
+  "tier": "supporting",
+  "cited": false,
+  "cites": []
+ },
+ {
+  "id": "1.2.941",
+  "url": "https://huggingface.co/google/flan-t5-small/tree/0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab",
+  "title": "0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab (huggingface.co)",
+  "tag": "code",
+  "fetched": "2026-12-30",
+  "topics": [
+   "rag"
+  ],
+  "tier": "supporting",
+  "cited": false,
+  "cites": []
+ },
+ {
   "id": "1.2.428",
   "url": "https://huggingface.co/meta-llama/Llama-3.1-405B",
   "title": "Llama 3.1 405B model card",
@@ -18042,8 +18132,8 @@
    },
    {
     "chapter": "gpu-tiled-matmul",
-    "section": "waste",
-    "title": "Repeated loads in a matrix product"
+    "section": "share",
+    "title": "Input tiles and traffic"
    },
    {
     "chapter": "precision",
@@ -18690,6 +18780,19 @@
   "fetched": "2026-12-29",
   "topics": [
    "linear"
+  ],
+  "tier": "supporting",
+  "cited": false,
+  "cites": []
+ },
+ {
+  "id": "1.2.944",
+  "url": "https://lucene.apache.org/core/9_12_3/core/org/apache/lucene/search/similarities/BM25Similarity.html",
+  "title": "BM25Similarity.html (lucene.apache.org)",
+  "tag": "web",
+  "fetched": "2026-12-30",
+  "topics": [
+   "rag"
   ],
   "tier": "supporting",
   "cited": false,
@@ -19662,6 +19765,7 @@
    "mle",
    "mlp",
    "positions",
+   "rag",
    "random-variables",
    "sampling",
    "sgd",
@@ -21211,13 +21315,13 @@
   "cites": [
    {
     "chapter": "flashattention-later",
-    "section": "",
-    "title": "Sources"
+    "section": "tilt",
+    "title": "Which unit limits a tile"
    },
    {
     "chapter": "triton",
-    "section": "limits",
-    "title": "Choices left to the author"
+    "section": "",
+    "title": "Sources"
    }
   ]
  },
@@ -22711,6 +22815,19 @@
   "cites": []
  },
  {
+  "id": "1.2.948",
+  "url": "https://www.networkrail.co.uk/who-we-are/our-history/iconic-infrastructure/the-history-of-the-tay-bridge-dundee/",
+  "title": "the-history-of-the-tay-bridge-dundee (www.networkrail.co.uk)",
+  "tag": "web",
+  "fetched": "2026-12-30",
+  "topics": [
+   "rag"
+  ],
+  "tier": "supporting",
+  "cited": false,
+  "cites": []
+ },
+ {
   "id": "1.2.256",
   "url": "https://www.nobelprize.org/uploads/2018/06/mcfadden-lecture.pdf",
   "title": "Economic Choices",
@@ -23176,6 +23293,19 @@
   ]
  },
  {
+  "id": "1.2.946",
+  "url": "https://www.washington.edu/news/2013/03/04/lost-and-found-films-the-tacoma-narrows-bridge-and-more-1940/",
+  "title": "lost-and-found-films-the-tacoma-narrows-bridge-and-more-1940 (www.washington.edu)",
+  "tag": "web",
+  "fetched": "2026-12-30",
+  "topics": [
+   "rag"
+  ],
+  "tier": "supporting",
+  "cited": false,
+  "cites": []
+ },
+ {
   "id": "1.2.140",
   "url": "https://www.werbos.com/AD2004.pdf",
   "title": "Backwards Differentiation in AD and Neural Nets: Past Links and New Opportunities",
@@ -23193,6 +23323,19 @@
     "title": "Reverse accumulation from 1960 to 1986"
    }
   ]
+ },
+ {
+  "id": "1.2.942",
+  "url": "https://www.wsdot.wa.gov/tnbhistory/art-continues.htm",
+  "title": "art-continues.htm (www.wsdot.wa.gov)",
+  "tag": "web",
+  "fetched": "2026-12-30",
+  "topics": [
+   "rag"
+  ],
+  "tier": "supporting",
+  "cited": false,
+  "cites": []
  },
  {
   "id": "1.1.122",

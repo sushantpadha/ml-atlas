@@ -4,7 +4,7 @@ Data parallelism trains one model on $N$ GPUs by giving each a complete copy of 
 
 In [data parallelism](#/data-parallel), every GPU holds the whole model, computes a gradient on its own examples, and takes part in an [all-reduce](#/collectives) that gives all of them the average. Each then applies the same update to the same weights. The method is simple and its communication is easy to overlap with computation, but its memory per GPU does not fall when GPUs are added.
 
-Count that memory for a model of $P$ weights trained with [Adam](#/adam) in mixed precision. Each weight has a 16-bit value for the forward and backward passes, a 16-bit gradient, a 32-bit master value that accumulates the updates, and two 32-bit moment estimates. The total is
+Count that memory for a model of $P$ weights trained with [Adam](#/adam) in mixed precision. Each weight has a 16-bit value for the forward and backward passes, a 16-bit gradient, a 32-bit master value that accumulates the updates, and two 32-bit moment estimates. This is the last convention in the [mixed-precision storage table](#/precision/saves). The total is
 
 $$
 \underbrace{2}_{\text{weight}}+\underbrace{2}_{\text{gradient}}+\underbrace{4+4+4}_{\text{master, }m,\,v}=16\ \text{bytes per weight}.

@@ -78,66 +78,17 @@ A tile dimension must be a power of two known at compile time, which the annotat
 
 </Section>
 
-<Section id="attend" title="FlashAttention as a tile program">
+<Section id="attend" title="Optional attention implementation">
 
-A softmax over one row holds the whole row on the chip. Attention cannot do that for long sequences, because it takes a softmax over the scores of a query against all $n$ keys and then averages all $n$ values. [FlashAttention](#/flashattention/assemble) avoids forming the $n\times n$ score matrix by using [online softmax](#/online-softmax). For one query, let $m$ be the largest score seen, $z=\sum_j e^{s_j-m}$ the sum of the unnormalised weights and $u=\sum_j e^{s_j-m}v_j$ the weighted sum of values. When a new block of scores $s_j$ arrives, set $m'=\max(m,\max_j s_j)$ and $c=e^{m-m'}$. Then
-
-$$
-z'=cz+\sum_j e^{s_j-m'},\qquad u'=cu+\sum_j e^{s_j-m'}v_j,
-$$
-
-where the sums run over the new block. The factor $c$ moves the old terms from the reference $m$ to $m'$. After the last block, $u/z$ is the softmax-weighted average. Starting from $m=-\infty$, $z=0$ and $u=0$ is correct, since the first $c$ is zero.
-
-In Triton, one program owns a tile of $B$ queries and loops over tiles of $B$ keys and values.
-
-<CodeOnly>
-
-~~~py
-@triton.jit
-def attend(Q, K, V, Y, n, B: tl.constexpr, D: tl.constexpr):
-    rows = tl.program_id(0) * B + tl.arange(0, B)
-    cols, keys = tl.arange(0, D), tl.arange(0, B)
-    at = rows[:, None] * D + cols[None, :]
-    q = tl.load(Q + at, mask=rows[:, None] < n, other=0.0)      # [B, D]
-    m = tl.full([B], -float("inf"), tl.float32)
-    z = tl.zeros([B], tl.float32)
-    u = tl.zeros([B, D], tl.float32)
-    for start in range(0, n, B):
-        j = start + keys
-        real = j < n
-        k = tl.load(K + j[None, :] * D + cols[:, None], mask=real[None, :], other=0.0)
-        v = tl.load(V + j[:, None] * D + cols[None, :], mask=real[:, None], other=0.0)
-        s = tl.where(real[None, :], tl.dot(q, k), -float("inf"))
-        new = tl.maximum(m, tl.max(s, 1))
-        w, c = tl.exp(s - new[:, None]), tl.exp(m - new)
-        z = c * z + tl.sum(w, 1)
-        u = c[:, None] * u + tl.dot(w, v)
-        m = new
-    tl.store(Y + at, u / z[:, None], mask=rows[:, None] < n)
-
-# one program per tile of queries
-# attend[(triton.cdiv(n, B),)](Q, K, V, Y, n, B=128, D=64)
-~~~
-
-The interpreter's result agrees with ordinary attention for 50 tokens with tiles of 16. The kernel has not been run on a GPU. It assumes row-major float32 matrices of shape $[n,D]$ and omits what a library kernel needs, such as 16-bit inputs, the factor $1/\sqrt{D}$, attention masks and a tuned number of warps.
-
-</CodeOnly>
-
-The variables `m`, `z` and `u` are the quantities above for all $B$ queries at once, with shapes $[B]$, $[B]$ and $[B,D]$. The keys are loaded transposed. Their address tile has shape $[D,B]$, with entry $(c,j)$ pointing to coordinate $c$ of key $j$, so `tl.dot(q, k)` is the $[B,B]$ tile of scores. There is no matrix type and no transpose operation here, only a different tile of addresses. Positions beyond $n$ receive score $-\infty$, hence weight zero. Rows beyond $n$ are computed from zero queries and then discarded by the store mask.
-
-The program names no barrier and no shared memory, which with coalescing are left to the compiler. We have not inspected what it generates for this kernel.
-
-The source does determine the traffic requested from global memory, apart from what caches absorb. There are $\lceil n/B\rceil$ programs. Each loads its own query rows and all keys and values, and stores its own outputs, so the total is $2nD$ words for $Q$ and $Y$ plus $2nD\lceil n/B\rceil$ for $K$ and $V$. With $n=4096$, $D=64$ and $B=128$ this is about $17.3$ million words. Writing the $n^2\approx16.8$ million scores to memory once and reading them back would already cost $33.6$ million. Doubling $B$ nearly halves the traffic of the keys and values.
+The [worked Triton attention kernel](#/flashattention/attend) uses the same tile programming interface with an online softmax. Continue to <Link id="torch-compile" /> for compiler fusion.
 
 </Section>
 
 <Section id="limits" title="Choices left to the author">
 
-**Tile size.** The last count favours a large $B$. A small $B$ loads the keys many times, but the program holds `u` with $BD$ entries and score tiles with $B^2$ entries, and when these exceed the registers available, values spill to memory and the advantage is lost. No formula in the source gives the best value. Triton provides an auto-tuner, `triton.autotune`, which times a list of configurations and keeps the fastest for each value of the chosen input sizes ([matrix multiplication tutorial](https://triton-lang.org/main/getting-started/tutorials/03-matrix-multiplication.html)).
+**Tile size.** If the row and its temporaries exceed the registers available to a program, values can spill to memory. Triton provides an auto-tuner, `triton.autotune`, which times a list of configurations and keeps the fastest for each of the chosen input sizes ([matrix multiplication tutorial](https://triton-lang.org/main/getting-started/tutorials/03-matrix-multiplication.html)).
 
 **Program order.** Programs that run near each other in time can share tiles in the L2 cache. Take a matrix product of $9\times9$ output tiles with $9$ tiles along the inner dimension, and count the input tiles needed by the first nine programs. In row-major order they compute one row of output tiles, which uses $9$ tiles of $A$ and $81$ of $B$, or $90$ in all. If they compute a $3\times3$ square instead, they use $27$ of each, or $54$. The tutorial launches programs in grouped order for this reason and reports more than $10\%$ gain on some hardware, for example from $220$ to $245$ TFLOPS on an A100. The body of the kernel is the same, apart from how it derives its tile indices from its program index.
-
-**Schedules within a block.** [FlashAttention-3](#/flashattention-3/pingpong) lets one group of warps run matrix products while another computes a softmax, and it is written with NVIDIA's CUTLASS primitives ([Shah et al., 2024](https://arxiv.org/pdf/2407.08608), sections 3 and 4). A program on tiles has no name for a group of warps, so it cannot state such a schedule, although a compiler may overlap work on its own. The authors of FlashAttention-4 report a forward pass $2.1$ to $2.7$ times faster than a Triton version on a B200 in BF16, using a lower-level Python language ([Dao et al., 2026](https://tridao.me/blog/2026/flash4/)). This shows the gap for one intensively tuned operation on one GPU, not for a fused softmax or a matrix product. A reasonable practice is to write the first fused kernel in Triton, measure which unit limits it, and go lower only when the missing control concerns that unit.
 
 </Section>
 

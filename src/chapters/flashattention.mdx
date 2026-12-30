@@ -30,6 +30,8 @@ It remembers one maximum, one mass and one partial output row per query. The pat
 
 </Section>
 
+The running example is one FP16 head with 4096 tokens and width 64. Each query tile of 128 rows keeps its outputs and normalisers while it visits 32 tiles of keys and values.
+
 <Section id="budget" title="Is one SM kept busy?">
 
 Now check the plan against the hardware, one step of the loop at a time. A step loads $128$ keys and $128$ values, $32$ KiB in float16. It does two matrix products with $4.2$ million operations between them. For a throughput estimate, divide the peak rates of a 40 GB A100 evenly among its 108 SMs. Use 312 TFLOP/s for dense float16 matrix products, 1555 GB/s for device memory and 5120 bytes per cycle at 1.41 GHz for L2 reads.
@@ -142,5 +144,61 @@ With our tile size the whole score matrix fits in one patch. The traffic saved i
 <summary>Would a chip with enormous memory bandwidth make FlashAttention pointless?</summary>
 The speed advantage would shrink. The memory advantage would remain, since the square would still have to be stored somewhere.
 </details>
+
+</Section>
+
+<Section id="attend" title="Appendix: FlashAttention as a Triton tile program">
+
+A softmax over one row holds the whole row on the chip. Attention cannot do that for long sequences, because it takes a softmax over the scores of a query against all $n$ keys and then averages all $n$ values. [FlashAttention](#/flashattention/assemble) avoids forming the $n\times n$ score matrix by using [online softmax](#/online-softmax). For one query, let $m$ be the largest score seen, $z=\sum_j e^{s_j-m}$ the sum of the unnormalised weights and $u=\sum_j e^{s_j-m}v_j$ the weighted sum of values. When a new block of scores $s_j$ arrives, set $m'=\max(m,\max_j s_j)$ and $c=e^{m-m'}$. Then
+
+$$
+z'=cz+\sum_j e^{s_j-m'},\qquad u'=cu+\sum_j e^{s_j-m'}v_j,
+$$
+
+where the sums run over the new block. The factor $c$ moves the old terms from the reference $m$ to $m'$. After the last block, $u/z$ is the softmax-weighted average. Starting from $m=-\infty$, $z=0$ and $u=0$ is correct, since the first $c$ is zero.
+
+In Triton, one program owns a tile of $B$ queries and loops over tiles of $B$ keys and values.
+
+<CodeOnly>
+
+~~~py
+import triton
+import triton.language as tl
+
+@triton.jit
+def attend(Q, K, V, Y, n, B: tl.constexpr, D: tl.constexpr):
+    rows = tl.program_id(0) * B + tl.arange(0, B)
+    cols, keys = tl.arange(0, D), tl.arange(0, B)
+    at = rows[:, None] * D + cols[None, :]
+    q = tl.load(Q + at, mask=rows[:, None] < n, other=0.0)      # [B, D]
+    m = tl.full([B], -float("inf"), tl.float32)
+    z = tl.zeros([B], tl.float32)
+    u = tl.zeros([B, D], tl.float32)
+    for start in range(0, n, B):
+        j = start + keys
+        real = j < n
+        k = tl.load(K + j[None, :] * D + cols[:, None], mask=real[None, :], other=0.0)
+        v = tl.load(V + j[:, None] * D + cols[None, :], mask=real[:, None], other=0.0)
+        s = tl.where(real[None, :], tl.dot(q, k), -float("inf"))
+        new = tl.maximum(m, tl.max(s, 1))
+        w, c = tl.exp(s - new[:, None]), tl.exp(m - new)
+        z = c * z + tl.sum(w, 1)
+        u = c[:, None] * u + tl.dot(w, v)
+        m = new
+    tl.store(Y + at, u / z[:, None], mask=rows[:, None] < n)
+
+# one program per tile of queries
+# attend[(triton.cdiv(n, B),)](Q, K, V, Y, n, B=128, D=64)
+~~~
+
+The interpreter's result agrees with ordinary attention for 50 tokens with tiles of 16. The kernel has not been run on a GPU. It assumes row-major float32 matrices of shape $[n,D]$ and omits what a library kernel needs, such as 16-bit inputs, the factor $1/\sqrt{D}$, attention masks and a tuned number of warps.
+
+</CodeOnly>
+
+The variables `m`, `z` and `u` are the quantities above for all $B$ queries at once, with shapes $[B]$, $[B]$ and $[B,D]$. The keys are loaded transposed. Their address tile has shape $[D,B]$, with entry $(c,j)$ pointing to coordinate $c$ of key $j$, so `tl.dot(q, k)` is the $[B,B]$ tile of scores. There is no matrix type and no transpose operation here, only a different tile of addresses. Positions beyond $n$ receive score $-\infty$, hence weight zero. Rows beyond $n$ are computed from zero queries and then discarded by the store mask.
+
+The program names no barrier and no shared memory, which with coalescing are left to the compiler. We have not inspected what it generates for this kernel.
+
+The source does determine the traffic requested from global memory, apart from what caches absorb. There are $\lceil n/B\rceil$ programs. Each loads its own query rows and all keys and values, and stores its own outputs, so the total is $2nD$ words for $Q$ and $Y$ plus $2nD\lceil n/B\rceil$ for $K$ and $V$. With $n=4096$, $D=64$ and $B=128$ this is about $17.3$ million words. Writing the $n^2\approx16.8$ million scores to memory once and reading them back would already cost $33.6$ million. Doubling $B$ nearly halves the traffic of the keys and values.
 
 </Section>

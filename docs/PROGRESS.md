@@ -198,6 +198,7 @@ Bandwidth in numbers | 71 | reviewed | :/Turn bandwidth into a floor under run t
 Arithmetic intensity | 72 | reviewed | :/Count operations per byte and let the tile size set the ratio
 The roofline model | 73 | reviewed | :/Bound a kernel by two limits and predict a measured knee
 CUDA kernels |  | drafted | :/Draft warps, CUDA kernels and CUDA blocks
+Profiling GPU work |  | reviewed | :/Find the limit by asking three questions in order
 CUDA blocks and grids |  | drafted | :/Draft warps, CUDA kernels and CUDA blocks
 Shared memory |  | drafted | :/Stage a shared tile and count the reuse
 GPU synchronisation |  | drafted | :/Stage a shared tile and count the reuse
@@ -224,15 +225,14 @@ FlashAttention-3 |  | reviewed | :/Overlap softmax with products and rotate befo
 After FlashAttention-3 |  | reviewed | :/Count cycles per unit to compare attention kernels after version 3
 Triton |  | reviewed | :/Write a fused softmax and a tiled attention kernel in Triton
 torch.compile |  | reviewed | :/Fuse a chain of operations and count the graph breaks
-Profiling GPU work |  | reviewed | :/Find the limit by asking three questions in order
 GPU interconnects |  | reviewed | :/Price each path out of a GPU in missed operations
 Collective communication |  | reviewed | :/Follow a sum around a ring and split it into two halves
 Data parallelism |  | reviewed | :/Average gradients across copies and count tokens per GPU
+ZeRO |  | reviewed | :/Put the optimiser between the two halves of an all-reduce
+Fully sharded data parallelism |  | reviewed | :/Gather one layer at a time from slices on eight GPUs
 Tensor parallelism |  | reviewed | :/Cut an MLP across GPUs so that one sum closes the block
 Pipeline parallelism |  | reviewed | :/Count the empty slots in a pipeline of layers
 Expert parallelism |  | reviewed | :/Send tokens to the GPUs that hold their experts
-ZeRO |  | reviewed | :/Put the optimiser between the two halves of an all-reduce
-Fully sharded data parallelism |  | reviewed | :/Gather one layer at a time from slices on eight GPUs
 
 ## 7. Scale and frontier models
 

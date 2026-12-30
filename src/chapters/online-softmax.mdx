@@ -12,6 +12,8 @@ The price is a separate trip through the row just to find that maximum. Can we s
 
 </Section>
 
+For the width-64 head of 4096 tokens, use tiles of 128 keys as in <Link id="attention-tiling" />. Each query sees 32 tiles and still needs one normaliser for the entire row. The small example below isolates what must carry from one tile to the next.
+
 <Section id="mass" title="Keep the mass, delay the division">
 
 Call each shifted exponential a mass. Its share of the total mass is its probability. For the first tile, use $2$ as the reference. The two masses are $e^0=1$ and $e^{-1}$, about $0.368$. Keep their sum, about $1.368$, and the reference $2$.

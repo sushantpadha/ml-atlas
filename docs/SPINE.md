@@ -58,10 +58,11 @@ A pack, when there is one, is `.sources/packs/<id>.md`. `docs/status.json` holds
 | | `ptq` | `formats`, `qat`, `precision` |
 | | `lora` | `low-rank`, `svd` |
 | | `on-policy` | `sequence-kd`, `reverse-kl`, `traces` |
-| GPUs | `roofline` | `throughput`, `memory`, `bandwidth`, `arithmetic-intensity`, `simt`, `coalescing`, `cpu-gpu`, `warps`, `occupancy`, `profiling` |
-| | `gpu-tiled-matmul` | `naive-matmul`, `cache-tiled-matmul`, `shared-memory`, `tensor-cores`, `cuda-kernel`, `cuda-blocks`, `synchronisation` |
-| | `flashattention` | the attention tiling chapters, `online-softmax` and the later versions |
-| | `zero` | `collectives`, `data-parallel`, `tensor-parallel`, `pipeline-parallel`, `fsdp`, `interconnects` |
+| GPUs and memory | `profiling` | Time a step through `throughput`, `cpu-gpu`, `simt`, `warps`, `memory`, `bandwidth`, `arithmetic-intensity`, `roofline` and `cuda-kernel`. |
+| | `gpu-tiled-matmul` | `naive-matmul`, `cache-tiled-matmul`, `shared-memory`, `tensor-cores`, `cuda-blocks`, `synchronisation`, `coalescing` and `occupancy` |
+| | `flashattention` | The attention tiling chapters, `online-softmax`, the Triton worked example and the later versions |
+| | `precision` | Fit a step with `loss-scaling`, `checkpointing`, `accumulation` and `effective-batch`. |
+| | `zero` | Scale a step through `interconnects`, `collectives`, `data-parallel`, `zero` and `fsdp`, then choose `tensor-parallel`, `pipeline-parallel` or `expert-parallel` by what needs to move. |
 
 Part 8, the TinyCLIP project, follows the starter tasks and keeps its own plan below.
 

@@ -54,6 +54,15 @@ else:
 
 Gaps have a few common causes. With the default `num_workers=0`, a PyTorch data loader prepares each batch in the training process, which launches no kernels in the meantime. Worker processes let loading overlap with training ([PyTorch tuning guide](https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html)). The same guide warns that printing a GPU tensor or calling `.item()` on it forces the CPU to wait for the GPU, which empties the queue of launched work. A model may also consist of very many small operations, each with its own launch and its own trip through device memory. A compiler can fuse some of them into one kernel.
 
+Compare two schedules for moving the next batch from host memory. Suppose a copy takes 2 ms and the reduction takes 4 ms. The entries below show start and end times in milliseconds for two batches after allocation.
+
+| Schedule | Copy batch 0 | Reduce batch 0 | Copy batch 1 | Reduce batch 1 |
+| --- | --- | --- | --- | --- |
+| One stream | 0 to 2 | 2 to 6 | 6 to 8 | 8 to 12 |
+| Copy and compute streams | 0 to 2 | 2 to 6 | 2 to 4 | 6 to 10 |
+
+Batch 1 can copy into its own buffer while batch 0 computes if the host buffer is pinned and the GPU can execute that copy concurrently with the kernel. Record an event on the copy stream and make the compute stream wait for it before consuming the batch. Reuse a buffer only after its previous consumer has completed. A block barrier coordinates threads inside one kernel. The event orders work between streams on the device. A host synchronisation waits before the CPU proceeds. Use the synchronised timing method in <Link id="bandwidth" /> around the whole region and inspect the timeline to check whether the two rows overlap.
+
 The utilisation that `nvidia-smi` prints is a coarse version of the GPU row. It is the percentage of the last sample period, between $1/6$ and $1$ second, during which at least one kernel was running ([NVIDIA's definition](https://docs.nvidia.com/deploy/nvidia-smi/index.html)). A kernel that occupies one streaming multiprocessor (SM) of the $108$ on an A100 counts in full. A low value therefore shows that the GPU is waiting, while a high value says nothing about how well the kernels run.
 
 </Section>

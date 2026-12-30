@@ -23,7 +23,7 @@ One SM of an A100 has $192$ KB of combined L1 cache and shared memory ([NVIDIA, 
 <figcaption>Storage for one head of width 64 in float16, computed from the shapes, on two logarithmic axes. The solid line is the $N\times N$ matrix and the dashed line is $Q$, $K$ and $V$ together. The horizontal lines mark the on-chip capacities of an A100, 192 KB (binary units) for one SM and about 21 MB (decimal) for all 108.</figcaption>
 </figure>
 
-Thus a few hundred tokens fill one SM, and a few thousand fill every SM with a single head of a single example. Doubling the length quadruples the matrix.
+Thus a few hundred tokens fill one SM, and a few thousand fill every SM with a single head of a single example. Doubling the length quadruples the matrix. For the $4096$-token, width-64 FP16 head from <Link id="attention-io" />, the scores alone occupy $32$ MiB, so an individual SM cannot keep them on chip.
 
 </Section>
 

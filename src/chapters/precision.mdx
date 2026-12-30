@@ -67,30 +67,17 @@ The word mixed refers to this split. Large matrix products run in 16 bits, while
 
 <Section id="saves" title="Memory and time saved">
 
-Go back to the model with 100 million weights and suppose that the forward pass keeps one billion activation numbers for the batch. How much does mixed precision free?
+Start with the persistent arrays for Adam. Count the number of bytes per trainable scalar by identifying the stored tensors.
 
-<figure>
-<table>
-<thead><tr><th>Stored during a step</th><th>float32</th><th>Mixed</th></tr></thead>
-<tbody>
-<tr><td>Master weights</td><td>0.4 GB</td><td>0.4 GB</td></tr>
-<tr><td>Gradients</td><td>0.4 GB</td><td>0.4 GB</td></tr>
-<tr><td>Two Adam averages</td><td>0.8 GB</td><td>0.8 GB</td></tr>
-<tr><td>Short copy of the weights</td><td>none</td><td>0.2 GB</td></tr>
-<tr><td>Activations</td><td>4.0 GB</td><td>2.0 GB</td></tr>
-<tr><td>Total</td><td>5.6 GB</td><td>3.8 GB</td></tr>
-</tbody>
-</table>
-<figcaption>Counts for 100 million weights and one billion saved activations, both chosen for the example, with every saved activation in 16 bits. PyTorch keeps gradients in the type of the stored weights, so they stay in float32 here.</figcaption>
-</figure>
+| Convention | Master or FP32 weights | Retained 16-bit working copy | Gradient | Two FP32 moments | Bytes per parameter |
+| --- | --- | --- | --- | --- | --- |
+| FP32 weights under autocast | 4 | 0 | 4 | 8 | 16 |
+| FP32 weights with a retained half copy | 4 | 2 | 4 | 8 | 18 |
+| ZeRO model-state accounting before sharding | 4 | 2 | 2 | 8 | 16 |
 
-The weights cost slightly more than before, since the short copy is added to the master copy. All of the saving comes from activations. With $W$ weights and $A$ saved activations, the table is the case $W=10^8$, $A=10^9$ of
+A plain FP32 step also uses the four FP32 arrays of the first row. Autocast can create temporary casts, while the second row explicitly budgets a retained copy. <Link id="zero" /> uses the last convention, whose smaller gradient makes room for a working copy within the same 16 bytes. The table covers model-state storage. Activation tensors, workspace and transient buffers contribute separately to the measured peak.
 
-$$
-16W+4A\ \text{bytes in float32},\qquad 18W+2A\ \text{bytes mixed}.
-$$
-
-The difference is $2A-2W$, so memory shrinks only when the activations outnumber the weights, and the ratio tends to one half as $A/W$ grows. In the example it saves $1.8$ GB of $5.6$, or about a third. A large model with a tiny batch gains little. Micikevicius and colleagues report that activations dominate the training memory of their networks, so that the total is roughly halved.
+Return to the example with $W=10^8$ weights and $A=10^9$ saved activation scalars. All-FP32 storage gives $16W+4A=5.6$ GB. If every saved activation uses two bytes and we retain the half copy alongside FP32 gradients, the estimate is $18W+2A=3.8$ GB. That convention saves $2A-2W$ bytes, so the benefit grows with the number of saved activations per weight. <Link id="experiment" /> chooses a convention, adds a frozen teacher, and measures the remaining terms.
 
 Time improves for two reasons. A kernel limited by memory moves half the bytes, as the <Link id="roofline">roofline</Link> predicts. A matrix product can also use the tensor cores, whose float16 peak on an A100 is $312$ TFLOPS against $19.5$ for float32 on the ordinary cores, a factor of $16$ ([NVIDIA](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf), 2020). The same whitepaper lists TF32, which also runs float32 data on the tensor cores at a lower fraction precision, at $156$ TFLOPS, so against that mode the factor is $2$. These are peak rates of one kernel type, and a training step speeds up by less if much of its time is spent elsewhere.
 

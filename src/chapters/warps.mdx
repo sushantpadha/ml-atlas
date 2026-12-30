@@ -12,6 +12,12 @@ This design raises two questions. How many warps does an SM need so that its sch
 
 </Section>
 
+<Section id="reduction" title="Waiting warps during a reduction">
+
+In the same reduction, each warp loads its input before it can calibrate and sum those values. While one warp waits on that load, the scheduler can issue work from another resident warp whose data has arrived. With a stream of batches, separate the time when the entire GPU waits for the next host copy from the time when one warp waits for device memory. In <Link id="profiling" />, the former is visible as a gap on the device timeline. Warp stall counters measure the latter.
+
+</Section>
+
 <Section id="hide" title="How many warps hide a wait">
 
 A first guess is that one warp per scheduler suffices, since a warp has 32 threads of work. But those threads issue together and wait together. When all of them need a value from device memory, which took about $375$ cycles to arrive in [Jia and colleagues' measurements on a V100](https://arxiv.org/pdf/1804.06826#page=22), the scheduler has nothing to issue unless it holds another warp.

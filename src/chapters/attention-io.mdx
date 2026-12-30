@@ -8,7 +8,7 @@ Dense self-attention computes an output for each query by forming a weighted sum
 
 How much traffic do those matrices account for, and how does it compare with the work of the matrix units as the sequence grows?
 
-Take one head with $N=4096$ tokens and width $d_h=64$ in float16. Assume each kernel reads its inputs from high-bandwidth memory (HBM) once and writes its result back, with no cache reuse or extra passes.
+Take one head with $N=4096$ tokens and width $d_h=64$ in float16. Assume each kernel reads its inputs from high-bandwidth memory (HBM) once and writes its result back, with no cache reuse or extra passes. This is a tensor-transfer ledger. Lane requests may address the same sectors, and cache hits can satisfy sector requests before they reach HBM, as in <Link id="gpu-tiled-matmul" />. Test the assumption by comparing counted tensor bytes and measured DRAM bytes, then use the [L2 example](#/attention-tiling/count) to explain a discrepancy.
 
 The queries fill $4096\times64\times2$ bytes, about $0.5$ MB. The scores are $4096$ by $4096$. How much larger is that than the queries?
 

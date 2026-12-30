@@ -14,6 +14,12 @@ This chapter asks how threads map to lanes, what a branch costs, and how to writ
 
 </Section>
 
+<Section id="reduction" title="Divergence in a reduction">
+
+Carry over the reduction of $2^{20}$ float32 readings. Suppose a calibration branch scales even readings and offsets odd readings before the sum. With one reading per lane, every warp has 16 lanes on each path. If the compiler emits a branch and each path takes the same number of instructions, half the lanes do useful work during each path. Grouping the inputs by calibration path can make the branches uniform, though the regrouping has a cost. Predict how the difference changes if the compiler instead emits predicated instructions.
+
+</Section>
+
 <Section id="mapping" title="Threads, warps and lanes">
 
 A block's threads are cut into warps by consecutive thread number, the first warp holding thread 0 ([CUDA C++ Programming Guide 12.9](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#simt-architecture), section 5). In a one-dimensional block, thread $t$ is in warp $\lfloor t/32\rfloor$ at lane $t \bmod 32$. A block of $T$ threads occupies $\lceil T/32\rceil$ warps, so $100$ threads take $4$ warps and fill $100$ of $128$ lanes, or $78\%$. The empty lanes are issued every instruction and do nothing, which is why block sizes are chosen as multiples of 32.

@@ -28,7 +28,16 @@ Before reading on, decide which of these grows when you add a ninth GPU, with th
 
 The memory per GPU stays the same. A ring all-reduce of $V$ bytes over $G$ GPUs sends $2\frac{G-1}{G}V$ bytes from each, so the traffic per GPU rises from $1.75V$ to about $1.78V$ and then saturates below $2V$. The time per step also stays nearly constant, apart from the start-up cost of the extra ring steps, while the batch grows by one share.
 
-The traffic is nevertheless large. Take $P=7\times10^9$ weights with gradients in bfloat16, so $V=2P=14$ GB, on eight H100s. Each GPU sends $24.5$ GB, which takes $54$ ms at $450$ GB/s. Gradients become ready layer by layer during the backward pass, so an implementation can send one buffer while it computes the next. PyTorch's [DistributedDataParallel](https://docs.pytorch.org/docs/2.16/generated/torch.nn.parallel.DistributedDataParallel.html) groups gradients into buckets for this purpose. If the rest of the backward pass lasts longer than the transfers, they cost little extra time.
+The traffic is nevertheless large. Take $P=7\times10^9$ weights with gradients in bfloat16, so $V=2P=14$ GB, on eight H100s. Each GPU sends $24.5$ GB, which takes $54$ ms at $450$ GB/s. Gradients become ready layer by layer during the backward pass, so an implementation can send one buffer while it computes the next. PyTorch's [DistributedDataParallel](https://docs.pytorch.org/docs/2.16/generated/torch.nn.parallel.DistributedDataParallel.html) groups gradients into buckets for this purpose. The timing depends on when each bucket becomes ready. [Li et al., 2020](https://arxiv.org/abs/2006.15704) describe how bucketing overlaps the transfers with backward compute. Take the following two-bucket example, with times in milliseconds.
+
+| Work | Start | End |
+| --- | --- | --- |
+| Backward to produce bucket 1 | 0 | 30 |
+| All-reduce bucket 1 | 30 | 46 |
+| Backward to produce bucket 2 | 30 | 65 |
+| All-reduce bucket 2 | 65 | 81 |
+
+The first communication is hidden. The second cannot start until its last gradient is ready, so it adds 16 ms even though backward takes longer than both reductions together. The optimiser must wait for that second reduction.
 
 To compare the two, let each GPU process $n$ tokens. A matrix product uses each weight once per token for one multiplication and one addition, so the forward pass takes about $2Pn$ operations. The backward pass takes two such products, or $4Pn$. This counts the weight matrices and omits work such as attention scores. With $C$ operations per second, a link of $W$ bytes per second and the factor $\frac{G-1}{G}$ bounded by one,
 
@@ -66,7 +75,7 @@ Large runs can fall below the threshold. Llama 3 405B was trained on up to about
 
 <Section id="limits" title="Limits">
 
-Every GPU holds the whole model. With <Link id="adam">Adam</Link> in mixed precision a weight needs about $16$ bytes of parameters, gradients and optimiser state ([Rajbhandari et al. 2020, section 3](https://arxiv.org/pdf/1910.02054)), so $7$ billion weights take $112$ GB before any activation. That does not fit in the $80$ GB of an H100, and adding copies does not help. <Link id="zero">ZeRO</Link> shards these states, and tensor and pipeline parallelism split the model itself.
+Every GPU holds the whole model. With <Link id="adam">Adam</Link> in mixed precision a weight needs about $16$ bytes of parameters, gradients and optimiser state ([Rajbhandari et al. 2020, section 3](https://arxiv.org/pdf/1910.02054)), so $7$ billion weights take $112$ GB before any activation. That does not fit in the $80$ GB of an H100, and adding copies does not help. Follow <Link id="zero" /> and <Link id="fsdp" /> to shard these states. Other approaches communicate different objects. <Link id="tensor-parallel" /> exchanges partial layer results, <Link id="pipeline-parallel" /> passes activations and their gradients between stages, and <Link id="expert-parallel" /> routes tokens and outputs to and from their assigned experts.
 
 The batch also grows with the number of GPUs. At $2200$ tokens on each of $1000$ GPUs, a step processes $2.2$ million tokens. Beyond a critical size, which depends on the task and the point in training, a larger batch saves few further steps (<Link id="sgd">stochastic gradient descent</Link>). More GPUs then spend more arithmetic for little saving in time.
 
@@ -95,6 +104,19 @@ The traffic halves, so the threshold halves to about 1100 tokens inside a server
 <details>
 <summary>Is it better to accumulate four batches on one GPU or to use four GPUs?</summary>
 Under the conditions above the step is the same. Four GPUs take about a quarter of the time if each batch is large enough to hide the all-reduce.
+</details>
+
+</Section>
+
+<Section id="embedding-gather" title="Gradient averaging and embedding gathers">
+
+Take two workers with two image-caption pairs each. A local CLIP loss compares each query with two keys. Averaging parameter gradients afterwards preserves those two-candidate losses. The [TinyCLIP launch](#/repository/objective) gathers embeddings before scoring, so each local query sees four candidates.
+
+<details>
+<summary>With the gather, which gradient does a text key on worker 1 get from an image query on worker 0?</summary>
+
+The image-to-text loss contributes a term proportional to $(p_j-y_j)s\,q$, where $p_j$ is the probability assigned to that key, $y_j$ the target, $s$ the scale and $q$ the query embedding. A differentiable gather routes that term back to the worker that produced the key. If the key is detached on the other worker, the denominator still contains it but the key loses that contribution.
+
 </details>
 
 </Section>

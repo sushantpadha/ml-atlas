@@ -17,8 +17,12 @@ I made these while you slept. Each one can be reversed.
 | 11 | Every chapter gets a pack before it is drafted, and Connect is part of the workflow. | It follows from your approved steps. The old docs allowed writing without a pack and ran prompts only on request. | Edit `docs/workflow.md` |
 | 12 | Leftover details from old plans go in the pack, or in `book/packs/part-<n>-notes.md` when a chapter has no pack. | A review file is replaced by the next Check, and a few notes are not a pack. | |
 | 13 | Planned topics that the finished text lacks leave the plan and go on a list in `docs/next.md`. | The plan should match the text. | Pick the ones worth writing |
+| 14 | `coveredBy` stays only where the survey holds the chapter's argument. Many of these edges went. | Research skips a chapter with this edge, so a wrong one leaves the writer without facts. | Edit the edge in the chapter-plan |
+| 15 | `chain` and `backprop` come before `activations` and `initialisation` on the tour, and `variance` before `sgd`. | Each uses the earlier one. | Edit `needs` in the plans, or the stops in `route` |
 
 ## Open questions
+
+`findings.md` lists chapters to merge or drop, text to correct, and topics to add, each with a recommendation.
 
 Sources we could not find go in `library-missing.md` beside this file, for you to look up in your institute library.
 

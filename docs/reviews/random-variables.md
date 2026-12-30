@@ -1,18 +1,13 @@
-DRAFTED (needs verification): graph tier `full`, written at about 3,000 words of body as the pack directs.
+PASS: every remaining claim is supported or listed below as minor and unverified.
 
-Steps 1 and 3 of `docs/briefs/write.md`. The light style review (step 2) was not run.
+Checked (2026-12-30): history against Shafer and Vovk (PDF pp. 6, 20-22, 30, 45), Kolmogorov (PDF pp. 9, 14-16) and Miller; textbook claims against Grinstead and Snell (PDF pp. 67-70), Ross (PDF pp. 132, 201) and Murphy (PDF pp. 65, 68); all theorems, examples and answers rederived; `checks/random-variables.py` passes.
 
-Written from `.sources/packs/random-variables.md`. No source was reopened on 2026-12-30; page numbers are the pack's PDF pages.
+Fixed: scope of Shafer and Vovk's assessment; Miller's wording on Cramer; what Murphy says about the sample space; the unsourced measurability remark, now stated through Durrett Appendix A.2.
 
-Checks run: `checks/random-variables.py` passed.
+Added claims: nonexistence of a translation-invariant extension of length to all subsets (Durrett, PDF pp. 470-471).
 
-Checks not run: `npm run check`, `npm run browser` (figures not seen at 390 px; the Grinstead figure has small tick labels).
+Unverified (minor): Cantelli 1916, Biometrika 1914 and Cramer 1937 are cited through Miller; closure of random variables under sums, products and continuous maps is stated without citation; determination of a law by its CDF is stated, not proved; the Ross edition of the local PDF was not identified.
 
-Proved in the chapter: preimage law (Theorems 1 and 2), CDF properties, change of variables by substitution, the ReLU mixed law, the equal-law example.
+Not run: `npm run check`, browser.
 
-Not verified:
-
-- Determination of a law by its CDF is stated, not proved.
-- The appendix statement that uncountable sets usually cannot take every subset as an event has no cited source.
-- Cantelli 1916, the 1914 Biometrika use and Cramer 1937 are cited through Miller.
-- The Ross edition was not checked.
+Where to look: history and appendix.

@@ -116,4 +116,9 @@ for k, x in enumerate(xs, 1):
     mean += d / np.float32(k)
     M += d * (x - mean)
 assert abs(M / np.float32(3) - 2 / 3) < 1e-7
+# Decaying correlations: Var(mean) <= (1 + 2R) / B for corr a^|i-j|, R = a / (1 - a).
+for a in (-0.7, 0.3, 0.9):
+    for B in (2, 10, 200):
+        lag = np.abs(np.subtract.outer(np.arange(B), np.arange(B)))
+        assert (a**lag).sum() / B**2 <= (1 + 2 * abs(a) / (1 - abs(a))) / B
 print("variance ok")

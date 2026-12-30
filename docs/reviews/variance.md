@@ -1,18 +1,15 @@
-DRAFTED (needs verification): graph tier `full`.
+PASS: every remaining claim is supported or listed below as minor and unverified.
 
-Steps 1 and 3 of `docs/briefs/write.md`. The light style review (step 2) was not run.
+Checked (2026-12-30): Grinstead and Snell (PDF pp. 314, 318), Blitzstein and Hwang (PDF pp. 189, 347-348, 449-452), Durrett (PDF pp. 64-65), Charlesworth and Edwards, Hastie et al. (PDF p. 607), Bouthillier et al. (PDF pp. 6-7), TinyCLIP supplement Table 8; theorems, tables and answers rederived; `checks/variance.py` passes.
 
-Written from `.sources/packs/variance.md`. No source was reopened on 2026-12-30; page numbers are the pack's PDF pages.
+Fixed: the condition for sigma^2/B in the abstract; the fast-decay remark, now a stated bound with proof and check; dependence of row losses; scope of the equicorrelated model; bias of s; figure caption said "accuracy" for a segmentation panel.
 
-Checks run: `checks/variance.py` passed (every table, the toy batch, total variance, Chebyshev example, float32 cancellation).
+Removed: "The standard deviation is an older notion"; "Most wrong error bars ..." (no source).
 
-Checks not run: `npm run check`, `npm run browser`. Reuse rights for the two Blitzstein and Hwang figures are not established.
+Added claims: Var of the mean <= sigma^2 (1+2R)/B under summable correlation bounds (proved in text, checked numerically).
 
-Proved in the chapter: variance of a sum, equicorrelated mean, finite population correction, Chebyshev, total variance, sample variance expectation, running update.
+Unverified (minor): Fisher 1918 and the Bienayme and Chebyshev originals; no measurement of TinyCLIP row-loss correlation exists in anything read; reuse rights for the two Blitzstein and Hwang figures.
 
-Not verified:
+Not run: `npm run check`, browser.
 
-- Fisher 1918, Bienayme and Chebyshev originals were not opened.
-- TinyCLIP batch sizes are taken from the `sampling` pack.
-- The remark that fast-decaying correlations keep order 1/B is standard, unproved and uncited.
-- No measurement of row-loss correlation in TinyCLIP exists in anything read.
+Where to look: "Correlated and finite-population averages".

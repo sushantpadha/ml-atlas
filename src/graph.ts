@@ -116,6 +116,9 @@ export const route = [
     [
       "tour",
       "initialisation",
+      "embeddings",
+      "softmax",
+      "kernel-regression",
       "a0",
       "a1",
       "data",

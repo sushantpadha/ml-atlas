@@ -5,49 +5,49 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 
 ## tokens: Tokens
 
-A tokenizer or patchifier converts input into discrete tokens or image patches that the model can index as a sequence.
+Text is cut into pieces from a fixed list and an image into square patches of a fixed size, and each becomes one row of the model's input. Smaller units give more rows, and full self-attention, which scores every ordered pair of rows, costs the square of their number.
 - full, reviewed. Has text, exercises.
 - teaches: Token, Vocabulary.
-- graph-edges: needs shapes; needed by embeddings, bert, gpt, tokenisers; covered by embeddings; same idea as shapes, naive-bayes, k-means.
+- graph-edges: needs shapes; needed by embeddings, bert, gpt, tokenisers, bpe; covered by embeddings; same idea as shapes, naive-bayes, k-means.
 
 ## embeddings: Embeddings
 
-An embedding lookup selects a learned vector for each token id. Image patches can use a learned linear projection.
+An embedding table gives every token its own learned row of numbers, so no token's vector constrains another's. Reading a row is a product with a one-hot vector, so through the lookup a row receives the sum of the gradients at every position that holds its token.
 - full, reviewed. Has text, exercises.
 - teaches: Embedding, Weight tying.
 - graph-edges: needs tokens, matmul, shapes; needed by attention, positions, vit, bert, gpt; covers word2vec, tokens, tokenisers, bpe; same idea as matmul, word2vec.
 
 ## attention: Attention as a soft lookup
 
-A query scores keys, softmax turns scores into weights, and their weighted sum retrieves values.
+Attention scores each key against a query, turns the scores into weights with a softmax and returns the weighted average of the values. These weights alone maximise expected score plus entropy, so if the scores stay in a fixed range, even the best key's weight shrinks towards zero as keys are added.
 - full, reviewed. Has text, exercises.
 - teaches: Attention.
-- graph-edges: needs embeddings, dot, matmul, softmax, kernel-regression; needed by scaling, heads, masks, positions, block, rope, mqa, mla, sliding-window, sparse-attention, linear-attention, hybrids, attention-io, kv-cache, interpretability; covers kernel-regression, bahdanau-attention, scaling; same idea as softmax, kernels, kernel-regression, trees, bahdanau-attention, transformer-mlp, moe; made practical by flashattention.
+- graph-edges: needs embeddings, dot, matmul, softmax; needed by scaling, heads, masks, positions, block, rope, mqa, mla, sliding-window, sparse-attention, linear-attention, hybrids, attention-io, kv-cache, interpretability; covers kernel-regression, bahdanau-attention, scaling; same idea as softmax, kernels, kernel-regression, trees, bahdanau-attention, transformer-mlp, moe; made practical by flashattention.
 
 ## scaling: Why we divide by the square root of d_h
 
-With independent, centred, unit-variance coordinates, the dot product has variance d_h. Dividing by its square root restores unit variance.
+If the coordinates of a query and a key are independent with mean zero and variance one, their dot product has variance equal to the head width, and dividing by its square root brings the variance back to one. Weights then do not sharpen as heads widen at the start of training, with no guarantee once training has begun.
 - full, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs attention, variance, softmax; needed by block; covered by attention; same idea as temperature.
 
 ## heads: Multi-head attention
 
-Separate learned projections let heads form different retrieval patterns. Their outputs are concatenated and projected.
+A single attention head weights every feature of its output with the same weights. Several heads that split the model width, each with its own weights and mixed by one output matrix, lift this restriction without adding projection weights.
 - full, reviewed. Has text, exercises.
 - teaches: Multi-head attention, Induction head.
 - graph-edges: needs attention, matmul, shapes; needed by block, mqa, gqa, structured, a0; covered by block; same idea as low-rank; trades off with mqa.
 
 ## masks: Causal and padding masks
 
-Set forbidden logits to minus infinity before softmax so their weights are zero in every nonempty row.
+Adding minus infinity to the score of every key a query must not read, before the softmax, gives exactly the softmax over the allowed keys and passes no gradient to the hidden scores. This needs at least one allowed key for every query.
 - full, reviewed. Has text, exercises.
 - teaches: Attention mask.
 - graph-edges: needs attention, softmax; needed by block, gpt, sliding-window, kv-cache; covered by gpt; same idea as kernel-regression, online-softmax.
 
 ## positions: Position information
 
-Content-only self-attention is permutation equivariant, so position signals let the model use order and distance.
+Without a mask or position information, reordering the tokens only reorders the outputs of self-attention, so order has to be supplied. Added sinusoidal vectors have dot products that depend only on their offset, but the attention scores of real tokens do not keep this property.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Positional encoding.
 - graph-edges: needs embeddings, attention; needed by block, vit, rope, long-context; covers rope; same idea as kernels; replaced by rope.
@@ -89,17 +89,17 @@ GPT trains a causal decoder to predict the next token from previous tokens.
 
 ## tokenisers: Tokenisers
 
-A tokeniser segments text and maps each segment to an integer id in a fixed vocabulary.
+A tokeniser normalises text, cuts it into pieces from a fixed list and gives each piece an integer id. If the pieces join to spell the normalised string, information is lost only in the normalisation or when a piece has no id.
 - standard, reviewed. Has text, exercises.
 - teaches: Tokeniser.
-- graph-edges: needs tokens; needed by bpe; covered by embeddings; same idea as entropy.
+- graph-edges: needs tokens; covered by embeddings; same idea as entropy.
 
 ## bpe: Byte pair encoding
 
-BPE repeatedly merges frequent adjacent units, producing reusable subword units.
+Byte pair encoding builds a vocabulary by repeatedly merging the most frequent adjacent pair of symbols in a corpus, and cuts a new word by replaying those merges in order. The method is greedy, so its list need not be the best one of that size.
 - short, reviewed. Has text, exercises.
 - teaches: Byte pair encoding.
-- graph-edges: needs tokenisers; covered by embeddings; same idea as trees.
+- graph-edges: needs tokens; covered by embeddings; same idea as trees.
 
 ## decoding: Decoding
 
@@ -117,7 +117,7 @@ Temperature and probability truncation change which tokens can be sampled and ho
 
 ## rope: RoPE
 
-RoPE rotates query and key coordinates by position, making their dot product depend on relative position.
+RoPE rotates each pair of query and key coordinates by an angle proportional to the token's position, so their dot product depends on the two positions only through the offset, for any content. This alone gives nearby tokens no extra weight and promises nothing at offsets longer than those seen in training.
 - standard, reviewed. Has text, exercises.
 - teaches: Rotary position embedding.
 - graph-edges: needs positions, attention; covered by positions; same idea as dot, long-context; replaced positions.

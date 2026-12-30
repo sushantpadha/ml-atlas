@@ -2,7 +2,7 @@ Under smoothness, strong convexity and bounded gradient variance, small constant
 
 <Section id="floor" title="The floor left by a constant step">
 
-Let $f$ be the objective and $g_k$ an unbiased gradient estimate at $w_k$ from a batch of $B$ examples, with variance at most $\sigma^2/B$. The update $w_{k+1}=w_k-\eta_kg_k$ uses step $\eta_k$. For a constant step no larger than the reciprocal of the smoothness constant, smooth strongly convex objectives have an error bound that falls geometrically to a floor proportional to $\eta\sigma^2/B$ (<a href="#/sgd/convergence">proof</a>). A small step gives a low floor and slow progress, and a large step the reverse.
+Let $f$ be the objective and $g_k$ an unbiased gradient estimate at $w_k$ from a batch of $B$ examples, with variance at most $\sigma^2/B$. The update $w_{k+1}=w_k-\eta_kg_k$ uses step $\eta_k$. For a constant step no larger than the reciprocal of the smoothness constant, smooth strongly convex objectives have an error bound that falls geometrically to a floor proportional to $\eta\sigma^2/B$ (<a href="#/sgd/convergence">proof</a>). A small step therefore gives a low floor but slow progress, whereas a large step makes fast progress towards a high floor.
 
 The test case for this chapter is mean estimation, $f(w)=(w^2+\sigma^2)/2$ with $g_k=w_k-\bar z_k$, where $\bar z_k$ is a batch mean of zero-mean data. Put $e_k=\mathbb E[f(w_k)-f^*]=\mathbb E w_k^2/2$, where $f^*$ is the minimum value, and $c=\sigma^2/(2B)$. Since the new batch is independent of $w_k$, squaring the update gives, for any steps fixed in advance,
 
@@ -49,7 +49,7 @@ $$
 e_k=\frac{e_0c}{c+ke_0},\qquad \eta_k=\frac{e_0}{c+(k+1)e_0}.
 $$
 
-Once $ke_0$ is much larger than $c$, the error is close to $c/k=\sigma^2/(2Bk)$, the error of a mean of $kB$ samples. In the example the steps are $0.9$, then about $0.47$, and in general $1/(k+1+1/9)$. After 100 updates the gap is $0.0050$. Thus $1/k$ decay follows from balancing the two terms of (1). The schedule depends on $e_0$ and on the noise, and (1) depends on curvature 1. With unknown curvature, a $1/k$ schedule with too small a constant converges more slowly (<a href="#/sgd/decay">the fragility of the constant</a>).
+Once $ke_0$ is much larger than $c$, the error is close to $c/k=\sigma^2/(2Bk)$, the error of a mean of $kB$ samples. In the example the steps are $0.9$, then about $0.47$, and in general $1/(k+1+1/9)$. After 100 updates the gap is $0.0050$. Thus, on this quadratic, $1/k$ decay follows from balancing the two terms of (1). The schedule depends on $e_0$ and on the noise, and recursion (1) itself assumes curvature 1. With unknown curvature, a $1/k$ schedule with too small a constant converges more slowly (<a href="#/sgd/decay">the fragility of the constant</a>).
 
 <details>
 <summary>The variance of the gradient noise doubles. What happens to the best schedule and to its error after many steps?</summary>
@@ -62,7 +62,7 @@ The constant $c$ doubles. The step $e_0/(c+(k+1)e_0)$ becomes smaller, mainly ea
 
 <Section id="schedules" title="Schedules for a fixed horizon">
 
-In practice $e_0$, $\sigma^2$ and the curvature are unknown, but the number of updates $T$ is often fixed. A schedule then chooses an initial step $\eta_0$ and a shape that reaches a small step by the end. Cosine decay sets $\eta_k=\eta_0(1+\cos(\pi k/T))/2$ for a zero final step, and linear decay sets $\eta_k=\eta_0(1-k/T)$. (<a href="#/sgd/decay">The anchor</a> lists these with their sources.) Recursion (1) evaluates each exactly. In the example the updates use $k=0,\ldots,99$, with $T=100$ and $\eta_0=0.5$ for step, linear, cosine and exponential decay. For linear and cosine decay the rate reaches zero at $k=T$, after the last update in the table.
+In practice $e_0$, $\sigma^2$ and the curvature are unknown, but the number of updates $T$ is often fixed. A schedule then chooses an initial step $\eta_0$ and a shape that reaches a small step by the end. Cosine decay sets $\eta_k=\eta_0(1+\cos(\pi k/T))/2$ for a zero final step, and linear decay sets $\eta_k=\eta_0(1-k/T)$. (<a href="#/sgd/decay">The SGD chapter</a> lists these with their sources.) Recursion (1) evaluates each exactly. In the example the updates use $k=0,\ldots,99$, with $T=100$ and $\eta_0=0.5$ for step, linear, cosine and exponential decay. For linear and cosine decay the rate reaches zero at $k=T$, after the last update in the table.
 
 | Schedule | Gap after 100 updates |
 | --- | --- |
@@ -74,7 +74,7 @@ In practice $e_0$, $\sigma^2$ and the curvature are unknown, but the number of u
 | Exponential, factor 0.97 per update | 0.0100 |
 | Optimal sequence of <Ref id="best-schedule" /> | 0.0050 |
 
-The large constant step ends at its floor, and the small one has not yet covered the distance. All the decaying schedules do much better, and each remains at least twice the optimum. Their order belongs to this problem and these settings, and says nothing about networks. Exponential decay ranks well here because its first 100 steps add up to about 16, enough to suppress the initial error before the steps become small.
+The large constant step ends at its floor, and the small one has not yet covered the distance. All the decaying schedules do much better, and each remains at least twice the optimum. Their order belongs to this problem and these settings, and does not tell us how they would rank on neural networks. Exponential decay ranks well here because its first 100 steps add up to about 16, enough to suppress the initial error before the steps become small.
 
 In PyTorch, call [the cosine scheduler](https://docs.pytorch.org/docs/2.15/generated/torch.optim.lr_scheduler.CosineAnnealingLR.html) after the optimiser step to set the next learning rate. The sample applies the cosine rates to recursion (1).
 
@@ -109,7 +109,7 @@ Yes. The last update uses $k=99$ and step $0.005$. With $c=0.5$, it adds $0.5(0.
 
 <Section id="practice" title="Scope and interactions">
 
-For neural networks the choice of shape is empirical. [Loshchilov and Hutter (2017)](https://arxiv.org/pdf/1608.03983#page=6) introduced cosine decay with restarts, and [Shallue et al. (2019), p. 15](https://arxiv.org/pdf/1811.03600#page=15) found linear decay at least as good as their other schedules on ResNet-50. The measured comparisons are in <a href="#/sgd/evidence">the anchor's evidence</a>.
+For neural networks the choice of shape is empirical. [Loshchilov and Hutter (2017)](https://arxiv.org/pdf/1608.03983#page=6) introduced cosine decay with restarts, and [Shallue et al. (2019), p. 15](https://arxiv.org/pdf/1811.03600#page=15) found linear decay at least as good as their other schedules on ResNet-50. The measured comparisons are among <a href="#/sgd/evidence">the experiments in the SGD chapter</a>.
 
 Three neighbouring choices change what a schedule does. Increasing $B$ also lowers the noise term, so part of a decay can be replaced by a growing batch (<a href="#/sgd/batch-size">batch size</a>). With <Link id="momentum" />, the small-step noise floor grows with $\eta/(1-\beta)$, and code that stores the past step in its buffer responds to a new $\eta$ only gradually. <Link id="warmup" /> raises the step at the start of training, before the decay discussed here. Learning rate decay is also distinct from weight decay, which shrinks the parameters themselves (<Link id="ridge" />, <Link id="adamw" />).
 

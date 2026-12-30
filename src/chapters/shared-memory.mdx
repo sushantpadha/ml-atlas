@@ -1,6 +1,6 @@
-A device kernel that reads the same word from global memory in many threads pays for that word many times. Shared memory is a small on-chip array that the threads of one block can all read and write, so the block can fetch a word once and reuse it. This chapter counts what that saves on a moving sum, and states the two limits, capacity and bank conflicts.
+When several threads read the same word from global memory, each thread issues its own request. Shared memory is a small on-chip array that the threads of one block can all read and write, so the block can fetch a word once and reuse it. This chapter counts what that saves on a moving sum, and states the two limits, capacity and bank conflicts.
 
-<Section id="reread" title="Neighbouring threads read the same words">
+<Section id="reread" title="Overlapping inputs of a moving sum">
 
 Take a moving sum over an array. Output $y_i$ is the sum of $x_{i-r},\dots,x_{i+r}$, with entries outside the array taken as zero, and the natural <Link id="cuda-kernel">kernel</Link> gives each output to one thread. With $r=8$ each thread reads $17$ words. Its neighbour, computing $y_{i+1}$, reads $16$ of the same words again.
 
@@ -12,9 +12,9 @@ Whether a block can reuse data therefore depends on how the work is grouped. Whi
 
 </Section>
 
-<Section id="stage" title="Stage a tile, then read the copy">
+<Section id="stage" title="Staging the input tile">
 
-Give a block of $g$ threads $g$ consecutive outputs. Together they need $g+2r$ inputs: their own $g$ positions and a border of $r$ on each side. The block copies those words into shared memory, waits until every copy has arrived, and then each thread adds its $2r+1$ words from the copy. Copying data close before using it is called staging.
+Give a block of $g$ threads $g$ consecutive outputs. Together they need $g+2r$ inputs: their own $g$ positions and a border of $r$ on each side. The block copies those words into shared memory, waits until every copy has arrived, and then each thread adds its $2r+1$ words from the copy. This cooperative copy into shared memory is called staging.
 
 The block requests $g+2r$ words and produces $g$ outputs, so the reuse per requested word is
 
@@ -28,6 +28,8 @@ These are requests from the block. Some of the repeated reads in the first kerne
 
 The copy itself is shared among the threads. Thread $t$ loads word $t$ of the staged range, and, for $2r\le g$, the first $2r$ threads load a second word, so neighbouring lanes read neighbouring addresses and their addresses can be <Link id="coalescing">coalesced into memory transactions</Link>. An unaligned starting address can require an extra transaction.
 
+<CodeOnly>
+
 ~~~text
 each block, outputs start .. start+g-1:
     thread t: copy x[start - r + i] to s[i]   # i = t, t+g, ...; zero outside x
@@ -35,9 +37,11 @@ each block, outputs start .. start+g-1:
     thread t: y[start + t] = s[t] + ... + s[t + 2r]
 ~~~
 
+</CodeOnly>
+
 <CodeOnly>
 
-The kernel in CUDA C++. Nobody has compiled or run it.
+The CUDA C++ kernel below has not been compiled or run.
 
 ~~~cpp
 // UNTESTED GPU CODE. n is a positive multiple of G.
@@ -68,7 +72,7 @@ Nothing. R = g/g = 1, so each word is loaded once either way, and staging adds a
 
 </Section>
 
-<Section id="capacity" title="The copy has to fit">
+<Section id="capacity" title="Shared-memory capacity">
 
 A variable declared as `__shared__ float s[272]` has a size fixed at compile time. For a size chosen at launch, declare `extern __shared__ float s[];` and pass the number of bytes per block as the third launch argument ([CUDA Programming Guide, writing kernels](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html)). The contents cannot be initialised in the declaration and last for the lifetime of the block.
 
@@ -78,7 +82,7 @@ A <Link id="gpu-tiled-matmul">tiled matrix product</Link> makes the trade visibl
 
 </Section>
 
-<Section id="banks" title="Thirty-two banks">
+<Section id="banks" title="Shared-memory bank conflicts">
 
 On-chip does not mean that every access pattern is equally fast. Shared memory is split into $32$ banks, each serving one $32$-bit word per cycle, and requests from a warp for different words in one bank are served one after another ([CUDA Best Practices Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html)). Threads that read the same word receive it together.
 
@@ -94,7 +98,7 @@ The repair is to change the addresses while keeping the data. Declare `a[32][33]
 
 </Section>
 
-<Section id="limits" title="Where staging stops paying">
+<Section id="limits" title="Limits of staging">
 
 Shared memory is scoped to a block. Two blocks that need the same border both load it, and the per-block staging scheme above does not share loaded values between blocks. It also pays nothing when the block has no reuse, when the tile does not fit, or when the staging overhead exceeds the cost of serving the repeats from cache. The counts above are of words requested; only a measurement on the target GPU gives the time.
 

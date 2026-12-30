@@ -5,6 +5,16 @@ type Review = {
   recall: [string, string][];
 };
 export const revision: Record<string, Review> = {
+  "infonce-bound": {
+    after: "limits",
+    question: "Which part of the InfoNCE gap can a better score close?",
+    answer:
+      "At fixed pair distribution and list length, it can reduce the expected KL from the true position posterior to the predicted posterior.",
+    recall: [
+      ["gaps", "Recover both terms by substituting the Bayes posterior into the gain."],
+      ["monotonicity", "Use the leave-one-out means to prove that the optimal gain cannot decrease with list length."],
+    ],
+  },
   tour: {
     after: "harbour",
     question:

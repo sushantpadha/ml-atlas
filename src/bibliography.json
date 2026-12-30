@@ -9756,7 +9756,7 @@
   ]
  },
  {
-  "id": "1.2.379",
+  "id": "1.1.174",
   "url": "https://arxiv.org/abs/2106.09943",
   "title": "Investigating the Role of Negatives in Contrastive Representation Learning",
   "authors": "Ash et al.",
@@ -9767,7 +9767,7 @@
    "infonce",
    "infonce-bound"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -9780,6 +9780,9 @@
     "section": "linear",
     "title": "Information and linear prediction"
    }
+  ],
+  "retired": [
+   "1.2.379"
   ]
  },
  {

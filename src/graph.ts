@@ -571,7 +571,7 @@ const specific: Record<string, Source[]> = {
   "pretraining-data": ["fineweb", "dedup", "datastock", "broder"],
   representation: ["simclr"],
   triplet: ["facenet"],
-  "infonce-bound": ["cpc", "poole", "tschannen", "ash", "mcallester", "song-ermon"],
+  "infonce-bound": ["cpc", "poole", "tschannen", "ash", "mcallester", "song-ermon", "arora-contrastive"],
   "masked-image": ["mae", "simmim", "beit", "contextenc", "dae", "vit", "bert", "simclr", "ibot", "park23-ssl", "zhang22-mask", "dinov2", "bishop"],
   infonce: ["cpc", "nce", "nca", "npair", "jozefowicz", "instdisc", "tschannen", "poole", "moco", "ash", "simclr", "clip", "siglip", "debiased", "supcon", "byol", "simsiam", "barlow", "mcallester", "song-ermon", "arora-contrastive", "wang-isola", "saunshi"],
   temperature: ["simclr", "clip", "wang-liu"],

@@ -142,7 +142,7 @@ Representation learning | 38 | reviewed | :/Draft Batch 1 of Part 4
 Triplet loss |  | reviewed | :/Draft Batch 1 of Part 4
 InfoNCE | 39 | done | :/Complete the InfoNCE survey chapter
 Temperature | 40 | reviewed | :/Draft Batch 1 of Part 4
-What does the InfoNCE bound measure? |  | drafted | :/Split contrastive proofs and move visual self-distillation into Part 4
+What does the InfoNCE bound measure? |  | reviewed | :/Rewrite infonce-bound
 SimCLR |  | reviewed | :/Draft Batch 1 of Part 4
 MoCo |  | reviewed | :/Draft Batch 1 of Part 4
 Self-distillation and DINO |  | reviewed | :/Explain why DINO's averaged teacher helps and when its settings collapse
@@ -163,7 +163,7 @@ Magnitude pruning |  | reviewed | :/Derive when magnitude tracks a unit's contri
 Lottery tickets |  | reviewed | :/State how the lottery ticket mask, metric and training cost are defined
 Structured pruning | 50 | reviewed | :/Integrate the second TinyCLIP survey batch
 Learnable masks | 51 | reviewed | :/Explain why stretching and clipping gives a gate exact zeros and a gradient
-Factoring a deployed layer |  | drafted | :/Draft the factoring chapter
+Factoring a deployed layer |  | reviewed | :/Check factorisation
 Soft labels | 52 | reviewed | :/Integrate the second TinyCLIP survey batch
 The squared temperature factor | 55 | reviewed | :/Draft Batch 5 of Part 5
 Distillation families | 53 | reviewed | :/Give the reason each distillation loss does or does not see a rotation

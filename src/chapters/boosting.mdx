@@ -4,7 +4,7 @@ One question about the wind took us far. The stump that says $2$ minutes up to f
 
 So fit the next stump to the misses. It cuts after force $5$ and says $-0.2$ below and $1$ above. Add its answer to the first. The squared error falls from $4$ to $2.8$. Compute the new misses, fit a third stump to those, and go on.
 
-That is boosting for squared error. Each model is weak. None of them sees the original task after the first. The sum gets better with every round.
+That is boosting for squared error. Each model is weak. None of them sees the original task after the first. The training error of the sum does not rise from one round to the next.
 
 </Section>
 
@@ -26,7 +26,7 @@ h_m=\text{tree fitted to }(x_b,r_b),
 F_m=F_{m-1}+\eta\,h_m.
 $$
 
-Friedman called $r_b$ pseudo-responses. The factor $\eta$ is a learning rate, and he found that small values work much better.
+The $r_b$ are called pseudo-residuals. Friedman's algorithm then resets the constant in each leaf to the value that lowers the loss most on the examples in that leaf. The factor $\eta$ is a learning rate, and Friedman found that small values give better test error ([Hastie et al., sections 10.10 and 10.12](https://hastie.su.domains/ElemStatLearn/)).
 
 XGBoost improves the step inside each leaf. Use the slope $g_b$ and the curvature $h_b$ of the loss, and let all examples in a leaf move by one number $w$. To second order the change in loss, with a ridge penalty on $w$, is
 
@@ -38,10 +38,11 @@ $$
 For squared error $g_b=F-y_b$ and $h_b=1$. With $\lambda=0$ the best $w$ is the average miss, as before.
 
 ~~~text
-F = mean(y) for every row                  # [B]
+F = best constant for the loss             # [B]
 for m in 1 .. M:
     r = -(slope of the loss at F)          # [B]
     tree = grow(X, r, small depth)
+    reset each leaf to its best constant for the loss
     F = F + eta * tree(X)                  # [B]
     stop when the held-out loss stops falling
 ~~~
@@ -50,7 +51,7 @@ for m in 1 .. M:
 
 <Section id="patience" title="Small steps and an honest stop">
 
-Every round lowers the training error. Does that mean that more rounds are always better? Guess the shape of the curve for new data before you look.
+For squared error, a round with leaf means and $0<\eta\le1$ never raises the training error. Does that mean that more rounds are always better? Guess the shape of the curve for new data before you look.
 
 <figure>
 <svg viewBox="0 0 390 226" role="img" aria-label="Error against the number of stumps on a log axis. Training error falls towards zero. With full steps the error on new data is lowest near 20 stumps and rises to 0.28. With small steps it falls more slowly, reaches 0.18 near 130 and rises less.">
@@ -62,7 +63,7 @@ Every round lowers the training error. Does that mean that more rounds are alway
 <figcaption>Simulated data with 60 noisy training points. Dashed line, new data with full steps. Thick line, new data with steps of 0.1. Thin line, training data with full steps.</figcaption>
 </figure>
 
-The training error heads for zero. The noise in these data has a variance of $0.16$, so nobody can do better than that on new points. After about $20$ full steps the dashed curve turns around. From there on, new stumps correct the accidents of the training set.
+Here the training error heads for zero. The noise in these data has a variance of $0.16$, so nobody can do better than that on new points. After about $20$ full steps the dashed curve turns around. From there on, new stumps correct the accidents of the training set.
 
 With steps of $0.1$ the best point comes later, is a little lower and is much flatter, so stopping too late costs less. The recipe in practice is a small step, many rounds and a held-out set that says when to stop.
 
@@ -76,7 +77,7 @@ You have seen this shape elsewhere. A transformer keeps a running row for each t
 
 The training differs. Boosting finishes one tree, freezes it and moves on. No tree can ask an earlier one to change. A network sends gradients through the whole stack, so early layers learn to prepare the ground for later ones. That coordination is powerful and needs differentiable parts. Boosting needs only that you can fit something to a list of numbers.
 
-It is also the practical champion on tables. The XGBoost paper reports that $17$ of the $29$ winning solutions published on Kaggle's blog in 2015 used it. Missing values, odd units and useless columns bother it less than they bother a network.
+It is also widely used. The XGBoost paper reports that $17$ of the $29$ winning solutions published on Kaggle's blog in 2015 used it. Its trees ignore monotone changes of units on the training data and learn a default branch for missing values.
 
 <details>
 <summary>What happens if you remove the learning rate and take full steps?</summary>
@@ -85,12 +86,12 @@ The training error falls faster and the held-out error turns around earlier, usu
 
 <details>
 <summary>What if each weak model were a linear regression on the same features?</summary>
-The first fit already leaves misses with no linear trace of the features. The second fit would find nothing. Boosting needs weak models whose sums are richer than any one of them.
+The first fit already leaves misses with no linear trace of the features. With full steps the second fit finds nothing, and with small steps the sum only creeps towards the same single fit. Boosting needs weak models whose sums are richer than any one of them.
 </details>
 
 <details>
 <summary>One target was typed as 900 instead of 9. What does boosting with squared error do?</summary>
-Its miss is enormous in every round, so tree after tree is spent on that row. A loss with a bounded slope, such as the absolute error, limits the damage.
+Its miss dominates the squared error, so the splits and leaf values are drawn to that row and to whatever shares its leaf. A loss with a bounded slope, such as the absolute error, limits the damage.
 </details>
 
 Sections 3 to 5 of Friedman's paper give the algorithm and the effect of the learning rate. Section 2 of the XGBoost paper derives the leaf weights. Bishop section 14.3 presents the older view with an exponential loss.

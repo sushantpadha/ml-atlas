@@ -2,7 +2,7 @@
 title: "Post-training quantisation"
 part: 5
 tier: standard
-status: reviewed
+status: published
 map-parent: formats
 question: "How do we choose a scale after training?"
 essence: "Post-training quantisation puts the numbers of a trained model on a uniform grid without training it again, where a wide range rounds coarsely and a narrow one clips the outliers. The range that gives the smallest error in a tensor need not give the smallest error in the layer's output."

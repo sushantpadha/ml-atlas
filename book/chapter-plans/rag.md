@@ -2,7 +2,7 @@
 title: "Retrieval-augmented generation"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: long-context
 question: "How can a model answer from a text it was not trained on, and how do we tell that it did?"
 essence: "Retrieval-augmented generation ranks passages against a question and gives only the best few to a language model. The model can still answer from its weights, so whether a supporting passage was found, whether the answer is correct and whether the cited text supports it are measured separately."

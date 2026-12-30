@@ -2,7 +2,7 @@
 title: "Gradients"
 part: 0
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: null
 question: "To lower one number that depends on a million parameters, which way should they all move?"

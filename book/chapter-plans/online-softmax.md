@@ -2,7 +2,7 @@
 title: "Online softmax"
 part: 6
 tier: full
-status: reviewed
+status: published
 map-parent: softmax-tiling-problem
 question: "How can one row's softmax be updated after a new tile arrives?"
 essence: "Online softmax reads a row of scores in pieces, keeps the largest score so far and the sum of exponentials relative to it, and rescales that sum by one factor when the maximum rises. The same factor updates a weighted sum of values, so in exact arithmetic one pass gives an attention output from a state that does not grow with the row."

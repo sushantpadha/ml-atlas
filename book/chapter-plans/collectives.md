@@ -2,7 +2,7 @@
 title: "Collective communication"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: interconnects
 question: "How do many GPUs combine or distribute tensors?"
 essence: "An all-reduce leaves every one of N GPUs with the sum of their V-byte vectors, and a ring does it by sending 2V(N-1)/N bytes from each, the least the busiest GPU can send without compression or adding inside the network. This counts bytes only: for short vectors start-up time dominates and other algorithms are faster."

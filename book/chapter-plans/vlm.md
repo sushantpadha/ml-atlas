@@ -2,7 +2,7 @@
 title: "Vision-language models"
 part: 4
 tier: standard
-status: reviewed
+status: published
 map-parent: clip
 question: "How does a decoder read an image?"
 essence: "A vision-language model gives a text decoder vectors computed from an image and trains it to predict the answer tokens. LLaVA maps each patch vector of a frozen vision encoder into the decoder's input space with one learned matrix, so the decoder can use only what that encoder computed."

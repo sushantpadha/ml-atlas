@@ -2,7 +2,7 @@
 title: "Linear regression"
 part: 1
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: recipe
 question: "When no weighted sum of the features matches every target, which weights should we choose, and what does each one mean?"

@@ -4,16 +4,17 @@
 
 ## In order
 
-1. **TinyCLIP prerequisites.** Write the `planned` chapters that have a tour stop. Then expand the short pages for gradients, linear regression, logistic regression, generalisation and position information into the surveys their packs plan.
-2. **Exercises.** Most written chapters of Parts 4 and 5 have no `prediction` or `recall`. Run Connect on them.
-3. **On request.** Other planned chapters.
+1. **Correctness.** Fix the [errors in the text](owner/findings.md#text-changes-that-correct-an-error) first. Check which [academic review findings](https://github.com/sushantpadha/ml-atlas/issues/9) still apply.
+2. **Structure.** Reconcile the [Parts 0 to 3 proposals](https://github.com/sushantpadha/ml-atlas/issues/10) with the current plans. Keep each proof where the reader first needs it.
+3. **Depth.** Fill the [gaps in the text](owner/findings.md#topics-the-text-lacks). Every TinyCLIP tour stop has text.
+4. **Exercises.** Run Connect on Parts 4 and 5 where prediction or recall would help.
+5. **On request.** Other unwritten chapters.
+
+Before sharing the book, check figure permissions and [replace figures where needed](https://github.com/sushantpadha/ml-atlas/issues/5).
 
 ## For the owner
 
-- Review the migration in [issue #28](https://github.com/sushantpadha/ml-atlas/issues/28) and sign off in [issue #12](https://github.com/sushantpadha/ml-atlas/issues/12).
-- Choose which [findings](owner/findings.md) to act on and which [migration decisions](owner/decisions.md) to keep.
-- Read the chapters marked `reviewed` and set the good ones to `done`.
-- Accept or reject the proposals for Parts 0 to 3 in [issue #10](https://github.com/sushantpadha/ml-atlas/issues/10).
+- Read the chapters marked `published` and set the good ones to `done`.
 - Look up the six cited works in [Sources without a local copy](owner/library-missing.md) in the institute library.
 
 ## Not built yet

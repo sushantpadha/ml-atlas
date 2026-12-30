@@ -2,7 +2,7 @@
 title: "Policy gradients"
 part: 7
 tier: full
-status: reviewed
+status: published
 map-parent: reward-models
 question: "How can we raise the expected reward when the response is sampled and the score has no derivative?"
 essence: "The gradient of the expected reward equals the expected product of the reward and the gradient of the sampled response's log probability, so it needs samples and scores but no derivative of the reward. Subtracting a baseline that does not depend on the sampled response leaves this expectation unchanged and can cut the variance greatly, provided the samples come from the current model."

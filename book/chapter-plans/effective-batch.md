@@ -2,7 +2,7 @@
 title: "Effective batch and contrastive negatives"
 part: 6
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: accumulation
 question: "When does a larger effective batch enlarge the CLIP similarity matrix?"

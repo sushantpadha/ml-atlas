@@ -2,7 +2,7 @@
 title: "Multi-query attention"
 part: 3
 tier: standard
-status: reviewed
+status: published
 map-parent: heads
 question: "How can decoding use less key-value cache memory?"
 essence: "Multi-query attention keeps a query projection per head but lets all heads read one shared key and value projection. At fixed head width this divides the key-value cache by the number of heads, which speeds token-by-token decoding far more than training."

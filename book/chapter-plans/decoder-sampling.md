@@ -2,7 +2,7 @@
 title: "Sampling strategies"
 part: 3
 tier: standard
-status: reviewed
+status: published
 map-parent: decoding
 question: "How can generation balance variety and likely outputs?"
 essence: "When tokens are drawn at random, temperature sharpens or flattens the next-token probabilities without changing their order, and truncation removes unlikely tokens before the draw. Truncation matters because unlikely tokens can together hold enough probability that one is almost surely drawn somewhere in a long text."

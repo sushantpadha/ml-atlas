@@ -2,7 +2,7 @@
 title: "Linear attention"
 part: 3
 tier: standard
-status: reviewed
+status: published
 map-parent: attention
 question: "Can attention avoid comparing every pair of tokens, and what must it give up?"
 essence: "If the weight of a key is a dot product of a fixed number of nonnegative features of query and key, keys and values can be summed once before any query arrives, so cost grows linearly with length and causal decoding keeps a state of fixed size. This is a different kernel from softmax attention, and a fixed state cannot keep arbitrarily many tokens apart."

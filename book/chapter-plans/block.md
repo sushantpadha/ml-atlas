@@ -2,7 +2,7 @@
 title: "The pre-LN transformer block"
 part: 3
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: attention
 question: "How do attention, an MLP, normalisation and residual paths fit together?"

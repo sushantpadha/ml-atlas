@@ -2,7 +2,7 @@
 title: "Kernel regression, Nadaraya-Watson"
 part: 1
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: kernels
 question: "How can nearby training targets predict a new target?"

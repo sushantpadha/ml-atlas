@@ -2,7 +2,7 @@
 title: "Residual connections"
 part: 2
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: mlp
 question: "How can a deep stack keep an easy path for signals and gradients?"

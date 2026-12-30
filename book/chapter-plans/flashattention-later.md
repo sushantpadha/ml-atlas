@@ -2,7 +2,7 @@
 title: "After FlashAttention-3"
 part: 6
 tier: short
-status: reviewed
+status: published
 map-parent: flashattention-3
 question: "How should later attention kernels be compared?"
 essence: "A newer chip can move a kernel's limit to another unit: the B200 doubles the H100's tensor-core rate but not its exponential rate, so at head width 128 exponentials take as long as matrix products. Kernels should be compared by exactness, supported shapes, chip, limiting unit and measured workload."

@@ -2,7 +2,7 @@
 title: "Fully sharded data parallelism"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: zero
 question: "How does PyTorch shard a model while retaining data parallel updates?"
 essence: "FSDP is PyTorch's form of ZeRO stage 3: each GPU keeps 1/N of the training state and gathers the whole weights of one unit of the model only while it computes, so the extra memory is set by the largest unit. It sends half as much again as plain data parallelism by default, and, with 16-bit weights and gradients, the extra gathers hide behind neighbouring units only above about C/W tokens per GPU, for compute rate C and link bandwidth W."

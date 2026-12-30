@@ -2,7 +2,7 @@
 title: "Principal component analysis"
 part: 1
 tier: standard
-status: reviewed
+status: published
 map-parent: null
 question: "Which lower-dimensional directions retain the most sample variance?"
 essence: "Principal component analysis finds the r orthogonal directions that keep the most variance of centred data, which are also those that lose the least in squared reconstruction error, the leading right singular vectors of the data matrix. Variance is the only criterion, so the result depends on the units of each feature and ignores any labels."

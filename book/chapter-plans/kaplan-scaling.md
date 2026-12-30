@@ -2,7 +2,7 @@
 title: "Kaplan scaling laws"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: null
 question: "How did early language model studies relate loss to model size, data and compute?"
 essence: "Kaplan and colleagues found that a language model's loss follows a power law in model size or in data when the other is plentiful, and in compute when size and data are both chosen well, over the range they measured. Their fits advised spending most extra compute on a larger model, an allocation that Chinchilla later revised."

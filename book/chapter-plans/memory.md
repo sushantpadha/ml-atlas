@@ -2,7 +2,7 @@
 title: "The GPU memory hierarchy"
 part: 6
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: warps
 question: "Why can the same computation be fast or slow depending on data placement?"

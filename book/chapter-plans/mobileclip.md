@@ -2,7 +2,7 @@
 title: "MobileCLIP"
 part: 5
 tier: standard
-status: reviewed
+status: published
 map-parent: affinity
 question: "Can we move some teacher work out of the training loop?"
 essence: "A teacher's embedding depends only on its own input, so for augmented views and captions fixed in advance it can be computed once and stored, while the probabilities must be formed again from each batch. Storing saves time only if later epochs repay the preparation, and a finite set of views limits reuse."

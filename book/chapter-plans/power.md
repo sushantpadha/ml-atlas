@@ -2,7 +2,7 @@
 title: "Power and energy"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: training-compute
 question: "What physical costs accompany more accelerator FLOPs?"
 essence: "A training run's energy is the number of chips times the run time times the average power of each chip, times an overhead for the building. The shorter the time over which that energy is spent, the more power is needed, so a site can limit a large run even when electricity is a small part of its cost."

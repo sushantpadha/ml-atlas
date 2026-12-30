@@ -2,7 +2,7 @@
 title: "Shared memory"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: cuda-blocks
 question: "How can cooperating threads reuse data without returning to device memory?"
 essence: "Threads of a CUDA block can copy data into shared memory once and then all read it there. This cuts global-memory requests when the block uses each staged word more than once and the tile fits, although a cache may already have served some of the repeats."

@@ -14,6 +14,8 @@ import {
   drawCurvedEdge,
   drawHaloAndNode,
   drawVectorFieldTicks,
+  statusEdgeDash,
+  statusTier,
 } from "../shared/constellation";
 
 export const graphData = buildConstellation();
@@ -183,7 +185,7 @@ export function startMegaCanvas(
       maxRadius: 190,
     });
 
-    // Quiet baseline edges grouped by solid / drafted / planned / related so status never relies on colour alone.
+    // Quiet baseline edges grouped by solid / in-progress / unwritten / related so status never relies on colour alone.
     const buckets: Array<{ dash: number[]; color: string; lines: number[] }> = [
       {
         dash: [],
@@ -208,12 +210,13 @@ export function startMegaCanvas(
       if (e.a === leadIdx || e.b === leadIdx) continue;
       const na = nodes[e.a];
       const nb = nodes[e.b];
+      const tier = statusTier(nb.status);
       const bucketIdx =
         e.relation.kind !== "needs"
           ? 1
-          : nb.status === "planned"
+          : tier === "unwritten"
             ? 2
-            : nb.status === "drafted"
+            : tier === "wip"
               ? 1
               : 0;
       buckets[bucketIdx].lines.push(na.x, na.y, nb.x, nb.y);
@@ -243,13 +246,7 @@ export function startMegaCanvas(
       const nb = nodes[e.b];
       const bend = (i % 2 === 0 ? 1 : -1) * 0.14;
       const isNeeds = e.relation.kind === "needs";
-      const dash = isNeeds
-        ? nodes[e.b].status === "planned"
-          ? [2, 3]
-          : nodes[e.b].status === "drafted"
-            ? [5, 3]
-            : undefined
-        : [4, 3];
+      const dash = isNeeds ? statusEdgeDash(nodes[e.b].status) : [4, 3];
       drawCurvedEdge(
         ctx,
         na.x,
@@ -281,7 +278,7 @@ export function startMegaCanvas(
       );
     }
 
-    // Nodes (with dashed rings for drafted/planned WIP status)
+    // Nodes (with dotted/dashed rings for unwritten and in-progress editorial status)
     const doneSet = doneRef.current;
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];

@@ -2,7 +2,7 @@
 title: "The roofline model"
 part: 6
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: arithmetic-intensity
 question: "When does moving bytes limit performance more than arithmetic?"

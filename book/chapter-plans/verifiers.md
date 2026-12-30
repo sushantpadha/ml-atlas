@@ -2,7 +2,7 @@
 title: "Verifiers"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: chain-of-thought
 question: "How can a system choose among candidate solutions?"
 essence: "A verifier scores or checks candidate solutions apart from the model that proposed them, so a system can draw many and keep one. The chance that a right one is among them rises with their number, but a fallible learned verifier can become less likely to pick it, because more samples include more that fool it."

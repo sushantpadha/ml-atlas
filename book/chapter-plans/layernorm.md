@@ -2,7 +2,7 @@
 title: "Layer norm"
 part: 2
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: residual
 question: "How can each token control its own feature scale without batch statistics?"

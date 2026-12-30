@@ -2,7 +2,7 @@
 title: "Attention as a soft lookup"
 part: 3
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: embeddings
 question: "How can one token retrieve information from relevant tokens?"

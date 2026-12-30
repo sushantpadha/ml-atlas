@@ -2,7 +2,7 @@
 title: "CLIP and its two towers"
 part: 4
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: infonce
 question: "How can images and sentences share one classifier, without a fixed list of classes?"

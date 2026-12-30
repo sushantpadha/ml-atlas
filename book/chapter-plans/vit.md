@@ -2,7 +2,7 @@
 title: "Vision Transformer"
 part: 3
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: block
 question: "What does a convolutional network know about images in advance, and what does it cost a transformer to learn it instead?"

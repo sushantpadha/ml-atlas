@@ -2,7 +2,7 @@
 title: "Learnable masks"
 part: 5
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: structured
 question: "Can training choose which channels survive?"

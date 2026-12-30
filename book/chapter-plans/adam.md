@@ -2,7 +2,7 @@
 title: "Adam"
 part: 0
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: momentum
 question: "How can one learning rate serve weights whose gradients differ in size by orders of magnitude, and what is lost in doing so?"

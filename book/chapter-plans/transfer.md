@@ -2,7 +2,7 @@
 title: "Attention transfer"
 part: 5
 tier: standard
-status: reviewed
+status: published
 map-parent: families
 question: "Where does the teacher respond most strongly?"
 essence: "Attention transfer matches the normalised map of how strongly each location of a hidden layer responds, summed over channels, between teacher and student layers that share a grid. It needs no learned adapter, but a perfect match says nothing about which features each location holds."

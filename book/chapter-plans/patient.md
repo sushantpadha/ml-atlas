@@ -2,7 +2,7 @@
 title: "Patient and consistent teachers"
 part: 5
 tier: short
-status: reviewed
+status: published
 map-parent: families
 question: "What happens if the teacher sees a different crop?"
 essence: "Teacher and student should see the same transformed image, because with independent crops the student's best output is the teacher's average over crops, whatever crop it is shown. With shared views every new crop is a new training input, and on ImageNet a ResNet-50 student kept improving up to 9600 epochs."

@@ -2,7 +2,7 @@
 title: "Maximum likelihood"
 part: 0
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: cross-entropy
 question: "How close to the truth does the parameter that best fits the data come, and can another method come closer?"

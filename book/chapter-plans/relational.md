@@ -2,7 +2,7 @@
 title: "Relational distillation"
 part: 5
 tier: standard
-status: reviewed
+status: published
 map-parent: families
 question: "Can we agree without sharing coordinates?"
 essence: "Relational distillation asks the student to reproduce the teacher's ratios of distances and cosines of angles among the examples of a batch, so feature widths may differ. A student that equals the teacher up to shift, rotation, reflection and uniform scale has zero loss, so the loss alone does not fix a classifier's outputs."

@@ -2,7 +2,7 @@
 title: "Pipeline parallelism"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: collectives
 question: "How can different GPUs hold different layer groups?"
 essence: "Pipeline parallelism gives each GPU a contiguous group of layers and passes only activations between neighbouring groups, far less traffic than splitting each layer. With M equal microbatches through S equal stages and transfers neglected, each stage is busy a share M/(M+S-1) of a pass, so more microbatches cut idle time but make each one smaller."

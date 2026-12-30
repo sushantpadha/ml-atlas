@@ -2,7 +2,7 @@
 title: "Multi-head attention"
 part: 3
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: attention
 question: "Why split attention into several heads?"

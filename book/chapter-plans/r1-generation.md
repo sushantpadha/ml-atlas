@@ -2,7 +2,7 @@
 title: "The R1 generation"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: o1-generation
 question: "What did open reasoning-model reports make easier to study?"
 essence: "DeepSeek-R1 showed openly that reinforcement learning with rule-checked rewards on a strong pretrained model can raise mathematics accuracy greatly, while its answers grow long and revisit earlier steps. The release gives weights and a description but no training data or code, and one success does not show that other ingredients are useless."

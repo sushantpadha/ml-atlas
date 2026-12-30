@@ -2,7 +2,7 @@
 title: "Double descent"
 part: 1
 tier: short
-status: reviewed
+status: published
 map-parent: bias-variance-tradeoff
 question: "Why can test error fall again as a model grows beyond interpolation?"
 essence: "Among the fits with zero training error, the one with the smallest norm can have a test error that peaks where the model first fits every training example and then falls as features are added. The peak and the second descent are not certain, since a well-chosen ridge penalty can remove the peak and the second descent need not go below the first minimum."

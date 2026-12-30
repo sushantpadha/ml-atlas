@@ -2,7 +2,7 @@
 title: "Tokenisers"
 part: 3
 tier: standard
-status: reviewed
+status: published
 map-parent: tokens
 question: "How does raw text become a sequence of model inputs?"
 essence: "A tokeniser normalises text, cuts it into pieces from a fixed list and gives each piece an integer id. If the pieces join to spell the normalised string, information is lost only in the normalisation or when a piece has no id."

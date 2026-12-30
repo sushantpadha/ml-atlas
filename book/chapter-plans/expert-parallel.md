@@ -2,7 +2,7 @@
 title: "Expert parallelism"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: collectives
 question: "How can a mixture of experts place different experts on different GPUs?"
 essence: "Expert parallelism gives each of Z GPUs whole experts of a mixture and moves each token's row to its experts and back, so traffic grows with the routed tokens and not with the expert weights. With even routing and 16-bit rows, expert arithmetic takes longer than these exchanges when the hidden width of a two-matrix expert exceeds about (C/W)(Z-1)/Z, for compute rate C and link bandwidth W; uneven routing leaves GPUs idle."

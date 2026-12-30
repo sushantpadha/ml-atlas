@@ -2,7 +2,7 @@
 title: "Decoupled distillation"
 part: 5
 tier: standard
-status: reviewed
+status: published
 map-parent: families
 question: "Why separate the true class from the others?"
 essence: "The distillation divergence is a term for the true class against all others plus a term over the wrong classes, and the second is weighted by the teacher's probability that the label is wrong. Decoupled distillation replaces both coefficients with constants, a new loss whose weights must be tuned and in which a large weight also amplifies the teacher's mistakes."

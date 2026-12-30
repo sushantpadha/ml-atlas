@@ -2,7 +2,7 @@
 title: "Shapes, batching and broadcasting"
 part: 0
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: null
 question: "How can an output have the right shape but use the wrong examples?"

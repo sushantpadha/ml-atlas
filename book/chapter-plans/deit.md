@@ -2,7 +2,7 @@
 title: "The DeiT distillation token"
 part: 5
 tier: standard
-status: reviewed
+status: published
 map-parent: families
 question: "Can a transformer learn two readouts?"
 essence: "DeiT gives a vision transformer a second learned token with its own head, so the class token trains on the label and the distillation token on the teacher's top class while both share every block. In the published ImageNet comparison most of the gain comes from the hard teacher target itself, and the second token adds at most a few tenths of a point."

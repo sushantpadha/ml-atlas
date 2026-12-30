@@ -2,7 +2,7 @@
 title: "Matrices as maps and matmul as many dot products"
 part: 0
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: dot
 question: "What does one entry of a matrix product compute?"

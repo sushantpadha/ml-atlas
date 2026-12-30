@@ -2,7 +2,7 @@
 title: "Attention reads and writes"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: null
 question: "What data movement does ordinary attention perform?"
 essence: "If dense self-attention runs as separate kernels that pass scores and weights through device memory, each head writes and rereads two N by N matrices. For float16 data the matrix products then do at most about d_h/2 operations per byte moved, where d_h is the head width, however long the sequence."

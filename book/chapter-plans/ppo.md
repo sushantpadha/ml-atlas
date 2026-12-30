@@ -2,7 +2,7 @@
 title: "PPO"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: policy-gradients
 question: "How can one batch of samples be used for several policy updates?"
 essence: "PPO takes several steps on one batch by weighting each sample with the ratio of its new to its old probability, and drops a sample's gradient once that ratio has moved a set distance the way its advantage favours. This removes an incentive but does not bound how far the policy moves, and for pretrained language models with small learning rates the clip may rarely act."

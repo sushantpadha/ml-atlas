@@ -2,7 +2,7 @@
 title: "Bandwidth in numbers"
 part: 6
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: memory
 question: "How do we judge whether a GPU can feed its arithmetic units?"

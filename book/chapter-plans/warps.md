@@ -2,7 +2,7 @@
 title: "Warps and SMs"
 part: 6
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: simt
 question: "Where do GPU threads actually execute?"

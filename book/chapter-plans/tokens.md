@@ -2,7 +2,7 @@
 title: "Tokens"
 part: 3
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: null
 question: "What units does a transformer process after text or images enter it?"

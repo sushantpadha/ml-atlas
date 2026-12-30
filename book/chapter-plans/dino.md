@@ -2,7 +2,7 @@
 title: "Self-distillation and DINO"
 part: 4
 tier: standard
-status: reviewed
+status: published
 map-parent: moco
 question: "Who teaches when labels are missing?"
 essence: "DINO trains a network, without labels or negatives, to match from one view of an image the output that a moving average of its own past weights gives for another view. Centring and sharpening that target work against the two kinds of constant output, though nothing proves that training will not collapse."

@@ -2,7 +2,7 @@
 title: "Naive Bayes"
 part: 1
 tier: standard
-status: reviewed
+status: published
 map-parent: discriminative-generative
 question: "How can we classify using simple class-conditional feature counts?"
 essence: "Naive Bayes assumes that the features are independent given the class, so every probability it needs can be estimated by counting, and for binary features its log odds are linear. Features that repeat one another are then counted as separate evidence, which pushes its probabilities towards 0 and 1."

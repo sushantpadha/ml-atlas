@@ -2,7 +2,7 @@
 title: "What does the InfoNCE bound measure?"
 part: 4
 tier: standard
-status: reviewed
+status: published
 map-parent: infonce
 question: "Which part of the gap between InfoNCE and mutual information can a better score close?"
 essence: "When the negatives are drawn independently from the marginal, log K minus the expected InfoNCE loss over K candidates is a lower bound on the mutual information of the pair. A better score can close only the part of the shortfall that comes from its errors, while the data and K fix the rest."

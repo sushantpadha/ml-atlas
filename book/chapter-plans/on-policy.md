@@ -2,7 +2,7 @@
 title: "On-policy distillation"
 part: 5
 tier: standard
-status: reviewed
+status: published
 map-parent: sequence-kd
 question: "Who chooses the prefixes during training?"
 essence: "On-policy distillation samples strings from the current student and moves its next-token distribution toward the teacher's at every prefix of them, so the student is corrected where it actually goes. It needs a student whose output is already sensible, and it leaves out the part of the gradient that comes from how the sampling depends on the student."

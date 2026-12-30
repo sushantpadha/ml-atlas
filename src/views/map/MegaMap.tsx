@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { parts, relationLabels, type Chapter } from "../../core/graph";
 import { book } from "../../core/book";
+import { chapterStatus } from "../../core/status";
+import { StatusBadge } from "../shared/components";
 import { IconMinus, IconPlus } from "../shared/icons";
 import {
   graphData,
@@ -276,6 +278,10 @@ export function MegaMap({ selectedId, onSelect, done }: Props) {
             <span>
               · {visibleInc.length} {visibleInc.length === 1 ? "link" : "links"}
             </span>
+            <StatusBadge
+              status={chapterStatus(previewNode.chapter.id)}
+              compact
+            />
           </div>
           {visibleInc.length > 0 && (
             <ul

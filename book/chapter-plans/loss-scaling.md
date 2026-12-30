@@ -2,7 +2,7 @@
 title: "Loss scaling"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: precision
 question: "How can half precision preserve small gradients?"
 essence: "Multiplying the loss by a constant S before backpropagation multiplies every gradient by S, so small ones can survive float16 rounding, and dividing by S in float32 before the update restores their size. S must also keep the largest scaled gradient from overflowing."

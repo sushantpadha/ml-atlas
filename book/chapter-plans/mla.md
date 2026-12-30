@@ -2,7 +2,7 @@
 title: "Multi-head latent attention"
 part: 3
 tier: short
-status: reviewed
+status: published
 map-parent: gqa
 question: "How can attention store a compressed key-value representation during decoding?"
 essence: "Multi-head latent attention caches one short vector per token and lets each head derive its keys and values from it by learned matrices, scoring against the vector directly. This shrinks the cache many times at the cost of more arithmetic per cached token."

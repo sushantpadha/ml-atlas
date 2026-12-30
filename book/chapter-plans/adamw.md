@@ -2,7 +2,7 @@
 title: "AdamW"
 part: 0
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: adam
 question: "Why separate weight decay from Adam's gradient update?"

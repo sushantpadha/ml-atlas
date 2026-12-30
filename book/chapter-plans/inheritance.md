@@ -2,7 +2,7 @@
 title: "Weight inheritance"
 part: 5
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: structured
 question: "Must the smaller tower start from scratch?"

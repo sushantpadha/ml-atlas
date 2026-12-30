@@ -2,7 +2,7 @@
 title: "The squared temperature factor"
 part: 5
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: soft-labels
 question: "Why do gradients shrink at high temperature?"

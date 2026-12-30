@@ -12,13 +12,15 @@ Answer the questions that have a right answer. Start in a fresh session, and fin
 4. **Figures.** Each one shows what the text uses it for, and is credited.
 5. **Terms.** Run `npm run glossary -- <id>` for the candidates, and read the abstract, core statement and bold definitions. Each term is already in the glossary, proposed as a new entry or alias, or rejected. New symbols follow the notation.
 
-Fix what is wrong. Remove or weaken what you cannot support, and record it. If the plan says `reviewed` or `done`, set it back to `drafted` and run `npm run plans`. Commit `Check <id>`.
+Fix what is wrong. Remove or weaken what you cannot support, and record it.
 
 Replace `book/reviews/<id>.md` with:
 
 - a first line that starts with `CHECKED` if every remaining claim is supported or listed as minor and unverified, else `FAIL` and why. Review changes it to `PASS`.
 - briefly: checked, fixed, added claims, unverified, where to look
 - **Proposed entries**: exact glossary, notation and source entries, for Publish to apply
+
+Set the status to `checked` for `CHECKED` or `drafted` for `FAIL`. Run `npm run plans` and commit `Check <id>`.
 
 **Return** the commit, the verdict and the main fixes as `file:line`.
 

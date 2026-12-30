@@ -2,7 +2,7 @@
 title: "The o1 generation"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: test-time-compute
 question: "What changed when reasoning time became a visible model capability?"
 essence: "OpenAI reported that o1, trained by reinforcement learning to reason at length, improved with both more training and more thinking, but did not disclose its size, reward or data. Choosing among more samples raised scores at steeply rising cost: halving a later model's error on one puzzle test took about 170 times the tokens."

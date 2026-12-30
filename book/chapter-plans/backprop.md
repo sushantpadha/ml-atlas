@@ -2,7 +2,7 @@
 title: "Backprop and autodiff"
 part: 2
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: mlp
 question: "How do we find every weight gradient without repeating the whole calculation?"

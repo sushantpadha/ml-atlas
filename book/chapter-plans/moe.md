@@ -2,7 +2,7 @@
 title: "Mixture of experts"
 part: 3
 tier: standard
-status: reviewed
+status: published
 map-parent: transformer-mlp
 question: "How can a model raise parameter count without using every parameter for each token?"
 essence: "A router sends each token to a few of many expert MLPs, so stored weights can grow while arithmetic per token stays fixed. This needs tokens spread evenly over experts, and all weights must still be held in memory."

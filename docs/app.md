@@ -6,7 +6,7 @@ A web app that is a book, organised around a map. One route through the map is o
 
 - It is a static site with no backend, no accounts and no API keys. It runs offline after the install.
 - Leave out sync, an AI chat box, spaced-repetition scheduling, badges and streaks.
-- An unwritten node shows its question, idea and sources and is marked as planned. Never fill one with placeholder prose.
+- An unwritten node shows its question, idea, sources and research status. Never fill one with placeholder prose.
 
 ## Source layout
 
@@ -23,13 +23,13 @@ The map is a prerequisite graph drawn as a stable left-to-right tree. Each node 
 - **TinyCLIP tour.** An optional view with its own numbered order. Every prerequisite of a tour node is also on the tour.
 - **How do I get there?** I pick any node and a small prerequisite DAG in the side panel shows its prerequisites (done vs unread without relying on colour alone), with an Expand button for a labelled full view.
 - **Mega map.** A shared canvas constellation matching the welcome page with pan and zoom, soft pointer attention, two displayed link kinds (`Needs` and `Related`, merging the other seven while keeping the specific kind and explanation on the hover card). `src/core/graph.ts` keeps all eight kinds, and chapter Connections show `needs` and `sameIdea`. `coveredBy` is for planning, so the app does not show it.
-- **State.** Unread, reading, done, and "has my notes" are visible without relying on colour alone. Drafted and planned chapters use dashed/hatched nodes and links.
+- **State.** Unread, reading, done, and "has my notes" are visible without relying on colour alone. Dotted borders mark unwritten chapters. Dashed borders mark drafts through Connect. Solid borders mark chapters that passed Review.
 - **Collapsing.** Any branch collapses and shows how many nodes it holds and how many are done. The other chapters keep their places.
 - **URLs.** `/` always opens the welcome page. Brand `ML Atlas` links home. Tabs are `Map`, `Reading`, `Glossary`, `Notation`, `Bibliography`, and `Notes`, highlighting one tab on every page except welcome. Map view, mega, part, selected node, and "How do I get there?" live in the URL.
 
 ## The reader
 
-- **Reading.** A single comfortable `74ch` text column (matched on Notation and Glossary), margin notes, a chapter outline, keyboard navigation, and hover previews on links to other nodes. Math and code are always visible. Each chapter shows its word count and reading time. Drafted chapters show a "Draft, not yet reviewed" strip; reviewed chapters keep a small pill; done chapters show no badge.
+- **Reading.** A single comfortable `74ch` text column (matched on Notation and Glossary), margin notes, a chapter outline, keyboard navigation, and hover previews on links to other nodes. Math and code are always visible. Each chapter shows its word count and reading time. Every chapter shows its [editorial status](workflow.md#status) separately from your reading progress.
 - **Ticking.** I can tick sections and chapters. Progress rolls up to the map.
 - **Tour chrome.** The map keeps the view switch with `Continue`. Chapters keep the top tour strip and bottom previous/next cards.
 - **Bibliography and Glossary.** Bibliography shows each source's id and 3 citing chapters, and collapses the rest. The build makes its list and BibTeX from `book/sources.json` and the book's files, and uses the id as the BibTeX key. Each cited entry links to the chapter sections that cite it. A starting source that only appears in a chapter's Sources list links to that chapter. Glossary has no per-card draft tags.

@@ -30,6 +30,22 @@
   gap: 5px;
   font-size: 13px;
 }
+.status-badge.status-planned {
+  --status-dot-color: transparent;
+  --status-dot-ring: var(--status-planned-dot);
+  color: var(--status-planned-fg);
+  background: var(--status-planned-bg);
+  border-color: var(--status-planned-bd);
+  border-style: dashed;
+}
+.status-badge.status-researched {
+  --status-dot-color: transparent;
+  --status-dot-ring: var(--status-researched-dot);
+  color: var(--status-researched-fg);
+  background: var(--status-researched-bg);
+  border-color: var(--status-researched-bd);
+  border-style: dotted;
+}
 .status-badge.status-drafted {
   --status-dot-color: var(--status-drafted-dot);
   color: var(--status-drafted-fg);
@@ -37,11 +53,18 @@
   border-color: var(--status-drafted-bd);
   border-style: dashed;
 }
-.status-badge.status-planned {
-  --status-dot-color: var(--status-planned-dot);
-  color: var(--status-planned-fg);
-  background: var(--status-planned-bg);
-  border-color: var(--status-planned-bd);
+.status-badge.status-checked {
+  --status-dot-color: var(--status-checked-dot);
+  color: var(--status-checked-fg);
+  background: var(--status-checked-bg);
+  border-color: var(--status-checked-bd);
+  border-style: dashed;
+}
+.status-badge.status-connected {
+  --status-dot-color: var(--status-connected-dot);
+  color: var(--status-connected-fg);
+  background: var(--status-connected-bg);
+  border-color: var(--status-connected-bd);
   border-style: dashed;
 }
 .status-badge.status-reviewed {
@@ -50,37 +73,82 @@
   background: var(--status-reviewed-bg);
   border-color: var(--status-reviewed-bd);
 }
+.status-badge.status-published {
+  --status-dot-color: var(--status-published-dot);
+  color: var(--status-published-fg);
+  background: var(--status-published-bg);
+  border-color: var(--status-published-bd);
+}
+.status-badge.status-done {
+  --status-dot-color: var(--status-done-dot);
+  color: var(--status-done-fg);
+  background: var(--status-done-bg);
+  border-color: var(--status-done-bd);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-done-bd) 45%, transparent);
+}
 .status-dot {
   display: inline-block;
   width: 7px;
   height: 7px;
   border-radius: 999px;
   flex-shrink: 0;
+  box-sizing: border-box;
   background: var(--status-dot-color, var(--status-planned-dot));
+  border: 1.5px solid var(--status-dot-ring, transparent);
   vertical-align: middle;
 }
 .status-dot-planned {
-  background: var(--status-planned-dot);
+  background: transparent;
+  border-color: var(--status-planned-dot);
+}
+.status-dot-researched {
+  background: transparent;
+  border-color: var(--status-researched-dot);
 }
 .status-dot-drafted {
   background: var(--status-drafted-dot);
 }
+.status-dot-checked {
+  background: var(--status-checked-dot);
+}
+.status-dot-connected {
+  background: var(--status-connected-dot);
+}
 .status-dot-reviewed {
   background: var(--status-reviewed-dot);
 }
+.status-dot-published {
+  background: var(--status-published-dot);
+}
 .status-dot-done {
   background: var(--status-done-dot);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--status-done-dot) 35%, transparent);
 }
 .status-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 10px;
   margin-top: 12px;
-  padding-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
 }
-.status-legend small {
+.status-legend-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.status-legend-list .legend-row {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  margin-right: 0;
+  line-height: 1.55;
+}
+.status-legend-list small {
   color: var(--muted);
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 .chapter-meta-controls {
   display: inline-flex;

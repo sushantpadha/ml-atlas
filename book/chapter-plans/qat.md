@@ -2,7 +2,7 @@
 title: "Quantisation-aware training"
 part: 5
 tier: standard
-status: reviewed
+status: published
 map-parent: ptq
 question: "Can weights adapt to rounding?"
 essence: "Quantisation-aware training rounds weights and activations in the forward pass and treats rounding as the identity inside the representable range in the backward pass. The gradient is biased, but it lets a real-valued copy of each weight gather small steps until its rounded value changes."

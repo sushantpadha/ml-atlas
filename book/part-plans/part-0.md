@@ -6,21 +6,21 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 ## shapes: Shapes, batching and broadcasting
 
 Broadcasting matches the axes of two arrays by position, counting from the last, and lets an axis of size one be read at any size. It cannot see what an axis means, so when axes of different meanings have equal sizes, a wrong alignment runs and returns an output of the correct shape.
-- full, reviewed. Has text, exercises.
+- full, published. Has text, exercises.
 - teaches: Broadcasting.
 - graph-edges: needed by matmul, mlp, convolution, tokens, embeddings, heads, transformer-mlp; same idea as tokens.
 
 ## dot: Vectors and dot products as similarity
 
 The dot product of two nonzero vectors is the product of their lengths and the cosine of the angle between them, so as a similarity score it mixes direction with length. On vectors of unit length, ranking by dot product, by cosine and by Euclidean distance gives the same order.
-- full, reviewed. Has text, exercises.
+- full, published. Has text, exercises.
 - teaches: Dot product, Cosine similarity, Cauchy-Schwarz inequality.
 - graph-edges: needed by matmul, projections, gradients, svm, kernels, nearest-neighbours, attention, representation; same idea as rope, rmsnorm.
 
 ## matmul: Matrices as maps and matmul as many dot products
 
 Each entry of a matrix product is the dot product of a row of the left matrix and a column of the right one. This definition is the one under which the product of two matrices applies one linear map and then the other.
-- full, reviewed. Has text, exercises.
+- full, published. Has text, exercises.
 - teaches: Matrix multiplication.
 - graph-edges: needs dot, shapes; needed by least-squares, eigenvectors, svd, gradients, chain, gaussians, linear, softmax, mlp, convolution, word2vec, embeddings, attention, heads, state-space-models, naive-matmul, cache-tiled-matmul, precision, tensor-parallel; same idea as embeddings.
 
@@ -62,14 +62,14 @@ Keeping the r largest singular values of a matrix and their singular vectors giv
 ## gradients: Gradients
 
 Where a loss is differentiable, its gradient predicts to first order how every small change of the parameters changes the loss. Among steps of equal Euclidean length the negative gradient lowers it fastest, and another way of measuring length gives another steepest direction.
-- full, reviewed. Has pack, text.
+- full, published. Has pack, text.
 - teaches: Gradient, Steepest descent, Subgradient, Newton's method, Descent lemma, Gradient clipping.
 - graph-edges: needs dot, matmul; needed by chain, curvature, sgd, logistic, ntk, metric-learning, boosting, backprop, activations, magnitude, accumulation, policy-gradients; covers curvature; same idea as ppo.
 
 ## chain: Chain rule and Jacobian-vector products
 
 The derivative of a composition of maps is the composition of their derivatives, provided each map is differentiable at the point it receives. A small change early in a network can therefore be carried to the loss layer by layer without forming a Jacobian, but the result holds only to first order.
-- full, reviewed. Has text, exercises.
+- full, published. Has text, exercises.
 - teaches: Jacobian, Jacobian-vector product, Forward mode, Chain rule.
 - graph-edges: needs gradients, matmul; needed by curvature, backprop, t-squared; covered by backprop; has special case backprop.
 
@@ -83,21 +83,21 @@ The eigenvalues of the Hessian are the curvatures of a loss along its eigenvecto
 ## random-variables: Random variables
 
 A random variable is a fixed function on a set of outcomes, so the probability on the outcomes gives it a distribution over its values. That distribution answers every question about the number alone, but does not record how the number depends on any other quantity.
-- full, reviewed. Has pack, text.
+- full, published. Has pack, text.
 - teaches: Random variable.
 - graph-edges: needed by expectation, bayes, sampling, entropy.
 
 ## expectation: Expectation
 
 The expectation of a quantity weights each of its values by its probability, and is finite when the absolute values have a finite weighted sum. It is linear however strongly the terms depend on each other, but it does not in general commute with a nonlinear function.
-- full, reviewed. Has pack, text.
+- full, published. Has pack, text.
 - teaches: Expectation, Conditional expectation, Empirical risk, Population risk.
 - graph-edges: needs random-variables; needed by variance, sampling, monte-carlo, entropy, statistical-bias-variance, kernel-regression, nearest-neighbours, k-means, em.
 
 ## variance: Variance
 
 The variance of a random variable with a finite second moment is its expected squared distance from its mean. The variance of a sum is the sum of all pairwise covariances, so an average of B uncorrelated terms of equal variance has that variance divided by B, and correlated terms need not.
-- full, reviewed. Has pack, text.
+- full, published. Has pack, text.
 - teaches: Variance, Correlation, Covariance.
 - graph-edges: needs expectation; needed by gaussians, monte-carlo, mle, statistical-bias-variance, sgd, adam, linear, pca, initialisation, batchnorm, layernorm, diffusion, scaling, rmsnorm, representation, results; same idea as evaluation.
 
@@ -118,42 +118,42 @@ Bayes' rule gives the probability of a hypothesis after an observation of positi
 ## sampling: Sampling
 
 To sample from a law is to produce a random variable with that law, and one uniform number suffices for any law on the real line, through its quantile function. A batch also has a joint law fixed by how it is drawn, so draws with and without replacement can agree at every position and still differ as batches.
-- full, reviewed. Has pack, text, exercises.
+- full, published. Has pack, text, exercises.
 - teaches: Ancestral sampling.
 - graph-edges: needs random-variables, expectation; needed by monte-carlo, mle, sgd, generalisation; same idea as speculative-decoding.
 
 ## monte-carlo: Monte Carlo estimates
 
 The average of a function over n independent draws from one law estimates its expectation, with standard deviation equal to that of the function divided by the square root of n when the variance is finite. If rows that depend on one another are counted as independent, the reported error can be too small by a factor that more data of the same kind does not remove.
-- full, reviewed. Has pack, text, exercises.
+- full, published. Has pack, text, exercises.
 - teaches: Standard error, Monte Carlo method.
 - graph-edges: needs sampling, expectation, variance; needed by policy-gradients; same idea as self-consistency.
 
 ## entropy: Entropy
 
 The entropy of a discrete random variable is the average of the negative logarithm of the probability of its outcome. It is zero only when one outcome is certain, is largest on finitely many outcomes for the uniform law, and for two variables is the entropy of one plus the average entropy of the other once the first is known.
-- full, reviewed. Has pack, text, exercises.
+- full, published. Has pack, text, exercises.
 - teaches: Entropy, Mutual information, Perplexity.
 - graph-edges: needs random-variables, expectation; needed by cross-entropy, kl, soft-labels; covered by cross-entropy; same idea as tokenisers.
 
 ## cross-entropy: Cross-entropy
 
 The log loss charges a forecast the negative logarithm of the probability it gave to what happened, and its average under the true law is the entropy of that law plus the KL divergence from it to the forecast. When the entropy is finite no forecast does better than the truth, and fitting by this loss picks the model closest to the truth in KL divergence, if one exists.
-- full, reviewed. Has pack, text, exercises.
+- full, published. Has pack, text, exercises.
 - teaches: Cross-entropy, Proper scoring rule, Maximum a posteriori.
 - graph-edges: needs entropy; needed by kl, mle, softmax, infonce, dino; covers entropy, kl, priors-map.
 
 ## kl: KL divergence
 
 The KL divergence from p to q is the extra log loss that the forecast q pays on average when outcomes follow p. It is zero only when the two laws agree and cannot grow when both pass through the same random map, but it is not symmetric and is not a distance.
-- full, reviewed. Has text, exercises.
+- full, published. Has text, exercises.
 - teaches: KL divergence, Total variation distance.
 - graph-edges: needs cross-entropy, entropy; needed by em, vae, gan, infonce-bound, t-squared, reverse-kl; covered by cross-entropy; same idea as em.
 
 ## mle: Maximum likelihood
 
 Maximum likelihood takes the parameter under which the observed data have the largest probability or density. In a regular model with independent draws it approaches the member of the family closest to the data in KL divergence with errors like those of a sample mean, and when the model is correct no regular estimator has a smaller large-sample variance.
-- full, reviewed. Has pack, text, exercises.
+- full, published. Has pack, text, exercises.
 - teaches: Maximum likelihood, Likelihood, Fisher information, Natural gradient.
 - graph-edges: needs cross-entropy, sampling, variance; needed by priors-map, recipe, logistic, em; same idea as gpt, policy-gradients.
 
@@ -174,41 +174,41 @@ The bias of an estimator is the gap between its expected value and the quantity 
 ## sgd: Gradient descent and SGD
 
 Stochastic gradient descent steps against a gradient averaged over a sampled batch, which is right on average and whose cost does not grow with the dataset. For a smooth, strongly convex loss, gradient noise of bounded variance and a small constant step, the expected error is bounded by a geometrically decaying term plus a floor proportional to the step size divided by the batch size.
-- full, reviewed. Has pack, text, exercises.
+- full, published. Has pack, text, exercises.
 - teaches: Convexity, Gradient descent, Stochastic gradient descent, Learning rate.
 - graph-edges: needs gradients, sampling, variance; needed by momentum, warmup, decay, recipe, alexnet, word2vec, accumulation; covers curvature, momentum, decay; same idea as boosting.
 
 ## momentum: Momentum
 
 Momentum adds a fraction of the previous step to each new one, so gradients that keep their sign accumulate and gradients that alternate largely cancel. On a quadratic with exact gradients a tuned step and fraction improve the dependence on the condition number to its square root, but they do not remove the error floor caused by sampling noise.
-- full, reviewed. Has text.
+- full, published. Has text.
 - teaches: Momentum.
 - graph-edges: needs sgd; needed by adam; covered by sgd; same idea as state-space-models.
 
 ## adam: Adam
 
 Adam divides an average of recent gradients by their recent root mean square, coordinate by coordinate, after correcting both for their start at zero. Without the small constant in the denominator, rescaling a coordinate's gradients leaves its updates unchanged, but for any averaging rates with the first below the square root of the second, there are convex problems on which Adam does not converge.
-- full, reviewed. Has pack, text, exercises.
+- full, published. Has pack, text, exercises.
 - teaches: Hessian, Adam.
 - graph-edges: needs momentum, variance; needed by adamw, warmup, zero; covers adamw, warmup; same idea as moco; fixed by adamw.
 
 ## adamw: AdamW
 
 Under Adam, a squared penalty added to the loss is divided by the same scale as the gradient, so weights with large gradients are decayed less. AdamW instead shrinks the weights outside that ratio, removing the same fraction from every weight of a parameter group at each step.
-- full, reviewed. Has text.
+- full, published. Has text.
 - teaches: AdamW, Weight decay.
 - graph-edges: needs adam; needed by repository, experiment; covered by adam; same idea as ridge; fixes adam.
 
 ## warmup: Learning rate warmup
 
 Warmup raises the step size from a small value to its planned value over the first steps, because a rate that is safe later can do damage at the start, both in large batch SGD and under Adam. Several explanations have evidence, none is established, and the length of the ramp is chosen by experiment or by a rule of thumb.
-- full, reviewed. Has text.
+- full, published. Has text.
 - teaches: Warmup.
 - graph-edges: needs sgd, adam; covered by adam.
 
 ## decay: Learning rate decay
 
 For a smooth, strongly convex loss with bounded gradient noise, the error bound of stochastic gradient descent with a small constant step levels off at a floor proportional to the step size, so large steps early and small steps later keep the fast progress and lower the floor. For a one-dimensional noisy quadratic, the best sequence of steps fixed in advance decays as one over the step number.
-- full, reviewed. Has text.
+- full, published. Has text.
 - teaches: Learning rate decay.
 - graph-edges: needs sgd; covered by sgd.

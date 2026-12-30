@@ -2,7 +2,7 @@
 title: "Cross-entropy"
 part: 0
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: entropy
 question: "How costly is it to predict distribution q when outcomes follow p?"

@@ -2,7 +2,7 @@
 title: "Continuous batching"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: prefill-decode
 question: "How can a server keep GPUs busy as requests finish at different times?"
 essence: "Continuous batching chooses the requests in the batch anew before every decoding step, so a finished answer leaves at once and a waiting request takes its place. If all requests are present from the start, every step takes the same time and prompts and memory cost nothing, it finishes them all within twice the shortest possible time."

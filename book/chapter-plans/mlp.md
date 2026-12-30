@@ -2,7 +2,7 @@
 title: "MLPs as learned features"
 part: 2
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: null
 question: "Why add hidden layers to a linear model?"

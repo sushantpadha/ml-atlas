@@ -2,7 +2,7 @@
 title: "Test-time compute"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: search
 question: "What can extra inference compute buy after training stops?"
 essence: "With fixed weights, extra computation can go into longer reasoning, more samples or search. For independent samples, accuracy is the chance that a right answer was drawn times the chance that the selection rule then picks it, so no rule recovers an answer the model never produces."

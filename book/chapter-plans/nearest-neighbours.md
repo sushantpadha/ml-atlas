@@ -2,7 +2,7 @@
 title: "Nearest neighbours"
 part: 1
 tier: standard
-status: reviewed
+status: published
 map-parent: kernels
 question: "How can we predict without fitting model parameters?"
 essence: "A nearest neighbour method predicts from the stored examples closest to a query under a distance chosen in advance, and fits no parameters. With unlimited data the error of copying the single closest label is at most twice the smallest error any classifier can achieve, but with finitely many examples the result depends on the distance and grows costly in high dimensions."

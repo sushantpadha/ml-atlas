@@ -2,7 +2,7 @@
 title: "Embeddings"
 part: 3
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: tokens
 question: "How does a discrete token become a vector a network can use?"

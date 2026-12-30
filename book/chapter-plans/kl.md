@@ -2,7 +2,7 @@
 title: "KL divergence"
 part: 0
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: cross-entropy
 question: "How much extra log loss does q incur relative to p?"

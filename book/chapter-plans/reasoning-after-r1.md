@@ -2,7 +2,7 @@
 title: "Reasoning after R1"
 part: 7
 tier: short
-status: reviewed
+status: published
 map-parent: r1-generation
 question: "How should later reasoning models be compared?"
 essence: "Later reasoning models let a mode, effort level or token budget set how long they reason, so a score belongs to a model together with that setting. Two systems can be compared only when the date, effort, attempts, tools and tester are stated and the score is read beside its token cost."

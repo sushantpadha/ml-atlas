@@ -2,7 +2,7 @@
 title: "Initialisation and variance"
 part: 2
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: activations
 question: "Why can a deep network fail before its first update?"

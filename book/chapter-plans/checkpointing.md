@@ -2,7 +2,7 @@
 title: "Activation checkpointing"
 part: 6
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: memory
 question: "How can training retain fewer intermediate activations?"

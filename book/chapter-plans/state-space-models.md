@@ -2,7 +2,7 @@
 title: "State space models"
 part: 3
 tier: standard
-status: reviewed
+status: published
 map-parent: null
 question: "How can a sequence model carry history with a compact recurrent state?"
 essence: "A state space model keeps a fixed-size summary of past inputs, updated by a rule that is linear in that state, so a whole training sequence can be evaluated in parallel and decoding needs constant memory. A state with finitely many values cannot copy arbitrary sequences longer than it can encode."

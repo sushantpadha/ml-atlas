@@ -2,7 +2,7 @@
 title: "Vectors and dot products as similarity"
 part: 0
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: shapes
 question: "When does a large dot product mean that two vectors point the same way?"

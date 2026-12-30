@@ -2,7 +2,7 @@
 title: "Grouped-query attention"
 part: 3
 tier: standard
-status: reviewed
+status: published
 map-parent: mqa
 question: "How can a model trade key-value cache size against the flexibility of many key-value heads?"
 essence: "Grouped-query attention splits the query heads into groups and gives each group one key and value head, so the cache scales with the number of groups. A trained multi-head model can be converted by averaging each group's key and value projections and training briefly."

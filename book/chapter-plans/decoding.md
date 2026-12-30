@@ -2,7 +2,7 @@
 title: "Decoding"
 part: 3
 tier: standard
-status: reviewed
+status: published
 map-parent: gpt
 question: "Which text should a language model return, and why can the most probable one be empty?"
 essence: "A decoding rule turns a model's next-token probabilities into text one token at a time, and neither taking the likeliest token nor beam search need find the most probable sequence. That sequence is sure to be the best answer when only an exact match counts, and need not be otherwise."

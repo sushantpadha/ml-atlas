@@ -167,6 +167,16 @@
   color: var(--status-drafted-fg);
   font: 500 13.5px/1.4 var(--sans);
 }
+.wip-strip[data-status="checked"] {
+  border-color: var(--status-checked-bd);
+  background: var(--status-checked-bg);
+  color: var(--status-checked-fg);
+}
+.wip-strip[data-status="connected"] {
+  border-color: var(--status-connected-bd);
+  background: var(--status-connected-bg);
+  color: var(--status-connected-fg);
+}
 .pred-prereqs {
   margin-top: 12px;
   padding-top: 6px;
@@ -214,6 +224,10 @@
   border-left: 3px solid var(--status-planned-bd);
   background: color-mix(in srgb, var(--status-planned-bg) 55%, var(--paper));
   border-radius: 0 6px 6px 0;
+}
+.planned-callout[data-status="researched"] {
+  border-left-color: var(--status-researched-bd);
+  background: color-mix(in srgb, var(--status-researched-bg) 55%, var(--paper));
 }
 .planned-callout p {
   margin: 10px 0 0;

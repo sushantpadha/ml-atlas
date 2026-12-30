@@ -2,7 +2,7 @@
 title: "Speculative decoding"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: prefill-decode
 question: "How can a small draft model reduce target-model decoding calls?"
 essence: "A small draft model proposes several tokens and the large model checks them in one pass, accepting or replacing them so that the output has exactly the distribution of the large model. It saves time only if the draft is cheap and often accepted and the large model would otherwise leave arithmetic units idle."

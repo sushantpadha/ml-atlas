@@ -2,7 +2,7 @@
 title: "Comparing CLIP distillation methods"
 part: 5
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: affinity
 question: "How can we tell which loss helped?"

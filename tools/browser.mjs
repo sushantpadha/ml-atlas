@@ -202,7 +202,7 @@ try {
       await page.locator(".pairs [aria-live]").getByText(/46.8%/).waitFor();
       await page.locator(".pairs select").selectOption("0");
       await captureChapter("tour", ".pairs");
-      await page.getByLabel("Chapter complete").check();
+      await page.getByLabel("Mark chapter read").check();
       await page
         .getByRole("navigation", { name: "Primary" })
         .getByRole("link", { name: "Map", exact: true })
@@ -237,7 +237,7 @@ try {
         .filter({ hasText: "A tour of TinyCLIP" })
         .click();
       await page.locator(".pairs").waitFor();
-      assert(await page.getByLabel("Chapter complete").isChecked());
+      assert(await page.getByLabel("Mark chapter read").isChecked());
       await page.goto(base + "#/dot");
       await page.locator("figure output").getByText(/1.20/).waitFor();
       await page.getByRole("slider").press("Home");

@@ -2,7 +2,7 @@
 title: "Chain of thought"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: null
 question: "Why can intermediate reasoning text change a model's answer?"
 essence: "A direct answer gets a fixed amount of computation, while written intermediate steps are fed back as input, so a calculation can continue through them. In large models this raised accuracy on multi-step problems considerably, but the steps need not describe what decided the answer."

@@ -11,6 +11,12 @@ import {
 } from "../src/core/graph";
 import { book, edgeKey } from "../src/core/book";
 import { paths } from "../src/core/paths";
+import {
+  isChapterStatus,
+  requiredReviewVerdict,
+  reviewMatchesStatus,
+  statusHasText,
+} from "../src/core/workflow";
 assert.equal(graph.length, byId.size, "duplicate id");
 const completed = new Set<string>();
 function visit(id: string, stack: string[] = []) {
@@ -69,17 +75,22 @@ stops.forEach((n, i) => {
 });
 for (const { id, part, tier, status, coveredBy, pack } of book.chapters) {
   assert(parts[part] && ["full", "standard", "short"].includes(tier), id);
-  assert(["planned", "drafted", "reviewed", "done"].includes(status), id);
+  assert(isChapterStatus(status), `${id}: unknown status ${status}`);
   assert.equal(
     existsSync("book/chapters/" + id + ".mdx"),
-    status !== "planned",
+    statusHasText(status),
     `${id} is ${status}, which disagrees with book/chapters/`,
   );
-  if (status === "reviewed" || status === "done")
+  if (status === "researched") assert(pack || coveredBy.length, id + " needs a research pack");
+  const verdict = requiredReviewVerdict(status);
+  if (verdict) {
+    const reviewPath = "book/reviews/" + id + ".md";
     assert(
-      /^PASS\b/.test(readFileSync("book/reviews/" + id + ".md", "utf8")),
-      id,
+      existsSync(reviewPath) &&
+        reviewMatchesStatus(status, readFileSync(reviewPath, "utf8")),
+      `${id} is ${status}, so ${reviewPath} must start with ${verdict}`,
     );
+  }
   assert.equal(pack, existsSync("book/packs/" + id + ".md"), id + " pack");
   assert.equal(new Set(coveredBy).size, coveredBy.length, id + " coveredBy");
   for (const survey of coveredBy)

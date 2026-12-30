@@ -118,6 +118,13 @@
   padding: 2px 6px;
   color: var(--muted);
 }
+.prereq-inspector-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+}
 .prereq-state {
   display: inline-block;
   width: fit-content;
@@ -128,9 +135,9 @@
   border: 1px solid var(--line);
 }
 .prereq-state.is-done {
-  background: var(--status-done-bg);
-  color: var(--status-done-fg);
-  border-color: var(--status-done-bd);
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
 }
 .prereq-state.is-unread {
   border-style: dashed;

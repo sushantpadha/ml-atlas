@@ -2,7 +2,7 @@
 title: "The model, loss and optimizer recipe"
 part: 1
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: null
 question: "What must a training loop specify before it can learn?"

@@ -2,7 +2,7 @@
 title: "Matmul tiled for GPUs"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: cache-tiled-matmul
 question: "How does a block reuse matrix values across GPU threads?"
 essence: "A thread block computes one tile of C = AB by staging a b by b tile of A and of B at a time in shared memory, so each staged entry serves b multiply-adds. When b divides n, input loads fall to 2n^3/b words, while shared memory grows as b^2 and each step needs two barriers."

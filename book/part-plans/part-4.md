@@ -6,14 +6,14 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 ## representation: Representation learning
 
 A representation is a vector computed from an input, meant to keep the differences that later tasks need and ignore the rest. Augmented views of one image can say what to ignore without labels, but a constant output also makes views agree, so training needs a further mechanism that prevents this collapse.
-- full, reviewed. Has text.
+- full, published. Has text.
 - teaches: Representation learning, Contrastive learning.
 - graph-edges: needs dot, variance; needed by triplet, infonce, masked-image.
 
 ## triplet: Triplet loss
 
 The triplet loss asks that an anchor be closer to an example of its own identity than to one of another identity by a set margin, and charges any shortfall. A triplet that meets the margin gives no gradient, so training depends on how triplets are chosen.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: Triplet loss, Hard negative.
 - graph-edges: needs representation; same idea as svm, metric-learning; fixed by infonce.
 
@@ -27,83 +27,83 @@ InfoNCE places the true partner of a query among K candidates and trains a score
 ## temperature: Temperature
 
 Dividing the scores by a temperature before a softmax keeps their ranking and changes both the probabilities and the gradient. As the temperature falls towards zero, the gradient vanishes when the target alone scores highest and grows without bound when another candidate outscores it.
-- full, reviewed. Has text.
+- full, published. Has text.
 - teaches: Temperature.
 - graph-edges: needs infonce; needed by clip; same idea as kernel-regression, scaling, decoder-sampling, t-squared, rlhf.
 
 ## infonce-bound: What does the InfoNCE bound measure?
 
 When the negatives are drawn independently from the marginal, log K minus the expected InfoNCE loss over K candidates is a lower bound on the mutual information of the pair. A better score can close only the part of the shortfall that comes from its errors, while the data and K fix the rest.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs infonce, kl.
 
 ## simclr: SimCLR
 
 SimCLR learns image features without labels by asking each augmented view of an image to pick out its other view among all the views in a batch. The augmentations decide what the features may ignore, and without colour distortion crops can be matched by their colours alone, which gives much weaker features.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: Data augmentation, Projection head, SimCLR.
 - graph-edges: needs infonce; trades off with moco, dino.
 
 ## moco: MoCo
 
 MoCo compares each query with a queue of keys from recent batches, so the number of negatives does not depend on the batch size. A slow moving average of the query encoder produces the keys, which keeps old and new keys comparable.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: MoCo, Momentum encoder, Exponential moving average.
 - graph-edges: needs infonce; needed by dino; same idea as adam; trades off with simclr.
 
 ## dino: Self-distillation and DINO
 
 DINO trains a network, without labels or negatives, to match from one view of an image the output that a moving average of its own past weights gives for another view. Centring and sharpening that target work against the two kinds of constant output, though nothing proves that training will not collapse.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: Self-distillation, DINO.
 - graph-edges: needs moco, cross-entropy; same idea as soft-labels; trades off with simclr, masked-image.
 
 ## masked-image: Masked image modelling
 
 A masked autoencoder hides most patches of an image, encodes only the visible ones and trains a small decoder to predict the pixels of the hidden ones. Under squared error the best prediction is their mean given what is visible, so the visible patches lower the loss only where they change that mean.
-- short, reviewed. Has pack, text.
+- short, published. Has pack, text.
 - teaches: Masked autoencoder.
 - graph-edges: needs representation, vit; same idea as autoencoders, bert; trades off with dino.
 
 ## clip: CLIP and its two towers
 
 CLIP scores an image and a caption by the scaled dot product of two separately computed unit vectors, and trains both encoders to pick the true partner in each row and column of the batch.
-- full, reviewed. Has pack, text.
+- full, published. Has pack, text.
 - teaches: Logit scale, CLIP.
 - graph-edges: needs temperature, vit, block; needed by zero-shot, noise, siglip, vlm, affinity, mobileclip, effective-batch; covers zero-shot, noise, siglip; same idea as softmax, discriminative-generative, metric-learning, rag; fixed by siglip, affinity; made practical by paper.
 
 ## zero-shot: Zero-shot classification
 
 A zero-shot classifier takes the text embedding of a sentence about each class as that class's weight row in a shared image-text space, so a new class needs a sentence and no labelled images. Its probabilities are relative to the classes listed, and the wording is part of the classifier.
-- full, reviewed. Has text.
+- full, published. Has text.
 - teaches: Zero-shot classification.
 - graph-edges: needs clip; needed by a1; covered by clip; same idea as softmax, gda.
 
 ## metrics: Top-1 and recall at K
 
 Top-1 accuracy is the share of images whose highest-scored class is correct, and recall at K is the share of queries with at least one relevant item among their first K results. Recall figures can be compared only when the query direction, the gallery, the relevance labels and the tie rule all agree.
-- full, reviewed. Has text.
+- full, published. Has text.
 - teaches: Recall at K.
 - graph-edges: needs generalisation; needed by noise, clip-kd, a1, data, results; same idea as nearest-neighbours, emergence, rag.
 
 ## noise: Web pairs and false negatives
 
 A batch of web pairs marks only the recorded caption of an image as correct, so the softmax loss lowers the score of any other caption that fits, most strongly when the model already gives it a high probability. When the valid captions are known, spreading the target evenly over them and placing it on their total probability ask for different scores.
-- full, reviewed. Has text.
+- full, published. Has text.
 - teaches: False negative.
 - graph-edges: needs clip, metrics; needed by paper, data; covered by infonce, clip; same idea as pretraining-data.
 
 ## siglip: SigLIP
 
 SigLIP replaces the softmax over a batch by a separate logistic loss for each image-caption pair, with one shared learned bias that absorbs the rarity of matches. The score matrix can then be computed in blocks and discarded, though the number of dot products is unchanged.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: SigLIP, Sigmoid loss.
 - graph-edges: needs clip, logistic; covered by clip; same idea as logistic; fixes clip.
 
 ## vlm: Vision-language models
 
 A vision-language model gives a text decoder vectors computed from an image and trains it to predict the answer tokens. LLaVA maps each patch vector of a frozen vision encoder into the decoder's input space with one learned matrix, so the decoder can use only what that encoder computed.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: Vision-language model.
 - graph-edges: needs clip, gpt.

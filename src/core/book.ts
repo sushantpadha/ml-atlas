@@ -4,13 +4,14 @@
 // `book` object, so neither Node, the YAML parser nor plan text reaches the browser.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { parse, parseDocument } from "yaml";
+import type { ChapterStatus } from "./workflow";
 
 export type PlannedChapter = {
   id: string;
   title: string;
   part: number;
   tier: "full" | "standard" | "short";
-  status: "planned" | "drafted" | "reviewed" | "done";
+  status: ChapterStatus;
   tour: boolean;
   parent: string | null;
   question: string;

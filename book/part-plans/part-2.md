@@ -6,28 +6,28 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 ## mlp: MLPs as learned features
 
 A multilayer perceptron alternates learned affine maps with a fixed nonlinear function applied to each entry, so its last affine map reads features that were learned with it. Without the nonlinearity the whole stack is one affine map, which cannot compute exclusive or.
-- full, reviewed. Has pack, text, exercises.
+- full, published. Has pack, text, exercises.
 - teaches: Multilayer perceptron, Universal approximation.
 - graph-edges: needs matmul, shapes, linear; needed by backprop, activations, initialisation, lenet, residual, batchnorm, regularisation, rnn, autoencoders, gan, transformer-mlp, fitnets, interpretability; same idea as kernels, ntk.
 
 ## backprop: Backprop and autodiff
 
 Reverse-mode differentiation gets the derivative of one scalar output with respect to every value in a program from one evaluation and one sweep back through it, adding the contributions of all the uses of a value. If the backward rule of every operation costs at most a constant multiple of the operation, the whole gradient costs a constant multiple of the output, but the sweep must store or recompute the forward values.
-- full, reviewed. Has pack, text.
+- full, published. Has pack, text.
 - teaches: Vector-Jacobian product, Computational graph, Backpropagation, Automatic differentiation, Reverse mode.
 - graph-edges: needs gradients, chain, mlp; needed by activations, initialisation, residual, batchnorm, layernorm, rnn, lstm, autoencoders, gan, diffusion, learned-masks, qat, loss-scaling, checkpointing, flashattention-backward, lora; covers chain, checkpointing; special case of chain.
 
 ## activations: Activations and saturation
 
 Stacked affine layers compute only an affine map, so a network puts a nonlinear function between them. Backpropagation multiplies the gradient at each unit by the derivative of that function, so a saturated unit, where the derivative is near zero, passes little gradient back.
-- full, reviewed. Has text, exercises.
+- full, published. Has text, exercises.
 - teaches: Activation function, ReLU, Saturation.
 - graph-edges: needs mlp, gradients, backprop; needed by initialisation, alexnet, transformer-mlp, swiglu; covered by initialisation; same idea as lasso.
 
 ## initialisation: Initialisation and variance
 
 In a wide random network, backpropagation changes the mean squared gradient by a factor at each layer, so any factor other than one compounds exponentially with depth. Initialisation chooses the weight variance that makes the factor one, two over the number of inputs for ReLU without bias, which controls the average over random networks and not the spread around it.
-- full, reviewed. Has pack, text, exercises.
+- full, published. Has pack, text, exercises.
 - teaches: Initialisation.
 - graph-edges: needs mlp, activations, backprop, variance; needed by lottery; covers activations, residual; fixed by residual.
 
@@ -69,21 +69,21 @@ An Inception module applies filters of several sizes to the same input in parall
 ## residual: Residual connections
 
 A residual block returns its input plus the output of a small network, so a zero network gives the identity and the gradient has a direct term that no weight matrix multiplies. The gradient stays bounded if the Jacobian of every such network has norm of order one over the depth, while large corrections can cancel the direct term or make the gradient grow exponentially with depth.
-- full, reviewed. Has text, exercises.
+- full, published. Has text, exercises.
 - teaches: Residual connection.
 - graph-edges: needs mlp, backprop; needed by block; covered by initialisation; same idea as boosting, lstm; fixes initialisation.
 
 ## batchnorm: Batch norm
 
 Batch norm standardises each feature with the mean and variance of the current batch and then applies a learned scale and offset. With the small constant epsilon set to zero, the loss ignores the length of each weight vector that feeds a normaliser, and that length only sets how far a plain gradient step turns the vector.
-- standard, planned. Has pack.
+- standard, researched. Has pack.
 - teaches: no glossary terms.
 - graph-edges: needs mlp, variance, backprop; same idea as grpo; trades off with layernorm.
 
 ## layernorm: Layer norm
 
 Layer norm subtracts the mean of one token's features, divides by their standard deviation and applies a learned gain and offset. No statistic is shared between tokens or examples, so a token is normalised the same way alone or in a batch, during training and after it.
-- full, reviewed. Has text, exercises.
+- full, published. Has text, exercises.
 - teaches: Batch normalisation, Layer normalisation.
 - graph-edges: needs variance, backprop; needed by block, rmsnorm; trades off with batchnorm, rmsnorm.
 

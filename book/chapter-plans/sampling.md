@@ -2,7 +2,7 @@
 title: "Sampling"
 part: 0
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: expectation
 question: "How do we draw values, and whole batches, that follow a given law?"

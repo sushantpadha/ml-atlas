@@ -2,7 +2,7 @@
 title: "Position information"
 part: 3
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: embeddings
 question: "Why does attention need a way to distinguish token order?"

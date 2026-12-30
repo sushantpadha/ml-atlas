@@ -2,7 +2,7 @@
 title: "FLOPs per dollar"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: training-compute
 question: "Why does hardware cost per operation matter to model scale?"
 essence: "A run costs its operation count divided by the operations bought per dollar, which depends on the chip's peak speed, the share of it the run achieves and the hourly price. Spending rises when compute grows faster than work per dollar, and two costs compare only if they count the same items in the same number format."

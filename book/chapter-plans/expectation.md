@@ -2,7 +2,7 @@
 title: "Expectation"
 part: 0
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: random-variables
 question: "What single number averages outcomes according to their probabilities?"

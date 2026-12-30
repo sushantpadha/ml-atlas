@@ -2,7 +2,7 @@
 title: "Causal and padding masks"
 part: 3
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: attention
 question: "How do we prevent attention from reading future or padded positions?"

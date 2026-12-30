@@ -2,7 +2,7 @@
 title: "Zero-shot classification"
 part: 4
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: clip
 question: "How do you add a class without training a new head?"

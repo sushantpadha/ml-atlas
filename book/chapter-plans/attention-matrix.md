@@ -2,7 +2,7 @@
 title: "The matrix that does not fit"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: attention-io
 question: "Which intermediate makes long attention costly in fast memory?"
 essence: "The N by N score matrix of one attention head outgrows the fast memory of one streaming multiprocessor at a few hundred tokens, and grows as N^2 while its inputs grow as N. It is only an intermediate, so exact attention can compute it block by block and never store it."

@@ -2,7 +2,7 @@
 title: "Triplet loss"
 part: 4
 tier: standard
-status: reviewed
+status: published
 map-parent: representation
 question: "How far away should a wrong match be?"
 essence: "The triplet loss asks that an anchor be closer to an example of its own identity than to one of another identity by a set margin, and charges any shortfall. A triplet that meets the margin gives no gradient, so training depends on how triplets are chosen."

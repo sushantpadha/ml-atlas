@@ -2,7 +2,7 @@
 title: "Metric learning"
 part: 1
 tier: standard
-status: reviewed
+status: published
 map-parent: nearest-neighbours
 question: "How can a model learn which examples should count as close?"
 essence: "Metric learning fits a map of the inputs so that distance after the map is smaller for pairs that should be alike than for pairs that should not, usually by asking for a margin between the two. The distance reflects only the distinctions present in the chosen pairs, and training can fail by mapping every input to one point or on pairs that carry no information."

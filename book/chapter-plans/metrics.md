@@ -2,7 +2,7 @@
 title: "Top-1 and recall at K"
 part: 4
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: zero-shot
 question: "What counts as success when several captions fit?"

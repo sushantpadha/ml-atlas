@@ -2,7 +2,7 @@
 title: "Gradient accumulation"
 part: 6
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: null
 question: "How can several microbatches make one optimiser update without adding CLIP negatives?"

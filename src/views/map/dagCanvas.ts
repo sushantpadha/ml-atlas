@@ -2,6 +2,7 @@
 import { byId, type Chapter } from "../../core/graph";
 import { chapterStatus } from "../../core/status";
 import { readCanvasPalette, withAlpha } from "../../theme/canvas";
+import { statusEdgeDash, statusTier } from "../shared/constellation";
 
 export type LayoutNode = {
   chapter: Chapter;
@@ -185,13 +186,13 @@ export function drawDag(
     });
   });
 
-  // Curved Bezier edges: drafted/planned ALWAYS dashed/dotted regardless of read state.
+  // Curved Bezier edges: unwritten ALWAYS dotted, pre-review ALWAYS dashed regardless of read state.
   for (const [aId, bId] of dag.edges) {
     const pa = posMap.get(aId);
     const pb = posMap.get(bId);
     if (!pa || !pb) continue;
     const bothDone = done.has(aId) && done.has(bId);
-    const dstStatus = chapterStatus(bId);
+    const dash = statusEdgeDash(chapterStatus(bId));
     const touchesSel =
       aId === selectedId ||
       bId === selectedId ||
@@ -201,8 +202,7 @@ export function drawDag(
     const cx = (pa.x + pb.x) * 0.5;
     ctx.save();
     ctx.beginPath();
-    if (dstStatus === "planned") ctx.setLineDash([2, 3]);
-    else if (dstStatus === "drafted") ctx.setLineDash([5, 3]);
+    if (dash) ctx.setLineDash(dash);
     ctx.moveTo(pa.x, pa.y);
     ctx.bezierCurveTo(cx, pa.y, cx, pb.y, pb.x, pb.y);
     ctx.lineWidth = touchesSel ? 2.2 : bothDone ? 1.8 : 1.05;
@@ -214,13 +214,12 @@ export function drawDag(
     ctx.restore();
   }
 
-  // Nodes: fill = read state (solid filled = done, hollow = unread).
-  // Border = editorial status (dashed = drafted, dotted = planned, solid = reviewed/done).
+  // Nodes: fill = reader progress (solid filled = read, hollow = unread).
+  // Border = editorial status (dotted = unwritten, dashed = in progress, solid = reviewed/published/done).
   for (const n of layout) {
     const col = pal.parts[n.chapter.part] ?? pal.ink;
     const isDone = done.has(n.chapter.id);
-    const status = chapterStatus(n.chapter.id);
-    const isWip = status === "drafted" || status === "planned";
+    const tier = statusTier(chapterStatus(n.chapter.id));
     const isTarget = n.chapter.id === targetId;
     const isSel = n.chapter.id === selectedId;
     const isHov = n.chapter.id === hoveredId;
@@ -237,8 +236,8 @@ export function drawDag(
     ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
     ctx.fillStyle = isDone ? col : pal.paper;
     ctx.fill();
-    if (isWip) {
-      ctx.setLineDash(status === "planned" ? [1.8, 1.8] : [3, 2]);
+    if (tier !== "ready") {
+      ctx.setLineDash(tier === "unwritten" ? [1.8, 1.8] : [3, 2]);
       ctx.lineWidth = isTarget ? 2.2 : 1.65;
       ctx.strokeStyle = isDone ? pal.ink : col;
       ctx.stroke();

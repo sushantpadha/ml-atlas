@@ -2,7 +2,7 @@
 title: "Gaussian discriminant analysis"
 part: 1
 tier: short
-status: reviewed
+status: published
 map-parent: discriminative-generative
 question: "How can Gaussian class models produce a classifier?"
 essence: "Gaussian discriminant analysis fits a Gaussian density to the inputs of each class and classifies by Bayes' rule. With a shared covariance the boundary is a hyperplane and the posterior has the form of logistic regression, and with separate covariances the boundary is in general quadratic."

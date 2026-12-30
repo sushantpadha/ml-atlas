@@ -2,7 +2,7 @@
 title: "KV cache"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: null
 question: "Why avoid recomputing past keys and values during generation?"
 essence: "In a causal model a new token leaves the keys and values of earlier tokens unchanged, so generation can store them and compute only the new row, as long as old positions keep their numbers. The store grows with every token and is read at every step, so this memory traffic, more than arithmetic, often limits decoding speed."

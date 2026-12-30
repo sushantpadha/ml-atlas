@@ -2,7 +2,7 @@
 title: "Representation learning"
 part: 4
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: null
 question: "Which features should two views share?"

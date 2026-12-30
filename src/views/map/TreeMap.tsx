@@ -7,9 +7,10 @@ import {
   type SetStateAction,
 } from "react";
 import { byId, type Chapter } from "../../core/graph";
-import { chapterStatus, written } from "../../core/status";
+import { chapterStatus, statusInfo, written } from "../../core/status";
 import type { Progress } from "../../core/storage";
 import { StatusBadge } from "../shared/components";
+import { statusTier } from "../shared/constellation";
 import { children, descendants, visible, type layoutPart } from "./tree";
 import {
   IconUnread,
@@ -59,6 +60,8 @@ function Branch({
   const nested = descendants(n).slice(1);
   const { idx, isStart, isEnd, isNext } = stopMeta(n, tree);
   const reading = !done.has(n.id) && !!progress[n.id]?.length;
+  const status = chapterStatus(n.id);
+  const statusLabel = statusInfo[status].label;
   return (
     <div className="branch">
       <button
@@ -111,8 +114,8 @@ function Branch({
         onClick={() => select(n)}
         onDoubleClick={() => (location.hash = "/" + n.id)}
         aria-current={n === selected}
-        data-status={chapterStatus(n.id)}
-        title={n.question + " " + n.idea}
+        data-status={status}
+        title={`${statusLabel} — ${n.question} ${n.idea}`}
       >
         {(isStart || isEnd || isNext) && (
           <span className="tour-badges">
@@ -125,11 +128,15 @@ function Branch({
         )}
         <span
           aria-label={
-            (done.has(n.id)
-              ? "Done"
-              : progress[n.id]?.length
-                ? "Reading"
-                : "Unread") + (noted.has(n.id) ? ", has notes" : "")
+            `Reading: ${
+              done.has(n.id)
+                ? "Read"
+                : progress[n.id]?.length
+                  ? "Reading"
+                  : "Unread"
+            }` +
+            (noted.has(n.id) ? ", has notes" : "") +
+            `. Chapter status: ${statusLabel}`
           }
         >
           <span className="node-state" aria-hidden="true">
@@ -337,13 +344,13 @@ export function TreeCanvas({
         " " +
         end;
     const targetStatus = chapterStatus(b.id);
-    const wipEdge = targetStatus === "drafted" || targetStatus === "planned";
+    const tier = statusTier(targetStatus);
     return (
       <path
         key={a.id + b.id + cross}
         className={[
           cross ? "cross" : isTour && a.onRoute && b.onRoute ? "route" : "",
-          wipEdge ? `is-${targetStatus}` : "",
+          tier !== "ready" ? `is-${tier}` : "",
         ]
           .filter(Boolean)
           .join(" ")}

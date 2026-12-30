@@ -2,7 +2,7 @@
 title: "MoCo"
 part: 4
 tier: standard
-status: reviewed
+status: published
 map-parent: infonce
 question: "How can a small batch supply many negatives?"
 essence: "MoCo compares each query with a queue of keys from recent batches, so the number of negatives does not depend on the batch size. A slow moving average of the query encoder produces the keys, which keeps old and new keys comparable."

@@ -2,7 +2,7 @@
 title: "SIMT execution"
 part: 6
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: cpu-gpu
 question: "How does one instruction run across many data elements?"

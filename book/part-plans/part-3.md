@@ -6,195 +6,195 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 ## tokens: Tokens
 
 Text is cut into pieces from a fixed list and an image into square patches of a fixed size, and each becomes one row of the model's input. Smaller units give more rows, and full self-attention, which scores every ordered pair of rows, costs the square of their number.
-- full, reviewed. Has text, exercises.
+- full, published. Has text, exercises.
 - teaches: Token, Vocabulary.
 - graph-edges: needs shapes; needed by embeddings, bert, gpt, tokenisers, bpe; same idea as shapes, naive-bayes, k-means.
 
 ## embeddings: Embeddings
 
 An embedding table gives every token its own learned row of numbers, so no token's vector constrains another's. Reading a row is a product with a one-hot vector, so through the lookup a row receives the sum of the gradients at every position that holds its token.
-- full, reviewed. Has text, exercises.
+- full, published. Has text, exercises.
 - teaches: Embedding, Weight tying.
 - graph-edges: needs tokens, matmul, shapes; needed by attention, positions, vit, bert, gpt; same idea as matmul, word2vec.
 
 ## attention: Attention as a soft lookup
 
 Attention scores each key against a query, turns the scores into weights with a softmax and returns the weighted average of the values. These weights alone maximise expected score plus entropy, so if the scores stay in a fixed range, even the best key's weight shrinks towards zero as keys are added.
-- full, reviewed. Has text, exercises.
+- full, published. Has text, exercises.
 - teaches: Attention.
 - graph-edges: needs embeddings, dot, matmul, softmax; needed by scaling, heads, masks, positions, transformer-mlp, block, rope, mqa, mla, sliding-window, sparse-attention, linear-attention, hybrids, attention-io, kv-cache, interpretability; covers bahdanau-attention, scaling; same idea as softmax, kernels, kernel-regression, trees, bahdanau-attention, transformer-mlp, moe; trades off with linear-attention; made practical by flashattention.
 
 ## scaling: Why we divide by the square root of d_h
 
 If the coordinates of a query and a key are independent with mean zero and variance one, their dot product has variance equal to the head width, and dividing by its square root brings the variance back to one. Weights then do not sharpen as heads widen at the start of training, with no guarantee once training has begun.
-- full, reviewed. Has text, exercises.
+- full, published. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs attention, variance, softmax; needed by block; covered by attention; same idea as temperature.
 
 ## heads: Multi-head attention
 
 A single attention head weights every feature of its output with the same weights. Several heads that split the model width, each with its own weights and mixed by one output matrix, lift this restriction without adding projection weights.
-- full, reviewed. Has text, exercises.
+- full, published. Has text, exercises.
 - teaches: Multi-head attention, Induction head.
 - graph-edges: needs attention, matmul, shapes; needed by block, mqa, gqa, mla, structured, a0; covered by block; same idea as low-rank; trades off with mqa.
 
 ## masks: Causal and padding masks
 
 Adding minus infinity to the score of every key a query must not read, before the softmax, gives exactly the softmax over the allowed keys and passes no gradient to the hidden scores. This needs at least one allowed key for every query.
-- full, reviewed. Has text, exercises.
+- full, published. Has text, exercises.
 - teaches: Attention mask.
 - graph-edges: needs attention, softmax; needed by block, gpt, sliding-window, kv-cache; covered by gpt; same idea as kernel-regression, online-softmax.
 
 ## positions: Position information
 
 Without a mask or position information, reordering the tokens only reorders the outputs of self-attention, so order has to be supplied. Added sinusoidal vectors have dot products that depend only on their offset, but the attention scores of real tokens do not keep this property.
-- full, reviewed. Has pack, text, exercises.
+- full, published. Has pack, text, exercises.
 - teaches: Positional encoding.
 - graph-edges: needs embeddings, attention; needed by block, vit, rope, long-context; same idea as kernels; replaced by rope.
 
 ## transformer-mlp: The transformer MLP
 
 After attention, the same two-layer network rewrites each token's row on its own, widening it, applying a nonlinear function and mapping it back. Without that function the two layers collapse into one affine map.
-- full, reviewed. Has text, exercises.
+- full, published. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs mlp, activations, shapes, attention; needed by block, swiglu, moe; covered by block; same idea as convolution, attention; generalised by moe.
 
 ## block: The pre-LN transformer block
 
 A pre-LN block adds two updates to a table of token rows, attention that mixes rows with weights computed from them and an MLP that rewrites each row alone, each reading a layer-normalised copy. With the attention weights held fixed, h heads form a linear map that is a sum of at most h products of a map on tokens and a map on features.
-- full, reviewed. Has pack, text, exercises.
+- full, published. Has pack, text, exercises.
 - teaches: Residual stream, Permutation equivariance, Transformer, Pre-LN block.
 - graph-edges: needs attention, scaling, heads, masks, positions, transformer-mlp, residual, layernorm; needed by vit, bert, gpt, clip, redundancy, tensor-parallel, pipeline-parallel, a0; covers heads, transformer-mlp, rmsnorm, swiglu; same idea as boosting.
 
 ## vit: Vision Transformer
 
 ViT cuts an image into patches, projects each to a token row and runs an unmasked transformer encoder, reading one added class row to classify. With pixels as tokens, relative position scores and enough heads and width, one attention layer can approximate any convolution on bounded inputs as closely as wanted, which says nothing about what training on patches finds.
-- full, reviewed. Has pack, text, exercises.
+- full, published. Has pack, text, exercises.
 - teaches: Vision Transformer, Convolution, Inductive bias, Class token.
 - graph-edges: needs block, embeddings, positions; needed by masked-image, clip, deit; same idea as bert; replaced convolution.
 
 ## bert: BERT
 
 BERT hides some input tokens and trains an encoder that reads both left and right to recover them, and its token rows then serve classification and labelling tasks. Its loss supplies no probability for a whole sentence, so it gives no direct way to generate text.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: BERT, Masked language modelling.
 - graph-edges: needs block, tokens, embeddings; covered by gpt; same idea as autoencoders, vit, masked-image; trades off with gpt.
 
 ## gpt: GPT
 
 A transformer whose mask lets each position read only itself and earlier tokens computes every next-token distribution of a sequence in one pass. For any parameters their product is a normalised distribution over fixed-length sequences with a given first token, so maximum likelihood on raw text becomes one classification per position.
-- full, reviewed. Has pack, text, exercises.
+- full, published. Has pack, text, exercises.
 - teaches: Language model, GPT, Context window, Teacher forcing, In-context learning.
 - graph-edges: needs block, tokens, embeddings, masks; needed by decoding, vlm, sequence-kd, reverse-kl, traces, kaplan-scaling, sft, policy-gradients, chain-of-thought, verifiers, agents-tools; covers masks, bert; same idea as mle, recipe, discriminative-generative, nearest-neighbours; trades off with bert.
 
 ## tokenisers: Tokenisers
 
 A tokeniser normalises text, cuts it into pieces from a fixed list and gives each piece an integer id. If the pieces join to spell the normalised string, information is lost only in the normalisation or when a piece has no id.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Tokeniser.
 - graph-edges: needs tokens; same idea as entropy.
 
 ## bpe: Byte pair encoding
 
 Byte pair encoding builds a vocabulary by repeatedly merging the most frequent adjacent pair of symbols in a corpus, and cuts a new word by replaying those merges in order. The method is greedy, so its list need not be the best one of that size.
-- short, reviewed. Has text, exercises.
+- short, published. Has text, exercises.
 - teaches: Byte pair encoding.
 - graph-edges: needs tokens; same idea as trees.
 
 ## decoding: Decoding
 
 A decoding rule turns a model's next-token probabilities into text one token at a time, and neither taking the likeliest token nor beam search need find the most probable sequence. That sequence is sure to be the best answer when only an exact match counts, and need not be otherwise.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Greedy decoding, Beam search.
 - graph-edges: needs gpt; needed by decoder-sampling; same idea as search; made practical by kv-cache, speculative-decoding.
 
 ## decoder-sampling: Sampling strategies
 
 When tokens are drawn at random, temperature sharpens or flattens the next-token probabilities without changing their order, and truncation removes unlikely tokens before the draw. Truncation matters because unlikely tokens can together hold enough probability that one is almost surely drawn somewhere in a long text.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Nucleus sampling, Probability truncation, Top-k sampling.
 - graph-edges: needs decoding, softmax; same idea as temperature.
 
 ## rope: RoPE
 
 RoPE rotates each pair of query and key coordinates by an angle proportional to the token's position, so their dot product depends on the two positions only through the offset, for any content. This alone gives nearby tokens no extra weight and promises nothing at offsets longer than those seen in training.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Rotary position embedding.
 - graph-edges: needs positions, attention; needed by mla; same idea as dot, long-context; replaced positions.
 
 ## rmsnorm: RMSNorm
 
 RMSNorm divides each token's features by their root mean square and applies a learned gain, without subtracting the mean. Ignoring the small stabilising constant, its output does not change when a row is rescaled by a positive number, but unlike layer norm it changes when a constant is added to every feature.
-- short, reviewed. Has text, exercises.
+- short, published. Has text, exercises.
 - teaches: RMSNorm.
 - graph-edges: needs layernorm, variance; covered by block; same idea as dot; trades off with layernorm.
 
 ## swiglu: SwiGLU
 
 SwiGLU replaces the MLP's hidden layer by the product of two linear projections, one passed through the smooth function SiLU, so a hidden unit can multiply two features of a token. At equal parameter count its hidden width is two thirds as large.
-- short, reviewed. Has text, exercises.
+- short, published. Has text, exercises.
 - teaches: SwiGLU.
 - graph-edges: needs transformer-mlp, activations; covered by block; same idea as lstm.
 
 ## mqa: Multi-query attention
 
 Multi-query attention keeps a query projection per head but lets all heads read one shared key and value projection. At fixed head width this divides the key-value cache by the number of heads, which speeds token-by-token decoding far more than training.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Multi-query attention.
 - graph-edges: needs heads, attention; needed by gqa; same idea as kv-cache; fixed by gqa; trades off with heads.
 
 ## gqa: Grouped-query attention
 
 Grouped-query attention splits the query heads into groups and gives each group one key and value head, so the cache scales with the number of groups. A trained multi-head model can be converted by averaging each group's key and value projections and training briefly.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Grouped-query attention.
 - graph-edges: needs mqa, heads; same idea as inheritance; fixes mqa; trades off with mla.
 
 ## mla: Multi-head latent attention
 
 Multi-head latent attention caches one short vector per token and lets each head derive its keys and values from it by learned matrices, scoring against the vector directly. This shrinks the cache many times at the cost of more arithmetic per cached token.
-- short, reviewed. Has text, exercises.
+- short, published. Has text, exercises.
 - teaches: Multi-head latent attention.
 - graph-edges: needs heads, attention, rope; same idea as low-rank, pca; trades off with gqa.
 
 ## sliding-window: Sliding-window attention
 
 Each query reads only itself and a fixed number of positions just before it, so the number of scored pairs grows linearly with the length, if the GPU code skips the rest. Stacked layers reach further, but a path between two positions does not guarantee that information survives along it.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Sliding-window attention.
 - graph-edges: needs attention, masks; needed by sparse-attention; same idea as convolution.
 
 ## sparse-attention: Sparse attention
 
 A sparse pattern scores only chosen query-key pairs. A layer with a local window about the square root of the length wide, then one that reads at intervals of that same size, gives every earlier position a path to each later one with far fewer pairs, though a path does not mean a trained model uses it.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Sparse attention.
 - graph-edges: needs sliding-window, attention; same idea as moe.
 
 ## linear-attention: Linear attention
 
 If the weight of a key is a dot product of a fixed number of nonnegative features of query and key, keys and values can be summed once before any query arrives, so cost grows linearly with length and causal decoding keeps a state of fixed size. This is a different kernel from softmax attention, and a fixed state cannot keep arbitrarily many tokens apart.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Linear attention.
 - graph-edges: needs attention; same idea as kernels, kernel-approximation, kernel-regression, rnn, state-space-models, attention-tiling; trades off with attention.
 
 ## state-space-models: State space models
 
 A state space model keeps a fixed-size summary of past inputs, updated by a rule that is linear in that state, so a whole training sequence can be evaluated in parallel and decoding needs constant memory. A state with finitely many values cannot copy arbitrary sequences longer than it can encode.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: State space model.
 - graph-edges: needs matmul; needed by hybrids; same idea as momentum, linear-attention, online-softmax, kv-cache.
 
 ## hybrids: Attention and state space hybrids
 
 A hybrid keeps full attention in a few layers and fixed-size state space layers in the rest, so its cache shrinks in proportion while some layers can still look up any earlier token. The saving is a constant factor, and the cache still grows with the text.
-- short, reviewed. Has text, exercises.
+- short, published. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs state-space-models, attention; same idea as long-context.
 
 ## moe: Mixture of experts
 
 A router sends each token to a few of many expert MLPs, so stored weights can grow while arithmetic per token stays fixed. This needs tokens spread evenly over experts, and all weights must still be held in memory.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Mixture of experts.
 - graph-edges: needs transformer-mlp, softmax; needed by expert-parallel; same idea as k-means, trees, attention, sparse-attention; generalises transformer-mlp.

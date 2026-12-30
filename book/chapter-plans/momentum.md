@@ -2,7 +2,7 @@
 title: "Momentum"
 part: 0
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: sgd
 question: "How can an optimizer reduce zigzagging across a narrow valley?"

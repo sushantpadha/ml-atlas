@@ -2,7 +2,7 @@
 title: "Progressive compression"
 part: 5
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: inheritance
 question: "Why shrink a model in stages?"

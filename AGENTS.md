@@ -1,5 +1,7 @@
 # ML atlas
 
+Before choosing agents or handing off work, follow the [L1 to L5 model guide](docs/workflow.md#who-does-each-step).
+
 - Given a step and chapter ids, read `docs/steps/<step>.md` and only what it names.
 - Without a step, read [MAP.md](MAP.md), which says where everything is and what to read for each task. To pick work, read `docs/next.md`.
 - To recover a session, run `rtk git log -10` and `rtk git status`.

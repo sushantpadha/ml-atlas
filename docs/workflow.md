@@ -10,7 +10,7 @@ Work top-down. Settle what the chapter covers, then its structure, then its fact
 | 4 | [Check](steps/check.md) | The chapter-plan, text and pack | `checks/<id>.py`, corrected text, proposed glossary and notation entries, a check verdict | All five checks in its file pass |
 | 5 | [Connect](steps/connect.md) | The text and part-plan | Links, graph-edges and exercises where they help | Each kind has been considered. Adding nothing is a valid result. |
 | 6 | [Review](steps/review.md) | The finished chapter | Rewritten prose and a review verdict | The argument flows, the voice fits, and the links and exercises help |
-| 7 | [Publish](steps/publish.md) | Both verdicts and the proposed entries | A merged branch, updated shared lists, new plans, status `reviewed` | Every match of a new glossary term has the right sense, the repo checks pass, and it is pushed. The owner sets `done` after reading. |
+| 7 | [Publish](steps/publish.md) | Both verdicts and the proposed entries | A merged branch, updated shared lists, new plans, status `published` | Every match of a new glossary term has the right sense, the repo checks pass, and it is pushed. The owner sets `done` after reading. |
 
 Related chapters go through Scope together. A chapter with a `coveredBy` edge skips Research and uses that survey's pack.
 
@@ -22,36 +22,36 @@ Commits end each step, and only Publish pushes. A step edits its own chapter's f
 
 The `status` key in `book/chapter-plans/<id>.md` holds it, and `npm run check` compares it with the files.
 
-| Status | Means | Set by |
-| --- | --- | --- |
-| `planned` | No text | Scope |
-| `drafted` | Written, not yet through Check and Review | Draft, or Check when it reopens a chapter |
-| `reviewed` | The review file starts with `PASS` | Publish |
-| `done` | The owner signed it off | The owner |
+Each status records the last step completed. The owner signs off separately.
 
-For a `drafted` chapter, start with [Check](steps/check.md). If its review file already starts with `CHECKED` for the current draft, continue with [Connect](steps/connect.md). Follow the review file if it starts with `FAIL`.
+| Step | Status | What the reader can expect |
+| --- | --- | --- |
+| Scope | `planned` | The question and topics are set. |
+| Research | `researched` | The research pack is ready for Draft. |
+| Draft | `drafted` | The text is ready for Check. |
+| Check | `checked` | The check verdict is `CHECKED`. |
+| Connect | `connected` | The writer has considered links and exercises. |
+| Review | `reviewed` | The review verdict is `PASS`. |
+| Publish | `published` | The chapter is in the private book on main. |
+| Owner | `done` | The owner has read and approved the chapter. |
+
+Continue with the next step. For a `drafted` chapter, start with [Check](steps/check.md). If the verdict is `FAIL`, follow the review file. A chapter that shares a pack can go straight from Scope to Draft once the pack covers its topics.
 
 ## Who does each step
 
-| Level | Models | Use for |
+Use the first model in each row by default. Pick the lowest level that can do the work.
+
+| Level | Models in order of preference | Work |
 | --- | --- | --- |
-| Light | Haiku, Helium | Finding files, counting, moving text without changing it |
-| Solid | Sonnet high, Sol medium | Work with a clear right answer |
-| Strong | Opus medium or high, Sol high, Astra | Decisions about scope, and prose |
+| L1 | Gemini Helium, GPT-6.1 Terra, GPT-6 Luna, Haiku 5.5 | Implement code, run simple checks with objective rules and collect facts. |
+| L2 | GPT-6.2 Sol, Sonnet 5.6 | Handle well-scoped work that needs judgement and coordinate small tasks. |
+| L3 | Sonnet 5.6 high, Opus 5.6 medium | Coordinate a medium-sized project with a clear scope. |
+| L4 | Opus 5.6, GPT-6.3 Astra | Coordinate open-ended work and decide what the book should teach when the owner is unsure. |
+| L5 | GPT-6.3 Astra medium, Opus 5.6 medium | Work through the arguments of related chapters and distil the intuition that determines how to organise them. |
 
-| Step | Level | Suggested agent |
-| --- | --- | --- |
-| Scope | Strong | Opus medium, one group of related chapters per session. Astra for a disputed or very technical topic. |
-| Research | Solid | Sonnet medium, one chapter per session |
-| Draft | Solid | Sonnet high. Opus medium for a full survey with a hard proof. |
-| Check | Solid | Sol medium when Sonnet drafted, Sonnet high when Sol did. |
-| Connect | Solid | Sonnet medium |
-| Review | Strong | Opus medium. Sonnet high is good enough for short chapters. |
-| Publish | Solid | The coordinating session |
+Give a full survey its own session. Start Check and Review in fresh sessions. Use L1 for mechanical checks and L2 or above for judgements.
 
-Check and Review each start in a fresh session. Neither uses a Light model.
-
-Codex usage is scarce and shared by Astra and Sol. A Codex session does one task from a prepared context, uses plain `rtk` commands and starts no subagents.
+Prepare the next handoff before context or credits run low, even when continuing with the same model. Pass on the goal, relevant files, decisions, checks run and next task. Hand off each independent task as soon as it is clear. Let the agent choose how to do it and intervene when scope, cost or a blocker changes.
 
 ## Style docs
 
@@ -69,7 +69,7 @@ A step loads only the ones it needs. Review loads them all.
 
 ## Coordinate
 
-A coordinating session chooses the work in `docs/next.md`, starts an agent for each step and does Publish itself. It does no other step. Give each agent up to three chapters that share an argument, except where the table above says one. Run at most three Research agents at once. Start a `reviewer` agent with the model from the table, and this prompt:
+A coordinating session chooses the work in `docs/next.md`, starts an agent for each step and does Publish itself. It does no other step. Give each agent up to three chapters that share an argument, except for Research and full surveys, which get one. Run at most three Research agents at once. Give each agent this prompt.
 
 > Follow docs/steps/<step>.md for: <ids>. Work in <worktree>. No subagents.
 

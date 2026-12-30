@@ -2,7 +2,7 @@
 title: "Model evaluation"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: scaling-after-chinchilla
 question: "How can a benchmark result be made comparable?"
 essence: "A benchmark score belongs to a model together with its prompt, inference settings, tools and scoring rule, so two scores compare models only when these are held fixed. A finite set of independent questions still leaves sampling error, which for two models tested on the same questions comes from their differences question by question."

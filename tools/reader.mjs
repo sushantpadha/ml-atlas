@@ -585,9 +585,18 @@ async function phone(width) {
   assert((await page.locator(".glossary-card").count()) >= 10);
   assert.equal(await page.locator(".glossary-draft").count(), 0);
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
-  await page.evaluate(() => (location.hash = "/projections"));
-  await page.locator(".planned-callout").waitFor();
-  assert.equal(await page.locator(".status-badge.status-planned").count(), 1);
+  for (const [id, status] of [
+    ["projections", "planned"],
+    ["batchnorm", "researched"],
+    ["variance", "published"],
+    ["kernels", "done"],
+  ]) {
+    await page.evaluate((id) => (location.hash = "/" + id), id);
+    await page.locator(`article .status-badge.status-${status}`).waitFor();
+    assert.equal(await page.locator("article .chapter-meta-row .status-badge").count(), 1);
+    assert.equal(await page.locator(".planned-callout").count(), Number(status === "planned" || status === "researched"));
+    assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+  }
   await page.evaluate(() => (location.hash = "/bibliography"));
   await page.locator(".bib-entry").first().waitFor();
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));

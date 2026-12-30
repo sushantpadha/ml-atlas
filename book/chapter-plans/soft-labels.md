@@ -2,7 +2,7 @@
 title: "Soft labels"
 part: 5
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: redundancy
 question: "When two teachers give the same answer with the same confidence, what more can their probabilities teach a student?"

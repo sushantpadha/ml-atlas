@@ -2,7 +2,7 @@
 title: "Paged attention"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: continuous-batching
 question: "How can a server allocate KV cache without large contiguous blocks?"
 essence: "Paged attention stores each key and value cache in small blocks of equal size, taken as the text grows and found through a table, so a sequence wastes less than one block and equal prefixes can share blocks. The attention result is the same in exact arithmetic, and one long sequence still needs just as much cache."

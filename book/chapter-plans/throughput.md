@@ -2,7 +2,7 @@
 title: "Throughput and latency"
 part: 6
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: null
 question: "Why can a GPU finish more training examples even if one job starts slower?"

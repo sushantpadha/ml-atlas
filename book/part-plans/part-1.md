@@ -6,70 +6,70 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 ## recipe: The model, loss and optimizer recipe
 
 A training loop needs a model, which fixes the possible predictions, a loss, which scores them against targets, and an optimiser, which searches for parameters with a small average loss. The loss decides which prediction is best, and a small training loss shows neither that the loss measures what we want nor that new data will be predicted well.
-- full, reviewed. Has text, exercises.
+- full, published. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs sgd, mle; needed by linear, discriminative-generative, kernels, trees, generalisation; same idea as gpt, rlhf.
 
 ## linear: Linear regression
 
 Linear regression predicts with a weighted sum of features, and least squares chooses the weights whose predictions are the orthogonal projection of the targets onto the span of the features. The fitted values are always unique, and the weights are unique exactly when the features are linearly independent.
-- full, reviewed. Has pack, text, exercises.
+- full, published. Has pack, text, exercises.
 - teaches: Least squares, Linear regression.
 - graph-edges: needs recipe, matmul, variance; needed by ridge, lasso, logistic, mlp; covers projections, least-squares; same idea as least-squares, pca, interpretability; fixed by ridge, logistic.
 
 ## ridge: Ridge regression
 
 Ridge regression adds a positive multiple of the squared weight norm to the squared error. This makes the solution unique and shrinks it most along the directions that the data determine least.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Ridge regression.
 - graph-edges: needs linear; same idea as priors-map, adamw, svm, double-descent; fixes linear; trades off with lasso.
 
 ## lasso: Lasso regression
 
 The lasso adds the sum of the absolute weights, times a penalty strength, to half the squared error. A feature has weight zero whenever its inner product with the residual is smaller in size than that strength, so a large enough strength gives exact zeros. The selected features need not be the ones that generated the target, and the penalty biases the weights that remain towards zero.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Lasso, Coordinate descent, Shrinkage, Sparse autoencoder.
 - graph-edges: needs linear; same idea as activations, interpretability; trades off with ridge.
 
 ## logistic: Logistic regression
 
 Logistic regression takes a linear score of the features to be the log odds of a yes or no label and fits it by maximum likelihood. Its output is a probability only to the extent that the log odds really are linear and the data are plentiful for the number of features.
-- full, reviewed. Has pack, text, exercises.
+- full, published. Has pack, text, exercises.
 - teaches: Logistic regression, Logistic loss, Log odds, Sigmoid, Expected calibration error.
 - graph-edges: needs linear, mle, gradients; needed by softmax, discriminative-generative, gan, siglip; covers gda; same idea as naive-bayes, gda, siglip, reward-models, dpo, verifiers; fixes linear; generalised by softmax.
 
 ## softmax: Softmax regression
 
 Softmax regression gives K exclusive classes probabilities proportional to the exponentials of their linear scores and fits them by cross-entropy, a convex problem whose gradient in each score is the predicted probability minus the target. Only differences between scores matter, and the probabilities compare only the classes that were listed.
-- full, reviewed. Has pack, text, exercises.
+- full, published. Has pack, text, exercises.
 - teaches: Probit model, Softmax, Softmax regression, Softmax bottleneck, One-hot vector, Exponential family, Negative sampling, Sampled softmax, Neural collapse, Calibration, Label smoothing.
 - graph-edges: needs logistic, cross-entropy, matmul; needed by word2vec, bahdanau-attention, attention, scaling, masks, decoder-sampling, moe, infonce, soft-labels, softmax-tiling-problem; same idea as attention, infonce, clip, zero-shot, flashattention-backward; generalises logistic.
 
 ## discriminative-generative: Discriminative and generative models
 
 A discriminative model learns the label given the input, and a generative one models inputs and labels together and obtains the label by Bayes' rule. When both can express the same conditionals, direct fitting has the lower or equal conditional log loss with unlimited data, but need not be ahead on a small sample.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Discriminative model, Generative model, Class prior.
 - graph-edges: needs recipe, logistic, bayes; needed by naive-bayes, gda; same idea as gpt, clip.
 
 ## naive-bayes: Naive Bayes
 
 Naive Bayes assumes that the features are independent given the class, so every probability it needs can be estimated by counting, and for binary features its log odds are linear. Features that repeat one another are then counted as separate evidence, which pushes its probabilities towards 0 and 1.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Naive Bayes, Laplace smoothing.
 - graph-edges: needs discriminative-generative, bayes; same idea as logistic, tokens.
 
 ## gda: Gaussian discriminant analysis
 
 Gaussian discriminant analysis fits a Gaussian density to the inputs of each class and classifies by Bayes' rule. With a shared covariance the boundary is a hyperplane and the posterior has the form of logistic regression, and with separate covariances the boundary is in general quadratic.
-- short, reviewed. Has text, exercises.
+- short, published. Has text, exercises.
 - teaches: Gaussian discriminant analysis.
 - graph-edges: needs discriminative-generative, gaussians, bayes; covered by logistic; same idea as logistic, zero-shot.
 
 ## svm: SVMs and margins
 
 On separable data a support vector machine takes the hyperplane whose smallest distance to a training point is largest, which is half the distance between the convex hulls of the two classes, and only points at that distance can fix it. The soft margin lets points violate the margin at a cost, a hinge loss beside a penalty on the squared weights.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Support vector machine, Hinge loss, Support vector.
 - graph-edges: needs dot; same idea as ridge, kernels, triplet.
 
@@ -97,76 +97,76 @@ The gradients of a network's output define the neural tangent kernel, which gove
 ## kernel-regression: Kernel regression, Nadaraya-Watson
 
 Kernel regression predicts the target at a query as the average of the stored targets, each weighted by a nonnegative function of its closeness, which is the least squares fit of one constant around the query. Only the width of the weighting function is fitted, and the number of examples needed grows exponentially with the input dimension.
-- full, reviewed. Has text, exercises.
+- full, published. Has text, exercises.
 - teaches: Kernel regression, Leave-one-out.
 - graph-edges: needs expectation; same idea as nearest-neighbours, attention, masks, linear-attention, temperature.
 
 ## nearest-neighbours: Nearest neighbours
 
 A nearest neighbour method predicts from the stored examples closest to a query under a distance chosen in advance, and fits no parameters. With unlimited data the error of copying the single closest label is at most twice the smallest error any classifier can achieve, but with finitely many examples the result depends on the distance and grows costly in high dimensions.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Nearest neighbours, Bayes error.
 - graph-edges: needs dot, expectation; needed by metric-learning; same idea as kernel-regression, gpt, metrics.
 
 ## metric-learning: Metric learning
 
 Metric learning fits a map of the inputs so that distance after the map is smaller for pairs that should be alike than for pairs that should not, usually by asking for a margin between the two. The distance reflects only the distinctions present in the chosen pairs, and training can fail by mapping every input to one point or on pairs that carry no information.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Metric learning, Mahalanobis distance, Siamese network, Representation collapse.
 - graph-edges: needs nearest-neighbours, gradients; same idea as triplet, clip, reward-models.
 
 ## k-means: K-means
 
 K-means alternates between assigning each point to its nearest centre and moving each centre to the mean of its points, which never raises the total squared distance and so stops after finitely many rounds. The stopping point need not be the best one, and k-means++ chooses initial centres with a bound on the expected cost.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: K-means.
 - graph-edges: needs expectation; same idea as tokens, moe; generalised by em.
 
 ## em: Expectation-maximization
 
 Expectation-maximization fits a model with hidden variables by alternately computing the posterior of the hidden values under the current parameters and refitting the parameters with those probabilities as weights. No exact iteration lowers the likelihood of the observed data, but the limit can be a poor local maximum or a saddle point, and some mixture likelihoods have no maximum.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Expectation-maximisation.
 - graph-edges: needs mle, expectation, kl; needed by vae; same idea as kl, vae, rlvr; generalises k-means.
 
 ## pca: Principal component analysis
 
 Principal component analysis finds the r orthogonal directions that keep the most variance of centred data, which are also those that lose the least in squared reconstruction error, the leading right singular vectors of the data matrix. Variance is the only criterion, so the result depends on the units of each feature and ignores any labels.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Principal component analysis.
 - graph-edges: needs svd, variance; needed by autoencoders; same idea as linear, autoencoders, mla, lora.
 
 ## trees: Decision trees
 
 A decision tree predicts by nested tests on single features and returns a constant in each region that they select. It is grown greedily, each split being the one that lowers the training loss most at that step, so it can miss features that matter only together, and a small change in the data can change the whole tree.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Decision tree, Random forest.
 - graph-edges: needs recipe; needed by boosting; same idea as attention, bpe, moe.
 
 ## boosting: Boosting
 
 Gradient boosting builds a predictor as a sum of small regression trees, each fitted to the negative gradient of the loss at the current predictions and added with a small weight. It handles any differentiable loss. Later trees can fit noise, so the number of rounds must be chosen on data held out from fitting.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Boosting, Early stopping.
 - graph-edges: needs trees, gradients; same idea as sgd, residual, block.
 
 ## generalisation: Train and test error
 
 A predictor chosen to fit a sample usually does better on that sample than on new data from the same source. The gap can be bounded by how many predictors the choice could have produced, or by how much it depends on any one example, and neither bound covers data from a changed distribution.
-- full, reviewed. Has pack, text, exercises.
+- full, published. Has pack, text, exercises.
 - teaches: Generalisation, Test error.
 - graph-edges: needs recipe, sampling; needed by bias-variance-tradeoff, regularisation, augmentation, metrics, evaluation; same idea as pretraining-data, evaluation, contamination.
 
 ## bias-variance-tradeoff: Bias-variance tradeoff
 
 For squared loss, the expected error at a point, averaged over training sets, is the noise plus the squared bias of the average prediction plus the variance of the prediction around that average. The identity holds for every method but does not say how either term moves as a model grows.
-- standard, reviewed. Has text, exercises.
+- standard, published. Has text, exercises.
 - teaches: Bias-variance tradeoff.
 - graph-edges: needs generalisation, statistical-bias-variance; needed by double-descent; same idea as chinchilla, policy-gradients, self-consistency.
 
 ## double-descent: Double descent
 
 Among the fits with zero training error, the one with the smallest norm can have a test error that peaks where the model first fits every training example and then falls as features are added. The peak and the second descent are not certain, since a well-chosen ridge penalty can remove the peak and the second descent need not go below the first minimum.
-- short, reviewed. Has text, exercises.
+- short, published. Has text, exercises.
 - teaches: Double descent.
 - graph-edges: needs bias-variance-tradeoff; same idea as ridge, chinchilla.

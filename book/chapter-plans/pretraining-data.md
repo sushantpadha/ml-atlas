@@ -2,7 +2,7 @@
 title: "Pretraining data"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: null
 question: "Which properties of a corpus matter beyond its token count?"
 essence: "A pretraining corpus is whatever a selection rule keeps, so its quality can only be judged for a stated model, number of training tokens and set of tests. MinHash gives each page short keys that pages sharing many short word runs are likely to have in common, so sorting by key finds near copies among billions of pages without comparing every pair."

@@ -2,7 +2,7 @@
 title: "FlashAttention-3"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: flashattention-2
 question: "What changed for newer GPU hardware?"
 essence: "FlashAttention-3 uses the asynchronous matrix products and copy unit of NVIDIA's Hopper GPUs to overlap one tile's softmax with another's products, and loading with computing. In FP16 it gives FlashAttention-2's output up to rounding; its FP8 mode is faster but changes the numerical error."

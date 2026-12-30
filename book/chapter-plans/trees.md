@@ -2,7 +2,7 @@
 title: "Decision trees"
 part: 1
 tier: standard
-status: reviewed
+status: published
 map-parent: recipe
 question: "How can a model make predictions with nested feature tests?"
 essence: "A decision tree predicts by nested tests on single features and returns a constant in each region that they select. It is grown greedily, each split being the one that lowers the training loss most at that step, so it can miss features that matter only together, and a small change in the data can change the whole tree."

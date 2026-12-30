@@ -2,7 +2,7 @@
 title: "Masked image modelling"
 part: 4
 tier: short
-status: reviewed
+status: published
 map-parent: representation
 question: "What can hidden patches teach an encoder without labels?"
 essence: "A masked autoencoder hides most patches of an image, encodes only the visible ones and trains a small decoder to predict the pixels of the hidden ones. Under squared error the best prediction is their mean given what is visible, so the visible patches lower the loss only where they change that mean."

@@ -2,7 +2,7 @@
 title: "Byte pair encoding"
 part: 3
 tier: short
-status: reviewed
+status: published
 map-parent: tokenisers
 question: "How can a vocabulary represent common strings without giving every word its own id?"
 essence: "Byte pair encoding builds a vocabulary by repeatedly merging the most frequent adjacent pair of symbols in a corpus, and cuts a new word by replaying those merges in order. The method is greedy, so its list need not be the best one of that size."

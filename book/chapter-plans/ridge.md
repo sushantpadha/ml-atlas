@@ -2,7 +2,7 @@
 title: "Ridge regression"
 part: 1
 tier: standard
-status: reviewed
+status: published
 map-parent: linear
 question: "How can we discourage large linear-regression coefficients?"
 essence: "Ridge regression adds a positive multiple of the squared weight norm to the squared error. This makes the solution unique and shrinks it most along the directions that the data determine least."

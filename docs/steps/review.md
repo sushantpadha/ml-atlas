@@ -10,7 +10,7 @@ Make the chapter one a reader can trust and follow. This step makes judgements, 
 
 Keep section and chapter ids, correct equations, values, citations and code, figures, prediction prompts, hidden answers, and the tier's scope.
 
-In `book/reviews/<id>.md`, change `CHECKED` on the first line to `PASS`, or to `FAIL` and why. Add a `## Review` section with what changed and where to look.
+In `book/reviews/<id>.md`, change `CHECKED` on the first line to `PASS`, or to `FAIL` and why. Add a `## Review` section with what changed and where to look. Set the status to `reviewed` for `PASS` or `drafted` for `FAIL`. Run `npm run plans`.
 
 **Return** the commits, the verdict and the main changes as `file:line`.
 

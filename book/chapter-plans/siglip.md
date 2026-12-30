@@ -2,7 +2,7 @@
 title: "SigLIP"
 part: 4
 tier: standard
-status: reviewed
+status: published
 map-parent: clip
 question: "Must every caption compete for one unit of probability?"
 essence: "SigLIP replaces the softmax over a batch by a separate logistic loss for each image-caption pair, with one shared learned bias that absorbs the rarity of matches. The score matrix can then be computed in blocks and discarded, though the number of dot products is unchanged."

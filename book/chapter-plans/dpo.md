@@ -2,7 +2,7 @@
 title: "DPO"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: rlhf
 question: "Can preference pairs train a policy without fitting a separate reward model?"
 essence: "The best policy under a KL-penalised reward determines that reward up to a constant for each prompt, so DPO reads a policy's scaled log ratio to the reference as a reward and fits it to preference pairs, with no sampling, separate reward model or critic. The loss constrains only the gap between the two responses, so both can become less likely while it falls."

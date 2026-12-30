@@ -2,7 +2,7 @@
 title: "GPT"
 part: 3
 tier: full
-status: reviewed
+status: published
 map-parent: block
 question: "How can a transformer define a probability for a whole text, learn it without labels and then produce text?"
 essence: "A transformer whose mask lets each position read only itself and earlier tokens computes every next-token distribution of a sequence in one pass. For any parameters their product is a normalised distribution over fixed-length sequences with a given first token, so maximum likelihood on raw text becomes one classification per position."

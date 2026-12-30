@@ -2,7 +2,7 @@
 title: "Occupancy"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: cuda-blocks
 question: "Why can a kernel with few active warps stall?"
 essence: "Registers and shared memory limit how many warps an SM can keep resident. In a model with fixed latency L, sustaining bandwidth B takes B times L bytes in flight, so a kernel cannot reach B if its resident warps together request fewer at a time."

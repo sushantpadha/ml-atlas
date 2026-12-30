@@ -2,7 +2,7 @@
 title: "Activations and saturation"
 part: 2
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: mlp
 question: "Why does an MLP need nonlinear activations, and when do they block learning?"

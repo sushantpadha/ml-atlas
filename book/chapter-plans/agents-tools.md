@@ -2,7 +2,7 @@
 title: "Agents and tool use"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: null
 question: "How does a language model act beyond one text response?"
 essence: "An agent is a loop in which a program runs the actions that a language model writes and appends the results to the model input. A task of n steps that fail independently and unnoticed, each succeeding with probability p, succeeds with probability p to the power n, and text returned by a tool may carry instructions that the model obeys."

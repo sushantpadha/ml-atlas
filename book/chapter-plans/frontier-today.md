@@ -2,7 +2,7 @@
 title: "The frontier today"
 part: 7
 tier: short
-status: reviewed
+status: published
 map-parent: null
 question: "How should we report the current leading models?"
 essence: "On 29 December 2026 the leading closed models published no weight or training token counts in the documents opened, while some open models published enough for a rough estimate of pretraining compute. A claim that one model leads needs the model version, date, benchmark version, reasoning effort and tester, and several gaps between leaders are small."

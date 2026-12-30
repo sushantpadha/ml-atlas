@@ -2,7 +2,7 @@
 title: "GPU interconnects"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: null
 question: "What limits communication between GPUs?"
 essence: "Moving V bytes between GPUs takes about L + V/W seconds, for a start-up time L and a link bandwidth W, so a message much shorter than LW bytes gets little of that bandwidth. Links between GPUs are far slower than device memory, and measured rates can be less than half of the listed peaks."

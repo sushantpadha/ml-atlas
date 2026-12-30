@@ -2,7 +2,7 @@
 title: "Tensor cores"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: gpu-tiled-matmul
 question: "Why can suitable matrix products run much faster than scalar arithmetic?"
 essence: "A tensor core computes D = C + AB on small matrix tiles as one operation and reuses each input across many multipliers, which gives a far higher peak for supported number formats. Reaching that peak takes more operations per byte of memory traffic, so traffic and other operations limit programs sooner."

@@ -2,7 +2,7 @@
 title: "Logistic regression"
 part: 1
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: linear
 question: "When may the number that a linear classifier prints be read as a probability?"

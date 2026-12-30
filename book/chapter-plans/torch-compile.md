@@ -2,7 +2,7 @@
 title: "torch.compile"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: triton
 question: "When can graph compilation reduce PyTorch overhead?"
 essence: "torch.compile records the tensor operations a Python function performs, guards the recording with checks on its assumptions and generates fused kernels from it. It helps when traffic or dispatch overhead that fusion removes limits the run, and graph breaks and new shapes cut the gain."

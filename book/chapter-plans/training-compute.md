@@ -2,7 +2,7 @@
 title: "Training compute by year"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: null
 question: "How can we estimate the compute of a training run when its developer does not publish it?"
 essence: "Training compute is the number of arithmetic operations a training run performs, which lets runs on different hardware be compared. When unpublished it is estimated from active weights times training tokens, or from chips, time, peak speed and the share of the peak achieved, and neither estimate says what the model can do."

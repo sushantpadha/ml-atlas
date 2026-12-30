@@ -2,7 +2,7 @@
 title: "Reward models"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: sft
 question: "How can pairwise preferences guide response quality?"
 essence: "A reward model gives each response a score, fitted so that the sigmoid of the difference between two scores predicts which one a judge prefers. Comparisons fix only differences within a prompt, and the score rewards whatever separates winners from losers in the data, including cues such as length."

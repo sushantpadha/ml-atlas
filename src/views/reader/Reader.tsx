@@ -4,10 +4,11 @@ import { book } from "../../core/book";
 import { contentOf, prefetch } from "../../core/chapters";
 import { byId, parts, type Chapter } from "../../core/graph";
 import { paths, type View } from "../../core/paths";
-import { chapterStatus, written } from "../../core/status";
+import { chapterStatus, statusInfo, written } from "../../core/status";
 import type { Note, Progress, SetProgress } from "../../core/storage";
 import { InlineNotes } from "../notes/InlineNotes";
 import { Link, Readings, StatusBadge } from "../shared/components";
+import { statusTier } from "../shared/constellation";
 import { IconArrowLeft } from "../shared/icons";
 import { ChapterMinimap } from "./ChapterMinimap";
 import { DetourBar } from "./detour";
@@ -119,16 +120,18 @@ const Article = memo(function Article({
   const onTour = path === paths.tour && path.stops.includes(n);
   const stop = path.stops.indexOf(n);
   const next = stop >= 0 && path.stops[stop + 1];
+  const status = chapterStatus(n.id);
+  const statusMeta = statusInfo[status];
+  const tier = statusTier(status);
   usePrefetch(next ? next.id : "");
   return (
     <Reading value={{ id: n.id, ticks, toggle }}>
       <article className={onTour ? "on-tour" : ""}>
         <DetourBar chapter={n.id} />
         {onTour && <TourStrip path={path} stop={stop} progress={progress} />}
-        {chapterStatus(n.id) === "drafted" && (
-          <div className="wip-strip" role="status">
-            <strong>Draft, not yet reviewed</strong> — equations and wording may
-            still change.
+        {written(n.id) && tier === "wip" && (
+          <div className="wip-strip" data-status={status} role="status">
+            <strong>{statusMeta.label}</strong> — {statusMeta.summary}
           </div>
         )}
         <div className="chapter-meta-row">
@@ -137,9 +140,7 @@ const Article = memo(function Article({
             {stop >= 0 ? "　/　" + path.short + " " + (stop + 1) : ""}
           </div>
           <div className="chapter-meta-controls">
-            {chapterStatus(n.id) !== "drafted" && (
-              <StatusBadge status={chapterStatus(n.id)} />
-            )}
+            <StatusBadge status={status} />
           </div>
         </div>
         <h1>
@@ -168,11 +169,13 @@ const Article = memo(function Article({
         ) : written(n.id) ? (
           <p role="alert">This chapter did not load. Reload the page.</p>
         ) : (
-          <div className="planned-callout">
+          <div className="planned-callout" data-status={status}>
             <p>
-              <strong>Not written yet.</strong> {n.question}
+              <strong>{statusMeta.label}</strong> — {statusMeta.summary}
             </p>
-            <p>{n.idea}</p>
+            <p>
+              <strong>{n.question}</strong> {n.idea}
+            </p>
           </div>
         )}
         {!!recall?.length && (
@@ -205,7 +208,7 @@ const Article = memo(function Article({
           </p>
         ))}
         <Readings node={n} />
-        {written(n.id) && <Tick id="done" label="Chapter complete" />}
+        {written(n.id) && <Tick id="done" label="Mark chapter read" />}
         {onTour ? (
           <TourStepper path={path} stop={stop} />
         ) : (

@@ -2,7 +2,7 @@
 title: "Monte Carlo estimates"
 part: 0
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: sampling
 question: "How can sampled values estimate an intractable expectation?"

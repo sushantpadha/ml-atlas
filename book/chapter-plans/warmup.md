@@ -2,7 +2,7 @@
 title: "Learning rate warmup"
 part: 0
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: sgd
 question: "Why begin training below the planned learning rate?"

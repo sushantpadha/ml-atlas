@@ -2,7 +2,7 @@
 title: "Mixed precision"
 part: 6
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: null
 question: "How does reduced precision fit larger training runs on a small GPU?"

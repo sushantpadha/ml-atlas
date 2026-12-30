@@ -2,7 +2,7 @@
 title: "Matmul tiled for caches"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: naive-matmul
 question: "How does blocking reduce matrix traffic on a CPU?"
 essence: "Multiplying matrices in b by b tiles that stay in cache lets each loaded input entry serve b multiply-adds, so an n by n product reads about 2n^3/b input words instead of a number that grows as n^3 without the 1/b. A real cache may not keep the tiles, because it evicts by age and is divided into sets."

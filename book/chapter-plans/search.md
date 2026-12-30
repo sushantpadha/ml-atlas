@@ -2,7 +2,7 @@
 title: "Search over reasoning"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: verifiers
 question: "How can a model explore alternatives before answering?"
 essence: "Search keeps several partial solutions, asks a judge which can still succeed and spends more computation on those. With a perfect judge and independent steps drawing b proposals at each step succeeds at least as often as b independent full attempts, but a judge that passes bad steps sets a ceiling that more proposals cannot raise."

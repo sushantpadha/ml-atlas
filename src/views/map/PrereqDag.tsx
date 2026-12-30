@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { byId, type Chapter } from "../../core/graph";
+import { chapterStatus, statusInfo } from "../../core/status";
 import { onThemeChange } from "../../theme/canvas";
+import { StatusBadge } from "../shared/components";
 import { IconArrowRight } from "../shared/icons";
 import { buildPrereqGraph, drawDag, type LayoutNode } from "./dagCanvas";
 
@@ -134,8 +136,9 @@ function DagCanvas({
             top: Math.max(6, hovered.y - 34),
           }}
         >
-          {hovered.chapter.title} (
-          {done.has(hovered.chapter.id) ? "done" : "unread"})
+          {hovered.chapter.title} ·{" "}
+          {statusInfo[chapterStatus(hovered.chapter.id)].label} ·{" "}
+          {done.has(hovered.chapter.id) ? "Read" : "Unread"}
         </div>
       )}
     </div>
@@ -208,7 +211,7 @@ export function PrereqDag({ targetId, done, onSelect }: Props) {
     <div className="prereq-dag">
       <div className="prereq-dag-head">
         <span className="prereq-dag-stats">
-          {doneCount} / {dag.nodes.length} done
+          {doneCount} / {dag.nodes.length} read
         </span>
         <button
           type="button"
@@ -221,7 +224,7 @@ export function PrereqDag({ targetId, done, onSelect }: Props) {
       <div className="prereq-dag-legend" aria-hidden="true">
         <span>
           <i className="prereq-dot is-done" />
-          Done
+          Read
         </span>
         <span>
           <i className="prereq-dot is-unread" />
@@ -242,12 +245,15 @@ export function PrereqDag({ targetId, done, onSelect }: Props) {
       />
       <div className="prereq-inspector">
         <strong>{active.title}</strong>
-        <span
-          className={
-            activeDone ? "prereq-state is-done" : "prereq-state is-unread"
-          }
-        >
-          {activeDone ? "Done" : "Unread"}
+        <span className="prereq-inspector-badges">
+          <span
+            className={
+              activeDone ? "prereq-state is-done" : "prereq-state is-unread"
+            }
+          >
+            {activeDone ? "Read" : "Unread"}
+          </span>
+          <StatusBadge status={chapterStatus(active.id)} compact />
         </span>
         <div className="prereq-inspector-actions">
           {active.id !== targetId && (
@@ -276,8 +282,9 @@ export function PrereqDag({ targetId, done, onSelect }: Props) {
               <div>
                 <h3>How do I get there? — {byId.get(targetId)?.title}</h3>
                 <p>
-                  {doneCount} of {dag.nodes.length} done. Filled = read; hollow
-                  = unread. Dashed = drafted or planned.
+                  {doneCount} of {dag.nodes.length} read. Filled = read; hollow
+                  = unread. Border = status (dotted = unwritten, dashed = in
+                  progress, solid = reviewed or later).
                 </p>
               </div>
               <button
@@ -302,14 +309,17 @@ export function PrereqDag({ targetId, done, onSelect }: Props) {
             <div className="prereq-inspector is-modal">
               <div>
                 <strong>{active.title}</strong>{" "}
-                <span
-                  className={
-                    activeDone
-                      ? "prereq-state is-done"
-                      : "prereq-state is-unread"
-                  }
-                >
-                  {activeDone ? "Done" : "Unread"}
+                <span className="prereq-inspector-badges">
+                  <span
+                    className={
+                      activeDone
+                        ? "prereq-state is-done"
+                        : "prereq-state is-unread"
+                    }
+                  >
+                    {activeDone ? "Read" : "Unread"}
+                  </span>
+                  <StatusBadge status={chapterStatus(active.id)} compact />
                 </span>
                 <p className="prereq-inspector-q">{active.question}</p>
               </div>

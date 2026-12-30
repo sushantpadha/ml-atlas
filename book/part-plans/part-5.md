@@ -6,195 +6,195 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 ## redundancy: Where the parameters go
 
 Weights and arithmetic have to be counted separately in a transformer block. When the MLP is four times as wide as the model, it holds two thirds of the matrix weights at any sequence length, while attention does more multiply-accumulates than the MLP once there are more than twice as many tokens as the model width.
-- full, reviewed. Has text.
+- full, published. Has text.
 - teaches: no glossary terms.
 - graph-edges: needs block; needed by structured; covered by structured.
 
 ## magnitude: Magnitude pruning
 
 Magnitude pruning zeroes the weights of smallest absolute value and retrains the rest with those zeros fixed. When the gradient is near zero and every weight has the same positive curvature, the smallest weight is, to second order, also the one whose removal alone raises the loss least.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: Pruning.
 - graph-edges: needs gradients; needed by lottery; covered by structured; fixed by structured.
 
 ## lottery: Lottery tickets
 
 In small networks for MNIST and CIFAR-10, the weights that survive magnitude pruning train faster and to higher accuracy from their original starting values than from a new random draw. In larger networks the advantage disappears unless the weights are reset to their values from early in training.
-- short, reviewed. Has text.
+- short, published. Has text.
 - teaches: Lottery ticket hypothesis.
 - graph-edges: needs magnitude, initialisation; covered by structured.
 
 ## structured: Structured pruning
 
 Removing a feed-forward channel or attention head, with the matrix rows and columns that write and read it, leaves smaller dense matrices that compute exactly what the network with that unit switched off computed, given an elementwise activation and heads with private query, key and value maps. Cutting a coordinate of the residual stream also needs layer norm over the coordinates that remain.
-- full, reviewed. Has pack, text.
+- full, published. Has pack, text.
 - teaches: Structured pruning.
 - graph-edges: needs redundancy, heads; needed by learned-masks; covers redundancy, magnitude, lottery, learned-masks; fixes magnitude.
 
 ## learned-masks: Learnable masks
 
 Give each head, channel or width coordinate a random gate that is zero with a probability set by a trained parameter, and train gates and weights together towards a target expected size. The number of units to cut in each group is then rounded to a whole number, so the final size can differ from the expected one.
-- full, reviewed. Has text.
+- full, published. Has text.
 - teaches: no glossary terms.
 - graph-edges: needs structured, backprop; needed by inheritance; covered by structured.
 
 ## factorisation: Factoring a deployed layer
 
 A dense layer with m outputs and n inputs can be replaced by two narrow maps of inner width r, which saves weights and multiply-accumulates exactly when r is below mn/(m+n). Its outputs before the bias then lie in at most r directions, so judge the replacement on the inputs the layer sees and measure its time.
-- short, reviewed. Has pack, text.
+- short, published. Has pack, text.
 - teaches: Low-rank factorisation.
 - graph-edges: needs low-rank; same idea as lora.
 
 ## soft-labels: Soft labels
 
 A teacher's probabilities record how it ranks the classes other than its top choice, which a predicted label does not. A student matches them at a shared temperature exactly when the gap between every pair of its logits, the scores before softmax, equals the teacher's gap.
-- full, reviewed. Has pack, text.
+- full, published. Has pack, text.
 - teaches: Logit, Knowledge distillation, Soft targets.
 - graph-edges: needs softmax, entropy; needed by t-squared, families, fitnets, crd, decoupled, deit, patient, sequence-kd, affinity; covers t-squared, families, decoupled; same idea as dino, affinity, constitutional; fixed by decoupled.
 
 ## t-squared: The squared temperature factor
 
 For fixed teacher and student logits and a temperature much larger than them, the gradient of the softened distillation loss falls as one over the temperature squared, so the loss is multiplied by the squared temperature. The factor removes only this leading dependence and does not set the balance with the loss on the true label.
-- full, reviewed. Has text.
+- full, published. Has text.
 - teaches: no glossary terms.
 - graph-edges: needs soft-labels, chain, kl; needed by affinity; covered by soft-labels; same idea as temperature, loss-scaling.
 
 ## families: Distillation families
 
 A distilled student can copy the teacher's output probabilities, its hidden features or the relations between examples in a batch. The three losses differ in which changes of the student's features, such as a rotation, they cannot detect, and that difference does not say which gives better accuracy.
-- full, reviewed. Has text.
+- full, published. Has text.
 - teaches: no glossary terms.
 - graph-edges: needs soft-labels; needed by relational; covered by soft-labels.
 
 ## fitnets: FitNets and feature matching
 
 FitNets trains the lower layers of a student to predict a middle layer of the teacher through a learned map, so the two layers may differ in width and need not share coordinates. This first pass needs matching spatial sites, and only sets the starting weights for a second pass on labels and teacher outputs.
-- full, reviewed. Has text.
+- full, published. Has text.
 - teaches: Feature distillation, Hint loss.
 - graph-edges: needs soft-labels, mlp; needed by transfer; same idea as clip-kd; fixed by crd; trades off with transfer, relational.
 
 ## transfer: Attention transfer
 
 Attention transfer matches the normalised map of how strongly each location of a hidden layer responds, summed over channels, between teacher and student layers that share a grid. It needs no learned adapter, but a perfect match says nothing about which features each location holds.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: Attention transfer.
 - graph-edges: needs fitnets; trades off with fitnets.
 
 ## relational: Relational distillation
 
 Relational distillation asks the student to reproduce the teacher's ratios of distances and cosines of angles among the examples of a batch, so feature widths may differ. A student that equals the teacher up to shift, rotation, reflection and uniform scale has zero loss, so the loss alone does not fix a classifier's outputs.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: Relational distillation.
 - graph-edges: needs families; trades off with fitnets.
 
 ## crd: Contrastive representation distillation
 
 Contrastive representation distillation trains a critic, here a classifier of pairs, to tell whether a teacher feature and a student feature come from the same input, and trains the student to make that easy. The critic's score bounds the mutual information between the two features from below, though always loosely, so the loss needs no shared coordinates.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: Contrastive representation distillation.
 - graph-edges: needs soft-labels; same idea as infonce; fixes fitnets.
 
 ## decoupled: Decoupled distillation
 
 The distillation divergence is a term for the true class against all others plus a term over the wrong classes, and the second is weighted by the teacher's probability that the label is wrong. Decoupled distillation replaces both coefficients with constants, a new loss whose weights must be tuned and in which a large weight also amplifies the teacher's mistakes.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: Decoupled distillation.
 - graph-edges: needs soft-labels; covered by soft-labels; fixes soft-labels.
 
 ## deit: The DeiT distillation token
 
 DeiT gives a vision transformer a second learned token with its own head, so the class token trains on the label and the distillation token on the teacher's top class while both share every block. In the published ImageNet comparison most of the gain comes from the hard teacher target itself, and the second token adds at most a few tenths of a point.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: Distillation token.
 - graph-edges: needs vit, soft-labels.
 
 ## patient: Patient and consistent teachers
 
 Teacher and student should see the same transformed image, because with independent crops the student's best output is the teacher's average over crops, whatever crop it is shown. With shared views every new crop is a new training input, and on ImageNet a ResNet-50 student kept improving up to 9600 epochs.
-- short, reviewed. Has text.
+- short, published. Has text.
 - teaches: no glossary terms.
 - graph-edges: needs soft-labels, augmentation; same idea as algorithmic-progress.
 
 ## sequence-kd: Sequence distillation
 
 Sequence-level distillation trains the student, as on ordinary data, on the one string that a beam search in the teacher returns for each input. The best fit to that target is the single string and not the teacher's distribution, yet in the original translation experiments it improved greedy decoding more than word-level targets did.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: Sequence-level distillation.
 - graph-edges: needs soft-labels, gpt; needed by on-policy; same idea as sft; fixed by on-policy.
 
 ## reverse-kl: Forward and reverse KL
 
 Forward KL averages the log ratio under the teacher and penalises a student that misses tokens the teacher produces, while reverse KL averages under the student and penalises tokens the teacher avoids. Both are zero only when the two distributions agree, so the direction matters when the student cannot represent the teacher.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: Forward and reverse KL.
 - graph-edges: needs kl, gpt; same idea as rlhf.
 
 ## on-policy: On-policy distillation
 
 On-policy distillation samples strings from the current student and moves its next-token distribution toward the teacher's at every prefix of them, so the student is corrected where it actually goes. It needs a student whose output is already sensible, and it leaves out the part of the gradient that comes from how the sampling depends on the student.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: On-policy distillation.
 - graph-edges: needs sequence-kd; same idea as reasoning-after-r1; fixes sequence-kd.
 
 ## traces: Reasoning traces
 
 A student can learn from a teacher's written reasoning as a second target, selected by its own prompt, so that it never has to generate the reasoning at test time. On four benchmarks this beat training on labels alone, while putting the reasoning before the answer did not always do so. Neither method checks that the reasoning is correct.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: no glossary terms.
 - graph-edges: needs gpt; same idea as chain-of-thought, r1-generation.
 
 ## affinity: Affinity mimicking
 
 Affinity mimicking trains a small image encoder and text encoder to match a frozen teacher's probabilities over the captions of a batch for each image, and over its images for each caption. At finite scores both sets match exactly when, and only when, the student's table of scores is the teacher's plus one constant, even if their embedding widths differ.
-- full, reviewed. Has pack, text.
+- full, published. Has pack, text.
 - teaches: Affinity mimicking.
 - graph-edges: needs clip, soft-labels, t-squared; needed by inheritance, clip-kd, mobileclip; covers clip-kd, mobileclip; same idea as soft-labels; fixes clip; made practical by mobileclip.
 
 ## inheritance: Weight inheritance
 
 A student that is a cut-down copy of its teacher can start from the teacher's weights at the positions it keeps, chosen by a fixed rule or by trained gates. The copy does not compute the teacher's function and needs further training, and a cut on the residual stream must be the same throughout an encoder.
-- full, reviewed. Has text.
+- full, published. Has text.
 - teaches: Weight inheritance.
 - graph-edges: needs learned-masks, affinity; needed by stages; same idea as gqa.
 
 ## stages: Progressive compression
 
 Progressive compression removes weights in several cuts and distils after each from the original teacher, starting every stage from the weights of the last. In TinyCLIP's ablation two stages beat one by 2 points at equal epochs, but the two-stage run also computed more, so no advantage at equal cost is shown.
-- full, reviewed. Has text.
+- full, published. Has text.
 - teaches: Progressive compression.
 - graph-edges: needs inheritance; needed by paper.
 
 ## clip-kd: Comparing CLIP distillation methods
 
 Among single losses, TinyCLIP finds matching image-text distributions best and CLIP-KD finds regression onto the teacher's embeddings best, but TinyCLIP never tested that regression, and the two differ in starting weights, data and budget. A ranking of distillation losses holds for the recipe it was measured in, and crossing the starting weights with the loss would test whether it carries over.
-- full, reviewed. Has text.
+- full, published. Has text.
 - teaches: no glossary terms.
 - graph-edges: needs affinity, metrics; covered by affinity; same idea as fitnets.
 
 ## mobileclip: MobileCLIP
 
 A teacher's embedding depends only on its own input, so for augmented views and captions fixed in advance it can be computed once and stored, while the probabilities must be formed again from each batch. Storing saves time only if later epochs repay the preparation, and a finite set of views limits reuse.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: no glossary terms.
 - graph-edges: needs clip, affinity; covered by affinity; same idea as scaling-after-chinchilla; makes practical affinity.
 
 ## formats: Number formats
 
 With a fixed number of bits, a number format trades range against precision. Floating point spaces its values in proportion to their size, so an update below half the local gap is lost on rounding to nearest, while an integer grid has the same gap everywhere.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: Floating-point format.
 - graph-edges: needs precision; needed by ptq.
 
 ## ptq: Post-training quantisation
 
 Post-training quantisation puts the numbers of a trained model on a uniform grid without training it again, where a wide range rounds coarsely and a narrow one clips the outliers. The range that gives the smallest error in a tensor need not give the smallest error in the layer's output.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: Quantisation, Post-training quantisation.
 - graph-edges: needs formats; needed by qat; same idea as flashattention-3; trades off with qat.
 
 ## qat: Quantisation-aware training
 
 Quantisation-aware training rounds weights and activations in the forward pass and treats rounding as the identity inside the representable range in the backward pass. The gradient is biased, but it lets a real-valued copy of each weight gather small steps until its rounded value changes.
-- standard, reviewed. Has text.
+- standard, published. Has text.
 - teaches: Quantisation-aware training, Straight-through estimator.
 - graph-edges: needs ptq, backprop; trades off with ptq.

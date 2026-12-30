@@ -2,7 +2,7 @@
 title: "FitNets and feature matching"
 part: 5
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: families
 question: "How can layers of different widths agree?"

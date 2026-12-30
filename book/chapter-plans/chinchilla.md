@@ -2,7 +2,7 @@
 title: "Chinchilla compute allocation"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: kaplan-scaling
 question: "For a fixed training budget, how large should the model be and how much text should it see?"
 essence: "Under a fixed training compute budget and the recipe of Hoffmann and colleagues, loss is lowest when the number of parameters and the number of training tokens both grow roughly as the square root of the compute. This favours smaller models trained on more tokens than earlier practice used, although the best ratio of tokens to parameters depends on the data and the fit."

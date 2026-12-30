@@ -2,7 +2,7 @@
 title: "What compute jumps enabled"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: algorithmic-progress
 question: "How can we link a compute jump to a new result?"
 essence: "A new system usually differs from an older one in data, architecture, recipe and test as well as in compute, so the gap between their scores does not measure what compute did. It does so only for two runs in which nothing else that affects the score changed, and then only for that setup."

@@ -1,6 +1,14 @@
 # Findings from cleaning the chapter-plans
 
-The owner decides on each item. Each list puts the most important first. **Yes** means I recommend it, **Later** means it can wait, and **No** means I advise against it. Line numbers are those of the text on 2026-12-30. A path such as `variance.mdx:41` is in `book/chapters/`.
+The owner put corrections first. Each list puts the most important first. **Yes** means I recommend it, **Later** means it can wait, and **No** means I advise against it. Line numbers are those of the text on 2026-12-30. A path such as `variance.mdx:41` is in `book/chapters/`.
+
+## Reading order
+
+The [Parts 0 to 3 proposals](https://github.com/sushantpadha/ml-atlas/issues/10) predate the migration. Keep the changes already in the plans. The tour now puts `chain` and `backprop` before `activations` and `initialisation`, `variance` before `sgd`, and `monte-carlo` before `learned-masks`. The LLM path already puts `kv-cache` between `gpt` and `mqa`.
+
+- **Yes** Teach KL before InfoNCE and soft labels. Both use it before its current tour stop.
+- **Yes** Keep the worked example of kernel regression on the tour. Make the full theory of kernels optional.
+- **Yes** Put the cache budget before the attention variants that shrink it. Check the prerequisite links as well as the fixed LLM path.
 
 ## Chapters to merge or drop
 
@@ -10,7 +18,8 @@ All of these are planned and unwritten.
 - **Yes** Drop `statistical-bias-variance`. Its main result is identity 4 at `variance.mdx:41`. `bias-variance-tradeoff` then needs `variance` instead, and the link at `variance.mdx:249` goes.
 - **Yes** Merge `bahdanau-attention` into `seq2seq`. `attention` already has the alignment, the additive score and its cost, and the experiment on sentence length. The annotations and the decoder update have no other home. The `sameIdea` edge of `attention` moves to `seq2seq`.
 - **Yes** Drop `projections` with `least-squares`, the only chapter that needs it. `dot` and `linear` nearly cover it.
-- **Yes** Make `lenet`, `vgg` and `inception` sections of `alexnet`. No chapter needs or links them.
+- **Yes** Introduce LeNet in `alexnet` as the earlier example of convolution and subsampling.
+- **No** Fold `vgg` and `inception` into `alexnet`. Each has a separate calculation worth teaching. VGG compares stacks of small filters with one large filter. Inception shows how reducing the channel count changes the cost of several parallel filters.
 
 ## Text changes that correct an error
 
@@ -111,3 +120,7 @@ The chapter that keeps the proof is named in each item.
 - **Later** Verify the titles of 16 more records: `bsini142`, `homeplatt1999`, `ronan2006`, `suiflam`, `peoplebaur`, `gallicaf540`, `openreviewpdf`, `kexue8130`, `kexue8265`, `onlineonline`, `researchgate261667190`, `scholarshipviewcontent`, `x1864023344435380613`, `circinii`, `mcnprequest` and `openreviewverifying`. `link000` and `webwayback` are unverified too.
 - **Later** Some older files named `paper.pdf` in `library/papers/`, such as those of `amari98` and `cox58`, are saved web pages. `tools/sources.py missing` does not count them as copies.
 - **No** `cpu-gpu.mdx:28` is tour stop 69 and uses the bound that `roofline` teaches at 78. It states the bound itself, and a `needs` would make a cycle.
+
+## Two cuts from the rewrites
+
+A sample of eight of the 83 rewritten chapters found two omissions. Restore the warning in `embeddings` to check token ids against the training vocabulary. Leave the further reading in `gradients` for later. It pointed to OpenStax section 4.6 and Dive into Deep Learning.

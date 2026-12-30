@@ -2,7 +2,7 @@
 title: "The transformer MLP"
 part: 3
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: attention
 question: "What computation does a transformer perform on each token after attention mixes tokens?"

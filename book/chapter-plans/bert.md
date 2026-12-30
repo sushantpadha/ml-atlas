@@ -2,7 +2,7 @@
 title: "BERT"
 part: 3
 tier: standard
-status: reviewed
+status: published
 map-parent: block
 question: "How can a transformer learn bidirectional text representations?"
 essence: "BERT hides some input tokens and trains an encoder that reads both left and right to recover them, and its token rows then serve classification and labelling tasks. Its loss supplies no probability for a whole sentence, so it gives no direct way to generate text."

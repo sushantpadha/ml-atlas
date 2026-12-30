@@ -155,7 +155,8 @@ export function Atlas({
             </button>
           );
         })}
-        <div className="legend">
+        <div className="legend" aria-label="Your reading progress legend">
+          <div className="legend-title">Your reading</div>
           <span className="legend-row">
             <IconUnread width={12} height={12} /> Unread
           </span>{" "}
@@ -163,7 +164,7 @@ export function Atlas({
             <IconReading width={12} height={12} /> Reading
           </span>{" "}
           <span className="legend-row">
-            <IconDone width={12} height={12} /> Done
+            <IconDone width={12} height={12} /> Read
           </span>
           <br />
           <span className="legend-row">
@@ -178,14 +179,24 @@ export function Atlas({
         </div>
         <div
           className="legend status-legend"
-          aria-label="Chapter status legend"
+          aria-label="Chapter status legend (workflow order)"
         >
-          {statusOrder.map((s) => (
-            <span className="legend-row" key={s} title={statusInfo[s].summary}>
-              <StatusDot status={s} /> {statusInfo[s].label}{" "}
-              <small>{statusCounts[s]}</small>
-            </span>
-          ))}
+          <div className="legend-title">Chapter status</div>
+          <ol className="status-legend-list">
+            {statusOrder.map((s) => (
+              <li
+                className="legend-row"
+                key={s}
+                title={statusInfo[s].summary}
+              >
+                <StatusDot status={s} />{" "}
+                <span className="status-legend-label">
+                  {statusInfo[s].label}
+                </span>{" "}
+                <small>{statusCounts[s]}</small>
+              </li>
+            ))}
+          </ol>
         </div>
       </aside>
       <div className="map">
@@ -284,7 +295,7 @@ export function Atlas({
           <a className="primary" href={"#/" + selected.id}>
             {written(selected.id)
               ? "Read chapter"
-              : "Not written yet · View plan"}
+              : `${statusInfo[chapterStatus(selected.id)].label} · View plan`}
           </a>
           <button onClick={() => tracePath(!trace)} aria-expanded={trace}>
             How do I get there? ({path.length})

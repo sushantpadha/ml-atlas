@@ -2,7 +2,7 @@
 title: "Train and test error"
 part: 1
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: recipe
 question: "How far can a training or test score be trusted on new data, and what does reusing a test set cost?"

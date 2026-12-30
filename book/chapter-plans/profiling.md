@@ -2,7 +2,7 @@
 title: "Profiling GPU work"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: roofline
 question: "How do we tell what actually limits a kernel?"
 essence: "To find what limits a GPU program, first find where the GPU waits for work, then rank the kernels by total time, then compare the largest with its roofline bound. Each answer decides whether the next question matters."

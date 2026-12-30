@@ -2,7 +2,7 @@
 title: "Interpretability"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: null
 question: "What can internal measurements tell us about model behavior?"
 essence: "A probe shows that a property can be computed from the activations of a network, and an intervention shows that the output depends on what was changed, on the inputs that were tried. Neither proves an explanation complete, and nor do the directions that a sparse autoencoder proposes for testing."

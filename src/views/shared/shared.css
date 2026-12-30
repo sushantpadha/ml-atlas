@@ -187,7 +187,12 @@ td {
     animation: none;
   }
 }
+.xref[data-status="planned"] > a,
+.xref[data-status="researched"] > a {
+  text-decoration-style: dotted;
+}
 .xref[data-status="drafted"] > a,
-.xref[data-status="planned"] > a {
+.xref[data-status="checked"] > a,
+.xref[data-status="connected"] > a {
   text-decoration-style: dashed;
 }

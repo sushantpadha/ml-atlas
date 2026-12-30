@@ -2,7 +2,7 @@
 title: "Softmax regression"
 part: 1
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: logistic
 question: "Why turn K scores into probabilities by exponentiating and normalising, and what does that choice commit you to?"

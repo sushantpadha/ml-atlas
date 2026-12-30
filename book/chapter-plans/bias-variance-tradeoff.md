@@ -2,7 +2,7 @@
 title: "Bias-variance tradeoff"
 part: 1
 tier: standard
-status: reviewed
+status: published
 map-parent: generalisation
 question: "Why can a more flexible model have lower training error yet worse test error?"
 essence: "For squared loss, the expected error at a point, averaged over training sets, is the noise plus the squared bias of the average prediction plus the variance of the prediction around that average. The identity holds for every method but does not say how either term moves as a model grows."

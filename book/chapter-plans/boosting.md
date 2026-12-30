@@ -2,7 +2,7 @@
 title: "Boosting"
 part: 1
 tier: standard
-status: reviewed
+status: published
 map-parent: trees
 question: "How can many small trees correct one another's errors?"
 essence: "Gradient boosting builds a predictor as a sum of small regression trees, each fitted to the negative gradient of the loss at the current predictions and added with a small weight. It handles any differentiable loss. Later trees can fit noise, so the number of rounds must be chosen on data held out from fitting."

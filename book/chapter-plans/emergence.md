@@ -2,7 +2,7 @@
 title: "Emergent abilities debate"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: contamination
 question: "Does a sudden benchmark jump prove a sudden change in capability?"
 essence: "If each token of an answer is right independently with probability p, a score that requires every token is p raised to the answer length, so it can stay near zero and then jump while p improves smoothly. This explains many reported emergent abilities, but it does not show that every one comes from the scoring rule."

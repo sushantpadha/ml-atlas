@@ -2,7 +2,7 @@
 title: "Benchmark contamination"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: evaluation
 question: "Why can a held-out benchmark still overstate generalisation?"
 essence: "A benchmark score can overstate performance on new questions when test questions leaked into training, and the score alone cannot say by how much. A search for copied runs of words misses paraphrases, while newly written or later-dated questions of matched difficulty test the model without access to its training data."

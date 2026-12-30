@@ -17,7 +17,7 @@ Collect everything the writer needs, so that Draft takes no research. One chapte
 - sources that `book/sources.json` lacks, with links
 - what could not be opened or verified
 
-Give every fact a link and page. Mark material for the appendix. Set `pack: true` in the plan and run `npm run plans`. Commit `Research <id>`.
+Give every fact a link and page. Mark material for the appendix. Set `pack: true` and `status: researched` in the plan and run `npm run plans`. Commit `Research <id>`.
 
 **Return** a five-line summary.
 

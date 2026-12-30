@@ -2,7 +2,7 @@
 title: "Data parallelism"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: collectives
 question: "How can GPUs train on different examples while sharing one model?"
 essence: "Each GPU holds a copy of the model, computes a gradient on its own examples and combines it with the others by an all-reduce; for a mean of per-example losses and weights by shard size, every GPU then takes the step of the whole batch. At peak rates and with 16-bit gradients, the backward pass can hide this traffic only above about C/W tokens per GPU, for compute rate C and link bandwidth W, and every GPU holds the whole training state."

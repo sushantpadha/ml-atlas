@@ -2,7 +2,7 @@
 title: "Learning rate decay"
 part: 0
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: warmup
 question: "Why lower the learning rate later in training?"

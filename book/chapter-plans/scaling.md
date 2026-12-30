@@ -2,7 +2,7 @@
 title: "Why we divide by the square root of d_h"
 part: 3
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: attention
 question: "Why divide query-key dot products by the square root of head width?"

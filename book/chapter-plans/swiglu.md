@@ -2,7 +2,7 @@
 title: "SwiGLU"
 part: 3
 tier: short
-status: reviewed
+status: published
 map-parent: transformer-mlp
 question: "How can a gated MLP change which features pass through?"
 essence: "SwiGLU replaces the MLP's hidden layer by the product of two linear projections, one passed through the smooth function SiLU, so a hidden unit can multiply two features of a token. At equal parameter count its hidden width is two thirds as large."

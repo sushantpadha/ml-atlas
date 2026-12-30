@@ -2,7 +2,7 @@
 title: "Long context"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: kv-cache
 question: "What makes a very long prompt costly even with a KV cache?"
 essence: "With full attention, the cache of a prompt grows in proportion to its length and the arithmetic of reading it with the square of the length. A model that accepts a long prompt may still fail far beyond its training length or miss facts inside it, so the window size alone promises neither."

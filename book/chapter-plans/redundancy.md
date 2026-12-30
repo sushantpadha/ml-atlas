@@ -2,7 +2,7 @@
 title: "Where the parameters go"
 part: 5
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: null
 question: "Where in a transformer block are the weights, and where are the multiplications?"

@@ -2,7 +2,7 @@
 title: "Triton"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: null
 question: "How can a kernel author express tiled GPU work above raw CUDA threads?"
 essence: "A Triton kernel is a program on tiles: the author chooses tile shapes, the grid and what each program loads, and the compiler assigns threads, coalesces loads and places shared memory and barriers. Traffic can then be counted from the source, apart from caching, but warps of one block cannot be given different jobs."

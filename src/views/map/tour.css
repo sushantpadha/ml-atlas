@@ -94,23 +94,11 @@
     box-shadow: inset 0 0 0 1.5px var(--accent);
   }
 }
-.canvas path.is-drafted {
-  stroke-dasharray: 5 3;
-}
-.canvas path.is-planned {
+.canvas path.is-unwritten {
   stroke-dasharray: 2 3;
 }
-.node[data-status="drafted"],
-.outline .label[data-status="drafted"] {
-  border-style: dashed;
-  border-color: var(--status-drafted-bd);
-  background-image: repeating-linear-gradient(
-    -45deg,
-    transparent,
-    transparent 6px,
-    color-mix(in srgb, var(--status-drafted-bd) 14%, transparent) 6px,
-    color-mix(in srgb, var(--status-drafted-bd) 14%, transparent) 10px
-  );
+.canvas path.is-wip {
+  stroke-dasharray: 5 3;
 }
 .node[data-status="planned"],
 .outline .label[data-status="planned"] {
@@ -124,15 +112,73 @@
     color-mix(in srgb, var(--status-planned-bd) 20%, transparent) 10px
   );
 }
+.node[data-status="researched"],
+.outline .label[data-status="researched"] {
+  border-style: dotted;
+  border-color: var(--status-researched-bd);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    color-mix(in srgb, var(--status-researched-bd) 16%, transparent) 6px,
+    color-mix(in srgb, var(--status-researched-bd) 16%, transparent) 10px
+  );
+}
+.node[data-status="drafted"],
+.outline .label[data-status="drafted"] {
+  border-style: dashed;
+  border-color: var(--status-drafted-bd);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    color-mix(in srgb, var(--status-drafted-bd) 14%, transparent) 6px,
+    color-mix(in srgb, var(--status-drafted-bd) 14%, transparent) 10px
+  );
+}
+.node[data-status="checked"],
+.outline .label[data-status="checked"] {
+  border-style: dashed;
+  border-color: var(--status-checked-bd);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    color-mix(in srgb, var(--status-checked-bd) 12%, transparent) 6px,
+    color-mix(in srgb, var(--status-checked-bd) 12%, transparent) 10px
+  );
+}
+.node[data-status="connected"],
+.outline .label[data-status="connected"] {
+  border-style: dashed;
+  border-color: var(--status-connected-bd);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    color-mix(in srgb, var(--status-connected-bd) 11%, transparent) 6px,
+    color-mix(in srgb, var(--status-connected-bd) 11%, transparent) 10px
+  );
+}
+.node[data-status="planned"] .label,
+.node[data-status="researched"] .label,
 .node[data-status="drafted"] .label,
-.node[data-status="planned"] .label {
+.node[data-status="checked"] .label,
+.node[data-status="connected"] .label {
   border-left: 0;
 }
-.node .label[data-status="reviewed"] {
+.node .label[data-status="reviewed"],
+.outline .label[data-status="reviewed"] {
   border-left: 3px solid var(--status-reviewed-dot);
   padding-left: 6px;
 }
-.node .label[data-status="done"] {
+.node .label[data-status="published"],
+.outline .label[data-status="published"] {
+  border-left: 3px solid var(--status-published-dot);
+  padding-left: 6px;
+}
+.node .label[data-status="done"],
+.outline .label[data-status="done"] {
   border-left: 3px solid var(--status-done-dot);
   padding-left: 6px;
 }

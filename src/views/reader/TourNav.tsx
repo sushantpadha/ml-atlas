@@ -35,7 +35,7 @@ export function TourStrip({
           {isTourStart && <span className="tour-badge start">Start</span>}
           {isTourEnd && <span className="tour-badge end">Finish</span>}
           TinyCLIP tour · Stop {stop + 1} of {path.stops.length} · {tourDone} /{" "}
-          {path.stops.length} done
+          {path.stops.length} read
         </span>
         <span className="tour-strip-nav">
           {prev && (

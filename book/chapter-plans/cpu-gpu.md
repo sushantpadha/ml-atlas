@@ -2,7 +2,7 @@
 title: "CPU and GPU"
 part: 6
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: throughput
 question: "Why do CPUs and GPUs allocate silicon differently?"

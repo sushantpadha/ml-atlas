@@ -10,13 +10,17 @@ export function StatusBadge({
   status: ChapterStatus;
   compact?: boolean;
 }) {
-  if (status === "done") return null;
   const info = statusInfo[status];
+  const detail = info.summary !== info.label ? info.summary : "";
   return (
     <span
       className={`status-badge status-${status}${compact ? " is-compact" : ""}`}
-      title={info.summary}
-      aria-label={`Status: ${info.label}. ${info.summary}`}
+      title={detail ? `${info.label} — ${detail}` : info.label}
+      aria-label={
+        detail
+          ? `Chapter status: ${info.label}. ${detail}`
+          : `Chapter status: ${info.label}`
+      }
     >
       <span className="status-dot" aria-hidden="true" />
       {info.label}
@@ -28,8 +32,8 @@ export function StatusDot({ status }: { status: ChapterStatus }) {
   return (
     <span
       className={`status-dot status-dot-${status}`}
-      title={`${info.label} — ${info.summary}`}
-      aria-label={`Status: ${info.label}`}
+      title={info.summary !== info.label ? `${info.label} — ${info.summary}` : info.label}
+      aria-label={`Chapter status: ${info.label}`}
     />
   );
 }
@@ -41,7 +45,7 @@ export function Link({ id, children }: { id: string; children?: ReactNode }) {
   return (
     <span
       className="xref"
-      data-status={status === "drafted" || status === "planned" ? status : undefined}
+      data-status={status}
       onPointerEnter={(e) => {
         // A tap also enters. Opening here would let its click close the hint.
         if (e.pointerType === "mouse") setOpen(true);

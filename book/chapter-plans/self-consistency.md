@@ -2,7 +2,7 @@
 title: "Self-consistency"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: chain-of-thought
 question: "How can several reasoning samples improve a final answer?"
 essence: "Self-consistency samples several solutions to one question and returns the most frequent final answer, which converges to the model's likeliest answer if one is strictly the likeliest. It therefore helps when that answer is correct, and makes the error more certain when it is not."

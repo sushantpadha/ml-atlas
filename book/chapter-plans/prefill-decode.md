@@ -2,7 +2,7 @@
 title: "Prefill and decode"
 part: 7
 tier: standard
-status: reviewed
+status: published
 map-parent: kv-cache
 question: "Why do prompt processing and token generation stress hardware differently?"
 essence: "Prefill passes all prompt tokens through the model at once, and decode passes one new token per request. A decode pass rereads the weights and cache to do little arithmetic, so at rated chip speeds a long prompt is limited by arithmetic and a small decode batch by memory bandwidth."

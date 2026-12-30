@@ -2,7 +2,7 @@
 title: "Arithmetic intensity"
 part: 6
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: bandwidth
 question: "Which ratio connects a kernel's work to data movement?"

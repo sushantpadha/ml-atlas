@@ -2,7 +2,7 @@
 title: "ZeRO"
 part: 6
 tier: standard
-status: reviewed
+status: published
 map-parent: data-parallel
 question: "How can data parallel training avoid replicating every training state?"
 essence: "ZeRO gives each of N GPUs sole ownership of 1/N of the training state and moves gradients to owners and weights back, so a coordinate-wise optimiser makes the same updates as data parallelism, up to rounding. Of the 16 bytes per weight of mixed-precision Adam, stages 1 and 2 cut memory toward 4 and 2 at no extra traffic and stage 3 to 16/N at half as much again, while activation memory is not reduced."

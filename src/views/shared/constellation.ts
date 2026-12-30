@@ -4,6 +4,32 @@ import { withAlpha, type CanvasPalette } from "../../theme/canvas";
 
 export type FieldMode = "attention" | "flow" | "geodesics";
 
+/** Coarse visual grouping of editorial chapter statuses for line/node dashes. */
+export type StatusTier = "unwritten" | "wip" | "ready";
+
+const UNWRITTEN_STATUSES: ReadonlySet<string> = new Set([
+  "planned",
+  "researched",
+]);
+const WIP_STATUSES: ReadonlySet<string> = new Set([
+  "drafted",
+  "checked",
+  "connected",
+]);
+
+export function statusTier(status: ChapterStatus): StatusTier {
+  if (UNWRITTEN_STATUSES.has(status)) return "unwritten";
+  if (WIP_STATUSES.has(status)) return "wip";
+  return "ready";
+}
+
+export function statusEdgeDash(status: ChapterStatus): number[] | undefined {
+  const tier = statusTier(status);
+  if (tier === "unwritten") return [2, 3];
+  if (tier === "wip") return [5, 3];
+  return undefined;
+}
+
 export interface ConstellationNode {
   index: number;
   chapter: Chapter;
@@ -325,7 +351,7 @@ export function drawHaloAndNode(
     status,
     alpha = 0.72,
   } = options;
-  const isWip = status === "drafted" || status === "planned";
+  const tier = status ? statusTier(status) : "ready";
 
   if (weight > 0.04 || isHovered || isLead) {
     ctx.beginPath();
@@ -344,8 +370,8 @@ export function drawHaloAndNode(
     ? withAlpha(color, isLead || isHovered ? 1 : Math.min(0.96, alpha + weight))
     : palette.paper;
   ctx.fill();
-  if (isWip) {
-    ctx.setLineDash(status === "planned" ? [1.8, 1.8] : [3, 2]);
+  if (tier !== "ready") {
+    ctx.setLineDash(tier === "unwritten" ? [1.8, 1.8] : [3, 2]);
     ctx.lineWidth = isLead || isHovered ? 2.1 : 1.5;
     ctx.strokeStyle = isDone
       ? palette.ink

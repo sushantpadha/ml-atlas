@@ -2,7 +2,7 @@
 title: "Lasso regression"
 part: 1
 tier: standard
-status: reviewed
+status: published
 map-parent: linear
 question: "How can a linear model set some coefficients exactly to zero?"
 essence: "The lasso adds the sum of the absolute weights, times a penalty strength, to half the squared error. A feature has weight zero whenever its inner product with the residual is smaller in size than that strength, so a large enough strength gives exact zeros. The selected features need not be the ones that generated the target, and the penalty biases the weights that remain towards zero."

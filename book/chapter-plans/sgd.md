@@ -2,7 +2,7 @@
 title: "Gradient descent and SGD"
 part: 0
 tier: full
-status: reviewed
+status: published
 tour: true
 map-parent: null
 question: "How can a model improve without evaluating the entire dataset each step?"

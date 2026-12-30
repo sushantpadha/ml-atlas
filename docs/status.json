@@ -312,20 +312,20 @@
     "commit": ":/Rewrite bpe"
   },
   "decoding": {
-    "status": "drafted",
-    "commit": ":/Show where greedy decoding misses the best sequence"
+    "status": "reviewed",
+    "commit": ":/Rewrite decoding"
   },
   "decoder-sampling": {
-    "status": "drafted",
-    "commit": ":/Reshape and cut the next token distribution"
+    "status": "reviewed",
+    "commit": ":/Rewrite decoder-sampling"
   },
   "rope": {
     "status": "reviewed",
     "commit": ":/Rotate queries and keys so scores see only the offset"
   },
   "rmsnorm": {
-    "status": "drafted",
-    "commit": ":/Keep the scale and drop the mean with RMSNorm"
+    "status": "reviewed",
+    "commit": ":/Rewrite rmsnorm"
   },
   "swiglu": {
     "status": "drafted",

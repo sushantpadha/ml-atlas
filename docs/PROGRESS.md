@@ -119,10 +119,10 @@ BERT |  | reviewed | :/Rewrite bert
 GPT |  | drafted | :/Integrate the first survey batch for TinyCLIP and GPT
 Tokenisers |  | drafted | :/Cut text reversibly and search for the cheapest pieces
 Byte pair encoding |  | reviewed | :/Rewrite bpe
-Decoding |  | drafted | :/Show where greedy decoding misses the best sequence
-Sampling strategies |  | drafted | :/Reshape and cut the next token distribution
+Decoding |  | reviewed | :/Rewrite decoding
+Sampling strategies |  | reviewed | :/Rewrite decoder-sampling
 RoPE |  | reviewed | :/Rotate queries and keys so scores see only the offset
-RMSNorm |  | drafted | :/Keep the scale and drop the mean with RMSNorm
+RMSNorm |  | reviewed | :/Rewrite rmsnorm
 SwiGLU |  | drafted | :/Gate the MLP and keep its size fixed
 Multi-query attention |  | drafted | :/Shrink the decoding cache by sharing keys and values
 Grouped-query attention |  | drafted | :/Group query heads and convert a trained model by averaging

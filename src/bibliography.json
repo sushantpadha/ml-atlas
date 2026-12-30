@@ -2933,8 +2933,8 @@
   "cites": [
    {
     "chapter": "decoding",
-    "section": "",
-    "title": "Sources"
+    "section": "tree",
+    "title": "Sequence scores and beam search"
    }
   ]
  },
@@ -4628,8 +4628,8 @@
   "cites": [
    {
     "chapter": "decoder-sampling",
-    "section": "",
-    "title": "Sources"
+    "section": "cut",
+    "title": "Truncation rules"
    }
   ]
  },
@@ -5748,7 +5748,7 @@
   ]
  },
  {
-  "id": "1.2.673",
+  "id": "1.1.179",
   "url": "https://arxiv.org/abs/1904.09751",
   "title": "The Curious Case of Neural Text Degeneration",
   "authors": "Holtzman et al.",
@@ -5760,13 +5760,13 @@
    "decoding",
    "gpt"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "decoding",
-    "section": "",
-    "title": "Sources"
+    "section": "goal",
+    "title": "Decoding objectives"
    },
    {
     "chapter": "gpt",
@@ -5775,9 +5775,12 @@
    },
    {
     "chapter": "decoder-sampling",
-    "section": "",
-    "title": "Sources"
+    "section": "cut",
+    "title": "Truncation rules"
    }
+  ],
+  "retired": [
+   "1.2.673"
   ]
  },
  {
@@ -6721,8 +6724,8 @@
   "cites": [
    {
     "chapter": "rmsnorm",
-    "section": "",
-    "title": "Sources"
+    "section": "half",
+    "title": "Root mean square normalization"
    },
    {
     "chapter": "block",
@@ -11938,8 +11941,8 @@
   "cites": [
    {
     "chapter": "rmsnorm",
-    "section": "",
-    "title": "Sources"
+    "section": "why",
+    "title": "Invariance and computational cost"
    },
    {
     "chapter": "scaling-after-chinchilla",
@@ -14390,7 +14393,7 @@
  {
   "id": "1.2.452",
   "url": "https://arxiv.org/abs/2407.01082",
-  "title": "Min-p Sampling",
+  "title": "Min P Sampling: Balancing Creativity and Coherence at High Temperature",
   "authors": "Nguyen et al.",
   "year": 2024,
   "tag": "paper",
@@ -14403,8 +14406,8 @@
   "cites": [
    {
     "chapter": "decoder-sampling",
-    "section": "",
-    "title": "Sources"
+    "section": "cut",
+    "title": "Truncation rules"
    }
   ]
  },

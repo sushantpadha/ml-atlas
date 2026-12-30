@@ -1285,7 +1285,7 @@ export const revision: Record<string, Review> = {
     question:
       "Change the continuations after A to 0.7 and 0.3. Does greedy decoding still miss the best sequence?",
     answer:
-      "No. The path through A now reaches 0.42 and beats 0.36. Greedy decoding is right when the best first token also leads to a confident second step.",
+      "No. The path through A now reaches 0.42 and beats 0.36.",
     recall: [
       [
         "loop",
@@ -1337,8 +1337,8 @@ export const revision: Record<string, Review> = {
     answer:
       "RMSNorm returns the old answer with flipped signs. Layer norm does the same, since both the mean and the differences from it change sign. Neither method can hide a flip.",
     recall: [
-      ["half", "Divide by the root mean square and keep the mean."],
-      ["why", "The two norms agree on rows with mean zero."],
+      ["half", "Divide by the root mean square without subtracting the mean."],
+      ["why", "With the same stabilizer and affine parameters, the norms agree on nonzero mean-zero rows."],
     ],
   },
   swiglu: {

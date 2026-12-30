@@ -1204,7 +1204,7 @@ connect(
   "dot",
   "Turning both arrows by the same angle keeps their dot product.",
 );
-connect("rmsnorm", "dot", "Both fix a row's length and keep its direction.");
+connect("rmsnorm", "dot", "Before learned gain, RMS normalization rescales a nonzero vector without changing its direction.");
 connect("swiglu", "lstm", "A learned gate multiplies the content it controls.");
 connect(
   "mqa",
@@ -1500,7 +1500,7 @@ relate("lasso", "ridge", "tradesOff", "An L1 penalty produces exact zero weights
 relate("adamw", "adam", "fixes", "Decoupling weight decay from the adaptive second-moment scaling prevents decay from weakening on large-gradient weights.");
 relate("residual", "initialisation", "fixes", "Skip connections give gradients an additive identity path so very deep networks remain trainable even with imperfect scale.");
 relate("layernorm", "batchnorm", "tradesOff", "Layer norm normalises within each token instead of across the batch, removing batch-size dependence at the cost of ignoring batch statistics.");
-relate("rmsnorm", "layernorm", "tradesOff", "RMSNorm drops mean-centring to save memory reads while preserving comparable transformer training stability.", "rmsnorm");
+relate("rmsnorm", "layernorm", "tradesOff", "RMSNorm omits mean centering and uses one learned gain per feature.", "rmsnorm");
 relate("lstm", "rnn", "fixes", "Gated additive cell states mitigate the vanishing gradients that stop vanilla RNNs from carrying long-range memory.");
 relate("mqa", "heads", "tradesOff", "Sharing one key-value head across all query heads shrinks the KV cache sharply with a small quality cost.", "mqa");
 relate("gqa", "mqa", "fixes", "Grouped-query attention recovers most of multi-head quality by sharing keys and values within groups instead of globally.", "gqa");

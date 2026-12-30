@@ -1472,7 +1472,11 @@ figure label {
   position: absolute;
   right: 12px;
   bottom: 12px;
-  width: min(300px, calc(100% - 24px));
+  width: min(340px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding: 12px 14px;
   border-radius: 8px;
   background: color-mix(in srgb, var(--paper) 94%, transparent);
@@ -1483,6 +1487,7 @@ figure label {
   line-height: 1.45;
 }
 .mega-hc-head {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1490,6 +1495,7 @@ figure label {
   color: var(--ink);
 }
 .mega-hc-meta {
+  flex-shrink: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -1497,38 +1503,71 @@ figure label {
   font-size: 13px;
   color: var(--muted);
 }
+.mega-hc-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0 4px 0 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.mega-hc-list:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
 .mega-hc-rel {
-  margin-top: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+.mega-hc-rel:last-child {
+  border-bottom: 0;
+}
+.mega-hc-rel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
 }
 .mega-hc-kind {
   display: inline-block;
   padding: 1px 6px;
-  margin-right: 4px;
   border-radius: 4px;
   background: var(--panel);
   color: var(--ink);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
 }
-.mega-hc-why {
-  margin: 6px 0 0;
+.mega-hc-dir {
   color: var(--muted);
   font-size: 13px;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+}
+.mega-hc-target {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.mega-hc-why {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }
 .mega-hc-src {
   display: inline-block;
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
 }
 .mega-hc-open {
+  flex-shrink: 0;
   display: inline-block;
   margin-top: 8px;
   font-size: 13px;
   font-weight: 600;
+  align-self: flex-start;
 }
 .map-zoom-dock {
   position: absolute;
@@ -1691,11 +1730,21 @@ figure label {
   .mega-hover-card {
     position: static;
     width: 100%;
+    max-height: none;
     border: 0;
     border-radius: 0;
     box-shadow: none;
     backdrop-filter: none;
     background: var(--panel);
+  }
+  .mega-hc-list {
+    max-height: 45vh;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mega-hc-target,
+  .mega-hc-src,
+  .mega-hc-open {
+    padding: 2px 0;
   }
 }
 /* Glossary shell (#7): draft UI + build-time occurrences */

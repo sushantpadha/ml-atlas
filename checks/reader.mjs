@@ -158,6 +158,34 @@ async function read(width, colorScheme) {
     assert.equal(await page.locator(".mega-chip").count(), 2);
     assert.equal(await page.locator(".mega-legend").count(), 0);
     assert.equal(await page.locator(".mega-inspector").count(), 0);
+    // Chapter with several relations (scaling has 5) lists all of them in the card.
+    const metaText = await page.locator(".mega-hc-meta").innerText();
+    const expectedCount = Number(metaText.match(/(\d+)\s+links?/)?.[1] ?? 0);
+    assert(expectedCount > 1, "expected multiple relations for scaling");
+    assert.equal(await page.locator(".mega-hc-rel").count(), expectedCount);
+    assert.equal(await page.locator(".mega-hc-rel .mega-hc-target[href^='#/']").count(), expectedCount);
+    assert.equal(await page.locator(".mega-hc-rel .mega-hc-kind").count(), expectedCount);
+    assert.equal(await page.locator(".mega-hc-rel .mega-hc-why").count(), expectedCount);
+    // Hovering and wheel-scrolling the card keeps it on the same chapter.
+    const cardTitle = await page.locator(".mega-hc-head strong").innerText();
+    const listBox = await page.locator(".mega-hc-list").boundingBox();
+    assert(listBox, "mega-hc-list should be visible");
+    await page.mouse.move(listBox.x + listBox.width / 2, listBox.y + listBox.height / 2);
+    await page.mouse.wheel(0, 240);
+    await settle(page);
+    assert.equal(await page.locator(".mega-hc-head strong").innerText(), cardTitle);
+    // Keyboard ArrowDown inside the card does not switch chapters; Escape returns focus to stage.
+    await page.locator(".mega-hc-list").focus();
+    await page.keyboard.press("ArrowDown");
+    await settle(page);
+    assert.equal(await page.locator(".mega-hc-head strong").innerText(), cardTitle);
+    await page.keyboard.press("Escape");
+    assert(
+      await page.evaluate(() =>
+        document.activeElement?.classList.contains("mega-stage"),
+      ),
+      "Escape in card should return focus to mega-stage",
+    );
     await page.screenshot({ path: ".test-output/mega-" + name + ".png" });
     await page.locator(".mega-zoom-controls button[aria-label='Zoom in mega map']").click();
     await page.locator(".mega-zoom-controls .mega-fit-btn").click();
@@ -176,6 +204,10 @@ async function read(width, colorScheme) {
     await page.locator(".mega-canvas").waitFor();
     const box = await page.locator(".mega-canvas").boundingBox();
     assert(box && box.y < 520, "Mega map canvas should appear above the fold on phone");
+    const metaText = await page.locator(".mega-hc-meta").innerText();
+    const expectedCount = Number(metaText.match(/(\d+)\s+links?/)?.[1] ?? 0);
+    assert(expectedCount > 1, "expected multiple relations on phone");
+    assert.equal(await page.locator(".mega-hc-rel").count(), expectedCount);
     await page.screenshot({ path: ".test-output/mega-" + name + ".png" });
     assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
     await page.locator(".mega-mobile-btn").click();

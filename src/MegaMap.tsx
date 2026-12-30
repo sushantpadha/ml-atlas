@@ -45,6 +45,8 @@ export function MegaMap({ selectedId, onSelect, done }: Props) {
 
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const cardHoveredRef = useRef(false);
   const viewRef = useRef({ scale: 1, panX: 0, panY: 0 });
   const activeGroupsRef = useRef(activeGroups);
   const doneRef = useRef(done);
@@ -107,6 +109,10 @@ export function MegaMap({ selectedId, onSelect, done }: Props) {
       drawRef.current?.();
     }
   }, [selectedId]);
+
+  useEffect(() => {
+    if (listRef.current) listRef.current.scrollTop = 0;
+  }, [previewIdx]);
 
   useEffect(() => {
     drawRef.current?.();
@@ -199,7 +205,12 @@ export function MegaMap({ selectedId, onSelect, done }: Props) {
             ? topIndices[0]
             : leadIdxRef.current;
 
-      if (leadIdx !== leadIdxRef.current && pointerInside && now - lastPreviewUpdate > 90) {
+      if (
+        !cardHoveredRef.current &&
+        leadIdx !== leadIdxRef.current &&
+        pointerInside &&
+        now - lastPreviewUpdate > 90
+      ) {
         lastPreviewUpdate = now;
         const nextId = nodes[leadIdx].chapter.id;
         if (nextId !== lastPreviewId) {
@@ -516,14 +527,20 @@ export function MegaMap({ selectedId, onSelect, done }: Props) {
     });
     return list;
   }, [previewNode.index, activeGroups]);
-  const topRel = visibleInc[0];
-  const otherNode = topRel ? graphData.nodes[topRel.other] : undefined;
 
   return (
     <section
       className="mega-map"
       aria-label="Mega map of all nine parts"
       onKeyDown={(e) => {
+        const target = e.target as HTMLElement | null;
+        if (target?.closest(".mega-hover-card")) {
+          if (e.key === "Escape") {
+            setTouchArmedIdx(-1);
+            stageRef.current?.focus();
+          }
+          return;
+        }
         if (e.key === "+" || e.key === "=") {
           e.preventDefault();
           zoomBy(1.2);
@@ -608,8 +625,18 @@ export function MegaMap({ selectedId, onSelect, done }: Props) {
         aria-label={`Interactive canvas of ${graphData.nodes.length} chapters. Use arrow keys to step between nodes and Enter to open.`}
       >
         <canvas ref={canvasRef} className="mega-canvas" />
-        <aside className="mega-hover-card" aria-live="polite">
-          <div className="mega-hc-head">
+        <aside
+          className="mega-hover-card"
+          aria-label={`Details for ${previewNode.chapter.title}`}
+          onPointerEnter={() => {
+            cardHoveredRef.current = true;
+            hoverIdxRef.current = -1;
+          }}
+          onPointerLeave={() => {
+            cardHoveredRef.current = false;
+          }}
+        >
+          <div className="mega-hc-head" aria-live="polite">
             <span
               className="mega-swatch"
               style={{ background: `var(--part-${previewNode.part})` }}
@@ -621,23 +648,53 @@ export function MegaMap({ selectedId, onSelect, done }: Props) {
             <span>
               0{previewNode.part} {parts[previewNode.part]}
             </span>
-            <span>· {visibleInc.length} links</span>
+            <span>
+              · {visibleInc.length} {visibleInc.length === 1 ? "link" : "links"}
+            </span>
           </div>
-          {topRel && otherNode && (
-            <div className="mega-hc-rel">
-              <span className="mega-hc-kind">
-                {relationLabels[topRel.edge.relation.kind]}
-              </span>{" "}
-              <span>
-                {topRel.out ? "→" : "←"} {otherNode.chapter.title}
-              </span>
-              <p className="mega-hc-why">{topRel.edge.relation.why}</p>
-              {topRel.edge.relation.source && sources[topRel.edge.relation.source] && (
-                <a className="mega-hc-src" href={sources[topRel.edge.relation.source].url}>
-                  {sources[topRel.edge.relation.source].title}
-                </a>
-              )}
-            </div>
+          {visibleInc.length > 0 && (
+            <ul
+              ref={listRef}
+              className="mega-hc-list"
+              tabIndex={0}
+              aria-label={`Relations for ${previewNode.chapter.title}`}
+            >
+              {visibleInc.map((rel, i) => {
+                const target = graphData.nodes[rel.other];
+                const srcKey = rel.edge.relation.source;
+                const src = srcKey ? sources[srcKey] : undefined;
+                return (
+                  <li
+                    key={`${rel.edge.relation.from}-${rel.edge.relation.to}-${rel.edge.relation.kind}-${i}`}
+                    className="mega-hc-rel"
+                  >
+                    <div className="mega-hc-rel-head">
+                      <span className="mega-hc-kind">
+                        {relationLabels[rel.edge.relation.kind]}
+                      </span>
+                      <span
+                        className="mega-hc-dir"
+                        aria-label={rel.out ? "to" : "from"}
+                      >
+                        {rel.out ? "→" : "←"}
+                      </span>
+                      <a
+                        className="mega-hc-target"
+                        href={"#/" + target.chapter.id}
+                      >
+                        {target.chapter.title}
+                      </a>
+                    </div>
+                    <p className="mega-hc-why">{rel.edge.relation.why}</p>
+                    {src && (
+                      <a className="mega-hc-src" href={src.url}>
+                        {src.title}
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           )}
           <a className="mega-hc-open" href={"#/" + previewNode.chapter.id}>
             {touchArmedIdx === previewNode.index

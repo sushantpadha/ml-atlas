@@ -1,44 +1,20 @@
-import { useMemo, useState, useRef, useEffect } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { graph, parts, byId, pathTo, type Chapter } from "../../core/graph";
 import { Link, Readings, StatusBadge, StatusDot } from "../shared/components";
-import { chapterStatus, statusInfo, statusOrder, written } from "../../core/status";
+import {
+  chapterStatus,
+  statusInfo,
+  statusOrder,
+  written,
+} from "../../core/status";
 import { useStored, type Progress } from "../../core/storage";
 import { paths, type View } from "../../core/paths";
 import { MegaMap } from "./MegaMap";
 import { PrereqDag } from "./PrereqDag";
-import {
-  IconUnread,
-  IconReading,
-  IconDone,
-  IconNote,
-  IconPlus,
-  IconMinus,
-  IconBook,
-} from "../shared/icons";
+import { descendants, layoutPart } from "./tree";
+import { count, TreeCanvas, TreeOutline, type Tree } from "./TreeMap";
+import { IconUnread, IconReading, IconDone, IconNote } from "../shared/icons";
 
-const childrenById = new Map<string, Chapter[]>();
-for (const n of graph) {
-  if (!n.parent) continue;
-  const list = childrenById.get(n.parent);
-  if (list) list.push(n);
-  else childrenById.set(n.parent, [n]);
-}
-const descendantsById = new Map<string, Chapter[]>();
-function buildDescendants(n: Chapter): Chapter[] {
-  const cached = descendantsById.get(n.id);
-  if (cached) return cached;
-  const list = [n, ...(childrenById.get(n.id) ?? []).flatMap(buildDescendants)];
-  descendantsById.set(n.id, list);
-  return list;
-}
-for (const n of graph) buildDescendants(n);
-
-function children(n: Chapter) {
-  return childrenById.get(n.id) ?? [];
-}
-function descendants(n: Chapter): Chapter[] {
-  return descendantsById.get(n.id) ?? [n];
-}
 const statusCounts = statusOrder.reduce(
   (acc, s) => {
     acc[s] = graph.filter((n) => chapterStatus(n.id) === s).length;
@@ -81,7 +57,6 @@ export function Atlas({
   const [closed, fold] = useStored<string[]>("closed", []);
   const [hover, point] = useState("");
   const viewport = useRef<HTMLDivElement>(null);
-  const drag = useRef<number[]>([]);
   const pushMapUrl = (patch: {
     view?: View;
     mega?: boolean;
@@ -111,34 +86,6 @@ export function Atlas({
     const nextTrace = typeof val === "function" ? val(trace) : val;
     pushMapUrl({ trace: nextTrace });
   };
-  const zoomMapBy = (factor: number) =>
-    setMapScale((s) => Math.max(0.45, Math.min(2.2, Number((s * factor).toFixed(3)))));
-  // Native non-passive wheel & Safari gesture listeners prevent browser page zoom.
-  useEffect(() => {
-    const el = viewport.current;
-    if (!el || mega) return;
-    const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || e.metaKey) {
-        e.preventDefault();
-        e.stopPropagation();
-        zoomMapBy(Math.exp(-e.deltaY * 0.008));
-      }
-    };
-    const stopGesture = (e: Event) => {
-      e.preventDefault();
-      e.stopPropagation();
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    el.addEventListener("gesturestart", stopGesture, { passive: false });
-    el.addEventListener("gesturechange", stopGesture, { passive: false });
-    el.addEventListener("gestureend", stopGesture, { passive: false });
-    return () => {
-      el.removeEventListener("wheel", onWheel);
-      el.removeEventListener("gesturestart", stopGesture);
-      el.removeEventListener("gesturechange", stopGesture);
-      el.removeEventListener("gestureend", stopGesture);
-    };
-  }, [mega]);
   const done = useMemo(
     () =>
       new Set(
@@ -147,58 +94,20 @@ export function Atlas({
     [progress],
   );
   const path = useMemo(() => pathTo(selected.id, done), [selected.id, done]);
-  const active = byId.get(hover) ?? selected;
-  const { roots, local, width, height, positions, columns, row } =
-    useMemo(() => {
-      const roots = graph.filter((n) => n.part === part && !n.parent);
-      const local = graph.filter((n) => n.part === part);
-      const width = 248;
-      const height = 88;
-      const positions = new Map<Chapter, { x: number; y: number }>();
-      let row = 0,
-        columns = 0;
-      function layout(n: Chapter, col: number): number {
-        const ys = children(n).map((k) => layout(k, col + 1));
-        const y = ys.length ? (ys[0] + ys.at(-1)!) / 2 : row++ * height + 52;
-        positions.set(n, { x: col * width + 30, y });
-        columns = Math.max(columns, col + 1);
-        return y;
-      }
-      roots.forEach((n) => layout(n, 0));
-      return { roots, local, width, height, positions, columns, row };
-    }, [part]);
-  function visible(n: Chapter): boolean {
-    return (
-      !n.parent || (!closed.includes(n.parent) && visible(byId.get(n.parent)!))
-    );
-  }
-  const nodes = local.filter(visible);
+  const layout = useMemo(() => layoutPart(part), [part]);
   function select(n: Chapter) {
     fold(closed.filter((k) => !descendants(byId.get(k)!).slice(1).includes(n)));
     pushMapUrl({ node: n.id, part: n.part });
   }
   useEffect(() => {
-    const p = positions.get(selected),
+    const p = layout.positions.get(selected),
       v = viewport.current;
     if (v && p)
       v.scrollTo(
-        Math.max(0, (p.x + width / 2) * mapScale - v.clientWidth / 2),
-        Math.max(0, (p.y + height / 2) * mapScale - v.clientHeight / 2),
+        Math.max(0, (p.x + layout.width / 2) * mapScale - v.clientWidth / 2),
+        Math.max(0, (p.y + layout.height / 2) * mapScale - v.clientHeight / 2),
       );
   }, [focus, part]);
-  function state(n: Chapter) {
-    const isDone = done.has(n.id);
-    const isReading = !isDone && !!progress[n.id]?.length;
-    return (
-      <span className="node-state" aria-hidden="true">
-        {isDone ? <IconDone width={13} height={13} /> : isReading ? <IconReading width={13} height={13} /> : <IconUnread width={13} height={13} />}
-        {noted.has(n.id) && <IconNote width={12} height={12} className="note-mark" />}
-      </span>
-    );
-  }
-  function count(list: Chapter[]) {
-    return list.filter((n) => done.has(n.id)).length + " / " + list.length;
-  }
   function toggle(n: Chapter) {
     if (!closed.includes(n.id) && descendants(n).includes(selected))
       pushMapUrl({ node: n.id, part: n.part });
@@ -209,237 +118,26 @@ export function Atlas({
     );
   }
   const isTour = view === "tour";
-  const tourStart = stops[0];
-  const tourEnd = stops[stops.length - 1];
-  function stopMeta(n: Chapter) {
-    const idx = isTour ? stops.indexOf(n) : -1;
-    const isStart = isTour && n === tourStart;
-    const isEnd = isTour && n === tourEnd;
-    const isNext = isTour && n === next;
-    return { idx, isStart, isEnd, isNext };
-  }
-  function branch(n: Chapter, outline = false) {
-    const nested = descendants(n).slice(1);
-    const { idx, isStart, isEnd, isNext } = stopMeta(n);
-    return (
-      <div className="branch">
-        <button
-          className="label"
-          data-node={n.id}
-          onKeyDown={(event) => {
-            const key = event.key;
-            if (key === "Enter" && n === selected) {
-              event.preventDefault();
-              location.hash = "/" + n.id;
-              return;
-            }
-            if (
-              ![
-                "ArrowUp",
-                "ArrowDown",
-                "ArrowLeft",
-                "ArrowRight",
-                "Home",
-                "End",
-              ].includes(key)
-            )
-              return;
-            event.preventDefault();
-            const labels = Array.from(
-              event.currentTarget
-                .closest(".outline,.canvas")!
-                .querySelectorAll<HTMLButtonElement>(".label"),
-            );
-            const index = labels.indexOf(event.currentTarget);
-            let target =
-              key === "Home"
-                ? labels[0]
-                : key === "End"
-                  ? labels[labels.length - 1]
-                  : labels[index + (key === "ArrowUp" ? -1 : 1)];
-            if (key === "ArrowLeft" || key === "ArrowRight") {
-              const goBack = key === "ArrowLeft";
-              if (!goBack && closed.includes(n.id)) {
-                toggle(n);
-                return;
-              }
-              const id = goBack ? n.parent : children(n)[0]?.id;
-              target =
-                labels.find((b) => b.dataset.node === id) ??
-                event.currentTarget;
-            }
-            target?.focus();
-            if (target?.dataset.node) select(byId.get(target.dataset.node)!);
-          }}
-          onClick={() => select(n)}
-          onDoubleClick={() => (location.hash = "/" + n.id)}
-          aria-current={n === selected}
-          data-status={chapterStatus(n.id)}
-          title={n.question + " " + n.idea}
-        >
-          {(isStart || isEnd || isNext) && (
-            <span className="tour-badges">
-              {isStart && <span className="tour-badge start">Start</span>}
-              {isEnd && <span className="tour-badge end">Finish</span>}
-              {isNext && !isStart && !isEnd && (
-                <span className="tour-badge next">Next</span>
-              )}
-            </span>
-          )}
-          <span
-            aria-label={
-              (done.has(n.id)
-                ? "Done"
-                : progress[n.id]?.length
-                  ? "Reading"
-                  : "Unread") + (noted.has(n.id) ? ", has notes" : "")
-            }
-          >
-            {state(n)}
-          </span>{" "}
-          {n.title}
-          {idx >= 0 && (
-            <sup className={done.has(n.id) ? "stop-done" : ""}>{idx + 1}</sup>
-          )}
-        </button>
-        {!!nested.length && (
-          <button
-            className="fold"
-            aria-label={"Toggle " + n.title}
-            aria-expanded={!closed.includes(n.id)}
-            onClick={() => toggle(n)}
-          >
-            {closed.includes(n.id) ? (
-              <span className="fold-inner">
-                <IconPlus width={12} height={12} /> {count(nested)}
-              </span>
-            ) : (
-              <IconMinus width={12} height={12} />
-            )}
-          </button>
-        )}
-        {!outline && (
-          <div className="node-actions" aria-label={`Actions for ${n.title}`}>
-            <a
-              href={"#/" + n.id}
-              className="node-action-btn"
-              title={written(n.id) ? "Read chapter" : "View plan"}
-              aria-label={(written(n.id) ? "Read " : "View plan for ") + n.title}
-            >
-              <IconBook width={12} height={12} />
-            </a>
-            <button
-              type="button"
-              className="node-action-btn"
-              title={noted.has(n.id) ? "Read or write notes" : "Write a note"}
-              aria-label={
-                (noted.has(n.id) ? "Read or write notes for " : "Write note for ") +
-                n.title
-              }
-              onClick={(e) => {
-                e.stopPropagation();
-                try {
-                  sessionStorage.setItem("atlas-open-note", n.id);
-                } catch {
-                  /* ignore */
-                }
-                location.hash = "/" + n.id;
-              }}
-            >
-              <IconNote width={12} height={12} />
-            </button>
-          </div>
-        )}
-      </div>
-    );
-  }
-  function outline(n: Chapter): React.ReactNode {
-    const { isStart, isEnd, isNext } = stopMeta(n);
-    return (
-      <li
-        key={n.id}
-        className={[
-          n.onRoute ? "route" : "",
-          stops.includes(n) ? "stop" : "",
-          done.has(n.id) ? "is-done" : "",
-          isStart ? "tour-start" : "",
-          isEnd ? "tour-end" : "",
-          isNext ? "tour-next" : "",
-          trace && path.includes(n) ? "lit" : "",
-        ].join(" ")}
-      >
-        {branch(n, true)}
-        {n === selected && (
-          <div className="node-detail">
-            <StatusBadge status={chapterStatus(n.id)} compact />
-            <p>{n.question}</p>
-            <a href={"#/" + n.id}>
-              {written(n.id) ? "Read chapter" : "View plan"}
-            </a>
-          </div>
-        )}
-        {!closed.includes(n.id) && <ul>{children(n).map(outline)}</ul>}
-      </li>
-    );
-  }
-  function line(a: Chapter, b: Chapter, cross = false) {
-    const p = positions.get(a),
-      q = positions.get(b);
-    if (!p || !q || !visible(a) || !visible(b)) return null;
-    const x = p.x + width - 44,
-      y = p.y + 24,
-      end = q.y + 24;
-    const dx = Math.max(28, (q.x - x) * 0.48);
-    const d = cross
-      ? "M" +
-        p.x +
-        " " +
-        y +
-        " Q" +
-        Math.max(8, Math.min(p.x, q.x) - 55) +
-        " " +
-        (y + end) / 2 +
-        " " +
-        q.x +
-        " " +
-        end
-      : "M" +
-        x +
-        " " +
-        y +
-        " C" +
-        (x + dx) +
-        " " +
-        y +
-        " " +
-        (q.x - dx) +
-        " " +
-        end +
-        " " +
-        q.x +
-        " " +
-        end;
-    const targetStatus = chapterStatus(b.id);
-    const wipEdge = targetStatus === "drafted" || targetStatus === "planned";
-    return (
-      <path
-        key={a.id + b.id + cross}
-        className={[
-          cross ? "cross" : isTour && a.onRoute && b.onRoute ? "route" : "",
-          wipEdge ? `is-${targetStatus}` : "",
-        ]
-          .filter(Boolean)
-          .join(" ")}
-        d={d}
-      />
-    );
-  }
   const next = stops.find((n) => !done.has(n.id));
+  const tree: Tree = {
+    selected,
+    closed,
+    done,
+    progress,
+    noted,
+    stops,
+    isTour,
+    next,
+    path,
+    trace,
+    select,
+    toggle,
+  };
   return (
     <main className={"atlas " + view + (guided ? " dim" : "")}>
       <aside className="parts">
         <h2>Contents</h2>
-          {parts.map((title, i) => {
+        {parts.map((title, i) => {
           const list = graph.filter((n) => n.part === i);
           const partStops = isTour
             ? list.filter((n) => stops.includes(n)).length
@@ -453,7 +151,7 @@ export function Atlas({
             >
               <span>0{i}</span>
               {title}
-              <small>{count(list)}</small>
+              <small>{count(list, done)}</small>
             </button>
           );
         })}
@@ -478,13 +176,12 @@ export function Atlas({
             </>
           )}
         </div>
-        <div className="legend status-legend" aria-label="Chapter status legend">
+        <div
+          className="legend status-legend"
+          aria-label="Chapter status legend"
+        >
           {statusOrder.map((s) => (
-            <span
-              className="legend-row"
-              key={s}
-              title={statusInfo[s].summary}
-            >
+            <span className="legend-row" key={s} title={statusInfo[s].summary}>
               <StatusDot status={s} /> {statusInfo[s].label}{" "}
               <small>{statusCounts[s]}</small>
             </span>
@@ -557,119 +254,18 @@ export function Atlas({
             done={done}
           />
         ) : (
-        <>
-          <div className="map-stage">
-          <div
-            className="canvas"
-            ref={viewport}
-            onPointerDown={(e) => {
-              if ((e.target as Element).closest("button, a")) return;
-              const v = e.currentTarget;
-              v.setPointerCapture(e.pointerId);
-              drag.current = [e.clientX + v.scrollLeft, e.clientY + v.scrollTop];
-            }}
-            onPointerMove={(e) => {
-              if (drag.current.length)
-                e.currentTarget.scrollTo(
-                  drag.current[0] - e.clientX,
-                  drag.current[1] - e.clientY,
-                );
-            }}
-            onLostPointerCapture={() => (drag.current = [])}
-          >
-            <div
-              style={{
-                width: Math.ceil((columns * width + 60) * mapScale),
-                height: Math.ceil((row * height + 110) * mapScale),
-                position: "relative",
-              }}
-            >
-            <div
-              style={{
-                width: columns * width + 60,
-                height: row * height + 110,
-                position: "relative",
-                transform: `scale(${mapScale})`,
-                transformOrigin: "0 0",
-              }}
-            >
-              <svg aria-hidden width="100%" height="100%">
-                {nodes.map((n) => n.parent && line(byId.get(n.parent)!, n))}
-                {[
-                  ...new Set([
-                    ...active.needs.filter((id) => id !== active.parent),
-                    ...active.sameIdeaAs.map((l) => l.id),
-                  ]),
-                ].map((id) => line(active, byId.get(id)!, true))}
-              </svg>
-              {nodes.map((n) => {
-                const p = positions.get(n)!;
-                const { isStart, isEnd, isNext } = stopMeta(n);
-                return (
-                  <div
-                    key={n.id}
-                    style={{ left: p.x, top: p.y, width: width - 44 }}
-                    className={[
-                      "node",
-                      n.onRoute ? "route" : "",
-                      stops.includes(n) ? "stop" : "",
-                      done.has(n.id) ? "is-done" : "",
-                      isStart ? "tour-start" : "",
-                      isEnd ? "tour-end" : "",
-                      isNext ? "tour-next" : "",
-                      trace && path.includes(n) ? "lit" : "",
-                      n === selected ? "selected" : "",
-                    ].join(" ")}
-                    data-status={chapterStatus(n.id)}
-                    onMouseEnter={() => point(n.id)}
-                    onMouseLeave={() => point("")}
-                  >
-                    {branch(n)}
-                  </div>
-                );
-              })}
-            </div>
-            </div>
-          </div>
-          <div className="map-zoom-dock mega-zoom-controls" role="group" aria-label="Chapter map zoom">
-            <button
-              type="button"
-              onClick={() => zoomMapBy(1 / 1.2)}
-              aria-label="Zoom out chapter map"
-              title="Zoom out"
-            >
-              <IconMinus width={13} height={13} />
-            </button>
-            <input
-              type="range"
-              className="map-zoom-slider"
-              min="0.45"
-              max="2.2"
-              step="0.05"
-              value={mapScale}
-              aria-label="Chapter map zoom level"
-              onChange={(e) => setMapScale(Number(e.target.value))}
+          <>
+            <TreeCanvas
+              tree={tree}
+              layout={layout}
+              viewport={viewport}
+              scale={mapScale}
+              setScale={setMapScale}
+              active={byId.get(hover) ?? selected}
+              onHover={point}
             />
-            <span className="mega-zoom-readout">{Math.round(mapScale * 100)}%</span>
-            <button
-              type="button"
-              onClick={() => zoomMapBy(1.2)}
-              aria-label="Zoom in chapter map"
-              title="Zoom in"
-            >
-              <IconPlus width={13} height={13} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setMapScale(1)}
-              className="mega-fit-btn"
-            >
-              Reset
-            </button>
-          </div>
-          </div>
-          <ul className="outline">{roots.map(outline)}</ul>
-        </>
+            <TreeOutline tree={tree} roots={layout.roots} />
+          </>
         )}
       </div>
       <aside className="preview" aria-label="Selected chapter">

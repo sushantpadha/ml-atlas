@@ -14,12 +14,12 @@ Read this first when resuming, then issue #12. Update it after every step.
 
 #17 is finished: all nine parts are merged, and one pass fixed problems between them. `findings.md` lists what the owner should decide. `library-missing.md` lists the six cited works we still lack.
 
-#8 is being built on `8-split-app` in its own worktree (Sonnet high). Two Sol reviewers follow.
+#8 is on `8-split-app`, in the worktree `/home/dietcoke/.t3/worktrees/ml2/t3-183f7f8d-9f796f6e96f00dab`. The split of `src/`, the theme and the large files are committed up to `4344b10`. A few stylesheet moves are uncommitted there. Sol finishes it from here.
 
 Issues in this order: #8, #28.
 
 ## How to work
 
-- Sonnet builds, Opus takes hard reasoning only, Sol reviews (Codex is back since 16:15 IST, 30 Dec 2026). If Codex runs out, a fresh Sonnet high reviews.
+- Sol finishes the work, with Helium or Luna for bounded jobs. Use no Claude agents: the owner asked for this on 31 Dec 2026 to save usage.
 - Use one branch and worktree per issue. Merge and push after each review, then comment on the issue and update this file.
 - Each builder commits as it goes, so a stopped session loses little.

@@ -1,13 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS: every remaining claim is supported by an opened source, derived in the chapter or computed in `checks/naive-bayes.py`, apart from the items under Unverified. Tier standard.
 
-Sources opened: CS229 notes sections 4.2 and 4.2.1, through a web fetch tool. Bishop section 4.2.3, read in the PDF.
+Checked: CS229 notes sections 4.2, 4.2.1 and 4.2.2; Bishop sections 2.1.1 and 4.2.3; Niculescu-Mizil and Caruana 2005 (pages on naive Bayes). The script passed.
 
-Checks run on CPU: `python3 checks/naive-bayes.py` passed. `npm run check` passed.
+Fixed: removed the unsupported "ranking is often still useful" (a copy can flip a decision, now checked); word order is lost by the bag representation, not by independence; logistic regression is not necessarily fitted by descent; one coin per vocabulary word.
 
-Checks unavailable: `npm run browser`. It needs Chrome, which this machine lacks. A separate script loaded the page in headless Chromium at 390 px in the dark theme and 1440 px in the light theme. It found no page overflow, equation error or clipped figure label.
+Added claims: maximum likelihood and posterior-mean reading of smoothing; costs; multinomial event model; calibration evidence; two-event-model question.
 
-Double-check:
+Unverified: the word counts are invented. "Useful first baseline" is advice.
 
-- The word counts are invented.
-- The statement that the ranking is often still useful is common experience and has no citation in the chapter. Ng and Jordan report good results on several datasets.
-- In GPT repeated evidence costs nothing in the sense that the conditional factor absorbs it. Check that the comparison is clear.
+Where to look: `src/revision.ts` recall for section `twice` still says to trust the ranking. `npm run check` and the browser check were not run.

@@ -43,6 +43,12 @@ s = (offset + y @ w).item()
 print("without late", math.exp(s), torch.sigmoid(torch.tensor(s)).item())
 assert math.isclose(math.exp(s), 2 / 3) and round(1 / (1 + math.exp(-s)), 2) == 0.4
 
+# Add-one smoothing is the posterior mean under a uniform prior (here 0 of 10 messages).
+t = torch.linspace(0, 1, 100001, dtype=torch.double)
+post = (1 - t) ** 10
+assert math.isclose((torch.trapezoid(t * post, t) / torch.trapezoid(post, t)).item(), 1 / 12, rel_tol=1e-6)
+assert all(round(6 * 3 ** (k - 1)) == 2 * 3**k for k in (1, 2, 3, 5))
+
 U = 62
 f = lambda v: f"{v:.1f}"
 fig = {"late": f(U * math.log(3)), "refund": f(U * math.log(6)), "total": f(U * math.log(6)), "when": f(U * math.log(3)),

@@ -14,7 +14,7 @@ One layer in bfloat16 is $0.44$ GB. In the backward pass you may hold the curren
 
 <Section id="early" title="Order the next layer early">
 
-Every gather is a wait, unless something else runs meanwhile. The order of the layers is known in advance. So while the GPU computes layer $1$, the link can already fetch layer $2$. You have used this trick for memory before. The transfer still takes as long, but useful work covers it.
+Every gather is a wait, unless something else runs meanwhile. The order of the layers usually repeats from step to step. So while the GPU computes layer $1$, the link can already fetch layer $2$. You have used this trick for memory before. The transfer still takes as long, but useful work covers it.
 
 Suppose each GPU processes $4096$ tokens. At peak speed an H100 needs $1.8$ ms for the forward pass of one layer. Gathering the layer takes $0.85$ ms.
 
@@ -89,17 +89,20 @@ optimiser step on slices
 
 You apply it from the inside out. Each call makes one group from the weights that no earlier call has taken.
 
-~~~py
-# Untested here: needs several GPUs and torchrun.
-from torch.distributed.fsdp import fully_shard
+~~~python
+import torch
+from torch.distributed.fsdp import MixedPrecisionPolicy, fully_shard
 
-for block in model.blocks:
-    fully_shard(block)
-fully_shard(model)                 # embeddings, final norm, head
-opt = torch.optim.AdamW(model.parameters())   # after sharding
+
+def shard_by_layer(model, mesh=None):  # mesh=None means all ranks
+    policy = MixedPrecisionPolicy(param_dtype=torch.bfloat16)  # gather in bf16
+    for block in model.blocks:
+        fully_shard(block, mesh=mesh, mp_policy=policy)
+    fully_shard(model, mesh=mesh, mp_policy=policy)  # embeddings, norm, head
+    return torch.optim.AdamW(model.parameters())  # create after sharding
 ~~~
 
-What if you call it only on the whole model? Then there is one group. Each gather assembles all $14$ GB of bfloat16 weights, and there is no next layer to fetch early. You pay the traffic and save only the optimiser state and gradients at rest.
+What if you call it only on the whole model? Then there is one group. The gather assembles all $14$ GB of bfloat16 weights, which by default stay until the step ends, and the backward pass builds a full gradient. You save only the shards of the optimiser state and master weights.
 
 One setting is worth knowing. With `reshard_after_forward=False` a unit keeps its gathered weights until the backward pass. That saves the second gather and costs memory. PyTorch does this for the outermost group by default, because the backward pass starts there.
 

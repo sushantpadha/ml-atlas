@@ -5,7 +5,7 @@ Join the chapter to the rest of the book, and make the reader think before they 
 **Read:** `src/chapters/<id>.mdx`, `book/chapter-plans/<id>.md`, `book/exercises/<id>.yaml` if there is one, the part's file in `book/part-plans/`, `docs/style/graph-edges.md`, `docs/style/exercises.md` and `docs/style/mdx.md`.
 
 1. **Links.** Link the text to one or two earlier topics where that helps. Each link says what carries over and what differs.
-2. **Graph-edges.** Consider each kind. The kind decides which plan stores the edge, which may be another chapter's.
+2. **Graph-edges.** Consider each kind. The kind decides which plan stores the edge, which may be another chapter's. Read that plan before you add to it.
 3. **Exercises.** Consider each of the three kinds.
 4. Run `npm run plans`. Commit `Connect <id>`.
 

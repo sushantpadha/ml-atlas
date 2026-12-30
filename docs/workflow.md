@@ -14,9 +14,9 @@ Work top-down. Settle what the chapter covers, then its structure, then its fact
 
 Related chapters go through Scope together. A chapter with a `coveredBy` edge skips Research and uses that survey's pack.
 
-Check answers questions that have a right answer. Review makes judgements. Both write to `docs/reviews/<id>.md`, whose first line starts with `PASS` only when both pass. A chapter that fails goes back to the step that owns the fault.
+Check answers questions that have a right answer. Review makes judgements. Both write to `docs/reviews/<id>.md`, whose first line gives the state: `CHECKED` after Check, `PASS` after Review, or `FAIL` from either. A chapter that fails goes back to the step that owns the fault.
 
-Commits end each step, and only Publish pushes. A step edits its own chapter's files. Every other shared change waits in the review file for Publish.
+Commits end each step, and only Publish pushes. A step edits its own chapter's files, except that Connect may add an edge to another chapter's plan. Every other shared change waits in the review file for Publish.
 
 ## Status
 
@@ -25,7 +25,7 @@ The `status` key in `book/chapter-plans/<id>.md` holds it, and `npm run check` c
 | Status | Means | Set by |
 | --- | --- | --- |
 | `planned` | No text | Scope |
-| `drafted` | Written, not yet through Check and Review | Draft |
+| `drafted` | Written, not yet through Check and Review | Draft, or Check when it reopens a chapter |
 | `reviewed` | The review file starts with `PASS` | Publish |
 | `done` | The owner signed it off | The owner |
 
@@ -73,7 +73,7 @@ A coordinating session chooses the work in `docs/next.md`, starts an agent for e
 
 Add what the last step returned.
 
-- **Worktrees.** Only agents that run in parallel get one. A lone session works on `main`.
+- **Worktrees.** Only agents that run in parallel get one. A lone session uses a branch for chapter steps and `main` for other work.
   - Create it from the current `main` with `rtk git worktree add -b <branch> ~/.t3/worktrees/ml2/<branch> main`. The Agent tool's `isolation` may branch from the old `origin`.
   - Whoever merges the branch cleans up in the same session: `rtk git worktree remove ~/.t3/worktrees/ml2/<branch>`, then `rtk git branch -d <branch>`. If either refuses, work is uncommitted or unmerged. Save it or report it instead of forcing.
 - **Remotes.** The book lives on `atlas`. `origin` is the original T3 project, kept as it is. Force pushes and deployment need the owner.

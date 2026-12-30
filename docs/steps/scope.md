@@ -6,7 +6,7 @@ Decide what a group of related chapters covers, so that writing them takes no mo
 
 **Write:** `book/chapter-plans/<id>.md` for each chapter. `docs/migration/target-chapter-plan.md` is the approved example.
 
-1. Think first about what the idea is really about and which result deserves the centre. Use the textbooks to check the framing. Leave detailed reading to Research.
+1. Think first about what the idea is really about and which result deserves the centre. Use the textbooks to check the framing, as `docs/style/sources.md` describes. Leave detailed reading to Research.
 2. Fill in the front matter:
    - `question`: what the student cannot do before this chapter. It ends with a question mark.
    - `essence`: the idea in one or two exact sentences, which can become the chapter's core statement.

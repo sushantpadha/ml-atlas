@@ -10,7 +10,7 @@ Make the chapter one a reader can trust and follow. This step makes judgements, 
 
 Keep section and chapter ids, correct equations, values, citations and code, figures, prediction prompts, hidden answers, and the tier's scope.
 
-Add a `## Review` section to `docs/reviews/<id>.md`, with `PASS` or `FAIL` and why, what changed, and where to look. The first line of the file covers both steps, so change it to `FAIL` if the chapter fails here.
+In `docs/reviews/<id>.md`, change `CHECKED` on the first line to `PASS`, or to `FAIL` and why. Add a `## Review` section with what changed and where to look.
 
 **Return** the commits, the verdict and the main changes as `file:line`.
 

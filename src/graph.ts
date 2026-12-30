@@ -466,7 +466,7 @@ const specific: Record<string, Source[]> = {
   experiment: ["tiny", "tiny-supp", "repo", "mixed"],
   results: ["tiny", "clipkd"],
   redundancy: ["transformer", "tiny", "repo"],
-  factorisation: ["denton14", "lora", "mml"],
+  factorisation: ["denton14", "svd-llm", "asvd", "lora", "murphy", "mml"],
   "soft-labels": ["kd", "bucila-compression", "ba-caruana-logits", "dkd", "muller-label-smoothing", "menon-probability-targets", "cho-hariharan", "stanton-fidelity", "phuong-lampert", "tiny"],
   families: ["survey", "fitnets", "rkd"],
   fitnets: ["fitnets"],

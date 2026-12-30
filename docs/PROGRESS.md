@@ -163,7 +163,7 @@ Magnitude pruning |  | done | :/Derive when magnitude tracks a unit's contributi
 Lottery tickets |  | done | :/State how the lottery ticket mask, metric and training cost are defined
 Structured pruning | 50 | reviewed | :/Integrate the second TinyCLIP survey batch
 Learnable masks | 51 | done | :/Explain why stretching and clipping gives a gate exact zeros and a gradient
-Factoring a deployed layer |  | planned | -
+Factoring a deployed layer |  | drafted | :/Draft the factoring chapter
 Soft labels | 52 | reviewed | :/Integrate the second TinyCLIP survey batch
 The squared temperature factor | 55 | done | :/Draft Batch 5 of Part 5
 Distillation families | 53 | done | :/Give the reason each distillation loss does or does not see a rotation

@@ -3938,5 +3938,21 @@
     "url": "https://arxiv.org/pdf/2002.08909",
     "bestFor": "Training a retriever with the passage as a latent variable",
     "opened": "2026-12-30"
+  },
+  "asvd": {
+    "title": "ASVD: Activation-aware Singular Value Decomposition for Compressing Large Language Models",
+    "authors": "Yuan et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2312.05821",
+    "bestFor": "Diagonal activation scaling before truncation",
+    "opened": "2026-12-30"
+  },
+  "svd-llm": {
+    "title": "SVD-LLM: Truncation-aware Singular Value Decomposition for Large Language Model Compression",
+    "authors": "Wang et al.",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2403.07378",
+    "bestFor": "Whitened truncation, perplexity and throughput of factored language models",
+    "opened": "2026-12-30"
   }
 }

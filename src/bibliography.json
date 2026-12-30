@@ -1049,7 +1049,7 @@
   ]
  },
  {
-  "id": "1.2.912",
+  "id": "1.1.159",
   "url": "https://arxiv.org/abs/1404.0736",
   "title": "Exploiting Linear Structure Within Convolutional Networks for Efficient Evaluation",
   "authors": "Denton et al.",
@@ -1059,9 +1059,28 @@
   "topics": [
    "factorisation"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "factorisation",
+    "section": "evidence",
+    "title": "Measurements"
+   },
+   {
+    "chapter": "factorisation",
+    "section": "replacement",
+    "title": "Replacing a trained layer"
+   },
+   {
+    "chapter": "factorisation",
+    "section": "timing",
+    "title": "Fewer operations and less time"
+   }
+  ],
+  "retired": [
+   "1.2.912"
+  ]
  },
  {
   "id": "1.1.124",
@@ -9489,6 +9508,11 @@
   "cited": true,
   "cites": [
    {
+    "chapter": "factorisation",
+    "section": "replacement",
+    "title": "Replacing a trained layer"
+   },
+   {
     "chapter": "lora",
     "section": "cost",
     "title": "Training one dense layer"
@@ -12885,15 +12909,28 @@
  {
   "id": "1.2.930",
   "url": "https://arxiv.org/abs/2312.05821",
-  "title": "2312.05821 (arxiv.org)",
+  "title": "ASVD: Activation-aware Singular Value Decomposition for Compressing Large Language Models",
+  "authors": "Yuan et al.",
+  "year": 2023,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "factorisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "factorisation",
+    "section": "alternatives",
+    "title": "Choosing the factors"
+   },
+   {
+    "chapter": "factorisation",
+    "section": "replacement",
+    "title": "Replacing a trained layer"
+   }
+  ]
  },
  {
   "id": "1.2.151",
@@ -13285,17 +13322,48 @@
   ]
  },
  {
-  "id": "1.2.932",
+  "id": "1.1.160",
   "url": "https://arxiv.org/abs/2403.07378",
-  "title": "2403.07378 (arxiv.org)",
+  "title": "SVD-LLM: Truncation-aware Singular Value Decomposition for Large Language Model Compression",
+  "authors": "Wang et al.",
+  "year": 2025,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "factorisation"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "factorisation",
+    "section": "alternatives",
+    "title": "Choosing the factors"
+   },
+   {
+    "chapter": "factorisation",
+    "section": "evidence",
+    "title": "Measurements"
+   },
+   {
+    "chapter": "factorisation",
+    "section": "replacement",
+    "title": "Replacing a trained layer"
+   },
+   {
+    "chapter": "factorisation",
+    "section": "timing",
+    "title": "Fewer operations and less time"
+   },
+   {
+    "chapter": "factorisation",
+    "section": "weighted",
+    "title": "Appendix: The best map of rank r for given inputs"
+   }
+  ],
+  "retired": [
+   "1.2.932"
+  ]
  },
  {
   "id": "1.2.427",
@@ -19384,6 +19452,7 @@
   "topics": [
    "adamw",
    "decay",
+   "factorisation",
    "momentum",
    "warmup"
   ],
@@ -19392,6 +19461,11 @@
   "cites": [
    {
     "chapter": "adamw",
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "factorisation",
     "section": "",
     "title": "Sources"
    },
@@ -19422,8 +19496,14 @@
    "factorisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "factorisation",
+    "section": "count",
+    "title": "The break-even rank"
+   }
+  ]
  },
  {
   "id": "1.2.341",
@@ -20200,6 +20280,11 @@
     "chapter": "entropy",
     "section": "conditioning",
     "title": "Conditioning reduces entropy on average"
+   },
+   {
+    "chapter": "factorisation",
+    "section": "inputs",
+    "title": "Which inputs lose their output"
    },
    {
     "chapter": "gpt",
@@ -21264,8 +21349,14 @@
    "factorisation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "factorisation",
+    "section": "replacement",
+    "title": "Replacing a trained layer"
+   }
+  ]
  },
  {
   "id": "1.2.23",

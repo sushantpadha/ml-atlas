@@ -138,28 +138,28 @@ Bahdanau attention keeps an encoder state for every source position and, before 
 
 ## autoencoders: Autoencoders
 
-An encoder compresses an input and a decoder reconstructs it from the code.
+An autoencoder trains an encoder and a decoder to reconstruct each input through a restricted code, such as one with fewer numbers than the input. With linear maps, biases, squared error and a smaller code, the best reconstruction projects the data onto the subspace that principal component analysis finds.
 - short, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs mlp, backprop; needed by vae; same idea as pca, bert, masked-image, interpretability.
+- graph-edges: needs mlp, backprop, pca; needed by vae; same idea as pca, bert, masked-image, interpretability.
 
 ## vae: VAEs
 
-A VAE trains a probabilistic encoder and decoder with reconstruction and latent regularisation terms.
+A variational autoencoder models data as decoded from a random code with a fixed prior, and trains the decoder with an encoder that guesses the code by raising a lower bound on the log likelihood. The bound trades reconstruction against the divergence of each guessed code distribution from the prior, and new samples come from decoding draws from the prior.
 - short, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs autoencoders, variance; same idea as em.
+- graph-edges: needs autoencoders, variance, kl, em, gaussians; same idea as em.
 
 ## gan: GANs
 
-A generator learns against a discriminator that tries to distinguish generated samples from real ones.
+A generative adversarial network trains a generator to fool a discriminator that learns to tell its samples from real ones, without ever computing the likelihood of a sample. Against the best possible discriminator, the original objective measures the Jensen-Shannon divergence between the real and the generated distributions.
 - short, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs mlp, backprop.
+- graph-edges: needs mlp, backprop, logistic, kl.
 
 ## diffusion: Diffusion models
 
-A denoiser learns to remove noise at successive levels so decoder-sampling can turn noise into data.
+A diffusion model adds Gaussian noise to data in small steps until almost none of the data is left, and trains a network to estimate the noise at each level. Applying this denoiser step by step turns pure noise into a new sample.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs variance, backprop.
+- graph-edges: needs variance, backprop, gaussians.

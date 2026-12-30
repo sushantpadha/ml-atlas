@@ -36,7 +36,7 @@ Add the absolute coefficient norm to the fit loss.
 Pass the score through a sigmoid and fit it with Bernoulli negative log likelihood.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Logistic regression, Logistic loss, Log odds, Sigmoid, Expected calibration error.
-- graph-edges: needs linear, mle, gradients; needed by softmax, siglip; covers discriminative-generative, gda; same idea as naive-bayes, gda, siglip, reward-models, dpo, verifiers; generalises linear; generalised by softmax.
+- graph-edges: needs linear, mle, gradients; needed by softmax, gan, siglip; covers discriminative-generative, gda; same idea as naive-bayes, gda, siglip, reward-models, dpo, verifiers; generalises linear; generalised by softmax.
 
 ## softmax: Softmax regression
 
@@ -127,14 +127,14 @@ Alternate assigning each point to its closest center and replacing each center w
 Alternate estimating latent assignments under current parameters and maximizing expected complete-data log likelihood.
 - standard, reviewed. Has text, exercises.
 - teaches: Expectation-maximisation.
-- graph-edges: needs mle, expectation; same idea as kl, vae, rlvr.
+- graph-edges: needs mle, expectation; needed by vae; same idea as kl, vae, rlvr.
 
 ## pca: Principal component analysis
 
 Project centered data onto the leading right singular vectors.
 - standard, reviewed. Has text, exercises.
 - teaches: Principal component analysis.
-- graph-edges: needs svd, variance; same idea as linear, autoencoders, mla, lora.
+- graph-edges: needs svd, variance; needed by autoencoders; same idea as linear, autoencoders, mla, lora.
 
 ## trees: Decision trees
 

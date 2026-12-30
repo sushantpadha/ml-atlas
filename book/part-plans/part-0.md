@@ -106,7 +106,7 @@ The variance of a random variable with a finite second moment is its expected sq
 A Gaussian with a positive definite covariance matrix has a density fixed entirely by its mean vector and that matrix. The density depends on a point only through its squared distance from the mean measured with the inverse covariance, so its level sets are ellipsoids.
 - standard, planned. Has nothing yet.
 - teaches: Gaussian.
-- graph-edges: needs matmul, variance; needed by gda.
+- graph-edges: needs matmul, variance; needed by gda, vae, diffusion.
 
 ## bayes: Bayes' rule
 
@@ -148,7 +148,7 @@ The log loss charges a forecast the negative logarithm of the probability it gav
 The KL divergence from p to q is the extra log loss that the forecast q pays on average when outcomes follow p. It is zero only when the two laws agree and cannot grow when both pass through the same random map, but it is not symmetric and is not a distance.
 - full, reviewed. Has text, exercises.
 - teaches: KL divergence, Total variation distance.
-- graph-edges: needs cross-entropy, entropy; needed by infonce-bound, t-squared, reverse-kl; covered by cross-entropy; same idea as em.
+- graph-edges: needs cross-entropy, entropy; needed by vae, gan, infonce-bound, t-squared, reverse-kl; covered by cross-entropy; same idea as em.
 
 ## mle: Maximum likelihood
 

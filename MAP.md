@@ -22,14 +22,15 @@ The book is planned at three levels: the whole book, a part, and a chapter. We e
 
 ## Find something in the book
 
-Start at the top and stop at the first level that answers the question. A chapter's id, such as `clip`, names its file at every level.
+Start at the top and stop at the first level that answers the question. Use the chapter id, such as `clip`, to find its plan and text.
 
 | To see | Open | Size |
 | --- | --- | --- |
 | The whole book, and what is missing | `book/book-plan.md` | about 15 KB |
 | What sits near a chapter | `book/part-plans/part-<n>.md` | 2 to 15 KB |
-| What a chapter covers | `book/chapter-plans/<id>.md` | about 1 KB |
-| Its research | `book/packs/<id>.md`. Part 8 shares `tinyclip.md`, and `attention` and `infonce` have a `pilot-` prefix. `part-<n>-notes.md` holds notes for chapters with no pack. | about 38 KB |
+| What a chapter covers and requires | `book/chapter-plans/<id>.md`. Read `graph-edges.needs` for prerequisites. | about 1 KB |
+| Which chapter proves a shared result | Read `graph-edges.coveredBy` in the chapter-plan and see [the ownership rule](docs/style/graph-edges.md#which-chapter-owns-a-shared-fact). | |
+| Its research | Start with the chapter-plan's `research` field. Packs live at `book/packs/<id>.md`. If the plan has `coveredBy`, see the survey's pack. Part 8 shares `tinyclip.md`. The `attention` and `infonce` packs have a `pilot-` prefix. See `part-<n>-notes.md` for notes. | about 38 KB |
 | Its text | `book/chapters/<id>.mdx` | |
 | Its exercises | `book/exercises/<id>.yaml`. `apply` is in the text, under Check yourself. | |
 | Its last check and review | `book/reviews/<id>.md` | |
@@ -58,6 +59,7 @@ Search the text with `python3 tools/sources.py find <regex> [name]`, then read t
 | --- | --- |
 | Add, write or review a chapter | `docs/workflow.md`, then the file for your step |
 | Choose what to do next | `docs/next.md` |
+| Continue a drafted chapter | [Chapter status](docs/workflow.md#status) |
 | Find or read a source, or handle a missing one | `docs/style/sources.md` |
 | Change the app | `docs/app.md` |
 | Find an app colour | `src/theme/theme.css` |

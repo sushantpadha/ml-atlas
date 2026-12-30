@@ -4,7 +4,7 @@ Decide what a group of related chapters covers, so that writing them takes no mo
 
 **Read:** `book/book-plan.md`, the part's file in `book/part-plans/`, the `book/chapter-plans/<id>.md` of each chapter and its neighbours, and `docs/style/graph-edges.md`.
 
-**Write:** `book/chapter-plans/<id>.md` for each chapter. `docs/migration/target-chapter-plan.md` is the approved example.
+**Write:** `book/chapter-plans/<id>.md` for each chapter. Use [the CLIP plan](../../book/chapter-plans/clip.md) as an example.
 
 1. Think first about what the idea is really about and which result deserves the centre. Use the textbooks to check the framing, as `docs/style/sources.md` describes. Leave detailed reading to Research.
 2. Fill in the front matter:

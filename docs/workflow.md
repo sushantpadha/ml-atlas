@@ -29,6 +29,8 @@ The `status` key in `book/chapter-plans/<id>.md` holds it, and `npm run check` c
 | `reviewed` | The review file starts with `PASS` | Publish |
 | `done` | The owner signed it off | The owner |
 
+For a `drafted` chapter, start with [Check](steps/check.md). If its review file already starts with `CHECKED` for the current draft, continue with [Connect](steps/connect.md). Follow the review file if it starts with `FAIL`.
+
 ## Who does each step
 
 | Level | Models | Use for |

@@ -32,7 +32,14 @@ Read PDFs as text with `python3 /home/dietcoke/.t3/projects/ml2/tools/sources.py
 
 View a page image only for a figure, or for an equation on a page marked `[OCR]`.
 
-If a source is missing, look for a free copy, save it and `add` it. If there is none, list it in `docs/next.md` for the owner to look up in the institute library. `docs/migration/library-missing.md` has the ones already known.
+If a source is missing, look for a free copy, save it and `add` it. If there is none, list it in `docs/next.md` for the owner to look up in the institute library. [Sources without a local copy](../owner/library-missing.md) lists the ones already known.
+
+## Source notes for Parts 4, 5 and 8
+
+- Page references in the plans count PDF pages from 1. A name in backticks after a source can name its extracted text.
+- "Ours" marks a derivation or computation made for the notes. "Not opened" marks a source named from memory.
+- Use the source ids `simclr`, `facenet`, `cpc`, `moco`, `clip`, `scan`, `debiased`, `siglip`, `llava`, `tiny`, `clipkd`, `vit` and `mixed` for the papers. Hinton's distillation paper uses `kd`. The Transformer paper uses `transformer`.
+- TinyCLIP code paths refer to [commit ad981bf](https://github.com/wkcn/TinyCLIP/tree/ad981bf308f007c4a47c1b34786cc90bbfd2c43c). The source notes report results from the cited works.
 
 ## Propose a source
 

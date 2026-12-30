@@ -102,14 +102,14 @@ close(default, 1 / 3, 0.003)
 close(1 - (1 - 2.0**-10) ** 49, 0.047, 0.0005)
 
 # ReLU: 30 layers at width 512.
+g = torch.Generator().manual_seed(0)
 for factor, target in ((1.0, 1.0e-9), (2.0, 0.91)):
-    g = torch.Generator().manual_seed(0)
-    x = torch.randn(16, 512, generator=g)
+    x = torch.randn(64, 512, generator=g)
     x /= x.norm(dim=1, keepdim=True)
     for _ in range(30):
-        x = torch.relu(x @ torch.randn(512, 512, generator=g) * (factor / 512) ** 0.5)
+        x = torch.relu((torch.randn(64, 512, 512, generator=g) @ x[..., None])[..., 0] * (factor / 512) ** 0.5)
     ratio = x.square().sum(1).mean().item()
-    assert 0.5 < ratio / target < 2, (factor, ratio)
+    close(ratio / target, 1, 0.05)
 
 
 # Fluctuation: log variance of the tangent norm, n = 100 and L = 50.
@@ -183,6 +183,139 @@ close((2 / 1152) ** 0.5, 0.0417, 1e-4)
 close(2.0 ** -11, 4.9e-4, 1e-5)
 close(2.0 ** -15, 3.1e-5, 1e-6)
 close(1.02**100, 7.2, 0.1)
+
+# Quoted simulations. Each block seeds its own generator, so the printed values are reproducible.
+def squares(B, n, g):
+    return torch.randn(B, n, n, generator=g)
+
+
+def apply(W, v):
+    return (W @ v[..., None])[..., 0]
+
+
+# Fluctuation table (medians and means).
+g = torch.Generator().manual_seed(0)
+for n, networks, median, mean in ((100, 1500, 0.29, 1.02), (400, 400, 0.76, 0.97)):
+    x = torch.randn(networks, n, generator=g)
+    x /= x.norm(dim=1, keepdim=True)
+    u = torch.randn(networks, n, generator=g)
+    u /= u.norm(dim=1, keepdim=True)
+    for _ in range(50):
+        W = squares(networks, n, g) / n**0.5
+        h, t = 2**0.5 * apply(W, x), 2**0.5 * apply(W, u)
+        x, u = h * (h > 0), t * (h > 0)
+    norms = u.square().sum(1)
+    close(norms.median().item(), median, 0.03)
+    close(norms.mean().item(), mean, 0.05)
+    close(norms.log().var().item(), {100: 2.63, 400: 0.60}[n], 0.1)
+
+# Largest singular values of ReLU Jacobians, ten layers of width 400.
+def smax(orthogonal):
+    g = torch.Generator().manual_seed(0)
+    values = []
+    for _ in range(6):
+        x = torch.randn(400, generator=g).double()
+        J = torch.eye(400).double()
+        for _ in range(10):
+            W = torch.randn(400, 400, generator=g)
+            if orthogonal:
+                Q, R = torch.linalg.qr(W)
+                W = Q * torch.sign(torch.diagonal(R))
+            else:
+                W = W / 20
+            W = W.double()
+            h = 2**0.5 * W @ x
+            active = (h > 0).double()
+            x = h * active
+            J = 2**0.5 * active[:, None] * (W @ J)
+        values.append(torch.linalg.svdvals(J).max().item() ** 2)
+    return (sum(values) / 6) ** 0.5
+
+
+close(smax(False), 6.57, 0.3)
+close(smax(True), 4.69, 0.3)
+close((math.e * 10 * 2) ** 0.5, 7.37, 0.01)
+close((math.e * 10) ** 0.5, 5.21, 0.01)
+
+# Residual stacks at width 200 and depth 100, 300 networks.
+g = torch.Generator().manual_seed(0)
+for alpha, relu_output, value in ((1.0, False, 1.13e30), (0.1, False, 2.70), (0.01, False, 1.01),
+                                  (0.1, True, 2.2e4), (0.01, True, 1.37)):
+    x = torch.randn(300, 200, generator=g)
+    x /= x.norm(dim=1, keepdim=True)
+    for _ in range(100):
+        branch = apply(squares(300, 200, g), x) * 0.01**0.5
+        branch = torch.relu(branch)
+        if not relu_output:
+            branch = apply(squares(300, 200, g), branch) / 200**0.5
+        x = x + alpha * branch
+    close(x.square().sum(1).mean().item() / value, 1, 0.05)
+
+# Average-pooling head against a random head, ten ReLU layers at chi = 1.
+g = torch.Generator().manual_seed(0)
+weights = [squares(100, 300, g) * (2 / 300) ** 0.5 for _ in range(10)]
+x = torch.randn(100, 300, generator=g)
+masks = []
+for W in weights:
+    h = apply(W, x)
+    masks.append((h > 0).float())
+    x = h * masks[-1]
+for head, value, tolerance in ((torch.randn(100, 300, generator=g), 1.05, 0.15),
+                               (torch.ones(100, 300), 6.9, 1.0)):
+    d = head
+    for W, m in zip(weights[::-1], masks[::-1]):
+        d = apply(W.mT, d * m)
+    close((d.square().sum(1) / head.square().sum(1)).mean().item(), value, tolerance)
+
+# Yang's square example: true mean 2 with the average head, 0 with a random head.
+g = torch.Generator().manual_seed(0)
+means = [[], []]
+for _ in range(20):
+    W = torch.randn(1000, 1000, generator=g) / 1000**0.5
+    h = W @ torch.ones(1000)
+    for i, v in enumerate((torch.ones(1000), torch.randn(1000, generator=g))):
+        means[i].append((W.T @ (2 * h * v)).mean().item())
+close(float(np.mean(means[0])), 2, 0.1)
+close(float(np.mean(means[1])), 0, 0.1)
+
+# Simulated tanh gradient ratios, width 500 and depth 30.
+g = torch.Generator().manual_seed(0)
+for sw2, value in ((1.0, 2.5e-4), (1.76, 1.05), (3.0, 287)):
+    q = 1.0
+    for _ in range(3000):
+        q = sw2 * expect(lambda h: np.tanh(h) ** 2, q) + 0.05
+    h = torch.randn(20, 500, generator=g) * q**0.5
+    layers = []
+    for _ in range(30):
+        W = squares(20, 500, g) * (sw2 / 500) ** 0.5
+        h = apply(W, torch.tanh(h)) + 0.05**0.5 * torch.randn(20, 500, generator=g)
+        layers.append((W, 1 - torch.tanh(h) ** 2))
+    d = torch.randn(20, 500, generator=g)
+    start = d.square().sum(1)
+    for W, m in layers[::-1]:
+        d = apply(W.mT, d * m)
+    close((d.square().sum(1) / start).mean().item() / value, 1, 0.05)
+
+# Per-layer growth of squared gradients: plain, batch norm, layer norm.
+g = torch.Generator().manual_seed(0)
+for kind, low, high in (("none", 0.98, 1.02), ("bn", 1.45, 1.49), ("ln", 0.96, 1.03)):
+    for _ in range(3):
+        x = torch.randn(128, 500, generator=g)
+        hidden = []
+        for layer in range(50):
+            h = x @ (torch.randn(500, 500, generator=g) * (2 / 500) ** 0.5).T
+            if layer == 0:
+                h.requires_grad_()
+            h.retain_grad()
+            hidden.append(h)
+            if kind != "none":
+                axis = 0 if kind == "bn" else 1
+                h = (h - h.mean(axis, keepdim=True)) / h.std(axis, keepdim=True, unbiased=False)
+            x = torch.relu(h)
+        (x * torch.randn(128, 500, generator=g)).sum().backward()
+        sizes = [h.grad.square().mean().item() for h in hidden]
+        growth = (sizes[5] / sizes[-6]) ** (1 / 39)
+        assert low < growth < high, (kind, growth)
 
 # Samples shown in the chapter, verbatim.
 import numpy as np

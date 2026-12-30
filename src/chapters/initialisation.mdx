@@ -1,4 +1,4 @@
-Backpropagation gives every gradient of a deep network, but it does not say how large those gradients are before the first update. In a random network each layer multiplies the mean squared signal and the mean squared gradient by factors that depend on the weight variance and on the activation. A factor other than one compounds exponentially with depth. We derive the two factors, choose the variance that sets them to one, and show what the same calculation says about activation functions, residual connections and normalisation. The main limit is that the result concerns an average over random networks at the first step. Single networks scatter around it, and training moves them out of the regime where it holds.
+Backpropagation gives every gradient of a deep network, but it does not say how large those gradients are before the first update. In a random network each layer changes the mean squared signal and the mean squared gradient by amounts that depend on the weight variance and on the activation. A gradient factor other than one compounds exponentially with depth. We derive both, choose the variance that sets the gradient factor to one, and show what the same calculation says about activation functions, residual connections and normalisation. The main limit is that the result concerns an average over random networks at the first step. Single networks scatter around it, and training moves them out of the regime where it holds.
 
 <Section id="introduction" title="Introduction and history">
 
@@ -10,7 +10,7 @@ The backward pass of <Link id="backprop">backpropagation</Link> multiplies by th
 
 ### History
 
-Random initialisation was in use before any theory of its scale. [Rumelhart, Hinton and Williams (1986)](https://www.nature.com/articles/323533a0) wrote that to break symmetry "we start with small random weights". The difficulty of gradients that vanish or explode was studied for recurrent networks in the early 1990s. [Pascanu, Mikolov and Bengio (2013)](https://arxiv.org/pdf/1211.5063#page=1) cite Bengio et al. (1994) for it, and Hochreiter's 1991 diploma thesis is commonly credited with an earlier analysis. In 1998 [LeCun, Bottou, Orr and Muller](http://yann.lecun.com/exdb/publis/pdf/lecun-98b.pdf#page=13) recommended, for inputs of variance one, weights of standard deviation $m^{-1/2}$, where $m$ is the number of inputs of the unit. Their aim was to keep a scaled tanh in its nearly linear region.
+Random initialisation was in use before any theory of its scale. [Rumelhart, Hinton and Williams (1986)](https://www.nature.com/articles/323533a0) wrote that to break symmetry "we start with small random weights". The difficulty of gradients that vanish or explode was studied for recurrent networks in the early 1990s. [Pascanu, Mikolov and Bengio (2013)](https://arxiv.org/pdf/1211.5063#page=1) cite Bengio et al. (1994) for it, and [Orhan and Pitkow](https://arxiv.org/pdf/1701.09175#page=6) credit both that work and Hochreiter's 1991 diploma thesis. In 1998 [LeCun, Bottou, Orr and Muller](http://yann.lecun.com/exdb/publis/pdf/lecun-98b.pdf#page=13) recommended, for inputs of variance one, weights of standard deviation $m^{-1/2}$, where $m$ is the number of inputs of the unit. Their aim was to keep a scaled tanh in its nearly linear region.
 
 In the years after 2006 deep networks were often pretrained layer by layer without labels. [Glorot and Bengio (2010)](https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf) asked why training from random weights did so poorly without this step, and they added a condition on the backward pass to the forward one. [Saxe, McClelland and Ganguli (2013)](https://arxiv.org/pdf/1312.6120) solved the learning dynamics of deep linear networks and named a stronger condition, dynamical isometry. [He et al. (2015)](https://arxiv.org/pdf/1502.01852) derived the factor of two that ReLU requires. In December of that year the [ResNet paper](https://arxiv.org/pdf/1512.03385) reported that deeper networks could train worse even when their signals were well scaled. Between 2016 and 2018, [Poole et al.](https://arxiv.org/pdf/1606.05340), [Schoenholz et al.](https://arxiv.org/pdf/1611.01232) and [Pennington, Schoenholz and Ganguli](https://arxiv.org/pdf/1711.04735) developed a theory of infinitely wide random networks, and [Hanin](https://arxiv.org/pdf/1801.03744), [Hanin and Rolnick](https://arxiv.org/pdf/1803.01719) and [Hanin and Nica](https://arxiv.org/pdf/1812.05994) treated finite width.
 
@@ -33,7 +33,7 @@ The simplest initialisation sets every weight to zero, or to one common constant
 
 *Proof.* Equal incoming weights and biases give equal preactivations $h$, hence equal outputs $\phi(h)$, where $\phi$ is the activation. Let $w_k$ be the outgoing weight to unit $k$ of the next layer and $\delta_k$ the derivative of the loss with respect to that unit's preactivation. Each of the two units has $\delta=\phi'(h)\sum_kw_k\delta_k$, and equal outgoing weights make these equal. The gradient of the incoming weights of a unit is $\delta$ times the layer's input, and the gradient of an outgoing weight is $\delta_k\phi(h)$. Both agree for the two units, so the update preserves their equality. Induction over steps completes the proof. $\square$
 
-With all weights zero and $\phi(0)=0$ the failure is more complete. Every weight gradient contains either a zero activation or a zero backward factor, and only the output bias can learn. Weights drawn independently from a continuous distribution differ with probability one, which removes the symmetry. This argument asks for randomness and says nothing about its variance. It also does not require every parameter to be random. Biases are usually zero, and a method in <Ref id="residual" /> sets some weight matrices to zero on purpose.
+With all weights and hidden biases zero and $\phi(0)=0$ the failure is more complete. Every weight gradient contains either a zero activation or a zero backward factor, and only the output bias can learn. Weights drawn independently from a continuous distribution differ with probability one, which removes the symmetry. This argument asks for randomness and says nothing about its variance. It also does not require every parameter to be random. Biases are usually zero, and a method in <Ref id="residual" /> sets some weight matrices to zero on purpose.
 
 </Section>
 
@@ -137,17 +137,17 @@ $V$ governs the forward signal and $G$ the gradient. The table lists both at $q=
 | SiLU | $0.356$ | $0.380$ | $2.64$ | $0.063$ |
 | sigmoid | $0.293$ | $0.045$ | $22.3$ | $-5.54$, impossible |
 
-The first two rows recover the results already proved. The others show that no single constant serves every activation. ReLU's variance $2/n$ used with GELU at $q=1$ gives a gradient factor of $0.91$ per layer, which is $0.06$ after thirty layers.
+The first two rows recover the results already proved. The others show that no single constant serves every activation. ReLU's variance $2/n$ used with GELU at $q=1$ gives a gradient factor of $0.91$ per layer, which would be $0.06$ after thirty layers if $q$ stayed at one.
 
 ### Saturation
 
-A unit is **saturated** when its input lies where $\phi'$ is close to zero. The sigmoid $s(h)=1/(1+e^{-h})$ has $s'=s(1-s)\le1/4$, so $G\le1/16$ and the gradient factor is at most $\sigma_w^2/16$. With $\sigma_w^2=1$ and no bias the preactivation variance settles at $0.265$ and the factor at $0.056$. Ten layers then multiply the mean squared gradient by about $3\times10^{-13}$. A factor of one can be reached only at very large $q$, from about $q=45$ with $\sigma_w^2$ above $100$. There most units are saturated and a few carry large gradients, so this is not a useful remedy.
+A unit is **saturated** when its input lies where $\phi'$ is close to zero. The sigmoid $s(h)=1/(1+e^{-h})$ has $s'=s(1-s)\le1/4$, so $G\le1/16$ and the gradient factor is at most $\sigma_w^2/16$. With $\sigma_w^2=1$ and no bias the preactivation variance settles at $0.265$ and the factor at $0.056$. Ten layers then multiply the mean squared gradient by about $3\times10^{-13}$. A fixed point with factor one and a nonnegative bias variance exists only at very large $q$, from about $q=45$ with $\sigma_w^2$ above $100$. There most units are saturated and a few carry large gradients, so this is not a useful remedy.
 
 Tanh has derivative one at zero. It behaves like the identity when $q$ is small and saturates when $q$ is large, a fact that <Ref id="mean-field" /> turns into a tunable dial. Saturation also affects training in ways that the factor at initialisation does not capture. In the experiments of Glorot and Bengio with sigmoid networks of four hidden layers, the top hidden layer quickly saturated at zero and escaped only late, and with five layers it never escaped ([section 3.1](https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf#page=3)).
 
 ### Dead units
 
-A ReLU unit that is inactive on every input receives no gradient. At initialisation without bias each unit is inactive on a given input with probability one half, which is ordinary sparsity and not death. A whole layer of width $n$ is inactive on a given input with probability $2^{-n}$, and the network is then constant there. [Lu et al.](https://arxiv.org/pdf/1903.06733#page=5) bound the probability that a network is born dead by $1-\prod_l(1-2^{-n_l})$. For width $10$ and $49$ hidden layers the bound is $0.047$, and for width $100$ it is negligible. Units that die during training through large updates are a separate matter.
+A ReLU unit that is inactive on every input receives no gradient. At initialisation without bias each unit is inactive on a given input with probability one half, which is ordinary sparsity and not death. A whole layer of width $n$ is inactive on a given input with probability $2^{-n}$, and without biases the network then outputs zero there. A network is **born dead** when it is constant on its whole input domain. For weights drawn independently from symmetric distributions, with biases zero or symmetric, [Lu et al.](https://arxiv.org/pdf/1903.06733#page=5) bound the probability of this by $1-\prod_l(1-2^{-n_l})$. For width $10$ and $49$ hidden layers the bound is $0.047$, and for width $100$ it is negligible. Units that die during training through large updates are a separate matter.
 
 ### Which activation
 
@@ -158,7 +158,7 @@ A ReLU unit that is inactive on every input receives no gradient. At initialisat
 | leaky, PReLU | $\max(ah,h)$ | $2/((1+a^2)n)$ | gradient on both sides; PReLU learns $a$ |
 | ELU | $h$ for $h>0$, else $a(e^h-1)$ | from the integrals | mean nearer zero; needs an exponential |
 | SELU | scaled ELU | $1/n$ | self-normalising in plain dense networks |
-| GELU | $h\,\Phi(h)$ | about $2/n$ in practice | smooth; common in transformers |
+| GELU | $h\,\Phi(h)$ | $2/n$ by analogy with ReLU; the critical value depends on $q$ | smooth; common in transformers |
 | SiLU | $h\,s(h)$ | as GELU | smooth; the gate of <Link id="swiglu">SwiGLU</Link> |
 
 Here $\Phi$ is the standard normal distribution function. The evidence that one of these is more accurate than another is modest. [Glorot, Bordes and Bengio (2011)](https://proceedings.mlr.press/v15/glorot11a/glorot11a.pdf#page=6) report CIFAR-10 test errors without pretraining of $50.86\%$ for rectifiers, $52.62\%$ for tanh and $53.20\%$ for softplus. The [GELU paper](https://arxiv.org/pdf/1606.08415#page=5) reports median CIFAR-10 errors of $7.89\%$ for GELU, $8.16\%$ for ReLU and $8.41\%$ for ELU over three runs, in the authors' own test. [SELU](https://arxiv.org/pdf/1706.02515#page=4) fixes two constants, $\alpha\approx1.6733$ and $\lambda\approx1.0507$, so that mean zero and variance one are a stable fixed point, under assumptions on the weights and the independence of activations.
@@ -200,7 +200,7 @@ The backward step needs care. The weights $W^{l+1}$ have already been used in th
 2. For ReLU the conclusion is *exact at any width* if we follow perturbations forwards instead. A change $u^0$ of the input propagates by $u^l=D^lW^lu^{l-1}$. Given the earlier layers, $W^l$ is fresh, so Proposition 2 applies at every layer. (If $x^{l-1}=0$, then $u^{l-1}=0$ already, and the identity holds trivially.) Hence $\mathbb E\lVert Ju\rVert^2=(\sigma_w^2/2)^Ln_L/n_0$ for every unit vector $u$, where $J=\partial x^L/\partial x^0$ is the input-output Jacobian. A quadratic form that is constant on unit vectors is a multiple of the identity, so $\mathbb E[J^\top J]$ is known. If an output vector $\delta$ is drawn independently of the weights with $\mathbb E[\delta\delta^\top]=I$, then $\mathbb E\lVert J^\top\delta\rVert^2=\mathbb E\operatorname{tr}(J^\top J)=n_L(\sigma_w^2/2)^L$. No independence between the two passes was assumed. This argument is ours, built on the method of Hanin and Nica.
 3. For general $\phi$, [Yang's Tensor Programs II](https://arxiv.org/pdf/2006.14548#page=6) proves that the independent calculation gives the correct infinite-width limit, provided the output layer is sampled independently with mean zero and is used nowhere else.
 
-The proviso in the third answer is not a technicality. Yang's example takes $\phi(z)=z^2$ and uses the average of the last layer as the output, so the output weights have a nonzero mean ([section 6.3](https://arxiv.org/pdf/2006.14548#page=9)). The independence calculation then predicts a gradient at the first layer with mean $0$ and second moment $4$, whereas the true mean is $2$. Our simulation at width $1000$ gave mean $1.99$ with the average head and $0.04$ with a random head. For ten ReLU layers at $\chi=1$ an average head gave a gradient ratio of $6.9$ where the formula says $1$, and a random head gave $1.05\pm0.04$. The theory describes a random output layer, and a pooling head can break it.
+The proviso in the third answer is not a technicality. Yang's example is a two-layer network with $\phi(z)=z^2$ whose first hidden vector is all ones. It uses the average of the last layer as the output, so the output weights have a nonzero mean ([section 6.3](https://arxiv.org/pdf/2006.14548#page=9)). The independence calculation then predicts a gradient at the first layer with mean $0$ and second moment $4$, whereas the true mean is $2$. Our simulation at width $1000$ gave mean $1.99$ with the average head and $0.05$ with a random head. For ten ReLU layers at $\chi=1$ an average head gave a gradient ratio of $6.9$ where the formula says $1$, and a random head gave $1.05\pm0.04$. The theory describes a random output layer, and a pooling head can break it.
 
 ### The same number measures sensitivity
 
@@ -227,7 +227,7 @@ Take $\phi=\tanh$ and $\sigma_b^2=0.05$, and vary the weight variance. The value
 | $2.0$ | $0.722$ | $1.048$ | grows | $4.0$ |
 | $3.0$ | $1.428$ | $1.209$ | grows | $296$ |
 
-Every row has a finite, stable $q^*$. A look at the activations would find each of these networks healthy, yet after thirty layers their gradients differ by thirteen orders of magnitude. This is why $q$ and $\chi$ must be kept apart. Simulated gradient ratios at width $500$ and depth $30$ were $3.0\times10^{-4}$, $0.89$ and $351$ for $\sigma_w^2=1$, $1.76$ and $3$, averaged over $20$ networks each.
+Every row has a finite, stable $q^*$. A look at the activations would find each of these networks healthy, yet after thirty layers their gradients differ by thirteen orders of magnitude. This is why $q$ and $\chi$ must be kept apart. Simulated gradient ratios at width $500$ and depth $30$ were $2.5\times10^{-4}$, $1.05$ and $287$ for $\sigma_w^2=1$, $1.76$ and $3$, averaged over $20$ networks each.
 
 Both quantities are cheap to compute by quadrature.
 
@@ -316,13 +316,13 @@ The difference is already visible without any activation. For a product of $L$ s
 | ReLU, orthogonal | $L$ | no |
 | hard tanh, orthogonal, fraction $p$ of units linear | $L(1-p)/p$ | yes, when $1-p$ is of order $1/L$ |
 
-These are results of [Pennington et al.](https://arxiv.org/pdf/1711.04735#page=6). ReLU cannot reach isometry because $D^l$ removes about half of the directions at every layer. Tanh can approach it by keeping $q^*$ small, where it is nearly linear.
+These are results of [Pennington et al.](https://arxiv.org/pdf/1711.04735#page=6). ReLU cannot reach isometry because $D^l$ removes about half of the directions at every layer. With orthogonal weights, tanh can approach it by keeping $q^*$ small, where it is nearly linear.
 
 The two conditions therefore require different things. A variance rule enforces the mean. Isometry requires in addition a choice of weight distribution (orthogonal, see <Ref id="appendix-orthogonal" />), of activation, and of a small $q^*$. It is a stronger and optional property. Pennington et al. compared critical networks of depth $200$ and width $400$ on CIFAR-10, all with $\chi=1$.
 
 <figure><img src="figures/initialisation/isometry-training.webp" alt="Test accuracy against training step for four optimisers. Under each, a tanh network with small weight variance and orthogonal weights learns first, and ReLU with Gaussian weights learns last." /><figcaption>Blue: tanh with variance 1.05. Red: tanh with variance 2. Black: ReLU with variance 2. Solid lines use orthogonal weights and dashed lines Gaussian. Pennington et al., <a href="https://arxiv.org/pdf/1711.04735#page=7">figure 4</a>.</figcaption></figure>
 
-The orthogonal tanh network near the isometric point learns first under all four optimisers shown, and the Gaussian ReLU network learns last. [Xiao et al.](https://arxiv.org/pdf/1806.05393#page=8) trained tanh convolutional networks of $10{,}000$ layers without skip connections or normalisation, reaching $99\%$ on MNIST and $82\%$ on CIFAR-10. This establishes that such depth is trainable. It is not evidence that it is useful, since the CIFAR-10 accuracy is well below that of much shallower residual networks of the time.
+The orthogonal tanh network near the isometric point learns first under all four optimisers shown, and the Gaussian ReLU network learns last. [Xiao et al.](https://arxiv.org/pdf/1806.05393#page=8) trained tanh convolutional networks of $10{,}000$ layers without skip connections or normalisation, reaching $99\%$ on MNIST and $82\%$ on CIFAR-10. This establishes that such depth is trainable. It is not evidence that it is useful, since a residual network of $20$ layers had already reached $91.25\%$ on CIFAR-10, though in a different training setup ([He et al., table 6](https://arxiv.org/pdf/1512.03385#page=7)).
 
 </Section>
 
@@ -334,7 +334,7 @@ $$
 x^l=x^{l-1}+\alpha_lF_l(x^{l-1}),
 $$
 
-where the **branch** $F_l$ is a small network and $\alpha_l$ a scale. Its Jacobian is $I+\alpha_lF_l'$, so every layer has a path that no weight matrix multiplies ([He et al., 2016](https://arxiv.org/pdf/1603.05027#page=3)). The idea of adding a correction to a running result is that of <Link id="boosting">boosting</Link>, here applied to representations and trained jointly.
+where the **branch** $F_l$ is a small network and $\alpha_l$ a scale. Its Jacobian is $I+\alpha_lF_l'$, so every layer has a path that no weight matrix multiplies ([He et al., 2016](https://arxiv.org/pdf/1603.05027#page=3)). The idea of adding a correction to a running result resembles that of <Link id="boosting">boosting</Link>, here applied to representations and trained jointly.
 
 **Proposition 3.** Suppose that, given its input, each branch satisfies $\mathbb E[F_l(x)\mid x]=0$ and $\mathbb E\big[\lVert F_l(x)\rVert^2\mid x\big]=\lVert x\rVert^2$. Then
 
@@ -350,24 +350,24 @@ The product stays bounded as blocks are added precisely when $\sum_l\alpha_l^2$ 
 
 | $\alpha$ | Product | Value at $L=100$ | Simulated |
 | --- | --- | --- | --- |
-| $1$ | $2^L$ | $1.27\times10^{30}$ | $1.27\times10^{30}$ |
-| $1/\sqrt L$ | tends to $e$ | $2.70$ | $2.68$ |
+| $1$ | $2^L$ | $1.27\times10^{30}$ | $1.13\times10^{30}$ |
+| $1/\sqrt L$ | tends to $e$ | $2.70$ | $2.70$ |
 | $1/L$ | tends to $1$ | $1.01$ | $1.01$ |
 
 So $\alpha$ of order $1/\sqrt L$ suffices, and it lets each branch contribute as much as it safely can.
 
-The zero conditional mean is essential. Suppose a branch ends in a ReLU, so its output is nonnegative. The cross term no longer vanishes. For a signal that is a positive multiple of the all-ones vector and a branch $\max(0,Wx)$ at He scale, one block has expected factor $1+2\alpha/\sqrt\pi+\alpha^2$, which is linear in $\alpha$. To keep the product bounded one then needs $\sum_l\alpha_l$ bounded. In simulation with $L=100$, $\alpha=1/\sqrt L$ gave a mean square of $2.2\times10^4$ in place of $2.7$, and $\alpha=1/L$ gave $1.36$. [Hanin and Rolnick](https://arxiv.org/pdf/1803.01719#page=9) require a bounded sum of the scales for blocks with ReLU output, in agreement with this.
+The zero conditional mean is essential. Suppose a branch ends in a ReLU, so its output is nonnegative. The cross term no longer vanishes. For a signal that is a positive multiple of the all-ones vector and a branch $\max(0,Wx)$ at He scale, one block has expected factor $1+2\alpha/\sqrt\pi+\alpha^2$, which is linear in $\alpha$. To keep the product bounded one then needs $\sum_l\alpha_l$ bounded. In simulation with $L=100$, $\alpha=1/\sqrt L$ gave a mean square of $2.2\times10^4$ in place of $2.7$, and $\alpha=1/L$ gave $1.37$. [Hanin and Rolnick](https://arxiv.org/pdf/1803.01719#page=9) require a bounded sum of the scales for blocks with ReLU output, in agreement with this.
 
 ### What the skip changes, and what it does not
 
-Without the skip, the per-layer factor *is* the gain of the branch, and a constant error in it is exponential in $L$. With the skip and $\alpha^2=1/L$, a branch of second-moment gain $g$ (and zero mean) gives $(1+g/L)^L\to e^g$. An error in $g$ now changes a constant and not an exponent. The skip alone is not enough, since with $\alpha=1$ the mean square doubles at every block. [De and Smith](https://arxiv.org/pdf/2002.10444#page=2) report that skips without normalisation or scaling raise the trainable depth only about twofold.
+Without the skip, the per-layer factor *is* the gain of the branch, and a constant error in it is exponential in $L$. With the skip and $\alpha^2=1/L$, a branch of second-moment gain $g$ (and zero mean) gives $(1+g/L)^L\to e^g$. An error in $g$ now changes a constant and not an exponent. The skip alone is not enough, since with $\alpha=1$ the mean square doubles at every block. [De and Smith](https://arxiv.org/pdf/2002.10444#page=2), citing earlier work, state that skips on their own raise the trainable depth only about twofold.
 
 This growth differs from the one quoted for pre-normalised transformers in <Link id="block">the pre-LN block</Link>, where the stream variance after $L$ branches is about $1+L$. There normalisation fixes the *input* of each branch, so each adds a change of fixed size. Here the branch output scales with the stream, and the growth is geometric.
 
 | Method | Rule | Use and cost |
 | --- | --- | --- |
 | [GPT-2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4) | multiply the weights of residual layers by $1/\sqrt N$, with $N$ the number of residual layers | free; used with pre-normalisation |
-| [Fixup](https://arxiv.org/pdf/1901.09321#page=5) | in branches of $m$ layers, scale the other weights by $L^{-1/(2m-2)}$, set the last to zero, add scalar biases and multipliers | no normalisation; needs strong regularisation |
+| [Fixup](https://arxiv.org/pdf/1901.09321#page=5) | in branches of $m$ layers, scale the other weight layers by $L^{-1/(2m-2)}$, set the last one and the classifier to zero, add scalar biases and multipliers | no normalisation; needed stronger regularisation to match normalised baselines |
 | [SkipInit](https://arxiv.org/pdf/2002.10444#page=3) | a learned scalar per branch, starting at $0$ or $1/\sqrt L$ | one parameter per branch |
 | [ReZero](https://arxiv.org/pdf/2003.04887#page=3) | a learned $\alpha_l$ starting at $0$ | the Jacobian starts as the identity; branch weights get no gradient at the first step |
 
@@ -406,7 +406,7 @@ with torch.no_grad():
 
 A third approach measures the scale and divides it out. <Link id="batchnorm">Batch normalisation</Link> and <Link id="layernorm">layer normalisation</Link> centre a set of preactivations and divide by its standard deviation, over the examples of a batch in the first case and over the units of one example in the second. The forward scale is then reset at every layer and at every training step, whereas initialisation acts only at step zero. Since $\operatorname{BN}(aWx)=\operatorname{BN}(Wx)$ for $a>0$, the forward scale of $W$ no longer matters. The derivative with respect to the weights is divided by $a$, so the scale still affects the size of an update relative to the weights ([Ioffe and Szegedy, section 3.3](https://arxiv.org/pdf/1502.03167#page=5)).
 
-It is tempting to conclude that normalisation settles the question of this chapter. It does not settle the backward pass. [Yang et al. (2019)](https://arxiv.org/pdf/1902.08129#page=9) prove that in plain fully connected networks with batch normalisation, at infinite width, gradients explode exponentially with depth for every nonlinearity. For ReLU and large batches the factor per layer is $\pi/(\pi-1)\approx1.467$, whatever the weight variance.
+It is tempting to conclude that normalisation settles the question of this chapter. It does not settle the backward pass. [Yang et al. (2019)](https://arxiv.org/pdf/1902.08129#page=9) prove that in plain fully connected networks with batch normalisation, at infinite width, gradients explode exponentially with depth for every non-constant nonlinearity. For ReLU and large batches the factor per layer is $\pi/(\pi-1)\approx1.467$, whatever the weight variance.
 
 A heuristic recovers the number. After normalisation and a ReLU, a unit has mean square $1/2$ and variance $1/2-1/(2\pi)$. The backward pass through the next weights and ReLU derivative multiplies the mean square by $\sigma_w^2/2$. Batch normalisation removes the mean over examples, so the standard deviation it divides by has square $\sigma_w^2(1/2-1/(2\pi))$, assuming the examples have become uncorrelated. The ratio is $\pi/(\pi-1)$, and $\sigma_w$ cancels. Layer normalisation measures over the units of one example, whose preactivations have mean near zero and variance $\sigma_w^2/2$ times the input's mean square, and the corresponding ratio is one. In our simulation at width $500$, batch $128$ and depth $50$, the squared gradient grew per layer by $1.46$ to $1.48$ with batch normalisation, $0.97$ to $1.02$ with layer normalisation, and $1.00$ with He scaling and no normalisation. At $1.467$ per layer, fifty layers give $2\times10^8$.
 
@@ -462,7 +462,7 @@ The last row keeps the forward variance constant and still fails at depth. We re
 
 ### What else skips might do
 
-Other explanations have been proposed. [Balduzzi et al.](https://arxiv.org/pdf/1702.08591#page=5) show that in plain ReLU networks with $\chi=1$ the correlation between the gradients at two typical inputs still decays like $2^{-L}$, under assumptions on their activation patterns, while in batch-normalised residual networks it decays like $1/\sqrt L$. [Veit et al.](https://arxiv.org/pdf/1605.06431#page=6) find that in a trained network of $54$ blocks most of the gradient flows through paths of $5$ to $17$ blocks. [Orhan and Pitkow](https://arxiv.org/pdf/1701.09175#page=1) argue that skips remove singular regions of the loss. These accounts do not exclude one another, and none is established as the single cause.
+Other explanations have been proposed. [Balduzzi et al.](https://arxiv.org/pdf/1702.08591#page=5) show that in plain ReLU networks with $\chi=1$ the correlation between the gradients at two typical inputs still decays like $2^{-L}$, under assumptions on their activation patterns, while in batch-normalised residual networks it decays like $1/\sqrt L$. [Veit et al.](https://arxiv.org/pdf/1605.06431#page=7) find that in a trained network of $54$ blocks most of the gradient flows through paths of $5$ to $17$ blocks. [Orhan and Pitkow](https://arxiv.org/pdf/1701.09175#page=1) argue that skips remove singular regions of the loss. These accounts do not exclude one another, and none is established as the single cause.
 
 </Section>
 
@@ -478,9 +478,9 @@ Other explanations have been proposed. [Balduzzi et al.](https://arxiv.org/pdf/1
 
 **Width.** The rule fixes scales at step zero. How the learning rate should change with width is another problem (<Ref id="appendix-scaling" />), and the theory of the infinite-width kernel belongs to <Link id="ntk">the neural tangent kernel</Link>.
 
-**Skips are not strictly necessary.** [Martens et al.](https://arxiv.org/pdf/2110.01765) trained networks without skips as fast as a standard ResNet on ImageNet by reshaping the activations, but with the second-order method K-FAC and not with plain SGD.
+**Skips are not strictly necessary.** [Martens et al.](https://arxiv.org/pdf/2110.01765#page=101) trained networks without skips as fast as a standard ResNet on ImageNet by reshaping the activations, but with the second-order method K-FAC and not with plain SGD.
 
-As a working rule, use variance $2/n_{\text{in}}$ for ReLU-like units and Glorot or $1/n_{\text{in}}$ for tanh. In a residual stack, normalise the branch input or scale the branches by about $1/\sqrt L$ or zero. Check the library default. Before a long run, measure the mean square of $h^l$ and of its gradient at every layer on one batch.
+As a working rule, use variance $2/n_{\text{in}}$ for ReLU-like units and Glorot or $1/n_{\text{in}}$ for tanh ([Murphy, section 13.4.5](https://probml.github.io/pml-book/book1.html); LeCun et al.). In a residual stack, normalise the branch input or scale the branches by about $1/\sqrt L$ or zero. Check the library default. Before a long run, measure the mean square of $h^l$ and of its gradient at every layer on one batch.
 
 <CodeOnly>
 
@@ -572,9 +572,9 @@ To draw a uniformly random orthogonal matrix, take the QR factorisation of a Gau
 
 With ReLU the norms still fluctuate, but less than with Gaussian weights. For a unit $v$, the vector $s=Qv$ is uniform on the sphere and the ratio of squared norms is $R=2\sum_im_is_i^2$ with fair bits $m_i$ independent of the $\lvert s_i\rvert$. Using $\mathbb E s_i^4=3/(n(n+2))$ and $\mathbb E s_i^2s_j^2=1/(n(n+2))$, one finds $\mathbb ER=1$ and $\operatorname{Var}R=3/(n+2)$. So $\beta\approx3L/n$, against $5L/n$. In a simulation at $n=100$, $L=50$, the log variance was $1.60$ against $3L/(n+2)=1.47$.
 
-At criticality the largest squared singular value grows like $eL/p$ for Gaussian and $eL(1-p)/p$ for orthogonal weights, where $p$ is the fraction of active or linear units ([Pennington et al.](https://arxiv.org/pdf/1711.04735#page=6)). For ReLU at $L=10$ and $n=400$ we measured largest singular values $7.18$ and $4.88$, against predictions $7.37$ and $5.21$.
+At criticality the largest squared singular value grows like $eL/p$ for Gaussian and $eL(1-p)/p$ for orthogonal weights, where $p$ is the fraction of active or linear units ([Pennington et al.](https://arxiv.org/pdf/1711.04735#page=6)). For ReLU at $L=10$ and $n=400$ we measured largest singular values, as a root mean square over six networks, of $6.6$ and $4.7$, against large-width predictions of $7.37$ and $5.21$.
 
-Orthogonality also matters for training in deep linear networks. [Saxe et al.](https://arxiv.org/pdf/1312.6120#page=10) show learning times that do not grow with depth under orthogonal initialisation, unlike scaled Gaussian weights. [Hu, Xiao and Pennington](https://arxiv.org/pdf/2001.05992#page=4) prove that the width needed for convergence is independent of depth for orthogonal weights and must grow almost linearly with it for Gaussian ones. The price is one QR factorisation per matrix, cubic in $n$, paid once. [LSUV](https://arxiv.org/pdf/1511.06422#page=3) starts from orthonormal weights and then divides each layer by its measured output standard deviation on a batch. A different construction pairs each ReLU with its negation and mirrors the weights, using $W\max(0,x)-W\max(0,-x)=Wx$, so that the network starts out linear (Balduzzi et al.).
+Orthogonality also matters for training in deep linear networks. [Saxe et al.](https://arxiv.org/pdf/1312.6120#page=10) show learning times that do not grow with depth under orthogonal initialisation, unlike scaled independent uniform weights. [Hu, Xiao and Pennington](https://arxiv.org/pdf/2001.05992#page=4) prove that the width needed for convergence is independent of depth for orthogonal weights and must grow almost linearly with it for Gaussian ones. The price is one QR factorisation per matrix, cubic in $n$, paid once. [LSUV](https://arxiv.org/pdf/1511.06422#page=3) starts from orthonormal weights and then divides each layer by its measured output standard deviation on a batch. A different construction pairs each ReLU with its negation and mirrors the weights, using $W\max(0,x)-W\max(0,-x)=Wx$, so that the network starts out linear (Balduzzi et al.).
 
 </Section>
 
@@ -592,7 +592,7 @@ $$
 \beta=\Big(\frac3p-1\Big)\sum_{l=1}^L\frac1{n_l}+\frac{(\mu_4-3)\lVert u\rVert_4^4}{p\,n_1}.
 $$
 
-Here $p$ is the probability that a unit is active, $p=1$ for a linear network and $p=1/2$ for ReLU. The distance to the normal law is bounded by a constant multiple of $\big(\sum_l1/n_l^2\big)^{1/5}$. For ReLU with Gaussian weights $\mu_4=3$ and $\beta=5\sum_l1/n_l$. For a linear Gaussian network $\beta=2L/n$, and our simulation at $n=100$, $L=50$ gave $1.03$ against $1.0$. [Hanin (2018)](https://arxiv.org/pdf/1801.03744#page=8) shows that the second and fourth moments of single Jacobian entries are controlled by $\exp$ of a multiple of $\sum_l1/n_l$.
+Here $p$ is the probability that a unit is active, $p=1$ for a linear network and $p=1/2$ for ReLU. For $\beta$ in a bounded range away from zero, the distance to the normal law is bounded by a constant multiple of $\big(\sum_l1/n_l^2\big)^{1/5}$. For ReLU with Gaussian weights $\mu_4=3$ and $\beta=5\sum_l1/n_l$. For a linear Gaussian network $\beta=2L/n$, and our simulation at $n=100$, $L=50$ gave $1.03$ against $1.0$. [Hanin (2018)](https://arxiv.org/pdf/1801.03744#page=8) shows that for single Jacobian entries the second moment does not grow with depth, while the fourth moment grows like $\exp$ of a multiple of $\sum_l1/n_l$.
 
 </Section>
 

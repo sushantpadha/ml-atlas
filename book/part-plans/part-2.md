@@ -40,14 +40,14 @@ A convolutional layer computes each output from a small window of the input, wit
 
 ## lenet: LeNet
 
-LeNet alternates convolutional layers with subsampling and ends in a classifier, and gradient descent trains all of them together on images of handwritten digits. Its features are therefore learned from pixels instead of designed by hand.
+LeNet-5 alternates convolutional layers with subsampling and feeds the result to a small classifier, and gradient descent trains the convolutional layers together with it on images of handwritten digits. Its features are therefore learned from pixels instead of designed by hand.
 - short, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs convolution, mlp.
 
 ## alexnet: AlexNet and the 2012 shift
 
-AlexNet, a convolutional network with ReLU units, augmentation and dropout, was trained on two GPUs on 1.2 million labelled images and won the 2012 ImageNet competition by a wide margin. Architecture, data and computing speed changed the result together, so no one of them explains it alone.
+AlexNet, a convolutional network with ReLU units, was trained with augmentation and dropout on two GPUs and 1.2 million labelled images, and won the 2012 ImageNet competition by a wide margin. Architecture, data and computing speed all changed at once, so the competition result alone does not say how much each one contributed.
 - full, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs convolution, activations, sgd; needed by vgg, inception; same idea as compute-milestones.
@@ -68,14 +68,14 @@ An Inception module applies filters of several sizes to the same input in parall
 
 ## residual: Residual connections
 
-A residual block returns its input plus the output of a small network, so a zero network gives the identity and the gradient has a direct term that no weight matrix multiplies. The gradient stays bounded if the Jacobian of every such network has norm of order one over the depth, while a large correction can cancel it or make it grow exponentially.
+A residual block returns its input plus the output of a small network, so a zero network gives the identity and the gradient has a direct term that no weight matrix multiplies. The gradient stays bounded if the Jacobian of every such network has norm of order one over the depth, while large corrections can cancel the direct term or make the gradient grow exponentially with depth.
 - full, reviewed. Has text, exercises.
 - teaches: Residual connection.
 - graph-edges: needs mlp, backprop; needed by block; covered by initialisation; same idea as boosting, lstm; fixes initialisation.
 
 ## batchnorm: Batch norm
 
-Batch norm standardises each feature with the mean and variance of the current batch and then applies a learned scale and offset. Without the small constant epsilon, the loss then ignores the length of each weight vector that feeds the normaliser, and that length only sets how far a plain gradient step turns the vector.
+Batch norm standardises each feature with the mean and variance of the current batch and then applies a learned scale and offset. With the small constant epsilon set to zero, the loss ignores the length of each weight vector that feeds a normaliser, and that length only sets how far a plain gradient step turns the vector.
 - standard, planned. Has pack.
 - teaches: no glossary terms.
 - graph-edges: needs mlp, variance, backprop; covers layernorm; same idea as grpo; trades off with layernorm.
@@ -103,7 +103,7 @@ Data augmentation trains on randomly transformed copies of each input while keep
 
 ## word2vec: Word2vec
 
-Word2vec learns a vector for each word by training it to predict, or be predicted by, the words around it. With negative sampling drawn by word frequency and enough dimensions, the best dot product of a word vector and a context vector is their pointwise mutual information minus the logarithm of the number of negatives, which ties the vectors to co-occurrence counts.
+Word2vec learns a vector for each word by training it to predict, or be predicted by, the words around it. If negatives are drawn in proportion to word frequency and the vectors have enough dimensions, the best dot product of a word vector and a context vector is their pointwise mutual information minus the logarithm of the number of negatives.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs matmul, sgd, softmax; covered by embeddings; same idea as embeddings.
@@ -145,14 +145,14 @@ An autoencoder trains an encoder and a decoder to reconstruct each input through
 
 ## vae: VAEs
 
-A variational autoencoder models data as decoded from a random code with a fixed prior, and trains the decoder with an encoder that guesses the code by raising a lower bound on the log likelihood. The bound trades reconstruction against the divergence of each guessed code distribution from the prior, and new samples come from decoding draws from the prior.
+A variational autoencoder models data as decoded from a random code with a fixed prior, and trains the decoder and an encoder that guesses the code by raising one lower bound on the log likelihood. The bound is a reconstruction term minus the divergence of each guessed code distribution from the prior, and new samples come from decoding draws from the prior.
 - short, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs autoencoders, variance, kl, em, gaussians; same idea as em.
 
 ## gan: GANs
 
-A generative adversarial network trains a generator to fool a discriminator that learns to tell its samples from real ones, without ever computing the likelihood of a sample. Against the best possible discriminator, the original objective measures the Jensen-Shannon divergence between the real and the generated distributions.
+A generative adversarial network trains a generator to fool a discriminator that learns to tell its samples from real ones, without ever computing the likelihood of a sample. Against the best possible discriminator, the original objective is the Jensen-Shannon divergence between the real and the generated distributions, up to a constant factor and shift.
 - short, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs mlp, backprop, logistic, kl.

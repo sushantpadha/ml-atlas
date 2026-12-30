@@ -22,7 +22,7 @@ It sums pairwise coordinate products, so unit vectors have a larger dot product 
 Entry i,j is the dot product of row i of the left matrix and column j of the right matrix.
 - full, reviewed. Has text, exercises.
 - teaches: Matrix multiplication.
-- graph-edges: needs dot, shapes; needed by least-squares, eigenvectors, svd, gradients, chain, linear, softmax, mlp, convolution, word2vec, embeddings, attention, heads, state-space-models, naive-matmul, precision, tensor-parallel; same idea as embeddings.
+- graph-edges: needs dot, shapes; needed by least-squares, eigenvectors, svd, gradients, chain, linear, softmax, mlp, convolution, word2vec, embeddings, attention, heads, state-space-models, naive-matmul, cache-tiled-matmul, precision, tensor-parallel; same idea as embeddings.
 
 ## projections: Projections
 

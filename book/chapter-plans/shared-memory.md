@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: cuda-blocks
 question: "How can cooperating threads reuse data without returning to device memory?"
-essence: "Threads in a block stage a tile in on-chip shared memory and read it repeatedly."
+essence: "Threads of a CUDA block can copy data into shared memory once and then all read it there. This cuts global-memory requests when the block uses each staged word more than once and the tile fits, although a cache may already have served some of the repeats."
 graph-edges:
   needs: [cuda-blocks, memory]
   coveredBy: [gpu-tiled-matmul]
@@ -17,11 +17,16 @@ research:
 ## Topics
 
 - reread: Overlapping inputs of a moving sum
-- stage: Staging the input tile
+- stage: Staging the input tile (main result)
 - capacity: Shared-memory capacity
 - banks: Shared-memory bank conflicts
 - limits: Limits of staging
 
-## Old plan, to trim
+## Left to other chapters
 
-Stage a tile for cooperating threads. Synchronisation establishes safe reuse.
+- cuda-blocks: block residency and thread coordinates
+- synchronisation: barriers and data races
+- coalescing: global memory segments
+- memory: cache against shared memory, and their latencies
+- occupancy: shared memory as a limit on resident warps
+- gpu-tiled-matmul: tiling a matrix product

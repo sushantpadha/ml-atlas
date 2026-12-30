@@ -8,7 +8,7 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 Little's law says that in a system in equilibrium, the mean number of tasks in flight is their throughput times the mean time each spends inside. So a machine can finish more examples per second while each takes longer, if the work supplies enough independent tasks to keep in flight.
 - full, reviewed. Has text, exercises.
 - teaches: Latency, Throughput, Little's law.
-- graph-edges: needed by cpu-gpu; covered by profiling; same idea as roofline.
+- graph-edges: needed by cpu-gpu; covered by profiling; same idea as roofline, occupancy.
 
 ## cpu-gpu: CPU and GPU
 
@@ -36,7 +36,7 @@ A streaming multiprocessor keeps many warps of 32 threads on chip and issues fro
 A GPU's memories grow larger and slower with distance from the arithmetic units. When data do not fit close by and each word is used p times, reordering the work so that all p uses happen while the word stays close cuts the words fetched by a factor of p.
 - full, reviewed. Has text, exercises.
 - teaches: High-bandwidth memory.
-- graph-edges: needs warps; needed by bandwidth, shared-memory, coalescing, cache-tiled-matmul, precision, checkpointing, attention-io, interconnects, long-context; covered by profiling; same idea as attention-tiling, paged-attention.
+- graph-edges: needs warps; needed by bandwidth, shared-memory, coalescing, cache-tiled-matmul, precision, checkpointing, attention-io, interconnects, long-context; covered by profiling; same idea as gpu-tiled-matmul, attention-tiling, paged-attention.
 
 ## bandwidth: Bandwidth in numbers
 
@@ -57,7 +57,7 @@ Arithmetic intensity is a kernel's floating-point operations divided by the byte
 A kernel that does W operations and moves D bytes, on a machine with peak rate P and bandwidth B, runs at most at min(P, BW/D) operations per second. Which of the two terms is smaller says whether to cut traffic or arithmetic, and a kernel may run far below both.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Roofline model.
-- graph-edges: needs arithmetic-intensity; needed by profiling, training-compute, experiment; covered by profiling; same idea as throughput, cpu-gpu, simt, occupancy, flops-dollar, prefill-decode.
+- graph-edges: needs arithmetic-intensity; needed by profiling, gpu-tiled-matmul, training-compute, experiment; covered by profiling; same idea as throughput, cpu-gpu, simt, occupancy, flops-dollar, prefill-decode.
 
 ## cuda-kernel: CUDA kernels
 
@@ -71,67 +71,67 @@ A kernel launch creates a grid of thread blocks whose threads all run one functi
 To find what limits a GPU program, first find where the GPU waits for work, then rank the kernels by total time, then compare the largest with its roofline bound. Each answer decides whether the next question matters.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs roofline, cuda-kernel; needed by gpu-tiled-matmul; covers throughput, cpu-gpu, simt, warps, memory, bandwidth, arithmetic-intensity, roofline, cuda-kernel; same idea as cpu-gpu, occupancy, torch-compile.
+- graph-edges: needs roofline, cuda-kernel; covers throughput, cpu-gpu, simt, warps, memory, bandwidth, arithmetic-intensity, roofline, cuda-kernel; same idea as cpu-gpu, occupancy, torch-compile.
 
 ## cuda-blocks: CUDA blocks and grids
 
-Threads in a block can cooperate through shared memory and barriers on one SM.
+In an ordinary CUDA launch, the threads of one block are resident together on one SM, so they can share memory and wait for one another. Blocks are scheduled independently, so a grid may hold more blocks than the chip can at once, and a barrier across such a grid would never complete.
 - standard, reviewed. Has text, exercises.
 - teaches: Thread block.
 - graph-edges: needs cuda-kernel; needed by shared-memory, occupancy, coalescing; covered by gpu-tiled-matmul.
 
 ## shared-memory: Shared memory
 
-Threads in a block stage a tile in on-chip shared memory and read it repeatedly.
+Threads of a CUDA block can copy data into shared memory once and then all read it there. This cuts global-memory requests when the block uses each staged word more than once and the tile fits, although a cache may already have served some of the repeats.
 - standard, reviewed. Has text, exercises.
 - teaches: Shared memory.
 - graph-edges: needs cuda-blocks, memory; needed by synchronisation, gpu-tiled-matmul, attention-tiling; covered by gpu-tiled-matmul.
 
 ## synchronisation: GPU synchronisation
 
-A block barrier makes prior shared-memory writes visible before participating threads read them.
+A block barrier holds every thread until all threads of the block that have not exited arrive, and orders earlier memory accesses before later ones. A loop that refills one shared tile needs two barriers in each step, one before threads read what others wrote and one before the tile is overwritten.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs shared-memory; needed by gpu-tiled-matmul; covered by gpu-tiled-matmul.
 
 ## occupancy: Occupancy
 
-Register and shared-memory use limit resident warps, leaving fewer ready warps to hide latency.
+Registers and shared memory limit how many warps an SM can keep resident. In a model with fixed latency L, sustaining bandwidth B takes B times L bytes in flight, so a kernel cannot reach B if its resident warps together request fewer at a time.
 - standard, reviewed. Has text, exercises.
 - teaches: Occupancy.
-- graph-edges: needs cuda-blocks, warps; covered by gpu-tiled-matmul; same idea as roofline, profiling, interconnects.
+- graph-edges: needs cuda-blocks, warps; covered by gpu-tiled-matmul; same idea as throughput, roofline, profiling, interconnects.
 
 ## coalescing: Coalesced access
 
-Contiguous accesses by a warp combine into fewer memory transactions.
+A warp load requests every aligned 32-byte segment that its lanes touch. Reading 4-byte words at a stride of s words from an aligned start, a full warp uses a share 1/s of the requested bytes up to s = 8 and one eighth beyond, although caches can make device traffic smaller.
 - standard, reviewed. Has text, exercises.
 - teaches: Coalescing.
 - graph-edges: needs cuda-blocks, memory; needed by gpu-tiled-matmul; covered by gpu-tiled-matmul.
 
 ## naive-matmul: Naive matmul
 
-A simple output-per-thread kernel reloads input elements across many outputs instead of reusing tiles.
+With one thread for each entry of an n by n product and no arranged reuse, the threads request 2n^3 input words although the inputs hold only 2n^2. Warps merge some requests and caches may serve others, but the program leaves that saving to chance.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs matmul, cuda-kernel; needed by cache-tiled-matmul, gpu-tiled-matmul; covered by gpu-tiled-matmul.
+- graph-edges: needs matmul, cuda-kernel; needed by gpu-tiled-matmul; covered by gpu-tiled-matmul.
 
 ## cache-tiled-matmul: Matmul tiled for caches
 
-Compute a block of outputs while its input blocks remain in cache.
+Multiplying matrices in b by b tiles that stay in cache lets each loaded input entry serve b multiply-adds, so an n by n product reads about 2n^3/b input words instead of a number that grows as n^3 without the 1/b. A real cache may not keep the tiles, because it evicts by age and is divided into sets.
 - standard, reviewed. Has text, exercises.
 - teaches: Tiling.
-- graph-edges: needs naive-matmul, memory; covered by gpu-tiled-matmul.
+- graph-edges: needs matmul, memory; covered by gpu-tiled-matmul.
 
 ## gpu-tiled-matmul: Matmul tiled for GPUs
 
-A block loads input tiles into shared memory and accumulates many output products.
+A thread block computes one tile of C = AB by staging a b by b tile of A and of B at a time in shared memory, so each staged entry serves b multiply-adds. When b divides n, input loads fall to 2n^3/b words, while shared memory grows as b^2 and each step needs two barriers.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs naive-matmul, shared-memory, synchronisation, coalescing, profiling; needed by tensor-cores, triton; covers cuda-blocks, shared-memory, synchronisation, occupancy, coalescing, naive-matmul, cache-tiled-matmul, tensor-cores; same idea as arithmetic-intensity, attention-tiling, flashattention.
+- graph-edges: needs naive-matmul, shared-memory, synchronisation, coalescing, roofline; needed by tensor-cores, triton; covers cuda-blocks, shared-memory, synchronisation, occupancy, coalescing, naive-matmul, cache-tiled-matmul, tensor-cores; same idea as memory, arithmetic-intensity, attention-tiling, flashattention.
 
 ## tensor-cores: Tensor cores
 
-Tensor cores perform matrix multiply-accumulate on small tiles with supported data types.
+A tensor core computes D = C + AB on small matrix tiles as one operation and reuses each input across many multipliers, which gives a far higher peak for supported number formats. Reaching that peak takes more operations per byte of memory traffic, so traffic and other operations limit programs sooner.
 - standard, reviewed. Has text, exercises.
 - teaches: Tensor core, Multiply-accumulate.
 - graph-edges: needs gpu-tiled-matmul; covered by gpu-tiled-matmul; same idea as flashattention-2.

@@ -6,9 +6,9 @@ status: done
 tour: true
 map-parent: experiment
 question: "Was a gain worth the extra work?"
-essence: "Compare held-out retrieval and classification alongside memory, time and variation across runs."
+essence: "Whether a new training target helps is judged from the two runs that share each seed, and whether the student should replace the teacher from their quality and serving cost. Training the student pays off only if it is good enough, cheaper to serve and used for enough queries."
 graph-edges:
-  needs: [experiment, metrics]
+  needs: [experiment, a1, metrics, variance]
 research:
   pack: false
   sources: [tiny, clipkd]
@@ -18,19 +18,14 @@ research:
 
 - question: What would make it worth it?
 - record: Fill one column per run
-- paired: Pair by seed
+- paired: Pair by seed (main result)
 - read: Keep three kinds of number apart
 
-## Old plan, to trim
+## Left to other chapters
 
-**Core.** A smaller model can improve retrieval yet lose classification accuracy or cost more to train. Pair runs by seed and compare the quality changes against measured resources before choosing a checkpoint.
-
-**Form.** Light. Supply an empty results sheet and a clearly synthetic arithmetic example.
-
-**Math.** Record split, gallery, prompts, top-1, both R@1 and R@5 directions, peak allocated bytes, examples per second and total training time. For n paired runs compute differences d_i, mean and sample SD with denominator n-1 for n>1. Show each difference. Compare warmed inference latency at fixed hardware, dtype and batch separately.
-
-**Resources.** Tiny p. 6 Table 1 for separate tower counts, compute and accuracy, p. 8 Fig. 6 for training cost. Clipkd p. 6 Table 3 for retrieval columns.
-
-**Figures.** Draw a blank quality versus latency plot with preferred corner marked and attach run IDs to the example.
-
-**Boundaries.** Use metrics and experiment. One seed gives no estimate of seed variation. Keep paper values, illustrative numbers and local measurements separate.
+- experiment: the two arms and the memory budget
+- a1: the class order, prompts and preprocessing for top-1
+- metrics: recall at K, top-1 and the effect of gallery size
+- variance: variance and covariance
+- paper: the paper's reported numbers
+- clip-kd: published comparisons of distillation losses

@@ -169,7 +169,7 @@ Intermediate students can recover useful features between pruning steps.
 Hold the data, initialisation, student and budget fixed when comparing teacher signals.
 - full, reviewed. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs affinity, fitnets, metrics; needed by paper; covered by affinity.
+- graph-edges: needs affinity, fitnets, metrics; covered by affinity.
 
 ## mobileclip: MobileCLIP
 

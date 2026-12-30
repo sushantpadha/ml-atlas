@@ -1,4 +1,4 @@
-Maximum likelihood chooses the parameter under which the observed data have the largest probability or density. The estimate is a function of a random sample, so it is itself random, and this chapter determines where it converges, how widely it scatters and whether another estimator could scatter less. In a regular model with independent observations it converges to the member of the family closest to the data distribution in KL divergence, and its error behaves like that of a sample mean. When the model is correct, the asymptotic covariance is the inverse Fisher information, which no regular estimator improves on. These statements concern a fixed number of parameters and a growing sample, and each of them can fail when its conditions do.
+Maximum likelihood chooses the parameter under which the observed data have the largest probability or density. The estimate is a function of a random sample, so it is itself random, and this chapter determines where it converges, how widely it scatters and whether another estimator could scatter less. In a regular model with independent observations it converges to the member of the family closest to the data distribution in KL divergence, and its error behaves like that of a sample mean. When the model is correct, the asymptotic covariance is the inverse Fisher information, which no regular estimator improves on. These statements concern a fixed number of parameters and a growing sample, and each can fail when one of its conditions does.
 
 <Section id="introduction" title="Introduction and history">
 
@@ -191,7 +191,7 @@ $$
 \hat\theta_n-\theta^*\approx\frac1n\sum_{i=1}^nH^{-1}s_{\theta^*}(X_i).
 $$
 
-Each observation pushes the estimate by $H^{-1}s_{\theta^*}(X_i)$. The matrix $J$ records how much these pushes vary, and $H$ how sharply the loss curves, so that a sharp minimum is moved less by the same noise in its gradient. The $1/\sqrt n$ rate is the rate of a sample mean. A version of this argument for a correct model, with its own list of conditions, is given by [Geyer, pp. 20-22](https://arxiv.org/pdf/1206.4762#page=20), and Huber's theorem for independent, identically distributed data, as paraphrased by [Freedman, p. 6](https://www.stat.berkeley.edu/~census/mlesan.pdf#page=6), has the same covariance as (1).
+Each observation displaces the estimate by $H^{-1}s_{\theta^*}(X_i)/n$. The matrix $J$ measures how much the scores behind these displacements vary, and $H$ how sharply the loss curves, so that a sharp minimum is moved less by the same noise in its gradient. The $1/\sqrt n$ rate is the rate of a sample mean. A version of this argument for a correct model, with its own list of conditions, is given by [Geyer, pp. 20-22](https://arxiv.org/pdf/1206.4762#page=20), and Huber's theorem for independent, identically distributed data, as paraphrased by [Freedman, p. 6](https://www.stat.berkeley.edu/~census/mlesan.pdf#page=6), has the same covariance as (1).
 
 ### The correct model
 
@@ -230,7 +230,7 @@ The converse of the corollary is false. A correct model implies $H=J$, but $H=J$
 
 ### The meaning of the target
 
-The sandwich gives the spread of $\hat\theta$ about $\theta^*$. It does not make $\theta^*$ the quantity you wanted. In an example of [Freedman, p. 6](https://www.stat.berkeley.edu/~census/mlesan.pdf#page=6), the true log odds of a binary response are $-3x+0.5x^2$ with $x$ spread over $[0,10]$, and a logistic model linear in $x$ is fitted. For $x$ uniform on that interval, the population projection has intercept $-5.37$ and slope $0.95$. The fit asserts that the log odds rise by about one per unit of $x$ everywhere, while the true slope $-3+x$ runs from $-3$ to $7$. A robust standard error changes only the confidence attached to this conclusion, which Freedman calls absurd.
+The sandwich gives the spread of $\hat\theta$ about $\theta^*$. It does not make $\theta^*$ the quantity that the analysis set out to measure. In an example of [Freedman, p. 6](https://www.stat.berkeley.edu/~census/mlesan.pdf#page=6), the true log odds of a binary response are $-3x+0.5x^2$ with $x$ spread over $[0,10]$, and a logistic model linear in $x$ is fitted. For $x$ uniform on that interval, the population projection has intercept $-5.37$ and slope $0.95$. The fit asserts that the log odds rise by about one per unit of $x$ everywhere, while the true slope $-3+x$ runs from $-3$ to $7$. A robust standard error changes only the confidence attached to this conclusion, which Freedman calls absurd.
 
 With inputs there is a further effect, since $\theta^*$ depends on where the inputs fall ([Buja et al., pp. 9-10](https://arxiv.org/pdf/1404.1578#page=9)). A change in the input distribution then changes the best fit although the conditional distribution of the response is untouched.
 
@@ -268,7 +268,7 @@ One might still hope that in the limit, where bias vanishes, no estimator can ha
 
 **Proof.** If $\theta\ne0$, then $\bar x\to\theta$, so the probability that $\lvert\bar x\rvert<n^{-1/4}$ tends to zero and $T=\bar x$. If $\theta=0$, the event $\lvert\bar x\rvert<n^{-1/4}$ is $\lvert\sqrt n\,\bar x\rvert<n^{1/4}$, whose probability tends to one, and then $T=\alpha\bar x$. $\blacksquare$
 
-The gain at zero is paid for nearby. A true $\theta$ of order $n^{-1/4}$ is often mistaken for zero, and the error so incurred is large on the scale $1/\sqrt n$. For $\alpha=0$, computing $n$ times the mean squared error, which equals one for $\bar x$ at every $\theta$, gives
+The improvement at zero raises the risk at nearby parameters. A true $\theta$ of order $n^{-1/4}$ is often mistaken for zero, and the error so incurred is large on the scale $1/\sqrt n$. For $\alpha=0$, computing $n$ times the mean squared error, which equals one for $\bar x$ at every $\theta$, gives
 
 | $n$ | at $\theta=0$ | largest value over $\theta$ |
 | --- | --- | --- |
@@ -296,7 +296,7 @@ The covariance in (1) involves the unknown $\theta^*$ and $p$, and has to be est
 | sandwich, $\hat H^{-1}\hat J\hat H^{-1}/n$ | the data are independent and identically distributed | a Hessian and gradients |
 | bootstrap, refits on resampled data | the data are independent and identically distributed | many refits |
 
-All five assume at least the conditions of Theorem 2, and we do not prove the validity of the bootstrap here. Under a wrong model the first three generally estimate the wrong quantity. Consistency of $\hat H$ follows from A5 and the uniform law; for $\hat J$ a square-integrable Hessian envelope suffices. The sandwich pays for its robustness, since it can be less efficient than the model-based estimate when the model is right and is sensitive to heavy tails ([Buja et al., p. 4](https://arxiv.org/pdf/1404.1578#page=4)). Freedman argues against leaning on it: if the model is nearly correct, the usual standard errors are nearly right too, and if it is badly wrong, the parameter being measured is of doubtful meaning ([p. 1](https://www.stat.berkeley.edu/~census/mlesan.pdf#page=1)).
+All five assume at least the conditions of Theorem 2, and we do not prove the validity of the bootstrap here. Under a wrong model the first three generally estimate the wrong quantity. Consistency of $\hat H$ follows from A5 and the uniform law; for $\hat J$ a square-integrable Hessian envelope suffices. The robustness of the sandwich has a cost, since it can be less efficient than the model-based estimate when the model is right and is sensitive to heavy tails ([Buja et al., p. 4](https://arxiv.org/pdf/1404.1578#page=4)). Freedman argues against leaning on it: if the model is nearly correct, the usual standard errors are nearly right too, and if it is badly wrong, the parameter being measured is of doubtful meaning ([p. 1](https://www.stat.berkeley.edu/~census/mlesan.pdf#page=1)).
 
 For the Hardy-Weinberg counts, automatic differentiation reproduces the two standard errors found above.
 
@@ -343,7 +343,7 @@ the error is of order $1/n$ and not $1/\sqrt n$, and its limit is exponential an
 
 <figure><img src="figures/mle/bishop-mixture-singularity.webp" alt="A broad bell curve over several data points and a tall narrow spike on one further point." /><figcaption>A mixture likelihood without a maximum: one component narrows onto a single point and its density grows without bound. Bishop (2006), <a href="https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=454">figure 9.7</a>.</figcaption></figure>
 
-**Parameters that grow with the sample.** In the Neyman-Scott problem we observe pairs $X_{1j},X_{2j}\sim N(\mu_j,\sigma^2)$ for $j=1,\dots,n$, with a separate mean for each pair and a common variance. Maximisation gives $\hat\mu_j=(X_{1j}+X_{2j})/2$ and $\hat\sigma^2=\frac1{4n}\sum_j(X_{1j}-X_{2j})^2$. Since $\mathbb E(X_{1j}-X_{2j})^2=2\sigma^2$, the estimate tends to $\sigma^2/2$. It is the factor $(n-1)/n$ of the Gaussian variance at sample size two, repeated forever. More data do not help, since each new pair brings a new parameter, and the dimension $k$ is no longer fixed.
+**Parameters that grow with the sample.** In the Neyman-Scott problem we observe pairs $X_{1j},X_{2j}\sim N(\mu_j,\sigma^2)$ for $j=1,\dots,n$, with a separate mean for each pair and a common variance. Maximisation gives $\hat\mu_j=(X_{1j}+X_{2j})/2$ and $\hat\sigma^2=\frac1{4n}\sum_j(X_{1j}-X_{2j})^2$. Since $\mathbb E(X_{1j}-X_{2j})^2=2\sigma^2$, the estimate tends to $\sigma^2/2$. This is the factor $(m-1)/m$ by which the Gaussian variance estimate is biased at sample size $m$, here with $m=2$ in every pair however large $n$ is. More data do not help, since each new pair brings a new parameter, and the dimension $k$ is no longer fixed.
 
 **Non-identifiable and singular models.** If two parameter values give the same distribution, A3 fails when both are optimal, and $H$ or $I$ can be singular. The components of a $K$-component mixture can be relabelled in $K!$ ways ([Bishop, p. 454](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=454)). A ReLU network computes the same function when the incoming weights and bias of a hidden unit are multiplied by $c>0$ and its outgoing weights divided by $c$. Theorem 2 then says nothing about the parameters, although the fitted distribution may still behave well.
 
@@ -366,7 +366,7 @@ The theory makes a testable prediction. Intervals built from the correct covaria
 | $100$ | $85.1$ | $94.6$ |
 | $400$ | $85.1$ | $94.9$ |
 
-The model-based coverage has the limit $2\Phi(1.96/\sqrt{1.780})-1=85.8\%$, where $\Phi$ is the standard normal distribution function and $1.780$ is the variance ratio found earlier. More data do not repair it. At $n=10$ both intervals fall short. For the exponential model fitted to the Gamma data, the model column is exact and the sandwich column is simulated with $200{,}000$ samples.
+The model-based coverage has the limit $2\Phi(1.96/\sqrt{1.780})-1=85.8\%$, where $\Phi$ is the standard normal distribution function and $1.780$ is the variance ratio found earlier. It stays below $95\%$ however large $n$ is. At $n=10$ both intervals fall short. For the exponential model fitted to the Gamma data, the model column is exact and the sandwich column is simulated with $200{,}000$ samples.
 
 | $n$ | model-based interval | sandwich interval |
 | --- | --- | --- |

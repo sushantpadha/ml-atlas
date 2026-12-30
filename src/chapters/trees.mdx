@@ -23,7 +23,7 @@ The cut after force $3$ removes $96\%$ of the error. With several features you s
 
 <Section id="greedy" title="One step at a time, without looking ahead">
 
-The search never reconsiders. It takes the best next question and moves on. Finding the best whole tree would mean trying an astronomical number of combinations, so everybody settles for this.
+The search never reconsiders. It takes the best next question and moves on. Finding the best whole tree would mean trying an astronomical number of combinations, so the usual algorithms settle for this.
 
 Sometimes the greedy choice is blind. Suppose the ferry is late when exactly one of two things is true, fog or a holiday. With both, few people travel and the ferry keeps its time. With neither, all is well.
 
@@ -75,9 +75,9 @@ The prediction is a staircase, flat inside each leaf with a jump at each border.
 
 At force $9$ this tree still says $10$ minutes. It has no idea of a trend and repeats the last leaf forever. For questions outside the range of the data, a line guesses and a tree stays put.
 
-In return you get freedom from units. The tree asks only whether a value is above a cut. Measure the wind in knots or take its logarithm, and the order of the values stays the same, so the tree finds the same groups. No scaling is needed. That was a constant worry for ridge, kernels and neighbours.
+In return you get freedom from units. The tree asks only whether a value is above a cut. Measure the wind in knots or take its logarithm, and the order of the values stays the same, so the tree finds the same groups. No scaling is needed. The exception is a new point that falls between two neighbouring training values, where the exact position of the cut decides. That was a constant worry for ridge, kernels and neighbours.
 
-Trees are jumpy in another sense as well. Change a few examples and the first question may change, and with it everything below. Averaging many trees, each grown on a random draw from the data, calms this down. That is a random forest. The next chapter combines trees in a different way.
+Trees are jumpy in another sense as well. Change a few examples and the first question may change, and with it everything below. Averaging many trees calms this down. A random forest grows each tree on a resample of the data and lets each split choose among a random subset of the features. The next chapter combines trees in a different way.
 
 </Section>
 
@@ -87,9 +87,9 @@ A tree is a lookup with yes or no questions. You go left or right, and only one 
 
 Compare <Link id="attention" />. It also routes a query to stored answers, but every answer gets a share, and the shares change smoothly. The price is that everything must be computed. <Link id="moe" /> sits in between, with a learned router that sends each token down a few paths and skips the rest.
 
-On tables, trees are still hard to beat. Grinsztajn and colleagues compared them with neural networks on tabular datasets of about $10000$ rows in 2022, and tree ensembles stayed ahead. They found three reasons. The targets in such data jump, and networks prefer smooth functions. Many columns are useless, and trees ignore them more easily. And each column means something by itself, while a network that mixes all columns at its entrance has to find them again.
+On tables, trees are still hard to beat. Grinsztajn and colleagues compared them with neural networks on tabular datasets of about $10000$ rows in 2022, and tree ensembles stayed ahead. Their runs at $50000$ rows suggest that the gap usually narrows with more data. They found three reasons. The targets in such data jump, and networks prefer smooth functions. Many columns are useless, and trees ignore them more easily. And each column means something by itself, while a network that mixes all columns at its entrance has to find them again.
 
-If your data are a table with named columns, try boosted trees before you build a network.
+If your data are a table with named columns, compare boosted trees with any network you build.
 
 <details>
 <summary>What happens if you let the tree grow until every leaf holds one example?</summary>

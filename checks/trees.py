@@ -1,3 +1,4 @@
+import math
 import torch
 
 late = [2., 3., 1., 9., 10., 11.]
@@ -69,3 +70,6 @@ v = [2., 3., 9., 9., 10., 11.]
 left = {k: round(error(v[:k]) + error(v[k:]), 2) for k in range(1, 6)}
 print("changed", left)
 assert min(left, key=left.get) == 2 and left[2] == 3.25 and sum(v[:2]) / 2 == 2.5 and sum(v[2:]) / 4 == 9.75
+
+# A midpoint cut can route a new point differently after a monotone change of units.
+assert ask(stump, [3.3]) == 2 and ask(logs, [math.log(3.3)]) == 2 and ask(stump, [3.48]) == 2 and ask(logs, [math.log(3.48)]) == 10

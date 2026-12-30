@@ -5,7 +5,7 @@ tier: short
 status: planned
 map-parent: null
 question: "How can a generator learn to produce samples without a tractable likelihood?"
-essence: "A generative adversarial network trains a generator to fool a discriminator that learns to tell its samples from real ones, without ever computing the likelihood of a sample. Against the best possible discriminator, the original objective measures the Jensen-Shannon divergence between the real and the generated distributions."
+essence: "A generative adversarial network trains a generator to fool a discriminator that learns to tell its samples from real ones, without ever computing the likelihood of a sample. Against the best possible discriminator, the original objective is the Jensen-Shannon divergence between the real and the generated distributions, up to a constant factor and shift."
 graph-edges:
   needs: [mlp, backprop, logistic, kl]
 research:

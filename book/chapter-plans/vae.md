@@ -5,7 +5,7 @@ tier: short
 status: planned
 map-parent: autoencoders
 question: "How can an autoencoder generate new samples from a usable latent space?"
-essence: "A variational autoencoder models data as decoded from a random code with a fixed prior, and trains the decoder with an encoder that guesses the code by raising a lower bound on the log likelihood. The bound trades reconstruction against the divergence of each guessed code distribution from the prior, and new samples come from decoding draws from the prior."
+essence: "A variational autoencoder models data as decoded from a random code with a fixed prior, and trains the decoder and an encoder that guesses the code by raising one lower bound on the log likelihood. The bound is a reconstruction term minus the divergence of each guessed code distribution from the prior, and new samples come from decoding draws from the prior."
 graph-edges:
   needs: [autoencoders, variance, kl, em, gaussians]
   sameIdea:

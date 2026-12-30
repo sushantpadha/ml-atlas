@@ -5,7 +5,7 @@ tier: standard
 status: planned
 map-parent: residual
 question: "What changes when a network resets the scale of its features from the data at every training step?"
-essence: "Batch norm standardises each feature with the mean and variance of the current batch and then applies a learned scale and offset. Without the small constant epsilon, the loss then ignores the length of each weight vector that feeds the normaliser, and that length only sets how far a plain gradient step turns the vector."
+essence: "Batch norm standardises each feature with the mean and variance of the current batch and then applies a learned scale and offset. With the small constant epsilon set to zero, the loss ignores the length of each weight vector that feeds a normaliser, and that length only sets how far a plain gradient step turns the vector."
 graph-edges:
   needs: [mlp, variance, backprop]
 research:

@@ -6,7 +6,7 @@ status: reviewed
 tour: true
 map-parent: mlp
 question: "How can a deep stack keep an easy path for signals and gradients?"
-essence: "A residual block returns its input plus the output of a small network, so a zero network gives the identity and the gradient has a direct term that no weight matrix multiplies. The gradient stays bounded if the Jacobian of every such network has norm of order one over the depth, while a large correction can cancel it or make it grow exponentially."
+essence: "A residual block returns its input plus the output of a small network, so a zero network gives the identity and the gradient has a direct term that no weight matrix multiplies. The gradient stays bounded if the Jacobian of every such network has norm of order one over the depth, while large corrections can cancel the direct term or make the gradient grow exponentially with depth."
 graph-edges:
   needs: [mlp, backprop]
   coveredBy: [initialisation]

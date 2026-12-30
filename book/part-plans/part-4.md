@@ -5,35 +5,35 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 
 ## representation: Representation learning
 
-Train an encoder to preserve what predicts a match across views.
+A representation is a vector computed from an input, meant to keep the differences that later tasks need and ignore the rest. Augmented views of one image can say what to ignore without labels, but a constant output also makes views agree, so training must compare different images too.
 - full, reviewed. Has text.
 - teaches: Representation learning, Contrastive learning.
-- graph-edges: needs dot; needed by triplet, infonce, masked-image; covers metric-learning, augmentation, triplet, simclr, moco, dino, masked-image.
+- graph-edges: needs dot, variance; needed by triplet, infonce, masked-image; covers metric-learning, augmentation, triplet, simclr, moco, dino, masked-image.
 
 ## triplet: Triplet loss
 
-A margin asks the negative to sit farther from the anchor than the positive does.
+The triplet loss asks that an anchor be closer to an example of its own identity than to one of another identity by a set margin, and charges any shortfall. A triplet that meets the margin gives no gradient, so training depends on how triplets are chosen.
 - standard, reviewed. Has text.
 - teaches: Triplet loss, Hard negative.
-- graph-edges: needs representation; covered by representation; same idea as svm, metric-learning.
+- graph-edges: needs representation; covered by representation; same idea as svm, metric-learning; fixed by infonce.
 
 ## infonce: InfoNCE
 
-Ask which candidate came paired with the query and train on the index of that candidate.
+InfoNCE places the true partner of a query among K candidates and trains a score to identify its position by softmax cross-entropy. When the other candidates are independent draws from the marginal, the best score is the log ratio of the partner's probability given the query to its probability in general, plus any function of the query.
 - full, done. Has text.
 - teaches: InfoNCE, Contrastive loss.
-- graph-edges: needs representation, softmax, cross-entropy; needed by temperature, infonce-bound, simclr, moco, crd, rag; covers infonce-bound, noise; same idea as softmax.
+- graph-edges: needs representation, softmax, cross-entropy; needed by temperature, infonce-bound, simclr, moco, crd, rag; covers infonce-bound, noise; same idea as softmax; fixes triplet.
 
 ## temperature: Temperature
 
-Dividing scores by a smaller temperature concentrates probability on the highest scores and changes the gradient scale.
+Dividing the scores by a temperature before a softmax keeps their ranking and changes both the probabilities and the gradient. As the temperature falls towards zero, the gradient vanishes when the target alone scores highest and grows without bound when another candidate outscores it.
 - full, reviewed. Has text.
 - teaches: Temperature.
 - graph-edges: needs infonce; needed by clip; same idea as kernel-regression, scaling, decoder-sampling, rlhf.
 
 ## infonce-bound: What does the InfoNCE bound measure?
 
-The number of candidates sets one gap and the error of the score sets another.
+When the negatives are drawn independently from the marginal, log K minus the expected InfoNCE loss over K candidates is a lower bound on the mutual information of the pair. A better score can close only the part of the shortfall that comes from its errors, while the data and K fix the rest.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs infonce, kl; covered by infonce.

@@ -5,13 +5,13 @@ tier: standard
 status: reviewed
 map-parent: representation
 question: "How far away should a wrong match be?"
-essence: "A margin asks the negative to sit farther from the anchor than the positive does."
+essence: "The triplet loss asks that an anchor be closer to an example of its own identity than to one of another identity by a set margin, and charges any shortfall. A triplet that meets the margin gives no gradient, so training depends on how triplets are chosen."
 graph-edges:
   needs: [representation]
   coveredBy: [representation]
   sameIdea:
-    - { to: svm, why: "A margin that switches the loss off once a match is good enough." }
-    - { to: metric-learning, why: "The same loss, one match and one stranger with a margin between them." }
+    - { to: svm, why: "Both use a hinge loss, which is zero once the margin is met. The SVM applies it to one signed score, and the triplet loss to a difference of two distances." }
+    - { to: metric-learning, why: "Both train on the same hinge over an anchor, a match and a non-match. Metric learning reaches it from distances under a linear map, and FaceNet applies it to deep face embeddings." }
 research:
   pack: false
   sources: [facenet]
@@ -21,18 +21,11 @@ research:
 
 - margin: Ordering with a margin
 - two: Active and satisfied triplets
-- mining: Selecting triplets and measured accuracy
+- mining: Selecting triplets and measured accuracy (main result)
 
-## Old plan, to trim
+## Left to other chapters
 
-**Core.** A nearest neighbour can win by an arbitrarily narrow gap. Requiring a margin gives a training signal until the positive wins by enough, so sampling decides how often learning occurs.
-
-**Form.** Light. Work one active and one inactive triplet.
-
-**Math.** For anchor a define Dp and Dn as squared distances to positive p and negative n. Expand max(0,Dp-Dn+m) for m>0 on unit vectors into max(0,2a dot (n-p)+m). Semi-hard means Dp<Dn<Dp+m. Show the zero gradient outside the hinge.
-
-**Resources.** FaceNet pp. 3-4 secs. 3.1-3.2 Eqs. 1-4 for the constraint and mining rule.
-
-**Figures.** Plot loss against Dn with Dp=.4 and m=.2, marking both breakpoints of the semi-hard region.
-
-**Boundaries.** Recall the SVM hinge. Metric-learning covers neighbours. Squared and ordinary distance margins differ.
+- svm: the hinge loss and the maximum margin
+- metric-learning: learned distances and how to evaluate them
+- infonce: the softmax loss over many candidates
+- representation: what pairs of views teach without labels

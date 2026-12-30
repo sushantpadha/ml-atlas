@@ -1,14 +1,11 @@
-DRAFTED (needs Astra verification): Tier full.
+PASS. Tier full.
 
-Sources opened: Zhang et al. sections 1 to 3 and tables 1 and 2, Recht et al. sections 1, 3 and 5, both through a web fetch tool. Dive into Deep Learning section 3.6, read as markdown from the book's repository.
+Checked: Zhang et al. table 1, ImageNet figures and Theorem 1; Recht et al. drops, fit and table 2; Shalev-Shwartz and Ben-David statements 4.5, 4.6, 11.2, 13.2, 13.9, 26.5; Hastie et al. theorem 1; ESL 7.10 and 7.12; Blum and Hardt figure 1 and theorem 3.1; Bousquet and Elisseeff theorem 12; Nagarajan and Kolter; Dziugaite and Roy table 1; Dwork et al. holdout experiment; Roelofs et al. All numeric tables run in `checks/generalisation.py`.
 
-Checks run on CPU: `python3 checks/generalisation.py` passed. `npm run check` passed.
+Fixed: removed "a small change in how pictures were picked cost more than a decade of reuse" and the claim that classical counting says a memorising network cannot generalise. Added the conditions of the least squares formula.
 
-Checks unavailable: `npm run browser`. It needs Chrome, which this machine lacks. A separate script loaded the page in headless Chromium at 390 px in the dark theme and 1440 px in the light theme. It found no page overflow, equation error or clipped figure label.
+Added: the chapter grew from about 1,100 words to the full tier, written from the pack. New sections `reuse`, `classes`, `stability`, `decomposition`, `limits`, `check` and three appendices. Three source figures.
 
-Double-check:
+Unverified (minor): statements read only from the pack (Vapnik and Chervonenkis history, Valiant, Feldman and Vondrak, Hardt-Recht-Singer, Dwork STOC, Hardt-Ullman, Steinke-Ullman, Mania, Negrea, Neal, Yang, PAC-Bayes and no free lunch theorems). The one-pass training remark has no source. The McDiarmid and Sauer proofs are sketches. Figure licences unchecked.
 
-- The networks in table 1 with random labels reached between 99.34 and 100 percent. The chapter quotes 100 for the kind that also reached 89.05 with true labels.
-- Recht et al. call the shift in distribution their leading hypothesis and cannot rule out milder adaptivity. The chapter says they suspect.
-- The sentence that a small change cost more than a decade of reuse compresses their conclusion. Check the tone.
-- The remark about one-pass training holds only without duplicates and says so. No source was opened for it.
+Where to look: `reuse` (the counting bound (4) is assembled from Blum and Hardt and Dwork et al.), `appendix-sauer`, the three figures at 390 px (no browser check, no build).

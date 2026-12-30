@@ -1,13 +1,13 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Tier standard, written at satellite length.
 
-Sources opened: Bishop section 3.2, read in the PDF. Dive into Deep Learning section 3.6, read as markdown from the book's repository.
+Checked: every number of the simulation in `checks/bias-variance-tradeoff.py`; Bishop section 3.2 and figure 3.6.
 
-Checks run on CPU: `python3 checks/bias-variance-tradeoff.py` passed. `npm run check` passed.
+Fixed: lines agree only nearly; the diagnosis heuristic now allows for noise; the claim about policy gradient engineering is narrowed to the baseline fact. Removed the darts analogy and the crews framing.
 
-Checks unavailable: `npm run browser`. It needs Chrome, which this machine lacks. A separate script loaded the page in headless Chromium at 390 px in the dark theme and 1440 px in the light theme. It found no page overflow, equation error or clipped figure label.
+Added: abstract, core statement, least squares variance derivation, nearest-neighbour and ridge terms, correlated averaging (the last two asserted in the script), the 0-1 loss caveat, Bishop's figure and one question.
 
-Double-check:
+Also checked: Hastie et al. equation 7.10 and section 7.3.1.
 
-- The darts analogy claims equal average squared distance for both players. That is an assumption of the picture.
-- The figure leaves out the noise term of 0.16. The caption names the sum of bias and variance only.
-- The statement about policy gradient engineering is a summary of the linked chapter.
+Unverified (minor): The random forest remark has no source. Figure licence unchecked.
+
+Where to look: `split`, the new figure at 390 px (no browser check, no build). `src/revision.ts` still says "crews" and "soundings".

@@ -1,55 +1,69 @@
-<Section id="exam" title="A perfect score on old exams">
+A predictor chosen to fit a sample usually does better on that sample than on new data from the same source. We ask how much better, and what it costs to measure the difference. For a finite list of $k$ predictors fixed independently of $n$ examples, Hoeffding's inequality and a union bound place every empirical risk within $\sqrt{\ln(2k/\delta)/(2n)}$ of its true risk, with probability at least $1-\delta$. The same idea, with "number of predictors" replaced by the behaviours a class can show on a sample or by the sensitivity of an algorithm, gives bounds for infinite classes. None of these statements covers data drawn from a changed distribution, and the worst-case bounds are vacuous for large neural networks.
 
-A student has the answers to last year's exam and learns them by heart. Asked the same questions, they score $100\%$. Ask something new and they are lost. Nobody would call that understanding. Yet a training loss is precisely this kind of score.
+<Section id="exam" title="Training error and held-out error">
 
-Machines can take it to the extreme. Zhang and colleagues took the CIFAR10 images and gave each a random label. There is nothing to learn in such data. The networks reached a training accuracy of $100\%$ all the same. On new images they scored about $10\%$, which is what guessing gives among ten classes. With the correct labels the same kind of network reached almost $90\%$.
+Suppose we are given examples $z_i=(x_i,y_i)$, a set $\mathcal H$ of predictors and a loss $\ell(h,z)$. The <Link id="recipe" /> chooses a predictor by minimising the average loss on the sample $S=(z_1,\dots,z_n)$,
 
-Both networks look equally good on their training data. So the training score cannot tell you which of them learned something.
+$$
+\hat R_S(h)=\frac1n\sum_{i=1}^n\ell(h,z_i),\qquad \hat h\in\arg\min_{h\in\mathcal H}\hat R_S(h).
+$$
 
-The cure is old and simple. Keep some examples away from training and ask about those. This works because of one property and fails as soon as you lose it. The model must not have been chosen with the help of the examples that judge it.
+This is called empirical risk minimisation, and $\hat R_S$ the empirical risk or training error. What we want is a small risk $R(h)=\mathbb E_{z\sim D}\,\ell(h,z)$, the expected loss on a fresh example from the distribution $D$ that produced the sample. We assume throughout that the $z_i$ are independent draws from $D$ unless we say otherwise.
+
+The two can differ completely. A lookup table that stores $S$ and answers zero elsewhere has $\hat R_S=0$ and has learned nothing about a new $x$. The effect is not confined to artificial predictors. Zhang and colleagues (2017, [table 1](https://arxiv.org/pdf/1611.03530)) trained a small Inception network on CIFAR10, once with the true labels and once with every label drawn at random. It reached a training accuracy of $100\%$ in both cases. On new images it scored $89.05\%$ in the first and $9.78\%$ in the second, where guessing among ten classes gives $10\%$. The two networks look the same on their training data, so the training score cannot say which of them learned something.
+
+The obvious remedy is to keep some examples away from training and score the model on those. It works, but only while the model has not been chosen with the help of the examples that judge it. Most of this chapter is about what that condition means and what can be said when it fails.
+
+> **The generalisation problem.** The error of a predictor on a sample estimates its error on new data only to the extent that the choice of predictor did not depend on that sample. For bounded losses, the dependence can be paid for with the logarithm of the number of predictors the choice could have produced, divided by $n$, under a square root.
+
+### From Bernoulli to random labels
+
+Bernoulli's law of large numbers already says that the frequency of one event, fixed beforehand, approaches its probability. A learner picks its event after seeing the data. Vapnik and Chervonenkis (1971, [English translation](https://courses.engr.illinois.edu/ece544na/fa2014/vapnik71.pdf)) asked when the frequencies of a whole class of events converge to their probabilities simultaneously, and answered in terms of how many different subsets of a sample the class can pick out. Valiant (1984, [A theory of the learnable](https://people.mpi-inf.mpg.de/~mehlhorn/SeminarEvolvability/ValiantLearnable.pdf)) added a computational demand, that a concept be learned from random examples in a polynomial number of steps. Later work replaced worst-case counting by quantities that depend on the data, such as Rademacher complexity ([Bartlett and Mendelson 2002](https://www.jmlr.org/papers/volume3/bartlett02a/bartlett02a.pdf)), or on the algorithm, such as stability ([Bousquet and Elisseeff 2002](https://www.jmlr.org/papers/volume2/bousquet02a/bousquet02a.pdf)). Around 2015 the question of how often a held-out set may be reused became a subject of its own, and in 2017 Zhang's experiment showed that quantities which ignore the labels cannot explain what neural networks do.
+
+We will answer these questions. How far is a held-out score from the risk? What does it cost to choose among many models, and among infinitely many? What happens when the choices react to earlier scores? And what survives when the test data come from somewhere else?
 
 </Section>
 
-<Section id="noise" title="How much can you trust the exam?">
+<Section id="noise" title="The error of a fixed predictor">
 
-Your model gets $90$ of $100$ held-out questions right. Is its true accuracy $90\%$? Perhaps the questions were easy by luck. Think of a coin that shows heads $90\%$ of the time, tossed $100$ times. The number of heads varies by about $3$ from one try to the next. So read the score as $90\pm3$, or $90\pm6$ if you want to be right about $95\%$ of the time.
-
-With $10000$ questions the wobble shrinks to $0.3$. Four times as many questions halve it. Keep that in mind when somebody presents a gain of half a point on a test with a few hundred questions.
-
-Let $R(f)$ be the expected loss of a fixed model $f$ on a fresh example. On $n$ held-out examples you see the average $\hat R=\frac1n\sum_i\ell_i$. If $f$ was fixed before the examples were drawn, each $\ell_i$ has mean $R(f)$, so
+Call a predictor $h$ fixed if it was chosen without looking at the test sample. It may have been trained on other data for as long as we like. Then the losses $\ell(h,z_i)$ on $n$ test examples are independent with mean $R(h)$, so the held-out average $\hat R$ satisfies
 
 $$
-\mathbb E[\hat R]=R(f),\qquad
-\operatorname{Var}(\hat R)=\frac{\operatorname{Var}(\ell)}{n}.
+\mathbb E[\hat R]=R(h),\qquad \operatorname{Var}(\hat R)=\frac{\operatorname{Var}\ell(h,z)}{n}.
 $$
 
-For right or wrong answers with accuracy $a$ the variance is $a(1-a)$, and the standard error is $\sqrt{a(1-a)/n}$. With $a=0.9$ and $n=100$ that is $0.03$.
+For right-or-wrong answers with accuracy $a$ the variance of one loss is $a(1-a)$, and the standard error of the score is $\sqrt{a(1-a)/n}$. A model that gets $90$ of $100$ questions right therefore has a standard error of $0.03$, and its score reads roughly as $90\pm3$ percent, or $90\pm6$ for a $95\%$ interval under the normal approximation. With $10000$ questions the standard error is $0.003$. Halving it takes four times as many examples, which is worth remembering when a gain of half a point is reported on a few hundred questions.
 
-Training examples break the first step. The model depends on them, so $\ell_i$ no longer has mean $R(f)$. Linear regression shows by how much. Take $B$ examples, $d$ weights and targets with noise of variance $\sigma^2$ around a true linear rule. The fitted values are $Hy$, where $H$ projects onto the $d$ feature columns and has trace $d$. The misses on the training targets are $(I-H)\varepsilon$. On fresh targets $\varepsilon'$ at the same inputs they are $\varepsilon'-H\varepsilon$. Average the squares.
+The standard error describes typical fluctuations. To bound the probability of a large one without any approximation we use Hoeffding's inequality: for independent variables in $[0,1]$ with mean $\mu$, the average of $n$ of them misses $\mu$ by more than $\varepsilon$ with probability at most $2e^{-2n\varepsilon^2}$ ([Shalev-Shwartz and Ben-David, lemma 4.5](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning)). Setting the right side to $\delta$ gives the first bound.
+
+**One fixed predictor.** Let the loss lie in $[0,1]$ and let $h$ be independent of the $n$ test examples. With probability at least $1-\delta$ over their draw,
 
 $$
-\text{train}=\sigma^2\left(1-\frac dB\right),\qquad
-\text{new}=\sigma^2\left(1+\frac dB\right).
+\lvert\hat R(h)-R(h)\rvert\le\sqrt{\frac{\ln(2/\delta)}{2n}}.\tag1
 $$
 
-With $20$ examples and $10$ weights the training error is half the noise and the new error one and a half times the noise. The model absorbed noise worth $\sigma^2d/B$, and it pays for it twice. Once it looks better than it is, and once it really is worse.
+At $n=10000$ and $\delta=0.05$ the half-width is $0.0136$, and guaranteeing $\pm0.01$ takes $n=18445$. The bound ignores the variance, so it is loose for accurate models. At $a=0.9$ the normal approximation $1.96\sqrt{a(1-a)/n}$ gives $0.006$, tighter but only asymptotically justified. The probability in (1) is over the draw of the test set, and says nothing about one particular interval after it has been computed.
 
-~~~text
-split the rows once: train, validation, test
-for each recipe:                     # model, penalty, step size, ...
-    f = fit(recipe, train)
-    score[recipe] = loss(f, validation)
-pick the best recipe
-report loss(f_best, test)            # one time only
-~~~
+### Why training examples do not qualify
+
+The trained model $\hat h$ depends on $S$, so $\ell(\hat h,z_i)$ no longer has mean $R(\hat h)$, and the first step of the argument is gone. Least squares shows the size of the error exactly. Take $n$ examples, $d\le n$ weights and a feature matrix $X$ with linearly independent columns, with targets $y=Xw^\ast+\varepsilon$ whose noise terms are independent, with mean zero and variance $\sigma^2$. The fitted values are $Hy$, where $H$ projects onto the columns of $X$ and has trace $d$. The training residual is $(I-H)\varepsilon$. On new targets at the *same* inputs, with fresh noise $\varepsilon'$, the residual is $\varepsilon'-H\varepsilon$. Averaging the squares gives
+
+$$
+\mathbb E[\text{train}]=\sigma^2\left(1-\frac dn\right),\qquad
+\mathbb E[\text{new}]=\sigma^2\left(1+\frac dn\right).\tag2
+$$
+
+With $20$ examples and $10$ weights the training error is half the noise variance and the new error one and a half times it. The fit absorbed noise worth $\sigma^2d/n$. That amount is subtracted from the training error and added to the error on new targets. Formula (2) keeps the inputs fixed, which is what [Hastie, Tibshirani and Friedman, equation 7.12](https://hastie.su.domains/ElemStatLearn/) call the in-sample setting. New inputs make matters worse when $d$ is near $n$, as <Link id="linear" /> and <Link id="double-descent" /> show.
+
+The held-out estimate costs examples that could have trained the model. In return (1) holds whatever the model is and however it was trained.
 
 </Section>
 
-<Section id="choose" title="The exam wears out">
+<Section id="choose" title="Selecting among models">
 
-Here is the trap that catches careful people. You hold out data, train a hundred variants and pick the one with the best held-out score. You never trained on those examples. Is the winning score honest?
+We rarely have one model. We hold data out, train many variants and keep the one with the best held-out score. No variant was trained on the held-out examples, yet the winner was chosen with them. Is its score honest?
 
-Take a hundred models that toss a coin for each yes or no question. All are worthless. Test them on $100$ questions. One of them will be lucky. What do you expect the best score to be?
+Take a hundred classifiers that each toss a coin for every yes or no question, so that all of them have accuracy $50\%$. Test them on $100$ questions. What do you expect the best score to be?
 
 <figure>
 <svg viewBox="0 0 390 206" role="img" aria-label="Expected best accuracy among coin tossing models. With 100 questions it rises from 50 to 62.5 percent for 100 models and 66 percent for 1000 models. With 10000 questions it reaches 51.6 percent.">
@@ -62,9 +76,7 @@ Take a hundred models that toss a coin for each yes or no question. All are wort
 <figcaption>Expected score of the best among many models that guess, for tests with 100, 1000 and 10000 questions. Computed exactly. The true accuracy of every one of them is 50 percent.</figcaption>
 </figure>
 
-About $62\%$. If you published that, it would look like a discovery. Choosing among models by their score is a mild form of training on it. Each choice lets a little of the test's noise into your decision.
-
-So use three piles. Fit on the training set. Choose on the validation set, as often as you like. Then touch the test set once, at the end. A larger pile wears out more slowly, as the lower curves show.
+About $62.5\%$. A thousand guessers reach $66\%$, and with $10000$ questions they reach only $51.6\%$. Choosing by a score is a mild form of training on it, since the winner is selected partly for its luck on these questions. The luck grows slowly with the number of candidates and falls with the square root of the test size.
 
 <CodeOnly>
 
@@ -86,48 +98,310 @@ The winner has no skill to take along, so its guesses on fresh questions are aga
 
 </CodeOnly>
 
+### The union bound
+
+The first idea is to apply (1) to the winner. That is exactly what is not allowed, because the winner is not fixed. The way out is to make a statement about all candidates at once, so that it still holds for whichever one the data lead us to.
+
+**Finite class** ([Shalev-Shwartz and Ben-David, theorem 11.2](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning)). Let $h_1,\dots,h_k$ be fixed independently of the sample and let the loss lie in $[0,1]$. With probability at least $1-\delta$, for all $j$ simultaneously,
+
+$$
+\lvert\hat R_S(h_j)-R(h_j)\rvert\le\varepsilon_k=\sqrt{\frac{\ln(2k/\delta)}{2n}}.\tag3
+$$
+
+*Proof.* For each fixed $h_j$, Hoeffding bounds the probability of a deviation above $\varepsilon$ by $2e^{-2n\varepsilon^2}$. The probability that at least one of the $k$ deviates is at most the sum, $2ke^{-2n\varepsilon^2}$. Set it to $\delta$ and solve. The models need not be independent of one another. $\square$
+
+The number of candidates enters through a logarithm. At $n=10000$ and $\delta=0.05$,
+
+| candidates $k$ | $1$ | $10$ | $100$ | $1000$ | $10^6$ |
+| --- | --- | --- | --- | --- | --- |
+| $\varepsilon_k$ | $0.0136$ | $0.0173$ | $0.0204$ | $0.0230$ | $0.0296$ |
+
+A million candidates cost about twice what one does. The same theorem covers three situations. A test set is the case $k=1$. A validation search has $k$ equal to the number of configurations, provided the list is fixed without the validation labels, and the models may have been trained on any separate data. A finite class fitted by empirical risk minimisation applies (3) to the training set itself, and then the uniform statement gives more than an error estimate. If $\hat h$ minimises $\hat R_S$ and $h$ is any member of the class,
+
+$$
+R(\hat h)\le\hat R_S(\hat h)+\varepsilon_k\le\hat R_S(h)+\varepsilon_k\le R(h)+2\varepsilon_k,
+$$
+
+so the minimiser is within $2\varepsilon_k$ of the best in the class.
+
+### Train, validation, test
+
+These cases suggest the standard protocol. Fit on the training set, choose on the validation set, and report once from a test set that no choice has touched.
+
+~~~text
+split the rows once: train, validation, test
+for each recipe:                     # model, penalty, step size, ...
+    f = fit(recipe, train)
+    score[recipe] = loss(f, validation)
+pick the best recipe
+report loss(f_best, test)            # one time only
+~~~
+
+A search over $k$ recipes costs $k$ fits. The validation error is often U-shaped in model complexity while the training error keeps falling, as <Link id="bias-variance-tradeoff" /> explains.
+
+### Cross-validation
+
+When data are scarce a single split wastes much of them. $K$-fold cross-validation divides the data into $K$ parts, trains $K$ times on $K-1$ parts, scores each model on the part it did not see and averages. With $K=n$ this is leave-one-out. It costs $K$ fits, and [Hastie et al., section 7.10](https://hastie.su.domains/ElemStatLearn/) recommend $K=5$ or $10$ as a compromise. Three cautions apply. Each model sees only a fraction $(K-1)/K$ of the data, so the estimate is pessimistic when the error still falls steeply with more data. The fold scores share training data and are not independent, so (1) does not apply to their average. And the average estimates how well the *procedure* does over training sets rather than how well the one model fitted to all the data does. In their simulations of section 7.12 the estimate and the true error of the fitted model were for the most part negatively correlated.
+
+Every step that looks at labels belongs inside the folds. Hastie et al. take $50$ examples in two balanced classes with $5000$ features that are pure noise, so every classifier has error $50\%$. Selecting the $100$ features most correlated with the labels on all the data, and only then cross-validating a nearest-neighbour rule, gave an average error estimate of $3\%$ over $50$ simulations. The selected features had already seen the examples left out.
+
 </Section>
 
-<Section id="same" title="Fresh, but from the same world?">
+<Section id="reuse" title="Adaptive reuse of a validation set">
 
-The mathematics promises something about new examples from the same source. Reality often changes the source.
+The finite class theorem needs a list fixed in advance. Real work is different. We look at a score, decide what to try next and submit again. The $t$-th model then depends on the validation set through the earlier scores, Hoeffding no longer applies to it, and putting the number of trials in place of $k$ in (3) is simply false ([Blum and Hardt 2015, section 2](https://arxiv.org/pdf/1502.04585)). Training on separate data does not help, since the dependence runs through the scores.
 
-Recht and colleagues rebuilt the ImageNet test set in 2019, with the original recipe and new photos. The accuracy of existing models dropped by $11$ to $14$ points. Had the community worn out the old test by ten years of choosing? The authors think not. The order of the models stayed almost the same, and better models lost no more than weaker ones. They suspect that the new photos were slightly harder. A small change in how pictures were picked cost more than a decade of reuse.
+The repair is to count every model that *could* have been submitted. Suppose each reply takes one of $r$ values and the analyst is deterministic (or condition on their random choices). The first model is fixed, and the $t$-th is a function of $t-1$ replies, so at most $r^{t-1}$ models can appear at step $t$. The whole set $\mathcal F$ of possible submissions is therefore fixed before the validation set is drawn, with $\lvert\mathcal F\rvert\le\sum_{t=0}^{k-1}r^t$, and (3) applies to it. With probability at least $1-\delta$, all $k$ submissions satisfy
 
-Leaks are the opposite danger. If the same patient, ship or web page appears in training and test, the exam contains old questions. Split by the unit that repeats and not by the row. If you want to predict the future, test on later dates.
+$$
+\lvert\hat R_V-R\rvert\le\sqrt{\frac{\ln(2\lvert\mathcal F\rvert/\delta)}{2n}}.\tag4
+$$
 
-Watch the pre-processing as well. If you scale features with an average over all data, the test examples have influenced the training examples. Compute every statistic from the training part alone.
+This counting argument is the one behind the proof of Blum and Hardt's theorem 3.1 and the description-length bounds of [Dwork and colleagues (2015)](https://arxiv.org/pdf/1506.02629). At $n=10000$ and $\delta=0.05$ it gives
+
+| trials $k$ | fixed list, (3) | adaptive, one-bit reply ($r=2$) | adaptive, exact score ($r=n+1$) |
+| --- | --- | --- | --- |
+| $10$ | $0.017$ | $0.023$ | $0.066$ |
+| $100$ | $0.020$ | $0.060$ | $0.214$ |
+| $1000$ | $0.023$ | $0.187$ | $0.678$ |
+
+The exponent is now $k$ and not $\ln k$, so the guarantee behaves like $\sqrt{k\ln r/n}$. Releasing fewer bits per trial is a real defence. Keep in mind that (4) is an upper bound on the harm and does not predict it.
+
+The harm can nevertheless be reached. Submit $k$ random label vectors, keep those that score better than chance, flip the others, and take the majority vote coordinate by coordinate. Every vector has true accuracy $50\%$, and so does their vote on new data. On the reused set each kept vector agrees slightly more often than chance, and the vote adds those small advantages. In our simulation with $n=10000$ the vote scores $53\%$, $60\%$ and $79\%$ on the reused set for $k=100$, $1000$ and $10000$. A thousand fixed guessers reach about $51.6\%$. Blum and Hardt (theorem 5.1) prove that the gain is at least of order $\sqrt{k/n}$ when the scores are accurate to $n^{-1/2}$, and only the final step uses the feedback.
+
+There is one exception. If every submission comes from a class fixed in advance whose members all obey a uniform bound, adaptivity is free, because the bound already covers whatever is chosen.
+
+### Protecting a holdout set
+
+The crude defence is a fresh test set for each round, which makes the data needed grow linearly with the number of choices. Two better ideas limit what the analyst learns. The **Ladder** ([Blum and Hardt, figure 1](https://arxiv.org/pdf/1502.04585)) reports a new score only when it beats the best so far by a step $\eta$, and rounds it to a multiple of $\eta$. Few replies then differ from the previous one, the tree of possible submissions is small, and the error of the best score so far is of order $(\ln(kn)/n)^{1/3}$ for any number $k$ of adaptive submissions. It does not estimate every submission. The second idea adds noise. Answering through a differentially private mechanism supports a number of adaptive statistical queries exponential in $n$, though not efficiently, and of order $n^2$ efficiently ([Dwork et al. 2015, STOC](https://arxiv.org/pdf/1411.2664)). Under cryptographic assumptions, no efficient mechanism does much better than $n^2$ for arbitrary queries ([Hardt and Ullman 2014](https://arxiv.org/pdf/1408.1655), [Steinke and Ullman 2015](https://arxiv.org/pdf/1410.1228)). The related **Thresholdout** algorithm answers from the training set and consults the holdout, with noise, only when the two disagree.
+
+<figure><img src="figures/generalisation/holdout-reuse.webp" alt="Two plots of accuracy against the number of selected variables, up to 500. With a standard holdout, training and holdout accuracy climb above 63 percent while fresh data stay at 50 percent. With Thresholdout, training accuracy climbs further, holdout accuracy stays near 51 percent and fresh data stay at 50 percent." /><figcaption>Variables chosen with the help of a holdout set, on data whose labels are pure noise. Above, the reused holdout follows the training set upwards while fresh data stay at chance. Below, the noisy Thresholdout access stays near the truth. Their examples number 10000, and their horizontal axis counts variables, not models. C. Dwork et al., [Generalization in adaptive data analysis and holdout reuse](https://arxiv.org/pdf/1506.02629), 2015, figure 2.</figcaption></figure>
+
+The worst case needs an analyst who exploits the feedback. Observed reuse has been much milder. [Roelofs and colleagues (2019)](https://proceedings.neurips.cc/paper_files/paper/2019/file/ee39e503b6bedf0c98c388b7e8589aca-Paper.pdf) compared public and private leaderboards in $120$ Kaggle classification competitions and found little evidence of substantial overfitting. They recommend test sets of at least $10000$ examples. [Mania and colleagues (2019)](https://arxiv.org/pdf/1905.12580) offer one reason: models submitted to the same benchmark make far more similar predictions than their accuracies force, so they behave like fewer independent trials.
 
 </Section>
 
-<Section id="modern" title="What changes for language models">
+<Section id="classes" title="Infinite classes">
 
-A model that reads the web makes the split hard to defend, because the test may be on the web too. <Link id="contamination" /> covers how people detect that. <Link id="evaluation" /> covers how to compute a score and its error bar.
+A linear classifier has real weights, so $k$ is infinite and (3) says nothing. One way out is to notice that a computer stores $p$ parameters in $32p$ bits, giving $k\le2^{32p}$. For $p=1000$ and $n=10000$ the bound is $1.05$, larger than any loss in $[0,1]$, and therefore vacuous. The count is wasteful because most of those parameter settings behave identically. What matters is how many different things the class can do *on a sample*.
 
-There is one pleasant change. If a model reads each text only once, then the loss on the next batch is measured before the model has learned from it. The training curve is then a held-out curve, as long as the batch contains no copies of earlier text. The gap reappears when the data are read several times or when you fine-tune on a small set.
+### Rademacher complexity
 
-You can also stop expecting that a big model must fail. By classical counting, a network that can memorise random labels should not generalise at all. It does when the labels are real. Zhang and colleagues showed that removing the usual regularisers costs some accuracy and does not break this. So the size of a model alone does not predict the gap. The next two chapters ask what does.
+Let $\mathcal F$ be the set of loss functions $f(z)=\ell(h,z)$ and let $\sigma_1,\dots,\sigma_n$ be independent signs, each $\pm1$ with probability one half. The empirical Rademacher complexity of $\mathcal F$ on the sample is
+
+$$
+\operatorname{Rad}(\mathcal F\circ S)=\frac1n\,\mathbb E_\sigma\sup_{f\in\mathcal F}\sum_{i=1}^n\sigma_if(z_i).
+$$
+
+It measures how well the class can correlate with pure noise on these inputs.
+
+**Uniform bound.** For losses in $[0,1]$, with probability at least $1-\delta$, every $h\in\mathcal H$ satisfies
+
+$$
+R(h)\le\hat R_S(h)+2\,\mathbb E_S\operatorname{Rad}(\mathcal F\circ S)+\sqrt{\frac{\ln(1/\delta)}{2n}}.\tag5
+$$
+
+*Proof.* Let $\Phi(S)=\sup_h\big(R(h)-\hat R_S(h)\big)$. Changing one example moves $\Phi$ by at most $1/n$, so McDiarmid's inequality (<Ref id="appendix-mcdiarmid" />) gives $\Phi\le\mathbb E\Phi+\sqrt{\ln(1/\delta)/(2n)}$ with the stated probability. It remains to bound the mean. Draw a second, independent sample $S'$. Then $R(h)=\mathbb E_{S'}\hat R_{S'}(h)$, and since a supremum of expectations is at most the expectation of the supremum,
+
+$$
+\mathbb E\Phi\le\mathbb E\sup_{f}\frac1n\sum_i\big(f(z_i')-f(z_i)\big).
+$$
+
+Swapping $z_i$ with $z_i'$ does not change the joint distribution, so each difference may be multiplied by a random sign $\sigma_i$. Splitting the supremum in two, and using that $-\sigma$ has the law of $\sigma$, bounds the right side by $2\,\mathbb E\operatorname{Rad}$. $\square$
+
+The unknown distribution has been exchanged for coin flips on data we have. This is Zhang's random-label experiment in mathematical form. If a binary classifier class can produce every labelling of the inputs, the $0$-$1$ losses take every value in $\{0,1\}^n$, the complexity is exactly $1/2$, and (5) says only that the risk is at most $\hat R_S(h)+1$.
+
+For a finite set $A$ of $N$ loss vectors, **Massart's lemma** ([Shalev-Shwartz and Ben-David, lemma 26.8](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning)) gives $\operatorname{Rad}(A)\le\max_{a\in A}\lVert a-\bar a\rVert\sqrt{2\ln N}/n$, with $\bar a$ their mean. A class of $k$ predictors therefore has complexity at most $\sqrt{2\ln k/n}$, which recovers (3) up to constants.
+
+### VC dimension
+
+For binary predictors, a set of inputs is **shattered** by $\mathcal H$ if the class realises all labellings of it. The **VC dimension** $D$ is the size of the largest shattered set. Thresholds on a line have $D=1$, intervals $D=2$ and half-spaces with an offset in $\mathbb R^m$ have $D=m+1$. The Sauer-Shelah-Perles lemma (<Ref id="appendix-sauer" />) says that on $n\gt D+1$ points a class of VC dimension $D$ realises at most $(en/D)^D$ labellings. The count grows like $2^n$ up to $n=D$ and only polynomially afterwards. A loss vector in $\{0,1\}^n$ is within distance $\sqrt n$ of the mean, so Massart's lemma and (5) give
+
+$$
+R(h)\le\hat R_S(h)+2\sqrt{\frac{2D\ln(en/D)}{n}}+\sqrt{\frac{\ln(1/\delta)}{2n}}.\tag6
+$$
+
+With $D=10$ and $\delta=0.05$ the excess is $0.26$ at $n=10000$ and $0.033$ at $n=10^6$. The logarithm can be removed. For binary classification with $0$-$1$ loss, finite VC dimension is equivalent to uniform convergence and to learnability by empirical risk minimisation, with sample size of order $(D+\ln(1/\delta))/\epsilon^2$ for excess risk $\epsilon$ when no predictor in the class is assumed perfect ([Shalev-Shwartz and Ben-David, theorem 6.8](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning)). That equivalence does not extend to general learning problems, where an algorithm can succeed although uniform convergence fails ([Feldman and Vondrak 2019](https://arxiv.org/pdf/1902.10710), introduction). Note also what (6) ignores. It is the same for every data distribution, whereas the Rademacher complexity is not.
+
+</Section>
+
+<Section id="stability" title="Stability and regularisation">
+
+Instead of the class we can inspect the algorithm. An algorithm that barely reacts to any single example cannot have memorised it. Let $A(S)$ be the predictor learned from $S$, and let $S^{(i)}$ be $S$ with $z_i$ replaced by an independent draw $z'$.
+
+**Stability identity** ([Shalev-Shwartz and Ben-David, theorem 13.2](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning)). With $i$ uniform on $1,\dots,n$,
+
+$$
+\mathbb E\big[R(A(S))-\hat R_S(A(S))\big]=\mathbb E\big[\ell(A(S^{(i)}),z_i)-\ell(A(S),z_i)\big].\tag7
+$$
+
+*Proof.* The draws $z'$ and $z_i$ are exchangeable, so $\mathbb E\,R(A(S))=\mathbb E\,\ell(A(S),z')=\mathbb E\,\ell(A(S^{(i)}),z_i)$. And $\mathbb E\,\hat R_S(A(S))=\mathbb E\,\ell(A(S),z_i)$. Subtract. $\square$
+
+The expected gap is exactly the average advantage an example gets from being in the training set. No assumption about $\mathcal H$ appears. A constant algorithm has gap zero, which also shows that stability alone does not make a predictor good.
+
+A penalty on the weights produces stability. Let $\ell(w,z)$ be convex and $\rho$-Lipschitz in $w$, and let $A(S)$ minimise $f_S(w)=\hat R_S(w)+\lambda\lVert w\rVert^2$. Put $u=A(S)$ and $v=A(S^{(i)})$. Since $f_S$ is $2\lambda$-strongly convex, $f_S(v)-f_S(u)\ge\lambda\lVert v-u\rVert^2$. Now write $f_S$ through $f_{S^{(i)}}$, which differs in one example. Because $v$ minimises $f_{S^{(i)}}$, only the two examples that differ remain,
+
+$$
+\lambda\lVert v-u\rVert^2\le\frac{\ell(v,z_i)-\ell(u,z_i)}{n}+\frac{\ell(u,z')-\ell(v,z')}{n}\le\frac{2\rho\lVert v-u\rVert}{n}.
+$$
+
+So $\lVert v-u\rVert\le2\rho/(\lambda n)$ and $\ell(v,z_i)-\ell(u,z_i)\le2\rho^2/(\lambda n)$. By (7),
+
+$$
+\mathbb E[\text{gap}]\le\frac{2\rho^2}{\lambda n}.\tag8
+$$
+
+The bound does not contain the number of weights. A larger $\lambda$ lowers the gap and raises the training loss. Comparing with the best $w$ of norm at most $W$, whose extra cost under the penalty is at most $\lambda W^2$, the expected risk of $A(S)$ exceeds that best risk by at most $\lambda W^2+2\rho^2/(\lambda n)$. The choice $\lambda=\sqrt{2\rho^2/(W^2n)}$ makes this $\rho W\sqrt{8/n}$ ([corollary 13.9](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning)). <Link id="ridge" /> studies what the penalty does to the solution, and <Link id="svm" /> gives a leave-one-out argument of the same family, in which the number of support vectors bounds the expected error.
+
+Bounds in probability need a stronger property. If removing any one example changes the loss at every point by at most $\beta$, and the loss lies in $[0,M]$, then with probability at least $1-\delta$ ([Bousquet and Elisseeff, theorem 12](https://www.jmlr.org/papers/volume2/bousquet02a/bousquet02a.pdf))
+
+$$
+R\le\hat R_S+2\beta+(4n\beta+M)\sqrt{\frac{\ln(1/\delta)}{2n}}.
+$$
+
+This is useful only when $\beta$ is of order $1/n$. [Feldman and Vondrak (2019)](https://arxiv.org/pdf/1902.10710) sharpened the deviation to order $\beta\ln n\ln(n/\delta)+\sqrt{\ln(1/\delta)/n}$. Stochastic gradient descent is stable in this sense on convex, smooth, $L$-Lipschitz losses with step sizes $\alpha_t\le2/\beta_s$, where $\beta_s$ is the smoothness constant: in expectation over its randomness, its stability is at most $(2L^2/n)\sum_t\alpha_t$ ([Hardt, Recht and Singer 2016, theorem 3.8](https://arxiv.org/pdf/1509.01240)). Fewer or smaller steps give a smaller bound. Uniform stability is taken over all datasets, however, so it cannot tell true labels from random ones.
+
+</Section>
+
+<Section id="same" title="New data from a different distribution">
+
+Every bound so far concerns new draws from the same $D$. Practice often changes $D$.
+
+[Recht and colleagues (2019)](https://arxiv.org/pdf/1902.10811) built new test sets for CIFAR-10 and ImageNet by following the original construction as closely as they could. Accuracy fell by $3$ to $15$ points on CIFAR-10 and by $11$ to $14$ on ImageNet. A score difference between an old and a new test set splits into three parts, from adapting to the old set, from a change of distribution and from sampling. Sampling accounts for at most about one point with $10000$ images. Had a decade of choosing worn out the old test? Adaptive overfitting would show up as diminishing returns, with later models gaining on the old set what they do not gain on the new one. Instead the order of models was nearly preserved, and on ImageNet the fitted line was $\text{acc}_{\text{new}}=1.11\,\text{acc}_{\text{old}}-20.2$ percent, so a point gained on the old set was worth slightly more than a point on the new.
+
+<figure><img src="figures/generalisation/new-test-sets.webp" alt="Two scatter plots of accuracy on a new test set against accuracy on the original one, for CIFAR-10 and ImageNet. Every model lies below the diagonal, along a nearly straight line." /><figcaption>Each point is a model. All fall below the dashed diagonal of equal accuracy, but the order is nearly unchanged. B. Recht et al., [Do ImageNet classifiers generalize to ImageNet?](https://arxiv.org/pdf/1902.10811), 2019, figure 1.</figcaption></figure>
+
+The authors infer that the new images were slightly harder for the models, a change of distribution. The measurement is the drop, and the attribution is an argument from the trend across models. An adaptive effect that shifted every model by the same amount would not be excluded. The sensitivity to how images are chosen is large. Three rules for picking ImageNet images from the same candidates, differing in the annotator agreement they ask for, changed accuracy relative to the original by $-11.8$, $-3.2$ and $+2.1$ points (table 2).
+
+Leaks are the opposite error, which makes test data too familiar. If the same patient, ship or web page appears on both sides of a split, the test examples are not independent of the training set, so split by the unit that repeats rather than by the row. If the model will predict the future, test on later dates. And compute every preprocessing statistic, such as the mean used to scale features, from the training part alone. Correlated examples inside the test set matter too. A hundred frames of one video carry less information than a hundred independent images, so the $n$ in (1) is then smaller than the row count.
+
+</Section>
+
+<Section id="decomposition" title="Bias and variance across training sets">
+
+The bounds above are worst-case statements about one sample. For squared error there is an exact identity if we average over training sets instead. Let $y=f(x)+\varepsilon$ with noise of mean zero and variance $\sigma^2$, independent of the training set, let $\hat h_S$ be trained on a random $S$, and let $m(x)=\mathbb E_S\hat h_S(x)$. Then
+
+$$
+\mathbb E\big(y-\hat h_S(x)\big)^2=\underbrace{\sigma^2}_{\text{noise}}+\underbrace{(f(x)-m(x))^2}_{\text{squared bias}}+\underbrace{\mathbb E_S(\hat h_S(x)-m(x))^2}_{\text{variance}}.
+$$
+
+<Link id="bias-variance-tradeoff" /> proves it in a few lines and measures the terms. A richer class often lowers the bias and raises the variance, but that is an observation about particular model families and not part of the identity. For wide networks, [Neal and colleagues (2018)](https://arxiv.org/pdf/1810.08591) report that both can fall as width grows, and [Yang and colleagues (2020)](https://arxiv.org/pdf/2002.11328) find bias falling monotonically while variance rises and then falls.
+
+</Section>
+
+<Section id="modern" title="Interpolation, random labels and language models">
+
+A model **interpolates** when its training error is zero. Classical advice says that such a model overfits, but nothing above proves it. A bound that is vacuous is silent, and the bias-variance identity holds for every method. In fact test error can fall again as models grow past the point where they can first interpolate, the **double descent** curve that <Link id="double-descent" /> computes. In the limit where $n$ and the number of features $d$ grow together with isotropic features and a well-specified linear model, the excess risk of minimum-norm least squares is $\sigma^2\gamma/(1-\gamma)$ for $\gamma=d/n\lt1$ and $r^2(1-1/\gamma)+\sigma^2/(\gamma-1)$ for $\gamma\gt1$, where $r$ is the norm of the true weights ([Hastie et al. 2019, theorem 1](https://arxiv.org/pdf/1903.08560)). It diverges at $\gamma=1$.
+
+### What random labels rule out
+
+<figure><img src="figures/generalisation/random-labels.webp" alt="Above, training loss on CIFAR10 falls to zero for true labels, random labels, shuffled pixels, random pixels and Gaussian inputs, the random labels taking longest. Below, test error rises towards 90 percent as the share of corrupted labels grows, for three networks." /><figcaption>Above, random labels are fitted as well, only later. Below, test error as a growing share of labels is randomised. The dashed line is guessing. C. Zhang et al., [Understanding deep learning requires rethinking generalization](https://arxiv.org/pdf/1611.03530), 2017, figure 1a and 1c.</figcaption></figure>
+
+Both of Zhang's runs use the same network and the same inputs. No quantity that depends only on the class and the inputs, such as VC dimension, a Rademacher complexity computed without the labels, or uniform stability, can therefore separate them. This does not show that every capacity argument fails, since norms of the learned weights or other data-dependent quantities do differ between the runs. Nor are explicit regularisers the explanation. Without weight decay and random cropping the CIFAR10 network still reaches $85.75\%$, and removing explicit regularisation on ImageNet lowers top-1 accuracy by roughly $18$ points, to $59.80\%$, which is far above chance among a thousand classes.
+
+The difficulty is sharper than vacuousness. [Nagarajan and Kolter (2019)](https://arxiv.org/pdf/1902.04742) trained networks on MNIST whose test error fell like $n^{-0.43}$, while several published norm-based bounds grew at least like $n^{0.68}$. They then construct a linear classification problem (theorem 3.1) in which one gradient step generalises almost perfectly, yet even the tightest two-sided uniform bound over the classifiers the algorithm actually produces is close to $1$. The result concerns constructed distributions and two-sided bounds, and says nothing about all networks. [Negrea and colleagues (2020)](https://arxiv.org/pdf/1912.04265) reply that one can instead bound the risk through a modified surrogate predictor whose class does converge uniformly.
+
+Bounds that are not vacuous exist for modified predictors. [Dziugaite and Roy (2017, table 1)](https://arxiv.org/pdf/1703.11008) obtain PAC-Bayes bounds (<Ref id="appendix-other" />) between $0.161$ and $0.223$, holding with probability $0.965$, for networks with a few hundred thousand to a few million parameters on a two-class version of MNIST, whose VC dimensions they put between $26$ and $187$ million. With random labels their bound is $1.352$, correctly vacuous. The catch is that the bound holds for a randomised network near the trained one, and is about five times its test error of roughly $0.035$.
+
+### Language models
+
+A model that reads the web makes a clean split hard to defend, because the test may be on the web too. <Link id="contamination" /> covers how this is detected, and <Link id="evaluation" /> how to compute a score and its error bar. There is one helpful change. If a model reads each text only once, the loss on the next batch is measured before the model has learned from it. Provided that batch contains no copies of earlier text, the training curve is then itself a held-out curve. The gap reappears when data are read several times, or when a model is fine-tuned on a small set.
+
+</Section>
+
+<Section id="limits" title="Limits and open questions">
+
+The statements here differ in what they promise, and it helps to keep them apart.
+
+| tool | what it controls | needs | weakness |
+| --- | --- | --- | --- |
+| test set, (1) | one fixed predictor | fresh data | spends data |
+| union bound, (3) | a list of $k$ predictors | list fixed in advance | useless for infinite classes |
+| Rademacher, VC, (5) and (6) | a whole class | bounded loss | often vacuous for networks |
+| stability, (7) and (8) | one algorithm | convexity and a penalty for (8) | mostly in expectation |
+| adaptive mechanisms | repeated queries | controlled access | noisy or coarse answers |
+
+All of them assume independent examples from one distribution. The stability identity and cross-validation speak of averages over training sets, although you have only one. And a bound above $1$ for $0$-$1$ loss says nothing, however correct it is.
+
+What remains open is the main question for deep learning. Which property of networks trained by gradient descent makes them generalise on real labels and not on random ones? Can a one-sided uniform argument capture it? Why has benchmark reuse been so much milder than the worst case? And are there bounds that are both informative and about the deterministic network that is actually deployed? The satellite chapters take up <Link id="bias-variance-tradeoff" />, <Link id="double-descent" /> and <Link id="regularisation" />.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the validation set and choose on the test set?</summary>
-You still get a model. You lose the honest number. The reported score is too high by an amount that grows with the number of variants you tried.
+You still get a model, but you lose the honest number. The reported score is optimistic by an amount that grows with the number of variants, slowly if the list was fixed in advance and much faster if each variant reacted to earlier scores.
 </details>
 
 <details>
 <summary>Training loss is far below validation loss. Name two different cures.</summary>
-More or more varied data, and a model that is held back by a penalty, augmentation or an earlier stop. If both losses are high, neither helps, and you need a richer model or better features.
+More or more varied data, and a model held back by a penalty, augmentation or an earlier stop. If both losses are high, none of these helps, and you need a richer model or better features.
 </details>
 
 <details>
 <summary>The validation loss is lower than the training loss. Is that a bug?</summary>
-Not always. Dropout and augmentation make training harder than validation, and training loss is often averaged over an epoch in which the model was still worse. Check for leaks as well.
+Not necessarily. Dropout and augmentation make the training loss harder than the validation loss, and the training loss is often averaged over an epoch during which the model was still worse. Check for leaks as well.
 </details>
 
 <details>
-<summary>Your test has 400 questions and model A beats B by one point. Convinced?</summary>
-No. At 90 percent accuracy each score has a standard error of 1.5 points. Compare the two models question by question, or collect more questions.
+<summary>Your test has 400 questions and model A beats B by one point at about 90 percent. Convinced?</summary>
+No. Each score has a standard error of 1.5 points. Compare the two models question by question, which removes the variation they share, or collect more questions.
 </details>
 
-Dive into Deep Learning, section 3.6, introduces the two errors and the three piles. Zhang et al. is short, and table 1 is worth a look. Section 5 of Recht et al. discusses what could explain the drop.
+<details>
+<summary>You compare 20 prompts, written in advance, on 500 questions. How far can a prompt's score stray from its true accuracy by luck?</summary>
+
+By (3) with $k=20$, $n=500$ and $\delta=0.05$, every score is within $\sqrt{\ln(800)/1000}=0.082$ of its risk. A lead of a few points is inside what luck can produce. If you wrote each prompt after seeing the previous scores, (3) does not apply and you need (4) or fresh questions.
+
+</details>
+
+<details>
+<summary>A colleague tunes for 200 rounds on the validation set and quotes the bound for 200 fixed models. What is wrong, and what are two repairs?</summary>
+
+The models depend on the validation set, so the list was not fixed. Either report from a test set that was never consulted, or limit what each round reveals, for instance with the Ladder. Counting all models that could have been submitted, as in (4), is also valid but weak.
+
+</details>
+
+<details>
+<summary>An algorithm ignores its data and always returns the same predictor. What does (7) say about it, and is it any good?</summary>
+
+The expected gap is zero, since replacing an example changes nothing. Its risk can be anything. Stability controls the difference between training and new error, not their size.
+
+</details>
+
+[Dive into Deep Learning, section 3.6](https://d2l.ai/chapter_linear-regression/generalization.html), introduces the two errors and the three-way split. For proofs, start with [Shalev-Shwartz and Ben-David](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning), chapters 4, 6, 11 and 13. Then read [Zhang et al.](https://arxiv.org/pdf/1611.03530) for the experiment and section 5 of Recht et al. for what could explain the drop.
+
+</Section>
+
+<Section id="appendix-mcdiarmid" title="Appendix: McDiarmid's inequality">
+
+Let $X_1,\dots,X_n$ be independent and suppose that changing any one coordinate changes $g$ by at most $c$. Then ([Shalev-Shwartz and Ben-David, lemma 26.4](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning))
+
+$$
+\Pr\big(g-\mathbb Eg\ge\alpha\big)\le e^{-2\alpha^2/(nc^2)}.
+$$
+
+The idea is to write $g-\mathbb Eg$ as a sum of the successive changes $\mathbb E[g\mid X_1,\dots,X_i]-\mathbb E[g\mid X_1,\dots,X_{i-1}]$. Each has mean zero given the past and is confined to an interval of length $c$, so Hoeffding's argument for independent terms applies one step at a time. With $c=1/n$ and the right side set to $\delta$ we get $\alpha=\sqrt{\ln(1/\delta)/(2n)}$. The empirical Rademacher complexity also changes by at most $1/n$, which is why it can replace its expectation in (5) at the price of another deviation term (theorem 26.5 of the same book).
+
+</Section>
+
+<Section id="appendix-sauer" title="Appendix: the Sauer-Shelah-Perles lemma">
+
+We prove more: the number of labellings a class realises on $m$ points is at most the number of subsets of those points that it shatters, with the empty set counted. Use induction on $m$. Let $Y_0$ be the labellings of points $2,\dots,m$ that occur, and $Y_1$ those that occur with both labels on point $1$. The number of labellings of all $m$ points is $\lvert Y_0\rvert+\lvert Y_1\rvert$. By induction $\lvert Y_0\rvert$ is at most the number of shattered subsets that omit point $1$. Apply induction to the predictors that realise $Y_1$ with both labels: every set they shatter stays shattered when point $1$ is added, so $\lvert Y_1\rvert$ is at most the number of shattered subsets that contain it. Adding the two proves the claim. If the VC dimension is $D$, only sets of size at most $D$ can be shattered, so there are at most $\sum_{i\le D}\binom mi$ labellings, which is at most $(em/D)^D$ for $m\gt D+1$ ([lemma 6.10](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning)). Vapnik and Chervonenkis had a form of the count in 1971, and Sauer, Shelah and Perles found it independently in 1972.
+
+</Section>
+
+<Section id="appendix-other" title="Appendix: no free lunch and PAC-Bayes">
+
+**No free lunch** ([Shalev-Shwartz and Ben-David, theorem 5.1](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning)). For binary classification, take any learning algorithm and any $n$ smaller than half the input space. There is a distribution with a perfect labelling function on which, with probability at least $1/7$, the learned rule has error at least $1/8$. On $2n$ points the unseen half can be labelled in any way, and averaging over labellings shows that no rule can guess all of them. Learning therefore needs assumptions that restrict what the truth may be.
+
+**PAC-Bayes** ([theorem 31.1](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning)). Fix a distribution $P$ over predictors before seeing $S$. For losses in $[0,1]$, with probability at least $1-\delta$, every distribution $Q$, even one chosen using $S$, satisfies
+
+$$
+R(Q)\le\hat R_S(Q)+\sqrt{\frac{\mathrm{KL}(Q\Vert P)+\ln(n/\delta)}{2(n-1)}},
+$$
+
+where $R(Q)$ is the expected risk of a predictor drawn from $Q$. Compare with (3): $\mathrm{KL}(Q\Vert P)$ takes the place of $\ln k$, a continuous count of how far the data moved the choice.
 
 </Section>

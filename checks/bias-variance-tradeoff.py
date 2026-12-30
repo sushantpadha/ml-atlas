@@ -66,4 +66,16 @@ def clipped(v):
 fig = {"bias": clipped(b), "variance": path({k: r[1] for k, r in rows.items()}), "total": clipped(total)}
 page = open("src/chapters/bias-variance-tradeoff.mdx").read()
 assert all(p in page for p in fig.values())
+# Equicorrelated errors: the variance of an average stops at rho times one variance.
+M, rho = 10, 0.3
+shared = torch.randn(200000, 1)
+errors = rho**0.5 * shared + (1 - rho) ** 0.5 * torch.randn(200000, M)
+assert abs(errors.mean(1).var().item() - (rho + (1 - rho) / M)) < 5e-3
+
+# Ridge along one singular direction: variance and bias of the weight.
+s, lam, w, sig = 0.2, 0.04, 1.0, 1.0
+fits = s * (s * w + sig * torch.randn(400000)) / (s * s + lam)
+assert abs(fits.var().item() - sig**2 * s**2 / (s**2 + lam) ** 2) < 0.05
+assert abs(fits.mean().item() - w + lam * w / (s**2 + lam)) < 0.02
+assert round(sig**2 * s**2 / (s**2 + lam) ** 2, 2) == 6.25 and round(sig**2 / s**2, 2) == 25
 torch.set_default_dtype(torch.float)

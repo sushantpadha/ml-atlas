@@ -10,7 +10,7 @@ The first requirement sounds trivial. Turn text into ids, turn the ids back, and
 
 <Section id="stages" title="Normalisation and segmentation">
 
-Most tokenisers do the same four jobs. They clean the text, split it roughly, cut each part into pieces and look up the ids. The first stage can lose information on purpose. CLIP's text encoder lowercases everything, so its model can never tell "May" from "may".
+Most tokenisers do the same four jobs. They clean the text, split it roughly, cut each part into pieces and look up the ids. The first stage can lose information on purpose. The [released OpenAI CLIP tokeniser](https://github.com/openai/CLIP/blob/d05afc436d78f1c48dc0dbf8e5980a9d471f35f6/clip/simple_tokenizer.py#L121-L129) lowercases text before segmentation. For example, "May" and "may" both produce the single id 1270 before the special start and end tokens are added.
 
 When the vocabulary can represent every character of the normalised input, the pieces preserve its content. An unknown token can discard information during segmentation as well.
 
@@ -69,7 +69,9 @@ At the other end you need a floor that never fails. Bytes provide it. UTF-8 repr
 
 When a tokeniser maps two strings to the same ids, the model receives identical inputs. Ask how many times the letter r appears in "ferry" and the model may receive two pieces, "ferr" and "y". The letters are not in its input. It can answer only if training taught it how pieces are spelled.
 
-Many strange failures start here. A leading space usually produces a different id, so "pier" and " pier" are different tokens. Long numbers may be cut at uneven places, which makes column addition awkward. A prompt that ends in a space can leave the model in a spot it rarely saw in training.
+A space can change the pieces on either side of a prompt boundary. The [released GPT-2 encoder](https://github.com/openai/gpt-2/blob/9b63575ef42771a015060c964af2c3da4cf7c8ab/src/encoder.py) splits "pier" into `["p", "ier"]` and encodes " pier" as one piece. It encodes "Answer: " as `["Answer", ":", " "]`, whereas "Answer: yes" becomes `["Answer", ":", " yes"]`. Appending the text "yes" and encoding the result therefore changes the last piece of the original prompt.
+
+The same encoder cuts "123456789" into `["123", "45", "67", "89"]` and "12345678" into `["123", "45", "678"]`. To align these numbers by place value, a column-addition procedure must account for the digits inside each piece and for how many digits lie to its right.
 
 People tend to assume the tokeniser is harmless plumbing that anyone can swap. Swap it and every id points at another row. The model is then reading a different language.
 

@@ -29,11 +29,11 @@ Expectation | 7 | reviewed | :/Draft the chapters on random variables, expectati
 Variance | 14 | reviewed | :/Draft the chapters on random variables, expectation and variance
 Gaussians |  | planned | -
 Bayes' rule |  | planned | -
-Sampling | 8 | drafted | :/Save recovered probability drafts
-Monte Carlo estimates | 48 | drafted | :/Save recovered probability drafts
-Entropy | 10 | drafted | :/Save recovered probability drafts
-Cross-entropy | 11 | drafted | :/Draft the cross-entropy chapter
-KL divergence | 54 | drafted | :/Draft the KL divergence chapter
+Sampling | 8 | reviewed | :/Save recovered probability drafts
+Monte Carlo estimates | 48 | reviewed | :/Save recovered probability drafts
+Entropy | 10 | reviewed | :/Save recovered probability drafts
+Cross-entropy | 11 | reviewed | :/Draft the cross-entropy chapter
+KL divergence | 54 | reviewed | :/Draft the KL divergence chapter
 Maximum likelihood | 12 | drafted | :/Draft the maximum likelihood chapter
 Priors and MAP |  | planned | -
 Statistical bias and variance |  | planned | -

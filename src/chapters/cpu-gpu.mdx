@@ -75,7 +75,7 @@ $$
 \frac{12}{88.8}+\frac{12}{b}<\frac{12}{16.8},\qquad\text{that is}\quad b>\left(1/16.8-1/88.8\right)^{-1}\approx20.7.
 $$
 
-At $16$ GB/s, approximately the encoding-limited one-way rate for PCIe 3.0 x16 before packet overhead, the GPU path takes $0.885$ ns per element against $0.714$ ns on the CPU. The link and the measurements come from different machines, so treat this as an illustration. At this link rate, the transfer alone is slower than the CPU kernel. An infinitely fast GPU would still need $0.75$ ns to move the data.
+At $16$ GB/s, approximately the one-way peak for PCIe 3.0 x16 before packet overhead ([NVIDIA, 2025](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html#data-transfer-between-host-and-device)), the GPU path takes $0.885$ ns per element against $0.714$ ns on the CPU. The link and the measurements come from different machines, so treat this as an illustration. At this link rate, the transfer alone is slower than the CPU kernel. An infinitely fast GPU would still need $0.75$ ns to move the data.
 
 It changes when the data are used more than once on the device. With $k$ updates of the same arrays between the two copies, the GPU needs $12k/88.8+12/b$ against $12k/16.8$, and wins at $b=16$ from $k=2$. Keeping data resident is what makes the offload pay.
 
@@ -107,7 +107,7 @@ So the question to ask of a task is how much of it is independent, how many byte
 <details>
 <summary>A float64 kernel moves 2 bytes per operation. Take the Core i7 920 at 42.66 GFLOP/s and 16.4 GB/s, and the GTX 280 at 78 GFLOP/s and 127 GB/s. What binds each, and what is the ratio of the bounds?</summary>
 
-The intensity is $0.5$. The bounds are $\min(42.66,8.2)=8.2$ and $\min(78,63.5)=63.5$ GFLOP/s, so memory binds both and the ratio is $7.7$, which is $127/16.4$. The figures come from [Hennessy and Patterson](https://www.sciencedirect.com/book/9780128119051/computer-architecture) (2017), Figure 4.38.
+The intensity is $0.5$. The bounds are $\min(42.66,8.2)=8.2$ and $\min(78,63.5)=63.5$ GFLOP/s, so memory binds both and the ratio is $7.7$, which is $127/16.4$. The figures come from [Hennessy and Patterson](https://www.sciencedirect.com/book/9780128119051/computer-architecture) (2017), Figure 4.28.
 
 </details>
 

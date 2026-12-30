@@ -9,7 +9,8 @@
     "progress": "tsx checks/graph.ts --write",
     "bib": "tsx checks/bibliography.ts --write",
     "bib:check": "tsx checks/bibliography.ts",
-    "check": "tsc --noEmit && tsx checks/graph.ts && tsx checks/bibliography.ts && tsx checks/chapters.ts && vite build",
+    "glossary": "tsx checks/glossary.ts",
+    "check": "tsc --noEmit && tsx checks/graph.ts && tsx checks/bibliography.ts && tsx checks/glossary.ts --check && tsx checks/chapters.ts && vite build",
     "browser": "node checks/layout.mjs && node checks/browser.mjs && node checks/reader.mjs"
   },
   "dependencies": {

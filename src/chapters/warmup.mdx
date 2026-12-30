@@ -1,8 +1,8 @@
 Learning rate warmup raises the step size from a small value to its planned value over the first $T_w$ steps of training. It is used because a learning rate that is safe later in training can do damage in the first steps, both in large-batch SGD and under <Link id="adam" />. Several mechanisms have evidence behind them, no single one is established, and the right length is still found by experiment or by a rule of thumb.
 
-<Section id="introduction" title="A step size that is safe later but not at the start">
+<Section id="introduction" title="Large steps at the start of training">
 
-Suppose we have found a learning rate $\eta$ at which training makes fast progress once it is under way, and using it from the first step raises the loss or leaves a gap that never closes. The first proposal is to use a smaller constant rate throughout. That avoids the early damage and pays for it at every later step, although the difficulty was only at the start. The second is to hold a small rate for a while and then jump to $\eta$. [Goyal et al. (2017)](https://arxiv.org/pdf/1706.02677) tried this *constant warmup* on ImageNet at batch size 8192 and saw the error spike at the jump. A ramp removes the jump.
+Suppose we have found a learning rate $\eta$ at which training makes fast progress once it is under way, but using it from the first step raises the loss or leaves a gap to a better run that never closes. The first remedy one might propose is a smaller constant rate throughout, which avoids the early damage but pays for it at every later step, although the difficulty arose only at the start. The second is to hold a small rate for a while and then jump to $\eta$. [Goyal et al. (2017)](https://arxiv.org/pdf/1706.02677) tried this *constant warmup* on ImageNet at batch size 8192 and saw the error spike at the jump, which suggests replacing the jump by a ramp.
 
 > **Warmup.** Multiply the planned learning rate by a factor that rises gradually from a small value to one, so that the first updates are short while the network and the optimiser's statistics are changing rapidly.
 
@@ -24,7 +24,7 @@ where $d_{\rm model}$ is the model width. The two arguments are equal at $k=T_w$
 
 A ramp gives up some distance. Over the first $T_w$ steps the multipliers $k/T_w$ sum to $(T_w+1)/2$, where a constant rate would give $T_w$. A run of fixed length with a ramp therefore loses $(T_w-1)/2$ full steps' worth of learning rate. For $T_w=2000$ in a run of $10^5$ steps that is about 1% of a constant schedule. In PyTorch's <Link id="adamw" /> the multiplier scales the weight decay as well, so the early steps also shrink the weights less.
 
-The ramp needs no state beyond the step counter.
+The ramp needs no state beyond the step counter. In PyTorch it amounts to setting the rate before each optimiser step.
 
 <CodeOnly>
 
@@ -75,17 +75,17 @@ For the length, [Ma and Yarats (2019)](https://arxiv.org/pdf/1910.04209) find th
 
 </Section>
 
-<Section id="explanations" title="Why the ramp helps">
+<Section id="explanations" title="Accounts of why the ramp helps">
 
 One account is curvature. On a quadratic with curvature $h$, gradient descent multiplies the error by $1-\eta h$ and contracts the error when $0\lt\eta\lt2/h$ (<Link id="gradients" />). At $\eta=0.1$, a direction with $h=100$ grows ninefold in size at every step, while one with $h=10$ is solved at once. On a fixed quadratic, holding the rate at $0.1$ after the ramp amplifies any remaining error in the first direction by nine at every step. On a changing loss, early short steps can carry the weights to a region where the planned rate is stable. [Gilmer et al. (2021)](https://arxiv.org/pdf/2110.04369) report that some networks start in such high-curvature regions and that warmup lets them move to flatter ones, mostly in experiments with SGD and momentum.
 
-Other accounts name other quantities.
+Other accounts locate the difficulty in other quantities.
 
 - **Variance of the adaptive rate.** Early on $1/\sqrt{\hat v}$ rests on few gradients ([Liu et al., 2020](https://arxiv.org/pdf/1908.03265)). Ma and Yarats reply that this variance alone says little about the step, which at $k=1$ is exactly $\pm\eta_1$ for a nonzero first gradient with $\varepsilon=0$.
 - **Post-layer normalisation.** [Xiong et al. (2020)](https://arxiv.org/pdf/2002.04745) find large expected gradients near the output of Post-LN Transformers at initialisation, and their Pre-LN model trains without warmup (<Link id="block" />).
 - **Early updates in language models.** [Kosson, Messmer and Jaggi (2024)](https://arxiv.org/pdf/2410.23922) find that early updates are large relative to the initial weights and that gradients across samples are highly correlated early in training. Correcting part of this reduces the benefit of warmup without removing it.
 
-These accounts are not exclusive, each was tested in its own setting, and none of the studies cited here measures how much each contributes in a single setting. [The Adam chapter](#/adam/warmup) sets out the evidence for each. The length also matters when runs are compared. [Porian et al. (2024), section 3.3](https://arxiv.org/pdf/2406.19146) found that shortening warmup moved their estimate of the compute-optimal scaling exponent. At small compute budgets, the optimal token count could be smaller than the warmup token count (<Link id="chinchilla" />). Choose $T_w$ relative to the whole run, and report it.
+These accounts are not exclusive, each was tested in its own setting, and none of the studies cited here measures how much each contributes in a single setting. [The Adam chapter](#/adam/warmup) sets out the evidence for each. The length of the ramp also matters when runs are compared, because a fixed number of warmup steps weighs more heavily on a short run than on a long one. [Porian et al. (2024), section 3.3](https://arxiv.org/pdf/2406.19146) found that shortening warmup moved their estimate of the compute-optimal scaling exponent. At small compute budgets, the optimal token count could be smaller than the warmup token count (<Link id="chinchilla" />). Choose $T_w$ relative to the whole run, and report it.
 
 </Section>
 

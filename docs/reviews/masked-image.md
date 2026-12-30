@@ -1,4 +1,4 @@
-DRAFTED (awaiting review): Short tier, satellite of `representation`. About 2,000 words of body prose by a rough count that includes inline math, at the top of the satellite range.
+DRAFTED (awaiting review): Short tier, satellite of `representation`. The main explanation fits the satellite length. Additional experiments and derivations are in the appendices.
 
 Numbers checked against `.sources/packs/masked-image.md` on 2026-12-30. The cited papers were not reopened.
 

@@ -14,7 +14,7 @@ Put the query heads into groups. Each group shares one key head and one value he
 <figcaption>Circles are query heads and squares are key and value heads. The cache is proportional to the number of squares.</figcaption>
 </figure>
 
-Take the model from the last chapter, with $32$ layers, $32$ query heads of width $128$ and $8192$ tokens. The full cache was $4$ GiB and the multi-query cache $128$ MiB. With $8$ groups it is $1$ GiB. Mistral 7B uses this shape, with $32$ query heads and $8$ key and value heads.
+Take the model from the last chapter, with $32$ layers, $32$ query heads of width $128$ and $8192$ tokens. The full cache was $4$ GiB and the multi-query cache $128$ MiB. With $8$ groups it is $1$ GiB. [Jiang et al. (2023), section 2 and Table 1](https://arxiv.org/pdf/2310.06825), report these layer and head dimensions for Mistral 7B. The $1$ GiB estimate assumes that all $8192$ positions are cached in all layers. Mistral 7B uses sliding-window attention and describes a rolling cache.
 
 </Section>
 
@@ -22,13 +22,13 @@ Take the model from the last chapter, with $32$ layers, $32$ query heads of widt
 
 Training a large model from scratch is expensive. Suppose you already have one with standard attention. Can you merge its key heads without starting over?
 
-The authors average. Within each group, take the projection matrices of the key heads and replace them with their mean. Do the same for the values. Averaging worked better than keeping one head of each group or starting the shared heads afresh. The merged model is not good yet, so they train it further on the original data, for about $5\%$ of the original steps.
+[Ainslie et al. (2023), sections 2.1 and 2.2](https://arxiv.org/pdf/2305.13245), initialise the shared projections by averaging. Within each group, take the projection matrices of the key heads and replace them with their mean. Do the same for the values. Mean pooling gave the best results among the tested MQA conversion methods in Figure 4. The authors continue training converted checkpoints with the original pretraining recipe. Their main T5-XXL comparison uses $5\%$ of the original pretraining steps (section 3.2).
 
-Why is further training necessary? Think of a group with two heads whose keys for some token are $(1,0)$ and $(-1,0)$. Their mean is $(0,0)$. A label that every query scores as zero is no label at all. Two heads that disagreed have cancelled out. Training then has to find a compromise that serves both.
+Why can further training help? Think of a group with two heads whose keys for some token are $(1,0)$ and $(-1,0)$. Their mean is $(0,0)$. A label that every query scores as zero is no label at all. Two heads that disagreed have cancelled out. Training then has to find a compromise that serves both.
 
 This should remind you of weight inheritance in TinyCLIP. A smaller model starts from pieces of a trained larger one and recovers through a short extra run.
 
-Let $h$ query heads form $G$ groups of $h/G$. Query head $m$ reads group $g(m)=\lfloor mG/h\rfloor$.
+Let $h$ query heads form $G$ equal groups, with $G$ dividing $h$ and each head of width $d_h=d/h$ for model width $d$. Zero-indexed query head $m$ reads group $g(m)=\lfloor mG/h\rfloor$.
 
 $$
 H_m=\operatorname{softmax}\!\left(\frac{Q_mK_{g(m)}^\top}{\sqrt{d_h}}\right)V_{g(m)}.
@@ -54,15 +54,15 @@ out = attention(q, k, v), join, @ W_O    # [B,N,d]
 
 <Section id="use" title="Read the config">
 
-The paper picked eight groups as a good middle ground. In a config file, look for two numbers, the number of heads and the number of key and value heads. Their ratio tells you how much smaller the cache is than with standard attention.
+[Ainslie et al. (2023), section 3.3](https://arxiv.org/pdf/2305.13245), selected eight groups for their experiments based on the inference-speed sweep for T5-XXL. In a config file, look for two numbers, the number of heads and the number of key and value heads. Their ratio tells you how much smaller the cache is than with standard attention.
 
-The word repeat hides a trap. With two groups and four heads you need the order $0,0,1,1$. Repeating the whole list gives $0,1,0,1$. The shapes agree and half of the queries read the wrong group. A freshly initialised model will train happily with the wrong order. A loaded checkpoint will produce poor text with no error.
+The word repeat hides a trap. With two groups and four heads you need the order $0,0,1,1$. Repeating the whole list gives $0,1,0,1$. The shapes agree and half of the queries read the wrong group. At initialisation the two group layouts can be related by a permutation of query heads and the corresponding blocks in the output projection. For a fixed checkpoint trained with contiguous groups, the interleaved layout changes the attention computation without changing tensor shapes.
 
 People also expect fewer groups to make attention itself cheaper. There are still $h$ rows of scores per token. The saving is in the cache, in reading it and in the size of two projections.
 
 <details>
 <summary>What happens if you remove the extra training after averaging the heads?</summary>
-The queries were tuned to the old keys. The averaged keys match none of them well, so quality drops until training adjusts both sides.
+The queries were trained with the old keys. If the original projections disagree, averaging can alter the logits each query sees and the values it mixes. Further training can adapt the projections to sharing.
 </details>
 
 <details>
@@ -72,7 +72,7 @@ Eight times. Each key and value head serves eight query heads.
 
 <details>
 <summary>Why average projection matrices and not cached keys at run time?</summary>
-Averaging matrices once gives a smaller model that computes and stores only the shared keys. Averaging keys at run time would still need every old projection.
+Averaging matrices once gives a smaller model that computes and stores only the shared keys. Evaluating each old projection before averaging would still require every old projection. The same argument applies to values.
 </details>
 
 Section 2.2 of the grouped-query paper covers the conversion, and section 3 compares group counts and extra training.

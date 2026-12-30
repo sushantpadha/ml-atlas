@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: recipe
 question: "How can a model make predictions with nested feature tests?"
-essence: "Split examples recursively by feature rules, then predict from the examples in each leaf."
+essence: "A decision tree predicts by nested tests on single features and returns a constant in each region that they select. It is grown greedily, each split being the one that lowers the training loss most at that step, so it can miss features that matter only together, and a small change in the data can change the whole tree."
 graph-edges:
   needs: [recipe]
 research:
@@ -16,10 +16,14 @@ research:
 ## Topics
 
 - question: Splitting on a single feature
-- greedy: Greedy growth and pruning
+- greedy: Greedy growth and pruning (main result)
 - shape: Expressiveness, invariance and variance
 - modern: Hard splits, soft routing and tabular data
 
-## Old plan, to trim
+## Left to other chapters
 
-Score local splits by error reduction. Boosting combines successive trees.
+- boosting: sums of small trees
+- bias-variance-tradeoff: what tree size trades
+- nearest-neighbours: predicting from close stored examples
+- attention: a lookup that weights every entry smoothly
+- moe: a learned router to a few experts

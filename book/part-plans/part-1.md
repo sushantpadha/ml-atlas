@@ -131,42 +131,42 @@ Expectation-maximization fits a model with hidden variables by alternately compu
 
 ## pca: Principal component analysis
 
-Project centered data onto the leading right singular vectors.
+Principal component analysis finds the r orthogonal directions that keep the most variance of centred data, which are also those that lose the least in squared reconstruction error, the leading right singular vectors of the data matrix. Variance is the only criterion, so the result depends on the units of each feature and ignores any labels.
 - standard, reviewed. Has text, exercises.
 - teaches: Principal component analysis.
 - graph-edges: needs svd, variance; same idea as linear, autoencoders, mla, lora.
 
 ## trees: Decision trees
 
-Split examples recursively by feature rules, then predict from the examples in each leaf.
+A decision tree predicts by nested tests on single features and returns a constant in each region that they select. It is grown greedily, each split being the one that lowers the training loss most at that step, so it can miss features that matter only together, and a small change in the data can change the whole tree.
 - standard, reviewed. Has text, exercises.
 - teaches: Decision tree, Random forest.
 - graph-edges: needs recipe; needed by boosting; same idea as attention, bpe, moe.
 
 ## boosting: Boosting
 
-Fit each new tree to the current loss gradient and add it to the ensemble.
+Gradient boosting builds a predictor as a sum of small regression trees, each fitted to the negative gradient of the loss at the current predictions and added with a small weight. It handles any differentiable loss, but no earlier tree is refitted, so the number of rounds must be chosen on data held out from fitting.
 - standard, reviewed. Has text, exercises.
 - teaches: Boosting, Early stopping.
 - graph-edges: needs trees, gradients; same idea as sgd, residual, block.
 
 ## generalisation: Train and test error
 
-Compare training performance with an independent held-out sample drawn from the target distribution.
+A predictor chosen to fit a sample usually does better on that sample than on new data from the same source. The gap can be bounded by how many predictors the choice could have produced, or by how much it depends on any one example, and neither bound covers data from a changed distribution.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Generalisation, Test error.
 - graph-edges: needs recipe, sampling; needed by bias-variance-tradeoff, regularisation, augmentation, metrics, evaluation; covers recipe, bias-variance-tradeoff, double-descent, regularisation; same idea as pretraining-data, evaluation, contamination.
 
 ## bias-variance-tradeoff: Bias-variance tradeoff
 
-Greater flexibility can reduce systematic error while increasing sensitivity to the sampled training set.
+For squared loss, the expected error at a point, averaged over training sets, is the noise plus the squared bias of the average prediction plus the variance of the prediction around that average. The identity holds for every method but does not say how either term moves as a model grows.
 - standard, reviewed. Has text, exercises.
 - teaches: Bias-variance tradeoff.
-- graph-edges: needs generalisation, statistical-bias-variance; needed by double-descent; covered by generalisation; same idea as chinchilla, policy-gradients, self-consistency; generalised by double-descent.
+- graph-edges: needs generalisation, statistical-bias-variance; needed by double-descent; covered by generalisation; same idea as chinchilla, policy-gradients, self-consistency.
 
 ## double-descent: Double descent
 
-In some settings, test error peaks near interpolation and then falls as further capacity changes the fitted solution.
+Among the fits with zero training error, the one with the smallest norm can have a test error that peaks where the model first fits every training example and then falls as features are added. The peak and the second descent are not certain, since a well-chosen ridge penalty can remove the peak and the second descent need not go below the first minimum.
 - short, reviewed. Has text, exercises.
 - teaches: Double descent.
-- graph-edges: needs bias-variance-tradeoff; covered by generalisation; same idea as ridge, chinchilla; generalises bias-variance-tradeoff.
+- graph-edges: needs bias-variance-tradeoff; covered by generalisation; same idea as ridge, chinchilla.

@@ -48,6 +48,8 @@ table = {
 for name, (schedule, value) in table.items():
     assert round(run(schedule), 4) == value, (name, run(schedule))
     assert run(schedule) >= closed - 1e-15
+for name in ("step", "linear", "cosine", "exponential"):
+    assert run(table[name][0]) >= 2 * closed, name  # "at least twice the optimum"
 assert np.isclose(c * table["linear"][0](99)**2, 1.25e-5)
 assert table["linear"][0](100) == 0
 assert round(sum(0.5 * 0.97**k for k in range(100))) == 16

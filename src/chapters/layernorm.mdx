@@ -2,7 +2,7 @@ Layer normalisation standardises the features of one example by their own mean a
 
 <Section id="introduction" title="Introduction and history">
 
-<Link id="batchnorm">Batch normalisation</Link> standardises each feature with a mean and variance taken over the examples of a batch. The output for one example therefore depends on which other examples arrived with it. Inference must substitute stored population statistics, and a small batch gives noisy ones. A recurrent network would also need separate statistics for each time step, although a test sequence may be longer than every training sequence.
+<Link id="batchnorm">Batch normalisation</Link> standardises each feature with a mean and variance taken over the examples of a batch. The output for one example therefore depends on which other examples arrived with it. At inference stored population statistics must replace the batch statistics, and in training a small batch estimates them noisily. A recurrent network would also need separate statistics for each time step, although a test sequence may be longer than every training sequence.
 
 [Ba, Kiros and Hinton (2016)](https://arxiv.org/pdf/1607.06450#page=2) removed the dependence by changing the set of numbers that share a statistic. They kept the pattern of batch normalisation, namely standardise and then restore a learned scale and offset, but computed the mean and variance over the hidden units of one layer for one training case. Their main applications were recurrent networks. The original transformer [used layer normalisation](https://arxiv.org/pdf/1706.03762#page=3) after each residual addition, and many later models moved it in front of each sublayer, as <Link id="block">the transformer block</Link> explains.
 
@@ -41,7 +41,7 @@ $$
 \hat x=\frac{x-\mu\mathbf 1}{\sigma}=\sqrt d\,\frac{Px}{\lVert Px\rVert}.
 $$
 
-Layer normalisation is therefore two projections in turn, first onto the vectors of mean zero and then radially onto the sphere of radius $\sqrt d$ inside that subspace. This shows the Jacobian directly. The radial map $v\mapsto\sqrt d\,v/\lVert v\rVert$ removes the component of a small change along $v$ and multiplies the rest by $\sqrt d/\lVert v\rVert$. Composing it with $P$ gives
+Layer normalisation is therefore two projections in turn, first onto the vectors of mean zero and then radially onto the sphere of radius $\sqrt d$ inside that subspace. The factorisation gives the Jacobian directly. The radial map $v\mapsto\sqrt d\,v/\lVert v\rVert$ removes the component of a small change along $v$ and multiplies the rest by $\sqrt d/\lVert v\rVert$. Composing it with $P$ gives
 
 $$
 J=\frac{\partial\hat x}{\partial x}=\frac1\sigma\Big(P-\frac{\hat x\hat x^\top}{d}\Big),\qquad \sigma>0 .
@@ -131,7 +131,7 @@ Differentiating at $a=1$ gives $\sum_{\theta}\langle\theta,\nabla_\theta\mathcal
 
 The conditions matter. A tied head is scaled along with the embedding, so the logits change. A fixed sinusoidal position vector added to the stream does not scale and breaks the argument too. With $\epsilon=10^{-5}$ the symmetry is approximate while the stream's variance is large beside $\epsilon$, and fails when it is not. In a small random two-layer model of ours, $a=10$ changed the logits by less than $10^{-3}$, while $a=10^{-3}$ changed them by more than $1$.
 
-The proposition also shows what the norm does not control. It normalises the copy, while the stream itself may grow with depth. The placement of the norm and its effect on training belong to <Link id="block">the block</Link>, and RMSNorm, which keeps the scale invariance and gives up the shift invariance, to <Link id="rmsnorm">its own page</Link>.
+The proposition also shows what the norm does not control. Since each sublayer reads only a normalised copy, the norm does not bound the stream itself, which may grow with depth. The placement of the norm and its effect on training belong to <Link id="block">the block</Link>, and RMSNorm, which keeps the scale invariance and gives up the shift invariance, to <Link id="rmsnorm">its own page</Link>.
 
 </Section>
 

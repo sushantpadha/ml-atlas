@@ -1,14 +1,11 @@
-DRAFTED (needs Astra verification): Tier full, written at satellite length (about 1,800 words of prose without math, code, figures and hidden answers).
+PASS. Every remaining claim is supported or listed as minor and unverified.
 
-Sources checked against the saved texts in the main checkout's `.sources/` on 2026-12-30: Ba et al. (eq. 3, table 1, table 2, sections 3, 6.1 and 6.7), Wu and He (section 3.1, fig. 2, table 1), Zhu et al. (section 3, fig. 4, tables 1 and 7), Transformer section 3.1. PyTorch behaviour from the installed source.
+Checked: definition, axis example, Jacobian and spectrum, VJPs, matrix invariances, epsilon identity, pre-LN scale and shift symmetry, hidden answers (`checks/layernorm.py` passes). Ba et al. (eq. 3, sections 3, 5.1, 6, 6.7, tables 1-2), Wu and He (section 3.1, table 1), Zhu et al. (fig. 4, tables 1 and 7), Dong et al. section 3.3, Santurkar et al. abstract.
 
-Checks run: checks/layernorm.py passed, including the sample, the Jacobian and its spectrum for d = 2, 3, 7, the epsilon identity, the matrix example and the pre-LN scale and shift symmetry.
+Fixed: the derivative with epsilon is now derived on the page, because `batchnorm` is unwritten; the effective step size has its one-line reason; "a large spread is compressed" holds only relatively; the rank-collapse sentence now states what follows and what Dong et al.'s column statistics do not cover; the unsupported remark that most tests used batch normalisation on image classifiers is removed; the check now asserts the two logit thresholds.
 
-Checks not run: npm run check, npm run browser, page rendering.
+Added claims: gradient scaling under weight rescaling (checked); equal rows stay equal (by definition); Santurkar et al.'s rejection of the covariate-shift explanation.
 
-Double-check:
+Unverified (minor): PyTorch defaults were checked by the script for epsilon and train/eval agreement only. The radial-projection derivation and writer-scaling proposition are our own.
 
-- The radial-projection derivation of the Jacobian and the writer-scaling proposition are not from a published source. The pack records the proposition as its own.
-- The sentence that most tests of competing explanations used batch normalisation on image classifiers comes from the pack, not from a source opened here.
-- Links to batchnorm rely on that chapter stating the Jacobian and the effective step size.
-- Both figures are credited quotation under arXiv's non-exclusive licence. Permission has not been obtained.
+Where to look: links to `batchnorm` point to an unwritten chapter. Sources for Wu and He, Zhu et al. and Santurkar et al. are missing from `src/sources.json`. Both figures are credited quotations without obtained permission.

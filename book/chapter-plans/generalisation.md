@@ -81,5 +81,5 @@ Pages are PDF pages, as printed by `tools/sources.py page`. Names in backticks a
 - Validation candidates must be fixed before the validation set is used. Under adaptive tuning k is not the number of trials, so the 0.023 example does not apply. Add the adaptive bound.
 - `nagarajan19` concerns two-sided bounds in constructed settings. Do not write that uniform convergence fails for all deep networks.
 - `recht19` attributes most of the drop to distribution shift, and this is an inference.
-- ESL is missing: `.sources/esl/esl.pdf` is a 404 page.
+- ESL is missing: `library/other/bad/esl/esl.pdf` is a 404 page.
 - Likely mistake: treating the bias-variance curve as a theorem.

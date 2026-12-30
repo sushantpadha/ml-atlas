@@ -429,6 +429,6 @@ All under 70 KB. Map notation: Xiong's x_l, W^1, W^2 are our x, W_1, W_2; Geva's
 - Xiong's supplement (proofs, other-layer analysis) not read. Its BERT speed-up sentence is inconsistent (section 6).
 - Yun: proofs of Lemma 6 categories 2-3 (pp. 18-19) and Theorem 3 (pp. 21-22) not read in full. The main text and appendix count quantisation layers slightly differently.
 - Murphy pp. 557-561 (printed 527-531) read: block pseudocode uses post-LN, names both orders, and Table 15.1 compares self-attention O(N²d), recurrent O(Nd²), convolution O(kNd²). His CNN/RNN comparison was not otherwise needed.
-- Elhage: read the overview, the attention-head, independence, induction and notation passages of the HTML (saved `.sources/elhage21/`); no page numbers, cite by section.
+- Elhage: read the overview, the attention-head, independence, induction and notation passages of the HTML (saved `library/papers/elhage21/`); no page numbers, cite by section.
 - Michel pages 1-2 and Voita figures not viewed. Olsson pp. 1-2 only.
-- Saved text: `.sources/text/{attention, yun-universal, prenorm, dong-rank, glu, rmsnorm, layernorm, ffnmemory, prunedheads, gpt2, pml-book, palm, llama1, vit22b, nguyen19, takase22, voita19, olsson22}.txt`.
+- Saved text: `library/text/{attention, yun-universal, prenorm, dong-rank, glu, rmsnorm, layernorm, ffnmemory, prunedheads, gpt2, pml-book, palm, llama1, vit22b, nguyen19, takase22, voita19, olsson22}.txt`.

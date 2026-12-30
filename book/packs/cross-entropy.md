@@ -300,7 +300,7 @@ In `public/figures/cross-entropy/`. Rescaled and checked at 390 px wide.
 
 ## 13. Sources opened
 
-| id (`.sources/`) | link | pages used (PDF) |
+| id (`library/papers/`) | link | pages used (PDF) |
 | --- | --- | --- |
 | `gneiting07` | https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf | 4, 5, 7-9 |
 | `dawid-local` | https://arxiv.org/pdf/1104.2224 | 1-6, 10 |
@@ -318,6 +318,6 @@ In `public/figures/cross-entropy/`. Rescaled and checked at 390 px wide.
 - Bernardo 1979 ([Annals of Statistics 7:686](https://doi.org/10.1214/aos/1176344689)): the publisher returned a web page instead of the PDF. Its exact regularity conditions are unknown here. The theorem above does not depend on them for discrete outcomes.
 - Good 1952, Kullback and Leibler 1951, Brier 1950, McCarthy 1956, Savage 1971, Selten 1998, White 1982, Kraft 1949, McMillan 1956: cited through the sources named.
 - Origin of the name "cross-entropy".
-- `.sources/aldrich-fisher/paper.pdf` is a broken PDF (`pdftotext` fails); not needed here, `mle` may care.
+- `library/papers/aldrich-fisher/paper.pdf` is a broken PDF (`pdftotext` fails); not needed here, `mle` may care.
 - The Delétang abstract/table discrepancy in section 10.
 - Web links for Shannon, Murphy, Bishop, Duchi and SSBD are the usual public addresses and were not fetched.

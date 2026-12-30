@@ -4,8 +4,8 @@ The book is planned at three levels: the whole book, a part, and a chapter. We e
 
 - `book/` is what the atlas says.
 - `docs/` is how we write it.
-- `src/` is the app that shows it. It also holds the chapter texts and the shared lists.
-- `.sources/` holds the packs, and in the main checkout the papers the book cites.
+- `src/` is the app that shows it.
+- `library/` holds the papers and books it cites. Git ignores it, so it exists only in the main checkout.
 
 ## Names
 
@@ -39,6 +39,18 @@ Start at the top and stop at the first level that answers the question. A chapte
 `rg <word> book/chapter-plans` searches every plan. After editing one, run `npm run plans`.
 
 `book/order.yaml` sets the order of chapters. Shared lists sit in `book/`: `sources.json`, `glossary.json` and `notation.md`. Only Publish edits them. `npm run glossary -- --hits <entry id>` shows where a term occurs.
+
+## Find a source
+
+`book/sources.json` lists every source once, under an id such as `adamw`. `library/` holds our copies.
+
+| Path | Holds |
+| --- | --- |
+| `library/books/` | Links to the PDFs in `/mnt/data/vault/books/` |
+| `library/papers/<id>/paper.pdf` | Downloaded papers |
+| `library/text/<name>.txt` | Extracted text with page numbers |
+
+Search the text with `python3 tools/sources.py find <regex> [name]`, then read the pages that match. `python3 tools/sources.py missing` lists sources with no copy.
 
 ## Do something
 

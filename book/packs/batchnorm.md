@@ -1,6 +1,6 @@
 # Source pack: `batchnorm` (Batch normalisation), with satellite `layernorm`
 
-Collected 2026-12-29. "Ours" marks a derivation or computation made for this pack. None is claimed as new mathematics. Every "ours" number and identity is reproduced by `book/packs/batchnorm-check.py` (CPU, float64). Page numbers are PDF pages. Saved PDFs are `.sources/<id>/paper.pdf`, extracted text `.sources/text/<id>.txt`.
+Collected 2026-12-29. "Ours" marks a derivation or computation made for this pack. None is claimed as new mathematics. Every "ours" number and identity is reproduced by `book/packs/batchnorm-check.py` (CPU, float64). Page numbers are PDF pages. Saved PDFs are `library/papers/<id>/paper.pdf`, extracted text `library/text/<id>.txt`.
 
 Symbols follow `book/notation.md`: rows are examples or tokens, the last axis holds features, `B` is the physical batch, `N` tokens, `d` width. Here `m` is the number of entries that share one statistic.
 
@@ -389,7 +389,7 @@ All crops are from the named PDFs; multi-panel figures were rearranged for 390 p
 - LeCun et al. 1998b and Lyu and Simoncelli are cited through Ioffe and Szegedy. Publication venues (ICML, NeurIPS, ICLR) are from arXiv headers where printed, otherwise unchecked.
 - PyTorch behaviour is from the installed 2.15 source, not the web docs.
 - Arora et al.'s Theorem 4.2 rate and conditions: statement only, proof unread. Wan et al.'s momentum theorem and `l` condition: from extracted text; view the page image before printing the formulas.
-- Kohler, Daneshmand and instance-norm papers: introductions only. AdaBN (saved as `.sources/adabn`) unread.
+- Kohler, Daneshmand and instance-norm papers: introductions only. AdaBN (saved as `library/papers/adabn`) unread.
 - Santurkar Theorems 4.2, 4.4, C.1 and Lemma 4.5: statements only.
 - No source opened for privacy or per-example-gradient consequences of batch dependence.
 - Figure licences: see above. No permission requested from any author.

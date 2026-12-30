@@ -1,6 +1,6 @@
 # Source pack: `gpt` (autoregressive language models)
 
-"Ours" marks a derivation or example made for this pack. None is new mathematics: present it as standard and have the finisher check it. Page numbers are "PDF p." of the file in `.sources/<folder>/paper.pdf`, unless a printed page is named. All PDFs below were opened and read at the pages given, not in full.
+"Ours" marks a derivation or example made for this pack. None is new mathematics: present it as standard and have the finisher check it. Page numbers are "PDF p." of the file in `library/papers/<folder>/paper.pdf`, unless a printed page is named. All PDFs below were opened and read at the pages given, not in full.
 
 ## 0. Assignment
 

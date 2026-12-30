@@ -251,7 +251,7 @@ Priority if fewer: 2, 1, 3, 6; then 5, 4. Keep `<Contours />` in addition.
 
 ## 8. Source ids for `book/sources.json`
 
-Existing: `direction`, `calculus`. Check the file for others before adding. PDFs under `.sources/<folder>/paper.pdf`: baydin-ad, griewank-who, lemarechal-cauchy, robbins-monro, rhw86, speelpenning80, boyd-cvx, martens-ng, schmidhuber15, kakade-lee, bolte-pauwels, bertoin-relu0, torch-autograd (`notes.md`), forward-grad, ren-localfg, chen-sublinear, gomez-revnet, pascanu13, glorot10. (`hochreiter91` downloaded, unread.)
+Existing: `direction`, `calculus`. Check the file for others before adding. PDFs under `library/papers/<folder>/paper.pdf`: baydin-ad, griewank-who, lemarechal-cauchy, robbins-monro, rhw86, speelpenning80, boyd-cvx, martens-ng, schmidhuber15, kakade-lee, bolte-pauwels, bertoin-relu0, torch-autograd (`notes.md`), forward-grad, ren-localfg, chen-sublinear, gomez-revnet, pascanu13, glorot10. (`hochreiter91` downloaded, unread.)
 
 ## 9. Not opened or not verified
 

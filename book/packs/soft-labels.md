@@ -43,7 +43,7 @@ where a tilde subtracts the vector's mean.
 - 2021, NeurIPS. Stanton et al.: students often fail to reproduce teachers ([arXiv 2106.05945](https://arxiv.org/pdf/2106.05945)).
 - 2022. Zhao et al., decoupled knowledge distillation ([arXiv 2203.08679](https://arxiv.org/pdf/2203.08679)).
 
-The word "temperature" comes from the Boltzmann distribution of statistical physics (Murphy, *Probabilistic Machine Learning: An Introduction*, p. 55 footnote 8; `.sources/text/pml-book.txt`, PDF p. 85). Murphy states distillation at pp. 649-650, Eq. 19.45 (PDF pp. 679-680), with both distributions at temperature $\tau$ and without a $T^2$ factor. `softmax` owns the older history.
+The word "temperature" comes from the Boltzmann distribution of statistical physics (Murphy, *Probabilistic Machine Learning: An Introduction*, p. 55 footnote 8; `library/text/pml-book.txt`, PDF p. 85). Murphy states distillation at pp. 649-650, Eq. 19.45 (PDF pp. 679-680), with both distributions at temperature $\tau$ and without a $T^2$ factor. `softmax` owns the older history.
 
 ## 2. Log odds under a change of temperature
 

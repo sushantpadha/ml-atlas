@@ -198,9 +198,9 @@ Only two figures, against the brief's four to six: the chapter is narrow and sou
 | Shalev-Shwartz and Ben-David | text `understanding-machine-learning...` | i.i.d. assumption |
 | Bishop 2006 | text `bishop` | ancestral sampling |
 | Murphy, *Probabilistic Machine Learning* | text `pml-book` | bootstrap fraction, minibatches |
-| Schuhmann et al. 2021 | `.sources/laion400m/paper.pdf` | data construction |
-| TinyCLIP paper and supplement | `.sources/tiny/`, text `tiny`, `tiny-supp` | datasets, batch sizes, mixing |
-| TinyCLIP code | `.sources/tinyclip-data/` | sampling procedures |
+| Schuhmann et al. 2021 | `library/papers/laion400m/paper.pdf` | data construction |
+| TinyCLIP paper and supplement | `library/papers/tiny/`, text `tiny`, `tiny-supp` | datasets, batch sizes, mixing |
+| TinyCLIP code | `library/other/tinyclip-data/` | sampling procedures |
 
 Gaps:
 - No original paper on sampling theory was opened. Von Neumann's 1951 "Various techniques used in connection with random digits", the usual primary source for inverse and rejection sampling, did not download. Do not credit the inverse transform to anyone. Theorem 2's distance formula is a short derivation here; Freedman (1977) on the two schemes is the likely reference and was **not opened**.

@@ -284,5 +284,5 @@ No roofline paper figure was added: its notice forbids republishing without perm
 - Roofline paper, PDF p. 4, says the Opteron X2 ridge is at 1.0; its own 17.6 GFLOP/s and 15 GB/s give 1.17 [check].
 - Hennessy and Patterson, Figure 4.28 caption (PDF p. 381), says "512 DP" for the GTX 280 where single precision is meant.
 - Copies used: Lindholm and Lee from university course mirrors (UMass, Maryland); cite the DOIs. CAQA is the local book, so it has no link.
-- Saved sources: `.sources/{volta-wp,volta-latency,fung07,lindholm08,lee10,cuda-pg,brrr}/`; `roofline-paper`, `ampere` and `caqa` were already present.
+- Saved sources: `library/papers/{volta-wp,volta-latency,fung07,lindholm08,lee10,cuda-pg,brrr}/`; `roofline-paper`, `ampere` and `caqa` were already present.
 - `book/sources.json` has no entry yet for the Programming Guide, the Volta whitepaper, Lindholm, Lee, Fung or Hennessy and Patterson. Whoever drafts must add them.

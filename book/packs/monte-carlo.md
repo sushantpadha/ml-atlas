@@ -124,12 +124,12 @@ Figure 1 is essential; figure 2 may go if the page runs long. No source figure i
 
 | Source | Local | Used for |
 | --- | --- | --- |
-| [Owen, ch. 2](https://artowen.su.domains/mc/Ch-intro.pdf) | `.sources/mcbook/`, text `ch-intro` | estimator, SE, CLT, failures, history |
+| [Owen, ch. 2](https://artowen.su.domains/mc/Ch-intro.pdf) | `library/papers/mcbook/`, text `ch-intro` | estimator, SE, CLT, failures, history |
 | [Owen, ch. 8](https://artowen.su.domains/mc/Ch-var-basic.pdf) | text `ch-var-basic` | SE with dependent pairs |
 | Blitzstein and Hwang | vault; text `introduction-to-probability-...` | LLN, CLT (p. 488), Monte Carlo (second textbook) |
 | Grinstead and Snell (GNU FDL) | vault; text `grinstead-...` | Cauchy averages |
-| [Recht et al. 2019](https://arxiv.org/pdf/1902.10811) | `.sources/recht19/` | test-set size, distribution shift |
-| [Wu et al., TinyCLIP](https://arxiv.org/pdf/2309.12314) and supplement | `.sources/tiny/`, `.sources/tiny-supp/` | loss, Table 1, temperature |
+| [Recht et al. 2019](https://arxiv.org/pdf/1902.10811) | `library/papers/recht19/` | test-set size, distribution shift |
+| [Wu et al., TinyCLIP](https://arxiv.org/pdf/2309.12314) and supplement | `library/papers/tiny/`, `library/papers/tiny-supp/` | loss, Table 1, temperature |
 
 Gaps:
 - Original works by Student, Metropolis and Ulam, and Metropolis et al. were not opened. Do not write "first" beyond what Owen states for MCMC.

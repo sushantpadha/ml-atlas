@@ -368,7 +368,7 @@ Also ours: `two-softmaxes.svg` (follow cell (image 1, text 2) along its row and 
 
 ## 7. Source files and limits of this pack
 
-- Local: `.sources/{tiny,tiny-supp,clipkd,mobileclip,clip,hinton,dime-fm,dime-fm-v1,albef,pkt}/paper.pdf`, `.sources/repo/TinyCLIP`, `.sources/clipkd-code/loss.py`, earlier code notes in `.sources/tiny-notes.md` (mask learning rate and reload path come from there and were not re-read).
+- Local: `library/papers/{tiny,tiny-supp,clipkd,mobileclip,clip,hinton,dime-fm,dime-fm-v1,albef,pkt}/paper.pdf`, `library/papers/repo/TinyCLIP`, `library/papers/clipkd-code/loss.py`, earlier code notes in `library/other/tiny-notes.md` (mask learning rate and reload path come from there and were not re-read).
 - Not run: any code. TinyCLIP, CLIP-KD and MobileCLIP results are as reported.
 - Not opened: DistillVLM (Fang et al. 2021), other distillation-before-2023 work beyond the three above, CLIP-KD's training scripts and arXiv v1, MobileCLIP's code. The history is therefore not exhaustive.
 - Not verified: which checkpoints TinyCLIP's ablation tables used; which code revision produced any paper number; venue dates beyond the TinyCLIP arXiv comment (ICCV 2023).

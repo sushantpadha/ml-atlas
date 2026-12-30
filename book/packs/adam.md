@@ -1,6 +1,6 @@
 # Source pack: `adam` (Adam, with `adamw` and `warmup`)
 
-"Ours" marks a derivation, example or computation made for this pack. All are elementary: present them as standard unless a line says otherwise. Every "ours" number is checked by `book/packs/adam-check.py`. Page numbers are printed pages unless marked "PDF p.". PDFs are under `.sources/<folder>/paper.pdf` (section 16).
+"Ours" marks a derivation, example or computation made for this pack. All are elementary: present them as standard unless a line says otherwise. Every "ours" number is checked by `book/packs/adam-check.py`. Page numbers are printed pages unless marked "PDF p.". PDFs are under `library/papers/<folder>/paper.pdf` (section 16).
 
 ## 0. Assignment
 
@@ -463,6 +463,6 @@ No interactive figure exists. Worth building (not required): one coordinate, a u
 
 ## 16. Source folders
 
-Under `.sources/`: adam, amsgrad, adam-converge, adamw, radam, prenorm, kunstner24, adagrad, mcmahan10, rmsprop, adafactor, shampoo, wilson17, choi19, algoperf25, kosson24, mayarats19, gilmer21, tranphong19, kunstner-fisher, attention, goyal17, balles17 (unused), torch-adamw (`adam.py`, `adamw.py`). All added to `tools/sources.py`. Book: pml-book.
+Under `library/papers/`: adam, amsgrad, adam-converge, adamw, radam, prenorm, kunstner24, adagrad, mcmahan10, rmsprop, adafactor, shampoo, wilson17, choi19, algoperf25, kosson24, mayarats19, gilmer21, tranphong19, kunstner-fisher, attention, goyal17, balles17 (unused), torch-adamw (`adam.py`, `adamw.py`). All added to `tools/sources.py`. Book: pml-book.
 
 Computation: `python3 book/packs/adam-check.py` (numpy, seed 0, a few minutes at most). The writer should turn it into `checks/adam.py`.

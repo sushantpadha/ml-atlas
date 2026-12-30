@@ -1,6 +1,6 @@
 # Source pack: `sgd` (stochastic gradient descent, with `momentum` and `decay`)
 
-"Ours" marks a derivation or example made for this pack. None is new mathematics: present it as standard. Page numbers are printed pages unless marked "PDF p.". PDFs are under `.sources/<folder>/paper.pdf` (section 16).
+"Ours" marks a derivation or example made for this pack. None is new mathematics: present it as standard. Page numbers are printed pages unless marked "PDF p.". PDFs are under `library/papers/<folder>/paper.pdf` (section 16).
 
 ## 0. Assignment
 
@@ -421,7 +421,7 @@ No interactive figure exists. Worth building (not required): the 1-D quadratic w
 
 ## 16. Source folders, and what is not verified
 
-Folders under `.sources/`: bcn18, robbins-monro, goyal17, shallue19, sutskever13, lessard16, kidambi18, sgdr, smith18, keskar17, mccandlish18, bottou-bousquet08, rakhlin12, zhang-heavytail, rr20, dinh17, goh-momentum (HTML). Books added to `tools/sources.py`: understanding-machine-learning-theory-algorithms, pml-book.
+Folders under `library/papers/`: bcn18, robbins-monro, goyal17, shallue19, sutskever13, lessard16, kidambi18, sgdr, smith18, keskar17, mccandlish18, bottou-bousquet08, rakhlin12, zhang-heavytail, rr20, dinh17, goh-momentum (HTML). Books added to `tools/sources.py`: understanding-machine-learning-theory-algorithms, pml-book.
 
 Computation: every number marked "ours, computed" or "simulated" came from a numpy script (seed 0; 400,000 runs for section 4.3). It asserted: simulation within 2% of the exact gap at η = 0.1, 0.5, 1, k = 80; exact ≤ bound for k < 200 at η = 0.01, 0.1, 0.7, 1; all passed. The script was kept in `/tmp/sgdcheck/sgd.py`; the finisher should write `checks/sgd.py` from the formulas of sections 4.3, 5, 8 and 8.4.
 

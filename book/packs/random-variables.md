@@ -170,9 +170,9 @@ Suggested revision points: X is fixed, ω is random; P_X(B) = P(X⁻¹(B)); dens
 
 | Source | File | Use |
 | --- | --- | --- |
-| Kolmogorov, Foundations of the Theory of Probability, 1933, trans. Morrison, [York copy](https://www.york.ac.uk/depts/maths/histstat/kolmogorov_foundations.pdf) | `.sources/kolmogorov33/paper.pdf` | original definitions, OCR |
-| Shafer and Vovk, The sources of Kolmogorov's Grundbegriffe, 2006, [arXiv:1802.06071](https://arxiv.org/abs/1802.06071) | `.sources/shafer-vovk06/paper.pdf` | history |
-| [Miller, Earliest Known Uses (R)](https://mathshistory.st-andrews.ac.uk/Miller/mathword/r/) | `.sources/miller-mathword/r.html` | terminology |
+| Kolmogorov, Foundations of the Theory of Probability, 1933, trans. Morrison, [York copy](https://www.york.ac.uk/depts/maths/histstat/kolmogorov_foundations.pdf) | `library/papers/kolmogorov33/paper.pdf` | original definitions, OCR |
+| Shafer and Vovk, The sources of Kolmogorov's Grundbegriffe, 2006, [arXiv:1802.06071](https://arxiv.org/abs/1802.06071) | `library/papers/shafer-vovk06/paper.pdf` | history |
+| [Miller, Earliest Known Uses (R)](https://mathshistory.st-andrews.ac.uk/Miller/mathword/r/) | `library/papers/miller-mathword/r.html` | terminology |
 | Grinstead and Snell, Introduction to Probability, 2003 | `/mnt/data/vault/books/Grinstead and Snell’s Introduction to Probability.pdf` | textbook, figure |
 | Ross, A First Course in Probability (edition not checked) | `/mnt/data/vault/books/A-First-Course-in-Probability.pdf` | textbook |
 | Murphy, Probabilistic Machine Learning: An Introduction, online 18 April 2025 | `pml-book` in `tools/sources.py` | ML textbook |

@@ -236,7 +236,7 @@ In `public/figures/entropy/`. All under 70 KB; checked on a contact sheet scaled
 
 ## 14. Sources opened
 
-| id (`.sources/`) | link | pages used (PDF) | for |
+| id (`library/papers/`) | link | pages used (PDF) | for |
 | --- | --- | --- | --- |
 | `shannon48` | https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf (link not checked against the local copy) | 1, 10-12, 28-29 | original |
 | `shannon51` | https://www.princeton.edu/~wbialek/rome/refs/shannon_51.pdf | 1-3, 6, 10-12 | experiment |

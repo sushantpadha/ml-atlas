@@ -1,6 +1,6 @@
 # Source pack: `generalisation` (anchor)
 
-"Ours" marks a derivation or computed example made for this pack. None is new mathematics, so present it as standard and have the finisher check it. Page numbers are printed pages unless marked "PDF p.". Saved PDFs are under `.sources/<folder>/` (section 12).
+"Ours" marks a derivation or computed example made for this pack. None is new mathematics, so present it as standard and have the finisher check it. Page numbers are printed pages unless marked "PDF p.". Saved PDFs are under `library/papers/<folder>/` (section 12).
 
 Symbols: n examples, z = (x, y), S = (z_1..z_n) i.i.d. from D, predictor h, class H, loss ℓ(h, z) ∈ [0,1], risk R(h) = E ℓ(h, z), empirical risk R̂_S(h) = (1/n) Σ ℓ(h, z_i), gap R − R̂, algorithm A, δ failure probability, ln natural. `book/notation.md` only has B for the physical batch, so n follows the entry and `svm`/`kernels`. The `linear` pack uses B for sample size: when linking, say "n here".
 
@@ -324,12 +324,12 @@ Satellite material the anchor reuses: `recipe` three crossings 4, 5, 15 (mean 8,
 
 ### Source ids for `book/sources.json`
 Existing: `randomlabels`, `recht`, `d2lgeneral`, `belkin`, `nakkiran` (arXiv 1912.02292), `ridgeless`, `bishop`, `linreg`. Likely new (check for existing ids first): SSBD, ESL, ISLP, Murphy, vc71, valiant84, bartlett-mendelson02, bousquet02, hardt-sgd16, feldman-vondrak19, dwork-stoc15, dwork-holdout, blum-hardt15, hardt-ullman14, steinke-ullman15, nagarajan19, negrea20, dziugaite17, roelofs19, mania19, neal18, yang20, nakkiran-opt.
-Folders under `.sources/`: esl-book, vc71, valiant84, bartlett-mendelson02, bousquet02, hardt-sgd16, feldman-vondrak19, dwork-stoc15, dwork-holdout, blum-hardt15, hardt-ullman14, steinke-ullman15, zhang17, nagarajan19, negrea20, dziugaite17, recht19, roelofs19, mania19, neal18, yang20, belkin-dd, nakkiran19, nakkiran-opt, hastie-ridgeless. Books in `/mnt/data/vault/books/`.
+Folders under `library/papers/`: esl-book, vc71, valiant84, bartlett-mendelson02, bousquet02, hardt-sgd16, feldman-vondrak19, dwork-stoc15, dwork-holdout, blum-hardt15, hardt-ullman14, steinke-ullman15, zhang17, nagarajan19, negrea20, dziugaite17, recht19, roelofs19, mania19, neal18, yang20, belkin-dd, nakkiran19, nakkiran-opt, hastie-ridgeless. Books in `/mnt/data/vault/books/`.
 
-ESL: the live [authors' site](https://hastie.su.domains/ElemStatLearn/) links the free PDF, but every download address returned 404 on 2026-12-29. Opened instead: a [Wayback Machine copy](http://web.archive.org/web/20240901110131/https://hastie.su.domains/ElemStatLearn/printings/ESLII_print12_toc.pdf) of the authors' 12th printing, in `.sources/esl-book/paper.pdf` (printed page = PDF page − 19). `.sources/esl/esl.pdf` is still the old error page.
+ESL: the live [authors' site](https://hastie.su.domains/ElemStatLearn/) links the free PDF, but every download address returned 404 on 2026-12-29. Opened instead: a [Wayback Machine copy](http://web.archive.org/web/20240901110131/https://hastie.su.domains/ElemStatLearn/printings/ESLII_print12_toc.pdf) of the authors' 12th printing, in `library/papers/esl-book/paper.pdf` (printed page = PDF page − 19). `library/papers/esl/esl.pdf` is still the old error page.
 
 ### Not opened, partly opened, or unverified
-- Not opened: Hoeffding 1963; McDiarmid 1989; Sauer 1972; Shelah 1972; the 1968 VC note; Rogers-Wagner; Devroye-Wagner; Geman et al. 1992; Wolpert; McAllester 1999 (`.sources/mcallester` is a different paper, on mutual information); Koltchinskii; Vallet, Opper, Duin; Loog et al. (not reopened); Stone 1974 on cross-validation (credit omitted); D2L 3.6.
+- Not opened: Hoeffding 1963; McDiarmid 1989; Sauer 1972; Shelah 1972; the 1968 VC note; Rogers-Wagner; Devroye-Wagner; Geman et al. 1992; Wolpert; McAllester 1999 (`library/papers/mcallester` is a different paper, on mutual information); Koltchinskii; Vallet, Opper, Duin; Loog et al. (not reopened); Stone 1974 on cross-validation (credit omitted); D2L 3.6.
 - Partly: Hastie et al. and Loog results are taken from the `linear` pack. Bousquet-Elisseeff, Hardt-Recht-Singer, Feldman-Vondrák, Hardt-Ullman, Steinke-Ullman, Negrea, Mania, Neal, Nakkiran-opt: theorem statements, abstracts and introductions only, proofs unread. Murphy 5.4 and ISLP 10.8 skimmed.
 - Unverified: the CACM 2021 version of Zhang et al.; Feldman-Frostig-Hardt.
 - Equations were read from text extraction, not page images.

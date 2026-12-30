@@ -14,9 +14,10 @@ The copies exist only in the main checkout, `/home/dietcoke/.t3/projects/ml2`, b
 
 | Path there | Holds |
 | --- | --- |
-| `.sources/<source-id>/paper.pdf` | Downloaded papers. Save new ones here. |
-| `library/papers/` | More papers, waiting to join the ones above |
-| `.sources/text/` | Extracted text with page numbers |
+| `library/papers/<source-id>/paper.pdf` | Downloaded papers. Save new ones here. |
+| `library/books/` | Links to book PDFs |
+| `library/text/` | Extracted text with page numbers |
+| `library/other/` | Everything else that was saved, with bad copies in `bad/` |
 
 Books are in `/mnt/data/vault/books/`, read-only. Already extracted: `bishop`, `pml-book` (Murphy), `islp_website`, `understanding-machine-learning-theory-algorithms`, `bv_cvxbook` and `caqa-6e` (Hennessy and Patterson).
 
@@ -25,6 +26,7 @@ Read PDFs as text with `python3 /home/dietcoke/.t3/projects/ml2/tools/sources.py
 - `find <regex> [name]` searches everything added. Search first, then read only the pages that match.
 - `page <name> <first> [last]` prints pages. Page numbers count PDF pages from 1.
 - `add <pdf>` extracts one with page numbers and runs OCR only on garbled pages.
+- `missing` lists the sources with no copy.
 
 View a page image only for a figure, or for an equation on a page marked `[OCR]`.
 

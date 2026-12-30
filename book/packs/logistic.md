@@ -180,7 +180,7 @@ In `public/figures/logistic/`. Licences not checked; record URL and "licence unc
 
 ## 13. Source ids for `book/sources.json`
 
-Existing: `bishop`, `cs229`, `ngjordan`. New ids needed for: Cramer 2002, Candès-Sur 2018, Sur-Candès 2019, Guo 2017, Niculescu-Mizil-Caruana 2005, Minderer 2021, Bai et al. 2021, Gneiting-Raftery 2007, Buja et al. 2005, Efron 1975, King-Zeng 2001, Owen 2007, Minka 2003, ISLP (check whether present). PDFs are in `.sources/<folder>/`: cramer02, candes-sur-phase, sur-candes, guo17, niculescu05, minderer-cal, bai21, gneiting07, buja05 (`buja05-uw.pdf`), efron75, kingzeng01, owen07, minka03, ngjordan.
+Existing: `bishop`, `cs229`, `ngjordan`. New ids needed for: Cramer 2002, Candès-Sur 2018, Sur-Candès 2019, Guo 2017, Niculescu-Mizil-Caruana 2005, Minderer 2021, Bai et al. 2021, Gneiting-Raftery 2007, Buja et al. 2005, Efron 1975, King-Zeng 2001, Owen 2007, Minka 2003, ISLP (check whether present). PDFs are in `library/papers/<folder>/`: cramer02, candes-sur-phase, sur-candes, guo17, niculescu05, minderer-cal, bai21, gneiting07, buja05 (`buja05-uw.pdf`), efron75, kingzeng01, owen07, minka03, ngjordan.
 
 ## 14. Not opened or not verified
 

@@ -1,6 +1,6 @@
 # Source pack: `structured`
 
-"Ours" marks a derivation or example made for this pack. The arguments are standard linear algebra and probability: check them, credit a published version where one is named, and present none as new. Page numbers are PDF pages of the linked file (for the arXiv papers they equal the printed ones). "Code" means TinyCLIP at commit [`ad981bf`](https://github.com/wkcn/TinyCLIP/tree/ad981bf308f007c4a47c1b34786cc90bbfd2c43c), read locally in `.sources/repo/TinyCLIP`.
+"Ours" marks a derivation or example made for this pack. The arguments are standard linear algebra and probability: check them, credit a published version where one is named, and present none as new. Page numbers are PDF pages of the linked file (for the arXiv papers they equal the printed ones). "Code" means TinyCLIP at commit [`ad981bf`](https://github.com/wkcn/TinyCLIP/tree/ad981bf308f007c4a47c1b34786cc90bbfd2c43c), read locally in `library/papers/repo/TinyCLIP`.
 
 ## 0. Assignment
 
@@ -256,7 +256,7 @@ Only `hidden`, `heads` and `intermediate` gates are enabled (`model.py` 648-649,
 
 ## 8. Section 6: learned masks and measured throughput
 
-### 8.1 What TinyCLIP learned (Table 9 and Figure 8, [supplement](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf) pp. 1-2; read from `.sources/tiny-supp/paper.pdf`)
+### 8.1 What TinyCLIP learned (Table 9 and Figure 8, [supplement](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf) pp. 1-2; read from `library/papers/tiny-supp/paper.pdf`)
 
 | ViT-B/32 | image width, heads, FFN | text width, heads, FFN | params M (image + text) |
 | --- | --- | --- | --- |
@@ -351,7 +351,7 @@ Keep section 7.4's last paragraph here (bias terms, clamp bounds, pooled target)
 
 ## 12. Sources to add to `book/sources.json` if cited
 
-Present: `han`, `lottery`, `concrete`, `prunedheads`, `tiny`, `repo`, `bishop`, `murphy`, `ampere`. Missing: OBD, Li et al. filters, Liu et al., Voita et al., Frankle et al. 2020, Blalock et al., CoFi, the TinyCLIP supplement. Local copies: `.sources/{obd,li-filters,liu-rethink,voita19,frankle-lmc,blalock20,cofi,tiny-supp}/paper.pdf`.
+Present: `han`, `lottery`, `concrete`, `prunedheads`, `tiny`, `repo`, `bishop`, `murphy`, `ampere`. Missing: OBD, Li et al. filters, Liu et al., Voita et al., Frankle et al. 2020, Blalock et al., CoFi, the TinyCLIP supplement. Local copies: `library/papers/{obd,li-filters,liu-rethink,voita19,frankle-lmc,blalock20,cofi,tiny-supp}/paper.pdf`.
 
 ## 13. Not opened, not verified, and how checks were run
 

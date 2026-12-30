@@ -1,6 +1,6 @@
 PASS: Tier full. Astra drafted the chapter, Opus checked it and Sonnet extended it.
 
-Findings are in `.sources/findings/pilot-attention.md`, their settlement in `pilot-attention-fixes-applied.md`. They added credit for the null-space and rank arguments, the training-length qualification, the alignment evidence and a section on limits.
+Findings are in `library/other/findings/pilot-attention.md`, their settlement in `pilot-attention-fixes-applied.md`. They added credit for the null-space and rank arguments, the training-length qualification, the alignment evidence and a section on limits.
 
 `checks/attention.py` covers the examples, identities, length scaling, dilution and the cubic contraction.
 

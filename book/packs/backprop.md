@@ -357,9 +357,9 @@ All under 80 KB. The Werbos table has small subscripts in its first column; chec
 ## 14. Not opened or not verified
 
 - **Not opened:** Linnainmaa's 1970 thesis; Ostrowski et al. 1971; Bennett 1973; Kelley 1960, Bryson 1961, Bryson and Ho 1969, Dreyfus 1962/1973; Werbos 1981/1982; Parker 1985; LeCun 1985; Naumann; Pearlmutter 1994; Hascoët 2014; `revolve`.
-- **Broken saved files:** `.sources/linnainmaa76`, `werbos-roots`, `baur-strassen83`, `baur-strassen` hold error pages. Use `linnainmaa76-scan`, `werbos74`, `werbos-ad2004`, `baur-strassen83-jukna`, `morgenstern85`. `baur-strassen83-oa` is a captcha page. `werbos-roots` meant the 1994 Wiley book *The Roots of Backpropagation*, not opened.
+- **Broken saved files:** `library/papers/linnainmaa76`, `werbos-roots`, `baur-strassen83`, `baur-strassen` hold error pages. Use `linnainmaa76-scan`, `werbos74`, `werbos-ad2004`, `baur-strassen83-jukna`, `morgenstern85`. `baur-strassen83-oa` is a captcha page. `werbos-roots` meant the 1994 Wiley book *The Roots of Backpropagation*, not opened.
 - Linnainmaa's and Baur-Strassen's copies are third-party hosted scans; the Baur-Strassen body after p. 320 was not read.
 - Werbos 1974: read the table of contents and pp. II-21 to II-24 only. "Section 5.5.1" network remarks are taken from Schmidhuber, not read.
 - Speelpenning: OCR, only a few pages read.
 - Murphy's page numbers are those of the 2025 online version (13.3 at pp. 438-446), not the entry's "468-476", which are PDF pages. Bishop's "261-268" are likewise PDF pages: printed pp. 241-248, efficiency p. 246.
-- Other folders: `.sources/{griewank-who, baydin-ad, rhw86, chen-sublinear, gruslys16, schmidhuber15, speelpenning80, kakade-lee, kaltofen93, lillicrap16, akrout19, tallec17, blondel-implicit, pytorch-autograd-docs, pytorch-gradcheck, jax-custom}`; books `pml-book`, `bishop`.
+- Other folders: `library/papers/{griewank-who, baydin-ad, rhw86, chen-sublinear, gruslys16, schmidhuber15, speelpenning80, kakade-lee, kaltofen93, lillicrap16, akrout19, tallec17, blondel-implicit, pytorch-autograd-docs, pytorch-gradcheck, jax-custom}`; books `pml-book`, `bishop`.

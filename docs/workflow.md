@@ -5,7 +5,7 @@ Work top-down. Settle what the chapter covers, then its structure, then its fact
 | | Step | Reads | Produces | Done when |
 | --- | --- | --- | --- | --- |
 | 1 | [Scope](steps/scope.md) | book-plan, part-plan, chapter-plans of its neighbours | The chapter-plan | Each topic is named, and each shared fact belongs to one chapter |
-| 2 | [Research](steps/research.md) | The chapter-plan and its sources | The pack and source figures | Every topic has cited facts, each new source is in `.sources/`, and gaps are listed |
+| 2 | [Research](steps/research.md) | The chapter-plan and its sources | The pack and source figures | Every topic has cited facts, each new source is in `library/`, and gaps are listed |
 | 3 | [Draft](steps/draft.md) | The pack | The text | Every topic is written, and numbers to confirm are listed |
 | 4 | [Check](steps/check.md) | The chapter-plan, text and pack | `checks/<id>.py`, corrected text, proposed glossary and notation entries, a check verdict | All five checks in its file pass |
 | 5 | [Connect](steps/connect.md) | The text and part-plan | Links, graph-edges and exercises where they help | Each kind has been considered. Adding nothing is a valid result. |

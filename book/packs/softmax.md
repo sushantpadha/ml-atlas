@@ -109,7 +109,7 @@ Use: the *Gumbel-max trick*, argmax_j (s_j + g_j) is an exact sample from softma
 **Population view.** Over arbitrary functions, E[−log q_Y(x)] is minimised at q(x) = P(Y|x), value H(Y|X) (by (b) with t = P(·|x)): log loss is strictly proper ([Gneiting and Raftery 2007](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf), Example 3). A linear or network model reaches the KL-closest member it can express.
 
 ### 5.3 Separable data: the scores still grow, the direction settles
-[Soudry et al. 2018](https://arxiv.org/pdf/1710.10345) (PDF text in `.sources/soudry18/`), section 4.1, Theorem 7: on linearly separable multiclass data, gradient descent on softmax cross-entropy with small enough step has w_k(t) = ŵ_k log t + o(log t), ŵ the K-class hard-margin SVM solution (under a solvability condition on the support vectors, their eq. 15). So training past zero error keeps changing confidence while the classifier's direction converges logarithmically slowly. `logistic`/`svm` own the binary case. **Conditions unchecked.**
+[Soudry et al. 2018](https://arxiv.org/pdf/1710.10345) (PDF text in `library/papers/soudry18/`), section 4.1, Theorem 7: on linearly separable multiclass data, gradient descent on softmax cross-entropy with small enough step has w_k(t) = ŵ_k log t + o(log t), ŵ the K-class hard-margin SVM solution (under a solvability condition on the support vectors, their eq. 15). So training past zero error keeps changing confidence while the classifier's direction converges logarithmically slowly. `logistic`/`svm` own the binary case. **Conditions unchecked.**
 
 ## 6. Computing it: log-sum-exp
 
@@ -198,7 +198,7 @@ In `public/figures/softmax/`. Licences not checked: record URL and "licence unch
 
 ## 14. Source files
 
-Add each cited work to `book/sources.json`. PDFs are in `.sources/<folder>/`, one folder per source, named by author and year or topic.
+Add each cited work to `book/sources.json`. PDFs are in `library/papers/<folder>/`, one folder per source, named by author and year or topic.
 
 ## 15. Not opened or not verified
 

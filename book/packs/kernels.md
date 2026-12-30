@@ -199,7 +199,7 @@ Suggested priority: 1, 4, 5, 3; then 2, 6.
 
 ## 9. Source ids for `book/sources.json`
 
-Existing: `bishop`, `randomfeatures` (its URL is the NeurIPS copy). New ones need ids for: SHS 2001, Aizerman 1964, Mercer 1909, Kimeldorf-Wahba 1971, KPCA 1998, Boser 1992 (check whether present), Williams-Seeger, Bengio et al. 2005, Jacot, Chizat, Arora, Lee, Ghorbani, Yang-Hu, SSBD, Murphy, Rudi-Rosasco. PDFs are under `.sources/<folder>/`: aizerman64, mercer09, kimeldorf71, shs01, kpca, rahimi07, nystrom01, bengio-curse, ntk, arora-cntk, chizat-lazy, lee-finite, ghorbani-outperform, yang-hu, fort-kernel, shankar-kernels, hofmann08, rudi-rosasco, yang-nystrom, belkin18, allenzhu-li, boser92.
+Existing: `bishop`, `randomfeatures` (its URL is the NeurIPS copy). New ones need ids for: SHS 2001, Aizerman 1964, Mercer 1909, Kimeldorf-Wahba 1971, KPCA 1998, Boser 1992 (check whether present), Williams-Seeger, Bengio et al. 2005, Jacot, Chizat, Arora, Lee, Ghorbani, Yang-Hu, SSBD, Murphy, Rudi-Rosasco. PDFs are under `library/papers/<folder>/`: aizerman64, mercer09, kimeldorf71, shs01, kpca, rahimi07, nystrom01, bengio-curse, ntk, arora-cntk, chizat-lazy, lee-finite, ghorbani-outperform, yang-hu, fort-kernel, shankar-kernels, hofmann08, rudi-rosasco, yang-nystrom, belkin18, allenzhu-li, boser92.
 
 ## 10. Not opened or not verified
 

@@ -484,4 +484,4 @@ If the chapter has room for one interactive figure, plot log mean square against
 
 ## Source folders
 
-Under `/home/dietcoke/.t3/projects/ml2/.sources/`: `glorot10`, `he15`, `poole16`, `schoenholz17`, `resnet`, `he16id`, `saxe13`, `pennington17`, `xiao18`, `hanin18`, `hanin-rolnick`, `hanin-nica`, `hayou19`, `yang-schoenholz17`, `bn-meanfield`, `tp2`, `mup`, `sussillo`, `lecun98b`, `fixup`, `skipinit`, `rezero`, `shattered`, `veit16`, `orhan`, `lsuv`, `hu-orth`, `dks`, `selu`, `gelu`, `glorot11`, `dying-relu`, `santurkar18`, `batchnorm`, `gpt2`, `rhw86`, `pascanu13`, `hochreiter91`, `pml-book`, `bishop`.
+Under `/home/dietcoke/.t3/projects/ml2/library/papers/`: `glorot10`, `he15`, `poole16`, `schoenholz17`, `resnet`, `he16id`, `saxe13`, `pennington17`, `xiao18`, `hanin18`, `hanin-rolnick`, `hanin-nica`, `hayou19`, `yang-schoenholz17`, `bn-meanfield`, `tp2`, `mup`, `sussillo`, `lecun98b`, `fixup`, `skipinit`, `rezero`, `shattered`, `veit16`, `orhan`, `lsuv`, `hu-orth`, `dks`, `selu`, `gelu`, `glorot11`, `dying-relu`, `santurkar18`, `batchnorm`, `gpt2`, `rhw86`, `pascanu13`, `hochreiter91`, `pml-book`, `bishop`.

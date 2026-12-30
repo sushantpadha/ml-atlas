@@ -42,7 +42,7 @@ End-to-end has K−1 negatives. Gains flatten: +0.2 from 16,384 to 65,536. Figur
 - Say: without a candidate list, none of (2)-(6) applies.
 
 ### B3. Precedents (4), section `origins`.
-- [Goldberger et al. (2004), NCA, eq. 1](https://proceedings.neurips.cc/paper/2004/file/42fe880812925e520249e808937738d2-Paper.pdf#page=2): p_ij = softmax over −‖Ax_i − Ax_j‖² for j≠i; maximises the expected number of points with a same-class neighbour, Σ_i Σ_{j∈C_i} p_ij. Same softmax over examples; sum of probabilities, not log loss. (URL resolves; text read from `.sources/nca/`.)
+- [Goldberger et al. (2004), NCA, eq. 1](https://proceedings.neurips.cc/paper/2004/file/42fe880812925e520249e808937738d2-Paper.pdf#page=2): p_ij = softmax over −‖Ax_i − Ax_j‖² for j≠i; maximises the expected number of points with a same-class neighbour, Σ_i Σ_{j∈C_i} p_ij. Same softmax over examples; sum of probabilities, not log loss. (URL resolves; text read from `library/papers/nca/`.)
 - [Wu et al., instance discrimination, arXiv May 2018](https://arxiv.org/pdf/1805.01978#page=3): each image is its own class; softmax of v_jᵀv/τ on unit vectors from a memory bank (eq. 2), trained through a binary NCE approximation (p. 4). Before CPC's July 2018 preprint.
 
 ### B4. Limits and open questions (3). New section before `questions`.

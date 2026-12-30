@@ -220,10 +220,10 @@ All in `public/figures/variance/`, `.webp` under 30 KB, checked by eye scaled to
 | --- | --- | --- |
 | Blitzstein and Hwang, *Introduction to Probability* ([book site](https://projects.iq.harvard.edu/stat110/home)) | vault; text `blitzstein` | definitions, covariance, finite population, total variance |
 | [Grinstead and Snell](https://math.dartmouth.edu/~prob/prob/prob.pdf) | vault; text `grinstead` | examples, sums, Chebyshev, history note |
-| [Durrett, PTE 5th ed.](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf) | `.sources/durrett-pte5/` | exact conditions, weak law |
+| [Durrett, PTE 5th ed.](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf) | `library/papers/durrett-pte5/` | exact conditions, weak law |
 | [Hastie, Tibshirani, Friedman](https://hastie.su.domains/ElemStatLearn/) | text `esl-book` | eq. 15.1 |
-| [Bouthillier et al.](https://arxiv.org/pdf/2103.03098) | `.sources/bouthillier21/` | evidence |
-| [Charlesworth and Edwards](https://1siecledefisher.sciencesconf.org/data/pages/Charlesworth_et_Edwards_2018_Significance_A_century_of_variance.pdf) | `.sources/charlesworth18/` | the term |
-| [Wu et al., TinyCLIP](https://arxiv.org/pdf/2309.12314) | `.sources/tiny/` | loss |
+| [Bouthillier et al.](https://arxiv.org/pdf/2103.03098) | `library/papers/bouthillier21/` | evidence |
+| [Charlesworth and Edwards](https://1siecledefisher.sciencesconf.org/data/pages/Charlesworth_et_Edwards_2018_Significance_A_century_of_variance.pdf) | `library/papers/charlesworth18/` | the term |
+| [Wu et al., TinyCLIP](https://arxiv.org/pdf/2309.12314) | `library/papers/tiny/` | loss |
 
 **Not verified:** Fisher 1918, Bienayme 1853, Chebyshev 1867, Welford 1962 (not opened); Chan et al. 1983 (downloads returned HTML or failed certificate checks). Priority for standard deviation (not traced). Blitzstein's edition was not checked against the publisher's. TinyCLIP batch sizes are taken from `sampling.md`, not reopened. No measurement of correlation between TinyCLIP row losses exists in anything read.

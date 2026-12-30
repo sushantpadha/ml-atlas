@@ -384,7 +384,7 @@ Captions and notation:
 
 ## 14. Sources opened
 
-| id (`.sources/`) | link | use | PDF pages |
+| id (`library/papers/`) | link | use | PDF pages |
 | --- | --- | --- | --- |
 | `fisher22` | http://hdl.handle.net/2440/15172 (local copy is a JSTOR scan from https://lies.mat.uc.cl/wp-content/uploads/2020/12/Fisher1922.pdf) | original: likelihood, method, figure | 15-20 |
 | `stigler-mle` | https://arxiv.org/pdf/0804.2996 | history, counterexamples | 1-9, 13-18 (search on 10-13) |
@@ -403,7 +403,7 @@ Fetched for this pack: the Fisher scan, Freedman, and the arXiv abstract pages (
 ## 15. Not opened or not verified
 
 - Huber 1967 and White 1982: no usable copy. Theorem 2 has its own proof here; credit them through Freedman and Buja.
-- Aldrich 1997, *R. A. Fisher and the making of maximum likelihood*: the download returns a web page (the old `.sources/aldrich-fisher/paper.pdf` is also an error page). History rests on Stigler and Fisher 1922.
+- Aldrich 1997, *R. A. Fisher and the making of maximum likelihood*: the download returns a web page (the old `library/papers/aldrich-fisher/paper.pdf` is also an error page). History rests on Stigler and Fisher 1922.
 - Cramér 1946, Rao 1945, Wald 1949, Doob, Hotelling 1930, Neyman-Scott 1948, Le Cam 1953, Amari 1998, Ferguson 1996: cited through the sources named. No priority claim for Cramér or Rao beyond the conventional name.
 - Van der Vaart and Lehmann-Casella were not opened. Hájek's original statement and regularity condition were checked directly in section 8.
 - Likelihood ratio tests (in the entry's appendix): no source opened. Omit them or gather one first.

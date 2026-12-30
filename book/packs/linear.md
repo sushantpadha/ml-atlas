@@ -1,6 +1,6 @@
 # Source pack: `linear` (linear regression)
 
-"Ours" marks a derivation or example made for this pack. None is new mathematics: present it as standard, and have the finisher check it. Page numbers are printed pages unless marked "PDF p.". All PDFs are under `.sources/<folder>/`; folders are named in section 11.
+"Ours" marks a derivation or example made for this pack. None is new mathematics: present it as standard, and have the finisher check it. Page numbers are printed pages unless marked "PDF p.". All PDFs are under `library/papers/<folder>/`; folders are named in section 11.
 
 ## 0. Assignment
 

@@ -222,6 +222,6 @@ Licences (arXiv abstract pages): 2103.00020 and 2205.01397 arXiv non-exclusive (
 
 ## 9. Sources to add, and what was not opened
 
-Add to sources.json: frome13 (DeViSE), joulin16, li17 ngrams, virtex, icmlm, convirt, align, lit, cherti23, fang22, yuksekgonul23, sugarcrepe, winoground, udandarao24, liang22, materzynska22, uesaka25, nakada23. PDFs are in `.sources/<id>/`.
+Add to sources.json: frome13 (DeViSE), joulin16, li17 ngrams, virtex, icmlm, convirt, align, lit, cherti23, fang22, yuksekgonul23, sugarcrepe, winoground, udandarao24, liang22, materzynska22, uesaka25, nakada23. PDFs are in `library/papers/<id>/`.
 
 Not opened: Mori et al. 1999 (the download failed), Quattoni 2007, Srivastava and Salakhutdinov 2012, the 2010-2013 ranking and CCA work, Lei Ba 2015, Elhoseiny 2013, Sohn and Oord (see infonce's sources), Zhang et al. 2023 (only via Uesaka), Uesaka's appendix proofs, Nakada's proofs. Goh et al.'s attack numbers. All history items so marked rest on R's account.

@@ -265,12 +265,12 @@ print(19 / 32, -L(19 / 32))
 
 | Source | Local | Used for |
 | --- | --- | --- |
-| Durrett, PTE 5th ed. | `.sources/durrett-pte5/paper.pdf` | theorems with conditions |
+| Durrett, PTE 5th ed. | `library/papers/durrett-pte5/paper.pdf` | theorems with conditions |
 | Blitzstein and Hwang, *Introduction to Probability* ([book site](http://probabilitybook.net)) | `/mnt/data/vault/books/`, text name `introduction-to-probability-by-joseph...` | discrete proofs, figures |
 | Grinstead and Snell | same folder | linearity, history |
 | Shalev-Shwartz and Ben-David | `understanding-machine-learning...` | risk |
-| Vapnik 1991 | `.sources/vapnik92/paper.pdf` | risk functional |
-| TinyCLIP | `.sources/tiny/paper.pdf` | loss |
+| Vapnik 1991 | `library/papers/vapnik92/paper.pdf` | risk functional |
+| TinyCLIP | `library/papers/tiny/paper.pdf` | loss |
 | CLIP | `clip` | loss pseudocode |
 | Boyd and Vandenberghe | `bv_cvxbook` / `boyd-cvx` | Jensen history |
 

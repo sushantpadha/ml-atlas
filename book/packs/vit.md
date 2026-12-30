@@ -357,7 +357,7 @@ Map notation: Cordonnier's N_h, D_h, D_p, Δ are our h, d_h, position dimension,
 - MAE resolution, SAM step cost, ConvNeXt intermediate steps (read from extracted figure text): not re-checked on page images.
 - Bishop link is the publisher's PDF; page numbers are of the local copy.
 - Ramachandran and Bello: abstracts and headline tables only.
-- Saved PDFs: `.sources/{vit, deit, howtotrainvit, cordonnier-conv, convnext, convnets-scale, li-patchconv, swin, convstem, convit, ramachandran19, nonlocal, bello19, vitsam, mae, lza21, clip}/paper.pdf`.
+- Saved PDFs: `library/papers/{vit, deit, howtotrainvit, cordonnier-conv, convnext, convnets-scale, li-patchconv, swin, convstem, convit, ramachandran19, nonlocal, bello19, vitsam, mae, lza21, clip}/paper.pdf`.
 
 ## Check-yourself ideas (ours)
 

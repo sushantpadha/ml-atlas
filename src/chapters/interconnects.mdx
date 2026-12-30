@@ -14,7 +14,7 @@ An H100 reads its own memory at $3350$ GB/s. The box says its NVLink runs at $90
 <tr><td>Its share of the network</td><td>50</td><td>20 ms</td><td>20000</td></tr>
 </tbody>
 </table>
-<figcaption>Memory, NVLink and PCIe rates from NVIDIA's H100 page, halved where the page counts both directions. The network row assumes the usual eight cards of 400 Gbit/s per server. The last column divides 989 TFLOPS by the rate.</figcaption>
+<figcaption>Memory, NVLink and PCIe rates from NVIDIA's H100 page, halved where the page counts both directions. The network row assumes the usual eight cards of 400 Gbit/s per server. The last column divides 989 TFLOPS, the dense BF16 peak of the H100 SXM (the <a href="https://jax-ml.github.io/scaling-book/gpus/">Scaling Book</a> rounds it to 990), by the rate.</figcaption>
 </figure>
 
 Read the last column as a price. While one byte crosses NVLink, the GPU could have done about $2200$ operations. On the way to another server it is about $20000$. You met this ratio as the balance point of a roofline. Each link has its own.
@@ -48,7 +48,7 @@ for each tensor to send:
 
 It is the warp argument again, on a larger scale. There, too, latency times bandwidth told you how many bytes must be under way to fill the pipe. The remedy is also the same. Send more at once. Frameworks pack many small gradients into one buffer before sending it.
 
-Real systems are worse than the formula. The Scaling Book shows measurements for eight H100s that add up a tensor together. With $58$ MB they see about $150$ GB/s and the best case is about $370$, with buffers of several gigabytes. Plan with measured numbers when you have them.
+Real systems are worse than the formula. The Scaling Book shows measurements for eight H100s that add up a tensor together. With $58$ MB they see a link rate of about $150$ GB/s, and they approach $370$ only with about $10$ GB on each GPU. Plan with measured numbers when you have them.
 
 </Section>
 
@@ -64,7 +64,7 @@ Your laptop has one GPU. Two T4s on Kaggle sit in one machine without NVLink, so
 
 <details>
 <summary>A tensor of 2 GB must reach another server. One GPU sends it, or all eight send an eighth each. Which is faster?</summary>
-All eight. A single GPU uses one network card at 50 GB/s and needs 40 ms. Together they use 400 GB/s and need 5 ms, plus a quick exchange inside each server.
+All eight. A single GPU uses one network card at 50 GB/s and needs 40 ms. Together they use 400 GB/s and spend 5 ms on the network. Handing out the eighths and collecting them again each take about 3.9 ms on NVLink, so the total is about 13 ms if the three stages do not overlap.
 </details>
 
 <details>

@@ -34,9 +34,9 @@ $$
 t=M+S-1,\qquad\text{busy share}=\frac{M}{M+S-1}.
 $$
 
-With $S=4$ and $M=8$ that is $8/11$, about $73\%$. With $M=32$ it is $91\%$. GPipe's authors found the bubble negligible once $M$ is at least $4S$.
+With $S=4$ and $M=8$ that is $8/11$, about $73\%$. With $M=32$ it is $91\%$. GPipe's authors found the bubble negligible in their experiments once $M$ was at least $4S$.
 
-The gradients of all microbatches are added before the update. The result is exactly the step of the full batch, as in accumulation.
+The gradients of all microbatches are added before the update. If no layer depends on the other examples of a batch, the result is the step of the full batch, as in accumulation.
 
 ~~~text
 # stage s, forward
@@ -58,7 +58,7 @@ Each stage stores its own weights and optimiser state, so those shrink with the 
 
 Two remedies are common. GPipe keeps only the input of each stage and recomputes the inside during the backward pass. That is activation checkpointing with the stages as groups. Other schedules start going backward as early as possible. As soon as the first microbatch reaches the end, it turns around, and stages alternate between forward and backward work. The number of microbatches in flight then depends on the number of stages and not on the size of the batch.
 
-The slowest stage sets the pace. If one GPU got ten layers and the others seven, the others idle a third of the time. GPipe saw this. With eight devices and $32$ microbatches, a transformer with equal layers ran $6.3$ times as fast as on two devices without pipelining, and a convolutional network with uneven layers only $3.5$ times.
+The slowest stage sets the pace. If one GPU got ten layers and the others seven, the others idle $30\%$ of the time. GPipe saw this. With eight devices and $32$ microbatches, a transformer with equal layers ran on TPUs $6.3$ times as fast as on two devices with one microbatch, and a convolutional network with uneven layers only $3.5$ times.
 
 </Section>
 
@@ -68,7 +68,7 @@ Compare what crosses the wire. Tensor parallelism sends a row per token four tim
 
 It has a price elsewhere. The weights of a stage serve one small microbatch at a time, so any scheme that fetches weights from other GPUs has to fetch them again and again or keep them. And gradients are complete only after the last microbatch, so there is less time to hide an all-reduce between copies of the model.
 
-Large training runs combine the methods. By the Scaling Book's account, Llama 3 used eight-way tensor parallelism inside each server, sixteen pipeline stages across servers and $128$ copies of the whole arrangement. That makes $16384$ GPUs.
+Large training runs combine the methods. In one configuration Llama 3 405B used eight-way tensor parallelism, sixteen pipeline stages and $128$-way fully sharded data parallelism, which makes $16384$ GPUs ([Grattafiori et al. 2024, table 4](https://arxiv.org/pdf/2407.21783)).
 
 <details>
 <summary>You have a batch of 8 microbatches and go from 4 to 8 stages. How does the time for the forward pass change?</summary>

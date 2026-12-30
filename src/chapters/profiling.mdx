@@ -43,6 +43,8 @@ If $32$ examples take $80$ ms and $64$ take $88$ ms, then $b=0.25$ ms and $a=72$
 
 The model has two weaknesses, and both concern what the timings cannot separate. First, $a$ is whatever does not depend on $n$. It contains launch overhead, but it also contains GPU work such as the optimiser update, whose size is set by the number of weights. Second, the CPU and GPU overlap. If the CPU needs $h=80$ ms to launch a step and the GPU needs $gn$ with $g=1.5$ ms per example, and each can proceed without waiting for the other, then $t(n)\approx\max(h,gn)$. This gives $80$ ms at batch $32$ and $96$ ms at batch $64$, from which the two formulas report $a=64$ ms and $b=0.5$ ms. Neither number is a property of the program. A slow rise can also come from a kernel whose arithmetic grows with $n$ while its traffic, dominated by weights, hardly does. The batch test therefore tells us where to look, and the timeline settles it.
 
+<CodeOnly>
+
 ~~~text
 t1 = time(step, batch = n)
 t2 = time(step, batch = 2 n)
@@ -51,6 +53,8 @@ if t2 is close to t1:
 else:
     list the kernels by total time, and still check the timeline for gaps
 ~~~
+
+</CodeOnly>
 
 Gaps have a few common causes. With the default `num_workers=0`, a PyTorch data loader prepares each batch in the training process, which launches no kernels in the meantime. Worker processes let loading overlap with training ([PyTorch tuning guide](https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html)). The same guide warns that printing a GPU tensor or calling `.item()` on it forces the CPU to wait for the GPU, which empties the queue of launched work. A model may also consist of very many small operations, each with its own launch and its own trip through device memory. A compiler can fuse some of them into one kernel.
 

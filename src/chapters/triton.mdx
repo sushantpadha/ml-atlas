@@ -39,12 +39,16 @@ $$
 
 The subtraction, for instance, reads the $MN$ entries and the $M$ maxima and writes $MN$ differences. A fused kernel reads a row once, keeps the intermediate values on the chip and writes the result once, for $2MN$ words. The ratio is $4+2/N$. Both versions perform the same arithmetic.
 
+<CodeOnly>
+
 ~~~text
 program for one row:
     s = load(row)                 # N numbers, read once
     e = exp(s - max(s))           # on chip
     store(e / sum(e))             # written once
 ~~~
+
+</CodeOnly>
 
 If memory limits both versions, the time should fall by about that factor. The [Triton softmax tutorial](https://triton-lang.org/main/getting-started/tutorials/02-fused-softmax.html) measures $1405$ GB/s of useful throughput for its fused kernel against $338$ for the chain of five, on $4096$ rows of length $4096$, a factor of $4.2$. PyTorch's built-in softmax, itself a single operation, reaches $1314$ GB/s in the same table. The factor therefore measures the value of fusion against a chain of separate operations, not an advantage over the library's softmax.
 
@@ -78,9 +82,11 @@ A tile dimension must be a power of two known at compile time, which the annotat
 
 </Section>
 
-<Section id="attend" title="Optional attention implementation">
+<Section id="attend" title="A single-pass attention kernel">
 
-The [worked Triton attention kernel](#/flashattention/attend) uses the same tile programming interface with an online softmax. Continue to <Link id="torch-compile" /> for compiler fusion.
+The fused softmax holds a whole row on the chip. Attention over $n$ keys cannot, since each query would need $n$ scores and $n$ value vectors at once. The remedy is the [online softmax](#/online-softmax/values), which visits the keys in tiles and keeps, for each query, the largest score so far, the sum of the exponentials relative to it and the weighted sum of values.
+
+In a tile program these three quantities are themselves tiles. One program owns $B$ queries of width $D$, loops over tiles of $B$ keys and values, and carries state of shapes $[B]$, $[B]$ and $[B,D]$ from one iteration to the next. The products of queries with keys and of weights with values are written as tile products, so the compiler can place them on the tensor cores. The traffic can again be read from the source. With $\lceil n/B\rceil$ programs, each loading all keys and values, the kernel moves $2nD+2nD\lceil n/B\rceil$ words. The [appendix on FlashAttention](#/flashattention/attend) gives the kernel, tests it in the interpreter and compares this count with that of storing the scores.
 
 </Section>
 
@@ -89,6 +95,8 @@ The [worked Triton attention kernel](#/flashattention/attend) uses the same tile
 **Tile size.** If the row and its temporaries exceed the registers available to a program, values can spill to memory. Triton provides an auto-tuner, `triton.autotune`, which times a list of configurations and keeps the fastest for each of the chosen input sizes ([matrix multiplication tutorial](https://triton-lang.org/main/getting-started/tutorials/03-matrix-multiplication.html)).
 
 **Program order.** Programs that run near each other in time can share tiles in the L2 cache. Take a matrix product of $9\times9$ output tiles with $9$ tiles along the inner dimension, and count the input tiles needed by the first nine programs. In row-major order they compute one row of output tiles, which uses $9$ tiles of $A$ and $81$ of $B$, or $90$ in all. If they compute a $3\times3$ square instead, they use $27$ of each, or $54$. The tutorial launches programs in grouped order for this reason and reports more than $10\%$ gain on some hardware, for example from $220$ to $245$ TFLOPS on an A100. The body of the kernel is the same, apart from how it derives its tile indices from its program index.
+
+**Schedules within a block.** The compiler divides each tile operation among the threads of a block, and the source has no name for a warp. A schedule that depends on giving warps different roles therefore cannot be written. [FlashAttention-3](#/flashattention-3/copy) is such a schedule, in which some warps only load tiles while others only compute. The authors of FlashAttention-4 report that the forward pass of their version in a lower-level Python language ran $2.1$ to $2.7$ times as fast as a Triton version on a B200 ([Dao et al., 2026](https://tridao.me/blog/2026/flash4/)). That comparison is between two whole implementations by the authors of one of them, so it does not isolate how much the schedule contributes.
 
 </Section>
 

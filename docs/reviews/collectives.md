@@ -9,3 +9,5 @@ Added: argument for the bound, Rabenseifner credit (as reported by Patarasuk and
 Unverified: L = 5 microseconds is assumed. No NCCL or multi-process run. The online PyTorch page was not rendered. npm checks and layout not run.
 
 Where to look: the bound argument in the ring section.
+
+Strict review (issue #9, 2026-12-30): no change to the argument.

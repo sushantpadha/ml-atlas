@@ -47,6 +47,8 @@ $$
 
 The tile size, and not the size of the matrix, now sets the intensity. A tile of $b=32$ gives about $8$ operations per byte and $b=128$ about $32$. Since the tiles must fit on chip, an on-chip memory of $M$ words limits $b$ to about $\sqrt{M/3}$, so the intensity attainable by this order grows as the square root of $M$.
 
+<CodeOnly>
+
 ~~~text
 flops = 0; bytes = 0
 for each tile product (i, j, k):       # (n/b)^3 of them
@@ -55,6 +57,8 @@ for each tile product (i, j, k):       # (n/b)^3 of them
 bytes += size(C)
 return flops / bytes
 ~~~
+
+</CodeOnly>
 
 <CodeOnly>
 

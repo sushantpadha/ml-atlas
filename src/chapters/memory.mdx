@@ -49,6 +49,8 @@ $$
 
 The gain is $W_{\text{passes}}/W_{\text{blocked}}=p$, the number of times each word is used while it is close. It does not depend on $S$, provided that one block fits. For <Link id="flashattention">attention</Link> and <Link id="arithmetic-intensity">matrix products</Link>, a larger block allows more reuse, and then $S$ enters the answer. The code for the blocked order, when the scratch space is shared memory, has one loop over blocks and one over passes.
 
+<CodeOnly>
+
 ~~~text
 for each block of S words:        # n / S blocks
     copy block to shared memory   # S words from device memory
@@ -56,6 +58,8 @@ for each block of S words:        # n / S blocks
     repeat p times:
         work on the copy          # no device traffic
 ~~~
+
+</CodeOnly>
 
 <CodeOnly>
 

@@ -52,3 +52,8 @@ torch.testing.assert_close(w - .1 * mean, torch.tensor([.7, 1.8, 2.6, 3.6]))
 C, W = 989.5e12, 450e9
 assert isclose((2 / W) / (2 / C), (4 / W) / (4 / C)) and round(C / W, -2) == 2200
 print("ok")
+
+# 32 billion weights on 80 GB cards
+room = 80 / 32
+assert min(n for n in range(1, 99) if 2 + 14 / n <= room) == 28
+assert min(n for n in range(1, 99) if 16 / n <= room) == 7

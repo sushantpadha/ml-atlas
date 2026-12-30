@@ -35,6 +35,8 @@ $$
 
 The bracket is the ordinary mean loss of one microbatch. If the sizes differ, the same regrouping gives weights $|M_j|/B$ in place of $1/k$. The identity involves no approximation, and in floating point the two sides differ only by rounding. It used that each $\ell_i$ is the same function whichever examples are processed with it, and that every microbatch is evaluated at the same $\theta$.
 
+<CodeOnly>
+
 ~~~text
 clear gradients
 for each of k microbatches:
@@ -43,6 +45,8 @@ for each of k microbatches:
 clip gradients if needed      # only now, on the completed sum
 optimiser step              # one step for all k
 ~~~
+
+</CodeOnly>
 
 Under float16 <Link id="loss-scaling">loss scaling</Link>, [PyTorch's example](https://docs.pytorch.org/docs/2.16/notes/amp_examples.html#gradient-accumulation) keeps one scale for all $k$ pieces, then unscales, clips, steps and updates the scale once.
 

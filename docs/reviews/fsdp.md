@@ -9,3 +9,5 @@ Added: stream and prefetch mechanism, hybrid sharding, shared parameters.
 Unverified: no GPU or torchrun run. The 1.3 GB and the timeline are estimates at peak rates. npm run check left to the coordinator.
 
 Look at: the check now needs torch.distributed with gloo and starts subprocesses.
+
+Strict review (issue #9, 2026-12-30): no change to the argument.

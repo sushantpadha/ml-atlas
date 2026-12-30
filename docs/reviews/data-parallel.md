@@ -9,3 +9,5 @@ Added claims: history (Valiant as cited by Megatron, Goyal), batch, ninth-GPU tr
 Unverified (minor): no multi-GPU run; thresholds assume peak arithmetic and perfect overlap; the 2.16 documentation URL was not opened.
 
 Where to look: the tokens section. The chapter is a satellite of zero, within 800 to 1,800 words of prose.
+
+Strict review (issue #9, 2026-12-30): moved the figure to the section that defines the method and renamed the GPU count from G to N, as in collectives, ZeRO and FSDP. The notation page now records this use of N.

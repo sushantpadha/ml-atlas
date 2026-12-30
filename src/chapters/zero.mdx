@@ -135,9 +135,9 @@ That is what reduce-scatter does, piece by piece. In a ring the additions happen
 </details>
 
 <details>
-<summary>One GPU of the eight fails in stage 3. What is lost?</summary>
+<summary>The model states of 32 billion weights must fit on GPUs with 80 GB each. How many GPUs does each stage need?</summary>
 
-An eighth of the weights and of the optimiser state, which no other GPU holds. With plain copies any survivor could restore the model.
+There are $80/32=2.5$ bytes for each weight. Stage 1 never goes below 4, so no number suffices. Stage 2 needs $2+14/N\le2.5$, hence $N\ge28$. Stage 3 needs $16/N\le2.5$, hence $N\ge7$. Activations and buffers raise all of these.
 
 </details>
 

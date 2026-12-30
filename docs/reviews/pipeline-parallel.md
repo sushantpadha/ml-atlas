@@ -9,3 +9,5 @@ Added claims: history, PipeDream-Flush and interleaved schedules, inference spli
 Unverified (minor): no multi-GPU run; the ZeRO stage 3 remark rests on the Scaling Book alone; the 7 ms estimate uses peak rate.
 
 Where to look: the memory section. Satellite of zero.
+
+Strict review (issue #9, 2026-12-30): no change to the argument.

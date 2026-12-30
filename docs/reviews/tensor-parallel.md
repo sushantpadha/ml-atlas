@@ -9,3 +9,5 @@ Added claims: history, backward formula (check script covers the gradients), wor
 Unverified (minor): no multi-GPU run; the bound ignores latency and FLOP utilisation; the measurements are on V100; the SwiGLU split is our reasoning.
 
 Where to look: the reach section. Satellite of zero.
+
+Strict review (issue #9, 2026-12-30): no change to the argument.

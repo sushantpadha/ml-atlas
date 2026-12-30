@@ -28,6 +28,8 @@ Cut every vector into $N$ pieces and make each GPU responsible for the final sum
 
 After two steps each GPU owns one complete sum. With $N$ GPUs a piece has to visit all the others, which takes $N-1$ steps, and another $N-1$ steps pass the finished pieces around. Every GPU sends in every step.
 
+<CodeOnly>
+
 ~~~text
 split my vector into N pieces
 for step in 1 .. N-1:                 # sums
@@ -37,6 +39,8 @@ for step in 1 .. N-1:                 # copies
     send my newest finished piece right
     store what arrived
 ~~~
+
+</CodeOnly>
 
 Each step moves $V/N$ bytes from each GPU, so over $2(N-1)$ steps one GPU sends $2\frac{N-1}{N}V$ bytes, which approaches $2V$ as $N$ grows. Suppose that every link carries $W$ bytes per second in each direction, that sending and receiving overlap, and that start-up and addition cost nothing. Then
 

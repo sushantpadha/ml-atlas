@@ -36,6 +36,8 @@ $$
 
 All the coupling between examples sits in the vectors $g_i$. Once they are known, each term of the sum involves the encoder on a single input, so the sum can be accumulated microbatch by microbatch. For a microbatch $M$, backward on the surrogate loss $\sum_{i\in M}g_i^\top z_i$, with $g_i$ held constant, produces exactly the terms of $M$.
 
+<CodeOnly>
+
 ~~~text
 Z = [f(m) for m in microbatches], no activations kept
 g = d L(Z) / d Z                      # full B x B grid
@@ -45,6 +47,8 @@ for each microbatch m:
     backward(sum(g[m] * z))           # adds into the gradient
 optimiser step
 ~~~
+
+</CodeOnly>
 
 [Gao and colleagues (2021, Section 3.3)](https://arxiv.org/pdf/2101.06983) published this as **GradCache**. OpenCLIP's accum-freq option reaches the same encoder gradient by another route. Its [README (2.32)](https://raw.githubusercontent.com/mlfoundations/open_clip/v2.32.0/README.md) says that each example takes two forward passes, the first without gradients, and its training loop then replays one microbatch at a time inside the full loss, with the cached embeddings of the others held constant. Replaying microbatch $M$ yields exactly the $g_i$ for $i\in M$, because the whole loss is evaluated each time. The <Link id="temperature">temperature</Link>, however, takes part in every replay. In [release 2.32](https://github.com/mlfoundations/open_clip/blob/v2.32.0/src/open_clip_train/train.py) each of the $k$ replays adds the full temperature gradient, so the temperature receives $k$ times its share. The [main branch, as of December 2026,](https://github.com/mlfoundations/open_clip/blob/ae8a58aaefcf99658824f966f134acf355ec19dd/src/open_clip_train/utils.py) differentiates it only once.
 

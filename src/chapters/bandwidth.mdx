@@ -43,12 +43,16 @@ The same whitepaper states that the L2 cache returns up to $5120$ bytes per cloc
 
 With the bound $W/B$, a measured time becomes a measured rate, to be compared with the peak.
 
+<CodeOnly>
+
 ~~~text
 bytes = read_bytes + written_bytes
 floor = bytes / peak_bandwidth       # seconds
 used  = bytes / measured_time        # bytes per second
 print(used / peak_bandwidth)         # below 1
 ~~~
+
+</CodeOnly>
 
 The same formula applies to a laptop. [NVIDIA lists](https://nvidia.com/en-us/geforce/laptops/compare/) the RTX 4050 Laptop GPU with a $96$ bit interface and gives no data rate on that page. If each wire carries $16$ Gbit/s, the peak is $192$ GB/s. The figure of 16 Gbit/s is an assumption, so check the memory clock with nvidia-smi before relying on it.
 

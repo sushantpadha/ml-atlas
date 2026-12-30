@@ -6,7 +6,7 @@ Suppose that one GPU is too slow or too small for a model, so that we use eight.
 
 <figure>
 <table>
-<thead><tr><th>One H100, one direction</th><th>GB/s</th><th>Time for 1 GB</th><th>FLOPs missed per byte</th></tr></thead>
+<thead><tr><th>One H100, one direction</th><th>GB/s</th><th>Time for 1 GB</th><th>FLOPs per byte sent</th></tr></thead>
 <tbody>
 <tr><td>Its own memory</td><td>3350</td><td>0.3 ms</td><td>295</td></tr>
 <tr><td>NVLink inside a server</td><td>450</td><td>2.2 ms</td><td>2200</td></tr>
@@ -31,12 +31,16 @@ The half-bandwidth size follows from the rate that is actually obtained, $V/t=V/
 
 The formula also says what to do with many small tensors. Sending them one at a time pays $L$ for each, while copying them into one buffer pays it once. With $1000$ gradients of $10$ KB each, separate transfers take $5.0$ ms and a single transfer of $10$ MB takes $27$ microseconds, not counting the copies into the buffer.
 
+<CodeOnly>
+
 ~~~text
 for each tensor to send:
     seconds += latency + bytes / bandwidth
 # many small tensors pay the first term again and again
 # one large buffer pays it once
 ~~~
+
+</CodeOnly>
 
 Training libraries do this. [Rajbhandari and colleagues](https://arxiv.org/pdf/1910.02054) (2020, section 6.2) report that NVIDIA Apex and Megatron fuse the parameters into one buffer before an all-reduce, the operation that adds up a tensor across GPUs. A buffer as large as the model costs memory, $12$ GB for $3$ billion 32-bit values, so ZeRO uses a buffer of fixed size which is still large enough to use the link well.
 

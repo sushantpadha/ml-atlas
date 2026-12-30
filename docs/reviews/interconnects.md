@@ -9,3 +9,5 @@ Added: Little's law reading of LW, packing arithmetic, fused buffers (ZeRO), the
 Unverified: L = 5 microseconds is assumed. 989 TFLOPS was not reopened in a datasheet (Scaling Book gives 990). Kaggle's two T4s were not measured. "Tensor parallelism usually stays within a server" is a paraphrase of the Scaling Book's takeaway (at most two nodes). npm checks and layout not run.
 
 Where to look: the measured-rate paragraph.
+
+Strict review (issue #9, 2026-12-30): renamed an unclear table column.

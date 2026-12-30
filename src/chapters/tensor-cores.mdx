@@ -47,12 +47,16 @@ For a [tiled product](#/gpu-tiled-matmul/share) of two-byte numbers with $b\time
 
 The remedy is to nest tiles. A large tile is kept in the L2 cache, which holds $40$ MB on an A100, cut into tiles that fit in shared memory, and cut again into the pieces that a tensor core accepts. The [Triton paper](https://www.eecs.harvard.edu/~htk/publication/2019-mapl-tillet-kung-cox.pdf) (section 5.2.1) performs such a hierarchical tiling in a compiler.
 
+<CodeOnly>
+
 ~~~text
 for each large tile in device memory:      # fits in L2
     for each tile inside it:               # fits in shared memory
         for each 8 x 4 x 8 piece:          # fits the tensor core
             registers += tensor_core(a, b)
 ~~~
+
+</CodeOnly>
 
 The outer levels determine how much crosses from device memory to the chip, and the inner level determines how fast the arithmetic runs once it is there. Meeting the intensity bound is necessary for peak speed but does not ensure it, since a kernel must also keep the tensor cores supplied from shared memory and registers.
 

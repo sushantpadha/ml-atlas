@@ -9,3 +9,5 @@ Added: data-parallel threshold (E/(Zk)) C/W; distinct-destination count; SwiGLU 
 Unverified: no multi-GPU run. npm run check left to the coordinator.
 
 Look at: the cross-node thresholds apply H100 rates to the Scaling Book's rule. DeepSeek-V3 trained on H800s, and the chapter does not compute its own ratio.
+
+Strict review (issue #9, 2026-12-30): no change to the argument.

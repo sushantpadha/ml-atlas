@@ -20,6 +20,8 @@ A recording is valid only if a later call would produce the same graph. TorchDyn
 
 > **Guarded graph capture.** Record the tensor operations that a Python function performs together with conditions under which the recording is faithful, compile the record, and reuse it whenever the conditions hold. Where recording is impossible, run Python and resume recording afterwards.
 
+<CodeOnly>
+
 ~~~text
 call f(x):
     for each stored version of f:
@@ -28,6 +30,8 @@ call f(x):
     fuse neighbouring operations, generate kernels
     store them with the guards, run them
 ~~~
+
+</CodeOnly>
 
 The pseudocode omits graph breaks, which are treated below.
 

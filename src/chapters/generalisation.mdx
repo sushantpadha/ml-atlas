@@ -2,7 +2,7 @@
 
 A student has the answers to last year's exam and learns them by heart. Asked the same questions, they score $100\%$. Ask something new and they are lost. Nobody would call that understanding. Yet a training loss is precisely this kind of score.
 
-Machines can take it to the extreme. Zhang and colleagues took the CIFAR10 images and gave each a random label. There is nothing to learn in such data. The networks reached a training accuracy of $100\%$ all the same. On new images they scored about $10\%$, which is what guessing gives among ten classes. With the correct labels the same kind of network reached almost $90\%$.
+Machines can take it to the extreme. Zhang and colleagues (2017, table 1) took the CIFAR10 images and gave each a random label. There is nothing to learn in such data. The networks reached a training accuracy of $100\%$ all the same. On new images they scored about $10\%$, which is what guessing gives among ten classes. With the correct labels the same kind of network reached almost $90\%$.
 
 Both networks look equally good on their training data. So the training score cannot tell you which of them learned something.
 
@@ -25,7 +25,7 @@ $$
 
 For right or wrong answers with accuracy $a$ the variance is $a(1-a)$, and the standard error is $\sqrt{a(1-a)/n}$. With $a=0.9$ and $n=100$ that is $0.03$.
 
-Training examples break the first step. The model depends on them, so $\ell_i$ no longer has mean $R(f)$. Linear regression shows by how much. Take $B$ examples, $d$ weights and targets with noise of variance $\sigma^2$ around a true linear rule. The fitted values are $Hy$, where $H$ projects onto the $d$ feature columns and has trace $d$. The misses on the training targets are $(I-H)\varepsilon$. On fresh targets $\varepsilon'$ at the same inputs they are $\varepsilon'-H\varepsilon$. Average the squares.
+Training examples break the first step. The model depends on them, so $\ell_i$ no longer has mean $R(f)$. Linear regression shows by how much. Take $B$ examples, $d\le B$ weights with linearly independent feature columns, and targets with independent zero-mean noise of variance $\sigma^2$ around a true linear rule. The fitted values are $Hy$, where $H$ projects onto the $d$ feature columns and has trace $d$. The misses on the training targets are $(I-H)\varepsilon$. On fresh targets $\varepsilon'$ at the same inputs they are $\varepsilon'-H\varepsilon$. Average the squares.
 
 $$
 \text{train}=\sigma^2\left(1-\frac dB\right),\qquad
@@ -62,7 +62,7 @@ Take a hundred models that toss a coin for each yes or no question. All are wort
 <figcaption>Expected score of the best among many models that guess, for tests with 100, 1000 and 10000 questions. Computed exactly. The true accuracy of every one of them is 50 percent.</figcaption>
 </figure>
 
-About $62\%$. If you published that, it would look like a discovery. Choosing among models by their score is a mild form of training on it. Each choice lets a little of the test's noise into your decision.
+About $62.5\%$. If you published that, it would look like a discovery. Choosing among models by their score is a mild form of training on it. Each choice lets a little of the test's noise into your decision.
 
 So use three piles. Fit on the training set. Choose on the validation set, as often as you like. Then touch the test set once, at the end. A larger pile wears out more slowly, as the lower curves show.
 
@@ -92,7 +92,7 @@ The winner has no skill to take along, so its guesses on fresh questions are aga
 
 The mathematics promises something about new examples from the same source. Reality often changes the source.
 
-Recht and colleagues rebuilt the ImageNet test set in 2019, with the original recipe and new photos. The accuracy of existing models dropped by $11$ to $14$ points. Had the community worn out the old test by ten years of choosing? The authors think not. The order of the models stayed almost the same, and better models lost no more than weaker ones. They suspect that the new photos were slightly harder. A small change in how pictures were picked cost more than a decade of reuse.
+Recht and colleagues rebuilt the ImageNet test set in 2019, with the original recipe and new photos. On ImageNet, the accuracy of existing models dropped by $11$ to $14$ points. Had the community worn out the old test by ten years of choosing? The authors think not. The order of the models stayed almost the same, and better models lost no more than weaker ones. They suspect that the new photos were slightly harder, although their evidence cannot exclude an effect of reuse that all models share equally.
 
 Leaks are the opposite danger. If the same patient, ship or web page appears in training and test, the exam contains old questions. Split by the unit that repeats and not by the row. If you want to predict the future, test on later dates.
 
@@ -106,7 +106,7 @@ A model that reads the web makes the split hard to defend, because the test may 
 
 There is one pleasant change. If a model reads each text only once, then the loss on the next batch is measured before the model has learned from it. The training curve is then a held-out curve, as long as the batch contains no copies of earlier text. The gap reappears when the data are read several times or when you fine-tune on a small set.
 
-You can also stop expecting that a big model must fail. By classical counting, a network that can memorise random labels should not generalise at all. It does when the labels are real. Zhang and colleagues showed that removing the usual regularisers costs some accuracy and does not break this. So the size of a model alone does not predict the gap. The next two chapters ask what does.
+You can also stop expecting that a big model must fail. A bound that counts only how many labellings a network can produce says nothing about a network that can produce all of them. Such a network can nevertheless generalise when the labels are real. Zhang and colleagues showed that removing the usual regularisers costs some accuracy and does not break this. So the size of a model alone does not predict the gap. The next two chapters ask what does.
 
 <details>
 <summary>What happens if you remove the validation set and choose on the test set?</summary>

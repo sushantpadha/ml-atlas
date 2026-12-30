@@ -52,3 +52,43 @@ path = lambda n: "M" + "L".join(f"{PX(M):.1f} {PY(best(n, M)):.1f}" for M in mar
 fig = {"small": path(100), "middle": path(1000), "large": path(10000)}
 page = open("src/chapters/generalisation.mdx").read()
 assert all(p in page for p in fig.values())
+
+# Deviation bounds: one model, k fixed models, adaptive submissions, VC classes.
+eps = lambda k, n=10000, delta=0.05: math.sqrt(math.log(2 * k / delta) / (2 * n))
+table = {k: round(eps(k), 4) for k in (1, 10, 100, 1000, 10**6)}
+print("fixed list", table)
+assert table == {1: 0.0136, 10: 0.0173, 100: 0.0204, 1000: 0.023, 10**6: 0.0296}
+assert math.ceil(math.log(2 / 0.05) / (2 * 0.01**2)) == 18445
+assert round(1.96 * math.sqrt(0.9 * 0.1 / 10000), 3) == 0.006
+assert round(math.sqrt(math.log(2 / 0.05) / (2 * 10000) + 32 * 1000 * math.log(2) / (2 * 10000)), 2) == 1.05
+
+def adaptive(k, r, n=10000, delta=0.05):
+    size = sum(r**t for t in range(k))  # models that could ever be submitted
+    return math.sqrt((math.log(2 * size) - math.log(delta)) / (2 * n))
+
+tree = {k: (round(adaptive(k, 2), 3), round(adaptive(k, 10001), 3)) for k in (10, 100, 1000)}
+print("adaptive", tree)
+assert tree == {10: (0.023, 0.066), 100: (0.06, 0.214), 1000: (0.187, 0.678)}
+
+vc = lambda n, D=10: 2 * math.sqrt(2 * D * math.log(math.e * n / D) / n) + math.sqrt(math.log(1 / 0.05) / (2 * n))
+print("VC bound", vc(10**4), vc(10**6))
+old = math.sqrt(8 / 10**4 * math.log(4 * sum(math.comb(20000, i) for i in range(11)) / 0.05))
+print("1971 bound", old)
+assert round(math.sqrt(math.log(2 * 20 / 0.05) / (2 * 500)), 3) == 0.082
+
+# The attack of Blum and Hardt: keep the random vectors that beat chance, take their majority.
+import numpy as np
+rng = np.random.default_rng(0)
+def attack(k, repeats, n=10000):
+    out = []
+    for _ in range(repeats):
+        y = rng.integers(0, 2, n) * 2 - 1
+        vote = np.zeros(n)
+        for _ in range(k):
+            u = rng.integers(0, 2, n) * 2 - 1
+            vote += u if (u == y).mean() > 0.5 else -u
+        out.append(((np.where(vote >= 0, 1, -1)) == y).mean())
+    return float(np.mean(out))
+got = {k: attack(k, r) for k, r in ((100, 20), (1000, 20), (10000, 3))}
+print("majority attack", got)
+assert abs(got[100] - 0.533) < 0.004 and abs(got[1000] - 0.601) < 0.004 and abs(got[10000] - 0.788) < 0.006

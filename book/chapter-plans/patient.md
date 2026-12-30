@@ -5,9 +5,9 @@ tier: short
 status: reviewed
 map-parent: families
 question: "What happens if the teacher sees a different crop?"
-essence: "Match both views during a long training run so that the target describes the student's input."
+essence: "Teacher and student should see the same transformed image, because with independent crops the student's best output is the teacher's average over crops, whatever crop it is shown. With shared views every new crop is a new training input, and on ImageNet a ResNet-50 student kept improving up to 9600 epochs."
 graph-edges:
-  needs: [families, augmentation]
+  needs: [soft-labels, augmentation]
   coveredBy: [fitnets]
 research:
   pack: false
@@ -17,20 +17,13 @@ research:
 ## Topics
 
 - crop: Comparing functions at the same input
-- consistent: The target under independent views
+- consistent: The target under independent views (main result)
 - mixup: Mixup as additional inputs
 - patience: Training duration and evidence
 
-## Old plan, to trim
+## Left to other chapters
 
-**Core.** A crop may remove the object that made the teacher confident. Matching the teacher on the exact transformed input removes a source of target disagreement, and a longer run exposes more such inputs.
-
-**Form.** Light. Compare fixed, independent and shared views with training length held fixed.
-
-**Math.** For view a minimise expected CE between p_T(a(x)) and q_S(a(x)). With independent teacher view b, condition on the student's view and use linearity in the target to obtain the conditional mean teacher prediction. For mixup share both indices and coefficient. Vary duration separately.
-
-**Resources.** [patient](https://arxiv.org/pdf/2106.05237) pp. 4-6 secs. 3.1.1-3.3 for consistency, mixup and schedules, p. 7 Table 1 for resolution controls.
-
-**Figures.** Draw a two-object scene with disjoint crops and mark which target accompanies each.
-
-**Boundaries.** Recall augmentation as sampling a transformation. Unlike DINO the goal is same-input imitation. Shared source image alone is insufficient.
+- augmentation: random transformations that keep the label
+- soft-labels: matching a softened teacher distribution
+- dino: showing teacher and student different crops on purpose
+- families: the other signals a student can copy

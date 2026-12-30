@@ -18,18 +18,18 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - chain: Chain rule and Jacobian-vector products [reviewed, tour 31] text exercises
 - random-variables: Random variables [reviewed, tour 6] pack text
 - expectation: Expectation [reviewed, tour 7] pack text
-- variance: Variance [reviewed, tour 14] pack text
+- variance: Variance [reviewed, tour 9] pack text
 - gaussians: Gaussians [planned]
 - bayes: Bayes' rule [planned]
 - sampling: Sampling [reviewed, tour 8] pack text exercises
 - monte-carlo: Monte Carlo estimates [reviewed, tour 48] pack text exercises
-- cross-entropy: Cross-entropy [reviewed, tour 11] pack text exercises
-  - entropy: Entropy [reviewed, tour 10] pack text exercises
+- cross-entropy: Cross-entropy [reviewed, tour 12] pack text exercises
+  - entropy: Entropy [reviewed, tour 11] pack text exercises
   - kl: KL divergence [reviewed, tour 54] text exercises
   - priors-map: Priors and MAP [planned]
-- mle: Maximum likelihood [reviewed, tour 12] pack text exercises
+- mle: Maximum likelihood [reviewed, tour 13] pack text exercises
 - statistical-bias-variance: Statistical bias and variance [planned]
-- sgd: Gradient descent and SGD [reviewed, tour 9] pack text exercises
+- sgd: Gradient descent and SGD [reviewed, tour 10] pack text exercises
   - momentum: Momentum [reviewed, tour 62] text
   - decay: Learning rate decay [reviewed, tour 67] text
 - adam: Adam [reviewed, tour 63] pack text exercises
@@ -59,7 +59,7 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - trees: Decision trees [reviewed] text exercises
 - boosting: Boosting [reviewed] text exercises
 - generalisation: Train and test error [reviewed, tour 43] pack text exercises
-  - recipe: The model, loss and optimizer recipe [reviewed, tour 13] text exercises
+  - recipe: The model, loss and optimizer recipe [reviewed, tour 14] text exercises
   - bias-variance-tradeoff: Bias-variance tradeoff [reviewed] text exercises
   - double-descent: Double descent [reviewed] text exercises
 
@@ -140,10 +140,10 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 5. Model compression (28)
 
-- redundancy: Where the parameters go [reviewed, tour 49] text
+- structured: Structured pruning [reviewed, tour 50] pack text
+  - redundancy: Where the parameters go [reviewed, tour 49] text
   - magnitude: Magnitude pruning [reviewed] text
   - lottery: Lottery tickets [reviewed] text
-  - structured: Structured pruning [reviewed, tour 50] pack text
   - learned-masks: Learnable masks [reviewed, tour 51] text
   - factorisation: Factoring a deployed layer [reviewed] pack text
 - soft-labels: Soft labels [reviewed, tour 52] pack text

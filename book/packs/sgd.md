@@ -426,3 +426,9 @@ Folders under `library/papers/`: bcn18, robbins-monro, goyal17, shallue19, sutsk
 Computation: every number marked "ours, computed" or "simulated" came from a numpy script (seed 0; 400,000 runs for section 4.3). It asserted: simulation within 2% of the exact gap at η = 0.1, 0.5, 1, k = 80; exact ≤ bound for k < 200 at η = 0.01, 0.1, 0.7, 1; all passed. The script was kept in `/tmp/sgdcheck/sgd.py`; the finisher should write `checks/sgd.py` from the formulas of sections 4.3, 5, 8 and 8.4.
 
 Not opened or not verified: Rosenblatt, Widrow-Hoff, Novikoff, Kiefer-Wolfowitz, Polyak 1964, Nesterov 1983, Ruppert, Polyak-Juditsky originals; momentum in Rumelhart, Hinton and Williams 1986 (a text search found nothing: do not claim it without opening the paper); Hoffer et al. 2017; SVRG, SAGA and SAG originals (from `bcn18` and Murphy); Goh's article was skimmed, not used for any number.
+
+## Textbook pages from the old plan
+
+PDF pages, as printed by `tools/sources.py page`.
+
+- Murphy, section 8.2.4, p. 317, and section 8.4, pp. 322-328: standard account.

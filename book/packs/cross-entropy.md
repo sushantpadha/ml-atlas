@@ -321,3 +321,9 @@ In `public/figures/cross-entropy/`. Rescaled and checked at 390 px wide.
 - `library/papers/aldrich-fisher/paper.pdf` is a broken PDF (`pdftotext` fails); not needed here, `mle` may care.
 - The Delétang abstract/table discrepancy in section 10.
 - Web links for Shannon, Murphy, Bishop, Duchi and SSBD are the usual public addresses and were not fetched.
+
+## Textbook pages from the old plan
+
+PDF pages, as printed by `tools/sources.py page`.
+
+- Shalev-Shwartz and Ben-David, section 24.1.2, p. 345: the decomposition as true risk.

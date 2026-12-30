@@ -8,11 +8,11 @@ Read this first when resuming, then issue #12. Update it after every step.
 - `library/` has 10 linked books and 83 downloaded papers. A record's `file` in `book/sources.json` names a copy that is not in `library/papers/<id>/`.
 - #13, #14, #15, #16, #27 and #29 are merged. The library move has run: 2350 files before and after, `.sources/` is gone, and bad copies are in `library/other/bad/`.
 - `tools/chapters.ts` runs the chapter scripts in four processes, about two minutes. `initialisation.py` alone takes 90 seconds, so more processes do not help.
-- `book/sources.json` has 997 records, one for each work. 78 titles still look like filenames, and three are bot-check messages (`mcnprequest`, `openreviewverifying`, `webwayback`).
+- `book/sources.json` has 989 records, one for each work. 18 titles are unverified, and 13 records are likely wrong links from old searches. `findings/sources.md` lists both.
 
 ## Next
 
-Part 4 (#18) is merged. Part 8 (#26) is merged. Part 5 is cleaned and under review. Parts 0, 3 and 7 are being cleaned, each on a branch `<issue>-part-<n>-plans`. An Opus review follows each, and the coordinator applies its fixes. Findings for the owner go in `docs/migration/findings/`. A second agent is looking for free copies of the papers `tools/sources.py missing` names.
+Part 4 (#18) is merged. Part 8 (#26) is merged. Part 5 (#23) is merged. Part 0 (#19) is merged. In the plan of `linear`, change its `sameIdea` from `projections` to `least-squares` once Part 1 is merged. Parts 3, 6 and 7 are cleaned and under review. Parts 1 and 2 are being cleaned, each on a branch `<issue>-part-<n>-plans`. An Opus review follows each, and the coordinator applies its fixes. Findings for the owner go in `docs/migration/findings/`. `library-missing.md` lists the six cited works we still lack.
 
 Issues in this order: #17 with #18 to #26, #8, #28.
 

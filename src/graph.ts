@@ -115,6 +115,7 @@ export const route = [
   ...new Set(
     [
       "tour",
+      "shapes",
       "initialisation",
       "embeddings",
       "softmax",
@@ -123,10 +124,14 @@ export const route = [
       "a1",
       "data",
       "monte-carlo",
+      "learned-masks",
+      "families",
       "stages",
+      "fitnets",
       "clip-kd",
       "paper",
       "repository",
+      "warmup",
       "decay",
       "results",
       ...graph.filter((n) => n.onRoute).map((n) => n.id),

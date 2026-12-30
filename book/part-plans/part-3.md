@@ -85,7 +85,7 @@ BERT hides some input tokens and trains an encoder that reads both left and righ
 A transformer whose mask lets each position read only itself and earlier tokens computes every next-token distribution of a sequence in one pass. For any parameters their product is a normalised distribution over fixed-length sequences with a given first token, so maximum likelihood on raw text becomes one classification per position.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Language model, GPT, Context window, Teacher forcing, In-context learning.
-- graph-edges: needs block, tokens, embeddings, masks; needed by decoding, vlm, sequence-kd, sft, policy-gradients, chain-of-thought, agents-tools; covers masks, bert; same idea as mle, recipe, discriminative-generative, nearest-neighbours; trades off with bert.
+- graph-edges: needs block, tokens, embeddings, masks; needed by decoding, vlm, sequence-kd, reverse-kl, traces, sft, policy-gradients, chain-of-thought, agents-tools; covers masks, bert; same idea as mle, recipe, discriminative-generative, nearest-neighbours; trades off with bert.
 
 ## tokenisers: Tokenisers
 

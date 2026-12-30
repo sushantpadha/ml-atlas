@@ -1,14 +1,20 @@
-<Section id="gate" title="One branch speaks, the other decides">
+A Transformer feed-forward layer applies the same learned function independently to each token row. SwiGLU lets one linear projection modulate another before the output projection. It improves held-out log perplexity in a controlled comparison at equal feed-forward parameter count, though that experiment does not isolate why the product helps.
 
-In the original MLP a hidden unit asks one question of the token and then clips the answer. The same number decides whether the unit is on and what it says. Split those roles. Let one matrix compute what each unit would like to say. Let a second matrix compute how open the unit's gate is. Multiply the two, unit by unit.
+<Section id="gate" title="The SwiGLU feed-forward layer">
+
+A ReLU feed-forward layer first projects a token row and replaces negative entries with zero. Each projected coordinate thus determines both whether the unit contributes and what value it contributes. A gated linear unit separates these roles by computing two projections of the same token.
+
+> **SwiGLU.** Apply SiLU to one projection, multiply its coordinates by those of the other projection, and project the result back to the model width.
+
+For a token row $x$ of width $d$ and hidden width $m$, the bias-free layer uses $W,V$ of shape $d\times m$ and $W_2$ of shape $m\times d$. Which hidden units contribute, and what width keeps the parameter count fixed?
 
 $$
 \operatorname{FFN}(x)=\big(\operatorname{SiLU}(xW)\odot xV\big)W_2,\qquad \operatorname{SiLU}(a)=\frac{a}{1+e^{-a}}.
 $$
 
-SiLU, also called Swish, is a soft version of the clipped line. It is close to $a$ for large positive inputs and close to zero for large negative ones. The circle with a dot means multiply matching entries.
+Here $\odot$ denotes coordinatewise multiplication. SiLU, also called Swish with unit slope parameter, approaches $a$ for large positive $a$ and approaches zero for large negative $a$.
 
-Take three units. Their gate inputs are $2$, $0$ and $-2$, and they want to say $1$, $3$ and $2$. Predict which unit is loudest.
+Take gate inputs $2$, $0$ and $-2$, with corresponding content coordinates $1$, $3$ and $2$. Predict which unit has the largest product magnitude.
 
 <figure>
 <table>
@@ -16,38 +22,42 @@ Take three units. Their gate inputs are $2$, $0$ and $-2$, and they want to say 
 <tbody>
 <tr><td>1</td><td>2</td><td>1.762</td><td>1</td><td>1.762</td></tr>
 <tr><td>2</td><td>0</td><td>0</td><td>3</td><td>0</td></tr>
-<tr><td>3</td><td>−2</td><td>−0.238</td><td>2</td><td>−0.477</td></tr>
+<tr><td>3</td><td>-2</td><td>-0.238</td><td>2</td><td>-0.477</td></tr>
 </tbody>
 </table>
-<figcaption>The second unit has the largest content and a closed gate, so it contributes nothing. Inputs are invented and gates are computed.</figcaption>
+<figcaption>The second unit has the largest content coordinate, but its zero gate makes its product zero.</figcaption>
 </figure>
 
-The word gate suggests a value between zero and one. Here it can exceed one and dip slightly below zero. Read it as a volume knob that the token turns.
+SiLU can amplify a coordinate when the gate exceeds one or reverse its sign when the gate is negative.
 
 </Section>
 
-<Section id="budget" title="Three matrices for the price of two">
+<Section id="budget" title="Parameter budget and evidence">
 
-A gated layer has three matrices. To compare fairly you must make it narrower. The usual MLP has two matrices of $4d^2$ numbers. Give the gated one a hidden width of two thirds of $4d$ and its three matrices add up to the same $8d^2$. Shazeer did this in the experiments, and LLaMA uses the same factor.
+A plain bias-free MLP of hidden width $4d$ has $8d^2$ parameters across two matrices. SwiGLU has $3dm$ parameters, so equating the budgets gives $m=8d/3$, or two thirds of $4d$. [Shazeer (2020), section 3.1](https://arxiv.org/pdf/2002.05202), uses hidden widths $3072$ and $2048$. [Touvron et al. (2023), section 2.2](https://arxiv.org/pdf/2302.13971), report a nominal width of $2(4d)/3$ for LLaMA.
 
-At equal size, the gated versions came out ahead. After $524288$ training steps the log perplexity was $1.677$ with ReLU and $1.636$ with SwiGLU. Lower is better. The paper gives no explanation. Its closing line credits divine benevolence.
+In [Shazeer (2020), Table 1](https://arxiv.org/pdf/2002.05202), held-out log perplexity after $524288$ training steps was $1.677$ with ReLU and $1.636$ with SwiGLU at equal feed-forward parameter count. Lower is better. The paper gives no explanation. Its closing line credits divine benevolence.
 
-The product lets two features of a token interact directly. In a plain layer each unit is a bent sum. Here a unit can compute something like one feature times another. That is a reading of the formula and not a proof that it causes the improvement.
+Each SwiGLU unit directly couples two learned linear features of the same token. A ReLU unit applies its nonlinearity to a single learned linear feature. The comparison establishes the measured improvement for this setup, while the product interpretation follows from the formula.
 
-Not every model keeps the two thirds. Mistral 7B uses width $4096$ and hidden width $14336$, a factor of $3.5$. Read the config before you estimate a size.
+[Jiang et al. (2023), Table 1](https://arxiv.org/pdf/2310.06825), report model width $4096$ and hidden width $14336$ for Mistral 7B, a factor of $3.5$. Use the actual hidden width when counting parameters.
 
-If an MLP loads without errors and behaves badly, check the roles of the two input matrices. They have the same shape. Swapping gate and content changes the output and raises no complaint.
+The input matrices have identical shapes, so shape validation cannot detect a checkpoint that swaps them. The swap generally changes the output because SiLU acts on only one branch.
 
 <details>
 <summary>What happens if you remove the SiLU and keep the product?</summary>
-You get a bilinear layer. It is still not linear in the token, because two linear maps of it are multiplied. The paper tests this and finds it better than plain ReLU.
+
+The product is bilinear in the two projected rows and quadratic in the common token row. Doubling the row quadruples the result. Its held-out log perplexity was $1.648$ after $524288$ steps in [Shazeer (2020), Table 1](https://arxiv.org/pdf/2002.05202).
+
 </details>
 
 <details>
 <summary>At width 4096, how many weights does the gated layer have with hidden width 14336?</summary>
-Three matrices of 4096 by 14336 give 176160768, about 31 percent more than a plain layer with four times the width.
+
+Three matrices of 4096 by 14336 give 176160768 weights, about 31 percent more than a plain layer whose hidden width is four times the model width.
+
 </details>
 
-Section 2 of Shazeer's paper lists the gated variants and Table 1 compares them.
+[Shazeer (2020), section 2](https://arxiv.org/pdf/2002.05202), defines SwiGLU and the other gated variants.
 
 </Section>

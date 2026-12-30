@@ -4,7 +4,7 @@
 
 Take $N$ tokens and head width $d_h$, so that $Q,K,V\in\mathbb R^{N\times d_h}$, and compute $Y=(QK^\top)V$. The $N\times N$ matrix $QK^\top$ still sits in the middle and still does not fit on the chip. Can one streaming multiprocessor (SM) compute its part of $Y$ without ever holding that square?
 
-Assign it a tile of $128$ queries, so that the corresponding $128$ rows of $Y$ are its task. These need the scores of the queries against every key, which at $N=4096$ is a $128\times4096$ block, $1$ MB in float16 and still too large. However, row $i$ of the output is a sum over keys,
+Assign it a tile of $128$ queries, so that the corresponding $128$ rows of $Y$ are its task. These need the scores of the queries against every key, which at $N=4096$ is a $128\times4096$ block, $1$ MiB in float16 and still too large. However, row $i$ of the output is a sum over keys,
 
 $$
 Y_i=\sum_{j=1}^{N}(Q_i^\top K_j)\,V_j,
@@ -65,7 +65,7 @@ This is the order that [Dao et al. (2022, Theorem 2)](https://arxiv.org/abs/2205
 
 ### The L2 cache
 
-The count above charges every load to device memory, and the L2 cache can do better. All keys and values of this head take $1$ MB, while the A100's L2 holds $40$ MB. If they stay resident there while the SMs work through them, only the first load of each tile comes from device memory. Repeated loads then run at L2 speed. The L2 read bandwidth of $5120$ bytes per clock at $1410$ MHz is over four times the $1555$ GB/s of device memory ([NVIDIA, 2020, A100 whitepaper](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf)).
+The count above charges every load to device memory, and the L2 cache can do better. All keys and values of this head take $1$ MiB, while the A100's L2 holds $40$ MB. If they stay resident there while the SMs work through them, only the first load of each tile comes from device memory. Repeated loads then run at L2 speed. The L2 read bandwidth of $5120$ bytes per clock at $1410$ MHz is over four times the $1555$ GB/s of device memory ([NVIDIA, 2020, A100 whitepaper](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf)).
 
 The scheme is that of [tiled matrix multiplication](/chapter/cache-tiled-matmul), which loads two tiles, combines them on the chip and keeps a running sum. Here two products are chained, and each tile of the intermediate matrix is created and consumed between them.
 

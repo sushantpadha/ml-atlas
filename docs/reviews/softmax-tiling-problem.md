@@ -1,6 +1,6 @@
 PASS (2026-12-30)
 
-Checked: the tile and true weights, Z_1, Z_2 and the 13% share, the recombination identity, overflow thresholds for float32 and float16, two-pass FLOP factor, 1 MB of keys and values. Sources: Dao et al. Section 3.1 and Algorithm 1; Milakov and Gimelshein Sections 3 and 3.1. Facts were checked in commit 8713bcc.
+Checked: the tile and true weights, Z_1, Z_2 and the 13% share, the recombination identity, overflow thresholds for float32 and float16, two-pass FLOP factor, 1 MiB of keys and values. Sources: Dao et al. Section 3.1 and Algorithm 1; Milakov and Gimelshein Sections 3 and 3.1. Facts were checked in commit 8713bcc.
 
 Fixed: rewritten to the style guide, with an abstract, a core statement and descriptive titles.
 

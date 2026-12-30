@@ -91,10 +91,8 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 3. Attention and transformers (28)
 
+- tokens: Tokens [reviewed, tour 19] text exercises
 - embeddings: Embeddings [reviewed, tour 20] text exercises
-  - tokens: Tokens [reviewed, tour 19] text exercises
-  - tokenisers: Tokenisers [reviewed] text exercises
-  - bpe: Byte pair encoding [reviewed] text exercises
 - attention: Attention as a soft lookup [reviewed, tour 25] text exercises
   - scaling: Why we divide by the square root of d_h [reviewed, tour 26] text exercises
 - positions: Position information [reviewed, tour 29] pack text exercises
@@ -108,16 +106,18 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - gpt: GPT [reviewed] pack text exercises
   - masks: Causal and padding masks [reviewed, tour 28] text exercises
   - bert: BERT [reviewed] text exercises
+- tokenisers: Tokenisers [reviewed] text exercises
+- bpe: Byte pair encoding [reviewed] text exercises
 - decoding: Decoding [reviewed] text exercises
   - decoder-sampling: Sampling strategies [reviewed] text exercises
 - mqa: Multi-query attention [reviewed] text exercises
 - gqa: Grouped-query attention [reviewed] text exercises
 - mla: Multi-head latent attention [reviewed] text exercises
+- sliding-window: Sliding-window attention [reviewed] text exercises
+- sparse-attention: Sparse attention [reviewed] text exercises
 - linear-attention: Linear attention [reviewed] text exercises
-  - sliding-window: Sliding-window attention [reviewed] text exercises
-  - sparse-attention: Sparse attention [reviewed] text exercises
-  - state-space-models: State space models [reviewed] text exercises
-  - hybrids: Attention and state space hybrids [reviewed] text exercises
+- state-space-models: State space models [reviewed] text exercises
+- hybrids: Attention and state space hybrids [reviewed] text exercises
 - moe: Mixture of experts [reviewed] text exercises
 
 ## Part 4. Contrastive and multimodal learning (15)

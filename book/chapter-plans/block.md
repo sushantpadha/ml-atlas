@@ -42,8 +42,8 @@ research:
 - attention: one head, and the collapse of rows without residual paths
 - heads: splitting the width into heads, and what trained heads do
 - positions: how token order enters the rows
-- gpt: the causal mask and why the whole network stays causal
+- masks: hiding future and padding keys
+- gpt: why the whole network stays causal
 - layernorm: the norm, its gradient and its invariances
-- initialisation: signal scale and gradients through deep stacks
 - checkpointing: which activations training stores and which it recomputes
 - structured: pruning heads and hidden units

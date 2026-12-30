@@ -8,7 +8,7 @@ map-parent: attention
 question: "What computation does a transformer perform on each token after attention mixes tokens?"
 essence: "After attention, the same two-layer network rewrites each token's row on its own, widening it, applying a nonlinear function and mapping it back. Without that function the two layers collapse into one affine map."
 graph-edges:
-  needs: [mlp, activations, shapes]
+  needs: [mlp, activations, shapes, attention]
   coveredBy: [block]
   sameIdea:
     - { to: attention, why: "Both sum values by how well keys match. Here the keys are learned weights." }

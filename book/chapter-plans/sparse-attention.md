@@ -5,10 +5,9 @@ tier: standard
 status: reviewed
 map-parent: sliding-window
 question: "How can selected long-range links supplement local attention?"
-essence: "A sparse pattern scores only chosen query-key pairs. A local-window layer followed by one that reads at intervals of about the square root of the length gives every earlier position a path to each later one with far fewer pairs, though a path does not mean a trained model uses it."
+essence: "A sparse pattern scores only chosen query-key pairs. A layer with a local window about the square root of the length wide, then one that reads at intervals of that same size, gives every earlier position a path to each later one with far fewer pairs, though a path does not mean a trained model uses it."
 graph-edges:
   needs: [sliding-window, attention]
-  coveredBy: [linear-attention]
 research:
   pack: false
   sources: [sparse, longformer, bigbird, nsa]

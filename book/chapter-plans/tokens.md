@@ -9,7 +9,6 @@ question: "What units does a transformer process after text or images enter it?"
 essence: "Text is cut into pieces from a fixed list and an image into square patches of a fixed size, and each becomes one row of the model's input. Smaller units give more rows, and full self-attention, which scores every ordered pair of rows, costs the square of their number."
 graph-edges:
   needs: [shapes]
-  coveredBy: [embeddings]
   sameIdea:
     - { to: naive-bayes, why: "Both cut a text into units from a fixed list. Naive Bayes uses only which units occur and how often, while a token sequence keeps their order." }
     - { to: k-means, why: "A k-means codebook also turns continuous input into ids from a fixed list, by replacing each vector with the index of its closest centre." }

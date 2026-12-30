@@ -7,7 +7,7 @@ map-parent: gqa
 question: "How can attention store a compressed key-value representation during decoding?"
 essence: "Multi-head latent attention caches one short vector per token and lets each head derive its keys and values from it by learned matrices, scoring against the vector directly. This shrinks the cache many times at the cost of more arithmetic per cached token."
 graph-edges:
-  needs: [heads, attention]
+  needs: [heads, attention, rope]
   coveredBy: [kv-cache]
   sameIdea:
     - { to: pca, why: "Both keep a short code per item and rebuild a larger vector from it by a linear map." }

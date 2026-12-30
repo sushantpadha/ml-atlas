@@ -25,7 +25,6 @@ Pages:
 The text does not have these. `decoder-sampling` covers truncation and temperature.
 
 - Typical sequences: let tokens be independent with probabilities 0.6 and 0.4. The mode costs 0.51 nats per token and a typical draw 0.67 (ours). This assumes independent tokens. A claim about language needs an ergodic theorem.
-- Temperature on a two-step tree at T = 0.5: token A has probability 0.69 when tempering token by token and 0.58 when tempering whole sequences (ours).
 - Minimum Bayes risk with sampling: samples can stand in for the mode, both as candidates and as pseudo-references.
 - `eikema-mode`, p. 4 (sec. 4) and pp. 6-9 (sec. 7): minimum Bayes risk loses to beam search on English-German news (31.5 against 34.9 METEOR, p. 7) and wins mainly with little data.
 - `finlayson-degeneration`, Theorem 1 and Corollary 1, pp. 4-5: truncation. It assumes a bound on how much the model underestimates. This does not justify p = 0.9.
@@ -41,7 +40,7 @@ The text does not have these. Part of the old plan's material now lives in `stat
 
 - `alman-song`, p. 3, theorems 1.3-1.4: hardness of approximating softmax attention. It assumes SETH, width d of order log n and entries of order sqrt(log n). It is not unconditional.
 - `performer`, pp. 3-6, lemmas 1-2: positive random features and their variance.
-- Mamba-2 relates a state space recurrence to a kind of attention. The relation does not cover every state space model, so state its restriction. `mamba2`, pp. 13-18 (recheck: the page numbers were shifted when first written).
+- Mamba-2 relates a state space recurrence to a kind of attention. The relation does not cover every state space model, so state its restriction. `mamba2`, sec. 5, pp. 16-18 (Corollary 5.1 and Theorem 5.2, p. 17). The state matrix must be a scalar times the identity (pp. 16, 34).
 - `zoology`, pp. 4-8: recall in practice. `lra`: an early benchmark.
 - Murphy (`pml-book`), pp. 563-567, sec. 15.6: taxonomy. Bishop, sec. 13.3: linear dynamical systems.
 

@@ -6,7 +6,7 @@ status: reviewed
 tour: true
 map-parent: block
 question: "What does a convolutional network know about images in advance, and what does it cost a transformer to learn it instead?"
-essence: "ViT cuts an image into patches, projects each to a token row and runs an unmasked transformer encoder, reading one added class row to classify. With pixels as tokens, relative position scores and enough heads and width, one attention layer can approximate any convolution as closely as wanted, which says nothing about what training on patches finds."
+essence: "ViT cuts an image into patches, projects each to a token row and runs an unmasked transformer encoder, reading one added class row to classify. With pixels as tokens, relative position scores and enough heads and width, one attention layer can approximate any convolution on bounded inputs as closely as wanted, which says nothing about what training on patches finds."
 graph-edges:
   needs: [block, embeddings, positions]
   replaced:

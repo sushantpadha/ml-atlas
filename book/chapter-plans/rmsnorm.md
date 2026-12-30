@@ -5,7 +5,7 @@ tier: short
 status: reviewed
 map-parent: block
 question: "How can a layer control activation scale without subtracting the mean?"
-essence: "RMSNorm divides each token's features by their root mean square and applies a learned gain, without subtracting the mean. Ignoring the small stabilising constant, its output does not change when a row is rescaled, but unlike layer norm it changes when a constant is added to every feature."
+essence: "RMSNorm divides each token's features by their root mean square and applies a learned gain, without subtracting the mean. Ignoring the small stabilising constant, its output does not change when a row is rescaled by a positive number, but unlike layer norm it changes when a constant is added to every feature."
 graph-edges:
   needs: [layernorm, variance]
   coveredBy: [block]

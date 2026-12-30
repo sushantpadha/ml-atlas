@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { offline } from "./offline.ts";
 import { collectOccurrences } from "./glossary-hits.ts";
+import { exercisesDir, orderFile, plansDir, readBook } from "./src/book.ts";
 import { defineConfig } from "vite";
 import mdx from "@mdx-js/rollup";
 import math from "remark-math";
@@ -76,28 +77,29 @@ export default defineConfig({
   plugins: [
     offline(),
     {
+      // The browser gets the data of src/book.ts instead of the code that reads it.
+      name: "atlas-book",
+      enforce: "pre",
+      load(id) {
+        if (id !== resolve("src/book.ts")) return;
+        this.addWatchFile(resolve(orderFile));
+        for (const dir of [plansDir, exercisesDir])
+          for (const file of readdirSync(dir))
+            this.addWatchFile(resolve(dir, file));
+        return "export const book = " + JSON.stringify(readBook());
+      },
+    },
+    {
       name: "atlas-prose",
       resolveId(id) {
-        if (/^virtual:(outlines|words|prose|glossary|status)$/.test(id))
+        if (/^virtual:(outlines|words|prose|glossary)$/.test(id))
           return "\0" + id;
       },
       load(id) {
-        const kind = /^\0virtual:(outlines|words|prose|glossary|status)$/.exec(
+        const kind = /^\0virtual:(outlines|words|prose|glossary)$/.exec(
           id,
         )?.[1];
         if (!kind) return;
-        if (kind === "status") {
-          const statusPath = resolve("docs/status.json");
-          this.addWatchFile(statusPath);
-          const raw = JSON.parse(readFileSync(statusPath, "utf8")) as Record<
-            string,
-            { status: "drafted" | "reviewed" | "done" }
-          >;
-          const statuses = Object.fromEntries(
-            Object.entries(raw).map(([k, v]) => [k, v.status]),
-          );
-          return "export default " + JSON.stringify(statuses);
-        }
         const chaptersDir = resolve("src/chapters");
         const files = readdirSync(chaptersDir).filter((file) =>
           file.endsWith(".mdx"),

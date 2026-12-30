@@ -1,4 +1,4 @@
-import { revision } from "./revision";
+import { book } from "./book";
 import { createRoot } from "react-dom/client";
 import {
   Component,
@@ -935,7 +935,9 @@ function Section({
   children: ReactNode;
 }) {
   const chapter = useContext(Reading).id;
-  const review = revision[chapter];
+  const prediction = book.exercises[chapter]?.prediction.find(
+    (p) => p.after === id,
+  );
   return (
     <section id={id}>
       <details open>
@@ -950,13 +952,13 @@ function Section({
           <IconHash width={13} height={13} />
         </a>
         {children}
-        {review?.after === id && (
+        {prediction && (
           <div className="prediction">
             <div className="kicker">Predict what comes next</div>
-            <p>{review.question}</p>
+            <p>{prediction.question}</p>
             <details>
               <summary>Check your prediction</summary>
-              <p>{review.answer}</p>
+              <p>{prediction.answer}</p>
               {(byId.get(chapter)?.needs.length ?? 0) > 0 && (
                 <div className="pred-prereqs">
                   Need a refresher?{" "}
@@ -1045,7 +1047,7 @@ const Reader = memo(function Reader({
   setProgress: SetProgress;
 }) {
   const Content = loaded.get(n.id);
-  const review = revision[n.id];
+  const recall = book.exercises[n.id]?.recall;
   const ticks = progress[n.id] ?? [];
   const toggle = (key: string) =>
     setProgress((now) => {
@@ -1227,16 +1229,16 @@ const Reader = memo(function Reader({
             <p>{n.idea}</p>
           </div>
         )}
-        {review && (
+        {recall && (
           <div className="recall">
             <h2>Quick revision</h2>
             <ul>
-              {review.recall.map(([anchor, bullet]) => (
-                <li key={anchor}>
-                  {bullet}{" "}
+              {recall.map(({ section, text }) => (
+                <li key={section}>
+                  {text}{" "}
                   <a
-                    aria-label={"Revisit " + anchor}
-                    href={"#/" + n.id + "/" + anchor}
+                    aria-label={"Revisit " + section}
+                    href={"#/" + n.id + "/" + section}
                   >
                     Revisit
                   </a>

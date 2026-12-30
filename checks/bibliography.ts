@@ -474,7 +474,6 @@ const files = git(
   "ls-files",
   "src/chapters",
   ".sources/packs",
-  ".sources/frames",
   "docs/reviews",
   "checks",
 )

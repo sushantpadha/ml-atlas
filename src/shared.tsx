@@ -6,6 +6,7 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
+import { book } from "./book";
 import { byId, type Chapter } from "./graph";
 import { IconInfo } from "./icons";
 import sources from "./sources.json";
@@ -24,7 +25,6 @@ export function useStored<T>(key: string, initial: T | (() => T)) {
   return [value, set] as const;
 }
 import outlines from "virtual:outlines";
-import statusMap from "virtual:status";
 // The section list of a written chapter, or undefined for a planned one.
 export const written = (id: string) => outlines[id];
 export type ChapterStatus = "planned" | "drafted" | "reviewed" | "done";
@@ -55,8 +55,9 @@ export const statusInfo: Record<
     summary: "Reviewed, verified, and signed off",
   },
 };
+const statuses = new Map(book.chapters.map((c) => [c.id, c.status]));
 export const chapterStatus = (id: string): ChapterStatus =>
-  statusMap[id] ?? "planned";
+  statuses.get(id) ?? "planned";
 export function StatusBadge({
   status,
   compact = false,

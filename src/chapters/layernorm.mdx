@@ -1,0 +1,189 @@
+Layer normalisation standardises the features of one example by their own mean and standard deviation, then applies a learned gain and offset. No statistic is shared between examples, so a token is normalised the same way alone or in a batch, during training or after it. We derive its backward pass from two projections and find which changes of the weights and inputs it ignores. Its main limit is that exact scale invariance needs $\epsilon=0$ and holds for a whole weight matrix, not for each neuron.
+
+<Section id="introduction" title="Introduction and history">
+
+<Link id="batchnorm">Batch normalisation</Link> standardises each feature with a mean and variance taken over the examples of a batch. The output for one example therefore depends on which other examples arrived with it. Inference must substitute stored population statistics, and a small batch gives noisy ones. A recurrent network would also need separate statistics for each time step, although a test sequence may be longer than every training sequence.
+
+[Ba, Kiros and Hinton (2016)](https://arxiv.org/pdf/1607.06450#page=2) removed the dependence by changing the set of numbers that share a statistic. They kept the pattern of batch normalisation, namely standardise and then restore a learned scale and offset, but computed the mean and variance over the hidden units of one layer for one training case. Their main applications were recurrent networks. The original transformer [used layer normalisation](https://arxiv.org/pdf/1706.03762#page=3) after each residual addition, and many later models moved it in front of each sublayer, as <Link id="block">the transformer block</Link> explains.
+
+> **Layer normalisation.** For one row $x\in\mathbb R^d$ with mean $\mu$ and variance $\sigma^2$, both taken over its $d$ entries, $\operatorname{LN}(x)=g\odot(x-\mu\mathbf 1)/\sqrt{\sigma^2+\epsilon}+\beta$, where $g,\beta\in\mathbb R^d$ are learned and $\epsilon>0$ is a small constant.
+
+Here $\mathbf 1$ is the vector of ones and $\odot$ multiplies entry by entry. Which numbers share $\mu$ and $\sigma$? What gradient passes back through them? Which changes to the network leave its output unchanged, and what does the layer discard?
+
+</Section>
+
+<Section id="axis" title="The axis of normalisation">
+
+For a batch of sequences $X\in\mathbb R^{B\times N\times d}$, the statistics are taken over the last axis alone. There is one pair $(\mu,\sigma)$ for each token, so both have shape $B\times N\times1$, while $g$ and $\beta$ have shape $d$ and are shared by all tokens. The layer has $2d$ parameters and costs $O(d)$ operations per token. PyTorch's `nn.LayerNorm(d)` implements this with the biased variance and $\epsilon=10^{-5}$ by default, and behaves identically in training and evaluation mode.
+
+A small table separates the two axes. Let the rows of
+
+$$
+X=\begin{pmatrix}1&2&6\\5&4&0\\3&9&3\end{pmatrix}
+$$
+
+be three examples. Layer normalisation of the first row uses $\mu=3$ and $\sigma^2=14/3$ and returns about $(-0.93,-0.46,1.39)$, with $g=\mathbf 1$, $\beta=0$ and $\epsilon=0$. Batch normalisation of the first column instead standardises $(1,5,3)$ and returns about $(-1.22,1.22,0)$. Changing the second or third row changes the second answer and leaves the first alone.
+
+In convolutional networks the name has a wider meaning. [Wu and He (2018)](https://arxiv.org/pdf/1803.08494#page=3) pool over channels and both spatial axes, whereas the transformer version pools over features only, separately at each position.
+
+<figure>
+<img src="figures/batchnorm/axes.webp" alt="Four cubes with axes for batch, channels and spatial positions, showing which entries share statistics under batch, layer, instance and group normalisation." />
+<figcaption>Blue cells share one mean and variance. Their N is our batch size B and C counts features. Wu and He, <a href="https://arxiv.org/pdf/1803.08494#page=3">Group Normalization</a>, fig. 2.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="backward" title="The backward pass">
+
+Set $\epsilon=0$ and let $P=I-\mathbf 1\mathbf 1^\top/d$, the projection that subtracts the mean. Since $\lVert Px\rVert=\sqrt d\,\sigma$, the standardised row is
+
+$$
+\hat x=\frac{x-\mu\mathbf 1}{\sigma}=\sqrt d\,\frac{Px}{\lVert Px\rVert}.
+$$
+
+Layer normalisation is therefore two projections in turn, first onto the vectors of mean zero and then radially onto the sphere of radius $\sqrt d$ inside that subspace. This shows the Jacobian directly. The radial map $v\mapsto\sqrt d\,v/\lVert v\rVert$ removes the component of a small change along $v$ and multiplies the rest by $\sqrt d/\lVert v\rVert$. Composing it with $P$ gives
+
+$$
+J=\frac{\partial\hat x}{\partial x}=\frac1\sigma\Big(P-\frac{\hat x\hat x^\top}{d}\Big),\qquad \sigma>0 .
+$$
+
+A change of $x$ along $\mathbf 1$ moves the mean, which is subtracted, and a change along $\hat x$ alters only the spread, which is divided out. The remaining $d-2$ directions are multiplied by $1/\sigma$. For $d=2$ no direction remains, so no gradient passes.
+
+With $\epsilon>0$, put $s=\sqrt{\sigma^2+\epsilon}$ and $\hat x=(x-\mu\mathbf 1)/s$. The same differentiation as in <Link id="batchnorm">batch normalisation</Link>, over features in place of examples, gives $J=(I-\mathbf 1\mathbf 1^\top/d-\hat x\hat x^\top/d)/s$. The direction $\mathbf 1$ is still removed exactly. The direction $\hat x$ now has eigenvalue $\epsilon/s^3$, smaller than $1/s$ by the factor $\epsilon/(\sigma^2+\epsilon)$ but not zero. For $d\ge3$ the spectral norm of $J$ is $1/s$.
+
+Now let $q=\partial\mathcal L/\partial y$ be the gradient arriving at the output $y=g\odot\hat x+\beta$, and $p=g\odot q$. The symmetry of $J$ gives
+
+$$
+\frac{\partial\mathcal L}{\partial x}=\frac1s\Big(p-\bar p\,\mathbf 1-\hat x\,\overline{p\odot\hat x}\Big),\qquad
+\frac{\partial\mathcal L}{\partial g}=\sum q\odot\hat x,\qquad
+\frac{\partial\mathcal L}{\partial\beta}=\sum q,
+$$
+
+where a bar denotes the mean over the $d$ features and the sums run over tokens. The gradient for one token's $x$ uses that token's statistics and no others. For the row $(1,2,6)$ with $g=\mathbf 1$, $\epsilon=0$ and $q=(1,0,0)$, the formula gives about $(0.176,-0.220,0.044)$. Its entries sum to zero, and its inner product with $x$ is zero.
+
+<CodeOnly>
+
+~~~python
+import torch
+
+x = torch.tensor([1., 2., 6.], dtype=torch.float64, requires_grad=True)
+q = torch.tensor([1., 0., 0.], dtype=torch.float64)    # gradient at the output
+y = torch.nn.functional.layer_norm(x, (3,), eps=0)
+y.backward(q)
+
+h = y.detach()
+s = x.detach().std(correction=0)
+by_hand = (q - q.mean() - h * (q * h).mean()) / s
+torch.testing.assert_close(x.grad, by_hand)
+print(x.grad)                                          # about [0.176, -0.220, 0.044]
+~~~
+
+</CodeOnly>
+
+</Section>
+
+<Section id="invariance" title="Invariances">
+
+Let $z=xW$, with no bias, feed the layer. Here $x$ is a row, and column $w_k$ of $W$ holds the incoming weights of neuron $k$. Because the statistics pool all the neurons, a change to one column moves $\mu$ and $\sigma$ for every output. Take $x=(1,1)$ and
+
+$$
+W=\begin{pmatrix}0&1&2\\1&1&4\end{pmatrix},\qquad xW=(1,2,6).
+$$
+
+| Change to $W$ | $z$ | $\operatorname{LN}(z)$ |
+| --- | --- | --- |
+| none | $(1,2,6)$ | $(-0.93,-0.46,1.39)$ |
+| $10W$ | $(10,20,60)$ | unchanged |
+| add $(1,2)^\top$ to every column | $(4,5,9)$ | unchanged |
+| multiply the first column by $10$ | $(10,2,6)$ | $(1.22,-1.22,0)$ |
+
+In general, $\operatorname{LN}(az+c\mathbf 1)=\operatorname{LN}(z)$ for $a>0$ when $\epsilon=0$, and the shift $c$ is ignored for every $\epsilon$. In the weights this means that $W\to aW$ and $W\to W+v\mathbf 1^\top$ leave the output unchanged, for any vector $v$. Rescaling one example $x$ by $a>0$ also changes nothing. [Ba et al., table 1](https://arxiv.org/pdf/1607.06450#page=4) contrast this with batch normalisation, which ignores the scale of each neuron's weights and a recentring of the whole dataset, but not the rescaling of a single example. Layer normalisation ignores neither of the first two.
+
+The invariances restrict the gradient. Differentiating $\mathcal L(aW)=\mathcal L(W)$ at $a=1$, and $\mathcal L(W+v\mathbf 1^\top)=\mathcal L(W)$ at $v=0$, gives for $\epsilon=0$
+
+$$
+\langle W,\nabla_W\mathcal L\rangle=0,\qquad(\nabla_W\mathcal L)\,\mathbf 1=0,
+$$
+
+where $\langle\cdot,\cdot\rangle$ sums the entrywise products. In the example with $q=(1,0,0)$, the three columns have $w_k^\top\nabla_{w_k}\mathcal L$ of about $(0.176,-0.441,0.265)$. Only their sum vanishes. A plain gradient step is thus orthogonal to $W$ as a whole, so $\lVert W\rVert_F$ cannot decrease, and the direction of the matrix turns more slowly as its norm grows. This is the effective step size of <Link id="batchnorm">batch normalisation</Link>, applied to one matrix instead of to each neuron. Momentum, adaptive optimisers and weight decay change this law.
+
+The constant $\epsilon$ weakens the scale identity to
+
+$$
+\langle W,\nabla_W\mathcal L\rangle=\sum_{\text{tokens}}\frac{\epsilon}{\sigma^2+\epsilon}\;\hat x\cdot\frac{\partial\mathcal L}{\partial\hat x},
+$$
+
+which follows from the eigenvalue $\epsilon/s^3$ above, with $\hat x$ here the standardised $z$. The right side is small when $\sigma^2\gg\epsilon$. When $\sigma^2\ll\epsilon$ the layer is nearly the linear map $z\mapsto(z-\mu\mathbf 1)/\sqrt\epsilon$, and scale is far from ignored.
+
+</Section>
+
+<Section id="stream" title="Symmetry of the pre-LN transformer">
+
+In a pre-LN transformer each sublayer reads a normalised copy of the residual stream and adds its result back, with one final layer norm before the output head. The input of a norm is then a sum of many outputs. Multiplying one attention output matrix $W_O$ by ten changes the proportions of that sum, so the invariance of a single matrix does not carry over.
+
+The matrices that write into the stream are invariant together. Call these the **writers**: the token embedding, any learned position embedding, and every attention and MLP output matrix with its bias.
+
+**Proposition.** Let $\epsilon=0$, let the stream enter every sublayer and the output head only through a layer norm, and let the head's weights not be tied to the embedding. Multiplying all writers by one $a>0$ leaves the logits unchanged.
+
+*Proof.* The embeddings make the initial stream $a$ times as large. Suppose the stream before some sublayer is $a$ times the original. Its norm returns the original normalised copy, so the computation inside the sublayer is unchanged up to its output matrix, and the sublayer writes $a$ times its old update. The sum is again $a$ times the original. By induction this holds at the end, where the final norm removes $a$. $\square$
+
+Differentiating at $a=1$ gives $\sum_{\theta}\langle\theta,\nabla_\theta\mathcal L\rangle=0$ over the writers $\theta$, although each term alone is generally nonzero. A shift has a stronger form. Adding the same constant to all $d$ output features of any one writer adds a constant vector to the stream, which every later norm removes for every $\epsilon$. Hence $(\nabla_\theta\mathcal L)\mathbf 1=0$ for each output matrix $\theta$, with features along its columns.
+
+The conditions matter. A tied head is scaled along with the embedding, so the logits change. A fixed sinusoidal position vector added to the stream does not scale and breaks the argument too. With $\epsilon=10^{-5}$ the symmetry is approximate while the stream's variance is large beside $\epsilon$, and fails when it is not. In a small random two-layer model of ours, $a=10$ changed the logits by less than $10^{-3}$, while $a=10^{-3}$ changed them by more than $1$.
+
+The proposition also shows what the norm does not control. It normalises the copy, while the stream itself may grow with depth. The placement of the norm and its effect on training belong to <Link id="block">the block</Link>, and RMSNorm, which keeps the scale invariance and gives up the shift invariance, to <Link id="rmsnorm">its own page</Link>.
+
+</Section>
+
+<Section id="values" title="Effect on activation values">
+
+Within one token and one forward pass, $\hat x_k=(x_k-\mu)/s$ is a line in $x_k$ with slope $1/s$. Is layer normalisation then a linear rescaling? It is not, because $\mu$ and $s$ are functions of $x$. As a map it is nonlinear, and across tokens the slopes differ. A token with a small spread is magnified and a token with a large spread is compressed.
+
+<figure>
+<img src="figures/layernorm/token-lines.webp" alt="Two scatter plots of layer norm output against input in a vision transformer. Points of one colour, from one token, lie on a line, and the pooled points form an S shape." />
+<figcaption>Input (horizontal) against normalised output, before gain and offset, at two layer norms of a trained vision transformer. One colour is one token. Tokens with a wide range have shallow slopes, and together the points trace an S-shaped curve. Zhu et al., <a href="https://arxiv.org/pdf/2503.10622#page=4">Transformers without Normalization</a>, fig. 4, left panels.</figcaption>
+</figure>
+
+For each token the output also forgets $\mu$ and, up to $\epsilon$, $\sigma$. Two rows that differ by a positive scale and a shift produce the same result, so later layers can learn these two numbers only from the unnormalised path, such as the residual stream. The token's features are now coupled, since changing one feature changes all the normalised values, but different tokens remain uncoupled.
+
+</Section>
+
+<Section id="evidence" title="Evidence and limits">
+
+[Ba et al.](https://arxiv.org/pdf/1607.06450#page=6) trained a recurrent image and sentence retrieval model with and without layer normalisation. The normalised model reached its best validation result in $60\%$ of the time of the baseline, and caption retrieval at rank one rose from $46.6\%$ to $48.5\%$. In their preliminary [convolutional experiments](https://arxiv.org/pdf/1607.06450#page=10), layer normalisation trained faster than no normalisation but batch normalisation did better. The authors suggest that units near image borders have different statistics from the rest. For a ResNet-50 on ImageNet with $32$ images per GPU, [Wu and He, table 1](https://arxiv.org/pdf/1803.08494#page=5) report validation errors of $23.6\%$ for batch and $25.3\%$ for layer normalisation. These numbers concern the convolutional version on one task.
+
+Nor is the layer indispensable in transformers. [Zhu et al. (2025)](https://arxiv.org/pdf/2503.10622) replaced it by $\gamma\odot\tanh(\alpha x)+\beta$, with learned $\alpha,\gamma,\beta$, imitating the S-shaped curve above. A ViT-B reached $82.5\%$ on ImageNet against $82.3\%$ with layer norm, and training diverged when the $\tanh$ was replaced by the identity. This shows that for those models and recipes a fixed squashing function can take the norm's place. It does not show which property of layer norm mattered, or that the replacement works elsewhere.
+
+Layer normalisation also does not prevent the rows of an attention stack from collapsing together, as <Link id="block">the block</Link> discusses. Why normalisation speeds optimisation is still disputed, and most of the tests of competing explanations used batch normalisation on image classifiers.
+
+### Check yourself
+
+<details>
+<summary>A network applies layer norm to a hidden vector of width two, with epsilon zero. What can the layers below it learn?</summary>
+
+Nothing through this path. The two standardised entries are always $(1,-1)$ or $(-1,1)$ when the inputs differ, so the output is locally constant and the Jacobian is zero.
+
+</details>
+
+<details>
+<summary>An image encoder divides its embedding by its Euclidean norm, without subtracting the mean. What follows for the gradient that reaches the embedding, and for a longer embedding?</summary>
+
+This is the radial projection without $P$. The loss is unchanged when the embedding $v$ is rescaled by $a>0$, so the gradient is orthogonal to $v$. It need not sum to zero, since a shift is not ignored. The gradient at $av$ is $1/a$ times the gradient at $v$, and an equal step turns a longer embedding through a smaller angle.
+
+</details>
+
+<details>
+<summary>A language model ties its output head to its token embedding. You scale every writer to the stream by ten, the embedding included. Why do the logits change?</summary>
+
+The stream is ten times as large and the final norm removes that factor. The head, however, is the scaled embedding, so the logits are ten times as large (with a head that has no bias). The softmax probabilities become sharper.
+
+</details>
+
+<details>
+<summary>A server batches one user's tokens with another's. Can the second user change the first user's layer norm outputs?</summary>
+
+Not through layer norm, since every statistic is computed within one token. Other parts of a system could still couple them, so this is a statement about the layer alone.
+
+</details>
+
+</Section>

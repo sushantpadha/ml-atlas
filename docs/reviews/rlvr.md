@@ -9,3 +9,5 @@ Added claims: blind checker errors only scale the gradient (script); maximum of 
 Unverified (minor): the advice to read winning samples and test a hand-written answer is practice, uncited.
 
 Where to look: npm run check and browser not run; figure label at the top edge at 390 px. New sources: dapo (in graph list), yue-rlvr.
+
+Strict review (issue #9, 2026-12-30): renamed one section title.

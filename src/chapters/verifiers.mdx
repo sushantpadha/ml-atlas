@@ -68,13 +68,13 @@ Choosing the best of $n$ candidates by a learned score is a form of optimisation
 
 <Section id="kinds" title="What a verifier certifies">
 
-The model above ignores how often an acceptance can be trusted when the verifier gives a yes or no. Suppose it accepts a right solution with probability $t$ and a wrong one with probability $f$. By Bayes' rule,
+The model above ignores how often an acceptance can be trusted when the verifier gives a yes or no. Suppose it accepts a right solution with probability $t$ and a wrong one with probability $\beta$. By Bayes' rule,
 
 $$
-P(\text{right}\mid\text{accepted})=\frac{pt}{pt+(1-p)f}.
+P(\text{right}\mid\text{accepted})=\frac{pt}{pt+(1-p)\beta}.
 $$
 
-With $t=0.9$ and $f=0.05$, an accepted solution is right with probability $0.95$ when $p=0.5$, $0.67$ when $p=0.1$ and $0.15$ when $p=0.01$. The same verifier is less reliable on a harder problem, because wrong solutions outnumber right ones by more.
+With $t=0.9$ and $\beta=0.05$, an accepted solution is right with probability $0.95$ when $p=0.5$, $0.67$ when $p=0.1$ and $0.15$ when $p=0.01$. The same verifier is less reliable on a harder problem, because wrong solutions outnumber right ones by more.
 
 A learned verifier is a reward model whose label is right or wrong instead of preferred (<Link id="reward-models" />). It needs no human judge when the answers are known. Since its labels come from final answers, a solution in which two mistakes cancel is labelled correct. <Link id="process-rewards" /> looks inside the steps to address this.
 

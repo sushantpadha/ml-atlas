@@ -24,14 +24,6 @@ Before reading on, count the correct answers under each grading rule. The same p
 
 </Section>
 
-<Section id="comparison" title="Comparing model reports">
-
-Start with the evaluation protocol above, then record the exact model version and date, the benchmark version, the prompt and tool interface, the effort and token budget, the number of attempts and the rule for returning an answer. Name the tester and distinguish a developer's numbers from independent runs. Report quality alongside tokens, latency or cost at the stated setting. Compare paired outcomes where both systems answered the same questions, and use <Link id="contamination" /> to check whether the questions test unseen material.
-
-A shared tester can run both models under one protocol. If two reports used different benchmarks or allowed different tools, the reported scores describe two different systems or tasks. <Link id="emergence" /> applies this rule to scaling curves, and <Link id="frontier-today" /> applies it to dated model reports.
-
-</Section>
-
 <Section id="noise" title="Standard errors and paired comparisons">
 
 Model A solves $24$ of $30$ competition problems and model B solves $22$. To decide whether A is better, treat the $30$ problems as independent draws from the larger population of problems that the authors could have written. Another draw would give other scores. With $s_i\in\{0,1\}$ the score on question $i$ and $p$ the success rate on the population, the mean of $n$ scores has standard error
@@ -67,6 +59,14 @@ compare(A, B, questions):
 The last comment in the code concerns clusters. When several questions share a passage, their scores tend to move together, the draws are not independent, and the formula applied per question usually understates the error. One then treats the passages as the independent units. Repeated answers to one question are likewise not new questions. With $K$ sampled answers per question, the variance of the mean score splits as $(V_q+V_a/K)/n$, where $V_q$ is the variance of the expected score across questions and $V_a$ the average variance between answers to one question ([Miller, section 3](https://arxiv.org/pdf/2411.00640)). Raising $K$ reduces only the second term.
 
 A further error arises from selection. Evaluate ten versions of a model that are equally good, each with success rate $60\%$ on $30$ problems, and report the best. In a simulation with independent outcomes the winner averages $74\%$. The maximum of noisy scores is biased upwards, so a set used to choose a model cannot also give an unbiased report of its quality. That needs a further set.
+
+</Section>
+
+<Section id="comparison" title="Comparing model reports">
+
+The two sources of error above give a procedure for reading two published scores. First establish that the protocols agree. Record the exact model version and date, the benchmark version, the prompt and tool interface, the effort and token budget, the number of attempts and the rule for returning an answer. Name the tester and distinguish a developer's numbers from independent runs. Report quality alongside tokens, latency or cost at the stated setting. Then compare paired outcomes where both systems answered the same questions, and use <Link id="contamination" /> to check whether the questions test unseen material.
+
+A shared tester can run both models under one protocol. If two reports used different benchmarks or allowed different tools, the reported scores describe two different systems or tasks. <Link id="emergence" /> applies this rule to scaling curves, and <Link id="frontier-today" /> applies it to dated model reports.
 
 </Section>
 

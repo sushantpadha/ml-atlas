@@ -34,7 +34,6 @@ errors = [1, -2, 100, 2]
 assert sum(errors[i]**2 for i in order[1:]) / 3 == 3
 assert sum(e**2 for e in errors) / 4 == 2502.25
 assert 147 * 768 == 112896 and 147 * 8192 == 1204224
-assert 2 * 3 * (3 * 2 - 4) == 12
 
 # At a corner two neighbours suffice. Interior sites have four.
 p_isolated = sum(count * comb(146, j) / comb(195, j)

@@ -9,3 +9,5 @@ Added claims: GPUs 34% more energy efficient per year since 2008 (Epoch AI).
 Unverified: the model card calls 700 W both the TDP and PUE-adjusted. Llama energy is an upper estimate from rated power.
 
 Where to look: energy per operation compares average with rated power.
+
+Strict review (issue #9, 2026-12-30): one sentence.

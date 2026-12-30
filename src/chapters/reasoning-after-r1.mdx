@@ -2,15 +2,15 @@ Reasoning models released after R1 let the length of the chain of thought be set
 
 <Section id="dial" title="Controlling reasoning length">
 
-[R1](#r1-generation) showed openly how rewards on checked answers can produce long chains of thought. Long reasoning is a waste for "what time is it in Tokyo", though, and the [chapter on test-time compute](#test-time-compute) showed that the extra tokens help some questions far more than others. A deployed model therefore needs a control over how long it reasons.
+[R1](#/r1-generation) showed openly how rewards on checked answers can produce long chains of thought. Long reasoning is a waste for "what time is it in Tokyo", though, and the [chapter on test-time compute](#/test-time-compute) showed that the extra tokens help some questions far more than others. A deployed model therefore needs a control over how long it reasons.
 
 > **The comparison rule.** A reported score is a property of a model at a stated effort, budget and tool setting, and two scores are comparable only when those settings are known.
 
-Three open reports show different ways to build the control. The simplest has two modes. Qwen3 was fine-tuned on examples with and without reasoning, switched by a flag in the prompt. Its budget needs no further training. When the reasoning reaches the limit, an instruction to stop and answer is inserted into it, and the model continues from there. GLM-5 also switches reasoning on or off per turn, and when it is on the model thinks before every response and tool call.
+Three open reports show different ways to build the control. The simplest has two modes. [Qwen3](https://arxiv.org/abs/2505.09388) (May 2025) was fine-tuned on examples with and without reasoning, switched by a flag in the prompt. Its budget needs no further training. When the reasoning reaches the limit, an instruction to stop and answer is inserted into it, and the model continues from there. [GLM-5](https://arxiv.org/pdf/2602.15763) (February 2026) also switches reasoning on or off per turn, and when it is on the model thinks before every response and tool call.
 
 The dated model reports and their settings are [collected in Frontier](#/frontier-today/effort-settings).
 
-To have several effort levels that each use their tokens well, the budget can enter the reward. Kimi K3 estimates an initial budget for each problem and, when a trajectory exceeds a multiple $\tau$ of it, replaces the task reward with $-1$, even if the answer is right. Training starts with a relatively large $\tau$ for the max level and then lowers it to obtain high and low levels. Nine experts, three task domains at three efforts, are then distilled into one model.
+To have several effort levels that each use their tokens well, the budget can enter the reward. [Kimi K3, section 4.1.2](https://arxiv.org/pdf/2607.24653) (August 2026) estimates an initial budget for each problem and, when a trajectory exceeds a multiple $\tau$ of it, replaces the task reward with $-1$, even if the answer is right. Training starts with a relatively large $\tau$ for the max level and then lowers it to obtain high and low levels. Nine experts, three task domains at three efforts, are then distilled into one model.
 
 <CodeOnly>
 
@@ -22,11 +22,15 @@ def reward(right, tokens, budget): return -1 if tokens > budget else (1 if right
 
 The sample shows the rule with rewards of $\pm 1$, so an overlong right answer is worth the same as a wrong one.
 
+What length does such a reward ask for? Suppose, as a simplification of our own, that on a given problem the policy can choose the number $n$ of reasoning tokens, and that its answer is then right with probability $q(n)$, which increases with $n$ and flattens. With no budget the expected reward $2q(n)-1$ always favours more tokens, however small the gain, so nothing stops the growth in length that <Link id="r1-generation">R1-Zero</Link> showed. With a cap at $\tau b$, for an estimated budget $b$, the expected reward is $2q(n)-1$ up to the cap and $-1$ beyond it, so the best choice is $n=\tau b$. The cap therefore fixes the length by itself and does not depend on how flat $q$ has become. All adaptation to the difficulty of the problem has to come from $b$, which is why the budget is estimated for each problem.
+
+The obvious alternative charges a price $\lambda$ per token and maximises $2q(n)-1-\lambda n$. Its optimum satisfies $2q'(n)=\lambda$, so reasoning stops when one more token adds less than $\lambda/2$ to the chance of being right. Take $q(n)=q_\infty(1-e^{-n/c})$, where $c$ is the length at which the problem begins to yield. The optimal length is $c\log\big(2q_\infty/(\lambda c)\big)$ when this is positive, and zero otherwise. With $q_\infty=0.9$ and $\lambda=10^{-4}$ it is about $2900$ tokens for $c=1000$ and about $6000$ for $c=4000$, but zero for $c=20000$. A price thus gives up on hard problems, since a long attempt costs more than its expected reward, whereas a cap with a budget scaled to the problem still asks for the attempt. The model ignores that lengths are random, in which case a policy under a hard cap should aim somewhat below it.
+
 </Section>
 
-<Section id="compare" title="Comparing score and cost together">
+<Section id="compare" title="Comparing scores at different efforts">
 
-Use the [evaluation protocol](#/evaluation/comparison) to check whether two reported scores are comparable. <Link id="test-time-compute" /> works through how much the additional solved questions at a higher effort cost.
+With an effort control, a model is described by a curve of accuracy against tokens instead of a single point. Two models can be ordered without further assumptions only where one curve lies above the other, that is, where one model is at least as accurate at every token budget. If the curves cross, the order depends on the budget, and a comparison of each model at its own maximum effort compares two different budgets. The [evaluation protocol](#/evaluation/comparison) lists what has to match before two reported scores are set side by side, and [the comparison of effort settings](#/test-time-compute/effort-cost) works out what the additional solved questions at a higher effort cost.
 
 <details>
 <summary>What happens to a model that is trained only with tight budgets?</summary>

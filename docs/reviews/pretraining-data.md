@@ -9,3 +9,5 @@ Added claims: Broder's AltaVista test, history of C4, GPT-3 and Gopher filters (
 Unverified, minor: RefinedWeb's 450 by 20 setting is taken from FineWeb appendix E.1, not from the RefinedWeb paper. Common Crawl's 2007 start is from FineWeb section 2.
 
 Where to look: section "taste" for the selection caveat; the figure label beside the dot at 390 px (npm run browser not run).
+
+Strict review (issue #9, 2026-12-30): moved the MinHash derivation back into the body, where banding depended on it. The appendix keeps the procedure and clusters.

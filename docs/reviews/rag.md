@@ -1,4 +1,4 @@
-DRAFTED (awaiting review): Standard tier. About 4,000 words of body prose by a rough count, above the pack's aim of 2,500 to 3,500.
+DRAFTED (awaiting review): Standard tier. About 4,500 words of body, above the pack's aim of 2,500 to 3,500.
 
 Numbers checked against `.sources/packs/rag.md` on 2026-12-30. The cited papers were not reopened.
 
@@ -13,3 +13,5 @@ Double-check:
 - The prefix-posterior form of the sequence model and the two-passage example are ours.
 - Chen et al. (2017), Voorhees and Tice (1999) and Contriever are credited through the papers that cite them.
 - No source later than 2024 was read.
+
+Style check (issue #9, 2026-12-30): too long for its pack, so the body was cut from about 5,100 to 4,500 words. The cost arithmetic and the fine-tuning detail moved to appendices, repeated results were removed, and hit rate is the one name for that quantity. Facts still await review.

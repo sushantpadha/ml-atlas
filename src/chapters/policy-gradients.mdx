@@ -1,54 +1,56 @@
-<Section id="wall" title="The reward has no slope">
+A language model that is trained on supplied text has a loss with a gradient. A model that writes its own response and receives only a score for it does not, because the response is drawn at random and the scorer need not be differentiable. The policy gradient theorem removes the difficulty. The gradient of the expected reward equals the expected product of the reward and the gradient of the log probability of the sampled response, so it can be estimated from samples and their scores. Subtracting a baseline that does not depend on the sampled response leaves this expectation unchanged and can reduce its variance greatly. The estimator holds only for samples from the current model, and it gives every token of a response the same credit.
 
-You ask a model for a joke, it writes one, and somebody gives it a $1$. You would like to change the weights so that the next joke also gets a $1$. Every loss so far in this book gave you a gradient. Follow it back from here and you hit a wall.
+<Section id="wall" title="Rewards on sampled responses">
 
-The model produces probabilities. Then a random draw picks one word, and the next, and the finished text goes to a judge. Ordinary backpropagation through a discrete token draw gives no useful derivative. The judge may be a person or a test program, and those have no derivative either. You know that the text scored $1$. You do not know which direction in weight space would have made it better.
+Let $\pi_\theta(y\mid x)$ be the probability that a language model with weights $\theta$ gives response $y$ to prompt $x$. In reinforcement learning such a conditional distribution over actions is called a **policy**. Here an action is a token, or the whole response when it is scored as one piece. A judge, which may be a person, a <Link id="reward-models">reward model</Link> or a test program, returns a number $R(x,y)$. We want to raise the expected reward
 
-There is one thing you can still control. You can change how likely the model is to say the same thing again. If the joke was good, make it more likely. If it was bad, make it less likely. Averaging these updates estimates an uphill direction for expected reward. This is the whole idea of policy gradients. The rest of the chapter makes it exact and then makes it usable.
+$$
+J(\theta)=\mathbb E_{y\sim\pi_\theta(\cdot\mid x)}\big[R(x,y)\big].
+$$
 
-"Policy" is the word for a model that chooses actions by drawing from its probabilities. A language model is one. An action is a token, or a whole response if you grade it as one piece.
+Every loss so far in this book was a differentiable function of the model's outputs, so <Link id="backprop" /> gave its gradient. That fails here twice. The response is a sequence of discrete draws, and a small change of $\theta$ either leaves a drawn token as it was or replaces it by another, so the sampled text has no useful derivative. The judge need not have one either, since a unit test returns $0$ or $1$ and says nothing about nearby programs. What does vary smoothly with $\theta$ is the probability of each response. If we can raise the probability of responses that scored well, by the right amounts, we climb $J$ without differentiating the text or the judge.
+
+[Williams (1992)](https://people.cs.umass.edu/~barto/courses/cs687/williams92simple.pdf) gave this argument for networks of stochastic units, showed that the resulting updates follow the gradient of expected reward, and named the family REINFORCE. His form already included a baseline. [Sutton and colleagues (1999)](https://proceedings.neurips.cc/paper/1999/file/464d828b85b0bed98e80ade0a5c43b0f-Paper.pdf) extended it to policies combined with a learned value function. For language models trained from human feedback, [Ahmadian and colleagues (2024)](https://arxiv.org/pdf/2402.14740) returned to this simple estimator and compared it with the more elaborate <Link id="ppo" />.
+
+> **Policy gradient.** For $y$ drawn from $\pi_\theta(\cdot\mid x)$, the vector $\big(R(x,y)-b(x)\big)\,\nabla_\theta\log\pi_\theta(y\mid x)$ has expectation $\nabla_\theta J$, for any baseline $b(x)$ that does not depend on $y$.
+
+Why does the logarithm appear? Why may a baseline be subtracted, and what does it gain? And when does the estimate stop being valid?
 
 </Section>
 
-<Section id="three" title="Three possible answers">
+<Section id="three" title="The score-function estimator">
 
-Shrink the problem until you can see all of it. The model has three possible responses, A, B and C, and starts with equal scores, so each has probability $1/3$. The judge gives A a $1$ and the others $0$. The average reward is $1/3$.
+Take a model with three possible responses A, B and C and equal scores, so that each has probability $1/3$. The judge gives A a reward of $1$ and the others $0$, and $J=1/3$.
 
-Suppose A was drawn. You raise the score of A, and to keep the probabilities fair you lower the others. The size of the push is the reward times "what happened minus what was expected". A happened once and was expected a third of the time, so its push is $2/3$. B and C did not happen and were expected a third of the time, so each gets $-1/3$.
+For softmax scores $s$ with probabilities $p$, the gradient of $\log p_y$ with respect to $s$ is $e_y-p$, where $e_y$ is one at the chosen response and zero elsewhere (<Link id="softmax" />). If A is drawn, the reward times this gradient is $(2/3,-1/3,-1/3)$. If B or C is drawn the reward is zero, and so is the update. Averaging the three cases with their probabilities gives $(0.22,-0.11,-0.11)$, which is also the gradient of $J$ computed directly from the three probabilities. A single sample gives a crude direction, and the mean of the samples is exact.
 
-If B was drawn, the reward is $0$ and nothing moves. The model learns nothing from this sample, although it failed. Keep that in mind.
-
-Average the three cases, each with its probability, and you get $(0.22,-0.11,-0.11)$. Now compute the true slope of the average reward with ordinary calculus. It is the same vector. Single samples point in rough directions, and their average points exactly uphill.
-
-Let $\pi_\theta(y)$ be the probability of response $y$ and $R(y)$ its reward. We want the gradient of $J(\theta)=\sum_y\pi_\theta(y)R(y)$. Fix the prompt and assume a finite set of responses with positive probabilities, as with a softmax and a length cap. The reward does not depend on $\theta$, so
+This is no accident of the example. Fix the prompt, omit it from the notation, and assume a finite set of responses with positive probabilities, as with a softmax and a cap on length. The reward does not depend on $\theta$, so
 
 $$
 \nabla J=\sum_y\nabla\pi_\theta(y)\,R(y).
 $$
 
-This sum runs over all possible responses, far too many to list. We can only draw samples, and samples estimate sums of the form $\sum_y\pi_\theta(y)\cdot(\dots)$. So make that form appear. The chain rule for the logarithm says $\nabla\log\pi=\nabla\pi/\pi$, hence $\nabla\pi=\pi\,\nabla\log\pi$.
+The sum runs over all possible responses, far too many to list. Samples from $\pi_\theta$ can estimate only sums weighted by $\pi_\theta(y)$, so we must make that weight appear. The derivative of the logarithm supplies it, since $\nabla\log\pi=\nabla\pi/\pi$ and hence $\nabla\pi=\pi\,\nabla\log\pi$. Substituting,
 
 $$
 \nabla J=\sum_y\pi_\theta(y)\,R(y)\,\nabla\log\pi_\theta(y)=\mathbb E_{y\sim\pi_\theta}\big[R(y)\,\nabla\log\pi_\theta(y)\big].
 $$
 
-Draw responses, multiply each log probability gradient by its reward, and average. No derivative of $R$ appears anywhere.
+No derivative of $R$ occurs. The result also explains the division by $\pi$. A likely response is drawn often, so without the division it would be reinforced for its frequency as well as for its reward.
 
-For softmax scores $s$ with probabilities $p$, the gradient of $\log p_y$ is $e_y-p$, where $e_y$ is one at the chosen response. This is the "happened minus expected" from above.
-
-A response is a chain of tokens $y_1,\dots,y_n$ after a prompt $x$. Its probability is a product, so its log is a sum.
+A response is a sequence of tokens $y_1,\dots,y_n$, whose probability is a product of conditional probabilities. Its log gradient is therefore a sum,
 
 $$
-\nabla\log\pi_\theta(y\mid x)=\sum_{t=1}^{n}\nabla\log\pi_\theta(y_t\mid x,y_{\lt t}).
+\nabla\log\pi_\theta(y\mid x)=\sum_{t=1}^{n}\nabla\log\pi_\theta(y_t\mid x,y_{\lt t}),
 $$
 
-Every token of the response is pushed by the same reward.
+and the one reward of the response multiplies every term. Each term is the gradient that ordinary next-token training computes for that token.
 
 </Section>
 
-<Section id="baseline" title="Better than expected">
+<Section id="baseline" title="Baselines and variance">
 
-Now let the judge be generous. A gets $11$, B and C get $10$. The best answer is still A, by the same margin. The true slope is the same too, because adding ten everywhere changes no preference. What happens to the samples?
+Now add $10$ to every reward, so that A earns $11$ and B and C earn $10$. Since the probabilities sum to one, this adds the constant $10$ to $J$ and leaves its gradient unchanged. What happens to the samples?
 
 <figure>
 <table>
@@ -64,23 +66,25 @@ Now let the judge be generous. A gets $11$, B and C get $10$. The best answer is
 <figcaption>Our estimated gradients for the scores of A, B and C. The middle column multiplies by the reward, the right one by the reward minus the exact expected reward $31/3$. We round after averaging. The spread is the sum of the three component variances.</figcaption>
 </figure>
 
-Look at the middle column. Whatever you draw gets a huge push up, even B. On average the errors cancel. With a handful of samples they do not, and the model lurches after its last draw.
+In the middle column every drawn response is pushed up strongly, including B and C, which are worse than average. The errors cancel in expectation, but a small batch leaves a large residue that depends on what happened to be drawn. The right column first subtracts the expected reward. A response is then reinforced only by how far it exceeded expectation, and a response below it is pushed down, so failures carry information too. The mean is the same, and the variance is about a thousand times smaller.
 
-The right column first subtracts the average reward. Now only surprise counts. A was better than expected and goes up. B was worse than expected and goes down, so failures finally teach something. The average push has not changed and the spread is a thousand times smaller.
-
-The amount subtracted is called a baseline. Reward minus baseline is called the advantage. Much of what separates one method from another in the next chapters is how they pick the baseline.
-
-Why may you subtract a number $b$ without spoiling the average? Its contribution is
+The quantity subtracted is the **baseline** $b$, and the difference $A=R-b$ is the **advantage**. Subtraction leaves the mean unchanged because its contribution is
 
 $$
 \mathbb E\big[b\,\nabla\log\pi_\theta(y)\big]=b\sum_y\pi_\theta(y)\frac{\nabla\pi_\theta(y)}{\pi_\theta(y)}=b\,\nabla\sum_y\pi_\theta(y)=b\,\nabla1=0.
 $$
 
-The probabilities always add up to one, so pushing all of them up at once is impossible. It suffices for $b$ to be independent of the sampled $y$ given the prompt. Hold it fixed when differentiating the policy loss. Other independent responses to the same prompt can supply this baseline. With $A(x,y)=R(x,y)-b(x)$ the estimate from $m$ samples is
+The step that takes $b$ out of the expectation is the only condition. The baseline may depend on the prompt, on a separate network or on other independent responses to the same prompt, but not on the sampled $y$, and it is held fixed when the loss is differentiated. The methods of the following chapters differ largely in how they choose it. PPO usually trains a network to predict the reward, and <Link id="grpo" /> averages the rewards of several responses to one prompt.
+
+With $A(x,y)=R(x,y)-b(x)$, the estimate from $m$ samples is
 
 $$
 \nabla J\approx\frac1m\sum_{i=1}^m A(x_i,y_i)\sum_t\nabla\log\pi_\theta(y_{i,t}\mid x_i,y_{i,\lt t}).
 $$
+
+Automatic differentiation computes it from a scalar whose gradient is this expression.
+
+<CodeOnly>
 
 ~~~text
 x = batch of prompts                      # [m]
@@ -89,8 +93,12 @@ A = reward(x, y) - baseline(x)            # [m], a constant
 logp = log_prob(model, x, y)              # [m,n], with gradient
 loss = -mean(A * sum(logp over tokens))   # minus, to go uphill
 loss.backward(); step
-throw the samples away                    # they came from the old model
+discard y                                 # drawn from the old model
 ~~~
+
+</CodeOnly>
+
+The three-response example checks the identity numerically. The first tensor printed differentiates $J$ directly, and the second uses only samples and their log probabilities. They agree to two decimals.
 
 <CodeOnly>
 
@@ -109,46 +117,52 @@ sampled, = torch.autograd.grad(surrogate, scores)
 print(exact, sampled)
 ~~~
 
-The first tensor differentiates the average reward directly. The second tensor uses samples and log probabilities only. They agree to two decimals.
-
 </CodeOnly>
 
 </Section>
 
-<Section id="hold" title="What an expert keeps in mind">
+<Section id="hold" title="Interpretation and limits">
 
-Read the loss in the pseudocode once more. Remove $A$ and it is the SFT loss on the model's own samples. So a policy gradient step is fine-tuning on what you just said, weighted by how good it was. SFT uses the same log loss on supplied examples. Those examples need not come from the current policy, so the policy gradient argument need not apply.
+**Relation to supervised fine-tuning.** With $A=1$ the loss above is the loss of <Link id="sft">supervised fine-tuning</Link>, applied to the model's own samples. A policy gradient step is therefore fine-tuning on what the model just wrote, weighted by how much better than expected it was. The likeness is one of form. Supervised examples need not come from the current policy, so fine-tuning on them does not estimate $\nabla J$.
 
-That loss is a tool for producing the right gradient. Its value means nothing. It can go up while the model improves. Watch the average reward on fresh samples instead.
+**The value of the loss.** The scalar was built to have the right gradient at the current weights, and its value has no such meaning. It can rise while the model improves. Progress is measured by the mean reward of fresh samples.
 
-The gradient is honest and blunt. One number for the whole response is spread over all its tokens. If a proof fails at step nine and its advantage is negative, the eight good steps get that same negative weight. Only averaging over many samples sorts out which tokens deserved it. This is called the credit assignment problem, and it is why these methods need so many samples.
+**Credit assignment.** One number is spread over all tokens of a response. If a proof goes wrong at its ninth step and its advantage is negative, the eight correct steps before it receive the same negative weight. Only averaging over many responses separates the tokens that caused the failure from those that accompanied it, which is one reason why the method needs many samples. <Link id="process-rewards" /> score the steps instead.
 
-Samples also go stale. The derivation draws $y$ from the current model. After one update the model has changed, and the old samples describe a model that no longer exists. Reusing them without correction can bias the gradient. PPO is an answer to that.
+**Stale samples.** The expectation is over the current $\pi_\theta$. After an update, the old responses are samples from a different distribution, and reusing them without correction biases the estimate. PPO addresses this with a ratio of probabilities and a limit on its effect.
 
-And the method only reinforces what it sees. With binary rewards, a batch of failures gives no update under the raw estimator. This is why training starts from a model that already succeeds sometimes.
+**Exploration.** Only sampled responses are reinforced. With rewards of $0$ and $1$, a batch without a success gives no update at all under the raw estimator. Training therefore starts from a model that already succeeds sometimes, a condition that <Link id="rlvr" /> makes quantitative.
 
-When training goes nowhere, look at the rewards inside a batch first. Equal rewards give zero advantages if the baseline equals that common reward. Large advantages of one sign can indicate a poor baseline. Then check that the sampled tokens and the log probabilities line up, since an offset by one position fails silently.
+When the mean reward does not move, first look at the rewards inside one batch. If they are all equal and the baseline is their mean, every advantage is zero. If nearly all advantages have one sign, the baseline is poor. Then check that log probabilities and sampled tokens are aligned, since an offset of one position produces no error message.
 
 <details>
 <summary>What happens if you remove the baseline?</summary>
-The average direction stays correct. For a large constant reward offset the variance grows quadratically in the offset. A poorly chosen baseline can also increase variance.
+
+The expected direction stays correct. If all rewards share a large constant offset, the variance grows with the square of that offset. A badly chosen baseline can also increase the variance.
+
 </details>
 
 <details>
 <summary>Every reward is multiplied by ten. What changes?</summary>
-If the baseline scales too, the gradient keeps its direction and grows tenfold. It acts like a larger learning rate, unless the optimiser rescales its steps.
+
+If the baseline scales too, the gradient keeps its direction and grows tenfold. This acts like a larger learning rate, unless the optimiser rescales its steps as Adam does.
+
 </details>
 
 <details>
 <summary>May the baseline be the reward of the same sample?</summary>
+
 No. The advantage would always be zero. The proof needs a baseline that does not depend on the sampled response.
+
 </details>
 
 <details>
 <summary>Why can a unit test serve as a reward when it is not differentiable?</summary>
+
 The gradient passes through the log probability of the sampled text. The reward enters as a plain number.
+
 </details>
 
-Ahmadian et al. show how well this simple estimator works for language models. The PPO paper states the same estimator in its first equation.
+Section 2 of [Ahmadian and colleagues](https://arxiv.org/pdf/2402.14740) sets out the estimator for language models, and equations 1 and 2 of the [PPO paper](https://arxiv.org/pdf/1707.06347) state it with the loss that automatic differentiation uses.
 
 </Section>

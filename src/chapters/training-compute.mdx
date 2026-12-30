@@ -27,13 +27,13 @@ The table tries both routes on GPT-3. The weights and tokens come from the [GPT-
 
 <Section id="two" title="Two estimates of one number">
 
-<Link id="kaplan-scaling" /> derives the dense model estimate $C_{\text{model}}\approx6PD$ for $P$ weights and $D$ training tokens. For a mixture of experts use the parameters active per token, counting shared layers too. A convolution instead reuses each weight at several positions, so count operations per layer. The hardware estimate starts independently of model dimensions. For $n$ chips running $t$ seconds at peak rate $F$, with achieved fraction $u$,
+<Link id="kaplan-scaling" /> derives the dense model estimate $C_{\text{model}}\approx6PD$ for $P$ weights and $D$ training tokens. For a mixture of experts use the parameters active per token, counting shared layers too. A convolution instead reuses each weight at several positions, so its operations are counted layer by layer. Doing this for AlexNet from the layer sizes in its paper gives about $724$ million multiply-adds per image. Two operations per multiply-add, three passes' worth of work for forward and backward together, and $90$ passes over $1.2$ million images give $724\times10^{6}\cdot2\cdot3\cdot90\cdot1.2\times10^{6}\approx4.7\times10^{17}$ operations. The hardware estimate starts independently of model dimensions. For $n$ chips running $t$ seconds at peak rate $F$, with achieved fraction $u$,
 
 $$
 C_{\text{hardware}}=n\,t\,F\,u.
 $$
 
-Its uncertainty usually comes from $u$, which is rarely reported and depends on the chosen precision and the measured interval. An estimate from model dimensions also leaves out costs such as the attention score products, whose share grows with sequence length (<Link id="chinchilla" />).
+Its uncertainty usually comes from $u$, which is rarely reported and depends on the chosen precision and the measured interval. An estimate from model dimensions also leaves out costs such as the attention score products, whose share grows with sequence length (<Link id="kaplan-scaling" />).
 
 If both sides are known we can solve for $u$. A value above one means that an input is wrong. Llama 3.1 405B has $405$ billion parameters and was pretrained on $15.6$ trillion tokens, so $6PD\approx3.8\times10^{25}$, the figure in [Meta's paper](https://arxiv.org/pdf/2407.21783#page=1). The [model card](https://huggingface.co/meta-llama/Llama-3.1-405B) reports $30.84$ million H100 GPU hours of training, and the dense 16-bit [peak of an H100](https://www.nvidia.com/en-us/data-center/h100/) is $989.5$ teraFLOP/s. Hence
 
@@ -43,7 +43,7 @@ $$
 
 This agrees roughly with the paper's own measurement of [$38$ to $43\%$ model utilisation](https://arxiv.org/pdf/2407.21783#page=10) in pretraining. The two need not be equal, since measured throughput leaves out [interrupted time](https://arxiv.org/pdf/2407.21783#page=13) and the card's hours may include later training stages whose operations $6PD$ omits. Had we taken the peak at another number format, $u$ would have changed by the ratio of the peaks, so an estimate from hardware must state its format.
 
-Use those same $30.84$ million device-hours to estimate the bill and energy. At an assumed rental rate of USD $2$ per device-hour the rental alone would cost USD $61.68$ million. Assuming each device averaged $0.5$ kW over those hours gives $15.42$ GWh for the devices, before cooling or other equipment. These are scenario inputs, and <Link id="flops-dollar" /> and <Link id="power" /> explain how to replace them with measured rates. To test <Link id="algorithmic-progress" />, hold the evaluation and its target score fixed, and ask whether a different recipe reaches that target with less than the baseline estimate of $3.8\times10^{25}$ operations. Lower hardware cost by itself leaves that operation count unchanged.
+The same device-hours are the starting point for the money and the energy of a run, which <Link id="flops-dollar" /> and <Link id="power" /> work out.
 
 <CodeOnly>
 

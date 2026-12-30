@@ -14,3 +14,5 @@ Added claims in the rewrite: earlier reranking methods (Wang et al., sections 1 
 Unverified (minor): the advice on reading the count of distinct answers is our reasoning. Browser layout of the figure.
 
 Where to look: the Brown paragraph in section share.
+
+Strict review (issue #9, 2026-12-30): replaced a hidden answer that repeated the body by one on normalisation.

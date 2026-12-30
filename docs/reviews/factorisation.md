@@ -10,3 +10,5 @@ Double-check:
 - Sainath et al. (2013) is cited from its abstract only.
 - The timing covers one CPU, one thread and a synthetic matrix.
 - The link to `low-rank` is only in the graph's needs list. That chapter is not written, so the optimality proof is in this page's appendix and may move there.
+
+Style check (issue #9, 2026-12-30): meets STYLE.md. Two unclear sentences rewritten.

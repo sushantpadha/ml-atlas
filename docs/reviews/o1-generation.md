@@ -9,3 +9,5 @@ Added claims: o1-preview 44.6% and GPT-4o 9.3% (OpenAI appendix); 100 semi-priva
 Unverified: quotations came through a summariser, since openai.com pages are not extracted locally. The function of two budgets is our summary of two plots.
 
 Where to look: the table caption and the paragraph after it.
+
+Strict review (issue #9, 2026-12-30): five chapter links were broken. Replaced a reference to three columns that no longer exist.

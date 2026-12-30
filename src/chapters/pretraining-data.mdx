@@ -41,15 +41,23 @@ $$
 
 With $w=2$, "the red ferry left late" and "the red ferry left early" each have four shingles. They share three of the five distinct ones, so $s=0.6$. FineWeb uses $w=5$.
 
-A MinHash is the smallest hash in a shingle set under a random ordering. Two pages have the same minimum exactly when the smallest shingle of their union belongs to both pages, an event of probability $s$. The appendix derives the estimator and shows how to find candidate pairs without an all-pairs loop.
+Now draw a random function $h$ that orders all possible shingles, and keep for each page only its smallest value, $\min_{x\in A}h(x)$, its **MinHash**. Consider the shingle of $A\cup B$ that receives the smallest value. Every member of the union is equally likely to be that shingle. If it lies in both sets, the two pages have the same minimum, and if it lies in only one, that page has a strictly smaller minimum than the other. Hence
 
-The remedy, called **banding**, is to combine both rules. Split the minima into $b$ groups of $r$, and call two pages a candidate pair if all $r$ minima agree in at least one group. A given group agrees with probability $s^r$, since its functions are independent. All $b$ groups fail with probability $(1-s^r)^b$, so
+$$
+P\big(\min h(A)=\min h(B)\big)=s,
+$$
+
+assuming that $h$ orders the union uniformly at random without ties. A comparison of two whole sets has become a comparison of two numbers that agrees with probability equal to the overlap.
+
+One number gives only a yes or no answer, so we draw $k$ independent functions and keep $k$ minima per page. The fraction of positions that agree estimates $s$ without bias, with standard deviation $\sqrt{s(1-s)/k}$, which is $0.046$ for $k=112$ and $s=0.6$. This estimate still requires visiting every pair. To avoid that we need pages to meet through equality of a key, which can be found by sorting. Requiring all 112 minima to agree would give such a key, but two pages with $s=0.9$ would pass with probability $0.9^{112}<10^{-5}$. Flagging a pair when any one minimum agrees goes wrong in the other direction, because two pages with $s=0.1$ would be flagged with probability above $0.9999$.
+
+The first rule misses real copies and the second flags almost everything. The remedy, called **banding**, requires several agreements together but gives a pair several chances to show them. Split the $k=rb$ minima into $b$ groups of $r$, and call two pages a candidate pair if all $r$ minima agree in at least one group. A given group agrees with probability $s^r$, since its functions are independent. All $b$ groups fail with probability $(1-s^r)^b$, so
 
 $$
 P(\text{flagged})=1-(1-s^r)^b .
 $$
 
-FineWeb takes $r=8$ and $b=14$, aiming at pages with $s\ge0.75$ ([appendix E.1](https://arxiv.org/abs/2406.17557)).
+FineWeb takes $r=8$ and $b=14$, which <Ref id="minhash-mechanics" /> lists step by step, aiming at pages with $s\ge0.75$ ([appendix E.1](https://arxiv.org/abs/2406.17557)).
 
 <figure>
 <svg viewBox="0 0 380 206" role="img" aria-label="Chance of being flagged against the overlap of two pages. The rule stays near zero up to about 0.5, reaches 0.77 at an overlap of 0.75 and is nearly one at 0.9.">
@@ -79,7 +87,7 @@ The choice follows from the harm one wants to prevent. Page-level matching suits
 
 <Section id="taste" title="Quality filters">
 
-A quality filter replaces the question of whether a page is repeated with the question of whether it is worth learning from. The plainest form is a rule on a statistic of the page. FineWeb compared over fifty such statistics between a cleaner and a dirtier sample of one crawl, chose thresholds where the two distributions differed, and kept the rules that helped in small training runs. The three it adopted remove pages in which at most 12% of lines end in punctuation, at least 10% of characters lie in duplicated lines, or at least 67% of lines are shorter than 30 characters. Together they removed about 22% of tokens and raised the average benchmark score by about one point in 28 billion token runs ([Penedo et al. (2024)](https://arxiv.org/abs/2406.17557, section 3.6). The same team rejected C4's strictest punctuation rule, which helped one benchmark but discarded around 30% of tokens (section 3.5).
+A quality filter replaces the question of whether a page is repeated with the question of whether it is worth learning from. The plainest form is a rule on a statistic of the page. FineWeb compared over fifty such statistics between a cleaner and a dirtier sample of one crawl, chose thresholds where the two distributions differed, and kept the rules that helped in small training runs. The three it adopted remove pages in which at most 12% of lines end in punctuation, at least 10% of characters lie in duplicated lines, or at least 67% of lines are shorter than 30 characters. Together they removed about 22% of tokens and raised the average benchmark score by about one point in 28 billion token runs ([Penedo et al. (2024)](https://arxiv.org/abs/2406.17557, section 3.6)). The same team rejected C4's strictest punctuation rule, which helped one benchmark but discarded around 30% of tokens (section 3.5).
 
 One might expect that if removing copies helps, removing them across all 96 crawls at once should help more than removing them inside each crawl. The team tried this first. Global deduplication left 4 trillion tokens, and a model trained on them scored little better than one trained without deduplication, whereas deduplication within each crawl left 20 trillion tokens and a clear gain. To see why, they examined one old crawl, from 2013, from which the global pass had removed about 90%. The surviving 10% was worse than what had been removed, with more advertisements, keyword lists and broken formatting (section 3.4). The authors' hypothesis is that the benefit comes from removing very large clusters, while removing pages repeated fewer than about a hundred times can do harm. Repetition and low quality are thus different properties, and a filter for one is not a filter for the other.
 
@@ -138,17 +146,9 @@ For further reading, sections 3 and 4 of [FineWeb](https://arxiv.org/abs/2406.17
 
 </Section>
 
-<Section id="minhash-mechanics" title="Appendix: MinHash estimates and grouping">
+<Section id="minhash-mechanics" title="Appendix: The banding procedure and clusters">
 
-Now draw a random function $h$ that orders all possible shingles, and keep for each page only its smallest value, $\min_{x\in A}h(x)$, its **MinHash**. Consider the shingle of $A\cup B$ that receives the smallest value. Every member of the union is equally likely to be that shingle. If it lies in both sets, the two pages have the same minimum, and if it lies in only one, that page has a strictly smaller minimum than the other. Hence
-
-$$
-P\big(\min h(A)=\min h(B)\big)=s,
-$$
-
-assuming that $h$ orders the union uniformly at random without ties. A comparison of two whole sets has become a comparison of two numbers that agrees with probability equal to the overlap.
-
-One number gives only a yes or no answer, so we draw $k$ independent functions and keep $k$ minima per page. The fraction of positions that agree estimates $s$ without bias, with standard deviation $\sqrt{s(1-s)/k}$, which is $0.046$ for $k=112$ and $s=0.6$. This estimate still requires visiting every pair. To avoid that we need pages to meet through equality of a key, which can be found by sorting. Requiring all 112 minima to agree would give such a key, but two pages with $s=0.9$ would pass with probability $0.9^{112}<10^{-5}$. Flagging a pair when any one minimum agrees goes wrong in the other direction, because two pages with $s=0.1$ would be flagged with probability above $0.9999$.
+With the FineWeb setting of $14$ groups of $8$ hashes, the whole procedure is as follows.
 
 <CodeOnly>
 

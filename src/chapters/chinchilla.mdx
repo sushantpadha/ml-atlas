@@ -18,7 +18,7 @@ This chapter asks how the rule was measured, what follows from it on a simple mo
 
 The quantity to choose is the pair that minimises the final loss $L(P,D)$ subject to the compute constraint $C\approx 6PD$, where 6 counts the operations per parameter per token in the forward and backward passes. Unlike Kaplan et al., Hoffmann et al. count all parameters, including embeddings. They trained over 400 models, from 70 million to more than 16 billion parameters, on 5 billion to more than 400 billion tokens, with the learning rate decayed over a horizon set to the run's own length, and estimated the optimum in three ways (section 3).
 
-The first fixes a set of model sizes, trains each for four different lengths, and at each compute value keeps the lowest loss reached by any run. The second fixes the compute, varies the size, sets the length to $D=C/(6P)$, and fits a parabola to find the lowest point of each such **IsoFLOP** curve. The third fits one formula for $L(P,D)$ to all runs and minimises it analytically. Fitting $P_{\text{opt}}\propto C^{a}$ gave $a=0.50$, $0.49$ and $0.46$ (table 2), with $D_{\text{opt}}\propto C^{1-a}$. The second method, repeated on the C4 text corpus and on GitHub code, gave $a=0.50$ and $0.53$ (appendix C).
+The first fixes a set of model sizes, trains each for four different lengths, and at each compute value keeps the lowest loss reached by any run. The second fixes the compute, varies the size, sets the length to $D=C/(6P)$, and fits a parabola to find the lowest point of each such **IsoFLOP** curve. The third fits one formula for $L(P,D)$ to all runs and minimises it analytically. Fitting $P_{\text{opt}}\propto C^{\gamma}$ gave $\gamma=0.50$, $0.49$ and $0.46$ (table 2), with $D_{\text{opt}}\propto C^{1-\gamma}$. The second method, repeated on the C4 text corpus and on GitHub code, gave $\gamma=0.50$ and $0.53$ (appendix C).
 
 <CodeOnly>
 
@@ -43,7 +43,7 @@ $$
 L(P,D)=E+\frac{A}{P^{a}}+\frac{B}{D^{b}},\qquad C=6PD .
 $$
 
-The floor $E$ stands for the unpredictability of the text, the second term for what a transformer of $P$ parameters cannot represent, and the third for stopping after $D$ tokens (appendix D.2). Note that $a$ and $b$ are from here on the exponents of the loss. Substituting $D=C/(6P)$ and setting the derivative in $P$ to zero gives
+The floor $E$ stands for the unpredictability of the text, the second term for what a transformer of $P$ parameters cannot represent, and the third for stopping after $D$ tokens (appendix D.2). Substituting $D=C/(6P)$ and setting the derivative in $P$ to zero gives
 
 $$
 -\frac{aA}{P^{a+1}}+bB\left(\frac{6}{C}\right)^{b}P^{b-1}=0
@@ -81,7 +81,7 @@ For a quick estimate, the rule is often reduced to $D=20P$. Then $C=120P^2$ and 
 
 <Section id="why" title="Why the two studies disagreed">
 
-Both studies were careful and their exponents differ widely, $0.73$ against $0.50$. Hoffmann et al. blamed the learning rate schedule (section 2). A schedule lowers the rate toward the end of a run, and much of the final drop in loss happens there. Kaplan et al. used one schedule length and read the loss of shorter trainings from intermediate points, which had not yet had their final decay. Short training then looks worse than it is, and the fit favours large models over more tokens. They also noted that Kaplan's runs were mostly much smaller than theirs, many below 100 million parameters.
+Both studies were careful and their exponents differ widely, $0.73$ against $0.50$. Hoffmann et al. blamed the learning rate schedule (section 2). A schedule lowers the rate toward the end of a run, and much of the final drop in loss happens there. Kaplan et al. used one schedule length and read the loss of shorter trainings from intermediate points, which had not yet had their final decay. A loss read there overstates what a run planned for that length would reach. By their account this undervalued training on fewer tokens, and contributed to the conclusion that size should grow faster than data. They also noted that Kaplan's runs were mostly much smaller than theirs, many below 100 million parameters.
 
 They showed that a mismatched schedule raises the loss, but not that correcting it turns Kaplan's law into theirs. Two groups examined that question in 2024 and reached different accounts.
 

@@ -25,10 +25,10 @@ We ask what the developers disclose, what can be computed from it, and when one 
 
 The last three are mixtures of experts, so a token passes through only the active weights, about $3$ to $5\%$ of the total. The table also leaves out other current models, among them Claude Opus 5.5 and Gemini 4 Neon, whose documents we did not open.
 
-For a model that publishes active weights $P_{\text{active}}$ and pretraining tokens $N$, the usual rule of six operations per active weight per token, derived in <Link id="training-compute" />, gives the arithmetic of pretraining,
+For a model that publishes active weights $P_{\text{active}}$ and pretraining tokens $D$, the usual rule of six operations per active weight per token, derived in <Link id="kaplan-scaling" />, gives the arithmetic of pretraining,
 
 $$
-C\approx6\,P_{\text{active}}N=6\cdot49\times10^{9}\cdot33\times10^{12}\approx9.7\times10^{24}.
+C\approx6\,P_{\text{active}}D=6\cdot49\times10^{9}\cdot33\times10^{12}\approx9.7\times10^{24}.
 $$
 
 That is our estimate for DeepSeek-V4 Pro. The same rule gives $6.8\times10^{24}$ for GLM-5, whose $28.5$ trillion tokens cover all stages of its base model. Both ignore the extra cost of attention over long sequences, reinforcement learning, failed runs and experiments, so neither is the cost of the released model. For the three closed models the honest entry is "unknown". An outside figure for one of them should carry its author and method.
@@ -36,6 +36,8 @@ That is our estimate for DeepSeek-V4 Pro. The same rule gives $6.8\times10^{24}$
 </Section>
 
 <Section id="effort-settings" title="Published effort controls, 2025 to 2026">
+
+A score also depends on how long the model was allowed to reason, and the labs expose that choice in different ways. <Link id="reasoning-after-r1" /> explains the mechanisms. The table records what three reports state about their own controls.
 
 <figure>
 <table>

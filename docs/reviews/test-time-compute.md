@@ -11,3 +11,5 @@ Scope: a rewrite of the existing chapter, not the full SPINE outline (serial com
 Unverified (minor): the standard 6 and 2 operations per weight and token are taken from Snell et al. section 7.
 
 Where to look: npm run check and browser not run; figure labels at 390 px. New source: schaeffer-monkeys.
+
+Strict review (issue #9, 2026-12-30): introduced the five-sample example, renamed a reused symbol and one section title.

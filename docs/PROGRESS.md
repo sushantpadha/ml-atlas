@@ -255,10 +255,10 @@ What compute jumps enabled |  | reviewed | :/Split a compute jump into chips, ti
 Supervised fine-tuning |  | reviewed | :/Grade the answer tokens and teach a model to reply
 LoRA |  | done | :/Show what the rank limit does to the first LoRA step
 Reward models |  | reviewed | :/Fit one score per answer from who beat whom
-Policy gradients |  | done | :/Push sampled answers by their advantage and climb the average reward
-PPO |  | done | :/Reuse a batch of samples and stop when it is used up
+Policy gradients |  | reviewed | :/Push sampled answers by their advantage and climb the average reward
+PPO |  | reviewed | :/Reuse a batch of samples and stop when it is used up
 RLHF |  | reviewed | :/Chase a learned score on a leash and watch the true score turn
-DPO |  | done | :/Read the reward out of the policy and drop the reward model
+DPO |  | reviewed | :/Read the reward out of the policy and drop the reward model
 Constitutional methods |  | reviewed | :/Let a model judge under written rules and cap its confidence
 Chain of thought |  | reviewed | :/Give a model scratch paper and count the layers it buys
 Self-consistency |  | reviewed | :/Let forty samples vote and see when the crowd is wrong
@@ -266,7 +266,7 @@ Verifiers |  | reviewed | :/Pick one right answer out of many and meet the traps
 Process rewards |  | reviewed | :/Mark every line of a solution and find the weak step
 Search over reasoning |  | reviewed | :/Explore partial solutions and cut the branches that cannot win
 RL on verifiable rewards |  | reviewed | :/Reward answers with a program and find the problems that teach
-GRPO |  | done | :/Grade each answer against its siblings and drop the critic
+GRPO |  | reviewed | :/Grade each answer against its siblings and drop the critic
 Test-time compute |  | reviewed | :/Spend compute on the answer and ask when a bigger model is cheaper
 The o1 generation |  | reviewed | :/Separate what was published about o1 from what was guessed
 The R1 generation |  | reviewed | :/Read an open reasoning recipe and price it

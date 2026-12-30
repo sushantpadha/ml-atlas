@@ -1,41 +1,45 @@
-<Section id="detour" title="Is the reward model a detour?">
+The best policy under a reward with a KL penalty is the reference policy reweighted by the exponential of the reward. Direct preference optimisation (DPO) inverts this relation. Every policy then defines a reward, up to a constant for each prompt, and fitting that reward to human comparisons becomes an ordinary classification loss on the policy itself, with no sampling, separate reward model or critic. The loss constrains only the difference between the log ratios of the preferred and the rejected response. Both can therefore become less likely while the loss falls, and since the data are fixed, nothing corrects responses that the policy newly prefers.
 
-RLHF takes comparisons, turns them into a reward model, and uses the reward model to generate a signal for an unstable reinforcement learning loop. You keep four networks in memory and tune a dozen knobs. At the end you have a policy and throw the reward model away.
+<Section id="detour" title="From preferences to a policy without a reward model">
 
-Look at the ends of that chain. Comparisons go in, a policy comes out. Could you train the policy on the comparisons directly, with an ordinary loss and no sampling?
+<Link id="rlhf" /> uses comparisons twice removed. A reward model is fitted to them, and a policy is then optimised against the reward model by reinforcement learning, which needs samples from the policy at every step and up to four networks in memory. The reward model is discarded at the end. The input of this chain is a set of comparisons and its output is a policy, so it is natural to ask whether one loss can connect the two.
 
-The answer hides in the [optimum derived in RLHF](#/rlhf). For a bounded reward and a positive KL penalty there is a unique best policy on the support of the reference. If a reward determines a policy, then a policy should also reveal its reward. Read the formula backwards.
+A first attempt is to raise the probability of preferred responses and lower that of rejected ones. Raising alone is supervised fine-tuning on the winners, which ignores what the comparison says about the losers. Lowering $\log\pi(l)$ has no lower limit, so an objective that simply adds the two can be improved without end by making losers impossible. We need to know how far each probability should move, and the RLHF objective already answers that. For a bounded reward $r$ and a penalty $\beta>0$ it has [exactly one optimal policy](#/rlhf/leash). If the reward determines the policy, the policy should also reveal the reward. [Rafailov and colleagues (2023)](https://arxiv.org/pdf/2305.18290) carried out this inversion.
+
+> **DPO.** Treat $\beta\log\big(\pi_\theta(y\mid x)/\pi_{ref}(y\mid x)\big)$ as the reward of response $y$, and fit $\theta$ by the Bradley-Terry log loss on recorded preferences.
+
+Why is this quantity a reward, what does the loss leave undetermined, and what is lost by not sampling?
 
 </Section>
 
-<Section id="backwards" title="Every policy carries a reward">
+<Section id="backwards" title="The reward implied by a policy">
 
-Take the three answers again, with reference probabilities $0.6$, $0.3$ and $0.1$ and a price of $0.5$. The best policy was $0.07$, $0.27$ and $0.66$. Suppose I show you only the two sets of probabilities. Can you recover the scores $0$, $1$ and $2$?
-
-Using unrounded probabilities, for each answer take the log of new over old and multiply by the price. You get $-1.06$, $-0.06$ and $0.94$. These are the scores, shifted down by the same $1.06$. A shift does not matter, because comparisons only use differences. So the policy itself is a reward model. An answer is worth as much as the policy has raised it over the reference.
-
-Now use the loss of the reward model chapter, with this built-in score in place of a separate network. That is direct preference optimization.
-
-For a fixed prompt, a positive price $\beta$ and a reference with positive probabilities, start from $\pi^*(y)=\frac1Z\pi_{ref}(y)e^{r(y)/\beta}$. Take logs and solve for the reward.
+Fix a prompt and a reference with positive probabilities. The optimum of RLHF is $\pi^*(y)=\frac1Z\pi_{ref}(y)e^{r(y)/\beta}$. Taking logarithms and solving for the reward,
 
 $$
 r(y)=\beta\log\frac{\pi^*(y)}{\pi_{ref}(y)}+\beta\log Z.
 $$
 
-$Z$ sums over all possible answers, so nobody can compute it. But it depends only on the prompt. In the difference between a winner $w$ and a loser $l$ for the same prompt it cancels.
+A response is worth as much as the optimal policy has raised it over the reference. The normaliser $Z$ sums over all possible responses and cannot be computed, but it depends only on the prompt.
+
+Return to the three answers of the RLHF chapter, with reference probabilities $0.6$, $0.3$ and $0.1$, rewards $0$, $1$ and $2$, and $\beta=0.5$. The optimal policy was $0.07$, $0.27$ and $0.66$. From unrounded probabilities, $\beta$ times the log ratio gives $-1.06$, $-0.06$ and $0.94$. These are the rewards, each lowered by $\beta\log Z=1.06$.
+
+Comparisons determine rewards only up to such a shift, as <Link id="reward-models" /> showed, so nothing that the data could tell us is missing. For a winner $w$ and a loser $l$ of the same prompt the unknown term cancels,
 
 $$
-r(w)-r(l)=\beta\left[\log\frac{\pi(w)}{\pi_{ref}(w)}-\log\frac{\pi(l)}{\pi_{ref}(l)}\right]=:z.
+r(w)-r(l)=\beta\left[\log\frac{\pi^*(w)}{\pi_{ref}(w)}-\log\frac{\pi^*(l)}{\pi_{ref}(l)}\right].
 $$
 
-Treat $\pi$ as the trainable policy $\pi_\theta$. In the Bradley-Terry model the probability of preferring $w$ is $\sigma(z)$, so the negative log likelihood and its gradient are
+Now replace the unknown $\pi^*$ by the trainable policy $\pi_\theta$ and call the right side $z$. The Bradley-Terry model gives the preference for $w$ probability $\sigma(z)$, so the negative log likelihood and its gradient are
 
 $$
 L_{DPO}=-\log\sigma(z),\qquad
 \nabla L_{DPO}=-\beta\,(1-\sigma(z))\big[\nabla\log\pi_\theta(w)-\nabla\log\pi_\theta(l)\big].
 $$
 
-Descent favours a larger log probability difference. With shared parameters both log probabilities can fall. The factor $1-\sigma(z)$ is near one for a large negative gap and near zero for a large positive one.
+The factor $1-\sigma(z)$ is the probability that the current policy, read as a reward model, assigns to the wrong verdict. It is near one for a pair ordered wrongly by a wide margin and near zero for one ordered rightly. This supplies the stopping rule that the first attempt lacked: a pair stops pulling once the implied reward gap explains it. If the pairs follow the Bradley-Terry model, are unlimited in number and cover all responses, and the policy can represent any distribution, the minimiser is $\pi^*$, the policy that RLHF would have reached with the true reward.
+
+<CodeOnly>
 
 ~~~text
 lw, ll = sum log_prob(policy, x, winner), same for loser    # [m]
@@ -44,13 +48,15 @@ z = beta * ((lw - rw) - (ll - rl))                          # [m]
 loss = mean(softplus(-z))
 ~~~
 
-There is no sampling, no critic and no reward model. The reference is frozen, so you can compute its log probabilities once and store them. On TL;DR, GPT-4 preferred DPO summaries to the human references about $61\%$ of the time and PPO summaries about $57\%$ of the time. Both peaked at sampling temperature zero. The authors report little tuning of $\beta$ ([Rafailov et al., section 6.2](https://arxiv.org/pdf/2305.18290)).
+</CodeOnly>
+
+The reference is frozen, so its log probabilities can be computed once and stored. On the TL;DR summarisation task, GPT-4 as judge preferred DPO summaries to the human-written references about $61\%$ of the time and PPO summaries about $57\%$, each at its best sampling temperature, which was zero for both. The authors did not tune $\beta$ meaningfully ([section 6.2](https://arxiv.org/pdf/2305.18290)). This is one task with a model as judge, and it does not rank the two methods in general.
 
 </Section>
 
-<Section id="down" title="Both can go down">
+<Section id="down" title="Likelihood displacement and fixed data">
 
-The loss sees one quantity, the difference. Watch four situations with a price of $0.1$. The first two columns say how much the log probability of each answer has changed since the start.
+The loss depends on $\theta$ only through the difference $z$. The table takes $\beta=0.1$ and lists changes in the log probability of each response relative to the reference.
 
 <figure>
 <table>
@@ -65,31 +71,35 @@ The loss sees one quantity, the difference. Watch four situations with a price o
 <figcaption>Our examples of changes in log probability against the reference, and the DPO loss for a price of 0.1. The last two rows have the same loss.</figcaption>
 </figure>
 
-In the last row the preferred answer has become $150$ times less likely than it was. The loss is as low as in the row above, because the other one fell further. Where did the probability go? To other answers outside this pair.
+In the last row the preferred response has become about $150$ times less likely than under the reference, since $e^{-5}\approx0.0067$. The loss is as low as in the row above, because the rejected response fell further. Probabilities sum to one, so the missing mass has gone to responses outside the pair, about which the comparison says nothing. With shared weights this can easily happen, because the two responses often have much text in common and a step that lowers one lowers the other.
 
-This happens in practice. Razin and colleagues call it likelihood displacement. In [their SORRY-Bench experiment, sections 6.1 and 6.2](https://arxiv.org/pdf/2410.08847), refusal was preferred to compliance, but both responses were refusals for over $70\%$ of prompts. A reward model broke ties. On the training prompts, the refusal rate of Llama-3-8B-Instruct fell from $74.4\%$ to $33.4\%$ after DPO.
+[Razin and colleagues (2024)](https://arxiv.org/pdf/2410.08847) named this **likelihood displacement** and showed that it can do harm. They trained models to refuse unsafe prompts, with refusals preferred to compliance. For over $70\%$ of the prompts both sampled responses were refusals, and a reward model chose between them. On the training prompts the refusal rate of Llama-3-8B-Instruct fell from $74.4\%$ to $33.4\%$ after DPO (sections 6.1 and 6.2). Lowering the probability of one refusal moved mass away from refusals as a group.
 
-That points to the main difference from RLHF. DPO never looks at what the policy says today. It learns from a fixed set of answers, often written by other models. If the policy drifts to a new kind of answer, no comparison is there to correct it. Teams reduce the problem by sampling fresh pairs from the current policy, or by adding a term that keeps the winner likely.
+The example also shows the main difference from RLHF. A reinforcement learning loop scores what the policy says now, so a new kind of response is judged as soon as it appears. DPO learns from a fixed set of responses, often written by other models, and no comparison covers what the policy drifts towards. Two common repairs are to collect fresh comparisons on samples from the current policy, and to add a term that keeps the winner likely.
 
-DPO is sometimes described as RLHF without the reward model. A better sentence is that the reward model and the policy share one set of weights. The assumptions stay, including that judges follow the comparison model and that the price was chosen well.
-
-When you train with DPO, plot the log probability of winners and losers separately. Both of the last two rows give the same loss and the same correct preference.
+DPO is therefore not RLHF with an assumption removed. The reward model is still there, sharing its weights with the policy, and the assumptions about judges and about the price $\beta$ remain. What is removed is the sampling loop, along with its cost and its corrections. In training, plot the log probabilities of winners and losers separately, since the loss and the preference accuracy cannot distinguish the last two rows of the table.
 
 <details>
 <summary>What is the loss at the very first step, and why is it the same for every dataset?</summary>
-It is log 2, or 0.69. If the policy starts as a copy of the reference, every log ratio is zero and the gap is zero.
+
+It is $\log 2\approx0.69$. If the policy starts as a copy of the reference, every log ratio is zero and so is every gap.
+
 </details>
 
 <details>
 <summary>What happens if you remove the reference from the formula?</summary>
-The score becomes $\beta$ times the log probability. Long answers have low log probability, so length enters the comparison, and nothing holds the policy near the starting model.
+
+The implied reward becomes $\beta$ times the log probability. Long responses have low log probability, so length enters the comparison, and nothing holds the policy near the starting model.
+
 </details>
 
 <details>
 <summary>Why does the sum Z never need to be computed?</summary>
-It is the same number for both answers to one prompt, and the loss only uses their difference.
+
+It is the same number for both responses to one prompt, and the loss uses only their difference.
+
 </details>
 
-Section 4 of the DPO paper derives the loss and its gradient. Razin et al. explain when winners become less likely.
+Section 4 of the [DPO paper](https://arxiv.org/pdf/2305.18290) derives the loss and its gradient, and [Razin and colleagues](https://arxiv.org/pdf/2410.08847) explain when winners become less likely.
 
 </Section>

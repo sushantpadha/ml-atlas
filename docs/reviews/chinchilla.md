@@ -11,3 +11,5 @@ Noted: the printed constants give 59 (unrounded) or 93 (rounded) tokens per para
 Unverified, minor: the Porian and Pearce numbers are read from text layers, not figures. Pearce and Song's analysis was not reproduced.
 
 Where to look: section "why"; figure labels and its 0.15 vertical range at 390 px (npm run browser not run).
+
+Strict review (issue #9, 2026-12-30): the exponent of compute is now gamma, since a also named a loss exponent. The schedule argument is attributed to Hoffmann et al. (section 2) and matches their wording.

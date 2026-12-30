@@ -11,3 +11,5 @@ Rewrite added: chain rule identity, the KL argument for the frequency fit with i
 Unverified, minor: the pretrained model's reply to the egg question is illustrative.
 
 Where to look: the SVG text at 390 px (npm run browser not run).
+
+Strict review (issue #9, 2026-12-30): states what the LIMA ablations found (section 5), which the text had only mentioned.

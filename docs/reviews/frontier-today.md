@@ -9,3 +9,5 @@ Added claims: the frontier-claim definition, active share, cost per task from th
 Unverified, minor: Epoch's summary (GPT-Ada at 178) and its 15 December item disagree, as the chapter says. Kimi K3's training tokens were not found in its report. The launch page does not state the effort for its table. The Claude Opus 5.5 and Gemini 4 Neon documents were not opened.
 
 Where to look: `npm run check` was not run. New links need `npm run bib`. Check the table with links at 390 px. Reopen every source before changing the date.
+
+Strict review (issue #9, 2026-12-30): training tokens are D as elsewhere. The table of effort controls has an introduction.

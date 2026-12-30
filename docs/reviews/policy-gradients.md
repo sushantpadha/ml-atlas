@@ -1,1 +1,3 @@
 PASS. Verified Schulman equations 1 and 2 and Ahmadian sections 2.2 and 2.3 against the PDFs. Differentiated the normalised sum on fixed support, including the zero baseline contribution conditional on the prompt. Checked all nine two-token sequences, the mean (2,-1,-1)/9, summed component variances and 390 px layout. This is the whole-response estimator with terminal reward.
+
+Strict review (issue #9, 2026-12-30): rewritten to STYLE.md: abstract, history (Williams, Sutton et al., Ahmadian et al.), linked citations, technical titles. Same derivation, table, sample and questions. Status moved from done to reviewed, since the owner signed off the earlier text. The tier says full, but the chapter has about 1,800 words and no source figure, short of a survey.

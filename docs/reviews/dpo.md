@@ -1,1 +1,3 @@
 PASS. Verified Rafailov sections 4 and 6.2 and Razin sections 6.1 and 6.2. The partition term cancels within a prompt. Checked the negative gradient sign by autograd, the rounded policy and exp(5) factor, and the phone table. Qualified the GPT-4 comparison, limited two-refusal pairs to the reported share and distinguished a larger margin from a higher preferred probability.
+
+Strict review (issue #9, 2026-12-30): rewritten to STYLE.md. Added the first attempt (raise winners, lower losers) and why it has no optimum, and the conditions under which the minimiser is the RLHF optimum (checks/dpo.py fits it). Status moved from done to reviewed.

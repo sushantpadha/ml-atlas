@@ -11,3 +11,5 @@ Rewrite added: population minimiser and separable case, additivity of log odds, 
 Unverified, minor: Bradley and Terry (1952) not opened; cited as Christiano et al. and Singhal et al. do. The longer-answer baseline advice is ours.
 
 Where to look: the table at 390 px (npm run browser not run).
+
+Strict review (issue #9, 2026-12-30): opening example shortened.

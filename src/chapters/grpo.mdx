@@ -1,20 +1,20 @@
-<Section id="critic" title="Who sets the bar?">
+A policy gradient needs a baseline, and PPO trains a second large network to supply it. Group relative policy optimisation (GRPO) samples several responses to each prompt and uses their mean reward instead, then divides by their standard deviation. Subtracting the group mean multiplies the expected gradient by $(G-1)/G$ for groups of $G$ and leaves its direction unchanged. The division by the standard deviation and the averaging over the length of each response do change what is optimised. A group whose rewards all agree contributes nothing through the reward, so the method needs problems that the model solves sometimes.
 
-A baseline can reduce the variance of a policy gradient. In PPO a critic often predicts what to expect after each prefix. For a language model that critic is another huge network. It has to be trained, stored and kept accurate, only to supply one number per token that you will subtract.
+<Section id="critic" title="A baseline without a critic">
 
-Think about what you are asking of it. "How well does this model usually do on this problem?" There is a more direct way to find out. Let the model try the problem several times and take the average.
+A baseline reduces the variance of the <Link id="policy-gradients">policy gradient</Link>, and the best simple choice is close to the expected reward of the prompt. In <Link id="ppo" /> a critic learns to predict the expected remaining reward from every prefix. For a language model the critic is usually another network of similar size, which has to be stored, trained and kept accurate.
 
-That is the idea of GRPO, group relative policy optimization, which came with the DeepSeekMath model in 2024. The group is its own yardstick. The critic is gone.
+The quantity it estimates at the start of a response is how well the current policy does on this prompt. That can be measured directly, by letting the policy answer the prompt several times and averaging the rewards. The idea of using the other samples as a baseline is older than GRPO. [Ahmadian and colleagues (2024)](https://arxiv.org/pdf/2402.14740) applied a leave-one-out form due to Kool et al. (2019) to language models. [Shao and colleagues (2024), section 4.1](https://arxiv.org/pdf/2402.03300) introduced GRPO with the DeepSeekMath model. They kept the clipped ratio of PPO and the KL penalty of <Link id="rlhf" />, and replaced the critic by statistics of the group.
 
-The reward rule and the policy update are independent choices. <Link id="rlvr" /> supplies the binary reward used below, and <Link id="rlhf" /> supplies the clipped update and the reference penalty that GRPO adapts.
+> **GRPO.** Sample $G$ responses to a prompt, give each the advantage $A_i=(r_i-\bar r)/\operatorname{std}(r)$ on all of its tokens, and take clipped policy gradient steps with a KL penalty towards a reference.
+
+The source of the reward is a separate choice. Below it is $1$ for a right answer and $0$ for a wrong one, as in <Link id="rlvr" />. We ask whether a mean that contains the sample itself is a valid baseline, what the two normalisations do, and when a group carries any signal.
 
 </Section>
 
-<Section id="group" title="Four tries at one problem">
+<Section id="group" title="Group-relative advantages">
 
-The model answers one problem four times. The first answer is right and the other three are wrong, so the rewards are $1,0,0,0$ and the average is $0.25$. The right answer beat the average by $0.75$ and each wrong one missed it by $0.25$.
-
-For outcome supervision, GRPO divides by the group standard deviation. We divide the sum of squared deviations by four before taking the square root, giving $0.43$. The advantages become $1.73$ for the right answer and $-0.58$ for each wrong one. Every token of an answer gets that answer's advantage. Predict what the numbers look like when three of four are right.
+Suppose the model answers one problem four times, once correctly. The rewards are $1,0,0,0$ with mean $0.25$, so the right answer exceeds the mean by $0.75$ and each wrong one falls short by $0.25$. The population standard deviation, which divides the sum of squares by four, is $0.43$. The advantages are therefore $1.73$ and $-0.58$. Before reading the table, predict them for three right answers out of four.
 
 <figure>
 <table>
@@ -30,47 +30,43 @@ For outcome supervision, GRPO divides by the group standard deviation. We divide
 <figcaption>Our calculation uses the population standard deviation. A blank means that no answer of that kind occurred.</figcaption>
 </figure>
 
-Read it as a story about surprise. When success is rare, a success is precious and gets a strong push. When success is normal, a failure stands out and gets a strong push down. When all rewards agree, we set the advantages to zero. The reference penalty can still contribute.
+A rare success receives a large positive advantage, and a rare failure a large negative one. When all rewards agree the standard deviation is zero, and the advantages are set to zero. Within a group the advantages sum to zero, so they rank the responses against one another and do not say whether any of them is good.
 
-Within a group the advantages always add up to zero. The method never says that an answer is good. It says that an answer was better than its siblings.
-
-For a prompt $x$ draw $y_1,\dots,y_G$ independently from the policy before the update, with rewards $r_i$. Let $\bar r$ and $\operatorname{std}(r)$ be the mean and the population standard deviation in the group. For nonzero spread,
+In general, draw $y_1,\dots,y_G$ independently from the policy before the update, with rewards $r_i$, mean $\bar r$ and population standard deviation $\operatorname{std}(r)>0$, and set
 
 $$
 A_i=\frac{r_i-\bar r}{\operatorname{std}(r)}.
 $$
 
-With $\rho_{i,t}$ the probability ratio of token $t$ in answer $i$ between the current policy and the one that drew the sample, the objective is
+With $\rho_{i,t}$ the ratio of the probability of token $t$ of response $i$ under the current policy to that under the policy that drew it, GRPO maximises
 
 $$
 J=\frac1G\sum_{i=1}^G\frac{1}{|y_i|}\sum_{t=1}^{|y_i|}\Big[\min\big(\rho_{i,t}A_i,\ \operatorname{clip}(\rho_{i,t},1-\epsilon,1+\epsilon)A_i\big)-\beta\,D_{i,t}\Big].
 $$
 
-You know every part. The clip is PPO's. The last term keeps the policy near a reference, as in RLHF. It is written in a form that is never negative for a single sample. With $u=\pi_{ref}/\pi_\theta$ for a token,
+The first term is the clipped objective of PPO. The second is a per-token estimate of the KL divergence to the reference. The obvious estimate, $\log(\pi_\theta/\pi_{ref})$ at the sampled token, has the right mean but can be negative. With $u=\pi_{ref}/\pi_\theta$ at that token, GRPO uses
 
 $$
-D=u-\log u-1,\qquad \mathbb E_{\pi_\theta}[D]=\sum\pi_{ref}-\sum\pi_\theta\log\frac{\pi_{ref}}{\pi_\theta}-1=\operatorname{KL}(\pi_\theta\,\|\,\pi_{ref}).
+D=u-\log u-1\ge0,\qquad \mathbb E_{\pi_\theta}[D]=\sum\pi_{ref}-\sum\pi_\theta\log\frac{\pi_{ref}}{\pi_\theta}-1=\operatorname{KL}(\pi_\theta\,\|\,\pi_{ref}).
 $$
 
-The first sum is one and cancels the last term. This expectation assumes a fixed prefix, common positive support and a token drawn from the current policy. Reused samples drawn under an older policy need not give that expectation.
+The added $u-1$ has mean zero, because the reference probabilities sum to one, and it makes every single term nonnegative, since $\log u\le u-1$. The expectation assumes a fixed prefix, common support and a token drawn from the current policy. Samples reused from an older policy need not satisfy it.
 
 </Section>
 
-<Section id="honest" title="Is the group average a legal baseline?">
+<Section id="honest" title="Is the group mean a valid baseline?">
 
-The rule from the policy gradient chapter was strict. A baseline may depend on the prompt and must not depend on the answer it is applied to. The group average contains that very answer. Is the gradient still right?
-
-Isolate the effect of subtracting the mean. Use the on-policy reward gradient, sum over tokens and omit the spread divisor and the reference penalty. For three possible answers and three independent draws, averaging over all 27 groups gives exactly two thirds of the true gradient. This factor alone does not describe the full GRPO update.
-
-Write the average with and without answer $i$. Let $b_{-i}$ be the mean reward of the other $G-1$ answers.
+The proof for baselines required that $b$ not depend on the response it is applied to. The group mean contains that response's own reward, so the proof does not apply. To see what happens, consider the gradient at the sampling policy with log probabilities summed over tokens, and leave out the standard deviation and the penalty for now. Separate response $i$ from the rest, and let $b_{-i}$ be the mean reward of the other $G-1$ responses. Then
 
 $$
 r_i-\bar r=r_i-\frac{r_i+(G-1)\,b_{-i}}{G}=\frac{G-1}{G}\,(r_i-b_{-i}).
 $$
 
-The baseline $b_{-i}$ does not contain $y_i$, so $(r_i-b_{-i})\nabla\log\pi(y_i\mid x)$ has the true gradient as its average. The group mean gives $\frac{G-1}{G}$ times that. For sixteen samples the step is $6\%$ shorter, which a learning rate can absorb.
+The leave-one-out mean $b_{-i}$ is independent of $y_i$, so it is a valid baseline, and $(r_i-b_{-i})\nabla\log\pi(y_i\mid x)$ has the true gradient as its expectation. The group mean therefore gives exactly $\frac{G-1}{G}$ times the true gradient. Enumerating all $27$ groups of three draws from three responses confirms the factor $2/3$. At $G=16$ the step is $6\%$ shorter, which the learning rate absorbs.
 
-Dividing by $\operatorname{std}(r)$ is another matter. It depends on the whole group and changes the weight of whole problems. With rewards of one and zero and a success share $q$, the spread is $\sqrt{q(1-q)}$. Among groups with both outcomes, division rescales the centred rewards most when one outcome is rare.
+The standard deviation is a different matter, because it varies from prompt to prompt. With rewards of $0$ and $1$ and a share $q$ of successes in the group it equals $\sqrt{q(1-q)}$, which is largest at $q=1/2$. Dividing by it gives problems with a rare outcome more weight, relative to the plain policy gradient, than evenly split ones. This changes the weighting of problems in the objective, and no choice of learning rate undoes it.
+
+<CodeOnly>
 
 ~~~text
 ys = sample(policy, x, G times)                    # G answers
@@ -84,6 +80,10 @@ for one or a few passes:
     u     = exp(log_prob(ref, ys) - lp)            # [G,n]
     loss  = -mean over answers of mean over tokens of (gain - beta * (u - log(u) - 1))
 ~~~
+
+</CodeOnly>
+
+The same loss runs in PyTorch on four invented responses of three, two, one and three tokens, the first of them right.
 
 <CodeOnly>
 
@@ -107,23 +107,21 @@ grpo_loss(logp, old, ref, reward, mask).backward()
 print(-logp.grad * 4)
 ~~~
 
-The printout multiplies the negative loss gradient by four to undo the group average. Here the old and reference log probabilities equal the initial policy values, so the ratios are one and the drift gradient vanishes. In the first row each of three tokens gets $1.73/3=0.58$. In the third row the only token carries the full $-0.58$. We ran this on the CPU with invented log probabilities.
-
 </CodeOnly>
+
+The printed values are the gradient of the objective with respect to each token's log probability, multiplied by four to undo the average over responses. The old and reference values equal the current ones, so every ratio is one and the penalty has zero gradient. Each of the three tokens of the right answer receives $1.73/3=0.58$, and the single token of the third response receives the whole $-0.58$.
 
 </Section>
 
-<Section id="length" title="The short wrong answer and the long wrong answer">
+<Section id="length" title="Length normalisation and practical limits">
 
-Look at the $1/|y_i|$ in the objective. It averages over the tokens of an answer, which seems harmless. Consider two wrong answers with the same advantage of $-0.58$. One has a single token and the other a hundred. Each token of the first is pushed down with full force. Each token of the second feels a hundredth of it.
+The factor $1/|y_i|$ in the objective averages over the tokens of a response. Take two wrong answers, both with advantage $-0.58$, one of a single token and one of a hundred. The token of the first receives the full $-0.58$, and each token of the second a hundredth of it. Long failures are thus discouraged less per token than short ones, which can favour length without any benefit to accuracy. The effect on the weights also depends on the token gradients, so this argument suggests a bias and does not measure it.
 
-This dilutes the penalty per token. The total change in model parameters also depends on the token gradients. Liu and colleagues noticed this in 2025. They removed both the division by length and the division by the spread and called the result Dr. GRPO. In their Qwen2.5-1.5B experiment, incorrect answers grew less in length at comparable average benchmark scores (Figure 5).
+[Liu and colleagues (2025), section 3](https://arxiv.org/pdf/2503.20783) identified both normalisations as biases and removed them, in a variant called Dr. GRPO. In their experiment with Qwen2.5-1.5B, the length of incorrect answers grew less at comparable average benchmark scores (figure 5).
 
-DeepSeekMath used $64$ samples per problem and a KL coefficient of $0.04$. Its instruction-tuned 7B model improved from $46.8\%$ to $51.7\%$ on MATH. The first RL stage of DeepSeek-R1 used $16$ samples per problem and a KL coefficient of $0.001$.
+Two published settings show the scale. DeepSeekMath used $G=64$ and $\beta=0.04$, and its $7$ billion parameter instruction-tuned model rose from $46.8\%$ to $51.7\%$ on MATH ([section 4.2](https://arxiv.org/pdf/2402.03300)). The first reinforcement learning stage of DeepSeek-R1 used $G=16$ and $\beta=0.001$ ([DeepSeek-AI, 2025](https://arxiv.org/pdf/2501.12948)). Neither report isolates the contribution of the group baseline.
 
-What has to be true for it to work? For a binary reward, a group must include both successes and failures to contribute a reward gradient. You saved the memory of a critic and pay with generation, which is usually the slowest part.
-
-When the method stalls, count the groups with mixed rewards first. Then plot the average length next to the average reward. If the length climbs and the reward does not, suspect the normalisation.
+The method exchanges the memory of a critic for more sampling, which is usually the slowest part of training. It also needs mixed groups, since a binary reward gives no gradient when a group is all right or all wrong. <Link id="rlvr" /> computes how often that happens. When training stalls, count the mixed groups first. Then plot mean length beside mean reward. If length climbs while reward does not, suspect the normalisation by length.
 
 <details>
 <summary>For R1-Zero, which rule scores a completion and which algorithm updates the policy?</summary>
@@ -134,24 +132,32 @@ The reward adds a rule check for answer correctness and one for output format. G
 
 <details>
 <summary>What happens if you use a group of one?</summary>
-The answer equals its own average, so the advantage is always zero. Only the reference term can contribute.
+
+The answer equals its own average, so the advantage is always zero. Only the reference term can contribute. The factor $(G-1)/G$ says the same.
+
 </details>
 
 <details>
 <summary>What happens if you remove the division by the standard deviation?</summary>
-The advantage becomes the reward minus the mean. Problems with an even mix of right and wrong answers then get the largest pushes, and very easy or very hard ones get small pushes. The constant-factor result also requires summing token gradients without length normalisation and evaluating at the sampling policy.
+
+The advantage becomes the reward minus the mean. Problems with an even mix of right and wrong answers then get the largest updates, and very easy or very hard ones get small ones. If token gradients are also summed without length normalisation, the expected first step is $(G-1)/G$ times the true gradient.
+
 </details>
 
 <details>
 <summary>All four rewards rise by ten. What changes?</summary>
-Nothing. The mean rises too and the spread stays. Positive rescaling also cancels for nonzero spread, up to the tiny constant in the code.
+
+Nothing. The mean rises too and the standard deviation stays. Positive rescaling also cancels when the standard deviation is nonzero, up to the tiny constant in the code.
+
 </details>
 
 <details>
 <summary>Why can GRPO not say which step of an answer was wrong?</summary>
+
 All tokens of an answer share one advantage. A critic could in principle predict a drop at the bad step. This outcome-supervised version gives that up.
+
 </details>
 
-Section 4.1 of the DeepSeekMath paper introduces GRPO. Liu et al. analyse its two biases. Ahmadian et al. cover the version that leaves the own sample out of the average.
+Section 4.1 of the [DeepSeekMath paper](https://arxiv.org/pdf/2402.03300) introduces GRPO, and [Liu and colleagues](https://arxiv.org/pdf/2503.20783) analyse its two biases.
 
 </Section>

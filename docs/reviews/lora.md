@@ -7,3 +7,5 @@ Figure: `parallel.webp`, Hu et al., Figure 1, https://arxiv.org/abs/2106.09685. 
 Final edit: unslop and technical-writing passes done.
 
 Checks: `checks/lora.py` compares both gradients with autograd, checks the B=0 start, the first step in the effective weight, the rank bound, the merge and the counts.
+
+Strict review (issue #9, 2026-12-30): added an abstract, renamed four section titles, wrapped the pseudocode.

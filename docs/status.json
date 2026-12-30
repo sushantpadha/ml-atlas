@@ -416,11 +416,11 @@
     "commit": ":/Fit one score per answer from who beat whom"
   },
   "policy-gradients": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Push sampled answers by their advantage and climb the average reward"
   },
   "ppo": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Reuse a batch of samples and stop when it is used up"
   },
   "rlhf": {
@@ -428,7 +428,7 @@
     "commit": ":/Chase a learned score on a leash and watch the true score turn"
   },
   "dpo": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Read the reward out of the policy and drop the reward model"
   },
   "constitutional": {
@@ -460,7 +460,7 @@
     "commit": ":/Reward answers with a program and find the problems that teach"
   },
   "grpo": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Grade each answer against its siblings and drop the critic"
   },
   "test-time-compute": {

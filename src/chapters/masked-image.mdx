@@ -1,8 +1,8 @@
-Hide three quarters of the patches of an image, give the rest to an encoder, and ask a small decoder for the pixels that were removed. No label is needed, and a constant encoder loses whenever the visible patches say something about the hidden ones. A vision transformer pre-trained this way, then fine-tuned with labels, beats the same network trained from the labels alone. Its frozen features are much weaker for linear classification than those of methods that train two views of an image to agree. A theorem says what the best decoder predicts, but not which features the encoder will learn in order to predict it.
+Hide three quarters of the patches of an image, give the rest to an encoder, and ask a small decoder for the pixels that were removed. No label is needed, and a constant encoder is suboptimal whenever the visible patches change the expected value of the hidden ones. A vision transformer pre-trained this way, then fine-tuned with labels, beats the same network trained from the labels alone. Its frozen features are much weaker for linear classification than those of methods that train two views of an image to agree. A theorem says what the best decoder predicts, but not which features the encoder will learn in order to predict it.
 
 <Section id="hide" title="Learning from hidden patches">
 
-In <Link id="representation" /> we saw that asking two views of an image to agree has a [trivial solution](#/representation/agreement): a constant encoder agrees with itself perfectly. Agreement therefore needs a further restraint, such as negatives or a teacher, and the choice of augmentations tells the loss which changes to ignore. There is another source of supervision. Remove part of the input and ask the model to predict it. The image itself then supplies the target, with no second view and no statement about which changes are harmless, although the choice of mask and of target still shapes what is learnt.
+In <Link id="representation" /> we saw that asking two views of an image to agree has a [trivial solution](#/representation/agreement): a constant encoder agrees with itself perfectly. Agreement therefore needs a further restraint, such as negatives or a teacher, and the choice of augmentations tells the loss which changes to ignore. There is another source of supervision. Remove part of the input and ask the model to predict it. The image itself then supplies the target, with no second view and no statement about which changes are harmless, although the choice of mask and of target still shapes what is learned.
 
 > **Masked autoencoder.** Remove a random subset $M$ of the patches. Encode only the visible patches with their positions. Insert one shared learned vector at every missing position, add positions, and let a small decoder predict the pixels. The loss is the mean squared error over $M$. After training, discard the decoder.
 
@@ -52,7 +52,7 @@ loss = ((pred - target) ** 2).mean(-1)[order[49:]].mean()
 
 </CodeOnly>
 
-Step 5 is easy to get wrong without any error message. Take a $2\times2$ grid with patches $0,1,2,3$ and the permutation `order = [2,0,3,1]`, keeping one patch, number $2$. After encoding, the list is $[h_2,m,m,m]$, with $m$ the mask vector. The inverse permutation is $[1,3,0,2]$, and reading the list in that order gives $[m,m,h_2,m]$, with $h_2$ back in its place. Applying `order` a second time instead would put $h_2$ in slot $1$, in a list of the right shape.
+Step 5 is easy to get wrong without any error message. Take a $2\times2$ grid with patches $0,1,2,3$ and the permutation `order = [2,0,3,1]`, keeping one patch, number $2$. After encoding, the list is $[h_2,e,e,e]$, with $e$ the mask vector. The inverse permutation is $[1,3,0,2]$, and reading the list in that order gives $[e,e,h_2,e]$, with $h_2$ back in its place. Applying `order` a second time instead would put $h_2$ in slot $1$, in a list of the right shape.
 
 Step 6 is needed because the mask vectors are identical. A decoder whose blocks treat all rows alike, with no position-dependent bias and no dropout, would give identical rows identical outputs, by the [permutation property](#/vit/permutation) of <Link id="vit" />. It could not predict different patches.
 
@@ -68,7 +68,7 @@ The target may be the raw pixels or, in He et al.'s better variant, the pixels o
 
 ### Why the encoder sees no mask tokens
 
-At test time the encoder receives a whole image, and an encoder trained on inputs made mostly of mask tokens has learnt on a different kind of input. When He et al. fed mask tokens to the encoder, linear-probe accuracy fell from $73.5$ to $59.6$ and fine-tuned accuracy from $84.9$ to $84.2$ ([p. 5, Table 1c](https://arxiv.org/pdf/2111.06377#page=5)). Training would also cost about $3.3$ times as many operations (<Ref id="costs" />).
+At test time the encoder receives a whole image, and an encoder trained on inputs made mostly of mask tokens has learned on a different kind of input. When He et al. fed mask tokens to the encoder, linear-probe accuracy fell from $73.5$ to $59.6$ and fine-tuned accuracy from $84.9$ to $84.2$ ([p. 5, Table 1c](https://arxiv.org/pdf/2111.06377#page=5)). Training would also cost about $3.3$ times as many operations (<Ref id="costs" />).
 
 </Section>
 
@@ -106,7 +106,7 @@ Only hidden patches are scored because the visible ones are inputs, and copying 
 
 <Section id="ratio" title="Why three quarters are hidden">
 
-BERT's $15\%$ would be a poor choice for images. Take an interior patch that is hidden, with $m$ patches hidden uniformly at random among $196$. The other $m-1$ hidden ones form a random subset of the other $195$, so the probability that all of $j$ given neighbours are hidden too is $\binom{m-1}{j}\big/\binom{195}{j}$.
+BERT's $15\%$ would be a poor choice for images. Take an interior patch that is hidden, with $k$ patches hidden uniformly at random among $196$. The other $k-1$ hidden ones form a random subset of the other $195$, so the probability that all of $j$ given neighbours are hidden too is $\binom{k-1}{j}\big/\binom{195}{j}$.
 
 | Ratio | Hidden | All 4 side neighbours hidden | All 8 surrounding hidden |
 | ---: | ---: | ---: | ---: |
@@ -264,17 +264,15 @@ Better pictures are not better features. Replacing SimMIM's linear head by an in
 
 </Section>
 
-<Section id="costs" title="Appendix: Operations, gradients and training time">
+<Section id="costs" title="Appendix: Operations and training time">
 
 **Operations.** Counting $12Nd^2+2N^2d$ multiply-accumulates for one block on $N$ tokens of width $d$, the ViT-L encoder takes $61.4$ G on $197$ tokens and $15.2$ G on $50$, and the eight-block decoder $5.3$ G. With mask tokens in the encoder, training would cost $(61.4+5.3)/(15.2+5.3)\approx3.3$ times as much. The attention pairs alone fall by $(196/49)^2=16$, but the whole encoder only by $4.0$, because at this length the pairwise term is a small part of the work. In the authors' timing of $800$ epochs on 128 TPU-v3 cores, ViT-L took $42.4$ hours with mask tokens and $15.4$ without ([p. 5, Table 2](https://arxiv.org/pdf/2111.06377#page=5)). The saving is in training only, since recognition afterwards uses all the patches.
-
-**Gradient through a visible patch.** Let the prediction for a hidden pixel be $ah$, where the state $h$ comes from a visible patch. At $h=2$, $a=3$ and target $4$ the loss is $(ah-4)^2=4$, and its derivative with respect to $h$ is $2a(ah-4)=12$.
 
 **Training time across families.** An MAE epoch shows the encoder $25\%$ of each image and a two-crop epoch $200\%$ or more, so epoch counts do not compare costs. On 128 TPU-v3 cores, He et al. report $31$ hours for $1600$ MAE epochs with ViT-L and $36$ hours for $300$ MoCo v3 epochs ([pp. 6-7](https://arxiv.org/pdf/2111.06377#page=7)).
 
 </Section>
 
-<Section id="further" title="Appendix: Transfer, learnt behaviour and hybrids">
+<Section id="further" title="Appendix: Transfer, learned behaviour and hybrids">
 
 **Other tasks.** With the encoder fine-tuned, both masked methods lead. With ViT-L, box AP on COCO detection was $49.3$ after supervised pre-training and after MoCo v3, and $53.3$ after BEiT and MAE. Mean IoU on ADE20K segmentation was $49.9$, $49.1$, $53.3$ and $53.6$ in the same order ([He et al., p. 8, Tables 4 and 5](https://arxiv.org/pdf/2111.06377#page=8)).
 

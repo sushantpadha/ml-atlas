@@ -9,3 +9,5 @@ Added claims: step counts and length limits (R1 sec. 2.1, app. C.2); no positive
 Unverified: the date of R1 version 1 and its scores are not used. The hypothesis on how habits spread is ours.
 
 Where to look: section grow, and the cost paragraph.
+
+Strict review (issue #9, 2026-12-30): four chapter links were broken. Removed a paragraph about columns that no longer exist.

@@ -1,3 +1,5 @@
+Adapting a pretrained layer by full fine-tuning trains every weight and, with Adam, stores four numbers for each. LoRA freezes the layer and trains only a correction of rank at most $r$, written as the product of two thin matrices. For a layer of $m$ outputs and $n$ inputs this trains $r(m+n)$ numbers instead of $mn$. We derive both gradients, show that the first step is the full gradient step restricted to $r$ random input directions, and count what is saved. The frozen matrix still has to be stored and served, and a task that needs a change of high rank is out of reach.
+
 <Section id="cost" title="Training one dense layer">
 
 We want to adapt a pretrained model to a new task without the memory that full fine-tuning needs. A dense layer with $m$ outputs and $n$ inputs holds $mn$ weights. Fine-tuning it with Adam also keeps a gradient and two running averages for every entry, so the state is four numbers per weight. At $m=n=512$ that is 1,048,576 numbers for one layer.
@@ -25,7 +27,7 @@ The authors draw the layer as two paths from the same input, the second narrowin
 
 </Section>
 
-<Section id="gradients" title="Both gradients">
+<Section id="gradients" title="Gradients of the two factors">
 
 Let $G=\partial L/\partial W_{\text{eff}}$, an $m\times n$ matrix, and write $\langle X,Y\rangle$ for the sum of entrywise products. A perturbation of the factors changes the loss by
 
@@ -41,6 +43,8 @@ $$
 
 Both have the shape of their factor, and neither requires us to build $G$. For one example with output gradient $\delta=\partial L/\partial(\text{output})$ we have $G=\delta x^\top$. With $u=Ax$ this gives $\nabla_BL=c\,\delta u^\top$ and $\nabla_AL=c\,(B^\top\delta)x^\top$, using vectors of length $m$, $n$ and $r$. The backward pass still needs $x$ and $u$, either saved or recomputed.
 
+<CodeOnly>
+
 ~~~text
 forward:   u = A x                  # [r]
            y = W x + c * B u        # [m], W frozen
@@ -50,11 +54,13 @@ backward:  d = dL/dy                # [m]
            grad_x = (W + c B A)^T d # for earlier layers
 ~~~
 
+</CodeOnly>
+
 The frozen $W$ still carries gradient to earlier layers through $\nabla_x$. It only stops receiving its own.
 
 </Section>
 
-<Section id="start" title="Start at the base model">
+<Section id="start" title="Initialisation and the first step">
 
 LoRA draws $A$ from a Gaussian and sets $B=0$ (section 4.1). Then $W_{\text{eff}}=W$, so training starts from the pretrained behaviour. On the first gradient, $\nabla_AL=c\,B^\top G=0$ while $\nabla_BL=c\,GA^\top$ is generally nonzero, so only $B$ can move under the first loss gradient. Once $B\neq0$, $A$ can receive a gradient too. Setting both to zero would give both gradients zero and nothing would move.
 
@@ -68,7 +74,7 @@ Full fine-tuning would use $-\eta G$. LoRA uses the same gradient after passing 
 
 </Section>
 
-<Section id="count" title="What is saved and what is not">
+<Section id="count" title="Parameters and memory saved">
 
 The factors hold $r(m+n)$ numbers against $mn$. At $m=n=512$, $r=8$ that is 8192 against 262,144, a ratio of 32. With Adam, full fine-tuning keeps $4mn=1{,}048{,}576$ numbers. LoRA keeps the frozen 262,144 weights plus $4\times8192$, for 294,912, about 28% of the full count. The base matrix still occupies memory, so the total does not fall by 32.
 
@@ -76,7 +82,7 @@ The same effect appears at scale. Hu et al. report that for GPT-3 175B, training
 
 </Section>
 
-<Section id="merge" title="Merge for evaluation">
+<Section id="merge" title="Merging the update">
 
 With fixed factors, the sum $W+cBA$ is a single matrix. Forming it once costs $mnr$ multiply-adds, about 2.1 million here, and the layer then runs exactly like the original, with no extra path. The two forms give the same outputs in exact arithmetic and agree to rounding in floating point, provided the adapter path has no dropout at evaluation. <code>checks/lora.py</code> confirms this. To switch tasks without accumulating rounding error, merge the new factors into a fresh copy of the frozen weights. Merging costs flexibility: a batch that mixes tasks cannot share one merged matrix (section 4.2).
 

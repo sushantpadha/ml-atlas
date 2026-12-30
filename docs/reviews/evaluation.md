@@ -9,3 +9,5 @@ Added claims: HELM's standardised conditions, the K-resampling variance split (M
 Unverified, minor: advice on testing one's own cases and on where report disagreements arise; a model that leads on examinations can be worse elsewhere.
 
 Where to look: src/sources.json needs a HELM entry. Body is below the 1800-word guide; nothing was padded. The table needs a check at 390 px.
+
+Strict review (issue #9, 2026-12-30): the comparison section now follows the paired standard error it uses.

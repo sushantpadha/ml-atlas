@@ -56,6 +56,7 @@ for (const file of readdirSync("src/chapters").filter((name) =>
         anchor,
       );
   }
+  assert(!/\]\(#(?!\/)/.test(text), id + " links need #/ before the chapter id");
   for (const [, key] of text.matchAll(/<Ref id="([^"]+)"/g))
     assert(
       sections.some((m) => m[1] === key),

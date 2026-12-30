@@ -14,7 +14,7 @@ We ask which problems produce a gradient under this rule, what errors of the che
 
 </Section>
 
-<Section id="mixed" title="Which problems teach?">
+<Section id="mixed" title="The probability of a mixed group">
 
 The gradient of the expected reward is $\mathbb E[(R(x,y)-b(x))\,\nabla_\theta\log\pi_\theta(y\mid x)]$ for any baseline $b$ that does not depend on the sampled $y$. In practice one samples a group of $G$ responses to one prompt and takes the group mean as the baseline, giving each response the advantage $A_i=R_i-\bar R$. (Because $\bar R$ includes $R_i$, the baseline is not independent of $y_i$; the [GRPO chapter](#/grpo) shows what this costs.) If all $G$ responses are right, or all are wrong, every $A_i$ is zero, and this prompt contributes nothing through the reward.
 

@@ -45,7 +45,7 @@ If $g_{min}$ and $g_{max}$ denote the smallest and largest nonzero absolute grad
 <figcaption>The upper bar spans gradient magnitudes from $2^{-30}$ to $2^{-4}$. Multiplication by $2^{10}$ translates it ten exponent units to the right. The shaded background shows the range between the smallest positive subnormal and the largest finite float16 value. The bars are computed examples from the chapter check.</figcaption>
 </figure>
 
-If the smallest values that matter still lie below the range when the largest approach overflow, increasing $S$ further cannot resolve the conflict. Part of the backward pass can use float32, or hardware with bfloat16 support can use that format, whose normal exponent range equals float32's. Scaling also leaves the precision of the weight update unchanged. The float32 master weights in [Mixed precision](#precision) address rounding in the addition of a small update to a parameter.
+If the smallest values that matter still lie below the range when the largest approach overflow, increasing $S$ further cannot resolve the conflict. Part of the backward pass can use float32, or hardware with bfloat16 support can use that format, whose normal exponent range equals float32's. Scaling also leaves the precision of the weight update unchanged. The float32 master weights in [Mixed precision](#/precision) address rounding in the addition of a small update to a parameter.
 
 </Section>
 

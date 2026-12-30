@@ -1571,10 +1571,18 @@
   "year": 2015,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "ppo"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "ppo",
+    "section": "stale",
+    "title": "Reusing a batch of samples"
+   }
+  ]
  },
  {
   "id": "1.1.121",
@@ -3529,7 +3537,7 @@
   "cites": []
  },
  {
-  "id": "1.2.562",
+  "id": "1.1.167",
   "url": "https://arxiv.org/abs/1707.06347",
   "title": "Proximal Policy Optimization Algorithms",
   "authors": "Schulman et al.",
@@ -3540,19 +3548,27 @@
    "policy-gradients",
    "ppo"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "policy-gradients",
-    "section": "",
-    "title": "Sources"
+    "section": "hold",
+    "title": "Interpretation and limits"
    },
    {
     "chapter": "ppo",
-    "section": "",
-    "title": "Sources"
+    "section": "stale",
+    "title": "Reusing a batch of samples"
+   },
+   {
+    "chapter": "ppo",
+    "section": "use",
+    "title": "Evidence, cost and limits"
    }
+  ],
+  "retired": [
+   "1.2.562"
   ]
  },
  {
@@ -7331,11 +7347,6 @@
    },
    {
     "chapter": "rag",
-    "section": "cost",
-    "title": "Cost of sending more passages"
-   },
-   {
-    "chapter": "rag",
     "section": "dense",
     "title": "Dual-encoder scoring"
    },
@@ -7353,6 +7364,11 @@
     "chapter": "rag",
     "section": "limits",
     "title": "Limits"
+   },
+   {
+    "chapter": "rag",
+    "section": "passage-cost",
+    "title": "Appendix: Prefill, cache and search costs"
    },
    {
     "chapter": "rag",
@@ -7565,13 +7581,13 @@
   "cites": [
    {
     "chapter": "rag",
-    "section": "cost",
-    "title": "Cost of sending more passages"
+    "section": "comparisons",
+    "title": "Appendix: Measured retrieval comparisons"
    },
    {
     "chapter": "rag",
     "section": "decoding",
-    "title": "Appendix: Decoding with a latent passage"
+    "title": "Appendix: Training and decoding with a latent passage"
    },
    {
     "chapter": "rag",
@@ -7587,6 +7603,11 @@
     "chapter": "rag",
     "section": "library",
     "title": "From long prompts to retrieval"
+   },
+   {
+    "chapter": "rag",
+    "section": "passage-cost",
+    "title": "Appendix: Prefill, cache and search costs"
    },
    {
     "chapter": "rag",
@@ -10011,7 +10032,7 @@
    {
     "chapter": "masked-image",
     "section": "costs",
-    "title": "Appendix: Operations, gradients and training time"
+    "title": "Appendix: Operations and training time"
    },
    {
     "chapter": "masked-image",
@@ -10021,7 +10042,7 @@
    {
     "chapter": "masked-image",
     "section": "further",
-    "title": "Appendix: Transfer, learnt behaviour and hybrids"
+    "title": "Appendix: Transfer, learned behaviour and hybrids"
    },
    {
     "chapter": "masked-image",
@@ -10065,7 +10086,7 @@
    {
     "chapter": "masked-image",
     "section": "further",
-    "title": "Appendix: Transfer, learnt behaviour and hybrids"
+    "title": "Appendix: Transfer, learned behaviour and hybrids"
    }
   ]
  },
@@ -11737,7 +11758,7 @@
    {
     "chapter": "masked-image",
     "section": "further",
-    "title": "Appendix: Transfer, learnt behaviour and hybrids"
+    "title": "Appendix: Transfer, learned behaviour and hybrids"
    }
   ]
  },
@@ -11841,7 +11862,7 @@
    {
     "chapter": "masked-image",
     "section": "further",
-    "title": "Appendix: Transfer, learnt behaviour and hybrids"
+    "title": "Appendix: Transfer, learned behaviour and hybrids"
    }
   ]
  },
@@ -11987,7 +12008,7 @@
    {
     "chapter": "lora",
     "section": "merge",
-    "title": "Merge for evaluation"
+    "title": "Merging the update"
    }
   ]
  },
@@ -12060,7 +12081,7 @@
   ]
  },
  {
-  "id": "1.2.227",
+  "id": "1.1.166",
   "url": "https://arxiv.org/abs/2305.18290",
   "title": "Direct Preference Optimization",
   "authors": "Rafailov et al.",
@@ -12071,19 +12092,32 @@
    "dpo",
    "rlhf"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "dpo",
     "section": "backwards",
-    "title": "Every policy carries a reward"
+    "title": "The reward implied by a policy"
+   },
+   {
+    "chapter": "dpo",
+    "section": "detour",
+    "title": "From preferences to a policy without a reward model"
+   },
+   {
+    "chapter": "dpo",
+    "section": "down",
+    "title": "Likelihood displacement and fixed data"
    },
    {
     "chapter": "rlhf",
     "section": "leash",
     "title": "The KL-regularised objective"
    }
+  ],
+  "retired": [
+   "1.2.227"
   ]
  },
  {
@@ -13305,7 +13339,7 @@
   "cites": []
  },
  {
-  "id": "1.2.217",
+  "id": "1.1.165",
   "url": "https://arxiv.org/abs/2402.03300",
   "title": "DeepSeekMath",
   "authors": "Shao et al.",
@@ -13316,19 +13350,27 @@
    "grpo",
    "ppo"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "grpo",
-    "section": "",
-    "title": "Sources"
+    "section": "critic",
+    "title": "A baseline without a critic"
+   },
+   {
+    "chapter": "grpo",
+    "section": "length",
+    "title": "Length normalisation and practical limits"
    },
    {
     "chapter": "ppo",
     "section": "use",
-    "title": "A seat belt, and how much it does"
+    "title": "Evidence, cost and limits"
    }
+  ],
+  "retired": [
+   "1.2.217"
   ]
  },
  {
@@ -13358,7 +13400,7 @@
   "cites": []
  },
  {
-  "id": "1.2.138",
+  "id": "1.1.164",
   "url": "https://arxiv.org/abs/2402.14740",
   "title": "Back to Basics: Revisiting REINFORCE Style Optimization",
   "authors": "Ahmadian et al.",
@@ -13370,24 +13412,32 @@
    "policy-gradients",
    "ppo"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "grpo",
-    "section": "",
-    "title": "Sources"
+    "section": "critic",
+    "title": "A baseline without a critic"
    },
    {
     "chapter": "policy-gradients",
-    "section": "",
-    "title": "Sources"
+    "section": "hold",
+    "title": "Interpretation and limits"
+   },
+   {
+    "chapter": "policy-gradients",
+    "section": "wall",
+    "title": "Rewards on sampled responses"
    },
    {
     "chapter": "ppo",
-    "section": "",
-    "title": "Sources"
+    "section": "use",
+    "title": "Evidence, cost and limits"
    }
+  ],
+  "retired": [
+   "1.2.138"
   ]
  },
  {
@@ -14194,7 +14244,7 @@
    {
     "chapter": "test-time-compute",
     "section": "trade",
-    "title": "Think longer or build bigger?"
+    "title": "Test-time compute against a larger model"
    }
   ],
   "retired": [
@@ -14239,7 +14289,7 @@
    {
     "chapter": "dpo",
     "section": "down",
-    "title": "Both can go down"
+    "title": "Likelihood displacement and fixed data"
    }
   ]
  },
@@ -14324,7 +14374,7 @@
    {
     "chapter": "rlvr",
     "section": "mixed",
-    "title": "Which problems teach?"
+    "title": "The probability of a mixed group"
    }
   ]
  },
@@ -14398,8 +14448,8 @@
   "cites": [
    {
     "chapter": "grpo",
-    "section": "",
-    "title": "Sources"
+    "section": "length",
+    "title": "Length normalisation and practical limits"
    },
    {
     "chapter": "process-rewards",
@@ -14658,7 +14708,7 @@
    {
     "chapter": "rlvr",
     "section": "mixed",
-    "title": "Which problems teach?"
+    "title": "The probability of a mixed group"
    }
   ]
  },
@@ -14700,8 +14750,8 @@
   "cites": [
    {
     "chapter": "grpo",
-    "section": "",
-    "title": "Sources"
+    "section": "length",
+    "title": "Length normalisation and practical limits"
    },
    {
     "chapter": "r1-generation",
@@ -14810,8 +14860,8 @@
   "cites": [
    {
     "chapter": "reasoning-after-r1",
-    "section": "",
-    "title": "Sources"
+    "section": "dial",
+    "title": "Controlling reasoning length"
    },
    {
     "chapter": "frontier-today",
@@ -14942,8 +14992,8 @@
   "cites": [
    {
     "chapter": "reasoning-after-r1",
-    "section": "",
-    "title": "Sources"
+    "section": "dial",
+    "title": "Controlling reasoning length"
    },
    {
     "chapter": "frontier-today",
@@ -15025,8 +15075,8 @@
   "cites": [
    {
     "chapter": "reasoning-after-r1",
-    "section": "",
-    "title": "Sources"
+    "section": "dial",
+    "title": "Controlling reasoning length"
    },
    {
     "chapter": "frontier-today",
@@ -19390,7 +19440,7 @@
    {
     "chapter": "reasoning-after-r1",
     "section": "compare",
-    "title": "Comparing score and cost together"
+    "title": "Comparing scores at different efforts"
    }
   ]
  },
@@ -20049,10 +20099,18 @@
   "title": "williams92simple.pdf (people.cs.umass.edu)",
   "tag": "notes",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "policy-gradients"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "policy-gradients",
+    "section": "wall",
+    "title": "Rewards on sampled responses"
+   }
+  ]
  },
  {
   "id": "1.2.331",
@@ -20802,10 +20860,18 @@
   "title": "Policy Gradient Methods for Reinforcement Learning with Function Approximation",
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "policy-gradients"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "policy-gradients",
+    "section": "wall",
+    "title": "Rewards on sampled responses"
+   }
+  ]
  },
  {
   "id": "1.2.758",

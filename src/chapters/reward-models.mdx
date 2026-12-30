@@ -2,7 +2,7 @@ Optimising a language model's responses against human judgment needs a number fo
 
 <Section id="judge" title="Learning from comparisons">
 
-Write a perfect short poem about rain. Now instead read two poems about rain and say which you prefer. The second task is usually much quicker. Many properties that we want, such as an explanation being kind and clear, have no formula a program could check, yet a person can compare two candidates. A person cannot, however, sit beside the training loop and judge every sample. So we train a model on a set of human comparisons and query the model in place of the judge.
+Writing a good short poem takes time, whereas saying which of two poems is better is usually quick. Many properties that we want, such as an explanation being kind and clear, have no formula a program could check, yet a person can compare two candidates. A person cannot, however, sit beside the training loop and judge every sample. So we train a model on a set of human comparisons and query the model in place of the judge.
 
 The data do not contain scores. They record that response A beat response B. The statistical model for this is old, going back to Bradley and Terry's 1952 analysis of paired comparisons. [Christiano et al. (2017)](https://arxiv.org/pdf/1706.03741) used it to learn a reward for reinforcement learning from human comparisons of short clips of behaviour. It was later applied to language models, as in [InstructGPT](https://arxiv.org/pdf/2203.02155#page=8) (Ouyang et al., 2022), which follows the method of Stiennon et al. (2020) for summarisation.
 

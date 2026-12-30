@@ -95,8 +95,10 @@ Yes, if no single wrong answer is as common. What counts is being the largest gr
 </details>
 
 <details>
-<summary>Why not weight each vote by the probability of its text?</summary>
-The authors tried it (section 2). Weighting by the raw probability did much worse than counting, and weighting by the length-normalised probability gained nothing, because the model gives its right and wrong solutions similar normalised probabilities.
+<summary>A model ends in the right answer with probability 0.4, written as "1/2" or "0.5" equally often, in one wrong answer with probability 0.3, and in other answers less often. What does the vote return without normalisation?</summary>
+
+The wrong answer, for large $n$. Its $0.3$ exceeds the $0.2$ of each spelling of the right one, so the vote converges to it. After normalisation the right answer has $0.4$ and wins.
+
 </details>
 
 <details>

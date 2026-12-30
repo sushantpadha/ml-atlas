@@ -1,18 +1,34 @@
-<Section id="stale" title="One sample, used too often">
+A policy gradient step is valid only for samples from the current model, yet for a language model the samples are the expensive part. Proximal policy optimisation (PPO) takes several steps on one batch. It reweights each old sample by the ratio of its new to its old probability, and it removes the gradient of a sample once that ratio has moved a set distance in the direction its advantage favours. The first step on a batch is the plain policy gradient. The clip removes an incentive and does not bound the change of the policy, and for pretrained language models with small learning rates it may rarely act.
 
-Generating a thousand responses with a large model is slow. Computing one gradient step from them is quick. Policy gradients as you know them use each response once and throw it away, because it came from a model that no longer exists after the update. That is a painful waste. Can you take several steps on the same batch?
+<Section id="stale" title="Reusing a batch of samples">
 
-Try it. Take three possible answers with equal probability. You drew A once and it was good. Give A advantage one and take 400 gradient ascent steps of size 0.1 on the three logits. Maximise the ratio of its current probability to its original probability. The probability of A climbs from $0.33$ to $0.99$. The model has bet everything on one observation.
+<Link id="policy-gradients" /> derived an update that uses each sampled response once. After the step the model has changed, so the response is no longer a draw from it. Generating a batch takes one pass of the model per token, whereas a gradient step processes the whole batch at once, so discarding the batch after one step wastes most of the work. Can we take several steps on it?
 
-The gradient was right at the start. It describes the slope where you stand. After you have moved, the same number keeps shouting "more A" with no new evidence. You need a way to reuse a batch and notice when it is used up.
+The direct attempt fails, and the way it fails shows what is needed. Take three possible answers with probability $1/3$ each, suppose A was drawn once, and give it advantage $1$. Maximise the ratio of A's current probability to its original probability by $400$ gradient ascent steps of size $0.1$ on the three scores. The probability of A rises from $0.33$ to $0.99$. The gradient was a correct estimate at the starting point, but later steps apply the same single observation again and again, and nothing in the objective records that it has been used up.
+
+Kakade and Langford (2002) had derived lower bounds on the improvement of a policy that is updated using advantages measured under an older one. Trust region policy optimisation (TRPO) extended these bounds and turned them into a method that ([Schulman et al., 2015, sections 2 and 3](https://arxiv.org/abs/1502.05477)) maximises the reweighted advantage subject to a limit on the KL divergence between the two policies. [Schulman and colleagues (2017)](https://arxiv.org/pdf/1707.06347) proposed PPO as a simpler replacement that needs only first-order gradients.
+
+> **PPO.** Let $\rho$ be the probability of a sampled action under the current policy divided by its probability under the policy that drew it, and $A$ its advantage. Maximise the average of $\min\big(\rho A,\ \operatorname{clip}(\rho,1-\epsilon,1+\epsilon)A\big)$ for a few passes over the batch, then sample again.
+
+Why is $\rho A$ the right starting point, what does the minimum do to it, and how much does the clip matter for language models?
 
 </Section>
 
-<Section id="ratio" title="Measure how far you have moved">
+<Section id="ratio" title="The probability ratio and the clipped objective">
 
-For each sampled response, compare its probability now with its probability when it was drawn. If it was $0.2$ and is now $0.3$, the ratio is $1.5$. A ratio of one means that the model has not moved on this sample.
+Samples from the old policy $\pi_{old}$ can estimate an average under the new one if each is reweighted,
 
-PPO, for proximal policy optimization, sets a band around one, usually from $0.8$ to $1.2$. Inside the band you follow the gradient. Once a good response has become $1.2$ times as likely, this batch gives you no further credit for raising it. Once a bad one has dropped to $0.8$, there is no further credit for lowering it.
+$$
+\mathbb E_{y\sim\pi_\theta}[A]=\sum_y\pi_{old}(y)\frac{\pi_\theta(y)}{\pi_{old}(y)}A(y)=\mathbb E_{y\sim\pi_{old}}[\rho A],\qquad \rho=\frac{\pi_\theta(y\mid x)}{\pi_{old}(y\mid x)}.
+$$
+
+This requires that $\pi_{old}$ gives positive probability to every response that $\pi_\theta$ can produce, and it treats the advantages as fixed numbers. At $\theta=\theta_{old}$ the ratio is one and $\nabla\rho=\nabla\log\pi_\theta$, so the first step is exactly the policy gradient. For any $\theta$ chosen without looking at the batch, the reweighted average is still unbiased. After the first step $\theta$ depends on the batch, however, and as the ratios spread the average rests on fewer effective samples. The example with one sample shows the extreme case.
+
+The remedy is to stop trusting a sample once its ratio has moved far enough. A good response drawn with probability $0.2$ that now has $0.3$ has $\rho=1.5$. With the usual $\epsilon=0.2$, PPO gives no further credit beyond $\rho=1.2$ for a sample with $A>0$, and none below $\rho=0.8$ for a sample with $A<0$:
+
+$$
+L^{clip}=\mathbb E\big[\min\big(\rho A,\ \operatorname{clip}(\rho,1-\epsilon,1+\epsilon)\,A\big)\big].
+$$
 
 <figure>
 <svg viewBox="0 0 380 196" role="img" aria-label="Left, a good sample. The objective rises with the ratio and is flat beyond 1.2. Right, a bad sample. The objective is flat below 0.8 and falls beyond it.">
@@ -22,33 +38,23 @@ PPO, for proximal policy optimization, sets a band around one, usually from $0.8
 <g textAnchor="middle"><text x="101" y="20">Good sample, A = 1</text><text x="291" y="20">Bad sample, A = -1</text><text x="101" y="172">1</text><text x="136" y="172">1.2</text><text x="256" y="172">0.8</text><text x="291" y="172">1</text><text x="101" y="191">Ratio</text><text x="291" y="191">Ratio</text></g>
 <g textAnchor="end"><text x="30" y="98">0</text><text x="30" y="58">1</text><text x="220" y="98">0</text><text x="220" y="138">-1</text></g>
 </svg>
-<figcaption>Our plot of the clipped objective for one response with a band of 0.2. You start at the dot and move uphill. The flat part has no gradient.</figcaption>
+<figcaption>The clipped objective for one sample with $\epsilon=0.2$, computed. The dot marks the start, at ratio one, and ascent moves up the curve. The flat part has zero gradient. Our figure.</figcaption>
+
 </figure>
 
-With the band, the four hundred steps from above stop at $0.41$, just past the edge of the band at $0.40$. The final step crossed the threshold. Clipping removes the incentive for another step on this term.
+A simpler proposal would clip the ratio and omit the minimum. It would also flatten the other side. A good response whose ratio had fallen to $0.5$, through steps taken for other samples, would then have zero gradient and would never be pulled back. With the minimum the slope survives wherever the policy has moved against the advantage, as the sloped halves of the figure show. The minimum also makes each term at most $\rho A$, so $L^{clip}$ is a pessimistic estimate of the reweighted objective.
 
-Look at the sloped parts. If a bad response has become more likely by accident, the right-hand curve still pulls it back with full force. The clip only removes the reward for going too far in the good direction. It never hides a mistake.
+In the example, the $400$ steps now stop at probability $0.41$, just past the edge at $1.2/3=0.40$. The step that crossed the edge was a full step, and only the next one had zero gradient. The clip thus limits further incentive and not the distance travelled.
 
-Let $\pi_{old}$ be the model that drew the samples and $A$ the advantage of a sample.
-
-$$
-\rho=\frac{\pi_\theta(y\mid x)}{\pi_{old}(y\mid x)},\qquad
-L^{clip}=\mathbb E\big[\min\big(\rho A,\ \operatorname{clip}(\rho,1-\epsilon,1+\epsilon)\,A\big)\big].
-$$
-
-Why is $\rho A$ the right thing to start from? Samples from the old model can estimate an average under the new one if you reweight them.
-
-$$
-\mathbb E_{y\sim\pi_\theta}[A]=\sum_y\pi_{old}(y)\frac{\pi_\theta(y)}{\pi_{old}(y)}A(y)=\mathbb E_{y\sim\pi_{old}}[\rho A].
-$$
-
-At $\theta=\theta_{old}$ the ratio is one and $\nabla\rho=\nabla\log\pi_\theta$, so the first step equals the plain policy gradient. The minimum picks the more pessimistic of the two values, which makes each term a lower bound on $\rho A$. This reweighting assumes that the old policy covers the support of the new one and that the sampled advantages stay fixed.
-
-For token-level PPO the action is a single token and the state is its prefix. The ratio now compares probabilities of that token given the same prefix. It does not reweight the distribution of prefixes. A critic $V$, which can share policy parameters, estimates the remaining discounted return. Write $r_t$ for the token reward, $\gamma$ for the discount and $\lambda$ for the decay parameter. With $\delta_t=r_t+\gamma V_{t+1}-V_t$, the advantage is a decaying sum of these surprises,
+**Tokens and the critic.** For a language model the action is usually a single token and the state is its prefix. The ratio compares the probabilities of that token given the same prefix, and does not reweight the distribution of prefixes. A second network, the **critic** $V$, estimates the remaining discounted reward from each prefix. With token reward $r_t$, discount $\gamma$ and $\delta_t=r_t+\gamma V_{t+1}-V_t$, the difference between what one step returned and what the critic expected, the advantage is
 
 $$
 A_t=\delta_t+\gamma\lambda\,\delta_{t+1}+(\gamma\lambda)^2\delta_{t+2}+\dots
 $$
+
+At $\lambda=1$ the sum telescopes to the observed discounted return minus $V_t$, which has the variance of all later tokens. At $\lambda=0$ it is $\delta_t$ alone, which has little variance and inherits the critic's errors. Values between the two trade one for the other.
+
+<CodeOnly>
 
 ~~~text
 repeat:
@@ -62,35 +68,41 @@ repeat:
         step
 ~~~
 
+</CodeOnly>
+
 </Section>
 
-<Section id="use" title="A seat belt, and how much it does">
+<Section id="use" title="Evidence, cost and limits">
 
-In the original experiments, simulated robots with small networks, the band mattered enormously. For each task the authors assigned zero to the random policy and one to the best result. Averaging over seven tasks and three seeds each, the version without clipping or a penalty scored $-0.39$ and the band of $0.2$ scored $0.82$. The negative average came largely from one task, HalfCheetah.
+In the original experiments, simulated control tasks with small networks, the clip mattered greatly. Scores were scaled so that a random policy received $0$ and the best result on each task $1$. Averaged over seven tasks with three seeds each, the objective without clipping or penalty scored $-0.39$ and the clip at $\epsilon=0.2$ scored $0.82$ ([section 6.1, table 1](https://arxiv.org/pdf/1707.06347)). The authors attribute the negative average to one task, HalfCheetah, on which the unclipped version ended far below the random policy.
 
-For language models the picture is calmer. Ahmadian and colleagues found that fewer than $5\%$ of terms were clipped per batch on average in their runs, and removing the clip did not hurt. A pretrained model with a small learning rate barely moves per batch. They argue that simpler estimators, which use several samples per prompt as each other's baseline, do as well or better. GRPO goes that way.
+For language models the evidence is different. [Ahmadian and colleagues (2024), section 3.2](https://arxiv.org/pdf/2402.14740) found that fewer than $5\%$ of the loss terms were clipped per batch on average in their runs, and that removing the clip did not hurt. They argue that a pretrained policy is already good, so large off-policy updates are rare, and that estimators which use several samples per prompt as each other's baseline do as well or better. <Link id="grpo" /> keeps the clip and drops the critic.
 
-The band is not a guarantee. A ratio can jump past $1.2$ in one large step, because the clip only removes the gradient afterwards. The band also speaks about the sampled responses and says nothing about others. So people watch the measured distance between the old and new model during the inner loop and stop early if it grows.
+Three limits follow from the construction. The clip acts sample by sample after the fact, so one large step can carry a ratio well past $1+\epsilon$. It constrains only sampled responses and says nothing about the probability of others, so implementations often measure the KL divergence from the sampling policy during the inner loop and stop early if it grows. And PPO is expensive in memory. Training from human feedback can hold the policy, a frozen reference model for a separate KL penalty, a reward model and a critic comparable in size to the policy ([DeepSeekMath, section 4.1](https://arxiv.org/pdf/2402.03300)). The old probabilities in $\rho$ come from the policy that sampled the batch, which is not in general that reference.
 
-PPO is expensive in memory. An RLHF setup can hold the policy, a frozen reference for a separate KL penalty, a reward model and a critic comparable in size to the policy ([DeepSeekMath, section 4.1](https://arxiv.org/pdf/2402.03300)). The old probabilities used for clipping come from the sampling policy, which can differ from that reference.
-
-To diagnose an unstable run, compare the clipped fraction with the estimated KL divergence from the sampling policy and the critic error. A rising clipped fraction alone does not establish that the learning rate is too high.
+To diagnose an unstable run, read the clipped fraction together with the estimated KL divergence from the sampling policy and the critic's error. A rising clipped fraction alone does not show that the learning rate is too high.
 
 <details>
 <summary>What happens if you remove the clip and take only one step per batch?</summary>
+
 Almost nothing. With one step the ratio is one when the gradient is taken, so PPO and the plain policy gradient agree. The clip matters from the second step on.
+
 </details>
 
 <details>
 <summary>A bad response has a ratio of 0.5. What does PPO do with it?</summary>
-Nothing. It has already become much less likely than when it was drawn, so its gradient is zero.
+
+Nothing. It is already much less likely than when it was drawn, so its gradient is zero.
+
 </details>
 
 <details>
 <summary>Why take the minimum instead of only clipping the ratio?</summary>
-Without the minimum, a good response that fell to a ratio of 0.5 would also have zero gradient, and nobody would pull it back. The minimum keeps the slope wherever the model has moved the wrong way.
+
+Without the minimum, a good response that fell to a ratio of 0.5 would also have zero gradient, and nothing would pull it back. The minimum keeps the slope wherever the policy has moved the wrong way.
+
 </details>
 
-Section 3 of the PPO paper introduces the clip and table 1 compares variants. Ahmadian et al. test which parts still matter for language models.
+Section 3 of the [PPO paper](https://arxiv.org/pdf/1707.06347) introduces the clip, and [Ahmadian and colleagues](https://arxiv.org/pdf/2402.14740) test which parts of PPO still matter for language models.
 
 </Section>

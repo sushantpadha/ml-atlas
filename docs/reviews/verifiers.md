@@ -15,3 +15,5 @@ Added claims in the rewrite: Shen et al. as concurrent work, the token-level def
 Unverified (minor): browser layout of the figure.
 
 Where to look: the trap model is ours.
+
+Strict review (issue #9, 2026-12-30): the false acceptance rate is now beta, since f named the trap rate.

@@ -54,7 +54,7 @@ $$
 
 A majority vote returns, as $n$ grows, whichever final answer the model produces most often on that question. If that answer is wrong, more samples make the vote more reliably wrong, even though a right answer is almost surely among them. A learned verifier likewise converges to the answer it scores highest, including a wrong one that it overrates, and sampling more gives it more chances to find such an answer. Only an exact checker keeps $s(n)=1$.
 
-Use the same five samples to compare selection rules. Let the correct answer be $12$. The samples return $12, 9, 9, 9, 7$, and their learned verifier scores are $0.7, 0.2, 0.3, 0.4, 0.9$ in that order.
+One question with five samples separates the rules. Let the correct answer be $12$. The samples return $12, 9, 9, 9, 7$, and their learned verifier scores are $0.7, 0.2, 0.3, 0.4, 0.9$ in that order.
 
 | Rule | Returned answer or criterion | Correct? |
 | --- | --- | --- |
@@ -62,9 +62,9 @@ Use the same five samples to compare selection rules. Let the correct answer be 
 | Majority vote | $9$ | No |
 | Verifier's choice | $7$ | No |
 
-Pass@K estimates the probability of covering a correct answer with $K$ samples. When a report grades a larger pool of $n$ samples with $c$ correct, [Chen et al., section 2.1](https://arxiv.org/pdf/2107.03374#page=3) use $1-\binom{n-c}{K}/\binom{n}{K}$, the fraction of size-$K$ subsets with at least one success. Vote and verifier accuracy instead grade the answer each rule actually returns.
+Pass@K estimates the probability of covering a correct answer with $K$ samples. When a report grades a larger pool of $n$ samples with $r$ correct, [Chen et al., section 2.1](https://arxiv.org/pdf/2107.03374#page=3) use $1-\binom{n-r}{K}/\binom{n}{K}$, the fraction of size-$K$ subsets with at least one success. Vote and verifier accuracy instead grade the answer each rule actually returns.
 
-The gap can be large. On $128$ MATH problems, [Brown and colleagues, section 1](https://arxiv.org/pdf/2407.21787#page=3), found that the coverage of Llama-3-8B-Instruct rose from $82.9\%$ with $100$ samples to $98.44\%$ with $10{,}000$, while voting and reward-model selection rose at best from $40.50\%$ to $41.41\%$. Code with tests and formal proofs have checkers, although tests are only as good as the cases they contain.
+The gap can be large. On $128$ MATH problems, [Brown and colleagues, section 1](https://arxiv.org/pdf/2407.21787#page=3) found that the coverage of Llama-3-8B-Instruct rose from $82.9\%$ with $100$ samples to $98.44\%$ with $10{,}000$, while voting and reward-model selection rose at best from $40.50\%$ to $41.41\%$. Code with tests and formal proofs have checkers, although tests are only as good as the cases they contain.
 
 </Section>
 
@@ -74,7 +74,7 @@ Samples need not be shared equally. With twenty samples for one easy and one har
 
 The rule behind this is that the $(n+1)$th sample of question $q$ adds $p_q(1-p_q)^{n}$ to its coverage. This gain falls as $n$ grows. So giving each successive sample to the question with the largest current gain is optimal: it collects the largest available gains, and no large gain is hidden behind a smaller one. The gain is small both when a question is nearly solved and when $p_q$ is near zero. The difficulty is that $p_q$ is unknown, and estimating it uses samples.
 
-[Snell and colleagues, sections 5 and 6](https://arxiv.org/pdf/2408.03314#page=10), used difficulty differently on maths problems: at a fixed budget per question they chose the method and its settings by difficulty bin, for example sequential revisions for easy questions and a mix of revisions and fresh samples for harder ones. This in places matched or beat best-of-$N$ with a quarter of the samples. The difficulty bins were estimated from $2048$ samples per question, a cost the comparison does not count.
+[Snell and colleagues, sections 5 and 6](https://arxiv.org/pdf/2408.03314#page=10) used difficulty differently on maths problems: at a fixed budget per question they chose the method and its settings by difficulty bin, for example sequential revisions for easy questions and a mix of revisions and fresh samples for harder ones. This in places matched or beat best-of-$N$ with a quarter of the samples. The difficulty bins were estimated from $2048$ samples per question, a cost the comparison does not count.
 
 A cheaper signal is agreement among a few samples, which [Wang and colleagues](https://arxiv.org/pdf/2203.11171#page=8) found to be highly correlated with accuracy. It is only a signal, since samples can agree on a wrong answer.
 
@@ -100,7 +100,7 @@ Suppose a low effort setting solves $80\%$ of questions at $8000$ tokens per que
 
 </Section>
 
-<Section id="trade" title="Think longer or build bigger?">
+<Section id="trade" title="Test-time compute against a larger model">
 
 Compare a small model with one fourteen times larger. The large one answers once. For the same inference work the small one may draw fourteen samples. If it is right $5\%$ of the time and you can recognise a right answer, fourteen independent tries bring it to $51\%$. The large model wins only if it does better than that in one attempt.
 
@@ -112,7 +112,7 @@ $$
 
 For $k>m$ the large model is cheaper once $D_s>3D\,(m-1)/(k-m)$. With $m=14$ and $k=64$ that happens when $D_s$ exceeds $0.78D$. For rare hard questions it can pay to sample; for a service with heavy traffic it can pay to train.
 
-[Snell and colleagues, section 7](https://arxiv.org/pdf/2408.03314#page=13), ran this comparison with PaLM 2 models and $m\approx14$, the large model trained on the same data and answering greedily. On easy questions, and when few answer tokens were needed relative to training tokens, the small model with test-time methods often won. With heavy inference traffic the larger model did better on harder questions, and on the hardest ones the test-time methods gained very little. Because the data were held fixed, the large model is not the best that the extra training compute could buy (see [Chinchilla](#/chinchilla)). The two kinds of computation therefore replace each other only in part: extra test-time computation can make a skill the model has more reliable, and cannot supply one it lacks.
+[Snell and colleagues, section 7](https://arxiv.org/pdf/2408.03314#page=13) ran this comparison with PaLM 2 models and $m\approx14$, the large model trained on the same data and answering greedily. On easy questions, and when few answer tokens were needed relative to training tokens, the small model with test-time methods often won. With heavy inference traffic the larger model did better on harder questions, and on the hardest ones the test-time methods gained very little. Because the data were held fixed, the large model is not the best that the extra training compute could buy (see [Chinchilla](#/chinchilla)). The two kinds of computation therefore replace each other only in part: extra test-time computation can make a skill the model has more reliable, and cannot supply one it lacks.
 
 So a score means little without its test-time budget. "The model solves $80\%$" may mean one attempt or a thousand attempts with a checker. When you compare two systems, ask for the tokens per question, the number of samples and how the final answer was chosen.
 

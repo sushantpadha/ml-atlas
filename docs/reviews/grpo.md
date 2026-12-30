@@ -1,1 +1,3 @@
 PASS. Verified DeepSeekMath sections 4.1 and 4.2, R1 section 3.2.1, Liu Figure 5 and Ahmadian section 2.3. Checked all 27 groups, the conditional KL expectation and the masked CPU gradient. Distinguished the population divisor from the sample divisor, the reward term from drift and the mean-only estimator from GRPO. Table fits at 390 px.
+
+Strict review (issue #9, 2026-12-30): rewritten to STYLE.md. Fixed: the text credited RLHF with the clipped update, which is PPO's. Added why the drift term is nonnegative. Status moved from done to reviewed. The tier says full, but the chapter has about 1,700 words and no source figure.

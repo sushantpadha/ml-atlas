@@ -15,14 +15,14 @@ A table of scores between the photographs and captions of a batch gives one set 
 TinyCLIP shrinks both CLIP encoders while changing the training loss, the starting weights and the schedule of cuts, so its final accuracy cannot say which change helped. Its ablations of one or two epochs come closest to testing each change alone, but their gains have different baselines and cannot be added.
 - full, done. Has text.
 - teaches: TinyCLIP.
-- graph-edges: needs stages, clip-kd, noise; needed by repository; special case of clip.
+- graph-edges: needs stages, noise; needed by repository; makes practical clip.
 
 ## repository: Trace the official code
 
 Reading TinyCLIP's first example script and its defaults shows that the student learns from the teacher's probabilities alone, plus a size penalty until pruning, because a flag the script never sets leaves the ordinary CLIP loss off. The script's data repeats one image and caption, so a run of it teaches nothing about which image goes with which text.
 - full, done. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs paper; needed by experiment.
+- graph-edges: needs paper, adamw; needed by experiment.
 
 ## a0: A0. Attention and a ViT block
 
@@ -50,7 +50,7 @@ Training reads pairs of one image and one caption, while retrieval evaluation ne
 To test on a 6 GB laptop whether a teacher's probabilities make better training targets than the recorded pairs, two copies of one small student are trained alike except for the target. Both runs must compare each image with the same number of captions, and the largest number that fits has to be measured, since parameter counts cannot predict it.
 - full, done. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs repository, a0, data, precision, checkpointing, accumulation, roofline, adamw, decay, effective-batch; needed by results.
+- graph-edges: needs repository, a0, data, precision, checkpointing, accumulation, roofline, adamw, effective-batch; needed by results.
 
 ## results: Read the results
 

@@ -8,7 +8,7 @@ map-parent: paper
 question: "Which comparison fits in laptop memory?"
 essence: "To test on a 6 GB laptop whether a teacher's probabilities make better training targets than the recorded pairs, two copies of one small student are trained alike except for the target. Both runs must compare each image with the same number of captions, and the largest number that fits has to be measured, since parameter counts cannot predict it."
 graph-edges:
-  needs: [repository, a0, data, precision, checkpointing, accumulation, roofline, adamw, decay, effective-batch]
+  needs: [repository, a0, data, precision, checkpointing, accumulation, roofline, adamw, effective-batch]
 research:
   pack: false
   sources: [tiny, tiny-supp, repo, mixed]
@@ -28,7 +28,7 @@ research:
 - repository: how the released script computes the loss
 - data: stable image IDs and the Dataset
 - precision: what each floating-point format stores per weight
-- checkpointing: recomputing activations to save memory
+- affinity: the soft-target loss and its gradient
 - accumulation: adding microbatch gradients into one update
 - effective-batch: which examples share a softmax
 - results: what to report and when the student is worth it

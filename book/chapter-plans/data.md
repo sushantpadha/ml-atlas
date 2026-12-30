@@ -26,5 +26,6 @@ research:
 
 - noise: captions that fit an image but are marked as wrong
 - metrics: relevance, recall at K and gallery size
+- generalisation: why related examples stay on one side of a split
 - experiment: drawing the candidate pool of each update
 - results: reporting retrieval beside classification

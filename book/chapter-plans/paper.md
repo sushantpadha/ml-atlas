@@ -8,9 +8,9 @@ map-parent: tour
 question: "Which experiment supports each design choice?"
 essence: "TinyCLIP shrinks both CLIP encoders while changing the training loss, the starting weights and the schedule of cuts, so its final accuracy cannot say which change helped. Its ablations of one or two epochs come closest to testing each change alone, but their gains have different baselines and cannot be added."
 graph-edges:
-  needs: [stages, clip-kd, noise]
-  specialCaseOf:
-    - { to: clip, why: "A TinyCLIP model is a smaller CLIP model with the same two-encoder design and dot-product scores, trained toward a teacher's probabilities over the batch in place of the recorded pairs.", source: tiny }
+  needs: [stages, noise]
+  makesPractical:
+    - { to: clip, why: "TinyCLIP shrinks both of CLIP's encoders and keeps its dot-product scoring, so a model needs fewer parameters and less arithmetic to run.", source: tiny }
 research:
   pack: false
   sources: [tiny, tiny-supp, clipkd, softloss]

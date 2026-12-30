@@ -8,7 +8,7 @@ map-parent: paper
 question: "Where does a launch flag change a gradient?"
 essence: "Reading TinyCLIP's first example script and its defaults shows that the student learns from the teacher's probabilities alone, plus a size penalty until pruning, because a flag the script never sets leaves the ordinary CLIP loss off. The script's data repeats one image and caption, so a run of it teaches nothing about which image goes with which text."
 graph-edges:
-  needs: [paper]
+  needs: [paper, adamw]
 research:
   pack: false
   sources: [repo, tiny, tiny-supp, softloss]

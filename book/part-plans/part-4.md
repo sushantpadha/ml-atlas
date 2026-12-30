@@ -71,7 +71,7 @@ A masked autoencoder hides most patches of an image, encodes only the visible on
 CLIP scores an image and a caption by the scaled dot product of two separately computed unit vectors, and trains both encoders to pick the true partner in each row and column of the batch.
 - full, reviewed. Has pack, text.
 - teaches: Logit scale, CLIP.
-- graph-edges: needs temperature, vit, block; needed by zero-shot, noise, siglip, vlm, affinity, mobileclip, effective-batch; covers zero-shot, metrics, noise, siglip; same idea as softmax, discriminative-generative, metric-learning, rag; fixed by siglip; has special case paper.
+- graph-edges: needs temperature, vit, block; needed by zero-shot, noise, siglip, vlm, affinity, mobileclip, effective-batch; covers zero-shot, metrics, noise, siglip; same idea as softmax, discriminative-generative, metric-learning, rag; fixed by siglip; made practical by paper.
 
 ## zero-shot: Zero-shot classification
 

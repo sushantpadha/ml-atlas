@@ -197,7 +197,7 @@ Adam divides a bias-corrected first-moment estimate by the square root of a bias
 AdamW shrinks parameters outside the adaptive gradient step, so decay does not depend on Adam's per-parameter scaling.
 - full, reviewed. Has text.
 - teaches: AdamW, Weight decay.
-- graph-edges: needs adam; needed by experiment; covered by adam; same idea as ridge; fixes adam.
+- graph-edges: needs adam; needed by repository, experiment; covered by adam; same idea as ridge; fixes adam.
 
 ## warmup: Learning rate warmup
 
@@ -211,4 +211,4 @@ Warmup raises the rate over early steps while optimizer statistics and activatio
 Smaller late steps let parameters refine a solution after larger steps made initial progress.
 - full, reviewed. Has text.
 - teaches: Learning rate decay.
-- graph-edges: needs sgd, warmup; needed by experiment; covered by sgd.
+- graph-edges: needs sgd, warmup; covered by sgd.

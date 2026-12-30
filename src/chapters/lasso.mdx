@@ -1,18 +1,42 @@
-<Section id="useless" title="A weight that refuses to vanish">
+A linear model fitted to $d$ features usually gives all of them nonzero weights, so it does not say which features it can do without. The lasso adds $\lambda\lVert w\rVert_1$ to half the squared error. The problem stays convex, and for a large enough $\lambda$ some weights, or all of them, are exactly zero. The optimality conditions say which: a feature can have weight zero only if its inner product with the residual is at most $\lambda$ in size. The selected set need not be the set of features that generated the target, even without noise, and the weights that survive are biased towards zero.
 
-You collect forty measurements for each crossing. Wind, tide, load, the captain's age. You suspect that five of them matter. Ridge regression will give you forty small weights and no list.
+<Section id="useless" title="Why ridge keeps every feature">
 
-Why does ridge never return a zero? Watch what it pays near zero. Going from a weight of $0.01$ to $0$ saves a penalty proportional to $0.0001$. Almost nothing. Even the faintest hint in the data is worth more than that, so the weight stays.
+Suppose $X$, of shape $[B,d]$, holds $B$ ferry crossings described by $d=40$ measurements such as wind, tide and load, and $y$ holds the crossing times. You suspect that about five measurements matter. <Link id="ridge" /> shrinks the weights and stabilises them, but it returns forty nonzero numbers.
 
-Now charge for the size of the weight and not for its square. Each step towards zero saves the same amount, all the way down. If the data offer less than that amount for keeping the feature, the weight goes to zero and stays there. This is the lasso. Tibshirani introduced it in 1996.
+The reason is visible with one feature. Let $\hat w$ be its least squares weight and scale the column to unit length, so that half the squared error is $\tfrac12(w-\hat w)^2$ plus a constant. With the ridge penalty $\tfrac12\lambda w^2$, the derivative of the total at $w=0$ is $-\hat w$. The penalty contributes nothing to it, because moving from zero to a small $w$ costs only $\tfrac12\lambda w^2$, while the error falls in proportion to $w$. So zero is optimal only if $\hat w=0$ exactly.
+
+The obvious repair is to fit first and delete the small weights afterwards. It fails when features overlap. If two columns are copies and ridge gives each a weight of $0.5$, a cutoff of $0.6$ deletes both, although together they carry a weight of $1$. The other classical remedy, fitting subsets of the features and keeping the best, respects such interactions but has $2^d$ subsets to consider. Its choice is also discrete, so a small change in the data can change the selected model and its predictions abruptly ([Tibshirani, 1996](https://sites.stat.washington.edu/courses/stat527/s13/readings/j_royal_stat_soc_b1996.pdf), section 1).
+
+What we want is a single convex fit in which deletion happens by itself. That needs a penalty whose slope does not vanish at zero, and the simplest is the absolute value.
+
+> **The lasso.** Choose $w$ to minimise $F(w)=\tfrac12\lVert y-Xw\rVert^2+\lambda\lVert w\rVert_1$. Each unit of weight costs $\lambda$ wherever it starts, so a feature stays at zero unless it can reduce the squared error faster than that.
+
+Tibshirani named the method in 1996, as the "least absolute shrinkage and selection operator", and stated it with a bound $\lVert w\rVert_1\le t$ in place of the penalty. The two forms give the same family of solutions for matching values of $t$ and $\lambda$ ([Elements of Statistical Learning](https://hastie.su.domains/ElemStatLearn/), section 3.4.2). The parts had precedents, which his paper records. Breiman's non-negative garotte, which motivated him, shrinks the least squares weights by factors with a bounded sum. Frank and Friedman had considered bounds on $\sum_j\lvert w_j\rvert^q$ for general $q$, and Donoho and Johnstone had used soft thresholding, derived below, to denoise wavelet coefficients. In signal processing the same penalised problem is known as basis pursuit (Elements, section 3.4.2).
+
+We answer four questions. Why are the zeros exact? How is the solution computed? When can the selected features be trusted? When does ridge predict better?
+
+As with ridge, centre the columns and the target, so that the unpenalised offset drops out, and put the columns on one scale, since one price $\lambda$ is charged to every weight.
 
 </Section>
 
-<Section id="corner" title="Where the circle meets the corner">
+<Section id="corner" title="Soft thresholding">
 
-Take two features that do not overlap at all, so each weight can be settled alone. Least squares wants $(2,\ 0.5)$. Allow only a limited budget for the weights and ask for the closest point inside the budget.
+Start where the features do not interact: the columns of $X$ are orthonormal, $X^\top X=I$. Then half the squared error equals $\tfrac12\lVert w-\hat w\rVert^2$ plus a constant, where $\hat w=X^\top y$ is the least squares fit, and each weight has its own problem,
 
-A budget on the sum of squares is a disc. A budget on the sum of sizes is a square standing on its corner. Both have reach $1$ here. Where will the closest point to $(2,\ 0.5)$ lie in each case?
+$$
+\min_{w_j}\ \tfrac12(w_j-\hat w_j)^2+\lambda\lvert w_j\rvert.
+$$
+
+For $w_j>0$ the derivative is $w_j-\hat w_j+\lambda$. It vanishes at $w_j=\hat w_j-\lambda$, which lies on the positive side only if $\hat w_j>\lambda$. The case $w_j<0$ mirrors it. If $\lvert\hat w_j\rvert\le\lambda$, the objective rises in both directions from zero, because the slope of the squared error is $\lvert\hat w_j\rvert$ and the slope of the penalty is $\lambda$. So the minimum is zero. All three cases are one formula,
+
+$$
+w_j=\operatorname{sign}(\hat w_j)\,\max(\lvert\hat w_j\rvert-\lambda,\ 0).
+$$
+
+This is **soft thresholding**. Take two features with $\hat w=(2,\ 0.5)$ and $\lambda=1$. The lasso returns $(1,\ 0)$. Ridge with the penalty $\tfrac12\lambda w_j^2$ divides by $1+\lambda$ and returns $(1,\ 0.25)$.
+
+The same effect has a picture, in the form with a bound. A bound on the sum of squares is a disc, and a bound on the sum of absolute values is a square standing on its corner. Give both reach $1$. Which point of each is closest to $(2,\ 0.5)$?
 
 <figure>
 <svg viewBox="0 0 400 190" role="img" aria-label="Closest point to 2, 0.5 inside a disc and inside a diamond of reach one. The disc gives 0.97, 0.24. The diamond gives exactly 1, 0.">
@@ -21,76 +45,163 @@ A budget on the sum of squares is a disc. A budget on the sum of sizes is a squa
 <g fill="none" stroke="var(--link)" strokeDasharray="5 4"><circle cx="170" cy="83" r="57.3" /><circle cx="376" cy="83" r="60.4" /></g>
 <g fill="var(--link)"><circle cx="170" cy="83" r="4" /><circle cx="376" cy="83" r="4" /></g>
 <g fill="var(--ink)"><circle cx="114.4" cy="96.9" r="5" /><circle cx="322" cy="110" r="5" /></g>
-<g textAnchor="middle"><text x="62" y="18">Squares</text><text x="268" y="18">Sizes</text><text x="152" y="162">0.97, 0.24</text><text x="352" y="162">1, 0</text></g>
+<g textAnchor="middle"><text x="62" y="18">Disc</text><text x="268" y="18">Diamond</text><text x="152" y="162">0.97, 0.24</text><text x="352" y="162">1, 0</text></g>
 </svg>
-<figcaption>The dot outside each region is the least squares fit. The dashed circle around it marks points of equal extra loss and touches the allowed region. The numbers give the touching point.</figcaption>
+<figcaption>The dot outside each region is the least squares fit. The dashed circle around it joins points of equal squared error and touches the allowed region. The numbers give the touching point. Only the diamond touches on an axis.</figcaption>
 </figure>
 
-The disc is round, so the touching point leans in both directions. The diamond has corners, and a corner lies on an axis. There one weight is exactly zero. With forty weights the diamond has many more corners and edges, and touching at one of them is common.
+The disc has no preferred directions, so the touching point keeps both weights. The diamond has corners on the axes, and every least squares fit in a whole wedge of the plane is closest to the same corner, where one weight is zero. In $d$ dimensions there are many corners, edges and faces on which some weights vanish. Tibshirani draws this picture, with elliptical contours for overlapping features, in section 2.3.
 
-The picture also shows a cost. The first weight fell from $2$ to $1$ although the data were sure about it. The lasso shrinks what it keeps.
+The threshold also shows the cost. The first weight fell from $2$ to $1$ although the data supported $2$. The lasso shrinks what it keeps, by the full $\lambda$ here, however large the weight.
 
-Suppose the columns of $X$ are orthonormal, so $X^\top X=I$. Then half the squared misses equal a constant plus $\frac12\lVert w-\hat w\rVert^2$, where $\hat w=X^\top y$ is the least squares fit. Each weight has its own small problem.
+There is a probabilistic reading. If the noise is Gaussian with variance $\sigma^2$ and each weight has the prior density $e^{-\lvert w_j\rvert/b}/(2b)$, a double exponential, then the lasso with $\lambda=\sigma^2/b$ is the most probable weight vector after seeing the data (Tibshirani, section 5). The zeros belong to this mode. The posterior mean is a different vector and is not the lasso solution ([Elements](https://hastie.su.domains/ElemStatLearn/), section 3.4.3).
+
+</Section>
+
+<Section id="optimality" title="Optimality conditions">
+
+With overlapping columns the weights cannot be settled one at a time. There is still an exact test for a proposed solution. Let $x_j$ be column $j$, let $r=y-Xw$ be the residual and let $g=X^\top r$, so that $g_j=x_j^\top r$ is the rate at which raising $w_j$ reduces half the squared error.
+
+**Theorem.** For $\lambda>0$, a vector $w$ minimises $F$ if and only if for every $j$
 
 $$
-\min_{w_j}\ \tfrac12(w_j-\hat w_j)^2+\lambda\lvert w_j\rvert.
+g_j=\lambda\operatorname{sign}(w_j)\ \text{ when } w_j\ne0,
+\qquad
+\lvert g_j\rvert\le\lambda\ \text{ when } w_j=0.
 $$
 
-For $w_j>0$ the derivative is $w_j-\hat w_j+\lambda$. It vanishes at $w_j=\hat w_j-\lambda$, which is a valid answer only if $\hat w_j>\lambda$. The case $w_j<0$ mirrors it. If $\lvert\hat w_j\rvert\le\lambda$, the loss rises in both directions from zero, because the pull of the data is at most $\lambda$ and the price is exactly $\lambda$. So zero wins.
+**Proof.** Necessity follows from moving one weight. If $w_j\ne0$, the objective is differentiable in $w_j$ and its derivative $-g_j+\lambda\operatorname{sign}(w_j)$ must vanish. If $w_j=0$, a step $t$ changes $F$ by $-g_jt+\lambda\lvert t\rvert$ to first order, which is nonnegative for both signs of $t$ only if $\lvert g_j\rvert\le\lambda$.
+
+For sufficiency, suppose the conditions hold and let $v$ be any other weight vector. Expanding the square gives
 
 $$
-w_j=\operatorname{sign}(\hat w_j)\,\max(\lvert\hat w_j\rvert-\lambda,\ 0).
+F(v)-F(w)=\tfrac12\lVert X(v-w)\rVert^2-g^\top(v-w)+\lambda\lVert v\rVert_1-\lambda\lVert w\rVert_1.
 $$
 
-This is soft thresholding. With $\lambda=1$ it sends $(2,\ 0.5)$ to $(1,\ 0)$. Ridge with the penalty $\frac12\lambda w_j^2$ divides by $1+\lambda$ and gives $(1,\ 0.25)$.
+The conditions give $g^\top w=\lambda\lVert w\rVert_1$ and $g^\top v\le\lambda\lVert v\rVert_1$. Hence $F(v)-F(w)\ge\tfrac12\lVert X(v-w)\rVert^2\ge0$. $\square$
 
-For columns that overlap there is no formula, since each weight changes what the others see. Take a gradient step on the squared misses, then apply the threshold. With $g$ the gradient of half the squared misses, this converges for any step $\eta$ up to one over the largest eigenvalue of $X^\top X$.
+Three facts follow at once. First, $w=0$ is optimal exactly when $\lambda\ge\max_j\lvert x_j^\top y\rvert$, which gives the largest penalty worth trying. Second, if $v$ is also a minimiser, the last inequality forces $Xv=Xw$. The fitted values, the residual and $g$ are therefore unique, even when the weights are not. Third, every solution is supported on the features with $\lvert g_j\rvert=\lambda$. If those columns are linearly independent, the weights are unique too. With orthonormal columns $g=\hat w-w$, and the two conditions are soft thresholding again.
+
+Now let the two features of the example overlap. Keep the least squares fit at $(2,\ 0.5)$ and let the unit columns have inner product $0.8$, so that $x_1^\top y=2.4$ and $x_2^\top y=2.1$. With $\lambda=1$, try the first feature alone: $w_1=2.4-1=1.4$. The second then has $g_2=2.1-0.8\times1.4=0.98$, which is below $1$. So the solution is $(1.4,\ 0)$.
+
+Two things changed from the orthonormal case. The first weight shrank less, because it now does part of the second feature's work. And the second feature, fitted alone, would have weight $2.1-1=1.1$. It is zero here only because it adds too little to what the first already explains. The margin is small: $g_2=0.18+0.8\lambda$ along this branch, so the second feature enters as soon as $\lambda$ falls below $0.9$. Below that point both weights are $\hat w_j-\lambda/1.8$. Each weight is piecewise linear in $\lambda$, with a kink where a feature enters or leaves.
+
+</Section>
+
+<Section id="compute" title="Computing the solution">
+
+There is no closed form for general $X$. The squared error is smooth, however, and the penalty, which is not, separates into coordinates. Around the current $w$, the squared error is bounded above by
+
+$$
+\tfrac12\lVert y-Xw\rVert^2-g^\top(v-w)+\frac{1}{2\eta}\lVert v-w\rVert^2
+\qquad\text{for } \eta\le 1/L,
+$$
+
+where $L$ is the largest eigenvalue of $X^\top X$. Add $\lambda\lVert v\rVert_1$ and minimise over $v$ instead of minimising $F$. The bound has the form of the orthonormal problem centred at $w+\eta g$, so its minimiser is soft thresholding of that point at $\eta\lambda$. Since the bound touches $F$ at $v=w$ and lies above it elsewhere, no step increases $F$. This is **proximal gradient descent**, here also called iterative soft thresholding.
 
 ~~~text
-w = zeros(d)                                   # [d]
+w = zeros(d)                                        # [d]
 repeat:
-    g = transpose(X) @ (X @ w - y)             # [d]
-    z = w - eta * g                            # [d]
-    w = sign(z) * maximum(abs(z) - eta*lam, 0) # [d]
+    g = transpose(X) @ (y - X @ w)                  # [d]
+    z = w + eta * g                                 # [d]
+    w = sign(z) * maximum(abs(z) - eta * lam, 0)    # [d]
 ~~~
 
+<CodeOnly>
+
+On the two overlapping features, written through $X^\top X$ and $X^\top y$:
+
+~~~python
+G = torch.tensor([[1.0, 0.8], [0.8, 1.0]])
+b = torch.tensor([2.4, 2.1])
+eta = 1 / torch.linalg.eigvalsh(G)[-1]
+w = torch.zeros(2)
+for _ in range(200):
+    z = w + eta * (b - G @ w)
+    w = z.sign() * (z.abs() - eta * 1.0).clamp(min=0)
+print(w, b - G @ w)  # weights (1.4, 0), pulls (1.0, 0.98)
+~~~
+
+</CodeOnly>
+
+A step costs two matrix-vector products, about $2Bd$ multiply-adds. The gap $F(w_k)-\min F$ falls as $O(1/k)$ after $k$ steps. Adding a momentum term, which gives the method called FISTA, improves this to $O(1/k^2)$ at almost the same cost per step ([Beck and Teboulle, 2009](https://www.tau.ac.il/~becka/27.pdf), section III).
+
+Two other methods are standard. **Coordinate descent** minimises $F$ exactly over one weight at a time, by soft thresholding $x_j^\top$ times the residual computed without feature $j$, divided by $\lVert x_j\rVert^2$. It is run over a decreasing grid of $\lambda$, starting each fit from the previous one ([Elements](https://hastie.su.domains/ElemStatLearn/), section 3.8.6). **Least angle regression**, with one modification, instead follows the piecewise linear path from breakpoint to breakpoint. It gives the whole path at the order of cost of one least squares fit on the $d$ features (Elements, section 3.4.4). In either case $\lambda$ is chosen by error on held-out data, usually by cross-validation.
+
 </Section>
 
-<Section id="read" title="Read the list with care">
+<Section id="read" title="Reading the selected features">
 
-A short list of features invites a story. Be slow to tell it.
+A short list of features invites an explanation. Three things can go wrong with it.
 
-Suppose two features are copies. Any split of the weight between them into parts of one sign has the same sum of sizes, so the lasso has no preference and the solver decides. With near copies a little noise decides. Run it on two halves of your data and the winner may change. Ridge would have shared the weight equally and told you nothing about which to drop.
+**Copies.** If two columns are identical, any split of their total weight into parts of one sign has the same fit and the same penalty. The theorem allows this, since the two columns are not linearly independent, and the solver decides the split, where ridge would share it equally. Near copies are decided by the data, but barely. Let two unit columns have inner product $0.99$. With $x^\top y=(2.40,\ 2.38)$ and $\lambda=1$ the lasso returns $(1.4,\ 0)$. Swap the two numbers, a change of $0.02$ in each, and it returns $(0,\ 1.4)$. Ridge returns about $(0.81,\ 0.79)$ and the swapped pair. [Zou and Hastie (2005)](https://hastie.su.domains/Papers/B67.2%20%282005%29%20301-320%20Zou%20%26%20Hastie.pdf) propose the **elastic net**, which adds a squared penalty to the lasso so that copies receive equal weights while other weights can still be zero. They also note that with $d>B$ the lasso selects at most $B$ features before it saturates.
 
-A zero also depends on the other features in the list. It says that this measurement added too little on top of the rest. It does not say that the measurement has nothing to do with the target.
+**Correlated bystanders.** Even without noise the lasso can prefer a feature that had no part in making the target. Suppose $y$ is generated from a set $S$ of features, and the lasso selects only features in $S$, with the correct signs $s$. The first condition of the theorem, on $S$, fixes the error in those weights at $\lambda(X_S^\top X_S)^{-1}s$. Substituting it into the second condition, for every feature $k$ outside $S$, leaves
 
-The units matter as they did for ridge. Put the columns on one scale before you compare weights with one price. When you want a list and unshrunken weights, use the lasso to choose the features and then fit least squares on the survivors.
+$$
+\bigl\lvert x_k^\top X_S(X_S^\top X_S)^{-1}s\bigr\rvert\le1 .
+$$
+
+The quantity inside measures how strongly $x_k$ overlaps the true features taken together. Let $x_1,x_2$ be orthonormal, let $x_3=0.6x_1+0.6x_2+\sqrt{0.28}\,e$ with $e$ a unit vector orthogonal to both, and let $y=x_1+x_2$. For $x_3$ the quantity is $0.6+0.6=1.2$. Solving the conditions shows that all three weights are nonzero for $\lambda<0.7$, that only the wrong feature $x_3$ has weight for $0.7\le\lambda<1.2$, and that all vanish above. No value of $\lambda$ selects $\{x_1,x_2\}$.
+
+[Zhao and Yu (2006)](https://www.jmlr.org/papers/volume7/zhao06a/zhao06a.pdf) made this precise for noisy data. For a fixed number of features and growing data, under regularity conditions, a margin below $1$ in this **irrepresentable condition** suffices for the lasso to recover the true signs with probability approaching one, for suitably scaled $\lambda$ (Theorem 1), and the strict inequality, without a fixed margin, is necessary (Theorem 2). The condition involves the unknown true set, so you cannot simply check it on your data.
+
+**Shrinkage.** The retained weights are pulled towards zero. A common remedy is to use the lasso to choose the features and then to refit on those alone with a smaller penalty or none. Variants of this include the relaxed lasso, and the adaptive lasso instead charges less for features whose least squares weights are large ([Elements](https://hastie.su.domains/ElemStatLearn/), section 3.8.5).
+
+In all three cases, a zero says that a feature was not needed at this $\lambda$ in the presence of the others. It does not say that the feature is unrelated to the target.
 
 </Section>
 
-<Section id="sparse" title="The threshold you already know">
+<Section id="evidence" title="Prediction error against ridge and subset selection">
 
-Look at the update again. Subtract a constant and cut at zero. For a signal that cannot be negative, that is a ReLU with a negative bias, $\max(z-\lambda,\,0)$.
+Sparsity helps prediction only if the truth is close to sparse. [Tibshirani (1996)](https://sites.stat.washington.edu/courses/stat527/s13/readings/j_royal_stat_soc_b1996.pdf), section 7, simulated eight correlated features and $20$ observations in three regimes. The table gives his median mean squared errors, with the lasso penalty chosen by generalised cross-validation, an approximation to leaving points out.
 
-The same penalty is used today to read the inside of language models. A sparse autoencoder describes each activation as a mixture of a few entries from a long dictionary, and [Templeton and colleagues (2024)](https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html) charge for the sizes of the coefficients, each weighted by the length of its dictionary entry, so that most are zero. They note that the penalty systematically shrinks the active coefficients. <Link id="interpretability" /> continues there.
+| True weights | Least squares | Lasso | Ridge | Subset selection |
+| --- | --- | --- | --- | --- |
+| Three of moderate size | $2.79$ | $1.93$ | $3.21$ | $2.44$ |
+| All eight small and equal | $6.50$ | $4.87$ | $2.30$ | $9.05$ |
+| One large | $2.89$ | $1.02$ | $3.53$ | $0.64$ |
 
-Sparse weights sound like a free speedup and usually are not. A matrix with scattered zeros still has the same shape, and a dense kernel multiplies the zeros as well. To save time the zeros need a pattern that a kernel can use, such as whole rows or columns, which <Link id="structured" /> discusses.
+No method wins everywhere. With one large weight, subset selection is better than the lasso, which shrinks that weight. With many small weights, ridge is better than the lasso by a factor of about two. In the first regime the lasso's selected set contained the three true features in $95.5\%$ of trials but was exactly right in only $2.5\%$. These are small simulations from 1996 with one noise level per row, so they show which way the trade-off runs and not its size on your data.
+
+On a prostate cancer data set with eight predictors, the [Elements of Statistical Learning](https://hastie.su.domains/ElemStatLearn/) (Table 3.3) reports test errors of $0.521$ for least squares, $0.492$ for ridge and $0.479$ for the lasso, which set four weights to zero. The standard errors are about $0.17$, so the example does not rank the methods.
+
+</Section>
+
+<Section id="sparse" title="Sparse codes and sparse weights">
+
+The update subtracts a constant and cuts at zero. For a coefficient constrained to be nonnegative, that is a ReLU with a negative bias, $\max(z-\lambda,\,0)$. In fact, if a dictionary $D$ has orthonormal columns, the nonnegative lasso code of an activation $h$ is exactly $\max(D^\top h-\lambda,\,0)$. For overlapping columns this expression is only one proximal step from zero with $\eta=1$.
+
+A **sparse autoencoder** uses this shape to read the activations of a language model. It learns a long dictionary, computes the coefficients with one linear map and a ReLU, and penalises their sizes, each weighted by the length of its dictionary entry, so that most are zero ([Templeton et al., 2024](https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html)). Unlike the lasso, it learns the dictionary and does not solve each sparse regression to optimality. The authors report that the $\ell_1$ penalty systematically shrinks the active values, the bias we saw above. [Gao et al. (2024)](https://arxiv.org/pdf/2406.04093), section 5.1, replace the penalty by keeping the $k$ largest coefficients, and find that this avoids the shrinkage. <Link id="interpretability" /> continues there.
+
+Zeros in the weights of a linear model save work directly, since a feature with weight zero need not be measured or multiplied. A network is different. A matrix with scattered zeros keeps its shape, and a dense kernel multiplies the zeros as well. To save time the zeros need a pattern that a kernel can use, such as whole rows or columns, which <Link id="structured" /> discusses.
+
+</Section>
+
+<Section id="limits" title="Limits and questions">
+
+The same penalty can be added to other losses, including that of <Link id="logistic" />, but then the orthonormal formula and the quadratic bound above must be replaced to match the loss. For linear regression, the lasso buys exact zeros with a bias on the retained weights and with instability among correlated features. When the list of features itself is the conclusion, refit on resampled data and see whether the list persists.
 
 <details>
-<summary>What happens if you replace the sizes by squares inside the threshold problem?</summary>
-The corner disappears. The price of a small weight falls to nothing near zero, so no weight becomes exactly zero.
+<summary>What happens if you replace the absolute values by squares inside the threshold problem?</summary>
+The corner disappears. The slope of the penalty falls to zero at zero, so no weight with a nonzero least squares value becomes exactly zero.
 </details>
 
 <details>
 <summary>How large must the penalty be before every weight is zero?</summary>
-At least the largest entry of X^T y in size, for the objective with half the squared misses. At zero weights that entry is the strongest pull the data can offer.
+At least the largest entry of X^T y in size, for the objective with half the squared error. At zero weights that entry is the steepest rate at which any one feature can reduce the error.
 </details>
 
 <details>
 <summary>A feature gets weight zero. May you conclude that it is unrelated to the target?</summary>
-No. A near copy may have taken its place, or the penalty was higher than its contribution.
+No. A near copy may have taken its place, or the penalty was higher than its contribution beside the other features. In the overlapping example the second feature had weight 0 beside the first and 1.1 alone.
 </details>
 
-Tibshirani section 2.3 draws the corner picture and section 5 gives the matching belief, a double exponential density. Bishop section 3.1.4 compares the two penalties in one figure.
+<details>
+<summary>You have solved a lasso on a million features, and a new one arrives. When can you skip the refit?</summary>
+Compute the inner product of the new column with the current residual. If its size is at most the penalty, the old weights with a zero for the new feature satisfy the optimality conditions, so they are still a solution. Otherwise the new weight is nonzero in every solution, and the others may change.
+</details>
+
+[Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf) section 3.1.4 compares the two constraint regions in one figure, and section 3.4 of the Elements of Statistical Learning treats ridge, the lasso and the path algorithm together.
 
 </Section>

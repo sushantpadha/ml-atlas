@@ -14,3 +14,5 @@ Source figures added:
 - `simclr-fig2-framework.webp`: Figure 2, Chen et al., https://arxiv.org/pdf/2002.05709. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit.
 - `simclr-fig4-augmentations.webp`: Figure 4, Chen et al., https://arxiv.org/pdf/2002.05709. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit. Six of ten panels, rearranged. The paper credits the original photograph to Von.grzanka, CC BY.
 - `simclr-fig6-histograms.webp`: Figure 6, Chen et al., https://arxiv.org/pdf/2002.05709. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added the authors' own statement on prior components (section 7), the main ImageNet result (section 6) and a question on harmful augmentations. Status moved from done to reviewed, because the sign-off covered the old text.

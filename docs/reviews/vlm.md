@@ -9,3 +9,5 @@ Figures:
 Final edit: unslop and technical-writing passes done.
 
 Checks: `checks/vlm.py` checks the stage 1 connector gradient on a toy causal decoder and the label shift sample. `npm run check` passes.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added the frozen-decoder precedents (Tsimpoukelli et al., 2021, and Flamingo, 2022), read as abstracts only, and rewrote the test for lost objects in the BLIP-2 section. Status moved from done to reviewed, because the sign-off covered the old text.

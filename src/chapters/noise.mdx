@@ -1,12 +1,18 @@
-<Section id="problem" title="The diagonal is a guess">
+Training on image-caption pairs from the web treats the recorded caption as correct and every other caption in the batch as wrong. Both assumptions fail at times. When an unmarked caption also fits, the gradient lowers its score in proportion to the probability the model gives it, so the penalty is largest for the best matches. If the valid captions are known, the target can be spread over them or placed on their total, and the two choices behave differently. In a model with known class frequencies the expected number of false negatives grows with the batch, but no rate for web captions follows from it.
+
+<Section id="problem" title="Errors in web labels">
 
 <Link id="clip">CLIP</Link> takes its labels from the web. Image $i$ goes with caption $i$ because they were found together, and every caption $j\ne i$ counts as wrong. CLIP's 400 million pairs came from web searches for 500,000 queries, with up to 20,000 pairs kept per query ([Radford et al., section 2.2](https://arxiv.org/pdf/2103.00020)), and that section reports no rate of mismatched captions.
 
 Two kinds of labelling error can result. A caption such as "IMG_2041" says nothing about its image, yet the loss pulls the two together. And a second caption that fits, say "ferry leaving the harbour" beside "white boat at sea", is marked wrong. The second error is the subject here, because its penalty grows with how well the model has learned the match.
 
+> **The false-negative gradient.** Under a one-hot target, the derivative of the row loss with respect to the score of an unmarked caption is its predicted probability, whether or not the caption fits the image.
+
+Which targets repair this when several captions are known to fit, which losses remain for repeated images, and how often should false negatives occur?
+
 </Section>
 
-<Section id="push" title="How hard the wrong label pushes">
+<Section id="push" title="Gradients on unmarked positives">
 
 Take one row of logits $s$, with $p=\operatorname{softmax}(s)$ over the captions, and a one-hot target $y$ for the diagonal index. The gradient is $\partial\ell/\partial s_j=p_j-y_j$. For an unmarked $j$, $y_j=0$, so the derivative is $p_j$ and descent lowers $s_j$ in proportion to the probability the model gave it. A caption the model rightly scores high is pushed down the most.
 
@@ -41,7 +47,7 @@ For a unit step on the logits themselves, the diagonal target lowers caption 2 b
 
 </Section>
 
-<Section id="audit" title="Audit a repeated image">
+<Section id="audit" title="Repeated images and their captions">
 
 Use the [two-image gallery](#/metrics/example). For image A the relevant caption IDs are 1, 3 and 4. At rank two, caption 4 gives a hit even though it covers just one third of A's relevant set. If all five captions are placed in a training row that marks only caption 1, the single target penalises captions 3 and 4. The uniform target gives all three relevant captions a third of its mass. The set target rewards their total mass. Carry the same relation, defined by image and caption IDs, into <Link id="data" />.
 
@@ -51,15 +57,15 @@ Exact copies can be found by comparing files or a shared identifier, and their c
 
 </Section>
 
-<Section id="rate" title="How often a negative is not one">
+<Section id="rate" title="False negatives in a class model">
 
-Web data have no class labels, so take a model in which they exist. Suppose each example has a latent class, classes are uniform over $n$, and negatives are drawn independently from the data, so each shares the anchor's class with probability $\tau^+=1/n$. This is the setting of [Chuang et al., sections 3 and 4](https://arxiv.org/pdf/2007.00224), who write the data distribution as $\tau^+p^+ + (1-\tau^+)p^-$. Here $\tau^+$ is a class probability, not a temperature. With $B-1$ negatives,
+Web data have no class labels, so take a model in which they exist. Suppose each example has a latent class, classes are uniform over $n$, and negatives are drawn independently from the data, so each shares the anchor's class with probability $\eta=1/n$. This is the setting of [Chuang et al., sections 3 and 4](https://arxiv.org/pdf/2007.00224), who write $\tau^+$ for our $\eta$. With $B-1$ negatives,
 
 $$
-\Pr(\text{at least one shares the class})=1-(1-\tau^+)^{B-1},
+\Pr(\text{at least one shares the class})=1-(1-\eta)^{B-1},
 $$
 
-and the expected number is $(B-1)\tau^+$. For $n=1000$ and $B=256$ the probability is 0.225. At $B=32{,}768$ it is essentially 1, with 32.8 such negatives expected per row. These are numbers about the assumed model. They give no rate for web captions, where "fits" is a matter of degree.
+and the expected number is $(B-1)\eta$. For $n=1000$ and $B=256$ the probability is 0.225. At $B=32{,}768$ it is essentially 1, with 32.8 such negatives expected per row. These are numbers about the assumed model. They give no rate for web captions, where "fits" is a matter of degree.
 
 In the figure below, a draw from the whole data distribution $p$ returns a dog for a dog anchor, and the loss treats it as a negative.
 
@@ -70,19 +76,29 @@ In the figure below, a draw from the whole data distribution $p$ returns a dog f
 
 Relevance for evaluation is a separate choice. <Link id="metrics" /> counts the items a dataset lists as relevant, so a fitting item that is not listed scores as a miss.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>An unmarked valid caption has probability 0.001. Does it matter much?</summary>
+
 Its derivative is 0.001, so it barely moves that row. The harm is concentrated on matches the model already ranks high.
+
 </details>
 
 <details>
 <summary>Under the mass loss, can one positive's probability go to zero at the minimum?</summary>
+
 Yes, if the others take all the mass, since only their sum appears. The uniform loss penalises that without bound.
+
 </details>
 
 <details>
 <summary>Does a larger batch always make false negatives worse?</summary>
-In the latent class model the expected number grows linearly with B, while the fraction of negatives that are false stays at $\tau^+$. A real batch built by topic can behave differently.
+
+In the latent class model the expected number grows linearly with B, while the fraction of negatives that are false stays at $\eta$. A real batch built by topic can behave differently.
+
 </details>
 
 </Section>

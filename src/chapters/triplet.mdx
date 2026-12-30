@@ -1,4 +1,6 @@
-<Section id="margin" title="How narrow may a win be?">
+The triplet loss asks that an anchor be closer to an example of its own identity than to one of another identity, by at least a fixed margin. It learns distances in place of class scores, so it applies to identities absent from training. A triplet that already meets the margin has zero gradient, and most triplets do once the model has improved, so training depends on how triplets are chosen. The hardest choice can lead to collapse early in training, and a margin has meaning only together with the definition of distance.
+
+<Section id="margin" title="Ordering with a margin">
 
 A face recogniser must handle people absent from its training set. A classifier over training identities has no output for them, but the same distance rule can compare new faces. Identity labels tell us which of two photographs should be nearer to a query without specifying either distance.
 
@@ -25,9 +27,15 @@ The picture shows the intended change in distances. The positive is drawn closer
 <figcaption>Compare the two arrows from the anchor before and after learning. The paper writes the margin as alpha where we write $m$. From Schroff et al., <a href="https://arxiv.org/pdf/1503.03832">FaceNet: A Unified Embedding for Face Recognition and Clustering, Figure 3</a>.</figcaption>
 </figure>
 
+[Schroff, Kalenichenko and Philbin (2015)](https://arxiv.org/pdf/1503.03832) used this loss for face recognition in FaceNet. They based it on the large-margin nearest-neighbour method of Weinberger, Blitzer and Saul, which learned a linear map with the same kind of constraint, and applied it to the output of a deep network.
+
+> **The triplet loss.** For an anchor $a$, positive $p$ and negative $n$ on the unit sphere, charge the amount by which $\lVert a-n\rVert^2$ falls short of $\lVert a-p\rVert^2+m$, and nothing when it does not fall short.
+
+Which triplets produce a gradient, and how should they be chosen when almost none do?
+
 </Section>
 
-<Section id="two" title="One active, one satisfied">
+<Section id="two" title="Active and satisfied triplets">
 
 Set $m=0.2$, $a=(1,0)$ and $p=(0.8,0.6)$, so $D_p=0.4$. A negative at $(3/4,\sqrt{7}/4)$ has $D_n=0.5$. It is farther than the positive, so the search already ranks correctly, but the margin asks for $0.6$ and the loss is $0.1$. Its gradients are $2(n-p)$ for $a$, $-2(a-p)$ for $p$ and $2(a-n)$ for $n$, treating the coordinates as free before the projection back to the sphere. Before projection, descent moves $p$ toward $a$, $n$ away from $a$ and the anchor in the direction $p-n$.
 
@@ -42,7 +50,7 @@ The breakpoints divide negatives into three kinds. A hard negative has $D_n\lt D
 
 </Section>
 
-<Section id="mining" title="Choose which triplets to show">
+<Section id="mining" title="Selecting triplets and measured accuracy">
 
 When each identity has a few photographs, the number of possible triplets grows as the square of the number of images, and as the model improves a growing share of them are easy. If a fraction $\epsilon$ of a batch is active and no triplet sits on the hinge, the batch gradient is $\epsilon$ times the mean over active triplets.
 
@@ -50,18 +58,35 @@ At collapse every triplet costs $m$. A hard triplet costs more than $m$, so mapp
 
 The opposite choice, always taking the nearest negative, concentrates on the mistakes and also on mislabelled or badly imaged examples. FaceNet reports that choosing the hardest negatives early in training can cause collapse to a constant embedding, and it therefore selects semi-hard negatives inside each mini-batch, keeping every anchor and positive pair ([Schroff et al., section 3.2 and equation 4](https://arxiv.org/pdf/1503.03832)). Its margin was $0.2$ on unit embeddings.
 
+With this selection FaceNet reported 99.63% accuracy at deciding whether two photographs of the LFW benchmark show the same person ([section 5.6](https://arxiv.org/pdf/1503.03832)). The training runs used between 100 and 200 million face images (section 5), so the figure measures the whole system and not the effect of the loss.
+
 One detail decides what $m$ means. Our margin is on squared distances. A margin on ordinary distances is a different requirement, because the squared margin $0.2$ asks for $\sqrt{D_n}-\sqrt{D_p}$ of at least $\sqrt{D_p+m}-\sqrt{D_p}$, about $0.142$ when $D_p=0.4$ but only $0.069$ when $D_p=2$. Check which one a library computes before copying a margin from a paper.
 
 The wider family of distance-learning methods is in <Link id="metric-learning" />. A softmax over many candidates, in <Link id="infonce" />, weighs each negative by how close it is, so it needs no separate rule for choosing one.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>A negative is farther than the positive and the loss is not zero. Is that a bug?</summary>
+
 No. It is semi-hard. The ranking is correct and the margin is not yet met.
+
 </details>
 
 <details>
 <summary>Every embedding collapses to one point. What is the loss?</summary>
+
 Then $D_p=D_n=0$ and each triplet costs $m$. All three differences in the gradient vanish there, even though the loss is positive.
+
+</details>
+
+<details>
+<summary>You use the loss to retrieve products from photographs, and many products appear in the training set twice under different identifiers. Which selection rule suffers most?</summary>
+
+Taking the nearest negative. The duplicate is an extremely close "negative", so this rule selects it whenever it is available and pushes identical products apart. A semi-hard rule selects only negatives that are farther than the positive, so it avoids a duplicate that is closer than the positive and still admits others. Merging the duplicate identifiers removes the cause.
+
 </details>
 
 </Section>

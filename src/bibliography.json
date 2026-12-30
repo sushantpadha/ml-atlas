@@ -300,11 +300,17 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "infonce"
+   "representation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "representation",
+    "section": "nuisance",
+    "title": "Invariance from pairs of views"
+   }
+  ]
  },
  {
   "id": "1.2.261",
@@ -767,7 +773,7 @@
  {
   "id": "1.2.955",
   "url": "https://arxiv.org/abs/1011.0686",
-  "title": "1011.0686 (arxiv.org)",
+  "title": "A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning",
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
@@ -981,7 +987,7 @@
  {
   "id": "1.2.956",
   "url": "https://arxiv.org/abs/1308.3432",
-  "title": "1308.3432 (arxiv.org)",
+  "title": "Estimating or Propagating Gradients Through Stochastic Neurons for Conditional Computation",
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
@@ -1722,7 +1728,7 @@
   ]
  },
  {
-  "id": "1.2.291",
+  "id": "1.1.169",
   "url": "https://arxiv.org/abs/1503.03832",
   "title": "FaceNet: A Unified Embedding for Face Recognition and Clustering",
   "authors": "Schroff et al.",
@@ -1733,7 +1739,7 @@
    "metric-learning",
    "triplet"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -1744,13 +1750,16 @@
    {
     "chapter": "triplet",
     "section": "margin",
-    "title": "How narrow may a win be?"
+    "title": "Ordering with a margin"
    },
    {
     "chapter": "triplet",
     "section": "mining",
-    "title": "Choose which triplets to show"
+    "title": "Selecting triplets and measured accuracy"
    }
+  ],
+  "retired": [
+   "1.2.291"
   ]
  },
  {
@@ -2208,7 +2217,7 @@
    {
     "chapter": "infonce",
     "section": "origins",
-    "title": "Learning by recognising a possible future"
+    "title": "Contrastive predictive coding and its precedents"
    }
   ]
  },
@@ -4286,17 +4295,17 @@
    {
     "chapter": "metrics",
     "section": "define",
-    "title": "Count the queries that hit"
+    "title": "Top-1 accuracy and recall at K"
    },
    {
     "chapter": "metrics",
     "section": "problem",
-    "title": "One answer or several"
+    "title": "Relevance with several valid answers"
    },
    {
     "chapter": "metrics",
     "section": "report",
-    "title": "Say what was searched"
+    "title": "Gallery size and reporting"
    }
   ]
  },
@@ -4486,7 +4495,7 @@
    {
     "chapter": "infonce",
     "section": "origins",
-    "title": "Learning by recognising a possible future"
+    "title": "Contrastive predictive coding and its precedents"
    }
   ]
  },
@@ -4704,17 +4713,17 @@
    {
     "chapter": "infonce",
     "section": "evidence",
-    "title": "What a better contrastive decision buys"
+    "title": "Contrastive accuracy and downstream accuracy"
    },
    {
     "chapter": "infonce",
     "section": "origins",
-    "title": "Learning by recognising a possible future"
+    "title": "Contrastive predictive coding and its precedents"
    },
    {
     "chapter": "infonce",
     "section": "ratio",
-    "title": "What the optimal score measures"
+    "title": "The optimal score"
    },
    {
     "chapter": "infonce-bound",
@@ -6771,12 +6780,12 @@
    {
     "chapter": "moco",
     "section": "cost",
-    "title": "Negatives are expensive"
+    "title": "Negatives without backpropagation"
    },
    {
     "chapter": "moco",
     "section": "momentum",
-    "title": "Keep old keys comparable"
+    "title": "The momentum encoder"
    },
    {
     "chapter": "moco",
@@ -6791,7 +6800,7 @@
    {
     "chapter": "moco",
     "section": "step",
-    "title": "Order of one update"
+    "title": "One update and batch statistics"
    }
   ]
  },
@@ -7129,27 +7138,27 @@
    {
     "chapter": "representation",
     "section": "probe",
-    "title": "Test what survived"
+    "title": "Linear probing"
    },
    {
     "chapter": "simclr",
     "section": "batch",
-    "title": "A batch is its own candidate list"
+    "title": "In-batch candidates and the loss"
    },
    {
     "chapter": "simclr",
     "section": "limits",
-    "title": "What the batch costs"
+    "title": "Results, batch size and normalisation"
    },
    {
     "chapter": "simclr",
     "section": "shortcut",
-    "title": "Two crops, one histogram"
+    "title": "Colour statistics as a shortcut"
    },
    {
     "chapter": "temperature",
     "section": "choose",
-    "title": "Where the value comes from"
+    "title": "Choosing or learning the temperature"
    }
   ]
  },
@@ -7958,7 +7967,7 @@
    {
     "chapter": "dino",
     "section": "collapse",
-    "title": "Two collapsed outputs"
+    "title": "Two forms of collapse"
    }
   ]
  },
@@ -8115,7 +8124,7 @@
    {
     "chapter": "noise",
     "section": "rate",
-    "title": "How often a negative is not one"
+    "title": "False negatives in a class model"
    }
   ],
   "retired": [
@@ -8569,7 +8578,7 @@
    {
     "chapter": "dino",
     "section": "collapse",
-    "title": "Two collapsed outputs"
+    "title": "Two forms of collapse"
    }
   ]
  },
@@ -8612,7 +8621,7 @@
    {
     "chapter": "temperature",
     "section": "limits",
-    "title": "Follow both limits"
+    "title": "Small and large temperatures"
    }
   ]
  },
@@ -8929,7 +8938,7 @@
    {
     "chapter": "temperature",
     "section": "choose",
-    "title": "Where the value comes from"
+    "title": "Choosing or learning the temperature"
    },
    {
     "chapter": "tokenisers",
@@ -8939,7 +8948,7 @@
    {
     "chapter": "metrics",
     "section": "report",
-    "title": "Say what was searched"
+    "title": "Gallery size and reporting"
    },
    {
     "chapter": "dot",
@@ -8954,12 +8963,12 @@
    {
     "chapter": "noise",
     "section": "problem",
-    "title": "The diagonal is a guess"
+    "title": "Errors in web labels"
    },
    {
     "chapter": "zero-shot",
     "section": "add",
-    "title": "Add a class"
+    "title": "Adding a class and measured accuracy"
    },
    {
     "chapter": "zero-shot",
@@ -8969,12 +8978,12 @@
    {
     "chapter": "zero-shot",
     "section": "prompts",
-    "title": "Choose the words"
+    "title": "Prompts and prompt ensembles"
    },
    {
     "chapter": "zero-shot",
     "section": "weights",
-    "title": "The text tower writes the classifier"
+    "title": "The zero-shot classifier"
    }
   ]
  },
@@ -9022,7 +9031,7 @@
    {
     "chapter": "dino",
     "section": "collapse",
-    "title": "Two collapsed outputs"
+    "title": "Two forms of collapse"
    }
   ]
  },
@@ -9287,32 +9296,32 @@
    {
     "chapter": "dino",
     "section": "collapse",
-    "title": "Two collapsed outputs"
+    "title": "Two forms of collapse"
    },
    {
     "chapter": "dino",
     "section": "limits",
-    "title": "What is not guaranteed"
+    "title": "Results and sensitivity to the settings"
    },
    {
     "chapter": "dino",
     "section": "moving",
-    "title": "No labels and no teacher"
+    "title": "A teacher made from past weights"
    },
    {
     "chapter": "dino",
     "section": "targets",
-    "title": "Centre, sharpen, compare"
+    "title": "Centring and sharpening"
    },
    {
     "chapter": "dino",
     "section": "updates",
-    "title": "Three updates per step"
+    "title": "One training step"
    },
    {
     "chapter": "dino",
     "section": "views",
-    "title": "Ask a part to predict the whole"
+    "title": "Global and local views"
    }
   ]
  },
@@ -9354,7 +9363,7 @@
    {
     "chapter": "dino",
     "section": "collapse",
-    "title": "Two collapsed outputs"
+    "title": "Two forms of collapse"
    }
   ]
  },
@@ -9728,6 +9737,25 @@
   "tier": "supporting",
   "cited": false,
   "cites": []
+ },
+ {
+  "id": "1.2.957",
+  "url": "https://arxiv.org/abs/2106.13884",
+  "title": "Multimodal Few-Shot Learning with Frozen Language Models",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "vlm"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "vlm",
+    "section": "problem",
+    "title": "From ranking to generation"
+   }
+  ]
  },
  {
   "id": "1.2.255",
@@ -10789,6 +10817,25 @@
   ]
  },
  {
+  "id": "1.2.958",
+  "url": "https://arxiv.org/abs/2204.14198",
+  "title": "Flamingo: a Visual Language Model for Few-Shot Learning",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "vlm"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "vlm",
+    "section": "problem",
+    "title": "From ranking to generation"
+   }
+  ]
+ },
+ {
   "id": "1.2.196",
   "url": "https://arxiv.org/abs/2205.01397",
   "title": "Data Determines Distributional Robustness in Contrastive Language Image Pre-training (CLIP)",
@@ -11773,17 +11820,17 @@
    {
     "chapter": "siglip",
     "section": "bias",
-    "title": "Start near the answer"
+    "title": "The bias and the prior odds"
    },
    {
     "chapter": "siglip",
     "section": "chunks",
-    "title": "Trace two chunks"
+    "title": "Evaluation in blocks"
    },
    {
     "chapter": "siglip",
     "section": "evidence",
-    "title": "When it helps"
+    "title": "Accuracy against batch size"
    },
    {
     "chapter": "siglip",
@@ -11856,12 +11903,12 @@
    {
     "chapter": "vlm",
     "section": "loss",
-    "title": "Predict the answer, token by token"
+    "title": "The loss on answer tokens"
    },
    {
     "chapter": "vlm",
     "section": "stages",
-    "title": "Train the connector, then the decoder"
+    "title": "Two-stage training and its limits"
    }
   ]
  },
@@ -20850,7 +20897,7 @@
    {
     "chapter": "infonce",
     "section": "origins",
-    "title": "Learning by recognising a possible future"
+    "title": "Contrastive predictive coding and its precedents"
    }
   ]
  },
@@ -21034,7 +21081,7 @@
    {
     "chapter": "infonce",
     "section": "origins",
-    "title": "Learning by recognising a possible future"
+    "title": "Contrastive predictive coding and its precedents"
    }
   ]
  },
@@ -21181,11 +21228,17 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "infonce"
+   "representation"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "representation",
+    "section": "nuisance",
+    "title": "Invariance from pairs of views"
+   }
+  ]
  },
  {
   "id": "1.2.504",
@@ -21279,7 +21332,7 @@
    {
     "chapter": "infonce",
     "section": "origins",
-    "title": "Learning by recognising a possible future"
+    "title": "Contrastive predictive coding and its precedents"
    }
   ]
  },

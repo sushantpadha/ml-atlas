@@ -1,6 +1,8 @@
-<Section id="cost" title="Negatives are expensive">
+A contrastive loss needs the values of many negatives but no gradient through them. MoCo therefore stores the encoded views of recent batches in a queue, so the number of negatives no longer depends on the batch size. The stored vectors remain comparable because they come from a second encoder that follows the trained one as a slow exponential average. In the published ablation training fails without this averaging. Beyond some thousands of negatives the measured gain is small.
 
-A longer list in <Link id="infonce" /> makes it more likely that a negative resembles the positive. In <Link id="simclr" /> a longer list also means encoding more views and keeping their activations for backpropagation. To update the query encoder we need the values of the keys, but we need no derivatives through the keys themselves.
+<Section id="cost" title="Negatives without backpropagation">
+
+A longer list of candidates in <Link id="infonce" /> makes it more likely that a negative resembles the positive. In <Link id="simclr" /> a longer list also means encoding more views and keeping their activations for backpropagation. To update the query encoder we need the values of the keys, but we need no derivatives through the keys themselves.
 
 So keep the vectors from earlier batches. A query $q$ from the current batch is compared with its positive key $k_+$, encoded now, and with $K$ stored keys $k_1,\dots,k_K$,
 
@@ -22,6 +24,10 @@ The two panels below set this against the end-to-end arrangement that SimCLR use
 <img src="figures/moco/moco-fig2-mechanisms.webp" alt="End-to-end training with gradients into both encoders, above MoCo with a gradient into the query encoder only and a momentum encoder for keys" />
 <figcaption>Compare where the grey gradient arrows go. The paper's encoder and momentum encoder are our $f_q$ and $f_k$. These are panels (a) and (c), stacked; panel (b), a memory bank, is omitted. From He et al., <a href="https://arxiv.org/pdf/1911.05722">Momentum Contrast for Unsupervised Visual Representation Learning, Figure 2</a>.</figcaption>
 </figure>
+
+> **Momentum contrast.** Compare each query with its positive key and with a first-in, first-out queue of $K$ earlier keys. Train the query encoder by gradient descent, and let the key encoder follow it as an exponential moving average.
+
+How old are the keys in the queue, why must their encoder change slowly, and what do more negatives buy?
 
 </Section>
 
@@ -45,7 +51,7 @@ At step $t$ the loss reads keys from batches $t-4$ to $t-1$. Then the two keys o
 
 </Section>
 
-<Section id="momentum" title="Keep old keys comparable">
+<Section id="momentum" title="The momentum encoder">
 
 A queue creates a new problem. A key made 200 steps ago came from an encoder that has since been updated 200 times, so it may live in different coordinates from today's query. Updating the parameters does not touch a vector already stored.
 
@@ -67,7 +73,7 @@ Take $m=0.9$ and a single parameter whose query value after two steps is 1 and t
 
 Over 256 steps, the weight on the starting parameters is $0.999^{256}\approx0.77$ at $m=0.999$ but only $0.9^{256}\approx1.9\times10^{-12}$ at $m=0.9$. A high retained weight limits the effect of recent updates. It gives no bound on feature drift without assumptions on those updates and the encoder.
 
-With $K=4096$ on ImageNet, linear probe accuracy was 55.2% at $m=0.9$, 57.8% at $0.99$, 59.0% at $0.999$ and 58.9% at $0.9999$, and training did not converge at $m=0$ ([section 4.1](https://arxiv.org/pdf/1911.05722)). Growing $K$ from 256 to 65536 raised accuracy from 54.7% to 60.6%. An end-to-end variant with live keys matched MoCo to within 0.3 points up to 1024, the largest batch the authors' hardware held, and no further comparison was possible ([Figure 3](https://arxiv.org/pdf/1911.05722)).
+With $K=4096$ on ImageNet, linear probe accuracy was 55.2% at $m=0.9$, 57.8% at $0.99$, 59.0% at $0.999$ and 58.9% at $0.9999$, and training did not converge at $m=0$ ([section 4.1](https://arxiv.org/pdf/1911.05722)).
 
 </Section>
 
@@ -80,11 +86,13 @@ With $K=4096$ on ImageNet, linear probe accuracy was 55.2% at $m=0.9$, 57.8% at 
 <figcaption>Compare the slopes at small and large numbers of negatives, which the authors call $K$. He et al., [Momentum Contrast](https://arxiv.org/pdf/1911.05722#page=5), fig. 3, p. 5.</figcaption>
 </figure>
 
-MoCo reached 54.7% with 256 negatives, 57.5% with 1,024, 59.0% with 4,096, 60.4% with 16,384 and 60.6% with 65,536. The first fourfold increase bought 2.8 points and the last 0.2, although each raises the [InfoNCE ceiling](#/infonce/length) by about $\log4$. How the negatives are produced mattered too. At 1,024 the memory bank scored 54.1% against MoCo's 57.5%, a larger difference than MoCo gained between 4,096 and 65,536. The end-to-end method scored 57.3% there (its runs have one negative fewer than the label says).
+MoCo reached 54.7% with 256 negatives, 57.5% with 1,024, 59.0% with 4,096, 60.4% with 16,384 and 60.6% with 65,536. The first fourfold increase bought 2.8 points and the last 0.2, although each raises the [InfoNCE ceiling](#/infonce/length) by about $\log4$. How the negatives are produced mattered too. At 1,024 the memory bank scored 54.1% against MoCo's 57.5%, a larger difference than MoCo gained between 4,096 and 65,536. The end-to-end method scored 57.3% there (its runs have one negative fewer than the label says). It stayed within 0.3 points of MoCo up to 1,024, the largest batch the authors' hardware held, so nothing is known about live keys beyond that size.
 
 </Section>
 
-<Section id="step" title="Order of one update">
+<Section id="step" title="One update and batch statistics">
+
+<CodeOnly>
 
 ~~~text
 initialise theta_k = theta_q; fill queue with K unit keys    # [K, d]
@@ -98,6 +106,8 @@ for each batch of B images:
     theta_k = m theta_k + (1 - m) theta_q
     drop oldest B keys, append k
 ~~~
+
+</CodeOnly>
 
 The keys $k$ are stored as computed, before this step's momentum update.
 
@@ -138,14 +148,29 @@ Batch normalisation needs one more precaution. Without shuffling, the two encode
 
 The keys are up to $K/B$ steps old, and queued images that happen to show the same thing as the query still count as negatives.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>Set m to 0. What do the queued keys look like?</summary>
+
 The key encoder equals the query encoder at each step, so each batch comes from a different, quickly changing encoder. In the paper's run, training failed to converge.
+
 </details>
 
 <details>
 <summary>You double B with K fixed. What happens to the maximum age?</summary>
+
 It halves, since the queue holds K/B batches. Over a shorter window the key encoder also changes less.
+
+</details>
+
+<details>
+<summary>You want queues of negatives for paired images and captions, with one encoder for each. How many queues and slow encoders do you need?</summary>
+
+Two of each. An image query must be compared with captions, so it needs a queue of caption keys from a slow text encoder. A caption query needs a queue of image keys from a slow image encoder. Each trained encoder supplies queries for one direction and is followed by the slow encoder that supplies keys for the other.
+
 </details>
 
 </Section>

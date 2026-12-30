@@ -1,4 +1,6 @@
-<Section id="sharpness" title="Same ranking, different gradient">
+Dividing cosine similarities by a temperature $\tau$ before a softmax leaves the ranking of the candidates unchanged and alters both the probabilities and the gradient. As $\tau$ falls, the gradient vanishes for a correctly ranked target and grows as $1/\tau$ for a misranked one, and the gradient on the negatives concentrates on the most similar of them. The best value is empirical. In SimCLR an intermediate temperature gave the best features, although a lower one solved the training task better.
+
+<Section id="sharpness" title="The gradient at a given temperature">
 
 Cosine similarities lie in $[-1,1]$, which limits the probability a softmax can assign to the best match. Even if the partner scores 1 and all 255 negatives score $-1$, its probability is only $1/(1+255e^{-2})\approx0.028$, so the loss is at least 3.57. We can increase the odds without changing the order by multiplying every score difference by the same factor. Dividing all scores by a temperature $0<\tau<1$ does this. With $i$ the target index and $y$ its one-hot vector,
 
@@ -14,9 +16,13 @@ $$
 
 Temperature enters twice, once in how sharply $p$ concentrates and once as the factor $1/\tau$. Whether a smaller $\tau$ gives a larger or a smaller gradient depends on whether the target has the highest score.
 
+> **Temperature.** With scores $s$, target $y$ and $p=\operatorname{softmax}(s/\tau)$, the gradient of the log loss is $(p-y)/\tau$. Lowering $\tau$ concentrates $p$ on the highest scores and enlarges the factor in front.
+
+Which of the two effects wins as $\tau$ becomes small or large, and how does $\tau$ divide the gradient among the negatives?
+
 </Section>
 
-<Section id="limits" title="Follow both limits">
+<Section id="limits" title="Small and large temperatures">
 
 Among $K$ candidates, suppose the highest score is unique and let $\Delta>0$ be its lead over the runner-up. As $\tau\to0$ the largest probability approaches one, and every other probability is at most $e^{-\Delta/\tau}$.
 
@@ -53,7 +59,7 @@ Summing the negative derivatives gives $(1-p_i)/\tau$. Wang and Liu plot each ne
 
 </Section>
 
-<Section id="choose" title="Where the value comes from">
+<Section id="choose" title="Choosing or learning the temperature">
 
 The softmax in <Link id="infonce" /> sees only the ratio $s/\tau$, so scaling every score by a positive number is the same as changing $\tau$. A positive scale cannot change the ranking. It does change the reported probabilities, so a good ranking says nothing about calibration.
 
@@ -61,19 +67,36 @@ The difference in gradient allocation can affect the features learned during tra
 
 CLIP does not tune $\tau$ by hand. It learns $t=\log(1/\tau)$ as a parameter, starting from $\tau=0.07$, and clips the scale $1/\tau$ at 100 because larger values made training unstable ([Radford et al., section 2.5](https://arxiv.org/pdf/2103.00020)). Distillation uses a temperature $T$ to soften two distributions at once, with its own consequences for gradient scale, treated in <Link id="t-squared" />.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>All candidates are tied. What is the gradient norm at temperature tau?</summary>
+
 Probabilities are uniform, so with $K$ candidates the gradient is $(u-y)/\tau$ with norm $\sqrt{1-1/K}/\tau$. A tie is penalised more sharply at a smaller temperature.
+
 </details>
 
 <details>
 <summary>A model's loss fell after you halved tau, with the encoder frozen. Did it improve?</summary>
+
 The ranking is identical. The new probabilities give lower cross-entropy on these examples, but the encoder has learned nothing new.
+
 </details>
 
 <details>
 <summary>Which negatives get most of the gradient at small tau?</summary>
+
 As $\tau$ tends to zero, the highest-scoring negatives divide the negative share equally. The total can still tend to zero if the target ranks first.
+
+</details>
+
+<details>
+<summary>A library trains with logits scale times cosine and reports a learned scale of 100. A second model reports tau = 0.05. Which separates candidates more sharply, and by what factor do its log odds differ for the same cosine gap?</summary>
+
+The first, since its temperature is $1/100=0.01$. For the same gap in cosine its log odds are five times as large. The comparison says nothing about which model ranks better, because the cosine gaps of the two models differ.
+
 </details>
 
 </Section>

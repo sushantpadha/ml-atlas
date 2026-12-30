@@ -138,21 +138,21 @@ Mixture of experts |  | drafted | :/Route tokens to a few experts and count what
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-Representation learning | 38 | done | :/Draft Batch 1 of Part 4
-Triplet loss |  | done | :/Draft Batch 1 of Part 4
+Representation learning | 38 | reviewed | :/Draft Batch 1 of Part 4
+Triplet loss |  | reviewed | :/Draft Batch 1 of Part 4
 InfoNCE | 39 | done | :/Complete the InfoNCE survey chapter
-Temperature | 40 | done | :/Draft Batch 1 of Part 4
+Temperature | 40 | reviewed | :/Draft Batch 1 of Part 4
 What does the InfoNCE bound measure? |  | drafted | :/Split contrastive proofs and move visual self-distillation into Part 4
-SimCLR |  | done | :/Draft Batch 1 of Part 4
-MoCo |  | done | :/Draft Batch 1 of Part 4
-Self-distillation and DINO |  | done | :/Explain why DINO's averaged teacher helps and when its settings collapse
+SimCLR |  | reviewed | :/Draft Batch 1 of Part 4
+MoCo |  | reviewed | :/Draft Batch 1 of Part 4
+Self-distillation and DINO |  | reviewed | :/Explain why DINO's averaged teacher helps and when its settings collapse
 Masked image modelling |  | drafted | :/Draft the masked image modelling chapter
 CLIP and its two towers | 41 | reviewed | :/Integrate the first survey batch for TinyCLIP and GPT
-Zero-shot classification | 42 | done | :/Draft Batch 2 of Part 4
-Top-1 and recall at K | 44 | done | :/Draft Batch 2 of Part 4
-Web pairs and false negatives | 46 | done | :/Draft Batch 2 of Part 4
-SigLIP |  | done | :/Show that SigLIP's bias helps only when it starts near the prior odds
-Vision-language models |  | done | :/Explain why LLaVA fits the projection first and when the image goes unused
+Zero-shot classification | 42 | reviewed | :/Draft Batch 2 of Part 4
+Top-1 and recall at K | 44 | reviewed | :/Draft Batch 2 of Part 4
+Web pairs and false negatives | 46 | reviewed | :/Draft Batch 2 of Part 4
+SigLIP |  | reviewed | :/Show that SigLIP's bias helps only when it starts near the prior odds
+Vision-language models |  | reviewed | :/Explain why LLaVA fits the projection first and when the image goes unused
 
 ## 5. Model compression
 

@@ -1,6 +1,8 @@
-<Section id="shortcut" title="Two crops, one histogram">
+SimCLR trains an image encoder to recognise two augmented views of one image among the views of the other images in the batch. Its loss is InfoNCE with the batch as the list of candidates. The augmentations decide what the encoder may ignore. Without colour distortion, crops of one image can be matched by their colours alone, and the features are much worse for classification. The method ties the number of negatives to the number of images encoded in each step, so it needs large batches or long training.
 
-Take two random crops of one photograph and ask a model to recognise them as a pair among crops of other photographs. A model could learn what is in the picture. It could also compare colour histograms, since the crops of one image usually share a palette that the crops of another do not. The second route solves the task and teaches nothing about objects.
+<Section id="shortcut" title="Colour statistics as a shortcut">
+
+<Link id="representation" /> learns from pairs of views, and the choice of views decides what can be learned. Take two random crops of one photograph and ask a model to recognise them as a pair among crops of other photographs. A model could do so by the content of the picture. It could also compare colour histograms, since the crops of one image usually share a palette that the crops of another do not. That solution has a low loss and carries little information about objects.
 
 Cropping can pair a detail with the whole object or two neighbouring parts of a scene ([Chen et al., Figure 3](https://arxiv.org/pdf/2002.05709)). Recognising that relationship would be useful for recognition, but matching the palette can solve the task without it. Distort the colours of each view independently, and histograms become less reliable, so the model has to look for something that survives both distortions. SimCLR's policy is a random crop with resize and flip, then colour distortion, then Gaussian blur ([Chen et al., section 2.1](https://arxiv.org/pdf/2002.05709)). The choice of transforms decides what counts as the same image, so it supplies the supervision that labels would.
 
@@ -20,9 +22,15 @@ In the histograms below, crops of one image look alike until colour distortion i
 <figcaption>Read along a row, which holds crops of one image, first on the left and then on the right. The two rows are two images, and all axes share one range. From Chen et al., <a href="https://arxiv.org/pdf/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations, Figure 6</a>.</figcaption>
 </figure>
 
+The authors note that almost all components of the framework had appeared in earlier work and attribute its results to their combination ([section 7](https://arxiv.org/pdf/2002.05709)).
+
+> **SimCLR.** Draw two random augmentations of each of $B$ images. For each of the $2B$ views, identify the other view of the same image among the remaining $2B-1$ by a softmax over cosine similarities, and discard the projection head after training.
+
+How is the loss computed on a batch, and what does the size of the batch determine?
+
 </Section>
 
-<Section id="batch" title="A batch is its own candidate list">
+<Section id="batch" title="In-batch candidates and the loss">
 
 Draw $B$ distinct images and two augmented views of each, so $2B$ views in all. Encode each as $h=f(x)$, project to $z=g(h)$ and scale $z$ to unit length. Each view is an anchor in turn. Its partner is the other view of the same image, and the remaining $2B-2$ views are negatives. The anchor itself is removed from the list, since its similarity to itself is one, the largest value a cosine can take.
 
@@ -70,7 +78,9 @@ The diagonal is removed here because it compares a view with itself. A two-tower
 
 </Section>
 
-<Section id="limits" title="What the batch costs">
+<Section id="limits" title="Results, batch size and normalisation">
+
+A linear classifier on the features of the largest network, a ResNet-50 four times as wide, reached 76.5% top-1 on ImageNet, which matched a supervised ResNet-50 of standard width ([section 6](https://arxiv.org/pdf/2002.05709)). The comparison is between networks of different size.
 
 One step costs $2B$ encoder passes and a $2B\times2B$ score matrix. A larger batch increases the chance of a visually similar negative. The two views of each other image are dependent, so the independent-negative proof in <Link id="infonce" /> does not apply directly. More candidates need more images, and the paper trained with batches up to 8192, which gives each anchor 16382 negatives. Longer training narrowed the gap between batch sizes ([section 5.2](https://arxiv.org/pdf/2002.05709)). <Link id="moco" /> separates the number of negatives from the batch size.
 
@@ -78,14 +88,29 @@ Batch normalisation needs care here. Both views of an image are on the same devi
 
 Each negative is a view of another image. Two photographs of the same object can therefore count as negatives even when the recognition task calls for the same label.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>Your augmentation includes a full colour-to-grey conversion for both views. What can the model no longer learn?</summary>
+
 The model cannot distinguish two inputs that become identical in grey. It may still predict colour from correlated cues such as object identity.
+
 </details>
 
 <details>
 <summary>A batch holds two copies of one photograph. What happens?</summary>
+
 Each copy's views appear as negatives for the other, and the loss asks the model to separate views it cannot tell apart.
+
+</details>
+
+<details>
+<summary>You adapt the method to satellite images, where the colour of a field indicates its crop. What goes wrong with the published augmentations?</summary>
+
+Strong colour distortion asks the encoder to give the same output when the colour changes, so it is trained to discard the evidence that the task needs. Weaken or remove the colour distortion, and look for another way to break the shortcut, such as pairing images of the same field from different days.
+
 </details>
 
 </Section>

@@ -1,12 +1,18 @@
-<Section id="problem" title="A new class needs a row of weights">
+CLIP can classify images into classes that were chosen after training. Each class name is written into a sentence, and the embedding of the sentence becomes the class's row of weights in a linear classifier over image embeddings. No label from the target task is used, but the wording is part of the classifier, and changing one prompt can change a prediction. The probabilities are relative to the list of classes supplied, so an image outside the list still receives a confident answer. Accuracy varies widely between datasets and with how often a concept occurred in the pretraining data.
+
+<Section id="problem" title="Classifier weights from text">
 
 A linear classifier over image features $u\in\mathbb{R}^d$ holds one weight row $w_c$ per class, and it learns that row from labelled images of class $c$. To add "crane" to a trained classifier, you therefore have to collect cranes and fit again. <Link id="clip">CLIP</Link> offers another source for the row. Its text tower maps a sentence into the same space as images, trained so that a matching pair has a high dot product, so the embedding of "a photo of a crane" is a candidate for $w_c$ that costs one forward pass and no labelled image.
 
 This is zero-shot classification. No parameter is fitted on labels from the target task. You still choose the class names and the wording, and the test images must not guide that choice.
 
+> **Zero-shot classification.** Embed one or more sentences for each class with the text encoder, normalise their mean to obtain the row $w_c$, and predict the class with the largest $w_c^\top u$ for the unit image embedding $u$.
+
+How do the sentences affect the prediction, what do the probabilities mean when the list of classes changes, and how accurate is the method?
+
 </Section>
 
-<Section id="weights" title="The text tower writes the classifier">
+<Section id="weights" title="The zero-shot classifier">
 
 Write $C$ class names into prompts, encode and normalise them, and stack the results as $W\in\mathbb{R}^{C\times d}$. For a batch of $M$ unit image embeddings $U\in\mathbb{R}^{M\times d}$, the logits are
 
@@ -25,7 +31,7 @@ The logits have the form of a linear layer. Set the layer's weight matrix to $W/
 
 </Section>
 
-<Section id="prompts" title="Choose the words">
+<Section id="prompts" title="Prompts and prompt ensembles">
 
 A single word differs from the captions used in training. In the CLIP experiments, putting each class name in the sentence "A photo of a ..." raised ImageNet accuracy by 1.3 percentage points. A sentence alone need not resolve ambiguity. A crane can still be a bird or a machine. Adding the category, as in "a boxer, a type of pet", specifies which sense to use ([Radford et al., section 3.1.4](https://arxiv.org/pdf/2103.00020)).
 
@@ -46,7 +52,7 @@ Once these weights are cached, scoring an image costs the same as with one templ
 
 </Section>
 
-<Section id="example" title="Change one prompt">
+<Section id="example" title="A two-class example">
 
 To compute by hand, assume $d=2$, $\tau=0.1$ and two templates per class, with each embedding a unit vector at a chosen angle. The "dog" templates sit at 20 and 60 degrees and the "athlete" templates at 90 and 130, so the class weights point at 40 and 110. An image at 68 degrees gets logits 8.83 and 7.43, and the dog probability is 0.802.
 
@@ -54,7 +60,7 @@ Now replace the 90 degree athlete template with one at 70. The athlete weight tu
 
 </Section>
 
-<Section id="add" title="Add a class">
+<Section id="add" title="Adding a class and measured accuracy">
 
 Adding a class appends one row to $W$, so the old logits do not change. The probabilities do, because the softmax denominator grows. With $A=\log\sum_c e^{z_c}$ and new logit $z_+$, each old class $c$ has
 
@@ -83,19 +89,29 @@ print(prediction)
 
 The method can only separate what the two encoders separate. The paper finds zero-shot CLIP ahead of a linear probe on ResNet-50 features on 16 of 27 datasets and behind it on the rest, with a lead of over 20 points on Stanford Cars and Food101 and a deficit of over 10 on Flowers102 and FGVC Aircraft ([Figure 5](https://arxiv.org/pdf/2103.00020)).
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>You double every logit by halving tau. Can the predicted class change?</summary>
+
 No, since all logits in a row are scaled by the same positive number. The probabilities become sharper.
+
 </details>
 
 <details>
 <summary>After adding a class, one old class's probability fell from 0.80 to 0.24. Did the model become less sure about the image's match with its prompt?</summary>
+
 The logit for that prompt is unchanged. The fall comes from a new competitor in the denominator.
+
 </details>
 
 <details>
 <summary>You tune prompts on 1,000 test images and report accuracy on the same images. Is it zero-shot?</summary>
+
 It no longer measures that. The labels guided the choice of W, so the figure is likely to be optimistic for new images.
+
 </details>
 
 </Section>
@@ -121,7 +137,6 @@ The purple curve of zero-shot CLIP lies well above the blue curve of supervised 
 A second test removed the language model from a diverse dataset. On 15 million YFCC pairs, CLIP reached 37.9% on ImageNet. SimCLR pretraining followed by fine-tuning on class labels matched from the captions by text search, which covered about 11% of the data, reached 35.7% with similar robustness (p. 11). Language still helps indirectly, because it makes a diverse training set easy to collect. The controlled parts of the study are at a far smaller scale than WIT, so they do not show that the same holds at 400 million pairs.
 
 </Section>
-
 
 <Section id="concept-frequency" title="Appendix: Concept frequency">
 

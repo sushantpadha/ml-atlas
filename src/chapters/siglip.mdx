@@ -1,8 +1,14 @@
-<Section id="problem" title="A denominator that needs the whole row">
+The softmax loss of CLIP needs all scores in a row or column before any probability can be computed. SigLIP replaces it by an independent logistic loss for every image-caption pair, so the score matrix can be processed in blocks and discarded. A pair in a batch of $B$ is a match with prior odds of only $1$ to $B-1$, and a learned bias, started at a negative value, absorbs this imbalance. The number of dot products is unchanged. The measured gain in accuracy is clear at small batches and disappears at large ones.
+
+<Section id="problem" title="Memory cost of the softmax normaliser">
 
 CLIP normalises each row and column of a $B\times B$ score matrix (<Link id="clip" />). One image's loss therefore depends on all $B$ caption scores, and no score can be turned into a loss until its whole row has been seen. An implementation that gathers every embedding and forms the full matrix on each device needs 4.3 GB of float32 scores at $B=32{,}768$. CLIP keeps only the rows and columns of a device's own examples, about $2B^2/D$ scores on $D$ devices, but each softmax still needs a normaliser over all $B$ candidates.
 
 Suppose instead that each pair answers its own yes or no question, "do this image and this caption belong together?" Then the loss is a sum of terms that each depend on one logit, one per cell, and a block of cells can be scored, added to a running total and discarded. This is the sigmoid loss of SigLIP.
+
+> **The sigmoid loss.** Label each of the $B^2$ pairs in a batch as a match or not, and train the logit $\alpha\cos_{ij}+b$ by logistic regression, with a scale $\alpha$ and bias $b$ shared by all pairs.
+
+What is the gradient of this loss, why does the starting value of the bias matter, and what does the change save?
 
 </Section>
 
@@ -24,7 +30,7 @@ No score appears in another score's derivative. The towers combine gradients acr
 
 </Section>
 
-<Section id="bias" title="Start near the answer">
+<Section id="bias" title="The bias and the prior odds">
 
 Why include a bias? Pick a cell uniformly from a batch of $B>1$ independent pairs. A diagonal cell follows the joint distribution $p(x,y)$, while an off-diagonal cell follows $p(x)p(y)$. There are $B-1$ off-diagonal cells per diagonal cell. Bayes' rule therefore gives the odds of a diagonal label as the density ratio divided by $B-1$. Binary cross-entropy is minimised by the conditional probability of that label, so the unrestricted optimal logit on positive support is
 
@@ -52,7 +58,7 @@ An ablation at batch 8k separates the bias from its starting value. With $\alpha
 
 </Section>
 
-<Section id="chunks" title="Trace two chunks">
+<Section id="chunks" title="Evaluation in blocks">
 
 Because the loss is a sum over cells, a device can finish one block before it sees the next. Split $B$ pairs over $D$ devices, $b_{\rm loc}=B/D$ each. A device first scores its images against its own texts, a $b_{\rm loc}\times b_{\rm loc}$ block holding its positives. It then receives the next device's text embeddings, scores that block of negatives, adds it to its total, and repeats until all $D$ blocks have been seen. The final step sums one scalar per device.
 
@@ -103,7 +109,7 @@ The loop runs the devices in turn on one machine and was not run on several GPUs
 
 </Section>
 
-<Section id="evidence" title="When it helps">
+<Section id="evidence" title="Accuracy against batch size">
 
 In the paper's study with a frozen image tower, the sigmoid loss clearly beat softmax below a batch of 16k, and softmax caught up as the batch grew ([section 4.1](https://arxiv.org/pdf/2303.15343)). The sigmoid loss does not remove false negatives, described in <Link id="noise" />. Each still carries the label $z=-1$, and its derivative $\sigma(a_{ij})/B$ still grows with its score.
 
@@ -114,19 +120,29 @@ Past a batch of about 32k both curves are nearly flat, so the advantage lies in 
 <figcaption>The solid green line is the sigmoid loss and the dashed orange line softmax. Compare the gap at a batch of 2k with the gap at 262k, noting the logarithmic batch axis. Runs saw 18 billion examples with a frozen image tower. From Zhai et al., <a href="https://arxiv.org/pdf/2303.15343">Sigmoid Loss for Language Image Pre-Training, Figure 2, left panel</a>, CC BY 4.0.</figcaption>
 </figure>
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>Double B at fixed initial b. What happens to the best constant bias?</summary>
+
 It falls by about log 2, since the positive fraction halves. Whether a fixed initial value moves closer to the optimum depends on where it started.
+
 </details>
 
 <details>
 <summary>Can two images both give the same caption a probability near one?</summary>
+
 Yes. Each cell has its own sigmoid, so no sum-to-one constraint ties them.
+
 </details>
 
 <details>
 <summary>Chunking cuts memory for scores. Does it cut the number of score multiplications?</summary>
+
 No. All pairs are still scored once, so the work stays order B squared times d.
+
 </details>
 
 </Section>

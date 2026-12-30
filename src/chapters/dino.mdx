@@ -1,4 +1,6 @@
-<Section id="moving" title="No labels and no teacher">
+DINO trains a student to match the output of a teacher that is an exponential average of the student's own past weights. It uses no labels and no negatives. The teacher sees large crops of an image and the student sees large and small ones, so parts must predict the whole. Because a constant output would satisfy the objective, the teacher's scores are centred, which prevents one dimension from winning everywhere, and sharpened, which prevents a uniform output. The balance is empirical. Some settings close to the published ones collapse.
+
+<Section id="moving" title="A teacher made from past weights">
 
 Distillation needs a teacher, and a teacher is usually a larger network trained on labels. Suppose we have neither. We can still ask that two crops of one image produce the same output, but someone has to say what that output is.
 
@@ -13,9 +15,13 @@ What the method can learn without labels shows in the attention of a Vision Tran
 <figcaption>In each pair, compare the photograph with the attention its class token pays to the patches. Rearranged from Caron et al., <a href="https://arxiv.org/pdf/2104.14294">Emerging Properties in Self-Supervised Vision Transformers, Figure 1</a>.</figcaption>
 </figure>
 
+> **Self-distillation.** Train a student by cross-entropy toward the centred and sharpened output of a teacher on another view of the same image, and update the teacher as a moving average of the student.
+
+Which views are compared, how are the targets formed, and what prevents a constant solution?
+
 </Section>
 
-<Section id="views" title="Ask a part to predict the whole">
+<Section id="views" title="Global and local views">
 
 Each image yields two global views, large crops at 224 pixels, and $L$ local views, small crops at 96 pixels. The teacher sees only the global ones. The student sees all of them. Each teacher view supplies a target for every student view other than itself, so a small crop has to predict what the network says about most of the image.
 
@@ -26,7 +32,7 @@ Each image yields two global views, large crops at 224 pixels, and $L$ local vie
 
 </Section>
 
-<Section id="targets" title="Centre, sharpen, compare">
+<Section id="targets" title="Centring and sharpening">
 
 A constant output can take two forms. One output dimension can win for every image, or all dimensions can be equal for every image. Subtracting from each score its average over images removes a dimension's standing advantage, which prevents the first form. A low temperature enlarges whatever differences remain, which works against the second. DINO applies both operations to the teacher.
 
@@ -55,7 +61,9 @@ The paper's diagram shows one teacher and student pair of views.
 
 </Section>
 
-<Section id="updates" title="Three updates per step">
+<Section id="updates" title="One training step">
+
+<CodeOnly>
 
 ~~~text
 x_g1, x_g2, x_l1..x_lL = crops(x)          # two global, L local
@@ -66,6 +74,8 @@ update student by gradient descent
 teacher = lam * teacher + (1 - lam) * student
 c = m * c + (1 - m) * mean raw teacher scores over the 2B global views
 ~~~
+
+</CodeOnly>
 
 The teacher weights follow $\theta_t\leftarrow\lambda\theta_t+(1-\lambda)\theta_s$, with $\lambda$ rising from 0.996 to 1 on a cosine schedule. The centre is a running mean of the teacher's scores before subtraction,
 
@@ -111,7 +121,7 @@ Random scores stand in for the two networks, so this runs the loss and the centr
 
 </Section>
 
-<Section id="collapse" title="Two collapsed outputs">
+<Section id="collapse" title="Two forms of collapse">
 
 Centring and sharpening counter different failures. Take teacher scores $v_1=(5,1,0)$ and $v_2=(5,0,1)$ for two different images. At $T=0.1$, without a centre, both put more than 0.999 on the first dimension. This is single-class collapse, since a constant offset in one score drowns the differences between images.
 
@@ -142,25 +152,37 @@ For the all-one-class and uniform DINO outputs, the teacher's distribution chang
 
 </Section>
 
-<Section id="limits" title="What is not guaranteed">
+<Section id="limits" title="Results and sensitivity to the settings">
+
+A linear classifier on the frozen features of a ViT-B with 8-pixel patches reached 80.1% top-1 on ImageNet, and a nearest-neighbour classifier on those of the smaller ViT-S/8 reached 78.3% without training any weights on the labels ([section 4.1 and Table 2](https://arxiv.org/pdf/2104.14294)).
 
 Centring and sharpening balance two tendencies, and the balance has to be tuned. In the paper's ablations a constant $T_t$ of 0.04 gave 69.6% k-NN top-1, while 0.08 gave 0.1% and a loss that converged to $\log K$, the uniform collapse, even though 0.08 is still below $T_s$. The centre has a similar limit. Rates $m$ of 0, 0.9 and 0.99 gave between 69.1% and 69.7%, and 0.999, for which the centre lags the scores by about 1000 steps, gave 0.1% ([Appendix D](https://arxiv.org/pdf/2104.14294)). Nothing here proves that the published settings avoid collapse for another dataset, width or schedule, which is why the entropy, the KL and the batch mean are worth monitoring during training.
 
 The crops also carry an assumption, that two views of one image should get one answer. A local crop of sky and a global crop containing a plane may not deserve it, which is the problem <Link id="patient" /> raises for a supervised teacher.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>The teacher scores all get the same constant added. What happens to the targets once the centre has caught up?</summary>
+
 Nothing. The centre absorbs the constant, and softmax is also unchanged by adding one constant to all scores.
+
 </details>
 
 <details>
 <summary>The student's loss equals log K for a long stretch and the KL is near zero. What do you suspect?</summary>
+
 Uniform collapse, with the teacher target uniform and the student matching it. Check the per-image target entropy.
+
 </details>
 
 <details>
 <summary>Why must no gradient reach the teacher?</summary>
+
 With gradients, both sides could move toward whatever makes agreement easiest, including a constant. The teacher changes only through the average of past student weights.
+
 </details>
 
 </Section>

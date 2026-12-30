@@ -1,6 +1,8 @@
-<Section id="nuisance" title="Which differences should not matter?">
+A representation should keep the differences between inputs that a later task needs and ignore the others. Without labels, pairs of augmented views of one image can specify what to ignore. Agreement between paired views is not sufficient, since a constant output agrees perfectly, so the training objective must also compare different images. Whether the result is useful is measured on another task, commonly by fitting a linear classifier to the frozen features. No pairing objective can by itself exclude shortcuts such as a watermark that both views share.
 
-Two photographs of one mug differ in pixel after pixel. The light has changed, the camera has moved, and the background is another table. A recogniser should give both the same answer, yet the raw pixels give it no reason to. We want numbers computed from a photograph that stay put under the differences we do not care about and move under the ones we do.
+<Section id="nuisance" title="Invariance from pairs of views">
+
+Two photographs of one mug can differ in almost every pixel, because the light, the camera position and the background have changed. A recogniser should give both the same answer, although their distance in pixel space may exceed the distance to a photograph of another object. We therefore want a vector computed from the photograph, a **representation**, that is nearly invariant to the differences that do not matter and varies with those that do.
 
 A classifier gets this from labels. Without labels we need another source of the same information, and pairs of views provide one. An augmentation is a random change to an image, such as a crop or a colour shift, that we believe preserves what the image is about. Apply two independent augmentations to one photograph and ask the model to give the results similar numbers. Each pairing rule is then a statement about which differences to ignore.
 
@@ -13,9 +15,15 @@ The statement is weaker than it sounds. The model has to find something the two 
 
 Code colour and shape separately as $-1$ or $+1$. Choose a dashed group uniformly, then draw each view independently and uniformly from its two members. On the left the views share their colour, while their shapes differ half the time. On the right they share their shape instead. Nothing about the four items says which rule is right. You supply that when you choose the augmentations.
 
+Learning from pairs is older than the current methods. [Bromley and colleagues (1993)](https://proceedings.neurips.cc/paper_files/paper/1993/file/288cc0ff022877bd3df94bc9360b9c5d-Paper.pdf) compared two signatures with two copies of one network, which they called Siamese. [Hadsell, Chopra and LeCun (2006)](http://yann.lecun.com/exdb/publis/pdf/hadsell-chopra-lecun-06.pdf) trained such a pair to bring similar inputs together, observed that this alone usually leads to a collapsed solution, and added a term that pushes dissimilar inputs apart up to a margin.
+
+> **Learning from views.** Choose random transformations that should not change the answer. Train an encoder so that two transformed views of one input have closer outputs than views of different inputs.
+
+Why is the comparison with other inputs needed, what does it fail to guarantee, and how can we test what the encoder has kept?
+
 </Section>
 
-<Section id="agreement" title="Agreement alone is not enough">
+<Section id="agreement" title="Agreement and collapse">
 
 For an image $x$ and a random augmentation $A$, an encoder $f$ produces a representation $h=f(A(x))$, and a second map $g$, the projection head, turns that into $z=g(h)$, which is what training compares. Draw two augmentations independently for one image and call the results $z$ and $z'$. The obvious score is the expected squared distance $\mathbb{E}\lVert z-z'\rVert^2$, taken over images and augmentations.
 
@@ -42,7 +50,7 @@ The identity does not say which features produce the spread. A watermark that di
 
 </Section>
 
-<Section id="probe" title="Test what survived">
+<Section id="probe" title="Linear probing">
 
 A low training loss shows that the model solved the pairing task, and we wanted something else. To see what the representation holds, freeze $f$, take a small labelled task, and fit only a linear classifier on top of it,
 
@@ -63,19 +71,36 @@ The next figure changes only the head used in training and always probes $h$. A 
 <figcaption>Compare colours at width 2048, the only width that has all three bars. The height is the accuracy of a linear probe on $h$, and the horizontal axis is the width of $z$. From Chen et al., <a href="https://arxiv.org/pdf/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations, Figure 8</a>.</figcaption>
 </figure>
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>Your pairs are two crops of one photograph. Which shortcut survives?</summary>
+
 Anything both crops share. Two crops usually have similar colour histograms, so colour statistics alone can identify the pair. <Link id="simclr" /> tests this.
+
 </details>
 
 <details>
 <summary>Every view of an image maps to one point, and different images map to different points. Is the representation good?</summary>
+
 The pairing score is perfect and the gap is positive. Usefulness still depends on whether the points are arranged by anything your task needs. A lookup table of image identities satisfies both.
+
 </details>
 
 <details>
 <summary>Why hold out images from the probe's training set?</summary>
+
 A probe with many features and few examples can fit labels that carry no information. Held-out accuracy measures what transfers to new images.
+
+</details>
+
+<details>
+<summary>You train on pairs of one-second windows cut from the same audio recording, and later want to recognise words. What may the encoder keep in place of the words?</summary>
+
+Whatever the two windows share, which includes the speaker, the microphone and the background noise. The words usually differ between the windows, so the pairing may even reward ignoring them. The pair must share what the task needs, for instance two distorted copies of the same window.
+
 </details>
 
 </Section>

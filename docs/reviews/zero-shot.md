@@ -9,3 +9,5 @@ Figures:
 Final edit: unslop and technical-writing passes done.
 
 Checks: `checks/zero-shot.py` verifies the worked example, the linear head equivalence and the class addition. `npm run check` passes. CIFAR is left to A1.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones.  Status moved from done to reviewed, because the sign-off covered the old text.

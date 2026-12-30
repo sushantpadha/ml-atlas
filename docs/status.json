@@ -524,11 +524,11 @@
     "commit": ":/Date the frontier and mark what nobody has published"
   },
   "representation": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Draft Batch 1 of Part 4"
   },
   "triplet": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Draft Batch 1 of Part 4"
   },
   "infonce": {
@@ -536,15 +536,15 @@
     "commit": ":/Complete the InfoNCE survey chapter"
   },
   "temperature": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Draft Batch 1 of Part 4"
   },
   "simclr": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Draft Batch 1 of Part 4"
   },
   "moco": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Draft Batch 1 of Part 4"
   },
   "clip": {
@@ -552,23 +552,23 @@
     "commit": ":/Integrate the first survey batch for TinyCLIP and GPT"
   },
   "zero-shot": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Draft Batch 2 of Part 4"
   },
   "metrics": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Draft Batch 2 of Part 4"
   },
   "noise": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Draft Batch 2 of Part 4"
   },
   "siglip": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Show that SigLIP's bias helps only when it starts near the prior odds"
   },
   "vlm": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Explain why LLaVA fits the projection first and when the image goes unused"
   },
   "paper": {
@@ -644,7 +644,7 @@
     "commit": ":/Explain why a shared view makes every crop a valid comparison"
   },
   "dino": {
-    "status": "done",
+    "status": "reviewed",
     "commit": ":/Explain why DINO's averaged teacher helps and when its settings collapse"
   },
   "sequence-kd": {

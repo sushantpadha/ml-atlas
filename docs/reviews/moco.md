@@ -13,3 +13,5 @@ Checks: `checks/moco.py` verifies the unrolled average, queue ages, memory size 
 Source figures added:
 - `moco-fig1-dictionary.webp`: Figure 1, He et al., https://arxiv.org/pdf/1911.05722. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit.
 - `moco-fig2-mechanisms.webp`: Figure 2 panels (a) and (c), He et al., https://arxiv.org/pdf/1911.05722. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit. Stacked for phone width.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Removed results stated twice and added a question on two queues. Status moved from done to reviewed, because the sign-off covered the old text.

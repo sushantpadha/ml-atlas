@@ -10,3 +10,5 @@ Checks: `checks/representation.py` (rerun with `--figures` to regenerate) and `n
 
 Source figures added:
 - `simclr-fig8-heads.webp`: SimCLR Figure 8, Chen et al., https://arxiv.org/pdf/2002.05709. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added the Siamese-network and Hadsell et al. (2006) origins, checked in the source texts, and an audio question. Status moved from done to reviewed, because the sign-off covered the old text.

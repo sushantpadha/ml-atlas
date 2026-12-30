@@ -10,3 +10,5 @@ Checks: `checks/noise.py` compares all three gradients with autograd and tests t
 
 Source figures added:
 - `debiased-fig1.webp`: Figure 1, Chuang et al., https://arxiv.org/pdf/2007.00224. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Class probability was written in two ways. It is now eta throughout, as in the appendix. Status moved from done to reviewed, because the sign-off covered the old text.

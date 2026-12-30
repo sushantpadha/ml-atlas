@@ -1,4 +1,6 @@
-<Section id="problem" title="One answer or several">
+Top-1 accuracy counts images whose highest-scored class is correct. Recall at $K$ counts queries with at least one relevant item among the first $K$ results. The value of recall depends on the direction of the query, the number of items searched, the definition of relevance and the rule for ties. One score matrix can give 0% in one direction and 40% in the other. Two published numbers are comparable only when all of these agree.
+
+<Section id="problem" title="Relevance with several valid answers">
 
 A classification image comes with one class index, so "the model is right" has one meaning. A dataset such as Flickr30K gives each image five captions, any of which answers the query "describe this image". Scoring only the first listed caption as correct would mark a model wrong for returning the second. We need a count that accepts any valid item, and its value depends on what was searched and in which direction.
 
@@ -9,9 +11,13 @@ In the retrieval example below, four of the five highest ranked captions are mar
 <figcaption>The ticks mark the correct captions. Ranks 1, 2, 3 and 5 are among this image's own captions in Flickr30K, and rank 4 is not. From Lee et al., <a href="https://arxiv.org/pdf/1803.08024">Stacked Cross Attention for Image-Text Matching, Figure 5, column (c)</a>.</figcaption>
 </figure>
 
+> **Recall at $K$.** For each query, score one if any relevant item ranks in the first $K$ places and zero otherwise, and average over the queries.
+
+How does this differ from the fraction of relevant items found, and how do the direction and the size of the gallery change it?
+
 </Section>
 
-<Section id="define" title="Count the queries that hit">
+<Section id="define" title="Top-1 accuracy and recall at K">
 
 For classification, let $y_m$ be the class index of image $m$ and $\hat y_m=\arg\max_c Z_{mc}$ the predicted index. Top-1 accuracy is the fraction of the $M$ images with a correct prediction,
 
@@ -29,7 +35,7 @@ A query counts once if any relevant item is in the top $K$. This is the conventi
 
 </Section>
 
-<Section id="example" title="Score a small gallery">
+<Section id="example" title="A small gallery in two directions">
 
 Take two images and five captions. Image A has three valid captions, 1, 3 and 4, and image B has two, 2 and 5. The score matrix is images by captions.
 
@@ -49,7 +55,7 @@ Now reverse the relation. Each caption is a query over a gallery of two images, 
 
 </Section>
 
-<Section id="report" title="Say what was searched">
+<Section id="report" title="Gallery size and reporting">
 
 The size of the gallery sets how hard the task is. Suppose ranking is uniformly random and a query has $r$ relevant items among $G$. The chance that the top $K$ misses all of them is the number of ways to choose $K$ items from the other $G-r$, divided by all choices, so
 
@@ -90,19 +96,29 @@ assert torch.isclose(recall_at_k(scores.T, relevant.T, 1), torch.tensor(.4))
 
 </CodeOnly>
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>An image has five valid captions and one ranks third. What does it contribute to R@5?</summary>
+
 One. The metric asks whether any valid caption is in the top five, so the ranks of the other four do not change the result.
+
 </details>
 
 <details>
 <summary>Model X has R@1 of 60 on a gallery of 1,000 and model Y has 50 on 5,000. Which is better?</summary>
+
 The numbers do not settle it, because the larger gallery holds more competitors. Run both on the same gallery.
+
 </details>
 
 <details>
 <summary>A model returns the same score for each item. What is its R@1 under our tie rule?</summary>
+
 It depends on how often the item with the smallest index is relevant, which shows that a tie rule is part of the result.
+
 </details>
 
 </Section>

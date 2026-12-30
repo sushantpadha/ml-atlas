@@ -9,3 +9,5 @@ Checks: `checks/dino.py` verifies both collapse examples, centre convergence, te
 Source figures: `fig1-attention.webp` (Figure 1, rearranged) and `fig2-self-distillation.webp` (Figure 2), from https://arxiv.org/abs/2104.14294. Licence: CC BY 4.0.
 
 Second opinion (Astra, 2026-12-29), checked and corrected: the teacher-quality claim is a plausible reason, not a necessary condition.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added the main ImageNet results (section 4.1, Table 2), which the page had omitted. Status moved from done to reviewed, because the sign-off covered the old text.

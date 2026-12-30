@@ -1,6 +1,6 @@
 A paired observation supplies its own classification problem. Given the first member and a list of possible partners, which position contains the one that came with it? Under independent sampling of the alternatives, the optimal InfoNCE score is a log density ratio, determined as much by the distribution of the alternatives as by the true pairs. We derive the minimum loss and separate two reasons why the gain over guessing falls short of mutual information. Even a perfect score loses information on a finite list. A better score can also improve the bound without making a single new fact available to a downstream classifier. Experiments agree that a longer list tightens the best bound, and show that it need not keep improving a classifier built on the learned features.
 
-<Section id="origins" title="Learning by recognising a possible future">
+<Section id="origins" title="Contrastive predictive coding and its precedents">
 
 What should a speech model predict about the next tenth of a second? Predicting the waveform sample by sample rewards the model for getting details of the sound right that a recogniser may have little use for. Yet the speech so far does tell us something about which sounds are likely to follow. [Van den Oord, Li and Vinyals (2018)](https://arxiv.org/pdf/1807.03748v1) proposed to test that knowledge by asking the model to distinguish the observed continuation from alternatives. A successful model must have found some dependence between past and future. What kind of dependence it finds will concern us throughout this chapter.
 
@@ -28,6 +28,10 @@ A triplet tells a model that one match should outrank one alternative. [Sohn (20
 A softmax with a temperature over learned image vectors had also appeared before CPC. [Wu et al. (2018), equation 2](https://arxiv.org/pdf/1805.01978#page=3) treated every image in the dataset as its own class. The probability that a unit feature $v$ belongs to image $i$ is a softmax over the scores $v_j^\top v/\tau$, where the unit vectors $v_j$ of all the images are held in a memory bank. With one class per image the denominator runs over the whole dataset, so they trained through a [binary NCE approximation](https://arxiv.org/pdf/1805.01978#page=4), taking up the first precedent again. Their preprint appeared in May 2018, two months before CPC's.
 
 CPC brought this classification problem to prediction in a learned representation and related the improvement over guessing to mutual information. The [July 2018 preprint](https://arxiv.org/pdf/1807.03748v1#page=3) called its section on the objective "Noise Contrastive Estimation Loss". In the [January 2019 revision](https://arxiv.org/pdf/1807.03748v2#page=3) the authors called the loss InfoNCE. The distinction from binary NCE is consequential. A position classifier knows that exactly one draw came from the conditional distribution, so evidence for one position changes the probabilities of all the others.
+
+> **InfoNCE.** Place the partner of a query among $K-1$ candidates drawn independently from the marginal, and train a score to identify its position by softmax cross-entropy. The loss is minimised exactly by $\log\big[p(y\mid x)/p(y)\big]$ plus an arbitrary function of the query $x$.
+
+We prove this, ask what changes with other negatives, and then ask which scores two encoders can represent and what the features are good for.
 
 </Section>
 
@@ -68,7 +72,7 @@ For two candidates this is logistic loss on a score difference. It approaches ze
 
 </Section>
 
-<Section id="ratio" title="What the optimal score measures">
+<Section id="ratio" title="The optimal score">
 
 ### The sampling experiment
 
@@ -186,7 +190,7 @@ This follows by setting each negative to its smallest possible score and the pos
 
 </Section>
 
-<Section id="variants" title="Which comparisons to make">
+<Section id="variants" title="Choices of positives and negatives">
 
 There are two independent choices in designing a contrastive task. What do we regard as two observations of the same thing, and where do we get enough alternatives to make the distinction useful? They are easy to confuse when comparing reported batch sizes.
 
@@ -208,7 +212,7 @@ See <Link id="noise" /> for corrected negative sampling and multiple positives, 
 
 </Section>
 
-<Section id="evidence" title="What a better contrastive decision buys">
+<Section id="evidence" title="Contrastive accuracy and downstream accuracy">
 
 ### Predicting speech and recognising phones
 
@@ -227,7 +231,7 @@ Changing the negatives tests a different hypothesis. A speaker's identity is sha
 
 <Section id="limits" title="Limits and open questions">
 
-### What the loss asks of the geometry
+### Alignment and uniformity
 
 If information does not describe what is learned, what does the loss itself prefer? Take one encoder $f$ with unit-norm outputs and $M=K-1$ negatives. Subtract $\log M$ from the loss. The positive's term inside the logarithm is then divided by $M$ and vanishes as the list grows, while the average over negatives tends to its expectation. [Wang and Isola (2020), theorem 1](https://arxiv.org/pdf/2005.10242#page=6) make this precise: the expected value of $\ell-\log M$ tends, with error of order $M^{-1/2}$, to
 

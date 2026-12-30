@@ -10,3 +10,5 @@ Checks: `checks/metrics.py` verifies both directions and the random-ranking form
 
 Source figures added:
 - `scan-fig5-captions.webp`: Figure 5 column (c), Lee et al., https://arxiv.org/pdf/1803.08024. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit. The photograph is from Flickr30K, whose own terms the paper does not state.
+
+Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones.  Status moved from done to reviewed, because the sign-off covered the old text.

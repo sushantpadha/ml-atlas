@@ -3,6 +3,7 @@
 ## Which to use
 
 - When the pack lacks a fact, prefer the original paper, official code or documentation, then textbooks, then respected explainers. Open a source before citing it.
+- If you cannot access the original paper, verify the result in a reliable secondary source and cite that source directly. Leave out claims about who was first unless the evidence supports them.
 - Use the books for standard names, the usual derivation, alternatives and history.
 - Take equations and numbers from the PDF, since web fetch summaries misquote them.
 

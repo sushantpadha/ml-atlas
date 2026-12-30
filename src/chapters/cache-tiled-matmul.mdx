@@ -1,12 +1,14 @@
 A CPU computes a matrix product with far more arithmetic than it has to fetch data for, yet the textbook triple loop can fetch a full cache line at almost every step. Reordering the loops repairs the use of each line. Working on square blocks, called tiles, repairs the reuse of each word, and cuts traffic from the order of $n^3$ words to about $2n^3/b$ for tiles of side $b$. The count assumes that the cache keeps what you intend it to keep, which its replacement policy and its set structure need not do.
 
-<Section id="lines" title="The cost of walking down a column">
+<Section id="lines" title="Cache-line traffic in the triple loop">
 
 Compute $C=AB$ for $n\times n$ row-major matrices, with each matrix starting on a cache-line boundary. First model a single fully associative, write-allocate cache. The inner loop of the [entry formula](#/matmul) reads $A_{ik}$ and $B_{kj}$ for $k=1,\dots,n$. A cache moves data in lines of $L$ consecutive words, here $L=16$ four-byte floats. The walk along row $i$ of $A$ therefore uses all of each line it brings in. The walk down column $j$ of $B$ moves $n$ words at every step, so for $n\ge L$, each read lands on a different line.
 
 Adjacent columns in the same cache line could reuse these lines if they were still cached. A column touches $n$ lines, or $nL$ words. Take $n=2048$ and a $32$ KiB cache, which holds $S=8192$ words. The column needs $128$ KiB, so under least recently used (LRU) replacement every line is gone before the next column asks for it. Counting one fill per access to $B$ and one per $L$ consecutive accesses to $A$ gives $(L+1)n^3=17n^3$ words of input reads in this example. The arithmetic only ever asked for $2n^3$ words.
 
 The first repair is to initialise $C$ to zero and exchange the two inner loops.
+
+<CodeOnly>
 
 ~~~text
 for i: for k:
@@ -15,11 +17,13 @@ for i: for k:
         C[i, j] += a * B[k, j]
 ~~~
 
-Now $B$ and $C$ are both traversed along rows. When the reuse interval of each line of $C$ touches fewer distinct lines than the cache holds, the row of $C$ stays resident as $k$ advances. In this example the leading traffic term comes from the $n^3/L$ line fills of $B$, or $n^3$ words. That is $17$ times less, $34$ GB in place of $584$ GB. The whole of $B$ is still fetched once for every row of $A$, so each word of $B$ does only one row's worth of work per fetch. Loop order fixed the use of a line. It did nothing for reuse across rows. The rest of this chapter asks how to use a word many times while it is cached, how large a block may be, and when a real cache fails to keep it.
+</CodeOnly>
+
+Now $B$ and $C$ are both traversed along rows. When the reuse interval of each line of $C$ touches fewer distinct lines than the cache holds, the row of $C$ stays resident as $k$ advances. In this example the leading traffic term comes from the $n^3/L$ line fills of $B$, or $n^3$ words. That is $17$ times less, $34$ GB in place of $584$ GB. The new loop order uses all the words in each line, but each output row still requires a fresh pass over $B$. The rest of this chapter asks how to use a word many times while it is cached, how large a block may be, and when a real cache fails to keep it.
 
 </Section>
 
-<Section id="tiles" title="Three tiles in the cache">
+<Section id="tiles" title="Blocking all three loops">
 
 One entry $B_{kj}$ takes part in $n$ multiply-adds, one for each row $i$. To use a fetched word many times, do several of those rows while it is still close, and the same for the other two matrices. Cut all three into $b\times b$ tiles and compute
 
@@ -104,9 +108,11 @@ for capacity in (240, 256):            # words; three tiles are 192
 
 </Section>
 
-<Section id="which" title="Which tile has to stay">
+<Section id="which" title="Keeping one input tile resident">
 
 Three equal tiles are not required. The blocked code in Hennessy and Patterson (6th edition, 2017, section 2.3, pp. 108-109) tiles only two of the three loops.
+
+<CodeOnly>
 
 ~~~text
 for jj in steps of b:  for kk in steps of b:
@@ -114,6 +120,8 @@ for jj in steps of b:  for kk in steps of b:
         for j in jj .. min(jj+b, n)-1:
             C[i, j] += sum over k in kk .. min(kk+b, n)-1 of A[i, k] * B[k, j]
 ~~~
+
+</CodeOnly>
 
 One tile of $B$ now stays in the cache while all rows of $A$ pass it, together with at most $b$ words of the current row of $A$ and $b$ words of the current row of $C$. The working set is about $b^2+2b$ words, so the footprint for $b=80$ fits in $8192$ words. If the intended lines stay resident, each word of $A$ is read once per tile column, each word of $C$ once per tile depth, and each word of $B$ once. With $q=\lceil n/b\rceil$, this gives $2qn^2+n^2$ words read. Each partial update of $C$ is written back, for $qn^2$ words written. At $n=2048$ and $b=80$, the final tiles are partial and $q=26$. The resulting estimates are $0.89$ GB read and $0.44$ GB written, against $2.2$ GB read and about $0.017$ GB written with three tiles of side $32$.
 
@@ -123,7 +131,7 @@ Holding $B$ and streaming $A$ and $C$ changes the coefficient of $n^3$ in the re
 
 <Section id="limits" title="Associativity, pages and further levels">
 
-The count treats the cache as one pool in which any line can go anywhere. Hardware caches are divided into sets, and an address may only occupy the few places, called ways, of its own set. Suppose the $32$ KiB cache has $8$ ways and $64$-byte lines, hence $64$ sets. In a $2048\times2048$ float matrix, consecutive rows are $8192$ bytes apart, which is a multiple of $64$ sets times $64$ bytes. A $32\times32$ tile of $B$ occupies $64$ lines, only $4$ KB, but with a line-aligned tile and simple modulo set indexing, all of them fall into two sets, which hold $16$ lines. The tile evicts itself while the cache is nearly empty. These are conflict misses, and a fully associative simulation cannot see them.
+The count treats the cache as one pool in which any line can go anywhere. Hardware caches are divided into sets, and an address may only occupy the few places, called ways, of its own set. Suppose the $32$ KiB cache has $8$ ways and $64$-byte lines, hence $64$ sets. In a $2048\times2048$ float matrix, consecutive rows are $8192$ bytes apart, which is a multiple of $64$ sets times $64$ bytes. A $32\times32$ tile of $B$ occupies $64$ lines, only $4$ KB, but with a line-aligned tile and simple modulo set indexing, all of them fall into two sets, which hold $16$ lines. Once more than eight lines map to either set, accesses to that set can evict lines of the same tile while other sets remain empty. These are conflict misses, and a fully associative simulation cannot see them.
 
 The usual cure is to copy the tile into a contiguous buffer before using it, which is called packing. The lines of the buffer are consecutive and spread over all the sets. The copy reads each entry of the tile once, and the arithmetic then uses it about $b$ times. Goto and van de Geijn describe a second reason to pack. The processor caches address translations in the translation lookaside buffer (TLB), and a submatrix scattered over many memory pages needs many entries. Their library chooses its block sizes so that a packed block fits the L2 cache and stays addressable by the TLB ([Goto and van de Geijn, 2008](https://www.cs.utexas.edu/~flame/pubs/GotoTOMS_revision.pdf), section 4.2).
 

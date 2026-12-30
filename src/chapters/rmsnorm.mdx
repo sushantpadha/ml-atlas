@@ -2,15 +2,15 @@
 
 Layer norm does two jobs to each token's row. It subtracts the mean and it divides by the spread. The second job keeps the scale in check while a deep stack adds to the stream. What is the first one for?
 
-Zhang and Sennrich suspected that it contributes little. Their method keeps the division and drops the subtraction. Divide each feature by the root mean square of the row, then multiply by a learned gain.
+[Zhang and Sennrich (2019, sec. 4)](https://arxiv.org/abs/1910.07467) hypothesized that scale invariance accounts for much of layer normalization's benefit. Their method keeps the division and drops the subtraction. Divide each feature by the root mean square of the row, then multiply by a learned gain.
 
 $$
 y_i=g_i\,\frac{x_i}{\operatorname{RMS}(x)},\qquad \operatorname{RMS}(x)=\sqrt{\frac1d\sum_{j=1}^{d}x_j^2}.
 $$
 
-Take the row $(4,2,2,4)$. Its mean is $3$ and its spread is $1$, so layer norm returns $(1,-1,-1,1)$. The mean of the squares is $10$. RMSNorm divides by about $3.16$ and keeps every sign.
+For the examples below, set the gains to one, the layer-norm offset to zero and the numerical stabilizer to zero. Take the row $(4,2,2,4)$. Its mean is $3$ and its spread is $1$, so layer norm returns $(1,-1,-1,1)$. The mean of the squares is $10$. RMSNorm divides by about $3.16$ and keeps every sign.
 
-Multiply the row by ten, then add ten to it. Which method notices which change?
+Compare multiplying the original row by ten with adding ten to each of its features. Which method notices which change?
 
 <figure>
 <table>
@@ -21,31 +21,29 @@ Multiply the row by ten, then add ten to it. Which method notices which change?
 <tr><td>(14, 12, 12, 14)</td><td>1, −1, −1, 1</td><td>1.07, 0.92, 0.92, 1.07</td></tr>
 </tbody>
 </table>
-<figcaption>Computed with gain one and no offset. Both methods ignore a change of scale. Only layer norm ignores a shift.</figcaption>
+<figcaption>Computed with gain one and no offset. With no stabilizer, both methods are invariant to positive rescaling. Layer norm is also invariant to a common additive shift.</figcaption>
 </figure>
 
 </Section>
 
 <Section id="why" title="What you give up and what you gain">
 
-Both methods hand the next part a row of fixed size. In geometric terms, RMSNorm keeps the direction of the row and sets its length to the square root of $d$. Layer norm first removes the part of the row that all features share. If a row already has mean zero, the two agree.
+Before applying their learned affine parameters and with zero stabilizer, both methods return a row of length $\sqrt d$ whenever their denominator is nonzero. RMSNorm preserves the input direction, while layer norm first projects away the constant component. On a nonzero row of mean zero their normalized outputs agree, and the affine outputs agree if the gains match and the offset is zero.
 
-The gain is speed and simplicity. There is one statistic to compute and one learned vector, where layer norm usually learns a gain and an offset. The paper reports running time reductions between $7\%$ and $64\%$ across its models, with comparable quality. LLaMA uses it at the entrance of each part, in the same pre-LN position you saw in the block.
+The gain is speed and simplicity. There is one statistic to compute and one learned vector, where layer norm usually learns a gain and an offset. Zhang and Sennrich report comparable task results to layer normalization and runtime reductions of $7\%$ to $64\%$ across the architectures and implementations they tested, including partial RMSNorm at the upper end (secs. 5-7). [Touvron et al. (2023, sec. 2.2)](https://arxiv.org/abs/2302.13971) apply RMSNorm before each LLaMA attention and feed-forward sublayer.
 
-The saving in weights is tiny. A norm holds $d$ or $2d$ numbers beside the $12d^2$ of a block. Do not expect a smaller model.
+The saving in weights is tiny. Each norm has $d$ affine parameters for RMSNorm or $2d$ for layer norm with both gain and offset. For comparison, four dense attention projections of size $d\times d$ and two feed-forward projections between $d$ and $4d$ contain $12d^2$ weights per block.
 
 If you swap one norm for the other in a trained model, check the outputs before you trust it. The rows that arrive at these norms may have a mean far from zero, and then the two disagree.
 
 <details>
 <summary>What happens if you remove the norm altogether?</summary>
-Each part receives the raw stream, whose size grows as the blocks add to it. Attention scores grow with the square of that size, so the softmax rows sharpen with depth.
+The sublayer receives the raw residual stream. With bias-free query and key projections, scaling the entire input by $c$ multiplies the attention logits by $c^2$, so sufficiently large $|c|$ concentrates the softmax on the maximal logits. Removing the norm alone does not imply that the stream grows with depth.
 </details>
 
 <details>
 <summary>A row is all zeros. What does the formula do?</summary>
-It divides by zero. Implementations add a small constant under the root or to the denominator.
+It divides by zero. A positive stabilizer $\varepsilon$ under the square root makes the denominator positive and gives zero output on a zero row. With fixed $\varepsilon>0$, positive rescaling invariance is only approximate when the stabilizer is small relative to the mean square both before and after rescaling.
 </details>
-
-Section 4 of the RMSNorm paper gives the equation and the argument about scale.
 
 </Section>

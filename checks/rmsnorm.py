@@ -21,3 +21,13 @@ assert rms(torch.zeros(4)).isnan().all()
 print(sum(p.numel() for p in torch.nn.RMSNorm(8).parameters()), sum(p.numel() for p in torch.nn.LayerNorm(8).parameters()))
 # Prediction prompt.
 torch.testing.assert_close(rms(torch.tensor([-4., -2., -2., -4.], dtype=torch.double)), -rms(rows[0]))
+
+# Scaling bias-free queries and keys scales their dot products quadratically.
+query = x @ torch.randn(8, 4, dtype=x.dtype)
+key = x @ torch.randn(8, 4, dtype=x.dtype)
+torch.testing.assert_close((3 * query) @ (3 * key).T, 9 * (query @ key.T))
+
+epsilon = 1e-5
+stable = torch.nn.RMSNorm(4, eps=epsilon, dtype=torch.double)
+torch.testing.assert_close(stable(torch.zeros_like(rows[0])), torch.zeros_like(rows[0]))
+assert not torch.equal(stable(rows[0]), stable(10 * rows[0]))

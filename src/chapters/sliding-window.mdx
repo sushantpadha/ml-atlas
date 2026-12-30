@@ -1,18 +1,18 @@
-<Section id="far" title="Paying for pairs that rarely matter">
+A causal attention layer scores every query against its own key and all earlier keys. Sliding-window attention restricts each query to at most $W$ keys, making the number of scored pairs linear in sequence length at fixed $W$ when the implementation skips masked pairs. Stacking layers extends the set of positions that can influence the output, and a rolling cache bounds the key-value storage used during decoding.
 
-Double the length of a text and attention scores four times as many pairs. Most of those pairs join words that are pages apart. Does the word "it" on page nine need to be compared with every word of page one?
+<Section id="far" title="The causal window">
 
-Often the useful tokens are close by. So set a limit. Each token may read itself and a fixed number of tokens before it. Call the total the window $W$. Everything further back is masked.
+For $N$ tokens, full causal attention scores $N(N+1)/2$ query-key pairs. If useful dependencies are mostly local, each query can instead read only its own position and the preceding $W-1$ positions. Call $W$ the window size, including the query position.
 
-After the window fills, each new token needs $W$ scores if the implementation computes only allowed pairs. For fixed $W$, the total number of scores grows linearly with sequence length. This is sliding-window attention.
+> **Sliding-window attention.** At position $i$, attention normalises over keys from $\max(0,i-W+1)$ to $i$. Once the window fills, each additional token needs $W$ scores.
+
+Beltagy et al. (2020, [Section 3.1](https://arxiv.org/pdf/2004.05150#page=3)) derive the linear cost for a bidirectional local window. For a causal window, how many pairs does the left boundary save, how far can a dependency travel through stacked layers, and which keys must decoding retain?
 
 </Section>
 
-<Section id="reach" title="How far can news travel?">
+<Section id="reach" title="Pair count and reach">
 
-It sounds like a severe limit. With a window of three, token seven can read tokens five, six and seven. Token zero might as well not exist.
-
-But layers stack. In the first layer token five read tokens three to five. When token seven reads token five in the second layer, it receives something about token three. Each layer passes the news a little further. How far back can token seven see after three layers?
+With $W=3$, token seven can read tokens five, six and seven in the previous layer. But the representation at position five can itself contain information from positions three through five. Thus two layers allow token three to influence token seven. How far back can token seven see after three layers?
 
 <figure>
 <svg viewBox="0 0 380 250" role="img" aria-label="Eight tokens with a window of three. Each row allows its own column and the two before it. Token 7 reads tokens 5, 6 and 7.">
@@ -25,9 +25,9 @@ But layers stack. In the first layer token five read tokens three to five. When 
 <figcaption>Allowed pairs for eight tokens and a window of three. Filled cells are scored. Outlined cells are allowed by a causal mask and skipped by the window. The reach is the earliest token that can influence token 7.</figcaption>
 </figure>
 
-Each layer adds two more tokens to the reach. Jiang et al. (2023, [Section 2 and Table 1](https://arxiv.org/pdf/2310.06825#page=2)) report a theoretical span of about $131000$ tokens for Mistral 7B, with $32$ layers and a window of $4096$. Table 1 lists a context length of $8192$.
+Jiang et al. (2023, [Section 2 and Table 1](https://arxiv.org/pdf/2310.06825#page=2)) report a theoretical span of about $131000$ tokens for Mistral 7B, with $32$ layers and a window of $4096$. Table 1 lists a context length of $8192$.
 
-On paper is the right phrase. A fact from far away has to be picked up and passed on by a chain of tokens, and at every link it is blended with other things. Direct attention fetches the original row in one step. Reach tells you what is possible. It does not tell you what the model will manage.
+This span describes paths through the attention graph. Full causal attention can use an earlier value directly, while a local stack must pass its influence through intermediate representations that also aggregate other values. The existence of a path therefore gives no guarantee of retrieval.
 
 Token $i$ reads positions $\max(0,i-W+1)$ to $i$. The first $W-1$ rows are shorter, so for $N\ge W$ the number of scored pairs is
 
@@ -43,43 +43,54 @@ $$
 
 With $W=3$ and $L=3$ that is $7$ tokens, so token seven reaches token one. For $W=4096$ and $L=32$ our convention gives an untruncated reach of $131041$ tokens, including the query position. The paper instead estimates the maximum backward distance as $WL=131072$, the same to the reported precision.
 
+<CodeOnly>
+
 ~~~text
 for each new token at position i:
     slot = i mod W
     keys[slot], values[slot] = k_i, v_i      # overwrite the oldest
-    scores = q_i @ keys[valid slots]         # at most W
+    scores = q_i @ keys[valid slots].T         # at most W
     y = softmax(scores / sqrt(d_h)) @ values[valid slots]
 ~~~
 
+</CodeOnly>
+
 </Section>
 
-<Section id="ring" title="A cache that stops growing">
+<Section id="ring" title="Rolling key-value cache">
 
-There is a second gift. A token that has left the window will never be read again, so you can forget its key and value. Keep $W$ slots and write each new token over the oldest one. Token $i$ goes to slot $i$ modulo $W$.
+During decoding, a position that leaves the window can never reenter it. Jiang et al. (2023, [Section 2](https://arxiv.org/pdf/2310.06825#page=2)) use a rolling cache with $W$ slots. Writing position $i$ to slot $i$ modulo $W$ overwrites position $i-W$, the first position outside the current window once the cache is full.
 
-With three slots, token $5$ lands in slot two, token $6$ in slot zero and token $7$ in slot one. The slots are out of order. That does no harm, because attention ignores the order of its keys and the position signal was applied before they were stored.
+With three slots, token $5$ lands in slot two, token $6$ in slot zero and token $7$ in slot one. The softmax-weighted sum is invariant to a joint permutation of the keys and values, provided any position-dependent score terms still use the original token positions.
 
 Both the full causal cache and the rolling cache write one key and one value per token. The full cache retains every pair, while the rolling cache stops growing after $W$ tokens.
 
-You have seen the shape of this idea in image models. A convolution looks at a small neighbourhood and stacks layers to see more. The difference is that a convolution uses the same weights everywhere, while attention computes new weights for each window.
+Stacked convolutions likewise build a wider receptive field from local operations. A convolution shares learned kernel weights across positions, while attention computes its mixing weights from each query and its local keys.
 
-If a model answers well about recent text and forgets the beginning, compare the distance with the window before blaming anything else. Also look for a test that passes by luck. A fact that is repeated later in the text sits inside the window.
+To test retrieval beyond a single window, place the target more than $W-1$ positions before the query and avoid repeating it near the query. Compare the distance with the reach of the full stack to determine whether the mask permits any path at all.
+
+### Check yourself
 
 <details>
 <summary>What happens if you remove all but one layer and keep the window?</summary>
-The reach falls to the window itself. Nothing older than W minus one tokens can affect the output.
+
+The reach falls to the window itself. Only positions at most $W-1$ steps earlier can affect the output.
+
 </details>
 
 <details>
 <summary>With a window of 4096, how many pairs do you score for 32768 tokens?</summary>
+
 About 126 million, against about 537 million for the full causal triangle. That is a little over four times fewer.
+
 </details>
 
 <details>
 <summary>Does a sliding window help when the text is shorter than the window?</summary>
+
 No. Every earlier token is still inside the window, so the mask is the ordinary causal one.
+
 </details>
 
-Jiang et al. (2023, [Section 2](https://arxiv.org/pdf/2310.06825#page=2)) describe the rolling cache. Beltagy et al. (2020, [Section 3.1](https://arxiv.org/pdf/2004.05150#page=3)) derive the linear cost for a bidirectional local window.
 
 </Section>

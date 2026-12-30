@@ -39,16 +39,16 @@ $$
 
 and estimates each conditional by counting. A context that never occurred has no counts, so practical systems combine several orders. [Bengio et al. (2003), p. 2](https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf#page=2) describe interpolation, which they attribute to Jelinek and Mercer (1980), and back-off, which they attribute to Katz (1987). The deeper difficulty is that a table treats two contexts with similar words as unrelated. Bengio and coauthors call this the curse of dimensionality: a joint distribution of $10$ words from a vocabulary of $100000$ has $10^{50}-1$ free parameters.
 
-Their remedy was to replace the table by a network. Each word has a learned vector, a tanh layer reads the vectors of the preceding words and a softmax returns the distribution of the next word. Words with similar vectors then share what is learned about them. The number of parameters grows linearly in the vocabulary size and in the window length. Bengio and Bengio had already factorised a joint distribution into conditionals computed by one network in 2000.
+Their remedy was to replace the table by a network. Each word has a learned vector, a tanh layer reads the vectors of the preceding words and a softmax returns the distribution of the next word. Words with similar vectors then share what is learned about them. The number of parameters grows linearly in the vocabulary size and in the window length. Bengio et al. credit an earlier paper by Bengio and Bengio (2000) for using a neural network to estimate the factors of a joint distribution.
 
 <figure>
 <img src="figures/gpt/neural-lm.webp" alt="Previous words are looked up in a shared table C, the vectors pass through a tanh layer and a softmax gives the next word. Dashed arrows are optional direct connections." />
 <figcaption>Their $w_t$ is our token $x_n$, their table $C$ is our embedding table $E$ and their $n$ sets the window length. Bengio et al., [A neural probabilistic language model](https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf), 2003, fig. 1.</figcaption>
 </figure>
 
-On the Brown corpus their best neural model, whose predictions were mixed half and half with a trigram model, reached a test perplexity of $252$, where perplexity is the exponential of the mean negative log probability per token. The best n-gram model reached $312$ and an interpolated trigram $336$ ([table 1](https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf#page=13)). On AP News the gap was $8\%$. The model still read a window of fixed length, so it addressed the sharing between words and left the finite memory in place. Recurrent language models, such as those of Elman (1990) and Mikolov et al. (2010), replaced the window by a state carried from token to token.
+On the Brown corpus their best neural model, whose predictions were mixed half and half with a trigram model, reached a test perplexity of $252$, where perplexity is the exponential of the mean negative log probability per token. The best n-gram model reached $312$ and an interpolated trigram $336$ ([table 1](https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf#page=13)). On AP News the gap was $8\%$. The model still read a window of fixed length, so it addressed the sharing between words and left the finite memory in place. [Mikolov et al. (2010), section 2](https://www.isca-archive.org/interspeech_2010/mikolov10_interspeech.pdf#page=2), instead carry a recurrent state from token to token.
 
-The [Transformer of Vaswani et al. (2017)](https://arxiv.org/pdf/1706.03762#page=3) reads all positions in parallel, and its decoder masks later positions so that the prediction at a position depends only on earlier outputs. [Radford et al. (2018)](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf), in the model now called GPT or GPT-1, used a decoder-only transformer, an architecture they credit to Liu et al. (2018), trained it on next-token prediction and then fine-tuned it on each task. Pretraining a language model and then fine-tuning it was not new, and they cite Dai and Le and also Howard and Ruder for it. In October 2018 [BERT](https://arxiv.org/pdf/1810.04805) pretrained a bidirectional encoder on a different objective, the prediction of masked tokens. [GPT-2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) (2019) was larger and was evaluated without fine-tuning, with the task stated in the text. [GPT-3](https://arxiv.org/pdf/2005.14165) (2020) had $175$ billion parameters and was given tasks by examples in its prompt.
+The [Transformer of Vaswani et al. (2017)](https://arxiv.org/pdf/1706.03762#page=3) reads all positions in parallel, and its decoder masks later positions so that the prediction at a position depends only on earlier outputs. [Radford et al. (2018)](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf), in the model now called GPT or GPT-1, used a decoder-only transformer, following the decoder-only approach of [Liu et al. (2018)](https://arxiv.org/abs/1801.10198), trained it on next-token prediction and then fine-tuned it on each task. Pretraining a language model and then fine-tuning it was not new, and they cite Dai and Le and also Howard and Ruder for it. In 2018 [BERT](https://arxiv.org/pdf/1810.04805) pretrained a bidirectional encoder on a different objective, the prediction of masked tokens. [GPT-2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) (2019) was larger and was evaluated without fine-tuning, with the task stated in the text. [GPT-3](https://arxiv.org/pdf/2005.14165) (2020) had $175$ billion parameters and was given tasks by examples in its prompt.
 
 </Section>
 
@@ -214,7 +214,7 @@ scores = norm(h) @ transpose(E)      # [B,N,V]
 loss = mean(cross_entropy(scores, y))
 ~~~
 
-Conditioning row $n$ on the observed prefix, and not on tokens that the model would have produced, is called **teacher forcing** ([Murphy, section 15.2.4](https://probml.github.io/pml-book/book1.html)). The name comes from recurrent networks, where it also makes a parallel computation possible. Under maximum likelihood it is no auxiliary device, since by (2) the factor for $x_{n+1}$ is by definition conditioned on the true $x_{1:n}$ whose likelihood we are evaluating.
+Conditioning row $n$ on the observed prefix, and not on tokens that the model would have produced, is called **teacher forcing** ([Murphy, section 15.2.4](https://probml.github.io/pml-book/book1.html)). Under maximum likelihood it is no auxiliary device, since by (2) the factor for $x_{n+1}$ is by definition conditioned on the true $x_{1:n}$ whose likelihood we are evaluating.
 
 ### Perplexity
 
@@ -268,7 +268,7 @@ $$
 
 where $E\in\mathbb R^{\lvert\mathcal V\rvert\times d}$ is the token table, $P_n\in\mathbb R^d$ a learned position vector (<Link id="positions" />) and each block contains causal attention and an MLP (<Link id="block" />). The same table $E$ serves to read tokens in and to score them on the way out, which is called weight tying (<Link id="embeddings" />). The objective is a log likelihood over windows, with each token conditioned on a bounded number of predecessors. The trained model is therefore an autoregressive model of finite order, like an n-gram model in that respect, but with shared parameters in place of a table.
 
-GPT-1 has $12$ blocks of width $768$ with $12$ heads, a context window of $512$ and a byte-pair vocabulary built from $40000$ merges (<Link id="bpe" />). GPT-2 moved layer normalisation to the input of each sub-block, added one after the last block, scaled the initial weights of the residual layers by the inverse square root of their number, and used $50257$ tokens and a context of $1024$ ([Radford et al., p. 4](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4)).
+[GPT-1, section 4.1](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=5), describes a model with $12$ blocks of width $768$ with $12$ heads, a context window of $512$ and a byte-pair vocabulary built from $40000$ merges (<Link id="bpe" />). GPT-2 moved layer normalisation to the input of each sub-block, added one after the last block, scaled the initial weights of the residual layers by the inverse square root of their number, and used $50257$ tokens and a context of $1024$ ([Radford et al., p. 4](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4)).
 
 ### Parameter count
 
@@ -323,7 +323,7 @@ Every factor conditions on the **same** corrupted sequence. They are not the fac
 
 <figure>
 <img src="figures/gpt/masked-vs-causal.webp" alt="In BERT every input connects to every output in each layer. In GPT each output connects to its own input and those to its left." />
-<figcaption>Which inputs each row reads. BERT reads all of them in every layer, GPT only itself and those to the left. $E_n$ are embeddings and $T_n$ output rows. Devlin et al., [BERT](https://arxiv.org/pdf/1810.04805), fig. 3, ELMo panel omitted.</figcaption>
+<figcaption>Which inputs each row reads. BERT reads all of them in every layer, GPT only itself and those to the left. $E_n$ are embeddings and $T_n$ output rows. Devlin et al., [BERT](https://aclanthology.org/N19-1423/), 2019, fig. 3 (ELMo panel omitted, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).</figcaption>
 </figure>
 
 The two objectives give different capabilities.
@@ -331,7 +331,7 @@ The two objectives give different capabilities.
 | Question | Causal language model | Masked language model |
 | --- | --- | --- |
 | Probability of a whole string | Exact, one pass | Not defined by the objective |
-| Sampling from the model | Exact, token by token | No natural order; needs Markov chain Monte Carlo |
+| Sampling from the model | Exact, token by token | No joint distribution specified by the objective |
 | Next token given the left context | Direct | Unfinished prefixes are unfamiliar inputs |
 | Token given both sides | Through the joint, one sequence evaluation per candidate | Direct, one pass |
 | Graded positions per pass | All | About 15% |
@@ -364,7 +364,7 @@ In training the prefixes come from $p$. In generation they come from $p_\theta$.
 
 The proposal has a defect. Maximum likelihood is consistent: with enough data and capacity $p_\theta$ approaches $p$, and then generated prefixes have the data distribution. Scheduled sampling does not keep this property ([Huszár, 2015](https://arxiv.org/pdf/1511.05101#page=3)). Take sequences of two tokens and always replace the first by a model sample $x_1'$. Then $x_1'$ is independent of the true $x_2$, so the best prediction of $x_2$ given $x_1'$ is the marginal $p(x_2)$. The optimal model is $p(x_1)p(x_2)$, which loses all dependence between the tokens.
 
-The size of the original problem is also disputed. [He, Zhang, Zhou and Glass](https://arxiv.org/pdf/1905.10617) compared continuations from generated and true prefixes in open-ended generation with LSTM and Transformer-XL models on Wikipedia text. The incremental effect of the model's own prefixes was about $1$ to $2\%$ on automatic metrics, did not grow with prefix length up to $100$ tokens, and the models showed an ability to recover from corrupted prefixes, whereas shuffled prefixes cost $5$ to $11\%$ in BLEU. [Schmidt (2019)](https://arxiv.org/pdf/1910.00292) argues that the matter is better viewed as one of generalisation. The mismatch between the two sources of prefixes is real when the model is wrong. How much it costs in a given setting is an empirical question that these results do not settle for all models or lengths.
+The size of the original problem is also disputed. [He, Zhang, Zhou and Glass](https://arxiv.org/pdf/1905.10617) compared continuations from generated and true prefixes in open-ended generation with LSTM and Transformer-XL models on Wikipedia text. The incremental effect of the model's own prefixes was about $1$ to $2\%$ relative on their automatic metrics, did not grow with prefix length up to $100$ tokens, and the models showed an ability to recover from corrupted prefixes, whereas word-shuffled prefixes caused a larger drop in BLEU (section 6.2, table 2). [Schmidt (2019)](https://arxiv.org/pdf/1910.00292) argues that the matter is better viewed as one of generalisation. The mismatch between the two sources of prefixes is real when the model is wrong. How much it costs in a given setting is an empirical question that these results do not settle for all models or lengths.
 
 </Section>
 
@@ -384,7 +384,7 @@ A search error here is a sentence for which the method missed the mode. The exac
 
 <figure>
 <img src="figures/gpt/empty-translation.webp" alt="Histogram of length ratios: beam search clusters near one, exact search concentrates near zero." />
-<figcaption>Ratio of translation length to source length. Beam search roughly follows the references, while the exact mode of the same model is nearly empty for over half the sentences. The beam-10 bar at 0.9 to 1.1 is clipped. Stahlberg and Byrne, [On NMT search errors and model errors](https://arxiv.org/pdf/1908.10090), 2019, fig. 3.</figcaption>
+<figcaption>Ratio of translation length to source length. Beam search roughly follows the references, while exact search returns the empty translation for over half the sentences. The beam-10 bar at 0.9 to 1.1 is clipped. Stahlberg and Byrne, [On NMT search errors and model errors](https://aclanthology.org/D19-1331/), 2019, fig. 3 (cropped, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).</figcaption>
 </figure>
 
 Open-ended text shows a related gap. [Holtzman et al. (2020)](https://arxiv.org/pdf/1904.09751#page=7) found that human continuations have much lower and more variable token probabilities than the output of beam search. In their GPT-2 experiment a beam of $16$ had perplexity $1.48$ and $28.94\%$ repetition, against $12.38$ and $0.28\%$ for human text. Unrestricted sampling also failed in their study, through a tail of unlikely tokens.
@@ -400,25 +400,25 @@ Open-ended text shows a related gap. [Holtzman et al. (2020)](https://arxiv.org/
 
 A task with input $u$ and output $y$ is the conditional distribution of $y$ given a description of the task and $u$. A language model can be asked for such a conditional without changing any parameter: write the description and $u$ into the prefix and sample the continuation. That this is possible follows from the chain rule. That the resulting conditional solves the task is an empirical matter.
 
-GPT-2 was evaluated in this way, with a context that implies the task, for example "TL;DR:" after an article to request a summary, or example pairs of the form "english = french" to request a translation ([Radford et al.](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)). The largest model reached an F1 of $55$ on CoQA, matching or exceeding three of four baseline systems that had been trained on more than $127000$ question and answer pairs. It reached $5$ BLEU from English to French and $11.5$ in the other direction, well below the $33.5$ of the best unsupervised system for the latter, and $4.1\%$ exact match on Natural Questions. The authors describe much of this behaviour as rudimentary.
+GPT-2 was evaluated in this way, with a context that implies the task, for example "TL;DR:" after an article to request a summary, or example pairs of the form "english = french" to request a translation ([Radford et al.](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)). The largest model reached an F1 of $55$ on the CoQA development set, matching or exceeding three of four baseline systems that had been trained on more than $127000$ question and answer pairs. It reached $5$ BLEU from English to French and $11.5$ in the other direction, well below the $33.5$ of the best unsupervised system for the latter, and $4.1\%$ exact match on Natural Questions. The authors describe much of this behaviour as rudimentary.
 
-GPT-3 distinguished three settings by what the context contains. **Zero-shot** gives an instruction, **one-shot** adds one demonstration and **few-shot** adds as many as fit, typically $10$ to $100$. No gradient step is taken. The paper calls the effect of demonstrations **in-context learning** and does not claim that the task is learned from nothing.
+GPT-3 distinguished three settings by what the context contains. **Zero-shot** gives an instruction, **one-shot** adds one demonstration and **few-shot** adds as many as fit, typically $10$ to $100$. No gradient step is taken. [Brown et al., section 2](https://arxiv.org/pdf/2005.14165#page=6), use **in-context learning** for this use of the prompt to specify a task.
 
 <figure>
 <img src="figures/gpt/shot-settings.webp" style={{width: "22rem"}} alt="Three prompts for translating English to French, with no example, one example and several examples." />
 <figcaption>Zero-shot, one-shot and few-shot prompts for one task. Only the text in the context changes. Brown et al., [Language models are few-shot learners](https://arxiv.org/pdf/2005.14165), 2020, fig. 2.1, fine-tuning column omitted.</figcaption>
 </figure>
 
-The results of the largest model are as follows ([Brown et al.](https://arxiv.org/pdf/2005.14165#page=12)).
+The largest model obtained the following scores ([Brown et al., table H.1](https://arxiv.org/pdf/2005.14165#page=63) and [table 3.3](https://arxiv.org/pdf/2005.14165#page=13)).
 
 | Task and measure | Zero-shot | One-shot | Few-shot |
 | --- | --- | --- | --- |
 | TriviaQA, accuracy | 64.3 | 68.0 | 71.2 |
 | CoQA, F1 | 81.5 | 84.0 | 85.0 |
-| Natural Questions | 14.6 | 23.0 | 29.9 |
+| Natural Questions, exact match | 14.6 | 23.0 | 29.9 |
 | LAMBADA, accuracy | 76.2 | 72.5 | 86.4 |
 
-On Natural Questions the few-shot score remains below a fine-tuned T5 at $36.6$. On LAMBADA one example did worse than none. The one-shot and few-shot prompts there use a different fill-in-the-blank format, and one example may be too few to show the pattern. Some tasks stayed near chance, among them the word-in-context and adversarial inference benchmarks WIC and ANLI.
+On Natural Questions the few-shot score remains below a fine-tuned T5 at $36.6$ ([table 3.3](https://arxiv.org/pdf/2005.14165#page=13)). On LAMBADA one example did worse than none. The one-shot and few-shot prompts there use a different fill-in-the-blank format, and one example may be too few to show the pattern. Some tasks stayed near chance, among them the word-in-context and adversarial inference benchmarks WIC and ANLI.
 
 What the demonstrations contribute is less clear than the table suggests. [Min et al. (2022)](https://arxiv.org/pdf/2202.12837) found on classification and multiple-choice tasks, across $12$ models including GPT-3, that replacing the labels of demonstrations by random labels barely hurt, while the format, the set of labels and the distribution of inputs mattered. The finding is limited to those tasks and models and does not show that labels never matter. The GPT-3 authors themselves leave open whether few-shot performance reflects learning or recognition.
 
@@ -426,7 +426,7 @@ What the demonstrations contribute is less clear than the table suggests. [Min e
 
 <Section id="limits" title="Limits and open questions">
 
-**Evaluation may be contaminated.** A web corpus may contain test sets. GPT-2 reports that on average $3.2\%$ of benchmark test sequences of eight tokens also occur in its training corpus, and that the benchmarks' own training and test splits overlap by $5.9\%$ on average. GPT-3 reports a filtering bug that left some overlaps, with small effects on most tasks, although LAMBADA had substantial genuine contamination whose removal changed scores by under $0.5\%$ (<Link id="contamination" />).
+**Evaluation may be contaminated.** A web corpus may contain test sets. In [GPT-2, section 4](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=8), the authors estimate that $3.2\%$ of test-set eight-grams overlap with WebText on average for the language-modelling benchmarks they analysed. They use lowercased alphanumeric words to count overlap. By the same measure the benchmarks' own training and test splits overlap by $5.9\%$ on average. GPT-3 reports a filtering bug that left some overlaps, with small effects on most tasks, although LAMBADA had substantial genuine contamination for which the clean subset scored within $0.5\%$ of the full set ([section 4](https://arxiv.org/pdf/2005.14165#page=33)) (<Link id="contamination" />).
 
 **Likelihood is not usefulness.** In high dimensions likelihood, sample quality and task performance can diverge, as [Theis, van den Oord and Bethge](https://arxiv.org/pdf/1511.01844) show with image models. Labellers preferred the outputs of a $1.3$ billion parameter InstructGPT model, trained with human feedback, to those of the $175$ billion GPT-3 ([Ouyang et al., p. 2](https://arxiv.org/pdf/2203.02155#page=2)). The objective also weighs every token equally, although tokens differ greatly in importance.
 
@@ -519,7 +519,7 @@ so the finite strings carry total probability one half. With EOS probability $1/
 
 <figure>
 <img src="figures/gpt/termination.webp" alt="Two bigram state diagrams, one with a state that cannot reach the end symbol and one in which every state can." />
-<figcaption>Two bigram models. Above, state b can never reach EOS, and the finite strings carry total probability 1/3. Below, b stops with probability 0.1 and the total is 1. Their $\bar p$ is our $q$. Du et al., [A measure-theoretic characterization of tight language models](https://arxiv.org/pdf/2212.10502), 2023, fig. 1, panels stacked.</figcaption>
+<figcaption>Two bigram models. Above, state b can never reach EOS, and the finite strings carry total probability 1/3. Below, b stops with probability 0.1 and the total is 1. Their $\bar p$ is our $q$. Du et al., [A measure-theoretic characterization of tight language models](https://aclanthology.org/2023.acl-long.543/), 2023, fig. 1 (panels stacked, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).</figcaption>
 </figure>
 
 The same paper gives a ReLU recurrent network that is not tight, shows that maximum-likelihood n-gram estimates are tight, and proves in theorem 5.9 that transformers of any fixed depth are tight under the boundedness conditions stated there, which also covers unbounded context.
@@ -560,11 +560,11 @@ BERT adds token, position and segment embeddings, puts a special CLS token at th
 
 <Section id="appendix-data" title="Appendix: training data of GPT-1 and GPT-3">
 
-GPT-1 was trained for $100$ epochs on BooksCorpus, over $7000$ books, with batches of $64$, and reached a perplexity of $18.4$ per token.
+In [GPT-1, section 4.1](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=4), the model was trained for $100$ epochs on BooksCorpus, over $7000$ books, with batches of $64$, and reached a perplexity of $18.4$ per token.
 
 GPT-3 was trained on $300$ billion tokens drawn from the following mixture ([Brown et al., table 2.2](https://arxiv.org/pdf/2005.14165#page=9)). The family has eight sizes, starting at $125$ million parameters.
 
-| Source | Tokens in the source | Share of the mixture |
+| Source | Tokens in the source | Training weight (as reported) |
 | --- | --- | --- |
 | Filtered Common Crawl | 410B | 60% |
 | WebText2 | 19B | 22% |

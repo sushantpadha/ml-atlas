@@ -11,7 +11,7 @@ Read this first when resuming, then issue #12. Update it after every step.
 
 ## Next
 
-#29 is being built in a worktree on branch `29-one-source-list` (Sonnet high), then Sol medium reviews it.
+#29 is being built in a worktree on branch `29-one-source-list` (Sonnet high), and Sol medium reviews it. The first review (bfcc103) asked for one record per work, exact section matching and nine small fixes; the builder is on them. Next: check the fixes, then merge.
 
 Issues in this order: #29, #17 with #18 to #26, #8, #28.
 

@@ -20,9 +20,9 @@ Multiply along the branches before you read the ends.
 <svg viewBox="0 0 380 206" role="img" aria-label="A tree of two steps. A has probability 0.6 and two continuations of 0.5, giving 0.30 each. B has probability 0.4 and continuations 0.9 and 0.1, giving 0.36 and 0.04.">
 <g fill="none" stroke="var(--line)" strokeWidth="1.5"><path d="M34 103L132 54M174 54L272 28M174 54L272 78M174 152L272 178" /></g>
 <g fill="none" stroke="var(--link)" strokeWidth="3"><path d="M34 103L132 152M174 152L272 128" /></g>
-<g fill="var(--ink)" stroke="var(--ink)"><circle cx="24" cy="103" r="11" /><circle cx="153" cy="54" r="20" /><circle cx="153" cy="152" r="20" /></g>
-<g textAnchor="middle"><text x="153" y="59">A</text><text x="153" y="157">B</text><text x="70" y="70">0.6</text><text x="70" y="146">0.4</text><text x="222" y="30">0.5</text><text x="222" y="84">0.5</text><text x="222" y="130">0.9</text><text x="222" y="184">0.1</text></g>
-<g><text x="280" y="33">A C  0.30</text><text x="280" y="83">A D  0.30</text><text x="280" y="133" fontWeight="600">B C  0.36</text><text x="280" y="183">B D  0.04</text></g>
+<g fill="none" stroke="var(--ink)"><circle cx="24" cy="103" r="11" /><circle cx="153" cy="54" r="20" /><circle cx="153" cy="152" r="20" /></g>
+<g fill="var(--ink)" textAnchor="middle"><text x="153" y="59">A</text><text x="153" y="157">B</text><text x="70" y="70">0.6</text><text x="70" y="146">0.4</text><text x="222" y="30">0.5</text><text x="222" y="84">0.5</text><text x="222" y="130">0.9</text><text x="222" y="184">0.1</text></g>
+<g fill="var(--ink)"><text x="280" y="33">A C  0.30</text><text x="280" y="83">A D  0.30</text><text x="280" y="133" fontWeight="600">B C  0.36</text><text x="280" y="183">B D  0.04</text></g>
 </svg>
 <figcaption>Greedy decoding takes A and ends with 0.30. The best sequence goes through B. The probabilities are chosen for the example.</figcaption>
 </figure>
@@ -37,7 +37,7 @@ $$
 s(y)=\log p(y\mid c)=\sum_{t=1}^{m}\log p(y_t\mid c,y_{1:t-1}).
 $$
 
-Logs avoid multiplying many small numbers. Every term is at most zero, so extending a prefix can only decrease its score. To see the effect, compare a finished answer of two tokens at $-1.2$ with one of four tokens at $-1.5$. The raw score prefers the short one. Per token they cost $0.6$ and $0.375$, and the order flips. [Wu et al. (2016, sec. 7)](https://arxiv.org/abs/1609.08144) divide the log probability by $((5+m)/6)^\alpha$ and also add a coverage penalty for translation.
+Logs avoid multiplying many small numbers. Every term is at most zero, so extending a prefix can only reduce its score or leave it unchanged. To see the effect, compare a finished answer of two tokens at $-1.2$ with one of four tokens at $-1.5$. The raw score prefers the short one. Per token they cost $0.6$ and $0.375$, and the order flips. [Wu et al. (2016, sec. 7)](https://arxiv.org/abs/1609.08144) divide the log probability by $((5+m)/6)^\alpha$ and also add a coverage penalty for translation.
 
 <CodeOnly>
 
@@ -59,7 +59,7 @@ return the best ended beam, or the best open beam if none ended
 
 When a task rewards a single likely output, the model probability provides a search objective. Open-ended generation also values diversity across outputs. [Holtzman et al. (2020, sec. 4)](https://arxiv.org/abs/1904.09751) found that human continuations had higher perplexity under GPT-2 than continuations produced by beam search. Their generated examples also show that maximizing model probability can yield repetitive text.
 
-For tasks with many acceptable continuations, [sampling strategies](./decoder-sampling) trade off diversity against the risk of selecting low-probability tokens.
+For tasks with many acceptable continuations, the sampling strategies in the next chapter trade off diversity against the risk of selecting low-probability tokens.
 
 </Section>
 
@@ -79,7 +79,7 @@ Every extension adds a nonpositive log probability. If the model assigns enough 
 <details>
 <summary>Does a wider beam always give better text?</summary>
 
-No. A wider beam can explore paths whose intermediate scores displace a prefix retained by a narrower beam, so its final score need not improve. Even a higher model score does not guarantee better text for readers.
+A wider beam can discard a prefix that greedy search would keep. For example, let A and B start with probabilities $0.6$ and $0.4$. Give A four equally likely second tokens and B two equally likely second tokens. The width-two beam retains both descendants of B at $0.2$ and discards every descendant of A at $0.15$. If B's descendants again branch equally in two and A's end with probability one, width two finishes at $0.1$ while greedy finishes at $0.15$. Even a higher model score does not guarantee better text for readers.
 
 </details>
 

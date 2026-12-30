@@ -22,3 +22,10 @@ lp = lambda n, a: ((5 + n) / 6) ** a
 assert -1.2 / lp(2, 0) > -1.5 / lp(4, 0) and -1.2 / lp(2, 1) < -1.5 / lp(4, 1)
 assert sum(range(1, 1001)) == 500_500
 assert math.isclose(0.6 * 0.7, 0.42) and 0.42 > 0.36
+
+# Widening the beam can eliminate the best continuation of its narrower run.
+from_a = [0.6 / 4] * 4
+from_b = [0.4 / 2] * 2
+assert sorted(from_a + from_b, reverse=True)[:2] == from_b
+assert math.isclose(from_a[0] * 1.0, 0.15)
+assert math.isclose(from_b[0] * 0.5, 0.10)

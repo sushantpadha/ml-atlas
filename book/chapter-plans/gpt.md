@@ -31,9 +31,12 @@ research:
 - mode: The most probable sequence
 - prompting: Prompting and in-context learning
 - limits: Limits and open questions
-- appendix-termination: Appendix: termination of generated sequences
-- appendix-corruption: Appendix: corruption in BERT
-- appendix-data: Appendix: training data of GPT-1 and GPT-3
+
+## Appendix
+
+- appendix-termination: termination of generated sequences
+- appendix-corruption: corruption in BERT
+- appendix-data: training data of GPT-1 and GPT-3
 
 ## Old plan, to trim
 

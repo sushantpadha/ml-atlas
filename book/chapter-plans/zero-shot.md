@@ -25,9 +25,12 @@ research:
 - prompts: Prompts and prompt ensembles
 - example: A two-class example
 - add: Adding a class and measured accuracy
-- distribution-shift: Appendix: Robustness under natural distribution shift
-- concept-frequency: Appendix: Concept frequency
-- transfer-studies: Appendix: Transfer and scaling studies
+
+## Appendix
+
+- distribution-shift: Robustness under natural distribution shift
+- concept-frequency: Concept frequency
+- transfer-studies: Transfer and scaling studies
 
 ## Old plan, to trim
 

@@ -29,10 +29,13 @@ research:
 - systems: Automatic differentiation systems
 - evidence: Measured cost and gradient checks
 - limits: Limits of backpropagation
-- appendix-convolution: Appendix: the backward rule of a convolution
-- appendix-recursive: Appendix: recursive checkpointing
-- appendix-order: Appendix: orders between forward and reverse
-- appendix-implicit: Appendix: implicit differentiation
+
+## Appendix
+
+- appendix-convolution: the backward rule of a convolution
+- appendix-recursive: recursive checkpointing
+- appendix-order: orders between forward and reverse
+- appendix-implicit: implicit differentiation
 
 ## Old plan, to trim
 

@@ -29,10 +29,13 @@ research:
 - alternatives: Alternative scoring rules
 - evidence: Evidence from compression and classification
 - limits: Limits and open questions
-- proof-locality: Appendix: Proof of the locality theorem
-- densities: Appendix: Densities and differential entropy
-- axioms: Appendix: Shannon's axioms
-- information: Appendix: Mutual information
+
+## Appendix
+
+- proof-locality: Proof of the locality theorem
+- densities: Densities and differential entropy
+- axioms: Shannon's axioms
+- information: Mutual information
 
 ## Old plan, to trim
 

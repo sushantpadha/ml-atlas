@@ -22,7 +22,10 @@ research:
 - supcon: Supervised contrastive targets
 - audit: Repeated images and their captions
 - rate: False negatives in a class model
-- debiasing: Appendix: Debiasing the negative sampler
+
+## Appendix
+
+- debiasing: Debiasing the negative sampler
 
 ## Old plan, to trim
 

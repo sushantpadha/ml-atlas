@@ -24,7 +24,10 @@ research:
 - ratio: Why three quarters are hidden
 - agreement: Compared with two agreeing crops
 - evidence: Frozen and fine-tuned results
-- collapse: Appendix: How much the visible patches can help
-- alternatives: Appendix: Other targets and decoders
-- costs: Appendix: Operations and training time
-- further: Appendix: Transfer, learned behaviour and hybrids
+
+## Appendix
+
+- collapse: How much the visible patches can help
+- alternatives: Other targets and decoders
+- costs: Operations and training time
+- further: Transfer, learned behaviour and hybrids

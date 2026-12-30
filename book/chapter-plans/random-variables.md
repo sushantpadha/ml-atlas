@@ -24,7 +24,10 @@ research:
 - relu: A rectified unit with a uniform input
 - joint: Equality in distribution and joint distributions
 - limits: What a distribution does not record
-- appendix-measure: Appendix: measurability
+
+## Appendix
+
+- appendix-measure: measurability
 
 ## Old plan, to trim
 

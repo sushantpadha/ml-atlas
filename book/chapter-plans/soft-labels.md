@@ -24,9 +24,12 @@ research:
 - alternatives: Targets for model compression
 - evidence: Teacher accuracy, probability estimates and student fidelity
 - limits: Limits and open questions
-- linear: Appendix: The span of the transfer inputs
-- decoupled-curvature: Appendix: Reweighting and convexity
-- high-temperature-bound: Appendix: Error at finite temperature
+
+## Appendix
+
+- linear: The span of the transfer inputs
+- decoupled-curvature: Reweighting and convexity
+- high-temperature-bound: Error at finite temperature
 
 ## Old plan, to trim
 

@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import {
   graph,
   byId,
@@ -68,9 +68,6 @@ stops.forEach((n, i) => {
       n.id + " needs " + need.id + " first",
     );
 });
-const path = "docs/PROGRESS.md",
-  previous = readFileSync(path, "utf8"),
-  marker = "<!-- generated -->";
 for (const { id, part, tier, status, coveredBy, pack } of book.chapters) {
   assert(parts[part] && ["full", "standard", "short"].includes(tier), id);
   assert(["planned", "drafted", "reviewed", "done"].includes(status), id);
@@ -92,26 +89,6 @@ for (const { id, part, tier, status, coveredBy, pack } of book.chapters) {
 for (const file of readdirSync("src/chapters"))
   if (file.endsWith(".mdx"))
     assert(byId.has(file.slice(0, -4)), file + " has no chapter-plan");
-const statuses = new Map(book.chapters.map((c) => [c.id, c.status]));
-const table = parts
-  .map(
-    (p, i) =>
-      "\n## " +
-      i +
-      ". " +
-      p +
-      "\n\nChapter | Tour | Status\n---|---|---\n" +
-      graph
-        .filter((n) => n.part === i)
-        .map((n) =>
-          [n.title, route.indexOf(n) + 1 || "", statuses.get(n.id)].join(" | "),
-        )
-        .join("\n"),
-  )
-  .join("\n");
-const next = previous.split(marker)[0] + marker + "\n" + table + "\n";
-if (process.argv.includes("--write")) writeFileSync(path, next);
-else assert(previous === next, "Run npm run progress");
 const position = new Map(graph.map((n, i) => [n.id, i]));
 const edgeKeys = new Set<string>();
 for (const edge of book.edges) {

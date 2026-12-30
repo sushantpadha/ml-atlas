@@ -6,11 +6,11 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "dev": "vite",
     "build": "vite build",
-    "progress": "tsx checks/graph.ts --write",
+    "plans": "tsx tools/plans.ts",
     "bib": "tsx checks/bibliography.ts --write",
     "bib:check": "tsx checks/bibliography.ts",
     "glossary": "tsx checks/glossary.ts",
-    "check": "tsc --noEmit && tsx checks/graph.ts && tsx checks/bibliography.ts && tsx checks/glossary.ts --check && tsx checks/chapters.ts && vite build",
+    "check": "tsc --noEmit && tsx checks/graph.ts && tsx checks/bibliography.ts && tsx checks/glossary.ts --check && tsx checks/chapters.ts && tsx tools/plans.ts --check && vite build",
     "browser": "node checks/layout.mjs && node checks/browser.mjs && node checks/reader.mjs"
   },
   "dependencies": {

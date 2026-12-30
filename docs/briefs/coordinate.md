@@ -1,6 +1,6 @@
 # Coordinate review and writing
 
-Read `docs/WORK.md`. Do no reviewing or writing yourself. Give each `reviewer` agent up to 3 chapters that share an argument, in the order set by `docs/PROGRESS.md`. A full survey gets a writing agent of its own.
+Read `docs/WORK.md`. Do no reviewing or writing yourself. Give each `reviewer` agent up to 3 chapters that share an argument, in the order set by `docs/next.md`. A full survey gets a writing agent of its own.
 
 Create one worktree per agent as the Worktrees rule in `docs/WORK.md` says. The whole prompt is:
 

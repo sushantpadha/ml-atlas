@@ -27,9 +27,12 @@ research:
 - evidence: Evidence on language tasks and generalisation
 - variants: Variants and their memory costs
 - limits: Limits and open questions
-- counterexample: Appendix: A periodic problem on which Adam fails
-- amsgrad-bound: Appendix: The AMSGrad regret bound without momentum
-- radam: Appendix: The RAdam variance correction
+
+## Appendix
+
+- counterexample: A periodic problem on which Adam fails
+- amsgrad-bound: The AMSGrad regret bound without momentum
+- radam: The RAdam variance correction
 
 ## Old plan, to trim
 

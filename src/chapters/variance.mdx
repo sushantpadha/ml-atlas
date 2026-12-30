@@ -6,7 +6,7 @@ Let $X$ be $+1$ or $-1$ with equal probability, and let $Y$ be $-5$, $0$ or $5$ 
 
 The example also shows what one number cannot do. Here $X$ and $Y$ both have variance 1, although $P(\lvert X\rvert\ge3)=0$ and $P(\lvert Y\rvert\ge3)=0.04$. Variance measures the scale of the deviations and says little about their shape.
 
-The interesting questions concern sums. A training step averages a loss over a batch and a benchmark averages correctness over questions, in the hope that averaging reduces spread.
+The harder questions concern sums. A training step averages a loss over a batch and a benchmark averages correctness over questions, in the hope that averaging reduces spread.
 
 > **Variance of an average.** $\operatorname{Var}\big(\frac1B\sum_iX_i\big)=\frac1{B^2}\sum_i\sum_j\operatorname{Cov}(X_i,X_j)$. For a common variance $\sigma^2$ and pairwise correlation $\rho$ this is $\rho\sigma^2+(1-\rho)\sigma^2/B$, which for $\rho\gt0$ decreases to $\rho\sigma^2$ and not to zero.
 
@@ -153,7 +153,7 @@ The last factor is the **finite population correction** (Blitzstein and Hwang, P
 | without replacement | $-\sigma^2/(N-1)$ | $\dfrac{\sigma^2}{B}\cdot\dfrac{N-B}{N-1}$ | one batch from a finite list |
 | shared effect | $\rho\sigma^2$ | $\rho\sigma^2+(1-\rho)\sigma^2/B$ | runs sharing a split or a set of choices |
 
-This comparison concerns a single batch mean. It does not by itself say anything about training with reshuffled epochs, where the weights depend on earlier batches.
+The table compares estimators of a single batch mean. It does not by itself say anything about training with reshuffled epochs, where the weights depend on earlier batches.
 
 </Section>
 

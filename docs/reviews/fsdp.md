@@ -1,16 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every remaining claim is supported or listed below as minor and unverified.
 
-Sources opened on 2026-12-29: Zhao et al. PyTorch FSDP (web fetch, short quotes), the docstring of torch.distributed.fsdp.fully_shard in the installed PyTorch 2.16.0, Rajbhandari et al. ZeRO, the Scaling Book GPU chapter.
+Checked: Zhao et al. (sections 1, 3, 4.4, 5, 6, 7.2), the fully_shard docstring and prefetch code in PyTorch 2.15, Scaling Book. python3 checks/fsdp.py passes; it now runs the chapter's sample on two gloo CPU processes and counts collectives (layered, checkpointed, root only).
 
-Checks run: python3 checks/fsdp.py passed, npm run check passed. The script simulates the forward timeline and compares one sharded step of a three-layer network with an ordinary step.
+Fixed: the sample gathered float32 by default and now sets a bfloat16 policy; whole-model wrapping keeps the gathered weights and does not pay extra traffic; 55% and 60% are the paper's own figures; layer order is learned, not known in advance.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks.
+Added: stream and prefetch mechanism, hybrid sharding, shared parameters.
 
-Untested: the fully_shard sample. It is labelled in the chapter. No multi-GPU run.
+Unverified: no GPU or torchrun run. The 1.3 GB and the timeline are estimates at peak rates. npm run check left to the coordinator.
 
-Double-check:
-
-- The timeline uses peak arithmetic and full link speed. Real compute is slower, so gathers hide more easily.
-- The 1.3 GB of borrowed layers assumes one prefetched layer and one full gradient at a time. Real runs may keep more in flight.
-- The percentages divide the paper's rates by the A100 bfloat16 peak of 312 teraflops. The division is mine.
-- The paper describes the older FSDP with flattened units. The chapter says how the two cut tensors.
+Look at: the check now needs torch.distributed with gloo and starts subprocesses.

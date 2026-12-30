@@ -1,22 +1,20 @@
-<Section id="borrow" title="Hold a slice, borrow a layer">
+Fully sharded data parallelism, FSDP, is PyTorch's implementation of the third stage of [ZeRO](#/zero/stage3). Each of $N$ GPUs keeps $1/N$ of the weights, gradients and optimiser state, and borrows the rest of one unit of the model, typically a transformer block, while that unit computes. The extra memory is set by the largest unit, and the traffic is half as much again as in plain data parallelism. The extra gathers cost no time only while each can overlap the computation of a neighbouring unit, which needs enough tokens on each GPU.
 
-Stage 3 of ZeRO leaves each GPU with an eighth of everything. But a GPU cannot multiply by an eighth of a matrix and get its own answer. It needs whole weights. If it gathers the full model, the memory saving is gone. What would you gather, and when?
+<Section id="borrow" title="Gathering one unit at a time">
 
-A network runs one layer at a time. So gather one layer, use it, and throw the borrowed parts away. Then gather the next. This is what PyTorch's fully sharded data parallelism, FSDP, does. You choose the units, usually one transformer block each.
+Stage 3 of ZeRO leaves each GPU with an eighth of every weight matrix, on eight GPUs. A GPU cannot multiply by an eighth of a matrix and obtain its own output, so it needs the whole weights. Gathering the whole model at the start of a step would give up the saving. A network, however, applies its layers one after another, so only the weights of the current layer are needed.
 
-Follow one unit through a step. Before its forward pass, an all-gather assembles its weights. After the forward pass they are freed. Before its backward pass they are gathered again. The backward pass then produces a full gradient for that unit, a reduce-scatter turns it into averaged slices, and the full copies are freed. At the end the optimiser updates slices only.
+FSDP, described by [Zhao et al. 2023](https://arxiv.org/pdf/2304.11277), builds on ZeRO and on cross-replica sharding of the weight update (sections 1 and 6). The user divides the model into **units**. One step treats each unit as follows. Before its forward pass, an all-gather assembles its weights from the shards, and after the pass the borrowed copy is freed. Before its backward pass the weights are gathered again. The backward pass produces a full gradient for the unit, a [reduce-scatter](#/collectives/family) adds these across GPUs and leaves each with its own slice, and the full weights and gradient are freed. The optimiser finally updates slices only, which is valid when its update acts [coordinate by coordinate](#/zero/middle).
 
-Take $7$ billion weights in $32$ equal layers on eight GPUs. The slices of the full training state take $14$ GB per GPU. How much do the borrowed layers add?
-
-One layer in bfloat16 is $0.44$ GB. In the backward pass you may hold the current weights, their gradient and the next layer's weights, about $1.3$ GB together. Plain copies need $112$ GB. Activations come on top in both cases.
+The memory is therefore the sharded states plus the borrowed tensors. Take $P=7$ billion weights in $32$ equal layers on eight GPUs, trained with Adam. The states at $16$ bytes per weight take $16P/8=14$ GB per GPU. One layer in bfloat16 is $0.44$ GB. In the backward pass a GPU may hold the current weights, their full gradient and the next layer's weights, about $1.3$ GB together. Plain data parallelism needs $112$ GB for the states alone. Activations come on top in both cases.
 
 </Section>
 
-<Section id="early" title="Order the next layer early">
+<Section id="early" title="Overlapping gathers with computation">
 
-Every gather is a wait, unless something else runs meanwhile. The order of the layers usually repeats from step to step. So while the GPU computes layer $1$, the link can already fetch layer $2$. You have used this trick for memory before. The transfer still takes as long, but useful work covers it.
+A gather that the next layer waits for adds its whole duration to the step. The GPU can avoid the wait if the transfer starts while it computes something else, as when data is prefetched from memory. The order of the layers usually repeats from step to step, so while the GPU computes layer $1$, the link can already fetch layer $2$. The transfer takes as long as before, but useful work covers it.
 
-Suppose each GPU processes $4096$ tokens. At peak speed an H100 needs $1.8$ ms for the forward pass of one layer. Gathering the layer takes $0.85$ ms.
+Suppose each GPU processes $4096$ tokens. At peak speed an H100 needs $1.8$ ms for the forward pass of one of these layers, and gathering the layer over a $450$ GB/s link takes $0.85$ ms.
 
 <figure>
 <svg viewBox="0 0 390 186" role="img" aria-label="Two timelines of four layers. Without prefetching each gather delays its layer and the pass ends at 10.6 milliseconds. With prefetching the gathers run during the previous layer and the pass ends at 8.1 milliseconds.">
@@ -62,15 +60,17 @@ Suppose each GPU processes $4096$ tokens. At peak speed an H100 needs $1.8$ ms f
 <figcaption>Four layers of the forward pass, computed for an H100 at its peak rate and NVLink at 450 GB/s one way. Numbers mark the layer. With early gathers only the first one delays the GPU.</figcaption>
 </figure>
 
-For all $32$ layers the wait shrinks from $27$ ms to $0.85$ ms. Now cut the batch to $1024$ tokens per GPU. What happens to the lower timeline? The layer takes $0.45$ ms to compute and the next one still takes $0.85$ ms to arrive. The GPU waits at every layer, however early you ask.
+For all $32$ layers the total wait falls from $27$ ms to $0.85$ ms. With $1024$ tokens per GPU the lower timeline changes. A layer now takes $0.45$ ms to compute while the next still takes $0.85$ ms to arrive, so the GPU waits at every layer, however early the request is made.
 
-A layer with $P_\ell$ weights and $n$ tokens per GPU takes about $2P_\ell n/C$ seconds forward. Its gather takes about $2P_\ell/W$. The gather hides when
+In general, a unit with $P_\ell$ weights and $n$ tokens per GPU takes about $2P_\ell n/C$ seconds forward, where $C$ is the peak rate in operations per second. Its bfloat16 gather takes about $2P_\ell/W$ seconds on a link of $W$ bytes per second. The computation of one unit covers the gather of an equal neighbour when
 
 $$
 \frac{2P_\ell n}{C}>\frac{2P_\ell}{W}\quad\Longleftrightarrow\quad n>\frac CW\approx2200.
 $$
 
-The backward pass has twice the work, and twice the traffic from the second gather and the reduce-scatter. The limit is the same. Across servers with $400$ GB/s it is about $2500$. The Scaling Book gives the same number for FSDP.
+The backward pass has twice the work, and twice the traffic from the second gather and the reduce-scatter, so the threshold is the same. With $400$ GB/s between servers it is about $2500$, the figure that the [Scaling Book](https://jax-ml.github.io/scaling-book/gpus/) quotes for FSDP.
+
+<CodeOnly>
 
 ~~~text
 for layer in layers:                      # forward
@@ -83,11 +83,17 @@ for layer in reversed(layers):            # backward
 optimiser step on slices
 ~~~
 
+</CodeOnly>
+
+Making this happen in eager PyTorch takes some care (section 3.3 of the paper). The CPU issues GPU work without waiting for it, so it can request the next unit's gather while the current unit is still computing. The gather goes on a separate CUDA stream, since on the computing stream it would queue behind the current layer. In the backward pass, gathers and reduce-scatters share one communication stream, so FSDP requests the next gather before the current reduce-scatter, using the reverse of the forward order that it has just recorded. The paper reports about $18\%$ higher throughput from this backward prefetch on a $175$ billion weight model (section 5.2). Issuing gathers too far ahead has a cost in memory, which the paper's implementation bounds by allowing two in flight (section 3.4).
+
 </Section>
 
-<Section id="use" title="In PyTorch">
+<Section id="use" title="Wrapping units in PyTorch">
 
-You apply it from the inside out. Each call makes one group from the weights that no earlier call has taken.
+`fully_shard` is applied from the inside out. Each call makes one group from the parameters that no earlier call has taken, and each group is gathered by its own collective.
+
+<CodeOnly>
 
 ~~~python
 import torch
@@ -102,27 +108,39 @@ def shard_by_layer(model, mesh=None):  # mesh=None means all ranks
     return torch.optim.AdamW(model.parameters())  # create after sharding
 ~~~
 
-What if you call it only on the whole model? Then there is one group. The gather assembles all $14$ GB of bfloat16 weights, which by default stay until the step ends, and the backward pass builds a full gradient. You save only the shards of the optimiser state and master weights.
+</CodeOnly>
 
-One setting is worth knowing. With `reshard_after_forward=False` a unit keeps its gathered weights until the backward pass. That saves the second gather and costs memory. PyTorch does this for the outermost group by default, because the backward pass starts there.
+The check script runs this function on two CPU processes, on PyTorch 2.15 with the gloo backend. It has not been run on GPUs or under `torchrun`. One step of a three-block model issues two gathers for each block and one for the outermost group, and four reduce-scatters. The outermost group is gathered only once because, by default, `reshard_after_forward` is false for it. Its weights stay from the forward pass to the backward pass, which starts there. Setting the flag to false on other units likewise trades memory for the second gather.
 
-In the FSDP paper from 2023, plain data parallelism and FSDP ran about equally fast on T5 models with $611$ million and $2.28$ billion weights. Beyond that, plain copies ran out of memory while FSDP trained $11$ billion. On a model of $175$ billion weights the authors report over $173$ and $186$ teraflops per A100 with one and two examples per GPU. That is $55\%$ and $60\%$ of the card's bfloat16 peak.
+Calling `fully_shard` only on the whole model makes a single group. Its one gather assembles all $14$ GB of bfloat16 weights, which by default stay until the step ends, and the backward pass builds a full gradient. Only the shards of the optimiser state and master weights are saved. Units therefore should be small compared with the model, although very small units mean many small collectives, which use the link poorly (section 3.2 of the paper).
 
-`fully_shard` cuts each tensor along its first dimension. The version in the paper joined the tensors of a unit into one long vector and cut that, so a cut could fall in the middle of a row. Adam does not care. An optimiser that looks at a whole matrix does. Check that before you shard.
+The mixed precision policy matters for the arithmetic above. It keeps the shards in float32 and gathers them in bfloat16. Without it, a float32 model is gathered in float32, at twice the bytes.
+
+`fully_shard` cuts each parameter along its first dimension. The version in the paper instead flattened the parameters of a unit into one vector and cut that, so a cut could fall inside a row, and an optimiser that needs a tensor's norm or shape would then see fragments (section 7.2.1). Adam acts on single values and is unaffected. Weights shared between two places, such as tied embeddings, have to be placed in a group that stays gathered for every use (section 7.2.2).
+
+Sharding need not span all GPUs. In **hybrid sharding**, the model is sharded within each group of GPUs, for instance one server, and replicated across groups (section 3.2). Gathers then stay on the fast links, and the slices of the gradient are all-reduced between the groups. The price is that each group holds a complete copy of the state.
+
+In the paper's measurements, FSDP and plain data parallelism had similar speed on T5 models with $611$ million and $2.28$ billion weights. Above that size plain data parallelism ran out of memory, while FSDP trained $11$ billion weights (section 5.2). On a $175$ billion weight model the authors report over $173$ and $186$ teraflops per A100 with one and two examples per GPU, which they give as $55\%$ and $60\%$ of the bfloat16 peak (section 5.4). These runs used activation checkpointing on $128$ to $512$ GPUs, and the T5 comparison says nothing about how the two methods compare when the extra gathers cannot be overlapped.
 
 <details>
 <summary>Does FSDP help if your model already fits with plain copies?</summary>
-Not for speed. It sends half as much again and computes the same. It helps when you want the freed memory for a larger batch or a larger model.
+
+Not for speed by itself. It does the same arithmetic and, with default resharding, sends half as much again. It helps when the freed memory allows a larger batch or a larger model.
+
 </details>
 
 <details>
 <summary>Two GPUs have 80 GB each. Can FSDP train the 7 billion weights?</summary>
-The state takes 56 GB per GPU and the borrowed layers about 1.3 GB. That leaves about 23 GB for activations, so perhaps, with checkpointing.
+
+The states take 56 GB per GPU and the borrowed layers about 1.3 GB. That leaves about 23 GB for activations, so it may, with activation checkpointing.
+
 </details>
 
 <details>
-<summary>Why combine this with checkpointing of the same blocks?</summary>
-The backward pass gathers a block's weights anyway. A block that is recomputed just before its backward pass can use the same gathered copy, if the unit and the checkpoint cover the same block.
+<summary>You add activation checkpointing to each block that is an FSDP unit. Does a block now need a third gather for the recomputation?</summary>
+
+No. The recomputation and the backward pass of a block are adjacent, so one gathered copy serves both. The check script confirms two gathers per block with non-reentrant checkpointing.
+
 </details>
 
 </Section>

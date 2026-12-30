@@ -1,12 +1,11 @@
-DRAFTED (needs Astra verification): Tier short.
+PASS: every remaining claim is supported by an opened source, derived in the chapter or computed in `checks/gda.py`, apart from the items under Unverified. Tier short.
 
-Sources opened: Bishop section 4.2.1, read in the PDF. CS229 notes section 4.1.3, through a web fetch tool.
+Checked: Bishop sections 4.2.1 and 4.2.2; CS229 notes sections 4.1.2 and 4.1.3. The script passed.
 
-Checks run on CPU: `python3 checks/gda.py` passed. `npm run check` passed.
+Fixed: the dot-product rule also needs equal priors; outlier sensitivity does not depend on the model being wrong; "uses the data better" is now asymptotic efficiency under the assumption; a softmax "cannot" weakened.
 
-Checks unavailable: `npm run browser`. It needs Chrome, which this machine lacks. A separate script loaded the page in headless Chromium at 390 px in the dark theme and 1440 px in the light theme. It found no page overflow, equation error or clipped figure label.
+Added claims: definition, vector scores, maximum likelihood estimates, parameter count, singular pooled covariance, Mahalanobis nearest mean, prior question.
 
-Double-check:
+Unverified: the zero-shot comparison rests on that chapter. The outlier effect is checked on one invented sample.
 
-- The outlier claim is checked on one invented sample of eight points.
-- The statement about zero-shot classification maps class averages to encoded sentences. The scores have the same form and the rows have a different origin.
+Where to look: the comparison section. `npm run check` and the browser check were not run.

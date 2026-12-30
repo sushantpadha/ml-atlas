@@ -26,4 +26,10 @@ assert round(100 / 15) == 7
 assert [round(x) for x in (125 / 15.7, 312 / 19.5, 1979 / 2 / 67, 2300 / 80)] == [8, 16, 15, 29]
 # A100 FP16 without tensor cores
 assert round(312 / 78) == 4
+# perfect overlap hides the other work up to f = 1/17
+assert isclose(16 / 17, 1 - 1 / 17) and max(1 - .01, 16 * .01) == .99
+# cube of side b: b^3 multiply-adds from 3 b^2 operands
+assert 6**3 / (3 * 6**2) == 6 / 3
+# linear layer at batch 32 on an A100
+assert round(32 * 1.555) == 50 and round(32 * 1.555e12 / 312e12 * 100) == 16
 print("ok")

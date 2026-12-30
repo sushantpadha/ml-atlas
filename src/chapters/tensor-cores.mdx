@@ -1,39 +1,51 @@
-<Section id="operands" title="The adder is waiting for its inputs">
+A tensor core is a unit in an NVIDIA GPU that multiplies two small matrices and adds the product to a third in one operation. Because each input is used by several multipliers, it needs far fewer operands per multiply-add than a scalar core, and on an A100 it reaches sixteen times the peak float32 rate of the ordinary cores. The gain applies only to matrix products in supported number formats. It also raises the arithmetic intensity that a kernel needs to reach the peak, so the remaining work and the traffic to memory come to limit programs sooner.
 
-A multiply-add needs three numbers and produces one. An ordinary core reads all of them from registers, every time. Building more multipliers is easy. Feeding them is hard, because each one needs three wires in and one out.
+<Section id="operands" title="Operand reuse in a matrix product">
 
-A matrix product offers a shortcut. Multiply an $8\times4$ matrix by a $4\times8$ matrix. That takes $8\times4\times8=256$ multiply-adds, and the inputs hold only $64$ numbers. Send those $64$ numbers in once and let the hardware hand each to the $8$ multipliers that need it. How many register reads would ordinary cores make for the same work?
+A multiply-add $d\leftarrow d+ab$ takes three operands and produces one result. A scalar core reads its operands from registers every time, and adding multipliers is of little use if the registers cannot supply them. A matrix product, however, uses the same numbers many times. In
 
-They would make $768$, three for each multiply-add. The matrix unit needs the $64$ inputs and the $64$ running sums, $128$ in all. This is the tiling idea again, built out of wires.
+$$
+D = C + AB,\qquad A\in\mathbb R^{M\times K},\; B\in\mathbb R^{K\times N},\; C,D\in\mathbb R^{M\times N},
+$$
+
+there are $MKN$ multiply-adds but only $MK+KN$ input entries in $A$ and $B$, since each entry of $A$ is used $N$ times and each entry of $B$ is used $M$ times. A unit that reads the two small matrices once and distributes their entries among its multipliers therefore needs fewer reads than multipliers.
+
+Take $M=N=8$ and $K=4$. The product takes $8\times4\times8=256$ multiply-adds, and $A$ and $B$ hold $64$ numbers. How many register reads would scalar cores make for the same work?
+
+They make $768$, three for each multiply-add. The matrix unit needs the $64$ inputs and the $64$ running sums, $128$ in all. This count of operands is our own model of the unit, since NVIDIA does not publish its register traffic. For cubes of side $b$ the same model gives $b^3$ multiply-adds from $3b^2$ operands, or $b/3$ per operand, so a larger unit reuses each operand more. This is the argument for [tiling](#/gpu-tiled-matmul/share), applied to wires in place of loads from memory.
+
+NVIDIA introduced tensor cores with the V100 and extended them in later architectures ([A100 whitepaper, 2020](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf), from which the A100 figures here come). Each of the four tensor cores in an A100 streaming multiprocessor, or SM, computes an $8\times4\times8$ product per clock for FP16 inputs with float32 accumulation, and BF16 runs at the same rate.
 
 <figure>
 <table>
-<thead><tr><th>A100 unit</th><th>FLOPs per clock and SM</th><th>Whole chip</th></tr></thead>
+<thead><tr><th>A100 units in one SM</th><th>FLOPs per clock and SM</th><th>Peak of the whole chip</th></tr></thead>
 <tbody>
 <tr><td>64 float32 cores</td><td>128</td><td>19.5 TFLOPS</td></tr>
-<tr><td>4 tensor cores, float16</td><td>2048</td><td>312 TFLOPS</td></tr>
+<tr><td>4 tensor cores, FP16</td><td>2048</td><td>312 TFLOPS</td></tr>
 </tbody>
 </table>
-<figcaption>Rates from NVIDIA's A100 whitepaper of 2020 at a clock of 1410 MHz with 108 SMs. A multiply-add counts as two operations.</figcaption>
+<figcaption>Rates from NVIDIA's A100 whitepaper at a clock of 1410 MHz with 108 SMs. A multiply-add counts as two operations.</figcaption>
 </figure>
 
-NVIDIA calls the matrix unit a tensor core. On the A100 it does the $8\times4\times8$ product once per clock, for float16 and bfloat16 inputs. Four of them in each SM give $16$ times the rate of the ordinary cores.
+> **Matrix multiply-accumulate.** A tensor core evaluates $D=C+AB$ on small fixed-size tiles as one operation, reusing each entry of $A$ and $B$ across many multipliers, and so trades generality for arithmetic throughput.
+
+The peak follows from these numbers, since $108$ SMs with four tensor cores, $2\times 8\times4\times8=512$ operations per core and clock, give
+
+$$
+108\times4\times512\times1.41\times10^9\approx3.12\times10^{14}
+$$
+
+operations per second. The questions that remain are what a kernel must do to approach this figure, and what happens to the work that is not a matrix product.
 
 </Section>
 
-<Section id="appetite" title="Faster arithmetic wants bigger tiles">
+<Section id="appetite" title="Tile sizes for faster arithmetic">
 
-The memory did not get $16$ times faster. So the balance point moved from $12.5$ to $201$ operations per byte, and far fewer kernels reach the flat roof.
+Memory did not become sixteen times faster along with the arithmetic. The [roofline](#/roofline) bound for a kernel is the smaller of the arithmetic peak and the product of bandwidth and arithmetic intensity, in operations per byte of device memory. With $1555$ GB/s, the two meet at $19.5/1.555\approx12.5$ operations per byte for float32 cores and at $312/1.555\approx201$ for tensor cores. A kernel with an intensity of $50$ can reach the peak of the former and only about a quarter of the latter.
 
-The peak follows from the tile and the clock.
+For a [tiled product](#/gpu-tiled-matmul/share) of two-byte numbers with $b\times b$ input tiles, each pair of loads moves $4b^2$ bytes and supports $2b^3$ operations, an intensity of $b/2$. Reaching $201$ therefore requires $b$ of about $401$ or more. Two such tiles occupy about $643$ KB, while an A100 SM has $192$ KB of combined shared memory and L1 cache. One level of tiling is then not enough.
 
-$$
-108\times4\times\underbrace{2\times8\times4\times8}_{512}\times1.41\times10^9\approx3.12\times10^{14}.
-$$
-
-For two-byte numbers, a product with tiles of $b$ by $b$ reaches $b/2$ operations per byte of device memory. To reach $201$ you need $b\ge401$. Two such tiles fill about $643$ KB, and an SM has $192$ KB of L1 and shared memory.
-
-So one level of tiling is not enough. Libraries keep a large tile in the L2 cache, cut it into tiles for shared memory, and cut those into the small pieces that a tensor core accepts.
+The remedy is to nest tiles. A large tile is kept in the L2 cache, which holds $40$ MB on an A100, cut into tiles that fit in shared memory, and cut again into the pieces that a tensor core accepts. The [Triton paper](https://www.eecs.harvard.edu/~htk/publication/2019-mapl-tillet-kung-cox.pdf) (section 5.2.1) performs such a hierarchical tiling in a compiler.
 
 ~~~text
 for each large tile in device memory:      # fits in L2
@@ -42,37 +54,48 @@ for each large tile in device memory:      # fits in L2
             registers += tensor_core(a, b)
 ~~~
 
-A linear layer gives a simpler rule. Multiply $N$ tokens by a weight matrix that is much larger than $N$ in both directions. Reading the weights dominates the traffic, and each weight is used once per token. The intensity is about $N$ for two-byte numbers. An A100 needs roughly $201$ tokens per read of the weights, and an H100 roughly $295$.
+The outer levels determine how much crosses from device memory to the chip, and the inner level determines how fast the arithmetic runs once it is there. Meeting the intensity bound is necessary for peak speed but does not ensure it, since a kernel must also keep the tensor cores supplied from shared memory and registers.
 
-This explains a pattern you can see in language models. Processing a long prompt keeps the matrix units busy. Producing one token at a time reads all the weights for a single token and spends nearly all its time on memory.
+A linear layer gives a simpler rule. Multiply the activations of $N$ tokens by a $D\times F$ weight matrix in FP16, with $D$ and $F$ much larger than $N$. Reading the weights dominates the traffic, $2DF$ bytes, and the product takes $2NDF$ operations, so the intensity is about $N$. An A100 therefore needs about $201$ tokens for each read of the weights. An H100, with a dense FP16 peak of $989.5$ TFLOPS and $3.35$ TB/s of bandwidth ([NVIDIA](https://www.nvidia.com/en-us/data-center/h100/)), needs about $295$.
+
+This accounts for a pattern in serving language models. A long prompt passes many tokens through each weight matrix at once and can keep the tensor cores busy. Generating one token at a time for one sequence reads all the weights for a single token, so memory bandwidth sets the pace. Serving many sequences together raises $N$ and the intensity with it.
 
 </Section>
 
-<Section id="rest" title="The rest of the model does not speed up">
+<Section id="rest" title="The cost of the other operations">
 
-Tensor cores do one job. Softmax, layer norm, activations and additions still run on the ordinary cores at a sixteenth of the rate.
+Tensor cores perform only the matrix multiply-accumulate. The exponentials of a softmax, the reductions of a layer norm, activations and additions run on the ordinary cores, at a sixteenth of the tensor core peak on an A100 in float32.
 
-Suppose $1\%$ of a model's operations are of that kind. Before reading on, guess how much longer it takes than a model made only of matrix products.
+Suppose that $1\%$ of a model's floating-point operations are of this kind, that each kind runs at its own peak and that they do not overlap. Before reading on, guess how much longer the model takes than one of the same total size made only of matrix products.
 
-Count time in units of tensor core work. The matrix part takes $0.99$. The rest takes $0.01\times16=0.16$. The total is $1.15$, so one percent of the operations costs fifteen percent of the time. FlashAttention-2 starts from this observation.
+Take as the unit of time the whole work done on tensor cores. The matrix part takes $0.99$ and the rest takes $0.01\times16=0.16$, for a total of $1.15$. One percent of the operations costs fifteen percent more time. In general a fraction $f$ gives a factor $1+15f$. The assumptions matter in both directions. If the two kinds of work overlapped perfectly, the time would be $\max(1-f,16f)$, and the other operations would be hidden whenever $f\le1/17$. If either kind waits for memory, the factor of $16$ is not the relevant ratio. [FlashAttention-2](https://arxiv.org/pdf/2307.08691) (section 3.1) starts from this observation and reduces the number of operations outside matrix products in attention.
 
-The ratio depends on the generation. Dense FP16 tensor core peak over float32 peak is about $8$ on a V100 and $16$ on an A100 (NVIDIA's A100 whitepaper), about $15$ on an H100 ([NVIDIA](https://www.nvidia.com/en-us/data-center/h100/)) and about $29$ on a B200 ([Scaling Book](https://jax-ml.github.io/scaling-book/gpus/)).
+The ratio depends on the generation. Dense FP16 tensor core peak over float32 peak is about $8$ on a V100 and $16$ on an A100 (NVIDIA's A100 whitepaper), about $15$ on an H100 ([NVIDIA](https://www.nvidia.com/en-us/data-center/h100/)) and about $29$ on a B200 ([Scaling Book](https://jax-ml.github.io/scaling-book/gpus/)). The imbalance is therefore much larger on the newest of these than on the oldest, though it does not grow at every step.
 
-You get tensor cores through torch.matmul when the inputs use a supported type. By default PyTorch computes float32 matrix products in float32, which the A100's tensor cores do not offer. The A100 also offers TF32, which keeps the float32 range with fewer digits, and torch.set_float32_matmul_precision permits its use. That is one more reason to train in mixed precision, which is the next topic.
+The number format decides whether a matrix product uses the tensor cores at all. The A100's accept FP16, BF16, TF32, FP64 and integer formats, but not plain float32. By default PyTorch computes [float32 matrix products](https://docs.pytorch.org/docs/stable/generated/torch.set_float32_matmul_precision.html) in float32, so they run on the ordinary cores. TF32 keeps the exponent range of float32 with $10$ explicit mantissa bits, and `torch.set_float32_matmul_precision("high")` permits PyTorch to use it or another fast algorithm. Whether a model tolerates the lost digits is a question of [numerical precision](#/precision).
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
-<summary>What happens if you run an element-wise product in float16?</summary>
-It uses the ordinary cores, whose float16 peak on an A100 is $78$ TFLOPS against $312$. Each output needs its own two inputs, so there is nothing for a matrix unit to share. You still gain from moving half the bytes.
+<summary>What happens if you run an element-wise product in FP16?</summary>
+It uses the ordinary cores, whose FP16 peak on an A100 is $78$ TFLOPS against $312$ for the tensor cores. Each output needs its own two inputs, so there is no operand reuse for a matrix unit to exploit. You still gain from moving half as many bytes as in float32.
 </details>
 
 <details>
-<summary>What share of ordinary operations doubles the run time in this model?</summary>
-Solve 1 - f + 16f = 2. That gives f = 1/15, or about 7 percent.
+<summary>What share of ordinary operations doubles the run time in the model without overlap?</summary>
+Solve $1-f+16f=2$, which gives $f=1/15$, or about $7$ percent.
 </details>
 
 <details>
 <summary>Why not build one huge matrix unit per chip?</summary>
-Its input tiles would have to match its size. Small products would leave most of it idle. The Scaling Book describes TPUs as closer to that end, with a few large units.
+A larger unit reuses operands better but needs larger tiles to fill it, and small or irregular products would leave much of it idle. The [Scaling Book](https://jax-ml.github.io/scaling-book/gpus/) contrasts TPUs, with one or two large matrix units per chip, with GPUs, with hundreds of small independent SMs.
+</details>
+
+<details>
+<summary>You generate one token at a time for 32 sequences through large FP16 weight matrices on an A100. What fraction of the tensor core peak can you reach?</summary>
+Here $N=32$, so the intensity is about $32$ operations per byte and the bound is $32\times1.555\approx50$ TFLOPS, about $16$ percent of $312$. Quadrupling the number of sequences roughly quadruples the bound, up to about $201$ sequences. This counts only the reads of the weights.
 </details>
 
 </Section>

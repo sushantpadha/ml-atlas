@@ -1,16 +1,18 @@
-<Section id="tail" title="A one in ten chance of nonsense">
+Sampling from a language model can produce diverse continuations, but tokens with individually small probabilities can together account for substantial probability mass. Temperature changes probability ratios, while truncation changes which tokens can be drawn. Both act on the model's conditional distribution, which can vary at each step.
 
-Greedy text is dull, so you decide to draw the next token at random with the model's own probabilities. Most draws are fine. Then, fifty tokens in, the story about a ferry mentions tax law and never recovers.
+<Section id="tail" title="Cumulative probability of tail draws">
 
-Look at the list of probabilities. A handful of tokens are sensible. Behind them stand perhaps $50000$ others with about $0.000002$ each. Any one of them is negligible. Together they hold a tenth of the probability. If the conditional probability of a tail draw given no previous tail draw is $0.1$ at each step, the probability of at least one tail draw in fifty steps is $1-0.9^{50}\approx0.995$. The odd token stays in the text, and the model carries on from it.
+Consider a next-token distribution whose low-probability tail contains $50000$ tokens with probability $0.000002$ each. The whole tail has probability $0.1$. If the conditional probability of a tail draw given no previous tail draw is $0.1$ at each step, the chain rule gives $0.9^{50}$ for the probability of avoiding it through fifty steps. At least one tail draw therefore has probability $1-0.9^{50}\approx0.995$. A token drawn from the tail then becomes part of the conditioning prefix, just like any other token.
 
-You want variety among the good options and nothing from the tail. There are two kinds of control. One changes the shape of the distribution. The other cuts part of it off.
+> **Probability truncation.** Restrict sampling to a subset of tokens and renormalize their probabilities by the mass of that subset.
+
+How does changing probability ratios affect the candidate set, and how can a truncation rule adapt its size to the current distribution?
 
 </Section>
 
-<Section id="shape" title="Turn the temperature">
+<Section id="shape" title="Temperature scaling">
 
-Divide all scores by a positive number $T$ before the softmax. Below one the gaps grow and the favourite gains. Above one the gaps shrink and the others catch up. The order of the tokens never changes.
+Temperature scaling divides each logit, the score before softmax, by a positive number $T$. If $T<1$, the gaps between unequal logits grow. If $T>1$, they shrink. The ranking, including ties, is preserved.
 
 Take five tokens with probabilities $0.5$, $0.25$, $0.125$ and twice $0.0625$. Predict what $T=0.5$ does to the first one.
 
@@ -25,10 +27,10 @@ Take five tokens with probabilities $0.5$, $0.25$, $0.125$ and twice $0.0625$. P
 <tr><td>Top p = 0.8</td><td>.571</td><td>.286</td><td>.143</td><td>0</td><td>0</td></tr>
 </tbody>
 </table>
-<figcaption>Five invented token probabilities under each rule, computed and rounded to three places.</figcaption>
+<figcaption>Next-token probabilities under temperature scaling and truncation, rounded to three decimal places. Compare the first column across the temperature rows and the number of nonzero entries across the truncation rows.</figcaption>
 </figure>
 
-At $T=0.5$ every probability is squared and the row is divided by its new sum. Squaring punishes small numbers more, so the favourite rises to $0.744$. At $T=2$ you take square roots. In the limit of very small $T$ a unique maximum receives all the mass. With tied maxima the limit is uniform over them.
+At $T=0.5$ the probabilities are proportional to their squares, so the most probable token rises to $0.744$. At $T=2$ the probabilities are proportional to their square roots. As $T$ tends to zero, a unique maximum receives all the mass in the limit. With tied maxima the limit is uniform over them.
 
 Let $s_i$ be the scores and $p_i$ their softmax. Then
 
@@ -42,15 +44,15 @@ The second form follows because $p_i$ is $e^{s_i}$ times a constant, and the con
 
 </Section>
 
-<Section id="cut" title="Cut the tail">
+<Section id="cut" title="Truncation rules">
 
 In exact arithmetic, positive temperature preserves the support. To remove the tail, keep a set of tokens, drop the rest and divide by what remains.
 
-Top-k keeps a fixed number. [Fan, Lewis and Dauphin (2018, sec. 5.4)](https://arxiv.org/abs/1805.04833) used the ten most likely tokens for writing stories. The weakness is the word fixed. After "the capital of France is" one token deserves nearly all the weight, and a fixed ten lets in nine bad ones. After "she opened the" hundreds of nouns make sense, and ten is stingy.
+Top-k retains the $k$ tokens of highest probability, using a tie-breaking rule if needed. [Fan, Lewis and Dauphin (2018, sec. 5.4)](https://arxiv.org/abs/1805.04833) used the ten most likely tokens for writing stories. A fixed count can retain low-probability tokens when the distribution is concentrated and exclude substantial mass when it is diffuse.
 
-[Nucleus sampling](https://arxiv.org/abs/1904.09751) (Holtzman et al., 2020, sec. 3.1), or top-p, fixes the probability and lets the count vary. Sort the tokens and keep the shortest list that holds at least a share $p$. In the table, A and B reach only $0.75$, so C joins to pass $0.8$. On a confident step the list may hold one token.
+[Nucleus sampling](https://arxiv.org/abs/1904.09751) (Holtzman et al., 2020, sec. 3.1), or top-p, sets a minimum retained probability mass $p$ and lets the count vary. In the table, A and B reach only $0.75$, so C joins to pass $0.8$. On a confident step the list may hold one token.
 
-[Min-p sampling](https://arxiv.org/abs/2407.01082) (Nguyen et al., 2024, sec. 3.1) uses a different yardstick. It keeps every token whose probability is at least some fraction of the favourite's. With a fraction of $0.2$ the bar in our example is $0.1$, which again keeps A, B and C.
+[Min-p sampling](https://arxiv.org/abs/2407.01082) (Nguyen et al., 2024, sec. 3.1) keeps every token whose probability is at least a specified fraction of the maximum probability. A fraction of $0.2$ sets a threshold of $0.1$ in the example, which retains A, B and C.
 
 Sort the tokens so that $p_1\ge p_2\ge\cdots$. The nucleus is the first $m$ tokens with the smallest $m$ such that $\sum_{i\le m}p_i\ge p$. Sample from $p_i/\sum_{j\le m}p_j$ on that set.
 
@@ -68,31 +70,37 @@ next = draw(probs)
 
 </CodeOnly>
 
-The order of the two controls matters. At $T=2$ the first three tokens hold only $0.757$, so top-p at $0.8$ now keeps four. If you cut first and heat afterwards, the set stays at three.
+The order of the two controls matters. At $T=2$ the first three tokens hold only $0.757$, so top-p at $0.8$ now keeps four. If you truncate first and apply temperature afterwards, the set stays at three.
 
 </Section>
 
-<Section id="settle" title="Set the controls on purpose">
+<Section id="settle" title="Choosing and diagnosing sampling rules">
 
-Think of temperature as how bold the choice is among candidates, and the cut as who may be a candidate. Lower temperatures make the distribution concentrate around the highest-scoring tokens, while higher temperatures flatten the distribution before truncation. Neither control makes the model know more. If the right answer has a low score, a low temperature hides it further.
+Temperature controls the probability ratios among retained tokens. Truncation controls their eligibility, and temperature can also change eligibility when applied before a mass-based cutoff. If a correct token has a lower score than another token, reducing temperature decreases its odds relative to that competitor.
 
-You have met this division before. The scaling chapter divides scores to keep their spread steady during training. Here you divide after training to choose how much spread you want.
+Score scaling also appears in attention, where the scale controls the spread of logits during training. Here it changes the distribution used to generate tokens after training.
 
-When output looks wrong, log the size of the kept set at each step. A set that is always one token means your cut has turned sampling into greedy decoding. To quantify the cut, log the discarded probability mass as well as the size of the retained set.
+Log the size and discarded probability mass of the retained set at each step. A singleton set makes that draw deterministic. A large set can still represent a substantial truncation if the excluded tokens have enough aggregate mass.
 
 <details>
 <summary>What happens if you remove the renormalisation after a cut?</summary>
+
 The kept probabilities no longer add up to one. A sampler that accepts nonnegative weights can perform this normalization internally.
+
 </details>
 
 <details>
 <summary>Can temperature change which token is the most likely?</summary>
+
 No. Dividing by a positive number keeps the order of the scores. It changes how often the others are drawn.
+
 </details>
 
 <details>
 <summary>You set top-p to 1 and T to 1. What are you doing?</summary>
+
 Drawing from the model's own distribution with the full tail. The opening of this chapter shows why that can go wrong in long texts.
+
 </details>
 
 </Section>

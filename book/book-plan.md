@@ -5,8 +5,8 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 0. Mathematics (30)
 
-- shapes: Shapes, batching and broadcasting [reviewed, tour 3] text exercises
-- dot: Vectors and dot products as similarity [reviewed, tour 2] text exercises
+- shapes: Shapes, batching and broadcasting [reviewed, tour 2] text exercises
+- dot: Vectors and dot products as similarity [reviewed, tour 3] text exercises
 - matmul: Matrices as maps and matmul as many dot products [reviewed, tour 4] text exercises
 - projections: Projections [planned]
 - least-squares: Least squares [planned]

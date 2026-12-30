@@ -115,6 +115,7 @@ export const route = [
   ...new Set(
     [
       "tour",
+      "shapes",
       "initialisation",
       "a0",
       "a1",

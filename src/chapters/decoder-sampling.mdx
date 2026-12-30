@@ -52,7 +52,7 @@ Top-k retains the $k$ tokens of highest probability, using a tie-breaking rule i
 
 [Nucleus sampling](https://arxiv.org/abs/1904.09751) (Holtzman et al., 2020, sec. 3.1), or top-p, sets a minimum retained probability mass $p$ and lets the count vary. In the table, A and B reach only $0.75$, so C joins to pass $0.8$. On a confident step the list may hold one token.
 
-[Min-p sampling](https://arxiv.org/abs/2407.01082) (Nguyen et al., 2024, sec. 3.1) keeps every token whose probability is at least a specified fraction of the maximum probability. A fraction of $0.2$ sets a threshold of $0.1$ in the example, which retains A, B and C.
+[Min-p sampling](https://arxiv.org/html/2407.01082v1) (Nguyen et al., 2024, sec. 3.1) keeps every token whose probability is at least a specified fraction of the maximum probability. A fraction of $0.2$ sets a threshold of $0.1$ in the example, which retains A, B and C.
 
 Sort the tokens so that $p_1\ge p_2\ge\cdots$. The nucleus is the first $m$ tokens with the smallest $m$ such that $\sum_{i\le m}p_i\ge p$. Sample from $p_i/\sum_{j\le m}p_j$ on that set.
 

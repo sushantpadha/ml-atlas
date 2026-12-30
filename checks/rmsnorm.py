@@ -31,3 +31,8 @@ epsilon = 1e-5
 stable = torch.nn.RMSNorm(4, eps=epsilon, dtype=torch.double)
 torch.testing.assert_close(stable(torch.zeros_like(rows[0])), torch.zeros_like(rows[0]))
 assert not torch.equal(stable(rows[0]), stable(10 * rows[0]))
+
+torch.testing.assert_close(
+    x.square().mean(-1),
+    x.var(dim=-1, correction=0) + x.mean(-1).square(),
+)

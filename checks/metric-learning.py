@@ -29,7 +29,7 @@ torch.testing.assert_close((L @ (x - z)).square().sum(), (x - z) @ M @ (x - z))
 assert torch.linalg.eigvalsh(M).min() > -1e-12
 u, v = (t / t.norm() for t in (x, z))
 torch.testing.assert_close((u - v).square().sum(), 2 - 2 * u @ v)
-assert 1000 * 999 * 998 > 9.9e8
+assert 1000 * 9 * 990 == 8_910_000  # ordered triplets, 100 people with 10 photos each
 
 # Pull alone collapses both axes.
 a = torch.tensor([1., 1.], requires_grad=True)

@@ -59,11 +59,11 @@ Weinberger and Saul trained such a linear map in their large margin nearest neig
 
 <Section id="deep" title="Swap the matrix for a network">
 
-Nothing in the loss needs $L$ to be a matrix. Replace it with a deep network that turns a photo into a row of numbers. FaceNet did this for faces in 2015. Its rows had $128$ numbers and length one, the margin was $0.2$, and two photos counted as the same person if they were close enough. On a standard test it was right $99.63\%$ of the time.
+Nothing in the loss needs $L$ to be a matrix. Replace it with a deep network that turns a photo into a row of numbers. FaceNet did this for faces in 2015. Its rows had $128$ numbers and length one, the margin was $0.2$, and two photos counted as the same person if they were close enough. On the LFW verification test it was right $98.87\%$ of the time, and $99.63\%$ when a further face alignment step was added.
 
-This solves a problem that a softmax classifier cannot. A classifier has one row of weights per person, so a new person needs new weights. An embedding needs one photo. Whoever comes later is compared with it.
+This avoids a difficulty of a softmax classifier's output layer, which has one row of weights per person, so that a new person needs new weights. An embedding needs one photo. Whoever comes later is compared with it.
 
-The hard part moved to the choice of triplets. A thousand photos give almost a billion of them. Most have a stranger that is already far away, so they have zero loss and teach nothing. If you always take the hardest stranger, you train on mislabelled photos and the space may collapse. FaceNet took strangers from a middle band, further away than the match and still inside the margin.
+The hard part moved to the choice of triplets. A thousand photos, ten each of a hundred people, give about nine million of them. Most have a stranger that is already far away, so they have zero loss and teach nothing. If you always take the hardest stranger, you train on mislabelled photos and the space may collapse. FaceNet took strangers from a middle band, further away than the match and still inside the margin.
 
 </Section>
 

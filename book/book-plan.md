@@ -25,16 +25,16 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - monte-carlo: Monte Carlo estimates [reviewed, tour 48] pack text exercises
 - cross-entropy: Cross-entropy [reviewed, tour 11] pack text exercises
   - entropy: Entropy [reviewed, tour 10] pack text exercises
-  - kl: KL divergence [reviewed, tour 54] text exercises
+  - kl: KL divergence [reviewed, tour 78] text exercises
   - priors-map: Priors and MAP [planned]
 - mle: Maximum likelihood [reviewed, tour 12] pack text exercises
 - statistical-bias-variance: Statistical bias and variance [planned]
 - sgd: Gradient descent and SGD [reviewed, tour 9] pack text exercises
-  - momentum: Momentum [reviewed, tour 74] text
-  - decay: Learning rate decay [reviewed, tour 78] text
-- adam: Adam [reviewed, tour 75] pack text exercises
-  - adamw: AdamW [reviewed, tour 76] text
-  - warmup: Learning rate warmup [reviewed, tour 77] text
+  - momentum: Momentum [reviewed, tour 70] text
+  - decay: Learning rate decay [reviewed, tour 74] text
+- adam: Adam [reviewed, tour 71] pack text exercises
+  - adamw: AdamW [reviewed, tour 72] text
+  - warmup: Learning rate warmup [reviewed, tour 73] text
 
 ## Part 1. Classical ML (24)
 
@@ -147,10 +147,10 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
   - learned-masks: Learnable masks [reviewed, tour 51] text
   - factorisation: Factoring a deployed layer [reviewed] pack text
 - soft-labels: Soft labels [reviewed, tour 52] pack text
-  - t-squared: The squared temperature factor [reviewed, tour 55] text
-  - families: Distillation families [reviewed, tour 53] text
+  - t-squared: The squared temperature factor [reviewed, tour 79] text
+  - families: Distillation families [reviewed, tour 80] text
   - decoupled: Decoupled distillation [reviewed] text
-- fitnets: FitNets and feature matching [reviewed, tour 59] text
+- fitnets: FitNets and feature matching [reviewed, tour 81] text
   - transfer: Attention transfer [reviewed] text
   - relational: Relational distillation [reviewed] text
   - crd: Contrastive representation distillation [reviewed] text
@@ -160,10 +160,10 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
   - sequence-kd: Sequence distillation [reviewed] text
   - reverse-kl: Forward and reverse KL [reviewed] text
   - traces: Reasoning traces [reviewed] text
-- affinity: Affinity mimicking [reviewed, tour 56] pack text
-  - inheritance: Weight inheritance [reviewed, tour 57] text
-  - stages: Progressive compression [reviewed, tour 58] text
-  - clip-kd: Comparing CLIP distillation methods [reviewed, tour 60] text
+- affinity: Affinity mimicking [reviewed, tour 53] pack text
+  - inheritance: Weight inheritance [reviewed, tour 54] text
+  - stages: Progressive compression [reviewed, tour 55] text
+  - clip-kd: Comparing CLIP distillation methods [reviewed, tour 56] text
   - mobileclip: MobileCLIP [reviewed] text
 - ptq: Post-training quantisation [reviewed] text
   - formats: Number formats [reviewed] text
@@ -172,14 +172,14 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 ## Part 6. GPUs and memory (44)
 
 - profiling: Profiling GPU work [reviewed] text exercises
-  - throughput: Throughput and latency [reviewed, tour 63] text exercises
-  - cpu-gpu: CPU and GPU [reviewed, tour 64] text exercises
-  - simt: SIMT execution [reviewed, tour 65] text exercises
-  - warps: Warps and SMs [reviewed, tour 66] text exercises
-  - memory: The GPU memory hierarchy [reviewed, tour 67] text exercises
-  - bandwidth: Bandwidth in numbers [reviewed, tour 71] text exercises
-  - arithmetic-intensity: Arithmetic intensity [reviewed, tour 72] text exercises
-  - roofline: The roofline model [reviewed, tour 73] pack text exercises
+  - throughput: Throughput and latency [reviewed, tour 59] text exercises
+  - cpu-gpu: CPU and GPU [reviewed, tour 60] text exercises
+  - simt: SIMT execution [reviewed, tour 61] text exercises
+  - warps: Warps and SMs [reviewed, tour 62] text exercises
+  - memory: The GPU memory hierarchy [reviewed, tour 63] text exercises
+  - bandwidth: Bandwidth in numbers [reviewed, tour 67] text exercises
+  - arithmetic-intensity: Arithmetic intensity [reviewed, tour 68] text exercises
+  - roofline: The roofline model [reviewed, tour 69] pack text exercises
   - cuda-kernel: CUDA kernels [reviewed] text exercises
 - gpu-tiled-matmul: Matmul tiled for GPUs [reviewed] text exercises
   - cuda-blocks: CUDA blocks and grids [reviewed] text exercises
@@ -190,11 +190,11 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
   - naive-matmul: Naive matmul [reviewed] text exercises
   - cache-tiled-matmul: Matmul tiled for caches [reviewed] text exercises
   - tensor-cores: Tensor cores [reviewed] text exercises
-- precision: Mixed precision [reviewed, tour 68] text exercises
+- precision: Mixed precision [reviewed, tour 64] text exercises
   - loss-scaling: Loss scaling [reviewed] text exercises
-  - checkpointing: Activation checkpointing [reviewed, tour 69] text exercises
-  - accumulation: Gradient accumulation [reviewed, tour 70] text exercises
-  - effective-batch: Effective batch and contrastive negatives [reviewed, tour 79] text exercises
+  - checkpointing: Activation checkpointing [reviewed, tour 65] text exercises
+  - accumulation: Gradient accumulation [reviewed, tour 66] text exercises
+  - effective-batch: Effective batch and contrastive negatives [reviewed, tour 75] text exercises
 - attention-io: Attention reads and writes [reviewed] text exercises
 - attention-matrix: The matrix that does not fit [reviewed] text exercises
 - attention-tiling: Tile attention [reviewed] text exercises
@@ -263,10 +263,10 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 ## Part 8. TinyCLIP (8)
 
 - tour: A tour of TinyCLIP [done, tour 1] text exercises
-- paper: Read the TinyCLIP paper [done, tour 61] text
-- repository: Trace the official code [done, tour 62] text
+- paper: Read the TinyCLIP paper [done, tour 57] text
+- repository: Trace the official code [done, tour 58] text
 - a0: A0. Attention and a ViT block [done, tour 37] text
 - a1: A1. Zero-shot CIFAR [done, tour 45] text
 - data: Data. COCO and Flickr30k [done, tour 47] text
-- experiment: Plan a small experiment [done, tour 80] text
-- results: Read the results [done, tour 81] text
+- experiment: Plan a small experiment [done, tour 76] text
+- results: Read the results [done, tour 77] text

@@ -50,28 +50,28 @@ A dense layer with m outputs and n inputs can be replaced by two narrow maps of 
 A teacher's probabilities record how it ranks the classes other than its top choice, which a predicted label does not. A student matches them at a shared temperature exactly when the gap between every pair of its logits, the scores before softmax, equals the teacher's gap.
 - full, reviewed. Has pack, text.
 - teaches: Logit, Knowledge distillation, Soft targets.
-- graph-edges: needs softmax, entropy; needed by t-squared, families, fitnets, crd, decoupled, deit, patient; covers t-squared, families, decoupled; same idea as dino, affinity, constitutional; fixed by decoupled.
+- graph-edges: needs softmax, entropy; needed by t-squared, families, fitnets, crd, decoupled, deit, patient, affinity; covers t-squared, families, decoupled; same idea as dino, affinity, constitutional; fixed by decoupled.
 
 ## t-squared: The squared temperature factor
 
 For fixed teacher and student logits and a temperature much larger than them, the gradient of the softened distillation loss falls as one over the temperature squared, so the loss is multiplied by the squared temperature. The factor removes only this leading dependence and does not set the balance with the loss on the true label.
 - full, reviewed. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs soft-labels, chain, kl; needed by affinity; covered by soft-labels; same idea as temperature, loss-scaling.
+- graph-edges: needs soft-labels, chain, kl; covered by soft-labels; same idea as temperature, loss-scaling.
 
 ## families: Distillation families
 
 A distilled student can copy the teacher's output probabilities, its hidden features or the relations between examples in a batch. The three losses differ in which changes of the student's features, such as a rotation, they cannot detect, and that difference does not say which gives better accuracy.
 - full, reviewed. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs soft-labels; needed by relational, sequence-kd, affinity; covered by soft-labels.
+- graph-edges: needs soft-labels; needed by relational, sequence-kd; covered by soft-labels.
 
 ## fitnets: FitNets and feature matching
 
 FitNets trains the lower layers of a student to predict a middle layer of the teacher through a learned map, so the two layers may differ in width and need not share coordinates. This first pass needs matching spatial sites, and only sets the starting weights for a second pass on labels and teacher outputs.
 - full, reviewed. Has text.
 - teaches: Feature distillation, Hint loss.
-- graph-edges: needs soft-labels, mlp; needed by transfer, clip-kd; covers transfer, relational, crd, patient; fixed by crd; trades off with transfer, relational.
+- graph-edges: needs soft-labels, mlp; needed by transfer; covers transfer, relational, crd, patient; same idea as clip-kd; fixed by crd; trades off with transfer, relational.
 
 ## transfer: Attention transfer
 
@@ -145,35 +145,35 @@ A student can learn from a teacher's written reasoning as a second target, selec
 
 ## affinity: Affinity mimicking
 
-Match the teacher's distributions across the current images and texts in both directions.
+Affinity mimicking trains a small image encoder and text encoder to match a frozen teacher's probabilities over the captions of a batch for each image, and over its images for each caption. At finite scores both match exactly only if the student's table of scores is the teacher's plus one constant, even when their embedding widths differ.
 - full, reviewed. Has pack, text.
 - teaches: Affinity mimicking.
-- graph-edges: needs clip, families, t-squared; needed by inheritance, clip-kd, mobileclip; covers inheritance, stages, clip-kd, mobileclip; same idea as soft-labels.
+- graph-edges: needs clip, soft-labels; needed by inheritance, clip-kd, mobileclip; covers inheritance, stages, clip-kd, mobileclip; same idea as soft-labels; fixes clip.
 
 ## inheritance: Weight inheritance
 
-Copy a compatible subset of teacher layers and channels before fitting the student.
+A student that is a cut-down copy of its teacher can start from the teacher's weights at the positions it keeps, chosen by a fixed rule or by trained gates. The copy does not compute the teacher's function and needs further training, and a cut on the residual stream must be the same throughout an encoder.
 - full, reviewed. Has text.
 - teaches: Weight inheritance.
 - graph-edges: needs learned-masks, affinity; needed by stages; covered by affinity; same idea as gqa.
 
 ## stages: Progressive compression
 
-Intermediate students can recover useful features between pruning steps.
+Progressive compression removes weights in several cuts and distils after each from the original teacher, starting every stage from the weights of the last. In TinyCLIP's ablation two stages beat one by 2 points at equal epochs, but the two-stage run also computed more, so no advantage at equal cost is shown.
 - full, reviewed. Has text.
 - teaches: Progressive compression.
 - graph-edges: needs inheritance; needed by paper; covered by affinity.
 
 ## clip-kd: Comparing CLIP distillation methods
 
-Hold the data, initialisation, student and budget fixed when comparing teacher signals.
+TinyCLIP finds matching image-text distributions best and CLIP-KD finds regression onto the teacher's embeddings best, but they compared different losses under different starting weights, data and budgets. A ranking of distillation losses holds for the recipe it was measured in, and crossing the starting weights with the loss would test whether it carries over.
 - full, reviewed. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs affinity, fitnets, metrics; needed by paper; covered by affinity.
+- graph-edges: needs affinity, metrics; needed by paper; covered by affinity; same idea as fitnets.
 
 ## mobileclip: MobileCLIP
 
-Store teacher outputs and extra captions with the training data for reuse.
+A teacher's embedding depends only on its own input, so augmented views and captions fixed in advance need it computed only once, while the probabilities must be formed again from each batch. Storing it saves time only if later epochs repay the preparation, and a finite set of views limits reuse.
 - standard, reviewed. Has text.
 - teaches: no glossary terms.
 - graph-edges: needs clip, affinity; covered by affinity; same idea as scaling-after-chinchilla.

@@ -1,4 +1,4 @@
-A model trained to predict the next token must not read it, and no sentence in a batch should read the padding of another length. Adding $-\infty$ to the score of a forbidden key before the softmax makes the weights exactly a softmax over the allowed keys, with no gradient to the hidden score. Zeroing a score, or zeroing a weight after the softmax, does neither. A mask removes connections but does not by itself save computation.
+A model trained to predict the next token must not read it, and a sequence in a padded batch should ignore its padding keys. Adding $-\infty$ to the score of a forbidden key before the softmax makes the weights exactly a softmax over the allowed keys, with no gradient to the hidden score. Zeroing a score, or zeroing a weight after the softmax, does neither. A mask removes connections but does not by itself save computation.
 
 <Section id="leak" title="Causal masking in next-token prediction">
 
@@ -90,7 +90,7 @@ weights = softmax(scores, axis=keys)     # [B,h,N,N]
 
 <Section id="opposite" title="Boolean mask conventions">
 
-PyTorch offers two common entry points and they disagree. In `scaled_dot_product_attention`, a boolean mask marks the pairs that take part. In `MultiheadAttention`, a boolean mask marks the pairs to ignore. Copy a mask from one to the other and the model reads only the future. The shapes match and nothing complains.
+PyTorch offers two common entry points and they disagree. In `scaled_dot_product_attention`, a boolean mask marks the pairs that take part. In `MultiheadAttention`, a boolean mask marks the pairs to ignore. Passing the inclusive lower triangle from scaled dot-product attention to the multi-head module admits only future keys and leaves the final query without any allowed key.
 
 <CodeOnly>
 
@@ -144,6 +144,6 @@ A finite replacement gives positive weight in exact arithmetic, although it may 
 No. Nothing in classification depends on hiding later patches, and a fixed patch count means no padding either. Both masks drop out of a plain Vision Transformer.
 </details>
 
-[Vaswani et al. (2017), §3.2.3](https://arxiv.org/abs/1706.03762) describe the decoder mask.
+[Vaswani et al. (2017), §3.2.3](https://arxiv.org/abs/1706.03762) describe the decoder mask. PyTorch documents the two Boolean conventions in its [scaled dot-product attention](https://docs.pytorch.org/docs/main/generated/torch.nn.functional.scaled_dot_product_attention.html) and [multi-head attention](https://docs.pytorch.org/docs/stable/generated/torch.nn.MultiheadAttention.html) references.
 
 </Section>

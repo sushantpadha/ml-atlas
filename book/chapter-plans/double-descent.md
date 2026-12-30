@@ -10,7 +10,7 @@ graph-edges:
   needs: [bias-variance-tradeoff]
   coveredBy: [generalisation]
   sameIdea:
-    - { to: ridge, why: "Smallest-norm least squares is the limit of ridge regression as the penalty falls to zero, and a well-chosen positive penalty removes the peak.", source: ridgeless }
+    - { to: ridge, why: "Smallest-norm least squares, the fit that shows the peak, is ridge regression with its penalty sent to zero. In the linear model of Hastie and colleagues, a well-chosen positive penalty does at least as well and has no peak.", source: ridgeless }
 research:
   pack: false
   sources: [belkin, nakkiran, ridgeless, loog]

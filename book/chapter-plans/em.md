@@ -10,6 +10,8 @@ graph-edges:
   needs: [mle, expectation]
   sameIdea:
     - { to: kl, why: "The gap between the bound and the likelihood is a KL divergence." }
+  generalises:
+    - { to: k-means, why: "For a Gaussian mixture with a shared spherical variance that goes to zero, each responsibility becomes a choice of the nearest mean, and EM becomes k-means.", source: bishop }
 research:
   pack: false
   sources: [bishop, restem, kingma-welling]

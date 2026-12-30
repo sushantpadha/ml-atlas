@@ -10,7 +10,7 @@ essence: "Linear regression predicts with a weighted sum of features, and least 
 graph-edges:
   needs: [recipe, matmul, variance]
   sameIdea:
-    - { to: projections, why: "The fitted values are the shadow of the targets on the sheet spanned by the features." }
+    - { to: least-squares, why: "Both take the predictions closest to the targets, their projection onto the span of the columns. In regression the columns are features, and each weight is read as a statement about the data." }
 research:
   pack: true
   sources: [bishop, cs229, linreg, legendre05, gauss09, stigler81, convexbook, ridgeless]

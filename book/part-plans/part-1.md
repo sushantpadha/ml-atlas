@@ -15,7 +15,7 @@ A training loop needs a model, which fixes the possible predictions, a loss, whi
 Linear regression predicts with a weighted sum of features, and least squares chooses the weights whose predictions are the orthogonal projection of the targets onto the span of the features. The fitted values are always unique, and the weights are unique exactly when the features are linearly independent.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Least squares, Linear regression.
-- graph-edges: needs recipe, matmul, variance; needed by ridge, lasso, logistic, svm, mlp; covers projections, least-squares, ridge, lasso; same idea as projections, pca, interpretability; fixed by ridge, logistic.
+- graph-edges: needs recipe, matmul, variance; needed by ridge, lasso, logistic, svm, mlp; covers projections, least-squares, ridge, lasso; same idea as least-squares, pca, interpretability; fixed by ridge, logistic.
 
 ## ridge: Ridge regression
 
@@ -89,7 +89,7 @@ Kernel approximation gives each input a few explicit coordinates whose dot produ
 
 ## ntk: Neural tangent kernels
 
-The gradients of a network's output define the neural tangent kernel, which governs how gradient descent changes the function the network computes. In a particular infinite-width limit with a smooth activation the kernel stays fixed, so training with squared error becomes regression with that kernel and the network learns no features.
+The gradients of a network's output define the neural tangent kernel, which governs how gradient descent changes the function the network computes. In a particular infinite-width limit with a smooth activation the kernel stays fixed over any finite training time, so training with squared error becomes regression with that kernel and the network learns no features.
 - standard, done. Has text.
 - teaches: Neural tangent kernel, Lazy training.
 - graph-edges: needs kernels, gradients; same idea as mlp.
@@ -120,14 +120,14 @@ Metric learning fits a map of the inputs so that distance after the map is small
 K-means alternates between assigning each point to its nearest centre and moving each centre to the mean of its points, which never raises the total squared distance and so stops after finitely many rounds. The stopping point need not be the best one, and k-means++ chooses initial centres with a bound on the expected cost.
 - standard, reviewed. Has text, exercises.
 - teaches: K-means.
-- graph-edges: needs nearest-neighbours, expectation; same idea as tokens, moe.
+- graph-edges: needs nearest-neighbours, expectation; same idea as tokens, moe; generalised by em.
 
 ## em: Expectation-maximization
 
 Expectation-maximization fits a model with hidden variables by alternately computing the posterior of the hidden values under the current parameters and refitting the parameters with those probabilities as weights. No exact iteration lowers the likelihood of the observed data, but the limit can be a poor local maximum or a saddle point, and some mixture likelihoods have no maximum.
 - standard, reviewed. Has text, exercises.
 - teaches: Expectation-maximisation.
-- graph-edges: needs mle, expectation; same idea as kl, vae, rlvr.
+- graph-edges: needs mle, expectation; same idea as kl, vae, rlvr; generalises k-means.
 
 ## pca: Principal component analysis
 

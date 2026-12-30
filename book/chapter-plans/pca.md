@@ -25,7 +25,7 @@ research:
 ## Left to other chapters
 
 - svd: the singular value decomposition
-- low-rank: the Eckart-Young theorem
+- low-rank: the best approximation of any matrix at a given rank
 - linear: least squares with misses measured along the target
 - lora: low-rank changes trained on the task loss
 - mla: a short latent vector for cached attention

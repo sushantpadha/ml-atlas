@@ -29,14 +29,14 @@ Entry i,j is the dot product of row i of the left matrix and column j of the rig
 The projection is its component along the line, found by a dot product divided by the line vector's squared norm.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs dot; needed by least-squares; covered by linear; same idea as linear.
+- graph-edges: needs dot; needed by least-squares; covered by linear.
 
 ## least-squares: Least squares
 
 Choose parameters that minimize the sum of squared residuals, or project the targets onto the design matrix's column space.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs projections, matmul; covered by linear; same idea as kaplan-scaling.
+- graph-edges: needs projections, matmul; covered by linear; same idea as linear, kaplan-scaling.
 
 ## eigenvectors: Eigenvectors
 

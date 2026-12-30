@@ -5,7 +5,7 @@ tier: standard
 status: done
 map-parent: kernels
 question: "When does training a network amount to regression with a fixed kernel?"
-essence: "The gradients of a network's output define the neural tangent kernel, which governs how gradient descent changes the function the network computes. In a particular infinite-width limit with a smooth activation the kernel stays fixed, so training with squared error becomes regression with that kernel and the network learns no features."
+essence: "The gradients of a network's output define the neural tangent kernel, which governs how gradient descent changes the function the network computes. In a particular infinite-width limit with a smooth activation the kernel stays fixed over any finite training time, so training with squared error becomes regression with that kernel and the network learns no features."
 graph-edges:
   needs: [kernels, gradients]
 research:

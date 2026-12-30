@@ -1,5 +1,11 @@
-Finishing checks passed. Independent review is pending. Commit 1bee53d contains the recovered draft and check. The chapter history has no separate style pass to compare.
+PASS. Every claim is supported or listed below as unverified.
 
-I checked the geometric buffer sums, the characteristic roots and stability interval, the tuned quadratic rate, the shifted-variable Nesterov update and the stationary covariance against the derivations in the SGD pack and chapter. The Python check confirms the step counts, peak overshoot, filter gains and PyTorch updates. With zero dampening, the buffer has the correct scaling from the first step.
+Checked: buffer sums and filter gains, characteristic roots, stability range, tuned quadratic rate, Nesterov shift of variables, noise floor, and both PyTorch updates, by hand and in `checks/momentum.py`. Sutskever et al. pp. 1-4, Kidambi et al. proposition 3, Lessard et al. section 4.6, Goyal et al. p. 4, Shallue et al. section 4.4 and the PyTorch 2.15 SGD page were read.
 
-I checked the PyTorch 2.15 SGD documentation, Sutskever et al.'s Theorem 2.1 and Shallue et al.'s section 4.4. The Polyak and Nesterov dates rely on the secondary attributions in the SGD pack. The original papers and Kidambi et al.'s lower-bound proof still need independent review.
+Fixed: Kidambi's lower bound is "at most a constant factor over SGD", not "no better than SGD". The counterexample to the quadratic rate uses the tuning for mu=1, L=25 and particular starting points. The abstract now says the square-root rate needs tuned parameters. Internal word "anchor" removed.
+
+Added claim: the three-cycle of the counterexample, now computed in the check.
+
+Unverified: the 1964 and 1983 dates rest on Sutskever et al.'s attributions; Polyak and Nesterov were not opened. The Kidambi proof was not checked.
+
+Where to look: `src/chapters/sgd.mdx` section `momentum` still says stochastic heavy ball "does no better than SGD for any choice of its parameters", which overstates the same proposition.

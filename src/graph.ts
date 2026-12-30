@@ -263,7 +263,9 @@ const rows:Row[]=[
 ["kaplan-scaling", 7, "standard", 0, "part7", ["pretraining-data"], "Kaplan scaling laws", "How did early language model studies relate loss to model size, data and compute?", "Empirical power laws described loss trends over the studied ranges and suggested compute allocations."],
 ["chinchilla", 7, "standard", 0, "kaplan-scaling", ["kaplan-scaling"], "Chinchilla compute allocation", "Why did later scaling work favor more training tokens per parameter?", "Under its compute budget and assumptions, a smaller model trained on more tokens achieved lower loss."],
 ["scaling-after-chinchilla", 7, "standard", 0, "chinchilla", ["chinchilla"], "Scaling after Chinchilla", "Why can the best training allocation differ from the best deployed model?", "Inference demand, data limits and hardware costs change the objective beyond training loss at fixed compute."],
-["emergence", 7, "standard", 0, "scaling-after-chinchilla", ["scaling-after-chinchilla"], "Emergent abilities debate", "Does a sudden benchmark jump prove a sudden change in capability?", "A thresholded metric can look abrupt even when an underlying score improves smoothly. Test with multiple metrics."],
+["evaluation", 7, "standard", 0, "scaling-after-chinchilla", ["scaling-after-chinchilla", "generalisation"], "Model evaluation", "How can a benchmark result be made comparable?", "Specify dataset, prompt, sampling, tools, compute budget and scoring procedure."],
+["contamination", 7, "standard", 0, "evaluation", ["evaluation", "pretraining-data"], "Benchmark contamination", "Why can a held-out benchmark still overstate generalisation?", "Training data may contain test items or near duplicates, so audit overlap and use fresh evaluations."],
+["emergence", 7, "standard", 0, "contamination", ["contamination"], "Emergent abilities debate", "Does a sudden benchmark jump prove a sudden change in capability?", "A thresholded metric can look abrupt even when an underlying score improves smoothly. Test with multiple metrics."],
 ["training-compute", 7, "standard", 0, "part7", ["roofline"], "Training compute by year", "What does a training compute timeline measure?", "It estimates total arithmetic used in selected training runs and must state its estimation method and uncertainty."],
 ["flops-dollar", 7, "standard", 0, "training-compute", ["training-compute"], "FLOPs per dollar", "Why does hardware cost per operation matter to model scale?", "Falling cost per usable operation can raise affordable training compute, subject to utilisation and system costs."],
 ["power", 7, "standard", 0, "training-compute", ["training-compute"], "Power and energy", "What physical costs accompany more accelerator FLOPs?", "Training energy depends on device power, run duration and supporting infrastructure."],
@@ -274,7 +276,7 @@ const rows:Row[]=[
 ["policy-gradients", 7, "full", 0, "reward-models", ["gradients", "monte-carlo", "gpt"], "Policy gradients", "How can a sampled response change the probability of future responses?", "The score-function estimator weights the gradient of log response probability by a reward or advantage."],
 ["ppo", 7, "standard", 0, "policy-gradients", ["policy-gradients"], "PPO", "Why limit how far each policy update moves?", "PPO clips a probability-ratio objective to constrain overly large updates from sampled data."],
 ["rlhf", 7, "standard", 0, "ppo", ["sft", "reward-models", "ppo"], "RLHF", "How do demonstrations and human preferences shape a language model?", "A common pipeline uses SFT, a preference-trained reward model, then policy optimisation with a reference constraint."],
-["dpo", 7, "standard", 0, "reward-models", ["sft"], "DPO", "Can preference pairs train a policy without fitting a separate reward model?", "DPO optimises a preference objective using policy and reference log probabilities directly."],
+["dpo", 7, "standard", 0, "rlhf", ["rlhf"], "DPO", "Can preference pairs train a policy without fitting a separate reward model?", "DPO optimises a preference objective using policy and reference log probabilities directly."],
 ["constitutional", 7, "standard", 0, "rlhf", ["sft"], "Constitutional methods", "How can written principles supply training feedback?", "A model critiques or revises responses against stated principles, and those judgments can train the policy."],
 ["chain-of-thought", 7, "standard", 0, "part7", ["gpt"], "Chain of thought", "Why can intermediate reasoning text change a model's answer?", "Intermediate steps give the model more tokens to carry out a multi-step computation before answering."],
 ["self-consistency", 7, "standard", 0, "chain-of-thought", ["chain-of-thought"], "Self-consistency", "How can several reasoning samples improve a final answer?", "Sample multiple paths and aggregate their final answers when independent paths can converge."],
@@ -282,7 +284,7 @@ const rows:Row[]=[
 ["process-rewards", 7, "standard", 0, "verifiers", ["verifiers"], "Process rewards", "What changes when feedback scores intermediate steps?", "A process reward model evaluates partial reasoning steps rather than only final answers."],
 ["search", 7, "standard", 0, "verifiers", ["verifiers", "process-rewards"], "Search over reasoning", "How can a model explore alternatives before answering?", "Generate candidate steps or solutions, score them, and expand promising branches under a compute budget."],
 ["rlvr", 7, "standard", 0, "policy-gradients", ["policy-gradients", "verifiers"], "RL on verifiable rewards", "When can an objective checker replace human preference labels?", "Tasks with checkable answers can supply rewards from exact tests or programmatic verification."],
-["grpo", 7, "full", 0, "rlvr", ["rlvr"], "GRPO", "How can policy updates use several responses to one prompt?", "GRPO compares rewards within a sampled group to form relative advantages, often without a learned value model."],
+["grpo", 7, "full", 0, "rlvr", ["rlhf", "rlvr"], "GRPO", "How can policy updates use several responses to one prompt?", "GRPO compares rewards within a sampled group to form relative advantages, often without a learned value model."],
 ["test-time-compute", 7, "standard", 0, "search", ["self-consistency", "search"], "Test-time compute", "What can extra inference compute buy after training stops?", "More samples, verification or search can improve a fixed model's answer within a latency and cost budget."],
 ["o1-generation", 7, "standard", 0, "test-time-compute", ["test-time-compute", "rlvr"], "The o1 generation", "What changed when reasoning time became a visible model capability?", "Reasoning-focused systems used additional inference computation and training to improve multi-step tasks. Public details vary by system."],
 ["r1-generation", 7, "standard", 0, "o1-generation", ["o1-generation", "grpo"], "The R1 generation", "What did open reasoning-model reports make easier to study?", "Published recipes and weights exposed parts of the reasoning training and distillation pipeline for independent inspection."],
@@ -293,9 +295,8 @@ const rows:Row[]=[
 ["paged-attention", 7, "standard", 0, "continuous-batching", ["kv-cache", "continuous-batching"], "Paged attention", "How can a server allocate KV cache without large contiguous blocks?", "Store cache in fixed-size blocks and map logical token positions to physical blocks."],
 ["speculative-decoding", 7, "standard", 0, "prefill-decode", ["prefill-decode"], "Speculative decoding", "How can a small draft model reduce target-model decoding calls?", "A draft proposes tokens that the target checks in parallel while preserving the target distribution under the acceptance rule."],
 ["long-context", 7, "standard", 0, "kv-cache", ["kv-cache", "positions", "memory"], "Long context", "What makes a very long prompt costly even with a KV cache?", "Prefill attention and stored KV state grow with context length, while usable recall requires separate evaluation."],
+["rag", 7, "standard", 0, "long-context", ["long-context", "infonce", "metrics"], "Retrieval-augmented generation", "How can a model answer from a text it was not trained on, and how do we tell that it did?", "Rank passages against the question and test retrieval, correctness and support separately."],
 ["agents-tools", 7, "standard", 0, "part7", ["gpt"], "Agents and tool use", "How does a language model act beyond one text response?", "A controller lets the model select tools, observe results and decide subsequent actions within a task loop."],
-["evaluation", 7, "standard", 0, "part7", ["generalisation"], "Model evaluation", "How can a benchmark result be made comparable?", "Specify dataset, prompt, sampling, tools, compute budget and scoring procedure."],
-["contamination", 7, "standard", 0, "evaluation", ["evaluation", "pretraining-data"], "Benchmark contamination", "Why can a held-out benchmark still overstate generalisation?", "Training data may contain test items or near duplicates, so audit overlap and use fresh evaluations."],
 ["interpretability", 7, "standard", 0, "part7", ["mlp", "attention"], "Interpretability", "What can internal measurements tell us about model behavior?", "Probes and interventions can test hypotheses about internal features, but correlation alone does not establish cause."],
 ["frontier-today", 7, "short", 0, "part7", ["evaluation", "reasoning-after-r1"], "The frontier today", "How should we report the current leading models?", "Use dated primary reports for published facts and label outside estimates as inferences."],
 ["tour", 8, "full", 1, "part8", [], "A tour of TinyCLIP", "What has to survive when two encoders shrink?", "Follow a photograph and its caption through both towers and watch which pairs still rank together."],
@@ -493,6 +494,7 @@ const specific: Record<string, Source[]> = {
   interpretability: ["controltasks", "rome", "monosemantic", "linearprobes", "causalmediation", "amnesic", "patchillusion", "toymodels", "saefeatures"],
   contamination: ["gsm1k", "rephrased", "livecodebench", "gpt4"],
   evaluation: ["mmluscores", "errorbars", "judge", "helm"],
+  rag: ["rag", "dpr"],
   "agents-tools": ["react", "timehorizon", "injection", "toolformer", "hierarchy", "adaptiveattack", "searchr1"],
   "long-context": ["interpolation", "lostmiddle", "ruler", "deepseekv4", "vllm"],
   "speculative-decoding": ["speculative", "specsampling", "blockwise", "medusa"],
@@ -1520,6 +1522,9 @@ relate("backprop", "chain", "specialCaseOf", "Backpropagation is reverse-mode au
 relate("vit", "convolution", "replaced", "Patch embeddings with global self-attention replace local spatial convolutions for large-scale visual pretraining.", "vit");
 relate("moe", "transformer-mlp", "generalises", "Sparse mixture-of-experts routes each token through a subset of parallel MLP experts to decouple total capacity from per-token FLOPs.", "sparsemoe");
 relate("bert", "gpt", "tradesOff", "Bidirectional masked pretraining improves representation encoding at the cost of losing GPT's direct left-to-right generation.", "bert");
+
+connect("rag", "clip", "Two encoders score passages against a question, so passages can be encoded before the question arrives.");
+relate("rag", "long-context", "tradesOff", "Selecting a few passages avoids processing the whole collection at the risk of missing the supporting passage.");
 
 export const relations: Relation[] = (() => {
   const out: Relation[] = [];

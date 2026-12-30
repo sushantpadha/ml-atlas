@@ -1,4 +1,20 @@
 {
+  "rag": {
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "authors": "Lewis et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/abs/2005.11401",
+    "bestFor": "The latent passage model",
+    "opened": "2026-12-28"
+  },
+  "dpr": {
+    "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+    "authors": "Karpukhin et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/abs/2004.04906",
+    "bestFor": "Dual-encoder passage ranking and retrieval recall",
+    "opened": "2026-12-28"
+  },
   "mml": {
     "title": "Mathematics for Machine Learning",
     "authors": "Deisenroth, Faisal and Ong",

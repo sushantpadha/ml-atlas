@@ -16,11 +16,19 @@ LLaMA 65B scored $64\%$ on MMLU, a benchmark of multiple-choice questions, in th
 <figcaption>Three invented questions, with the same probabilities from the model in every row. In Q1 the correct letter B is the most probable of the four letters, but a token that is no letter is more probable still.</figcaption>
 </figure>
 
-The same probabilities yield three, one or two correct answers. The first rule asks which of the four letters is most probable, which is the original MMLU code. The second requires the most probable next token overall to be the correct letter, as in the HELM code examined. The third compares the probabilities of the four complete answer texts, as the EleutherAI harness then did. All three are defensible, so a reported score is incomplete without its protocol.
+Before reading on, count the correct answers under each grading rule. The same probabilities yield three, one or two correct answers. The first rule asks which of the four letters is most probable, which is the original MMLU code. The second requires the most probable next token overall to be the correct letter, as in the HELM code examined. The third compares the probabilities of the four complete answer texts, as the EleutherAI harness then did. All three are defensible, so a reported score is incomplete without its protocol.
 
 > **A comparable result.** A score is a property of the model together with the questions, the prompt and its worked examples, the sampling temperature, the reasoning effort, the tools allowed and the scoring rule. Two scores compare models only when the rest is held fixed, and the difference between them then carries a standard error.
 
 [HELM](https://arxiv.org/pdf/2211.09110) (Liang et al., 2022) responded to this problem by evaluating 30 models on shared scenarios under standardised conditions and releasing the prompts and completions. A later note by [Miller (2024)](https://arxiv.org/pdf/2411.00640) collects the standard statistics for the second difficulty, the finite question set. We ask in turn how large the error of a score is, how to compare two models, what happens when the best of many is reported, and how to score answers that have no key.
+
+</Section>
+
+<Section id="comparison" title="Comparing model reports">
+
+Start with the evaluation protocol above, then record the exact model version and date, the benchmark version, the prompt and tool interface, the effort and token budget, the number of attempts and the rule for returning an answer. Name the tester and distinguish a developer's numbers from independent runs. Report quality alongside tokens, latency or cost at the stated setting. Compare paired outcomes where both systems answered the same questions, and use <Link id="contamination" /> to check whether the questions test unseen material.
+
+A shared tester can run both models under one protocol. If two reports used different benchmarks or allowed different tools, the reported scores describe two different systems or tasks. <Link id="emergence" /> applies this rule to scaling curves, and <Link id="frontier-today" /> applies it to dated model reports.
 
 </Section>
 

@@ -41,15 +41,7 @@ $$
 
 With $w=2$, "the red ferry left late" and "the red ferry left early" each have four shingles. They share three of the five distinct ones, so $s=0.6$. FineWeb uses $w=5$.
 
-Now draw a random function $h$ that orders all possible shingles, and keep for each page only its smallest value, $\min_{x\in A}h(x)$, its **MinHash**. Consider the shingle of $A\cup B$ that receives the smallest value. Every member of the union is equally likely to be that shingle. If it lies in both sets, the two pages have the same minimum, and if it lies in only one, that page has a strictly smaller minimum than the other. Hence
-
-$$
-P\big(\min h(A)=\min h(B)\big)=s,
-$$
-
-assuming that $h$ orders the union uniformly at random without ties. A comparison of two whole sets has become a comparison of two numbers that agrees with probability equal to the overlap.
-
-One number gives only a yes or no answer, so we draw $k$ independent functions and keep $k$ minima per page. The fraction of positions that agree estimates $s$ without bias, with standard deviation $\sqrt{s(1-s)/k}$, which is $0.046$ for $k=112$ and $s=0.6$. This estimate still requires visiting every pair. To avoid that we need pages to meet through equality of a key, which can be found by sorting. Requiring all 112 minima to agree would give such a key, but two pages with $s=0.9$ would pass with probability $0.9^{112}<10^{-5}$. Flagging a pair when any one minimum agrees goes wrong in the other direction, because two pages with $s=0.1$ would be flagged with probability above $0.9999$.
+A MinHash is the smallest hash in a shingle set under a random ordering. Two pages have the same minimum exactly when the smallest shingle of their union belongs to both pages, an event of probability $s$. The appendix derives the estimator and shows how to find candidate pairs without an all-pairs loop.
 
 The remedy, called **banding**, is to combine both rules. Split the minima into $b$ groups of $r$, and call two pages a candidate pair if all $r$ minima agree in at least one group. A given group agrees with probability $s^r$, since its functions are independent. All $b$ groups fail with probability $(1-s^r)^b$, so
 
@@ -75,23 +67,6 @@ FineWeb takes $r=8$ and $b=14$, aiming at pages with $s\ge0.75$ ([appendix E.1](
 
 The curve reaches one half near $s=0.685$. It gives $0.21$ for the two ferry sentences, $0.77$ at $s=0.75$ and $0.988$ at $s=0.85$, while pages with $s=0.3$ are flagged about once in a thousand pairs. Raising $r$ moves the rise to the right, because each group becomes harder to match, and raising $b$ moves it to the left. The product $rb$ sets the cost in hashes and stored numbers. [RefinedWeb](https://arxiv.org/abs/2306.01116), an earlier corpus, used $b=450$ and $r=20$, which is a much sharper step near $s=0.72$ at about 80 times as many hashes. The FineWeb authors accept more errors near the threshold in exchange for that saving.
 
-<CodeOnly>
-
-~~~text
-groups = set of 5-word shingles of a page
-for i in 1..112:
-    f[i] = min(hash_i(g) for g in groups)
-for j in 1..14:
-    key = f[8j-7 .. 8j]                  # 8 numbers
-    put page in bucket (j, key)
-pages that share a bucket are candidates # no all-pairs loop
-merge candidates into clusters, keep one page of each
-~~~
-
-</CodeOnly>
-
-The work is linear in the total number of shingles for hashing, followed by grouping $14M$ keys. The last line hides a choice. FineWeb closes the candidate relation transitively, so that if $A$ matches $B$ and $B$ matches $C$, all three form one cluster from which one page is kept at random. Resemblance is not transitive, as Broder noted, so $A$ and $C$ may have little in common, and a long chain of small edits can collapse into a single survivor.
-
 </Section>
 
 <Section id="alternatives" title="Exact substrings and other definitions of a copy">
@@ -111,6 +86,14 @@ One might expect that if removing copies helps, removing them across all 96 craw
 The most selective filter asks for quality directly. A 70 billion parameter Llama 3 model scored 460,000 pages from 0 to 5 for educational value. A linear head on a frozen text encoder was trained to reproduce these scores, reaching an F1 score of 82% against them on held-out pages, and then classified all 15 trillion tokens at a cost of 6,000 H100 GPU hours. Pages scoring at least 3 form FineWeb-Edu. With 1.71 billion parameters and 350 billion training tokens in both cases, the move from FineWeb to FineWeb-Edu raised the score on the MMLU exam from 33% to 37% and on the ARC science questions from 46% to 57% (section 4).
 
 This result does not show that the filtered corpus is better for every purpose. MMLU and ARC are made of school and university questions, and the filter prefers pages that teach such material, so part of the gain is a match between filter and test. The pipeline's choices were also selected by their scores on eight academic benchmarks that include these two. The authors measured what is given up. The classifier down-weights business, entertainment and travel pages, and on broad web text the model trained on unfiltered FineWeb has the lower perplexity, while FineWeb-Edu has the lower perplexity on sources such as Wikipedia and code (sections 4.1 and 4.2).
+
+</Section>
+
+<Section id="mixtures" title="Comparing corpus mixtures at fixed token count">
+
+Draw the same number of tokens for two runs, using the same tokenizer, model and training schedule. In A, sample the source crawl after the basic filters. In B, upweight the pages that an educational filter keeps. Evaluate the same held-out general, educational and domain-specific sets in both runs, and record token loss per domain as well as the average under a fixed weighting.
+
+For example, suppose the test weights are 90 per cent general and 10 per cent domain-specific. Losses of 3.0 and 2.0 nats for A give 2.9 nats on average. Losses of 2.7 and 3.0 for B give 2.73 nats. B improves the average while worsening the smaller domain by a full nat. The desired coverage therefore enters the decision through what the test measures and weights.
 
 </Section>
 
@@ -152,5 +135,36 @@ Candidate pairs are exactly the pages that share the key of some group, and sort
 </details>
 
 For further reading, sections 3 and 4 of [FineWeb](https://arxiv.org/abs/2406.17557) describe each filter with its ablation, [Lee et al.](https://arxiv.org/abs/2107.06499) measure the effects of duplication, and [Villalobos et al.](https://arxiv.org/abs/2211.04325) estimate the stock of text.
+
+</Section>
+
+<Section id="minhash-mechanics" title="Appendix: MinHash estimates and grouping">
+
+Now draw a random function $h$ that orders all possible shingles, and keep for each page only its smallest value, $\min_{x\in A}h(x)$, its **MinHash**. Consider the shingle of $A\cup B$ that receives the smallest value. Every member of the union is equally likely to be that shingle. If it lies in both sets, the two pages have the same minimum, and if it lies in only one, that page has a strictly smaller minimum than the other. Hence
+
+$$
+P\big(\min h(A)=\min h(B)\big)=s,
+$$
+
+assuming that $h$ orders the union uniformly at random without ties. A comparison of two whole sets has become a comparison of two numbers that agrees with probability equal to the overlap.
+
+One number gives only a yes or no answer, so we draw $k$ independent functions and keep $k$ minima per page. The fraction of positions that agree estimates $s$ without bias, with standard deviation $\sqrt{s(1-s)/k}$, which is $0.046$ for $k=112$ and $s=0.6$. This estimate still requires visiting every pair. To avoid that we need pages to meet through equality of a key, which can be found by sorting. Requiring all 112 minima to agree would give such a key, but two pages with $s=0.9$ would pass with probability $0.9^{112}<10^{-5}$. Flagging a pair when any one minimum agrees goes wrong in the other direction, because two pages with $s=0.1$ would be flagged with probability above $0.9999$.
+
+<CodeOnly>
+
+~~~text
+groups = set of 5-word shingles of a page
+for i in 1..112:
+    f[i] = min(hash_i(g) for g in groups)
+for j in 1..14:
+    key = f[8j-7 .. 8j]                  # 8 numbers
+    put page in bucket (j, key)
+pages that share a bucket are candidates # no all-pairs loop
+merge candidates into clusters, keep one page of each
+~~~
+
+</CodeOnly>
+
+The work is linear in the total number of shingles for hashing, followed by grouping $14M$ keys. The last line hides a choice. FineWeb closes the candidate relation transitively, so that if $A$ matches $B$ and $B$ matches $C$, all three form one cluster from which one page is kept at random. Resemblance is not transitive, as Broder noted, so $A$ and $C$ may have little in common, and a long chain of small edits can collapse into a single survivor.
 
 </Section>

@@ -57,7 +57,7 @@ async function read(width, colorScheme) {
   );
   assert.equal(fetched.filter((url) => url.endsWith(".js")).length, 1);
   await page.locator(".tour-list summary").click();
-  assert.equal(await page.locator(".stages h3").count(), 7);
+  assert.equal(await page.locator(".stages h3").count(), 8);
   const colours = await page.evaluate(() => {
     const colour = (s) => {
       const el = document.querySelector(s);
@@ -83,7 +83,7 @@ async function read(width, colorScheme) {
     await page.locator(".zoom button", { hasText: "Mega" }).click();
     await page.locator(".mega-network").waitFor();
     assert.equal(await page.locator(".mega-cluster-title").count(), 9);
-    assert.equal(await page.locator(".mega-node").count(), 237);
+    assert.equal(await page.locator(".mega-node").count(), 238);
     await page.screenshot({ path: ".test-output/mega-" + name + ".png" });
     await page.locator(".mega-zoom-controls button[aria-label='Zoom in mega map']").click();
     await page.locator(".mega-zoom-controls .mega-fit-btn").click();

@@ -54,6 +54,16 @@ $$
 
 A majority vote returns, as $n$ grows, whichever final answer the model produces most often on that question. If that answer is wrong, more samples make the vote more reliably wrong, even though a right answer is almost surely among them. A learned verifier likewise converges to the answer it scores highest, including a wrong one that it overrates, and sampling more gives it more chances to find such an answer. Only an exact checker keeps $s(n)=1$.
 
+Use the same five samples to compare selection rules. Let the correct answer be $12$. The samples return $12, 9, 9, 9, 7$, and their learned verifier scores are $0.7, 0.2, 0.3, 0.4, 0.9$ in that order.
+
+| Rule | Returned answer or criterion | Correct? |
+| --- | --- | --- |
+| Pass@5 | At least one of the five passes the exact checker | Yes |
+| Majority vote | $9$ | No |
+| Verifier's choice | $7$ | No |
+
+Pass@K estimates the probability of covering a correct answer with $K$ samples. When a report grades a larger pool of $n$ samples with $c$ correct, [Chen et al., section 2.1](https://arxiv.org/pdf/2107.03374#page=3) use $1-\binom{n-c}{K}/\binom{n}{K}$, the fraction of size-$K$ subsets with at least one success. Vote and verifier accuracy instead grade the answer each rule actually returns.
+
 The gap can be large. On $128$ MATH problems, [Brown and colleagues, section 1](https://arxiv.org/pdf/2407.21787#page=3), found that the coverage of Llama-3-8B-Instruct rose from $82.9\%$ with $100$ samples to $98.44\%$ with $10{,}000$, while voting and reward-model selection rose at best from $40.50\%$ to $41.41\%$. Code with tests and formal proofs have checkers, although tests are only as good as the cases they contain.
 
 </Section>
@@ -81,6 +91,12 @@ for each question:
 </CodeOnly>
 
 Parallel samples also finish in the time of one, given enough hardware, whereas each step of a chain or a sequence of revisions waits for the one before.
+
+</Section>
+
+<Section id="effort-cost" title="Comparing effort settings">
+
+Suppose a low effort setting solves $80\%$ of questions at $8000$ tokens per question, and a high effort setting solves $84\%$ at $64000$. The average cost per solved question rises from $8000/0.80=10000$ tokens to $64000/0.84\approx76000$. The marginal cost of the extra solutions is $(64000-8000)/(0.84-0.80)=1.4$ million tokens per additional solution. Report both the effort level and the sample selection rule using the [evaluation protocol](#/evaluation/comparison).
 
 </Section>
 

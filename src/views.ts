@@ -36,6 +36,10 @@ const llm: [stage: string, ids: string[]][] = [
     ],
   ],
   [
+    "Evaluation and scaling claims",
+    ["evaluation", "contamination", "emergence"],
+  ],
+  [
     "Training on feedback",
     ["sft", "reward-models", "policy-gradients", "ppo", "rlhf", "dpo"],
   ],
@@ -63,8 +67,8 @@ const llm: [stage: string, ids: string[]][] = [
       "paged-attention",
       "speculative-decoding",
       "long-context",
+      "rag",
       "agents-tools",
-      "evaluation",
       "frontier-today",
     ],
   ],

@@ -6,6 +6,8 @@ Think about what you are asking of it. "How well does this model usually do on t
 
 That is the idea of GRPO, group relative policy optimization, which came with the DeepSeekMath model in 2024. The group is its own yardstick. The critic is gone.
 
+The reward rule and the policy update are independent choices. <Link id="rlvr" /> supplies the binary reward used below, and <Link id="rlhf" /> supplies the clipped update and the reference penalty that GRPO adapts.
+
 </Section>
 
 <Section id="group" title="Four tries at one problem">
@@ -122,6 +124,13 @@ DeepSeekMath used $64$ samples per problem and a KL coefficient of $0.04$. Its i
 What has to be true for it to work? For a binary reward, a group must include both successes and failures to contribute a reward gradient. You saved the memory of a critic and pay with generation, which is usually the slowest part.
 
 When the method stalls, count the groups with mixed rewards first. Then plot the average length next to the average reward. If the length climbs and the reward does not, suspect the normalisation.
+
+<details>
+<summary>For R1-Zero, which rule scores a completion and which algorithm updates the policy?</summary>
+
+The reward adds a rule check for answer correctness and one for output format. GRPO uses the group's relative rewards to update the policy. See <Link id="r1-generation" />.
+
+</details>
 
 <details>
 <summary>What happens if you use a group of one?</summary>

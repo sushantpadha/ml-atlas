@@ -35,9 +35,25 @@ That is our estimate for DeepSeek-V4 Pro. The same rule gives $6.8\times10^{24}$
 
 </Section>
 
+<Section id="effort-settings" title="Published effort controls, 2025 to 2026">
+
+<figure>
+<table>
+<thead><tr><th>Report</th><th>How thinking is set</th><th>How it was trained</th></tr></thead>
+<tbody>
+<tr><td>Qwen3</td><td>On, off, or a token budget imposed by cutting the reasoning short</td><td>One model fine-tuned on both modes; the budget is not trained</td></tr>
+<tr><td style={{ whiteSpace: "nowrap" }}>GLM-5</td><td>On or off for each turn; when on, also between tool calls</td><td>Fine-tuning, then reinforcement learning with GRPO</td></tr>
+<tr><td style={{ whiteSpace: "nowrap" }}>Kimi K3</td><td>Low, high or max</td><td>Nine experts, three domains at three efforts, merged into one model</td></tr>
+</tbody>
+</table>
+<figcaption>As published by the labs about their own models, in the reports by the [Qwen Team](https://arxiv.org/abs/2505.09388) (May 2025), [Zhipu AI and Tsinghua University](https://arxiv.org/pdf/2602.15763) (February 2026) and the [Kimi Team](https://arxiv.org/pdf/2607.24653) (August 2026).</figcaption>
+</figure>
+
+</Section>
+
 <Section id="ranking" title="Reading a ranking">
 
-Capability can be tested from outside, but a score is a property of more than the model. It depends on the benchmark and its version, on the harness that lets the model call tools, on the reasoning effort allowed, on the date and on who ran it.
+Apply the [model comparison protocol](#/evaluation/comparison) to the dated measurements below. The benchmark version and the effort setting change what can be inferred.
 
 Take the launch of GPT-6.3 Astra. [OpenAI's page](https://openai.com/index/introducing-gpt-6-3-astra/), released on 11 December, gives Astra $67.3\%$ on Terminal-Bench 4.1 and Claude Fable 5.2 $65.8\%$. The same table shows Fable ahead on a broad index from Artificial Analysis, $64.8$ against $64.0$. It also reports the price of each score: on the index Astra's tasks cost USD 6.13 each and Fable's USD 26.54, and on Terminal-Bench USD 4.40 and USD 49.98. Two models with nearly equal scores can differ greatly in what a correct answer costs.
 

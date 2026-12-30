@@ -242,6 +242,8 @@ Pretraining data |  | reviewed | :/Follow web text through its filters and find 
 Kaplan scaling laws |  | reviewed | :/Fit a straight line to loss and predict a model nobody trained
 Chinchilla compute allocation |  | reviewed | :/Slide along a fixed budget and find the Chinchilla valley
 Scaling after Chinchilla |  | reviewed | :/Count the served tokens and train a smaller model for longer
+Model evaluation |  | reviewed | :/Ask how a score was computed and how much of it is luck
+Benchmark contamination |  | reviewed | :/Ask whether the model has seen the exam
 Emergent abilities debate |  | reviewed | :/Grade one smooth model twice and make a skill appear to jump
 Training compute by year |  | reviewed | :/Weigh a training run by its arithmetic in two independent ways
 FLOPs per dollar |  | reviewed | :/Turn a training bill into work per dollar and follow the budgets
@@ -272,9 +274,8 @@ Continuous batching |  | reviewed | :/Swap requests between decoding steps and f
 Paged attention |  | reviewed | :/Give the cache out in small blocks and let answers share them
 Speculative decoding |  | reviewed | :/Let a small model guess ahead and repair what the target rejects
 Long context |  | reviewed | :/Pay for long prompts in memory, squared work and recall
+Retrieval-augmented generation |  | planned | -
 Agents and tool use |  | reviewed | :/Put a model in a loop that acts, and count what each step risks
-Model evaluation |  | reviewed | :/Ask how a score was computed and how much of it is luck
-Benchmark contamination |  | reviewed | :/Ask whether the model has seen the exam
 Interpretability |  | reviewed | :/Separate what a network contains from what it uses
 The frontier today |  | reviewed | :/Date the frontier and mark what nobody has published
 

@@ -8,17 +8,7 @@ Reasoning models released after R1 let the length of the chain of thought be set
 
 Three open reports show different ways to build the control. The simplest has two modes. Qwen3 was fine-tuned on examples with and without reasoning, switched by a flag in the prompt. Its budget needs no further training. When the reasoning reaches the limit, an instruction to stop and answer is inserted into it, and the model continues from there. GLM-5 also switches reasoning on or off per turn, and when it is on the model thinks before every response and tool call.
 
-<figure>
-<table>
-<thead><tr><th>Report</th><th>How thinking is set</th><th>How it was trained</th></tr></thead>
-<tbody>
-<tr><td>Qwen3</td><td>On, off, or a token budget imposed by cutting the reasoning short</td><td>One model fine-tuned on both modes; the budget is not trained</td></tr>
-<tr><td style={{ whiteSpace: "nowrap" }}>GLM-5</td><td>On or off for each turn; when on, also between tool calls</td><td>Fine-tuning, then reinforcement learning with GRPO</td></tr>
-<tr><td style={{ whiteSpace: "nowrap" }}>Kimi K3</td><td>Low, high or max</td><td>Nine experts, three domains at three efforts, merged into one model</td></tr>
-</tbody>
-</table>
-<figcaption>As published by the labs about their own models, in the reports by the [Qwen Team](https://arxiv.org/abs/2505.09388) (May 2025), [Zhipu AI and Tsinghua University](https://arxiv.org/pdf/2602.15763) (February 2026) and the [Kimi Team](https://arxiv.org/pdf/2607.24653) (August 2026).</figcaption>
-</figure>
+The dated model reports and their settings are [collected in Frontier](#/frontier-today/effort-settings).
 
 To have several effort levels that each use their tokens well, the budget can enter the reward. Kimi K3 estimates an initial budget for each problem and, when a trajectory exceeds a multiple $\tau$ of it, replaces the task reward with $-1$, even if the answer is right. Training starts with a relatively large $\tau$ for the max level and then lowers it to obtain high and low levels. Nine experts, three task domains at three efforts, are then distilled into one model.
 
@@ -36,23 +26,7 @@ The sample shows the rule with rewards of $\pm 1$, so an overlong right answer i
 
 <Section id="compare" title="Comparing score and cost together">
 
-Suppose two invented models take the same test. A solves $80\%$ and writes $8000$ tokens per question. B solves $84\%$ and writes $64000$. Which is better? One summary divides the tokens spent by the share solved,
-
-$$
-\frac{\text{tokens per question}}{\text{share solved}}:\qquad \frac{8000}{0.80}=10000,\qquad \frac{64000}{0.84}\approx76000.
-$$
-
-B pays almost eight times more for each solved question. The marginal price is steeper still. B spends $56000$ more tokens per question to solve four more questions in a hundred, which is $56000/0.04=1.4$ million tokens for each additional solution. That may be right for a proof and absurd for a chat, and the score alone would not show it. A fair comparison therefore needs five entries.
-
-1. The date and the exact model version.
-2. The effort setting and the token limit.
-3. The number of attempts and how one was chosen.
-4. The tools the model could use, such as a browser or a Python shell.
-5. Who ran the test.
-
-The fourth entry can move a score a long way. On the text questions of Humanity's Last Exam, GLM-5 reports $30.5$ without tools and $50.4$ with them. The model is the same, though the run with tools also had a longer length limit, $202752$ against $131072$ tokens, so even this pair differs in two settings.
-
-For the same reason, a table that sets two labs' own numbers side by side does not by itself rank their models. Each lab chose its settings, and a score at maximum effort, which is how Kimi reports K3, is not comparable with another system's score at a lower one. Prefer one outside tester who ran both. The [chapter on the frontier today](#frontier-today) applies these rules to a wider set of models.
+Use the [evaluation protocol](#/evaluation/comparison) to check whether two reported scores are comparable. <Link id="test-time-compute" /> works through how much the additional solved questions at a higher effort cost.
 
 <details>
 <summary>What happens to a model that is trained only with tight budgets?</summary>
@@ -71,10 +45,10 @@ You cannot tell. The system improved. Ask for the score without the tool.
 <details>
 <summary>An agent solves 60 percent of tasks with 100000 output tokens each, and at a higher effort 63 percent with 250000. What does each additional solved task cost?</summary>
 
-$150000/0.03=5$ million tokens, against $100000/0.6\approx 170000$ tokens per solved task at the lower effort. Whether to pay it depends on the value of the three tasks in a hundred. The same five entries apply, with tool calls counted in the output tokens.
+$150000/0.03=5$ million tokens, against $100000/0.6\approx 170000$ tokens per solved task at the lower effort. Whether to pay it depends on the value of the three tasks in a hundred.
 
 </details>
 
-The three reports are linked in the table. Sebastian Raschka's [overview of July 2026](https://magazine.sebastianraschka.com/p/controlling-reasoning-effort-in-llms) compares more models and explains the training behind each control.
+The three reports are linked in <Link id="frontier-today" />. Sebastian Raschka's [overview of July 2026](https://magazine.sebastianraschka.com/p/controlling-reasoning-effort-in-llms) compares more models and explains the training behind each control.
 
 </Section>

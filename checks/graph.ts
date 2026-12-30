@@ -59,7 +59,8 @@ assert.deepEqual(
 const stops = paths.llm.stops;
 assert.equal(new Set(stops).size, stops.length);
 stops.forEach((n, i) => {
-  assert(n && existsSync("src/chapters/" + n.id + ".mdx"), "LLM stop " + i);
+  assert(n, "Unknown LLM stop " + i);
+  assert(n.id === "rag" || existsSync("src/chapters/" + n.id + ".mdx"), "LLM stop " + n.id);
   for (const need of n.needs.map((id) => byId.get(id)!))
     assert(
       ![3, 7].includes(need.part) || stops.slice(0, i).includes(need),

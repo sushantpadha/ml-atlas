@@ -39,8 +39,10 @@ A pack, when there is one, is `.sources/packs/<id>.md`. `docs/status.json` holds
 | | `kv-cache` | `mqa`, `gqa`, `mla`, `prefill-decode`, `sliding-window` in part |
 | | `linear-attention` | `state-space-models`, `hybrids`, `sparse-attention`, `sliding-window` in part |
 | | `moe` | `expert-parallel` |
-| Scale and reinforcement | `chinchilla` | `kaplan-scaling`, `scaling-after-chinchilla`, `emergence` |
-| | `training-compute` | `algorithmic-progress`, `compute-milestones`, `flops-dollar`, `power` |
+| Scale and reinforcement | `chinchilla` | `pretraining-data`, `kaplan-scaling`, `scaling-after-chinchilla` |
+| | `evaluation` | `contamination`, `emergence`, `frontier-today` |
+| Serving | `long-context` | `rag`, then `agents-tools` |
+| Scale and reinforcement | `training-compute` | `algorithmic-progress`, `compute-milestones`, `flops-dollar`, `power` |
 | | `policy-gradients` | `ppo` |
 | | `rlhf` | `sft`, `reward-models`, `constitutional`, `dpo` in part |
 | | `test-time-compute` | `chain-of-thought`, `self-consistency`, `verifiers`, `process-rewards`, `search`, `o1-generation` in part |

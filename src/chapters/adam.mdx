@@ -16,7 +16,7 @@ Step sizes chosen per parameter are older than the methods in current use. Rprop
 
 The line that leads to Adam starts in online learning. [Duchi, Hazan and Singer (2011), pp. 2121-2122](https://jmlr.org/papers/volume12/duchi11a/duchi11a.pdf) wanted rare features, which are often informative, to receive large steps and frequent features small ones. Their AdaGrad divides each coordinate by the root of the sum of all its past squared gradients. [McMahan and Streeter (2010)](https://arxiv.org/pdf/1002.4908) studied the same adaptation concurrently and independently, as Duchi et al. record.
 
-In 2012 Hinton's Coursera lecture repaired that failure with an exponential average of squared gradients, so that adjacent mini-batches are divided by nearly the same number, and called the method RMSProp. It was never published as a paper. The [slides](https://www.cs.toronto.edu/~tijmen/csc321/slides/lecture_slides_lec6.pdf), by Hinton with Srivastava and Swersky, credit to Tijmen Tieleman the unpublished observation that dividing by this average makes learning work much better.
+In 2012 Hinton's Coursera lecture repaired the failure of Rprop on mini-batches with an exponential average of squared gradients, so that adjacent mini-batches are divided by nearly the same number, and called the method RMSProp. It was never published as a paper. The [slides](https://www.cs.toronto.edu/~tijmen/csc321/slides/lecture_slides_lec6.pdf), by Hinton with Srivastava and Swersky, credit to Tijmen Tieleman the unpublished observation that dividing by this average makes learning work much better.
 
 [Kingma and Ba (2015)](https://arxiv.org/pdf/1412.6980) named their method Adam, for adaptive moment estimation. Its stated aim was to combine AdaGrad's handling of sparse gradients with RMSProp's handling of changing objectives. Against RMSProp with momentum, two things are new: momentum is applied to the gradient before the division and not to the rescaled gradient, and both averages are corrected for the bias of starting at zero (p. 5). The paper also gave a convergence theorem, which turned out to be false. [Reddi, Kale and Kumar (2018)](https://arxiv.org/pdf/1904.09237) found the error and built convex problems on which Adam fails.
 
@@ -35,7 +35,7 @@ We will answer the following questions.
 
 Replace the step $-\eta g$ by $-\eta P^{-1}g$, where $P$ is a positive definite matrix called a preconditioner. By <Link id="gradients" /> this is steepest descent measured in the norm $(\Delta^\top P\Delta)^{1/2}$, so choosing $P$ means choosing how distance in parameter space is measured. Newton's method takes $P$ to be the Hessian $H$, the matrix of second derivatives, which corrects all scales and correlations of a quadratic at once (<Link id="curvature" />). For $d$ parameters it needs $d^2$ numbers. A diagonal $P$ needs $d$ numbers and gives each coordinate its own step size. The question is what to put on the diagonal when only stochastic gradients are available.
 
-Fix notation. At step $k=1,2,\ldots$ let $g_k\in\mathbb R^d$ be the gradient of a sampled batch of losses, evaluated at $w_{k-1}$. All squares, roots and quotients of vectors below are taken coordinate by coordinate. AdaGrad accumulates $G_k=\sum_{i\le k}g_i^2$ and updates
+We use the following notation. At step $k=1,2,\ldots$ let $g_k\in\mathbb R^d$ be the gradient of a sampled batch of losses, evaluated at $w_{k-1}$. All squares, roots and quotients of vectors below are taken coordinate by coordinate. AdaGrad accumulates $G_k=\sum_{i\le k}g_i^2$ and updates
 $$
 w_k=w_{k-1}-\eta\,\frac{g_k}{\sqrt{G_k}+\varepsilon},
 $$
@@ -45,7 +45,7 @@ On the quadratic above, $g_1$ in the first coordinate is $100w_1$ and $\sqrt{G_1
 
 ### What the accumulated sum guarantees
 
-The natural yardstick for online methods is regret. Losses $f_1,f_2,\ldots$ arrive one at a time, the method plays $w_{k-1}$ before seeing $f_k$, and after $T$ steps the regret is $R_T=\sum_{k\le T}[f_k(w_{k-1})-f_k(w^*)]$, where $w^*$ is the best single point for the sum. Sublinear regret means that the average excess loss goes to zero. For convex losses on a domain where no coordinate of $w-w^*$ exceeds $D_\infty$ in magnitude, and with $\eta=D_\infty/\sqrt2$, a projected form of the diagonal AdaGrad update satisfies
+Online methods are measured by their regret. Losses $f_1,f_2,\ldots$ arrive one at a time, the method plays $w_{k-1}$ before seeing $f_k$, and after $T$ steps the regret is $R_T=\sum_{k\le T}[f_k(w_{k-1})-f_k(w^*)]$, where $w^*$ is the best single point for the sum. Sublinear regret means that the average excess loss goes to zero. For convex losses on a domain where no coordinate of $w-w^*$ exceeds $D_\infty$ in magnitude, and with $\eta=D_\infty/\sqrt2$, a projected form of the diagonal AdaGrad update satisfies
 $$
 R_T\le \sqrt2\,D_\infty\sum_{j=1}^d\Bigl(\sum_{k\le T}g_{k,j}^2\Bigr)^{1/2}
 $$
@@ -158,7 +158,7 @@ A positive $\varepsilon$ only enlarges the denominator, so the bound survives. I
 
 ### The size of the constant
 
-The paper states that $\lvert\Delta_k\rvert$ is at most $(1-\beta_1)/\sqrt{1-\beta_2}$ when $1-\beta_1\gt\sqrt{1-\beta_2}$, and at most one otherwise (p. 2, with $\eta$ written $\alpha$). At the defaults the first figure is $3.16$. It is the value produced by a single nonzero gradient after a long silence, and it is not a bound. Two equal gradients after the same silence give $4.25$, five give $5.80$, and twelve give $6.57$. The second case fails too: at $\beta_2=0.99$, where the two expressions coincide, a burst of equal gradients reaches $2.13$. The paper's further remark that steps are approximately bounded by $\eta$ in common situations is a statement about typical gradients and is unaffected.
+The paper states that $\lvert\Delta_k\rvert$ is at most $(1-\beta_1)/\sqrt{1-\beta_2}$ when $1-\beta_1\gt\sqrt{1-\beta_2}$, and at most one otherwise (p. 2, with $\eta$ written $\alpha$). At the defaults the first figure is $3.16$. It is the value produced by a single nonzero gradient after a long silence, and it is not a bound. Two equal gradients after the same silence give $4.25$, five give $5.80$, and twelve give $6.57$. The paper's second bound fails too, since at $\beta_2=0.99$, where the two expressions coincide, a burst of equal gradients reaches $2.13$. The paper's further remark that steps are approximately bounded by $\eta$ in common situations is a statement about typical gradients and is unaffected.
 
 | $\beta_1,\ \beta_2$ | $K$ from (2) | Paper's figure |
 | --- | --- | --- |
@@ -167,7 +167,7 @@ The paper states that $\lvert\Delta_k\rvert$ is at most $(1-\beta_1)/\sqrt{1-\be
 | 0.9, 0.95 | 1.16 | 1 |
 | 0, 0.999 | 31.6 | 31.6 |
 
-The exact constant $7.27$ needs gradients growing by a factor of $\beta_2/\beta_1=1.11$ at every step, which is artificial. A value of $6.57$ needs only a coordinate that wakes up and then stays steady.
+The exact constant $7.27$ needs gradients growing by a factor of $\beta_2/\beta_1=1.11$ at every step, which is artificial. A value of $6.57$ needs only a coordinate that becomes active after a long silence and then receives a steady gradient.
 
 ### Invariance along a whole trajectory
 
@@ -211,7 +211,7 @@ The paper relates $\hat v$ to the diagonal of the Fisher information (p. 5). The
 
 <Section id="convergence" title="Failure of convergence and its repairs">
 
-Each batch gradient is an unbiased estimate of $\nabla f$. The normalised step is a ratio of two estimates, and the expectation of a ratio is not the ratio of expectations. The extreme case makes the point. Let $x\in[-1,1]$, clipped back to the interval after each step, and let the stochastic gradient be $C\gt2$ with probability $1/3$ and $-1$ otherwise. The objective is $f(x)=(C-2)x/3$, increasing in $x$, with its minimum at $-1$.
+Each batch gradient is an unbiased estimate of $\nabla f$. The normalised step is a ratio of two estimates, and the expectation of a ratio is not the ratio of expectations. The case with no memory shows how far this can go. Let $x\in[-1,1]$, clipped back to the interval after each step, and let the stochastic gradient be $C\gt2$ with probability $1/3$ and $-1$ otherwise. The objective is $f(x)=(C-2)x/3$, increasing in $x$, with its minimum at $-1$.
 
 **Claim.** Adam with $\beta_1=\beta_2=0$ and $\varepsilon=0$ moves uphill on average.
 

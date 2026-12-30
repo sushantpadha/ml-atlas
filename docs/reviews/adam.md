@@ -1,24 +1,22 @@
-Drafted, not reviewed. No separate style pass was run. `checks/adam.py` checks the scale invariance, the step bound and its sharpness, the burst values, the signal and noise formulas by simulation, the first-step table, both counterexamples and the steps of the periodic proof, the AMSGrad regret bound on random sequences, the quadratic step counts, the penalty against decoupled decay, the RAdam factors, the stationary spread, the state sizes and the AdamW sample against `torch.optim.AdamW`.
+PASS. Every remaining claim is supported or listed below as minor and unverified.
 
-The derivations were also read through by hand in the finishing step: the Cauchy-Schwarz bound, the periodic counterexample, the AMSGrad bound, the preconditioned decay identities, the heavy-ball reduction for the stationary spread and the RAdam delta method.
+Checked. Equations and proofs by hand (step bound and sharpness, both counterexamples, AMSGrad bound, preconditioned decay, heavy-ball reduction, RAdam delta method). Numbers by `checks/adam.py`. Cited claims against the extracted texts of the papers, the Hinton slides, Murphy p. 296 and 301 and the PyTorch source. Figure captions against the images.
 
-Two figures in the source pack were wrong and are corrected in the chapter:
+Fixed.
 
-- Duchi et al., Corollary 1 has constant sqrt(2), not 2 (p. 2125).
-- The step constant at beta2 = 0.95 is 1.165, shown as 1.16, not 1.17.
+- RMSProp: the slides start from Rprop on mini-batches, not from AdaGrad or a changing loss surface.
+- Reddi et al.: the statement for any beta1 < sqrt(beta2) is Theorems 2 and 3, not 1.
+- Zhang et al. Theorem 3.1: the minimum starts at epoch k_m.
+- AdamW: the 15% figure is for 1800 epochs at the default rate (p. 8), not from the abstract. PyTorch's coefficient converts with the unscheduled rate.
+- Xiong et al. prove upper bounds on last-layer gradients, not that they are large.
+- Kosson et al.: the run without the two causes uses a sign-based optimiser.
+- Decay table: AdamW after 1000 steps is 0.9900, not 0.9901.
+- Conditions added for invariance (epsilon = 0), the AdaGrad limit, the silent coordinate and the expected AdaGrad bound.
+- Tuning order "eta first" had no source and was removed.
+- The check now asserts the quadratic step counts and the decay table.
 
-Not checked:
+Added claims. None beyond citations for Lion (Kosson p. 4), ADOPT (Murphy p. 301) and the beta2 advice (Choi; Zhang p. 3).
 
-- The proofs have had no independent review.
-- Most numbers quoted from papers were taken from the source pack and not re-read. Re-read in this step: the AdaGrad corollary, the Adam step-bound wording and CNN remark, the AMSGrad Theorem 4 statement, Zhang et al. Theorem 3.1 and Adafactor Table 2.
-- Jacobs 1988, Riedmiller and Braun 1993, Hanson and Pratt 1988, Lion and ADOPT were not opened. Rprop rests on Hinton's slides. The description of NadamW as AdamW with Nesterov momentum was not checked against its paper.
-- `npm run check` was not run, so MDX, KaTeX and links are unverified.
+Unverified, minor. Hanson and Pratt 1988 was not opened and is credited as AdamW's authors credit it. NadamW as AdamW with Nesterov momentum was not checked against Dozat. "Adam or AdamW is the usual choice for Transformers" rests on the papers' own statements, not a survey. `npm run check` was not run.
 
-Figures. All are crops from the source PDFs, for private review unless a licence is confirmed.
-
-- `adam-vs-amsgrad.webp`: Reddi et al., figure 1, https://arxiv.org/pdf/1904.09237
-- `decay-grid.webp`: Loshchilov and Hutter, figure 2, bottom row, https://arxiv.org/pdf/1711.05101
-- `warmup-gpt2.webp`: Kosson et al., figure 1, https://arxiv.org/pdf/2410.23922
-- `rare-classes.webp`: Kunstner et al., figure 1c-d, https://arxiv.org/pdf/2402.19449
-- `adaptive-generalisation.webp`: Wilson et al., figure 1, https://arxiv.org/pdf/1705.08292
-- `tuning-ranking.webp`: Choi et al., figure 3, https://arxiv.org/pdf/1910.05446
+Where to look. Figures are crops from the source PDFs, for private review unless a licence is confirmed: `adam-vs-amsgrad` (Reddi fig. 1), `decay-grid` (Loshchilov and Hutter fig. 2), `warmup-gpt2` (Kosson fig. 1), `rare-classes` (Kunstner fig. 1c-d), `adaptive-generalisation` (Wilson fig. 1), `tuning-ranking` (Choi fig. 3).

@@ -18,15 +18,14 @@ research:
 
 - introduction: Probability statements about a parameter
 - posterior: The posterior law of a parameter
-- conjugate: Beta priors and the posterior mean of a Bernoulli parameter
-- map: The posterior mode as a penalised loss (main result)
-- parameterisation: Dependence of the mode on the parameterisation
+- conjugate: Beta priors and the posterior mean of a Bernoulli parameter (main result)
+- map: The posterior mode as a penalised loss
 - limits: What a point estimate discards
 
 ## Left to other chapters
 
 - bayes: the rule itself
 - mle: estimation without a prior
-- cross-entropy: the penalised log loss and add-one smoothing
+- cross-entropy: the posterior mode as a penalised loss, its dependence on the parameterisation, and add-one smoothing
 - ridge: a Gaussian prior on regression weights
 - naive-bayes: smoothing word counts in a classifier

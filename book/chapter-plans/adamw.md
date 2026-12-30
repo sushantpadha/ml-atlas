@@ -14,7 +14,7 @@ graph-edges:
     - { to: adam, why: "Decoupling weight decay from the adaptive second-moment scaling prevents decay from weakening on large-gradient weights." }
 research:
   pack: false
-  sources: [mml]
+  sources: [adamw, laarhoven17]
 ---
 
 ## Topics

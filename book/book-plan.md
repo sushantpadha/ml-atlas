@@ -5,8 +5,8 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 0. Mathematics (30)
 
-- shapes: Shapes, batching and broadcasting [reviewed, tour 2] text exercises
-- dot: Vectors and dot products as similarity [reviewed, tour 3] text exercises
+- shapes: Shapes, batching and broadcasting [reviewed, tour 3] text exercises
+- dot: Vectors and dot products as similarity [reviewed, tour 2] text exercises
 - matmul: Matrices as maps and matmul as many dot products [reviewed, tour 4] text exercises
 - projections: Projections [planned]
 - least-squares: Least squares [planned]
@@ -30,11 +30,11 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - mle: Maximum likelihood [reviewed, tour 13] pack text exercises
 - statistical-bias-variance: Statistical bias and variance [planned]
 - sgd: Gradient descent and SGD [reviewed, tour 10] pack text exercises
-  - momentum: Momentum [reviewed, tour 74] text
-  - decay: Learning rate decay [reviewed, tour 78] text
-- adam: Adam [reviewed, tour 75] pack text exercises
-  - adamw: AdamW [reviewed, tour 76] text
-  - warmup: Learning rate warmup [reviewed, tour 77] text
+  - momentum: Momentum [reviewed, tour 62] text
+  - decay: Learning rate decay [reviewed, tour 67] text
+- adam: Adam [reviewed, tour 63] pack text exercises
+  - adamw: AdamW [reviewed, tour 64] text
+  - warmup: Learning rate warmup [reviewed, tour 66] text
 
 ## Part 1. Classical ML (24)
 
@@ -104,7 +104,7 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
   - transformer-mlp: The transformer MLP [reviewed, tour 30] text exercises
   - rmsnorm: RMSNorm [reviewed] text exercises
   - swiglu: SwiGLU [reviewed] text exercises
-- vit: Vision Transformer [reviewed, tour 36] pack text exercises
+- vit: Vision Transformer [reviewed, tour 40] pack text exercises
 - gpt: GPT [reviewed] pack text exercises
   - masks: Causal and padding masks [reviewed, tour 28] text exercises
   - bert: BERT [reviewed] text exercises
@@ -122,16 +122,16 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 4. Contrastive and multimodal learning (15)
 
-- representation: Representation learning [reviewed, tour 38] text
+- representation: Representation learning [reviewed, tour 37] text
   - triplet: Triplet loss [reviewed] text
   - simclr: SimCLR [reviewed] text
   - moco: MoCo [reviewed] text
   - dino: Self-distillation and DINO [reviewed] text
   - masked-image: Masked image modelling [reviewed] pack text
-- infonce: InfoNCE [done, tour 39] text
+- infonce: InfoNCE [done, tour 38] text
   - infonce-bound: What does the InfoNCE bound measure? [reviewed] text exercises
   - noise: Web pairs and false negatives [reviewed, tour 46] text
-- temperature: Temperature [reviewed, tour 40] text
+- temperature: Temperature [reviewed, tour 39] text
 - clip: CLIP and its two towers [reviewed, tour 41] pack text
   - zero-shot: Zero-shot classification [reviewed, tour 42] text
   - metrics: Top-1 and recall at K [reviewed, tour 44] text
@@ -140,10 +140,10 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 5. Model compression (28)
 
-- redundancy: Where the parameters go [reviewed, tour 49] text
+- structured: Structured pruning [reviewed, tour 50] pack text
+  - redundancy: Where the parameters go [reviewed, tour 49] text
   - magnitude: Magnitude pruning [reviewed] text
   - lottery: Lottery tickets [reviewed] text
-  - structured: Structured pruning [reviewed, tour 50] pack text
   - learned-masks: Learnable masks [reviewed, tour 51] text
   - factorisation: Factoring a deployed layer [reviewed] pack text
 - soft-labels: Soft labels [reviewed, tour 52] pack text
@@ -172,14 +172,14 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 ## Part 6. GPUs and memory (44)
 
 - profiling: Profiling GPU work [reviewed] text exercises
-  - throughput: Throughput and latency [reviewed, tour 63] text exercises
-  - cpu-gpu: CPU and GPU [reviewed, tour 64] text exercises
-  - simt: SIMT execution [reviewed, tour 65] text exercises
-  - warps: Warps and SMs [reviewed, tour 66] text exercises
-  - memory: The GPU memory hierarchy [reviewed, tour 67] text exercises
-  - bandwidth: Bandwidth in numbers [reviewed, tour 71] text exercises
-  - arithmetic-intensity: Arithmetic intensity [reviewed, tour 72] text exercises
-  - roofline: The roofline model [reviewed, tour 73] pack text exercises
+  - throughput: Throughput and latency [reviewed, tour 68] text exercises
+  - cpu-gpu: CPU and GPU [reviewed, tour 69] text exercises
+  - simt: SIMT execution [reviewed, tour 70] text exercises
+  - warps: Warps and SMs [reviewed, tour 71] text exercises
+  - memory: The GPU memory hierarchy [reviewed, tour 72] text exercises
+  - bandwidth: Bandwidth in numbers [reviewed, tour 76] text exercises
+  - arithmetic-intensity: Arithmetic intensity [reviewed, tour 77] text exercises
+  - roofline: The roofline model [reviewed, tour 78] pack text exercises
   - cuda-kernel: CUDA kernels [reviewed] text exercises
 - gpu-tiled-matmul: Matmul tiled for GPUs [reviewed] text exercises
   - cuda-blocks: CUDA blocks and grids [reviewed] text exercises
@@ -190,10 +190,10 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
   - naive-matmul: Naive matmul [reviewed] text exercises
   - cache-tiled-matmul: Matmul tiled for caches [reviewed] text exercises
   - tensor-cores: Tensor cores [reviewed] text exercises
-- precision: Mixed precision [reviewed, tour 68] text exercises
+- precision: Mixed precision [reviewed, tour 73] text exercises
   - loss-scaling: Loss scaling [reviewed] text exercises
-  - checkpointing: Activation checkpointing [reviewed, tour 69] text exercises
-  - accumulation: Gradient accumulation [reviewed, tour 70] text exercises
+  - checkpointing: Activation checkpointing [reviewed, tour 74] text exercises
+  - accumulation: Gradient accumulation [reviewed, tour 75] text exercises
   - effective-batch: Effective batch and contrastive negatives [reviewed, tour 79] text exercises
 - attention-io: Attention reads and writes [reviewed] text exercises
 - attention-matrix: The matrix that does not fit [reviewed] text exercises
@@ -264,8 +264,8 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 - tour: A tour of TinyCLIP [done, tour 1] text exercises
 - paper: Read the TinyCLIP paper [done, tour 61] text
-- repository: Trace the official code [done, tour 62] text
-- a0: A0. Attention and a ViT block [done, tour 37] text
+- repository: Trace the official code [done, tour 65] text
+- a0: A0. Attention and a ViT block [done, tour 36] text
 - a1: A1. Zero-shot CIFAR [done, tour 45] text
 - data: Data. COCO and Flickr30k [done, tour 47] text
 - experiment: Plan a small experiment [done, tour 80] text

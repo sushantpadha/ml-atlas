@@ -8,7 +8,7 @@ question: "Why can one learning rate work in one direction but fail in another?"
 essence: "The eigenvalues of the Hessian are the curvatures of a loss along its eigenvectors. On a quadratic with a positive definite Hessian, gradient descent converges only for steps below two divided by the largest eigenvalue, so progress is slow along a direction with a much smaller one."
 graph-edges:
   needs: [gradients, chain, eigenvectors]
-  coveredBy: [gradients]
+  coveredBy: [gradients, sgd]
 research:
   pack: false
   sources: [mml]

@@ -6,7 +6,7 @@ status: reviewed
 tour: true
 map-parent: momentum
 question: "How can one learning rate serve weights whose gradients differ in size by orders of magnitude, and what is lost in doing so?"
-essence: "Adam divides an average of recent gradients by their recent root mean square, coordinate by coordinate, after correcting both for their start at zero. Without the small constant in the denominator, rescaling a coordinate's gradients leaves its updates unchanged, but for some choices of the averaging rates there are convex problems on which Adam does not converge."
+essence: "Adam divides an average of recent gradients by their recent root mean square, coordinate by coordinate, after correcting both for their start at zero. Without the small constant in the denominator, rescaling a coordinate's gradients leaves its updates unchanged, but for any averaging rates with the first below the square root of the second, there are convex problems on which Adam does not converge."
 graph-edges:
   needs: [momentum, variance]
 research:

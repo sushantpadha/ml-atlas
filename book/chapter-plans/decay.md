@@ -6,13 +6,13 @@ status: reviewed
 tour: true
 map-parent: warmup
 question: "Why lower the learning rate later in training?"
-essence: "Stochastic gradient descent with a constant step on a smooth, strongly convex loss with bounded noise is held at a floor proportional to the step size, so large steps early and small steps later keep the fast progress and lower the floor. For a one-dimensional noisy quadratic, the best sequence of steps fixed in advance decays as one over the step number."
+essence: "For a smooth, strongly convex loss with bounded gradient noise, the error bound of stochastic gradient descent with a small constant step levels off at a floor proportional to the step size, so large steps early and small steps later keep the fast progress and lower the floor. For a one-dimensional noisy quadratic, the best sequence of steps fixed in advance decays as one over the step number."
 graph-edges:
-  needs: [sgd, warmup]
+  needs: [sgd]
   coveredBy: [sgd]
 research:
   pack: false
-  sources: [mml]
+  sources: [robbins-monro, sgdr, shallue19]
 ---
 
 ## Topics

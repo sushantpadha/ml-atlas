@@ -8,7 +8,7 @@ map-parent: shapes
 question: "When does a large dot product mean that two vectors point the same way?"
 essence: "The dot product of two nonzero vectors is the product of their lengths and the cosine of the angle between them, so as a similarity score it mixes direction with length. On vectors of unit length, ranking by dot product, by cosine and by Euclidean distance gives the same order."
 graph-edges:
-  needs: [shapes]
+  needs: []
 research:
   pack: false
   sources: [projection, clip]

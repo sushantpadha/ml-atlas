@@ -12,7 +12,7 @@ graph-edges:
   coveredBy: [adam]
 research:
   pack: false
-  sources: [mml]
+  sources: [goyal17, transformer, mayarats19, gilmer21, radam, prenorm, kosson24, porian]
 ---
 
 ## Topics
@@ -29,6 +29,6 @@ research:
 - adam: the moment estimates and the bound on one step
 - decay: the schedule after the ramp
 - adamw: weight decay outside the adaptive step
-- gradients: the largest stable step on a quadratic
+- curvature: the largest stable step on a quadratic
 - block: normalisation placements that train without warmup
 - chinchilla: warmup as a source of error in scaling law fits

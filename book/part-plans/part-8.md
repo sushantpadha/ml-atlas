@@ -5,56 +5,56 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 
 ## tour: A tour of TinyCLIP
 
-Follow a photograph and its caption through both towers and watch which pairs still rank together.
+A table of scores between the photographs and captions of a batch gives one set of probabilities along its rows and another down its columns. TinyCLIP trains two smaller encoders to copy both sets from a large teacher, which asks them to keep how close the other choices came and not only which one won.
 - full, done. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: none.
 
 ## paper: Read the TinyCLIP paper
 
-Separate the evidence for the loss, the starting weights and the compression schedule.
+TinyCLIP shrinks both CLIP encoders while changing the training loss, the starting weights and the schedule of cuts, so its final accuracy cannot say which change helped. Its ablations of one or two epochs come closest to testing each change alone, but their gains have different baselines and cannot be added.
 - full, done. Has text.
 - teaches: TinyCLIP.
-- graph-edges: needs stages, clip-kd, noise; needed by repository; special case of clip.
+- graph-edges: needs stages, noise; needed by repository; makes practical clip.
 
 ## repository: Trace the official code
 
-Follow the launch script through argument parsing into the loss and optimiser.
+Reading TinyCLIP's first example script and its defaults shows that the student learns from the teacher's probabilities alone, plus a size penalty until pruning, because a flag the script never sets leaves the ordinary CLIP loss off. The script's data repeats one image and caption, so a run of it teaches nothing about which image goes with which text.
 - full, done. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs paper; needed by experiment.
+- graph-edges: needs paper, adamw; needed by experiment.
 
 ## a0: A0. Attention and a ViT block
 
-Compare intermediate shapes and outputs with a reference layer using the same weights.
+Faulty attention code can mix examples or give a head the wrong features and still return the expected shape. Comparing its per-head weights and output with those of PyTorch's attention layer, given the same parameters in double precision and without mask or dropout, shows where they first disagree.
 - full, done. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs block, vit; needed by experiment.
+- graph-edges: needs block, heads; needed by experiment.
 
 ## a1: A1. Zero-shot CIFAR
 
-Verify class order, preprocessing and normalisation before comparing accuracies.
+A classifier built from text can have its class names in the wrong order and still report a plausible accuracy. Before accuracies are compared, reordering the names and inspecting one label against its image check that mapping, while separate checks cover image preprocessing and unit-length features.
 - full, done. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs zero-shot, metrics; needed by experiment.
+- graph-edges: needs zero-shot, metrics; needed by results.
 
 ## data: Data. COCO and Flickr30k
 
-Keep stable image identifiers when expanding annotations into pairs.
+Training reads pairs of one image and one caption, while retrieval evaluation needs every caption that matches an image. An image ID that stays with each pair serves both, and dividing train, validation and test by image ID keeps a photograph from appearing in two of them.
 - full, done. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs noise, shapes; needed by experiment.
+- graph-edges: needs noise, metrics; needed by experiment.
 
 ## experiment: Plan a small experiment
 
-Budget weights, optimiser state and saved activations before choosing a physical batch.
+To test on a 6 GB laptop whether a teacher's probabilities make better training targets than the recorded pairs, two copies of one small student are trained alike except for the target. Both runs must compare each image with the same number of captions, and the largest number that fits has to be measured, since parameter counts cannot predict it.
 - full, done. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs repository, a0, a1, data, precision, checkpointing, accumulation, roofline, adamw, decay, effective-batch; needed by results.
+- graph-edges: needs repository, a0, data, precision, checkpointing, accumulation, roofline, adamw, effective-batch; needed by results.
 
 ## results: Read the results
 
-Compare held-out retrieval and classification alongside memory, time and variation across runs.
+Whether a new training target helps is judged from the two runs that share each seed, and whether the student should replace the teacher from their quality and serving cost. Training the student pays off only if it is good enough, cheaper to serve and used for enough queries.
 - full, done. Has text.
 - teaches: no glossary terms.
-- graph-edges: needs experiment, metrics.
+- graph-edges: needs experiment, a1, metrics, variance.

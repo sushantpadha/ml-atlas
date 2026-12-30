@@ -360,3 +360,11 @@ Present: `han`, `lottery`, `concrete`, `prunedheads`, `tiny`, `repo`, `bishop`, 
 - Reading the Figure 8 bars gives per-layer counts to about one unit.
 - No TinyCLIP training, checkpoint or full model was run. Sections 5.4 and 7.4 rest on reading the code. `l0module.py` alone was loaded to check counts, clamp effects and rounding.
 - Checked numerically (ours, float64): attention and FFN masked-versus-sliced agreement to 3e-14 with biases and subset normalisation; per-unit counts 4 d d_h + 3 d_h and 2d+1; the three gate probabilities by sampling; Table 9 block counts; Table 1 ratios; OBD and interaction examples. The script was temporary and is not in the repo; `checks/structured.py` was not changed or run.
+
+## Notes for learned-masks
+
+Line numbers in TinyCLIP at commit `ad981bf`. The chapter cites these files without them.
+
+- `src/open_clip/l0module.py`, lines 150-254: the expected parameter count and the deterministic mask.
+- `src/training/train.py`, lines 260-283: the pooled penalty.
+- `src/training/train.py`, lines 333-384: at the prune step both towers are sliced once, the gate modules are removed and a new optimiser is built.

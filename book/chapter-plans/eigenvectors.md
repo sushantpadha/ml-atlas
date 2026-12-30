@@ -18,6 +18,7 @@ research:
 - introduction: Directions that a linear map preserves
 - definition: Eigenvectors and eigenvalues
 - symmetric: Orthonormal eigenvectors of a symmetric matrix (main result)
+- quadratic: Quadratic forms and positive semidefinite matrices
 - limits: Rotations and matrices without a basis of eigenvectors
 
 ## Left to other chapters

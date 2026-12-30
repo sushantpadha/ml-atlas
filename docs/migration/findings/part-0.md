@@ -9,7 +9,16 @@ The owner decides on the first two lists.
 
 ## Proposed text changes
 
-- `factorisation.mdx:73`: once `low-rank` is written, link it for the Frobenius optimality and keep only the weighted proof. `pca.mdx:71` already leaves the theorem to `low-rank`, after giving its own proof.
+- `factorisation.mdx`, section `weighted`: once `low-rank` is written, cut the proof of "Truncation" and link it. Keep the proof in `pca`, which its variance result needs.
+- `monte-carlo.mdx:39`: cut the proof of the unbiased sample variance. `variance` owns it.
+- `sgd.mdx:402`: cut the variance of sampling without replacement. `variance` owns it.
+- `cross-entropy.mdx:142`: cut the KL triangle example. `kl` owns it.
+
+## Planned chapters to merge or drop
+
+- `least-squares`: `linear` proves all of it.
+- `projections`: `dot` and `linear` nearly cover it.
+- `statistical-bias-variance`: its main result is identity 4 at `variance.mdx:41`.
 
 ## Plans outside this part
 
@@ -17,16 +26,7 @@ The owner decides on the first two lists.
 
 ## Open doubts
 
-- Tour order. `sgd` and `mle` now need `variance`, so it moves from stop 14 to stop 9. The bound in `sgd` assumes bounded variance, and `mle` uses covariances. Undo both needs to keep the old order.
-- `decay` needs `warmup`, and no passage uses it (`decay.mdx:93` only compares). It stays, because without it `warmup` falls after `results`. `main` now holds such chapters with stops, so the need can go if `warmup` is added to the stops in `src/graph.ts`.
-- `dot.mdx`, section `high`, uses expectation and variance. No need was added, as it would put three probability chapters before `dot` on the tour.
-- The needs of `dot` and `matmul` on `shapes` rest on small passages: a broadcast in the code of `dot`, and batch axes in `matmul`.
-- `least-squares`: `linear` already proves the projection, the normal equations and uniqueness, and tells the history. The chapter has little of its own.
-- Newton's method is in `gradients`, and also a topic of `curvature`, because `adam.mdx` links `curvature` for it.
-- `curvature` is `coveredBy` `gradients`, which gives conditioning one sentence. `sgd` treats it at more length.
-- `sgd` and `adam` repeat parts of `momentum`, `decay`, `adamw` and `warmup`. These are survey and satellite, so no cut is proposed.
-- `momentum`, `decay`, `adamw` and `warmup` list only `mml` in `research.sources`, though their texts cite other works.
-- The planned topics add more than the old one-line plans. Check `newton` in `curvature`, `densities` in `bayes`, and `conjugate` and `parameterisation` in `priors-map`.
+None. The review settled them. `variance` moves from tour stop 14 to 9, because `sgd` and `mle` use it.
 
 ## Faults in cleaning.md
 

@@ -8,14 +8,14 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 Broadcasting matches the axes of two arrays by position, counting from the last, and lets an axis of size one be read at any size. It cannot see what an axis means, so when axes of different meanings have equal sizes, a wrong alignment runs and returns an output of the correct shape.
 - full, reviewed. Has text, exercises.
 - teaches: Broadcasting.
-- graph-edges: needed by dot, matmul, mlp, convolution, tokens, embeddings, heads, transformer-mlp, data; same idea as tokens.
+- graph-edges: needed by matmul, mlp, convolution, tokens, embeddings, heads, transformer-mlp; same idea as tokens.
 
 ## dot: Vectors and dot products as similarity
 
 The dot product of two nonzero vectors is the product of their lengths and the cosine of the angle between them, so as a similarity score it mixes direction with length. On vectors of unit length, ranking by dot product, by cosine and by Euclidean distance gives the same order.
 - full, reviewed. Has text, exercises.
 - teaches: Dot product, Cosine similarity, Cauchy-Schwarz inequality.
-- graph-edges: needs shapes; needed by matmul, projections, gradients, kernels, nearest-neighbours, attention, representation; same idea as rope, rmsnorm.
+- graph-edges: needed by matmul, projections, gradients, kernels, nearest-neighbours, attention, representation; same idea as rope, rmsnorm.
 
 ## matmul: Matrices as maps and matmul as many dot products
 
@@ -64,7 +64,7 @@ Keeping the r largest singular values of a matrix and their singular vectors giv
 Where a loss is differentiable, its gradient predicts to first order how every small change of the parameters changes the loss. Among steps of equal Euclidean length the negative gradient lowers it fastest, and another way of measuring length gives another steepest direction.
 - full, reviewed. Has pack, text.
 - teaches: Gradient, Steepest descent, Subgradient, Newton's method, Descent lemma, Gradient clipping.
-- graph-edges: needs dot, matmul; needed by chain, curvature, sgd, logistic, ntk, metric-learning, boosting, backprop, activations, accumulation, policy-gradients; covers curvature; same idea as ppo.
+- graph-edges: needs dot, matmul; needed by chain, curvature, sgd, logistic, ntk, metric-learning, boosting, backprop, activations, magnitude, accumulation, policy-gradients; covers curvature; same idea as ppo.
 
 ## chain: Chain rule and Jacobian-vector products
 
@@ -78,7 +78,7 @@ The derivative of a composition of maps is the composition of their derivatives,
 The eigenvalues of the Hessian are the curvatures of a loss along its eigenvectors. On a quadratic with a positive definite Hessian, gradient descent converges only for steps below two divided by the largest eigenvalue, so progress is slow along a direction with a much smaller one.
 - standard, planned. Has nothing yet.
 - teaches: Condition number.
-- graph-edges: needs gradients, chain, eigenvectors; covered by gradients.
+- graph-edges: needs gradients, chain, eigenvectors; covered by gradients, sgd.
 
 ## random-variables: Random variables
 
@@ -99,7 +99,7 @@ The expectation of a quantity weights each of its values by its probability, and
 The variance of a random variable with a finite second moment is its expected squared distance from its mean. The variance of a sum is the sum of all pairwise covariances, so an average of B uncorrelated terms of equal variance has that variance divided by B, and correlated terms need not.
 - full, reviewed. Has pack, text.
 - teaches: Variance, Correlation, Covariance.
-- graph-edges: needs expectation; needed by gaussians, monte-carlo, mle, statistical-bias-variance, sgd, adam, linear, pca, initialisation, batchnorm, layernorm, vae, diffusion, scaling, rmsnorm, representation; same idea as evaluation.
+- graph-edges: needs expectation; needed by gaussians, monte-carlo, mle, statistical-bias-variance, sgd, adam, linear, pca, initialisation, batchnorm, layernorm, vae, diffusion, scaling, rmsnorm, representation, results; same idea as evaluation.
 
 ## gaussians: Gaussians
 
@@ -176,7 +176,7 @@ The bias of an estimator is the gap between its expected value and the quantity 
 Stochastic gradient descent steps against a gradient averaged over a sampled batch, which is right on average and whose cost does not grow with the dataset. For a smooth, strongly convex loss, gradient noise of bounded variance and a small constant step, the expected error is bounded by a geometrically decaying term plus a floor proportional to the step size divided by the batch size.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Convexity, Gradient descent, Stochastic gradient descent, Learning rate.
-- graph-edges: needs gradients, sampling, variance; needed by momentum, warmup, decay, recipe, alexnet, word2vec, accumulation; covers momentum, decay; same idea as boosting.
+- graph-edges: needs gradients, sampling, variance; needed by momentum, warmup, decay, recipe, alexnet, word2vec, accumulation; covers curvature, momentum, decay; same idea as boosting.
 
 ## momentum: Momentum
 
@@ -187,7 +187,7 @@ Momentum adds a fraction of the previous step to each new one, so gradients that
 
 ## adam: Adam
 
-Adam divides an average of recent gradients by their recent root mean square, coordinate by coordinate, after correcting both for their start at zero. Without the small constant in the denominator, rescaling a coordinate's gradients leaves its updates unchanged, but for some choices of the averaging rates there are convex problems on which Adam does not converge.
+Adam divides an average of recent gradients by their recent root mean square, coordinate by coordinate, after correcting both for their start at zero. Without the small constant in the denominator, rescaling a coordinate's gradients leaves its updates unchanged, but for any averaging rates with the first below the square root of the second, there are convex problems on which Adam does not converge.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Hessian, Adam.
 - graph-edges: needs momentum, variance; needed by adamw, warmup; covers adamw, warmup; same idea as moco; fixed by adamw.
@@ -197,18 +197,18 @@ Adam divides an average of recent gradients by their recent root mean square, co
 Under Adam, a squared penalty added to the loss is divided by the same scale as the gradient, so weights with large gradients are decayed less. AdamW instead shrinks the weights outside that ratio, removing the same fraction from every weight of a parameter group at each step.
 - full, reviewed. Has text.
 - teaches: AdamW, Weight decay.
-- graph-edges: needs adam; needed by experiment; covered by adam; same idea as ridge; fixes adam.
+- graph-edges: needs adam; needed by repository, experiment; covered by adam; same idea as ridge; fixes adam.
 
 ## warmup: Learning rate warmup
 
 Warmup raises the step size from a small value to its planned value over the first steps, because a rate that is safe later can do damage at the start, both in large batch SGD and under Adam. Several explanations have evidence, none is established, and the length of the ramp is chosen by experiment or by a rule of thumb.
 - full, reviewed. Has text.
 - teaches: Warmup.
-- graph-edges: needs sgd, adam; needed by decay; covered by adam.
+- graph-edges: needs sgd, adam; covered by adam.
 
 ## decay: Learning rate decay
 
-Stochastic gradient descent with a constant step on a smooth, strongly convex loss with bounded noise is held at a floor proportional to the step size, so large steps early and small steps later keep the fast progress and lower the floor. For a one-dimensional noisy quadratic, the best sequence of steps fixed in advance decays as one over the step number.
+For a smooth, strongly convex loss with bounded gradient noise, the error bound of stochastic gradient descent with a small constant step levels off at a floor proportional to the step size, so large steps early and small steps later keep the fast progress and lower the floor. For a one-dimensional noisy quadratic, the best sequence of steps fixed in advance decays as one over the step number.
 - full, reviewed. Has text.
 - teaches: Learning rate decay.
-- graph-edges: needs sgd, warmup; needed by experiment; covered by sgd.
+- graph-edges: needs sgd; covered by sgd.

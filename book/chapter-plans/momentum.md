@@ -12,7 +12,7 @@ graph-edges:
   coveredBy: [sgd]
 research:
   pack: false
-  sources: [mml]
+  sources: [sutskever13, bcn18, lessard16, goyal17, kidambi18, shallue19]
 ---
 
 ## Topics

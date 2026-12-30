@@ -21,7 +21,7 @@ Take each formula, number, page and warning in turn, and stop at the first match
 3. It is a result, a correction to a source, a computed number, or the page behind an uncited claim: keep it.
 4. Unsure: keep it, and report it.
 
-Put what you keep in the chapter's own pack. Without one, use the pack of its `coveredBy` survey, under `## Notes for <id>`. If neither exists, add `## Left over from the old plan` to the chapter's review file, which Check reads. Do not create a pack for a few notes. `checks/graph.ts` would require `pack: true`, and Draft would take it for finished research.
+Put what you keep in the chapter's own pack. Without one, use the pack of its `coveredBy` survey, under `## Notes for <id>`. If neither exists, use `book/packs/part-<n>-notes.md`, with a heading for each chapter. Do not create a pack for a few notes. `checks/graph.ts` would require `pack: true`, and Draft would take it for finished research.
 
 Expect to keep little. All 41 older plans belong to written chapters, and the three pilots left nothing to move.
 

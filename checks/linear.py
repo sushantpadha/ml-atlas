@@ -51,6 +51,15 @@ close(torch.linalg.inv(X.T @ X)[1, 1], 0.5)
 print("moved", fit(torch.ones(3), wagons, t=torch.tensor([1., 2., 9.])))
 close(fit(torch.ones(3), wagons, t=torch.tensor([1., 2., 9.])), [0, 4], 1e-4)
 
+# Omitted feature, step limit, duplicated rows and the Gauss-Markov identity.
+close(fit(one, km, t=stops)[1], 0.6, 1e-4)
+close(2 / torch.linalg.eigvalsh(2 / 3 * X.T @ X)[-1], 0.419, 5e-4)
+twice, wait2 = X.double().repeat(2, 1), wait.double().repeat(2)
+close(torch.linalg.pinv(twice) @ wait2, [0.5, 2.5]); close(torch.linalg.inv(twice.T @ twice), torch.linalg.inv(X.double().T @ X.double()) / 2)
+D = torch.tensor([[1., -2., 1.], [0.5, -1., 0.5]], dtype=torch.double)  # rows orthogonal to both columns
+A = P + D
+close(D @ X.double(), [[0, 0], [0, 0]]); close(A @ A.T, torch.linalg.inv(X.double().T @ X.double()) + D @ D.T)
+
 Y = lambda m: f"{190 - 20 * m:.0f}"
 fig = {"y0": Y(0.5), "y1": Y(3), "y2": Y(5.5), "y3": Y(8), "t0": Y(1), "t1": Y(2), "t2": Y(6)}
 page = open("src/chapters/linear.mdx").read()

@@ -1,6 +1,6 @@
 A model trained to predict the next token must not read it, and no sentence in a batch should read the padding of another length. Adding $-\infty$ to the score of a forbidden key before the softmax makes the weights exactly a softmax over the allowed keys, with no gradient to the hidden score. Zeroing a score, or zeroing a weight after the softmax, does neither. A mask removes connections but does not by itself save computation.
 
-<Section id="leak" title="The answer is on the page">
+<Section id="leak" title="Causal masking in next-token prediction">
 
 You train a model to guess the next word. The training sentence is "the ferry left the pier". At the second word the model should predict "left". But you feed the whole sentence in at once, and attention lets every token read every other token. The token "ferry" can simply look one place to its right and copy.
 
@@ -12,7 +12,7 @@ A second case needs the same tool. Sentences in a batch have different lengths, 
 
 </Section>
 
-<Section id="zero" title="Three ways to hide a token">
+<Section id="zero" title="Masking before softmax">
 
 Look at one row of scores, $2$, $1$ and a third score that belongs to a future token. We want the weights we would have had without the third token. Those are the softmax of $2$ and $1$, about $0.731$ and $0.269$.
 
@@ -47,11 +47,11 @@ Forbidden terms vanish from the sum, so the result is exactly a softmax over the
 
 </Section>
 
-<Section id="triangle" title="Draw the allowed square">
+<Section id="triangle" title="Combining causal and padding masks">
 
 Put queries down the side and keys across the top. For next word prediction, row one may read column one. Row two may read columns one and two. The allowed cells form a triangle that includes the diagonal.
 
-Padding cuts the square the other way. If the last key of a sentence is padding, its whole column goes dark, whoever is asking.
+Padding cuts the square the other way. If the last key of a sentence is padding, the key is forbidden in every query row.
 
 <figure>
 <svg viewBox="0 0 380 212" role="img" aria-label="Allowed query and key pairs for four tokens, the last of which is padding. Ferry reads the and ferry. Left reads the, ferry and left. The padding column is dark in every row.">
@@ -74,6 +74,8 @@ $$
 
 pairs. For $N=1024$ that is $524800$ of $1048576$, just over half.
 
+<CodeOnly>
+
 ~~~text
 causal = lower_triangle(N, N)            # [N,N], True means read
 real = ids != pad_id                     # [B,N]
@@ -82,9 +84,11 @@ scores = where(allowed, scores, -inf)    # [B,h,N,N]
 weights = softmax(scores, axis=keys)     # [B,h,N,N]
 ~~~
 
+</CodeOnly>
+
 </Section>
 
-<Section id="opposite" title="True can mean two opposite things">
+<Section id="opposite" title="Boolean mask conventions">
 
 PyTorch offers two common entry points and they disagree. In `scaled_dot_product_attention`, a boolean mask marks the pairs that take part. In `MultiheadAttention`, a boolean mask marks the pairs to ignore. Copy a mask from one to the other and the model reads only the future. The shapes match and nothing complains.
 
@@ -112,9 +116,9 @@ One more failure is worth knowing. If a query may read nothing at all, every sco
 
 </Section>
 
-<Section id="hold" title="What the mask does and does not save">
+<Section id="hold" title="Computational cost and checks">
 
-Think of the mask as a choice of who is in the room before the vote. A softmax with a mask is an ordinary softmax over a smaller set. Everything you know about the row still holds for the keys that remain.
+Each nonempty masked row normalizes over its allowed keys. The decoder can construct all these rows at once because their key sets are known before it evaluates the scores.
 
 The mask buys parallel training. One pass over $N$ tokens produces $N$ predictions, each made from its own prefix. In single-token decoding, the newest query can read all available real keys. Processing multiple prompt tokens together still requires the causal constraint.
 

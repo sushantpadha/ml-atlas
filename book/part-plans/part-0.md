@@ -8,7 +8,7 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 Broadcasting matches the axes of two arrays by position, counting from the last, and lets an axis of size one be read at any size. It cannot see what an axis means, so when axes of different meanings have equal sizes, a wrong alignment runs and returns an output of the correct shape.
 - full, reviewed. Has text, exercises.
 - teaches: Broadcasting.
-- graph-edges: needed by dot, matmul, gradients, mlp, convolution, tokens, embeddings, heads, transformer-mlp, data; same idea as tokens.
+- graph-edges: needed by dot, matmul, mlp, convolution, tokens, embeddings, heads, transformer-mlp, data; same idea as tokens.
 
 ## dot: Vectors and dot products as similarity
 
@@ -43,7 +43,7 @@ When linear equations have no exact solution, least squares takes the coefficien
 An eigenvector of a square matrix is a nonzero vector that the matrix only scales, by a factor called its eigenvalue. A real symmetric matrix has an orthonormal basis of eigenvectors with real eigenvalues, and in that basis it scales each coordinate separately.
 - standard, planned. Has nothing yet.
 - teaches: Eigenvector, Eigenvalue.
-- graph-edges: needs matmul; needed by svd; generalised by svd.
+- graph-edges: needs matmul; needed by svd, curvature; generalised by svd.
 
 ## svd: Singular value decomposition
 
@@ -61,24 +61,24 @@ Keeping the r largest singular values of a matrix and their singular vectors giv
 
 ## gradients: Gradients
 
-The negative gradient is the direction of steepest local decrease under Euclidean distance.
+Where a loss is differentiable, its gradient predicts to first order how every small change of the parameters changes the loss. Among steps of equal Euclidean length the negative gradient lowers it fastest, and another way of measuring length gives another steepest direction.
 - full, reviewed. Has pack, text.
 - teaches: Gradient, Steepest descent, Subgradient, Newton's method, Descent lemma, Gradient clipping.
-- graph-edges: needs shapes, dot, matmul; needed by chain, curvature, sgd, logistic, ntk, metric-learning, boosting, backprop, activations, accumulation, policy-gradients; covers curvature; same idea as ppo.
+- graph-edges: needs dot, matmul; needed by chain, curvature, sgd, logistic, ntk, metric-learning, boosting, backprop, activations, accumulation, policy-gradients; covers curvature; same idea as ppo.
 
 ## chain: Chain rule and Jacobian-vector products
 
-Compose local derivatives. A Jacobian-vector product propagates a perturbation without forming the full Jacobian.
+The derivative of a composition of maps is the composition of their derivatives, provided each map is differentiable at the point it receives. A small change early in a network can therefore be carried to the loss layer by layer without forming a Jacobian, but the result holds only to first order.
 - full, reviewed. Has text, exercises.
 - teaches: Jacobian, Jacobian-vector product, Forward mode, Chain rule.
 - graph-edges: needs gradients, matmul; needed by curvature, backprop, t-squared; covered by backprop; has special case backprop.
 
 ## curvature: Curvature and conditioning
 
-Unequal curvature makes gradient steps oscillate along steep directions and crawl along flat ones.
+The eigenvalues of the Hessian are the curvatures of a loss along its eigenvectors. On a quadratic with a positive definite Hessian, gradient descent converges only for steps below two divided by the largest eigenvalue, so progress is slow along a direction with a much smaller one.
 - standard, planned. Has nothing yet.
 - teaches: Condition number.
-- graph-edges: needs gradients, chain; covered by gradients.
+- graph-edges: needs gradients, chain, eigenvectors; covered by gradients.
 
 ## random-variables: Random variables
 

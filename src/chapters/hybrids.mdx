@@ -10,7 +10,7 @@ $$
 
 plus a fixed state for each of the other layers. So the cache shrinks in proportion to the attention layers you remove.
 
-Jamba uses one attention layer for every seven Mamba layers. Take $8$ key and value heads of width $128$, two bytes per number and $262144$ tokens. Predict the third row from the second.
+Lieber et al. ([Jamba, 2024, Section 3](https://arxiv.org/abs/2403.19887)) use one attention layer for every seven Mamba layers. For the Jamba and Mistral rows, take $8$ key and value heads of width $128$, two bytes per number and $262144$ tokens. Predict the third row from the second.
 
 <figure>
 <table>
@@ -21,24 +21,24 @@ Jamba uses one attention layer for every seven Mamba layers. Take $8$ key and va
 <tr><td>4 attention, 28 Mamba</td><td>8</td><td>4 GiB</td><td>Jamba, 4 GB</td></tr>
 </tbody>
 </table>
-<figcaption>Our estimate beside the figures in Table 1 of the Jamba paper, for 256K tokens. The estimate leaves out the Mamba states, which do not grow with the text.</figcaption>
+<figcaption>Computed KV cache sizes for one sequence of 262,144 tokens, compared with the numbers reported as GB by Lieber et al. (2024, Table 1). The estimates use the displayed head counts, width 128, and two bytes per number. Recurrent state is outside this KV-only calculation.</figcaption>
 </figure>
 
 </Section>
 
 <Section id="why" title="What the few attention layers buy">
 
-If state space layers are so cheap, why keep any attention? The Jamba authors compared models of similar size. On a sentiment task given through examples in the prompt, pure Mamba scored $48.8$, pure attention $84.1$ and the hybrid $90.9$. The pure Mamba model often failed to follow the format of the examples. The authors suspect that copying a pattern from the prompt needs the direct lookup that attention provides. They report this as a conjecture.
+If state space layers are so cheap, why keep any attention? Lieber et al. (2024, Section 6.2, Table 6) compared 1.3B-parameter models trained on 250B tokens. On IMDB sentiment classification given through examples in the prompt, pure Mamba scored $48.8$, pure attention $84.1$ and the hybrid $90.9$. The pure Mamba model often failed to follow the format of the examples. The authors suspect that copying a pattern from the prompt needs the direct lookup that attention provides. They report this as a conjecture.
 
-The hybrid needs no position signal. State space layers process tokens in order, so the rows that reach attention already carry order. Jamba works about equally well with and without RoPE.
+The Jamba ablation with and without rotary position embeddings (RoPE) found similar results on the reported evaluations at the same training scale (Section 6.5, Table 8). The authors hypothesise that the preceding Mamba layers supply implicit order information.
 
-Other mixes exist. Nemotron-H 8B lists $52$ layers, of which $4$ are attention, $24$ are Mamba-2 and $24$ are MLPs. The right ratio is an experimental result for each family of models. No formula gives it.
+Other mixes exist. NVIDIA ([Nemotron-H, 2025, Section 2.1](https://arxiv.org/abs/2504.03624)) uses $52$ layers, of which $4$ are attention, $24$ are Mamba-2 and $24$ are MLPs. The right ratio is an experimental result for each family of models. No formula gives it.
 
-Be careful with the word linear. The hybrid still has attention layers, so its cache still grows with the text and their scores still grow with its square. The constant is smaller. At a long enough context the attention layers dominate again.
+Be careful with the word linear. The hybrid still has attention layers, so its cache still grows with the text and the number of query-key scores across a full prefill grows quadratically in sequence length. The constant is smaller. At a long enough context the attention layers dominate again.
 
 <details>
 <summary>What happens if you remove the last few attention layers from a hybrid?</summary>
-The cache disappears and the cost per token becomes flat. You also lose the only layers that can fetch an exact earlier token, so tasks that copy from the prompt are the first to check.
+The KV cache disappears. At fixed model dimensions, recurrent decoding uses constant storage and computation per step. Without direct attention to stored token representations, any copying behaviour must rely on what the state preserves.
 </details>
 
 <details>

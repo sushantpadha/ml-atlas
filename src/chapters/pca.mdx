@@ -52,7 +52,7 @@ $$
 \lVert X-\hat X\rVert^2=\sum_{j>r}s_j^2.
 $$
 
-No other matrix of rank $r$ comes closer to $X$. That is the theorem of Eckart and Young, and <Link id="low-rank" /> treats it alone.
+No other matrix of rank $r$ has a smaller sum of squared differences from $X$. That is the theorem of Eckart and Young, and <Link id="low-rank" /> treats it alone.
 
 ~~~text
 mu = mean(X, axis=examples)          # [d]
@@ -66,7 +66,7 @@ rebuilt = Z @ transpose(V) + mu      # [B,d]
 
 <Section id="care" title="Variation is not importance">
 
-The method keeps what varies most. Whether that matters to you is another question. Record one gauge in millimetres and the other in metres, and the first component is the millimetre gauge, whatever the water does. Put the columns on one scale if their units differ.
+The method keeps what varies most. Whether that matters to you is another question. Record one gauge in millimetres and the other in metres, and the first component is essentially the millimetre gauge. Put the columns on one scale if their units differ.
 
 Even on one scale, the interesting signal can be small. Two species may differ slightly in one direction and vary widely in another. Keep only the wide one and you have thrown away the label. PCA never saw the label, so it could not know.
 
@@ -84,7 +84,7 @@ LoRA uses that shape for fine-tuning. A trained weight matrix $W_0$ of shape $[d
 
 There is a difference in how the thin matrices are found. PCA is given a table and compresses it. LoRA has no table of changes to look at. Its authors suspected that the useful change has a low rank, and they train the two thin matrices directly on the task. No components are computed and there is no guarantee that the result is the best approximation of anything.
 
-The same narrow passage appears in <Link id="mla" />, which stores one short summary per token and rebuilds keys and values from it. And a linear autoencoder trained to rebuild its input with squared error ends up in the same sheet that PCA finds. Add nonlinear layers and the sheet may bend.
+The same narrow passage appears in <Link id="mla" />, which stores one short summary per token and rebuilds keys and values from it. And a linear autoencoder trained to rebuild its input with squared error spans, at its global minimum, the same sheet that PCA finds ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 12.4.2). With extra nonlinear layers before and after the code, the sheet may bend.
 
 <details>
 <summary>What happens if you keep all components?</summary>
@@ -92,7 +92,7 @@ You lose nothing. The new coordinates are a rotation of the old ones, and every 
 </details>
 
 <details>
-<summary>All readings lie on a circle around the centre. Which direction does PCA choose?</summary>
+<summary>The readings are spread evenly on a circle around the centre. Which direction does PCA choose?</summary>
 None in particular. The variation is the same in all directions, so one number keeps only half of it. A curved description would need just the angle.
 </details>
 

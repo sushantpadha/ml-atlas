@@ -1,6 +1,6 @@
 Training a model requires the partial derivative of one scalar loss with respect to every weight, and a network has from thousands to billions of weights. Reverse-mode differentiation, of which backpropagation is the case of a neural network, obtains all of them from one evaluation of the program followed by one sweep through it in the opposite order. The derivative with respect to each intermediate value is assembled from the derivatives of the operations that use it. If the backward rule of every elementary operation costs at most a constant multiple of the operation, the loss and its whole gradient together cost a constant multiple of the loss, whatever the number of weights.
 
-The price is memory. The sweep needs intermediate values from the forward evaluation in reverse order, so they must be stored or computed again. The bound counts arithmetic and says nothing about memory traffic, about functions with many outputs, or about whether the resulting gradient is useful for optimisation.
+The backward rules use intermediate values in reverse order, so the sweep must store them or compute them again. The bound counts arithmetic and says nothing about memory traffic, about functions with many outputs, or about whether the resulting gradient is useful for optimisation.
 
 <Section id="problem" title="Gradients of programs with many inputs">
 
@@ -8,7 +8,7 @@ The price is memory. The sweep needs intermediate values from the forward evalua
 
 The chain rule promises something better, and for a composition $f=f_K\circ\dots\circ f_1$ it is easy to apply: multiply the Jacobians of the layers. Two difficulties remain. A product of matrices can be bracketed in many ways with very different costs, and the chain rule does not say which to use. More seriously, a program is rarely a plain composition. A value computed once may be used in several places, as when one weight matrix embeds tokens and also scores them, or when a residual block adds its input to its output. We then need to know how the derivatives from the different uses combine, what the whole computation costs, and what has to be kept in memory to carry it out.
 
-The first idea that a careful student might try is to expand the chain rule completely, writing the derivative as one product of local derivatives for each route from the input to the output, and adding the products. The formula is correct. The number of routes can grow exponentially in the number of operations, so the method is unusable. The repair is to notice that routes share their tails, and to compute each shared tail once, starting from the output.
+Expanding the chain rule gives one product of local derivatives for each route from the input to the output. Summing these products explicitly can take exponential time in the number of operations, because many routes may reach the same intermediate value. All routes reaching that value share the same continuations to the output, so we can sum those continuations once by starting at the output.
 
 > **Reverse accumulation.** In a program with a scalar output, the derivative of the output with respect to any value is the sum, over the operations that use that value, of the derivative with respect to the operation's result times the operation's local derivative, so one sweep from the output back to the inputs yields every partial derivative at a cost proportional to that of the program.
 
@@ -384,7 +384,7 @@ The ratios are close to the 3 and 4 predicted by counting matrix products. One r
 
 The central error falls as $h^2$ until rounding in the two nearly equal losses takes over, so both very large and very small steps mislead. A check of this kind costs two evaluations per direction, which is why it tests an implementation and does not train a model. PyTorch's [`gradcheck`](https://docs.pytorch.org/docs/stable/notes/gradcheck.html) automates it with central differences and expects double precision. <Link id="gradients" /> introduces the two-sided difference.
 
-**What the 1986 experiments showed.** Rumelhart, Hinton and Williams trained small networks to detect whether a binary string of length 6 is mirror symmetric. Two hidden units sufficed, after 1,425 passes through all 64 patterns. The weights they found are opposite in sign about the middle, so that a symmetric input sends zero net input to both hidden units.
+**Learned representations in the 1986 experiments.** Rumelhart, Hinton and Williams trained small networks to detect whether a binary string of length 6 is mirror symmetric. Two hidden units sufficed, after 1,425 passes through all 64 patterns. The weights they found are opposite in sign about the middle, so that a symmetric input sends zero net input to both hidden units.
 
 <figure>
 <img src="figures/backprop/rhw-symmetry.webp" alt="A network with six input units, two hidden units and one output unit. Each hidden unit has weights on the inputs that are equal in size and opposite in sign at mirror positions, in proportions of about one, two and four." />
@@ -401,7 +401,7 @@ A second task trained on 100 of 104 facts about two family trees, and the networ
 
 **Kinks.** The theorem assumes differentiability at the computed values. At a kink a system returns whatever its rule was written to return, which need not be a derivative or a subgradient of the function being computed. For example, $\operatorname{ReLU}(x)$ and $x+\operatorname{ReLU}(-x)$ are the same function, but PyTorch returns 0 as the derivative of the first at zero and 1 for the second.
 
-**Exact and useless.** A correct gradient can be vanishingly small or enormous, because it is built from long products of local derivatives. This is a property of the network and its initialisation, addressed in <Link id="initialisation" />, <Link id="residual">residual connections</Link> and <Link id="lstm">gated recurrent networks</Link>.
+**Gradient magnitude.** A correct gradient can be vanishingly small or enormous, because it is built from long products of local derivatives. This is a property of the network and its initialisation, addressed in <Link id="initialisation" />, <Link id="residual">residual connections</Link> and <Link id="lstm">gated recurrent networks</Link>.
 
 **Long recurrences.** Backpropagation through $T$ time steps stores $T$ states. Truncating the sweep to short windows saves memory and omits long-range contributions, which generally biases the resulting estimate. [Tallec and Ollivier (2017)](https://arxiv.org/pdf/1705.08209) show that truncated training can diverge even on simple problems with long truncation, and propose random truncation lengths with compensating factors, which removes the bias and adds variance.
 

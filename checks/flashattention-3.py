@@ -39,6 +39,7 @@ print("8-bit error without and with rotation", plain, rotated)
 assert rotated < plain / 2
 assert not torch.allclose((Q @ M) @ K.T, Q @ K.T)
 assert round(2.4e-2 / 9.1e-3, 1) == 2.6
+assert round(9.1e-3 / 1.9e-4) == 48                # FP8 against FP16, Table 3
 # exponential unit: 16 per clock per SM, 132 SMs, 1.83 GHz; 4 * 128 product operations per score
 assert round(16 * 132 * 1.83e9 / 1e12, 1) == 3.9
 assert round((4 * 128 / 989) / (1 / 3.9), 1) == 2.0

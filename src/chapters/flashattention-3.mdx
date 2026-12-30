@@ -1,16 +1,22 @@
-<Section id="idle" title="The same code on a faster chip">
+FlashAttention-3 ([Shah et al., 2024](https://arxiv.org/pdf/2407.08608)) reorganises [FlashAttention-2](#/flashattention-2) for NVIDIA's Hopper GPUs, on which data copies and matrix products can run while the warps do other work. It overlaps the softmax of one tile with the matrix products of another and overlaps loading with computation, and in FP16 it reports up to $75\%$ of the H100's peak. A second mode in FP8 is faster still but changes the numerical error, and the kernel depends on hardware that earlier GPUs lack.
 
-Take FlashAttention-2 from an A100 to an H100. The peak for products triples, from $312$ to $989$ TFLOPS. The kernel reaches about $35\%$ of it. On the A100 it got up to $73$.
+<Section id="idle" title="Synchronous kernels on Hopper">
 
-The output is still right. Part of the loss is that the kernel does not use the new instructions, and part is that it assumes synchronous execution ([Shah et al., 2024](https://arxiv.org/pdf/2407.08608), Section 1). On the A100 the tensor core instruction is synchronous. On the H100 a group of four warps starts a matrix product on data in shared memory and is free to do something else until it finishes. A separate copy unit can also bring tiles from device memory into shared memory without occupying any warp.
+FlashAttention-2 reaches up to $73\%$ of peak on an A100. On an H100, whose matrix-product peak of $989$ TFLOPS is about three times the A100's $312$, it reaches about $35\%$ ([Shah et al., 2024](https://arxiv.org/pdf/2407.08608), Section 1). Its output is still right. Part of the loss is that the kernel does not use the new instructions, and part is that it assumes synchronous execution.
 
-If your kernel starts a product and waits for it, all of that is wasted. Remember the estimate from the last chapter. Products and softmax take turns, so one unit is always idle. The exponential alone matters. An H100 performs $989$ TFLOPS of FP16 products but $3.9$ TFLOPS of exponentials, and at head width 128 each score costs $512$ product operations for one exponential. So the exponentials take about half as long as the products (Section 3.1). What if you ran the softmax of one patch while the product of another is under way?
+On the A100 the tensor core instruction is synchronous. On the H100 a warpgroup, which is four consecutive warps, issues an asynchronous matrix product (WGMMA) that can read its operands from shared memory, and continues with other instructions until it needs the result. A separate unit, the tensor memory accelerator (TMA), copies tiles from device memory to shared memory without occupying the warps. A kernel that issues a product and waits for it uses neither freedom.
+
+[The last chapter's estimate](#/flashattention-2/slow) assumed that products and softmax take turns, so that the units executing one are idle during the other. The exponential alone makes this costly. An H100 performs $3.9$ TFLOPS of exponentials, on a unit separate from the tensor cores. At head width $128$ each score costs $4\times128=512$ product operations and one exponential, so the exponentials take about half as long as the products (Section 3.1).
+
+> **FlashAttention-3.** Give data movement and computation to different warps, and run two computing warpgroups so that the softmax of one is under way while the products of the other are. In FP16 the output is that of FlashAttention-2, up to rounding.
+
+The softmax of a tile needs the scores that the product before it computes. How can the two overlap at all?
 
 </Section>
 
-<Section id="pingpong" title="Two teams take turns">
+<Section id="pingpong" title="Ping-pong scheduling">
 
-You need two patches in progress. Split the warps of a block into two teams, each with its own tile of queries. Team A runs its products while team B does its softmax. Then they swap.
+The dependence is within one tile of queries, so hold two tiles in progress. Split the computing warps of a thread block into two teams, each a warpgroup with its own rows of queries. Barriers make team A's products run first and team B's next, so that team A computes its softmax while the tensor cores work for team B. Then the roles swap.
 
 <figure>
 <svg viewBox="0 0 390 212" role="img" aria-label="Two timelines. With one team, products and softmax alternate and four tiles take 12 units. With two teams, the products of one team overlap the softmax of the other and four tiles take 9 units.">
@@ -20,18 +26,18 @@ You need two patches in progress. Split the warps of a block into two teams, eac
 <path d="M18 180H366" stroke="var(--muted)" fill="none" />
 <g fontSize="12" fill="var(--muted)" textAnchor="middle"><text x="18" y="198">0</text><text x="134" y="198">4</text><text x="250" y="198">8</text><text x="366" y="198">12</text></g>
 </svg>
-<figcaption>Dark bars are matrix products, pale bars are softmax. We chose a softmax half as long as the products. The product unit serves one team at a time.</figcaption>
+<figcaption>Dark bars are matrix products and pale bars are softmax, here half as long as the products. The tensor core serves one team at a time. Our schematic of the ping-pong schedule in Figure 1 of <a href="https://arxiv.org/pdf/2407.08608">Shah et al. (2024)</a>.</figcaption>
 </figure>
 
-The product unit is now busy all the time, apart from the end. Four tiles take $9$ units instead of $12$. The softmax did not get faster. It moved to a place where it hurts nobody.
-
-Let the products of a tile take $g$ and its softmax $e$. One team needs $g+e$ per tile. Two teams share one product unit. As long as $e\le g$, a tile is finished every $g$, and $n$ tiles take
+In the figure the tensor cores are busy until only the last softmax remains, and four tiles take $9$ units instead of $12$. No operation became faster. In general, let the products of a tile take time $g$ and its softmax $e$. One team needs $g+e$ per tile. Two teams that share the tensor cores finish a tile every $g$ when $e\le g$, so $n$ tiles take
 
 $$
 t_1=n(g+e),\qquad t_2=ng+e.
 $$
 
-The gain approaches $(g+e)/g$. If the softmax takes longer than the products, it becomes the limit, and two teams finish a tile every $(g+e)/2$.
+The gain $t_1/t_2$ approaches $(g+e)/g$ as $n$ grows. If the softmax takes longer than the products, it becomes the limit, and two teams finish a tile every $(g+e)/2$. This model has a single product per tile and no waiting at barriers or for memory.
+
+<CodeOnly>
 
 ~~~text
 team A                         team B
@@ -41,31 +47,37 @@ start products of patch 3      softmax of patch 2
 softmax of patch 3             start products of patch 4
 ~~~
 
-The paper calls this ping-pong scheduling. In its forward test it lifted throughput from $570$ to between $620$ and $640$ TFLOPS. Within a single team there is room for overlap too, since the second product of one patch can run during the softmax of the next. The best configuration in the ablation reached $661$ with everything on, $582$ without the overlap inside a team, and $570$ without specialised warps.
+</CodeOnly>
+
+The authors report that the measured schedule is less regular than their diagram, but that in one FP16 forward test, at head width 128 and sequence length 8192, it raised throughput from $570$ to between $620$ and $640$ TFLOPS (Section 3.1).
+
+A single team can also overlap. Within a tile, the softmax needs $QK^\top$ and the product with $V$ needs the softmax. Across key tiles the chain can be cut, because $PV$ for tile $j-1$ does not depend on $QK^\top$ for tile $j$ or its softmax. The two-stage pipeline therefore runs the softmax of the current key tile during the $PV$ product of the previous one, at the cost of registers for an extra tile of scores (Section 3.2). An ablation measured $661$ TFLOPS with warp specialisation and this pipeline, $582$ without the pipeline and $570$ without the specialisation (Table 2). That run used non-causal FP16, batch 4, length 8448, 16 heads and width 128, so it does not fix the size of either gain elsewhere.
 
 </Section>
 
-<Section id="copy" title="Let somebody else fetch">
+<Section id="copy" title="Producer and consumer warps">
 
-Loading can overlap as well. In the older kernels a warp loaded a tile, then computed with it. The third version gives different warps different jobs. Producers ask the copy unit for tiles and fill shared memory. Consumers compute. While a patch is being computed, the next tile is already on its way.
+Loading can overlap with computation as well. FlashAttention-3 divides the warps of a block by role. Producer warps only ask the TMA for tiles and place them in a circular buffer in shared memory. Consumer warps only compute, and release a slot of the buffer when they have finished with it. While one key tile is being processed, the next is already on its way. This is the producer and consumer queue that you would write for two CPU threads.
 
-It is an ordinary producer and consumer queue, as you would write it for two CPU threads. Overlapping $k$ units can gain at most a factor of $k$ over running them in turn. This kernel overlaps three, the copy unit, the tensor cores and the unit that computes exponentials. The paper reports up to $740$ TFLOPS in FP16, $75\%$ of the peak. In its forward figure without a causal mask, width 128 reaches about $650$ and width 256 about $750$ (Figure 5).
+Running $k$ units at once can gain at most a factor of $k$ over running them in turn, and only if their times are equal. Here there are three, the TMA, the tensor cores and the exponential unit. The paper reports up to $740$ TFLOPS in FP16, $75\%$ of the peak. In its forward benchmarks without a causal mask, width 128 reaches about $650$ and width 256 about $750$ (Figure 5), so the headline figure is not what every head width obtains. Over FlashAttention-2 the reported speedup is $1.5$ to $2$ times in the forward pass and $1.5$ to $1.75$ times in the backward pass.
+
+The paper was not alone in using these instructions. It notes that ThunderKittens and NVIDIA's cuDNN 9 had already shown that Hopper-specific instructions speed up attention (Section 1).
 
 </Section>
 
-<Section id="fp8" title="Eight bits and a rotation">
+<Section id="fp8" title="FP8 and a random rotation">
 
-The H100 multiplies 8-bit numbers twice as fast as 16-bit ones. Its FP8 format keeps three bits of mantissa, so rounding moves an entry by up to about one sixteenth of its size. If a few features are a hundred times larger than the rest, their errors are large and enter every score that uses them.
+The H100 performs FP8 matrix products at twice the rate of 16-bit ones. FP8 has little precision and range, however. The paper's format keeps three bits of mantissa, so rounding moves an entry by up to about one sixteenth of its size. Trained models also produce outliers, a few features far larger than the rest, whose errors are then large and enter every score that uses them.
 
-Mix the features before rounding. Multiply queries and keys by the same random rotation $M$. A rotation spreads the large feature over all coordinates, and the scores do not notice.
-
-For an orthogonal matrix, $MM^\top=I$. So
+One remedy is to mix the features before rounding, by multiplying queries and keys by the same random orthogonal matrix $M$. Since $MM^\top=I$,
 
 $$
 (QM)(KM)^\top=QMM^\top K^\top=QK^\top.
 $$
 
-In exact arithmetic nothing changes. With rounding, the authors' explanation is that each large entry is spread over all coordinates, which reduces the quantisation error (Section 3.3). A second trick gives every tile its own scale, so one bad token does not spoil the rest.
+In exact arithmetic nothing changes. With rounding, the authors' explanation is that each large entry is spread over all coordinates, which reduces the quantisation error (Section 3.3). They take $M$ to be a product of random $\pm1$ diagonal matrices and a Hadamard matrix, which costs $O(d\log d)$ per row instead of $O(d^2)$. A second remedy gives every tile its own scale, so that one large entry does not set the scale of the whole tensor.
+
+<CodeOnly>
 
 ~~~text
 Q, K = Q @ M, K @ M                 # M random and orthogonal
@@ -74,23 +86,31 @@ for each tile: scale = max|tile|    # one scale per tile
 products in 8 bits, sums in higher precision
 ~~~
 
-The authors tested this on synthetic data with outliers. The error fell from $0.024$ to $0.0091$, a factor of $2.6$. Nearly all of that came from the rotation. Speed reached about $1.2$ PFLOPS. The result is no longer exact in the sense of the earlier versions, so treat 8-bit attention as a separate choice and check it on your model.
+</CodeOnly>
 
-The kernel relies on the copy unit and on products that run in the background. The authors expect the algorithm to carry over to other GPUs with enough asynchrony and low-precision support, but the instructions and measurements here are for the H100.
+On synthetic data with rare large entries, the root mean squared error of the output against an FP64 reference fell from $0.024$ with one scale per tensor to $0.0091$ with both remedies, a factor of $2.6$ (Section 4.3, Table 3). Removing the rotation returned the error to $0.024$, whereas removing only the tile scales raised it to $0.0093$. The FP16 kernel on the same data had error $1.9\times10^{-4}$, about fifty times smaller. FP8 attention, which the paper reports at close to $1.2$ PFLOPS, is therefore a separate numerical choice to be checked on your model. A test on synthetic outliers does not establish its effect on a trained model's loss.
+
+The kernel relies on the TMA and on asynchronous matrix products. The authors expect the algorithm to carry over to other GPUs with enough asynchrony and low-precision support, but the instructions and measurements here are for the H100.
 
 <details>
 <summary>In the figure, make the softmax as long as the products. How long do four tiles take with one and with two teams?</summary>
-With units of 2 for each, one team needs 16. Two teams need 10. The gain approaches two for many tiles.
+
+With 2 units for each, one team needs $4\times4=16$ units and two teams need $4\times2+2=10$. The gain approaches two for many tiles.
+
 </details>
 
 <details>
 <summary>Why not use three or four teams?</summary>
-Two already keep the product unit busy when the softmax is shorter than the products. More teams need more registers and shared memory for patches in progress.
+
+In the model above, two already keep the tensor cores busy when the softmax is no longer than the products. More teams need more registers and shared memory for the tiles in progress.
+
 </details>
 
 <details>
 <summary>Would rotating only the queries work?</summary>
-No. The scores would become QM times K transposed, which is a different matrix. Both sides need the same rotation so that it cancels.
+
+No. The scores would become $QMK^\top$, which is in general a different matrix. Both sides need the same rotation so that it cancels.
+
 </details>
 
 </Section>

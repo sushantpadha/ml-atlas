@@ -64,6 +64,17 @@ d = W[:, 1].abs()
 print("doubled lock", w, d)
 assert [round(q, 2) for q in d.tolist()] == [0.40, 0.92]
 
+# Variance fractions for singular values 6, 3, 2, 1.
+sq = [36, 9, 4, 1]
+assert sum(sq) == 50 and sq[0] / 50 == .72 and sum(sq[:2]) / 50 == .9
+
+# Offset identity: the error of an affine fit splits at the mean.
+pts = A[:, :3] + 5.0
+P = torch.linalg.qr(torch.randn(3, 1))[0]
+R = torch.eye(3) - P @ P.T
+m, bar = torch.randn(3), pts.mean(0)
+torch.testing.assert_close(((pts - m) @ R).square().sum(), ((pts - bar) @ R).square().sum() + len(pts) * ((bar - m) @ R).square().sum())
+
 U0 = 40
 P = lambda p: (135 + U0 * p[0], 118 - U0 * p[1])
 pt = lambda p: f"{P(p)[0]:.0f} {P(p)[1]:.0f}"
@@ -74,3 +85,7 @@ fig |= {"s0": pt(S[0]), "s2": pt(S[2]), "points": "[" + ",".join(f"[{P(p)[0]:.0f
 page = open("src/chapters/pca.mdx").read()
 assert all(p in page for p in fig.values())
 torch.set_default_dtype(torch.float)
+
+# Forming X^T X squares the condition number.
+M = torch.randn(20, 3, dtype=torch.double)
+torch.testing.assert_close(torch.linalg.cond(M.T @ M), torch.linalg.cond(M) ** 2)

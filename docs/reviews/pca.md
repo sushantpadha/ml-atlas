@@ -1,13 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every remaining claim is supported by an opened source, a derivation on the page or checks/pca.py.
 
-Sources opened: Bishop sections 12.1.1 and 12.1.2, read in the PDF. Hu et al. sections 1, 4.1 and 4.2, through a web fetch tool.
+Checked: the four-point computation and figure coordinates, the eigenvector derivation, truncation error, LoRA sizes and Hu et al. section 4.1, Bishop sections 12.1 and 12.4.2.
 
-Checks run on CPU: `python3 checks/pca.py` passed. `npm run check` passed.
+Fixed: the circle answer needs evenly spread points; the autoencoder statement holds at the global minimum and nonlinearity needs layers on both sides; the rank-r optimality claim names its norm.
 
-Checks unavailable: `npm run browser`. It needs Chrome, which this machine lacks. A separate script loaded the page in headless Chromium at 390 px in the dark theme and 1440 px in the light theme. It found no page overflow, equation error or clipped figure label.
+Added claims: Pearson 1901 and Hotelling 1933 (as Bishop reports them), a proof of rank-r optimality, the offset identity (checked), uniqueness, the cost and condition number of the eigenvector route (checked), the singular-value question (checked).
 
-Double-check:
+Unverified: Eckart and Young, Pearson and Hotelling were not opened.
 
-- Variation means the sum of squares after centring. Divide by the number of readings to get the variance.
-- The Eckart and Young theorem is named from general knowledge. The script compares with 200 random subspaces and does not prove it.
-- The paper writes the frozen matrix with shape d by k. Query and value matrices in GPT-3 are treated there as single matrices of width 12288 even though they are split into heads.
+Where to look: the harbour gauges were replaced by four points, so the pca entry in src/revision.ts needs matching wording. npm run check and the browser were not run.

@@ -1,35 +1,43 @@
-<Section id="shadow" title="One number instead of two">
+Principal component analysis (PCA) replaces each vector in a dataset by $r$ coordinates along fixed orthogonal directions. The directions that keep the most variance are also those that lose the least in squared reconstruction error, and they are the leading right singular vectors of the centred data matrix. The criterion is variance alone, so the result depends on the units of each feature and ignores any labels.
 
-Four gauges in the harbour report two numbers each, the water level at the pier and at the lock, measured from their averages. The readings are $(2,1)$, $(1,2)$, $(-2,-1)$ and $(-1,-2)$. When one is high the other tends to be high. You may keep one number per reading. Which one?
+<Section id="shadow" title="Projection onto a direction">
 
-You could keep the first and drop the second. Then the readings $(2,1)$ and $(1,2)$ become $2$ and $1$, and all you know about the lock is gone. Better to combine them. Choose a direction, and store how far each point lies along it.
+Take four points in the plane, $(2,1)$, $(1,2)$, $(-2,-1)$ and $(-1,-2)$, whose mean is zero. When one coordinate is large the other tends to be large. We may keep one number per point. Which number?
 
-A good direction keeps the points apart. Look at the picture and guess which line spreads the shadows of the four points most.
+Keeping the first coordinate discards the second entirely, so that $(2,1)$ and $(1,2)$ become $2$ and $1$. A better choice may combine them: pick a unit vector $v$ and store $v^\top x$, the coordinate of the projection of $x$ on the line through $v$. Keeping the first coordinate is the special case $v=(1,0)$. Which $v$ keeps the projections furthest apart?
 
 <figure>
-<svg viewBox="0 0 390 236" role="img" aria-label="Four points near the diagonal. Their shadows on the diagonal lie at plus and minus 2.12. The leftover distance to the diagonal is 0.71 for each.">
+<svg viewBox="0 0 390 236" role="img" aria-label="Four points near the diagonal. Their projections on the diagonal lie at plus and minus 2.12. The leftover distance to the diagonal is 0.71 for each.">
 <path d="M20 118H250M135 14V222" stroke="var(--line)" />
 <path d="M39 214L231 22" stroke="var(--link)" strokeWidth="3" />
 <g stroke="var(--ink)" strokeDasharray="4 3" strokeWidth="1.5"><path d="M215 78L195 58L175 38M55 158L75 178L95 198" fill="none" /></g>
 <g fill="var(--ink)">{[[215,78],[175,38],[55,158],[95,198]].map(([x,y])=><circle key={x} cx={x} cy={y} r="5" />)}</g><g fill="var(--link)"><circle cx="195" cy="58" r="5" /><circle cx="75" cy="178" r="5" /></g>
 <g><text x="240" y="28">kept</text><text x="268" y="90" fontWeight="600">Variation</text><text x="268" y="114">along: 18</text><text x="268" y="136">across: 2</text><text x="268" y="158">total: 20</text></g>
 </svg>
-<figcaption>Dashed lines run from the four readings to their shadows on the best direction. Each pair of readings shares one shadow.</figcaption>
+<figcaption>Dashed lines run from the four points to their projections on the best direction. Each pair of points shares one projection.</figcaption>
 </figure>
 
-The diagonal wins. Along it the four shadows sit at $2.12$, $2.12$, $-2.12$ and $-2.12$. Their squares add up to $18$. The squares of all readings add up to $20$, so one number keeps $90\%$ of the variation. This is principal component analysis with one component.
+The diagonal does. Along it the four coordinates are $2.12$, $2.12$, $-2.12$ and $-2.12$, and their squares add up to $18$. The squared lengths of the points add up to $20$, so one number keeps $90\%$ of the total. Dividing each sum by the number of points turns it into a variance and leaves the ratio unchanged.
+
+> **Principal component analysis.** For centred data, the $r$-dimensional subspace that maximises the variance of the projections is the one that minimises the sum of squared distances from the points to their projections. It is spanned by the eigenvectors of $X^\top X$ with the $r$ largest eigenvalues.
+
+The two descriptions have separate origins. Pearson posed the problem as minimising projection distance in 1901, and Hotelling as maximising variance in 1933. The method is also called the Karhunen-Loeve transform ([Bishop, 2006](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 12.1). Why do the two criteria agree, how is the subspace computed, what can the criterion miss, and where does the same low-rank structure appear in large models?
 
 </Section>
 
-<Section id="same" title="Most spread and least loss are one goal">
+<Section id="same" title="Maximum variance and minimum reconstruction error">
 
-You could have asked a different question. If I store only the shadow and rebuild the point from it, how wrong will I be?
+Suppose we store only the projection and rebuild the point from it. How large is the error? The point $(2,1)$ has projection $(1.5,\,1.5)$ and residual $(0.5,\,-0.5)$. The projection and the residual are orthogonal, so by Pythagoras
 
-The reading $(2,1)$ has the shadow $(1.5,\ 1.5)$ and misses by $(0.5,\ -0.5)$. The point, its shadow and the centre form a right triangle. By Pythagoras, the squared length of the point is the squared length of the shadow plus the squared miss. The first is given by the data. So making the shadows long and making the misses short are the same thing. Spread kept plus error made is always $20$.
+$$
+\lVert x\rVert^2=\lVert\text{projection}\rVert^2+\lVert\text{residual}\rVert^2 .
+$$
 
-This differs from linear regression, although both draw a line through points. Regression measures the miss in the direction of the target only, straight up. Here no variable is the target, and the miss is measured at a right angle to the line.
+The left side is fixed by the data. Making the projections long is therefore the same as making the residuals short, and for the four points the kept sum plus the squared error is $20$ for every direction.
 
-Centre the data, so that every column of $X$, shape $[B,d]$, has mean zero. For a direction $v$ of length one the shadows are $Xv$, shape $[B]$, and their squares add up to $v^\top X^\top Xv$. Maximise that with $\lVert v\rVert=1$. With a multiplier $\lambda$ for the constraint,
+Linear regression also fits a line, but it measures the error in the target coordinate alone. PCA has no target, and measures the error at a right angle to the line.
+
+Now let $X$, shape $[B,d]$, hold the data with every column centred. For a unit vector $v$ the coordinates are $Xv$, shape $[B]$, and their squares add up to $v^\top X^\top Xv$. To maximise this subject to $\lVert v\rVert=1$, introduce a multiplier $\lambda$ for the constraint,
 
 $$
 \nabla_v\left(v^\top X^\top Xv-\lambda(v^\top v-1)\right)=0
@@ -37,7 +45,7 @@ $$
 X^\top Xv=\lambda v.
 $$
 
-So $v$ is an eigenvector, and the kept variation is $v^\top X^\top Xv=\lambda$. Take the largest. For the gauges
+A stationary $v$ is thus an eigenvector, and the value there is $v^\top X^\top Xv=\lambda$, so the maximum takes the largest eigenvalue. For the four points
 
 $$
 X^\top X=\begin{pmatrix}10&8\\8&10\end{pmatrix},\qquad
@@ -45,14 +53,34 @@ X^\top X=\begin{pmatrix}10&8\\8&10\end{pmatrix},\qquad
 \lambda_2=2,\ v_2=\tfrac{1}{\sqrt2}(1,-1).
 $$
 
-With $X=USV^\top$ we have $X^\top X=VS^2V^\top$. The directions are the columns of $V$ and the kept variation is $s_j^2$. Keep the first $r$ columns $V_r$, shape $[d,r]$.
+With the singular value decomposition $X=USV^\top$ we have $X^\top X=VS^2V^\top$. The eigenvectors are the columns $v_j$ of $V$, and the sum kept along $v_j$ is the squared singular value $s_j^2$.
+
+For $r$ directions, maximising one direction at a time does not by itself show that the first $r$ together are best. Let the columns of $Q$, shape $[d,r]$, be any orthonormal set. The kept sum is
 
 $$
-\text{codes }Z=XV_r\ [B,r],\qquad \hat X=ZV_r^\top\ [B,d],\qquad
+\lVert XQ\rVert^2=\sum_{j=1}^{d}s_j^2\,w_j,\qquad w_j=\lVert Q^\top v_j\rVert^2,
+$$
+
+where $s_j=0$ beyond the rank of $X$ and matrix norms sum the squares of all entries. Each weight satisfies $0\le w_j\le1$, because projection cannot lengthen a unit vector, and the weights add up to $r$, because the $v_j$ form an orthonormal basis and $Q$ has $r$ unit columns. With $s_1\ge s_2\ge\cdots$, the sum is largest when the whole budget $r$ sits on the first $r$ terms, which $Q=V_r=(v_1,\ldots,v_r)$ achieves. Therefore
+
+$$
+Z=XV_r\ \ [B,r],\qquad \hat X=ZV_r^\top\ \ [B,d],\qquad
 \lVert X-\hat X\rVert^2=\sum_{j>r}s_j^2.
 $$
 
-No other matrix of rank $r$ has a smaller sum of squared differences from $X$. That is the theorem of Eckart and Young, and <Link id="low-rank" /> treats it alone.
+This also covers every matrix of rank at most $r$. Its rows lie in some $r$-dimensional subspace, and within that subspace the closest rows to those of $X$ are the projections. So no rank-$r$ matrix has a smaller sum of squared differences from $X$. This is the theorem of Eckart and Young, which <Link id="low-rank" /> treats alone.
+
+Centring is part of the result. If the points are approximated by $m$ plus a vector in a subspace with projector $P$, the error splits as
+
+$$
+\sum_b\lVert(I-P)(x_b-m)\rVert^2=\sum_b\lVert(I-P)(x_b-\bar x)\rVert^2+B\,\lVert(I-P)(\bar x-m)\rVert^2,
+$$
+
+so the mean $\bar x$ is an optimal offset.
+
+The subspace is unique when $s_r>s_{r+1}$, and a single direction is unique only up to sign, and then only when its singular value is not repeated. In code one takes the SVD of the centred matrix. Forming $X^\top X$ and finding its eigenvectors, at costs of order $Bd^2$ and $d^3$, gives the same directions in exact arithmetic but squares the condition number.
+
+<CodeOnly>
 
 ~~~text
 mu = mean(X, axis=examples)          # [d]
@@ -62,29 +90,37 @@ Z = (X - mu) @ V                     # [B,r]
 rebuilt = Z @ transpose(V) + mu      # [B,d]
 ~~~
 
-</Section>
+</CodeOnly>
 
-<Section id="care" title="Variation is not importance">
-
-The method keeps what varies most. Whether that matters to you is another question. Record one gauge in millimetres and the other in metres, and the first component is essentially the millimetre gauge. Put the columns on one scale if their units differ.
-
-Even on one scale, the interesting signal can be small. Two species may differ slightly in one direction and vary widely in another. Keep only the wide one and you have thrown away the label. PCA never saw the label, so it could not know.
-
-Do not forget to subtract the average. Without that step the first direction often points from the origin to the middle of the cloud and tells you where the data are instead of how they vary.
-
-How many components should you keep? Plot the variation that remains and look for the place where it flattens. If a downstream task exists, test it with fewer and fewer components. That is a better judge than any fixed percentage.
+New data are coded with the stored $\mu$ and $V_r$.
 
 </Section>
 
-<Section id="lora" title="Narrow passages in large models">
+<Section id="care" title="Scale, labels and the number of components">
 
-The lesson for large models is that a big table may contain little. If the rows of a matrix lie near a sheet with $r$ directions, two thin matrices can replace it, one that goes down to $r$ numbers and one that comes back up.
+The criterion keeps what varies most, and nothing in it says that this is what matters. Record one measurement in millimetres and another in metres, and the first component is essentially the millimetre column. When columns have different units, divide each by its standard deviation first. This is a modelling choice, and it changes the components.
 
-LoRA uses that shape for fine-tuning. A trained weight matrix $W_0$ of shape $[d,k]$ stays frozen, and the change is written as a product $BA$, with $B$ of shape $[d,r]$ and $A$ of shape $[r,k]$. For a square matrix of width $12288$, as in GPT-3, the full change has about $151$ million entries. With $r=4$ the two thin matrices have $98304$. That is one entry in $1536$.
+A useful signal can also be small. Two classes may differ slightly along one direction while both vary widely along another. Keeping only the wide direction discards the distinction, and PCA, which never sees the labels, cannot know.
 
-There is a difference in how the thin matrices are found. PCA is given a table and compresses it. LoRA has no table of changes to look at. Its authors suspected that the useful change has a low rank, and they train the two thin matrices directly on the task. No components are computed and there is no guarantee that the result is the best approximation of anything.
+Without subtracting the mean, the first singular vector of data far from the origin points roughly towards the mean, and so describes where the data are instead of how they vary.
 
-The same narrow passage appears in <Link id="mla" />, which stores one short summary per token and rebuilds keys and values from it. And a linear autoencoder trained to rebuild its input with squared error spans, at its global minimum, the same sheet that PCA finds ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 12.4.2). With extra nonlinear layers before and after the code, the sheet may bend.
+The number $r$ is not determined by the method, since the error can only fall as $r$ grows. One may plot the remaining error $\sum_{j>r}s_j^2$ against $r$ and look for where it flattens. When the coordinates feed a later task, measuring that task at several $r$ is a more direct test than any fixed percentage of variance.
+
+</Section>
+
+<Section id="lora" title="Low rank in large models">
+
+A large matrix may contain few independent directions. If its rows lie near an $r$-dimensional subspace, a product of two thin matrices can stand in for it, one mapping down to $r$ numbers and one mapping back.
+
+LoRA uses this shape for fine-tuning ([Hu et al., 2021](https://arxiv.org/pdf/2106.09685), section 4.1). A pretrained weight matrix $W_0$ of shape $[d,k]$ stays frozen, and the change is parametrised as $BA$, with $B$ of shape $[d,r]$ and $A$ of shape $[r,k]$. For a square matrix of width $12288$, as in GPT-3, a full change has about $151$ million entries. With $r=4$ the two thin matrices have $98304$, one entry in $1536$.
+
+The thin matrices are found differently. PCA is given a matrix and approximates it. LoRA is given no matrix of changes. Its authors hypothesised that the change needed for adaptation has low intrinsic rank, and they train $B$ and $A$ directly on the task loss. No singular vectors are computed, and the result carries no guarantee of being the best approximation of any full update.
+
+The same bottleneck appears in <Link id="mla" />, which stores one short latent vector per token and rebuilds keys and values from it. A linear autoencoder trained to reconstruct its input under squared error also reaches the PCA subspace at its global minimum, although its two weight matrices need not have orthogonal columns or equal $V_r$ ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 12.4.2). With nonlinear layers on both sides of the code, the set of reconstructions can be curved.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you keep all components?</summary>
@@ -92,8 +128,15 @@ You lose nothing. The new coordinates are a rotation of the old ones, and every 
 </details>
 
 <details>
-<summary>The readings are spread evenly on a circle around the centre. Which direction does PCA choose?</summary>
-None in particular. The variation is the same in all directions, so one number keeps only half of it. A curved description would need just the angle.
+<summary>The points are spread evenly on a circle around the origin. Which direction does PCA choose?</summary>
+None in particular. The variance is the same in all directions, so one number keeps only half of it. A curved description would need just the angle.
+</details>
+
+<details>
+<summary>A centred data matrix has singular values 6, 3, 2 and 1. How many components keep 90% of the variance?</summary>
+
+Variance goes with the squares, $36$, $9$, $4$ and $1$, which add up to $50$. One component keeps $36/50=72\%$ and two keep $45/50=90\%$, so two suffice. Summing the singular values themselves would give the wrong fractions.
+
 </details>
 
 <details>
@@ -101,6 +144,6 @@ None in particular. The variation is the same in all directions, so one number k
 Yes. Every entry of the product may be nonzero. The entries are not free of each other, since all rows are mixtures of four rows.
 </details>
 
-Bishop section 12.1 derives the method twice, from spread and from error. Section 4.1 of the LoRA paper states the low rank hypothesis.
+Bishop section 12.1 derives the method twice, from variance and from error. Section 4.1 of the LoRA paper states the parametrisation.
 
 </Section>

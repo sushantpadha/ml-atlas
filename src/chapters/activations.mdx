@@ -8,7 +8,7 @@ A single nonlinear unit can already represent a function outside the affine fami
 
 > **Saturation.** A unit is saturated on an input when $\phi'(h)\approx0$. Backpropagation multiplies the gradient with respect to its output by this small factor to obtain the gradient with respect to its preactivation.
 
-The early standard choices were the sigmoid $s(h)=1/(1+e^{-h})$ and $\tanh h$, both of which saturate on each side. [LeCun, Bottou, Orr and Muller (1998)](http://yann.lecun.com/exdb/publis/pdf/lecun-98b.pdf#page=13) chose the weight scale so that a scaled tanh stayed in its nearly linear region. [Glorot and Bengio (2010)](https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf#page=3) watched sigmoid layers saturate during training. The rectifier or **ReLU**, $\max(0,h)$, saturates on one side only. [Glorot, Bordes and Bengio (2011)](https://proceedings.mlr.press/v15/glorot11a/glorot11a.pdf#page=2) proposed it for deep networks, following work by [Nair and Hinton (2010)](https://www.cs.toronto.edu/~hinton/absps/reluICML.pdf) with restricted Boltzmann machines. [Hendrycks and Gimpel (2016)](https://arxiv.org/pdf/1606.08415#page=2) later proposed the Gaussian error linear unit (GELU), $h\,\Phi(h)$, where $\Phi$ is the standard normal cumulative distribution function.
+The early standard choices were the sigmoid $s(h)=1/(1+e^{-h})$ and $\tanh h$, both of which saturate on each side. [LeCun, Bottou, Orr and Muller (1998)](http://yann.lecun.com/exdb/publis/pdf/lecun-98b.pdf#page=13) recommended a weight scale that keeps a scaled tanh mostly in its nearly linear region. [Glorot and Bengio (2010)](https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf#page=3) watched sigmoid layers saturate during training. The rectifier or **ReLU**, $\max(0,h)$, saturates on one side only. [Glorot, Bordes and Bengio (2011)](https://proceedings.mlr.press/v15/glorot11a/glorot11a.pdf#page=2) proposed it for deep networks, following work by [Nair and Hinton (2010)](https://www.cs.toronto.edu/~hinton/absps/reluICML.pdf) with restricted Boltzmann machines. [Hendrycks and Gimpel (2016)](https://arxiv.org/pdf/1606.08415#page=2) later proposed the Gaussian error linear unit (GELU), $h\,\Phi(h)$, where $\Phi$ is the standard normal cumulative distribution function.
 
 We ask what saturation does to a gradient, when an inactive unit stays inactive for good, and what to use.
 
@@ -36,7 +36,7 @@ The obvious repair is to use $w=4$, which restores a factor of $w\,s'(0)=1$. Whe
 
 A ReLU chain behaves differently. Along a path on which every unit is active the slopes are all one, and the derivative is the product of the weights. No factor shrinks because a preactivation is large. One inactive unit, however, sets the whole product to zero.
 
-In a layer of width greater than one, backpropagation from $h^{l+1}$ to $h^l$ multiplies the backward vector by $(W^{l+1})^\top$ and then, entry by entry, by $\phi'(h^l)$. Each entry of the input-to-output Jacobian is a sum of products over paths. For random networks at initialisation, the mean squared scale depends on the mean of $\phi'(h)^2$ under the preactivation distribution, under the conditions derived in [initialisation](#/initialisation/activations). For example, for independent, continuous, symmetric weights, zero bias and nonzero input, the ReLU slope is zero or one with equal probability. A weight variance of $2/n$ compensates for the resulting factor of one half in an equal-width layer with $n$ inputs per unit.
+In a layer of width greater than one, backpropagation from $h^{l+1}$ to $h^l$ multiplies the backward vector by $(W^{l+1})^\top$ and then, entry by entry, by $\phi'(h^l)$. Each entry of the input-to-output Jacobian is a sum of products over paths. For random networks at initialisation, the mean squared scale depends on the mean of $\phi'(h)^2$ under the preactivation distribution, under the conditions derived in [initialisation](#/initialisation/activations). For example, for independent, continuous, symmetric weights, zero bias and a nonzero input to the layer, the ReLU slope is zero or one with equal probability. A weight variance of $2/n$ compensates for the resulting factor of one half in an equal-width layer with $n$ inputs per unit.
 
 ### Saturation at the output
 
@@ -58,13 +58,13 @@ A **leaky** ReLU, $\max(ah,h)$ with $0<a<1$, has slope $a$ on the negative side,
 
 | Activation | What it buys | What it costs |
 | --- | --- | --- |
-| tanh | bounded, mean zero for symmetric inputs, linear near zero | saturates on both sides |
+| tanh | bounded, mean zero for preactivations symmetric about zero, linear near zero | saturates on both sides |
 | sigmoid | a value in $(0,1)$, so it suits gates and probabilities | slope at most $1/4$, nonzero mean |
 | ReLU | slope one when active, cheap | dead units, positive mean if active with positive probability |
 | leaky, PReLU | gradient on both sides | one more constant or parameter |
 | GELU, SiLU | smooth, gradient for moderately negative $h$ | saturates to zero far on the left |
 
-For a hidden layer of an ordinary network, ReLU is a reasonable first choice, and GELU is common in <Link id="transformer-mlp">transformer MLPs</Link>. The sigmoid linear unit (SiLU), $h\,s(h)$, replaces the Gaussian cumulative distribution function in GELU with a sigmoid. <Link id="swiglu">SwiGLU</Link> multiplies a SiLU branch by a linear one. The [anchor's comparison](#/initialisation/activations) reports small differences in the proposing authors' CIFAR-10 experiments.
+For a hidden layer of an ordinary network, ReLU is a reasonable first choice, being the most common one ([Murphy, section 13.4.3](https://probml.github.io/pml-book/book1.html)), and GELU is common in <Link id="transformer-mlp">transformer MLPs</Link>. The sigmoid linear unit (SiLU), $h\,s(h)$, replaces the Gaussian cumulative distribution function in GELU with a sigmoid and is named in [the same paper](https://arxiv.org/pdf/1606.08415#page=2). <Link id="swiglu">SwiGLU</Link> multiplies a SiLU branch by a linear one. The [anchor's comparison](#/initialisation/activations) reports small differences in the proposing authors' CIFAR-10 experiments.
 
 The rectifier also appears outside networks. The soft threshold of the <Link id="lasso">lasso</Link> is a difference of two shifted ReLUs, $\max(0,z-\lambda)-\max(0,-z-\lambda)$. It is zero for $\lvert z\rvert\le\lambda$, the same flat region that stops a gradient here and produces exact zeros there.
 

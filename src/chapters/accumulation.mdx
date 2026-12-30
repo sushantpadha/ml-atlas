@@ -40,11 +40,13 @@ clear gradients
 for each of k microbatches:
     loss = mean loss of this microbatch / k
     backward(loss)          # adds into the stored gradient
-clip gradients if needed
+clip gradients if needed      # only now, on the completed sum
 optimiser step              # one step for all k
 ~~~
 
-The unequal case catches people at the end of an epoch. Split the four examples as three and one. The averages are $4$ and $8$. Half of each gives $6$, which is wrong. Weights of three quarters and one quarter give $5$ again. The same trap appears in language models when microbatches contain different numbers of real tokens and the loss averages over tokens.
+Under float16 loss scaling, [PyTorch's example](https://docs.pytorch.org/docs/2.16/notes/amp_examples.html#gradient-accumulation) keeps one scale for all $k$ pieces, then unscales, clips, steps and updates the scale once.
+
+The unequal case catches people at the end of an epoch. Split the four examples as three and one. The averages are $4$ and $8$. Half of each gives $6$, which is wrong. Weights of three quarters and one quarter give $5$ again. The same trap appears in language models when microbatches contain different numbers of real tokens and the loss averages over tokens. [Lambert et al. (2024, Section 4.3.2)](https://arxiv.org/pdf/2411.15124) traced a performance gap in their Tulu 3 fine-tuning largely to averaging per microbatch, and switched to a summed loss with an adjusted learning rate.
 
 </Section>
 
@@ -52,9 +54,9 @@ The unequal case catches people at the end of an epoch. Split the four examples 
 
 Activation memory now follows the microbatch. The gradient buffer was there anyway. So the peak of a batch of $32$ is nearly the peak of a batch of $8$.
 
-The arithmetic is unchanged. You still run $32$ examples forward and backward. Accumulation does not make training faster, and with small microbatches it can be slower, because the matrix units prefer more tokens per read of the weights.
+The arithmetic is unchanged. You still run $32$ examples forward and backward. Accumulation does not make training faster, and with small microbatches it can be slower. A product of a $b\times d$ input with $d\times k$ weights does $bdk$ multiplications for $dk+bd$ numbers read, a ratio that falls as $b$ shrinks.
 
-You also take fewer optimiser steps per epoch. Compared with stepping after every $8$ examples you take a quarter as many, each with a less noisy gradient. If the noise of examples is independent, averaging four times as many halves its standard deviation. People often raise the learning rate to go with it.
+You also take fewer optimiser steps per epoch. Compared with stepping after every $8$ examples you take a quarter as many, each with a less noisy gradient. If the noise of examples is independent, averaging four times as many halves its standard deviation. [Goyal et al. (2017, Section 2.1)](https://arxiv.org/pdf/1706.02677) multiply the learning rate by $k$ when the batch grows $k$ times, a rule they tested with momentum SGD and warmup on ImageNet.
 
 <CodeOnly>
 
@@ -99,7 +101,7 @@ The loss is zero and so is the gradient. Accumulate a thousand of those and you 
 
 <details>
 <summary>You forget to divide the loss by k and train with plain SGD. What changes?</summary>
-The step is k times larger, as if you had raised the learning rate by k. With Adam the effect is much weaker, since it divides by the size of the gradient.
+The stored gradient is k times too large, so the step is too, as if you had raised the learning rate by k. Adam divides by a running size of the gradient, so without clipping and with a negligible epsilon a constant factor cancels.
 </details>
 
 <details>

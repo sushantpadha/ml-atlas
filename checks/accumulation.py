@@ -33,4 +33,23 @@ assert not torch.allclose(bn(v), torch.cat([bn(p) for p in v.split(8)]))
 s = torch.randn(1, 1, dtype=torch.double, requires_grad=True)
 l = loss_of(s, torch.tensor([0])); l.backward()
 assert l.item() == 0 and s.grad.item() == 0
+# a sum loss divided by the token count of the whole batch, not of each microbatch
+tok = [torch.ones(2, dtype=torch.double), 4 * torch.ones(6, dtype=torch.double)]
+joint = torch.cat(tok).mean()
+assert joint == 3.25 and sum(t.mean() for t in tok) / 2 == 2.5
+assert sum(t.sum() for t in tok) / 8 == joint
+# forgetting to divide by k: SGD steps k times further, Adam (tiny eps, no clipping) does not
+def steps(opt, factor):
+    w = torch.zeros(3, dtype=torch.double, requires_grad=True)
+    o = opt([w])
+    for g in ([1., -2., 3.], [2., 1., -1.]):
+        w.grad = factor * torch.tensor(g, dtype=torch.double); o.step()
+    return w.detach()
+sgd = lambda p: torch.optim.SGD(p, lr=.1)
+adam = lambda p: torch.optim.Adam(p, lr=.1, eps=1e-12)
+assert torch.allclose(steps(sgd, 4), 4 * steps(sgd, 1))
+assert torch.allclose(steps(adam, 4), steps(adam, 1))
+# multiplications per number read for a b by d by k product: b d k / (d k + b d)
+ratio = [b * 512 * 512 / (512 * 512 + b * 512) for b in (8, 32)]
+assert ratio[0] < ratio[1] and round(ratio[0], 1) == 7.9 and round(ratio[1], 1) == 30.1
 print("ok")

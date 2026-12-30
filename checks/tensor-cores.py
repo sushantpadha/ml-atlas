@@ -22,7 +22,8 @@ def slowdown(f, ratio=16):
     return 1 - f + ratio * f
 assert isclose(slowdown(.01), 1.15) and isclose(slowdown(1 / 15), 2)
 assert round(100 / 15) == 7
-# tensor core operations per clock from published peaks (Scaling Book table)
-h100 = 989.5e12 / (132 * 4 * 1.83e9)
-print("H100 operations per clock and tensor core at 1.83 GHz:", round(h100))
+# tensor peak over float32 peak: V100, A100, H100 (dense is half the sparse 1979), B200
+assert [round(x) for x in (125 / 15.7, 312 / 19.5, 1979 / 2 / 67, 2300 / 80)] == [8, 16, 15, 29]
+# A100 FP16 without tensor cores
+assert round(312 / 78) == 4
 print("ok")

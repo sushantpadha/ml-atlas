@@ -56,13 +56,13 @@ Suppose $1\%$ of a model's operations are of that kind. Before reading on, guess
 
 Count time in units of tensor core work. The matrix part takes $0.99$. The rest takes $0.01\times16=0.16$. The total is $1.15$, so one percent of the operations costs fifteen percent of the time. FlashAttention-2 starts from this observation.
 
-Newer generations raise the stakes. A tensor core does $256$ operations per clock on a V100, $512$ on an A100 and $1024$ on an H100, by the Scaling Book's count from published peaks. The ordinary cores have not kept pace.
+The ratio depends on the generation. Dense FP16 tensor core peak over float32 peak is about $8$ on a V100 and $16$ on an A100 (NVIDIA's A100 whitepaper), about $15$ on an H100 ([NVIDIA](https://www.nvidia.com/en-us/data-center/h100/)) and about $29$ on a B200 ([Scaling Book](https://jax-ml.github.io/scaling-book/gpus/)).
 
-You get tensor cores through torch.matmul when the inputs use a supported type. Float32 inputs may run on the ordinary cores. The A100 also offers TF32, which keeps the float32 range with fewer digits. That is one more reason to train in mixed precision, which is the next topic.
+You get tensor cores through torch.matmul when the inputs use a supported type. By default PyTorch computes float32 matrix products in float32, which the A100's tensor cores do not offer. The A100 also offers TF32, which keeps the float32 range with fewer digits, and torch.set_float32_matmul_precision permits its use. That is one more reason to train in mixed precision, which is the next topic.
 
 <details>
 <summary>What happens if you run an element-wise product in float16?</summary>
-It uses the ordinary cores. Each output needs its own two inputs, so there is nothing for a matrix unit to share. You still gain from moving half the bytes.
+It uses the ordinary cores, whose float16 peak on an A100 is $78$ TFLOPS against $312$. Each output needs its own two inputs, so there is nothing for a matrix unit to share. You still gain from moving half the bytes.
 </details>
 
 <details>

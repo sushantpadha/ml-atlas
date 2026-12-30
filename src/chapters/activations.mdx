@@ -1,14 +1,14 @@
-A network needs a nonlinear function between its affine layers, or depth adds nothing. The same function then appears a second time, since backpropagation multiplies by its derivative at every unit it passes. Where that derivative is near zero the unit is saturated, and the weights behind it receive little gradient. We follow this derivative through one chain of units, separate saturation from the death of a unit, and compare the common choices. The main limit is that a single path does not determine the gradient of a wide network, whose typical scale is the subject of [initialisation](#/initialisation/activations).
+A network needs a nonlinear function between its affine layers, or the whole stack represents only an affine map. The same function appears in backpropagation, which multiplies the incoming gradient at each unit by its derivative. Where that derivative is near zero the unit is saturated. We follow this derivative through one chain of units, separate saturation from the death of a unit, and compare the common choices. The main limit is that a single path does not determine the gradient of a wide network, whose typical scale at the start of training is the subject of [initialisation](#/initialisation/activations).
 
 <Section id="introduction" title="Introduction and history">
 
 A composition of affine maps is affine, so however many are stacked, the network computes no more than one of them. The <Link id="mlp">multilayer perceptron</Link> escapes this by applying a function $\phi$, the **activation**, to each entry of each layer's output before the next layer reads it. In layer $l$ we write $h^l=W^lx^{l-1}+b^l$ for the **preactivation** and $x^l=\phi(h^l)$ for the activation vector, with $x^0$ the input. (Elsewhere in the book $h$ counts attention heads. Here it is this vector.)
 
-Almost any nonlinear $\phi$ lets a wide enough network represent what a linear one cannot, so expressiveness alone does not select one. Training does. By the chain rule, the <Link id="gradients">gradient</Link> that reaches an early layer has passed through $\phi'$ once in every later layer.
+A single nonlinear unit can already represent a function outside the affine family, so this requirement leaves many choices for $\phi$. Those choices differ in how they affect training. By the chain rule, the <Link id="gradients">gradient</Link> that reaches an early layer has passed through $\phi'$ once in every later layer that uses the activation.
 
-> **Saturation.** A unit is saturated on an input when $\phi'(h)\approx0$. The gradient through it on that input is then close to zero, whatever the size of the error that the network makes.
+> **Saturation.** A unit is saturated on an input when $\phi'(h)\approx0$. Backpropagation multiplies the gradient with respect to its output by this small factor to obtain the gradient with respect to its preactivation.
 
-The early standard choices were the sigmoid $s(h)=1/(1+e^{-h})$ and $\tanh h$, both of which saturate on each side. [LeCun, Bottou, Orr and Muller (1998)](http://yann.lecun.com/exdb/publis/pdf/lecun-98b.pdf#page=13) chose the weight scale so that a scaled tanh stayed in its nearly linear region. [Glorot and Bengio (2010)](https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf#page=3) watched sigmoid layers saturate during training. The rectifier or **ReLU**, $\max(0,h)$, saturates on one side only. [Glorot, Bordes and Bengio (2011)](https://proceedings.mlr.press/v15/glorot11a/glorot11a.pdf#page=2) proposed it for deep networks, building on work by Nair and Hinton (2010) with restricted Boltzmann machines, and [Hendrycks and Gimpel (2016)](https://arxiv.org/pdf/1606.08415) later proposed a smooth relative, GELU.
+The early standard choices were the sigmoid $s(h)=1/(1+e^{-h})$ and $\tanh h$, both of which saturate on each side. [LeCun, Bottou, Orr and Muller (1998)](http://yann.lecun.com/exdb/publis/pdf/lecun-98b.pdf#page=13) chose the weight scale so that a scaled tanh stayed in its nearly linear region. [Glorot and Bengio (2010)](https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf#page=3) watched sigmoid layers saturate during training. The rectifier or **ReLU**, $\max(0,h)$, saturates on one side only. [Glorot, Bordes and Bengio (2011)](https://proceedings.mlr.press/v15/glorot11a/glorot11a.pdf#page=2) proposed it for deep networks, following work by [Nair and Hinton (2010)](https://www.cs.toronto.edu/~hinton/absps/reluICML.pdf) with restricted Boltzmann machines. [Hendrycks and Gimpel (2016)](https://arxiv.org/pdf/1606.08415#page=2) later proposed the Gaussian error linear unit (GELU), $h\,\Phi(h)$, where $\Phi$ is the standard normal cumulative distribution function.
 
 We ask what saturation does to a gradient, when an inactive unit stays inactive for good, and what to use.
 
@@ -30,27 +30,27 @@ Each layer contributes a weight and a slope. The slopes of three activations at 
 | tanh, $1-\tanh^2h$ | $0.071$ | $1$ | $0.071$ | $0.00018$ |
 | ReLU | $0$ | undefined | $1$ | $1$ |
 
-(At $h=0$ libraries pick a value for the ReLU slope, usually zero.) The sigmoid slope never exceeds $1/4$. With $\lvert w\rvert=1$, a ten-unit sigmoid chain therefore has a derivative of at most $4^{-10}\approx9.5\times10^{-7}$.
+(PyTorch uses zero for the ReLU slope at $h=0$.) Since $p(1-p)=1/4-(p-1/2)^2$ for $p=s(h)$, the sigmoid slope never exceeds $1/4$. With $\lvert w\rvert=1$, the magnitude of the derivative in a ten-unit sigmoid chain is therefore at most $4^{-10}\approx9.5\times10^{-7}$.
 
-The obvious repair is to use $w=4$, which restores a factor of $w\,s'(0)=1$. Whether it works depends on where the preactivations settle. With $b=-2$ the value $x=0.5$ is reproduced by every layer, $h=0$ throughout, and each factor is exactly one. With $b=0$ the same weight drives the chain towards $x\approx0.981$, where $h\approx3.92$. There the factor is $4s'(h)\approx0.076$, and ten layers give about $6.5\times10^{-12}$. A large weight multiplies the slope, but it also pushes the next unit further into saturation unless the bias cancels the shift. The weight scale and the activation cannot be chosen separately.
+The obvious repair is to use $w=4$, which restores a factor of $w\,s'(0)=1$. Whether it works depends on where the preactivations settle. With $b=-2$ the input $x^0=0.5$ is reproduced by every layer, $h=0$ throughout, and each factor is exactly one. With $b=0$ the same weight drives that input towards the fixed point $x=s(4x)\approx0.981$, where $h\approx3.92$. At the fixed point the factor is $4s'(h)\approx0.076$, and ten layers give about $6.5\times10^{-12}$. Starting at $x^0=0.5$ gives a larger derivative of $5.5\times10^{-11}$ because the first few slopes are larger. Increasing the weight here multiplies the slope directly while pushing the next unit further into saturation through its preactivation.
 
 A ReLU chain behaves differently. Along a path on which every unit is active the slopes are all one, and the derivative is the product of the weights. No factor shrinks because a preactivation is large. One inactive unit, however, sets the whole product to zero.
 
-In a layer of width greater than one, the backward vector is multiplied by $(W^{l+1})^\top$ and then, entry by entry, by $\phi'(h^l)$, and the derivative from input to output is a sum of such products over all paths. The relevant quantity is then the average of $\phi'(h)^2$ over the units. [Initialisation](#/initialisation/activations) computes it for each activation and derives the weight variance that compensates for it, for example $2/n$ for ReLU with $n$ inputs per unit.
+In a layer of width greater than one, backpropagation from $h^{l+1}$ to $h^l$ multiplies the backward vector by $(W^{l+1})^\top$ and then, entry by entry, by $\phi'(h^l)$. Each entry of the input-to-output Jacobian is a sum of products over paths. For random networks at initialisation, the mean squared scale depends on the mean of $\phi'(h)^2$ under the preactivation distribution, under the conditions derived in [initialisation](#/initialisation/activations). For example, for independent, continuous, symmetric weights, zero bias and nonzero input, the ReLU slope is zero or one with equal probability. A weight variance of $2/n$ compensates for the resulting factor of one half in an equal-width layer with $n$ inputs per unit.
 
 ### Saturation at the output
 
-The output layer is a special case that can be repaired exactly. For a sigmoid output $p=s(h)$ and a label $y\in\{0,1\}$, the derivative of the <Link id="cross-entropy">log loss</Link> with respect to $h$ is $p-y$. The factor $s'(h)=p(1-p)$ cancels, so a confident wrong answer still sends back a gradient of size near one. No such cancellation is available for a hidden unit, whose downstream computation is not matched to it.
+The output layer is a special case. For a sigmoid output $p=s(h)$ and a label $y\in\{0,1\}$, the derivative of the <Link id="cross-entropy">log loss</Link> with respect to $p$ is $(p-y)/(p(1-p))$. In the chain rule this denominator cancels $s'(h)=p(1-p)$, so the derivative with respect to $h$ is $p-y$. A confident wrong answer still sends back a gradient of size near one. The downstream computation of a hidden unit generally supplies no such cancellation.
 
 </Section>
 
 <Section id="dead" title="Dead units">
 
-A ReLU that is inactive on one input is doing its job, since it makes the network's response depend on which units are on. A unit is **dead** when it is inactive on every training input. For each example the gradient of its incoming weights is $\delta\,x^{l-1}$, where the backward value $\delta$ contains the factor $\phi'(h)=0$. All of these vanish, and so does their sum.
+A ReLU can be inactive on some inputs and active on others. A unit is **dead** when it is inactive on every training input. Using zero for the derivative at the kink, the gradient of its incoming weights is $\delta\,x^{l-1}$ for each example, where the backward value $\delta$ contains the factor $\phi'(h)=0$. Its bias gradient is $\delta$, so both data gradients vanish across the batch.
 
-For example, the unit $\max(0,x-2)$ on inputs in $[-1,1]$ never has a positive preactivation. Gradient descent on the data loss leaves its weight and bias where they are. Weight decay scales both by the same positive factor, which keeps the sign of $h$ on every input. A unit in the first layer, whose inputs are the fixed data, therefore stays dead under plain gradient descent. This conclusion needs both conditions. With momentum, velocity accumulated before the unit died can still move it. In a deeper layer the inputs $x^{l-1}$ change as earlier weights are updated, which can make the unit active again.
+For example, the unit $\max(0,x-2)$ on inputs in $[-1,1]$ never has a positive preactivation. Gradient descent on the data loss leaves its weight and bias where they are, so a first-layer unit with fixed inputs stays dead. The same argument extends to decay that multiplies both weight and bias by the same positive factor, since it preserves the sign of $h$. Other updates can move the preactivation. With momentum, velocity accumulated before the unit died can still move its parameters. In a deeper layer the inputs $x^{l-1}$ can change as earlier weights are updated, which can make the unit active again.
 
-A **leaky** ReLU, $\max(ah,h)$ with a small $a>0$, has slope $a$ on the negative side, so an inactive unit still receives a gradient. The slope can also be learned, which is the PReLU of [He et al. (2015)](https://arxiv.org/pdf/1502.01852). The chance that a random network is already dead before training is small at practical widths, and [the anchor](#/initialisation/activations) gives the bound. Units more often die through a large update that moves a bias far negative.
+A **leaky** ReLU, $\max(ah,h)$ with $0<a<1$, has slope $a$ on the negative side, so it can pass a gradient there. In the parametric ReLU (**PReLU**) of [He et al. (2015)](https://arxiv.org/pdf/1502.01852#page=2), the negative-side slope is learned. [Initialisation](#/initialisation/activations) gives a width- and depth-dependent bound on the probability that a whole randomly initialised network is already constant on its input domain. An individual unit can also die during training if an update makes all its training preactivations nonpositive.
 
 </Section>
 
@@ -58,13 +58,13 @@ A **leaky** ReLU, $\max(ah,h)$ with a small $a>0$, has slope $a$ on the negative
 
 | Activation | What it buys | What it costs |
 | --- | --- | --- |
-| tanh | bounded, zero-centred, linear near zero | saturates on both sides |
+| tanh | bounded, mean zero for symmetric inputs, linear near zero | saturates on both sides |
 | sigmoid | a value in $(0,1)$, so it suits gates and probabilities | slope at most $1/4$, nonzero mean |
-| ReLU | slope one when active, cheap | dead units, nonzero mean |
+| ReLU | slope one when active, cheap | dead units, positive mean if active with positive probability |
 | leaky, PReLU | gradient on both sides | one more constant or parameter |
 | GELU, SiLU | smooth, gradient for moderately negative $h$ | saturates to zero far on the left |
 
-For a hidden layer of an ordinary network, ReLU is a reasonable first choice, and GELU is common in transformers. <Link id="swiglu">SwiGLU</Link> multiplies a SiLU branch by a linear one. The published accuracy differences between the rectifier family and its smooth relatives are small and come from the proposing authors' own experiments. The [anchor's comparison](#/initialisation/activations) reports them.
+For a hidden layer of an ordinary network, ReLU is a reasonable first choice, and GELU is common in <Link id="transformer-mlp">transformer MLPs</Link>. The sigmoid linear unit (SiLU), $h\,s(h)$, replaces the Gaussian cumulative distribution function in GELU with a sigmoid. <Link id="swiglu">SwiGLU</Link> multiplies a SiLU branch by a linear one. The [anchor's comparison](#/initialisation/activations) reports small differences in the proposing authors' CIFAR-10 experiments.
 
 The rectifier also appears outside networks. The soft threshold of the <Link id="lasso">lasso</Link> is a difference of two shifted ReLUs, $\max(0,z-\lambda)-\max(0,-z-\lambda)$. It is zero for $\lvert z\rvert\le\lambda$, the same flat region that stops a gradient here and produces exact zeros there.
 
@@ -72,7 +72,7 @@ The rectifier also appears outside networks. The soft threshold of the <Link id=
 
 <Section id="limits" title="Limits and open questions">
 
-The chain shows how one path fails. It does not show that a network with some saturated units is in trouble, since other paths may carry the gradient. Nor does a healthy average slope at initialisation say anything about later steps, when the weights and therefore the preactivations have moved. In practice one records, layer by layer, the fraction of units that are saturated or dead on a batch, together with the size of the backward vectors.
+The chain shows how one path fails, while other paths in a wide network may still carry the gradient. An average slope measured at initialisation describes the initial weights and preactivations, both of which can change during training. One diagnostic is to record the fraction of preactivations with small slopes in each batch alongside the norms of the backward vectors. To test whether a ReLU is dead on the training set, check whether it ever activates across the set.
 
 ### Check yourself
 

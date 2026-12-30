@@ -4,7 +4,7 @@ Double the length of a text and attention scores four times as many pairs. Most 
 
 Often the useful tokens are close by. So set a limit. Each token may read itself and a fixed number of tokens before it. Call the total the window $W$. Everything further back is masked.
 
-Now each new token costs $W$ scores, however long the text has become. Doubling the text doubles the work and no more. This is sliding-window attention.
+After the window fills, each new token needs $W$ scores if the implementation computes only allowed pairs. For fixed $W$, the total number of scores grows linearly with sequence length. This is sliding-window attention.
 
 </Section>
 
@@ -25,7 +25,7 @@ But layers stack. In the first layer token five read tokens three to five. When 
 <figcaption>Allowed pairs for eight tokens and a window of three. Filled cells are scored. Outlined cells are allowed by a causal mask and skipped by the window. The reach is the earliest token that can influence token 7.</figcaption>
 </figure>
 
-Each layer adds two more tokens to the reach. A stack of $32$ layers with a window of $4096$, as in Mistral 7B, reaches about $131000$ tokens back on paper.
+Each layer adds two more tokens to the reach. Jiang et al. (2023, [Section 2 and Table 1](https://arxiv.org/pdf/2310.06825#page=2)) report a theoretical span of about $131000$ tokens for Mistral 7B, with $32$ layers and a window of $4096$. Table 1 lists a context length of $8192$.
 
 On paper is the right phrase. A fact from far away has to be picked up and passed on by a chain of tokens, and at every link it is blended with other things. Direct attention fetches the original row in one step. Reach tells you what is possible. It does not tell you what the model will manage.
 
@@ -38,10 +38,10 @@ $$
 For $N=8$ and $W=3$ this is $24-3=21$, against $36$ for the full triangle. For the reach, let $r_l$ be the number of tokens visible after $l$ layers, counting the token itself. One more layer extends the oldest visible token by $W-1$ places.
 
 $$
-r_0=1,\qquad r_l=r_{l-1}+(W-1)\quad\Rightarrow\quad r_L=1+L(W-1).
+r_0=1,\qquad r_l=\min\{i+1,r_{l-1}+W-1\}\quad\Rightarrow\quad r_L=\min\{i+1,1+L(W-1)\}.
 $$
 
-With $W=3$ and $L=3$ that is $7$ tokens, so token seven reaches token one. For $W=4096$ and $L=32$ the formula gives $131041$. The paper rounds this to $W L=131072$, about $131$K.
+With $W=3$ and $L=3$ that is $7$ tokens, so token seven reaches token one. For $W=4096$ and $L=32$ our convention gives an untruncated reach of $131041$ tokens, including the query position. The paper instead estimates the maximum backward distance as $WL=131072$, the same to the reported precision.
 
 ~~~text
 for each new token at position i:
@@ -59,7 +59,7 @@ There is a second gift. A token that has left the window will never be read agai
 
 With three slots, token $5$ lands in slot two, token $6$ in slot zero and token $7$ in slot one. The slots are out of order. That does no harm, because attention ignores the order of its keys and the position signal was applied before they were stored.
 
-The cost of writing now stays flat. A normal cache grows with every token. This one is full after $W$ tokens and stays that size.
+Both the full causal cache and the rolling cache write one key and one value per token. The full cache retains every pair, while the rolling cache stops growing after $W$ tokens.
 
 You have seen the shape of this idea in image models. A convolution looks at a small neighbourhood and stacks layers to see more. The difference is that a convolution uses the same weights everywhere, while attention computes new weights for each window.
 
@@ -80,6 +80,6 @@ About 126 million, against about 537 million for the full causal triangle. That 
 No. Every earlier token is still inside the window, so the mask is the ordinary causal one.
 </details>
 
-Section 2 of the Mistral 7B paper covers the window, the reach and the rolling cache. Section 3.1 of the Longformer paper gives the linear cost.
+Jiang et al. (2023, [Section 2](https://arxiv.org/pdf/2310.06825#page=2)) describe the rolling cache. Beltagy et al. (2020, [Section 3.1](https://arxiv.org/pdf/2004.05150#page=3)) derive the linear cost for a bidirectional local window.
 
 </Section>

@@ -5,56 +5,56 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 
 ## shapes: Shapes, batching and broadcasting
 
-Broadcasting aligns axes from the right. A singleton tells the operation which input to reuse.
+Broadcasting matches the axes of two arrays by position, counting from the last, and lets an axis of size one be read at any size. It cannot see what an axis means, so when axes of different meanings have equal sizes, a wrong alignment runs and returns an output of the correct shape.
 - full, reviewed. Has text, exercises.
 - teaches: Broadcasting.
 - graph-edges: needed by dot, matmul, gradients, mlp, convolution, tokens, embeddings, heads, transformer-mlp, data; same idea as tokens.
 
 ## dot: Vectors and dot products as similarity
 
-It sums pairwise coordinate products, so unit vectors have a larger dot product when their directions align.
+The dot product of two nonzero vectors is the product of their lengths and the cosine of the angle between them, so as a similarity score it mixes direction with length. On vectors of unit length, ranking by dot product, by cosine and by Euclidean distance gives the same order.
 - full, reviewed. Has text, exercises.
 - teaches: Dot product, Cosine similarity, Cauchy-Schwarz inequality.
 - graph-edges: needs shapes; needed by matmul, projections, gradients, kernels, nearest-neighbours, attention, representation; same idea as rope, rmsnorm.
 
 ## matmul: Matrices as maps and matmul as many dot products
 
-Entry i,j is the dot product of row i of the left matrix and column j of the right matrix.
+Each entry of a matrix product is the dot product of a row of the left matrix and a column of the right one. This definition is the one under which the product of two matrices applies one linear map and then the other.
 - full, reviewed. Has text, exercises.
 - teaches: Matrix multiplication.
 - graph-edges: needs dot, shapes; needed by least-squares, eigenvectors, svd, gradients, chain, linear, softmax, mlp, convolution, word2vec, embeddings, attention, heads, state-space-models, naive-matmul, precision, tensor-parallel; same idea as embeddings.
 
 ## projections: Projections
 
-The projection is its component along the line, found by a dot product divided by the line vector's squared norm.
+The point of a line closest to a vector is the one whose error is at a right angle to the line. For the line through the origin along a nonzero vector u, the point closest to x is u scaled by the dot product of u and x divided by the squared length of u.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs dot; needed by least-squares; covered by linear; same idea as linear.
 
 ## least-squares: Least squares
 
-Choose parameters that minimize the sum of squared residuals, or project the targets onto the design matrix's column space.
+When linear equations have no exact solution, least squares takes the coefficients that minimise the sum of squared residuals. The fitted vector is then the projection of the target onto the column space of the matrix and is unique, while the coefficients are unique only if the columns are linearly independent.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs projections, matmul; covered by linear; same idea as kaplan-scaling.
 
 ## eigenvectors: Eigenvectors
 
-An eigenvector changes only by its eigenvalue when the matrix acts on it.
+An eigenvector of a square matrix is a nonzero vector that the matrix only scales, by a factor called its eigenvalue. A real symmetric matrix has an orthonormal basis of eigenvectors with real eigenvalues, and in that basis it scales each coordinate separately.
 - standard, planned. Has nothing yet.
 - teaches: Eigenvector, Eigenvalue.
 - graph-edges: needs matmul; needed by svd; generalised by svd.
 
 ## svd: Singular value decomposition
 
-SVD rotates into input directions, scales by singular values, then rotates into output directions.
+Every real matrix takes some orthonormal input directions to orthogonal output directions, stretching each by a non-negative singular value. It is therefore a change of orthonormal input axes, a scaling and a change of orthonormal output axes, and the number of nonzero singular values is its rank.
 - standard, planned. Has nothing yet.
 - teaches: Singular value decomposition, Singular value.
 - graph-edges: needs matmul, eigenvectors; needed by low-rank, pca; same idea as lora; generalises eigenvectors.
 
 ## low-rank: Low-rank approximation
 
-Keep the largest singular values and their vectors to get the best rank-k approximation in Frobenius norm.
+Keeping the r largest singular values of a matrix and their singular vectors gives a matrix of rank at most r that is closest to the original in Frobenius norm. Stored as two thin factors, an m by n matrix of rank r takes (m + n) r numbers in place of m n.
 - standard, planned. Has nothing yet.
 - teaches: Low-rank approximation.
 - graph-edges: needs svd; needed by factorisation, lora; same idea as kernel-approximation, heads, mla, attention-matrix.

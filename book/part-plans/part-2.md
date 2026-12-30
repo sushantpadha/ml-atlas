@@ -71,7 +71,7 @@ An Inception module applies filters of several sizes to the same input in parall
 A residual block returns its input plus the output of a small network, so a zero network gives the identity and the gradient has a direct term that no weight matrix multiplies. The gradient stays bounded if the Jacobian of every such network has norm of order one over the depth, while a large correction can cancel it or make it grow exponentially.
 - full, reviewed. Has text, exercises.
 - teaches: Residual connection.
-- graph-edges: needs mlp, backprop; needed by block; covered by initialisation; same idea as boosting; fixes initialisation.
+- graph-edges: needs mlp, backprop; needed by block; covered by initialisation; same idea as boosting, lstm; fixes initialisation.
 
 ## batchnorm: Batch norm
 
@@ -103,35 +103,35 @@ Data augmentation trains on randomly transformed copies of each input while keep
 
 ## word2vec: Word2vec
 
-Predicting nearby words or their contexts trains embeddings that reflect co-occurrence patterns.
+Word2vec learns a vector for each word by training it to predict, or be predicted by, the words around it. With negative sampling drawn by word frequency and enough dimensions, the best dot product of a word vector and a context vector is their pointwise mutual information minus the logarithm of the number of negatives, which ties the vectors to co-occurrence counts.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs matmul, sgd; covered by embeddings; same idea as embeddings.
+- graph-edges: needs matmul, sgd, softmax; covered by embeddings; same idea as embeddings.
 
 ## rnn: RNNs
 
-An RNN updates a shared hidden state using the current input and previous state.
+A recurrent network updates a hidden state from the current input and the previous state, with the same weights at every step, so it accepts sequences of any length. The gradient across many steps is a product of one Jacobian per step, which can shrink or grow exponentially with the distance.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs mlp, backprop; needed by lstm, seq2seq, state-space-models; same idea as linear-attention, chain-of-thought; fixed by lstm.
 
 ## lstm: LSTMs
 
-An LSTM uses gates and a cell state to control writing, keeping and reading information.
+An LSTM keeps a cell state that it changes by addition, with learned gates that decide what to write, keep and read. Along this direct path the gradient is scaled at each step only by the gate that keeps the state, so it can survive many steps while that gate stays near one.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs rnn, backprop; needed by seq2seq; same idea as swiglu; fixes rnn.
+- graph-edges: needs rnn, backprop; needed by seq2seq; same idea as residual, swiglu; fixes rnn.
 
 ## seq2seq: Sequence to sequence models
 
-An encoder represents the input and a decoder generates output tokens conditioned on that representation.
+A sequence to sequence model encodes the input into a state of fixed size, and a decoder produces the output one token at a time from that state and the tokens before. Input and output can then differ in length, but everything about the input must pass through the one state.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs rnn, lstm; needed by bahdanau-attention.
 
 ## bahdanau-attention: Bahdanau attention
 
-The decoder scores encoder states and uses their softmax-weighted sum as a step-specific context.
+Bahdanau attention keeps an encoder state for every source position and, before each output token, scores each one against the decoder state with a small network. The softmax of the scores weights the encoder states into a context vector for that step.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs seq2seq, softmax; covered by attention; same idea as attention.

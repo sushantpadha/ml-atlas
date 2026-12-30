@@ -4121,5 +4121,77 @@
     "url": "https://arxiv.org/pdf/2111.07832",
     "bestFor": "Masked patches inside self-distillation",
     "opened": "2026-12-30"
+  },
+  "glorot11": {
+    "title": "Deep Sparse Rectifier Neural Networks",
+    "authors": "Glorot, Bordes and Bengio",
+    "year": 2011,
+    "url": "https://proceedings.mlr.press/v15/glorot11a/glorot11a.pdf",
+    "bestFor": "The case for rectifiers and Table 1",
+    "opened": "2026-12-30"
+  },
+  "lecun98b": {
+    "title": "Efficient BackProp",
+    "authors": "LeCun et al.",
+    "year": 1998,
+    "url": "http://yann.lecun.com/exdb/publis/pdf/lecun-98b.pdf",
+    "bestFor": "Section 4.6 on weight scale",
+    "opened": "2026-12-30"
+  },
+  "preact": {
+    "title": "Identity Mappings in Deep Residual Networks",
+    "authors": "He et al.",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1603.05027",
+    "bestFor": "Table 1 on shortcut changes",
+    "opened": "2026-12-30"
+  },
+  "highway": {
+    "title": "Highway Networks",
+    "authors": "Srivastava, Greff and Schmidhuber",
+    "year": 2015,
+    "url": "https://arxiv.org/pdf/1505.00387",
+    "bestFor": "Gated shortcuts",
+    "opened": "2026-12-30"
+  },
+  "veit16": {
+    "title": "Residual Networks Behave Like Ensembles of Relatively Shallow Networks",
+    "authors": "Veit, Wilber and Belongie",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1605.06431",
+    "bestFor": "Path lengths",
+    "opened": "2026-12-30"
+  },
+  "xiao18": {
+    "title": "Dynamical Isometry and a Theory of Signal Propagation in CNNs",
+    "authors": "Xiao et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1806.05393",
+    "bestFor": "10,000-layer networks",
+    "opened": "2026-12-30"
+  },
+  "groupnorm": {
+    "title": "Group Normalization",
+    "authors": "Wu and He",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1803.08494",
+    "bestFor": "Figure 2 on axes",
+    "opened": "2026-12-30"
+  },
+  "zhu-nonorm": {
+    "title": "Transformers without Normalization",
+    "authors": "Zhu et al.",
+    "year": 2025,
+    "url": "https://arxiv.org/pdf/2503.10622",
+    "bestFor": "DyT",
+    "opened": "2026-12-30"
+  },
+  "santurkar18": {
+    "title": "How Does Batch Normalization Help Optimization?",
+    "authors": "Santurkar et al.",
+    "year": 2018,
+    "url": "https://arxiv.org/pdf/1805.11604",
+    "bestFor": "Smoothness account",
+    "opened": "2026-12-30"
   }
 }

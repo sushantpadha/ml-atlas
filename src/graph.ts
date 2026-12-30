@@ -644,11 +644,13 @@ const specific: Record<string, Source[]> = {
   mle: ["fisher-mle", "stigler-mle", "bishop", "freedman-mle-sandwich", "kunstner-fisher"],
   backprop: ["baydin-ad", "linnainmaa-ad", "pytorch-autograd-docs", "sublinear"],
   chain: ["baydin-ad"],
-  layernorm: ["layernorm"],
+  layernorm: ["layernorm", "transformer", "groupnorm", "zhu-nonorm", "dong-rank", "santurkar18"],
   kl: ["polyanskiy-wu", "bishop", "kingma-welling"],
   entropy: ["shannon48", "shannon51", "hartley28", "polyanskiy-wu", "mackay03", "csiszar08", "paninski03", "bishop", "murphy", "tiny", "tiny-supp"],
   sampling: ["grinstead-snell", "ross-probability", "blitzstein-hwang", "bishop", "ssbd", "murphy", "laion400m", "tiny", "tiny-supp", "tinyclip-loader"],
   "monte-carlo": ["owen-mc", "grinstead-snell", "tiny", "tiny-supp", "recht"],
+  activations: ["lecun98b", "glorot10", "glorot11", "gelu", "he15", "murphy"],
+  residual: ["resnet", "preact", "highway", "veit16", "xiao18"],
 };
 export const graph: Chapter[] = rows.map(
   ([id, part, tier, route, parent, needs, title, question, idea]) => ({

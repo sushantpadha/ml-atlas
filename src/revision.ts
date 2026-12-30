@@ -2480,4 +2480,34 @@ export const revision: Record<string, Review> = {
       ["stream", "List the writers that must be scaled together for the logits to stay the same."],
     ],
   },
+  activations: {
+    "after": "choice",
+    "question": "A ReLU unit is inactive on every training example today. Is it inactive forever?",
+    "answer": "Not necessarily. Its own weights get no data gradient, but in a deeper layer its inputs can still change.",
+    "recall": [
+      [
+        "derivative",
+        "Write the derivative along a chain and bound it for sigmoid units with unit weight."
+      ],
+      [
+        "dead",
+        "Separate saturation, inactivity and death."
+      ]
+    ]
+  },
+  residual: {
+    "after": "paths",
+    "question": "Does an identity shortcut guarantee a nonzero gradient?",
+    "answer": "No. A branch Jacobian of minus the identity cancels it.",
+    "recall": [
+      [
+        "paths",
+        "Derive the two-sided gradient bound and its condition."
+      ],
+      [
+        "shortcut",
+        "Say what scaling the shortcut does to the direct term."
+      ]
+    ]
+  },
 };

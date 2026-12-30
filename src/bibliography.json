@@ -316,6 +316,8 @@
   "id": "1.2.261",
   "url": "http://yann.lecun.com/exdb/publis/pdf/lecun-98b.pdf",
   "title": "Efficient BackProp",
+  "authors": "LeCun et al.",
+  "year": 1998,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
@@ -2255,6 +2257,11 @@
    },
    {
     "chapter": "initialisation",
+    "section": "finite-width",
+    "title": "Finite width and the spectrum of the Jacobian"
+   },
+   {
+    "chapter": "initialisation",
     "section": "introduction",
     "title": "Introduction and history"
    },
@@ -2773,6 +2780,11 @@
   "cites": [
    {
     "chapter": "activations",
+    "section": "choice",
+    "title": "Choice of activation"
+   },
+   {
+    "chapter": "activations",
     "section": "introduction",
     "title": "Introduction and history"
    },
@@ -3179,6 +3191,11 @@
     "chapter": "initialisation",
     "section": "evidence",
     "title": "Evidence"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "introduction",
+    "title": "Introduction and history"
    }
   ]
  },
@@ -4757,7 +4774,8 @@
   "fetched": "2026-12-29",
   "topics": [
    "batchnorm",
-   "initialisation"
+   "initialisation",
+   "layernorm"
   ],
   "tier": "supporting",
   "cited": true,
@@ -4766,6 +4784,11 @@
     "chapter": "initialisation",
     "section": "normalisation",
     "title": "Normalisation"
+   },
+   {
+    "chapter": "layernorm",
+    "section": "evidence",
+    "title": "Evidence and limits"
    }
   ]
  },
@@ -4808,13 +4831,14 @@
  {
   "id": "1.2.251",
   "url": "https://arxiv.org/abs/1806.05393",
-  "title": "Dynamical Isometry and a Mean Field Theory of CNNs: How to Train 10,000-Layer Vanilla Convolutional Neural Networks",
+  "title": "Dynamical Isometry and a Theory of Signal Propagation in CNNs",
   "authors": "Xiao et al.",
   "year": 2018,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "initialisation"
+   "initialisation",
+   "residual"
   ],
   "tier": "supporting",
   "cited": true,
@@ -4823,6 +4847,11 @@
     "chapter": "initialisation",
     "section": "finite-width",
     "title": "Finite width and the spectrum of the Jacobian"
+   },
+   {
+    "chapter": "residual",
+    "section": "limits",
+    "title": "Limits and open questions"
    }
   ]
  },
@@ -9322,7 +9351,8 @@
   "fetched": "2026-12-29",
   "topics": [
    "attention",
-   "block"
+   "block",
+   "layernorm"
   ],
   "tier": "core",
   "cited": true,
@@ -9331,6 +9361,11 @@
     "chapter": "attention",
     "section": "limits",
     "title": "Limits and open questions"
+   },
+   {
+    "chapter": "layernorm",
+    "section": "evidence",
+    "title": "Evidence and limits"
    },
    {
     "chapter": "block",
@@ -16095,19 +16130,8 @@
    "residual"
   ],
   "tier": "supporting",
-  "cited": true,
-  "cites": [
-   {
-    "chapter": "activations",
-    "section": "",
-    "title": "Sources"
-   },
-   {
-    "chapter": "residual",
-    "section": "",
-    "title": "Sources"
-   }
-  ]
+  "cited": false,
+  "cites": []
  },
  {
   "id": "1.2.235",
@@ -21107,6 +21131,7 @@
   "tag": "web",
   "fetched": "2026-12-29",
   "topics": [
+   "activations",
    "adam",
    "backprop",
    "block",
@@ -21115,6 +21140,7 @@
    "factorisation",
    "generalisation",
    "gpt",
+   "initialisation",
    "kernel-approximation",
    "kernels",
    "linear",
@@ -21133,6 +21159,11 @@
   "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "activations",
+    "section": "choice",
+    "title": "Choice of activation"
+   },
    {
     "chapter": "adam",
     "section": "warmup",
@@ -21222,6 +21253,11 @@
     "chapter": "sgd",
     "section": "variance-reduction",
     "title": "Appendix: Variance reduction for finite sums"
+   },
+   {
+    "chapter": "initialisation",
+    "section": "limits",
+    "title": "Limits and open questions"
    },
    {
     "chapter": "kernel-approximation",
@@ -21335,7 +21371,9 @@
  {
   "id": "1.2.817",
   "url": "https://proceedings.mlr.press/v15/glorot11a/glorot11a.pdf",
-  "title": "glorot11a.pdf (proceedings.mlr.press)",
+  "title": "Deep Sparse Rectifier Neural Networks",
+  "authors": "Glorot et al.",
+  "year": 2011,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [

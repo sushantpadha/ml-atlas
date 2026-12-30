@@ -79,16 +79,16 @@ Chapter | Tour | Status | Commit
 ---|---|---|---
 MLPs as learned features | 16 | reviewed | :/Leave out the MLP figure until its file is committed
 Backprop and autodiff | 32 | reviewed | :/Derive the adjoint recursion and bound the cost of a gradient
-Activations and saturation | 17 | drafted | :/Save partly finished activation and residual chapters
-Initialisation and variance | 18 | drafted | :/Derive the scale that keeps signals and gradients through depth
+Activations and saturation | 17 | reviewed | :/Save partly finished activation and residual chapters
+Initialisation and variance | 18 | reviewed | :/Derive the scale that keeps signals and gradients through depth
 Convolution |  | planned | -
 LeNet |  | planned | -
 AlexNet and the 2012 shift |  | planned | -
 VGG |  | planned | -
 Inception |  | planned | -
-Residual connections | 33 | drafted | :/Save partly finished activation and residual chapters
+Residual connections | 33 | reviewed | :/Save partly finished activation and residual chapters
 Batch norm |  | planned | -
-Layer norm | 34 | drafted | :/Draft layernorm
+Layer norm | 34 | reviewed | :/Draft layernorm
 Regularisation |  | planned | -
 Data augmentation |  | planned | -
 Word2vec |  | planned | -

@@ -55,7 +55,7 @@ Let every layer act on one number with slope $w$, so that a plain block is $x\ma
 
 To represent the identity, the plain stack needs the product of its weights to be one, and the residual stack is the identity when every weight is zero. The first two rows show small weights, which a residual stack tolerates. The last two show what it does not tolerate, cancellation and growth. The last row is the forward problem too, since the signal doubles in every block. How small a branch must be to prevent this, and what normalisation changes, is treated in [the anchor](#/initialisation/residual).
 
-Expanding $\prod_l(1+w_l)$ gives one term for every subset of blocks, that is $2^L$ paths, and $\binom{L}{k}$ of them pass through $k$ branches. The same expansion holds for matrix Jacobians if the order of the factors is kept. In a trained network of $54$ blocks, [Veit, Wilber and Belongie (2016)](https://arxiv.org/pdf/1605.06431#page=7) sampled paths at each length, measured the gradient norms reaching the first layer and weighted those norms by the number of paths of each length. Paths of $5$ to $17$ blocks dominated that estimate. The experiment measures the distribution of gradient magnitudes by path length in one trained network.
+Expanding $\prod_l(1+w_l)$ gives one term for every subset of blocks, that is $2^L$ paths, and $\binom{L}{k}$ of them pass through $k$ branches. The same expansion holds for matrix Jacobians if the order of the factors is kept. In a $110$-layer network of $54$ blocks trained on CIFAR-10, [Veit, Wilber and Belongie (2016)](https://arxiv.org/pdf/1605.06431#page=7) sampled paths at each length, measured the gradient norms reaching the first layer and weighted those norms by the number of paths of each length. Paths of $5$ to $17$ blocks dominated that estimate. The estimate adds norms and so ignores cancellation between paths, and it describes one trained network.
 
 </Section>
 
@@ -83,7 +83,7 @@ In the original block, the ReLU after addition can mask entries on the shortcut.
 
 <Section id="limits" title="Limits and open questions">
 
-The shortcut fixes what a zero branch does, and says nothing about the size of a nonzero one. With branches as large as their inputs, both the signal and the gradient can grow exponentially, so residual networks combine the shortcut with normalisation or with a small scale on each branch. The [anchor's residual section](#/initialisation/residual) derives the growth factor and the scale, and its [evidence](#/initialisation/evidence) collects competing explanations of why skips help, none established as the single cause. Skips are also not the only way to train deep networks.
+The shortcut fixes what a zero branch does, and says nothing about the size of a nonzero one. With branches as large as their inputs, both the signal and the gradient can grow exponentially, so residual networks combine the shortcut with normalisation or with a small scale on each branch. The [anchor's residual section](#/initialisation/residual) derives the growth factor and the scale, and its [evidence](#/initialisation/evidence) collects competing explanations of why skips help, none established as the single cause. Skips are also not the only way to train deep networks, since [Xiao et al. (2018)](https://arxiv.org/pdf/1806.05393#page=8) trained tanh convolutional networks of $10{,}000$ layers without them or normalisation.
 
 ### Check yourself
 
@@ -104,7 +104,7 @@ It can never decrease it, since each branch adds a nonnegative amount. The strea
 <details>
 <summary>A recurrent network updates its state by s = s + F(s, input). What carries over from the analysis, and what does not?</summary>
 
-The unrolled sum and the backward recurrence hold, with one term per time step, and the bound holds if each $\partial F/\partial s$ has norm at most $\varepsilon<1$. This bound needs no independence. Any calculation that assumes freshly sampled branch weights at each step needs a different argument, because the same parameters are reused at every step.
+The unrolled sum holds, with one term per time step. When the loss depends only on the final state, the backward recurrence also holds, and the bound follows if each $\partial F/\partial s$ has norm at most $\varepsilon<1$. This bound needs no independence. Any calculation that assumes freshly sampled branch weights at each step needs a different argument, because the same parameters are reused at every step.
 
 </details>
 

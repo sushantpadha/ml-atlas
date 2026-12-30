@@ -1,23 +1,7 @@
 # Next
 
-[The book-plan](../book/book-plan.md) lists every chapter with its status and tour stop.
+Use the [roadmap issue](https://github.com/sushantpadha/ml-atlas/issues/31) to choose the next task. Record progress on the issue you work on. The [book-plan](../book/book-plan.md) lists every chapter with its status and tour stop.
 
 When the owner names a field without choosing chapters, track it in [Planning a field](fields.md).
 
-## In order
-
-1. **Field planning.** Start with [probabilistic modelling and inference](fields.md#open-fields).
-2. **Writing.** Write the missing chapters before revising the whole book. Settle the [structure](owner/findings.md#reading-order) of each part as it comes up, including the relevant [Parts 0 to 3 proposals](https://github.com/sushantpadha/ml-atlas/issues/10). Once a part's structure is settled, write its two-page overview of the central questions, competing approaches and connections.
-3. **Whole-book revision.** Check the remaining [academic review findings](https://github.com/sushantpadha/ml-atlas/issues/9). Revisit the [remaining gaps](owner/findings.md#topics-the-text-lacks) and repeated proofs. Run Connect on Parts 4 and 5 where prediction or recall would help.
-
-Before sharing the book, check figure permissions and [replace figures where needed](https://github.com/sushantpadha/ml-atlas/issues/5).
-
-## For the owner
-
-- Read the chapters marked `published` and set the good ones to `done`.
-- Look up the six cited works in [Sources without a local copy](owner/library-missing.md) in the institute library.
-
-## Later
-
-- A timeline view places the same nodes by year, above a log-scale chart of training compute and a row of the GPUs of each period.
-- Once the book settles, [extract a repository template for interactive theory books](https://github.com/sushantpadha/ml-atlas/issues/30).
+Record missing access and blockers that need a local handoff below.

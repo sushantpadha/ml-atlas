@@ -4,7 +4,7 @@ Replaced decisions live in git history. When a choice changes, edit its line her
 
 ## Workflow
 
-- `docs/next.md` holds the order and `docs/workflow.md` the model roles.
+- The [roadmap issue](https://github.com/sushantpadha/ml-atlas/issues/31) holds the order and `docs/workflow.md` the model roles.
 - A full survey gets its own writing session, and up to three short pages share one, to keep the context lean. (2026-12-30)
 - A chapter unit leaves unrelated app code, CSS and finished chapters alone.
 

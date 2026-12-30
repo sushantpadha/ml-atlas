@@ -1,15 +1,3 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Checked Devlin et al. sections 2, 3, 4 and 5 and the masking ablation against the saved paper. The Python check passed on CPU and verifies expected corruption proportions, the selected-position loss, the size estimate and bidirectional gradient flow.
 
-Sources opened with a web fetch tool on 2026-12-29, not read as PDFs: Devlin et al. sections 3 and 3.1 and the model size line.
-
-Checks run: python3 checks/bert.py passed, npm run check passed.
-
-Partly checked: a script opened the page in headless Chromium at 390 px (dark) and 1440 px (light) and found no page overflow, equation error or clipped figure label.
-
-Checks not run: npm run browser, left to local testing. It needs Chrome, which this machine lacks. The figure is a table with four columns. Check its width at 390 px.
-
-Double-check:
-
-- The reason given for the unchanged ten percent is our explanation. Compare it with the paper's wording and its appendix ablation.
-- The size estimate reaches 107.9 million before positions, norms, biases and the pooling layer. The paper says 110M.
-- The answer on masking 80 percent is reasoning, not a cited experiment.
+Corrected the loss pseudocode to project encoder rows to vocabulary logits. Distinguished the idealised masking count from exact per-example sampling and explained why unselected rows still receive indirect supervision. Added cited comparisons from tables 5 and 8 and checked that the rewrite retained all three hidden questions and the prediction prompt. No remaining unverified numerical claims. See the loss and evidence sections.

@@ -108,7 +108,7 @@ $$
 
 *Proof.* Apply (2) to each term of (1). $\square$
 
-The hypothesis is the whole content of the theorem. In the actual layer every $A_m$ is a function of $X$, so $X\mapsto\operatorname{MHA}(X)$ is not linear. What (3) says is that at any particular input the output equals a structured linear map applied to that input. It is also not the derivative of the layer, which has further terms from the variation of the $A_m$. Elhage et al. put the point as follows: with the attention patterns fixed a head is linear, and the softmax is the only nonlinear part. A dropout mask or a bias in the projections would change the statement, the latter turning the linear map into an affine one. In a pre-LN block, $L$ acts on the normalised table $\operatorname{LN}(X)$.
+The hypothesis is the whole content of the theorem. In the actual layer every $A_m$ is a function of $X$, so $X\mapsto\operatorname{MHA}(X)$ is not linear. What (3) says is that at any particular input the output equals a structured linear map applied to that input. It is also not the derivative of the layer, which has further terms from the variation of the $A_m$. Elhage et al. put the point as follows: with the attention patterns fixed a head is linear, and the nonlinearity enters through the attention weights. A fixed dropout mask on those weights can be absorbed into the token matrices. Value or output biases can turn the linear map into an affine one. In a pre-LN block, $L$ acts on the normalised table $\operatorname{LN}(X)$.
 
 ### Kronecker rank
 
@@ -124,7 +124,7 @@ where the $h$ columns of $U$ are the vectorised token matrices and those of $V$ 
 
 ### What the two factors say
 
-For one head with $M=W_VW_O$ we have $(AXM)_{if}=\sum_jA_{ij}(XM)_{jf}$, in which the weight $A_{ij}$ does not depend on the feature $f$. One head uses the same weights for every feature, and $h$ heads give each token $h$ independent rows of weights, each writing into a subspace of dimension at most $d_h$. A small example shows what the difference amounts to.
+For one head with $M=W_VW_O$ we have $(AXM)_{if}=\sum_jA_{ij}(XM)_{jf}$, in which the weight $A_{ij}$ does not depend on the feature $f$. One head uses the same weights for every feature, and $h$ heads give each token $h$ separately computed rows of weights, each writing into a subspace of dimension at most $d_h$. A small example shows what the difference amounts to.
 
 Let two tokens carry the values $(3,1)$ and $(5,7)$, and suppose we want an output of $(3,7)$, which takes the first feature from the first token and the second from the second. One head with $M=I$ returns $a(3,1)+(1-a)(5,7)$ for some $a\in[0,1]$, a point on the segment between the two values. The closest such point is $(4.8,6.4)$, at distance $1.90$ from the target. Now use two heads of width one, with $M_1=\operatorname{diag}(1,0)$ and $M_2=\operatorname{diag}(0,1)$, so that each head handles one feature. Let each head prefer its own token by a score gap of $2$, which puts weight $0.881$ on that token. The output is $(3.238,6.285)$, at distance $0.754$, and with a gap of $4$ the distance falls to $0.114$. In the language of (3), the two heads realise $A_1\otimes M_1+A_2\otimes M_2$ with $A_1\ne A_2$, which has rank two and lies outside what one head can do.
 
@@ -165,7 +165,7 @@ The attention weights have disappeared from the formula, since an average of equ
 
 *Proof.* Let $g$ be the composite function of the flag pair $x$. It is affine, so $g(1,1)-g(1,0)-g(0,1)+g(0,0)=0$. For the exclusive-or, with values $0,1,1,0$ at $(0,0),(1,0),(0,1),(1,1)$, this combination equals $-2$. $\square$
 
-The best affine approximation in the least squares sense is in fact the constant $1/2$, with mean squared error $1/4$. An MLP with two hidden units solves the problem exactly. Take both rows of $W_1$ equal to $(1,1)$, $b_1=(0,-1)$, $W_2=(1,-2)^\top$ and $b_2=0$.
+The best affine approximation in the least squares sense is in fact the constant $1/2$, with mean squared error $1/4$ under a uniform distribution over the four pairs. An MLP with two hidden units solves the problem exactly. Take both rows of $W_1$ equal to $(1,1)$, $b_1=(0,-1)$, $W_2=(1,-2)^\top$ and $b_2=0$.
 
 | Flags | Sum | First unit, ReLU(sum) | Second unit, ReLU(sum - 1) | Output, first minus twice second |
 | --- | --- | --- | --- | --- |
@@ -191,7 +191,7 @@ The two matrices of (4) hold $2dd_{ff}=8d^2$ numbers when $d_{ff}=4d$, against $
 | BLEU | 25.4 | 25.8 | 26.2 |
 | Parameters | 53M | 65M | 90M |
 
-Quality rises with width and so does the parameter count, so the [table](https://arxiv.org/pdf/1706.03762#page=9) does not isolate the effect of width from that of size. Removing only the activation, on the other hand, is a clear loss of expressive power. The product $W_1W_2$ is one matrix of rank at most $\min(d,d_{ff})$, so the model pays for a wide hidden layer and obtains a linear map. Other activations exist, and the gated ones are discussed in <Ref id="variants" />.
+Quality rises with width and so does the parameter count, so the [table](https://arxiv.org/pdf/1706.03762#page=9) does not isolate the effect of width from that of size. Removing only the activation, on the other hand, is a clear loss of expressive power. The product $W_1W_2$ is one matrix of rank at most $\min(d,d_{ff})$, so the model pays for a wide hidden layer and obtains an affine map. Other activations exist, and the gated ones are discussed in <Ref id="variants" />.
 
 </Section>
 
@@ -234,13 +234,13 @@ $$
 
 The identity term is present at any depth, which gives the gradient a path with no matrix on it ([Murphy, equation 13.88, p. 481](https://probml.github.io/pml-book/book1.html)). It does not guarantee that the total gradient is large, because the other terms can cancel it. The running table $X_l$ is called the **residual stream** by [Elhage et al.](https://transformer-circuits.pub/2021/framework/index.html): every part reads it through a linear map and adds into it. Residual connections cost no parameters.
 
-Two consequences of (5) are worth stating. A part whose output weights are zero leaves the stream unchanged. Deleting a block from a pre-LN stack removes its two terms from the sum, although the later terms change as well, since their inputs have changed. Neither statement holds in post-LN, where the stream passes through a normalisation after every part.
+Two consequences of (5) are worth stating. A part whose output weights and output bias are zero leaves the stream unchanged. Deleting a block from a pre-LN stack removes its two terms from the sum, although the later terms change as well, since their inputs have changed. Neither statement holds in post-LN, where the stream passes through a normalisation after every part.
 
 ### Residual paths and rank collapse
 
 A stack of attention layers without residual connections drives the rows of the table together. [Dong et al., theorem 2.3](https://arxiv.org/pdf/2103.03404#page=5) prove that under a bound on the weights the difference between rows vanishes doubly exponentially in depth, as described with the [collapse theorem](#/attention/limits). Does a residual path prevent this? It certainly removes the premise of the theorem, since the old differences now survive in the sum. Their [claim 3.1](https://arxiv.org/pdf/2103.03404#page=6) shows that with skip connections there are infinitely many choices of weights for which the differences do not shrink, such as $W_V=0$. The authors pose a general lower bound as an open challenge, and no such bound can hold for all weights, as the following example of ours shows.
 
-Take uniform attention on two tokens, $A=J$ with every entry $1/2$, and $M=I$, so that each layer is $X\mapsto X+JX$. Start from the rows $(2,0)$ and $(0,0)$. After $l$ layers the rows are $(2^l+1,0)$ and $(2^l-1,0)$. Their difference stays $(2,0)$ for ever, while their common part doubles at every layer. Writing $\operatorname{res}(X)$ for $X$ minus its mean row, the relative difference $\lVert\operatorname{res}X_l\rVert/\lVert X_l\rVert$ equals $(1+4^l)^{-1/2}$. It is $0.707$ at the input, $0.031$ after five layers and $0.001$ after ten. The absolute difference never changes, and yet the rows become indistinguishable relative to their size. A layer norm applied to these rows returns $(1,-1)$ for both as soon as $l\ge1$.
+Take uniform attention on two tokens, $A=J$ with every entry $1/2$, and $M=I$, so that each layer is $X\mapsto X+JX$. Start from the rows $(2,0)$ and $(0,0)$. After $l$ layers the rows are $(2^l+1,0)$ and $(2^l-1,0)$. Their difference stays $(2,0)$ for ever, while their common part doubles at every layer. Writing $\operatorname{res}(X)$ for $X$ minus its mean row, the relative difference $\lVert\operatorname{res}X_l\rVert/\lVert X_l\rVert$ equals $(1+4^l)^{-1/2}$. It is $0.707$ at the input, $0.031$ after five layers and $0.001$ after ten. The absolute difference never changes, and yet the rows become indistinguishable relative to their size. Bare layer norm with unit gain and zero bias applied to these rows returns $(1,-1)$ for both as soon as $l\ge1$.
 
 The MLP and normalisation do not supply a proof either. For the MLP, Dong et al. still obtain a doubly exponential bound, though a larger Lipschitz constant of the MLP slows the collapse, and for layer norm they argue that it does not mitigate it, since it acts on features as an affine map that depends on the input ([pp. 7-8](https://arxiv.org/pdf/2103.03404#page=7)). The safe statement is that residual paths remove the premise of the collapse theorem and, in the tested models of <Ref id="evidence" />, keep tokens distinct.
 
@@ -258,7 +258,7 @@ A trace shows which vector each part receives. Let a token arrive with features 
 
 The first feature starts at $3$ and ends at $3$, because neither part proposed to change it. In post-LN the sum $(3,1,3,-1)$ would itself pass through the normalisation and become about $(0.90,-0.30,0.90,-1.51)$. The first feature would fall from $3$ to $0.90$ although no part asked for this, and every later layer would rescale it again.
 
-The same trace suggests a test of an implementation. Set the output weights and biases of attention and of the MLP to zero, so that both propose no change. A pre-LN block without its final normalisation must then return its input, while a post-LN block cannot.
+The same trace suggests a test of an implementation. Set the output weights and biases of attention and of the MLP to zero, so that both propose no change. A pre-LN block without its final normalisation must then return its input, while a post-LN block instead applies its two normalisations, which need not preserve the input.
 
 <CodeOnly>
 
@@ -324,7 +324,7 @@ $$
 \Big(\int\lVert f(X)-g(X)\rVert_p^p\,dX\Big)^{1/p}\le\varepsilon .
 $$
 
-The head count, head width and hidden width do not depend on $N$ or $d$; only the depth does. Their theorem 3 adds a trainable positional encoding to the input and then obtains the same approximation for **every** continuous $f$ on a compact domain, equivariant or not ([p. 4](https://arxiv.org/pdf/1912.10077#page=4)).
+The head count, head width and hidden width do not depend on $N$ or $d$, while the required depth can depend on both. Their theorem 3 adds a trainable positional encoding to the input and then obtains the same approximation for **every** continuous $f$ on a compact domain, equivariant or not ([p. 4](https://arxiv.org/pdf/1912.10077#page=4)).
 
 ### The idea of the proof
 
@@ -394,7 +394,7 @@ $$
 \operatorname{RMSNorm}(x)=g\odot\frac{x}{\operatorname{RMS}(x)},\qquad\operatorname{RMS}(x)=\sqrt{\frac1d\sum_{j=1}^dx_j^2},
 $$
 
-with an optional bias. Layer norm is unaffected both by rescaling a row and by adding a constant to all its entries, while RMSNorm keeps only the first invariance. The hypothesis of the paper is that the first is the one that matters. The two agree on a row of mean zero when $g=1$ and $\beta=0$, and in that case the output has Euclidean norm $\sqrt d$. Rows with a large mean separate them.
+with an optional bias. Ignoring the stabilising constant, layer norm is invariant to positive rescaling and to adding a common offset, while RMSNorm keeps only the first invariance. The hypothesis of the paper is that the first is the one that matters. The two agree on a row of mean zero when $g=1$ and $\beta=0$, and in that case the output has Euclidean norm $\sqrt d$. Rows with a large mean separate them.
 
 | Row | Layer norm | RMSNorm |
 | --- | --- | --- |
@@ -412,7 +412,7 @@ $$
 \operatorname{MLP}_{\text{SwiGLU}}(x)=\big(\operatorname{SiLU}(xW)\odot xV\big)W_2,\qquad\operatorname{SiLU}(a)=\frac{a}{1+e^{-a}},
 $$
 
-without biases. One linear map controls a gate and another proposes content. There are now three matrices of shape $d\times d_{ff}$, holding $3dd_{ff}$ numbers. Setting this equal to the $8d^2$ of the ordinary MLP gives $d_{ff}=8d/3$, two thirds of $4d$. This is $2048$ for $d=768$ and about $10{,}923$ for $d=4096$. LLaMA uses this rule.
+without biases. One linear map controls a gate and another proposes content. There are now three matrices of shape $d\times d_{ff}$, holding $3dd_{ff}$ numbers. Setting this equal to the $8d^2$ of the ordinary MLP gives $d_{ff}=8d/3$, two thirds of $4d$. This is $2048$ for $d=768$ and about $10{,}923$ for $d=4096$. LLaMA uses this rule, with the resulting width rounded in the implementation.
 
 The gate is not confined to $[0,1]$. For gate inputs $(2,0,-2)$ the gates are $(1.762,0,-0.238)$, and with content $(1,3,2)$ the units return $(1.762,0,-0.477)$. The unit with the largest content writes nothing because its gate is closed. For a unit with a large positive gate input, doubling $x$ roughly quadruples the output, so two features of a token can interact multiplicatively.
 
@@ -438,7 +438,7 @@ $$
 
 <Section id="evidence" title="Experimental evidence">
 
-The analysis predicts that residual paths keep tokens apart, that pre-LN is easier to train than post-LN and that heads provide capacity which a trained model need not use. It predicts nothing about final quality. We take the predictions in turn.
+The analysis identifies conditions under which residual paths can keep tokens apart, that pre-LN is easier to train than post-LN and that heads provide capacity which a trained model need not use. It predicts nothing about final quality. We take the predictions in turn.
 
 ### Distinctness of tokens
 

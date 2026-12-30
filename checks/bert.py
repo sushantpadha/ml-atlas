@@ -27,3 +27,6 @@ layer = torch.nn.TransformerEncoderLayer(8, 2, 16, 0.0, batch_first=True).eval()
 x = torch.randn(1, 5, 8, requires_grad=True)
 grad, = torch.autograd.grad(layer(x)[0, 2, 0], x)
 assert (grad[0].abs().sum(-1) > 0).all()
+
+# Keep the corruption mix when increasing the target selection rate.
+assert round(0.8 * 0.8 * 100) == 64

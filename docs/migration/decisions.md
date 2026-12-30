@@ -13,6 +13,8 @@ I made these while you slept. Each one can be reversed.
 | 7 | The hidden `.sources/` folder becomes a visible, untracked `library/`. | It already holds about 690 PDFs, so a second folder would split them. | |
 | 8 | `sources.json` and `bibliography.json` become one list, with one id per source. | A source has up to three names today. | |
 | 9 | The bibliography page shows ids such as `adamw` in place of numbers such as `1.2.805`. | A number changes when a source becomes core, so it is a second name that can go out of date. | The old numbers stay in git history |
+| 10 | When two surveys need the same result, the earlier one in book order proves it, unless a chapter-plan says otherwise. | The old rule used the order of a table that no longer exists. | Edit `docs/style/graph-edges.md` |
+| 11 | Every chapter gets a pack before it is drafted, and Connect is part of the workflow. | It follows from your approved steps. The old docs allowed writing without a pack and ran prompts only on request. | Edit `docs/workflow.md` |
 
 ## Open questions
 

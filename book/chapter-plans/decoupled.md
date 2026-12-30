@@ -22,7 +22,10 @@ research:
 - partition: Splitting the divergence at the label
 - three: A three-class example
 - decouple: Independent weights
-- convexity: Appendix: Convexity after reweighting the conditional loss
+
+## Appendix
+
+- convexity: Convexity after reweighting the conditional loss
 
 ## Old plan, to trim
 

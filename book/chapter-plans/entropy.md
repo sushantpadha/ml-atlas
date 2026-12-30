@@ -28,8 +28,11 @@ research:
 - estimation: Estimating entropy from samples
 - variants: Other measures of uncertainty
 - limits: Limits and open questions
-- logarithm: Appendix: Additivity forces the logarithm
-- uniqueness: Appendix: Shannon's axioms and counting sequences
+
+## Appendix
+
+- logarithm: Additivity forces the logarithm
+- uniqueness: Shannon's axioms and counting sequences
 
 ## Old plan, to trim
 

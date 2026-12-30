@@ -29,8 +29,11 @@ research:
 - evidence: Evidence
 - limits: Limits
 - cost: Cost of sending more passages
-- latent-gradient: Appendix: The gradient of a latent passage
-- decoding: Appendix: Training and decoding with a latent passage
-- comparisons: Appendix: Measured retrieval comparisons
-- distractors: Appendix: Distracting and contradicting passages
-- passage-cost: Appendix: Prefill, cache and search costs
+
+## Appendix
+
+- latent-gradient: The gradient of a latent passage
+- decoding: Training and decoding with a latent passage
+- comparisons: Measured retrieval comparisons
+- distractors: Distracting and contradicting passages
+- passage-cost: Prefill, cache and search costs

@@ -26,9 +26,12 @@ research:
 - decomposition: Bias and variance across training sets
 - modern: Interpolation, random labels and language models
 - limits: Limits and open questions
-- appendix-mcdiarmid: Appendix: McDiarmid's inequality
-- appendix-sauer: Appendix: the Sauer-Shelah-Perles lemma
-- appendix-other: Appendix: no free lunch and PAC-Bayes
+
+## Appendix
+
+- appendix-mcdiarmid: McDiarmid's inequality
+- appendix-sauer: the Sauer-Shelah-Perles lemma
+- appendix-other: no free lunch and PAC-Bayes
 
 ## Old plan, to trim
 

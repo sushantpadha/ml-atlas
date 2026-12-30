@@ -31,10 +31,13 @@ research:
 - alternatives: Alternative output losses
 - clip: Classes computed from data
 - limits: Limits and open questions
-- proof-hessian: Appendix: The bound on the Hessian
-- proof-existence: Appendix: Existence of the maximum likelihood fit
-- gumbel: Appendix: The Gumbel integral
-- proof-sampled: Appendix: The sampled gradient under softmax proposals
+
+## Appendix
+
+- proof-hessian: The bound on the Hessian
+- proof-existence: Existence of the maximum likelihood fit
+- gumbel: The Gumbel integral
+- proof-sampled: The sampled gradient under softmax proposals
 
 ## Old plan, to trim
 

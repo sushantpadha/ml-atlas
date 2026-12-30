@@ -24,8 +24,11 @@ research:
 - risk: Population risk
 - batch: The expected loss of a batch
 - limits: Limits of the mean as a summary
-- appendix-integral: Appendix: the construction of the integral
-- appendix-exchange: Appendix: differentiating under the expectation
+
+## Appendix
+
+- appendix-integral: the construction of the integral
+- appendix-exchange: differentiating under the expectation
 
 ## Old plan, to trim
 

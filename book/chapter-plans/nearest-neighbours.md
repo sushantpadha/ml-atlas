@@ -23,7 +23,10 @@ research:
 - distance: The choice of distance
 - memory: An external memory for a language model
 - cost: Cost and high dimensions
-- appendix-proof: Appendix: the nearest example converges to the query
+
+## Appendix
+
+- appendix-proof: the nearest example converges to the query
 
 ## Old plan, to trim
 

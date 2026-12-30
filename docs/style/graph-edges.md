@@ -34,4 +34,4 @@ graph-edges:
 
 ## Which chapter owns a shared fact
 
-Each fact has one home. The survey named by `coveredBy` proves the shared result, and its satellites link to it. When two surveys need the same result, the one listed first in the anchor table of `docs/migration/dropped.md` proves it, and the other states it and links.
+Each fact has one home. The survey named by `coveredBy` proves the shared result, and its satellites link to it. When two surveys need the same result, the one that comes first in `book/order.yaml` proves it, and the other states it and links. A plan may choose otherwise under Left to other chapters.

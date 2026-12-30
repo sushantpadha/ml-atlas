@@ -25,7 +25,10 @@ research:
 - taste: Quality filters
 - mixtures: Comparing corpus mixtures at fixed token count
 - supply: Supply of text and limits of the evidence
-- minhash-mechanics: Appendix: The banding procedure and clusters
+
+## Appendix
+
+- minhash-mechanics: The banding procedure and clusters
 
 ## Old plan, to trim
 

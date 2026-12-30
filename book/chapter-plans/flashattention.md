@@ -24,7 +24,10 @@ research:
 - budget: Loading and arithmetic within one step
 - measured: Traffic, time and memory
 - run: Exactness, masks and limits
-- attend: Appendix: FlashAttention as a Triton tile program
+
+## Appendix
+
+- attend: FlashAttention as a Triton tile program
 
 ## Old plan, to trim
 

@@ -26,8 +26,11 @@ research:
 - choose: Head importance and learned gates
 - evidence: Learned dimensions and measured throughput
 - limits: Limits and open questions
-- curvature: Appendix: Diagonal curvature
-- counting-code: Appendix: Parameter counting in the release
+
+## Appendix
+
+- curvature: Diagonal curvature
+- counting-code: Parameter counting in the release
 
 ## Old plan, to trim
 

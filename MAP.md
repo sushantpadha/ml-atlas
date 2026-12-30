@@ -15,7 +15,7 @@ The book is planned at three levels: the whole book, a part, and a chapter. We e
 | **part-plan** | Every chapter of one part, with its essence, the glossary terms it teaches and its graph-edges in both directions. Generated. |
 | **chapter-plan** | One chapter's question, essence, topics, research pointers, graph-edges and status. It names each topic and leaves the details to the pack and the text. |
 | **graph-edges** | The links between chapters: `needs`, `coveredBy`, `sameIdea`, `fixes`, `generalises`, `specialCaseOf`, `tradesOff`, `replaced` and `makesPractical`. |
-| **coveredBy** | The edge from a chapter to the survey that holds its shared argument and proof. |
+| **coveredBy** | The edge from a chapter to the survey that holds its shared argument and proof. We call that chapter a satellite of the survey. |
 | **pack** | The research for one chapter, with facts, proofs and figures ready for the writer. |
 | **glossary** | Every term the book defines, in one shared list. An entry's first key chapter teaches the term. The build finds where else it occurs. |
 | **exercises** | `prediction` (guess what comes next), `recall` (restate a result) and `apply` (use it in a new setting). |
@@ -26,8 +26,8 @@ Start at the top and stop at the first level that answers the question. A chapte
 
 | To see | Open | Size |
 | --- | --- | --- |
-| The whole book, and what is missing | `book/book-plan.md` | about 14 KB |
-| What sits near a chapter | `book/part-plans/part-<n>.md` | 2 to 13 KB |
+| The whole book, and what is missing | `book/book-plan.md` | about 15 KB |
+| What sits near a chapter | `book/part-plans/part-<n>.md` | 2 to 15 KB |
 | What a chapter covers | `book/chapter-plans/<id>.md` | about 1 KB |
 | Its research | `.sources/packs/<id>.md`. Part 8 shares `tinyclip.md`, and `attention` and `infonce` have a `pilot-` prefix. | about 38 KB |
 | Its text | `src/chapters/<id>.mdx` | |
@@ -50,4 +50,4 @@ Start at the top and stop at the first level that answers the question. A chapte
 | Change the app | `docs/app.md` |
 | Learn why something is the way it is | `docs/decisions.md` |
 
-`checks/` holds the scripts that test the repo, and `tools/` those that read sources and fill in the bibliography.
+`checks/` holds the scripts that test the repo. `tools/` holds those that build the plans, read sources and fill in the bibliography.

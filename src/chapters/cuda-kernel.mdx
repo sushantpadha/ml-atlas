@@ -6,7 +6,7 @@ A sequential program computes $y\leftarrow ax+y$ with a loop over $i$. For disjo
 
 > **The kernel launch.** A launch creates a grid of $G$ blocks of $T$ threads each, all running one function; thread $t$ of block $b$ learns $b$ and $t$ from built-in variables and must compute from them what it is to do.
 
-The first design that suggests itself is one block of $n$ threads, with thread $t$ handling element $t$. It fails as soon as $n>1024$, because a block is limited to $1024$ threads ([section 3.2](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#thread-hierarchy)). The limit comes from the need to hold a whole block on one processor, as <Link id="cuda-blocks" /> explains. Larger problems use more blocks. This leaves two questions. How should a thread compute its element? What happens when $n$ is not a multiple of $T$?
+The first design that suggests itself is one block of $n$ threads, with thread $t$ handling element $t$. It fails as soon as $n>1024$, because a block is limited to $1024$ threads ([section 3.2](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#thread-hierarchy)). The limit comes from the need to hold a whole block on one processor, as <Link id="cuda-blocks" /> explains. Larger problems use more blocks. Using several blocks means deriving each element index from two coordinates. The mapping also has to account for a final partial block when $n$ is not a multiple of $T$.
 
 </Section>
 
@@ -28,12 +28,16 @@ Take $n=1000$ and $T=256$. Then $G=4$, the launch creates $1024$ threads and $24
 
 Both parts of the recipe are needed. With $G=\lfloor n/T\rfloor=3$ only $768$ elements are updated and nothing reports an error, so the tail is silently wrong. With $G=4$ and no guard, threads $1000$ to $1023$ read and write past the end of both arrays.
 
+<CodeOnly>
+
 ~~~text
 G = n / T + (n % T != 0)          # integer division
 every thread:
     i = block * T + thread
     if i < n:  y[i] = a * x[i] + y[i]
 ~~~
+
+</CodeOnly>
 
 The usual shorthand `(n + T - 1) / T` gives the same $G$, but the sum can overflow a 32 bit integer when $n$ is within $T$ of $2^{31}$. The largest index is $GT-1$, which can also exceed the signed 32-bit range for some block sizes. For larger index ranges, widen an operand before multiplying so the calculation itself uses 64 bits. With $T=256$ and positive signed 32-bit $n$, the largest index is at most $2^{31}-1$.
 
@@ -72,7 +76,7 @@ A launch is asynchronous: the host continues while the GPU is still working, and
 
 <Section id="order" title="No order between blocks">
 
-The claim above counts visits. It does not say when they happen. Blocks must be able to run in any order, in parallel or one after another, which is what lets the same program use a GPU with more SMs ([section 3.2](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#thread-hierarchy)). The update of $y$ is correct under every order because each thread touches only its own element. The script for this chapter runs the index arithmetic on a CPU with the blocks shuffled.
+The index mapping counts visits independently of their execution order. Blocks must be able to run in any order, in parallel or one after another, which is what lets the same program use a GPU with more SMs ([section 3.2](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#thread-hierarchy)). The update of $y$ is correct under every order because each thread touches only its own element. The script for this chapter runs the index arithmetic on a CPU with the blocks shuffled.
 
 <CodeOnly>
 

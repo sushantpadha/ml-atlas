@@ -63,17 +63,17 @@ out = all_reduce(part)      # [n, d], same on every GPU
 
 Look at what cancelled this time. The number of tokens is gone, and so is the width $d$. A larger batch does not help, because every token has to be communicated. What helps is a wide hidden layer. It means more work per row sent.
 
-With $F=28672$ and an H100 server, the limit is $28672/2200$, about $13$ GPUs. With the $370$ GB/s that people measure it is about $11$. A server has eight. On the network between servers the bandwidth per GPU is lower and the start-up cost higher, so this kind of splitting normally stays inside one server.
+With $F=28672$, the value in Llama 3 70B, and an H100 server, the limit is $28672/2200$, about $13$ GPUs. With the $370$ GB/s that the Scaling Book reports in practice it is about $11$. A server has eight. On the network between servers the bandwidth per GPU is lower and the start-up cost higher, so this kind of splitting normally stays inside one server.
 
 Compare the two rules. Data parallelism sends weights, so it wants many tokens per weight. Tensor parallelism sends tokens, so it wants many weights per token. A model that is too large for one card has plenty of the second.
 
-The communication also has no place to hide. An all-reduce of gradients can overlap with the rest of the backward pass. Here the next layer needs the sum before it can start, so every layer waits for the network four times per step.
+The communication also has no place to hide. An all-reduce of gradients can overlap with the rest of the backward pass. Here the next layer needs the sum before it can start, and every layer performs four such all-reduces per step.
 
 </Section>
 
 <Section id="details" title="What else has to be cut">
 
-The embedding table is large too. Cut it by vocabulary. Each GPU looks up the tokens it owns, returns zeros for the rest, and an all-reduce adds them. At the output, each GPU computes scores for its part of the vocabulary. Gathering all scores would send a huge array, so the loss is computed in place. The GPUs exchange only a maximum and a sum per token. That is a softmax over tiles once more, with GPUs in the role of tiles.
+The embedding table is large too. Cut it by vocabulary. Each GPU looks up the tokens it owns, returns zeros for the rest, and an all-reduce adds them. At the output, each GPU computes scores for its part of the vocabulary. Gathering all scores would send a huge array, so the loss is computed in place. The GPUs exchange three numbers per token: a maximum, a sum and the score of the target, which only one of them holds. That is a softmax over tiles once more, with GPUs in the role of tiles.
 
 Layer norms and the residual stream stay whole on every GPU. Their gradients are the same everywhere as long as the inputs are the same. A dropout mask on the residual stream must therefore use the same random seed on all of them, while masks inside the split part should differ.
 

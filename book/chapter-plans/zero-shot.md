@@ -6,13 +6,13 @@ status: reviewed
 tour: true
 map-parent: clip
 question: "How do you add a class without training a new head?"
-essence: "Encode a description of the class and compare it with the image in the shared space."
+essence: "A zero-shot classifier takes the text embedding of a sentence about each class as that class's weight row in a shared image-text space, so a new class needs a sentence and no labelled images. Its probabilities are relative to the classes listed, and the wording is part of the classifier."
 graph-edges:
   needs: [clip]
   coveredBy: [clip]
   sameIdea:
-    - { to: softmax, why: "A class row computed from a sentence needs no training of its own." }
-    - { to: gda, why: "Both score an input against one stored row per class. Here the row is an average of examples." }
+    - { to: softmax, why: "Zero-shot classification is softmax regression whose class rows are text embeddings of sentences, so no row is fitted to labelled examples." }
+    - { to: gda, why: "Both set each class's weights from an average, without gradient descent on a classifier. GDA averages the labelled examples of a class, and zero-shot classification averages the text embeddings of its prompts." }
 research:
   pack: false
   sources: [clip]
@@ -21,7 +21,7 @@ research:
 ## Topics
 
 - problem: Classifier weights from text
-- weights: The zero-shot classifier
+- weights: The zero-shot classifier (main result)
 - prompts: Prompts and prompt ensembles
 - example: A two-class example
 - add: Adding a class and measured accuracy
@@ -32,16 +32,10 @@ research:
 - concept-frequency: Concept frequency
 - transfer-studies: Transfer and scaling studies
 
-## Old plan, to trim
+## Left to other chapters
 
-**Core.** A new category usually needs fitted weights. A text encoder can supply that weight immediately, and a description can disambiguate a class name such as boxer.
-
-**Form.** Heavy. Build a two-class classifier, then change one prompt.
-
-**Math.** For C classes average unit template embeddings per class and normalise each nonzero mean to form C by d weights W. Score unit image rows by UW^T/tau. Prove equivalence to a bias-free linear head and show how adding a class changes probabilities even when old logits stay fixed.
-
-**Resources.** CLIP p. 6 sec. 3.1.2 for cached weights and pp. 7-8 sec. 3.1.4 for prompt ensembles. Specify the averaging convention in the example.
-
-**Figures.** Draw two prompt vectors, their mean and its unit direction for each class.
-
-**Boundaries.** Leave CIFAR to a1. Zero-shot excludes fitting on target labels. Choosing templates on test scores leaks labels.
+- clip: the two encoders and how they are trained
+- softmax: the softmax map and linear classifiers
+- metrics: top-1 accuracy and recall at K
+- a1: checking class order and preprocessing on CIFAR
+- gda: class weights from averages of examples

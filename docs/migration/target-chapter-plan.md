@@ -43,7 +43,8 @@ research:
 
 ## Left to other chapters
 
-- infonce: the unrestricted optimum and the information bound
+- infonce: the unrestricted optimum
+- infonce-bound: the information bound
 - zero-shot: prompt wording and averaging
 - noise: false negatives
 - siglip: the sigmoid loss

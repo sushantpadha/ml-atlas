@@ -6,12 +6,12 @@ status: reviewed
 tour: true
 map-parent: zero-shot
 question: "What counts as success when several captions fit?"
-essence: "Check the first class prediction for classification and look for a valid match among the first K retrievals."
+essence: "Top-1 accuracy is the share of images whose highest-scored class is correct, and recall at K is the share of queries with at least one relevant item among their first K results. Recall figures can be compared only when the query direction, the gallery, the relevance labels and the tie rule all agree."
 graph-edges:
-  needs: [zero-shot, generalisation]
+  needs: [generalisation]
   coveredBy: [clip]
   sameIdea:
-    - { to: nearest-neighbours, why: "Recall at K asks whether the right match is among the K nearest." }
+    - { to: nearest-neighbours, why: "Both look at the K items closest to a query. Nearest neighbours lets their labels vote, and recall at K asks only whether one of them is relevant." }
 research:
   pack: false
   sources: [scan, clip]
@@ -20,20 +20,14 @@ research:
 ## Topics
 
 - problem: Relevance with several valid answers
-- define: Top-1 accuracy and recall at K
+- define: Top-1 accuracy and recall at K (main result)
 - example: A small gallery in two directions
 - report: Gallery size and reporting
 
-## Old plan, to trim
+## Left to other chapters
 
-**Core.** A class prediction has one reference index, while a retrieved caption can be one of several valid answers. Counting queries with a hit makes the retrieval direction and gallery part of the result.
-
-**Form.** Light. Score one rectangular gallery by hand.
-
-**Math.** Define top-1 as mean indicator of correct argmax. For nonempty relevance sets Rq average the indicator that min rank over Rq is at most K, using one-based ranks and a fixed tie rule. Reverse the relation and recompute over captions. State gallery size, split and averaging unit.
-
-**Resources.** SCAN p. 9 sec. 4 and sec. 4.1 for the hit convention and splits, p. 10 Table 1 for directions. CLIP p. 7 Table 1 for classification.
-
-**Figures.** Draw two images and five ranked captions with unequal reference counts.
-
-**Boundaries.** Recall held-out evaluation. Data preserves IDs. One of five valid hits gives success here, not fractional set recall.
+- zero-shot: building the classifier from text
+- generalisation: why test images are held out from all choices
+- data: keeping image identities when captions become pairs
+- noise: valid captions that training marks as wrong
+- nearest-neighbours: prediction from the closest stored examples

@@ -141,7 +141,7 @@ The decoder scores encoder states and uses their softmax-weighted sum as a step-
 An encoder compresses an input and a decoder reconstructs it from the code.
 - short, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs mlp, backprop; needed by vae; same idea as pca, bert, interpretability.
+- graph-edges: needs mlp, backprop; needed by vae; same idea as pca, bert, masked-image, interpretability.
 
 ## vae: VAEs
 

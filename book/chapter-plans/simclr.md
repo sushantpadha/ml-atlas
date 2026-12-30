@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: infonce
 question: "Where do positive pairs come from without labels?"
-essence: "Two random crops of one image supply a pair, while views of other images compete with it."
+essence: "SimCLR learns image features without labels by asking each augmented view of an image to pick out its other view among all the views in a batch. The augmentations decide what the features may ignore, and without colour distortion crops can be matched by their colours alone, which gives much weaker features."
 graph-edges:
   needs: [infonce]
   coveredBy: [representation]
@@ -16,20 +16,15 @@ research:
 
 ## Topics
 
-- shortcut: Colour statistics as a shortcut
+- shortcut: Colour statistics as a shortcut (main result)
 - batch: In-batch candidates and the loss
 - limits: Results, batch size and normalisation
 
-## Old plan, to trim
+## Left to other chapters
 
-**Core.** A model can match two crops by their colour statistics. Randomising colour independently makes that shortcut less reliable, and the choice of transforms becomes part of the supervision.
-
-**Form.** Heavy. Walk through a three-image batch and read the augmentation ablation.
-
-**Math.** For B distinct images sample two views each. Unit-normalise projected features, mask the self score and apply infonce to each ordered anchor with its sibling as target. Average 2B terms with 2B-1 candidates each. At B=1 the loss vanishes.
-
-**Resources.** SimCLR pp. 2-3 Eq. 1 and Algorithm 1 for pairing, p. 4 sec. 3.1 Fig. 5 for joint transformations, p. 6 Fig. 8 for probe placement.
-
-**Figures.** Draw a 6 by 6 mask with separate self and sibling marks.
-
-**Boundaries.** Recall random augmentation and representation. MoCo changes the candidate pool. Removing the diagonal here would remove the positive in CLIP.
+- infonce: the loss and its optimal score
+- representation: linear probing and why the projection head is discarded
+- moco: negatives beyond the current batch
+- clip: two encoders, where the diagonal holds the targets
+- batchnorm: batch statistics and how they couple examples
+- dino: learning without negatives

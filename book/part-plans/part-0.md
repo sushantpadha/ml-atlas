@@ -99,7 +99,7 @@ Expectation is the probability-weighted average of a random variable's values.
 Variance is the expected squared deviation from the mean.
 - full, reviewed. Has pack, text.
 - teaches: Variance, Correlation, Covariance.
-- graph-edges: needs expectation; needed by gaussians, monte-carlo, statistical-bias-variance, adam, linear, pca, initialisation, batchnorm, layernorm, vae, diffusion, scaling, rmsnorm; same idea as evaluation.
+- graph-edges: needs expectation; needed by gaussians, monte-carlo, statistical-bias-variance, adam, linear, pca, initialisation, batchnorm, layernorm, vae, diffusion, scaling, rmsnorm, representation; same idea as evaluation.
 
 ## gaussians: Gaussians
 

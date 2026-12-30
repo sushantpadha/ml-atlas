@@ -50,7 +50,7 @@ Adding minus infinity to the score of every key a query must not read, before th
 Without a mask or position information, reordering the tokens only reorders the outputs of self-attention, so order has to be supplied. Added sinusoidal vectors have dot products that depend only on their offset, but the attention scores of real tokens do not keep this property.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Positional encoding.
-- graph-edges: needs embeddings, attention; needed by block, vit, rope, long-context; covers rope; same idea as kernels; replaced by rope.
+- graph-edges: needs embeddings, attention; needed by block, vit, rope, long-context; same idea as kernels; replaced by rope.
 
 ## transformer-mlp: The transformer MLP
 
@@ -71,7 +71,7 @@ A pre-LN block adds two updates to a table of token rows, attention that mixes r
 ViT cuts an image into patches, projects each to a token row and runs an unmasked transformer encoder, reading one added class row to classify. With pixels as tokens, relative position scores and enough heads and width, one attention layer can approximate any convolution on bounded inputs as closely as wanted, which says nothing about what training on patches finds.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Vision Transformer, Convolution, Inductive bias, Class token.
-- graph-edges: needs block, embeddings, positions; needed by masked-image, clip, deit; covers deit; same idea as bert; replaced convolution.
+- graph-edges: needs block, embeddings, positions; needed by masked-image, clip, deit; same idea as bert; replaced convolution.
 
 ## bert: BERT
 
@@ -106,21 +106,21 @@ Byte pair encoding builds a vocabulary by repeatedly merging the most frequent a
 A decoding rule turns a model's next-token probabilities into text one token at a time, and neither taking the likeliest token nor beam search need find the most probable sequence. That sequence is sure to be the best answer when only an exact match counts, and need not be otherwise.
 - standard, reviewed. Has text, exercises.
 - teaches: Greedy decoding, Beam search.
-- graph-edges: needs gpt; needed by decoder-sampling; covers decoder-sampling; same idea as search; made practical by kv-cache, speculative-decoding.
+- graph-edges: needs gpt; needed by decoder-sampling; same idea as search; made practical by kv-cache, speculative-decoding.
 
 ## decoder-sampling: Sampling strategies
 
 When tokens are drawn at random, temperature sharpens or flattens the next-token probabilities without changing their order, and truncation removes unlikely tokens before the draw. Truncation matters because unlikely tokens can together hold enough probability that one is almost surely drawn somewhere in a long text.
 - standard, reviewed. Has text, exercises.
 - teaches: Nucleus sampling, Probability truncation, Top-k sampling.
-- graph-edges: needs decoding, softmax; covered by decoding; same idea as temperature.
+- graph-edges: needs decoding, softmax; same idea as temperature.
 
 ## rope: RoPE
 
 RoPE rotates each pair of query and key coordinates by an angle proportional to the token's position, so their dot product depends on the two positions only through the offset, for any content. This alone gives nearby tokens no extra weight and promises nothing at offsets longer than those seen in training.
 - standard, reviewed. Has text, exercises.
 - teaches: Rotary position embedding.
-- graph-edges: needs positions, attention; needed by mla; covered by positions; same idea as dot, long-context; replaced positions.
+- graph-edges: needs positions, attention; needed by mla; same idea as dot, long-context; replaced positions.
 
 ## rmsnorm: RMSNorm
 
@@ -141,28 +141,28 @@ SwiGLU replaces the MLP's hidden layer by the product of two linear projections,
 Multi-query attention keeps a query projection per head but lets all heads read one shared key and value projection. At fixed head width this divides the key-value cache by the number of heads, which speeds token-by-token decoding far more than training.
 - standard, reviewed. Has text, exercises.
 - teaches: Multi-query attention.
-- graph-edges: needs heads, attention; needed by gqa; covered by kv-cache; same idea as kv-cache; fixed by gqa; trades off with heads.
+- graph-edges: needs heads, attention; needed by gqa; same idea as kv-cache; fixed by gqa; trades off with heads.
 
 ## gqa: Grouped-query attention
 
 Grouped-query attention splits the query heads into groups and gives each group one key and value head, so the cache scales with the number of groups. A trained multi-head model can be converted by averaging each group's key and value projections and training briefly.
 - standard, reviewed. Has text, exercises.
 - teaches: Grouped-query attention.
-- graph-edges: needs mqa, heads; covered by kv-cache; same idea as inheritance; fixes mqa; trades off with mla.
+- graph-edges: needs mqa, heads; same idea as inheritance; fixes mqa; trades off with mla.
 
 ## mla: Multi-head latent attention
 
 Multi-head latent attention caches one short vector per token and lets each head derive its keys and values from it by learned matrices, scoring against the vector directly. This shrinks the cache many times at the cost of more arithmetic per cached token.
 - short, reviewed. Has text, exercises.
 - teaches: Multi-head latent attention.
-- graph-edges: needs heads, attention, rope; covered by kv-cache; same idea as low-rank, pca; trades off with gqa.
+- graph-edges: needs heads, attention, rope; same idea as low-rank, pca; trades off with gqa.
 
 ## sliding-window: Sliding-window attention
 
 Each query reads only itself and a fixed number of positions just before it, so the number of scored pairs grows linearly with the length, if the kernel skips the rest. Stacked layers reach further, but a path between two positions does not guarantee that information survives along it.
 - standard, reviewed. Has text, exercises.
 - teaches: Sliding-window attention.
-- graph-edges: needs attention, masks; needed by sparse-attention; covered by kv-cache; same idea as convolution.
+- graph-edges: needs attention, masks; needed by sparse-attention; same idea as convolution.
 
 ## sparse-attention: Sparse attention
 

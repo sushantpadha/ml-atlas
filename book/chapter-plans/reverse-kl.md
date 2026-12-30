@@ -8,7 +8,6 @@ question: "Whose mistakes get the most weight?"
 essence: "Forward KL averages the log ratio under the teacher and penalises a student that misses tokens the teacher produces, while reverse KL averages under the student and penalises tokens the teacher avoids. Both are zero only when the two distributions agree, so the direction matters when the student cannot represent the teacher."
 graph-edges:
   needs: [kl, gpt]
-  coveredBy: [on-policy]
 research:
   pack: false
   sources: [gkd, minillm]

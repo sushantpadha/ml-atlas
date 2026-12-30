@@ -8,7 +8,7 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 Little's law says that in a system in equilibrium, the mean number of tasks in flight is their throughput times the mean time each spends inside. So a machine can finish more examples per second while each takes longer, if the work supplies enough independent tasks to keep in flight.
 - full, reviewed. Has text, exercises.
 - teaches: Latency, Throughput, Little's law.
-- graph-edges: needed by cpu-gpu; covered by roofline; same idea as roofline, occupancy.
+- graph-edges: needed by cpu-gpu; same idea as roofline, occupancy.
 
 ## cpu-gpu: CPU and GPU
 
@@ -22,14 +22,14 @@ A CPU spends much of its chip on finishing one thread soon, a GPU on arithmetic 
 In SIMT execution you write the program of one thread and the hardware issues each instruction to a warp of 32 threads at once. Threads of a warp that take different branches are served one path at a time, which leaves lanes idle and costs time when issuing instructions is the limit.
 - full, reviewed. Has text, exercises.
 - teaches: SIMT, Warp, Lane, Warp divergence.
-- graph-edges: needs cpu-gpu; needed by warps; covered by roofline; same idea as roofline.
+- graph-edges: needs cpu-gpu; needed by warps; same idea as roofline.
 
 ## warps: Warps and SMs
 
 A streaming multiprocessor keeps many warps of 32 threads on chip and issues from whichever is ready, so one warp's wait is filled by another's work. If each warp issues m one-cycle instructions and then waits L cycles, one scheduler with n warps is busy at most the fraction min(1, nm/(m+L)) of the time.
 - full, reviewed. Has text, exercises.
 - teaches: Streaming multiprocessor.
-- graph-edges: needs simt; needed by memory, cuda-kernel, occupancy; covered by roofline; same idea as continuous-batching.
+- graph-edges: needs simt; needed by memory, cuda-kernel, occupancy; same idea as continuous-batching.
 
 ## memory: The GPU memory hierarchy
 
@@ -57,7 +57,7 @@ Arithmetic intensity is a kernel's floating-point operations divided by the byte
 A kernel that does W operations and moves D bytes, on a machine with peak rate P and bandwidth B, runs at most at min(P, BW/D) operations per second. Which of the two terms is smaller says whether to cut traffic or arithmetic, and a kernel may run far below both.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Roofline model.
-- graph-edges: needs arithmetic-intensity; needed by profiling, naive-matmul, gpu-tiled-matmul, attention-io, torch-compile, experiment; covers throughput, cpu-gpu, simt, warps; same idea as throughput, cpu-gpu, simt, occupancy, interconnects, flops-dollar, prefill-decode.
+- graph-edges: needs arithmetic-intensity; needed by profiling, naive-matmul, gpu-tiled-matmul, attention-io, torch-compile, experiment; covers cpu-gpu; same idea as throughput, cpu-gpu, simt, occupancy, interconnects, flops-dollar, prefill-decode.
 
 ## cuda-kernel: CUDA kernels
 
@@ -211,7 +211,7 @@ Online softmax reads a row of scores in pieces, keeps the largest score so far a
 FlashAttention computes exact softmax attention tile by tile in one kernel, using online softmax, so the N by N scores and weights are never written to device memory. With head width d_h and M words of fast memory between d_h^2 and N d_h, traffic falls from order N^2 words to order N^2 d_h^2 / M, while arithmetic stays quadratic in N.
 - full, reviewed. Has text, exercises.
 - teaches: FlashAttention.
-- graph-edges: needs online-softmax, attention-tiling; needed by flashattention-backward, flashattention-2; covers flashattention-2, flashattention-3, flashattention-later, triton; same idea as gpu-tiled-matmul, online-softmax, triton; fixed by flashattention-2; made practical by online-softmax; makes practical attention.
+- graph-edges: needs online-softmax, attention-tiling; needed by flashattention-backward, flashattention-2; covers triton; same idea as gpu-tiled-matmul, online-softmax, triton; fixed by flashattention-2; made practical by online-softmax; makes practical attention.
 
 ## flashattention-backward: FlashAttention backward
 
@@ -225,21 +225,21 @@ FlashAttention's backward pass saves one log normaliser per query and rebuilds t
 FlashAttention-2 computes the same attention output with less arithmetic outside matrix products, more independent thread blocks and less communication between warps. The first matters because float32 arithmetic outside an A100's tensor cores runs at a sixteenth of the FP16 matrix-product rate; the others keep SMs from idling and warps from waiting on one another.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs flashattention; needed by flashattention-3; covered by flashattention; same idea as tensor-cores; fixes flashattention; fixed by flashattention-3.
+- graph-edges: needs flashattention; needed by flashattention-3; same idea as tensor-cores; fixes flashattention; fixed by flashattention-3.
 
 ## flashattention-3: FlashAttention-3
 
 FlashAttention-3 uses the asynchronous matrix products and copy unit of NVIDIA's Hopper GPUs to overlap one tile's softmax with another's products, and loading with computing. In FP16 it gives FlashAttention-2's output up to rounding; its FP8 mode is faster but changes the numerical error.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs flashattention-2; needed by flashattention-later; covered by flashattention; same idea as ptq; fixes flashattention-2.
+- graph-edges: needs flashattention-2; needed by flashattention-later; same idea as ptq; fixes flashattention-2.
 
 ## flashattention-later: After FlashAttention-3
 
 A newer chip can move a kernel's limit to another unit: the B200 doubles the H100's tensor-core rate but not its exponential rate, so at head width 128 exponentials take as long as matrix products. Kernels should be compared by exactness, supported shapes, chip, limiting unit and measured workload.
 - short, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs flashattention-3; covered by flashattention.
+- graph-edges: needs flashattention-3.
 
 ## triton: Triton
 

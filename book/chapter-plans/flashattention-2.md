@@ -8,7 +8,6 @@ question: "What bottlenecks remained after avoiding the N by N tensor?"
 essence: "FlashAttention-2 computes the same attention output with less arithmetic outside matrix products, more independent thread blocks and less communication between warps. The first matters because float32 arithmetic outside an A100's tensor cores runs at a sixteenth of the FP16 matrix-product rate; the others keep SMs from idling and warps from waiting on one another."
 graph-edges:
   needs: [flashattention]
-  coveredBy: [flashattention]
   sameIdea:
     - { to: tensor-cores, why: "The 16 to 1 gap between tensor cores and ordinary cores on an A100 makes a few scalar operations cost as much time as many matrix operations." }
   fixes:

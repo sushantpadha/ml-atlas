@@ -8,7 +8,6 @@ question: "Who teaches when labels are missing?"
 essence: "DINO trains a network, without labels or negatives, to match from one view of an image the output that a moving average of its own past weights gives for another view. Centring and sharpening that target work against the two kinds of constant output, though nothing proves that training will not collapse."
 graph-edges:
   needs: [moco, cross-entropy]
-  coveredBy: [representation]
   tradesOff:
     - { to: simclr, why: "DINO needs no negatives, so it needs no large batch to supply them. It gives up the guard they provide, since a constant output would solve its objective and avoiding that depends on the slow teacher and on tuned centring and sharpening.", source: dino }
 research:

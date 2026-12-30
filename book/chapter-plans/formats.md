@@ -8,7 +8,6 @@ question: "Which numbers fit in a fixed bit budget?"
 essence: "With a fixed number of bits, a number format trades range against precision. Floating point spaces its values in proportion to their size, so an update below half the local gap is lost on rounding to nearest, while an integer grid has the same gap everywhere."
 graph-edges:
   needs: [precision]
-  coveredBy: [ptq]
 research:
   pack: false
   sources: [mixed, quant]

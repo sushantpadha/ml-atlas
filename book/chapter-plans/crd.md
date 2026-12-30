@@ -8,7 +8,6 @@ question: "How can the student identify its teacher counterpart?"
 essence: "Contrastive representation distillation trains a critic to tell whether a teacher feature and a student feature come from the same input, and trains the student to make that easy. The critic's score bounds the mutual information between the two features from below, though always loosely, so the loss needs no shared coordinates."
 graph-edges:
   needs: [soft-labels]
-  coveredBy: [fitnets]
   sameIdea:
     - { to: infonce, why: "Both score pairs to tell matched features from independently drawn ones, and the best score depends on how much more often a pair occurs matched than by chance. InfoNCE picks the match out of a list, while CRD asks yes or no of each pair on its own." }
   fixes:

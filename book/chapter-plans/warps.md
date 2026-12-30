@@ -9,7 +9,6 @@ question: "Where do GPU threads actually execute?"
 essence: "A streaming multiprocessor keeps many warps of 32 threads on chip and issues from whichever is ready, so one warp's wait is filled by another's work. If each warp issues m one-cycle instructions and then waits L cycles, one scheduler with n warps is busy at most the fraction min(1, nm/(m+L)) of the time."
 graph-edges:
   needs: [simt]
-  coveredBy: [roofline]
 research:
   pack: false
   sources: [cudapg, voltawp, volta-latency, fung07]

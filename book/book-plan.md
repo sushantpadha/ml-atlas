@@ -190,6 +190,7 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
   - naive-matmul: Naive matmul [reviewed] text exercises
   - cache-tiled-matmul: Matmul tiled for caches [reviewed] text exercises
   - tensor-cores: Tensor cores [reviewed] text exercises
+  - triton: Triton [reviewed] text exercises
 - precision: Mixed precision [reviewed, tour 73] text exercises
   - loss-scaling: Loss scaling [reviewed] text exercises
   - checkpointing: Activation checkpointing [reviewed, tour 74] text exercises
@@ -197,15 +198,14 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
   - effective-batch: Effective batch and contrastive negatives [reviewed, tour 79] text exercises
 - attention-io: Attention reads and writes [reviewed] text exercises
 - attention-matrix: The matrix that does not fit [reviewed] text exercises
-- attention-tiling: Tile attention [reviewed] text exercises
-- softmax-tiling-problem: The softmax obstacle [reviewed] text exercises
 - flashattention: FlashAttention [reviewed] text exercises
+  - attention-tiling: Tile attention [reviewed] text exercises
+  - softmax-tiling-problem: The softmax obstacle [reviewed] text exercises
   - online-softmax: Online softmax [reviewed] text exercises
-- flashattention-backward: FlashAttention backward [reviewed] text exercises
-- flashattention-2: FlashAttention-2 [reviewed] text exercises
-- flashattention-3: FlashAttention-3 [reviewed] text exercises
-- flashattention-later: After FlashAttention-3 [reviewed] text exercises
-- triton: Triton [reviewed] text exercises
+  - flashattention-backward: FlashAttention backward [reviewed] text exercises
+  - flashattention-2: FlashAttention-2 [reviewed] text exercises
+  - flashattention-3: FlashAttention-3 [reviewed] text exercises
+  - flashattention-later: After FlashAttention-3 [reviewed] text exercises
 - torch-compile: torch.compile [reviewed] text exercises
 - zero: ZeRO [reviewed] text exercises
   - interconnects: GPU interconnects [reviewed] text exercises

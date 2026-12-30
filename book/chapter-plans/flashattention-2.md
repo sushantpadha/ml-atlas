@@ -5,11 +5,12 @@ tier: standard
 status: reviewed
 map-parent: flashattention-backward
 question: "What bottlenecks remained after avoiding the N by N tensor?"
-essence: "Better work partitioning and fewer non-matmul operations improve parallelism and utilisation."
+essence: "FlashAttention-2 computes the same attention output with less arithmetic outside matrix products, more independent thread blocks and less communication between warps. These matter because on an A100 float32 arithmetic outside the tensor cores runs at a sixteenth of the FP16 matrix-product rate."
 graph-edges:
   needs: [flashattention]
+  coveredBy: [flashattention]
   sameIdea:
-    - { to: tensor-cores, why: "Work outside the matrix units costs 16 times as much on an A100." }
+    - { to: tensor-cores, why: "The 16 to 1 gap between tensor cores and ordinary cores on an A100 makes a few scalar operations cost as much time as many matrix operations." }
   fixes:
     - { to: flashattention, why: "Better work partitioning and fewer non-matmul operations give about twice FlashAttention's speed on an A100.", source: flash2 }
 research:
@@ -20,11 +21,15 @@ research:
 ## Topics
 
 - gap: Where the remaining time goes
-- slow: Arithmetic outside the matrix products
+- slow: Arithmetic outside the matrix products (main result)
 - blocks: Parallelising over queries
 - warps: Partitioning a tile between warps
 - result: Measured speed
 
-## Old plan, to trim
+## Left to other chapters
 
-Compare warp work partition and non-matrix cost. The next version overlaps operations.
+- flashattention: the tiled algorithm and its traffic
+- online-softmax: the running maximum and sums
+- flashattention-backward: the block gradients
+- tensor-cores: the matrix units and their peak
+- flashattention-3: overlapping products and softmax

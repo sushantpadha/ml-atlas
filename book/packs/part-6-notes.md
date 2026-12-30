@@ -15,3 +15,13 @@ Proof in outline (Lemmas 3.4-3.6 and Theorem 3.7). Cut the run into segments of 
 **A100 tile size against L2.** L2 returns 5120 bytes per clock (`ampere` p. 35), 7219 GB/s at 1410 MHz. Against 312 TFLOPS the balance point is 43 operations per byte, so float16 tiles (I about b/2) need b of about 87.
 
 **Pages and credit.** `smith-lb` pp. 3-8 (proof and schedules). `hongkung` pp. 2-3 and 6 (pebble game and the n^3/sqrt(M) order, Hong and Kung 1981). `ballard11` pp. 1-5 (generalisation). `kung85` pp. 1-4 (balance). Irony et al. 2004, the first use of Loomis-Whitney here, was not opened; the credit comes from `smith-lb` p. 5. Hennessy and Patterson, `caqa6`, pp. 139-141 (blocking, with 2N^3/B + N^2) and pp. 592-594 (systolic arrays, a relative of the tensor core).
+
+## flashattention
+
+**Optimality.** Saha and Ye, `attention-io-lb` (arXiv 2402.07443), pp. 3 and 8-10: for M >= d^2 words of fast memory, no algorithm for softmax(QK^T)V has I/O of lower order than N^2 d^2 / M, so FlashAttention is optimal to a constant. Credit optimality to them. Dao's Proposition 3 excludes improvement only over the whole range d <= M <= N d at once. Their abstract says the bound holds even with fast matrix multiplication, and that for M < d^2 a better algorithm than FlashAttention exists and is optimal.
+
+Sketch for ordinary matrix products, from the old plan; check it against the paper: a segment with O(M) words sees O(M/d) whole rows, so it completes O(M^2/d^2) scores, and partial scores add only O(M).
+
+Attention beats the matrix-product bound N^2 d / sqrt(M) by a factor sqrt(M)/d, because the scores are never output.
+
+**Correction to `flash`, Theorem 2.** It gives standard attention Theta(Nd + N^2) accesses for all M >= d. For M < d^2 this conflicts with the matrix-product bound. State M >= d^2.

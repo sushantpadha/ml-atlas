@@ -8,6 +8,7 @@ question: "Why can we not normalise each key tile independently?"
 essence: "A softmax taken within one tile of keys gives the right ratios between its weights but the wrong total, because a row's weights are divided by a sum over all its keys. Combining tiles by their own softmax outputs therefore needs the row total, which is known only after the last tile."
 graph-edges:
   needs: [attention-tiling, softmax]
+  coveredBy: [flashattention]
 research:
   pack: false
   sources: [flash, online]

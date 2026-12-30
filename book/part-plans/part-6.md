@@ -64,7 +64,7 @@ A kernel that does W operations and moves D bytes, on a machine with peak rate P
 A kernel launch creates a grid of thread blocks whose threads all run one function and compute from their coordinates which data to handle. With ceil(n/T) blocks of T threads and a guard i < n, every index below n is handled exactly once, in no guaranteed order.
 - standard, reviewed. Has text, exercises.
 - teaches: CUDA kernel.
-- graph-edges: needs warps; needed by profiling, cuda-blocks, naive-matmul, triton; covered by profiling.
+- graph-edges: needs warps; needed by profiling, cuda-blocks, naive-matmul, triton, torch-compile; covered by profiling.
 
 ## profiling: Profiling GPU work
 
@@ -127,7 +127,7 @@ Multiplying matrices in b by b tiles that stay in cache lets each loaded input e
 A thread block computes one tile of C = AB by staging a b by b tile of A and of B at a time in shared memory, so each staged entry serves b multiply-adds. When b divides n, input loads fall to 2n^3/b words, while shared memory grows as b^2 and each step needs two barriers.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs naive-matmul, shared-memory, synchronisation, coalescing, roofline; needed by tensor-cores, triton; covers cuda-blocks, shared-memory, synchronisation, occupancy, coalescing, naive-matmul, cache-tiled-matmul, tensor-cores; same idea as memory, arithmetic-intensity, attention-tiling, flashattention.
+- graph-edges: needs naive-matmul, shared-memory, synchronisation, coalescing, roofline; needed by tensor-cores, triton; covers cuda-blocks, shared-memory, synchronisation, occupancy, coalescing, naive-matmul, cache-tiled-matmul, tensor-cores, triton; same idea as memory, arithmetic-intensity, attention-tiling, flashattention.
 
 ## tensor-cores: Tensor cores
 
@@ -155,7 +155,7 @@ Multiplying the loss by a constant S before backpropagation multiplies every gra
 Activation checkpointing saves the inputs of selected groups of layers and recomputes the rest in the backward pass, with unchanged gradients if the replay repeats the first run. For n equal layers, about sqrt(n) groups cut the stored layer inputs from n to about 2 sqrt(n) for at most one more forward pass.
 - full, reviewed. Has text, exercises.
 - teaches: Activation checkpointing.
-- graph-edges: needs backprop; needed by flashattention-backward, experiment; covered by backprop, precision; same idea as effective-batch, attention-matrix, fsdp, pipeline-parallel.
+- graph-edges: needs backprop; needed by experiment; covered by backprop, precision; same idea as effective-batch, attention-matrix, flashattention-backward, fsdp, pipeline-parallel.
 
 ## accumulation: Gradient accumulation
 
@@ -190,14 +190,14 @@ The N by N score matrix of one attention head outgrows the fast memory of one st
 Without the softmax, (Q K^T) V can be computed one block of scores at a time, so fast memory holds nothing that grows with the sequence length N. With square tiles of b queries by b keys the leading traffic is 2 N^2 d_h / b words in place of about 4 N^2, a saving when b exceeds half the head width d_h.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs attention-matrix, shared-memory; needed by softmax-tiling-problem, flashattention; same idea as linear-attention, memory, gpu-tiled-matmul.
+- graph-edges: needs attention-matrix, shared-memory; needed by softmax-tiling-problem, flashattention; covered by flashattention; same idea as linear-attention, memory, gpu-tiled-matmul.
 
 ## softmax-tiling-problem: The softmax obstacle
 
 A softmax taken within one tile of keys gives the right ratios between its weights but the wrong total, because a row's weights are divided by a sum over all its keys. Combining tiles by their own softmax outputs therefore needs the row total, which is known only after the last tile.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs attention-tiling, softmax; needed by online-softmax.
+- graph-edges: needs attention-tiling, softmax; needed by online-softmax; covered by flashattention.
 
 ## online-softmax: Online softmax
 
@@ -208,52 +208,52 @@ Online softmax reads a row of scores in pieces, keeps the largest score so far a
 
 ## flashattention: FlashAttention
 
-Tile Q, K and V, update online softmax statistics, and write the final output without materialising N by N probabilities.
+FlashAttention computes exact softmax attention tile by tile in one kernel, using online softmax, so the N by N scores and weights are never written to device memory. With head width d_h and M words of fast memory between d_h^2 and N d_h, traffic falls from order N^2 words to order N^2 d_h^2 / M, while arithmetic stays quadratic in N.
 - full, reviewed. Has text, exercises.
 - teaches: FlashAttention.
-- graph-edges: needs online-softmax, attention-tiling; needed by flashattention-backward, flashattention-2; covers online-softmax; same idea as gpu-tiled-matmul, online-softmax, triton; fixed by flashattention-2; made practical by online-softmax; makes practical attention.
+- graph-edges: needs online-softmax, attention-tiling; needed by flashattention-backward, flashattention-2; covers attention-tiling, softmax-tiling-problem, online-softmax, flashattention-backward, flashattention-2, flashattention-3, flashattention-later, triton; same idea as gpu-tiled-matmul, online-softmax, triton; fixed by flashattention-2; made practical by online-softmax; makes practical attention.
 
 ## flashattention-backward: FlashAttention backward
 
-Save compact row statistics and recompute score tiles during backward instead of storing attention probabilities.
+FlashAttention's backward pass saves one log normaliser per query and rebuilds the attention weights block by block from Q and K. The one term that couples a whole row equals an inner product of the output row and its gradient, so every gradient is a sum over blocks and no N by N matrix is stored.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs flashattention, checkpointing; same idea as softmax.
+- graph-edges: needs flashattention; covered by flashattention; same idea as softmax, checkpointing.
 
 ## flashattention-2: FlashAttention-2
 
-Better work partitioning and fewer non-matmul operations improve parallelism and utilisation.
+FlashAttention-2 computes the same attention output with less arithmetic outside matrix products, more independent thread blocks and less communication between warps. These matter because on an A100 float32 arithmetic outside the tensor cores runs at a sixteenth of the FP16 matrix-product rate.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs flashattention; needed by flashattention-3; same idea as tensor-cores; fixes flashattention; fixed by flashattention-3.
+- graph-edges: needs flashattention; needed by flashattention-3; covered by flashattention; same idea as tensor-cores; fixes flashattention; fixed by flashattention-3.
 
 ## flashattention-3: FlashAttention-3
 
-It overlaps data movement with computation and uses hardware support for asynchronous operations and low-precision matrix arithmetic.
+FlashAttention-3 uses the asynchronous matrix products and copy unit of NVIDIA's Hopper GPUs to overlap one tile's softmax with another's products, and loading with computing. In FP16 it gives FlashAttention-2's output up to rounding; its FP8 mode is faster but changes the numerical error.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs flashattention-2; needed by flashattention-later; same idea as ptq; fixes flashattention-2.
+- graph-edges: needs flashattention-2; needed by flashattention-later; covered by flashattention; same idea as ptq; fixes flashattention-2.
 
 ## flashattention-later: After FlashAttention-3
 
-Compare exactness, supported masks and head sizes, memory traffic, hardware targets, and measured speed on the intended workload.
+A newer chip can move a kernel's limit to another unit: the B200 doubles the H100's tensor-core rate but not its exponential rate, so at head width 128 exponentials take as long as matrix products. Kernels should be compared by exactness, supported shapes, chip, limiting unit and measured workload.
 - short, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs flashattention-3.
+- graph-edges: needs flashattention-3; covered by flashattention.
 
 ## triton: Triton
 
-Triton programs operate on blocks of tensor elements and compile to GPU kernels.
+A Triton kernel is a program on tiles: the author chooses tile shapes, the grid and what each program loads, and the compiler assigns threads, coalesces loads and places shared memory and barriers. Traffic can then be counted from the source, apart from caching, but warps of one block cannot be given different jobs.
 - standard, reviewed. Has text, exercises.
 - teaches: Triton.
-- graph-edges: needs cuda-kernel, gpu-tiled-matmul; needed by torch-compile; same idea as flashattention.
+- graph-edges: needs cuda-kernel, gpu-tiled-matmul; covered by gpu-tiled-matmul, flashattention; same idea as flashattention.
 
 ## torch-compile: torch.compile
 
-Compilation captures operations and can fuse kernels, reducing launches and intermediate memory traffic.
+torch.compile records the tensor operations a Python function performs, guards the recording with checks on its assumptions and generates fused kernels from it. It helps when traffic or dispatch overhead that fusion removes limits the run, and graph breaks and new shapes cut the gain.
 - standard, reviewed. Has text, exercises.
 - teaches: torch.compile.
-- graph-edges: needs triton; same idea as arithmetic-intensity, profiling.
+- graph-edges: needs cuda-kernel; same idea as arithmetic-intensity, profiling.
 
 ## interconnects: GPU interconnects
 

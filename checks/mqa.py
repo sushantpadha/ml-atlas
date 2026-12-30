@@ -1,8 +1,8 @@
 import torch
 
 K = torch.eye(2)
-Q = torch.tensor([[2., 0.], [0., 2.]])
-w = (Q @ K.T).softmax(-1)
+Q = 2**0.5 * torch.tensor([[2., 0.], [0., 2.]])
+w = (Q @ K.T / 2**0.5).softmax(-1)
 print(w)
 assert [round(100 * v) for v in w.flatten().tolist()] == [88, 12, 12, 88]
 

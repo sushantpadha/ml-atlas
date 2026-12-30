@@ -2,14 +2,14 @@
 
 A clean plan says what the chapter covers and where to look, and leaves out the details. Match `target-chapter-plan.md`. `linear`, `moco` and `ridge` are finished examples. `MAP.md` gives the paths.
 
-**Read** the old plan, the chapter text, the pack if there is one, the part-plan and `docs/style/graph-edges.md`. For Parts 4, 5 and 8, also read the first notes in `dropped.md`.
+**Read** the old plan, the chapter text, the pack if there is one, the part-plan and `docs/style/graph-edges.md`. For Parts 4, 5 and 8, also read the first notes in `dropped.md`. An old plan may have a second "to trim" section, `## Old frame lines that differ`. Read it too.
 
-1. **Scope.** The finished text decides what the chapter covers. If the old plan lists a topic the text lacks, leave it out of Topics and report it.
+1. **Scope.** The finished text decides what the chapter covers. If the old plan lists a topic the text lacks, leave it out of Topics, add it to "Topics the text lacks" in `docs/next.md` and report it.
 2. **Essence.** Merge the two versions into one or two exact sentences without LaTeX. Check each claim against the text's core statement. Say what the method does and what that achieves, with any condition. Avoid "Add the squared norm".
 3. **Question.** Keep it unless the old plan has a sharper one or the text contradicts it. It is plain text too.
 4. **Topics.** `npm run plans` writes Topics and Appendix for a written chapter. Add ` (main result)` to one topic. It is the section that proves the core statement, or explains the step the method depends on. For an unwritten chapter, write the topics as `docs/steps/scope.md` says.
-5. **Left to other chapters.** List three to eight lines of `id: what it owns`. Start from the old Neighbours or Boundaries and the links in the text. Confirm each in the other chapter's text, or its plan if unwritten. Leave out facts that this chapter also proves.
-6. **Graph-edges.** `needs` holds only what the reader must know first. A link or comparison is not enough. Add an edge when the text or old plan relies on the relation, as `moco` does with the moving average of `adam`. If it belongs in a plan outside your group, report it. Report a weak `why` instead of rewriting it.
+5. **Left to other chapters.** List three to eight lines of `id: what it owns`. Start from the old Neighbours or Boundaries and the links in the text. An old owner may be stale, as `infonce-bound` now holds the information bound that old plans give to `infonce`. Confirm each in the other chapter's text, or its plan if unwritten. Leave out facts that this chapter also proves.
+6. **Graph-edges.** `needs` holds only what the reader must know first. A link or comparison is not enough. Add an edge when the text or old plan relies on the relation, as `moco` does with the moving average of `adam`. In your group's plans, add it, rewrite a `why` that does not state the relation and remove a `needs` the reader can do without, then report each change. For a finished plan or another group's, only report.
 7. **Old plan.** Sort its details as below, then remove every "to trim" section.
 
 ## Keep or drop
@@ -21,7 +21,7 @@ Take each formula, number, page and warning in turn, and stop at the first match
 3. It is a result, a correction to a source, a computed number, or the page behind an uncited claim: keep it.
 4. Unsure: keep it, and report it.
 
-Put what you keep in the chapter's own pack. Without one, use the pack of its `coveredBy` survey, under `## Notes for <id>`. If neither exists, use `book/packs/part-<n>-notes.md`, with a heading for each chapter. Do not create a pack for a few notes. `tools/graph.ts` would require `pack: true`, and Draft would take it for finished research.
+Put what you keep in the chapter's own pack. Without one, use the pack of its `coveredBy` survey, under `## Notes for <id>`. If neither exists, use `book/packs/part-<n>-notes.md`, with a heading for each chapter. Do not create a pack for a few notes. `tools/graph.ts` would require `pack: true`, and Draft would take it for finished research. The packs of `attention` and `infonce` are named `pilot-<id>.md`. `tools/graph.ts` does not count them, so those two plans keep `pack: false`.
 
 Expect to keep little. All 41 older plans belong to written chapters, and the three pilots left nothing to move.
 

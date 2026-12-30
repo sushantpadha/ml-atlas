@@ -1,6 +1,6 @@
 """Verify the entropy, loss floor and plug-in bias examples."""
 
-from math import comb, isclose, log, log2
+from math import comb, exp, isclose, lgamma, log, log2
 
 import torch
 
@@ -65,3 +65,11 @@ assert round(log2(26), 2) == 4.70
 assert round(log2(500), 2) == 8.97
 assert round(log(10_000), 2) == 9.21
 assert round(log(50_000), 2) == 10.82
+
+# Paninski figure 1: mean plug-in entropy, uniform law on 500 outcomes, n = 1000.
+n, m = 1000, 500
+mean_plugin = -m * sum(
+    exp(lgamma(n + 1) - lgamma(k + 1) - lgamma(n - k + 1) + k * log(1 / m) + (n - k) * log(1 - 1 / m))
+    * (k / n) * log2(k / n)
+    for k in range(1, n + 1))
+assert round(mean_plugin, 1) == 8.6

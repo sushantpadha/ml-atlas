@@ -1,13 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every remaining claim is supported by an opened source or checks/em.py.
 
-Sources opened: Bishop sections 9.2.2, 9.3.2 and 9.4, read in the PDF. Singh et al. introduction and section 3, through a web fetch tool.
+Checked: the four-point trace, table and figure shares, the bound decomposition, the M step, the k-means limit, Bishop sections 9.2.1, 9.2.2, 9.3.2 and 9.4, Singh et al. section 3, Kingma and Welling's treatment of the intractable posterior.
 
-Checks run on CPU: `python3 checks/em.py` passed. `npm run check` passed.
+Fixed: ReST-EM fine-tunes from the pretrained weights in every iteration; the more-components claim needs fitted proportions; the variational autoencoder sentence now cites a source; the figure caption says shares are rounded.
 
-Checks unavailable: `npm run browser`. It needs Chrome, which this machine lacks. A separate script loaded the page in headless Chromium at 390 px in the dark theme and 1440 px in the light theme. It found no page overflow, equation error or clipped figure label.
+Added claims: history, the mixture likelihood, the monotonicity chain, generalised EM, variance and proportion updates, cost, the saddle at equal means (checked), label swapping, the two-coin question (checked).
 
-Double-check:
+Unverified: Dempster, Laird and Rubin was not opened and is credited as Bishop cites it. The mixture-of-experts sentence compares two softmax mixtures and relies on the moe chapter.
 
-- The spreads and the equal proportions are fixed at known values to keep the example small. Full EM would also refit those.
-- The board under a ceiling is an analogy for a lower bound that touches the function at the current parameters.
-- The sentence on mixture of experts compares two softmax mixtures. It does not claim that modern routers are trained with EM.
+Where to look: the birds scene was replaced by two named components, so the em prediction prompt in src/revision.ts needs matching wording. npm run check and the browser were not run.

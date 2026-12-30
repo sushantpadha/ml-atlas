@@ -67,7 +67,7 @@ Both the full causal cache and the rolling cache write one key and one value per
 
 Stacked convolutions likewise build a wider receptive field from local operations. A convolution shares learned kernel weights across positions, while attention computes its mixing weights from each query and its local keys.
 
-Whether a trained stack uses its reach has to be tested. Place a fact more than $W-1$ positions before the question and nowhere else. If the distance exceeds the reach of the stack, the answer cannot depend on it. If it lies between one window and the reach, the test measures how well the layers relay information. <Link id="linear-attention" /> and <Link id="long-context" /> discuss how far windows and other models retrieve in practice.
+Whether a trained stack uses its reach has to be tested. Place a fact more than $W-1$ positions before the question and nowhere else. If the distance exceeds the reach of the stack, the answer cannot depend on it. If it lies between one window and the reach, the test measures how well the layers relay information. <Link id="long-context" /> discusses how far models retrieve in practice.
 
 </Section>
 

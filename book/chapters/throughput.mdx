@@ -99,7 +99,7 @@ A design that wants to use a faster part without a matching fall in latency must
 
 <Section id="limits" title="Limits of Little's law">
 
-The law relates three averages of a running system. It does not say what any of them will be. A larger batch can raise throughput by exposing more parallel work or amortising overhead, and it can increase memory use. In training it also changes the optimisation, so examples per second is not the same as progress towards a given loss. That trade belongs to <Link id="effective-batch" />. When answering requests, forming a batch can add queueing delay, which is the problem of <Link id="continuous-batching" />.
+The law relates three averages of a running system. It does not say what any of them will be. A larger batch can raise throughput by exposing more parallel work or amortising overhead, and it can increase memory use. In training it also changes the optimisation, so examples per second is not the same as progress towards a given loss. That trade belongs to [batch size and linear learning rate scaling](#/sgd/batch-size) in <Link id="sgd" />. When answering requests, forming a batch can add queueing delay, which is the problem of <Link id="continuous-batching" />.
 
 Which value $C$ takes, arithmetic or memory, is decided by the work done per byte, as <Link id="roofline" /> shows. How one GPU comes to hold so many threads is the subject of <Link id="cpu-gpu" />.
 

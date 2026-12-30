@@ -4,13 +4,13 @@ A network needs a nonlinear function between its affine layers, or the whole sta
 
 A composition of affine maps is affine, so however many are stacked, the network computes no more than one of them. The <Link id="mlp">multilayer perceptron</Link> escapes this by applying a function $\phi$, the **activation**, to each entry of each layer's output before the next layer reads it. In layer $l$ we write $h^l=W^lx^{l-1}+b^l$ for the **preactivation** and $x^l=\phi(h^l)$ for the activation vector, with $x^0$ the input. (Elsewhere in the book $h$ counts attention heads. Here it is this vector.)
 
-A single nonlinear unit can already represent a function outside the affine family, so this requirement leaves many choices for $\phi$. Those choices differ in how they affect training. By the chain rule, the <Link id="gradients">gradient</Link> that reaches an early layer has passed through $\phi'$ once in every later layer that uses the activation.
+A unit with any non-affine $\phi$ already computes a function outside the affine family, so this requirement excludes few choices of $\phi$. The choices differ in how they affect training. By the chain rule, the <Link id="gradients">gradient</Link> that reaches an early layer has passed through $\phi'$ once in every later layer that uses the activation.
 
 > **Saturation.** A unit is saturated on an input when $\phi'(h)\approx0$. Backpropagation multiplies the gradient with respect to its output by this small factor to obtain the gradient with respect to its preactivation.
 
 The early standard choices were the sigmoid $s(h)=1/(1+e^{-h})$ and $\tanh h$, both of which saturate on each side. [LeCun, Bottou, Orr and Muller (1998)](http://yann.lecun.com/exdb/publis/pdf/lecun-98b.pdf#page=13) recommended a weight scale that keeps a scaled tanh mostly in its nearly linear region. [Glorot and Bengio (2010)](https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf#page=3) watched sigmoid layers saturate during training. The rectifier or **ReLU**, $\max(0,h)$, saturates on one side only. [Glorot, Bordes and Bengio (2011)](https://proceedings.mlr.press/v15/glorot11a/glorot11a.pdf#page=2) proposed it for deep networks, following work by [Nair and Hinton (2010)](https://www.cs.toronto.edu/~hinton/absps/reluICML.pdf) with restricted Boltzmann machines. [Hendrycks and Gimpel (2016)](https://arxiv.org/pdf/1606.08415#page=2) later proposed the Gaussian error linear unit (GELU), $h\,\Phi(h)$, where $\Phi$ is the standard normal cumulative distribution function.
 
-We ask what saturation does to a gradient, when an inactive unit stays inactive for good, and what to use.
+We ask what saturation does to a gradient, when an inactive unit stays inactive permanently, and which activation to use.
 
 </Section>
 
@@ -54,9 +54,9 @@ A **leaky** ReLU, $\max(ah,h)$ with $0<a<1$, has slope $a$ on the negative side,
 
 </Section>
 
-<Section id="choice" title="Which activation">
+<Section id="choice" title="Choice of activation">
 
-| Activation | What it buys | What it costs |
+| Activation | Advantage | Cost |
 | --- | --- | --- |
 | tanh | bounded, mean zero for preactivations symmetric about zero, linear near zero | saturates on both sides |
 | sigmoid | a value in $(0,1)$, so it suits gates and probabilities | slope at most $1/4$, nonzero mean |

@@ -22,7 +22,7 @@ In CUDA, $b$ is `blockIdx.x`, $T$ is `blockDim.x` and $t$ is `threadIdx.x`. To c
 
 **Claim.** With $G=\lceil n/T\rceil$ and the guard $i<n$, every $i\in\{0,\dots,n-1\}$ is handled by exactly one thread, and fewer than $T$ threads have nothing to do.
 
-*Proof.* Division with remainder writes each $i\ge0$ as $bT+t$ with $0\le t<T$ in one way only, namely $b=\lfloor i/T\rfloor$ and $t=i\bmod T$. If $i<n$ then $b\le\lfloor(n-1)/T\rfloor=G-1$, so that thread exists. The threads carry the indices $0,\dots,GT-1$, and $GT<n+T$, so fewer than $T$ of them fail the guard.
+*Proof.* Division with remainder writes each $i\ge0$ as $bT+t$ with $0\le t<T$ in one way only, namely $b=\lfloor i/T\rfloor$ and $t=i\bmod T$. If $i<n$ then $b\le\lfloor(n-1)/T\rfloor=G-1$, so that thread exists. The threads carry the indices $0,\dots,GT-1$, and $GT<n+T$, so fewer than $T$ of them fail the guard. $\square$
 
 Take $n=1000$ and $T=256$. Then $G=4$, the launch creates $1024$ threads and $24$ of them do nothing. The idle threads are the last lanes of the last <Link id="warps">warp</Link> of block 3: elements $992$ to $999$ use eight of its $32$ lanes.
 

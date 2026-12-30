@@ -16,7 +16,9 @@ This chapter asks how threads map to lanes, what a branch costs, and how to writ
 
 <Section id="reduction" title="Divergence in a reduction">
 
-Carry over the reduction of $2^{20}$ float32 readings. Suppose a calibration branch scales even readings and offsets odd readings before the sum. With consecutive readings assigned to consecutive lanes, each full warp has 16 lanes on each path. If the compiler emits a branch and each path takes the same number of instructions, half the lanes do useful work during each path. Grouping the inputs by calibration path can make the branches uniform, though the regrouping has a cost. Predict how the difference changes if the compiler instead emits predicated instructions.
+Carry over the reduction of $2^{20}$ float32 readings. Suppose a calibration branch scales even readings and offsets odd readings before the sum. With consecutive readings assigned to consecutive lanes, each full warp has 16 lanes on each path. The warp executes one instruction at a time, so it must run the two paths in turn, with the lanes of the other path idle. This is called divergence. If the two paths have the same number of instructions, half the lanes do useful work during each. Grouping the inputs by path would let all lanes of a warp agree, though the regrouping has a cost.
+
+A compiler can also avoid the branch by issuing the instructions of both paths to every lane and discarding the results that do not apply, which is called predication. Predict whether grouping the inputs still helps in that case. <Ref id="avoid" /> returns to it.
 
 </Section>
 
@@ -99,7 +101,7 @@ if (t % 2 == 0)        f(); else g();   // every warp diverges
 
 </CodeOnly>
 
-When the condition depends on data, you can reorder the work so that items taking the same path are neighbours. The compiler also has a tool of its own. It may replace a short branch by **predication**, in which every instruction on both sides is issued and a per-thread flag decides whether it takes effect ([Programming Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#control-flow-instructions), section on control flow). A lane with a false predicate produces no result. The warp instruction still consumes issue capacity. Predication can save control instructions even though it can issue both path bodies.
+When the condition depends on data, you can reorder the work so that items taking the same path are neighbours. The compiler also has a tool of its own. It may replace a short branch by **predication**, in which every instruction on both sides is issued and a per-thread flag decides whether it takes effect ([Programming Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#control-flow-instructions), section on control flow). A lane with a false predicate produces no result. The warp instruction still consumes issue capacity, so grouping the inputs by path gains nothing once a branch has been predicated. Predication can save control instructions even though it can issue both path bodies.
 
 </Section>
 

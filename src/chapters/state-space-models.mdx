@@ -1,8 +1,8 @@
-A state space model carries information from past inputs in a vector of fixed dimension. A linear state update allows training over a known sequence by convolution when its coefficients are fixed, or by an associative scan when they depend on the input. The state dimension bounds the storage required by the recurrence, while the update determines which past inputs can affect future outputs.
+A state space model summarises all past inputs in a vector of fixed size, which it updates by a linear rule. Because the rule is linear, the updates of a whole sequence can be computed in parallel, by a convolution when the coefficients are fixed and by an associative scan when they depend on the input. Decoding then needs constant memory and constant work per token, where attention needs both to grow. The price is a limit on recall. A state with finitely many values cannot reproduce arbitrary sequences longer than it can encode.
 
 <Section id="glass" title="State and sequence history">
 
-Full causal attention stores a key and a value for every previous token. A recurrent layer instead updates a state that summarises its input history. In a nonlinear recurrent network, each update generally requires the preceding state, so processing the tokens in order creates a sequential dependency even when the whole input is known. A linear state update gives us a way to combine steps before computing their states.
+Full causal attention stores a key and a value for every previous token. A recurrent layer instead updates a state that summarises its input history. In a nonlinear recurrent network, each update generally requires the preceding state, so processing the tokens in order creates a sequential dependency even when the whole input is known. This dependency is one of the reasons transformers replaced recurrent networks. If the update is linear in the state, several steps can be combined before any of their states is known.
 
 > **Linear state update.** A step acts on the incoming state by a linear transformation followed by an input-dependent addition. The composition of two steps has the same form, so consecutive updates can be grouped.
 
@@ -14,7 +14,7 @@ When can the whole sequence be evaluated as a convolution, and how can we still 
 
 Take a scalar state with initial value zero. At each step, multiply the state by a fixed coefficient $a$ and add the current input $u$.
 
-Let $a=0.5$ and use the inputs $4$, $0$, $0$ and $2$. The state takes the values $4$, $2$, $1$ and then $0.5+2=2.5$. The first input is still there, at one eighth of its size. How would the last level change with a larger retention coefficient, say $a=0.9$?
+Let $a=0.5$ and use the inputs $4$, $0$, $0$ and $2$. The state takes the values $4$, $2$, $1$ and then $0.5+2=2.5$. The first input still contributes, at one eighth of its size. Predict how the last value changes with a larger retention coefficient, $a=0.9$.
 
 <figure>
 <table>
@@ -31,7 +31,7 @@ Let $a=0.5$ and use the inputs $4$, $0$, $0$ and $2$. The state takes the values
 
 A vector state can combine components with different rates of decay. The output is a linear readout of that vector.
 
-The same answer comes from a direct sum. The state at step three is $1\times2+0.5\times0+0.25\times0+0.125\times4$. The factors $1,0.5,0.25,0.125$ depend only on how long ago an input arrived. A sum with weights that depend on distance is a convolution, and you can compute it for all steps at once.
+The same value comes from a direct sum. The state at step three is $1\times2+0.5\times0+0.25\times0+0.125\times4$. The factors $1,0.5,0.25,0.125$ depend only on how long ago an input arrived. A sum with weights that depend on distance is a convolution, which can be computed for all steps at once.
 
 The discrete model has a state $x_n$ of size $s$ and matrices $\bar A,\bar B,C$.
 
@@ -45,29 +45,27 @@ $$
 y_n=\sum_{j=0}^{n}C\bar A^{\,j}\bar B\,u_{n-j}.
 $$
 
-The numbers $C\bar A^j\bar B$ form a kernel that you slide over the input. With the whole input available during training, the convolution can evaluate all outputs together. During autoregressive decoding, the recurrence produces the next output from the current input and stored state.
+The numbers $C\bar A^j\bar B$ form the kernel of the convolution. With the whole input available during training, the convolution can evaluate all outputs together. During autoregressive decoding, the recurrence produces the next output from the current input and stored state.
 
-The rule usually comes from a continuous one, $x'(t)=Ax(t)+Bu(t)$, sampled with a step $\Delta$. For one variable with $A=-1$, $B=1$ and the input held constant during the step, $\bar A=e^{-\Delta}$ and $\bar B=1-e^{-\Delta}$. A large $\Delta$ forgets quickly and a small one holds on. Gu, Goel and Re ([S4, 2022, Sections 2-3](https://arxiv.org/abs/2111.00396)) use bilinear discretisation and exploit the structure of a HiPPO initialisation to compute the convolution kernel efficiently.
+The rule usually comes from a continuous one, $x'(t)=Ax(t)+Bu(t)$, sampled with a step $\Delta$. For one variable with $A=-1$, $B=1$ and the input held constant during the step, $\bar A=e^{-\Delta}$ and $\bar B=1-e^{-\Delta}$. A large $\Delta$ forgets quickly and a small one slowly. Gu, Goel and Re ([S4, 2022, Sections 2-3](https://arxiv.org/abs/2111.00396)) use bilinear discretisation and exploit the structure of a HiPPO initialisation to compute the convolution kernel efficiently. On Path-X, a classification task over sequences of $16{,}384$ pixels on which all earlier models had stayed at the $50\%$ of random guessing, S4 reached [$88\%$](https://arxiv.org/pdf/2111.00396#page=2).
 
 </Section>
 
 <Section id="select" title="Input-dependent updates and parallel scan">
 
-With fixed coefficients, the linear contribution of an input depends on its lag through the same matrix power for every input. An input-dependent update can instead preserve or overwrite state according to the current token.
+With fixed coefficients every input decays at the same rate, whether or not it matters later. In the selective copying task of Gu and Dao, the tokens to be remembered are separated by random numbers of irrelevant ones, so no fixed function of the lag can pick them out ([Mamba, 2024, section 3.1](https://arxiv.org/pdf/2312.00752#page=5)). A model needs an update that depends on the token.
 
-Gu and Dao ([Mamba, 2024, Section 3 and Theorem 1](https://arxiv.org/abs/2312.00752)) let each token set its own step size and its own input and output weights. In the simplest case the step acts as a gate. If the gate is $0$, the token is ignored and the state passes through. If it is $1$, the state is replaced by the input in the scalar example. This is the gate you know from an LSTM, derived from a different direction.
+Mamba lets each token set its own step size and its own input and output weights (Section 3 and Theorem 1 of the [same paper](https://arxiv.org/abs/2312.00752)). In the simplest case the step acts as a gate. If the gate is $0$, the token is ignored and the state passes through. If it is $1$, the state is replaced by the input in the scalar example. The paper notes that the gates of recurrent networks such as the LSTM have this form, so the discretisation of a continuous system gives a derivation of a gate that had been introduced as a heuristic.
 
-Now the state multiplier changes from step to step, and a single kernel indexed only by lag no longer describes the update. Does that force you back to one step at a time?
+Now the state multiplier changes from step to step, and a single kernel indexed only by lag no longer describes the update. It might seem that the steps must again be taken one at a time.
 
-It does not, because linear updates can be merged before you know the state. Keep a share $a_1$ and add $b_1$, then keep $a_2$ and add $b_2$. Together that is one update that keeps $a_1a_2$ and adds $a_2b_1+b_2$. Merge neighbours, then merge the merged ones. Reducing 1,024 steps to one affine map takes ten binary merge rounds. You did this in the online softmax chapter, where two tiles were combined without their individual scores.
-
-Write a step as the map $f(x)=ax+b$. Composition gives
+This is not so, because two updates can be merged before the state is known. Write a step as the affine map $f(x)=ax+b$. Composition gives
 
 $$
 f_2(f_1(x))=a_2(a_1x+b_1)+b_2=(a_2a_1)x+(a_2b_1+b_2).
 $$
 
-Composition of functions is associative, so you may group the steps as a tree. A parallel scan returns all prefixes in about $\log_2 N$ rounds. In the scalar zero-order-hold example with $A=-1$ and $B=1$ with gate $g_n=1-e^{-\Delta_n}$ the step is $x_n=(1-g_n)x_{n-1}+g_nu_n$, so $a_n=1-g_n$ and $b_n=g_nu_n$.
+which is again an affine map, with multiplier $a_1a_2$ and offset $a_2b_1+b_2$. Composition of functions is associative, so the steps may be grouped as a tree. Ten rounds of merging neighbours reduce $1024$ steps to one map, and a parallel scan returns the maps of all prefixes in about $\log_2N$ rounds. In the scalar example above, with $A=-1$, $B=1$ and gate $g_n=1-e^{-\Delta_n}$, the step is $x_n=(1-g_n)x_{n-1}+g_nu_n$, so $a_n=1-g_n$ and $b_n=g_nu_n$.
 
 <CodeOnly>
 
@@ -88,18 +86,26 @@ for each token n (or as a scan over all tokens):
 
 During autoregressive decoding, full causal attention stores two vectors per token per layer, so its cache grows linearly with sequence length. The state space recurrence stores a fixed-size state per sequence. At fixed layer dimensions, the recurrence takes the same number of operations at each step.
 
-The price is that everything has to fit in the state. If you ask for the seventeenth word of a list, attention can go and look. The state must have kept it, without knowing that you would ask. This is the limit you saw for linear attention, whose running sums are also a linear state update.
+The cost is that everything a later output needs must be in the state, which is written before the query is known. Attention can search the stored tokens for the seventeenth word of a list, whereas a recurrence must have kept that word without knowing that it would be asked for. A counting argument makes this precise. Jelassi et al. (2024, [theorem 2.7](https://arxiv.org/pdf/2402.01032#page=4)) consider the task of copying a random sequence.
 
-Use the half-life to judge a memory. With a share of $0.99$ per step an input falls to half after about $69$ steps. This estimate applies to the direct contribution along a scalar mode with constant multiplier.
+> **Copying bound.** Let a deterministic recurrent model have a finite set $S$ of possible states. On sequences of $L$ tokens drawn uniformly from an alphabet of $D$ symbols, it copies the whole sequence with probability at most $|S|/D^L$.
 
-People sometimes hear that these models have unlimited context because the cost is flat. Constant recurrent cost per token gives no guarantee about which information survives over long sequences.
+*Proof.* After the sequence has been read, the output depends only on the state, so the model can produce at most $|S|$ different copies. Each is correct for one of the $D^L$ equally likely sequences. $\square$
 
-When you implement one, run the same input through the recurrence and the convolution or scan. The outputs must agree. Floating-point rounding can produce discrepancies. An unstable scalar multiplier $|a|>1$ amplifies perturbations even when the algebraic forms agree.
+The state must therefore hold about $L\log_2D$ bits, which grows with the length. The bound concerns exact copying of random tokens. Natural text is compressible and most tasks need only part of it, so a fixed state can suffice in practice. Running sums in <Link id="linear-attention" /> are also a linear state update and have the same limit.
+
+A second limit is the rate of forgetting. For a scalar mode with constant multiplier $0.99$ the direct contribution of an input falls to half after about $69$ steps. Constant cost per token therefore does not mean unlimited context. It says that the model can process a long sequence and not that information from its beginning survives.
+
+The recurrence and the convolution or scan are the same function, so their outputs should agree up to rounding, which is a useful test of an implementation. For an unstable multiplier $|a|>1$ rounding errors are amplified and the two can diverge although the algebra is identical.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the linear rule and put a tanh around the state update?</summary>
 
-You get a classic recurrent network. Two steps no longer merge into one simple step, so you lose the parallel scan.
+The result is a classical recurrent network. Two steps no longer combine into a step of the same form, so the parallel scan is lost.
 
 </details>
 
@@ -117,6 +123,11 @@ Both updates have the same affine recurrence. A weighted moving average uses an 
 
 </details>
 
-Section 2 of the S4 paper gives the discrete model and its kernel. Section 3 of the Mamba paper covers the input-dependent step, the gate and the scan.
+<details>
+<summary>A recurrent layer stores 16 numbers of 16 bits. What is the longest random string over an alphabet of 256 symbols that a model made of this one layer could always copy exactly?</summary>
+
+The state has at most $2^{256}$ values and a string of $L$ symbols has $2^{8L}$ possibilities, so $8L\le256$ and $L\le32$. For $L=33$ the bound on the probability of success is already $2^{-8}$. A trained model will do worse, because the bound assumes a perfect code.
+
+</details>
 
 </Section>

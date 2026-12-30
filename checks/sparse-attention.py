@@ -33,3 +33,13 @@ assert (a | b)[-1].sum() == 127
 cost = {l: l + 1024 / l for l in range(1, 1025)}
 assert min(cost, key=cost.get) == 32 and cost[32] == 64 and 2 * 4096**0.5 == 128
 assert 1 + 32 * 31 < 1000 < 1 + 33 * 31
+
+# Three layers at spacings 1, b and b squared reach every earlier position.
+b = 6
+idx = torch.arange(b**3)
+gap = idx[:, None] - idx[None]
+walk3 = torch.eye(b**3)
+for step in (1, b, b * b):
+    walk3 = ((gap >= 0) & (gap % step == 0) & (gap < b * step)).float() @ walk3
+assert ((walk3 > 0) == (gap >= 0)).all()
+assert 3 * round(4096 ** (1 / 3)) == 48 and 64 + 4096 // 64 == 128

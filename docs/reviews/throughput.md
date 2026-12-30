@@ -3,3 +3,5 @@ PASS. Recomputed the batch table, bandwidth-delay estimate and FP32 issue bound.
 The concurrency threshold is necessary for peak throughput. The transfer model uses a separate startup delay and the V100 calculation estimates useful bytes under stated assumptions. The doubled-latency exercise now distinguishes the bound from measured throughput.
 
 Python check passed. The existing Figure 1.9 excerpt has no confirmed reuse licence.
+
+Strict review for issue #9: Removed a repetition from the abstract.

@@ -1,8 +1,8 @@
-Grouped-query attention reduces the key-value cache of multi-head attention while retaining several distinct sets of key and value features. Ainslie et al. found that a converted T5 checkpoint could approach multi-head quality at inference speed close to multi-query attention in their evaluation.
+Multi-head attention stores one key and value head per query head, and multi-query attention stores one in all. Grouped-query attention divides the query heads into groups and stores one per group, so the cache is proportional to the number of groups. A trained multi-head model can be converted by averaging the key and value projections of each group and training briefly. In the published evaluation a converted T5 model came close to the quality of multi-head attention at nearly the speed of multi-query attention. The best number of groups is an empirical choice, and that evidence comes mainly from one model family.
 
 <Section id="between" title="Key-value heads and cache size">
 
-Multi-head attention has one key and one value projection for each query head. [Multi-query attention](#/mqa) uses just one of each. Sharing reduces cache capacity and memory traffic, but constrains the key and value features available to each query head. An intermediate design shares within groups.
+Multi-head attention has one key and one value projection for each query head. [Multi-query attention](#/mqa) has one of each for all heads, which reduces the cache and the data read at each decoding step by the number of heads. It also restricts every head to the same key and value features, and [Ainslie et al. (2023)](https://arxiv.org/pdf/2305.13245) note that this can lower quality and make training unstable. They proposed the designs in between.
 
 > **Grouped-query attention.** Partition the query heads into groups. Each group uses one key head and one value head.
 
@@ -18,19 +18,19 @@ A single group gives multi-query attention, and one group per query head gives m
 <figcaption>Circles denote query heads, and each square denotes a key and value head pair. With equal head widths, cache size is proportional to the number of squares. Compare the head assignments in <a href="https://arxiv.org/pdf/2305.13245">Ainslie et al. (2023), Figure 2</a>.</figcaption>
 </figure>
 
-Take the model from the last chapter, with $32$ layers, $32$ query heads of width $128$ and $8192$ tokens. The full cache was $4$ GiB and the multi-query cache $128$ MiB. With $8$ groups it is $1$ GiB. [Jiang et al. (2023), section 2 and Table 1](https://arxiv.org/pdf/2310.06825), report these layer and head dimensions for Mistral 7B. The $1$ GiB estimate assumes that all $8192$ positions are cached in all layers. Mistral 7B uses sliding-window attention and describes a rolling cache.
+Take the model of <Link id="mqa" />, with $32$ layers, $32$ query heads of width $128$ and $8192$ tokens. The full cache was $4$ GiB and the multi-query cache $128$ MiB. With $8$ groups it is $1$ GiB. [Jiang et al. (2023), section 2 and Table 1](https://arxiv.org/pdf/2310.06825), report these layer and head dimensions for Mistral 7B. The $1$ GiB estimate assumes that all $8192$ positions are cached in all layers. Mistral 7B uses sliding-window attention and describes a rolling cache.
 
 </Section>
 
 <Section id="convert" title="Checkpoint conversion">
 
-A pretrained multi-head checkpoint already contains a distinct key and value projection for each head. Converting it requires picking one shared replacement for each group, while the query and output projections can carry over.
+Training a large model again only to change its cache is expensive. A trained multi-head checkpoint already contains a key and a value projection for each head, so converting it means choosing one shared replacement for each group. The query and output projections can be kept.
 
 [Ainslie et al. (2023), sections 2.1 and 2.2](https://arxiv.org/pdf/2305.13245), initialise the shared projections by averaging. Within each group, take the projection matrices of the key heads and replace them with their mean. Do the same for the values. Mean pooling gave the best results among the tested MQA conversion methods in Figure 4. The authors continue training converted checkpoints with the original pretraining recipe. Their main T5-XXL comparison uses $5\%$ of the original pretraining steps (section 3.2).
 
-Why can further training help? Think of a group with two heads whose keys for some token are $(1,0)$ and $(-1,0)$. Their mean is $(0,0)$. The averaged key has zero dot product with every query, so in this example averaging removes the contribution of that key to the attention logit. Further training can adapt the shared projection and the queries jointly.
+Why is further training needed? Take a group of two heads whose keys for some token are $(1,0)$ and $(-1,0)$. Their mean is $(0,0)$. The averaged key has score zero with every query, whatever the two original keys expressed. Averaging is a starting point from which the shared projections and the queries can adapt to each other.
 
-Like weight inheritance in TinyCLIP, this procedure initialises a smaller set of parameters from a trained checkpoint before continuing training.
+Like <Link id="inheritance">weight inheritance</Link> in TinyCLIP, this procedure initialises a smaller set of parameters from a trained checkpoint before continuing training.
 
 Let $h$ query heads form $G$ equal groups, with $G$ dividing $h$ and each head of width $d_h=d/h$ for model width $d$. Zero-indexed query head $m$ reads group $g(m)=\lfloor mG/h\rfloor$.
 
@@ -64,9 +64,13 @@ out = attention(q, k, v), join, @ W_O    # [B,N,d]
 
 [Ainslie et al. (2023), section 3.3 and Table 1](https://arxiv.org/pdf/2305.13245), selected eight groups for their experiments based on the inference-speed sweep for T5-XXL. In Table 1, the T5-XXL multi-head, grouped-query and multi-query variants took $1.51$, $0.28$ and $0.24$ seconds per sample per TPUv4, respectively. Quality varied by task. For example, TriviaQA scores were $81.9$, $81.6$ and $81.3$. These timings use separately tuned parallelism and batches on eight TPUs. Configured head counts give a cache-size ratio $h/G$ at fixed head width and cached context length.
 
-With two contiguous groups and four query heads, predict which heads change groups if you repeat the whole list of key and value heads. The expected order is $0,0,1,1$. Repeating the whole list gives $0,1,0,1$. The shapes agree, but query heads $1$ and $2$ now read different groups. At initialisation the two group layouts can be related by a permutation of query heads and the corresponding blocks in the output projection. For a fixed checkpoint trained with contiguous groups, the interleaved layout changes the attention computation without changing tensor shapes.
+An implementation usually expands the $G$ key and value heads to $h$ before the attention product, and the order of the copies matters. With two groups and four query heads, predict which heads change groups if the whole list is repeated instead of each entry. The expected order is $0,0,1,1$. Repeating the whole list gives $0,1,0,1$. The shapes agree, but query heads $1$ and $2$ now read different groups. At initialisation the two group layouts can be related by a permutation of query heads and the corresponding blocks in the output projection. For a fixed checkpoint trained with contiguous groups, the interleaved layout changes the attention computation without changing tensor shapes.
 
 Sharing preserves the $h$ rows of scores per token. It reduces the key and value projection sizes and cache capacity. Reducing memory traffic requires reusing the shared entries across heads, as materialising and reading repeated copies can eliminate that benefit.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the extra training after averaging the heads?</summary>
@@ -89,6 +93,11 @@ Averaging matrices once gives a smaller model that computes and stores only the 
 
 </details>
 
-Section 2.2 of the grouped-query paper covers the conversion, and section 3 compares group counts and extra training.
+<details>
+<summary>A model has 40 query heads of width 128 and 80 layers. You may cache at most 10 GiB for one sequence of 32768 tokens at two bytes per number. How many key and value heads can each layer have, if the count must divide 40?</summary>
+
+One head per layer costs $2\cdot80\cdot128\cdot32768\cdot2$ bytes, or $1.25$ GiB. The budget allows $8$, which divides $40$ and gives five query heads per group.
+
+</details>
 
 </Section>

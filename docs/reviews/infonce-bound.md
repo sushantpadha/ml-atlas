@@ -6,3 +6,5 @@ PASS
 - Made the position loss explicit and stated the ceiling's consequence for a prescribed bias by rearranging the existing inequality.
 - The entries read from figures are approximate. No remaining unverified claims.
 - See the sections on the two gaps, list length, linear prediction and finite-sample limits.
+
+Strict review for issue #9: Defined the task in the abstract; added a question on what a held-out loss certifies.

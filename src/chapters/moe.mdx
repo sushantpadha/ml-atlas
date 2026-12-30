@@ -1,8 +1,10 @@
-A sparse mixture of experts replaces a feed-forward layer with several separately parameterised networks and evaluates only a subset for each token. This separates the number of stored expert weights from the number used in a forward pass. The router that chooses the subset must also distribute tokens well enough for the experts to train and run efficiently.
+A sparse mixture of experts replaces the MLP of a transformer block by several separate networks and evaluates only a few of them for each token. The number of stored weights can then grow while the arithmetic per token stays fixed. The router that makes the choice must spread the tokens over the experts, since otherwise most of them receive no training and the hardware waits for the busiest one. All weights must still be held in memory, and equal arithmetic does not mean equal quality to a dense model with as many weights.
 
 <Section id="idle" title="Conditional feed-forward computation">
 
 Increasing the hidden width of a dense feed-forward layer adds weights, and each token still passes through every hidden unit. To increase the stored parameter count while keeping the expert arithmetic per token fixed, split the computation across several feed-forward networks of equal width and choose a small subset for each input. A router computes a score for each of these networks, called experts, and selects the highest-scoring ones.
+
+Mixtures of experts are older than their use for saving arithmetic. In [Jacobs et al. (1991)](https://doi.org/10.1162/neco.1991.3.1.79) all experts were evaluated and a gating network weighted them, with the aim of assigning different training cases to different networks. They found that the loss matters. If the squared error is taken of the blended output, every expert must correct what the others leave over, and many are used for each case. If each expert is charged for its own error, weighted by the gate, the experts compete and tend to specialise. [Shazeer et al. (2017)](https://arxiv.org/abs/1701.06538) made the gate sparse, so that unselected experts cost nothing, and placed such layers between the layers of a recurrent language model. [Switch Transformer](https://jmlr.org/papers/v23/21-0998.html) reduced the choice to one expert.
 
 > **Sparse mixture of experts.** A learned router selects a subset of expert networks for each token and weights their outputs. With equal-size experts, expert parameter storage scales with the number available, while expert evaluation scales with the number selected.
 
@@ -61,11 +63,11 @@ for each expert e:
 
 <Section id="balance" title="Load balancing and capacity">
 
-Routing determines which experts receive training gradients from the task. If the router favours an expert early, that expert sees more examples and may improve faster, reinforcing the original routing preference. Shazeer et al. ([2017, Section 4](https://arxiv.org/abs/1701.06538)) described this self-reinforcing imbalance and introduced auxiliary losses for importance and load.
+Routing determines which experts receive training gradients from the task. If the router favours an expert early, that expert sees more examples and may improve faster, reinforcing the original routing preference. Shazeer et al. ([2017, Section 4](https://arxiv.org/abs/1701.06538)) described this self-reinforcing imbalance and introduced auxiliary losses for importance and load. In their ablation the model without either loss had a test perplexity of $39.8$, and its busiest expert received $17.8$ times the mean load. With both losses, at weight $0.1$ each, the figures were $35.6$ and $1.14$ ([table 6](https://arxiv.org/pdf/1701.06538#page=13)).
 
 Fedus, Zoph and Shazeer ([Switch Transformer, 2022, Section 2](https://jmlr.org/papers/v23/21-0998.html)) use one expert per token and a load-balancing loss. The loss penalises alignment between the fraction of tokens assigned to each expert and the router probability averaged over those tokens. If both vectors are uniform, the unscaled factor $E\sum_e f_eP_e$ is $1$. Take four experts with token shares $0.75$, $0.25$, $0$, $0$ and average probabilities $0.5$, $0.3$, $0.1$, $0.1$. The unscaled factor is $1.8$.
 
-Balance matters for the hardware too. Experts often live on different chips, and the Switch layer reserves capacity per expert for a batch. Suppose eight tokens arrive for four experts and each has room for three. If six of them want the same expert, three exceed that expert's capacity. In Switch Transformer those tokens skip the expert and continue on the residual path.
+Balance also matters for the hardware. Experts are often placed on different chips, and the Switch layer reserves capacity per expert for a batch. Suppose eight tokens arrive for four experts and each has room for three. If six of them want the same expert, three exceed that expert's capacity. In Switch Transformer those tokens skip the expert and continue on the residual path.
 
 With $T$ tokens in a batch, let $f_e$ be the fraction sent to expert $e$ and $P_e$ the mean router probability for it. The Switch loss is
 
@@ -75,17 +77,23 @@ $$
 
 The fractions $f_e$ are formed from top-one choices and are piecewise constant in the scores. The gradient flows through $P_e$ and is proportional to $f_e$. The derivative with respect to a router probability is proportional to the corresponding load. Through softmax, the logit update depends on how that load compares with the probability-weighted mean load for the token. The paper uses $\alpha=0.01$ and leaves room for more tokens than an even spread would need, by a capacity factor.
 
+Even perfect balance on average does not prevent overflow. If each of many tokens independently chooses an expert uniformly and the mean load is $64$ per expert, the load of one expert is close to a Poisson variable with standard deviation $8$. With capacity exactly $64$ about $5.0\%$ of the tokens overflow, and with capacity $80$, a factor of $1.25$, about $0.13\%$. For mean load $\mu$ and no spare capacity the fraction is about $1/\sqrt{2\pi\mu}$, so larger batches need less slack.
+
 </Section>
 
 <Section id="bill" title="Parameter storage and routing behaviour">
 
 The total parameter count determines weight storage at a fixed precision. The active expert count estimates expert arithmetic for one token at fixed expert width. Mixtral reports $47$ billion total and $13$ billion active parameters. All expert weights must be accessible to the serving system, while latency also depends on batching, weight movement and dispatch.
 
-The training objective does not assign topic labels to experts. Specialisation, if it emerges, is a property of the learned routing. Jiang et al. (2024, Section 5) looked for a pattern by topic and found no obvious one. They did find structure in syntax, such as indentation in code. Tokens that follow each other often share experts.
+The training objective does not assign topic labels to experts. Specialisation, if it emerges, is a property of the learned routing. Jiang et al. (2024, Section 5) looked for a pattern by topic and found no obvious one. They did find structure in syntax, such as indentation in code. Tokens that follow each other often share experts. How much a learned choice contributes is itself uncertain. Roller et al. (2021) assigned tokens to experts by a fixed hash of the token's identity, with no router at all. On WikiText-103 with the standard vocabulary the validation perplexity was $32.32$ with hashing, $31.76$ with a Switch router and $33.09$ for the dense baseline. With a smaller vocabulary hashing was slightly ahead, at $11.58$ against $11.67$ and $12.58$ ([table 4](https://arxiv.org/pdf/2106.04426#page=8)).
 
-Dai et al. ([DeepSeekMoE, 2024, Section 2](https://arxiv.org/abs/2401.06066)) change the expert sizes. It uses many small experts so that a token can combine more of them, and it keeps a few shared experts that every token uses. Their $16$ billion model has about $2.8$ billion active parameters, as indicated by the comparison with LLaMA 2 7B in Figure 1.
+Dai et al. ([DeepSeekMoE, 2024, Section 2](https://arxiv.org/abs/2401.06066)) change the expert sizes. They use many small experts, so that a token can combine more of them, and keep a few shared experts that every token uses. Their $16$ billion model has about $2.8$ billion active parameters, as indicated by the comparison with LLaMA 2 7B in Figure 1.
 
 To diagnose routing during training, compare the requested loads and overflow counts across experts. Persistently unused experts indicate load imbalance. Many skipped tokens can reflect an undersized capacity, concentrated routing, or both.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the balancing loss?</summary>
@@ -108,6 +116,11 @@ No. It changes the MLP. Keys, values and attention scores stay as they were.
 
 </details>
 
-Section 2 of the Mixtral paper gives the routing formula and section 5 studies the routing. Section 2 of the Switch Transformer paper covers capacity and balance. Shazeer et al. describe the collapse in section 4.
+<details>
+<summary>A dense model and a mixture both use 13 billion weights per token, and the mixture stores 47 billion. Compare their weight memory at two bytes per number, their arithmetic per token, and the effect of serving one request at a time.</summary>
+
+The weights take $26$ GB and $94$ GB. The arithmetic per token is about equal. When decoding one request at a time, both read about $26$ GB of weights per token, so their speeds may be similar if everything fits in fast memory. In a large batch different tokens choose different experts, so nearly all $94$ GB are read at each step and are shared among more tokens. The mixture therefore costs memory capacity in every case and is most economical when many requests are served together.
+
+</details>
 
 </Section>

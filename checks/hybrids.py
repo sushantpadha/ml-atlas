@@ -14,3 +14,7 @@ print("assumed Mamba states, MiB", state)
 assert state == 7
 # Prediction prompt.
 assert cache(4, 8, 2 * 262144) == 8 and cache(4, 8, 262144) / cache(8, 8, 262144) == 0.5
+
+# A window of 4096 on the four attention layers.
+assert 2 * 4 * 8 * 128 * 4096 * 2 / 2**20 == 64
+assert 4 + 24 + 24 == 52

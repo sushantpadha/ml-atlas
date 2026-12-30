@@ -37,3 +37,6 @@ n, w = 32768, 4096
 some, full = n * w - w * (w - 1) // 2, n * (n + 1) // 2
 print(some, full, full / some)
 assert round(some / 1e6) == 126 and round(full / 1e6) == 537 and 4 < full / some < 4.5
+
+# Layers needed for the last of 100000 tokens to depend on the first.
+assert 1 + 98 * 1023 >= 100000 > 1 + 97 * 1023

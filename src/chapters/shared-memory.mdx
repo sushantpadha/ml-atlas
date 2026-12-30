@@ -1,4 +1,4 @@
-When several threads read the same word from global memory, each thread issues its own request. Shared memory is a small on-chip array that the threads of one block can all read and write, so the block can fetch a word once and reuse it. This chapter counts what that saves on a moving sum, and states the two limits, capacity and bank conflicts.
+When several threads read the same word from global memory, each thread issues its own request. Shared memory is a small on-chip array that all threads of one block can read and write, so the block can fetch a word once and reuse it. For a moving sum of $2r+1$ terms, a block that computes $g$ outputs reduces the number of requested words by the factor $(2r+1)g/(g+2r)$. The method helps only when the block reuses its data. It is limited by the small capacity of shared memory and by bank conflicts, and a cache may already have removed part of the traffic it saves.
 
 <Section id="reread" title="Overlapping inputs of a moving sum">
 
@@ -102,9 +102,11 @@ The repair is to change the addresses while keeping the data. Declare `a[32][33]
 
 Shared memory is scoped to a block. Two blocks that need the same border both load it, and the per-block staging scheme above does not share loaded values between blocks. It also pays nothing when the block has no reuse, when the tile does not fit, or when the staging overhead exceeds the cost of serving the repeats from cache. The counts above are of words requested; only a measurement on the target GPU gives the time.
 
-Shared memory answers where the block keeps the copy. It leaves open when a thread may safely read it, or overwrite it with the next tile.
+The scheme also depends on order. A thread may read the copy only after it has been written, and may overwrite it only after it has been read, which is the subject of <Link id="synchronisation" />.
 
-**Check yourself**
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>A block of 128 threads computes a moving sum with r = 32. What is the reuse per loaded word?</summary>

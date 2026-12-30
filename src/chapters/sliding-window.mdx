@@ -1,4 +1,4 @@
-A causal attention layer scores every query against its own key and all earlier keys. Sliding-window attention restricts each query to at most $W$ keys, making the number of scored pairs linear in sequence length at fixed $W$ when the implementation skips masked pairs. Stacking layers extends the set of positions that can influence the output, and a rolling cache bounds the key-value storage used during decoding.
+A causal attention layer scores every query against its own key and all earlier keys, which costs a number of scores quadratic in the length. Sliding-window attention restricts each query to at most $W$ keys, making the number of scored pairs linear in sequence length at fixed $W$ when the implementation skips masked pairs. Stacking layers extends the set of positions that can influence the output, and a rolling cache bounds the key-value storage used during decoding. That a path between two positions exists does not mean that information survives along it, so the reach computed here is an upper limit on usable context.
 
 <Section id="far" title="The causal window">
 
@@ -12,7 +12,7 @@ Beltagy et al. (2020, [Section 3.1](https://arxiv.org/pdf/2004.05150#page=3)) de
 
 <Section id="reach" title="Pair count and reach">
 
-With $W=3$, token seven can read tokens five, six and seven in the previous layer. But the representation at position five can itself contain information from positions three through five. Thus two layers allow token three to influence token seven. How far back can token seven see after three layers?
+With $W=3$, token seven can read tokens five, six and seven in the previous layer. But the representation at position five can itself contain information from positions three through five. Thus two layers allow token three to influence token seven. Before looking at the figure, extend the argument to three layers.
 
 <figure>
 <svg viewBox="0 0 380 250" role="img" aria-label="Eight tokens with a window of three. Each row allows its own column and the two before it. Token 7 reads tokens 5, 6 and 7.">
@@ -67,9 +67,11 @@ Both the full causal cache and the rolling cache write one key and one value per
 
 Stacked convolutions likewise build a wider receptive field from local operations. A convolution shares learned kernel weights across positions, while attention computes its mixing weights from each query and its local keys.
 
-To test retrieval beyond a single window, place the target more than $W-1$ positions before the query and avoid repeating it near the query. Compare the distance with the reach of the full stack to determine whether the mask permits any path at all.
+Whether a trained stack uses its reach has to be tested. Place a fact more than $W-1$ positions before the question and nowhere else. If the distance exceeds the reach of the stack, the answer cannot depend on it. If it lies between one window and the reach, the test measures how well the layers relay information. <Link id="linear-attention" /> and <Link id="long-context" /> discuss how far windows and other models retrieve in practice.
 
-### Check yourself
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove all but one layer and keep the window?</summary>
@@ -92,5 +94,11 @@ No. Every earlier token is still inside the window, so the mask is the ordinary 
 
 </details>
 
+<details>
+<summary>You choose a window of 1024 and want the last of 100000 tokens to be able to depend on the first. How many layers are needed at least?</summary>
+
+The reach $1+L\cdot1023$ must be at least $100000$, so $L\ge99999/1023$, which gives $98$ layers. With an added pattern of distant links two layers suffice, as <Link id="sparse-attention" /> shows.
+
+</details>
 
 </Section>

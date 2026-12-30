@@ -3,3 +3,5 @@ PASS. Checked Lee et al. (2010), Tables 2–3 and Figure 1, NVIDIA CUDA 12.9 gui
 Distinguished CPU hardware threads from OS context switches and restricted the roofline ratio to a common positive intensity. Clarified the FP32 peak, link model and assumptions behind single-chain and matrix multiplication examples.
 
 Python check passed. Figure reuse licences are unconfirmed. The PCIe rate is illustrative and excludes packet overhead.
+
+Strict review for issue #9: read against STYLE.md, no changes needed.

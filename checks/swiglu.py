@@ -21,3 +21,9 @@ f = lambda t, a, b: torch.nn.functional.silu(t @ a) * (t @ b)
 assert not torch.allclose(f(x, W, V), f(x, V, W))
 bilinear = lambda t: (t @ W) * (t @ V)
 torch.testing.assert_close(bilinear(2 * x), 4 * bilinear(x))
+
+# Two units give an exact product, and the gate is bounded below.
+silu_fn = torch.nn.functional.silu
+p, q = torch.randn(2, 100, dtype=torch.double)
+torch.testing.assert_close(silu_fn(p) * q - silu_fn(-p) * q, p * q)
+assert round(silu_fn(torch.linspace(-5, 0, 100001)).min().item(), 2) == -0.28

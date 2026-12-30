@@ -1,8 +1,8 @@
-A Transformer feed-forward layer applies the same learned function independently to each token row. SwiGLU lets one linear projection modulate another before the output projection. It improves held-out log perplexity in a controlled comparison at equal feed-forward parameter count, though that experiment does not isolate why the product helps.
+SwiGLU replaces the hidden layer of a transformer's MLP by the elementwise product of two linear projections, one of which passes through a smooth gate. Each hidden unit can then multiply two learned features of a token, which a ReLU unit cannot do. With three matrices in place of two, equal parameter count requires two thirds of the hidden width. At that width it gave a lower held-out log perplexity than ReLU in the published comparison, which does not explain why.
 
 <Section id="gate" title="The SwiGLU feed-forward layer">
 
-A ReLU feed-forward layer first projects a token row and replaces negative entries with zero. Each projected coordinate thus determines both whether the unit contributes and what value it contributes. A gated linear unit separates these roles by computing two projections of the same token.
+The <Link id="transformer-mlp">MLP of a transformer block</Link> projects a token row to a wider hidden layer and replaces negative entries by zero. One number per hidden unit thus decides both whether the unit contributes and how much. [Dauphin et al. (2016)](https://arxiv.org/abs/1612.08083) separated the two roles in convolutional language models with the **gated linear unit**, in which a sigmoid of one linear projection multiplies another. [Shazeer (2020)](https://arxiv.org/pdf/2002.05202) used such units in the MLP of a transformer and varied the function applied to the gate.
 
 > **SwiGLU.** Apply SiLU to one projection, multiply its coordinates by those of the other projection, and project the result back to the model width.
 
@@ -12,7 +12,7 @@ $$
 \operatorname{FFN}(x)=\big(\operatorname{SiLU}(xW)\odot xV\big)W_2,\qquad \operatorname{SiLU}(a)=\frac{a}{1+e^{-a}}.
 $$
 
-Here $\odot$ denotes coordinatewise multiplication. SiLU, also called Swish with unit slope parameter, approaches $a$ for large positive $a$ and approaches zero for large negative $a$.
+Here $\odot$ denotes elementwise multiplication, $xW$ is the gate input and $xV$ the content. SiLU, also called Swish with unit slope parameter, approaches $a$ for large positive $a$ and approaches zero for large negative $a$.
 
 Take gate inputs $2$, $0$ and $-2$, with corresponding content coordinates $1$, $3$ and $2$. Predict which unit has the largest product magnitude.
 
@@ -28,7 +28,7 @@ Take gate inputs $2$, $0$ and $-2$, with corresponding content coordinates $1$, 
 <figcaption>The second unit has the largest content coordinate, but its zero gate makes its product zero.</figcaption>
 </figure>
 
-SiLU can amplify a coordinate when the gate exceeds one or reverse its sign when the gate is negative.
+The gate is not a number between zero and one. It amplifies the content when it exceeds one and reverses its sign when it is negative, though never below about $-0.28$.
 
 </Section>
 
@@ -36,13 +36,17 @@ SiLU can amplify a coordinate when the gate exceeds one or reverse its sign when
 
 A plain bias-free MLP of hidden width $4d$ has $8d^2$ parameters across two matrices. SwiGLU has $3dm$ parameters, so equating the budgets gives $m=8d/3$, or two thirds of $4d$. [Shazeer (2020), section 3.1](https://arxiv.org/pdf/2002.05202), uses hidden widths $3072$ and $2048$. [Touvron et al. (2023), section 2.2](https://arxiv.org/pdf/2302.13971), report a nominal width of $2(4d)/3$ for LLaMA.
 
-In [Shazeer (2020), Table 1](https://arxiv.org/pdf/2002.05202), held-out log perplexity after $524288$ training steps was $1.677$ with ReLU and $1.636$ with SwiGLU at equal feed-forward parameter count. Lower is better. The paper gives no explanation. Its closing line credits divine benevolence.
+In [Shazeer (2020), Table 1](https://arxiv.org/pdf/2002.05202), held-out log perplexity after $524288$ training steps was $1.677$ with ReLU and $1.636$ with SwiGLU at equal feed-forward parameter count. Lower is better. The paper gives no explanation. Its author writes that the success is attributed, "as all else, to divine benevolence". The other gated variants of the same table are listed in <Link id="block" />, and all of them improve on the two ungated activations ReLU and GELU.
 
-Each SwiGLU unit directly couples two learned linear features of the same token. A ReLU unit applies its nonlinearity to a single learned linear feature. The comparison establishes the measured improvement for this setup, while the product interpretation follows from the formula.
+What the formula shows is a difference in the functions available. A ReLU unit applies its nonlinearity to one linear feature of the token, so a sum of such units is piecewise affine and can only approximate a product of two features. A gated unit contains the product. The experiment does not establish that this is the reason for the improvement.
 
-[Jiang et al. (2023), Table 1](https://arxiv.org/pdf/2310.06825), report model width $4096$ and hidden width $14336$ for Mistral 7B, a factor of $3.5$. Use the actual hidden width when counting parameters.
+[Jiang et al. (2023), Table 1](https://arxiv.org/pdf/2310.06825), report model width $4096$ and hidden width $14336$ for Mistral 7B, a factor of $3.5$. The two-thirds rule is therefore a convention for fair comparison and not a property of the layer, and a parameter count should use the published width.
 
-The input matrices have identical shapes, so shape validation cannot detect a checkpoint that swaps them. The swap generally changes the output because SiLU acts on only one branch.
+The matrices $W$ and $V$ have the same shape but different roles, since SiLU acts on one branch only. Loading a checkpoint with the two exchanged raises no error and changes the output.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the SiLU and keep the product?</summary>
@@ -58,6 +62,11 @@ Three matrices of 4096 by 14336 give 176160768 weights, about 31 percent more th
 
 </details>
 
-[Shazeer (2020), section 2](https://arxiv.org/pdf/2002.05202), defines SwiGLU and the other gated variants.
+<details>
+<summary>Show that two SwiGLU units compute the product of two features exactly. Can finitely many ReLU units do so?</summary>
+
+From $1/(1+e^{-a})+1/(1+e^{a})=1$ it follows that $\operatorname{SiLU}(a)-\operatorname{SiLU}(-a)=a$. Give two units the gate inputs $x_1$ and $-x_1$, the same content $x_2$ and output weights $1$ and $-1$. Their sum is $x_1x_2$. A finite sum of ReLU units is piecewise affine, so it cannot equal $x_1x_2$ on any open set, though it can approximate it on a bounded region.
+
+</details>
 
 </Section>

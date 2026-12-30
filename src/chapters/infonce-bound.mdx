@@ -1,4 +1,4 @@
-The gain from predicting a marked position is a lower bound on the information in its original pair when the negatives are drawn independently from the marginal. The gap splits into one term fixed by the sampling experiment and another set by the quality of the score. Increasing the number of candidates improves the optimal bound under this sampler. Downstream accuracy still depends on what a new predictor can recover from the representation.
+InfoNCE asks a model to find the true partner of a query among $K$ candidates. The amount by which it beats uniform guessing, in log loss, is a lower bound on the information in the pair when the negatives are drawn independently from the marginal. The gap splits into one term fixed by the sampling experiment and another set by the quality of the score. Increasing the number of candidates improves the optimal bound under this sampler. Downstream accuracy still depends on what a new predictor can recover from the representation.
 
 <Section id="gaps" title="Two gaps in the information bound">
 
@@ -118,6 +118,13 @@ A longer list can also work against the downstream task. When each of $K-1$ inde
 <summary>Which gap can be reduced by learning a better score at fixed data and list length?</summary>
 
 Only the posterior KL in (6). The list-level KL is fixed by the marginal and conditional data distributions and the number of candidates.
+
+</details>
+
+<details>
+<summary>An audio model identifies the true next segment among 512 candidates with a held-out log loss of 1.2 nats. What does this certify about the mutual information of context and segment, and what if the other candidates come from the same recording?</summary>
+
+If the $511$ others are independent draws from the marginal distribution of segments, the information is at least $\log512-1.2\approx5.04$ nats, up to the error of the held-out estimate. It may be much larger, since this experiment cannot certify more than $\log512\approx6.24$. Segments of the same recording share its speaker and room with the context, so they are not draws from the marginal. The argument then does not apply, and the number is not a certificate for this mutual information.
 
 </details>
 

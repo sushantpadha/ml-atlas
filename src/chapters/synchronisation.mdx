@@ -1,4 +1,4 @@
-A thread reading a shared tile depends on the threads that fill it. If the block reuses the same array for the next tile, those writers also depend on the threads still reading it. Block barriers order both dependencies when placed between the conflicting accesses and reached by all participating threads.
+Threads of a block that fill a shared array together must not read it before the writes are complete, nor overwrite it while others still read. A barrier makes every thread of the block wait and makes earlier writes visible. We show that a loop which reuses one shared tile needs two barriers in each step, one for each kind of dependency, and that neither can replace the other. A barrier must be reached by all threads of the block that have not exited. It orders nothing between blocks and does not make an update atomic.
 
 <Section id="hazard" title="Dependencies in a shared tile">
 
@@ -125,7 +125,9 @@ Returning early is a different failure. The barrier stops waiting for a thread t
 
 The barrier delays the start of the read phase until the last participating thread has loaded its cell. CUDA also offers a barrier object whose arrival and wait are separate calls, `cuda::barrier`, which lets a thread do independent work in between ([advanced kernel programming](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html)).
 
-**Check yourself**
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>A kernel stages a tile, waits at a barrier, reads it and exits. There is no loop. Is a second barrier needed?</summary>

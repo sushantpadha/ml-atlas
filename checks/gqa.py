@@ -26,3 +26,7 @@ assert [torch.allclose(wrong[:, m], grouped[:, m]) for m in range(4)] == [True, 
 x, W = torch.randn(3, 8), torch.randn(2, 8, 4)
 torch.testing.assert_close(x @ W.mean(0), (x @ W).mean(0))
 assert torch.tensor([[1., 0.], [-1., 0.]]).mean(0).tolist() == [0, 0]
+
+# The largest head count within 10 GiB at 80 layers and 32768 tokens.
+assert 2 * 80 * 128 * 32768 * 2 / 2**30 == 1.25
+assert max(g for g in range(1, 41) if 40 % g == 0 and 1.25 * g <= 10) == 8

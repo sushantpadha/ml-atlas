@@ -1,15 +1,15 @@
-An attention and state space hybrid uses a fixed-size recurrent state in some layers and stores keys and values for earlier tokens in the remaining attention layers. Replacing attention layers reduces the coefficient of the cache cost, while the remaining layers still allow direct content-based retrieval. The arithmetic gives the storage saving, and a controlled comparison can test what the attention layers contribute.
+A hybrid model keeps attention in a few layers and uses state space layers, whose memory has a fixed size, in the others. The key-value cache then shrinks in proportion to the number of attention layers, while those that remain can still look up any earlier token. In one controlled comparison a hybrid matched or exceeded pure attention on in-context classification where a pure state space model failed. The saving is a constant factor. As long as one layer attends to the whole past, the cache still grows with the length of the text.
 
 <Section id="mix" title="KV cache size">
 
-A state space recurrence needs a state whose dimension is independent of sequence length. Full causal attention can compare a new query directly with earlier keys, but it must keep those keys and their associated values available. A hybrid assigns these operations to different layers.
+A <Link id="state-space-models">state space layer</Link> keeps a state whose size does not depend on the length of the sequence, and can recall only what that state preserved. Full causal attention can compare a new query with every earlier key, but must store all keys and values. The two kinds of layer have the same input and output shapes, so a network can contain both.
 
 > **Hybrid memory.** The recurrent state has fixed size, while the key-value (KV) cache grows in proportion to both sequence length and the number of attention layers of a given shape.
 
 For one sequence, let $m$ be the number of attention layers, $G$ the number of key-value head pairs in each layer, $d_h$ the dimension of each head, and $N$ the number of tokens. Each cached position contributes one key and one value per head pair per layer, so the KV cache holds
 
 $$
-2\,m\,G\,d_h\,N\ \text{numbers},
+2\,m\,G\,d_h\,N\ \text{numbers}.
 $$
 
 Each state space layer adds fixed recurrent storage. For fixed $G$, $d_h$ and $N$, replacing an attention layer removes $2Gd_hN$ cached numbers.
@@ -32,13 +32,17 @@ Lieber et al. ([Jamba, 2024, Section 3](https://arxiv.org/abs/2403.19887)) use o
 
 <Section id="why" title="Retrieval and evaluation">
 
-Which behaviours change when the attention layers are removed? Lieber et al. (2024, Section 6.2, Table 6) compared 1.3B-parameter models trained on 250B tokens. On IMDB sentiment classification given through examples in the prompt, pure Mamba scored $48.8$, pure attention $84.1$ and the hybrid $90.9$. The pure Mamba model often failed to follow the format of the examples. The authors suspect that copying a pattern from the prompt needs the direct lookup that attention provides. They report this as a conjecture.
+The formula gives the saving but not what is lost. Lieber et al. (2024, Section 6.2, Table 6) compared 1.3B-parameter models trained on 250B tokens. On IMDB sentiment classification given through examples in the prompt, pure Mamba scored $48.8$, pure attention $84.1$ and the hybrid $90.9$. The pure Mamba model often failed to follow the format of the examples. The authors conjecture that copying a pattern from the prompt needs the direct lookup that attention provides. The conjecture agrees with the bound on copying from a finite state in <Link id="state-space-models" />, though the experiment does not isolate the cause.
 
 The Jamba ablation with and without rotary position embeddings (RoPE) found similar results on the reported evaluations at the same training scale (Section 6.5, Table 8). The authors hypothesise that the preceding Mamba layers supply implicit order information.
 
-Other mixes exist. NVIDIA ([Nemotron-H, 2025, Section 2.1](https://arxiv.org/abs/2504.03624)) uses $52$ layers, of which $4$ are attention, $24$ are Mamba-2 and $24$ are MLPs. The cache formula predicts storage for a given ratio. The retrieval comparison depends on the model and the task.
+Later models use similar proportions. The 8B model of NVIDIA ([Nemotron-H, 2025, section 2.1](https://arxiv.org/abs/2504.03624)) has $52$ layers, counting MLPs separately, of which $4$ are attention, $24$ are Mamba-2 and $24$ are MLPs. Its 56B model has $10$ attention layers among $118$. Such reports establish that these ratios can work and not that they are optimal, since the best ratio depends on how much a task relies on retrieval.
 
-As long as the hybrid retains full attention layers, its KV cache grows linearly in sequence length and the number of query-key scores across a full prefill grows quadratically in sequence length. Reducing $m$ lowers the coefficient of these costs. The terms that grow with sequence length eventually exceed the fixed recurrent storage and the linear work of recurrent prefill.
+As long as a hybrid retains full attention layers, its KV cache grows linearly in sequence length and the number of query-key scores across a full prefill grows quadratically in sequence length. Reducing $m$ lowers the coefficient of these costs. The terms that grow with sequence length eventually exceed the fixed recurrent storage and the linear work of recurrent prefill.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the last few attention layers from a hybrid?</summary>
@@ -54,6 +58,11 @@ It is one eighth of the size. The ratio of attention layers sets it.
 
 </details>
 
-Read section 3 and section 6 of the Jamba paper for the layout and the comparisons. The Nemotron-H report lists its layers in Table 1.
+<details>
+<summary>The four attention layers of the Jamba row are changed to a sliding window of 4096 tokens. What happens to the cache at 262144 tokens, and what may be lost?</summary>
+
+Each layer now stores $4096$ positions in place of $262144$, a factor of $64$, so $4$ GiB becomes $64$ MiB and no longer grows with the text. No layer can then read a token more than $4095$ positions back directly. Older content must pass through the recurrent states or through chains of layers, so exact recall over long distances loses the support for which the attention layers were kept.
+
+</details>
 
 </Section>

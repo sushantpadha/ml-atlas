@@ -50,3 +50,9 @@ x = 0.0
 for gate, value in [(1.0, 4.0), (0.0, 9.0), (0.5, 2.0)]:
     x = (1 - gate) * x + gate * value
 assert x == 3.0
+
+# Copying bound: 256 bits of state, 8 bits per symbol.
+assert 256 // 8 == 32 and 2.0**256 / 256.0**33 == 2.0**-8
+# Two steps compose into one, with multiplier a1 a2 and offset a2 b1 + b2.
+a1, b1, a2, b2, x0 = .5, 3., .25, -1., 7.
+assert a2 * (a1 * x0 + b1) + b2 == a1 * a2 * x0 + a2 * b1 + b2

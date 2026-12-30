@@ -3233,6 +3233,25 @@
   ]
  },
  {
+  "id": "1.2.989",
+  "url": "https://arxiv.org/abs/1612.08083",
+  "title": "1612.08083 (arxiv.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "swiglu"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "swiglu",
+    "section": "gate",
+    "title": "The SwiGLU feed-forward layer"
+   }
+  ]
+ },
+ {
   "id": "1.2.409",
   "url": "https://arxiv.org/abs/1612.09161",
   "title": "Learning Visual N-Grams from Web Data",
@@ -3254,7 +3273,7 @@
   ]
  },
  {
-  "id": "1.2.536",
+  "id": "1.1.196",
   "url": "https://arxiv.org/abs/1701.06538",
   "title": "Outrageously Large Neural Networks",
   "authors": "Shazeer et al.",
@@ -3265,7 +3284,7 @@
    "expert-parallel",
    "moe"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -3277,7 +3296,15 @@
     "chapter": "moe",
     "section": "balance",
     "title": "Load balancing and capacity"
+   },
+   {
+    "chapter": "moe",
+    "section": "idle",
+    "title": "Conditional feed-forward computation"
    }
+  ],
+  "retired": [
+   "1.2.536"
   ]
  },
  {
@@ -6164,7 +6191,7 @@
   ]
  },
  {
-  "id": "1.2.321",
+  "id": "1.1.195",
   "url": "https://arxiv.org/abs/1904.10509",
   "title": "Generating Long Sequences with Sparse Transformers",
   "authors": "Child et al.",
@@ -6174,14 +6201,22 @@
   "topics": [
    "sparse-attention"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "sparse-attention",
+    "section": "kinds",
+    "title": "Global tokens and content-dependent masks"
+   },
    {
     "chapter": "sparse-attention",
     "section": "two",
     "title": "Two-layer reach and pair count"
    }
+  ],
+  "retired": [
+   "1.2.321"
   ]
  },
  {
@@ -7104,7 +7139,7 @@
    {
     "chapter": "rmsnorm",
     "section": "half",
-    "title": "Root mean square normalization"
+    "title": "Root mean square normalisation"
    },
    {
     "chapter": "block",
@@ -7630,6 +7665,16 @@
     "chapter": "swiglu",
     "section": "budget",
     "title": "Parameter budget and evidence"
+   },
+   {
+    "chapter": "swiglu",
+    "section": "check",
+    "title": "Check yourself"
+   },
+   {
+    "chapter": "swiglu",
+    "section": "gate",
+    "title": "The SwiGLU feed-forward layer"
    },
    {
     "chapter": "block",
@@ -10160,10 +10205,18 @@
   "year": 2021,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "moe"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "moe",
+    "section": "bill",
+    "title": "Parameter storage and routing behaviour"
+   }
+  ]
  },
  {
   "id": "1.1.38",
@@ -14218,10 +14271,18 @@
   "year": 2024,
   "tag": "paper",
   "fetched": "2026-12-29",
-  "topics": [],
+  "topics": [
+   "state-space-models"
+  ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "state-space-models",
+    "section": "limits",
+    "title": "Storage and retention"
+   }
+  ]
  },
  {
   "id": "1.1.165",
@@ -18268,6 +18329,25 @@
   ]
  },
  {
+  "id": "1.2.990",
+  "url": "https://doi.org/10.1162/neco.1991.3.1.79",
+  "title": "neco.1991.3.1.79 (doi.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "moe"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "moe",
+    "section": "idle",
+    "title": "Conditional feed-forward computation"
+   }
+  ]
+ },
+ {
   "id": "1.2.792",
   "url": "https://doi.org/10.1214/088342305000000331",
   "title": "088342305000000331 (doi.org)",
@@ -20422,6 +20502,11 @@
     "chapter": "moe",
     "section": "balance",
     "title": "Load balancing and capacity"
+   },
+   {
+    "chapter": "moe",
+    "section": "idle",
+    "title": "Conditional feed-forward computation"
    }
   ]
  },

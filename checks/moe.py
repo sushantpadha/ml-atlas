@@ -1,3 +1,4 @@
+import math
 import torch
 
 s = torch.tensor([2., 1., 0., -1.])
@@ -45,3 +46,15 @@ for e, M in enumerate(experts):
     out[rows] += gate[rows, e, None] * torch.tanh(x[rows] @ M)
 want = torch.stack([sum(gate[t, e] * torch.tanh(x[t] @ experts[e]) for e in idx[t].tolist()) for t in range(6)])
 torch.testing.assert_close(out, want)
+
+
+# Tokens that overflow under uniform random routing at mean load 64.
+def overflow(mean, capacity):
+    n = torch.arange(1000, dtype=torch.double)
+    p = (n * math.log(mean) - mean - torch.lgamma(n + 1)).exp()
+    return (p * (n - capacity).clamp(min=0)).sum().item() / mean
+
+
+assert round(100 * overflow(64, 64), 1) == 5.0 and round(100 * overflow(64, 80), 2) == 0.13
+assert abs(overflow(64, 64) * math.sqrt(2 * math.pi * 64) - 1) < 0.01
+assert 13 * 2 == 26 and 47 * 2 == 94

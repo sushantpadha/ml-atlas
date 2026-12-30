@@ -55,3 +55,6 @@ assert round(math.expm1(4) / 512, 1) == .1 and round(math.expm1(16) / 512, -3) =
 # Table row 8 - log K, and the McAllester-Stratos cap for a million samples.
 assert [round(8 - math.log(k), 1) for k in (64, 128, 256, 512)] == [3.8, 3.1, 2.5, 1.8]
 assert round(2 * math.log(10**6) + 5) == 33
+
+# Certificate from a held-out loss of 1.2 nats among 512 candidates.
+assert round(math.log(512) - 1.2, 2) == 5.04 and round(math.log(512), 2) == 6.24

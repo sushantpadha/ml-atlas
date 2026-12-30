@@ -1,8 +1,8 @@
-During autoregressive decoding, each new query attends over the keys and values of the existing context. Multi-query attention (MQA) shares those keys and values across query heads, reducing the cache and the data needed to read it. Its speed and quality depend on the workload and model.
+When a transformer generates one token at a time, each step reads the keys and values of all earlier tokens from memory, and this traffic can take longer than the arithmetic. Multi-query attention (MQA) keeps one query projection per head but lets all heads share a single key and value projection, which divides the cached data by the number of heads. We derive the ratio of memory traffic to arithmetic with and without sharing. In the original experiments decoding became about twelve times faster at a small loss of quality. The gain is specific to incremental decoding, and training time hardly changed.
 
 <Section id="wait" title="Key-value cache during decoding">
 
-A decoder generates one token at a time for each sequence. A layer stores the keys and values of previous tokens in its key-value (KV) cache, so subsequent steps can reuse their projections. Each new query still needs the cached entries within its attention span. With only one new query row per sequence and head, the volume of data used per step can make memory bandwidth the limiting resource.
+A decoder generates one token at a time for each sequence. A layer stores the keys and values of previous tokens in its <Link id="kv-cache">key-value (KV) cache</Link>, so that later steps can reuse them. Each new query still needs the cached entries within its attention span. With only one new query row per sequence and head, the volume of data used per step can make memory bandwidth the limiting resource.
 
 For a model with $32$ layers, $32$ heads of width $128$, and $8192$ cached tokens at two bytes per number, the cache for one sequence is $2\cdot32\cdot32\cdot128\cdot8192\cdot2$ bytes, or $4$ GiB. A full-attention step uses every entry. How much data comes from device memory depends on cache residency and reuse.
 
@@ -10,11 +10,13 @@ For a model with $32$ layers, $32$ heads of width $128$, and $8192$ cached token
 
 <Section id="share" title="Shared key and value projections">
 
-[Shazeer (2019), section 3](https://arxiv.org/pdf/1911.02150), proposed sharing the key and value projections. > **Multi-query attention.** Each head has its own query projection and attends to one common key projection and one common value projection.
+[Shazeer (2019), section 3](https://arxiv.org/pdf/1911.02150), observed that this traffic comes from the keys and values, of which <Link id="heads">multi-head attention</Link> stores one set per head, and proposed to share them.
 
-How much does sharing reduce cache traffic, and which computations remain per head?
+> **Multi-query attention.** Each head has its own query projection and attends to one common key projection and one common value projection.
 
-Predict whether two query heads must assign the same attention weights when they read common keys. Take two tokens with shared keys $(1,0)$ and $(0,1)$. One head queries with $(2\sqrt{2},0)$ and another with $(0,2\sqrt{2})$. The first puts $88\%$ on the first token. The second puts $88\%$ on the second token. The different queries yield different attention weights despite using the same keys.
+How much does sharing reduce the traffic, and what do the heads lose?
+
+It might seem that heads which read the same keys must attend to the same tokens. Take two tokens with shared keys $(1,0)$ and $(0,1)$. One head queries with $(2\sqrt{2},0)$ and another with $(0,2\sqrt{2})$. The first puts $88\%$ on the first token. The second puts $88\%$ on the second token. Heads with common keys can therefore still attend to different tokens. What they lose is the freedom to compare different features of a token, and to copy different features from it.
 
 <figure>
 <table>
@@ -35,7 +37,7 @@ $$
 \frac{bn^2d+nd^2}{bnd^2}=\frac{n}{d}+\frac1b.
 $$
 
-A large batch makes the second term small. The first stays, and it grows with the length of the text. When $n$ is comparable to $d$, the ratio is of order one in this traffic model.
+The term $1/b$ is the reading of the weights, which a larger batch shares among more sequences. The term $n/d$ does not depend on the batch, because each sequence has its own cache, and it grows with the length of the text. When $n$ is comparable to $d$, the ratio is of order one in this traffic model.
 
 Sharing keys and values replaces $d$ by $d_h$ in the cached part. The queries and outputs still take $bnd$.
 
@@ -58,17 +60,21 @@ out = join(weights @ cached_v) @ W_O
 
 </CodeOnly>
 
-Broadcasting lets all $h$ queries read the same cached table.
+The axis of length one lets all $h$ queries read the same cached table by broadcasting.
 
 </Section>
 
 <Section id="price" title="Measured speed and quality">
 
-In [Shazeer (2019), sections 4.2 and 4.3 and Tables 1 and 2](https://arxiv.org/pdf/1911.02150), greedy decoder time fell from $46$ to $3.8$ microseconds per token on an eight-core TPUv2 with a batch of $1024$ sequences and source and target lengths of $128$. The MQA model had a wider feed-forward layer ($5440$ versus $4096$). Development perplexity and BLEU were slightly worse, while test BLEU with beam size four was $28.5$ versus $28.4$. The next chapter looks for a middle way.
+In [Shazeer (2019), sections 4.2 and 4.3 and Tables 1 and 2](https://arxiv.org/pdf/1911.02150), greedy decoder time fell from $46$ to $3.8$ microseconds per token on an eight-core TPUv2 with a batch of $1024$ sequences and source and target lengths of $128$. The MQA model had a wider feed-forward layer ($5440$ versus $4096$). Development perplexity and BLEU were slightly worse, while test BLEU with beam size four was $28.5$ versus $28.4$. The comparison therefore does not isolate the effect of sharing at a fixed architecture. <Link id="gqa" /> shares keys and values among groups of heads and gives later evidence at larger scale.
 
-Every query head still scores every token, preserving the number of attention scores. What shrinks is the storage and the reading of keys and values, along with two of the projection matrices. In the fully parallel training experiment, amortized training times were $13.2$ microseconds for multi-head and $13.0$ microseconds for multi-query per input-target token pair [in Table 2](https://arxiv.org/pdf/1911.02150).
+Every query head still scores every token, preserving the number of attention scores. What shrinks is the storage and the reading of keys and values, along with two of the projection matrices. In the fully parallel training experiment, amortised training times were $13.2$ microseconds for multi-head and $13.0$ microseconds for multi-query per input-target token pair [in Table 2](https://arxiv.org/pdf/1911.02150).
 
-For a dense cache with uniform dimensions and precision across layers, multiply the number of layers, KV heads, coordinates per head, cached tokens and bytes per coordinate, then double for keys and values. Sum over sequences for a batch.
+These results agree with the traffic model. During training the whole sequence is processed at once, each key and value is used by many queries while it is on the chip, and memory traffic is not the limit. During decoding each step reads the cache for the sake of one query.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you share the queries as well?</summary>
@@ -91,6 +97,11 @@ It halves, because the head width halves and there is still one key and one valu
 
 </details>
 
-Section 2.4 of Shazeer's paper works out the memory traffic, and section 3 gives the shared version.
+<details>
+<summary>A classifier runs a transformer encoder once over each document and generates nothing. Would you expect MQA to make it much faster?</summary>
+
+No. There is no incremental decoding and no cache to read. MQA removes most of the key and value projection weights, but the number of attention scores and the query, output and MLP products are unchanged. The case resembles the training measurement above, where the gain was small.
+
+</details>
 
 </Section>

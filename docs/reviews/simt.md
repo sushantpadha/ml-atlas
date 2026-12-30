@@ -3,3 +3,5 @@ PASS. Checked NVIDIA CUDA 12.9 SIMT and control-flow descriptions, Lindholm et a
 Rederived the lane efficiency and branch probabilities. Restricted the nested result to leaf instructions and the branch formula to the stated issue model. Clarified partial warps, predication and Volta scheduling.
 
 Python check passed. The CUDA fragment remains uncompiled and the figure reuse licence is unconfirmed.
+
+Strict review for issue #9: Defined divergence and predication before their first use.

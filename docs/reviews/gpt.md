@@ -28,3 +28,5 @@ Metadata for integration. Keep the GPT graph entry unchanged. In revision.ts, re
   }
 }
 ```
+
+Strict review for issue #9: read against STYLE.md, no changes needed.

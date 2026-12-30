@@ -36,3 +36,11 @@ torch.testing.assert_close(
     x.square().mean(-1),
     x.var(dim=-1, correction=0) + x.mean(-1).square(),
 )
+
+# A large common offset: layer norm ignores it, RMSNorm tends to ones.
+base = torch.tensor([1., -1., -1., 1.], dtype=torch.double)
+for c in (1e2, 1e4):
+    row = base + c
+    centred = row - row.mean()
+    torch.testing.assert_close(centred / centred.pow(2).mean().sqrt(), base)
+    assert ((row / row.pow(2).mean().sqrt() - 1).abs() < 1.01 / c).all()

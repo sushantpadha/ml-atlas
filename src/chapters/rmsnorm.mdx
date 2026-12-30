@@ -1,20 +1,22 @@
-RMSNorm controls the scale of each token's feature vector by dividing it by its root mean square. With no numerical stabilizer this operation is invariant to positive rescaling, while a common additive shift generally changes its output.
+RMSNorm divides each token's feature vector by its root mean square and applies a learned gain. It keeps one of the two invariances of layer normalisation. The output does not change when the row is multiplied by a positive number, but it does change when a constant is added to all features. In the reported experiments this loses little or no quality and saves time. The saving is small in the Transformer that was measured, and why the lost invariance matters so little is a hypothesis and not a result.
 
-<Section id="half" title="Root mean square normalization">
+<Section id="half" title="Root mean square normalisation">
 
-Layer normalization subtracts the mean of a token's features and divides by their standard deviation, with a stabilizer to keep the denominator positive. [Zhang and Sennrich (2019, sec. 4)](https://arxiv.org/abs/1910.07467) hypothesized that scale invariance accounts for much of layer normalization's benefit. This suggests removing mean subtraction. Dividing an uncentered vector by its standard deviation would leave its scale uncontrolled when its features share a large common component. The root mean square includes that component because its square equals the feature variance plus the squared mean.
+<Link id="layernorm">Layer normalisation</Link> subtracts the mean of a token's features and divides by their standard deviation, with a small constant that keeps the denominator positive. [Zhang and Sennrich (2019, sec. 4)](https://arxiv.org/abs/1910.07467) proposed that most of its benefit comes from the division, which controls the scale of what the next layer reads, and little from the subtraction. If so, the subtraction can be removed.
 
-> **RMSNorm.** Normalize by the root mean square of the features and apply a learned gain to each coordinate.
+The division must then change as well. The standard deviation measures the spread about the mean, so for a row such as $(101,99,101,99)$ it is $1$, and dividing by it would leave entries near $100$. The root mean square has the required property, since its square is the variance of the features plus their squared mean and so includes the common part.
 
-Which transformations leave the output invariant, and when do layer norm and RMSNorm agree? For a row $x$ with $d$ features and gains $g_i$, write the idealized formula with no stabilizer as
+> **RMSNorm.** Normalise by the root mean square of the features and apply a learned gain to each coordinate.
+
+For a row $x$ with $d$ features and gains $g_i$, and without the stabilising constant, the formula is
 
 $$
 y_i=g_i\,\frac{x_i}{\operatorname{RMS}(x)},\qquad \operatorname{RMS}(x)=\sqrt{\frac1d\sum_{j=1}^{d}x_j^2}.
 $$
 
-For the examples below, set the gains to one, the layer-norm offset to zero and the numerical stabilizer to zero. Take the row $(4,2,2,4)$. Its mean is $3$ and its standard deviation is $1$, so layer norm returns $(1,-1,-1,1)$. The mean of the squares is $10$. RMSNorm divides each entry by $\sqrt{10}\approx3.16$, which preserves all the signs here.
+Which transformations of the row leave the output unchanged, and when do the two norms agree? For the examples below, set the gains to one, the layer-norm offset to zero and the numerical stabiliser to zero. Take the row $(4,2,2,4)$. Its mean is $3$ and its standard deviation is $1$, so layer norm returns $(1,-1,-1,1)$. The mean of the squares is $10$. RMSNorm divides each entry by $\sqrt{10}\approx3.16$, which preserves all the signs here.
 
-Compare multiplying the original row by ten with adding ten to each of its features. Which method notices which change?
+Compare multiplying the row by ten with adding ten to each of its features, and predict which method responds to which change.
 
 <figure>
 <table>
@@ -25,20 +27,24 @@ Compare multiplying the original row by ten with adding ten to each of its featu
 <tr><td>(14, 12, 12, 14)</td><td>1, -1, -1, 1</td><td>1.07, 0.92, 0.92, 1.07</td></tr>
 </tbody>
 </table>
-<figcaption>Computed with gain one and no offset. With no stabilizer, both methods are invariant to positive rescaling. Layer norm is also invariant to a common additive shift.</figcaption>
+<figcaption>Computed with gain one and no offset. With no stabiliser, both methods are invariant to positive rescaling. Layer norm is also invariant to a common additive shift.</figcaption>
 </figure>
 
 </Section>
 
 <Section id="why" title="Invariance and computational cost">
 
-Before applying their learned affine parameters and with zero stabilizer, both methods return a row of length $\sqrt d$ whenever their denominator is nonzero. RMSNorm preserves the input direction, while layer norm first projects away the constant component. On a nonzero row of mean zero their normalized outputs agree, and the affine outputs agree if the gains match and the offset is zero.
+Before applying their learned affine parameters and with zero stabiliser, both methods return a row of Euclidean length $\sqrt d$ whenever their denominator is nonzero. RMSNorm preserves the input direction, while layer norm first projects away the constant component. On a nonzero row of mean zero their normalised outputs agree, and the affine outputs agree if the gains match and the offset is zero.
 
-RMSNorm computes the mean square and applies one learned vector. Layer norm uses the mean and variance and usually learns an offset as well as a gain. Zhang and Sennrich report comparable task results to layer normalization and runtime reductions of $7\%$ to $64\%$ across the architectures and implementations they tested, including partial RMSNorm at the upper end (secs. 5-7). [Touvron et al. (2023, sec. 2.2)](https://arxiv.org/abs/2302.13971) apply RMSNorm before each LLaMA attention and feed-forward sublayer.
+RMSNorm computes the mean square and applies one learned vector. Layer norm uses the mean and variance and usually learns an offset as well as a gain. Zhang and Sennrich report comparable task results to layer normalisation and runtime reductions of $7\%$ to $64\%$ across the architectures and implementations they tested, including partial RMSNorm at the upper end (secs. 5-7). [Touvron et al. (2023, sec. 2.2)](https://arxiv.org/abs/2302.13971) apply RMSNorm before each LLaMA attention and feed-forward sublayer.
 
 Each norm has $d$ affine parameters for RMSNorm or $2d$ for layer norm with both gain and offset. For comparison, four dense attention projections of size $d\times d$ and two feed-forward projections between $d$ and $4d$ contain $12d^2$ weights per block.
 
-Replacing a trained model's norm changes the activations when their feature means are substantial or the affine parameters differ. Compare outputs before treating the two implementations as interchangeable.
+The two norms are not interchangeable in a trained model, because their outputs differ on every row whose mean is not zero. The evidence is about models trained with one or the other from the start. In the translation experiment summarised in <Link id="block" />, the Transformer with RMSNorm needed about $7\%$ less time per step and matched the BLEU scores of layer normalisation.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the norm altogether?</summary>
@@ -50,7 +56,14 @@ The sublayer receives the raw residual stream. With bias-free query and key proj
 <details>
 <summary>A row is all zeros. What does the formula do?</summary>
 
-It divides by zero. A positive stabilizer $\varepsilon$ under the square root makes the denominator positive and gives zero output on a zero row. With fixed $\varepsilon>0$, positive rescaling invariance is only approximate when the stabilizer is small relative to the mean square both before and after rescaling.
+It divides by zero. A positive stabiliser $\varepsilon$ under the square root makes the denominator positive and gives zero output on a zero row. With fixed $\varepsilon>0$, positive rescaling invariance is only approximate when the stabiliser is small relative to the mean square both before and after rescaling.
+
+</details>
+
+<details>
+<summary>The features of a row are c plus small differences that carry the information. What do the two norms return as c grows?</summary>
+
+Layer norm removes $c$, so its output does not depend on it. RMSNorm divides by about $|c|$, so with unit gains every output tends to $1$ for $c>0$, and the differences shrink in proportion to $1/c$. The next layer can then recover them only with large weights. RMSNorm therefore relies on training to keep the common component of the stream small when it carries no information.
 
 </details>
 

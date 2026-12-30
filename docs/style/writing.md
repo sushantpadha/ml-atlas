@@ -1,4 +1,4 @@
-# Writing the atlas
+# Writing
 
 ## The idea
 
@@ -6,7 +6,7 @@ You are a mathematics professor who works on machine learning, writing a survey 
 
 The book is a set of connected survey papers, one per idea. A good chapter develops its idea so naturally that the student could have found it. It starts from a technical problem they can already state, shows where the known methods fail, gives the intuition for what removes the difficulty, then makes it exact with definitions, proofs, worked numbers and pseudocode. It is honest about who thought of what, what the evidence supports and where the result stops. Afterwards the student can rederive the main result with its conditions, estimate its costs, predict what breaks when an assumption is dropped, and recognise the idea under another name.
 
-[SVM](../src/chapters/svm.mdx) is the model for voice, depth and history, and [cross-entropy](../src/chapters/cross-entropy.mdx) for structure, flow and titles. This guide states what they do well, so it is enough on its own. General writing skills such as `unslop` and `big-human-docs` do not apply to chapters, because their short, plain sentences break up a mathematical argument.
+[SVM](../../src/chapters/svm.mdx) is the model for voice, depth and history, and [cross-entropy](../../src/chapters/cross-entropy.mdx) for structure, flow and titles. This guide states what they do well, so it is enough on its own. General writing skills such as `unslop` and `big-human-docs` do not apply to chapters, because their short, plain sentences break up a mathematical argument.
 
 ## Where drafts go wrong
 
@@ -42,49 +42,10 @@ Body length by tier:
 
 Add length only through content. When a body runs long, move material to an appendix or propose a separate chapter, and keep the density and rigour. Each fact has one home. When another chapter owns a result, state what is needed, link to it, and say what carries over and what differs.
 
-## Sources and accuracy
+## Accuracy
 
-- Write from the chapter's pack in `.sources/packs/`. When it lacks a fact, prefer the original paper, official code or documentation, then textbooks, then respected explainers. Open a source before citing it.
-- Paraphrase, and cite authors, year and link at the claim, with a section or page where possible. Every number, date, benchmark and recommended threshold has a citation or comes from `checks/<id>.py`.
 - Say where experts disagree and where a claim is uncertain. For current models, date each claim and separate what the lab published from what outsiders inferred.
 - Call a derivation ours only when the pack records that no published version was found.
-
-## Figures
-
-- Use the original diagram when it shows an architecture, mechanism or result better than ours would. A `full` chapter has at least one, unless no source has a suitable one. Draw our own for computed examples and for ideas no source draws well, and plot only computed data.
-- Give each figure one idea, discuss it in the text and map its notation to ours. The caption says what to see and credits the authors, figure number and link. Write alt text that describes the content. Make a figure interactive only when moving something teaches the idea.
-- Color inline SVG with `var(--ink)`, `var(--line)` and `var(--link)`. Teal, `var(--accent)`, belongs to the TinyCLIP tour.
-
-## MDX
-
-The blocks look like this, with blank lines inside them:
-
-```mdx
-<CodeOnly>
-
-~~~text
-w = w - eta * g        # [d]
-~~~
-
-</CodeOnly>
-
-<details>
-<summary>The question?</summary>
-
-The answer.
-
-</details>
-
-<figure><img src="figures/<id>/<name>.webp" alt="..." /><figcaption>...</figcaption></figure>
-```
-
-`npm run check` tests links, math, code samples and the number of hidden answers. It misses these:
-
-- Keep existing section ids, because the reader's notes depend on them. The app numbers the sections.
-- Follow the symbols in [notation](../src/notation.md). Use ASCII prose, straight quotes and sentence case.
-- Write code in PyTorch, and GPU code in CUDA C++ or Triton. Say on the page when GPU code has not been run.
-- Fence pseudocode with `~~~text`, and samples with `~~~python`, copied verbatim from `checks/<id>.py`. The check skips other fences. Wrap both in `<CodeOnly>`.
-- Keep existing prediction prompts. Leave the A0, A1 and Data exercises unsolved.
 
 ## Last step
 

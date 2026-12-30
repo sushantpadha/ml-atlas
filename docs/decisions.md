@@ -4,18 +4,20 @@ Replaced decisions live in git history. When a choice changes, edit its line her
 
 ## Workflow
 
-- `docs/next.md` holds the order and `docs/WORK.md` the model roles. Astra is kept for heavy research and deep review because its limits run out. (2026-12-30)
+- `docs/next.md` holds the order and `docs/workflow.md` the model roles. Astra is kept for disputed or very technical topics because its limits run out. (2026-12-30)
 - A full survey gets its own writing session, and up to three short pages share one, to keep the context lean. (2026-12-30)
 - A chapter unit leaves unrelated app code, CSS and finished chapters alone.
 
 ## Content
 
+- The book covers machine learning from the math and the classical methods, through AlexNet, to the frontier LLMs and reasoning models of today, with the GPU and compute story alongside.
+- Part 4, Contrastive and multimodal learning, follows visual representation learning through contrastive losses, self-distillation and masked modelling to shared image-text representations and vision-language decoders.
 - The reader knows undergraduate ML. Foundational ideas still get full chapters in every part.
 - `needs` alone sets reading order. Part headings only group the roots. Compound topics are split where each question has its own derivation. A0, A1 and Data are separate so each can be ticked alone.
 - The tour starts with the paired inputs, then visits the block before A0, the loss before A1, then the data, paper and resource budget.
 - The reader writes the TinyCLIP implementation. Starter solutions stay protected, including in search and previews.
 - Survey papers cover what the graph splits into several small chapters, so a chapter's plan names the anchor that covers its core under `coveredBy`. Strong models frame clusters and cheap ones collect the content before writing starts.
-- Prediction prompts, connections and exercises are a later pass (`docs/briefs/practice.md`). Prompts and revision bullets live in `book/exercises/<id>.yaml`, so they can be reviewed separately.
+- Connect considers edges, prompts and exercises for each chapter, and may add none. Prompts and revision bullets live in `book/exercises/<id>.yaml`, so they can be reviewed separately.
 - Source links on planned nodes are starting points by topic. Verify each claim against a specific section.
 - Chapters may include figures from papers, books, blogs and videos with full credit, because the repo and book are private. Our own versions wait for issue #5. Check figure licences before sharing either.
 - `npm run check` does not require pseudocode, code or a figure in every tier.

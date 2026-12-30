@@ -1,0 +1,53 @@
+# Map
+
+The book is planned at three levels: the whole book, a part, and a chapter. We edit only chapter-plans. `npm run plans` builds the other two from them.
+
+- `book/` is what the atlas says.
+- `docs/` is how we write it.
+- `src/` is the app that shows it. It also holds the chapter texts and the shared lists.
+- `.sources/` holds the packs, and in the main checkout the papers the book cites.
+
+## Names
+
+| Name | Means |
+| --- | --- |
+| **book-plan** | Every chapter on one line, grouped by part, with its status and what exists. Generated. |
+| **part-plan** | Every chapter of one part, with its essence, the glossary terms it teaches and its graph-edges in both directions. Generated. |
+| **chapter-plan** | One chapter's question, essence, topics, research pointers, graph-edges and status. It names each topic and leaves the details to the pack and the text. |
+| **graph-edges** | The links between chapters: `needs`, `coveredBy`, `sameIdea`, `fixes`, `generalises`, `specialCaseOf`, `tradesOff`, `replaced` and `makesPractical`. |
+| **coveredBy** | The edge from a chapter to the survey that holds its shared argument and proof. We call that chapter a satellite of the survey. |
+| **pack** | The research for one chapter, with facts, proofs and figures ready for the writer. |
+| **glossary** | Every term the book defines, in one shared list. An entry's first key chapter teaches the term. The build finds where else it occurs. |
+| **exercises** | `prediction` (guess what comes next), `recall` (restate a result) and `apply` (use it in a new setting). |
+
+## Find something in the book
+
+Start at the top and stop at the first level that answers the question. A chapter's id, such as `clip`, names its file at every level.
+
+| To see | Open | Size |
+| --- | --- | --- |
+| The whole book, and what is missing | `book/book-plan.md` | about 15 KB |
+| What sits near a chapter | `book/part-plans/part-<n>.md` | 2 to 15 KB |
+| What a chapter covers | `book/chapter-plans/<id>.md` | about 1 KB |
+| Its research | `.sources/packs/<id>.md`. Part 8 shares `tinyclip.md`, and `attention` and `infonce` have a `pilot-` prefix. | about 38 KB |
+| Its text | `src/chapters/<id>.mdx` | |
+| Its exercises | `book/exercises/<id>.yaml`. `apply` is in the text, under Check yourself. | |
+| Its last check and review | `docs/reviews/<id>.md` | |
+| The script behind its numbers | `checks/<id>.py` | |
+| Its figures | `public/figures/<id>/` | |
+
+`rg <word> book/chapter-plans` searches every plan. After editing one, run `npm run plans`.
+
+`book/order.yaml` sets the order of chapters. The shared lists are `src/sources.json`, `src/glossary.json` and `src/notation.md`, and only Publish edits them. `npm run glossary -- --hits <entry id>` shows where a term occurs.
+
+## Do something
+
+| Task | Read |
+| --- | --- |
+| Add, write or review a chapter | `docs/workflow.md`, then the file for your step |
+| Choose what to do next | `docs/next.md` |
+| Find or read a source, or handle a missing one | `docs/style/sources.md` |
+| Change the app | `docs/app.md` |
+| Learn why something is the way it is | `docs/decisions.md` |
+
+`checks/` holds the scripts that test the repo. `tools/` holds those that build the plans, read sources and fill in the bibliography.

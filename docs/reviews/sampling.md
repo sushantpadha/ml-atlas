@@ -6,7 +6,7 @@ Fixed: the abstract now says a dataset operation can change the one-draw law, no
 
 Added claims: none.
 
-Voice: the chapter already meets `docs/STYLE.md`, so there is no rewrite commit.
+Voice: the chapter already meets `docs/style/writing.md`, so there is no rewrite commit.
 
 Unverified (minor): the history rests on a textbook account; how TinyCLIP's combined run split and drew its 2:1 batches is unpublished, and the chapter says so; the figures were not viewed in the app at 390 px.
 

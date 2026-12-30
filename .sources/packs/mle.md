@@ -5,7 +5,7 @@
 ## 0. Assignment and frame
 
 - Tier full. `src/graph.ts`: "Maximum likelihood", question "How do we fit model parameters to observed examples?", needs `cross-entropy` and `sampling`.
-- **Reader and voice.** A mathematics professor writing for a capable undergraduate (`docs/STYLE.md`). Technical headings, assumptions stated before the results that use them, no analogies.
+- **Reader and voice.** A mathematics professor writing for a capable undergraduate (`docs/style/writing.md`). Technical headings, assumptions stated before the results that use them, no analogies.
 - **Length.** Body about 6,000 words, a 30-minute read. Secondary material goes in appendices.
 
 **Question.** The student can minimise log loss, but cannot say whether the parameters approach anything, how far off they are at n examples, or whether another method would do better.

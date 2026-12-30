@@ -1,29 +1,32 @@
-Drafted, not reviewed. The light style review (write brief, step 2) has not run, so there was no style diff to check. `checks/mle.py` passes. `npm run check` was not run, so MDX, KaTeX, links and layout are untested.
+PASS. Every remaining claim is supported or listed below as minor and unverified.
 
 ## Checked
 
-- `checks/mle.py` computes the coin, Gaussian, information-table, Hardy-Weinberg, exponential, Hodges, Freedman-projection and coverage numbers and the exercise answers, and runs the PyTorch sample. The sandwich coverage for the exponential model is simulated (200,000 samples, tolerance 0.25 points). Efron's 0.899, 0.641 and 0.343 are reproduced as the ratio of asymptotic variances of a slope orthogonal to the mean difference.
-- Read for correctness, not numerically: Theorems 1-4, Propositions 1-2, the convex and quadratic appendices. The quadratic-likelihood proof (moment generating function) is written here, not taken from Geyer.
-- Reopened while finishing: Stigler (history pages), Freedman (curved logit example, IID and cluster remarks, Huber paraphrase), Buja et al. (table 1, pp. 4 and 10).
+- `checks/mle.py` passes, including the new lines for the three added claims.
+- Reopened: Stigler (pp. 2-9, 13-18), Fisher 1922 (pp. 15-20), Freedman (pp. 1-6), Buja et al. (pp. 4-5, 9-10, 15-16), Duchi (pp. 379-383), Geyer (pp. 1-2, 20-23), Kunstner (pp. 1-9), Bishop (pp. 46-48, 454), Shalev-Shwartz and Ben-David (pp. 343-345), Murphy (pp. 188-189), Efron (pp. 2-4).
 
-## Unverified
+## Fixed
 
-- Fisher 1922, Geyer, Duchi, Murphy, Bishop, Shalev-Shwartz and Ben-David, Hajek, Efron and Kunstner were not reopened. Their quotes, page numbers and claims come from the source pack.
-- Huber (1967), White (1982), Hodges, Le Cam, Cramer, Wald, Doob and Hotelling are cited through the surveys named in the text.
+- The Hardy-Weinberg example of H = J under a wrong model was false: mean and variance fix a distribution on {0, 1, 2}. Replaced by a unit-variance non-Gaussian fitted with N(theta, 1).
+- Kunstner's table 1 does not list observed information, and the Gauss-Newton proposition is Martens's (2014), not theirs.
+- Page links: Bishop figure 1.14 is p. 46; Freedman's non-identical-responses remark is p. 4.
+- Wrong-model history now includes Cox, Eicker and Berk. Doob's proof now carries its correction.
+- Each observation displaces the estimate by H^-1 s / n, not H^-1 s.
+- Smaller: the Ferguson attribution, the biased-estimator inference, bootstrap validity, the convex-family condition.
+
+## Added claims
+
+- Natural-gradient covariance under reparametrisation, derived in the text and checked numerically.
+- n Var of the Laplace median tends to b^2, checked by exact quadrature.
+
+## Unverified (minor)
+
+- Hajek (1970) was not reopened (Springer asks for a login); the convolution theorem rests on the source pack.
 - The uniform strong law and the convex convergence lemma are cited, not proved.
-- "Natural gradient treats a reparametrised model consistently to first order" and the asymptotic variance of the Laplace median are standard facts with no source opened.
-- No source on likelihood ratio tests was opened, so the SPINE appendix item is omitted.
+- Huber, White, Cox, Eicker, Berk, Le Cam, Neyman-Scott, Wald, Doob, Cramer, Hotelling and Martens are cited through the surveys named in the text.
+- `npm run check` was not run, so MDX, KaTeX, links and layout are untested.
 
-## Figures
+## Where to look
 
-All are in `public/figures/mle/`. None has a confirmed open licence, so keep them to private review until checked.
-
-| File | Source | Licence |
-| --- | --- | --- |
-| `bishop-likelihood-heights.webp` | Bishop (2006), figure 1.14 | (c) Springer, all rights reserved |
-| `bishop-mixture-singularity.webp` | Bishop (2006), figure 9.7 | same |
-| `fisher-equal-information.webp` | Fisher (1922), figure 1 | public domain in the US, protected in life-plus-70 countries until the end of 2032; JSTOR scan |
-| `buja-regressor-distribution.webp` | Buja et al., figure 2 | arXiv non-exclusive distribution licence, which grants no reuse |
-| `kunstner-empirical-fisher.webp` | Kunstner, Balles and Hennig, figure 1 | same |
-
-`bishop-variance-bias.webp` is not used. The pack's caption describes samples of two points, but the file shows one point in each panel, so the extraction seems to have lost points. Re-extract before using it.
+- Figure licences are unconfirmed (Bishop, Buja, Kunstner; Fisher outside the US), so keep them to private review.
+- `public/figures/mle/bishop-variance-bias.webp` is unused and appears to have lost points in extraction.

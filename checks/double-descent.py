@@ -32,6 +32,8 @@ assert all(plain[p][1] < 1e-6 for p in counts if p > 45)
 assert plain[45][2] > plain[80][2] > plain[1000][2]
 assert max(r[0] for r in ridge.values()) < 1.4 and round(ridge[1000][0], 1) == 0.3
 
+assert round(plain[40][2]) == 735 and round(plain[45][2]) == 53 and round(plain[1000][2]) == 13
+
 # The formula gives the smallest perfect fit.
 X, y = torch.randn(5, 12), torch.randn(5)
 w = X.T @ torch.linalg.solve(X @ X.T, y)
@@ -46,6 +48,7 @@ n = 80
 wall = {p: round(study(p, 0.0)[0], 2) for p in (40, 80, 200)}
 print("eighty examples", wall)
 assert wall[80] > 20 * wall[40] and wall[80] > 20 * wall[200]
+assert wall[80] > 1000 and wall[40] == 0.46 and wall[200] == 0.17
 n = 40
 
 PX = lambda p: 52 + 105 * math.log10(p)

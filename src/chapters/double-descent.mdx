@@ -1,8 +1,10 @@
-<Section id="peak" title="Past the edge of the figure">
+The classical picture of model size is a U-shaped test error, which falls while bias decreases and rises once variance dominates. It stops where the model can first fit every training example. Beyond that point the error can fall a second time, sometimes below the first minimum. The second descent depends on which of the many exact fits is chosen, and it need not occur or be beneficial.
 
-Keep adding weights until the model can fit every training example exactly. The classical curve ends there, in a cloud of variance. What happens if you go on?
+<Section id="peak" title="Beyond the interpolation threshold">
 
-Take $40$ noisy examples with $10$ inputs each. Give a linear model $p$ random cosine features of those inputs and fit it by least squares. When many weights fit perfectly, take the smallest ones. Guess the error at $p=40$, where the number of weights equals the number of examples, and at $p=1000$.
+A model **interpolates** when its training error is zero, and the smallest size at which it can do so is the **interpolation threshold**. <Link id="bias-variance-tradeoff" /> follows the variance upwards towards this point. What happens if we keep adding weights?
+
+Take $40$ examples with $10$ inputs each and target $x_1+\tfrac12x_2x_3$, observed with noise of standard deviation $0.1$. Fit a linear model on $p$ random cosine features of the inputs by least squares, and when many weight vectors fit perfectly, take the one of smallest norm. Guess the error at $p=40$, where weights and examples are equal in number, and at $p=1000$.
 
 <figure>
 <svg viewBox="0 0 390 226" role="img" aria-label="Error on new inputs against the number of features, both on log axes. Without a penalty the error dips to 0.8 near 16 features, explodes at 40 and falls to 0.2 at 1000. With a small penalty it falls smoothly to 0.3.">
@@ -12,34 +14,50 @@ Take $40$ noisy examples with $10$ inputs each. Give a linear model $p$ random c
 <g textAnchor="middle"><text x="52" y="194">1</text><text x="157" y="194">10</text><text x="220" y="194">40</text><text x="367" y="194">1000</text><text x="210" y="216">Features, both axes logarithmic</text></g>
 <text x="246" y="56">no penalty</text><text x="76" y="150">small penalty</text>
 </svg>
-<figcaption>Average error on new inputs over 60 simulated training sets. At 40 features the solid curve leaves the chart, with an average in the thousands.</figcaption>
+<figcaption>Average squared error against the noise-free target over 60 simulated training sets. Solid, smallest-norm least squares; dashed, ridge penalty 0.1. At 40 features the solid curve leaves the chart, with an average in the thousands.</figcaption>
 </figure>
+The error first traces the familiar valley, with a minimum of about $0.8$ near $16$ features. At $40$ it averages in the thousands. It then descends again, to about $0.2$ at $1000$ features, far below the first minimum. [Belkin and colleagues (2019)](https://arxiv.org/pdf/1812.11118) named this shape **double descent** and showed it for random features, neural networks and random forests. The shape was seen earlier in linear classifiers. [Loog and colleagues (2020)](https://arxiv.org/pdf/2004.04328) trace it to experiments by Vallet and others in 1989.
 
-First the familiar valley, then a wall at $40$, then a second descent that ends below the first valley. Belkin and colleagues named this double descent.
+<figure><img src="figures/generalisation/double-descent.webp" alt="Above, test error on MNIST against the number of random features in thousands, falling, peaking sharply at ten thousand and falling again. Below, the norm of the coefficients, which peaks at the same place." /><figcaption>Zero-one test error and coefficient norm for random Fourier features on 10000 MNIST digits, both on logarithmic vertical scales. Both peak where the number of features (in thousands) equals the number of examples. M. Belkin et al., <a href="https://arxiv.org/pdf/1812.11118">Reconciling modern machine learning practice and the bias-variance trade-off</a>, 2019, figure 2 (part).</figcaption></figure>
+
+In their experiment the peak of the error and the peak of the weight norm coincide, which suggests where to look for the cause.
 
 </Section>
 
-<Section id="why" title="Why the wall stands at the edge">
+<Section id="why" title="Why the peak sits at the threshold">
 
-At $40$ features and $40$ examples exactly one set of weights fits all targets, noise included. Some directions in the feature table are weak, and the fit needs huge weights along them. You saw this in <Link id="ridge" />, where a strength of $0.2$ multiplied noise by five.
+At $40$ features and $40$ examples the feature matrix $X$ is square. When it is invertible, exactly one weight vector, $w=X^{-1}y$, fits all targets, noise included. Write $s_i$ for the singular values of $X$ and suppose the noise in $y$ has independent components of variance $\sigma^2$. The noise then contributes $\sigma^2\sum_i1/s_i^2$ to the expected squared norm of $w$. A square random matrix tends to have some singular value near zero, and one such direction is enough for huge weights and huge errors on new inputs. <Link id="ridge" /> shows the same effect with two correlated measurements, where a singular value of $0.2$ multiplies noise by five.
 
-With $1000$ features there are endless perfect fits. Now there is a choice, and we took the smallest weights.
+With $p\gt n$ features there are infinitely many perfect fits, and we choose
 
 $$
-w=\arg\min\lVert w\rVert\ \text{ subject to }\ Xw=y,\qquad w=X^\top(XX^\top)^{-1}y.
+w=\arg\min\lVert w\rVert\ \text{ subject to }\ Xw=y,\qquad w=X^\top(XX^\top)^{-1}y,
 $$
 
-More features give more ways to fit the same noise with small weights spread thinly, so the curve between the examples calms down. The training error is zero on the whole right side. What improves is the choice among perfect fits. Counting weights does not measure that, and their size comes closer.
+valid when the rows of $X$ are independent. The noise term has the same form, with the $n$ singular values of a matrix that now has $p$ columns. As $p$ moves away from $n$, random features of this kind keep the smallest singular value away from zero, and the norm falls. In our simulation the average norm is about $735$ at $40$ features, $53$ at $45$ and $13$ at $1000$. Belkin et al. put it as a matter of inductive bias: a larger class of functions contains interpolants of smaller norm. The training error is zero across the whole right side. What improves is the choice among perfect fits, which a count of weights does not measure.
 
-The wall is not a law of nature. A small ridge penalty, the dashed line, removes it. The second valley need not be deeper than the first either. It depends on the data, the noise and the features. In linear theory by Hastie and colleagues, a well-chosen penalty is never worse than none.
+For isotropic features and a linear truth the limit can be computed. As $n$ and $p$ grow with $\gamma=p/n$, the excess risk of the smallest-norm fit is $\sigma^2\gamma/(1-\gamma)$ below the threshold and $r^2(1-1/\gamma)+\sigma^2/(\gamma-1)$ above it, where $r$ is the norm of the true weights ([Hastie and colleagues 2019, theorem 1](https://arxiv.org/pdf/1903.08560)). Both diverge at $\gamma=1$. Here the feature count and the input dimension coincide, so it is not the same experiment as ours, and in this well-specified case the second descent never goes below the best error before the threshold. With features that miss part of the truth it can.
 
-Nakkiran and colleagues saw the same shape in deep networks when they varied the width, and also when they varied the training time. Near the edge, more data can even hurt for a while, since extra examples move the wall towards your model. The effect was strongest with noisy labels, and with well-chosen early stopping it often did not appear.
+### Removing the peak
 
-Do not use this as an excuse to skip a held-out set. It says that a large model may be fine. <Link id="chinchilla" /> asks a different question, how to split a fixed budget between size and data.
+The peak is not a law of nature. A small ridge penalty, the dashed curve, removes it, because it bounds how much any direction can amplify noise. Its value of $0.1$ was not tuned. In the linear setting above, a well-chosen penalty is never worse than none (Hastie et al.), and for isotropic Gaussian linear models optimally tuned ridge regression has test error that only improves with more samples or features ([Nakkiran and colleagues 2020](https://arxiv.org/pdf/2003.01897)). That monotonicity is not proved in general.
+
+### Deep networks
+
+[Nakkiran and colleagues (2019)](https://arxiv.org/pdf/1912.02292) saw a peak in deep networks when they varied the width, and also when they varied the training time. They describe both by the largest number of examples that a training procedure can fit to nearly zero error. The peak sits where that number matches the size of the data. More data moves the threshold towards larger models, so for a fixed model near it, extra examples can hurt. In one of their transformer settings, $4.5$ times as much data gave worse test performance. The effects were strongest with noisy labels, and with well-chosen early stopping they often did not appear.
+
+None of this is a reason to skip a held-out set. It says that a large model may be fine, and <Link id="generalisation" /> explains how to find out. <Link id="chinchilla" /> asks a different question, how to split a fixed budget between size and data.
 
 <details>
 <summary>What happens if you replace the smallest weights by some other perfect fit?</summary>
-The second descent can vanish. You may add any amount of a direction that the training examples do not see, and predictions on new inputs become arbitrary.
+The second descent can vanish. You may add any amount of a direction that the training examples do not see, which leaves the training error at zero and can change predictions on new inputs without limit.
+</details>
+
+<details>
+<summary>You have 80 examples and 80 random features. Would 40 more examples or 120 more features help?</summary>
+
+Either moves you away from the threshold, where the peak is. In our simulation with 80 examples the error at 80 features is in the thousands, at 40 features about 0.46 and at 200 features about 0.17. More examples shift the model to the underparameterised side, and more features to the overparameterised one.
+
 </details>
 
 Read sections 1 and 2 of Belkin et al. for the curve and the argument about size. Nakkiran et al. show the deep network versions.

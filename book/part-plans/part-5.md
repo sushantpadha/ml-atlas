@@ -180,21 +180,21 @@ A teacher's embedding depends only on its own input, so augmented views and capt
 
 ## formats: Number formats
 
-Exponent bits buy range and fraction bits buy local precision.
+With a fixed number of bits, a number format trades range against precision. Floating point spaces its values in proportion to their size, so an update below half the local gap is lost on rounding to nearest, while an integer grid has the same gap everywhere.
 - standard, reviewed. Has text.
 - teaches: Floating-point format.
 - graph-edges: needs precision; needed by ptq; covered by ptq.
 
 ## ptq: Post-training quantisation
 
-Use calibration values to trade rounding error against clipping.
+Post-training quantisation puts the numbers of a trained model on a uniform grid without training it again, where a wide range rounds coarsely and a narrow one clips the outliers. The range that gives the smallest error in a tensor need not give the smallest error in the layer's output.
 - standard, reviewed. Has text.
 - teaches: Quantisation, Post-training quantisation.
 - graph-edges: needs formats; needed by qat; covers formats, qat, precision; same idea as flashattention-3; trades off with qat.
 
 ## qat: Quantisation-aware training
 
-Simulate rounding in the forward pass and approximate its derivative during training.
+Quantisation-aware training rounds weights and activations in the forward pass and treats rounding as the identity inside the representable range in the backward pass. The gradient is biased, but it lets a real-valued copy of each weight gather small steps until its rounded value changes.
 - standard, reviewed. Has text.
 - teaches: Quantisation-aware training, Straight-through estimator.
-- graph-edges: needs ptq; covered by ptq; trades off with ptq.
+- graph-edges: needs ptq, backprop; covered by ptq; trades off with ptq.

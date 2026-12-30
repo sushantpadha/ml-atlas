@@ -410,3 +410,10 @@ Fetched for this pack: the Fisher scan, Freedman, and the arXiv abstract pages (
 - The uniform law (Ferguson) and the convex convergence lemma are cited, not proved.
 - Fisher's 1922 efficiency and sufficiency arguments beyond the pages listed were not checked.
 - Check-yourself answers and every "ours" item need the finisher's check.
+
+## Textbook pages from the old plan
+
+PDF pages, as printed by `tools/sources.py page`.
+
+- Shalev-Shwartz and Ben-David, section 24.1, pp. 343-345: likelihood as risk.
+- `stats311`, section 16.5.1, p. 398: proof sketch.

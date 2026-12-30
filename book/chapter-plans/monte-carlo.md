@@ -6,7 +6,7 @@ status: reviewed
 tour: true
 map-parent: sampling
 question: "How can sampled values estimate an intractable expectation?"
-essence: "Average a function over independent draws. The standard error falls roughly as one over the square root of sample count."
+essence: "The average of a function over n independent draws from one law estimates its expectation, with standard deviation equal to that of the function divided by the square root of n when the variance is finite. If rows that depend on one another are counted as independent, the reported error can be too small by a factor that more data of the same kind does not remove."
 graph-edges:
   needs: [sampling, expectation, variance]
 research:
@@ -17,7 +17,7 @@ research:
 ## Topics
 
 - estimation: Sample-mean estimation
-- standard-error: Standard error and normal intervals
+- standard-error: Standard error and normal intervals (main result)
 - dependence: Dependent draws in batch losses
 - limits: Limits and open questions
 
@@ -26,6 +26,10 @@ research:
 - accuracy: Sampling error for zero-shot accuracy
 - tails: Heavy tails and rare large losses
 
-## Old plan, to trim
+## Left to other chapters
 
-(packed, short page). Estimate an expectation with a sample mean and explain when the standard error decays as the inverse square root of the number of draws. Use independent TinyCLIP toy batches to show why estimating uncertainty over dependent rows undercovers. Leave the gradient estimators to `policy-gradients` and `sgd`.
+- expectation: the quantity being estimated
+- sampling: how the draws are produced
+- variance: variance of sums of dependent terms
+- policy-gradients: estimating the gradient of an expectation
+- sgd: the noise of minibatch gradients

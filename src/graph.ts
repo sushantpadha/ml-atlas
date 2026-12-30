@@ -127,6 +127,7 @@ export const route = [
       "clip-kd",
       "paper",
       "repository",
+      "warmup",
       "decay",
       "results",
       ...graph.filter((n) => n.onRoute).map((n) => n.id),

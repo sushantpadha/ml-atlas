@@ -1,48 +1,60 @@
-<Section id="ask" title="Ask the neighbours and weigh their answers">
+Kernel regression predicts a numerical target at a query input by averaging the targets of stored examples, each weighted by a nonnegative function of its closeness to the query. The average is the solution of a least squares problem with a single constant, solved anew at every query, and it becomes the lookup of attention when the closeness score and the stored vectors are produced by learned maps. Nothing is fitted except the width of the weighting function. The method needs many examples close to each query, so its sample requirement grows exponentially with the dimension of the input.
 
-A crew measured the travel time to three moorings, at $1$, $2$ and $4$ kilometres. They got $10$, $20$ and $60$ minutes. The last one is slow because of the current. You want to moor at $2.5$ kilometres. What time do you announce?
+<Section id="ask" title="Estimating a value from nearby measurements">
 
-You could fit a line. It would run through a pattern that is not a line. You could average all three and say $30$, which ignores where you are going. Or you could look at the closest mooring and say $20$, and a step later jump to $60$.
+We are given examples $(x_b,y_b)$, $b=1,\dots,B$, with inputs $x_b\in\mathbb R^d$ and targets $y_b\in\mathbb R$, and a new input $x$, the **query**. We want to estimate the **regression function** $m(x)=\mathbb E[y\mid x]$, which by the argument for squared error in <Link id="expectation" /> is the best prediction of $y$ from $x$.
 
-Do something in between. Average all three answers and give more weight to those closer to you. Let the weight fall smoothly with distance, along a bell curve of width $1$.
+Take three moorings at distances $1$, $2$ and $4$ kilometres, reached in $10$, $20$ and $60$ minutes, and ask for the time to a point at $2.5$ kilometres. A fitted straight line commits us to a shape that the three points do not have, since the time per kilometre is not constant. The overall mean, $30$, ignores the query. Copying the closest example gives $20$, but the answer then jumps to $60$ as the query passes $3$ kilometres. A fourth proposal averages the examples within a fixed distance of the query, and it also jumps, whenever an example enters or leaves that window.
 
-The distances are $1.5$, $0.5$ and $1.5$. The bell gives them $0.325$, $0.882$ and $0.325$. Divide by their sum so that they add up to one, and you get $0.21$, $0.58$ and $0.21$. The answer is
+The jumps come from weights that are either zero or one. We remove them by letting the weight decay smoothly with distance, here along a Gaussian curve of width $h=1$. The three distances are $1.5$, $0.5$ and $1.5$, so the raw weights are $0.325$, $0.882$ and $0.325$. Dividing by their sum gives $0.212$, $0.576$ and $0.212$, and the estimate is
 
 $$
 0.212\times10+0.576\times20+0.212\times60\approx26.4\text{ minutes}.
 $$
 
-Nadaraya and Watson each proposed this in 1964. There is no training. You store the examples and do the work when a question arrives.
+> **Kernel regression.** Choose a nonnegative weighting function, the **kernel** $K_h$, whose **bandwidth** $h>0$ sets how fast it decays. Predict at $x$ the weighted mean of the stored targets, $\hat y(x)=\sum_bK_h(x-x_b)\,y_b\big/\sum_bK_h(x-x_b)$.
 
-The width of the bell decides who gets a say. Make it narrow and the closest mooring decides alone, so you announce $20$. Make it very wide and all three count the same, so you announce $30$.
+The formula requires a positive denominator, which a Gaussian kernel always has. The kernel here only supplies weights. It need not be positive semidefinite, which is the property that the word requires in <Link id="kernels" />.
 
 </Section>
 
-<Section id="why" title="Why a weighted average?">
+<Section id="history" title="Local averages before attention">
 
-The formula was not pulled from a hat. Go back to the first chapter. If you must name one number for a set of targets and pay the squared miss, the best number is the mean. Now keep the question and change the price. A miss on a nearby example should cost more than a miss on a distant one. The best number under those prices is the weighted mean.
+[Nadaraya and Watson](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=322) each proposed this estimator in 1964, as cited by Bishop (2006, section 6.3.1), and it carries both names. The idea of predicting from nearby examples is older. Fix and Hodges had studied a vote among the closest examples in 1951, according to [Cover and Hart (1967)](https://www.gwern.net/doc/ai/nn/retrieval/1967-cover.pdf), and that line leads to <Link id="nearest-neighbours" />. Statisticians group the Nadaraya-Watson estimator with [local regression methods](https://hastie.su.domains/ElemStatLearn/) (Hastie, Tibshirani and Friedman, chapter 6), which fit a simple model separately around each query. Nothing is trained in advance. The examples are stored, and the work is done when a query arrives.
 
-So this method solves a tiny regression at every point where you ask. Its model is a single constant, and the weights say which examples matter here.
+Four questions organise the chapter. Why a weighted average and not some other combination? How should the bandwidth be chosen, and what error remains? Where does the estimator fail? What has to change to obtain attention?
 
-Let $K_h(u)=e^{-u^2/(2h^2)}$ be the bell with bandwidth $h$. At a query $x$, choose the constant $c$ that minimises the weighted squared miss.
+</Section>
 
-$$
-\min_c\ \sum_{b=1}^{B}K_h(x-x_b)\,(c-y_b)^2
-\quad\Longrightarrow\quad
-2\sum_bK_h(x-x_b)(c-y_b)=0
-\quad\Longrightarrow\quad
-\hat y(x)=\sum_b\frac{K_h(x-x_b)}{\sum_{j}K_h(x-x_j)}\,y_b.
-$$
+<Section id="why" title="The locally weighted mean">
 
-The normaliser is not an extra rule. It falls out of the minimisation. The bell's own scale factor cancels as well.
-
-Write the weights as a softmax. The scores are minus half the squared distance, divided by $h^2$.
+If one number must stand for a set of targets and we pay the squared error, the best number is their mean. Keep the question and change the price, so that an error on an example near the query costs more than an error on a distant one. At query $x$ we then choose a constant $c$ to minimise
 
 $$
-a_b=\operatorname{softmax}_b\!\left(-\frac{(x-x_b)^2}{2h^2}\right).
+J(c)=\sum_{b=1}^{B}w_b\,(c-y_b)^2,\qquad w_b=K_h(x-x_b)\ge0,\quad W=\sum_bw_b>0.
 $$
 
-The bandwidth squared plays the part of a temperature. Halving $h$ makes every score gap four times larger. For $M$ queries, all distances form a table of shape $[M,B]$.
+**Proposition.** The unique minimiser is $\hat y=\sum_bw_by_b/W$.
+
+*Proof.* Write $c-y_b=(c-\hat y)+(\hat y-y_b)$ and expand the square. The cross term is $2(c-\hat y)\sum_bw_b(\hat y-y_b)$, which vanishes by the definition of $\hat y$. Hence $J(c)=J(\hat y)+W(c-\hat y)^2$, and the second term is positive unless $c=\hat y$. $\qquad\blacksquare$
+
+The normaliser is therefore part of the solution and not an added convention. Multiplying every weight by the same positive number leaves $\hat y$ unchanged, so the constant in front of a Gaussian density cancels, and we may set $K_h(u)=e^{-\lVert u\rVert^2/(2h^2)}$.
+
+Writing $a_b(x)=w_b/W$, the prediction is $\sum_ba_b(x)\,y_b$ with $a_b\ge0$ and $\sum_ba_b=1$. The weights depend on the inputs and the query but not on the targets. A predictor that is linear in the targets in this way is called a **linear smoother**, and several properties follow at once.
+
+- Equal targets are returned unchanged, and adding a constant to every target adds it to every prediction.
+- A prediction lies between the smallest and the largest target. However far we extrapolate, the answer for the moorings never exceeds $60$ minutes.
+- For one-hot class labels as targets, the outputs are nonnegative and sum to one, so they can be read as estimated class probabilities.
+
+For the Gaussian kernel the weights are a softmax of scores $-\lVert x-x_b\rVert^2/(2h^2)$,
+
+$$
+a_b=\operatorname{softmax}_b\!\left(-\frac{\lVert x-x_b\rVert^2}{2h^2}\right).
+$$
+
+The quantity $h^2$ plays the part of a temperature. Halving $h$ makes every difference between scores four times larger. For $M$ queries the scores form an array of shape $[M,B]$.
+
+<CodeOnly>
 
 ~~~text
 D = squared distances, queries to examples   # [M,B]
@@ -50,11 +62,25 @@ A = softmax(-D / (2 h^2), axis=examples)     # [M,B]
 prediction = A @ y                           # [M]
 ~~~
 
+</CodeOnly>
+
+There is a second derivation, from probability, given by [Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=321). Estimate the joint density of $(x,y)$ by placing on every example a small bump $f(x-x_b,\,y-y_b)$, which is a kernel density estimate. The regression function of this estimated density is
+
+$$
+\int y\,\hat p(y\mid x)\,dy=\frac{\sum_b\int y\,f(x-x_b,y-y_b)\,dy}{\sum_b\int f(x-x_b,y-y_b)\,dy}.
+$$
+
+If the bump has mean zero in its second argument for every value of its first, the substitution $y=y_b+t$ gives $\int y\,f\,dy=y_b\,g(x-x_b)$, where $g(u)=\int f(u,t)\,dt$. The right side becomes the weighted mean with kernel $g$. The estimator is thus the conditional mean under a model that places probability near the data and nowhere else, and its denominator $W$ is, up to a constant, the estimated density of inputs at $x$.
+
 </Section>
 
-<Section id="width" title="Choose the width with questions you can check">
+<Section id="width" title="The choice of bandwidth">
 
-Here are $16$ depth soundings along a quay, given as the difference from the chart. They carry a lot of noise. Three widths give three stories about the sea floor. Which one would you bet on?
+The bandwidth decides which examples take part. In the two extremes it recovers two methods we rejected.
+
+**Narrow and wide limits.** Let $D_b=\lVert x-x_b\rVert^2$ and let $D_{\min}$ be the smallest of them. The ratio of $a_b$ to the weight of a closest example is $e^{-(D_b-D_{\min})/(2h^2)}$. As $h\to0$ it tends to zero for every example farther than the closest, so the prediction tends to the target of the nearest example, or to the mean over several that tie. As $h\to\infty$ every ratio tends to one, and the prediction tends to the overall mean. For the moorings, widths $0.1$, $1$ and $100$ answer $20.0$, $26.4$ and $30.0$ minutes.
+
+To choose between these we need data with noise in it. The figure shows $16$ simulated depth soundings along a quay, recorded as differences from the chart, with a smoothed curve for each of three widths.
 
 <figure>
 <svg viewBox="0 0 390 226" role="img" aria-label="Sixteen noisy soundings with three smoothed curves. Width 0.1 passes through every point. Width 0.6 follows one hill and one valley. Width 3 is almost flat.">
@@ -64,14 +90,14 @@ Here are $16$ depth soundings along a quay, given as the difference from the cha
 <g textAnchor="end"><text x="28" y="54">1</text><text x="28" y="114">0</text><text x="28" y="174">−1</text></g>
 <g textAnchor="middle"><text x="44" y="202">0</text><text x="152" y="202">2</text><text x="260" y="202">4</text><text x="368" y="202">6</text><text x="206" y="221">Position along the quay</text></g>
 </svg>
-<figcaption>Thin line, width 0.1. Thick line, width 0.6. Dashed line, width 3. The soundings are simulated.</figcaption>
+<figcaption>Thin line, width 0.1. Thick line, width 0.6. Dashed line, width 3. The narrow curve reproduces every sounding and the wide one is almost flat. The soundings are simulated.</figcaption>
 </figure>
 
-The thin curve passes through every dot. If you judge by the soundings it has seen, it is perfect. That is the wrong exam. Hide one sounding, predict it from the other $15$, and repeat for each. Now the curve must say something about a place it was not told about.
+The narrow curve passes through every point. Its error on the soundings used to build it is zero, and this says nothing about positions that were not sounded, because each prediction there copies the sounding's own noise. We can ask the relevant question with the data in hand. Remove one sounding, predict it from the other $15$, and repeat for each. This is **leave-one-out** error.
 
 <figure>
 <table>
-<thead><tr><th>Width</th><th>Miss on seen points</th><th>Miss on hidden points</th></tr></thead>
+<thead><tr><th>Width</th><th>Error on seen points</th><th>Leave-one-out error</th></tr></thead>
 <tbody>
 <tr><td>0.1</td><td>0.00</td><td>0.47</td></tr>
 <tr><td>0.6</td><td>0.16</td><td>0.32</td></tr>
@@ -79,26 +105,77 @@ The thin curve passes through every dot. If you judge by the soundings it has se
 <tr><td>3</td><td>0.48</td><td>0.56</td></tr>
 </tbody>
 </table>
-<figcaption>Average squared miss for the soundings above. A hidden point is predicted without its own value.</figcaption>
+<figcaption>Mean squared error for the soundings above. In the leave-one-out column each point is predicted without its own value.</figcaption>
 </figure>
 
-A narrow bell listens to few soundings and repeats their noise. A wide one listens to so many that hill and valley cancel. The best width sits between, and it shrinks as you collect more data, because a narrow window then still holds enough points.
+The error on seen points can only be trusted to say that narrow windows reproduce the data. The error on hidden points is smallest at an intermediate width, $0.6$ among the four in the table.
+
+Leave-one-out costs little for a linear smoother. Removing example $b$ from the prediction at its own input removes its term from the numerator and the denominator, so $\hat y_{-b}=(\hat y_b-a_{bb}y_b)/(1-a_{bb})$, where $\hat y_b$ uses all the data and $a_{bb}$ is the weight of the example on itself. Subtracting from $y_b$ gives
+
+$$
+y_b-\hat y_{-b}(x_b)=\frac{y_b-\hat y_b}{1-a_{bb}}.
+$$
+
+All $B$ leave-one-out errors therefore come from one pass over the $B\times B$ weights. A narrow window makes $a_{bb}$ close to one and inflates the ordinary residual accordingly.
+
+### Bias and variance
+
+Why is there a best width in between? Suppose $y_b=m(x_b)+\varepsilon_b$, with independent noise of mean zero and variance $\sigma^2$, and hold the inputs fixed. Since the weights do not depend on the targets,
+
+$$
+\mathbb E[\hat y(x)]-m(x)=\sum_ba_b\bigl(m(x_b)-m(x)\bigr),\qquad
+\operatorname{Var}\hat y(x)=\sigma^2\sum_ba_b^2.
+$$
+
+The first expression is the **bias**, which comes from averaging values of $m$ taken at other places. The second is the **variance** that survives the averaging of noise. The quantity $n_{\text{eff}}=1/\sum_ba_b^2$ is the number of equally weighted examples that would give the same variance. In the middle of the quay it is about $1.0$ at width $0.1$, $5.3$ at $0.6$ and $15.6$ at $3$, out of $16$. Widening the window lowers the variance and generally raises the bias, since it admits places where $m$ differs more from $m(x)$. This is the trade of <Link id="bias-variance-tradeoff" /> with $h$ as the control.
+
+The trade has a definite rate. In one dimension, with a Gaussian kernel, inputs drawn independently from a smooth density that is positive at an interior point $x$, and $h\to0$ with $Bh\to\infty$, the bias is of order $h^2$ and the variance of order $1/(Bh)$. <Ref id="appendix-rate" /> derives both with their constants. Their sum $C^2h^4+V/(Bh)$ is smallest at
+
+$$
+h^\star=\Bigl(\frac{V}{4C^2B}\Bigr)^{1/5},
+$$
+
+so the best width shrinks like $B^{-1/5}$ and the best mean squared error like $B^{-4/5}$. With $32$ times as much data the width should be halved, and the error falls by a factor of $16$. This assumes $C\ne0$, and it describes the limit of large $B$, not the $16$ soundings above.
 
 </Section>
 
-<Section id="attention" title="Three small changes make it attention">
+<Section id="edges" title="Error at the edges and local linear regression">
 
-Rename the parts. The place you ask about is the query. The places you have measured are the keys. The measurements are the values. The answer is a softmax over scores, used to average the values. That sentence describes <Link id="attention" /> word for word.
+The order $h^2$ for the bias used the symmetry of the neighbourhood. An example to the left of $x$ and one at the same distance to the right carry errors of opposite sign to first order, and they cancel. At the end of the data there is nothing to cancel against. Let the inputs be uniform on $[0,\infty)$ and let the query be $x=0$. The average displacement of the neighbours under Gaussian weights is $h\sqrt{2/\pi}\approx0.80\,h$, so the bias is about $0.80\,h\,m'(0)$, which is of order $h$ ([Hastie and coauthors](https://hastie.su.domains/ElemStatLearn/), section 6.1.1).
 
-What did the transformer change? First, the score is a dot product instead of a squared distance. For keys of equal length the two give the same weights. Second, keys, queries and values are produced by learned matrices. Kernel regression must take the distance as you define it. If the current matters more than the distance, it never finds out. Attention learns the space in which close means relevant. Third, the examples are not a fixed table. They are the other tokens of the same text.
+The defect belongs to the constant model that we solve at each query. A constant cannot follow a slope, so we fit a line there instead. Choose $\alpha$ and $\beta$ to minimise
 
-The width survives as well. In attention it hides in the length of the queries and keys, and in the divisor $\sqrt{d_h}$ that keeps the scores in a useful range.
+$$
+\sum_bw_b\,\bigl(y_b-\alpha-\beta^\top(x_b-x)\bigr)^2,
+$$
 
-The limits carry over too. The output is an average, so it can never leave the range of the values. Ask for a mooring at $8$ kilometres and the answer will stay below $60$ minutes. And a query that is far from every key gets no warning. The weights still add up to one, and the least distant key wins by default.
+and predict $\alpha$, the value of the fitted line at the query. This is **local linear regression**. If the targets are exactly linear, $y_b=c_0+c_1^\top x_b$, then $\alpha=c_0+c_1^\top x$ and $\beta=c_1$ give zero error, so the estimator reproduces straight lines everywhere, including the edges, whenever the weighted inputs span $\mathbb R^d$ affinely, which makes the minimiser unique. The first-order bias is gone.
+
+The price is that the prediction, still a linear smoother, may now use negative weights. In one dimension, with $u_b=x_b-x$, $S_k=\sum_bw_bu_b^k$ and $T_k=\sum_bw_bu_b^ky_b$,
+
+$$
+\hat y(x)=\frac{S_2T_0-S_1T_1}{S_0S_2-S_1^2}.
+$$
+
+For the moorings at width $1$, the constant and linear fits give $26.4$ and $31.4$ minutes at $2.5$ kilometres. At $8$ kilometres they give $60.0$ and $140.0$. The line extrapolates the last trend, which may or may not be what the current does, and the guarantee that predictions stay within the range of the targets is lost.
+
+</Section>
+
+<Section id="attention" title="Relation to attention">
+
+Call the query input the **query**, the stored inputs **keys** and the stored targets **values**, now vectors. Gaussian kernel regression reads: score every key against the query, apply a softmax and average the values. [Dive into Deep Learning](https://d2l.ai/chapter_attention-mechanisms-and-transformers/attention-pooling.html), section 10.1, presents the estimator in these words. <Link id="attention" /> has the same form, with three changes.
+
+**The score is a dot product.** Expanding the square, $-\tfrac12\lVert q-k\rVert^2=q^\top k-\tfrac12\lVert k\rVert^2-\tfrac12\lVert q\rVert^2$. The last term is the same for every key and cancels in the softmax. If the keys have equal length, the middle term cancels too, so dot products and Gaussian weights of width $1$ agree exactly. With unequal lengths they can disagree about which key matters most.
+
+**The representation is learned.** Queries, keys and values are images of token vectors under trained matrices. In classical kernel regression the distance is fixed in advance, apart from $h$, and a coordinate that is irrelevant to the target counts as much as a relevant one. A learned map can stretch what matters and suppress what does not, which is the subject of <Link id="metric-learning" />.
+
+**The examples change with the input.** In self-attention the keys and values come from the sequence being processed, and not from a stored training set.
+
+The temperature survives as the scale of the queries and keys, together with the divisor $\sqrt{d_h}$ that <Link id="attention" /> explains. So does one limit. An attention head, before its output matrix is applied, returns an average of its values and cannot leave their convex hull.
 
 <CodeOnly>
 
-The missing step is small. Give kernel regression one learned number, its width, and train it on hidden points.
+The smallest step towards attention is to learn the one number that kernel regression has. The code below trains $\log h$ by gradient descent on the leave-one-out error of the soundings.
 
 ~~~python
 import torch
@@ -119,40 +196,80 @@ for step in range(200):
 print(round(log_h.exp().item(), 2), round(loss.item(), 3))
 ~~~
 
-The mask stops each sounding from reading its own value. It is the same trick as the causal mask of a language model, for the same reason.
+It settles near $h=0.65$ with error $0.318$, close to the best entry of the table. The infinite entries of `hide` stop each sounding from reading its own value. A causal mask in a language model uses the same device for a related reason, to keep the answer out of the inputs that predict it.
 
 </CodeOnly>
 
 </Section>
 
-<Section id="space" title="Neighbours are rare in large spaces">
+<Section id="space" title="High dimensions and computational cost">
 
-With one coordinate, $16$ soundings cover a quay. With two coordinates you would need $16\times16$ for the same spacing. With ten you would need about $10^{12}$. In a space with many coordinates almost every example is far away, and all of them are about equally far. Then the weights are nearly even and the method returns the global average.
+Everything above relies on there being examples near the query. With one coordinate, $16$ soundings cover a quay. Keeping the same spacing takes $16^2$ soundings in two coordinates and $16^{10}\approx10^{12}$ in ten. The rate shows the same thing. In $d$ dimensions with one common width, the squared bias is still of order $h^4$ while the variance is of order $1/(Bh^d)$, so the best width scales as $B^{-1/(d+4)}$ and the best error as $B^{-4/(d+4)}$. <Link id="kernels" /> states what this means for the number of examples.
 
-That is why the classical method lives in low dimensions, and why learned features matter so much. A good embedding places related items near each other, so that neighbours exist again.
+Distances themselves also lose contrast. For points with many independent coordinates, the distance to the nearest example and to the farthest become nearly equal relative to their size, and [Beyer and coauthors (1999)](https://members.loria.fr/MOBerger/Enseignement/Master2/Exposes/beyer.pdf) proved this under conditions broader than independence. What the weights then do depends on the width. If $h$ grows with the typical distance, the scores differ by little, the weights are nearly even and the prediction is close to the global average. If $h$ stays fixed, the absolute differences between squared distances still grow like $\sqrt d$ for independent coordinates, and a few examples take almost all the weight. Neither gives a useful local average.
 
-The cost sits in the wrong place as well. A question about a stored table of $B$ examples touches all $B$. In a transformer the same fact makes attention quadratic in the length of the text. <Link id="linear-attention" /> attacks it by choosing a kernel whose sums can be prepared in advance.
+These statements concern inputs that really fill $d$ dimensions. Data lying near a surface of low dimension, or a learned embedding in which related inputs are close, can have useful neighbours although the vectors are long.
+
+The cost falls at prediction time. Storing the data takes $Bd$ numbers, and $M$ queries need $MBd$ multiplications to score every pair, since there is no summary of the training set to consult. Far examples contribute almost nothing under a narrow kernel, so an index that finds only the close ones saves work at the price of an approximation. When the queries and the examples are both the $N$ tokens of a sequence, the same all-pairs computation makes attention quadratic in $N$, and <Link id="linear-attention" /> changes the kernel so that the sum over keys can be prepared in advance.
+
+One warning is absent from the method's output. A query far from every example still receives weights that sum to one, and for a Gaussian kernel the closest example then dominates. The normaliser $W$ has the information, since it estimates the density of data near the query, but the prediction divides it away. A system that must know when it is guessing should report $W$ or the distance to the nearest example alongside $\hat y$.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the division by the sum of weights?</summary>
-The answer depends on how crowded the place is. Far from all examples it falls to zero, and in a dense region it grows with the number of neighbours. Equal targets no longer come back unchanged.
+The answer depends on how crowded the neighbourhood is. Far from all examples it falls to zero, and in a dense region it grows with the number of neighbours. Equal targets no longer come back unchanged.
 </details>
 
 <details>
 <summary>At the left end of the quay all neighbours lie to the right. What goes wrong when the floor slopes?</summary>
-The average is pulled towards the values on the right, so the estimate is off at the edge. Fitting a small line in each window instead of a constant repairs most of it.
+The average is pulled towards the values on the right, so the estimate is off at the edge by an amount of order h times the slope. Fitting a line in each window instead of a constant removes this term.
 </details>
 
 <details>
 <summary>One sounding appears twice in the table by mistake. Does the answer change?</summary>
-Yes. Its weight counts double nearby. Attention has the same property. Two identical keys share the vote and together take more of it.
+Yes in general. That position now carries twice the weight. Attention behaves the same way: two identical keys together take a larger share than one would.
 </details>
 
 <details>
 <summary>You add 100 minutes to every stored time. What happens to every answer?</summary>
-Each rises by exactly 100, because the weights add up to one and do not depend on the values.
+Each rises by exactly 100, because the weights add up to one and do not depend on the values. The same holds for the local linear fit, whose weights may be negative but still add up to one.
 </details>
 
-Bishop section 6.3.1 derives the method from a density estimate. Dive into Deep Learning, section 11.2, plots several kernels and names queries, keys and values.
+<details>
+<summary>A language model stores, for each position of its training text, its hidden vector and the word that came next. How would kernel regression turn this table into a distribution over the next word?</summary>
+Take the current hidden vector as the query, the stored vectors as keys and one-hot vectors of the next words as values. The weighted mean with weights exp(-distance squared) is a probability distribution over words. Keeping only the k closest keys gives the neighbour distribution of the kNN language model described in the next chapter.
+</details>
+
+Bishop section 6.3.1 derives the method from a density estimate. Chapter 6 of Hastie, Tibshirani and Friedman treats bandwidth selection and local polynomials.
+
+</Section>
+
+<Section id="appendix-rate" title="Appendix: bias and variance for small widths">
+
+Take $d=1$, inputs independent with density $f$, noise of variance $\sigma^2$, and $f$ and $m$ twice continuously differentiable near an interior point $x$ with $f(x)>0$. Let $\phi_h$ be the normal density with standard deviation $h$, which has the same weighted mean as $K_h$. As $Bh\to\infty$ the numerator and denominator, each divided by $B$, concentrate around their expectations, so to leading order the bias is
+
+$$
+\frac{\int\phi_h(z-x)\,\bigl(m(z)-m(x)\bigr)f(z)\,dz}{\int\phi_h(z-x)\,f(z)\,dz}.
+$$
+
+Put $z=x+hu$ with $u$ standard normal and expand, using $\mathbb E u=0$ and $\mathbb E u^2=1$. The numerator is
+
+$$
+\mathbb E\Bigl[\bigl(m'hu+\tfrac12m''h^2u^2\bigr)\bigl(f+f'hu\bigr)\Bigr]+o(h^2)
+=h^2\Bigl(\tfrac12m''f+m'f'\Bigr)+o(h^2),
+$$
+
+and the denominator tends to $f$. The bias is therefore $Ch^2$ with $C=\tfrac12m''(x)+m'(x)f'(x)/f(x)$. The second term is present even for a straight line, when the inputs are denser on one side of $x$ than on the other. Local linear regression removes it.
+
+For the variance, $\sum_ba_b^2=\sum_b\phi_h(x_b-x)^2\big/\bigl(\sum_b\phi_h(x_b-x)\bigr)^2$. The denominator is close to $B^2f^2$. The numerator is close to $B\int\phi_h(z-x)^2f(z)\,dz$, and $\int\phi_h^2=1/(2\sqrt\pi h)$. Hence the variance is
+
+$$
+\frac{V}{Bh}\,\bigl(1+o(1)\bigr),\qquad V=\frac{\sigma^2}{2\sqrt\pi\,f(x)}.
+$$
+
+Minimising $C^2h^4+V/(Bh)$ gives $4C^2h^3=V/(Bh^2)$, the formula for $h^\star$ in <Ref id="width" />.
 
 </Section>

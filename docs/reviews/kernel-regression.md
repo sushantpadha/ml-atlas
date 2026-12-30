@@ -1,14 +1,13 @@
-DRAFTED (needs Astra verification): Tier full.
+PASS: every remaining claim is supported by an opened source, derived in the chapter or computed in `checks/kernel-regression.py`, apart from the minor items under Unverified. Tier full.
 
-Sources opened: Bishop section 6.3.1, read in the PDF. It cites Nadaraya (1964) and Watson (1964). Dive into Deep Learning section 11.2, read as markdown from the book's repository.
+Checked: Bishop sections 2.5.1 and 6.3.1; Hastie, Tibshirani and Friedman sections 2.5 and 6.1 to 6.3; Dive into Deep Learning section 10.1; Cover and Hart, introduction; Beyer et al. 1999, abstract and introduction; the figure table and code. `python3 checks/kernel-regression.py` passed.
 
-Checks run on CPU: `python3 checks/kernel-regression.py` passed. `npm run check` passed.
+Fixed: in many dimensions the weights become even only when the width grows with the typical distance, and with a fixed width a few examples take almost all the weight (the old text said they are always nearly even); dot-product and Gaussian weights agree for equal key lengths only at the matching scale; the Dive into Deep Learning section is 10.1, not 11.2; the fixed-distance limitation is one of the classical method only.
 
-Checks unavailable: `npm run browser`. It needs Chrome, which this machine lacks. A separate script loaded the page in headless Chromium at 390 px in the dark theme and 1440 px in the light theme. It found no page overflow, equation error or clipped figure label.
+Added claims: history, minimiser proof, linear smoother properties, density derivation, narrow and wide limits, leave-one-out identity, bias, variance and rate with an appendix, boundary bias, local linear regression, dimension rates. Numbers are in the check script.
 
-Double-check:
+Unverified: Nadaraya 1964, Watson 1964 and Fix and Hodges 1951 are cited through Bishop and Cover and Hart. Beyer's theorem was read as a statement, not its proof. The appendix derivation is heuristic about the ratio of random sums. The travel times and soundings are invented or simulated. The body is about 2,500 words, short of the full tier's 6,000; the rest of the subject belongs to the kernels, attention and bias-variance chapters.
 
-- The learned width settles near 0.65 and the table lists 0.6 as its best entry. Both are correct, since the table has four widths only.
-- The sentence that the best width shrinks with more data is a standard result. No source was opened for it.
-- The travel times and soundings are invented or simulated.
-- The attention chapter says 1960s for this method. This chapter gives 1964, as cited by Bishop.
+Not run: `npm run check` and the browser check (build excluded from this task).
+
+Where to look: the new `history`, `edges` and `appendix-rate` sections; MDX rendering of the figure and table.

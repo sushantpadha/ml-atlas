@@ -22,6 +22,20 @@ draw = torch.rand(400000, 4) < 0.1
 assert abs((draw[:, 0] != draw[:, 1]).float().mean().item() - 0.18) < 3e-3
 assert abs((draw[:, 0] != (draw[:, 1:].sum(1) > 1)).float().mean().item() - 0.122) < 3e-3
 
+# Large-sample bound over random mixtures of inputs, two and several classes.
+torch.manual_seed(1)
+for M in (2, 3, 6):
+    eta = torch.distributions.Dirichlet(torch.full((M,), 0.3)).sample((5000,)).double()
+    for w in (torch.ones(5000), torch.rand(5000) ** 4):
+        w = w.double() / w.sum()
+        best = (w * (1 - eta.max(1).values)).sum()
+        one_nn = (w * (1 - eta.square().sum(1))).sum()
+        assert best <= one_nn <= best * (2 - M / (M - 1) * best) + 1e-12
+assert math.isclose(one(0.05), 0.095)
+five = lambda p: sum(math.comb(5, i) * p**i * (1 - p) ** (5 - i) for i in (3, 4, 5))
+assert round(five(0.1) * 0.9 + (1 - five(0.1)) * 0.1, 3) == 0.107
+assert round(0.1 ** (1 / 10), 2) == 0.79
+
 # The expanded square, and the dot product for unit rows.
 Q, X = torch.randn(5, 8, dtype=torch.double), torch.randn(40, 8, dtype=torch.double)
 D = Q.square().sum(1, keepdim=True) - 2 * Q @ X.T + X.square().sum(1)

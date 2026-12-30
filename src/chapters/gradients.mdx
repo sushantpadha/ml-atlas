@@ -1,91 +1,172 @@
 import Contours from "../Contours"
 
-<Section id="hill" title="You have a loss. Which weight should move?">
+The gradient of a loss collects its slopes along every parameter. By differentiability these slopes predict, to first order, the effect of every small change of all parameters at once. The change that lowers the loss fastest is defined only after a norm has fixed which changes have equal size. For the Euclidean norm it is the negative gradient, and for other norms it is a different direction with an equally valid claim to the name steepest. The prediction is local. A bound on how fast the gradient varies turns it into a guarantee for a finite step, but no such bound certifies that the gradient points at a minimum.
 
-Suppose your model has two adjustable numbers. You run one example and the loss comes back as six. That tells you how badly you did under the scoring rule. It says nothing about which adjustment would help.
+<Section id="hill" title="Choosing a change of many parameters">
 
-Try nudging the first number and measuring the change in loss. Put it back. Try the second. With two numbers, you can afford the experiment. With a whole tower of weight matrices you would have to run the model over and over to test every entry separately.
+A model with parameters $w\in\mathbb R^n$ has a scalar loss $L(w)$. One evaluation returns one number, which says how badly the model does and nothing about which parameters to change. We could move each parameter in turn and evaluate again, at a cost of $n$ further evaluations. For $n=10^6$ this is a million runs of the model for a single update. Before asking how to obtain the slopes more cheaply, we ask what they would tell us.
 
-Before worrying about how to get all those measurements efficiently, ask what you would do with them. If you knew the slope along each axis, could you predict the effect of moving along both at once?
+[Cauchy](https://ftp.gwdg.de/pub/EMIS/journals/DMJDMV/vol-ismp/40_lemarechal-claude.pdf) met the question in 1847, in astronomical calculations with six unknowns. To solve a system of equations he formed a single non-negative function $u$, the sum of the squares of the equations, and decreased it by moving every unknown against its own derivative. He observed that $u(x-\theta X,y-\theta Y,z-\theta Z)\approx u-\theta(X^2+Y^2+Z^2)$, where $X,Y,Z$ are the derivatives, so that a small enough $\theta\gt0$ decreases $u$. He only sketched the convergence, and according to Lemarechal, whose account we follow, the fuller paper he promised never appeared. The same update, applied to a loss over data, trains a neural network.
 
-Use a loss you can draw. Write the two parameters as $x$ and $y$. Let $L=x^2+2y^2$. You can think of them as two prediction errors, with the second one carrying twice the penalty. Start at $(2,1)$. The loss is $4+2=6$.
+> **Steepest descent.** At a point where $L$ is differentiable with gradient $g\ne0$, a small step $\Delta$ changes $L$ by $g^\top\Delta$ to first order. Among steps of equal Euclidean length, the decrease is largest along $-g$.
+
+The statement raises the questions of this chapter. Why do slopes along the axes suffice for every direction? What changes if length is measured differently? How long may the step be? Could we do without the full gradient? What does a computed gradient mean where the loss has a corner?
 
 </Section>
 
-<Section id="map" title="A slope for every direction">
+<Section id="map" title="The gradient of a quadratic loss">
 
-A contour joins points with the same loss. Walking along one changes the parameters without changing the score. To lose height quickly you want to cross the contours, heading towards smaller labels.
+Take two parameters and the loss $L(x,y)=x^2+2y^2$. At $(2,1)$ the loss is $6$, the slope in $x$ is $2x=4$ and the slope in $y$ is $4y=4$, so $g=(4,4)$. Subtract $a$ from both coordinates. The slopes predict a change of $-4a-4a$, and expanding the squares gives
 
-At our starting point, increasing either coordinate a little hurts at the same rate. The slope along $x$ is $2x=4$. Along $y$ it is $4y=4$. Collect those slopes in the same order as the parameters. That pair, $(4,4)$, is the gradient here.
+$$
+L(2-a,1-a)=6-8a+3a^2 .
+$$
 
-Try subtracting a quarter from each coordinate. The slopes predict a drop of one from the first change and another one from the second. That would take us to four. The actual loss is $1.75^2+2(0.75)^2=4.1875$. Close enough to point us downhill.
-
-Before you drag the marker as far as it goes, predict whether the loss will keep falling.
+At $a=\tfrac14$ the predicted loss is 4 and the true loss 4.1875. Predict from the formula where the loss stops falling and where it returns to 6, then check with the slider.
 
 <Contours />
 
-Subtract three from both coordinates and you reach $(-1,-2)$. The loss is now nine. The starting slopes predicted a drop of twenty-four, which would make a sum of squares negative. The arithmetic was fine. We used the slope at one point long after the surface had bent away from it.
+The loss is smallest at $a=\tfrac43$ and returns to 6 at $a=\tfrac83$. At $a=3$ it is 9, although the slopes at the start predict $6-24=-18$, impossible for a sum of squares. The slopes were correct. They describe the surface near $(2,1)$, and the step left that region.
 
-Notice something else about the dashed line. It misses the minimum at the centre. The direction that loses height fastest under your feet need not point straight at the bottom. A training loop measures the slope again after it moves.
-
-</Section>
-
-<Section id="bill" title="The dot product comes back">
-
-Write your proposed change as a short arrow. Its first coordinate tells you how far you plan to move along the first axis. Multiply that distance by the first slope. Repeat for the other axis and add. You just took a dot product between the gradient and your move.
-
-A move along the gradient gives a positive prediction. A move against it gives a negative one. A perpendicular move gives zero to first order. That last qualification matters. Try moving half a unit right and half a unit down. The predicted changes cancel. The actual loss rises by $0.75$, because a straight step tangent to the ellipse carries you outside it.
-
-Write the move as $\Delta=(u,v)$. Expand the actual change before making any approximation.
-
-$$
-\begin{aligned}
-L(x+u,y+v)-L(x,y)
-&=(x+u)^2+2(y+v)^2-x^2-2y^2 \\
-&=2xu+4yv+u^2+2v^2.
-\end{aligned}
-$$
-
-At $(2,1)$ the first two terms become $4u+4v$. The remaining terms are exactly the error in the linear prediction. Halve the move and the linear terms halve. The error shrinks to a quarter of its original size. This is what makes a local slope useful.
-
-For a differentiable scalar loss of a parameter vector $w$ of width $d$, write $g=\nabla L(w)$, also of width $d$. Differentiability means that the error shrinks faster than the length of the move.
-
-$$
-L(w+\Delta)-L(w)=g^\top\Delta+o(\lVert\Delta\rVert).
-$$
-
-To compare directions fairly, give them the same Euclidean step length $s>0$. For $g\ne0$, use the projection picture.
-
-$$
-g^\top\Delta=\lVert g\rVert s\cos\theta.
-$$
-
-Only the angle can change. Its cosine is smallest at $-1$, so choose the unit direction $-g/\lVert g\rVert$ and multiply by $s$. That is the steepest first-order decrease for this distance measure. If $g=0$, every first-order prediction is zero. Higher-order terms decide what happens.
+The dashed line also misses the minimum at the centre. The direction of fastest decrease at a point is not in general the direction of the minimiser. We will see in <Ref id="norms" /> that this depends on how length is measured.
 
 </Section>
 
-<Section id="probe" title="Test the direction before trusting it">
+<Section id="bill" title="First-order change and the Euclidean theorem">
 
-Pick a move and compare the loss on either side of your starting point. Subtract the two readings and divide by the distance parameter between them. A symmetric measurement cancels the even terms in the expansion. For this quadratic that leaves the directional derivative exactly in real arithmetic.
-
-For a unit direction $a$, take $w+\epsilon a$ and $w-\epsilon a$. The two linear changes have opposite signs. Subtracting doubles the forward linear change, so divide by $2\epsilon$.
+We say that $L$ is **differentiable** at $w$ if there is a vector $g$ with
 
 $$
-\frac{L(w+\epsilon a)-L(w-\epsilon a)}{2\epsilon}
-\approx g^\top a.
+L(w+\Delta)=L(w)+g^\top\Delta+r(\Delta),\qquad\frac{\lvert r(\Delta)\rvert}{\lVert\Delta\rVert}\to0\ \text{ as }\Delta\to0 .
 $$
 
-If the two losses round to the same floating-point number, a smaller probe makes the estimate worse. Check several step sizes. When debugging a model, use the same batch and the same random choices for both evaluations.
+Moving along coordinate $i$ shows that $g_i=\partial L/\partial w_i$, so $g$ is unique. It is the **gradient** $\nabla L(w)$, with one entry per parameter and therefore the shape of the parameters. The definition answers the first question: once $L$ is differentiable, the $n$ slopes along the axes determine the slope $g^\top v$ along every direction $v$.
 
-~~~text
-w = parameters                         # [d]
-value = loss(w)                        # scalar
-g = differentiate(value, w)            # [d]
-moves = stack(candidate_steps)         # [N,d]
-predicted_changes = moves @ g          # [N]
-~~~
+For the quadratic and a step $\Delta=(u,v)$ the remainder can be read off:
+
+$$
+L(x+u,y+v)-L(x,y)=\underbrace{2xu+4yv}_{g^\top\Delta}+\underbrace{u^2+2v^2}_{r(\Delta)} .
+$$
+
+Halving the step halves the linear part and quarters the remainder. A step perpendicular to $g$, such as $(\tfrac12,-\tfrac12)$ at $(2,1)$, has a linear part of zero, and the loss rises by the remainder, $0.75$.
+
+The existence of the $n$ partial derivatives alone does not give such an approximation. The function $xy/(x^2+y^2)$, set to 0 at the origin, vanishes on both axes, so both partial derivatives at the origin are zero. On the diagonal it equals $\tfrac12$, so it is not even continuous there.
+
+**Proof of steepest descent.** Among steps of Euclidean length $s$, the Cauchy-Schwarz inequality gives $g^\top\Delta\ge-\lVert g\rVert s$, with equality only for $\Delta=-s\,g/\lVert g\rVert$. As $s\to0$ the remainder is negligible compared with $s$, so no other direction does better in the limit. $\square$
+
+If $g=0$, the first-order change is zero in every direction. The point may be a minimum, a maximum or a saddle, and only higher-order terms decide.
+
+</Section>
+
+<Section id="norms" title="Steepest descent for a general norm">
+
+The proof used the Euclidean length. Nothing in the problem prescribes it: the parameters of a model have no common unit. For a norm $\lVert\cdot\rVert$ on $\mathbb R^n$, define its **dual norm** as $\lVert g\rVert_*=\max_{\lVert v\rVert\le1}g^\top v$.
+
+> **Theorem (steepest descent).** Let $L$ be differentiable at $w$ with gradient $g$. Then
+> $$
+> \lim_{\varepsilon\downarrow0}\ \min_{\lVert v\rVert\le1}\frac{L(w+\varepsilon v)-L(w)}{\varepsilon}=-\lVert g\rVert_*,
+> $$
+> and the linear part attains this value at any $v^*$ that minimises $g^\top v$ over the unit ball.
+
+**Proof.** The quotient equals $g^\top v+r(\varepsilon v)/\varepsilon$. All norms on $\mathbb R^n$ are equivalent, so $\lvert r(\varepsilon v)\rvert/\varepsilon\to0$ uniformly over $\lVert v\rVert\le1$. The minimum of the quotient therefore differs from $\min_{\lVert v\rVert\le1}g^\top v=-\lVert g\rVert_*$ by a quantity that tends to zero. The minimum exists because the ball is compact. $\square$
+
+The gradient itself is the same for all norms. It assigns to each step its first-order change, and a direction appears only when a norm says which steps cost the same. The main cases are derived in [Boyd and Vandenberghe, section 9.4](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=489); the row for the maximum norm follows from $g^\top v\ge-\sum_i\lvert g_i\rvert$ when all $\lvert v_i\rvert\le1$. The last column gives the first-order decrease per unit length at $(2,1)$, where $g=(4,4)$.
+
+| Norm of a step $v$ | Steepest direction | Name | Decrease |
+|---|---|---|---|
+| $\sqrt{\sum_iv_i^2}$ | $-g$ | gradient descent | $4\sqrt2\approx5.66$ |
+| $\sqrt{v^\top Pv}$, $P$ positive definite | $-P^{-1}g$ | preconditioned descent | $\sqrt{g^\top P^{-1}g}$ |
+| $\sum_i\lvert v_i\rvert$ | $-\operatorname{sign}(g_i)\,e_i$ at the largest $\lvert g_i\rvert$ | coordinate descent | $4$ |
+| $\max_i\lvert v_i\rvert$ | $-\operatorname{sign}(g)$ | sign descent | $8$ |
+
+The decreases in the last column cannot be compared with each other, because each is measured per unit of a different length.
+
+For the second row take $P=\operatorname{diag}(2,4)$, the matrix of second derivatives of our loss. Then $-P^{-1}g=(-2,-1)$, and a full step from $(2,1)$ lands on the minimum. This is **Newton's method**, steepest descent in the norm given by the second derivatives. It reaches the minimum of a quadratic in one step, at the price of knowing and inverting $P$.
+
+<figure>
+<svg viewBox="0 0 390 224" role="img" aria-label="Two unit balls with the level line of the linear prediction that touches each at its lowest value. On the circle the touching point lies along minus g, at 45 degrees. On the flatter ellipse it lies along minus (2, 1).">
+<g fill="none" stroke="var(--line)"><path d="M5 104H190 M100 8V204 M200 104H385 M290 8V204" /></g>
+<g fill="none" stroke="var(--ink)" stroke-width="1.6"><circle cx="100" cy="104" r="90" /><ellipse cx="290" cy="104" rx="63.6" ry="45" /></g>
+<g stroke="var(--ink)" stroke-dasharray="4 4"><path d="M4.2 135.4L68.2 199.4" /><path d="M202 93.9L276 167.9" /></g>
+<g stroke="var(--link)" stroke-width="2.6"><path d="M100 104L36.4 167.6" /><path d="M290 104L238 130" /></g>
+<g fill="var(--link)"><circle cx="36.4" cy="167.6" r="4" /><circle cx="238" cy="130" r="4" /></g>
+<path d="M290 104L252 142" stroke="var(--ink)" stroke-dasharray="1 4" stroke-width="2" />
+<g fill="var(--ink)" font-size="12"><text x="70" y="160">-g</text><text x="256" y="156">-g</text><text x="214" y="122">v*</text><text x="100" y="220" text-anchor="middle">Euclidean norm</text><text x="290" y="220" text-anchor="middle">P = diag(2, 4)</text></g>
+</svg>
+<figcaption>Steps of unit length (solid curves) at the point (2, 1), where g = (4, 4). Each dashed line joins steps with equal predicted change; it touches the ball at the best step. Changing the ball turns the steepest direction away from -g (dotted) and towards the minimum.</figcaption>
+</figure>
+
+**Change of units.** The same dependence appears when a parameter is rescaled. Write $y=v/10$, so that $L=x^2+v^2/50$. At the same point $v=10$, the slope in $v$ is $0.4$. A gradient step of size $\eta$ now changes $v$ by $-0.4\eta$, hence $y$ by $-0.04\eta$, against $-4\eta$ in the old units. A rescaling by 10 has changed the step in that parameter by 100. In general, for $w=Au$ the chain rule gives $\nabla_uL=A^\top\nabla_wL$, so a gradient step in $u$ moves $w$ by $-\eta AA^\top\nabla_wL$. Gradient descent is unaffected only if $AA^\top$ is the identity. This is why the scale of inputs and weights matters, and why <Link id="adam" /> assigns a step size to each coordinate.
+
+When the parameters define a probability distribution, a natural length is the change of the distribution, measured by the KL divergence. To second order this is a quadratic form in the step, whose matrix is the Fisher information $F$, and the steepest direction becomes the **natural gradient** direction $-F^{-1}g$ ([Martens, section 6](https://arxiv.org/pdf/1412.1193)). To first order it does not depend on how the distribution is parameterised. Which norm suits a neural network is still debated.
+
+</Section>
+
+<Section id="step" title="Length of the step">
+
+A guarantee for a finite step needs a bound on how fast the gradient changes. Suppose that for a constant $M$
+
+$$
+\lVert\nabla L(w')-\nabla L(w)\rVert\le M\lVert w'-w\rVert\quad\text{for all }w,w'.
+$$
+
+> **Descent lemma.** Under this condition $L(w+\Delta)\le L(w)+g^\top\Delta+\tfrac M2\lVert\Delta\rVert^2$, where $g=\nabla L(w)$. In particular
+> $$
+> L(w-\eta g)\le L(w)-\eta\Bigl(1-\frac{M\eta}2\Bigr)\lVert g\rVert^2 ,
+> $$
+> so every $0\lt\eta\lt2/M$ lowers the loss if $g\ne0$, and $\eta=1/M$ lowers it by at least $\lVert g\rVert^2/(2M)$.
+
+**Proof.** By the fundamental theorem of calculus along the segment,
+
+$$
+L(w+\Delta)-L(w)-g^\top\Delta=\int_0^1\bigl(\nabla L(w+t\Delta)-g\bigr)^\top\Delta\,dt\le\int_0^1Mt\lVert\Delta\rVert^2dt=\tfrac M2\lVert\Delta\rVert^2 .
+$$
+
+Substitute $\Delta=-\eta g$ for the second claim. The factor $\eta(1-M\eta/2)$ is largest at $\eta=1/M$. $\square$
+
+For $x^2+2y^2$ the gradient $(2x,4y)$ changes by at most $M=4$ times the step. The slider moves both coordinates by $a=4\eta$, so the lemma guarantees a decrease for $a\lt2$. The true limit from $(2,1)$ is $a=\tfrac83$: the condition is sufficient and not necessary, since $M$ describes the steepest curvature and this step uses a gentler mixture. Along the $y$ axis alone the limit is sharp.
+
+One step size must serve all directions, so a loss with very unequal curvatures progresses slowly along its flat ones. <Link id="sgd" /> treats that problem and gradients estimated from samples. For a deep network no useful global $M$ is known, and step sizes are found by experiment.
+
+</Section>
+
+<Section id="probe" title="Estimating slopes from loss values">
+
+Can we avoid the gradient altogether, by evaluating the loss at nearby points?
+
+**Differences along each axis.** For a unit vector $v$ and a small $h$, the forward and the central difference are
+
+$$
+\frac{L(w+hv)-L(w)}h=g^\top v+O(h),\qquad\frac{L(w+hv)-L(w-hv)}{2h}=g^\top v+O(h^2),
+$$
+
+for a loss with enough continuous derivatives. The central difference is more accurate because the even terms of the Taylor expansion cancel. For our quadratic it is exact in real arithmetic. Over all $n$ axes the forward form takes $n+1$ evaluations and the central form $2n$.
+
+One might hope to make the error arbitrarily small by shrinking $h$. Floating-point arithmetic prevents this. Each computed loss has an error of about $\epsilon\lvert L\rvert$, where $\epsilon$ is the relative rounding error, about $10^{-16}$ in 64-bit and $6\cdot10^{-8}$ in 32-bit arithmetic. The quotient inherits an error of about $\epsilon\lvert L\rvert/h$, which grows as $h$ shrinks. If $L$ and its derivatives are of order one, the forward difference is best at $h\approx\sqrt\epsilon$, with an error of the same order, and the central one at $h\approx\epsilon^{1/3}$, with error $\epsilon^{2/3}$. For $e^x$ at $x=1$ in 64-bit arithmetic, the forward error is about $10^{-5}$ at $h=10^{-5}$ and $10^{-8}$ at $h=10^{-8}$, but it rises to about $10^{-6}$ at $h=10^{-10}$. In 32-bit arithmetic at $h=10^{-8}$ the number $1+h$ rounds to 1, the two values coincide and the estimate is zero.
+
+<figure><img src="figures/gradients/finite-difference.webp" alt="Log-log plot of the error of two derivative estimates against the step h. From right to left both errors first fall, the central difference faster, then rise steadily and noisily once rounding dominates, below about h = 1e-9 for the forward and 1e-6 for the central difference." /><figcaption>Error of the forward (solid) and central (dashed) difference in 64-bit arithmetic. Truncation dominates on the right and rounding on the left. Figure 3 of [Baydin, Pearlmutter, Radul and Siskind (2018)](https://arxiv.org/pdf/1502.05767#page=6).</figcaption></figure>
+
+Differences are therefore a test and not a training method. To test a gradient, compare $g^\top v$ with a central difference for a few directions $v$, in 64-bit arithmetic, with the same batch and the same random numbers in both evaluations, for several values of $h$.
+
+**One random direction.** Forward-mode differentiation returns $g^\top v$ for one direction without truncation error, at a small multiple of the cost of the loss (<Link id="chain" />). [Baydin et al. (2022)](https://arxiv.org/pdf/2202.08587) propose to draw $v$ with independent standard normal entries and to use $\hat g=(g^\top v)\,v$. Since $\mathbb E[vv^\top]$ is the identity, $\mathbb E\hat g=g$. One pass gives an unbiased estimate of the entire gradient, whatever $n$ is. The variance shows what has been lost. Rotate the coordinates so that $g=\lVert g\rVert e_1$, and use $\mathbb E v_1^4=3$:
+
+$$
+\mathbb E\lVert\hat g\rVert^2=\lVert g\rVert^2\,\mathbb E\Bigl[v_1^4+\sum_{i\gt1}v_1^2v_i^2\Bigr]=(n+2)\lVert g\rVert^2 .
+$$
+
+Inserting $\hat g$ in the descent lemma gives $\mathbb EL(w-\eta\hat g)\le L(w)-\eta\lVert g\rVert^2+\tfrac M2\eta^2(n+2)\lVert g\rVert^2$. The best step size is $1/(M(n+2))$, and the guaranteed decrease is $n+2$ times smaller than with the exact gradient. The cost of probing $n$ directions has moved from each step to the number of steps. This compares two upper bounds and is not a lower bound for every such method.
+
+The experiments agree on where this matters. On MNIST with small models, Baydin et al. reached the best validation loss of backpropagation in about half its time. [Ren et al. (2023, table 3)](https://arxiv.org/pdf/2210.03310) found test errors of 9.25% against 2.66% on MNIST and 97.71% against 36.82% on ImageNet, for perturbed weights against backpropagation in the same networks. Perturbing activations and training with many local losses reduced the ImageNet error to 58.37%, still far from 36.82%.
 
 <CodeOnly>
+
+~~~text
+w = parameters                         # [n]
+value = loss(w)                        # scalar
+g = differentiate(value, w)            # [n]
+moves = stack(candidate_steps)         # [m,n]
+predicted_changes = moves @ g          # [m]
+~~~
 
 ~~~python
 import torch
@@ -100,38 +181,78 @@ print(g, moves @ g)
 print(torch.stack([loss(w + step) - loss(w) for step in moves]))
 ~~~
 
-Read the first move separately. It changes only the first coordinate. The predicted change is $-1$, while the measured change is $-0.9375$. The missing $0.0625$ is the square of the step.
+The predicted changes are $-1$, $-2$ and $-24$. The measured ones are $-0.9375$, $-1.8125$ and $+3$.
 
 </CodeOnly>
 
-For a weight matrix you still get one partial derivative per entry. A dense gradient in the same precision therefore takes as many bytes as the weights it describes. Computing all those derivatives without a separate experiment for each weight is the question that leads to backpropagation.
+**All slopes at once.** For a scalar loss, every entry of the gradient can be computed exactly up to rounding at a small constant multiple of the cost of the loss, independent of $n$. The method applies the <Link id="chain">chain rule</Link> from the loss backwards and stores the intermediate values. Its derivation, cost and memory are the subject of <Link id="backprop" />. This fact makes gradient methods practical for models with billions of parameters.
 
 </Section>
 
-<Section id="check" title="Read a failed step">
+<Section id="kinks" title="Points without a derivative">
 
-When a small step uphill surprises you, first check the sign of the gradient dotted with the proposed move. A positive value predicts an increase. If the prediction is negative, reduce the step and try again on the same data. That separates a bad local prediction from a move that simply went too far.
+The rectifier $\max(x,0)$ has slope 0 on the left of the origin and 1 on the right, and no derivative at 0. A program must still return a number. [PyTorch](https://docs.pytorch.org/docs/2.16/notes/autograd.html) documents its rules. For a locally convex function it returns the subgradient of smallest norm, where a **subgradient** at $x$ is the slope of any line through $(x,f(x))$ that stays below $f$. This gives 0 for the rectifier and for $\lvert x\rvert$ at the origin.
+
+Such values do not obey the chain rule. The function $\max(x,0)-\max(-x,0)$ equals $x$ and has derivative 1 everywhere. At $x=0$ each term contributes 0, and automatic differentiation returns 0. If a program computes $x$ as $10x$ minus nine times this expression, it returns 10 ([Kakade and Lee, 2018, section 1](https://arxiv.org/pdf/1809.08530)). At a corner the computed value is thus a property of the program and not only of the function.
+
+In networks of rectifiers this rarely matters. [Bolte and Pauwels (2019)](https://arxiv.org/pdf/1909.10300) show for a wide class of programs that automatic differentiation returns the true gradient at almost every point, in real arithmetic. In low precision, exact zeros do occur. The corrected experiments of [Bertoin et al.](https://arxiv.org/pdf/2106.12915), whose erratum withdraws the large effects first reported, find that values between 0 and 1 for the derivative at zero make no observable difference to training.
+
+</Section>
+
+<Section id="limits" title="Limits of the gradient">
+
+**Large gradients.** The descent lemma fails to protect a step where the gradient changes abruptly. In recurrent networks a loss can have a nearly vertical wall, where the gradient is enormous and a step of fixed $\eta$ jumps far away. [Pascanu, Mikolov and Bengio (2013)](https://arxiv.org/pdf/1211.5063) replace $g$ by $g\min(1,c/\lVert g\rVert)$. This **gradient clipping** keeps the direction, so the step is still a descent direction for the same batch, and bounds its length by $\eta c$. With it, their test loss on Penn Treebank characters fell from 1.50 to 1.42 bits, and the training loss improved as well, so they read the effect as better optimisation and not as regularisation. Clipping does nothing for gradients that are too small, which <Link id="initialisation" /> and <Link id="residual" /> address.
+
+**No certificate.** A zero gradient does not identify a minimum, and a small one does not show that the loss is close to its minimum.
+
+**Discrete choices.** If the output of a model passes through an argmax or a random draw, the loss is constant or undefined under small changes, and its gradient carries no information. <Link id="policy-gradients" /> differentiates an expected loss instead.
+
+**A practical test.** When a training step raises the loss, compute $g^\top\Delta$ for the step $\Delta$ that was applied, on the same batch. If it is positive, the direction is wrong, for example through a sign error or a stale gradient. If it is negative, reduce the step. A correct gradient must lower the loss once the step is small enough, unless rounding hides the change.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
-<summary>Why hold the step length fixed when comparing directions?</summary>
-Otherwise you can make any downhill linear prediction look better by stretching the move. You would be comparing distances as well as directions.
+<summary>Why must the step length be fixed when comparing directions?</summary>
+
+The linear prediction $g^\top\Delta$ is proportional to the length of $\Delta$. Without a constraint, any downhill direction can be given an arbitrarily large predicted decrease by lengthening the step.
+
 </details>
 
 <details>
 <summary>What breaks if you remove the minus sign from a gradient update?</summary>
-A small positive multiple of a nonzero gradient has a positive dot product with it. It predicts ascent.
+
+A small positive multiple of $g\ne0$ has $g^\top\Delta=\eta\lVert g\rVert^2\gt0$, so the loss increases.
+
 </details>
 
 <details>
 <summary>Does a zero gradient certify a minimum?</summary>
-No. At the top of an upside-down bowl the first derivatives vanish too. The gradient describes the local linear term.
+
+No. At a maximum or a saddle the gradient vanishes too. It describes only the linear term.
+
 </details>
 
 <details>
-<summary>Why can the two starting slopes agree when the second error carries twice the penalty?</summary>
-The second coordinate starts at half the first. The doubled penalty and the halved coordinate cancel in the first derivative here.
+<summary>For g = (4, -0.001), what is the steepest step under the maximum norm and under the sum of absolute values?</summary>
+
+Under the maximum norm it is $(-1,+1)$, with decrease $4.001$: the coordinate with a tiny slope moves as far as the other. Under the sum of absolute values it is $(-1,0)$, with decrease 4. The gradient is the same in both cases.
+
 </details>
 
-OpenStax section 4.6 gives the contour picture and directional derivative. Read the calculus chapter in Dive into Deep Learning for the relation between partial derivatives and a gradient.
+<details>
+<summary>All parameters are rescaled as w' = 10w and trained with the same step size. How does one gradient step, expressed in w, change?</summary>
+
+The gradient in $w'$ is $g/10$, so $w'$ changes by $-\eta g/10$ and $w=w'/10$ by $-\eta g/100$. The step is 100 times smaller.
+
+</details>
+
+<details>
+<summary>In 32-bit arithmetic a forward difference with h = 1e-8 disagrees with the gradient from autograd. Is the gradient wrong?</summary>
+
+The test cannot tell. For weights and losses of order one, a change of $10^{-8}$ lies below the rounding error of about $6\cdot10^{-8}$, so the difference consists of rounding. Repeat it in 64-bit arithmetic with a central difference and several values of $h$ near $10^{-5}$.
+
+</details>
 
 </Section>

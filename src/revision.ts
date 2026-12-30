@@ -79,7 +79,7 @@ export const revision: Record<string, Review> = {
       ],
       [
         "pairs",
-        "The harbour grid uses captions as the output rules. Transpose their rows to put one caption in each column.",
+        "To compare images with captions, the captions take the place of the output rules. Transpose their table to put one caption in each column.",
       ],
     ],
   },

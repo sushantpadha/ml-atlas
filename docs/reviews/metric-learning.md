@@ -11,3 +11,5 @@ Unverified: Goldberger et al. is cited through Weinberger and Saul. The Chopra e
 Not run: `npm run check` and the browser check (build excluded from this task).
 
 Where to look: the new `history` and `evaluate` sections and the softmax limit in `today`.
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

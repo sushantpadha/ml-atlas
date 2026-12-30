@@ -514,7 +514,9 @@ for sigma2 in (1.0, 2.0):
 
 Three errors recur. Weight-gradient norms are used to diagnose decay, although they can agree across layers while the signals do not (<Ref id="linear" />). The fan-out is used by accident on a transposed weight. And "unit variance" is read as centred variance, whereas He's condition concerns $\mathbb E[x^2]$ and ReLU outputs have a nonzero mean.
 
-### Check yourself
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>A plain network uses the activation $\phi(h)=\lvert h\rvert$ with no bias. Which weight variance is critical, and what is special about orthogonal weights here?</summary>

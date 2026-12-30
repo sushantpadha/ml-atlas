@@ -74,7 +74,9 @@ The rectifier also appears outside networks. The soft threshold of the <Link id=
 
 The chain shows how one path fails, while other paths in a wide network may still carry the gradient. An average slope measured at initialisation describes the initial weights and preactivations, both of which can change during training. One diagnostic is to record the fraction of preactivations with small slopes in each batch alongside the norms of the backward vectors. To test whether a ReLU is dead on the training set, check whether it ever activates across the set.
 
-### Check yourself
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>A sigmoid output has h = -5 and the label is 1. Compare the gradient with respect to h under the log loss and under the squared loss (p - y)^2 / 2.</summary>

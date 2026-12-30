@@ -99,6 +99,8 @@ $$
 
 where $L$ is the largest eigenvalue of $X^\top X$. Add $\lambda\lVert v\rVert_1$ and minimise over $v$ instead of minimising $F$. The bound has the form of the orthonormal problem centred at $w+\eta g$, so its minimiser is soft thresholding of that point at $\eta\lambda$. Since the bound touches $F$ at $v=w$ and lies above it elsewhere, no step increases $F$. This is **proximal gradient descent**, here also called iterative soft thresholding.
 
+<CodeOnly>
+
 ~~~text
 w = zeros(d)                                        # [d]
 repeat:
@@ -106,8 +108,6 @@ repeat:
     z = w + eta * g                                 # [d]
     w = sign(z) * maximum(abs(z) - eta * lam, 0)    # [d]
 ~~~
-
-<CodeOnly>
 
 On the two overlapping features, written through $X^\top X$ and $X^\top y$:
 
@@ -183,6 +183,10 @@ Zeros in the weights of a linear model save work directly, since a feature with 
 <Section id="limits" title="Limits and questions">
 
 The same penalty can be added to other losses, including that of <Link id="logistic" />, but then the orthonormal formula and the quadratic bound above must be replaced to match the loss. For linear regression, the lasso buys exact zeros with a bias on the retained weights and with instability among correlated features. When the list of features itself is the conclusion, refit on resampled data and see whether the list persists.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you replace the absolute values by squares inside the threshold problem?</summary>

@@ -9,3 +9,5 @@ Added claims: history, the mixture likelihood, the monotonicity chain, generalis
 Unverified: Dempster, Laird and Rubin was not opened and is credited as Bishop cites it. The mixture-of-experts sentence compares two softmax mixtures and relies on the moe chapter.
 
 Where to look: the birds scene was replaced by two named components, so the em prediction prompt in src/revision.ts needs matching wording. npm run check and the browser were not run.
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

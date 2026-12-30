@@ -11,3 +11,5 @@ Unverified: Nadaraya 1964, Watson 1964 and Fix and Hodges 1951 are cited through
 Not run: `npm run check` and the browser check (build excluded from this task).
 
 Where to look: the new `history`, `edges` and `appendix-rate` sections; MDX rendering of the figure and table.
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

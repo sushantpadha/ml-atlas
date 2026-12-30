@@ -57,6 +57,8 @@ The log odds are linear in $x$ ([Bishop](https://www.microsoft.com/en-us/researc
 
 With $K$ classes the same scores go through a <Link id="softmax">softmax</Link>:
 
+<CodeOnly>
+
 ~~~text
 for each class k:
     prior[k] = share of messages in k
@@ -65,6 +67,8 @@ score[k] = log prior[k] + sum over j of
            x[j] * log theta[j,k] + (1 - x[j]) * log(1 - theta[j,k])
 answer = softmax(score)                                             # [K]
 ~~~
+
+</CodeOnly>
 
 Training reads each word of each message once and fills a table of $Kd$ entries. A new labelled message updates the counts in place. Prediction as written costs order $Kd$. Storing the offset and weights of each class reduces it to order $Km$ for a message with $m$ distinct words. The computation is done with logarithms, since a product of a thousand small factors can underflow to zero in floating point.
 

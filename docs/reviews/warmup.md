@@ -9,3 +9,5 @@ Added claims: the burst peaks at step 12 (check script).
 Unverified: the individual causal accounts were not reproduced. Liu et al. was not reopened. The length rule is an empirical starting value.
 
 Where to look: "Why the ramp helps".
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

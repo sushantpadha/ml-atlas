@@ -13,15 +13,15 @@ The table below comes from [the chapter ledger](status.json). Run `npm run progr
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
-Shapes, batching and broadcasting | 2 | done | a3057cf
-Vectors and dot products as similarity | 3 | done | 44acac4
-Matrices as maps and matmul as many dot products | 4 | done | 62c401a
+Shapes, batching and broadcasting | 2 | reviewed | :/Rewrite shapes, dot, matmul and gradients as surveys
+Vectors and dot products as similarity | 3 | reviewed | :/Rewrite shapes, dot, matmul and gradients as surveys
+Matrices as maps and matmul as many dot products | 4 | reviewed | :/Rewrite shapes, dot, matmul and gradients as surveys
 Projections |  | planned | -
 Least squares |  | planned | -
 Eigenvectors |  | planned | -
 Singular value decomposition |  | planned | -
 Low-rank approximation |  | planned | -
-Gradients | 5 | done | :/Derive steepest descent and test where a gradient step overshoots
+Gradients | 5 | reviewed | :/Rewrite shapes, dot, matmul and gradients as surveys
 Chain rule and Jacobian-vector products | 31 | reviewed | :/Carry a perturbation through a network by the chain rule
 Curvature and conditioning |  | planned | -
 Random variables | 6 | reviewed | :/Draft the chapters on random variables, expectation and variance

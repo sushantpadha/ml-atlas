@@ -15,3 +15,5 @@ Added claims: the mixture-of-contexts perplexities, 57.55 and 65.98 (Yang et al.
 Unverified, minor: Thurstone, Marschak, Luce, Cox and Theil are reported through McFadden and Cramer. The published proofs behind Soudry, Zhu, Hein, Demeter and the Blanc-Rendle converse were not checked. The ReLU-regions figure was not reopened. Figure reuse licences remain unchecked.
 
 Where to look: the rank section, and the shared ledger, which lacks most of the chapter's cited works.
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

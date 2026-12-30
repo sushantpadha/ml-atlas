@@ -25,13 +25,6 @@ If small steps admit little noise, a natural proposal is to shrink them quickly,
 
 For this noiseless quadratic with $0\lt\eta_k\le\eta_0\lt1$, the product can vanish only if $\sum_k\eta_k=\infty$, since $-\log(1-\eta_k)\le\eta_k/(1-\eta_0)$. The second condition, $\sum_k\eta_k^2\lt\infty$, makes the additive noise penalties in (1) summable. These are the Robbins-Monro conditions. Under strong convexity, conditional unbiasedness, bounded variance and $\eta_k\le1/L$, where $L$ is the smoothness constant of $f$, they imply $e_k\to0$ (<a href="#/sgd/diminishing">proof</a>). Steps proportional to $1/(k+1)$ satisfy both.
 
-<details>
-<summary>Do the steps proportional to one over the square root of k + 1 satisfy the Robbins-Monro conditions?</summary>
-
-The sum of the steps diverges, but the sum of their squares is the harmonic series, which also diverges. The conditions fail, so the result quoted here does not apply. They are sufficient conditions, and failing them does not by itself prove divergence.
-
-</details>
-
 </Section>
 
 <Section id="best-schedule" title="The best schedule for a noisy quadratic">
@@ -50,13 +43,6 @@ e_k=\frac{e_0c}{c+ke_0},\qquad \eta_k=\frac{e_0}{c+(k+1)e_0}.
 $$
 
 Once $ke_0$ is much larger than $c$, the error is close to $c/k=\sigma^2/(2Bk)$, the error of a mean of $kB$ samples. In the example the steps are $0.9$, then about $0.47$, and in general $1/(k+1+1/9)$. After 100 updates the gap is $0.0050$. Thus, on this quadratic, $1/k$ decay follows from balancing the two terms of (1). The schedule depends on $e_0$ and on the noise, and recursion (1) itself assumes curvature 1. With unknown curvature, a $1/k$ schedule with too small a constant converges more slowly (<a href="#/sgd/decay">the fragility of the constant</a>).
-
-<details>
-<summary>The variance of the gradient noise doubles. What happens to the best schedule and to its error after many steps?</summary>
-
-The constant $c$ doubles. The step $e_0/(c+(k+1)e_0)$ becomes smaller, mainly early in the run, and for large $k$ the error $e_0c/(c+ke_0)$ is approximately $c/k$, so it doubles. Reaching the old error takes about twice as many updates, or a batch twice as large.
-
-</details>
 
 </Section>
 
@@ -98,13 +84,6 @@ assert round(e, 4) == 0.0146
 
 </CodeOnly>
 
-<details>
-<summary>Does the last update in the linear schedule in the table admit any noise?</summary>
-
-Yes. The last update uses $k=99$ and step $0.005$. With $c=0.5$, it adds $0.5(0.005)^2=1.25\times10^{-5}$ to the expected gap. The scheduler reaches zero for the next update.
-
-</details>
-
 </Section>
 
 <Section id="practice" title="Scope and interactions">
@@ -112,5 +91,30 @@ Yes. The last update uses $k=99$ and step $0.005$. With $c=0.5$, it adds $0.5(0.
 For neural networks the choice of shape is empirical. [Loshchilov and Hutter (2017)](https://arxiv.org/pdf/1608.03983#page=6) introduced cosine decay with restarts, and [Shallue et al. (2019), p. 15](https://arxiv.org/pdf/1811.03600#page=15) found linear decay at least as good as their other schedules on ResNet-50. The measured comparisons are among <a href="#/sgd/evidence">the experiments in the SGD chapter</a>.
 
 Three neighbouring choices change what a schedule does. Increasing $B$ also lowers the noise term, so part of a decay can be replaced by a growing batch (<a href="#/sgd/batch-size">batch size</a>). With <Link id="momentum" />, the small-step noise floor grows with $\eta/(1-\beta)$, and code that stores the past step in its buffer responds to a new $\eta$ only gradually. <Link id="warmup" /> raises the step at the start of training, before the decay discussed here. Learning rate decay is also distinct from weight decay, which shrinks the parameters themselves (<Link id="ridge" />, <Link id="adamw" />).
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
+<details>
+<summary>Do the steps proportional to one over the square root of k + 1 satisfy the Robbins-Monro conditions?</summary>
+
+The sum of the steps diverges, but the sum of their squares is the harmonic series, which also diverges. The conditions fail, so the result quoted here does not apply. They are sufficient conditions, and failing them does not by itself prove divergence.
+
+</details>
+
+<details>
+<summary>The variance of the gradient noise doubles. What happens to the best schedule and to its error after many steps?</summary>
+
+The constant $c$ doubles. The step $e_0/(c+(k+1)e_0)$ becomes smaller, mainly early in the run, and for large $k$ the error $e_0c/(c+ke_0)$ is approximately $c/k$, so it doubles. Reaching the old error takes about twice as many updates, or a batch twice as large.
+
+</details>
+
+<details>
+<summary>Does the last update in the linear schedule in the table admit any noise?</summary>
+
+Yes. The last update uses $k=99$ and step $0.005$. With $c=0.5$, it adds $0.5(0.005)^2=1.25\times10^{-5}$ to the expected gap. The scheduler reaches zero for the next update.
+
+</details>
 
 </Section>

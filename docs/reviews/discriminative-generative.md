@@ -9,3 +9,5 @@ Added claims: conditional log loss proposition with proof; union bound for naive
 Unverified: the description of CLIP and language models rests on their own chapters.
 
 Where to look: the race section (rates are compared as bounds). `npm run check` and the browser check were not run.
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

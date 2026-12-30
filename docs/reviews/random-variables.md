@@ -11,3 +11,5 @@ Unverified (minor): Cantelli 1916, Biometrika 1914 and Cramer 1937 are cited thr
 Not run: `npm run check`, browser.
 
 Where to look: history and appendix.
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

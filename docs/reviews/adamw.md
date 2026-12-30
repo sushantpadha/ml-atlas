@@ -9,3 +9,5 @@ Added claims: AdamW's best settings had lower test error than Adam's with the pe
 Unverified: Hanson and Pratt (1988) rests on the AdamW paper's attribution. Applying van Laarhoven's effective-step argument to decoupled decay is not proved in a source.
 
 Where to look: `src/chapters/adam.mdx` section `decoupled-decay` repeats most of this chapter and still states the normalisation claim without a source. `<Link id="batchnorm" />` points to a chapter that is not yet written.
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

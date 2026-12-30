@@ -51,6 +51,8 @@ $$
 
 Every two-class generative model with positive densities is thus a sigmoid of a score, its log odds $a$, and the assumption about $p(x\mid y)$ decides which scores are possible. When $a$ is linear in $x$, as for <Link id="naive-bayes">naive Bayes</Link> and for <Link id="gda">Gaussian classes with a shared covariance</Link>, every conditional the generative model can express is also a logistic regression. The two still fit different members of that family from the same data, because one maximises $\sum_b\log p(x_b,y_b)$ and the other $\sum_b\log p(y_b\mid x_b)$ over examples $b$.
 
+<CodeOnly>
+
 ~~~text
 generative:                         discriminative:
   for each class k:                   repeat:
@@ -59,6 +61,8 @@ generative:                         discriminative:
   answer: prior[k] * p(x | k),        answer: p
           divided by the sum over k
 ~~~
+
+</CodeOnly>
 
 </Section>
 
@@ -113,7 +117,7 @@ Both excesses fall as $1/B$ with sample size $B$, so an efficiency of $1/3$ mean
 
 </Section>
 
-<Section id="modern" title="Which kind is a language model?">
+<Section id="modern" title="Language models and contrastive models">
 
 As a model of text, a language model is generative. The chain rule writes the probability of a whole text as one factor per token, <Link id="gpt" /> learns all the factors, and so new text can be sampled. Each factor taken alone is a <Link id="softmax">softmax classifier</Link> of the next token given the text so far, hence discriminative with respect to that token. The hard problem of describing $p(\text{text})$ becomes a sequence of classification problems.
 

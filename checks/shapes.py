@@ -34,3 +34,29 @@ torch.testing.assert_close(good, per_example[swap])
 assert not torch.equal(bad[2], per_token[2])
 assert per_example.numel() * per_example.element_size() == 144
 assert per_example.float().numel() * per_example.float().element_size() == 72
+
+# gradient of a broadcast table sums over the expanded axis
+table = offset.float().requires_grad_()
+weight = torch.arange(18.).reshape(3, 3, 2)
+(weight * (x + table[:, None, :])).sum().backward()
+torch.testing.assert_close(table.grad, weight.sum(1))
+table.grad = None
+(weight * (x + table)).sum().backward()
+torch.testing.assert_close(table.grad, weight.sum(0))
+# every non-identity permutation exposes the wrong alignment
+from itertools import permutations
+for p in list(permutations(range(3)))[1:]:
+    p = torch.tensor(p)
+    assert not torch.equal(x[p] + offset[p], per_token[p])
+    assert torch.equal(x[p] + offset[p][:, None], per_example[p])
+# a [B,1] prediction against a [B] target
+y = torch.tensor([1., 2., 3.])
+def grid(p):
+    return ((p[:, None] - y) ** 2).mean()
+torch.testing.assert_close(grid(y), torch.tensor(4 / 3))
+torch.testing.assert_close(grid(torch.full((3,), 2.)), torch.tensor(2 / 3))
+q = torch.tensor([.3, -1., 4.])
+torch.testing.assert_close(grid(q), ((q - 2) ** 2).mean() + ((y - 2) ** 2).mean())
+assert torch.broadcast_shapes((5, 1, 2), (5, 2)) == (5, 5, 2)
+assert (10**5) ** 2 * 4 == 40e9
+torch.testing.assert_close(torch.einsum("bnd,bd->bnd", x, offset), x * offset[:, None])

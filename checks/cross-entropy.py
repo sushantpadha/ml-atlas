@@ -199,4 +199,22 @@ q = p ** 2 / (p ** 2).sum()
 assert p @ q.sqrt() > p @ p.sqrt()
 torch.testing.assert_close(p @ q.sqrt(), p.norm())
 
+# Two-peak target: forward and reverse Gaussian fits drawn in the direction section.
+grid = torch.linspace(-14, 14, 14001)
+dx = grid[1] - grid[0]
+def log_normal(m, s): return -((grid - m) / s) ** 2 / 2 - math.log(2 * math.pi) / 2 - torch.as_tensor(s).log()
+peaks = torch.logaddexp(log_normal(-2.5, .7), log_normal(2.5, .7)) - math.log(2)
+def ahead(m, s): return ((peaks - log_normal(m, s)) * peaks.exp()).sum() * dx
+def back(m, s): return ((log_normal(m, s) - peaks) * log_normal(m, s).exp()).sum() * dx
+wide = math.sqrt(.49 + 2.5 ** 2)
+assert round(wide, 2) == 2.60 and round(ahead(0., wide).item(), 2) == .62
+fit = T([2.5, -.3]).requires_grad_()
+search = torch.optim.LBFGS([fit], max_iter=300, line_search_fn="strong_wolfe")
+def closure():
+    search.zero_grad(); loss = back(fit[0], fit[1].exp()); loss.backward(); return loss
+search.step(closure)
+centre, width = fit[0].item(), fit[1].exp().item()
+assert round(centre, 2) == 2.50 and round(width, 2) == .70
+assert abs(back(centre, width).item() - math.log(2)) < .001 and round(ahead(centre, width).item()) == 12
+
 torch.set_default_dtype(torch.float32)

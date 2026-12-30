@@ -56,13 +56,6 @@ Tuning both parameters puts $\mu$ and $L$ on the two edges of the band. The asym
 
 The argument uses a fixed Hessian. Smoothness and strong convexity alone do not give this rate. [Lessard, Recht and Packard (2016), section 4.6](https://arxiv.org/pdf/1408.3595#page=23) give a one-dimensional function with $\mu=1$ and $L=25$ on which the parameters tuned by the same formulas cycle forever from some starting points.
 
-<details>
-<summary>A gradient component repeats the pattern +g, +g, -g, -g. At beta = 0.9, does the buffer damp it as it damps a sign change at every step?</summary>
-
-No. Once the response repeats, the largest magnitude is $(1+\beta)g/(1+\beta^2)$, about $1.05g$, against $0.53g$ for alternation at every step. Cancellation depends on how soon the sign changes compared with the memory of the buffer, and two steps of agreement almost double the peak response here.
-
-</details>
-
 </Section>
 
 <Section id="conventions" title="Buffer conventions in code">
@@ -84,13 +77,6 @@ w = w - eta * d
 
 Nesterov's method is usually written with the gradient taken at a look-ahead point, $v_{k+1}=\beta v_k-\eta\nabla f(\theta_k+\beta v_k)$ and $\theta_{k+1}=\theta_k+v_{k+1}$. For constant $\eta$ and $\beta$, storing $w_k=\theta_k+\beta v_k$ gives the update in the code, so the gradient is taken at the stored parameters. On a quadratic the look-ahead replaces $\beta$ by $\beta(1-\eta\lambda)$ in the displacement term, whose magnitude is below $\beta$ for $0\lt\eta\lambda\lt2$ ([Sutskever et al., theorem 2.1](https://proceedings.mlr.press/v28/sutskever13.pdf#page=4)).
 
-<details>
-<summary>A run uses the exponential-average buffer with step 0.1 and beta 0.9. Which step gives the same trajectory in torch.optim.SGD with dampening 0?</summary>
-
-With both buffers starting at zero, the unnormalised buffer is ten times the average, so the step is 0.01. The first PyTorch buffer is $g_0$ and the first exponential-average buffer is $(1-\beta)g_0$, so the factor of ten applies from the first step.
-
-</details>
-
 </Section>
 
 <Section id="noise" title="Momentum and sampling noise">
@@ -101,13 +87,31 @@ The stationary calculation confirms this picture for small steps. On a scalar qu
 
 Momentum can help in the early phase, when the mean gradient is large compared with its noise. [Sutskever et al., pp. 2-3](https://proceedings.mlr.press/v28/sutskever13.pdf#page=2) separate that phase from the later one dominated by noise. [Kidambi et al. (2018)](https://arxiv.org/pdf/1803.05591) construct linear regression problems on which stochastic heavy ball, with any step and momentum coefficient, improves on the rate of SGD by at most a constant factor ([proposition 3, p. 4](https://arxiv.org/pdf/1803.05591#page=4)). In the workloads of [Shallue et al. (2019)](https://arxiv.org/pdf/1811.03600), momentum matched SGD at small batches and extended the range over which a larger batch saves updates (<a href="#/sgd/evidence">evidence</a>).
 
+One coefficient and one step still serve every coordinate. <Link id="adam" /> keeps this running average of gradients and also rescales each coordinate by an average of its squared gradients.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
+<details>
+<summary>A gradient component repeats the pattern +g, +g, -g, -g. At beta = 0.9, does the buffer damp it as it damps a sign change at every step?</summary>
+
+No. Once the response repeats, the largest magnitude is $(1+\beta)g/(1+\beta^2)$, about $1.05g$, against $0.53g$ for alternation at every step. Cancellation depends on how soon the sign changes compared with the memory of the buffer, and two steps of agreement almost double the peak response here.
+
+</details>
+
+<details>
+<summary>A run uses the exponential-average buffer with step 0.1 and beta 0.9. Which step gives the same trajectory in torch.optim.SGD with dampening 0?</summary>
+
+With both buffers starting at zero, the unnormalised buffer is ten times the average, so the step is 0.01. The first PyTorch buffer is $g_0$ and the first exponential-average buffer is $(1-\beta)g_0$, so the factor of ten applies from the first step.
+
+</details>
+
 <details>
 <summary>A training loss has levelled off under SGD. You add momentum 0.9 to torch.optim.SGD and keep the learning rate. What do you expect, and what would you do instead?</summary>
 
 If the plateau is a noise floor and the quadratic model applies, the floor rises, by about ten times for small $\eta h$. A plateau is lowered by reducing $\eta/B$ (<Link id="decay" /> or a larger batch). Momentum helps when the slow progress comes from conditioning, as in the quadratic of <Ref id="quadratic" />.
 
 </details>
-
-One coefficient and one step still serve every coordinate. <Link id="adam" /> keeps this running average of gradients and also rescales each coordinate by an average of its squared gradients.
 
 </Section>

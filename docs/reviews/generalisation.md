@@ -9,3 +9,5 @@ Added: the chapter grew from about 1,100 words to the full tier, written from th
 Unverified (minor): statements read only from the pack (Vapnik and Chervonenkis history, Valiant, Feldman and Vondrak, Hardt-Recht-Singer, Dwork STOC, Hardt-Ullman, Steinke-Ullman, Mania, Negrea, Neal, Yang, PAC-Bayes and no free lunch theorems). The one-pass training remark has no source. The McDiarmid and Sauer proofs are sketches. Figure licences unchecked.
 
 Where to look: `reuse` (the counting bound (4) is assembled from Blum and Hardt and Dwork et al.), `appendix-sauer`, the three figures at 390 px (no browser check, no build).
+
+Strict review for issue #9 (2026-12-30): second read of the whole chapter. Rederived (1) to (8), the least squares identity, the Rademacher, stability and Sauer proofs, and the values in the tables. No error found. The four figures (Dwork, Recht, Zhang) come from papers under the arXiv non-exclusive licence.

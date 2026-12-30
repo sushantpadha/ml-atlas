@@ -11,3 +11,5 @@ Voice: the chapter already meets `docs/STYLE.md`, so there is no rewrite commit.
 Unverified (minor): the history rests on a textbook account; how TinyCLIP's combined run split and drew its 2:1 batches is unpublished, and the chapter says so; the figures were not viewed in the app at 390 px.
 
 Where to look: the TinyCLIP section of `src/chapters/sampling.mdx`.
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

@@ -30,3 +30,5 @@ PASS. Every remaining claim is supported or listed below as minor and unverified
 
 - Figure licences are unconfirmed (Bishop, Buja, Kunstner; Fisher outside the US), so keep them to private review.
 - `public/figures/mle/bishop-variance-bias.webp` is unused and appears to have lost points in extraction.
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

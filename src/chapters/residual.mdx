@@ -85,7 +85,9 @@ In the original block, the ReLU after addition can mask entries on the shortcut.
 
 The shortcut fixes what a zero branch does, and says nothing about the size of a nonzero one. With branches as large as their inputs, both the signal and the gradient can grow exponentially, so residual networks combine the shortcut with normalisation or with a small scale on each branch. The [anchor's residual section](#/initialisation/residual) derives the growth factor and the scale, and its [evidence](#/initialisation/evidence) collects competing explanations of why skips help, none established as the single cause. Skips are also not the only way to train deep networks, since [Xiao et al. (2018)](https://arxiv.org/pdf/1806.05393#page=8) trained tanh convolutional networks of $10{,}000$ layers without them or normalisation.
 
-### Check yourself
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>Each of 100 blocks returns (x + F(x)) divided by the square root of 2. The branch matches the input variance and is uncorrelated with it, so the variance stays constant. What happens to the direct contribution of the input?</summary>

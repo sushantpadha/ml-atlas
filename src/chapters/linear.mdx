@@ -73,6 +73,8 @@ $$
 
 Component $j$ of the gradient is twice the average product of feature $j$ with the error $\hat y-y$. The second derivative $\frac2BX^\top X$ is positive semidefinite, so $L$ is convex and every point with zero gradient is a global minimum.
 
+<CodeOnly>
+
 ~~~text
 X = [ones, features]          # [B,d]
 A = transpose(X) @ X          # [d,d]
@@ -81,6 +83,8 @@ w = solve(A, c)               # [d]
 misses = y - X @ w            # [B]
 check transpose(X) @ misses   # [d], all zero
 ~~~
+
+</CodeOnly>
 
 </Section>
 
@@ -163,6 +167,10 @@ A linear layer in a network is this model with several outputs at once. It takes
 Linear regression is also used to ask what a trained network represents. Freeze the network, take its features and fit a linear model on top. If the fit predicts a property on new data, the property can be read linearly from the features. <Link id="interpretability" /> explains why this does not show that the network uses it. <Link id="kaplan-scaling" /> are linear fits too, of the logarithm of the loss against the logarithm of a size.
 
 The squared loss has a cost. A residual ten times larger counts a hundred times more, so one mistyped target can move the whole line, especially at an extreme value of a feature. Plot the data and the residuals before trusting the weights. A linear model also has only the features we chose, and a small training error says little when there are at least as many weights as examples (see <Link id="double-descent" />).
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the column of ones?</summary>

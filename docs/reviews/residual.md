@@ -9,3 +9,5 @@ Added claims: Xiao et al. 10,000-layer tanh CNNs without skips or normalisation 
 Unverified (minor): the ResNet paper's cited early-MLP works themselves were not opened.
 
 Where to look: `src/sources.json` and the `residual` source list in `src/graph.ts` are missing; the coordinator has to add them.
+
+Strict review for issue #9 (2026-12-30): read in full. The hidden questions now have their own "Check yourself" section. No claims changed.

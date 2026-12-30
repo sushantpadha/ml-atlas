@@ -11,3 +11,5 @@ Unverified, minor: the Kullback and Leibler 1951 attribution rests on Bishop. Th
 Where to look: the paragraph under (1).
 
 Shared entries: none. Sources, the source list and the revision entry are already in the tree.
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

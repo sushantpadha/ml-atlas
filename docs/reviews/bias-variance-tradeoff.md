@@ -11,3 +11,5 @@ Also checked: Hastie et al. equation 7.10 and section 7.3.1.
 Unverified (minor): The random forest remark has no source. Figure licence unchecked.
 
 Where to look: `split`, the new figure at 390 px (no browser check, no build). `src/revision.ts` still says "crews" and "soundings".
+
+Strict review for issue #9 (2026-12-30): read in full. The hidden questions now have their own "Check yourself" section. No claims changed.

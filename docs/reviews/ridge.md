@@ -9,3 +9,5 @@ Added claims: abstract and core statement; Hoerl and Kennard 1970 and their moti
 Unverified (minor): "widely used in training neural networks" rests on d2l's remark.
 
 Where to look: the figure and the prediction on the two weights are unchanged.
+
+Strict review for issue #9 (2026-12-30): read in full. The opening names two noisy measurements of one quantity in place of two surveyors.

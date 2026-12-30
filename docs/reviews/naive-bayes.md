@@ -9,3 +9,5 @@ Added claims: maximum likelihood and posterior-mean reading of smoothing; costs;
 Unverified: the word counts are invented. "Useful first baseline" is advice.
 
 Where to look: `src/revision.ts` recall for section `twice` still says to trust the ranking. `npm run check` and the browser check were not run.
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

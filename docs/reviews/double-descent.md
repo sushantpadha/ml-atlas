@@ -9,3 +9,5 @@ Added: abstract, definitions, the singular value argument, weight norms (asserte
 Unverified (minor): Nakkiran-Venkat-Kakade-Ma monotonicity is read from the abstract and introduction; Loog et al.'s history rests on their survey, originals not opened. The smallest singular value argument is heuristic. Figure licence unchecked.
 
 Where to look: `why`, the new figure at 390 px (no browser check, no build).
+
+Strict review for issue #9 (2026-12-30): read in full. Added the missing core statement and questions, and a "Check yourself" section.

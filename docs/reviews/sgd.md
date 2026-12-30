@@ -11,3 +11,5 @@ Unverified (minor): originals of perceptron, LMS, Polyak 1964, Nesterov 1983 and
 Figures are crops from source PDFs. Apart from Shallue et al. (CC BY 4.0), no open reuse licence was seen, so they are for private review.
 
 Where to look: sections `batch-size`, `evidence`, `limits`.
+
+Strict review for issue #9 (2026-12-30): read in full. The CC BY 4.0 licence of the Shallue et al. figure holds for the JMLR version, which the caption now links. The arXiv copy has a non-exclusive licence only. The Bottou, Goyal, McCandlish and Lessard figures are arXiv non-exclusive.

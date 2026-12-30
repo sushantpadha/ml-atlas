@@ -128,6 +128,8 @@ so the minimiser is within $2\varepsilon_k$ of the best in the class.
 
 These cases suggest the standard protocol. Fit on the training set, choose on the validation set, and report once from a test set that no choice has touched.
 
+<CodeOnly>
+
 ~~~text
 split the rows once: train, validation, test
 for each recipe:                     # model, penalty, step size, ...
@@ -136,6 +138,8 @@ for each recipe:                     # model, penalty, step size, ...
 pick the best recipe
 report loss(f_best, test)            # one time only
 ~~~
+
+</CodeOnly>
 
 A search over $k$ recipes costs $k$ fits. The validation error is often U-shaped in model complexity while the training error keeps falling, as <Link id="bias-variance-tradeoff" /> explains.
 

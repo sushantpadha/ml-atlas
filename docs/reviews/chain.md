@@ -9,3 +9,5 @@ Added claims: none.
 Unverified (minor): continuity of the partial derivatives near a point implies differentiability there (standard textbook fact, no source opened).
 
 Where to look: no `chain` pack exists. Links and layout were not tested (no `npm run check` or browser run); the figure has not been viewed at 390 px.
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

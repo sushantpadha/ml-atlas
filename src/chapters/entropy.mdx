@@ -151,8 +151,12 @@ Equality in the first step requires $p(x,y)=p(x)p(y)$ on the support, and in the
 For finite $H(Y)$ the gap $I(X;Y)=H(Y)-H(Y\mid X)\ge0$ is the **mutual information** of $X$ and $Y$. Its use as a training objective is treated in <Link id="infonce" />. Together with the chain rule, Theorem 3 gives $H(X_1,\dots,X_n)\le\sum_iH(X_i)$, with equality, for finite entropies, exactly when the variables are mutually independent.
 
 <figure>
-<img src="figures/entropy/murphy-information-diagram.webp" alt="Four pairs of overlapping circles shading marginal entropies, joint entropy as their union, mutual information as the overlap and conditional entropies as the differences." />
-<figcaption>Joint entropy, conditional entropy and mutual information drawn as regions of two discs. Murphy, <a href="https://probml.github.io/pml-book/book1.html">Probabilistic Machine Learning</a>, figure 6.4, drawing by Katie Everett. The picture is a memory aid for two variables only; with three, a region can be negative.</figcaption>
+<svg viewBox="0 0 390 206" role="img" aria-label="Two overlapping discs, H(X) on the left and H(Y) on the right. The part of the left disc outside the right one is H(X given Y), the overlap is I(X;Y), and the remaining part of the right disc is H(Y given X).">
+<circle cx="150" cy="102" r="82" fill="none" stroke="var(--ink)" stroke-width="1.8" />
+<circle cx="240" cy="102" r="82" fill="none" stroke="var(--link)" stroke-width="1.8" />
+<g fill="var(--ink)" font-size="13" text-anchor="middle"><text x="112" y="106">H(X | Y)</text><text x="195" y="106">I(X; Y)</text><text x="280" y="106">H(Y | X)</text><text x="60" y="26">H(X)</text><text x="330" y="26" fill="var(--link)">H(Y)</text><text x="195" y="202">H(X, Y) is the whole area</text></g>
+</svg>
+<figcaption>Joint entropy, conditional entropy and mutual information as areas of two discs. The picture is a memory aid for two variables only; with three, a region can be negative.</figcaption>
 </figure>
 
 **Proof of concavity.** Draw $J\sim\text{Bernoulli}(\lambda)$ and then $X\sim p_J$. The law of $X$ is the mixture, and $H(X)\ge H(X\mid J)=\lambda H(p_1)+(1-\lambda)H(p_0)$. The chain rule also gives $H(X)\le H(X,J)=H(J)+H(X\mid J)$, so mixing adds at most the uncertainty about which component was used. $\blacksquare$

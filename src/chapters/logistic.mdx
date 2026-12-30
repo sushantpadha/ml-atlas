@@ -1,12 +1,12 @@
 A linear score $s=w^\top x$ can be any real number, while a probability lies between $0$ and $1$. Logistic regression lets the score be the **log odds** of a yes or no label and fits $w$ by maximum likelihood. The fit is a convex problem, with linearly independent columns it has a finite solution exactly when no hyperplane separates the labels, even weakly, and at that solution the fitted probabilities reproduce every feature-weighted count of the labels. The number it prints is the probability of the label only to the extent that the log odds really are linear and the data are plentiful for the number of features.
 
-<Section id="over" title="Fitting a line to yes and no">
+<Section id="over" title="Least squares on binary labels">
 
-The harbour writes down the wind force and whether the evening ferry was cancelled. At forces $1$ to $6$ the record reads no, no, yes, no, yes, yes. What is the chance that tomorrow's ferry is cancelled at force $4$?
+We want the probability of a binary label given a numerical feature. Take six observations of whether a ferry was cancelled, at wind forces $1$ to $6$, with labels no, no, yes, no, yes, yes. What is the probability of a cancellation at force $4$?
 
 Code a cancellation as $1$ and fit a line by <Link id="linear" />. Least squares gives $-0.2+0.2$ times the force. At force $4$ it says $0.6$, which you could read as a chance. At force $8$ it says $1.4$, and at force $0$ it says $-0.2$. Nothing in the squared error keeps a prediction inside $[0,1]$.
 
-There is a second problem. Add a storm at force $12$ with a cancellation, which everyone expected. The line already predicts $2.2$ there, counts the excess $1.2$ as an error and flattens to reduce it. An easy example damages the fit on the hard ones.
+There is a second problem. Add an observation at force $12$ with the label yes. The line already predicts $2.2$ there, counts the excess $1.2$ as an error and flattens to reduce it. An easy example damages the fit on the hard ones.
 
 We want a curve that approaches $0$ on one side and $1$ on the other, and a loss that does not object to a confident correct answer.
 
@@ -113,6 +113,8 @@ The bound concerns the score. The push on the weights is $(p-y)\,x$, so an examp
 
 For a data matrix $X$ of shape $[B,d]$, with a column of ones for the offset, the gradient of the mean loss is $\frac1B X^\top(p-y)$. This is the gradient of linear regression with a different prediction inside ([CS229 notes](https://cs229.stanford.edu/main_notes.pdf), section 2.1).
 
+<CodeOnly>
+
 ~~~text
 repeat:
     s = X @ w                       # [B]
@@ -120,8 +122,6 @@ repeat:
     g = transpose(X) @ (p - y) / B  # [d]
     w = w - eta * g                 # [d]
 ~~~
-
-<CodeOnly>
 
 ~~~python
 import torch
@@ -189,6 +189,8 @@ $$
 
 The second form is a weighted least squares fit of a **working response** $z$, with weight $p(1-p)$, the variance of the Bernoulli label, on each example. The weights depend on $w$, so the fit is repeated. Hence the name **iteratively reweighted least squares** ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 4.3.3).
 
+<CodeOnly>
+
 ~~~text
 repeat until the gradient is small:
     p = sigmoid(X @ w)                  # [B]
@@ -196,6 +198,8 @@ repeat until the gradient is small:
     H = transpose(X) @ (r[:, None] * X) # [d, d]
     w = w - solve(H, transpose(X) @ (p - y))  # [d]
 ~~~
+
+</CodeOnly>
 
 On the ferry record Newton starts from zero, where the summed loss is $4.159$, and visits $(-2.8,\ 0.8)$, $(-3.884,\ 1.110)$ and $(-4.221,\ 1.206)$ before reaching $(-4.249,\ 1.214)$ on the fourth step, with loss $2.478$. The first step is a scaled least squares line, since at $w=0$ every weight $p(1-p)$ equals $\tfrac14$. Near the solution the gradient shrinks roughly quadratically.
 
@@ -314,7 +318,7 @@ With few examples the comparison can go the other way. [Ng and Jordan (2001)](ht
 
 </Section>
 
-<Section id="limits" title="Where it stands and where it breaks">
+<Section id="limits" title="Limits and open questions">
 
 The boundary between yes and no is where the score crosses the chosen threshold. It is a point for one feature, a line for two and a hyperplane in general. If the ferry stops both in calm and in storm, no score linear in the force can express it. Add a feature such as the squared force, or learn the features: a network with a sigmoid output is logistic regression on its last hidden layer. The loss is then no longer convex in all the weights, and the theorem applies only to the last layer with the features frozen, which is what a linear probe fits (<Link id="interpretability" />).
 
@@ -322,11 +326,13 @@ The questions worth carrying away are about the word "probability". How should c
 
 </Section>
 
-<Section id="reuse" title="One yes or no question, asked everywhere">
+<Section id="reuse" title="The log loss with other scores">
 
 Much of modern training is this loss with a different score. <Link id="reward-models" /> ask whether people preferred answer A, and the score is the difference of two learned rewards. <Link id="dpo" /> keeps the question and builds the score from log probabilities of the language model. <Link id="siglip" /> asks of every image and caption whether they belong together. In each the push on the score is $p-y$, so a pair already judged correctly with confidence contributes almost nothing. With more than two answers, the score becomes a vector and the sigmoid becomes the softmax (<Link id="softmax" />), and in a language model the word **logit** now names those raw scores.
 
-**Check yourself**
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the sigmoid and train the raw score with squared error?</summary>

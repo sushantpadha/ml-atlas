@@ -156,7 +156,9 @@ Nor is the layer indispensable in transformers. [Zhu et al. (2025)](https://arxi
 
 Nor can layer normalisation undo a complete collapse of the rows in an attention stack, since it applies one function to every row and so returns equal rows for equal rows. Whether it slows the approach to collapse is a separate question. [Dong, Cordonnier and Loukas](https://arxiv.org/pdf/2103.03404#page=7) argue that it does not, but their formula takes statistics over each column, not over each token as here. Why normalisation speeds optimisation is still disputed. For batch normalisation, [Santurkar et al. (2018)](https://arxiv.org/pdf/1805.11604) argue against its inventors' explanation, a reduced shift of each layer's input distribution, and propose that it makes the loss smoother.
 
-### Check yourself
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>A network applies layer norm to a hidden vector of width two, with epsilon zero. What can the layers below it learn?</summary>

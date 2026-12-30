@@ -9,3 +9,5 @@ Added claims: every decaying schedule in the table is at least twice the optimum
 Unverified: the original root-finding proof and the network experiments were not reproduced. The convergence proof is owned by the SGD chapter.
 
 Where to look: the schedule table.
+
+Strict review for issue #9 (2026-12-30): read in full. The hidden questions now have their own "Check yourself" section. No claims changed.

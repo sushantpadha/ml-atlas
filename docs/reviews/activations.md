@@ -9,3 +9,5 @@ Added claims: ReLU is the most common hidden activation (Murphy, section 13.4.3)
 Unverified (minor): He et al. p. 2 on PReLU and Shazeer's SwiGLU were not reopened here (the latter has no citation; the linked chapter owns it). The Murphy link is the book's landing page.
 
 Where to look: the history paragraph and the choice table. There is no figure, within the satellite length. `npm run check` was not run.
+
+Strict review for issue #9 (2026-12-30): read in full. The hidden questions now have their own "Check yourself" section. No claims changed.

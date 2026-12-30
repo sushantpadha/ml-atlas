@@ -11,3 +11,5 @@ Unverified (minor): Jensen's 1906 paper (through Boyd and Vandenberghe); median 
 Not run: `npm run check`, browser.
 
 Where to look: "Where linearity stops", the summary table.
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. Two titles now name their content. No claims changed.

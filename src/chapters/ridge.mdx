@@ -2,17 +2,17 @@ Least squares can change its weights greatly after a small change in the targets
 
 <Section id="twins" title="Instability under collinear features">
 
-Two surveyors measure the same pair of routes. For the first route they report $1.1$ and $0.9$ kilometres, and for the second $0.9$ and $1.1$. Each crossing takes $2$ minutes. We fit the time as a weighted sum of the two reports, without a constant term, and least squares gives each report the weight $1$.
+Take two features that are noisy measurements of one quantity, here the length of a route. On two routes the first feature reads $1.1$ and $0.9$ kilometres and the second $0.9$ and $1.1$, and both targets, the travel times, are $2$ minutes. We fit the target as a weighted sum of the two features, without a constant term, and least squares gives each feature the weight $1$.
 
-The next day the crossings take $2.2$ and $1.8$ minutes. How much do you expect the weights to move?
+Now measure the targets again and obtain $2.2$ and $1.8$ minutes. How much do you expect the weights to move?
 
-They become $2$ and $0$. A change of $0.2$ minutes in each time moved each weight by a whole unit, and the model now uses one surveyor and ignores the other.
+They become $2$ and $0$. A change of $0.2$ minutes in each time moved each weight by a whole unit, and the model now uses one feature and ignores the other.
 
-The reason is that the two columns are almost equal. The sum of the two weights multiplies what the reports share, the length of the route. Their difference multiplies the disagreement between the surveyors, a signal one tenth as large, so explaining even a small change in the times through it takes a large weight. Noise in this direction is amplified accordingly. When the data say little about a direction, we need a reason to prefer a small weight there.
+The reason is that the two columns are almost equal. The sum of the two weights multiplies what the features share, the length of the route. Their difference multiplies the disagreement between the two measurements, a signal one tenth as large, so explaining even a small change in the times through it takes a large weight. Noise in this direction is amplified accordingly. When the data say little about a direction, we need a reason to prefer a small weight there.
 
 > **Ridge regression.** Minimise $\lVert Xw-y\rVert^2+\lambda\lVert w\rVert^2$ for a penalty $\lambda>0$. The minimiser is unique, and along each singular direction of $X$ it is the least squares weight multiplied by $s^2/(s^2+\lambda)$, where $s$ is the singular value.
 
-With $\lambda=0.04$ the second day gives weights $1.49$ and $0.49$. Their sum has hardly moved from $2$, and their difference has fallen from $2$ to $1$. According to [Hastie, Tibshirani and Friedman](https://hastie.su.domains/ElemStatLearn/) (section 3.4.1), Hoerl and Kennard introduced the method to statistics in 1970, to make $X^\top X$ invertible when $X$ lacks full column rank. Why does the penalty act on the difference so much more than on the sum, what assumption about the weights does it express, and how does it enter gradient descent?
+With $\lambda=0.04$ the second set of targets gives weights $1.49$ and $0.49$. Their sum has hardly moved from $2$, and their difference has fallen from $2$ to $1$. According to [Hastie, Tibshirani and Friedman](https://hastie.su.domains/ElemStatLearn/) (section 3.4.1), Hoerl and Kennard introduced the method to statistics in 1970, to make $X^\top X$ invertible when $X$ lacks full column rank. Why does the penalty act on the difference so much more than on the sum, what assumption about the weights does it express, and how does it enter gradient descent?
 
 </Section>
 
@@ -37,7 +37,7 @@ $$
 
 The last factor, $(u_j^\top y)/s_j$, is the least squares weight along $v_j$. It divides by $s_j$, which is why the singular value $0.2$ of the difference direction multiplies noise by five. A direction with large $s_j$ reduces the squared error a great deal per unit of penalty and keeps nearly all of its weight, while a direction with small $s_j$ costs as much penalty and reduces the error little.
 
-The two surveyors give $s=2$ for the sum and $s=0.2$ for the difference. Guess what share of each survives as $\lambda$ grows before you read the curves.
+The two features give $s=2$ for the sum and $s=0.2$ for the difference. Guess what share of each survives as $\lambda$ grows before you read the curves.
 
 <figure>
 <svg viewBox="0 0 390 212" role="img" aria-label="Fraction of the least squares solution that survives as the penalty grows. The strong direction keeps 99 percent at penalty 0.04 and half at 4. The weak direction keeps half at 0.04 and 1 percent at 4.">
@@ -56,6 +56,8 @@ A direction keeps half of its weight when $\lambda=s^2$, which is $0.04$ for the
 
 In practice one standardises the features using the training rows and chooses $\lambda$ by the error on rows held out from the fit.
 
+<CodeOnly>
+
 ~~~text
 standardise each feature column        # [B,d]
 centre y, keep its mean as the offset  # [B]
@@ -64,6 +66,8 @@ for lam in a grid of penalties:
     score[lam] = error on held-out rows
 refit with the best lam
 ~~~
+
+</CodeOnly>
 
 </Section>
 
@@ -91,9 +95,13 @@ At the other extreme, let $\lambda$ tend to zero in a model with more weights th
 
 Ridge is sometimes expected to remove useless features. It shrinks their weights, which in general do not become exactly zero. A penalty with a corner at zero can produce exact zeros, and <Link id="lasso" /> studies one.
 
+</Section>
+
+<Section id="check" title="Check yourself">
+
 <details>
 <summary>What happens to the two weights as the penalty grows without limit?</summary>
-Both go to zero. In a model with an unpenalised offset, every prediction then becomes the average wait, whatever the inputs.
+Both go to zero. In a model with an unpenalised offset, every prediction then becomes the average target, whatever the inputs.
 </details>
 
 <details>

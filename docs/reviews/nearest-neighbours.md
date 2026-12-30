@@ -11,3 +11,5 @@ Unverified: Fix and Hodges is cited through Cover and Hart, Simard et al. and Ha
 Not run: `npm run check` and the browser check (build excluded from this task).
 
 Where to look: the new `history`, `cost` and `appendix-proof` sections.
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

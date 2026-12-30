@@ -323,7 +323,7 @@ The local quadratic model of <Ref id="noise-scale" /> predicts a change from lin
 
 <figure>
 <img src="figures/sgd/steps-vs-batch.webp" alt="Four workloads show different ranges of near-perfect scaling of updates with batch size." />
-<figcaption>The dashed line shows perfect scaling, where doubling $B$ halves the number of updates to the target. The point at which the curves depart from it varies by workload. Shallue et al. (2019), four panels from figure 1, rearranged, CC BY 4.0.</figcaption>
+<figcaption>The dashed line shows perfect scaling, where doubling $B$ halves the number of updates to the target. The point at which the curves depart from it varies by workload. Shallue et al. (2019), four panels from figure 1, rearranged, <a href="https://jmlr.org/papers/v20/18-789.html">CC BY 4.0</a>.</figcaption>
 </figure>
 
 In [that study, section 4.4](https://arxiv.org/pdf/1811.03600#page=19), momentum matched plain SGD at small batches and extended the nearly linear regime to larger ones. On ResNet-8, [Nesterov momentum moved the end of perfect scaling](https://arxiv.org/pdf/1811.03600#page=30) from $16$ to $256$. A benefit at large $B$ is consistent with quicker early progress once gradient estimates have lower variance. The stationary comparison in (8) uses a scalar quadratic with independent additive noise and fixed parameters. The experiment measures updates to a validation threshold on neural networks with tuned schedules.

@@ -2,23 +2,23 @@ A training procedure has to specify which predictions are possible, how an error
 
 <Section id="one" title="The loss determines the prediction">
 
-Three crossings of a ferry take $4$, $5$ and $15$ minutes, the last one in fog, and we must predict a single number $c$ for the timetable sign. The average of the three is $8$ and the median is $5$. Each is the best answer to a different question, so before choosing $c$ we must say what a wrong prediction costs.
+The smallest prediction problem has no input at all. Three crossing times of a ferry are recorded, $4$, $5$ and $15$ minutes, and we must predict the next one by a single number $c$. The mean of the three is $8$ and the median is $5$. Each is optimal under a different measure of error, so before choosing $c$ we must say what a wrong prediction costs.
 
-Under the squared loss $(c-y)^2$, a miss of $10$ minutes costs a hundred times as much as a miss of one, so the slow crossing pulls $c$ towards itself. Under the absolute loss $|c-y|$, the rate at which the cost grows is the same for every miss, so the slow crossing pulls no harder than any other observation on its side of $c$.
+Under the squared loss $(c-y)^2$, an error of $10$ minutes costs a hundred times as much as an error of one, so the observation at $15$ pulls $c$ towards itself. Under the absolute loss $|c-y|$, the cost grows at the same rate for every error, so the observation at $15$ pulls no harder than any other on its side of $c$.
 
 Predict where each curve below attains its minimum.
 
 <figure>
-<svg viewBox="0 0 390 212" role="img" aria-label="Average cost of printing c minutes. The squared cost is lowest at 8. The absolute cost is lowest at 5.">
+<svg viewBox="0 0 390 212" role="img" aria-label="Average cost of predicting c minutes. The squared cost is lowest at 8. The absolute cost is lowest at 5.">
 <path d="M34 166H374" stroke="var(--ink)" fill="none" />
 <path d="M34 24H374M34 95H374" stroke="var(--line)" fill="none" />
 <path d="M34.0 24.0L44.6 36.4L55.2 48.0L65.9 58.8L76.5 68.8L87.1 78.1L97.8 86.5L108.4 94.1L119.0 100.9L129.6 106.9L140.2 112.1L150.9 116.5L161.5 120.1L172.1 122.9L182.8 124.9L193.4 126.1L204.0 126.5L214.6 126.1L225.2 124.9L235.9 122.9L246.5 120.1L257.1 116.5L267.8 112.1L278.4 106.9L289.0 100.9L299.6 94.1L310.2 86.5L320.9 78.1L331.5 68.8L342.1 58.8L352.8 48.0L363.4 36.4L374.0 24.0" stroke="var(--link)" strokeWidth="3" fill="none" />
 <path d="M34.0 24.0L44.6 32.9L55.2 41.8L65.9 50.6L76.5 59.5L87.1 68.4L97.8 77.2L108.4 86.1L119.0 95.0L129.6 98.0L140.2 100.9L150.9 98.0L161.5 95.0L172.1 92.0L182.8 89.1L193.4 86.1L204.0 83.2L214.6 80.2L225.2 77.2L235.9 74.3L246.5 71.3L257.1 68.4L267.8 65.4L278.4 62.5L289.0 59.5L299.6 56.5L310.2 53.6L320.9 50.6L331.5 47.7L342.1 44.7L352.8 41.8L363.4 32.9L374.0 24.0" stroke="var(--ink)" strokeWidth="2" strokeDasharray="6 4" fill="none" />
 <circle cx="204.0" cy="126.5" r="4.5" fill="var(--link)" /><circle cx="140.2" cy="100.9" r="4.5" fill="var(--ink)" />
-<g textAnchor="middle"><text x="204" y="150">8, squared</text><text x="196" y="70">5, absolute</text><text x="119" y="184">4</text><text x="140" y="184">5</text><text x="204" y="184">8</text><text x="353" y="184">15</text><text x="204" y="205">Minutes printed on the sign</text></g>
+<g textAnchor="middle"><text x="204" y="150">8, squared</text><text x="196" y="70">5, absolute</text><text x="119" y="184">4</text><text x="140" y="184">5</text><text x="204" y="184">8</text><text x="353" y="184">15</text><text x="204" y="205">Predicted minutes c</text></g>
 <g textAnchor="end"><text x="28" y="28">1</text><text x="28" y="99">0.5</text><text x="28" y="170">0</text></g>
 </svg>
-<figcaption>Average cost of each sign for the three timed crossings. Each curve is divided by its value at zero so that both fit one axis.</figcaption>
+<figcaption>Average cost of predicting each constant for the three observations. Each curve is divided by its value at zero so that both fit one axis.</figcaption>
 </figure>
 
 The squared loss is minimised at the mean and the absolute loss at the median. To prove the first claim for observations $y_1,\dots,y_B$, set the derivative of the average loss to zero.
@@ -36,7 +36,7 @@ Away from the observations, the derivative of $\frac1B\sum_b|c-y_b|$ is the numb
 
 > **The training recipe.** Choose a model $f_\theta$, which fixes the set of possible predictions, and a loss $\ell$, which scores a prediction against a target. An optimiser then searches for parameters $\theta$ with a small average loss on the training examples.
 
-Most methods in this book make these three choices. In the example above the model is a constant, so it cannot predict a longer crossing in fog. No optimiser can find an answer that the model cannot express, and an optimiser that succeeds on the wrong loss returns the wrong answer.
+Most methods in this book make these three choices. In the example above the model is a constant, so it cannot use any information about a particular crossing. No optimiser can find an answer that the model cannot express, and an optimiser that succeeds on the wrong loss returns the wrong answer.
 
 The questions for the rest of the chapter are these. Where do losses come from, when does a gradient step reduce the loss, and what can be checked before and during training?
 
@@ -88,6 +88,8 @@ so each step multiplies the error by the same factor. At $\eta=0.05$ the factor 
 
 The same loop trains a model of any size, although models with many parameters have no such simple formula for a safe step.
 
+<CodeOnly>
+
 ~~~text
 theta = initial values                 # all parameters
 repeat:
@@ -97,6 +99,8 @@ repeat:
     g = gradient of L in theta         # same shape as theta
     theta = optimizer(theta, g)
 ~~~
+
+</CodeOnly>
 
 The batch average matters. The expected gradient of an average does not grow with $B$, so a learning rate that works for $32$ examples is a sensible first guess for $64$.
 
@@ -151,13 +155,17 @@ The second test trains on one small batch until the loss is close to its minimum
 
 <Section id="trap" title="The training loss as a proxy">
 
-The quantity we care about is rarely the training loss. A ferry operator cares about passengers who miss a connection, and a search team about which results are useful. We train on squared error or cross-entropy because their gradients say how to change the parameters, and we expect a lower loss to mean a better system.
+The quantity we care about is rarely the training loss. A transport operator cares about missed connections, and a search team about which results are useful. We train on squared error or cross-entropy because their gradients say how to change the parameters, and we expect a lower loss to mean a better system.
 
 Classification accuracy shows why such a proxy is needed. A small change in a weight usually flips no prediction, so accuracy is piecewise constant and its gradient is zero wherever it exists. Cross-entropy varies continuously with the predicted probability of the correct class.
 
-The expectation can fail. The mean and the median of the three crossings are each optimal for their own loss, and a passenger on a clear day is served much better by the median. When a model with a small loss behaves badly, ask first whether the loss describes what you want. <Link id="rlhf" /> meets this problem with a learned loss, which can stop matching what people prefer when it is optimised hard.
+The expectation can fail. The mean and the median of the three crossings are each optimal for their own loss, and the median is much closer than the mean to two of the three. When a model with a small loss behaves badly, ask first whether the loss describes what you want. <Link id="rlhf" /> meets this problem with a learned loss, which can stop matching what people prefer when it is optimised hard.
 
 The recipe also says nothing about new data, since a low training loss is a statement about the training examples only. <Link id="generalisation" /> studies what it implies about other examples.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you remove the optimizer and set the weights at random, then keep the best of many tries?</summary>

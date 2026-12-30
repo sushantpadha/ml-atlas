@@ -9,3 +9,5 @@ Added claims: definition, vector scores, maximum likelihood estimates, parameter
 Unverified: the zero-shot comparison rests on that chapter. The outlier effect is checked on one invented sample.
 
 Where to look: the comparison section. `npm run check` and the browser check were not run.
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

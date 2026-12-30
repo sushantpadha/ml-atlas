@@ -40,6 +40,8 @@ The same accounting works for methods that are not polynomials. In $k$-nearest-n
 
 The simulation behind our own figure is short.
 
+<CodeOnly>
+
 ~~~text
 for r in 1 .. R:                    # training sets
     y = f(places) + noise           # [n]
@@ -48,6 +50,8 @@ m = mean(curve, training sets)      # [G]
 bias2 = mean((m - f(grid))^2)
 variance = mean((curve - m)^2)
 ~~~
+
+</CodeOnly>
 
 </Section>
 
@@ -68,6 +72,10 @@ In <Link id="self-consistency" />, a language model answers a question many time
 The picture above also suggests that a network with far more weights than examples should suffer enormous variance, and in practice such networks often do well. The identity is not at fault. What fails is the assumption that variance must keep rising with the number of weights. <Link id="double-descent" /> looks past the right edge of the figure. The identity averages over training sets; bounds that hold for the one sample you have are the subject of <Link id="generalisation" />.
 
 Bishop, section 3.2, derives the split and plots it for a hundred data sets. He also remarks that it has limited practical value, since it rests on averages over many data sets while we have one, and with many we would pool them.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens to bias and variance if every training set has four times as many observations?</summary>

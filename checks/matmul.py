@@ -26,3 +26,15 @@ for index in range(2):
     torch.testing.assert_close((x + delta[index]) @ w - y, w[index].expand_as(y))
 assert (x[:2] @ x[:2]).shape == (2, 2)
 assert not torch.equal(x[:2] @ x[:2], x[:2] @ x[:2].T)
+v = torch.tensor([[1., 2., 0.], [-1., 1., 4.]])
+torch.testing.assert_close((x @ w) @ v, x @ (w @ v))
+torch.testing.assert_close(wrong[1], torch.tensor([5., 6.]))
+d, r = 1024, 8
+assert (2*d*r, d*d*r + d*d) == (16384, 9437184) and (d*d*r + d*d) // (2*d*r) == 576
+d = 4096
+print(2*d**2, d**3 + d**2, (d**3 + d**2) / (2*d**2))
+angles = torch.arange(50) * 2 * torch.pi / 50
+unit = torch.stack([angles.cos(), angles.sin()], 1).double()
+table = unit @ unit.T
+assert torch.linalg.matrix_rank(table) == 2
+assert torch.equal(table.argmax(1), torch.arange(50)) and torch.equal(table.argmax(0), torch.arange(50))

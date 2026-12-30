@@ -9,3 +9,5 @@ Added claims: history (Lloyd 1982, MacQueen 1967, via Bishop), NP-hardness, the 
 Unverified: MacQueen, Lloyd and Ostrovsky were not opened and are reported as Bishop and Arthur and Vassilvitskii describe them.
 
 Where to look: the boats-and-buoys scene was replaced by points and centres, so the k-means entry in src/revision.ts needs the matching wording. npm run check and the browser were not run.
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

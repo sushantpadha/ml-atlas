@@ -11,3 +11,5 @@ Unverified: Tibshirani's scan loses its displayed formulas, so the soft threshol
 Not run: `npm run check` and the browser check (build excluded from this task).
 
 Where to look: the figure labels changed to "Disc" and "Diamond"; the new table in `evidence`; new section ids `optimality`, `compute`, `evidence`, `limits`.
+
+Strict review for issue #9 (2026-12-30): read in full. The hidden questions now have their own "Check yourself" section. No claims changed.

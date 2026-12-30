@@ -9,3 +9,5 @@ Added claims: history (Morgan and Sonquist, CART, C4.5), gain identity, running-
 Unverified (minor): Morgan and Sonquist 1963, Breiman et al. 1984, Quinlan and Jordan and Jacobs 1994 are cited through Hastie et al., not opened. Bishop section 14.4 is carried over from the draft's reading. `npm run check` and the browser check were not run.
 
 Where to look: the pruning paragraphs in section `greedy`, and the three findings in section `modern`.
+
+Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

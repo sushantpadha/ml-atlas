@@ -20,3 +20,5 @@ Added claims. None beyond citations for Lion (Kosson p. 4), ADOPT (Murphy p. 301
 Unverified, minor. Hanson and Pratt 1988 was not opened and is credited as AdamW's authors credit it. NadamW as AdamW with Nesterov momentum was not checked against Dozat. "Adam or AdamW is the usual choice for Transformers" rests on the papers' own statements, not a survey. `npm run check` was not run.
 
 Where to look. Figures are crops from the source PDFs, for private review unless a licence is confirmed: `adam-vs-amsgrad` (Reddi fig. 1), `decay-grid` (Loshchilov and Hutter fig. 2), `warmup-gpt2` (Kosson fig. 1), `rare-classes` (Kunstner fig. 1c-d), `adaptive-generalisation` (Wilson fig. 1), `tuning-ranking` (Choi fig. 3).
+
+Strict review for issue #9 (2026-12-30): read in full, no changes to the text. All six figures come from papers under the arXiv non-exclusive licence, which grants readers no reuse right.

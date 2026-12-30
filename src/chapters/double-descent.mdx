@@ -4,6 +4,10 @@ The classical picture of model size is a U-shaped test error, which falls while 
 
 A model **interpolates** when its training error is zero, and the smallest size at which it can do so is the **interpolation threshold**. <Link id="bias-variance-tradeoff" /> follows the variance upwards towards this point. What happens if we keep adding weights?
 
+> **Double descent.** The test error of a fit that minimises training error, with ties broken by the smallest norm, can peak at the interpolation threshold and fall again beyond it, because additional features admit interpolants of smaller norm.
+
+We ask where the peak comes from, what lowers the error beyond it, and when the second descent is absent.
+
 Take $40$ examples with $10$ inputs each and target $x_1+\tfrac12x_2x_3$, observed with noise of standard deviation $0.1$. Fit a linear model on $p$ random cosine features of the inputs by least squares, and when many weight vectors fit perfectly, take the one of smallest norm. Guess the error at $p=40$, where weights and examples are equal in number, and at $p=1000$.
 
 <figure>
@@ -47,6 +51,10 @@ The peak is not a law of nature. A small ridge penalty, the dashed curve, remove
 [Nakkiran and colleagues (2019)](https://arxiv.org/pdf/1912.02292) saw a peak in deep networks when they varied the width, and also when they varied the training time. They describe both by the largest number of examples that a training procedure can fit to nearly zero error. The peak sits where that number matches the size of the data. More data moves the threshold towards larger models, so for a fixed model near it, extra examples can hurt. In one of their transformer settings, $4.5$ times as much data gave worse test performance. The effects were strongest with noisy labels, and with well-chosen early stopping they often did not appear.
 
 None of this is a reason to skip a held-out set. It says that a large model may be fine, and <Link id="generalisation" /> explains how to find out. <Link id="chinchilla" /> asks a different question, how to split a fixed budget between size and data.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
 <summary>What happens if you replace the smallest weights by some other perfect fit?</summary>

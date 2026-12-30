@@ -1,4 +1,4 @@
-Attention averages rows, and with its weights fixed it is linear in them. The transformer therefore follows it with a two-layer network applied to each token separately, which widens the row from $d$ to $d_{ff}$ features, applies a nonlinearity and returns to $d$. Two hidden units with a clipped linear activation already solve exclusive or, which no affine map can. With $d_{ff}=4d$ this network holds two thirds of the weights in a block.
+With attention weights fixed, the weighted sum is linear in the value rows. A transformer complements this operation with a two-layer network applied to each token separately, which widens the row from $d$ to $d_{ff}$ features, applies a nonlinearity and returns to $d$. Two hidden units with a clipped linear activation already solve exclusive or, which no affine map can. With $d_{ff}=4d$, this network holds two thirds of the matrix weights in a block with four dense $d$ by $d$ attention projections.
 
 <Section id="gather" title="Attention gathers. Who thinks?">
 
@@ -6,7 +6,7 @@ After attention, the row for "it" holds a blend of rows from the sentence. That 
 
 Give each token two flags. The first says "I just read a noun". The second says "I just read a verb". You want a feature that fires when exactly one flag is on. The four cases are $(0,0)$, $(1,0)$, $(0,1)$ and $(1,1)$, and the answers you want are $0,1,1,0$.
 
-Try to get there with one weight per flag and a bias. If either flag alone should raise the output, both together must raise it further. A straight line fit gives up and answers $0.5$ in all four cases. No blend of rows will help either, since a blend is linear too once the weights are fixed.
+Try to get there with one weight per flag and a bias. If either flag alone should raise the output, both together must raise it further. The least-squares affine fit, with equal weight on all four inputs, predicts $0.5$ in every case. No blend of rows will help either, since a blend is linear too once the weights are fixed.
 
 You need a bend somewhere. The transformer puts one after every attention step.
 
@@ -33,7 +33,7 @@ Fill in the last row of the table before you check it.
 
 The second unit stays silent until both flags are on. Then it wakes up and cancels the first. That is the whole trick of a hidden layer. Units that switch on in different regions let you glue flat pieces together at an angle.
 
-A transformer uses the same recipe with many more units. Widen each token's row, bend, and come back to the original width. The first paper went from $512$ features to $2048$ and back.
+A transformer uses the same recipe with many more units. Widen each token's row, bend, and come back to the original width. The base Transformer went from $512$ features to $2048$ and back ([Vaswani et al., 2017, §3.3](https://arxiv.org/abs/1706.03762)).
 
 For one token $x$ of shape $[1,d]$ the paper writes
 
@@ -53,7 +53,7 @@ Remove the maximum and the two matrices multiply into one. The output becomes $x
 
 <Section id="alone" title="One token at a time">
 
-The same two matrices serve every token, and no token sees another. Put five tokens in and the network runs five times on five separate rows. Attention mixes across tokens and leaves each feature's weights alone. This network mixes across features and leaves the tokens alone. The layers alternate, so information travels along one axis and then the other.
+The same two matrices serve every token, and no token sees another. Put five tokens in and the network runs five times on five separate rows. Within each head, the weighted sum mixes token rows using one coefficient per value row, shared across that row's coordinates. The attention projections themselves also mix features. This network mixes across features and leaves the tokens alone. The layers alternate, so information travels along one axis and then the other.
 
 The paper mentions another name for the same computation. It is a pair of convolutions with kernel size one. If you have used a one by one convolution to mix image channels, you have already used this layer.
 
@@ -82,7 +82,7 @@ The first line prints the four answers we wanted. The second leaves out the bend
 
 </CodeOnly>
 
-Later models changed the bend. BERT, GPT and the Vision Transformer use GELU, $x\,\Phi(x)$, where $\Phi(x)$ is the chance that a standard normal draw falls below $x$. At $1$ it returns about $0.841$ and at $-1$ about $-0.159$. A clipped unit has zero slope for every negative input. GELU still passes a small signal just below zero.
+Later models changed the bend. [BERT](https://arxiv.org/abs/1810.04805), the [original GPT](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf) and the [Vision Transformer](https://arxiv.org/abs/2010.11929) use [GELU (Hendrycks and Gimpel, 2016)](https://arxiv.org/abs/1606.08415), $x\,\Phi(x)$, where $\Phi(x)$ is the chance that a standard normal draw falls below $x$. At $1$ it returns about $0.841$ and at $-1$ about $-0.159$. A clipped unit has zero slope for every negative input. GELU still passes a small signal just below zero.
 
 </Section>
 
@@ -90,7 +90,7 @@ Later models changed the bend. BERT, GPT and the Vision Transformer use GELU, $x
 
 Here is a second way to read the layer. Each hidden unit owns two vectors. Its incoming weights are a pattern to match against the token. Its outgoing weights are what gets added to the token when the pattern matches. That sounds familiar. It is a key and a value.
 
-Geva and colleagues studied trained language models from this angle. They found units whose keys respond to recognisable patterns in the text, with simpler patterns in lower layers. They also found that in upper layers the values tend to push towards words that plausibly come next.
+[Geva et al. (2021), §§3–4](https://arxiv.org/abs/2012.14913) studied a trained language model from this angle. They found units whose keys respond to recognisable patterns in the text, with simpler patterns in lower layers. They projected value vectors into vocabulary space and found more agreement with the next tokens of highly activating examples in upper layers than in lower layers.
 
 The comparison with attention tells you what differs. In attention the keys and values come from the other tokens in this sentence. Here they are weights, the same for every sentence. And the match strengths here are not forced to add up to one, so many units can fire together or none at all.
 
@@ -100,28 +100,28 @@ $$
 \operatorname{FFN}(x)=f(xW_1)\,W_2=\sum_{u=1}^{d_{ff}} f(x\cdot k_u)\,v_u.
 $$
 
-Attention has the same form with $x$ replaced by a query, a softmax in place of $f$, and a sum over tokens in place of units.
+Both operations sum weighted values. Attention obtains keys and values from token representations and normalizes the scores jointly with softmax. The feed-forward network obtains keys and values from its parameters and applies $f$ to each score independently.
 
 </Section>
 
 <Section id="budget" title="Most of the weights live here">
 
-With a hidden layer four times the model width, this network holds two matrices of $4d^2$ numbers each. The four matrices of attention hold $d^2$ each. So two thirds of the weights in a standard block sit here. If you plan to shrink a transformer, this is the first place to look.
+With a hidden layer four times the model width, this network holds two matrices of $4d^2$ numbers each. The four matrices of attention hold $d^2$ each. The MLP therefore accounts for two thirds of these matrix weights. The count excludes biases and normalization parameters.
 
-What about time? The network costs $8d^2$ multiplications per token whatever the sequence length. Attention costs $4d^2$ per token for its projections and about $2Nd$ more for the scores and the blend. The two bills match when $N=2d$. At width $512$ that is a sequence of $1024$ tokens. Below that length this network does more of the arithmetic. Above it, attention takes over.
+What about time? The network costs $8d^2$ multiplications per token whatever the sequence length. For dense attention evaluating all $N^2$ pairs at total head width $d$, the projections cost $4d^2$ multiplications per token and the two attention matrix products cost $2Nd$ more. This comparison counts matrix multiplications only. The two bills match when $N=2d$. At width $512$ that is a sequence of $1024$ tokens. Below that length this network does more of the arithmetic. Above it, attention does more of the counted arithmetic. A kernel that skips masked pairs changes the crossover.
 
 A common misconception is that the network after attention is a small finishing step. By weight and often by arithmetic it is the larger half of the block. Attention gets the diagrams.
 
-When you debug a block, test this layer by permuting the tokens. The output must be permuted in the same way. Then check that changing one token changes one output row.
+When you debug a block, test this layer by permuting the tokens. The output must be permuted in the same way. Then check that changing one input token leaves every other output row fixed.
 
 <details>
 <summary>What happens if you remove this layer and keep a stack of attention layers?</summary>
-Each token could still be reweighted by softmax, which is a bend in the weights. The values would only ever be averaged and projected. The model loses most of its parameters and its main source of new features.
+Each token could still be reweighted by softmax, which is a bend in the weights. Its attention weights still depend nonlinearly on the input. Removing the MLP removes its independent nonlinear transformation of each token and, in the matrix count above, two thirds of each block's weights.
 </details>
 
 <details>
 <summary>What happens if you remove only the bend?</summary>
-The two matrices collapse into a single matrix of rank at most the model width. You pay for the wide hidden layer and get a linear map.
+The two matrices collapse into a single matrix of rank at most the model width. With biases retained, the full transformation is affine.
 </details>
 
 <details>
@@ -131,7 +131,7 @@ Each hidden unit bends along one direction. More units give more places to bend,
 
 <details>
 <summary>You halve the hidden width. How much of a block's weights do you save?</summary>
-This network falls from eight to four units of d squared. The block goes from twelve to eight, so you save a third.
+Counting projection matrix entries, the MLP falls from $8d^2$ to $4d^2$ and the block from $12d^2$ to $8d^2$, a saving of one third.
 </details>
 
 Read section 3.3 of the transformer paper for the equation and sizes. Geva et al. section 2 sets up the key and value reading.

@@ -1,6 +1,6 @@
 <Section id="copies" title="Eight copies of the same state">
 
-Data parallelism keeps the full training state on every GPU. Look at what that state is. For each weight there is a 16-bit copy for computing, a 16-bit gradient, a 32-bit master copy and two 32-bit Adam averages. That makes $2+2+4+4+4=16$ bytes. On eight GPUs you store all of it eight times, and all eight copies are identical.
+Data parallelism keeps the full training state on every GPU. Look at what that state is. For each weight there is a 16-bit copy for computing, a 16-bit gradient, a 32-bit master copy and two 32-bit Adam averages. That makes $2+2+4+4+4=16$ bytes. On eight GPUs you store all of it eight times, and after each all-reduce all eight copies are identical.
 
 Which of these does a GPU need for its own forward and backward pass? Only the two 16-bit ones. The other $12$ bytes are used once per step, during the update, and each weight's update looks at nothing but that weight. So why should every GPU update every weight?
 
@@ -63,7 +63,7 @@ Notice where the curve flattens. Stage 1 can never go below $4$ bytes per weight
 
 <Section id="same" title="The same step as before">
 
-None of this changes what is computed. Every GPU still runs the whole model on its own examples. The averaged gradient is the same, Adam does the same arithmetic on each weight, and the new weights are the same. ZeRO moves the bookkeeping.
+None of this changes what is computed. Every GPU still runs the whole model on its own examples. The averaged gradient is the same up to the order of floating-point additions, Adam does the same arithmetic on each weight, and the new weights agree to that precision. ZeRO moves the bookkeeping.
 
 This works because Adam treats every weight separately. An optimiser that needs the norm of a whole layer has to add up partial results across GPUs first. Clipping by the length of the full gradient is one such case. Each GPU squares and adds its own piece, and one small all-reduce combines the sums.
 

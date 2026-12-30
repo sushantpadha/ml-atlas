@@ -1,18 +1,18 @@
 A token id is a name, and arithmetic on it imposes relations that the numbering invented. An embedding table $E$ of shape $[V,d]$ instead gives each of the $V$ tokens its own learned row. Fetching a row is the product of a one-hot vector with $E$, which shows that the gradient through the lookup for a row is the sum of the gradients at every position where its token appears. An image patch already consists of meaningful numbers and passes through a learned matrix without a lookup. The row of a token is the same in every sentence, so later layers must supply order and context.
 
-<Section id="number" title="Why the id itself will not do">
+<Section id="number" title="Affine maps of vocabulary indices">
 
 You have a sentence as a list of ids. "The ferry left the pier" became $[0,1,2,0,3]$. A network multiplies and adds, so why not feed it those numbers and move on?
 
 Try it with one weight. Let the output be $w$ times the id plus a bias. Choose the weight and bias so that "ferry", id $1$, scores $5$ and "pier", id $3$, scores $1$. You have used up both free numbers. What does "left" score?
 
-It scores $3$, halfway between them, because its id is $2$. Nobody asked for that. The numbering put a verb between two nouns and the straight line obeyed. Give the words different ids and you get a different accident.
+It scores $3$, halfway between them, because its id is $2$. The affine map forces the score of the verb to be the mean of the two noun scores solely because of the indexing. Renumbering the vocabulary can change that constraint.
 
-You want each token to have its own adjustable description, with no opinion baked in by the numbering. Give every token a row of numbers and let training fill in the row.
+> **Embedding lookup.** A learned table gives each token id independently adjustable coordinates. How does this parameterisation accumulate gradients when the same id occurs more than once, and what changes when the same table also predicts the next token?
 
 </Section>
 
-<Section id="lookup" title="Fetch a row">
+<Section id="lookup" title="Embedding lookup">
 
 Write the rows as a table with one row per token in the vocabulary. The table below has two features per token. Training would choose the values. Here we picked small integers so you can follow them.
 
@@ -45,7 +45,7 @@ To embed the sentence, walk along the ids and copy the matching rows. Cover the 
 <text x="350" y="49">[0, 1]</text><text x="350" y="85">[2, 1]</text><text x="350" y="121">[-1, 0]</text><text x="350" y="157">[0, 1]</text><text x="350" y="193">[2, 2]</text>
 </g>
 </svg>
-<figcaption>Both copies of "the" read row zero. The table values are invented.</figcaption>
+<figcaption>The arrows trace each id through the embedding table to the output. Both copies of "the" select row zero and receive the same vector.</figcaption>
 </figure>
 
 The output has five rows and two columns. Both copies of "the" received exactly the same row. Nothing here knows that one of them came first or stood next to a pier. <Link id="positions">Position signals</Link> and <Link id="attention">attention</Link> add that later.
@@ -54,11 +54,11 @@ Now distances can mean something. The rows for "ferry" and "pier" point in simil
 
 </Section>
 
-<Section id="product" title="A lookup is a matrix product">
+<Section id="product" title="One-hot multiplication and gradients">
 
-The copying step looks unlike anything else in a network. It turns out to be a matrix product you already know.
+Writing the lookup as a matrix product makes its gradient a product with the transposed selection matrix.
 
-Replace each id with a row of zeros and put a one in the column with that number. For "ferry" write $[0,1,0,0]$. Multiply this row by the table. The zeros wipe out every row of the table except row one. You get $[2,1]$, the row you would have copied.
+Replace each id with a row of zeros and put a one in the column with that number. For "ferry" write $[0,1,0,0]$. Multiply this row by the table. Only row one has a nonzero coefficient. You get $[2,1]$, the row you would have copied.
 
 This view tells you how the table learns. In a matrix product, a weight that got multiplied by zero receives no gradient. The lookup therefore contributes gradients only to rows selected by the batch. The two copies of "the" contribute to the same row. Optimizer state, regularisation and other uses of the weight can still affect an unselected row.
 
@@ -104,7 +104,7 @@ The gradient has a row of twos, two rows of ones and a row of zeros. [PyTorch's 
 
 </Section>
 
-<Section id="patches" title="An image patch skips the list">
+<Section id="patches" title="Linear patch projection">
 
 A patch of an image has no id. The input in this construction is the vector of pixel intensities. The patch is already a list of numbers that mean something, since a brighter pixel really is a larger number. You can multiply it directly.
 
@@ -118,13 +118,13 @@ A one-hot row and a flattened patch both multiply a learned matrix from the left
 
 </Section>
 
-<Section id="weigh" title="How big is the table?">
+<Section id="weigh" title="Parameter count and weight tying">
 
 Multiply the vocabulary by the width. [Radford et al. (2019, section 2.3 and Table 2)](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) report that GPT-2 has $50257$ tokens and its smallest model uses width $768$. The table holds about $38.6$ million numbers, a large share of a model that size. The share shrinks as layers are added at fixed vocabulary and width, because the table does not grow with the number of layers.
 
 A language model needs a second matrix at the other end. To predict the next token it must turn a row of $d$ features into one score per vocabulary entry. That matrix has the same shape turned on its side. [Press and Wolf (2017, section 3)](https://arxiv.org/abs/1608.05859) propose using one table for both jobs. The score of a token is then the dot product between the final feature row and that token's own embedding. [Radford et al. (2018, equation 2)](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf) also tie the weights. With a full softmax, the output path can contribute a gradient even to a row whose token was absent from the input.
 
-A frequent mistake is to think an embedding holds the meaning of a word. The row is the same in every sentence. If "left" as a verb and "left" as a direction receive the same id, they start from identical token embeddings. The layers above have to tell them apart using the neighbours.
+An embedding lookup returns the same row for a given id in every sentence. If "left" as a verb and "left" as a direction receive the same id, they start from identical token embeddings. The layers above have to tell them apart using the neighbours.
 
 A small net change in a row cannot establish that the token was rare, since contributions from frequent occurrences can cancel.
 

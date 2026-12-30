@@ -4521,5 +4521,29 @@
     "url": "https://link.springer.com/content/pdf/10.1007/BF00533669.pdf",
     "bestFor": "The convolution theorem",
     "opened": "2026-12-30"
+  },
+  "laarhoven17": {
+    "title": "L2 Regularization versus Batch and Weight Normalization",
+    "authors": "van Laarhoven",
+    "year": 2017,
+    "url": "https://arxiv.org/pdf/1706.05350",
+    "bestFor": "L2 penalty as effective step size under normalisation, SGD and Adam, pp. 4-5",
+    "opened": "2026-12-30"
+  },
+  "torch-sgd-docs": {
+    "title": "torch.optim.SGD",
+    "authors": "PyTorch contributors",
+    "year": 2026,
+    "url": "https://docs.pytorch.org/docs/2.15/generated/torch.optim.SGD.html",
+    "bestFor": "Momentum buffer, dampening and Nesterov update",
+    "opened": "2026-12-30"
+  },
+  "pytorch-func-jvp": {
+    "title": "torch.func.jvp (PyTorch 2.16 documentation)",
+    "authors": "PyTorch contributors",
+    "year": 2026,
+    "url": "https://docs.pytorch.org/docs/2.16/generated/torch.func.jvp.html",
+    "bestFor": "Forward-mode JVP API and unsupported-operator errors",
+    "opened": "2026-12-30"
   }
 }

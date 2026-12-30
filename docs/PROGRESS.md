@@ -22,7 +22,7 @@ Eigenvectors |  | planned | -
 Singular value decomposition |  | planned | -
 Low-rank approximation |  | planned | -
 Gradients | 5 | done | :/Derive steepest descent and test where a gradient step overshoots
-Chain rule and Jacobian-vector products | 31 | drafted | :/Carry a perturbation through a network by the chain rule
+Chain rule and Jacobian-vector products | 31 | reviewed | :/Carry a perturbation through a network by the chain rule
 Curvature and conditioning |  | planned | -
 Random variables | 6 | reviewed | :/Draft the chapters on random variables, expectation and variance
 Expectation | 7 | reviewed | :/Draft the chapters on random variables, expectation and variance
@@ -38,11 +38,11 @@ Maximum likelihood | 12 | reviewed | :/Draft the maximum likelihood chapter
 Priors and MAP |  | planned | -
 Statistical bias and variance |  | planned | -
 Gradient descent and SGD | 9 | reviewed | :/Draft the stochastic gradient descent chapter
-Momentum | 74 | drafted | :/Save recovered momentum and decay drafts
+Momentum | 74 | reviewed | :/Save recovered momentum and decay drafts
 Adam | 75 | reviewed | :/Draft the Adam chapter
-AdamW | 76 | drafted | :/Save recovered AdamW and warmup drafts
-Learning rate warmup | 77 | drafted | :/Save recovered AdamW and warmup drafts
-Learning rate decay | 78 | drafted | :/Save recovered momentum and decay drafts
+AdamW | 76 | reviewed | :/Save recovered AdamW and warmup drafts
+Learning rate warmup | 77 | reviewed | :/Save recovered AdamW and warmup drafts
+Learning rate decay | 78 | reviewed | :/Save recovered momentum and decay drafts
 
 ## 1. Classical ML
 

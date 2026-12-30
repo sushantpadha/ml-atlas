@@ -800,19 +800,19 @@
     "commit": ":/Save partly finished activation and residual chapters"
   },
   "momentum": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Save recovered momentum and decay drafts"
   },
   "decay": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Save recovered momentum and decay drafts"
   },
   "adamw": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Save recovered AdamW and warmup drafts"
   },
   "warmup": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Save recovered AdamW and warmup drafts"
   },
   "entropy": {
@@ -828,7 +828,7 @@
     "commit": ":/Save recovered probability drafts"
   },
   "chain": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Carry a perturbation through a network by the chain rule"
   },
   "kl": {

@@ -1378,6 +1378,7 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "momentum",
    "sgd"
   ],
   "tier": "supporting",
@@ -1392,6 +1393,11 @@
     "chapter": "sgd",
     "section": "spectral",
     "title": "Appendix: Heavy-ball roots and stationary covariance"
+   },
+   {
+    "chapter": "momentum",
+    "section": "quadratic",
+    "title": "The recurrence on a quadratic"
    }
   ]
  },
@@ -3635,7 +3641,7 @@
    {
     "chapter": "warmup",
     "section": "introduction",
-    "title": "A step size that is safe later but not at the start"
+    "title": "Large steps at the start of training"
    },
    {
     "chapter": "warmup",
@@ -3748,7 +3754,7 @@
    {
     "chapter": "warmup",
     "section": "introduction",
-    "title": "A step size that is safe later but not at the start"
+    "title": "Large steps at the start of training"
    },
    {
     "chapter": "heads",
@@ -3851,11 +3857,24 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "adam",
+   "adamw",
    "batchnorm"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "adam",
+    "section": "decoupled-decay",
+    "title": "Decoupled weight decay"
+   },
+   {
+    "chapter": "adamw",
+    "section": "evidence",
+    "title": "Evidence and scope"
+   }
+  ]
  },
  {
   "id": "1.2.693",
@@ -4098,6 +4117,11 @@
     "chapter": "adam",
     "section": "decoupled-decay",
     "title": "Decoupled weight decay"
+   },
+   {
+    "chapter": "adamw",
+    "section": "evidence",
+    "title": "Evidence and scope"
    },
    {
     "chapter": "adamw",
@@ -6587,7 +6611,7 @@
    {
     "chapter": "warmup",
     "section": "explanations",
-    "title": "Why the ramp helps"
+    "title": "Accounts of why the ramp helps"
    }
   ]
  },
@@ -7518,7 +7542,7 @@
    {
     "chapter": "warmup",
     "section": "explanations",
-    "title": "Why the ramp helps"
+    "title": "Accounts of why the ramp helps"
    },
    {
     "chapter": "block",
@@ -10596,7 +10620,7 @@
    {
     "chapter": "warmup",
     "section": "explanations",
-    "title": "Why the ramp helps"
+    "title": "Accounts of why the ramp helps"
    }
   ]
  },
@@ -14859,7 +14883,7 @@
    {
     "chapter": "warmup",
     "section": "explanations",
-    "title": "Why the ramp helps"
+    "title": "Accounts of why the ramp helps"
    }
   ]
  },
@@ -15154,7 +15178,7 @@
    {
     "chapter": "warmup",
     "section": "explanations",
-    "title": "Why the ramp helps"
+    "title": "Accounts of why the ramp helps"
    }
   ],
   "retired": [
@@ -17337,7 +17361,9 @@
  {
   "id": "1.2.895",
   "url": "https://docs.pytorch.org/docs/2.15/generated/torch.optim.SGD.html",
-  "title": "torch.optim.SGD.html (docs.pytorch.org)",
+  "title": "torch.optim.SGD",
+  "authors": "PyTorch",
+  "year": 2026,
   "tag": "docs",
   "fetched": "2026-12-30",
   "topics": [
@@ -17434,7 +17460,9 @@
  {
   "id": "1.2.905",
   "url": "https://docs.pytorch.org/docs/2.16/generated/torch.func.jvp.html",
-  "title": "torch.func.jvp.html (docs.pytorch.org)",
+  "title": "torch.func.jvp (PyTorch 2.16 documentation)",
+  "authors": "PyTorch",
+  "year": 2026,
   "tag": "docs",
   "fetched": "2026-12-30",
   "topics": [

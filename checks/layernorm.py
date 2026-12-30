@@ -105,3 +105,5 @@ torch.testing.assert_close(m(z)[0, 0], m(z[:1, :1])[0, 0])
 # Check-yourself answer for d = 2.
 torch.testing.assert_close(ln(torch.tensor([3., 7.])), torch.tensor([-1., 1.]))
 print("ok")
+
+torch.set_default_dtype(torch.float32)

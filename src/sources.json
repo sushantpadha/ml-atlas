@@ -372,8 +372,8 @@
     "authors": "Gao et al.",
     "year": 2021,
     "url": "https://arxiv.org/pdf/2101.06983",
-    "bestFor": "The four steps that cache embedding gradients and the reported overhead",
-    "opened": "2026-12-29"
+    "bestFor": "The four steps that cache embedding gradients, the reported overhead and the Table 1 retrieval comparison",
+    "opened": "2026-12-30"
   },
   "torchamp-examples": {
     "title": "Automatic Mixed Precision examples",
@@ -3698,6 +3698,125 @@
     "year": 2020,
     "url": "https://arxiv.org/pdf/2004.13336",
     "bestFor": "Sharded weight update in synchronous data parallelism",
+    "opened": "2026-12-30"
+  },
+  "shannon51": {
+    "title": "Prediction and Entropy of Printed English",
+    "authors": "Shannon",
+    "year": 1951,
+    "url": "https://sites.socsci.uci.edu/~rfutrell/teaching/itl-davis/readings/shannon1951prediction.pdf",
+    "bestFor": "Frequency estimates and guessing-based bounds on English entropy",
+    "opened": "2026-12-30"
+  },
+  "hartley28": {
+    "title": "Transmission of Information",
+    "authors": "Hartley",
+    "year": 1928,
+    "url": "https://monoskop.org/images/a/a6/Hartley_Ralph_VL_1928_Transmission_of_Information.pdf",
+    "bestFor": "Logarithmic information for equally likely sequences",
+    "opened": "2026-12-29"
+  },
+  "polyanskiy-wu": {
+    "title": "Information Theory: From Coding to Learning",
+    "authors": "Polyanskiy and Wu",
+    "year": 2025,
+    "url": "https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf",
+    "bestFor": "Divergence: chain rule, data processing, convexity and Pinsker",
+    "opened": "2026-12-30"
+  },
+  "mackay03": {
+    "title": "Information Theory, Inference, and Learning Algorithms",
+    "authors": "MacKay",
+    "year": 2003,
+    "url": "https://www.inference.org.uk/itprnn/book.pdf",
+    "bestFor": "Equation 2.34, self-information",
+    "opened": "2026-12-29"
+  },
+  "csiszar08": {
+    "title": "Axiomatic Characterizations of Information Measures",
+    "authors": "Csiszar",
+    "year": 2008,
+    "url": "https://doi.org/10.3390/e10030261",
+    "bestFor": "The history of entropy and alternative axiom systems",
+    "opened": "2026-12-29"
+  },
+  "paninski03": {
+    "title": "Estimation of Entropy and Mutual Information",
+    "authors": "Paninski",
+    "year": 2003,
+    "url": "https://www.stat.columbia.edu/~liam/research/pubs/info_est-nc.pdf",
+    "bestFor": "Plug-in bias, Miller-Madow correction and fixed-sample impossibility of unbiased entropy estimation",
+    "opened": "2026-12-30"
+  },
+  "ross-probability": {
+    "title": "A First Course in Probability, 8th ed.",
+    "authors": "Ross",
+    "year": 2010,
+    "url": "https://www.pearson.com/en-us/subject-catalog/p/first-course-in-probability-a/P200000006334",
+    "bestFor": "Section 10.3, discrete simulation by cumulative probabilities",
+    "opened": "2026-12-30"
+  },
+  "blitzstein-hwang": {
+    "title": "Introduction to Probability, 2nd ed.",
+    "authors": "Blitzstein and Hwang",
+    "year": 2019,
+    "url": "https://projects.iq.harvard.edu/stat110/home",
+    "bestFor": "Ordered sampling, the hypergeometric law and the probability integral transform",
+    "opened": "2026-12-29"
+  },
+  "laion400m": {
+    "title": "LAION-400M: Open Dataset of CLIP-Filtered 400 Million Image-Text Pairs",
+    "authors": "Schuhmann et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2111.02114",
+    "bestFor": "Section 3, data collection, filtering and deduplication",
+    "opened": "2026-12-30"
+  },
+  "tinyclip-loader": {
+    "title": "TinyCLIP training data loader",
+    "authors": "Microsoft Cream contributors",
+    "url": "https://github.com/microsoft/Cream/blob/a9e4359984d47924e588a12e5316ffccb095b98a/TinyCLIP/src/training/data.py",
+    "bestFor": "Shard resampling and buffered shuffling",
+    "opened": "2026-12-30"
+  },
+  "owen-mc": {
+    "title": "Monte Carlo Theory, Methods and Examples",
+    "authors": "Owen",
+    "year": 2013,
+    "url": "https://artowen.su.domains/mc/",
+    "bestFor": "Chapters 2 and 8, standard errors, tail limitations and dependent pairs",
+    "opened": "2026-12-30"
+  },
+  "kingma-welling": {
+    "title": "Auto-Encoding Variational Bayes",
+    "authors": "Kingma and Welling",
+    "year": 2013,
+    "url": "https://arxiv.org/pdf/1312.6114",
+    "bestFor": "Appendix B, the Gaussian KL penalty",
+    "opened": "2026-12-30"
+  },
+  "layernorm": {
+    "title": "Layer Normalization",
+    "authors": "Ba, Kiros and Hinton",
+    "year": 2016,
+    "url": "https://arxiv.org/pdf/1607.06450",
+    "bestFor": "Equation 3 for the definition and table 1 for the invariances",
+    "opened": "2026-12-30"
+  },
+  "triton-paper": {
+    "title": "Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations",
+    "authors": "Tillet, Kung and Cox",
+    "year": 2019,
+    "url": "https://www.eecs.harvard.edu/~htk/publication/2019-mapl-tillet-kung-cox.pdf",
+    "bestFor": "Sections 1 and 5.2 on tiles and compiler passes",
+    "opened": "2026-12-30"
+  },
+  "torch-matmul-precision": {
+    "title": "torch.set_float32_matmul_precision",
+    "authors": "PyTorch contributors",
+    "year": 2026,
+    "url": "https://docs.pytorch.org/docs/stable/generated/torch.set_float32_matmul_precision.html",
+    "bestFor": "Default float32 precision and TF32",
     "opened": "2026-12-30"
   }
 }

@@ -36,7 +36,7 @@
     "commit": ":/Share matrix tiles inside a thread block and choose the tile width"
   },
   "tensor-cores": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Explain matrix units by the inputs they reuse"
   },
   "precision": {
@@ -52,11 +52,11 @@
     "commit": ":/Replay groups of layers to shrink the activation peak"
   },
   "effective-batch": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Recover the missing negatives from cached embedding gradients"
   },
   "accumulation": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Build one optimiser step from several microbatches"
   },
   "attention-io": {
@@ -96,11 +96,11 @@
     "commit": ":/Count cycles per unit to compare attention kernels after version 3"
   },
   "triton": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Write a fused softmax and a tiled attention kernel in Triton"
   },
   "torch-compile": {
-    "status": "drafted",
+    "status": "reviewed",
     "commit": ":/Fuse a chain of operations and count the graph breaks"
   },
   "profiling": {
@@ -826,5 +826,17 @@
   "monte-carlo": {
     "status": "drafted",
     "commit": ":/Save recovered probability drafts"
+  },
+  "chain": {
+    "status": "drafted",
+    "commit": ":/Carry a perturbation through a network by the chain rule"
+  },
+  "kl": {
+    "status": "drafted",
+    "commit": ":/Draft the KL divergence chapter"
+  },
+  "layernorm": {
+    "status": "drafted",
+    "commit": ":/Draft layernorm"
   }
 }

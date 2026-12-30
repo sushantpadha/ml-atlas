@@ -2411,4 +2411,63 @@ export const revision: Record<string, Review> = {
       ],
     ],
   },
+  entropy: {
+    after: "teacher",
+    question: "Can observing that both pairs share a concept raise the entropy of the teacher's caption label?",
+    answer: "Yes. In that condition the teacher row is uniform and its entropy exceeds the marginal label entropy. Conditional entropy averages over both conditions, and that average is lower than the marginal entropy.",
+    recall: [
+      ["extremes", "Prove the finite-alphabet entropy bound and identify the equality case."],
+      ["chain-rule", "Derive conditional entropy from the factorisation of a joint law."],
+      ["conditioning", "Give a case where one observation raises entropy although the average falls."],
+    ],
+  },
+  sampling: {
+    after: "replacement",
+    question: "Every position of a batch is uniform over the records. What event distinguishes a batch drawn with replacement from a batch drawn without replacement?",
+    answer: "There is a repeated index. Its probability is zero without replacement and equals one minus the product of the successive probabilities of drawing a fresh index with replacement. This difference is the total variation distance.",
+    recall: [
+      ["inverse", "Derive the CDF of the quantile transform applied to a uniform draw."],
+      ["replacement", "Explain why the two replacement rules have uniform marginals."],
+      ["construction", "Write the law of a record after source weighting and filtering."],
+    ],
+  },
+  "monte-carlo": {
+    after: "dependence",
+    question: "Every loss is stored twice. What changes when you use all rows to compute a mean and its standard error?",
+    answer: "The mean is the same. Counting copies as independent underestimates the standard error by a factor approaching the square root of two.",
+    recall: [
+      ["standard-error", "Derive the variance of the mean of independent draws and state the assumptions of the normal interval."],
+      ["dependence", "Identify the independent units in the toy contrastive loss."],
+      ["tails", "Explain how a finite-variance loss can give a zero estimated standard error."],
+    ],
+  },
+  kl: {
+    after: "processing",
+    question: "Two classes of a teacher and a student are merged into one. When does the divergence between them stay the same?",
+    answer: "When the two have the same conditional distribution within the merged pair, among cases where the teacher reaches it. Otherwise it falls, given that it was finite.",
+    recall: [
+      ["chain", "State the chain rule and say which law averages the conditional term."],
+      ["processing", "Derive data processing by factoring one joint law in two orders."],
+      ["pinsker", "Reduce Pinsker's inequality to two outcomes and say why the converse fails."],
+    ],
+  },
+  chain: {
+    after: "example",
+    question: "A unit is inactive at the current weights. Can a perturbation of its input still change the loss?",
+    answer: "Not to first order, since the derivative there is zero. A finite step that switches the unit on can, and the first-order prediction misses it.",
+    recall: [
+      ["chain-rule", "Derivatives compose when each map is differentiable where it is evaluated. Partial derivatives alone are not enough."],
+      ["jvp", "Carry a tangent beside each value. No Jacobian is ever formed."],
+    ],
+  },
+  layernorm: {
+    after: "invariance",
+    question: "Multiply only the last column of the example matrix by ten. Does layer norm change only the last output?",
+    answer: "No. The mean and spread are shared by all three neurons, so all the normalised values can change.",
+    recall: [
+      ["axis", "Say which entries share one mean and variance in a batch of sequences."],
+      ["backward", "Name the two projections and the directions of the input that receive no gradient."],
+      ["stream", "List the writers that must be scaled together for the logits to stay the same."],
+    ],
+  },
 };

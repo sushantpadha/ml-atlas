@@ -131,3 +131,5 @@ evidence = joint.sum()
 bound = (r * (joint / r).log()).sum()
 torch.testing.assert_close(evidence.log() - bound, KL(r, joint / evidence))
 print("ok")
+
+torch.set_default_dtype(torch.float32)

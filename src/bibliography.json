@@ -583,15 +583,23 @@
  {
   "id": "1.2.891",
   "url": "https://artowen.su.domains/mc/",
-  "title": "mc (artowen.su.domains)",
+  "title": "Monte Carlo Theory, Methods and Examples",
+  "authors": "Owen",
+  "year": 2013,
   "tag": "web",
   "fetched": "2026-12-30",
   "topics": [
    "monte-carlo"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "monte-carlo",
+    "section": "",
+    "title": "Sources"
+   }
+  ]
  },
  {
   "id": "1.1.138",
@@ -956,6 +964,27 @@
     "chapter": "softmax",
     "section": "large",
     "title": "Large output spaces"
+   }
+  ]
+ },
+ {
+  "id": "1.2.903",
+  "url": "https://arxiv.org/abs/1312.6114",
+  "title": "Auto-Encoding Variational Bayes",
+  "authors": "Kingma & Welling",
+  "year": 2013,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "kl"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "kl",
+    "section": "gaussians",
+    "title": "Gaussian and nearby laws"
    }
   ]
  },
@@ -1510,6 +1539,7 @@
   "fetched": "2026-12-29",
   "topics": [
    "backprop",
+   "chain",
    "gradients"
   ],
   "tier": "core",
@@ -1529,6 +1559,16 @@
     "chapter": "backprop",
     "section": "systems",
     "title": "Automatic differentiation systems"
+   },
+   {
+    "chapter": "chain",
+    "section": "jvp",
+    "title": "Jacobian-vector products"
+   },
+   {
+    "chapter": "chain",
+    "section": "problem",
+    "title": "Effect of an early change on a later loss"
    }
   ],
   "retired": [
@@ -2494,7 +2534,7 @@
   ]
  },
  {
-  "id": "1.2.400",
+  "id": "1.1.149",
   "url": "https://arxiv.org/abs/1607.06450",
   "title": "Layer Normalization",
   "authors": "Ba et al.",
@@ -2503,11 +2543,27 @@
   "fetched": "2026-12-29",
   "topics": [
    "batchnorm",
-   "block"
+   "block",
+   "layernorm"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
+   {
+    "chapter": "layernorm",
+    "section": "evidence",
+    "title": "Evidence and limits"
+   },
+   {
+    "chapter": "layernorm",
+    "section": "introduction",
+    "title": "Introduction and history"
+   },
+   {
+    "chapter": "layernorm",
+    "section": "invariance",
+    "title": "Invariances"
+   },
    {
     "chapter": "block",
     "section": "stack",
@@ -2518,6 +2574,9 @@
     "section": "wires",
     "title": "Residual updates and the placement of layer norm"
    }
+  ],
+  "retired": [
+   "1.2.400"
   ]
  },
  {
@@ -3139,6 +3198,7 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "accumulation",
    "adam",
    "data-parallel",
    "momentum",
@@ -3157,6 +3217,11 @@
     "chapter": "data-parallel",
     "section": "same",
     "title": "Averaging gradients across GPUs"
+   },
+   {
+    "chapter": "accumulation",
+    "section": "cost",
+    "title": "Memory, time and gradient noise"
    },
    {
     "chapter": "sgd",
@@ -3231,6 +3296,7 @@
    "block",
    "gpt",
    "heads",
+   "layernorm",
    "masks",
    "positions",
    "redundancy",
@@ -3270,6 +3336,11 @@
     "chapter": "gpt",
     "section": "history",
     "title": "Markov sources, neural language models and GPT"
+   },
+   {
+    "chapter": "layernorm",
+    "section": "introduction",
+    "title": "Introduction and history"
    },
    {
     "chapter": "warmup",
@@ -4097,7 +4168,7 @@
   ]
  },
  {
-  "id": "1.2.337",
+  "id": "1.1.148",
   "url": "https://arxiv.org/abs/1803.08494",
   "title": "Group Normalization",
   "authors": "Wu & He",
@@ -4105,11 +4176,26 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "batchnorm"
+   "batchnorm",
+   "layernorm"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "layernorm",
+    "section": "axis",
+    "title": "The axis of normalisation"
+   },
+   {
+    "chapter": "layernorm",
+    "section": "evidence",
+    "title": "Evidence and limits"
+   }
+  ],
+  "retired": [
+   "1.2.337"
+  ]
  },
  {
   "id": "1.2.403",
@@ -8232,7 +8318,7 @@
   ]
  },
  {
-  "id": "1.2.622",
+  "id": "1.1.152",
   "url": "https://arxiv.org/abs/2101.06983",
   "title": "Scaling Deep Contrastive Learning Batch Size under Memory Limited Setup",
   "authors": "Gao et al.",
@@ -8242,14 +8328,27 @@
   "topics": [
    "effective-batch"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "effective-batch",
-    "section": "",
-    "title": "Sources"
+    "section": "choose",
+    "title": "Alternatives and when to use them"
+   },
+   {
+    "chapter": "effective-batch",
+    "section": "price",
+    "title": "Computational cost"
+   },
+   {
+    "chapter": "effective-batch",
+    "section": "split",
+    "title": "Gradient caching"
    }
+  ],
+  "retired": [
+   "1.2.622"
   ]
  },
  {
@@ -11384,7 +11483,8 @@
    "flashattention",
    "flashattention-2",
    "flashattention-3",
-   "flashattention-backward"
+   "flashattention-backward",
+   "tensor-cores"
   ],
   "tier": "core",
   "cited": true,
@@ -11413,6 +11513,11 @@
     "chapter": "flashattention-3",
     "section": "",
     "title": "Sources"
+   },
+   {
+    "chapter": "tensor-cores",
+    "section": "rest",
+    "title": "The cost of the other operations"
    },
    {
     "chapter": "attention-tiling",
@@ -13036,7 +13141,8 @@
   "fetched": "2026-12-29",
   "topics": [
    "flashattention-3",
-   "flashattention-later"
+   "flashattention-later",
+   "triton"
   ],
   "tier": "core",
   "cited": true,
@@ -13055,6 +13161,11 @@
     "chapter": "flashattention-3",
     "section": "pingpong",
     "title": "Ping-pong scheduling"
+   },
+   {
+    "chapter": "triton",
+    "section": "limits",
+    "title": "Choices left to the author"
    }
   ],
   "retired": [
@@ -13309,11 +13420,17 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "accumulation",
    "rlvr"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
+   {
+    "chapter": "accumulation",
+    "section": "exact",
+    "title": "Exactness of the accumulated gradient"
+   },
    {
     "chapter": "rlvr",
     "section": "machine",
@@ -13597,11 +13714,23 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "batchnorm"
+   "batchnorm",
+   "layernorm"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "layernorm",
+    "section": "evidence",
+    "title": "Evidence and limits"
+   },
+   {
+    "chapter": "layernorm",
+    "section": "values",
+    "title": "Effect on activation values"
+   }
+  ]
  },
  {
   "id": "1.1.95",
@@ -15273,7 +15402,7 @@
   ]
  },
  {
-  "id": "1.2.564",
+  "id": "1.1.151",
   "url": "https://docs.pytorch.org/assets/pytorch2-2.pdf",
   "title": "PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation",
   "authors": "Ansel et al.",
@@ -15283,14 +15412,27 @@
   "topics": [
    "torch-compile"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "torch-compile",
-    "section": "",
-    "title": "Sources"
+    "section": "breaks",
+    "title": "Graph breaks"
+   },
+   {
+    "chapter": "torch-compile",
+    "section": "capture",
+    "title": "Recording operations and reusing the record"
+   },
+   {
+    "chapter": "torch-compile",
+    "section": "evidence",
+    "title": "Measured speedups and their limits"
    }
+  ],
+  "retired": [
+   "1.2.564"
   ]
  },
  {
@@ -15387,6 +15529,25 @@
     "chapter": "checkpointing",
     "section": "limits",
     "title": "Conditions and limits"
+   }
+  ]
+ },
+ {
+  "id": "1.2.905",
+  "url": "https://docs.pytorch.org/docs/2.16/generated/torch.func.jvp.html",
+  "title": "torch.func.jvp.html (docs.pytorch.org)",
+  "tag": "docs",
+  "fetched": "2026-12-30",
+  "topics": [
+   "chain"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "chain",
+    "section": "jvp",
+    "title": "Jacobian-vector products"
    }
   ]
  },
@@ -15497,8 +15658,8 @@
   "cites": [
    {
     "chapter": "accumulation",
-    "section": "",
-    "title": "Sources"
+    "section": "exact",
+    "title": "Exactness of the accumulated gradient"
    },
    {
     "chapter": "loss-scaling",
@@ -15685,6 +15846,27 @@
     "chapter": "gpt",
     "section": "shift",
     "title": "Causal masking and shifted targets"
+   }
+  ]
+ },
+ {
+  "id": "1.2.906",
+  "url": "https://docs.pytorch.org/docs/stable/generated/torch.set_float32_matmul_precision.html",
+  "title": "torch.set_float32_matmul_precision",
+  "authors": "PyTorch",
+  "year": 2026,
+  "tag": "docs",
+  "fetched": "2026-12-30",
+  "topics": [
+   "tensor-cores"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "tensor-cores",
+    "section": "rest",
+    "title": "The cost of the other operations"
    }
   ]
  },
@@ -16072,8 +16254,10 @@
   "id": "1.2.803",
   "url": "https://doi.org/10.3390/e10030261",
   "title": "Axiomatic Characterizations of Information Measures",
+  "authors": "Csiszar",
+  "year": 2008,
   "tag": "paper",
-  "fetched": "2026-12-30",
+  "fetched": "2026-12-29",
   "topics": [
    "entropy"
   ],
@@ -16555,7 +16739,8 @@
  {
   "id": "1.2.889",
   "url": "https://github.com/microsoft/Cream/blob/a9e4359984d47924e588a12e5316ffccb095b98a/TinyCLIP/src/training/data.py",
-  "title": "data.py (github.com)",
+  "title": "TinyCLIP training data loader",
+  "authors": "Microsoft Cream",
   "tag": "code",
   "fetched": "2026-12-30",
   "topics": [
@@ -16585,6 +16770,25 @@
   "cites": []
  },
  {
+  "id": "1.2.909",
+  "url": "https://github.com/mlfoundations/open_clip/blob/ae8a58aaefcf99658824f966f134acf355ec19dd/src/open_clip_train/utils.py",
+  "title": "utils.py (github.com)",
+  "tag": "code",
+  "fetched": "2026-12-30",
+  "topics": [
+   "effective-batch"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "effective-batch",
+    "section": "split",
+    "title": "Gradient caching"
+   }
+  ]
+ },
+ {
   "id": "1.2.827",
   "url": "https://github.com/mlfoundations/open_clip/blob/v2.32.0/README.md",
   "title": "open_clip/README.md at v2.32.0 · mlfoundations/open_clip · GitHub",
@@ -16601,6 +16805,44 @@
     "chapter": "a1",
     "section": "spec",
     "title": "Two runs, one record each"
+   }
+  ]
+ },
+ {
+  "id": "1.2.904",
+  "url": "https://github.com/mlfoundations/open_clip/blob/v2.32.0/src/open_clip/loss.py",
+  "title": "loss.py (github.com)",
+  "tag": "code",
+  "fetched": "2026-12-30",
+  "topics": [
+   "effective-batch"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "effective-batch",
+    "section": "choose",
+    "title": "Alternatives and when to use them"
+   }
+  ]
+ },
+ {
+  "id": "1.2.907",
+  "url": "https://github.com/mlfoundations/open_clip/blob/v2.32.0/src/open_clip_train/train.py",
+  "title": "train.py (github.com)",
+  "tag": "code",
+  "fetched": "2026-12-30",
+  "topics": [
+   "effective-batch"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "effective-batch",
+    "section": "split",
+    "title": "Gradient caching"
    }
   ]
  },
@@ -17303,7 +17545,7 @@
   ]
  },
  {
-  "id": "1.2.439",
+  "id": "1.1.150",
   "url": "https://horace.io/brrr_intro.html",
   "title": "Making Deep Learning Go Brrrr From First Principles",
   "authors": "Horace He",
@@ -17315,7 +17557,7 @@
    "roofline",
    "torch-compile"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
@@ -17330,9 +17572,12 @@
    },
    {
     "chapter": "torch-compile",
-    "section": "",
-    "title": "Sources"
+    "section": "eager",
+    "title": "The cost of eager execution"
    }
+  ],
+  "retired": [
+   "1.2.439"
   ]
  },
  {
@@ -17427,7 +17672,8 @@
    "precision",
    "roofline",
    "structured",
-   "tensor-cores"
+   "tensor-cores",
+   "torch-compile"
   ],
   "tier": "core",
   "cited": true,
@@ -17494,8 +17740,8 @@
    },
    {
     "chapter": "tensor-cores",
-    "section": "",
-    "title": "Sources"
+    "section": "operands",
+    "title": "Operand reuse in a matrix product"
    },
    {
     "chapter": "memory",
@@ -17521,6 +17767,11 @@
     "chapter": "attention-tiling",
     "section": "count",
     "title": "Memory traffic and space"
+   },
+   {
+    "chapter": "torch-compile",
+    "section": "eager",
+    "title": "The cost of eager execution"
    }
   ],
   "retired": [
@@ -17580,8 +17831,7 @@
    "flashattention-later",
    "gpu-tiled-matmul",
    "memory",
-   "occupancy",
-   "tensor-cores"
+   "occupancy"
   ],
   "tier": "supporting",
   "cited": true,
@@ -17598,11 +17848,6 @@
    },
    {
     "chapter": "occupancy",
-    "section": "",
-    "title": "Sources"
-   },
-   {
-    "chapter": "tensor-cores",
     "section": "",
     "title": "Sources"
    },
@@ -17628,6 +17873,7 @@
    "fsdp",
    "interconnects",
    "pipeline-parallel",
+   "tensor-cores",
    "tensor-parallel",
    "zero"
   ],
@@ -17693,6 +17939,16 @@
     "chapter": "pipeline-parallel",
     "section": "mix",
     "title": "Comparison with tensor and data parallelism"
+   },
+   {
+    "chapter": "tensor-cores",
+    "section": "check",
+    "title": "Check yourself"
+   },
+   {
+    "chapter": "tensor-cores",
+    "section": "rest",
+    "title": "The cost of the other operations"
    },
    {
     "chapter": "tensor-parallel",
@@ -18347,10 +18603,7 @@
   "topics": [
    "adamw",
    "decay",
-   "entropy",
    "momentum",
-   "monte-carlo",
-   "sampling",
    "warmup"
   ],
   "tier": "supporting",
@@ -18358,11 +18611,6 @@
   "cites": [
    {
     "chapter": "adamw",
-    "section": "",
-    "title": "Sources"
-   },
-   {
-    "chapter": "entropy",
     "section": "",
     "title": "Sources"
    },
@@ -18378,16 +18626,6 @@
    },
    {
     "chapter": "momentum",
-    "section": "",
-    "title": "Sources"
-   },
-   {
-    "chapter": "monte-carlo",
-    "section": "",
-    "title": "Sources"
-   },
-   {
-    "chapter": "sampling",
     "section": "",
     "title": "Sources"
    }
@@ -18407,7 +18645,9 @@
  {
   "id": "1.2.341",
   "url": "https://monoskop.org/images/a/a6/Hartley_Ralph_VL_1928_Transmission_of_Information.pdf",
-  "title": "Hartley_Ralph_VL_1928_Transmission_of_Information.pdf (monoskop.org)",
+  "title": "Transmission of Information",
+  "authors": "Hartley",
+  "year": 1928,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
@@ -18622,8 +18862,8 @@
   "cites": [
    {
     "chapter": "triton",
-    "section": "",
-    "title": "Sources"
+    "section": "level",
+    "title": "The tile as the unit of programming"
    }
   ]
  },
@@ -18945,11 +19185,14 @@
  {
   "id": "1.1.134",
   "url": "https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf",
-  "title": "Information Theory",
+  "title": "Information Theory: From Coding to Learning",
+  "authors": "Polyanskiy & Wu",
+  "year": 2025,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "entropy"
+   "entropy",
+   "kl"
   ],
   "tier": "core",
   "cited": true,
@@ -18968,6 +19211,31 @@
     "chapter": "entropy",
     "section": "variants",
     "title": "Other measures of uncertainty"
+   },
+   {
+    "chapter": "kl",
+    "section": "chain",
+    "title": "The chain rule"
+   },
+   {
+    "chapter": "kl",
+    "section": "gaussians",
+    "title": "Gaussian and nearby laws"
+   },
+   {
+    "chapter": "kl",
+    "section": "pinsker",
+    "title": "Pinsker's inequality"
+   },
+   {
+    "chapter": "kl",
+    "section": "processing",
+    "title": "The data processing inequality"
+   },
+   {
+    "chapter": "kl",
+    "section": "separation",
+    "title": "Asymmetry and support"
    }
   ],
   "retired": [
@@ -19991,9 +20259,11 @@
  {
   "id": "1.1.139",
   "url": "https://projects.iq.harvard.edu/stat110/home",
-  "title": "home (projects.iq.harvard.edu)",
+  "title": "Introduction to Probability, 2nd ed.",
+  "authors": "Blitzstein & Hwang",
+  "year": 2019,
   "tag": "web",
-  "fetched": "2026-12-30",
+  "fetched": "2026-12-29",
   "topics": [
    "monte-carlo",
    "sampling",
@@ -20107,8 +20377,8 @@
    },
    {
     "chapter": "effective-batch",
-    "section": "",
-    "title": "Sources"
+    "section": "split",
+    "title": "Gradient caching"
    },
    {
     "chapter": "accumulation",
@@ -20320,7 +20590,9 @@
  {
   "id": "1.2.893",
   "url": "https://sites.socsci.uci.edu/~rfutrell/teaching/itl-davis/readings/shannon1951prediction.pdf",
-  "title": "shannon1951prediction.pdf (sites.socsci.uci.edu)",
+  "title": "Prediction and Entropy of Printed English",
+  "authors": "Shannon",
+  "year": 1951,
   "tag": "notes",
   "fetched": "2026-12-30",
   "topics": [
@@ -20611,8 +20883,8 @@
    },
    {
     "chapter": "triton",
-    "section": "",
-    "title": "Sources"
+    "section": "limits",
+    "title": "Choices left to the author"
    }
   ]
  },
@@ -20625,21 +20897,15 @@
   "tag": "docs",
   "fetched": "2026-12-29",
   "topics": [
-   "torch-compile",
    "triton"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
    {
-    "chapter": "torch-compile",
-    "section": "",
-    "title": "Sources"
-   },
-   {
     "chapter": "triton",
-    "section": "",
-    "title": "Sources"
+    "section": "fuse",
+    "title": "A fused softmax over rows"
    }
   ]
  },
@@ -20659,8 +20925,8 @@
   "cites": [
    {
     "chapter": "triton",
-    "section": "",
-    "title": "Sources"
+    "section": "limits",
+    "title": "Choices left to the author"
    }
   ]
  },
@@ -21402,6 +21668,33 @@
   "cites": []
  },
  {
+  "id": "1.2.908",
+  "url": "https://www.eecs.harvard.edu/~htk/publication/2019-mapl-tillet-kung-cox.pdf",
+  "title": "Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations",
+  "authors": "Tillet et al.",
+  "year": 2019,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "tensor-cores",
+   "triton"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "tensor-cores",
+    "section": "appetite",
+    "title": "Tile sizes for faster arithmetic"
+   },
+   {
+    "chapter": "triton",
+    "section": "level",
+    "title": "The tile as the unit of programming"
+   }
+  ]
+ },
+ {
   "id": "1.2.356",
   "url": "https://www.eia.gov/tools/faqs/faq.php?id=97&t=3",
   "title": "How much electricity does an American home use?",
@@ -21447,6 +21740,8 @@
   "id": "1.2.374",
   "url": "https://www.inference.org.uk/itprnn/book.pdf",
   "title": "Information Theory, Inference, and Learning Algorithms",
+  "authors": "MacKay",
+  "year": 2003,
   "tag": "book",
   "fetched": "2026-12-29",
   "topics": [
@@ -21706,6 +22001,7 @@
    "k-means",
    "kernel-regression",
    "kernels",
+   "kl",
    "lasso",
    "linear",
    "logistic",
@@ -21806,6 +22102,11 @@
     "chapter": "kernels",
     "section": "valid",
     "title": "Positive semidefinite kernels"
+   },
+   {
+    "chapter": "kl",
+    "section": "",
+    "title": "Sources"
    },
    {
     "chapter": "lasso",
@@ -21925,6 +22226,7 @@
   "topics": [
    "cross-entropy",
    "entropy",
+   "kl",
    "mle"
   ],
   "tier": "core",
@@ -21959,6 +22261,11 @@
     "chapter": "cross-entropy",
     "section": "likelihood",
     "title": "Maximum likelihood as KL projection"
+   },
+   {
+    "chapter": "kl",
+    "section": "excess",
+    "title": "The excess log loss"
    }
   ]
  },
@@ -22185,8 +22492,13 @@
    },
    {
     "chapter": "tensor-cores",
-    "section": "",
-    "title": "Sources"
+    "section": "appetite",
+    "title": "Tile sizes for faster arithmetic"
+   },
+   {
+    "chapter": "tensor-cores",
+    "section": "rest",
+    "title": "The cost of the other operations"
    },
    {
     "chapter": "training-compute",
@@ -22221,7 +22533,9 @@
  {
   "id": "1.2.892",
   "url": "https://www.pearson.com/en-us/subject-catalog/p/first-course-in-probability-a/P200000006334",
-  "title": "P200000006334 (www.pearson.com)",
+  "title": "A First Course in Probability, 8th ed.",
+  "authors": "Ross",
+  "year": 2010,
   "tag": "web",
   "fetched": "2026-12-30",
   "topics": [
@@ -22380,6 +22694,8 @@
   "id": "1.1.132",
   "url": "https://www.stat.columbia.edu/~liam/research/pubs/info_est-nc.pdf",
   "title": "Estimation of Entropy and Mutual Information",
+  "authors": "Paninski",
+  "year": 2003,
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [

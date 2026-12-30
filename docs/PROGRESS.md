@@ -22,7 +22,7 @@ Eigenvectors |  | planned | -
 Singular value decomposition |  | planned | -
 Low-rank approximation |  | planned | -
 Gradients | 5 | done | :/Derive steepest descent and test where a gradient step overshoots
-Chain rule and Jacobian-vector products | 31 | planned | -
+Chain rule and Jacobian-vector products | 31 | drafted | :/Carry a perturbation through a network by the chain rule
 Curvature and conditioning |  | planned | -
 Random variables | 6 | drafted | :/Draft the chapters on random variables, expectation and variance
 Expectation | 7 | drafted | :/Draft the chapters on random variables, expectation and variance
@@ -33,7 +33,7 @@ Sampling | 8 | drafted | :/Save recovered probability drafts
 Monte Carlo estimates | 48 | drafted | :/Save recovered probability drafts
 Entropy | 10 | drafted | :/Save recovered probability drafts
 Cross-entropy | 11 | drafted | :/Draft the cross-entropy chapter
-KL divergence | 54 | planned | -
+KL divergence | 54 | drafted | :/Draft the KL divergence chapter
 Maximum likelihood | 12 | drafted | :/Draft the maximum likelihood chapter
 Priors and MAP |  | planned | -
 Statistical bias and variance |  | planned | -
@@ -88,7 +88,7 @@ VGG |  | planned | -
 Inception |  | planned | -
 Residual connections | 33 | drafted | :/Save partly finished activation and residual chapters
 Batch norm |  | planned | -
-Layer norm | 34 | planned | -
+Layer norm | 34 | drafted | :/Draft layernorm
 Regularisation |  | planned | -
 Data augmentation |  | planned | -
 Word2vec |  | planned | -
@@ -206,12 +206,12 @@ Coalesced access |  | reviewed | :/Count the packets a warp fetches for each ind
 Naive matmul |  | drafted | :/Write the threadwise and cache-tiled matrix products
 Matmul tiled for caches |  | drafted | :/Write the threadwise and cache-tiled matrix products
 Matmul tiled for GPUs |  | reviewed | :/Share matrix tiles inside a thread block and choose the tile width
-Tensor cores |  | drafted | :/Explain matrix units by the inputs they reuse
+Tensor cores |  | reviewed | :/Explain matrix units by the inputs they reuse
 Mixed precision | 68 | reviewed | :/Freeze a float16 weight and keep a master copy
 Loss scaling |  | reviewed | :/Slide float16 gradients into range by scaling the loss
 Activation checkpointing | 69 | reviewed | :/Replay groups of layers to shrink the activation peak
-Gradient accumulation | 70 | drafted | :/Build one optimiser step from several microbatches
-Effective batch and contrastive negatives | 79 | drafted | :/Recover the missing negatives from cached embedding gradients
+Gradient accumulation | 70 | reviewed | :/Build one optimiser step from several microbatches
+Effective batch and contrastive negatives | 79 | reviewed | :/Recover the missing negatives from cached embedding gradients
 Attention reads and writes |  | reviewed | :/Count every trip that ordinary attention makes to memory
 The matrix that does not fit |  | reviewed | :/Show that the score matrix outgrows every fast memory
 Tile attention |  | reviewed | :/Tile the two products of attention and leave the softmax out
@@ -222,8 +222,8 @@ FlashAttention backward |  | done | :/Rebuild attention patches in the backward 
 FlashAttention-2 |  | reviewed | :/Find the three gaps left after the traffic was gone
 FlashAttention-3 |  | reviewed | :/Overlap softmax with products and rotate before rounding to 8 bits
 After FlashAttention-3 |  | reviewed | :/Count cycles per unit to compare attention kernels after version 3
-Triton |  | drafted | :/Write a fused softmax and a tiled attention kernel in Triton
-torch.compile |  | drafted | :/Fuse a chain of operations and count the graph breaks
+Triton |  | reviewed | :/Write a fused softmax and a tiled attention kernel in Triton
+torch.compile |  | reviewed | :/Fuse a chain of operations and count the graph breaks
 Profiling GPU work |  | reviewed | :/Find the limit by asking three questions in order
 GPU interconnects |  | reviewed | :/Price each path out of a GPU in missed operations
 Collective communication |  | reviewed | :/Follow a sum around a ring and split it into two halves

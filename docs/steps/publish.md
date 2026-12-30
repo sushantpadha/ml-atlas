@@ -6,7 +6,7 @@ The coordinating session does this for a batch, on `main`. It is the only step t
 
 1. **Confirm.** The first line of each review file starts with `PASS`. Spot-check one reported fix against its source.
 2. **Merge** the branches. If a generated plan conflicts, take either side and regenerate it in step 5.
-3. **Apply** the proposed source and notation entries. Add new source ids to `research.sources` in the chapter-plan. Set `status: published`.
+3. **Apply** the proposed source and notation entries. Add new source ids to `research.sources` in the chapter-plan. Set `status: published`. For a worked-solutions update alone, keep the existing status.
 4. **Glossary.** Apply the proposed entries. Then read every excerpt from these two commands, and fix each one whose sense differs from the entry's:
    - `npm run glossary -- --hits <entry>...` for new or changed entries
    - `npm run glossary -- --in <id>...` for new chapters, since a new chapter can use an old name in another sense

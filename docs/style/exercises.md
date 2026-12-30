@@ -21,5 +21,6 @@ recall:
 - `after` and `section` are section ids of the chapter. The prompt appears at the end of the `after` section, so choose the one just before the answer. A section shows only one prompt.
 - Both lists are optional, but an empty file is an error.
 - `prediction` and `recall` show plain text, so they cannot hold math. Put a question that needs math under Check yourself.
-- An `apply` problem is solvable from the chapter alone. Verify computed answers in `checks/<id>.py`.
+- Use `apply` problems to build mathematical maturity. Ask the student to prove a claim, find a counterexample, apply a result in an unfamiliar setting or combine ideas from earlier chapters. Link any prerequisites the problem uses.
+- Verify computed answers in `checks/<id>.py`.
 - Write questions and answers in the chapter's voice.

@@ -13,6 +13,7 @@ Work top-down. Settle what the chapter covers, then its structure, then its fact
 | 5 | [Connect](steps/connect.md) | The text and part-plan | Links, graph-edges and exercises where they help | Each kind has been considered. Adding nothing is a valid result. |
 | 6 | [Review](steps/review.md) | The finished chapter | Rewritten prose and a review verdict | The argument flows, the voice fits, and the links and exercises help |
 | 7 | [Publish](steps/publish.md) | Both verdicts and the proposed entries | A merged branch, updated shared lists, new plans, status `published` | Every match of a new glossary term has the right sense, the repo checks pass, and it is pushed. The owner sets `done` after reading. |
+| 8 | [Worked solutions](steps/solutions.md) (optional) | Exercises | Hidden explanations | The reader can see how to find the solution. Chapter status stays unchanged. |
 
 Related chapters go through Scope together. A chapter with a `coveredBy` edge skips Research and uses that survey's pack.
 
@@ -24,7 +25,7 @@ Commits end each step, and only Publish pushes. A step edits its own chapter's f
 
 The `status` key in `book/chapter-plans/<id>.md` holds it, and `npm run check` compares it with the files.
 
-Each status records the last step completed. The owner signs off separately.
+Each status records the last required step completed. The owner signs off separately.
 
 | Step | Status | What the reader can expect |
 | --- | --- | --- |
@@ -65,7 +66,7 @@ A step loads only the ones it needs. Review loads them all.
 | `sources.md` | Which sources to trust, the PDF tool, how to propose an entry | Research, Check |
 | `figures.md` | When to copy or draw, captions, size | Research, Draft, Check |
 | `graph-edges.md` | What each kind of edge means, and which chapter owns a shared fact | Scope, Connect |
-| `exercises.md` | The three kinds, where each goes, and what makes one useful | Connect |
+| `exercises.md` | The three kinds, where each goes, and what makes one useful | Connect, Worked solutions |
 | `glossary.md` | What counts as a term, how to write an entry, how names match | Check, Publish |
 | `mdx.md` | Blocks, links, citations, section ids | Draft, Connect, and Check when it edits code or citations |
 

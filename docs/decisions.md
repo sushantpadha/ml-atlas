@@ -15,6 +15,7 @@ Replaced decisions live in git history. When a choice changes, edit its line her
 - The reader knows undergraduate ML. Foundational ideas still get full chapters in every part.
 - `needs` alone sets reading order. Part headings only group the roots. A chapter earns its place by teaching a distinct idea, derivation or way of thinking. The [writing guide](style/writing.md#form) explains when to follow the history, how to reuse a proof and when to let a chapter run long.
 - The TinyCLIP tour takes the shortest route that lets the reader explain the experiment. Keep the essential derivations and worked examples on the route. Link to broader theory where it helps. Each task can be ticked off separately.
+- Each part opens with a two-page overview. For now, use links in the text to connect distant fields. Defer standalone chapters devoted to those connections.
 - The reader writes the TinyCLIP implementation. Starter solutions stay protected, including in search and previews.
 - A chapter uses `coveredBy` only when the survey proves its shared result.
 - Connect considers edges, prompts and exercises for each chapter, and may add none. Prompts and revision bullets live in `book/exercises/<id>.yaml`, so they can be reviewed separately.

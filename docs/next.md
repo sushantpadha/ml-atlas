@@ -23,4 +23,4 @@ Before sharing the book, check figure permissions and [replace figures where nee
 ## Not built yet
 
 - A timeline view places the same nodes by year, above a log-scale chart of training compute and a row of the GPUs of each period.
-- Each part opens with a two-page overview that gives its whole story before any detail.
+- Open each part with a two-page overview of its central questions, the competing approaches and how the ideas fit together.

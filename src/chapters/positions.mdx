@@ -1,8 +1,8 @@
 Attention without a mask is permutation equivariant: shuffling the input rows shuffles the output rows and changes nothing else, so a sentence and its reordering look alike to each token. The repair is to make position part of the input, by adding to each row a learned or computed vector that depends on its index. With sinusoids, the dot product of two position vectors depends only on their offset. That property is lost once content is added and both pass through learned projections.
 
-<Section id="bites" title="Dog bites man">
+<Section id="bites" title="Order ambiguity in content-only attention">
 
-"Dog bites man" is a dull story. "Man bites dog" makes the front page. The two sentences contain the same three words.
+"Dog bites man" and "Man bites dog" contain the same three words, but the position of "dog" relative to "bites" determines its grammatical role.
 
 Run both through the attention you built earlier. Give "dog", "bites" and "man" the embeddings $(1,0)$, $(1,1)$ and $(0,1)$, and use each embedding as its own query, key and value. What does the row for "dog" become in each sentence?
 
@@ -12,9 +12,9 @@ A recurrent network never had this problem. It read words one after another, so 
 
 </Section>
 
-<Section id="shuffle" title="What a shuffle does to a layer">
+<Section id="shuffle" title="Permutation equivariance">
 
-Say it precisely. Shuffle the input rows and the output rows come out shuffled in the same way, with the same contents. Nothing else changes. Each output row depends on the corresponding input row and on the multiset of key-value rows.
+Permuting the input rows applies the same permutation to the output rows. Each output row depends on the corresponding input row and on the multiset of key-value rows.
 
 The feature-by-feature network that follows attention works on one token at a time, so it has the same property. Stack a hundred such layers and the property survives.
 
@@ -32,7 +32,7 @@ The first step holds because the softmax runs along each row. Moving rows moves 
 
 </Section>
 
-<Section id="stamp" title="Stamp each row with its place">
+<Section id="stamp" title="Learned absolute position embeddings">
 
 The simplest repair is to add something to each row that depends only on its position. Keep a second table with one row per position. Add row zero to the first token, row one to the second, and so on.
 
@@ -44,11 +44,11 @@ GPT, BERT and the Vision Transformer learn this table like any other embedding. 
 
 </Section>
 
-<Section id="waves" title="A table you can compute">
+<Section id="waves" title="Sinusoidal position encodings">
 
-The original transformer computes its table from waves. Picture a row of clock hands. The first hand turns quickly, about one radian per token. Each later hand turns more slowly, and the slowest takes tens of thousands of tokens for one turn. The position is the set of all the hand angles, and each hand contributes its sine and cosine as two features.
+The original Transformer computes each pair of coordinates as the sine and cosine of an angle proportional to position. The first pair advances by one radian per token. Later pairs advance at lower frequencies. At width $512$, the slowest pair has a period of about $60{,}611$ tokens.
 
-What do you gain over random rows? Compare two positions with a dot product. Each hand contributes the cosine of the angle between its two readings, and that angle depends only on how far apart the positions are. Slide both positions along together and the score stays the same.
+What do you gain over random rows? Compare two positions with a dot product. Each coordinate pair contributes the cosine of the difference between its two angles, and that angle depends only on how far apart the positions are. Slide both positions along together and the score stays the same.
 
 The figure compares two fixed positions, $10$ and $30$, with all positions up to $49$. Predict how the second curve relates to the first before you look.
 
@@ -72,13 +72,15 @@ $$
 P_{p,2i}=\sin(\omega_i p),\qquad P_{p,2i+1}=\cos(\omega_i p).
 $$
 
-Take the dot product of rows $p$ and $p+k$. For each hand use $\cos(a-b)=\cos a\cos b+\sin a\sin b$.
+Take the dot product of rows $p$ and $p+k$. For each pair use $\cos(a-b)=\cos a\cos b+\sin a\sin b$.
 
 $$
 P_p\cdot P_{p+k}=\sum_i\big[\sin(\omega_ip)\sin(\omega_i(p+k))+\cos(\omega_ip)\cos(\omega_i(p+k))\big]=\sum_i\cos(\omega_ik).
 $$
 
-The position $p$ has dropped out. At $k=0$ the sum is $d/2$. The paper gives a related reason for the choice. For a fixed $k$, moving from $P_p$ to $P_{p+k}$ rotates each hand by the constant angle $\omega_ik$, so one fixed matrix does it for every $p$.
+The position $p$ has dropped out. At $k=0$ the sum is $d/2$. The paper gives a related reason for the choice. For a fixed $k$, moving from $P_p$ to $P_{p+k}$ rotates each coordinate pair by the constant angle $\omega_ik$, so one fixed matrix does it for every $p$.
+
+<CodeOnly>
 
 ~~~text
 p = [0, 1, ..., N-1]                # [N]
@@ -87,6 +89,8 @@ angle = outer(p, rate)              # [N,d/2]
 P = interleave(sin(angle), cos(angle))  # [N,d]
 X = X + P                           # [B,N,d], P is shared
 ~~~
+
+</CodeOnly>
 
 <CodeOnly>
 
@@ -112,7 +116,7 @@ Both printed numbers belong to an offset of three, so they agree.
 
 </Section>
 
-<Section id="limits" title="Where adding falls short">
+<Section id="limits" title="Limits of additive position encodings">
 
 The neat offset property belongs to the position rows alone. In a real layer the query and key see content plus position, passed through two learned matrices. The score then contains four products. Content meets content, position meets position, and each meets the other. The two mixed terms depend on where a token stands and what it says.
 

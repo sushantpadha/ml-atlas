@@ -81,7 +81,7 @@ $$
 100\,\big(1-(1-p)^{32}\big)+10\,\big(1-p^{32}\big)
 $$
 
-instructions for the branch, which is $37.5$ at $p=0.01$. The warp instruction count counts a task group, while the mean per thread is $0.01\times100+0.99\times10=10.9$. Independence matters here. Neighbouring data are often correlated, and whether that helps depends on whether the slow cases cluster in a few warps.
+instructions for the branch, which is $37.5$ at $p=0.01$. A thread running alone would average $0.01\times100+0.99\times10=10.9$. Independence matters here. Neighbouring data are often correlated, and whether that helps depends on whether the slow cases cluster in a few warps.
 
 </Section>
 

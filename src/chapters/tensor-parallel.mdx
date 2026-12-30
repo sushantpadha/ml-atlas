@@ -93,7 +93,7 @@ The embedding table is large too. Split it by vocabulary. Each GPU looks up the 
 
 Layer normalisation and the residual stream are repeated whole on every GPU. Their gradients agree as long as their inputs do. Dropout needs care for the same reason. A mask on the residual stream must be identical on all GPUs, so they share a random seed there, while masks inside the split part should differ from GPU to GPU ([Shoeybi and colleagues, appendix B.2](https://arxiv.org/pdf/1909.08053#page=11)).
 
-Tensor and data parallelism combine. The GPUs of one server hold one split model, many servers hold copies of it, and gradients are averaged only among GPUs that hold the same slice. <Link id="pipeline-parallel">Pipeline parallelism</Link>, which splits the model between layers, communicates far less and is the usual companion across servers.
+Tensor and data parallelism combine. The GPUs of one server hold one split model, many servers hold copies of it, and gradients are averaged only among GPUs that hold the same slice. <Link id="pipeline-parallel">Pipeline parallelism</Link>, which splits the model between layers, communicates far less and is the usual companion across servers. <Link id="zero">ZeRO</Link> takes the other route to the same memory problem, by sharding the training state instead of the computation.
 
 <details>
 <summary>You split the first matrix by inputs and the second by outputs. How many all-reduces do you need, and of what width?</summary>

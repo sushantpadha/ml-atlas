@@ -1,16 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS
 
-Sources opened on 2026-12-29: GPipe (web fetch, short quotes of the bubble, memory and Table 2), the Scaling Book GPU chapter (Pipeline Parallelism and Examples, read from its repository, dated 2026-12-13).
+Checked: bubble formula by simulated schedule, accumulated gradients across stages, message size and times, GPipe sections 2.3 and 6 and table 2, Narayanan et al. sections 2.2 and 3, Llama 3 table 4 and section 6.1, PipeDream abstract.
 
-Checks run: python3 checks/pipeline-parallel.py passed, npm run check passed. The script simulates the schedule and compares accumulated gradients of a staged network with the full batch.
+Fixed: bubble threshold limited to GPipe's experiments; full-batch equality now conditional (batch norm); speedups stated with their TPU baseline; "a third" became 30%; Llama 3 configuration cited to the paper and named as FSDP.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks. The figure is generated from the schedule, with 11 columns and small digits. Check it at 390 px.
+Added claims: history, PipeDream-Flush and interleaved schedules, inference split in Llama 3.
 
-Untested: no multi-GPU run.
+Unverified (minor): no multi-GPU run; the ZeRO stage 3 remark rests on the Scaling Book alone; the 7 ms estimate uses peak rate.
 
-Double-check:
-
-- GPipe's speedups are normalised to two devices with one microbatch, on TPUs. The chapter compares 6.3 and 3.5 (3.48 in the table).
-- The factor of sixteen compares four sends per layer with two per stage of eight layers.
-- The second schedule in the memory section describes one forward, one backward scheduling without naming a paper.
-- The compute estimate of 7 ms uses the peak rate and two operations per weight and token.
+Where to look: the memory section. Satellite of zero.

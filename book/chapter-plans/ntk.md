@@ -5,7 +5,7 @@ tier: standard
 status: done
 map-parent: kernels
 question: "When does training a network amount to regression with a fixed kernel?"
-essence: "The gradients of the output define a kernel that governs training. In a certain infinite-width limit it stops changing."
+essence: "The gradients of a network's output define the neural tangent kernel, which governs how gradient descent changes the function the network computes. In a particular infinite-width limit with a smooth activation the kernel stays fixed, so training with squared error becomes regression with that kernel and the network learns no features."
 graph-edges:
   needs: [kernels, gradients]
 research:
@@ -16,8 +16,14 @@ research:
 ## Topics
 
 - linearise: Linearising a network around its initialisation
-- limit: The infinite-width limit
+- limit: The infinite-width limit (main result)
 - solution: Training with a constant kernel
 - lazy: Lazy training and the role of scale
 - evidence: Comparison with trained networks
 - limits: Limits and open questions
+
+## Left to other chapters
+
+- kernels: positive semidefinite kernels and the form of the solution
+- kernel-approximation: replacing a kernel by random features
+- mlp: features learned by hidden layers

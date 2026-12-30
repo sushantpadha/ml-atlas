@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: k-means
 question: "How can we fit a latent-variable model when assignments are unknown?"
-essence: "Alternate estimating latent assignments under current parameters and maximizing expected complete-data log likelihood."
+essence: "Expectation-maximization fits a model with hidden variables by alternately computing the posterior of the hidden values under the current parameters and refitting the parameters with those probabilities as weights. No exact iteration lowers the likelihood of the observed data, but the limit can be a poor local maximum or a saddle point, and some mixture likelihoods have no maximum."
 graph-edges:
   needs: [mle, expectation]
   sameIdea:
@@ -19,9 +19,12 @@ research:
 
 - album: Mixtures with unknown assignments
 - shares: Responsibilities and weighted means
-- floor: Why the likelihood cannot fall
+- floor: Why the likelihood cannot fall (main result)
 - hidden: Intractable and sampled posteriors
 
-## Old plan, to trim
+## Left to other chapters
 
-Alternate responsibilities and parameter fits. Keep latent likelihood distinct from k-means distortion. Build the Gaussian mixture from its generative assumptions, one at a time, as the owner's notes do.
+- k-means: hard assignments to centres
+- kl: the divergence and why it is nonnegative
+- vae: a learned approximation to the posterior
+- moe: experts weighted by a router

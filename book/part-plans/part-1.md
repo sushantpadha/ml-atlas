@@ -75,56 +75,56 @@ On separable data a support vector machine takes the hyperplane whose smallest d
 
 ## kernels: Kernels
 
-A valid kernel computes an inner product in a feature space without explicitly constructing those features.
+A kernel is a function that equals the inner product of two inputs in some feature space, which a symmetric function does exactly when it is positive semidefinite, so a linear method can work in that space without computing the features. With a strictly increasing penalty on the norm, every best predictor is a weighted sum of kernels at the training points, however large the space is.
 - full, done. Has pack, text, exercises.
 - teaches: Kernel function, Kernel method, Kernel trick, Reproducing kernel Hilbert space, Representer theorem.
-- graph-edges: needs dot, recipe; needed by kernel-approximation, ntk, kernel-regression; same idea as svm, mlp, attention, positions, linear-attention.
+- graph-edges: needs dot, recipe; needed by kernel-approximation, ntk; same idea as svm, mlp, attention, positions, linear-attention.
 
 ## kernel-approximation: Kernel approximation
 
-Replace the implicit feature map by an explicit one with few coordinates whose dot products approximate the kernel.
+Kernel approximation gives each input a few explicit coordinates whose dot products approximate the kernel, so the cost of fitting grows linearly in the number of examples. The Nystrom method builds them from a few training points and random Fourier features from sampled frequencies of a stationary kernel, and no m coordinates can beat the best rank-m approximation of the Gram matrix.
 - standard, done. Has text.
 - teaches: Kernel approximation, Nyström method, Random features.
 - graph-edges: needs kernels; same idea as low-rank, linear-attention.
 
 ## ntk: Neural tangent kernels
 
-The gradients of the output define a kernel that governs training. In a certain infinite-width limit it stops changing.
+The gradients of a network's output define the neural tangent kernel, which governs how gradient descent changes the function the network computes. In a particular infinite-width limit with a smooth activation the kernel stays fixed, so training with squared error becomes regression with that kernel and the network learns no features.
 - standard, done. Has text.
 - teaches: Neural tangent kernel, Lazy training.
 - graph-edges: needs kernels, gradients; same idea as mlp.
 
 ## kernel-regression: Kernel regression, Nadaraya-Watson
 
-Take a nonnegative kernel-weighted average of training targets, normalized by the total weight.
+Kernel regression predicts the target at a query as the average of the stored targets, each weighted by a nonnegative function of its closeness, which is the least squares fit of one constant around the query. Only the width of the weighting function is fitted, and the number of examples needed grows exponentially with the input dimension.
 - full, reviewed. Has text, exercises.
 - teaches: Kernel regression, Leave-one-out.
-- graph-edges: needs kernels, expectation; needed by attention, linear-attention; covered by attention; same idea as nearest-neighbours, attention, masks, linear-attention, temperature.
+- graph-edges: needs expectation; needed by attention, linear-attention; covered by attention; same idea as nearest-neighbours, attention, masks, linear-attention, temperature.
 
 ## nearest-neighbours: Nearest neighbours
 
-Use the labels or targets of the closest stored examples under a chosen distance.
+A nearest neighbour method predicts from the stored examples closest to a query under a distance chosen in advance, and fits no parameters. With unlimited data the error of copying the single closest label is at most twice the smallest error any classifier can achieve, but with finitely many examples the result depends on the distance and grows costly in high dimensions.
 - standard, reviewed. Has text, exercises.
 - teaches: Nearest neighbours, Bayes error.
 - graph-edges: needs dot; needed by metric-learning, k-means; same idea as kernel-regression, gpt, metrics.
 
 ## metric-learning: Metric learning
 
-Train an embedding so relevant pairs have smaller distances than irrelevant pairs.
+Metric learning fits a map of the inputs so that distance after the map is smaller for pairs that should be alike than for pairs that should not, usually by asking for a margin between the two. The distance reflects only the distinctions present in the chosen pairs, and training can fail by mapping every input to one point or on pairs that carry no information.
 - standard, reviewed. Has text, exercises.
 - teaches: Metric learning, Mahalanobis distance, Siamese network, Representation collapse.
 - graph-edges: needs nearest-neighbours, gradients; covered by representation; same idea as triplet, clip, reward-models.
 
 ## k-means: K-means
 
-Alternate assigning each point to its closest center and replacing each center with its assigned points' mean.
+K-means alternates between assigning each point to its nearest centre and moving each centre to the mean of its points, which never raises the total squared distance and so stops after finitely many rounds. The stopping point need not be the best one, and k-means++ chooses initial centres with a bound on the expected cost.
 - standard, reviewed. Has text, exercises.
 - teaches: K-means.
 - graph-edges: needs nearest-neighbours, expectation; same idea as tokens, moe.
 
 ## em: Expectation-maximization
 
-Alternate estimating latent assignments under current parameters and maximizing expected complete-data log likelihood.
+Expectation-maximization fits a model with hidden variables by alternately computing the posterior of the hidden values under the current parameters and refitting the parameters with those probabilities as weights. No exact iteration lowers the likelihood of the observed data, but the limit can be a poor local maximum or a saddle point, and some mixture likelihoods have no maximum.
 - standard, reviewed. Has text, exercises.
 - teaches: Expectation-maximisation.
 - graph-edges: needs mle, expectation; same idea as kl, vae, rlvr.

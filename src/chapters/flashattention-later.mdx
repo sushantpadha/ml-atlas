@@ -1,13 +1,19 @@
-<Section id="tilt" title="When one unit doubles and the others do not">
+A faster chip rarely speeds up all of its units equally, so a kernel tuned for one generation can be limited by a different unit on the next. FlashAttention-4 ([Zadouri et al., 2026](https://arxiv.org/html/2603.05451v1)) is a worked case. NVIDIA's B200 doubles the tensor-core throughput of [FlashAttention-3](#/flashattention-3)'s H100 but not the exponential throughput, and the softmax becomes a limit of equal size to the matrix products. The counts below are peak-rate bounds, which predict where to look and do not replace a measurement.
 
-Per streaming multiprocessor (SM) and clock cycle, the B200 doubles the H100's BF16 tensor-core throughput while keeping the same exponential throughput and shared-memory read bandwidth ([Zadouri et al., 2026, v1, Section 2.2](https://arxiv.org/html/2603.05451v1#S2.SS2)). Take the kernel that was tuned for the H100 and predict what limits it now.
+<Section id="tilt" title="Which unit limits a tile">
 
-FlashAttention-4 starts with a small table. Take $128$ queries by $128$ keys with head width $128$ and ask how many clock cycles each unit of one SM needs.
+Per streaming multiprocessor (SM) and clock cycle, the B200 performs $8192$ BF16 tensor-core operations against the H100's $4096$. Both evaluate $16$ exponentials and read $128$ bytes from shared memory ([Zadouri et al., 2026, Section 2.2](https://arxiv.org/html/2603.05451v1#S2.SS2)). The question is what limits the H100's kernel when it runs on the B200.
+
+Take a tile of $128$ queries by $128$ keys with head width $128$ in BF16. The products $QK^\top$ and $PV$ each cost $2\times128^3$ operations, and the softmax needs one exponential for each of the $128^2$ scores. On the B200 the two bounds are
 
 $$
 \text{products}=\frac{2\times2\times128^3}{8192}=1024,\qquad
 \text{exponentials}=\frac{128^2}{16}=1024.
 $$
+
+Reading the tiles of $Q$, $K$ and $V$, each $128\times128$ entries of two bytes, takes $3\times128^2\times2/128=768$ cycles.
+
+With $b$ queries, $b$ keys and head width $d$, the products cost $4b^2d/8192$ cycles and the exponentials $b^2/16$. Their ratio is $d/128$, independent of $b$. A larger tile therefore does not change which of the two is the greater, whereas a different head width does.
 
 <figure>
 <table>
@@ -15,30 +21,37 @@ $$
 <tbody>
 <tr><td>Matrix products</td><td>2048 cycles</td><td>1024 cycles</td></tr>
 <tr><td>Exponentials</td><td>1024 cycles</td><td>1024 cycles</td></tr>
+<tr><td>Shared-memory reads</td><td>768 cycles</td><td>768 cycles</td></tr>
 </tbody>
 </table>
-<figcaption>Cycles for one patch of the forward pass. B200 estimates are from [Zadouri et al. (2026), v1, Table 1](https://arxiv.org/html/2603.05451v1#S3.T1). The H100 column applies the authors' per-SM rates to the same operation counts.</figcaption>
+<figcaption>Lower bounds in cycles for one tile of the forward pass, each unit taken alone. B200 estimates are from [Zadouri et al. (2026), v1, Table 1](https://arxiv.org/html/2603.05451v1#S3.T1). The H100 column applies the authors' per-SM rates to the same operation counts.</figcaption>
 </figure>
 
-At peak rates, the H100 estimate leaves room to overlap the exponentials with the products. On the B200 the two estimates are equal. The authors therefore compute part of the exponentials on the ordinary multiply-add cores, with a short polynomial, so that two units share the job. [Zadouri et al. (2026), v1, Sections 3.1.3 and 5](https://arxiv.org/html/2603.05451v1#S5) report up to $1613$ TFLOP/s for BF16 on B200, about $71\%$ of peak.
+On the H100 the products take twice as long as the exponentials, so a [ping-pong schedule](#/flashattention-3/pingpong) can hide the softmax under them. On the B200 the two bounds are equal, and any cycle in which the two units do not overlap, or any other work in the softmax, makes the exponential unit the limit.
+
+The authors therefore let two units share the exponentials. They compute $2^x$ on the ordinary fused multiply-add cores, by reducing the range of $x$ and evaluating a short polynomial, for $10$ to $25\%$ of the entries in each row, and leave the rest to the exponential unit. The fraction is tuned by experiment. They report that a degree-3 polynomial agrees with the hardware to within one unit in the last place of BF16 on $99\%$ of inputs ([Section 3.1.3](https://arxiv.org/html/2603.05451v1#S3.SS1.SSS3)). The kernel also skips the rescaling of the partial output when a new row maximum exceeds the old one by less than a threshold $\tau$, typically $8$, keeping the old reference maximum instead (Section 3.1.4). With these and a redesigned pipeline, they report up to $1613$ TFLOPS for BF16 on the B200, which they give as about $71\%$ of peak ([Section 5](https://arxiv.org/html/2603.05451v1#S5)).
+
+The exponential is one consequence of the new chip. On the B200 a matrix product also writes its result asynchronously into a new on-chip store, tensor memory (Section 2.2). For the backward pass the authors keep more intermediate results there to reduce shared-memory traffic, and in one variant two thread blocks on two SMs exchange half of $dS$ through each other's shared memory, which halves the atomic additions to device memory (Section 3). The count above covers only the forward pass and says nothing about these.
 
 </Section>
 
-<Section id="compare" title="How to read the next one">
+<Section id="compare" title="Comparing attention kernels">
 
-The [March 2026 v1 paper, Section 5.1 and Appendix A.1](https://arxiv.org/html/2603.05451v1#S5.SS1) reports $1.1$-$1.3\times$ forward speedups over cuDNN 9.13.0 at head width 128, and notes that later cuDNN releases in that study achieved similar performance. When you compare kernels, ask five questions.
+A speedup is a ratio against a particular baseline on a particular chip. The March 2026 version of the paper reports $1.1$ to $1.3$ times the forward speed of cuDNN 9.13 at head width 128, and notes that later cuDNN releases in that study achieved similar performance ([Section 5.1 and Appendix A.1](https://arxiv.org/html/2603.05451v1#S5.SS1)). When you compare kernels, ask five questions.
 
-- **Output:** is it the exact softmax up to rounding, or an approximation such as 8-bit inputs?
-- **Shapes:** which masks, head widths and sequence lengths take the fast path?
-- **Chip:** which generation was it written for? A kernel for a B200 will not help your laptop.
-- **Limit:** what share of the peak does it reach, and which unit is busy the rest of the time?
-- **Workload:** was it measured at your batch size and length, forward only or with the backward pass?
+- **Output.** Is it the exact softmax up to rounding, or does it change the numbers further, for example by rounding the inputs to 8 bits?
+- **Shapes.** Which masks, head widths and sequence lengths take the fast path?
+- **Chip.** For which generation was it written? A kernel built on B200 instructions will not run on an older GPU.
+- **Limit.** What share of the peak does it reach, and which unit bounds the rest?
+- **Workload.** Was it measured at your batch size and sequence length, for the forward pass only or with the backward pass?
 
-In practice, call scaled_dot_product_attention, look at which kernel runs, and time your own model.
+In practice, call `scaled_dot_product_attention`, check which kernel it dispatches to, and time your own model on your own chip.
 
 <details>
-<summary>Suppose a chip doubles the exponential unit as well. Which unit would limit the B200 patch?</summary>
-In this throughput model, the products set the largest bound at 1024 cycles. The 768 cycles for shared-memory reads fall between the products and the 512 cycles for exponentials.
+<summary>Suppose a chip doubles the exponential unit as well. Which unit would limit the B200 tile?</summary>
+
+The products, with a bound of $1024$ cycles. Shared-memory reads need $768$ and exponentials $512$. The authors note that the B300 doubles the exponential rate to $32$ per cycle per SM (Section 2.2).
+
 </details>
 
 </Section>

@@ -39,4 +39,27 @@ print("8-bit error without and with rotation", plain, rotated)
 assert rotated < plain / 2
 assert not torch.allclose((Q @ M) @ K.T, Q @ K.T)
 assert round(2.4e-2 / 9.1e-3, 1) == 2.6
+assert round(9.1e-3 / 1.9e-4) == 48                # FP8 against FP16, Table 3
+# exponential unit: 16 per clock per SM, 132 SMs, 1.83 GHz; 4 * 128 product operations per score
+assert round(16 * 132 * 1.83e9 / 1e12, 1) == 3.9
+assert round((4 * 128 / 989) / (1 / 3.9), 1) == 2.0
+assert round(650 / peak * 100) == 66
+
+# FP8 e4m3 emulation on the paper's outlier distribution: rotation lowers the error of the output
+def e4m3(x):
+    scale = x.abs().max() / 448
+    a = x.abs() / scale
+    step = 2.0 ** (torch.floor(torch.log2(a.clamp(min=2.0 ** -6))) - 3)
+    return x.sign() * (a / step).round() * step * scale
+d = 128
+for seed in range(3):
+    torch.manual_seed(seed)
+    Q, K, V = (torch.randn(512, d).double() + 10 * torch.randn(512, d).double() * (torch.rand(512, d) < .001)
+               for _ in range(3))
+    M = torch.linalg.qr(torch.randn(d, d).double())[0]
+    att = lambda a, b, v: torch.softmax(a @ b.T / d ** .5, 1) @ v
+    rmse = [(att(e4m3(a), e4m3(b), e4m3(V)) - att(Q, K, V)).square().mean().sqrt().item()
+            for a, b in ((Q, K), (Q @ M, K @ M))]
+    print("e4m3 output error without and with rotation", rmse)
+    assert rmse[1] < rmse[0]
 print("ok")

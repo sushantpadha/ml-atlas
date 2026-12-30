@@ -18,7 +18,7 @@ assert busy(4, 16) > .84
 size = 2048 * 4096 * 2
 assert round(size / 1e6) == 17 and round(size / 50e9 * 1e3, 2) == .34
 assert round(2 * 7e9 / 4 * 2048 / 989.5e12 * 1e3) == 7
-assert 8 * 16 * 128 == 16384
+assert 8 * 16 * 128 == 16384 and 4 * 8 == 32
 assert schedule(8, 8) / 2 == 7.5 and round(11 / 7.5, 2) == 1.47
 assert 4 * 8 / 2 == 16
 assert round(1 - 7 / 10, 1) == .3

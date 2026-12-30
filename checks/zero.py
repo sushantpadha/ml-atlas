@@ -38,6 +38,16 @@ for _ in range(10):
     weights = torch.cat([o.w for o in owners])                           # all-gather
 torch.testing.assert_close(weights, whole.w)
 assert all(o.m.numel() == P // N for o in owners)
+# the paper's sizes on 64 GPUs with 32 GB each, in billions of weights
+assert [round(32 / b, 1) for b in state(1, 64)[1:]] == [7.6, 14.4, 128.0]
+# momentum SGD in mixed precision on 8 GPUs, stage 1: fp32 master and momentum
+assert 4 + 8 / 8 == 5
+# two GPUs, four weights, one momentum step
+w = torch.tensor([1., 2, 3, 4]); g0 = torch.tensor([2., 4, 6, 8]); g1 = torch.tensor([4., 0, 2, 0])
+mean = (g0 + g1) / 2
+torch.testing.assert_close(mean, torch.tensor([3., 2, 4, 4]))
+torch.testing.assert_close(w - .1 * mean, torch.tensor([.7, 1.8, 2.6, 3.6]))
+
 # token rule for stage 3: forward 2Pn against one gather, backward 4Pn against gather and scatter
 C, W = 989.5e12, 450e9
 assert isclose((2 / W) / (2 / C), (4 / W) / (4 / C)) and round(C / W, -2) == 2200

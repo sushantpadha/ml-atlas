@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS
 
-Sources opened on 2026-12-29: Megatron-LM section 3 (web fetch, short quotes), the Scaling Book GPU chapter (Tensor Parallelism, read from its repository, dated 2026-12-13).
+Checked: split forward identity and all gradients, heads split, vocabulary loss, Y <= FW/C and its numbers, Megatron sections 2.3, 3, 5.1 and appendix B.2, ZeRO section 1, Llama 3 table 3, Mesh-TensorFlow abstract.
 
-Checks run: python3 checks/tensor-parallel.py passed, npm run check passed. The script compares outputs and all gradients of split and whole layers, for the MLP, for heads and for a vocabulary split.
+Fixed: the split-vocabulary loss needs a third number per token, the target score, which the check now reproduces; attribution of the 370 GB/s figure; the hidden-answer comparisons made quantitative.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks. The figure is a hand-drawn diagram. Check the label all-reduce on the right edge at 390 px.
+Added claims: history, backward formula (check script covers the gradients), worked timing example, Megatron 77% and ZeRO 5% measurements, SwiGLU remark.
 
-Untested: no multi-GPU run.
+Unverified (minor): no multi-GPU run; the bound ignores latency and FLOP utilisation; the measurements are on V100; the SwiGLU split is our reasoning.
 
-Double-check:
-
-- The limit of 13 GPUs uses peak rates. The Scaling Book rounds to about 11 and in practice 8.
-- The remark on dropout seeds follows Megatron-LM's section on model parallel transformers from general knowledge. The quotes we could open did not include it.
-- needs lists collectives and matmul. The section on vocabulary links back to online softmax.
+Where to look: the reach section. Satellite of zero.

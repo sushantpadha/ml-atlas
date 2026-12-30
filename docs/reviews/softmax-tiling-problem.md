@@ -1,12 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS (2026-12-30)
 
-Sources opened on 2026-12-29 with a web fetch tool, which returns summaries and short quotes: Dao et al. FlashAttention section 3.1. Milakov and Gimelshein was opened for the existing online softmax chapter and not again here.
+Checked: the tile and true weights, Z_1, Z_2 and the 13% share, the recombination identity, overflow thresholds for float32 and float16, two-pass FLOP factor, 1 MiB of keys and values. Sources: Dao et al. Section 3.1 and Algorithm 1; Milakov and Gimelshein Sections 3 and 3.1. Facts were checked in commit 8713bcc.
 
-Checks run: python3 checks/softmax-tiling-problem.py passed, npm run check passed.
+Fixed: rewritten to the style guide, with an abstract, a core statement and descriptive titles.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks.
+Added claims: the output as a sum of tile outputs weighted by Z_t/Z (follows from the identity, covered by the check script).
 
-Double-check:
+Unverified (minor): no browser render.
 
-- The finished online softmax chapter opens with the scores 2, 1 and 4. This chapter uses 3, 1, 5 and 0 so that the examples stay distinct. Make sure the two do not repeat each other too much.
-- The half extra work of a two-pass scheme counts both matrix products as equal and ignores the softmax itself.
+Where to look: src/chapters/softmax-tiling-problem.mdx. The next chapter, online-softmax, opens on a similar example with scores 2, 1 and 4.

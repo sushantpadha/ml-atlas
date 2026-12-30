@@ -1,5 +1,16 @@
 import torch
+from torch.distributed.fsdp import MixedPrecisionPolicy, fully_shard
+
+
+def shard_by_layer(model, mesh=None):  # mesh=None means all ranks
+    policy = MixedPrecisionPolicy(param_dtype=torch.bfloat16)  # gather in bf16
+    for block in model.blocks:
+        fully_shard(block, mesh=mesh, mp_policy=policy)
+    fully_shard(model, mesh=mesh, mp_policy=policy)  # embeddings, norm, head
+    return torch.optim.AdamW(model.parameters())  # create after sharding
+
 from math import isclose
+import os, subprocess, sys, tempfile
 
 P, L, N, C, W = 7e9, 32, 8, 989.5e12, 450e9
 layer = P / L
@@ -68,4 +79,59 @@ for i in reversed(range(3)):
 assert peak == 1
 for s, w, r in zip(shards, full, ref):
     torch.testing.assert_close(torch.cat(s).view(D, D), w - .1 * r.grad)
-print("ok")
+
+
+# the sample on two CPU processes with gloo, counting the collectives of one step
+def worker(rank, store, mode):
+    import torch.distributed as dist
+    from torch import nn
+    from torch.distributed.device_mesh import init_device_mesh
+    from torch.utils.checkpoint import checkpoint
+
+    dist.init_process_group("gloo", init_method=f"file://{store}", rank=rank, world_size=2)
+
+    class Model(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.blocks = nn.ModuleList(nn.Linear(8, 8) for _ in range(3))
+            self.head = nn.Linear(8, 2)
+
+        def forward(self, x):
+            for block in self.blocks:
+                if mode == "checkpoint":
+                    x = checkpoint(block, x, use_reentrant=False).relu()
+                else:
+                    x = block(x).relu()
+            return self.head(x)
+
+    model, mesh = Model(), init_device_mesh("cpu", (2,))
+    if mode == "root":
+        fully_shard(model, mesh=mesh)
+    else:
+        shard_by_layer(model, mesh)
+        weight = model.blocks[0].weight
+        assert weight.shape == (8, 8) and weight.to_local().shape == (4, 8)  # cut along dim 0
+    with torch.profiler.profile() as profile:
+        model(torch.randn(4, 8)).sum().backward()
+    count = {e.key: e.count for e in profile.key_averages()}
+    got = count.get("c10d::_allgather_base_", 0), count.get("c10d::_reduce_scatter_base_", 0)
+    # three blocks gathered twice and the root once; one reduce-scatter per group
+    assert got == ((1, 1) if mode == "root" else (7, 4)), got
+    dist.destroy_process_group()
+
+
+if sys.argv[1:2] == ["worker"]:
+    worker(int(sys.argv[2]), sys.argv[3], sys.argv[4])
+else:
+    env = dict(os.environ)
+    if sys.platform == "linux":
+        env.setdefault("GLOO_SOCKET_IFNAME", "lo")
+    for mode in ("layers", "checkpoint", "root"):
+        with tempfile.TemporaryDirectory() as folder:
+            store = os.path.join(folder, "store")
+            ranks = [subprocess.Popen([sys.executable, __file__, "worker", str(r), store, mode],
+                                      env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                     for r in range(2)]
+            errors = [p.communicate(timeout=240)[1].decode() for p in ranks]
+            assert all(p.returncode == 0 for p in ranks), errors
+    print("ok")

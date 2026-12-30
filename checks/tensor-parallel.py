@@ -4,6 +4,10 @@ from torch.nn.functional import gelu
 C, W = 989.5e12, 450e9
 assert round(28672 / (C / W)) == 13 and int(28672 / (C / 370e9)) == 10 and round(28672 / (C / 370e9)) == 11
 
+assert round(4 * 4096 * 8192 * 28672 / 8 / C * 1e3, 2) == .49
+sent = 2 * 7 / 8 * 2 * 4096 * 8192
+assert round(sent / 1e6) == 117 and round(sent / W * 1e3, 2) == .26
+
 torch.manual_seed(0)
 n, d, F, Y = 7, 12, 32, 4
 X = torch.randn(n, d, dtype=torch.double, requires_grad=True)
@@ -43,6 +47,9 @@ torch.testing.assert_close(sum(half), full)
 s, t = torch.randn(n, 20).double() * 50, torch.randint(20, (n,))
 m = torch.stack([p.amax(1) for p in s.chunk(Y, 1)]).amax(0)
 z = sum((p - m[:, None]).exp().sum(1) for p in s.chunk(Y, 1))
-loss = (m + z.log() - s[torch.arange(n), t]).mean()
+# the target's score lives on one GPU; the others contribute zero to a third sum
+target = sum(torch.where((t >= 5 * y) & (t < 5 * y + 5), p[torch.arange(n), (t - 5 * y).clamp(0, 4)], 0.)
+             for y, p in enumerate(s.chunk(Y, 1)))
+loss = (m + z.log() - target).mean()
 torch.testing.assert_close(loss, torch.nn.functional.cross_entropy(s, t))
 print("ok")

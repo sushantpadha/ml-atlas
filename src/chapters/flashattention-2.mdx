@@ -1,26 +1,34 @@
-<Section id="gap" title="Four tenths of a fast kernel">
+FlashAttention-2 ([Dao, 2023](https://arxiv.org/pdf/2307.08691)) computes the same attention output as [FlashAttention](#/flashattention) with less arithmetic outside matrix products, more independent thread blocks and less communication between warps. On an A100 its forward and backward passes reach $50$ to $73\%$ of the peak matrix-product rate. The figure depends on the head width, the sequence length and the mask, and the softmax still takes turns with the products.
 
-The first FlashAttention was two to four times faster than what came before. It still ran at only $25$ to $40\%$ of the A100's peak. Large matrix products get far closer. If traffic is no longer the problem, what is?
+<Section id="gap" title="Where the remaining time goes">
 
-Tri Dao's second paper lists three causes. Some operations run on the slow cores. Some SMs have no work. And the warps inside an SM spend time passing partial results to each other. None of the three changes what attention computes.
+Let $Q,K,V$ be $N\times d$ arrays for one head, with sequence length $N$ and head width $d$. FlashAttention computes $O=\operatorname{softmax}(QK^\top)V$ in tiles, without writing the $N\times N$ scores to device memory, and Dao reports it as two to four times faster than optimised baselines. Yet it reaches only $25$ to $40\%$ of the A100's peak, whereas optimised matrix multiplication reaches $80$ to $90\%$ (Section 1). Memory traffic for the scores is gone, so the loss must lie in how the chip is used.
+
+Recall the units involved. An A100 has $108$ streaming multiprocessors (SMs). A kernel divides its work into thread blocks, each of which runs on one SM with its own shared memory, and each block consists of warps of $32$ threads. Matrix products run on specialised tensor cores. Dao identifies three losses: arithmetic that tensor cores cannot do, SMs that receive no block, and warps that must exchange partial results through shared memory.
+
+> **FlashAttention-2.** Give each thread block its own tile of queries, give each warp in the block its own rows of that tile, and carry the output as an unnormalised sum that is divided by the softmax mass once. The output is still $\operatorname{softmax}(QK^\top)V$.
+
+How much can each change matter, and why does none of them alter the result?
 
 </Section>
 
-<Section id="slow" title="The small operations are expensive">
+<Section id="slow" title="Arithmetic outside the matrix products">
 
-Tensor cores run matrix products at $16$ times the rate of the ordinary cores. So an operation outside the products costs as much time as $16$ inside. Weigh one tile of $128$ queries by $128$ keys with width $64$. For each query, the two products take $4\times128\times64=32768$ operations. The softmax subtracts, exponentiates, sums and compares $128$ scores. How do they compare in time?
+An A100 performs $312$ TFLOPS of FP16 or BF16 matrix products but $19.5$ TFLOPS of FP32 arithmetic outside them, a ratio of $16$ ([Dao, 2023](https://arxiv.org/pdf/2307.08691), Section 3.1). A few scalar operations can therefore cost as much time as many in the products. To see how much, take a tile of $b=128$ queries and $b=128$ keys with $d=64$.
 
-Count each of those four as one operation per score, which is generous to the exponential. That is $4\times128=512$ slow operations. Converting and adding to the partial output takes two more per coordinate, $128$ in all. In units of tensor core time,
+For each query, the products $QK^\top$ and $PV$ take $4bd=32768$ operations. Online softmax subtracts a maximum from each of the $b$ scores, exponentiates, sums and compares them. Counting one operation per score for each of the four, which is generous to the exponential, gives $4b=512$. Rescaling the old partial output and adding the new contribution takes $2d=128$ more. In units of tensor-core time the cost per query is
 
 $$
 32768+16\,(512+128)=43008.
 $$
 
-If the slow and fast parts never overlap, the share of time spent in products is at most
+If the two kinds of work never overlap, products therefore occupy a share of the time of at most
 
 $$
 \frac{32768}{43008}\approx76\%.
 $$
+
+<CodeOnly>
 
 ~~~text
 products    = 4 * b * d                 # per query and tile
@@ -29,27 +37,29 @@ accumulate  = 2 * d                     # scale the old row, add
 share       = products / (products + 16 * (softmax + accumulate))
 ~~~
 
-This is our own estimate. The paper gives no such formula.
+</CodeOnly>
 
-So a tile's $2\%$ of odd jobs can cost a quarter of the time. The first version did more of them than it had to. After every tile it divided the partial output by the new total, then multiplied it back at the next one. The second version carries the plain sum and divides once at the end, as we did.
+This estimate is ours, and it ignores memory waits and register traffic. It says that operations making up $2\%$ of the count can take a quarter of the time.
 
-The estimate also says something about the limit. Even with nothing else wrong, a kernel that alternates between products and softmax stays below about three quarters. The paper reports $50$ to $73\%$ of the peak. Getting past that needs overlap, which is the subject of the third version.
+The first version spent more of them than necessary. After each tile of keys it rescaled the old output and the new contribution by the running mass $\ell$, the sum of exponentials seen so far. The next tile then multiplied by the old mass again. Each output row is a ratio with the same mass under every term, so the division can wait. FlashAttention-2 keeps $\tilde O=\sum_j \tilde P_jV_j$, where $\tilde P_j$ holds the exponentials of key tile $j$ relative to the running row maximum. A new maximum rescales $\tilde O$ by one factor per row, and after the last tile a single division by $\ell$ gives $O$ (Algorithm 1). For the backward pass it also stores one number per row, $\log\sum_k e^{s_k}$, in place of a maximum and a mass. [Online softmax](#/online-softmax) is the identity behind both.
 
-</Section>
-
-<Section id="blocks" title="Give every SM a job">
-
-The first version used one thread block for each head of each example. An A100 has $108$ SMs. That works for $64$ examples with $16$ heads. It fails exactly when you need it. A long context forces a small batch. Take two examples with $32$ heads. That makes $64$ blocks, and $44$ SMs sit idle.
-
-But a head does not have to be one job. Output rows belong to queries, and different tiles of queries do not need each other. For $8192$ tokens there are $64$ tiles of $128$ queries. Splitting along queries gives $64\times64=4096$ independent blocks. Now every SM has work.
-
-This also explains the loop order you saw. Queries on the outside means that a block starts and finishes its own output rows. It keeps the running sums in registers and writes once.
+At width 64 and under these counts, a kernel that alternates products with softmax stays below about three quarters of the peak. In the paper's forward benchmarks without a causal mask, width 64 reaches about $193$ TFLOPS, or $62\%$, and width 128 reaches $227$, or $73\%$ (Figure 5). Both sit under the estimates for their widths. Overlapping the two kinds of work is the subject of [the third version](#/flashattention-3).
 
 </Section>
 
-<Section id="warps" title="Cut the patch so that warps need not talk">
+<Section id="blocks" title="Parallelising over queries">
 
-Inside a block, several warps share the patch. You can cut it in two ways. Which one needs less talking between warps?
+The first version used one thread block for each head of each example. With $64$ examples and $16$ heads that is $1024$ blocks, far more than the $108$ SMs. Long sequences usually force a small batch, however. Two examples with $32$ heads give $64$ blocks and leave $44$ SMs idle.
+
+In the forward pass a head need not be one job, because an output row depends on its own query and on all of $K$ and $V$, never on another output row. Tiles of queries are therefore independent. With $N=8192$ there are $64$ tiles of $128$ queries, so the same $64$ heads yield $64\times64=4096$ blocks. This requires the outer loop to run over query tiles and the inner loop over key tiles, so that a block starts and finishes its own output rows, keeps their running statistics on the chip and writes them once. Dao credits Phil Tillet's Triton implementation with first suggesting and implementing both the swapped loops and the split along the sequence (Section 3.2).
+
+The independence does not carry over unchanged to the backward pass. There the paper gives a block to each tile of keys, and because these blocks all contribute to $dQ$, they add into it atomically. [The backward pass](#/flashattention-backward) has the equations.
+
+</Section>
+
+<Section id="warps" title="Partitioning a tile between warps">
+
+Within a block, typically $4$ or $8$ warps share a tile of scores, which can be divided along either axis. Which division needs less communication?
 
 <figure>
 <svg viewBox="0 0 390 196" role="img" aria-label="Two ways to divide a patch among four warps. Cutting along keys gives each warp a vertical strip, so every output row needs parts from all four warps. Cutting along queries gives each warp a horizontal strip that finishes its own rows.">
@@ -58,34 +68,40 @@ Inside a block, several warps share the patch. You can cut it in two ways. Which
 <g fill="none" stroke="var(--muted)"><rect x="30" y="28" width="120" height="120" /><rect x="236" y="28" width="120" height="120" /></g>
 <path d="M36 43H144M242 43H350" stroke="var(--ink)" strokeWidth="2" strokeDasharray="5 4" fill="none" />
 </svg>
-<figcaption>One patch of scores with queries as rows and keys as columns. Each shade belongs to one warp. The dashed line is the row of a single query.</figcaption>
+<figcaption>One tile of the score matrix, with queries as rows and keys as columns. Each shade is one of four warps, and the dashed line is the row of one query. Redrawn after the split described in Section 3.3 and Figure 3 of <a href="https://arxiv.org/pdf/2307.08691">Dao (2023)</a>.</figcaption>
 </figure>
 
-If each warp takes some of the keys, every output row is spread over four warps. They have to add their parts through shared memory and wait for each other. That was the first version. If each warp takes some of the queries, it owns its rows from start to finish. The maximum, the mass and the partial output stay in that warp's registers.
+If each warp takes some of the keys, every output row is spread over all the warps. Their partial sums have to be written to shared memory, synchronised and added, which is what the first version did. If each warp takes some of the queries, it multiplies its rows of scores by $V$, which all warps can read, and needs nothing from the others. In the forward pass the row maximum, mass and partial output of a row then belong to one warp.
 
-It is the same decision as for the SMs, one level down. Cut along the axis on which the outputs are independent.
+The backward pass also avoids splitting keys among warps, but the dependencies among $Q,K,V,O$ and their gradients still require some synchronisation (Section 3.3). In the forward pass the rule is the one used for SMs, one level down: divide along the axis on which the outputs are independent.
 
 </Section>
 
-<Section id="result" title="What it added up to">
+<Section id="result" title="Measured speed">
 
-The paper reports a speedup between $1.7$ and $3$ over the first version in its attention benchmarks. Training a GPT model with 2.7 billion weights on contexts of 8K reached $225$ TFLOPS per A100. The first version reached $175$ and ordinary attention $80$. Out of a peak of $312$, that is $72\%$.
+Dao reports a speedup of $1.7$ to $3$ times over the first version in attention benchmarks on an A100. Training a GPT-style model with $2.7$ billion parameters on sequences of length 8K reached $225$ TFLOPS per GPU, against $175$ with FlashAttention and $80$ with standard attention (Table 1). That is $72\%$ of the $312$ peak. The operation count behind all three rates charges attention for all $N^2$ scores, although a causal mask needs only about half of them (Section 4.2). It also counts the whole model, so $72\%$ is not the efficiency of the attention kernel.
 
-Notice the order of the two papers. The first removed traffic, and only then did the slow cores and idle SMs become visible. Fixing one limit shows you the next.
+The order of the two papers is instructive. While the scores travelled to device memory, traffic set the running time. Once tiling removed that traffic, idle SMs, scalar arithmetic and communication between warps became the limits worth attacking.
 
 <details>
-<summary>Would a larger tile reduce the share of slow operations?</summary>
-Barely. Products and softmax both grow with the number of keys in the tile. Only the update of the partial output is spread over more keys. Larger tiles also need more registers, and the paper warns that spilling them slows the kernel down.
+<summary>Would a larger tile reduce the share of time outside the products?</summary>
+
+Barely. Products and softmax both grow with the number of keys in the tile, and only the $2d$ operations on the partial output are spread over more of them. Doubling $b$ in the estimate raises the share from $76$ to $78\%$. Larger tiles also need more registers, and Dao warns that spilling them slows the kernel (Section 3.3).
+
 </details>
 
 <details>
 <summary>Would a wider head help?</summary>
-Yes. The products grow with the width and the softmax does not. In the estimate above, width 128 raises the share to about 84 percent.
+
+Yes. The products grow with $d$ and the softmax does not. Width 128 raises the estimated share to about $84\%$.
+
 </details>
 
 <details>
-<summary>You serve many short prompts in large batches. Does splitting heads into more blocks matter to you?</summary>
-Little. Heads times examples already exceed the number of SMs. The split helps when long sequences force small batches.
+<summary>You serve many short prompts in large batches. Does splitting each head into several blocks matter?</summary>
+
+Little. Heads times examples already exceeds the number of SMs. The split helps when long sequences force small batches.
+
 </details>
 
 </Section>

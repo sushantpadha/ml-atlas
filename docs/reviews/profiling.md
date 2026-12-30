@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS, with minor unverified items listed below.
 
-Sources opened on 2026-12-29 with a web fetch tool, which returns summaries and short quotes: Horace He's article, the Nsight Compute Profiling Guide (roofline, warp states, occupancy, replay and serialisation), Williams et al. for ceilings.
+Checked (2026-12-30): He's article (overhead test, async launches), Nsight Compute Profiling Guide (occupancy, stall advice, replay, clock, cache, serialisation), nvidia-smi definition of utilisation, PyTorch tuning guide (num_workers, synchronisation). checks/profiling.py passed; the CPU profiler path ran.
 
-Checks run: python3 checks/profiling.py passed, npm run check passed. The CPU path of the profiler sample ran.
+Fixed: "90% does not depend on the batch, no kernel will fix that" ignored fixed GPU work and CPU/GPU overlap; Amdahl now states that parts run in sequence; GPU sort key is self_device_time_total.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks. The table has three text columns. Check it at 390 px.
+Added: overlapped model t = max(h, g n) and its misfit (check script); y = 2x bound on A100 (check script); replay details and sources above.
 
-Untested GPU code: the CUDA branch of the profiler sample. The chapter says so.
+Unverified: the symptom table is our summary, untested on hardware. CUDA branch of the sample not run (CUDA did not initialise here). The 100/60/8 ms and 6 ms figures are illustrative. Amdahl attribution is by name only. npm checks and layout not run.
 
-Double-check:
-
-- The opening example with 100, 60 and 8 ms is invented.
-- The table of symptoms is our summary. Please test two or three rows on the laptop.
-- The sorting key for GPU time has changed names between PyTorch versions.
+Where to look: the busy section.

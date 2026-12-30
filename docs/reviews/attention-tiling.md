@@ -1,14 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS (2026-12-30)
 
-Sources opened on 2026-12-29 with a web fetch tool, which returns summaries and short quotes: Dao et al. FlashAttention (section 3.1, Theorem 2, Proposition 3 and the block sizes in Algorithm 1), NVIDIA A100 whitepaper for the L2 cache.
+Checked: traffic formula, b > d_h/2 and factor 4, 96 KB and 256 KB, 1 MiB of keys and values, L2 to HBM bandwidth ratio. Sources: Dao et al. Algorithm 1, Theorem 2, Proposition 3; FlashAttention-2 (loop order, Triton credit); A100 whitepaper (L2 40 MB, 5120 bytes per clock, 1555 GB/s).
 
-Checks run: python3 checks/attention-tiling.py passed, npm run check passed.
+Fixed: the claim that square tiles of side proportional to M/d_h give N^2 d_h^2 / M was wrong, since the patch outgrows M once M is much larger than d_h^2; replaced by rectangular tiles, with a check. The L2 saving is now conditional on residency. Proposition 3 is limited to what it states. Rewritten to the style guide.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks.
+Added claims: b_q = M/(8 d_h), b_k = min(b_q, d_h) (our constants, check script); Tillet's loop order (FlashAttention-2).
 
-Double-check:
+Unverified (minor): L2 residency is assumed, not measured; no browser render.
 
-- The paper chooses rectangular blocks. Its row block is at most d. We use square tiles for a simpler count and get the same order.
-- Proposition 3 says that no exact algorithm reaches a lower order for all M between d and N times d. The chapter paraphrases this.
-- Our loop has queries outside and keys inside. Algorithm 1 of the first paper has it the other way round. FlashAttention-2 uses our order.
-- The L2 argument assumes that keys and values of the head stay cached while all SMs read them.
+Where to look: src/chapters/attention-tiling.mdx, "How the traffic scales with fast memory".

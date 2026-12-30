@@ -1,20 +1,26 @@
-<Section id="guess" title="Three days on the wrong kernel">
+A GPU program can be slow because the GPU waits for work, because one kernel dominates the time, or because that kernel runs far below what the chip allows. The three call for different repairs, and a repair aimed at the wrong one changes little. This chapter measures in that order: first the gaps on a timeline, then the time of each kernel, then the counters of the largest kernel against its [roofline](#/roofline). Every measurement is taken under particular conditions, and the tools themselves change some of them.
 
-Your training step takes $100$ ms. You are sure the attention kernel is to blame, so you spend three days making it twice as fast. The step now takes $96$ ms.
+<Section id="guess" title="The order of measurement">
 
-Attention used $8$ ms of the $100$. You saved half of that. For $60$ of those milliseconds the GPU was doing nothing at all, because it was waiting for Python to hand over the next batch.
+A training step takes $100$ ms. The GPU waits $60$ ms for the next batch and then computes for $40$ ms, of which an attention kernel takes $8$ ms. Making that kernel twice as fast removes $4$ ms, so the step takes $96$ ms. The same effort spent on the wait could have removed up to $60$ ms.
 
-You have collected a set of explanations in this part. Traffic, intensity, occupancy, packets, launch overhead. Each explains some slow program. Profiling tells you which one explains yours. Ask in the order below, because each answer can make the later questions pointless.
+The limit follows from a short calculation. Suppose that the parts of a program run one after another, that one part takes a share $f$ of the total time, and that we make this part $s$ times faster. The new time is the fraction $1-f$ which we did not touch plus $f/s$, so the whole becomes faster by
 
-1. Is the GPU busy?
-2. Which kernels take the time?
-3. What limits the largest one?
+$$
+\frac{1}{(1-f)+f/s}.
+$$
+
+This is usually called Amdahl's law. For the kernel above, $f=0.08$ and $s=2$ give $1.04$, and even $s\to\infty$ gives only $1.09$. If the parts overlap, the formula no longer applies, and speeding up a part that runs while something slower is in progress may gain nothing at all.
+
+> **Profiling from the outside in.** Find out what the step waits for, then which kernels take the time, and only then what limits the largest of them.
+
+Each answer decides whether the next question matters. We ask how to see whether the GPU is busy, how to rank the kernels, how to explain the speed of one kernel, and how far each tool can be trusted.
 
 </Section>
 
 <Section id="busy" title="Is the GPU busy?">
 
-A timeline answers this at a glance. It has a row for the CPU and a row for the GPU, and you look for holes in the second row.
+A PyTorch program hands work from the CPU to the GPU without waiting for the result. While one kernel runs, the CPU can queue the next ones, and as long as it stays ahead, the time it spends in Python and in the framework is hidden ([He](https://horace.io/brrr_intro.html), 2022). When the kernels are too small for this, the GPU finishes each before the next one arrives. A timeline, with one row for the CPU and one for the GPU, shows the difference as holes in the GPU row.
 
 <figure>
 <svg viewBox="0 0 390 168" role="img" aria-label="Two timelines. In the first, short GPU kernels are separated by gaps while the CPU prepares the next launch. In the second, the CPU runs ahead and the GPU row has no gaps.">
@@ -22,46 +28,39 @@ A timeline answers this at a glance. It has a row for the CPU and a row for the 
 <g fill="var(--line)"><rect x="40" y="24" width="82" height="18" /><rect x="124" y="24" width="82" height="18" /><rect x="208" y="24" width="82" height="18" /><rect x="292" y="24" width="82" height="18" /><rect x="40" y="108" width="28" height="18" /><rect x="70" y="108" width="28" height="18" /><rect x="100" y="108" width="28" height="18" /><rect x="130" y="108" width="28" height="18" /></g>
 <g fill="var(--link)"><rect x="122" y="48" width="24" height="18" /><rect x="206" y="48" width="24" height="18" /><rect x="290" y="48" width="24" height="18" /><rect x="70" y="132" width="74" height="18" /><rect x="146" y="132" width="74" height="18" /><rect x="222" y="132" width="74" height="18" /><rect x="298" y="132" width="74" height="18" /></g>
 </svg>
-<figcaption>Sketches of what a profiler draws. PyTorch launches kernels without waiting for them, so a healthy trace shows the CPU finishing its launches early.</figcaption>
+<figcaption>Sketches of the two cases, not recorded traces. Above, each kernel finishes before the CPU has prepared the next launch. Below, the CPU finishes its launches early and the GPU row has no gaps.</figcaption>
 </figure>
 
-You can also test it without any tool. Double the batch. If the GPU was the limit, the step takes nearly twice as long. Horace He's rule of thumb is that a rise of only $10\%$ points to overhead.
+Before opening a tool we can test the same thing by changing the batch size $n$. Arithmetic and memory traffic usually grow with $n$, whereas the work of launching kernels does not. He's rule of thumb is that if doubling the batch raises the time by only about $10\%$, the program is likely limited by this overhead.
 
-Two timings are enough for an estimate. Suppose a step costs a fixed time $a$ plus $b$ per example.
+To turn two timings into numbers we need a model. If overhead and computation run one after another, a step costs a fixed time $a$ plus $b$ for each example, and two batch sizes determine both:
 
 $$
 t(n)=a+bn,\qquad b=\frac{t(2n)-t(n)}{n},\qquad a=2t(n)-t(2n).
 $$
 
-Say $32$ examples take $80$ ms and $64$ take $88$ ms. Then $b=0.25$ ms and $a=72$ ms. At batch $32$, $90\%$ of the step does not depend on the data. No kernel will fix that.
+If $32$ examples take $80$ ms and $64$ take $88$ ms, then $b=0.25$ ms and $a=72$ ms, so at batch $32$ the part that does not grow is $90\%$ of the step.
 
-The same arithmetic tells you what a fix is worth. If a part takes a share $f$ of the time and you make it $s$ times faster, the whole becomes faster by
-
-$$
-\frac{1}{(1-f)+f/s}.
-$$
-
-With $f=0.08$ and $s=2$ that is $1.04$. This is Amdahl's law. Even an infinitely fast attention kernel would have given you $1.09$.
+The model has two weaknesses, and both concern what the timings cannot separate. First, $a$ is whatever does not depend on $n$. It contains launch overhead, but it also contains GPU work such as the optimiser update, whose size is set by the number of weights. Second, the CPU and GPU overlap. If the CPU needs $h=80$ ms to launch a step and the GPU needs $gn$ with $g=1.5$ ms per example, and each can proceed without waiting for the other, then $t(n)\approx\max(h,gn)$. This gives $80$ ms at batch $32$ and $96$ ms at batch $64$, from which the two formulas report $a=64$ ms and $b=0.5$ ms. Neither number is a property of the program. A slow rise can also come from a kernel whose arithmetic grows with $n$ while its traffic, dominated by weights, hardly does. The batch test therefore tells us where to look, and the timeline settles it.
 
 ~~~text
 t1 = time(step, batch = n)
 t2 = time(step, batch = 2 n)
-fixed = 2 * t1 - t2
-if fixed > t1 / 2:
-    look at the CPU: data loading, launches, waiting
+if t2 is close to t1:
+    open a timeline: data loading, launches, synchronisation, fixed GPU work
 else:
-    list the kernels by total time
+    list the kernels by total time, and still check the timeline for gaps
 ~~~
 
-If the GPU has holes, look for the usual causes. The data loader may be slow. The model may launch thousands of tiny kernels, which compiling can merge. Something may force a wait, such as printing the loss at every step.
+Gaps have a few common causes. With the default `num_workers=0`, a PyTorch data loader prepares each batch in the training process, which launches no kernels in the meantime. Worker processes let loading overlap with training ([PyTorch tuning guide](https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html)). The same guide warns that printing a GPU tensor or calling `.item()` on it forces the CPU to wait for the GPU, which empties the queue of launched work. A model may also consist of very many small operations, each with its own launch and its own trip through device memory. A compiler can fuse some of them into one kernel.
 
-One number misleads here. The utilisation that nvidia-smi prints is the share of time in which some kernel was running. A kernel that uses one SM out of $108$ counts as full. So a low value is bad news, and a high value tells you nothing about how well the kernels run.
+The utilisation that `nvidia-smi` prints is a coarse version of the GPU row. It is the percentage of the last sample period, between $1/6$ and $1$ second, during which at least one kernel was running ([NVIDIA's definition](https://docs.nvidia.com/deploy/nvidia-smi/index.html)). A kernel that occupies one streaming multiprocessor (SM) of the $108$ on an A100 counts in full. A low value therefore shows that the GPU is waiting, while a high value says nothing about how well the kernels run.
 
 </Section>
 
 <Section id="list" title="Which kernels take the time?">
 
-Once the GPU row is solid, sort the kernels by total time. Total means time per call multiplied by the number of calls. Attention at $2$ ms and called $12$ times beats a single $10$ ms kernel.
+Once the GPU row is solid, we rank the operations by total time, which is the time of one call multiplied by the number of calls. A $2$ ms kernel that runs $12$ times costs $24$ ms and comes before a single kernel of $10$ ms. The sample below records five forward passes of a small network with the PyTorch profiler. The label `forward` groups everything inside one pass, and `record_shapes=True` keeps the input shapes, from which we count operations and bytes in the next section.
 
 <CodeOnly>
 
@@ -86,17 +85,19 @@ print(trace.key_averages().table(sort_by="self_cpu_time_total", row_limit=5))
 # trace.export_chrome_trace("trace.json")  # open it in a trace viewer
 ~~~
 
-The CPU path ran here. The GPU path is untested. On a GPU, sort by self_cuda_time_total or the name your version prints in its header.
+The CPU path of this sample has been run. The GPU path has not. On a GPU, sort by `self_device_time_total` to rank by time on the device. "Self" excludes the time of operations called from inside an operation, so that nested entries are not counted twice.
 
 </CodeOnly>
 
-Warm up before you record. The first call allocates memory, compiles kernels and picks algorithms. And if you time with a plain clock instead of a profiler, wait for the GPU before you read it.
+The first call of a program may allocate memory, compile kernels or choose algorithms, so we run the model once before recording. A plain clock needs one more precaution. Because launches return before the work is done, reading the clock without first calling `torch.cuda.synchronize()` measures the launch and leaves out part of the execution. The synchronisation itself removes the overlap between CPU and GPU, so it belongs around the region being timed and not inside its loop.
 
 </Section>
 
 <Section id="limit" title="What limits the largest one?">
 
-Now you have one kernel and you want its place on the roofline. Count its operations and bytes from the shapes, divide by the measured time, and compare with both limits. You can do this on paper. NVIDIA's Nsight Compute measures the counters and draws the point for you.
+For the largest kernel we count its operations $W$ and the bytes $D$ that it moves, from the shapes. On a chip with peak rate $P$ and bandwidth $B$ it needs at least $\max(W/P, D/B)$ seconds, which is the [roofline bound](#/roofline/two). Take $y=2x$ for $10^9$ float32 numbers on an A100 with 40 GB. It performs $10^9$ operations and moves $8\times10^9$ bytes, and at the data sheet bandwidth of $1555$ GB/s the bytes need $5.1$ ms, far more than the arithmetic. A measured time of $6$ ms, a number chosen for illustration, would mean that the kernel reaches about $86\%$ of its bound, so that rewriting its arithmetic cannot help and only moving fewer bytes can gain much. A measurement of $50$ ms would mean that something outside the two counts is in control.
+
+NVIDIA's [Nsight Compute](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html) reads the hardware counters and draws the measured point on a roofline chart. The counters also narrow down why a point lies low. *Achieved occupancy* is the number of warps actually resident per SM as a share of the maximum, and the warp state statistics show what resident warps are waiting for. NVIDIA's guide advises reading the stall reasons only when the schedulers fail to issue an instruction on every cycle, since a waiting warp does no harm while another one can run.
 
 <figure>
 <table>
@@ -104,31 +105,31 @@ Now you have one kernel and you want its place on the roofline. Count its operat
 <tbody>
 <tr><td>Bandwidth near its peak</td><td>Too many bytes per operation</td><td>Tile, fuse, shorter numbers</td></tr>
 <tr><td>Tensor cores near their peak</td><td>Arithmetic</td><td>Less work, more GPUs</td></tr>
-<tr><td>Both low, few resident warps</td><td>Latency not hidden</td><td>Fewer registers per thread, smaller tiles</td></tr>
-<tr><td>Both low, many warps waiting for memory</td><td>Wasted packets or cache misses</td><td>Fix the index pattern</td></tr>
+<tr><td>Both low, few resident warps</td><td>Latency not hidden</td><td>Fewer registers or less shared memory per block</td></tr>
+<tr><td>Both low, many warps waiting for memory</td><td>Wasted memory transactions or cache misses</td><td>Fix the index pattern</td></tr>
 <tr><td>Some SMs finish early</td><td>Uneven blocks</td><td>Split the work differently</td></tr>
 </tbody>
 </table>
-<figcaption>Our summary of this part, with one row per chapter topic. Treat the causes as first guesses and test them.</figcaption>
+<figcaption>Our summary of the causes treated in this part, not tested on hardware. Each row is a first hypothesis to check by changing the program.</figcaption>
 </figure>
 
-A profiler changes what it measures. Nsight Compute may run a kernel several times to collect all counters, and it runs kernels one after another by default. Use it to study one kernel, and use a timeline to study the whole step.
+The measurement changes the thing measured. When the requested counters do not fit into one pass, Nsight Compute runs the kernel several times. By default it also locks the SM clock, flushes the GPU caches between passes and runs kernels one after another ([profiling guide](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html)). Its durations can therefore differ from those in a timeline collected by Nsight Systems, which does none of these. Use Nsight Compute to study one kernel and a timeline to study the whole step.
 
-Then change one thing and measure again. Write down your prediction first. If the roofline said $3$ ms and you measure $9$, that gap is your next question. If the change does nothing, you have learned that the limit was somewhere else.
+Then change one thing and measure again, after writing down the predicted time. If the bound says $3$ ms and the kernel takes $9$, the gap is the next question. If halving the bytes does not move the time, the bytes were not the limit.
 
 <details>
-<summary>nvidia-smi shows 98 percent. Can you still be limited by overhead?</summary>
-Hardly by gaps, since some kernel runs nearly all the time. But the kernels themselves may be tiny, uncoalesced or using a few SMs. The number cannot show that.
+<summary><code>nvidia-smi</code> shows 98 percent. Can the program still be limited by overhead?</summary>
+Hardly by long gaps, since some kernel was running nearly all of the sampled time, although short gaps between tiny kernels deserve a look at the timeline. The kernels themselves may also be slow, for instance by using only a few SMs or by reading memory wastefully, and the number cannot show that.
 </details>
 
 <details>
 <summary>Doubling the batch exactly doubles the step time. What have you ruled out?</summary>
-A large fixed cost, such as launch overhead. Slow data loading is still possible, since loading also grows with the batch. Repeat the test with a batch that is already on the GPU.
+A large cost that does not depend on the batch, such as a fixed amount of launch overhead running in sequence with the computation. Slow data loading is still possible, since its cost also grows with the batch. Repeating the test with one batch already on the GPU separates the two.
 </details>
 
 <details>
-<summary>A kernel takes 30 percent of the time and runs at 95 percent of its roofline. Is it done?</summary>
-As a kernel, yes. You can still avoid the work, call it less often, or change the algorithm so that the roofline itself moves.
+<summary>A kernel takes 30 percent of the step and runs at 95 percent of its roofline bound. Is there anything left to gain?</summary>
+Running the same operations on the same bytes faster can gain at most about 5 percent of the kernel. A larger gain has to change the counts or the call: move fewer bytes, as fusion and tiling do, use a faster execution unit, call the kernel less often, or change the algorithm. The bound itself then moves.
 </details>
 
 </Section>

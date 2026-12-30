@@ -8,6 +8,10 @@ assert 2 * 2 * P == 28e9 and round(28e9 / W * 1e3) == 62
 for size in (1e9, 7e9, 70e9):                    # the model size cancels
     n = C / W
     assert abs(4 * size * n / C - 4 * size / W) < 1e-9 * size / W
+assert 8 * 16 * 128 == 16384 and 2 * 7 / 8 * 14 == 24.5
+assert 2 * 7 / 8 == 1.75 and round(2 * 8 / 9, 2) == 1.78 and round(24.5e9 / W * 1e3) == 54
+assert round(7 / 8 * C / W, -2) == 1900
+assert 8 * 16 == 128 and round(C / 400e9 / 16, -1) == 150
 assert 16 * 7 == 112 and 16e6 / 16000 == 1000 and 2200 * 1000 == 2.2e6
 
 torch.manual_seed(0)

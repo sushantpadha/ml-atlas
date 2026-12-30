@@ -1,15 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS
 
-Sources opened on 2026-12-29: the Scaling Book GPU chapter (Data Parallelism and Examples, read from its repository, dated 2026-12-13), ZeRO (web fetch, short quotes), the DistributedDataParallel docstring in the installed PyTorch 2.16.
+Checked: shard-gradient identity and its conditions, ring traffic and timings, the token threshold, 16 bytes per weight (ZeRO section 3), Llama 3 configuration (table 4), DistributedDataParallel behaviour (docstring and constructor in the installed PyTorch 2.15), Goyal et al. (abstract and section 4), Scaling Book data and pipeline sections (main branch, fetched 2026-12-30).
 
-Checks run: python3 checks/data-parallel.py passed, npm run check passed. The script trains three copies with averaged gradients and compares them with one model on the full batch.
+Fixed: weights are sent once at the start; ring factor 7/8 in the traffic; Llama 3 sharding of gradients and the 16-stage reduction; "larger batch stops helping" now points to the critical batch size in sgd; "usual bug" softened to a conditional statement.
 
-Checks not run: npm run browser. It needs Chrome, which this machine lacks.
+Added claims: history (Valiant as cited by Megatron, Goyal), batch, ninth-GPU traffic and discounted threshold, all computed in the check script or cited.
 
-Untested: no multi-process or multi-GPU run.
+Unverified (minor): no multi-GPU run; thresholds assume peak arithmetic and perfect overlap; the 2.16 documentation URL was not opened.
 
-Double-check:
-
-- The rule assumes peak rates and perfect overlap with the backward pass. The Scaling Book expects 80 to 85% of peak compute and about 370 GB/s in practice.
-- The operation count leaves out attention scores, which add work for long sequences.
-- The URL of the PyTorch page follows the pattern of the other 2.16 links. We read the docstring from the package.
+Where to look: the tokens section. The chapter is a satellite of zero, within 800 to 1,800 words of prose.

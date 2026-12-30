@@ -1,8 +1,10 @@
-<Section id="local" title="Each tile thinks it is the whole row">
+[Tiled attention](/chapter/attention-tiling) computes $(QK^\top)V$ one block of keys at a time. The softmax does not split in the same way, because the weight of each key depends on every score in its row. A softmax taken within a tile has the right ratios between its weights but the wrong total, and the factor that corrects it is known only once all tiles have been seen. Running sums of raw exponentials remove this dependence in exact arithmetic but overflow in floating point.
 
-One query meets four keys. Its scores are $3$ and $1$ in the first tile and $5$ and $0$ in the second. Your SM has loaded only the first tile. Take the softmax of what you have and the first key gets $88\%$.
+<Section id="local" title="Softmax within a tile">
 
-Then the second tile arrives. Its own softmax gives the score of $5$ over $99\%$. Add up what both tiles handed out and the weights sum to $2$. The scores of $3$ and $5$ each won their tile. Which one should win the row? The tiles cannot tell you, because each one divided by its own total.
+Take one query and four keys. Its scores are $3$ and $1$ in the first tile and $5$ and $0$ in the second, and the streaming multiprocessor (SM) has so far loaded only the first. The softmax of what it holds gives the first key $88\%$.
+
+The second tile then arrives, and its own softmax gives the score $5$ over $99\%$. The weights handed out by the two tiles add up to $2$. The scores $3$ and $5$ each dominate their own tile, so which one should dominate the row? Neither tile's weights can say, because each was divided by its own total.
 
 <figure>
 <table>
@@ -14,26 +16,28 @@ Then the second tile arrives. Its own softmax gives the score of $5$ over $99\%$
 <tr><td>0</td><td>0.7%</td><td>0.6%</td></tr>
 </tbody>
 </table>
-<figcaption>One row of four scores, cut into two tiles after the second score. The middle column sums to 200 percent.</figcaption>
+<figcaption>One row of four scores, cut into two tiles after the second. Within each tile the ratios of the weights are correct, but the middle column sums to 200 percent.</figcaption>
 </figure>
 
-Within a tile, the ratios are right. The scores $3$ and $1$ have the same ratio in both columns. What is wrong is the size of each tile's share.
+The scores $3$ and $1$ nevertheless have the same ratio in both columns. Within a tile the relative weights are correct, and only the share of the row that belongs to the tile is wrong.
 
 </Section>
 
-<Section id="missing" title="One number is missing">
+<Section id="missing" title="The missing row total">
 
-So the damage is smaller than it looked. Each tile needs one number it does not have, the total for the row.
-
-Let tile $t$ hold the scores $s_j$ for $j\in t$, and let $Z_t=\sum_{j\in t}e^{s_j}$ be its own total. The full total is $Z=\sum_tZ_t$. For a key in tile $t$,
+Let tile $t$ hold the scores $s_j$ for $j\in t$, with total $Z_t=\sum_{j\in t}e^{s_j}$, so that the total of the row is $Z=\sum_tZ_t$. For every key $j$ in tile $t$,
 
 $$
 \frac{e^{s_j}}{Z}=\frac{e^{s_j}}{Z_t}\cdot\frac{Z_t}{Z}.
 $$
 
-The local softmax is right up to the factor $Z_t/Z$, which is the same for all keys of the tile. Here $Z_1=e^3+e^1\approx22.8$ and $Z_2=e^5+1\approx149.4$. The first tile deserves $22.8/172.2$, about $13\%$ of the vote.
+The first factor is the softmax within the tile and the second is the same for all keys of that tile. Summing over the values $v_j$ gives the output row of the query.
 
-Averaging the tiles gives each one half, which is wrong for any row where the tiles differ in strength.
+> **What a tile is missing.** The output of a row is $\sum_t (Z_t/Z)\,y_t$, where $y_t=\sum_{j\in t}(e^{s_j}/Z_t)\,v_j$ is the output of tile $t$ alone. Each $y_t$ can be computed from its own tile, but its coefficient needs the total $Z$ of the whole row.
+
+In the example $Z_1=e^3+e^1\approx22.8$ and $Z_2=e^5+1\approx149.4$, so the first tile deserves $22.8/172.2$, about $13\%$ of the weight. Averaging the two tile outputs would give each one half, and in general it is wrong whenever $Z_1\ne Z_2$.
+
+<CodeOnly>
 
 ~~~text
 for each tile t of the row:
@@ -43,39 +47,49 @@ for each tile t of the row:
 # Z is known only after the last tile
 ~~~
 
-The factor depends on tiles you have not seen. By the time you know it, you have already multiplied by the values and thrown the patch away.
+</CodeOnly>
+
+The loop cannot apply the coefficient when it processes a tile, since $Z$ depends on tiles it has not yet seen. Once $Z$ is known, the weighted values have already been added together and the patch of scores has been discarded.
 
 </Section>
 
-<Section id="escapes" title="Three ways out that fail">
+<Section id="escapes" title="Two passes, stored scores and raw sums">
 
-Try to escape and see where each attempt gets stuck.
+The natural remedies each give up something.
 
-**Make a first pass for the totals.** Run over all tiles once and only add up exponentials. Then run again with the totals known. It works, but you compute every score twice and load all the keys twice. If key and value widths are equal, the two attention matrix products cost the same. Repeating the score product increases the matrix-multiply FLOP count by half, excluding the softmax and other elementwise work.
+**A first pass for the totals.** Visit all tiles once and only accumulate the exponentials, then visit them again with the totals known. The result is correct, but every score is computed twice and the keys are loaded twice. When keys and values have equal width, the two matrix products of attention cost the same, so repeating the score product raises the matrix-multiply FLOP count by half, excluding the softmax and other elementwise work.
 
-**Keep the scores until the end.** That is the square matrix again.
+**Keeping all the scores.** This normalises correctly, but it is the square matrix again.
 
-**Skip the division and add raw exponentials.** Carry two sums, the exponentials times the values and the exponentials alone. Divide at the end. In exact arithmetic this is correct, and it needs one pass. On a real machine $e^{89}$ does not fit in float32, and $e^{12}$ does not fit in float16.
+**Summing raw exponentials.** Carry two running sums per query, $\sum_je^{s_j}v_j$ and $\sum_je^{s_j}$, and divide once at the end. No tile total is needed in advance, one pass suffices and the result is exact in real arithmetic. In floating point, however, $e^{89}$ overflows float32 and $e^{12}$ already overflows float16.
 
-The usual cure for overflow is to subtract the largest score of the row first. Then every exponential is at most one. But the largest score may sit in the last tile. You are back to needing something you have not seen.
+The usual protection against overflow subtracts the largest score of the row before exponentiating, so that every exponential is at most one. But that maximum may lie in the last tile, and we are again waiting for a quantity we have not seen.
 
-Dao et al. ([2022, Section 3.1](https://arxiv.org/abs/2205.14135)) use tile statistics to combine the softmax contributions. The third idea is so close that it is worth repairing. Use the largest score so far. When a larger one turns up, the old sums are expressed in the wrong units. Can you convert them without the old scores? Try it on the two tiles above, going from a maximum of $3$ to a maximum of $5$, and see what the old sum has to be multiplied by.
+The third remedy nevertheless comes very close. Subtract the largest score seen **so far**. When a larger score arrives, the accumulated sums are expressed relative to an outdated maximum. Can you convert them without revisiting the old scores? Try it on the two tiles above, where the maximum rises from $3$ to $5$, and find the factor by which the old sum must be multiplied.
 
-Milakov and Gimelshein ([2018, Sections 3 and 3.1](https://arxiv.org/abs/1805.02867)) derive this rescaling for the softmax normalizer. [Online softmax](/chapter/online-softmax) applies it to both sums.
+[Milakov and Gimelshein (2018, Sections 3 and 3.1)](https://arxiv.org/abs/1805.02867) derive this rescaling for the softmax normaliser, and [Dao et al. (2022, Section 3.1)](https://arxiv.org/abs/2205.14135) use per-tile statistics to combine the contributions of tiles in FlashAttention. [Online softmax](/chapter/online-softmax) applies the rescaling to both sums.
+
+### Check yourself
 
 <details>
 <summary>Would a causal mask remove the problem?</summary>
-No. Early queries see only a few keys, but a late query still needs a row that spans many tiles.
+
+No. Early queries see only a few keys, but a late query still has a row that spans many tiles.
+
 </details>
 
 <details>
 <summary>Would it help to tile along queries only, with all keys on the chip?</summary>
-The softmax would be easy. The keys and values of a long text do not fit in one SM, and with 4096 tokens, width 64, and two-byte elements, they take 1 MiB together.
+
+The softmax would then be easy, but the keys and values of a long text do not fit in one SM. With 4096 tokens, width 64 and two-byte elements, they take 1 MiB together.
+
 </details>
 
 <details>
 <summary>Replace softmax by a function that acts on each score alone, such as ReLU. Is tiling easy again?</summary>
+
 Yes. Each patch is final once computed. The difficulty comes from dividing by a sum over the row.
+
 </details>
 
 </Section>

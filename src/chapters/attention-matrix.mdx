@@ -1,41 +1,49 @@
-<Section id="fit" title="Could it just stay on the chip?">
+One attention head turns $N$ queries, keys and values into $N$ outputs through an $N\times N$ matrix of scores. A standard implementation writes that matrix, and then the matrix of weights, to device memory. We compare its size with on-chip memory and with the inputs. Already at a few hundred tokens it exceeds the fast memory of one streaming multiprocessor (SM), and it grows as $N^2$ while the inputs grow as $N$. The matrix is nevertheless only an intermediate, so the problem is one of scheduling, and exact attention need not store it.
 
-The score matrix is written to device memory and read straight back. The obvious fix is to leave it in fast memory. So find out whether it fits.
+<Section id="fit" title="On-chip capacity">
 
-One SM of an A100 has $192$ KB of L1 and shared memory. In float16 that is room for $98304$ numbers. A square matrix with that many entries has about $313$ rows. All $108$ SMs together have about $21$ MB, enough for a square of $3258$. How long is the text you want to process?
+For one head of width $d_h$ with queries, keys and values $Q,K,V\in\mathbb R^{N\times d_h}$, attention computes
+
+$$
+S=QK^\top,\qquad P=\operatorname{softmax}(S),\qquad O=PV,
+$$
+
+where the softmax acts on each row. The score matrix $S$ and the weight matrix $P$ are both $N\times N$. A standard implementation writes each to device memory and reads it back for the next step ([Dao et al., 2022, Section 2.2](https://arxiv.org/abs/2205.14135)). Those transfers would disappear if the matrix stayed on the chip, so the first question is whether it fits.
+
+One SM of an A100 has $192$ KB of combined L1 cache and shared memory ([NVIDIA, 2020, Table 4](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf) and accompanying text). In float16, at two bytes per number, that holds $98304$ numbers, a square with about $313$ rows. A kernel can configure at most $164$ KB of it as shared memory, which lowers the side to $289$. All $108$ SMs together have about $21$ MB, enough for a square of side $3258$. These are upper bounds, since the inputs and outputs need room too.
 
 <figure>
 <svg viewBox="0 0 390 238" role="img" aria-label="Log scale plot of size against sequence length. The strips Q, K and V grow from 0.1 megabytes at 256 tokens to 25 at 65536. The matrix grows from 0.13 megabytes to 8590. It passes 192 kilobytes near 313 tokens and 21 megabytes near 3258.">
 <g stroke="var(--line)" fill="none"><path d="M52 16V196H372" /></g>
 <g stroke="var(--muted)" fill="none" strokeDasharray="4 4"><path d="M52 162.5H372" /><path d="M52 103.5H372" /></g>
-<g fontSize="12" fill="var(--muted)"><text x="370" y="178" textAnchor="end">One SM, 0.19 MB</text><text x="62" y="98">All SMs, 21 MB</text><g textAnchor="end"><text x="46" y="146">1 MB</text><text x="46" y="59">1 GB</text></g><g textAnchor="middle"><text x="56" y="212">256</text><text x="132" y="212">1024</text><text x="212" y="212">4096</text><text x="292" y="212">16384</text><text x="360" y="212">65536</text><text x="212" y="230">Tokens</text></g></g>
+<g fontSize="12" fill="var(--muted)"><text x="370" y="178" textAnchor="end">One SM, 192 KB</text><text x="62" y="98">All SMs, 21 MB</text><g textAnchor="end"><text x="46" y="146">1 MB</text><text x="46" y="59">1 GB</text></g><g textAnchor="middle"><text x="56" y="212">256</text><text x="132" y="212">1024</text><text x="212" y="212">4096</text><text x="292" y="212">16384</text><text x="360" y="212">65536</text><text x="212" y="230">Tokens</text></g></g>
 <g fill="none" strokeWidth="2.5"><path d="M52 167.6L372 28" stroke="var(--link)" /><path d="M52 171.2L372 101.4" stroke="var(--ink)" strokeDasharray="8 4" /></g>
 <g fontSize="13"><text x="240" y="66" textAnchor="end">N by N scores</text><text x="206" y="153">Q, K and V</text></g>
 </svg>
-<figcaption>Size of one head in float16 with width 64, computed from the shapes. Both axes are logarithmic. The dashed horizontal lines are the on-chip capacities of an A100.</figcaption>
+<figcaption>Storage for one head of width 64 in float16, computed from the shapes, on two logarithmic axes. The solid line is the $N\times N$ matrix and the dashed line is $Q$, $K$ and $V$ together. The horizontal lines mark the on-chip capacities of an A100, 192 KB (binary units) for one SM and about 21 MB (decimal) for all 108.</figcaption>
 </figure>
 
-A few hundred tokens fit in one SM. A few thousand would use up every SM for a single head of a single example. The matrix grows by a factor of four each time the text doubles.
+Thus a few hundred tokens fill one SM, and a few thousand fill every SM with a single head of a single example. Doubling the length quadruples the matrix.
 
 </Section>
 
-<Section id="grow" title="The strips grow gently">
+<Section id="grow" title="Growth with sequence length">
 
-Look at the other line. The inputs grow in step with the text. At $1024$ tokens the matrix is already about five times as large as the three inputs together. At $65536$ it is $341$ times as large.
-
-With $N$ tokens and head width $d_h$, compare the matrix with its inputs.
+The inputs $Q$, $K$ and $V$, three $N\times d_h$ strips, hold $3Nd_h$ numbers, which grows linearly in $N$. The score matrix therefore outgrows them by the factor
 
 $$
 \frac{N^2}{3Nd_h}=\frac{N}{3d_h}.
 $$
 
-Heads and examples multiply both sides equally. Take $16$ heads and a batch of $64$ at $1024$ tokens in float16. The scores alone need
+With $d_h=64$ it is about five times as large as the three inputs together at $N=1024$, and $341$ times as large at $N=65536$. The number of heads and the batch size multiply numerator and denominator alike, so they leave the ratio unchanged while they scale the total. With $16$ heads, a batch of $64$ and $N=1024$, the float16 scores alone occupy
 
 $$
 64\times16\times1024^2\times2\approx2.1\text{ GB per layer}.
 $$
 
-Training makes it worse. The backward pass needs the attention weights again, so ordinary autograd keeps one such matrix for every layer until its turn comes.
+Training raises the cost further. The backward pass needs the attention weights, so ordinary automatic differentiation saves $P$ in every layer until that layer's gradient has been computed ([Dao et al., 2022, Section 3.1](https://arxiv.org/abs/2205.14135)).
+
+<CodeOnly>
 
 ~~~text
 strips  = 3 * N * d * bytes          # Q, K, V
@@ -43,33 +51,43 @@ square  = N * N * bytes              # S or P
 largest N on chip = sqrt(fast_memory / bytes)
 ~~~
 
-So the square fails twice. It costs time because it crosses the wire. It costs capacity because it has to sit in device memory. For long texts the second failure ends the run before the first one gets annoying.
+</CodeOnly>
+
+The quadratic matrix therefore costs both time, because it travels between the chip and device memory, and capacity, because it must reside in device memory. Capacity can fail outright. At $N=65536$ one head of one example needs $8.6$ GB, and $16$ heads need about $137$ GB, while the A100 of that whitepaper has $40$ GB of device memory.
 
 </Section>
 
-<Section id="need" title="Did anybody want this matrix?">
+<Section id="need" title="The score matrix as an intermediate">
 
-Before giving up, ask what the matrix is for. The output is what the next layer reads. The scores exist for a moment between two products. Every entry is a dot product of two short rows you still have. You can produce it again whenever you like.
+The next layer reads only $O$. Each score is the inner product of one row of $Q$ and one row of $K$, both of which remain available, so any entry of $S$ can be recomputed whenever it is wanted. This suggests the principle of the next chapters.
 
-That suggests a different plan. Do not store the square anywhere. Produce a small patch of it, use the patch, forget it and move on. The patch has to fit in the shared memory of one SM. Its inputs are a few rows of $Q$ and a few rows of $K$ and $V$, which are small.
+> **Exact attention without the square.** Compute $S$ one block at a time in fast memory, fold each block into the output, and discard it. Only the arrangement of the computation changes, and the output is still $\operatorname{softmax}(QK^\top)V$.
 
-Compare this with activation checkpointing. There, too, you throw away something large that you can rebuild from something small. Here the rebuild happens inside a single operation, and as we will see it saves time instead of costing it.
+A block has to fit in the shared memory of one SM together with its inputs, which are a few rows of $Q$, $K$ and $V$. [Activation checkpointing](/chapter/checkpointing) makes a related trade, discarding a large activation that can be rebuilt from smaller ones. Here the rebuilding can happen within a single operation. In FlashAttention the backward pass recomputes the weights, and although this adds arithmetic it runs faster, because it reads and writes less ([Dao et al., 2022, Section 3.1](https://arxiv.org/abs/2205.14135)).
 
-Another line of work accepts an approximation. Sparse methods keep part of the square and low-rank methods replace it with thinner factors. Those change the answer. Tiling does not. The aim for the next chapters is the exact output of attention.
+Other methods change what is computed. Sparse attention keeps only part of the matrix, and low-rank methods replace it with thinner factors ([Dao et al., 2022, Section 1](https://arxiv.org/abs/2205.14135)). Both are approximations to attention. The block-wise schedule is exact in real arithmetic, with two questions still open, namely how to split a product over keys ([tiling](/chapter/attention-tiling)) and how to normalise a row whose entries arrive in pieces (the [softmax obstacle](/chapter/softmax-tiling-problem)).
+
+### Check yourself
 
 <details>
 <summary>The scores come from strips of width 64. What does that say about the 4096 by 4096 matrix?</summary>
-Its rank is at most 64. All its information sits in the two strips. The softmax then acts entry by entry and row by row, so the weights can have a higher rank.
+
+The rank of $S=QK^\top$ is at most $64$, and the two strips determine it completely. The softmax applies an exponential to each entry before it divides each row, and the exponential does not preserve rank, so $P$ can have a higher rank.
+
 </details>
 
 <details>
 <summary>A new chip has four times the on-chip memory. How much longer can the text be if the matrix must fit?</summary>
-Twice as long. The matrix grows with the square of the length.
+
+Twice as long, since the matrix grows with the square of the length.
+
 </details>
 
 <details>
 <summary>During generation with a cache you score one new query at a time. Is the square a problem there?</summary>
-No. One query produces a single row of N scores. The trouble belongs to training and to processing the prompt.
+
+No. For each head and sequence, one query produces a single row of at most $N$ scores. The quadratic matrix arises in training and in processing a prompt, where many queries are scored together.
+
 </details>
 
 </Section>

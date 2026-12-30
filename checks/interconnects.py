@@ -18,4 +18,8 @@ print("apart and packed, microseconds", apart * 1e6, packed * 1e6)
 assert apart > 100 * packed
 assert 1e9 / 16e9 * 1e3 == 62.5
 assert 2e9 / 50e9 == .04 and 2e9 / 400e9 == .005
+hop = 7 / 8 * 2e9 / 450e9
+assert round(hop * 1e3, 1) == 3.9 and round((2 * hop + .005) * 1e3) == 13
+assert round(58e6 / time(58e6) / 450e9 * 100) == 96
+assert 3e9 * 4 == 12e9
 print("ok")

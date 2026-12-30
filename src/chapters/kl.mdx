@@ -13,7 +13,7 @@ $$
 \tag{1}
 $$
 
-where terms with $p(x)=0$ are zero and the value is $+\infty$ if $q(x)=0<p(x)$ for some $x$. When $H(p)$ is finite, the cross-entropy $H(p,q)=-\sum_xp(x)\log q(x)$ satisfies $H(p,q)=H(p)+\mathrm{KL}(p\Vert q)$, and $\mathrm{KL}(p\Vert q)\ge0$ with equality exactly when $q=p$. Both statements are proved with the <a href="#/cross-entropy/decomposition">cross-entropy decomposition</a>. The quantity is named for Kullback and Leibler, who introduced it in 1951, as recounted by [Bishop (2006)](https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=75). It is also called relative entropy.
+where terms with $p(x)=0$ are zero and the value is $+\infty$ if $q(x)=0<p(x)$ for some $x$. When $H(p)$ is finite, the cross-entropy $H(p,q)=-\sum_xp(x)\log q(x)$ satisfies $H(p,q)=H(p)+\mathrm{KL}(p\Vert q)$, and $\mathrm{KL}(p\Vert q)\ge0$ with equality exactly when $q=p$. Both statements are proved with the <a href="#/cross-entropy/decomposition">cross-entropy decomposition</a>. Nonnegativity and its equality case do not need finite $H(p)$, because $\log u\le u-1$ applied to $u=q(x)/p(x)$ gives $\mathrm{KL}(p\Vert q)\ge\sum_{p(x)>0}\big(p(x)-q(x)\big)\ge0$. The quantity is named for Kullback and Leibler, who introduced it in 1951, as recounted by [Bishop (2006)](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#page=75). It is also called relative entropy.
 
 > **KL divergence.** $\mathrm{KL}(p\Vert q)$ is the mean of $\log(p/q)$ under $p$: zero only when the laws agree, additive along a factorisation, and never increased by passing both laws through the same channel.
 
@@ -148,13 +148,13 @@ $$
 \tag{5}
 $$
 
-with errors of third order in $\delta$. For $p=(1/2,1/4,1/4)$ and $\delta=(0.02,-0.01,-0.01)$ the quadratic is $0.000800$, and the two exact values are $0.000801$ and $0.000800$. For a smooth parametric family, (5) becomes a quadratic form in the change of parameters whose matrix is the Fisher information (<Link id="mle" />). For <Link id="softmax">softmax</Link> logits moved by a small vector $h$, it is half the variance of $h_k$ with $k$ drawn from $p$.
+with errors of third order in $\delta$. For $p=(1/2,1/4,1/4)$ and $\delta=(0.02,-0.01,-0.01)$ the quadratic is $0.000800$, and the two exact values are $0.000801$ and $0.000800$. For a smooth parametric family, (5) becomes a quadratic form in the change of parameters whose matrix is the Fisher information (<Link id="mle" />). For <Link id="softmax">softmax</Link> logits moved by a small vector $h$, it is, to leading order, half the variance of $h_k$ with $k$ drawn from $p$.
 
 </Section>
 
 <Section id="limits" title="Limits">
 
-The divergence can be infinite between laws that nearly agree, so it suits neither comparisons of laws with different supports nor situations where one confident error should not dominate. A small value in one direction controls total variation, and with it the difference between the means of any bounded quantity under the two laws, but it does not bound the other divergence. Computing it requires the probabilities of both laws at the outcomes. Given only samples from $p$ and a model $q$, one can estimate $H(p,q)$, which ranks models, but not the divergence itself, which also needs $H(p)$ (<Link id="entropy" />).
+The divergence can be infinite between laws that nearly agree, so it suits neither comparisons of laws with different supports nor situations where one confident error should not dominate. A small value in one direction controls total variation, and with it the difference between the means of any bounded quantity under the two laws, but it does not bound the other divergence. Computing it requires the probabilities of both laws at the outcomes. Given only samples from $p$ and a model $q$, one can estimate $H(p,q)$, which ranks models. The divergence itself also needs $H(p)$, which is hard to estimate when the outcomes are many (<Link id="entropy" />).
 
 </Section>
 

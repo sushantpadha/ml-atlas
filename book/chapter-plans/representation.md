@@ -6,7 +6,7 @@ status: reviewed
 tour: true
 map-parent: null
 question: "Which features should two views share?"
-essence: "A representation is a vector computed from an input, meant to keep the differences that later tasks need and ignore the rest. Augmented views of one image can say what to ignore without labels, but a constant output also makes views agree, so training must compare different images too."
+essence: "A representation is a vector computed from an input, meant to keep the differences that later tasks need and ignore the rest. Augmented views of one image can say what to ignore without labels, but a constant output also makes views agree, so training needs a further mechanism that keeps different images apart."
 graph-edges:
   needs: [dot, variance]
 research:

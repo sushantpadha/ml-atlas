@@ -5,7 +5,7 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 
 ## representation: Representation learning
 
-A representation is a vector computed from an input, meant to keep the differences that later tasks need and ignore the rest. Augmented views of one image can say what to ignore without labels, but a constant output also makes views agree, so training must compare different images too.
+A representation is a vector computed from an input, meant to keep the differences that later tasks need and ignore the rest. Augmented views of one image can say what to ignore without labels, but a constant output also makes views agree, so training needs a further mechanism that keeps different images apart.
 - full, reviewed. Has text.
 - teaches: Representation learning, Contrastive learning.
 - graph-edges: needs dot, variance; needed by triplet, infonce, masked-image; covers metric-learning, augmentation, triplet, simclr, moco, dino, masked-image.

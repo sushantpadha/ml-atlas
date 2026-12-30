@@ -12,7 +12,7 @@ graph-edges:
   sameIdea:
     - { to: kernel-regression, why: "With a Gaussian kernel the regression weights are a softmax of negative squared distances, and the squared width plays the part of the temperature." }
     - { to: scaling, why: "Both divide scores by a constant before a softmax. Attention takes the root of the head width to control the variance of the scores, and a contrastive loss tunes or learns the constant." }
-    - { to: decoder-sampling, why: "Both divide scores before a softmax to set how sharp it is. Sampling does so to choose the next token, and in training it also shapes the gradient." }
+    - { to: decoder-sampling, why: "Both divide scores before a softmax to set how sharp it is. In sampling this changes only which token is drawn, while in training it also changes the gradient." }
 research:
   pack: false
   sources: [simclr, clip, wang-liu]

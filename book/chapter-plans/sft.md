@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: null
 question: "What does a model learn from demonstration responses?"
-essence: "SFT maximises the likelihood of selected responses under prompts."
+essence: "Supervised fine-tuning continues training a pretrained language model on chosen conversations with the next-token loss, counted only on the response tokens. Its best fit reproduces the responses in the data, weak ones included, and the loss never says that one response is better than another."
 graph-edges:
   needs: [gpt]
   coveredBy: [rlhf]
@@ -19,9 +19,13 @@ research:
 ## Topics
 
 - continue: Continuation and instruction following
-- mask: The masked log loss
+- mask: The masked log loss (main result)
 - little: Data requirements and limits
 
-## Old plan, to trim
+## Left to other chapters
 
-Mask conversation targets for supervised updates. GPT supplies token likelihoods.
+- gpt: the next-token loss and pretraining
+- reward-models: learning a score from comparisons
+- rlhf: training the model towards higher scores
+- lora: fine-tuning with fewer trainable numbers
+- sequence-kd: demonstrations written by a larger model

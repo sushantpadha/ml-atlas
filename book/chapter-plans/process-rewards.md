@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: verifiers
 question: "What changes when feedback scores intermediate steps?"
-essence: "A process reward model evaluates partial reasoning steps rather than only final answers."
+essence: "A process reward model scores each step of a solution and so locates errors, and the product of the scores estimates the chance that every step is right when each score assumes the earlier steps are. Its labels are costly from people or only approximate when generated automatically, and it is no exact check."
 graph-edges:
   needs: [verifiers]
   coveredBy: [test-time-compute]
@@ -19,9 +19,13 @@ research:
 ## Topics
 
 - lucky: Correct answers from incorrect reasoning
-- lines: Scoring each step
+- lines: Scoring each step (main result)
 - labels: Sources of step labels
 
-## Old plan, to trim
+## Left to other chapters
 
-Score intermediate steps and test aggregation. Search uses scores for expansion.
+- verifiers: scoring a finished solution
+- search: using partial scores to decide where to branch
+- rlvr: exact checks on final answers
+- self-consistency: choosing by majority vote
+- policy-gradients: one reward spread over all tokens

@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: chain-of-thought
 question: "How can several reasoning samples improve a final answer?"
-essence: "Sample multiple paths and aggregate their final answers when independent paths can converge."
+essence: "Self-consistency samples several solutions to one question and returns the most frequent final answer, which converges to the model's likeliest answer if one is strictly the likeliest. It therefore helps when that answer is correct, and makes the error more certain when it is not."
 graph-edges:
   needs: [chain-of-thought]
   coveredBy: [test-time-compute]
@@ -20,9 +20,12 @@ research:
 ## Topics
 
 - many: Aggregating sampled solutions
-- vote: What the vote converges to
+- vote: What the vote converges to (main result)
 - share: Vote shares, cost and limits
 
-## Old plan, to trim
+## Left to other chapters
 
-Aggregate answers across samples. Verifiers introduces a learned selection rule.
+- chain-of-thought: why written steps help
+- verifiers: choosing by a learned or exact check
+- test-time-compute: dividing a compute budget
+- monte-carlo: estimating a sum by sampling

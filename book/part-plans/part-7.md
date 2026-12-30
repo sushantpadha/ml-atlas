@@ -89,133 +89,133 @@ A new system usually differs from an older one in data, architecture, recipe and
 
 ## sft: Supervised fine-tuning
 
-SFT maximises the likelihood of selected responses under prompts.
+Supervised fine-tuning continues training a pretrained language model on chosen conversations with the next-token loss, counted only on the response tokens. Its best fit reproduces the responses in the data, weak ones included, and the loss never says that one response is better than another.
 - standard, reviewed. Has text, exercises.
 - teaches: Fine-tuning, Supervised fine-tuning.
-- graph-edges: needs gpt; needed by lora, reward-models, rlhf, constitutional; covered by rlhf; same idea as sequence-kd, policy-gradients; made practical by lora.
+- graph-edges: needs gpt; needed by reward-models, rlhf, constitutional; covered by rlhf; same idea as sequence-kd, policy-gradients; made practical by lora.
 
 ## lora: LoRA
 
-Freeze the base matrix and learn a low-rank update through two narrow factors.
+LoRA freezes a pretrained weight matrix and trains a correction written as the product of two thin matrices, so the correction has rank at most their shared width. This trains far fewer numbers, but the frozen matrix must still be stored and a change of higher rank is out of reach.
 - standard, done. Has text.
 - teaches: LoRA.
-- graph-edges: needs sft, low-rank, backprop; covered by rlhf; same idea as svd, pca, factorisation; makes practical sft.
+- graph-edges: needs low-rank, backprop; covered by rlhf; same idea as svd, pca, factorisation; makes practical sft.
 
 ## reward-models: Reward models
 
-A reward model learns to score preferred responses above rejected ones from comparison data.
+A reward model gives each response a score, fitted so that the sigmoid of the difference between two scores predicts which one a judge prefers. Comparisons fix only differences within a prompt, and the score rewards whatever separates winners from losers in the data, including cues such as length.
 - standard, reviewed. Has text, exercises.
 - teaches: Reward model.
 - graph-edges: needs sft; needed by rlhf; covered by rlhf; same idea as logistic, metric-learning, dpo, verifiers, rlvr.
 
 ## policy-gradients: Policy gradients
 
-The score-function estimator weights the gradient of log response probability by a reward or advantage.
+The gradient of the expected reward equals the expected product of the reward and the gradient of the sampled response's log probability, so it needs samples and scores but no derivative of the reward. Subtracting a baseline that does not depend on the sampled response leaves this expectation unchanged and can cut the variance greatly, provided the samples come from the current model.
 - full, reviewed. Has text, exercises.
 - teaches: Policy gradient, Policy.
 - graph-edges: needs gradients, monte-carlo, gpt; needed by ppo, rlvr; covers ppo; same idea as mle, bias-variance-tradeoff, sft, process-rewards.
 
 ## ppo: PPO
 
-PPO clips a probability-ratio objective to constrain overly large updates from sampled data.
+PPO takes several steps on one batch by weighting each sample with the ratio of its new to its old probability, and drops a sample's gradient once that ratio has moved a set distance the way its advantage favours. This removes an incentive but does not bound how far the policy moves, and for pretrained language models with small learning rates the clip may rarely act.
 - standard, reviewed. Has text, exercises.
 - teaches: PPO.
 - graph-edges: needs policy-gradients; needed by rlhf; covered by policy-gradients; same idea as gradients, grpo.
 
 ## rlhf: RLHF
 
-A common pipeline uses SFT, a preference-trained reward model, then policy optimisation with a reference constraint.
+RLHF fits a reward to human comparisons and trains the model to raise it while paying for its KL divergence from a reference model, under which price the best policy is the reference reweighted by the exponential of the reward. The reward is learned from a finite sample, so raising it far enough eventually lowers the quality it was meant to measure.
 - standard, reviewed. Has text, exercises.
 - teaches: RLHF.
-- graph-edges: needs sft, reward-models, ppo; needed by dpo, grpo; covers sft, lora, reward-models, dpo, constitutional; same idea as recipe, temperature, reverse-kl; trades off with dpo.
+- graph-edges: needs sft, reward-models, ppo; needed by dpo, constitutional, grpo; covers sft, lora, reward-models, dpo, constitutional; same idea as recipe, temperature, reverse-kl; trades off with dpo.
 
 ## dpo: DPO
 
-DPO optimises a preference objective using policy and reference log probabilities directly.
+The best policy under a KL-penalised reward determines that reward, so DPO reads a policy's scaled log ratio to the reference as a reward and fits it to preference pairs, with no sampling, separate reward model or critic. The loss constrains only the gap between the two responses, so both can become less likely while it falls.
 - standard, reviewed. Has text, exercises.
 - teaches: Direct preference optimisation.
 - graph-edges: needs rlhf; covered by rlhf; same idea as logistic, reward-models; trades off with rlhf.
 
 ## constitutional: Constitutional methods
 
-A model critiques or revises responses against stated principles, and those judgments can train the policy.
+Constitutional AI has a model revise its own harmful answers under written principles and judge pairs of answers against them, so these judgments replace human harmlessness labels. The developer's tests found the result less harmful, though not under matching conditions, and the judge can only be as good as its reading of the principles.
 - standard, reviewed. Has text, exercises.
 - teaches: Constitutional AI.
-- graph-edges: needs sft; covered by rlhf; same idea as soft-labels.
+- graph-edges: needs sft, rlhf; covered by rlhf; same idea as soft-labels.
 
 ## chain-of-thought: Chain of thought
 
-Intermediate steps give the model more tokens to carry out a multi-step computation before answering.
+A direct answer gets a fixed amount of computation, while written intermediate steps are fed back as input, so a calculation can continue through them. In large models this raised accuracy on multi-step problems considerably, but the steps need not describe what decided the answer.
 - standard, reviewed. Has text, exercises.
 - teaches: Chain of thought.
-- graph-edges: needs gpt; needed by self-consistency, verifiers; covered by test-time-compute; same idea as rnn, traces.
+- graph-edges: needs gpt; needed by self-consistency, search; covered by test-time-compute; same idea as rnn, traces.
 
 ## self-consistency: Self-consistency
 
-Sample multiple paths and aggregate their final answers when independent paths can converge.
+Self-consistency samples several solutions to one question and returns the most frequent final answer, which converges to the model's likeliest answer if one is strictly the likeliest. It therefore helps when that answer is correct, and makes the error more certain when it is not.
 - standard, reviewed. Has text, exercises.
 - teaches: Self-consistency.
-- graph-edges: needs chain-of-thought; needed by test-time-compute; covered by test-time-compute; same idea as monte-carlo, bias-variance-tradeoff, o1-generation.
+- graph-edges: needs chain-of-thought; needed by test-time-compute; covered by test-time-compute; same idea as monte-carlo, bias-variance-tradeoff, verifiers, o1-generation.
 
 ## verifiers: Verifiers
 
-A verifier scores or checks candidate answers separately from the model that proposed them.
+A verifier scores or checks candidate solutions apart from the model that proposed them, so a system can draw many and keep one. The chance that a right one is among them rises with their number, but a fallible learned verifier can become less likely to pick it, because more samples include more that fool it.
 - standard, reviewed. Has text, exercises.
 - teaches: Verifier.
-- graph-edges: needs chain-of-thought; needed by process-rewards, search, rlvr; covered by test-time-compute; same idea as bayes, logistic, reward-models.
+- graph-edges: needs gpt; needed by process-rewards, test-time-compute; covered by test-time-compute; same idea as bayes, logistic, reward-models, self-consistency, search, rlvr.
 
 ## process-rewards: Process rewards
 
-A process reward model evaluates partial reasoning steps rather than only final answers.
+A process reward model scores each step of a solution and so locates errors, and the product of the scores estimates the chance that every step is right when each score assumes the earlier steps are. Its labels are costly from people or only approximate when generated automatically, and it is no exact check.
 - standard, reviewed. Has text, exercises.
 - teaches: Process reward model.
-- graph-edges: needs verifiers; needed by search; covered by test-time-compute; same idea as policy-gradients, search.
+- graph-edges: needs verifiers; covered by test-time-compute; same idea as policy-gradients, search.
 
 ## search: Search over reasoning
 
-Generate candidate steps or solutions, score them, and expand promising branches under a compute budget.
+Search keeps several partial solutions, asks a judge which can still succeed and spends more computation on those. With a perfect judge and independent steps it succeeds at least as often as the same number of independent full attempts, but a judge that passes bad steps sets a ceiling that more proposals cannot raise.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs verifiers, process-rewards; needed by test-time-compute; covered by test-time-compute; same idea as decoding, process-rewards.
+- graph-edges: needs chain-of-thought; covered by test-time-compute; same idea as decoding, verifiers, process-rewards.
 
 ## rlvr: RL on verifiable rewards
 
-Tasks with checkable answers can supply rewards from exact tests or programmatic verification.
+RL on verifiable rewards trains a model with a policy gradient whose reward a program computes, such as an answer match or unit tests. With the group mean as baseline, the reward moves the policy only for prompts whose samples include both right and wrong answers, and the policy can satisfy a faulty check without solving the problem.
 - standard, reviewed. Has text, exercises.
 - teaches: RLVR, Verifiable reward.
-- graph-edges: needs policy-gradients, verifiers; needed by grpo, o1-generation; covered by grpo; same idea as em, reward-models.
+- graph-edges: needs policy-gradients; needed by grpo; covered by grpo; same idea as em, reward-models, verifiers.
 
 ## grpo: GRPO
 
-GRPO compares rewards within a sampled group to form relative advantages, often without a learned value model.
+GRPO samples several responses to a prompt and takes each reward minus the group mean, divided by the group's standard deviation, as its advantage, so it needs no critic. With summed token scores, subtracting the mean of G rewards only scales the expected gradient by (G-1)/G, while dividing by the spread or by response length changes what is optimised.
 - full, reviewed. Has text, exercises.
 - teaches: GRPO.
 - graph-edges: needs rlhf, rlvr; needed by r1-generation; covers rlvr, r1-generation; same idea as batchnorm, ppo.
 
 ## test-time-compute: Test-time compute
 
-More samples, verification or search can improve a fixed model's answer within a latency and cost budget.
+With fixed weights, extra computation can go into longer reasoning, more samples or search. For independent samples, accuracy is the chance that a right answer was drawn times the chance that the selection rule then picks it, so no rule recovers an answer the model never produces.
 - standard, reviewed. Has text, exercises.
 - teaches: Test-time compute.
-- graph-edges: needs self-consistency, search; needed by o1-generation; covers chain-of-thought, self-consistency, verifiers, process-rewards, search, o1-generation; same idea as scaling-after-chinchilla.
+- graph-edges: needs self-consistency, verifiers; needed by o1-generation; covers chain-of-thought, self-consistency, verifiers, process-rewards, search, o1-generation; same idea as scaling-after-chinchilla.
 
 ## o1-generation: The o1 generation
 
-Reasoning-focused systems used additional inference computation and training to improve multi-step tasks. Public details vary by system.
+OpenAI reported that o1, trained by reinforcement learning to reason at length, improved with both more training and more thinking, but did not disclose its size, reward or data. Choosing among more samples raised scores at steeply rising cost: halving a later model's error on one puzzle test took about 170 times the tokens.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs test-time-compute, rlvr; needed by r1-generation; covered by test-time-compute; same idea as self-consistency.
+- graph-edges: needs test-time-compute; covered by test-time-compute; same idea as self-consistency, r1-generation.
 
 ## r1-generation: The R1 generation
 
-Published recipes and weights exposed parts of the reasoning training and distillation pipeline for independent inspection.
+DeepSeek-R1 showed openly that reinforcement learning with rule-checked rewards on a strong pretrained model can raise mathematics accuracy greatly, while its answers grow long and revisit earlier steps. The release gives weights and a description but no training data or code, and one success does not show that other ingredients are useless.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs o1-generation, grpo; needed by reasoning-after-r1; covered by grpo; same idea as traces.
+- graph-edges: needs grpo; needed by reasoning-after-r1; covered by grpo; same idea as traces, o1-generation.
 
 ## reasoning-after-r1: Reasoning after R1
 
-Date each system and compare documented training, inference budget, tool use and evaluation conditions.
+Later reasoning models let a mode, effort level or token budget set how long they reason, so a score belongs to a model together with that setting. Two systems can be compared only when the date, effort, attempts, tools and tester are stated and the score is read beside its token cost.
 - short, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs r1-generation; same idea as on-policy, frontier-today.

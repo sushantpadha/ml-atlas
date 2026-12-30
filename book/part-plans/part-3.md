@@ -85,7 +85,7 @@ BERT trains a bidirectional encoder with masked-token prediction and uses its co
 GPT trains a causal decoder to predict the next token from previous tokens.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Language model, GPT, Context window, Teacher forcing, In-context learning.
-- graph-edges: needs block, tokens, embeddings, masks; needed by decoding, vlm, sequence-kd, kaplan-scaling, sft, policy-gradients, chain-of-thought, agents-tools; covers masks, bert; same idea as mle, recipe, discriminative-generative, nearest-neighbours; trades off with bert.
+- graph-edges: needs block, tokens, embeddings, masks; needed by decoding, vlm, sequence-kd, kaplan-scaling, sft, policy-gradients, chain-of-thought, verifiers, agents-tools; covers masks, bert; same idea as mle, recipe, discriminative-generative, nearest-neighbours; trades off with bert.
 
 ## tokenisers: Tokenisers
 

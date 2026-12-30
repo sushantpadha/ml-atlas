@@ -28,7 +28,7 @@ Here $n$ is the number **in flight**, $X$ is the throughput and $L$ is the laten
 
 </Section>
 
-<Section id="little" title="Why the law holds">
+<Section id="little" title="Derivation of Little's law">
 
 Watch a system for a time $T$ that begins and ends with it empty, and let $N$ tasks pass through, task $j$ staying for a time $L_j$. Add up $A=\sum_j L_j$, the total task-time spent inside. The same total can be counted moment by moment, since at each instant $t$ the system accumulates task-time at a rate equal to the number $n(t)$ then inside, so $A=\int_0^T n(t)\,dt$. Therefore
 
@@ -42,7 +42,7 @@ In the batch table the law reads $256=32000\times0.008$. More generally a step o
 
 </Section>
 
-<Section id="ceiling" title="How much to keep in flight">
+<Section id="ceiling" title="Concurrency bounds">
 
 Read the law as $X=n/L$. Let $L_0$ be a lower bound on the latency of a task, and $C$ the largest rate at which the hardware can complete tasks. Since $L\ge L_0$ and $X\le C$,
 
@@ -58,7 +58,7 @@ $$
 \frac{s}{\ell+s/B}\ \text{bytes per second},
 $$
 
-which is half of $B$ when $s=\ell B$. This bandwidth-delay product is also the concurrency bound in bytes if each byte spends at least $\ell$ seconds in flight. On a V100, [Jia and colleagues](https://arxiv.org/pdf/1804.06826) measured $375$ clock cycles for a load that misses the L2 cache (Figure 3.2, chasing pointers, with the address translation cached), which at the listed maximum graphics clock of $1.38$ GHz is about $272$ ns. The memory clock and bus width in their Table 3.1 give a peak device bandwidth of $898$ GB/s. The product is $244$ KB, or about $61{,}000$ loads of four bytes each, all in flight together. One warp of $32$ threads that issues a coalesced load of $128$ useful bytes and waits for it moves only $0.47$ GB/s, about one part in $1900$ of the peak.
+which is half of $B$ when $s=\ell B$. This bandwidth-delay product is also the concurrency bound in bytes if each byte spends at least $\ell$ seconds in flight. On a V100, [Jia and colleagues](https://arxiv.org/pdf/1804.06826) measured $375$ clock cycles for a load that misses the L2 cache (Figure 3.2, chasing pointers, with the address translation cached), which at the listed maximum graphics clock of $1.38$ GHz is about $272$ ns. The [CUDA Best Practices Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html#theoretical-bandwidth-calculation) (NVIDIA, 2025) calculates $898$ GB/s of peak bandwidth from the V100 memory clock and bus width. The product is $244$ KB, or about $61{,}000$ loads of four bytes each, all in flight together. One warp of $32$ threads that issues a coalesced load of $128$ useful bytes and waits for it moves only $0.47$ GB/s, about one part in $1900$ of the peak.
 
 The estimate uses the isolated load as a latency floor. Sustained bandwidth, transaction size and latency under load determine the actual concurrency requirement. Threads supply that concurrency by issuing independent requests while other threads wait.
 
@@ -84,7 +84,7 @@ for size in (4, 128, 4096):
 
 </Section>
 
-<Section id="trend" title="Why the gap keeps widening">
+<Section id="trend" title="Historical bandwidth and latency trends">
 
 If latency fell as fast as bandwidth rose, $n^\star=CL_0$ would stay put. It has grown instead. Across milestones in processors, memory, networks and disks collected by Hennessy and Patterson, latency improved by factors of about $8$ to $90$ and bandwidth by about $400$ to $40{,}000$. Their rule of thumb is that bandwidth grows at least as the square of the improvement in latency.
 
@@ -97,7 +97,7 @@ A design that wants to use a faster part without a matching fall in latency must
 
 </Section>
 
-<Section id="limits" title="What the law does not say">
+<Section id="limits" title="Limits of Little's law">
 
 The law relates three averages of a running system. It does not say what any of them will be. A larger batch can raise throughput by exposing more parallel work or amortising overhead, and it can increase memory use. In training it also changes the optimisation, so examples per second is not the same as progress towards a given loss. That trade belongs to <Link id="effective-batch" />. When answering requests, forming a batch can add queueing delay, which is the problem of <Link id="continuous-batching" />.
 

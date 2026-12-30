@@ -26,7 +26,7 @@ This is the all-to-all from the chapter on collectives, once going out and once 
 <figcaption>Two GPUs, four tokens and one expert per token. With random routing, a share of (Z - 1) / Z of the tokens has to cross between Z GPUs.</figcaption>
 </figure>
 
-Let each of $Z$ GPUs start with $n$ tokens of width $d$, let each token visit $k$ experts, and let an expert have hidden width $F$. If routing is even, each GPU also receives about $nk$ rows. Its experts do $4nkdF$ operations. Going out and coming back, it sends up to $2\cdot2nkd$ bytes in bfloat16.
+Let each of $Z$ GPUs start with $n$ tokens of width $d$, let each token visit $k$ experts, and let an expert have hidden width $F$. If routing is even, each GPU also receives about $nk$ rows. Experts of one token that share a GPU can share one copy of its row, so the traffic below is an upper bound. Its experts do $4nkdF$ operations. Going out and coming back, it sends up to $2\cdot2nkd$ bytes in bfloat16.
 
 $$
 t_{\text{compute}}=\frac{4nkdF}{C},\qquad t_{\text{send}}=\frac{4nkd}{W}\cdot\frac{Z-1}{Z}.
@@ -55,7 +55,7 @@ On NVLink the hidden width of an expert has to exceed about $1900$ for eight GPU
 
 The estimate assumed that every GPU gets the same number of tokens. The router does not know about GPUs. It sends tokens where the model learned to send them, and some experts are popular.
 
-A collective waits for the slowest member. If one GPU receives $50\%$ more tokens than the average, the whole step takes $50\%$ longer, and the others idle for a third of it. The all-to-all itself has the same problem, since the busy GPU also receives more bytes.
+A collective waits for the slowest member. If one GPU receives $50\%$ more tokens than the average, the expert computation takes $50\%$ longer, and the others idle for a third of it. The all-to-all itself has the same problem, since the busy GPU also receives more bytes.
 
 This is why mixtures train with something that pushes towards balance. Some add a loss that penalises uneven use. Some give each expert a capacity and drop or redirect what exceeds it. Others nudge the router's scores. The chapter on mixture of experts covers the learning side. Here the reason is plain. Imbalance is idle hardware.
 

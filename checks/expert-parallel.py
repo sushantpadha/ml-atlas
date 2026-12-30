@@ -8,6 +8,27 @@ compute, send = 4 * n * k * d * F / C, 4 * n * k * d / W * (Z - 1) / Z
 assert (compute > send) == (F > C / W * (Z - 1) / Z)
 assert round(1 - 1 / 1.5, 2) == .33
 
+# token threshold of the expert weights under data parallelism: (E / (Z k)) C / W
+E_, k_, d_, F_ = 64, 4, 2048, 4096
+for Z_ in (1, 8, 16):
+    n_ = E_ / (Z_ * k_) * C / W
+    backward = 8 * n_ * k_ * d_ * F_ / C                 # per GPU
+    reduce_ = 2 * (E_ / Z_) * (2 * d_ * F_ * 2) / W      # two bytes per weight, sent twice
+    assert abs(backward / reduce_ - 1) < 1e-12
+assert round(16 * C / W, -3) == 35000 and round(16 / 8 * C / W, -2) == 4400
+
+# distinct remote GPUs that a token must visit, E = 64, Z = 8, k = 4
+from math import comb
+distinct = 7 * (1 - comb(56, 4) / comb(64, 4))
+assert round(distinct, 2) == 2.95 and 4 * 7 / 8 == 3.5
+
+# gated experts have three matrices, so arithmetic per token is 6 d F
+assert round(4 / 6 * C / W * 7 / 8, -2) == 1300
+# across servers: eight GPUs share 400 GB/s of network egress
+alpha = C / (400e9 / 8)
+assert round(alpha, -2) == 19800
+assert round(alpha * (16 - 8) / 16, -2) == 9900 and round(alpha * (64 - 8) / 64, -2) == 17300
+
 # route tokens between GPUs, run local experts, send answers back
 torch.manual_seed(0)
 Z, E, d, n, k = 4, 8, 6, 10, 2
